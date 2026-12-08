@@ -54,6 +54,8 @@ python -m qualification.operational_sync --bootstrap continuity.recovery --pin "
   --journal restored.jsonl --floor "$RETAINED_HEAD" status --format html --lang en > continuity-en.html
 ```
 
+The [resilience review](SOVEREIGN-RESILIENCE.md) adds the pinned risk register and TEST stress scenarios to this same offline readback.
+
 Use `--lang fr` for the French readback. The same command without `--format html` returns JSON for independent clients. The first line of a `sovereign.operational-recovery.v1` file is canonical JSON with `control`, `head`, `journal_bytes`, `journal_sha256` and `schema`. The remaining bytes are the exact certified NDJSON journal. Independently retain `CONTROL_PIN` and `RETAINED_HEAD` outside the recovery file's distribution path. Restore verifies both, authenticates every certificate, refuses incompatible history and retains any more advanced comparable local journal. The file contains only the public control configuration and journal. Retain native public history and separately protected signing custody through their established recovery procedures.
 
 | Plane | Independently retained input | Responsibility |

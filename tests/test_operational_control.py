@@ -19,11 +19,12 @@ from time import monotonic, sleep, time
 import unittest
 
 from cryptogenesis import ledger, wallet
-from cryptogenesis.codec import digest
+from cryptogenesis.codec import digest, loads
 from cryptogenesis.crypto import SIGNATURE_CONTEXT
 from cryptogenesis.peer_tls import certificate_pin
 from qualification import operational_control as protocol, operational_sync as sync, operational_tasks as tasks
 from qualification.component_consensus import ComponentCrypto
+from qualification.resilience import SCHEMA as RESILIENCE_SCHEMA
 from qualification.component_topology import FORMAT
 from qualification.consensus_domain_lab import intent, state
 from qualification.consensus_scale_ramp import checkpoint
@@ -393,6 +394,23 @@ class AbsoluteContinuity(unittest.TestCase):
                 self.assertIn(final.head, page)
                 views[language] = page
 
+            docs = Path(source) / "docs"
+            risk_register = docs / "sovereign-resilience-register.json"
+            resilience_options = ["--resilience-register", str(risk_register), "--continuity-dependencies",
+                                  str(docs / "sovereign-continuity-dependencies.json"), "--resilience-pin",
+                                  digest(RESILIENCE_SCHEMA, loads(risk_register.read_bytes()))]
+            assessment = json.loads(subprocess.check_output([*cli, "status", *resilience_options],
+                                                             cwd=offline.parent, env=env, timeout=20))
+            self.assertEqual(assessment["head"], final.head)
+            self.assertIsNone(assessment["resilience"]["observations"]["live-health"])
+            self.assertIsNone(assessment["resilience"]["operating_mode"])
+            for language in ("en", "fr"):
+                page = subprocess.check_output([*cli, "status", *resilience_options, "--format", "html",
+                                                "--lang", language], cwd=offline.parent, env=env, text=True, timeout=20)
+                self.assertIn(final.head, page)
+                self.assertIn("SOVEREIGN RESILIENCE Ω", page)
+                views[f"resilience-{language}"] = page
+
             network.start((seats[0],))
             self.assertEqual(network.status(seats[0], 5)["tip"], network.ledger.tip)
 
@@ -402,8 +420,10 @@ class AbsoluteContinuity(unittest.TestCase):
                 wallet.write_json(out / "control-config.json", ref_control.config)
                 shutil.copy2(offline, out / "control.jsonl")
                 shutil.copy2(portable, out / "control.recovery")
-                for language, page in views.items():
-                    (out / f"continuity-{language}.html").write_text(page, encoding="utf-8")
+                for name, page in views.items():
+                    stem = name if name.startswith("resilience-") else f"continuity-{name}"
+                    (out / f"{stem}.html").write_text(page, encoding="utf-8")
+                wallet.write_json(out / "resilience-status.json", assessment)
                 proof = out / "native"
                 proof.mkdir()
                 shutil.copy2(native / "genesis.json", proof / "genesis.json")

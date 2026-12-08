@@ -1,0 +1,768 @@
+{
+  "schema": "sovereign.resilience-register.v1",
+  "scope": "synthetic-test-planning",
+  "dependency_pin": "9c985718fe19f7781157bbf171842968a1f7b413be9d98dd84483d5986d8aa702b8bde1eb4621221ce71f99a78236f76:2b19ac308602c91dd23fa70ca6b02fd48201a6e4a96f0a19ef72ab56d015b2b616879639784c861c6fbb18d792b574ba",
+  "domains": {
+    "host-a": "Illustrative validator host",
+    "region-east": "Illustrative shared region, connectivity and power",
+    "region-west": "Illustrative alternate region",
+    "provider-a": "Illustrative shared infrastructure provider and control plane",
+    "provider-b": "Illustrative alternate provider",
+    "admin-a": "Illustrative shared administrative account",
+    "admin-b": "Illustrative alternate administrator",
+    "offline-archive": "Illustrative offline archive and independently retained checkpoint",
+    "crypto-stack": "Shared implementation used by the synthetic native validators",
+    "founder-access": "Protected Founder credential and custody access",
+    "institution-custody": "Institutional segregated custody channel",
+    "publication": "Release source, build and protected staging access",
+    "ai-provider": "External inference provider",
+    "operating-cash": "External-currency liquidity and fee conversion",
+    "legal-continuity": "Applicable operating and custody authority",
+    "observer": "Separately administered checkpoint witness as a planning role"
+  },
+  "components": {
+    "validators": {
+      "dependency": "consensus-signing",
+      "minimum": 3,
+      "members": {
+        "v0": [
+          "host-a",
+          "region-east",
+          "provider-a",
+          "admin-a",
+          "crypto-stack"
+        ],
+        "v1": [
+          "region-east",
+          "provider-a",
+          "crypto-stack"
+        ],
+        "v2": [
+          "region-west",
+          "provider-b",
+          "admin-b",
+          "crypto-stack"
+        ],
+        "v3": [
+          "provider-b",
+          "crypto-stack"
+        ]
+      }
+    },
+    "checkpoints": {
+      "dependency": "checkpoints",
+      "minimum": 1,
+      "members": {
+        "witness": [
+          "observer"
+        ],
+        "offline": [
+          "offline-archive"
+        ]
+      }
+    },
+    "observer": {
+      "dependency": "monitoring",
+      "minimum": 1,
+      "members": {
+        "witness": [
+          "observer"
+        ]
+      }
+    },
+    "recovery": {
+      "dependency": "backup-storage",
+      "minimum": 1,
+      "members": {
+        "primary": [
+          "provider-a",
+          "admin-a"
+        ],
+        "offline": [
+          "offline-archive"
+        ]
+      }
+    },
+    "discovery": {
+      "dependency": "network-discovery",
+      "minimum": 1,
+      "members": {
+        "primary": [
+          "provider-a",
+          "admin-a"
+        ],
+        "alternate": [
+          "provider-b",
+          "admin-b"
+        ]
+      }
+    },
+    "operations": {
+      "dependency": "governance",
+      "minimum": 1,
+      "members": {
+        "primary": [
+          "admin-a"
+        ],
+        "alternate": [
+          "admin-b"
+        ]
+      }
+    },
+    "founder": {
+      "dependency": "governance",
+      "minimum": 1,
+      "members": {
+        "protected": [
+          "founder-access"
+        ]
+      }
+    },
+    "custody": {
+      "dependency": "economic-settlement",
+      "minimum": 1,
+      "members": {
+        "segregated": [
+          "institution-custody",
+          "legal-continuity"
+        ]
+      }
+    },
+    "distribution": {
+      "dependency": "software-distribution",
+      "minimum": 1,
+      "members": {
+        "primary": [
+          "publication",
+          "admin-a"
+        ],
+        "mirror": [
+          "offline-archive"
+        ]
+      }
+    },
+    "publication": {
+      "dependency": "build-infrastructure",
+      "minimum": 1,
+      "members": {
+        "protected": [
+          "publication",
+          "legal-continuity"
+        ]
+      }
+    },
+    "external-funding": {
+      "dependency": "operational-financing",
+      "minimum": 1,
+      "members": {
+        "budget": [
+          "operating-cash",
+          "legal-continuity"
+        ]
+      }
+    },
+    "inference": {
+      "dependency": "network-discovery",
+      "minimum": 1,
+      "members": {
+        "optional": [
+          "ai-provider"
+        ]
+      }
+    }
+  },
+  "services": {
+    "finality": {
+      "owner": "consensus",
+      "criticality": "genesis",
+      "priority": 1,
+      "tolerance_seconds": 3600,
+      "rto_seconds": 1800,
+      "rpo_seconds": 0,
+      "minimum_service": "Three authenticated validators in the four-seat TEST example. Preserve every finalized block.",
+      "alternative": "Continue with an eligible quorum or keep the last finalized state available for verification.",
+      "requires": [
+        "validators"
+      ],
+      "upstream": [],
+      "minimum_cad_runway_months": 0
+    },
+    "obligations": {
+      "owner": "economics",
+      "criticality": "genesis",
+      "priority": 1,
+      "tolerance_seconds": 7200,
+      "rto_seconds": 3600,
+      "rpo_seconds": 0,
+      "minimum_service": "One auditable ledger of ownership, liabilities, escrow, refunds and funds in transit.",
+      "alternative": "Retain liabilities at the last certified checkpoint until safe settlement resumes.",
+      "requires": [
+        "checkpoints"
+      ],
+      "upstream": [
+        "finality"
+      ],
+      "minimum_cad_runway_months": 0
+    },
+    "authority": {
+      "owner": "founding",
+      "criticality": "genesis",
+      "priority": 1,
+      "tolerance_seconds": 86400,
+      "rto_seconds": 14400,
+      "rpo_seconds": 0,
+      "minimum_service": "A verified Founder Authority and exact prior constitutional authorizations.",
+      "alternative": "Hold new protected decisions. Previously authorized deterministic activity remains admissible.",
+      "requires": [
+        "founder"
+      ],
+      "upstream": [],
+      "minimum_cad_runway_months": 0
+    },
+    "institutional-custody": {
+      "owner": "economics",
+      "criticality": "genesis",
+      "priority": 1,
+      "tolerance_seconds": 14400,
+      "rto_seconds": 7200,
+      "rpo_seconds": 0,
+      "minimum_service": "Reconcile five allocation accounts, commitments and segregated custody.",
+      "alternative": "Hold discretionary institutional payments and preserve separately owned SOV.",
+      "requires": [
+        "custody"
+      ],
+      "upstream": [
+        "authority",
+        "obligations"
+      ],
+      "minimum_cad_runway_months": 0
+    },
+    "independent-observation": {
+      "owner": "operations",
+      "criticality": "genesis",
+      "priority": 1,
+      "tolerance_seconds": 7200,
+      "rto_seconds": 3600,
+      "rpo_seconds": 0,
+      "minimum_service": "One separately administered observer with independently retained authenticated evidence.",
+      "alternative": "Retain a verified historical view and defer new independent acceptance.",
+      "requires": [
+        "observer"
+      ],
+      "upstream": [],
+      "minimum_cad_runway_months": 0
+    },
+    "verified-restoration": {
+      "owner": "operations",
+      "criticality": "genesis",
+      "priority": 1,
+      "tolerance_seconds": 7200,
+      "rto_seconds": 3600,
+      "rpo_seconds": 0,
+      "minimum_service": "One clean restore from independently retained inputs and exact checkpoint agreement.",
+      "alternative": "Restore the public history and validate the independent floor before any authority handoff.",
+      "requires": [
+        "checkpoints",
+        "recovery"
+      ],
+      "upstream": [],
+      "minimum_cad_runway_months": 0
+    },
+    "protected-publication": {
+      "owner": "evolution",
+      "criticality": "genesis",
+      "priority": 2,
+      "tolerance_seconds": 172800,
+      "rto_seconds": 86400,
+      "rpo_seconds": 0,
+      "minimum_service": "One exact-source release with enrolled staging and an authorized publication quorum.",
+      "alternative": "Continue to use the pinned current version while the publisher restores the approved route.",
+      "requires": [
+        "publication",
+        "distribution"
+      ],
+      "upstream": [],
+      "minimum_cad_runway_months": 0
+    },
+    "funded-operation": {
+      "owner": "economics",
+      "criticality": "genesis",
+      "priority": 1,
+      "tolerance_seconds": 86400,
+      "rto_seconds": 43200,
+      "rpo_seconds": 0,
+      "minimum_service": "A funded minimum operating budget in settlement currencies with protected principal excluded.",
+      "alternative": "Use an approved degraded budget or preserve obligations under an authorized wind-down.",
+      "requires": [
+        "external-funding"
+      ],
+      "upstream": [],
+      "minimum_cad_runway_months": 1
+    },
+    "task-control": {
+      "owner": "operations",
+      "criticality": "operations",
+      "priority": 2,
+      "tolerance_seconds": 14400,
+      "rto_seconds": 7200,
+      "rpo_seconds": 0,
+      "minimum_service": "Current signed control history, eligible coordinators and a valid discovery route.",
+      "alternative": "Recover the pinned journal and reassign permitted work using the certified control procedure.",
+      "requires": [
+        "operations",
+        "discovery"
+      ],
+      "upstream": [
+        "verified-restoration"
+      ],
+      "minimum_cad_runway_months": 0
+    },
+    "wallet-distribution": {
+      "owner": "evolution",
+      "criticality": "operations",
+      "priority": 2,
+      "tolerance_seconds": 172800,
+      "rto_seconds": 86400,
+      "rpo_seconds": 0,
+      "minimum_service": "One authenticated version and publicly verifiable recovery instructions.",
+      "alternative": "Use an authenticated mirror, retained release bytes and offline instructions.",
+      "requires": [
+        "distribution"
+      ],
+      "upstream": [],
+      "minimum_cad_runway_months": 0
+    },
+    "ai-assistance": {
+      "owner": "operations",
+      "criticality": "operations",
+      "priority": 3,
+      "tolerance_seconds": 604800,
+      "rto_seconds": 86400,
+      "rpo_seconds": 3600,
+      "minimum_service": "Operators can perform routine verification and handoff without inference.",
+      "alternative": "Run documented deterministic tooling and route any protected decisions to their authority.",
+      "requires": [
+        "inference"
+      ],
+      "upstream": [],
+      "minimum_cad_runway_months": 0
+    },
+    "capacity-expansion": {
+      "owner": "consensus",
+      "criticality": "scale",
+      "priority": 3,
+      "tolerance_seconds": 604800,
+      "rto_seconds": 172800,
+      "rpo_seconds": 0,
+      "minimum_service": "Existing certifying domains preserve entitlements while an expansion is deferred.",
+      "alternative": "Keep the certified topology until the scale-dependent qualification is complete.",
+      "requires": [
+        "operations"
+      ],
+      "upstream": [
+        "finality",
+        "obligations"
+      ],
+      "minimum_cad_runway_months": 0
+    }
+  },
+  "risks": {
+    "quorum-loss": {
+      "category": "technical, infrastructure, environmental",
+      "assets": "Certified tip and validator journals",
+      "services": [
+        "finality",
+        "obligations",
+        "capacity-expansion"
+      ],
+      "common_causes": [
+        "host-a",
+        "region-east",
+        "provider-a",
+        "admin-a",
+        "crypto-stack"
+      ],
+      "scenario": "A machine, region, administrator or shared stack affects multiple votes.",
+      "impact": "Delayed finality or conflicting state if safety assumptions are breached.",
+      "uncertainty": "Actual power, network and operator common causes require verified topology.",
+      "prevent": "Enroll independent seats and preserve exclusive durable vote journals.",
+      "detect": "Track current quorum, certificate validity, stalled progression and independent witness agreement.",
+      "owner": "consensus",
+      "contingency": "Keep the last finalized state and resume only after authenticated recovery or succession.",
+      "evidence_needed": "Partition and recovery receipts with same-tip replay and exact liabilities.",
+      "residual": "Material until independently exercised.",
+      "acceptance_authority": "consensus"
+    },
+    "cryptographic-common-mode": {
+      "category": "cryptographic",
+      "assets": "Consensus, software provenance and authority keys",
+      "services": [
+        "finality",
+        "authority",
+        "protected-publication"
+      ],
+      "common_causes": [
+        "crypto-stack",
+        "publication",
+        "founder-access"
+      ],
+      "scenario": "A common implementation defect invalidates an assumed trust boundary.",
+      "impact": "Historic verification or new certification becomes unsafe.",
+      "uncertainty": "Independence of implementations, devices and migrations requires exact evidence.",
+      "prevent": "Verify the native dual-family policy and independently qualify migration and hardware support.",
+      "detect": "Compare verifier implementations over pinned artifacts, certificates and authority history.",
+      "owner": "evolution",
+      "contingency": "Hold affected authorizations and use the adopted migration authority.",
+      "evidence_needed": "Cross-implementation, hardware, failed-migration and restored-history evidence.",
+      "residual": "Material for affected trust profiles.",
+      "acceptance_authority": "founding"
+    },
+    "founder-unavailable": {
+      "category": "governance, custody, organizational",
+      "assets": "Founder Authority and institutional veto",
+      "services": [
+        "authority",
+        "institutional-custody"
+      ],
+      "common_causes": [
+        "founder-access",
+        "legal-continuity"
+      ],
+      "scenario": "Founder credentials, custodians or legal authority cannot be authenticated.",
+      "impact": "New protected decisions must be held and institutional work can be delayed.",
+      "uncertainty": "Protected custody and designated succession are unverified for production.",
+      "prevent": "Use protected enrollment and a Founder-authorized recovery or succession procedure.",
+      "detect": "Validate signer purpose, current authority history and credentials before each protected decision.",
+      "owner": "founding",
+      "contingency": "Continue valid predetermined operations and keep independent holdings accessible.",
+      "evidence_needed": "Protected custody and Founder-designated succession tested against prior vetoes and obligations.",
+      "residual": "Critical until production controls and authority are accepted.",
+      "acceptance_authority": "founding"
+    },
+    "segregation-failure": {
+      "category": "economic, governance, custody",
+      "assets": "Opening supply, reserve principal and pending commitments",
+      "services": [
+        "institutional-custody",
+        "obligations"
+      ],
+      "common_causes": [
+        "institution-custody",
+        "founder-access",
+        "legal-continuity"
+      ],
+      "scenario": "A custodian fails, an allocation is misdirected or a conflicted party attempts unauthorized spending.",
+      "impact": "Concentrated losses, unresolved obligations or compromised institutional reserves.",
+      "uncertainty": "Beneficial ownership, mandates, custodians and valuation-independent funding require independent review.",
+      "prevent": "Use segregated custody, protected veto, exact-purpose approvals, accounting and spending bounds.",
+      "detect": "Reconcile all allocation atoms and commitments and compare approvals with actual certified debits.",
+      "owner": "economics",
+      "contingency": "Suspend disputed disbursements and reconcile liabilities against the last certified state.",
+      "evidence_needed": "Approved mandates, qualified credential recovery and five-account exact reconciliation.",
+      "residual": "Critical until production controls and custodians are accepted.",
+      "acceptance_authority": "founding"
+    },
+    "archive-and-observer-loss": {
+      "category": "operational, storage, infrastructure, provider",
+      "assets": "Certified history and witness floor",
+      "services": [
+        "verified-restoration",
+        "independent-observation",
+        "task-control"
+      ],
+      "common_causes": [
+        "observer",
+        "offline-archive",
+        "provider-a",
+        "admin-a"
+      ],
+      "scenario": "A shared provider, revoked admin access or storage loss removes multiple recovery inputs.",
+      "impact": "Clean restoration or independent commissioning cannot be demonstrated.",
+      "uncertainty": "Replicas, freshness and restore capability require actual readback.",
+      "prevent": "Retain the authenticated floor independently and distribute recoverable offline copies.",
+      "detect": "Measure backup age, perform clean restores and compare against the witness's retained commitments.",
+      "owner": "operations",
+      "contingency": "Use the independent recovery set and withhold state-dependent action until verified.",
+      "evidence_needed": "Restore native history, obligations, control and authority records with elapsed time and data-loss measures.",
+      "residual": "Material until recovery is exercised by a separate administrator.",
+      "acceptance_authority": "operations"
+    },
+    "publisher-loss": {
+      "category": "provider, operational, technical",
+      "assets": "Reviewed software and authenticated wallet builds",
+      "services": [
+        "protected-publication",
+        "wallet-distribution"
+      ],
+      "common_causes": [
+        "publication",
+        "offline-archive",
+        "admin-a"
+      ],
+      "scenario": "The source, build service or staging authority becomes unavailable or cannot be authenticated.",
+      "impact": "New trusted distributions stop and installation depends on surviving authenticated mirrors.",
+      "uncertainty": "Production quorum, protected staging and practical alternate distribution require evidence.",
+      "prevent": "Retain verified software, source, dependencies and independent artifact commitments.",
+      "detect": "Compare commits, build artifacts, provenance and authenticated staging readback.",
+      "owner": "evolution",
+      "contingency": "Use the existing verified release and enroll a legitimate successor before publishing.",
+      "evidence_needed": "Independent build and publication readback, mirrors and staged exact bytes.",
+      "residual": "Material until the protected release operation and alternate route qualify.",
+      "acceptance_authority": "evolution"
+    },
+    "external-cash-shortfall": {
+      "category": "economic, liquidity, counterparty",
+      "assets": "External obligations, cash runway and security operating budget",
+      "services": [
+        "funded-operation"
+      ],
+      "common_causes": [
+        "operating-cash",
+        "legal-continuity",
+        "provider-a"
+      ],
+      "scenario": "Fee income, native liquidity or productive revenue falls while external costs or validator departures increase.",
+      "impact": "Operating commitments may become unaffordable and orderly wind-down may be required.",
+      "uncertainty": "Actual contractual costs, conversion, funding and concentration are unverified.",
+      "prevent": "Use spendable external funding, segregate protected principal and budget renewals and wind-down.",
+      "detect": "Reconcile booked obligations, external cash, verified fee receipts and net outflows.",
+      "owner": "economics",
+      "contingency": "Hold unaffordable new commitments and invoke only an authorized contingency budget.",
+      "evidence_needed": "Authenticated cash, liabilities, validator commitments and tested combined stress budget.",
+      "residual": "Critical until durable external funding and contingency authority are verified.",
+      "acceptance_authority": "founding"
+    },
+    "provider-withdrawal": {
+      "category": "provider, organizational, operational",
+      "assets": "AI assistance and portable operational responsibilities",
+      "services": [
+        "ai-assistance",
+        "task-control"
+      ],
+      "common_causes": [
+        "ai-provider",
+        "admin-a",
+        "admin-b",
+        "provider-a"
+      ],
+      "scenario": "An inference vendor, coordination account or deployment provider disappears.",
+      "impact": "Routine work slows or halts if documented capabilities cannot be recovered.",
+      "uncertainty": "Long-duration provider withdrawal and successor competence need separate evidence.",
+      "prevent": "Keep consensus independent of inference and retain the portable signed journal and runbooks.",
+      "detect": "Exercise worker replacement and compare the exact completed task against certified evidence.",
+      "owner": "operations",
+      "contingency": "Run deterministic tooling and authenticate and enroll a legitimate successor.",
+      "evidence_needed": "Sustained ordinary settlement during actual provider withdrawal on enrolled infrastructure.",
+      "residual": "Bounded TEST demonstrations exist; lasting independent operation is unverified.",
+      "acceptance_authority": "operations"
+    },
+    "loss-of-operating-authority": {
+      "category": "legal, organizational, counterparty",
+      "assets": "Mandates, continuing contracts and escalation",
+      "services": [
+        "institutional-custody",
+        "funded-operation",
+        "protected-publication"
+      ],
+      "common_causes": [
+        "legal-continuity",
+        "institution-custody",
+        "operating-cash"
+      ],
+      "scenario": "An operator, institutional signer or provider loses a mandate or operating permission.",
+      "impact": "New commitments must be held and continuing duties may require a legitimate successor.",
+      "uncertainty": "Applicable jurisdiction and legal mandates require qualified review.",
+      "prevent": "Retain role authority, signed contracts and custody responsibilities through institutional succession.",
+      "detect": "Verify scope, expiration, conflicts and evidence of any change in authority.",
+      "owner": "founding",
+      "contingency": "Preserve participant claims and follow the authorized contingency or wind-down mandate.",
+      "evidence_needed": "Independent review of actual role mandates, contract continuity and approved wind-down decisions.",
+      "residual": "Material pending role enrollment and jurisdictional applicability review.",
+      "acceptance_authority": "founding"
+    }
+  },
+  "scenarios": {
+    "baseline": {
+      "failed_domains": [],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "machine-loss": {
+      "failed_domains": [
+        "host-a"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "regional-interruption": {
+      "failed_domains": [
+        "region-east"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "prolonged-provider-loss": {
+      "failed_domains": [
+        "provider-a"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "provider-and-recovery-loss": {
+      "failed_domains": [
+        "provider-a",
+        "offline-archive",
+        "observer"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "crypto-trust-hold": {
+      "failed_domains": [],
+      "withheld_trust": [
+        "finality",
+        "authority"
+      ],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "founder-access-loss": {
+      "failed_domains": [
+        "founder-access"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "custody-and-mandate-loss": {
+      "failed_domains": [
+        "institution-custody",
+        "legal-continuity"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "publisher-loss": {
+      "failed_domains": [
+        "publication"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "ai-provider-withdrawal": {
+      "failed_domains": [
+        "ai-provider"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 500000,
+        "monthly_cost": 750000
+      }
+    },
+    "no-fees-or-conversion": {
+      "failed_domains": [],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 0,
+        "monthly_cost": 750000
+      }
+    },
+    "productive-revenue-loss-and-cost-rise": {
+      "failed_domains": [],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 0,
+        "monthly_cost": 1100000
+      }
+    },
+    "concentrated-revenue-and-validator-departure": {
+      "failed_domains": [
+        "host-a"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 3000000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 100000,
+        "monthly_cost": 1100000
+      }
+    },
+    "reserve-depletion-and-combined-disruption": {
+      "failed_domains": [
+        "region-east",
+        "offline-archive",
+        "operating-cash"
+      ],
+      "withheld_trust": [],
+      "cad_cents": {
+        "cash": 1200000,
+        "protected_cash": 1000000,
+        "due_at_start": 400000,
+        "monthly_income": 0,
+        "monthly_cost": 1100000
+      }
+    }
+  }
+}
