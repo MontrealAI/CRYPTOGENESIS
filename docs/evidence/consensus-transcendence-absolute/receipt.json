@@ -1,0 +1,690 @@
+{
+  "activation": "Disposable TEST only",
+  "assembled_utc": "2026-12-08T02:11:56+00:00",
+  "bundle": {
+    "bytes": 17521100,
+    "filename": "SOVEREIGN-Consensus-Absolute-Evidence.zip",
+    "manifest_sha256": "e91aa5ec9f4bfaaf93f1f3622c50044709c46f123f2ab57a65e9081929f39282",
+    "sha256": "d5f69d168fccf9da6f4e9cb71c65f238bb484eb3fbf1a89d6ff4d4d0725e09bd"
+  },
+  "concurrent_domains": {
+    "keyless": {
+      "aggregate_accounts": 520000,
+      "aggregate_escrow": 0,
+      "foreign_certificate_refusal": "block belongs to another chain",
+      "heads": {
+        "north": {
+          "accounts": 260000,
+          "escrow": 0,
+          "head": {
+            "chain_id": "9f505ee668fe3b161bcf14ddd94276f082a56120668aa9f5a4354d5a614ae96e8dac15ebd1ebd3c3c6a8e71e5f241acd:043c86cd71f9b2230955fd9f2cecec01ed6ec8c6e48e5404add12eb4c36958ac602e335f8d05ff891b984104058b6673",
+            "height": 5,
+            "state_root": "bdabe6786f02ee87801098b6804eb2365dd3c5b9a08242d782ad3fb0242649ca049e2e07d45ff83af6f1c5dfdeec8a7e:acc8185cace6c411ebed90dc1de831609d59b3514980d1bf40b4325c86a6b9d24c241cd918d24d027e7a5d504f9fe62a",
+            "tip": "6b364dd04658f6e773741bc116b1344fa693700bf88390ec96252297aac5630f54fb85528f6c614e6ea50636ad231915:d337edc0e2f5a47c9268028580419d700e7f09b17e0c499851107463775e2ddf3392ff982ea107d3b32d2631c050672d"
+          },
+          "job_status": "settled"
+        },
+        "south": {
+          "accounts": 260000,
+          "escrow": 0,
+          "head": {
+            "chain_id": "ab08039d8934b64a1015a405bcbf24e5dcc03132955ce91d4fc3925f6fd53bd00ca0a4575029196e3e325e71c1461c83:fdfd439743c81d4c36c5a866069dc4710e682bec12f1deba082dfd014b071a5930e1cfc3e5bd7eb764316fd2ae5e36aa",
+            "height": 5,
+            "state_root": "fb6e4513a39e84a253cae325e30f51710828deb067607e8824a82c76619b980016fc9b5c54740b1145778e6ce49d381f:7e656c413808cd52830175729a93188e5bcd7d4d6d862e382ed09e798c29f40ead495f49788ce42b55a8595b9ab73aa3",
+            "tip": "3e5fa9f49fe3ebca4e9bc6fde30f4c334d46434a66b75c272a24ec21447d5e2feccb31a7fcb61dba4ab53fdfdde819be:db30154b9e7ead059fe35aa7bb601ae9a5ae6e596801b19205bd93820d5bf901b090b3644246c03b674262d1583c3243"
+          },
+          "job_status": "settled"
+        }
+      }
+    },
+    "live": {
+      "active_workload_overlap_ms": 9535,
+      "administrative_domains": 1,
+      "consensus_domains": 2,
+      "cross_chain_intake": {
+        "north_to_south": {
+          "accepted": false,
+          "reason": "transaction belongs to another chain"
+        },
+        "south_to_north": {
+          "accepted": false,
+          "reason": "transaction belongs to another chain"
+        }
+      },
+      "host_count": 1,
+      "peer_processes": 8,
+      "results": {
+        "north": {
+          "completion_ms": 9536,
+          "first_offer_ms": 0,
+          "head": {
+            "chain_id": "9f505ee668fe3b161bcf14ddd94276f082a56120668aa9f5a4354d5a614ae96e8dac15ebd1ebd3c3c6a8e71e5f241acd:043c86cd71f9b2230955fd9f2cecec01ed6ec8c6e48e5404add12eb4c36958ac602e335f8d05ff891b984104058b6673",
+            "height": 5,
+            "state_root": "bdabe6786f02ee87801098b6804eb2365dd3c5b9a08242d782ad3fb0242649ca049e2e07d45ff83af6f1c5dfdeec8a7e:acc8185cace6c411ebed90dc1de831609d59b3514980d1bf40b4325c86a6b9d24c241cd918d24d027e7a5d504f9fe62a",
+            "tip": "6b364dd04658f6e773741bc116b1344fa693700bf88390ec96252297aac5630f54fb85528f6c614e6ea50636ad231915:d337edc0e2f5a47c9268028580419d700e7f09b17e0c499851107463775e2ddf3392ff982ea107d3b32d2631c050672d"
+          },
+          "initial_supply": 260000,
+          "trace": [
+            {
+              "accounts": 259985,
+              "escrow": 15,
+              "height": 1,
+              "job_status": "open",
+              "offer_to_observed_ms": 1852,
+              "phase": "job_commission"
+            },
+            {
+              "accounts": 259985,
+              "escrow": 15,
+              "height": 2,
+              "job_status": "submitted",
+              "offer_to_observed_ms": 1811,
+              "phase": "job_submit"
+            },
+            {
+              "accounts": 259985,
+              "escrow": 15,
+              "height": 3,
+              "job_status": "approved",
+              "offer_to_observed_ms": 1992,
+              "phase": "job_review"
+            },
+            {
+              "accounts": 259985,
+              "escrow": 15,
+              "height": 4,
+              "job_status": "accepted",
+              "offer_to_observed_ms": 1841,
+              "phase": "job_accept"
+            },
+            {
+              "accounts": 260000,
+              "escrow": 0,
+              "height": 5,
+              "job_status": "settled",
+              "offer_to_observed_ms": 1768,
+              "phase": "job_settle"
+            }
+          ]
+        },
+        "south": {
+          "completion_ms": 9553,
+          "first_offer_ms": 1,
+          "head": {
+            "chain_id": "ab08039d8934b64a1015a405bcbf24e5dcc03132955ce91d4fc3925f6fd53bd00ca0a4575029196e3e325e71c1461c83:fdfd439743c81d4c36c5a866069dc4710e682bec12f1deba082dfd014b071a5930e1cfc3e5bd7eb764316fd2ae5e36aa",
+            "height": 5,
+            "state_root": "fb6e4513a39e84a253cae325e30f51710828deb067607e8824a82c76619b980016fc9b5c54740b1145778e6ce49d381f:7e656c413808cd52830175729a93188e5bcd7d4d6d862e382ed09e798c29f40ead495f49788ce42b55a8595b9ab73aa3",
+            "tip": "3e5fa9f49fe3ebca4e9bc6fde30f4c334d46434a66b75c272a24ec21447d5e2feccb31a7fcb61dba4ab53fdfdde819be:db30154b9e7ead059fe35aa7bb601ae9a5ae6e596801b19205bd93820d5bf901b090b3644246c03b674262d1583c3243"
+          },
+          "initial_supply": 260000,
+          "trace": [
+            {
+              "accounts": 259985,
+              "escrow": 15,
+              "height": 1,
+              "job_status": "open",
+              "offer_to_observed_ms": 1884,
+              "phase": "job_commission"
+            },
+            {
+              "accounts": 259985,
+              "escrow": 15,
+              "height": 2,
+              "job_status": "submitted",
+              "offer_to_observed_ms": 1750,
+              "phase": "job_submit"
+            },
+            {
+              "accounts": 259985,
+              "escrow": 15,
+              "height": 3,
+              "job_status": "approved",
+              "offer_to_observed_ms": 1970,
+              "phase": "job_review"
+            },
+            {
+              "accounts": 259985,
+              "escrow": 15,
+              "height": 4,
+              "job_status": "accepted",
+              "offer_to_observed_ms": 1872,
+              "phase": "job_accept"
+            },
+            {
+              "accounts": 260000,
+              "escrow": 0,
+              "height": 5,
+              "job_status": "settled",
+              "offer_to_observed_ms": 1785,
+              "phase": "job_settle"
+            }
+          ]
+        }
+      },
+      "source": "d8381985a64f9bf5c003380204b41d750510e0ec",
+      "tree": "7ce69efb35a2bb454be782dc0649133384c479bd"
+    }
+  },
+  "conditional": {
+    "campaign": {
+      "below_quorum_duration_ms": 6110,
+      "below_quorum_peers": 16,
+      "blocks": [
+        {
+          "balances": {
+            "alice": 1000,
+            "bob": 0
+          },
+          "epoch": 1,
+          "height": 1,
+          "intent": "add_validator",
+          "observed_peers": 25,
+          "offer_to_all_observed_ms": 31288,
+          "quorum": 17,
+          "round": 0,
+          "seal_bytes": 1644771,
+          "seats_after": 25,
+          "seats_before": 24,
+          "tip": "85befa3978a731e30928ed0adf7d0a2c75877b3c22c666f769e65fe8bf7814212f1ccc11b0b888f0edd138eafdb465df:212adcfd38feb860c5944baee27ac2131ed12b6568b33d6dba6a09a8cac9c2d9486dc878e599b77583b3ac069784eea6"
+        },
+        {
+          "balances": {
+            "alice": 998,
+            "bob": 2
+          },
+          "epoch": 1,
+          "height": 2,
+          "intent": "transfer",
+          "observed_peers": 17,
+          "offer_to_all_observed_ms": 74061,
+          "quorum": 17,
+          "round": 1,
+          "seal_bytes": 1939463,
+          "seats_after": 25,
+          "seats_before": 25,
+          "tip": "026aacc7ccbac8af36861c444a76ad07a5dbd364d8256b5f0233fe0ebd60b6d2a23c2594c9c51dff102f398db471f5a0:a46a4377ecd17a6ab544a5447556352d7b723f782c442dcf9f30c5cf754d3c03b828b51d0be56d485c3705b619498514"
+        },
+        {
+          "balances": {
+            "alice": 995,
+            "bob": 5
+          },
+          "epoch": 1,
+          "height": 3,
+          "intent": "transfer",
+          "observed_peers": 17,
+          "offer_to_all_observed_ms": 45033,
+          "quorum": 17,
+          "round": 0,
+          "seal_bytes": 1475277,
+          "seats_after": 25,
+          "seats_before": 25,
+          "tip": "123313d7fa841c06685bf209d0a4d2129cd1507c2a5878c38f7e2c1c8517a9509ebd71628edd0878dbca1d0d270e3610:2b0664294b5b12ac483e9059c1a9e9fb8ac55b66faf206c878691190bca3d46436339b267d31d9fbd9e93575573d3d97"
+        },
+        {
+          "balances": {
+            "alice": 995,
+            "bob": 5
+          },
+          "epoch": 2,
+          "height": 4,
+          "intent": "retire_validator",
+          "observed_peers": 25,
+          "offer_to_all_observed_ms": 27488,
+          "quorum": 17,
+          "round": 0,
+          "seal_bytes": 1584743,
+          "seats_after": 24,
+          "seats_before": 25,
+          "tip": "78b0fd75e0bb6c4ddb3d62a74ea6b0e6c6202d7a13daf24fe10e4d44e2399490633faee06419875f892a9c5c96aa2f30:f43d86aa50683ecbce09306eb723fc647741fe73f37dc2bbaa7bda042f953c8c1f7a2442d58b59953f58e73d8bb05965"
+        },
+        {
+          "balances": {
+            "alice": 990,
+            "bob": 10
+          },
+          "epoch": 2,
+          "height": 5,
+          "intent": "transfer",
+          "observed_peers": 24,
+          "offer_to_all_observed_ms": 24730,
+          "quorum": 17,
+          "round": 0,
+          "seal_bytes": 1475277,
+          "seats_after": 24,
+          "seats_before": 24,
+          "tip": "2e6e98a637995c7b160bcb4ad0a7f91dbc35a3d921a74366effa5b518a79c57e51b10c2f725651b56e8f82ff1deb4e6c:5bcd71ef0b1c565e4eda7ee37b890a7c31dc7d9e26a59f91efc82419cd9c075c42f17b6241c8e6b44114bbdb691461f3"
+        }
+      ],
+      "checkpoint": {
+        "chain_id": "844f4fffd9b2212c27c5e1ac18f75ca2a75517759f230cb5f8e9966814d8370575609b32d9e23db1cf56caa4e5e59727:efd6a9bc396700eca9378750d68ac89ae1f76ddf07667ee198d041642a07dbc1b6adb974d75a22316b5fc7bbaecd0e3f",
+        "height": 5,
+        "state_root": "440e94f27843efd614416f00b152b5d6409824e5c9d7e3a67a8489562ebec49c086a081dafdeeecacd2f7c7679069639:5e48fc29dd1ab631413c077d7009d7552780ec624f69dce778ffd6388cb072076818b8abb386d5e04e3e7bdd3f595005",
+        "tip": "2e6e98a637995c7b160bcb4ad0a7f91dbc35a3d921a74366effa5b518a79c57e51b10c2f725651b56e8f82ff1deb4e6c:5bcd71ef0b1c565e4eda7ee37b890a7c31dc7d9e26a59f91efc82419cd9c075c42f17b6241c8e6b44114bbdb691461f3"
+      },
+      "initial_seats": 24,
+      "max_active_seats": 25,
+      "processes": 25,
+      "scope": "isolated loopback mTLS; one administered host; disposable TEST keys",
+      "source": "d8381985a64f9bf5c003380204b41d750510e0ec",
+      "tree": "7ce69efb35a2bb454be782dc0649133384c479bd",
+      "wall_ms": 270411
+    },
+    "keyless": {
+      "balances": {
+        "alice": 990,
+        "bob": 10
+      },
+      "checkpoint": {
+        "chain_id": "844f4fffd9b2212c27c5e1ac18f75ca2a75517759f230cb5f8e9966814d8370575609b32d9e23db1cf56caa4e5e59727:efd6a9bc396700eca9378750d68ac89ae1f76ddf07667ee198d041642a07dbc1b6adb974d75a22316b5fc7bbaecd0e3f",
+        "height": 5,
+        "state_root": "440e94f27843efd614416f00b152b5d6409824e5c9d7e3a67a8489562ebec49c086a081dafdeeecacd2f7c7679069639:5e48fc29dd1ab631413c077d7009d7552780ec624f69dce778ffd6388cb072076818b8abb386d5e04e3e7bdd3f595005",
+        "tip": "2e6e98a637995c7b160bcb4ad0a7f91dbc35a3d921a74366effa5b518a79c57e51b10c2f725651b56e8f82ff1deb4e6c:5bcd71ef0b1c565e4eda7ee37b890a7c31dc7d9e26a59f91efc82419cd9c075c42f17b6241c8e6b44114bbdb691461f3"
+      },
+      "keyless": true,
+      "seats": 24
+    },
+    "transport": {
+      "child_cpu_ms": 1212918,
+      "loopback_interface_tx_delta": null,
+      "mode": "conditional",
+      "round_sync": {
+        "body_bytes": 6518575290,
+        "full_responses": 10059,
+        "requests": 93413,
+        "reused_body_bytes": 359025127,
+        "reused_responses": 6623,
+        "unusable_responses": 76731
+      },
+      "scope": "Round response-body bytes and whole loopback interface delta, including other loopback traffic"
+    }
+  },
+  "control": {
+    "campaign": {
+      "below_quorum_duration_ms": 6087,
+      "below_quorum_peers": 16,
+      "blocks": [
+        {
+          "balances": {
+            "alice": 1000,
+            "bob": 0
+          },
+          "epoch": 1,
+          "height": 1,
+          "intent": "add_validator",
+          "observed_peers": 25,
+          "offer_to_all_observed_ms": 25658,
+          "quorum": 17,
+          "round": 0,
+          "seal_bytes": 1644771,
+          "seats_after": 25,
+          "seats_before": 24,
+          "tip": "60fca481a44a4f6308db260f55bff7b487b8f3f28f63f451b5d76809abbfa3ca7a7161e895bf2e8d62bd6d384560a996:5d2dd5fb1bec8c90f15d3411198c3b80c4e931e2d859115aacf707a03c0e1a6461525146423ca7c76ee6eef8f07ef15e"
+        },
+        {
+          "balances": {
+            "alice": 998,
+            "bob": 2
+          },
+          "epoch": 1,
+          "height": 2,
+          "intent": "transfer",
+          "observed_peers": 17,
+          "offer_to_all_observed_ms": 75882,
+          "quorum": 17,
+          "round": 1,
+          "seal_bytes": 1939463,
+          "seats_after": 25,
+          "seats_before": 25,
+          "tip": "eb6d05e509b4ba40dea7b09d3143f807789c1d92e224d68d95826183a52d2db554902ec875f81917295c7257d5cf19cf:2b92dbb10aeb370ef106d10463549a67cf56a19330ff3a25358abcb0bb14c53b4cd3258628ec3c779ce6ed0af7bc6903"
+        },
+        {
+          "balances": {
+            "alice": 995,
+            "bob": 5
+          },
+          "epoch": 1,
+          "height": 3,
+          "intent": "transfer",
+          "observed_peers": 17,
+          "offer_to_all_observed_ms": 49815,
+          "quorum": 17,
+          "round": 0,
+          "seal_bytes": 1475277,
+          "seats_after": 25,
+          "seats_before": 25,
+          "tip": "f000e8097c5da9f42ca974d2b2726d38221c9709ab4ea0a2a167b7006382371761801f59bdd0d899bf3df75cfb752067:e37e74e74b5acd20aa638bbd1e3c85680fe6f6b02fcc87ef82a0716c91f4380555c81104771445f5377fadd9ff4167d0"
+        },
+        {
+          "balances": {
+            "alice": 995,
+            "bob": 5
+          },
+          "epoch": 2,
+          "height": 4,
+          "intent": "retire_validator",
+          "observed_peers": 25,
+          "offer_to_all_observed_ms": 24486,
+          "quorum": 17,
+          "round": 0,
+          "seal_bytes": 1584743,
+          "seats_after": 24,
+          "seats_before": 25,
+          "tip": "c9ff4ce4b337537c567d91e482319ef33504f5399bc61027598c1cab3978216f1312e8e70e9d8d05b6c49209cdea9562:f7dc25014946a59a86689b8f191f093a63ad49eccd4b18ef041f8edd098c574ede98a8e296bad50c9873b0f60c82d20c"
+        },
+        {
+          "balances": {
+            "alice": 990,
+            "bob": 10
+          },
+          "epoch": 2,
+          "height": 5,
+          "intent": "transfer",
+          "observed_peers": 24,
+          "offer_to_all_observed_ms": 22041,
+          "quorum": 17,
+          "round": 0,
+          "seal_bytes": 1475277,
+          "seats_after": 24,
+          "seats_before": 24,
+          "tip": "7276c77ad1cd5766ab1e8a6e4d3cff3c45ce480d5b3a93d641c23793af52f6a1a1fee55d14795fa0e6ec7e034e33eeab:f7a7f1085fd306cf343d3323c33ddb884030d67737deefc1a0ff2f166cd06fa9ebd4f5c9419b621b5560a3b53d66576a"
+        }
+      ],
+      "checkpoint": {
+        "chain_id": "8883ba0c1321fa8f60c52451a452382b547fa7675f9f1ae1b87cc484809bfa20a620e2bd547384d42cd5131eb201ae47:0689c9dec261d375baee8cf0a95c686bcbf87308d82c489d9fd42672702e06c95e6d345b43c27f5f3f1a54544701a3fe",
+        "height": 5,
+        "state_root": "b22837d969dac4710a135011c74e3ab864588cf61d83d81b85e694e6feee3a1783ff64edf2bdd3af49db2af55f894aca:39414f18f1758e6adbcc850769f7037ee6db3799bb41092e5f46360b0863e1f5bc8f00147857b20537668b9b71acc92b",
+        "tip": "7276c77ad1cd5766ab1e8a6e4d3cff3c45ce480d5b3a93d641c23793af52f6a1a1fee55d14795fa0e6ec7e034e33eeab:f7a7f1085fd306cf343d3323c33ddb884030d67737deefc1a0ff2f166cd06fa9ebd4f5c9419b621b5560a3b53d66576a"
+      },
+      "initial_seats": 24,
+      "max_active_seats": 25,
+      "processes": 25,
+      "scope": "isolated loopback mTLS; one administered host; disposable TEST keys",
+      "source": "d8381985a64f9bf5c003380204b41d750510e0ec",
+      "tree": "7ce69efb35a2bb454be782dc0649133384c479bd",
+      "wall_ms": 271696
+    },
+    "keyless": {
+      "balances": {
+        "alice": 990,
+        "bob": 10
+      },
+      "checkpoint": {
+        "chain_id": "8883ba0c1321fa8f60c52451a452382b547fa7675f9f1ae1b87cc484809bfa20a620e2bd547384d42cd5131eb201ae47:0689c9dec261d375baee8cf0a95c686bcbf87308d82c489d9fd42672702e06c95e6d345b43c27f5f3f1a54544701a3fe",
+        "height": 5,
+        "state_root": "b22837d969dac4710a135011c74e3ab864588cf61d83d81b85e694e6feee3a1783ff64edf2bdd3af49db2af55f894aca:39414f18f1758e6adbcc850769f7037ee6db3799bb41092e5f46360b0863e1f5bc8f00147857b20537668b9b71acc92b",
+        "tip": "7276c77ad1cd5766ab1e8a6e4d3cff3c45ce480d5b3a93d641c23793af52f6a1a1fee55d14795fa0e6ec7e034e33eeab:f7a7f1085fd306cf343d3323c33ddb884030d67737deefc1a0ff2f166cd06fa9ebd4f5c9419b621b5560a3b53d66576a"
+      },
+      "keyless": true,
+      "seats": 24
+    },
+    "transport": {
+      "child_cpu_ms": 1159835,
+      "loopback_interface_tx_delta": null,
+      "mode": "full",
+      "round_sync": {
+        "body_bytes": 7085891305,
+        "full_responses": 16864,
+        "requests": 94186,
+        "reused_body_bytes": 0,
+        "reused_responses": 0,
+        "unusable_responses": 77322
+      },
+      "scope": "Round response-body bytes and whole loopback interface delta, including other loopback traffic"
+    }
+  },
+  "existing_escrow_model": {
+    "scope": "Existing escrow reference readback",
+    "sha256": "916ee298955e8ae36329f25de03458bf96ed416c426cfd70be34d558fe1406e3"
+  },
+  "existing_escrow_replay": {
+    "scope": "Existing escrow reference readback",
+    "sha256": "8fb382c6cc64597feda7e6645558fc1b9b1d025b743c7dd254c604f2f468add7"
+  },
+  "founding_integration": "Draft on a research branch",
+  "receipt_gated_relay": {
+    "keyless": {
+      "aggregate_accounts": 520000,
+      "aggregate_escrow": 0,
+      "destination": {
+        "accounts": 260000,
+        "escrow": 0,
+        "job_status": "settled"
+      },
+      "heads": {
+        "north": {
+          "chain_id": "ee174055de150d449395982b7fa06cdace4094a3808caf32b6d8774fec70a1463246da71afe738874b9d7cf24e17a3a0:cb5f1294ec928db03c32ef5101aa9516b9e09af6f283b23faddf93db60766fa4e07d4b75e708f29291cb1dae66e7ebf9",
+          "height": 7,
+          "state_root": "67f94aa10a9bbd2b383fa8f6ddde25f367a30fa6d0a7fb8e5cb8b46c58a3fbb3b6032d58d708b1dbc1cfd01b8915c1bf:36e27437a1fe98a3d57b02cad0252b96416d77941ae0df8e078bdf081132a48e139992f6d912a3ec64cb67989b94803b",
+          "tip": "30fc9ee9d9b465ac1bac3285c663b0f890e3cb3ca4178c1a81ca736b2f5d6fae4c4ea1d5fd53a4b716704cf0741453cc:4526b79be9e1ff96ff4f6f7428ad695fbeab53cb6b80eb49c424dbfcc09eef3d0943a7b8548cc775e8f5c1f3755ccafe"
+        },
+        "south": {
+          "chain_id": "a4e3c2c4f50573016eae59b7cde795cf75e0237291339f782fde960a33dddf5167d1409497c2276e3194be2fe78446bf:b25aa2f1a4328b4437b8788d261b6d90ce0a0a08b4d7ae266f89ec7fab66524d1f471a39e9500cf89d741734ab755d7e",
+          "height": 5,
+          "state_root": "66815c5f934db11fef7bc5b755374793f278dc5b3dbab7362cc8aa9df57598e19d0761449a04f74b333958a2d7c8cc9e:5083c46b9c9090e23d1cd9c5a1e88f75474b8010d7331522815bd37aa462888a5be8a8851a617e49a391a5f5a354e2d4",
+          "tip": "2299a6ca57314132dfeb13c538de8c850fe3e4fbae543009a498028f28bc8e353f6172805808ac30d23b01c9e853dabd:9ba3b3ab0fe75f25904eff2589d7a13ee1936c01598ea95185675e02c1b997c579cd6d976eb92bdc8db8d11a5ec4a15e"
+        }
+      },
+      "origin": {
+        "accounts": 260000,
+        "cancelled_status": "refunded",
+        "escrow": 0,
+        "job_status": "settled"
+      },
+      "receipt": {
+        "evidence": "a30d6ec03da5319765f3736c9bbb7519db16f185d0f47915820e34535d49cb35abce14fddb10a6185c995609af693907:ea33a1d2797ad39eadf07359ca6663f4056835a50ac01d4a5c388267d7d3091180dcb7479f83397c83e07cbc444c085b",
+        "head": {
+          "chain_id": "a4e3c2c4f50573016eae59b7cde795cf75e0237291339f782fde960a33dddf5167d1409497c2276e3194be2fe78446bf:b25aa2f1a4328b4437b8788d261b6d90ce0a0a08b4d7ae266f89ec7fab66524d1f471a39e9500cf89d741734ab755d7e",
+          "height": 5,
+          "state_root": "66815c5f934db11fef7bc5b755374793f278dc5b3dbab7362cc8aa9df57598e19d0761449a04f74b333958a2d7c8cc9e:5083c46b9c9090e23d1cd9c5a1e88f75474b8010d7331522815bd37aa462888a5be8a8851a617e49a391a5f5a354e2d4",
+          "tip": "2299a6ca57314132dfeb13c538de8c850fe3e4fbae543009a498028f28bc8e353f6172805808ac30d23b01c9e853dabd:9ba3b3ab0fe75f25904eff2589d7a13ee1936c01598ea95185675e02c1b997c579cd6d976eb92bdc8db8d11a5ec4a15e"
+        },
+        "verdict": "7ce5b8e73a9cd6d19e3b6d8103167d90059860b35154d4c82e50f4954708ba280258a06ed9b5fed067ac0661f44ad814:6f4c94a4b8457ef9c1aaeb3ea604be263e5d59acb60b03204e5e7fff118cbf9beead33638ae0664e4e1224a7042f0ef7"
+      },
+      "requires_operator_review": true
+    },
+    "live": {
+      "administrator_count": 1,
+      "controls": {
+        "duplicate_cancellation": {
+          "accepted": false,
+          "reason": "stale account nonce or policy version"
+        },
+        "duplicate_local_settlement": {
+          "accepted": false,
+          "reason": "stale account nonce or policy version"
+        },
+        "premature_local_settlement": {
+          "accepted": false,
+          "reason": "Job escrow is not eligible for this resolution"
+        },
+        "unexpired_refund": {
+          "accepted": false,
+          "reason": "Job escrow is not eligible for this resolution"
+        },
+        "unsettled_remote_job": "destination Job has no certified settlement",
+        "wrong_destination": "wrong destination chain"
+      },
+      "delivery_restart": {
+        "head_after_tip": "77c866c95bf1960dc7221a7c8c88948eb27a983cf4ba7a39dd5b65992f6531ad1a3751937f4f9d71ff888e89c9ae0c6d:0cd500d0de9bfbecf0f292791df60a08b7f69dd5696ce3511c0906352a8212ae11f916dbf1cf2217a571663ed57171f6",
+        "head_before": {
+          "chain_id": "ee174055de150d449395982b7fa06cdace4094a3808caf32b6d8774fec70a1463246da71afe738874b9d7cf24e17a3a0:cb5f1294ec928db03c32ef5101aa9516b9e09af6f283b23faddf93db60766fa4e07d4b75e708f29291cb1dae66e7ebf9",
+          "height": 1,
+          "state_root": "5e30d7f4d06eb1d6b230198e18091734c15fbe8e53ad79e0fa4dd9beaf6579cb473763da17c08a04f529bee6aa65fe83:7c0410798e6e827423a81c7cbde13ffe178209c07250ee0dc687cd30eb740a8eee3b3ba76c9bf7cf63238c98ebdb3e52",
+          "tip": "77c866c95bf1960dc7221a7c8c88948eb27a983cf4ba7a39dd5b65992f6531ad1a3751937f4f9d71ff888e89c9ae0c6d:0cd500d0de9bfbecf0f292791df60a08b7f69dd5696ce3511c0906352a8212ae11f916dbf1cf2217a571663ed57171f6"
+        },
+        "process_changed": true
+      },
+      "heads": {
+        "north": {
+          "chain_id": "ee174055de150d449395982b7fa06cdace4094a3808caf32b6d8774fec70a1463246da71afe738874b9d7cf24e17a3a0:cb5f1294ec928db03c32ef5101aa9516b9e09af6f283b23faddf93db60766fa4e07d4b75e708f29291cb1dae66e7ebf9",
+          "height": 7,
+          "state_root": "67f94aa10a9bbd2b383fa8f6ddde25f367a30fa6d0a7fb8e5cb8b46c58a3fbb3b6032d58d708b1dbc1cfd01b8915c1bf:36e27437a1fe98a3d57b02cad0252b96416d77941ae0df8e078bdf081132a48e139992f6d912a3ec64cb67989b94803b",
+          "tip": "30fc9ee9d9b465ac1bac3285c663b0f890e3cb3ca4178c1a81ca736b2f5d6fae4c4ea1d5fd53a4b716704cf0741453cc:4526b79be9e1ff96ff4f6f7428ad695fbeab53cb6b80eb49c424dbfcc09eef3d0943a7b8548cc775e8f5c1f3755ccafe"
+        },
+        "south": {
+          "chain_id": "a4e3c2c4f50573016eae59b7cde795cf75e0237291339f782fde960a33dddf5167d1409497c2276e3194be2fe78446bf:b25aa2f1a4328b4437b8788d261b6d90ce0a0a08b4d7ae266f89ec7fab66524d1f471a39e9500cf89d741734ab755d7e",
+          "height": 5,
+          "state_root": "66815c5f934db11fef7bc5b755374793f278dc5b3dbab7362cc8aa9df57598e19d0761449a04f74b333958a2d7c8cc9e:5083c46b9c9090e23d1cd9c5a1e88f75474b8010d7331522815bd37aa462888a5be8a8851a617e49a391a5f5a354e2d4",
+          "tip": "2299a6ca57314132dfeb13c538de8c850fe3e4fbae543009a498028f28bc8e353f6172805808ac30d23b01c9e853dabd:9ba3b3ab0fe75f25904eff2589d7a13ee1936c01598ea95185675e02c1b997c579cd6d976eb92bdc8db8d11a5ec4a15e"
+        }
+      },
+      "hosts": 1,
+      "peer_processes": 8,
+      "receipt": {
+        "evidence": "a30d6ec03da5319765f3736c9bbb7519db16f185d0f47915820e34535d49cb35abce14fddb10a6185c995609af693907:ea33a1d2797ad39eadf07359ca6663f4056835a50ac01d4a5c388267d7d3091180dcb7479f83397c83e07cbc444c085b",
+        "head": {
+          "chain_id": "a4e3c2c4f50573016eae59b7cde795cf75e0237291339f782fde960a33dddf5167d1409497c2276e3194be2fe78446bf:b25aa2f1a4328b4437b8788d261b6d90ce0a0a08b4d7ae266f89ec7fab66524d1f471a39e9500cf89d741734ab755d7e",
+          "height": 5,
+          "state_root": "66815c5f934db11fef7bc5b755374793f278dc5b3dbab7362cc8aa9df57598e19d0761449a04f74b333958a2d7c8cc9e:5083c46b9c9090e23d1cd9c5a1e88f75474b8010d7331522815bd37aa462888a5be8a8851a617e49a391a5f5a354e2d4",
+          "tip": "2299a6ca57314132dfeb13c538de8c850fe3e4fbae543009a498028f28bc8e353f6172805808ac30d23b01c9e853dabd:9ba3b3ab0fe75f25904eff2589d7a13ee1936c01598ea95185675e02c1b997c579cd6d976eb92bdc8db8d11a5ec4a15e"
+        },
+        "verdict": "7ce5b8e73a9cd6d19e3b6d8103167d90059860b35154d4c82e50f4954708ba280258a06ed9b5fed067ac0661f44ad814:6f4c94a4b8457ef9c1aaeb3ea604be263e5d59acb60b03204e5e7fff118cbf9beead33638ae0664e4e1224a7042f0ef7"
+      },
+      "source": "b20177151b11c8ed213af6e3e6e061da97d489d0",
+      "terms": {
+        "destination": "a4e3c2c4f50573016eae59b7cde795cf75e0237291339f782fde960a33dddf5167d1409497c2276e3194be2fe78446bf:b25aa2f1a4328b4437b8788d261b6d90ce0a0a08b4d7ae266f89ec7fab66524d1f471a39e9500cf89d741734ab755d7e",
+        "destination_amount": 15,
+        "destination_job": "verification-0",
+        "destination_spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+        "origin": "ee174055de150d449395982b7fa06cdace4094a3808caf32b6d8774fec70a1463246da71afe738874b9d7cf24e17a3a0:cb5f1294ec928db03c32ef5101aa9516b9e09af6f283b23faddf93db60766fa4e07d4b75e708f29291cb1dae66e7ebf9",
+        "origin_job": "verification-0",
+        "schema": "sovereign.test-certified-job-relay.v1"
+      },
+      "trace": [
+        {
+          "accounts": 259985,
+          "at_ms": 1903,
+          "cancelled_status": null,
+          "domain": "north",
+          "escrow": 15,
+          "height": 1,
+          "job_status": "open",
+          "phase": "job_commission"
+        },
+        {
+          "accounts": 259985,
+          "at_ms": 3888,
+          "cancelled_status": null,
+          "domain": "south",
+          "escrow": 15,
+          "height": 1,
+          "job_status": "open",
+          "phase": "job_commission"
+        },
+        {
+          "accounts": 259985,
+          "at_ms": 6373,
+          "cancelled_status": null,
+          "domain": "south",
+          "escrow": 15,
+          "height": 2,
+          "job_status": "submitted",
+          "phase": "job_submit"
+        },
+        {
+          "accounts": 259985,
+          "at_ms": 8239,
+          "cancelled_status": null,
+          "domain": "south",
+          "escrow": 15,
+          "height": 3,
+          "job_status": "approved",
+          "phase": "job_review"
+        },
+        {
+          "accounts": 259985,
+          "at_ms": 10129,
+          "cancelled_status": null,
+          "domain": "south",
+          "escrow": 15,
+          "height": 4,
+          "job_status": "accepted",
+          "phase": "job_accept"
+        },
+        {
+          "accounts": 260000,
+          "at_ms": 11826,
+          "cancelled_status": null,
+          "domain": "south",
+          "escrow": 0,
+          "height": 5,
+          "job_status": "settled",
+          "phase": "job_settle"
+        },
+        {
+          "accounts": 259985,
+          "at_ms": 17035,
+          "cancelled_status": null,
+          "domain": "north",
+          "escrow": 15,
+          "height": 2,
+          "job_status": "submitted",
+          "phase": "job_submit"
+        },
+        {
+          "accounts": 259985,
+          "at_ms": 18859,
+          "cancelled_status": null,
+          "domain": "north",
+          "escrow": 15,
+          "height": 3,
+          "job_status": "approved",
+          "phase": "job_review"
+        },
+        {
+          "accounts": 259985,
+          "at_ms": 20834,
+          "cancelled_status": null,
+          "domain": "north",
+          "escrow": 15,
+          "height": 4,
+          "job_status": "accepted",
+          "phase": "job_accept"
+        },
+        {
+          "accounts": 260000,
+          "at_ms": 22718,
+          "cancelled_status": null,
+          "domain": "north",
+          "escrow": 0,
+          "height": 5,
+          "job_status": "settled",
+          "phase": "job_settle"
+        },
+        {
+          "accounts": 259985,
+          "at_ms": 24704,
+          "cancelled_status": "open",
+          "domain": "north",
+          "escrow": 15,
+          "height": 6,
+          "job_status": "settled",
+          "phase": "job_commission"
+        },
+        {
+          "accounts": 260000,
+          "at_ms": 26704,
+          "cancelled_status": "refunded",
+          "domain": "north",
+          "escrow": 0,
+          "height": 7,
+          "job_status": "settled",
+          "phase": "job_cancel"
+        }
+      ],
+      "tree": "68cf3edbe8bf029a9685bc2ce96013b2d2c71e76"
+    }
+  },
+  "relay_source": "b20177151b11c8ed213af6e3e6e061da97d489d0",
+  "round_sync_body_reduction_percent": 8.0063,
+  "schema": "sovereign.consensus.absolute-test-evidence.v1",
+  "transport_source": "d8381985a64f9bf5c003380204b41d750510e0ec",
+  "trust_inputs_sha256": {
+    "domains-retained-heads.json": "f6cfed9b575f293613fcf387b9ae951ff9b2b2821f37b8f2383c96459f118533",
+    "pull-conditional/checkpoint.json": "2fc986f7235ebc9d3ffe2ee4e9d5faece64085d567ccdb870f125adb32a3c5a5",
+    "pull-full/checkpoint.json": "3186fc53346d6f473c8a943b22ddb9da73c76fbcb345dfc7c50f199cd1ffb166",
+    "relay-retained-heads.json": "b380cfd41e8ca03e43913d5c164b24b2ddaf3ac19cad78a88e3d04d69cb33f89"
+  },
+  "verification_scope": "Separate keyless processes on the same administered host"
+}
