@@ -52,7 +52,10 @@ WIDE_READER_FILES = (
 )
 EXTENDED_READER_PROFILES = {
     "b2cff3c99cd535af8fe8381fe4a37447a49a34635504477573bd7399bf4fb550": (
-        {"cf33b3bd8d363002ae8cceba284429ad43a801bd7a5fe23a9024cee45b69f0a4"},  # Permanent Founder Authority
+        {
+            "cf33b3bd8d363002ae8cceba284429ad43a801bd7a5fe23a9024cee45b69f0a4",  # Permanent Founder Authority
+            "c19fc2435d56031b968bed497f50df8d25a0821691df9e2687a837c0aec6990b",  # Constitutional transaction enrollment and prior certification
+        },
         WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
                              "qualification/sustained_peer.py", "qualification/live_admission.py",
                              "cryptogenesis/founder_authority.py", "cryptogenesis/sov_constitution.py",

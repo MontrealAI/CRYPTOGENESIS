@@ -205,13 +205,16 @@ FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES = (
 # Browser releases also bind the public submission path used by this reader.
 BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
 BROWSER_WALLET_REPLAY_CLOSURES = {
-    FOUNDER_AUTHORITY_WALLET_PROFILE: "f577f972e9ce4ca5556e60b02517b486c7ae5de53d65c4cbbbc89677d081ab6f",
+    FOUNDER_AUTHORITY_WALLET_PROFILE: {
+        "f577f972e9ce4ca5556e60b02517b486c7ae5de53d65c4cbbbc89677d081ab6f",
+        "0b503b6bd21e201936d1030eb9fd88d4a109fa6ed2ebd700c8684dc3d526455c",
+    },
     "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78":
-        "9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90",
+        {"9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90"},
     "17f98e107805bcbc4ecd6a4264dfd3f98b6b882aee3e0e8773e273d05fa2a377":
-        "96660c93a437e2042edd6cb3c29b6269be2d2d8f9af2b43ef4bfc2973237e78e",  # With TEST validator expansion
+        {"96660c93a437e2042edd6cb3c29b6269be2d2d8f9af2b43ef4bfc2973237e78e"},  # With TEST validator expansion
     "de0b626fab10e1b9d7b0b5d9f04342d5e6cb6c2cee004a0fb770f6f74386f1f5":
-        "c4d2d4bf22ca58b25b71511e95ae72fc9be04070273ed3e70d145f4bd178bf82",  # Certified founding boundary
+        {"c4d2d4bf22ca58b25b71511e95ae72fc9be04070273ed3e70d145f4bd178bf82"},  # Certified founding boundary
 }
 COMPENSATION_REPLAY_PROFILES = {
     COMPENSATION_WALLET_PROFILE: COMPENSATION_REPLAY_CLOSURE,
@@ -388,12 +391,12 @@ def verify_source_files(source, recorded, installed_root):
                       else "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                 installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
             approved = sha256(canonical(installed)).hexdigest() in expected_closures
-            browser_closure = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
-            if not approved and browser_closure is not None:
+            browser_closures = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
+            if not approved and browser_closures is not None:
                 submission_source = installed_root / BROWSER_SUBMISSION_SOURCE
                 check(submission_source.is_file(), "installed browser submission source is missing")
                 installed[BROWSER_SUBMISSION_SOURCE] = sha256(submission_source.read_bytes()).hexdigest()
-                approved = sha256(canonical(installed)).hexdigest() == browser_closure
+                approved = sha256(canonical(installed)).hexdigest() in browser_closures
             check(approved,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
             return

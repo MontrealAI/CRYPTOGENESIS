@@ -110,6 +110,25 @@ class FounderAuthorityTests(unittest.TestCase):
             public_reader.commit(seal)
         self.assertEqual(public_reader.state_commitment(), self.chain.state_commitment())
 
+    def test_founder_authorization_must_be_certified_in_a_prior_block(self):
+        action = self.payment()
+        approval = self.control({"decision": "authorize", "action": action, "evidence": self.evidence,
+                                 "through_height": action["valid_until"]})
+        payment = self.spending_envelope(action)
+        with self.assertRaisesRegex(ledger.LedgerError, "effective certified founder approval"):
+            self.chain.prepare_block([approval, payment])
+        self.assertEqual(self.chain.state[founder_authority.FIELD]["nonce"], 0)
+        self.certify(approval)
+        self.certify(payment)
+
+    def test_new_governance_kind_requires_explicit_constitutional_enrollment(self):
+        action = self.chain.transaction("advance_profile", "governance", {"stage": "unqualified"})
+        approval = self.control({"decision": "authorize", "action": action, "evidence": self.evidence,
+                                 "through_height": action["valid_until"]})
+        self.assert_refused(approval, "supported discretionary action")
+        envelope = ledger.envelope(action, approvals=self.approvals(ledger.tx_message(action)))
+        self.assert_refused(envelope, "no enrolled constitutional authorization path")
+
     def test_live_admission_and_durable_queue_enforce_the_current_control(self):
         action = self.payment()
         item = self.spending_envelope(action)
@@ -201,7 +220,8 @@ class FounderAuthorityTests(unittest.TestCase):
 
     def test_founder_permit_expires_and_preflight_checks_current_successor_scope(self):
         action = self.payment()
-        self.decide("authorize", action, through_height=1)
+        self.decide("authorize", action, through_height=2)
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=1), committee=False))
         self.assert_refused(self.spending_envelope(action), "effective certified founder approval")
         successor = {"kind": founder_authority.SUCCESSOR, "predecessor": self.evidence, "release": "a" * 40,
                      "topology_sha256": "b" * 64, "release_manifest_sha256": "c" * 64}
@@ -209,6 +229,10 @@ class FounderAuthorityTests(unittest.TestCase):
         with self.assertRaisesRegex(ledger.LedgerError, "effective certified founder approval"):
             founder_authority.verify_operational_successor(self.chain.state, statement)
         self.decide("authorize", successor, through_height=10)
+        statement["checkpoint"]["height"] = self.chain.height
+        with self.assertRaisesRegex(ledger.LedgerError, "effective certified founder approval"):
+            founder_authority.verify_operational_successor(self.chain.state, statement)
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=1), committee=False))
         statement["checkpoint"]["height"] = self.chain.height
         founder_authority.verify_operational_successor(self.chain.state, statement)
         self.decide("veto", successor)

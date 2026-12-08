@@ -13,6 +13,12 @@ KIND = "founder_decision"
 SUCCESSOR = "operational_successor"
 CUSTODY = frozenset({"rotate", "recover", "set_recovery", "clear_recovery"})
 SPENDING = frozenset({"transfer", "sponsor_account"})
+# A new ledger governance kind must be explicitly enrolled here before it
+# can receive a Founder permit or execute under this constitution.
+GOVERNED_ACTIONS = frozenset({
+    "retire_family", "rotate_validator", "replace_validator",
+    "rotate_governor", "replace_governor", "set_validator_payee",
+})
 SUCCESSOR_FIELDS = frozenset({"predecessor", "release", "topology_sha256", "release_manifest_sha256"})
 COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -107,7 +113,7 @@ def _action(ledger, genesis, governance, institutional, action):
     kind = _identifier(body["kind"], "reviewed transaction kind")
     actor = _identifier(body["actor"], "reviewed actor")
     _object(body["payload"], label="reviewed payload")
-    if not (kind in governance and actor == "governance"
+    if not (kind in GOVERNED_ACTIONS and kind in governance and actor == "governance"
             or kind in SPENDING | CUSTODY and actor in institutional):
         raise LedgerError("founder review requires a supported discretionary action")
     return _effect(body), digest("founder-exact-native-intent-v1", body)
@@ -191,8 +197,10 @@ def _decide(ledger, genesis, governance, authority, payload, height, *, from_hei
         return
     if authority["suspended"] or effect_id in vetoes:
         raise LedgerError("the founder veto or institutional suspension is active")
-    start = (_integer(from_height, height, label="founder schedule start")
-             if "from_height" in payload else height)
+    # An execution can consume only authority certified in a previous block.
+    first_execution = height + 1
+    start = (_integer(from_height, first_execution, label="founder schedule start")
+             if "from_height" in payload else first_execution)
     expires = _integer(payload["through_height"], start, label="founder authorization expiry")
     action = payload["action"]
     if action.get("kind") != SUCCESSOR and expires > _integer(action["valid_until"], height, label="action expiry"):
@@ -277,6 +285,8 @@ def consume(ledger, state, item, height, *, governed, institutional):
     kind, actor = body["kind"], body["actor"]
     if kind == KIND or not (governed or actor in institutional):
         return False
+    if governed and kind not in GOVERNED_ACTIONS:
+        raise LedgerError("governance action has no enrolled constitutional authorization path")
     if not governed and kind not in SPENDING | CUSTODY:
         raise LedgerError("institutional account action has no founder-controlled execution path")
     effect = _effect(body)
