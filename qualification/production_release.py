@@ -26,7 +26,7 @@ TAG = "sovereign-v1.0.0"
 TITLE = "SOVEREIGN Ω v1.0.0 — THE BIRTH OF A SOVEREIGN ECONOMY"
 ARTIFACT = "sovereign-v1.0.0-public-delivery"
 MANIFEST = "sovereign.production-release-manifest.v1"
-ACCEPTANCE = "sovereign.production-release-acceptance.v1"
+ACCEPTANCE = "sovereign.production-release-acceptance.v2"
 POLICY = "sovereign.production-publication-policy.v1"
 APPROVAL = "sovereign.production-software-publication.v1"
 REQUEST = "sovereign.production-software-publication-request.v1"
@@ -38,7 +38,8 @@ CONTROL = UNSIGNED_CONTROL | {APPROVAL_FILE}
 REVIEW_EVIDENCE = frozenset({"software-integrity", "historical-continuity", "security", "custody", "wallet",
                              "sovereign-access", "consensus", "autonomous-recovery", "disaster-recovery",
                              "succession", "economics", "monetary-constitution", "legal", "genesis-control",
-                             "genesis", "operator-topology"})
+                             "genesis", "operator-topology", "founder-authority", "founder-personal-custody",
+                             "institutional-capital"})
 REQUIRED_PRODUCTS = frozenset({"source", "validator", "wallet", "verifier"})
 PRODUCTS = REQUIRED_PRODUCTS | {"documentation", "provenance", "sdk"}
 _SHA256 = re.compile(r"[a-f0-9]{64}")
@@ -141,7 +142,9 @@ def _read_controls(directory, identity, expected_runs=None, *, signed):
                      "production manifest differs from the selected source and tree")
     acceptance = _object(codec.loads(control["acceptance-record.json"]),
                          identity.keys() | {"schema", "evidence"}, "production acceptance record")
-    delivery.checked(acceptance["schema"] == ACCEPTANCE and all(acceptance[field] == value for field, value in identity.items()),
+    delivery.checked(acceptance["schema"] == ACCEPTANCE,
+                     "production publication requires the constitutional acceptance record")
+    delivery.checked(all(acceptance[field] == value for field, value in identity.items()),
                      "production acceptance differs from the selected source and tree")
     evidence = _object(acceptance["evidence"], REVIEW_EVIDENCE, "production acceptance evidence")
     for receipt in evidence.values():
