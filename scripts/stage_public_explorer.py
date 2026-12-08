@@ -157,7 +157,7 @@ def founding_navigation(page, home, lang, release):
     secondary = original.replace(other_link, '').replace(genesis_link, '').strip()
     nav = (f'{match.group(1)}<a class="home-genesis" href="genesis/{home}">Genesis</a>'
            f'<a href="{release}" aria-label="{software}">TEST</a>'
-           f'<a href="{other}" hreflang="{other_lang}" lang="{other_lang}" aria-label="{lang_label}">{other_lang.upper()}</a>'
+           f'<a href="{other}" hreflang="{other_lang}" lang="{other_lang}" aria-label="{other_lang.upper()} · {lang_label}">{other_lang.upper()}</a>'
            f'<details class="home-menu"><summary>Menu</summary><div>{secondary}</div></details></nav>')
     return page[:match.start()] + nav + page[match.end():]
 
