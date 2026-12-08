@@ -141,7 +141,7 @@ class Task:
             return replace(state, result=_commitment(payload["result"], "task result"))
         return replace(state, heartbeat_at=issued)
 
-    def verify_archive(self, archive):
+    def verify_archive(self, archive, *, additional_reserved_keys=()):
         """Verify exact certified TEST state without any native signing key."""
         checkpoint = self.config["checkpoint"]
         genesis = _object(read_json(archive / "genesis.json"), label="native genesis")
@@ -153,12 +153,13 @@ class Task:
         parent = StandardNativeLedger(genesis, StandardCrypto())
         if parent.chain_id != checkpoint["chain_id"]:
             raise LedgerError("archive genesis differs from the independently pinned TEST chain")
-        _check_no_role_overlap(parent.state, self.keys)
+        reserved_keys = self.keys.union(additional_reserved_keys)
+        _check_no_role_overlap(parent.state, reserved_keys)
         for height in range(1, checkpoint["height"] + 1):
             directory = seals / f"{height:08d}"
             seal = load(directory, "seal", anchor(parent))["seal"] if directory.is_dir() else flat(height)
             parent = verify_certified(parent, seal)
-            _check_no_role_overlap(parent.state, self.keys)
+            _check_no_role_overlap(parent.state, reserved_keys)
         if parent.tip != checkpoint["tip"] or parent.state_commitment() != checkpoint["state_root"]:
             raise LedgerError("archive does not match the task's exact certified checkpoint")
         receipt = {"schema": "sovereign.operational-test-verification.v1",

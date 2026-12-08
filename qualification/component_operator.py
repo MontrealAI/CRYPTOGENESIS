@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import signal
 from threading import Event, Thread
+from time import time
 import os
 import stat
 
@@ -97,7 +98,7 @@ def bootstrap_topology(paths, expected_sha256, chain_id):
     raise LedgerError("no available topology copy matches the independent chain and SHA-256 pins")
 
 
-def reconstruct(args, initial, topology):
+def reconstruct(args, initial, topology, *, route_head=None):
     credentials = Credentials(args.ca, args.certificate, args.tls_key)
     if certificate_pin(args.certificate) not in topology.observer_pins:
         raise LedgerError("keyless reconstruction requires a separately pinned observer transport leaf")
@@ -111,7 +112,7 @@ def reconstruct(args, initial, topology):
     with TemporaryDirectory(dir=args.output.parent, prefix="native-bootstrap-") as temporary:
         stage = Path(temporary) / "verified"
         stage.mkdir(mode=0o700)
-        result = reconstruct_into(initial, topology, trusted, credentials, stage)
+        result = reconstruct_into(initial, topology, trusted, credentials, stage, route_head=route_head)
         if args.output.exists() or args.output.is_symlink():
             raise LedgerError("reconstruction destination appeared while verifying the checkpoint")
         os.rename(stage, args.output)
@@ -120,7 +121,7 @@ def reconstruct(args, initial, topology):
     return result
 
 
-def reconstruct_into(initial, topology, trusted, credentials, output):
+def reconstruct_into(initial, topology, trusted, credentials, output, *, route_head=None):
     write_json(output / "genesis.json", initial.genesis)
     reader = ComponentPull(PeerClient(credentials), PageCache(output / "downloaded-pages"))
     endpoints = tuple(topology.endpoints.items())
@@ -151,6 +152,8 @@ def reconstruct_into(initial, topology, trusted, credentials, output):
             raise LedgerError("independent reconstruction differs from the trusted checkpoint")
     result = {"checkpoint": trusted, "transport": reader.metrics, "certificate_sources": sources,
               "native_signer": False}
+    if route_head is not None:
+        result["operational_control_head"] = route_head
     write_json(output / "reconstruction.json", result)
     return result
 
@@ -176,11 +179,34 @@ def main():
     operator.add_argument("--libcrypto-sha256", required=True)
     observer.add_argument("--checkpoint", type=Path, required=True)
     observer.add_argument("--output", type=Path, required=True)
+    observer.add_argument("--control-config", type=Path)
+    observer.add_argument("--control-pin")
+    observer.add_argument("--control-journal", type=Path)
+    observer.add_argument("--control-floor")
     args = parser.parse_args()
     initial = test_genesis(read_json(args.genesis), args.chain_id)
     topology = bootstrap_topology(args.topology, args.topology_sha256, args.chain_id)
-    action = operate if args.action == "run" else reconstruct
-    action(args, initial, topology)
+    if args.action == "run":
+        operate(args, initial, topology)
+        return
+    anchors = (args.control_config, args.control_pin, args.control_journal, args.control_floor)
+    if any(anchors):
+        if not all(anchors):
+            parser.error("provide all four control configuration and journal arguments together")
+        from .operational_control import Control
+        from .operational_sync import retained, validator_routes
+
+        control = Control(read_json(args.control_config), args.control_pin)
+        if control.task.config["checkpoint"]["chain_id"] != initial.chain_id:
+            raise LedgerError("operational control belongs to a different native TEST chain")
+        _, view, _ = retained(control, args.control_journal, args.control_floor)
+        now = int(time())
+        if view.issued_at > now or not view.discoveries(now):
+            raise LedgerError("operational discovery requires a current certified catalog")
+        topology = validator_routes(control, view, topology, now)
+        reconstruct(args, initial, topology, route_head=view.head)
+    else:
+        reconstruct(args, initial, topology)
 
 
 if __name__ == "__main__":
