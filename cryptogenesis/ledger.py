@@ -13,7 +13,7 @@ from collections.abc import Iterable, Mapping
 from types import MappingProxyType
 from typing import Any
 
-from . import native_accounts, state_pages
+from . import founder_control, native_accounts, state_pages
 from .codec import CodecError, MAX_BYTES, MAX_INT, canonical, digest
 from .crypto import DEFAULT_ALGORITHMS, SUPPORTED_ALGORITHMS, KeyPair, OpenSSLCrypto
 
@@ -50,10 +50,11 @@ _GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve", "replace_va
 _GOVERNANCE.update({"treasury_disbursement", "budget_disbursement"})
 _GOVERNANCE.update({"set_validator_payee", "advance_profile", "admit_capability"})
 _GOVERNANCE.add("add_validator")
+_GOVERNANCE.update(founder_control.GOVERNANCE_INTENTS)
 _GOVERNANCE.update(("commission_contribution", "grow_commission_pages", "commission_instrument", "cancel_instrument"))
 _PAYMENTS = {"transfer", "sponsor_account"}
 _CAPACITY_BATCH = "sponsor_accounts"
-_KINDS = _PAYMENTS | {_CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
+_KINDS = _PAYMENTS | {_CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE | founder_control.ACCOUNT_INTENTS
 
 
 class LedgerError(ValueError):
@@ -121,7 +122,7 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  active_commission_pages: dict | None = None, economic_delegation: str | None = None,
                  capital_reinvestment: str | None = None, monetary_constitution: dict | None = None, omega_reserve: dict | None = None,
                  evolution_registry: dict | None = None, certified_time: dict | None = None,
-                 validator_capacity: str | None = None) -> dict:
+                 validator_capacity: str | None = None, founder_control: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -184,6 +185,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["certified_time"] = certified_time
     if valueless_profile_progression is not None:
         genesis["valueless_profile_progression"] = valueless_profile_progression
+    if founder_control is not None:
+        genesis["founder_control"] = founder_control
     return deepcopy(genesis)
 
 
@@ -376,6 +379,8 @@ class Ledger:
                     or genesis.get("native_compute", {}).get("profile") != native.STRICT_PROFILE):
                 raise LedgerError("certified time requires the enrolled sustained valueless execution registry")
             certified_time.config(genesis["certified_time"])
+        if founder_control.FIELD in genesis:
+            fields.add(founder_control.FIELD)
         _object(genesis, fields, "genesis")
         _integer(genesis["protocol"], PROTOCOL, PROTOCOL, "protocol")
         if type(genesis["name"]) is not str or not 1 <= len(genesis["name"]) <= 128:
@@ -472,6 +477,8 @@ class Ledger:
         if "frontier_institution" in genesis:
             from . import frontier_institution
             state["frontier_institution"] = frontier_institution.configure(genesis)
+        if founder_control.FIELD in genesis:
+            founder_control.configure(genesis, state)
         self._genesis = deepcopy(genesis)
         self._state = state
         self._account_page_cache = []
@@ -791,6 +798,10 @@ class Ledger:
         if "revoked_validator_keys" in state:
             if {digest("revoked-validator-key", key) for key in proposed}.intersection(state["revoked_validator_keys"]):
                 raise LedgerError("former validator credentials cannot be enrolled again")
+        if founder_control.FIELD in state:
+            retired = state[founder_control.FIELD]["retired_authority_keys"]
+            if any(digest("founder-retired-key-v1", key) in retired for key in proposed):
+                raise LedgerError("retired founder authority credentials may not be reenrolled")
         if "revoked_governor_keys" in state:
             if {digest("revoked-governor-key", key) for key in proposed}.intersection(state["revoked_governor_keys"]):
                 raise LedgerError("former governor credentials cannot be enrolled again")
@@ -891,6 +902,12 @@ class Ledger:
 
     def _governance_policy(self, state: dict, kind: str, payload: dict) -> tuple[list[str] | None, dict | None]:
         retired = state["retired_families"]
+        if kind in founder_control.GOVERNANCE_INTENTS:
+            if founder_control.FIELD not in state:
+                raise LedgerError("this genesis has no founder control authority")
+            if kind == founder_control.DISBURSE:
+                return None, founder_control.disbursement_policy(self, state, payload)
+            return None, founder_control.renewal_policy(self, state, payload)
         if kind in ("commission_instrument", "cancel_instrument"):
             from . import frontier_institution
             return None, frontier_institution.requirements(self, state, kind, payload)
@@ -1023,6 +1040,10 @@ class Ledger:
 
     def _check_payee(self, state, seat, payee):
         name = _identifier(payee, "validator payee")
+        config = self._genesis.get(founder_control.FIELD)
+        if config is not None and name in (founder_control.protected(config) |
+                                           {config["proposer"], config["allocations"]["founder"]}):
+            raise LedgerError("validator payouts require a separate operational account")
         if name == self._genesis.get("omega_reserve", {}).get("account"):
             raise LedgerError("reserve cannot receive validator compensation")
         if "monetary_constitution" in self._genesis:
@@ -1069,6 +1090,8 @@ class Ledger:
         if canonical(body) != canonical(expected):
             raise LedgerError("governance body does not match the certified state")
         retired, replacement = self._governance_policy(self._state, kind, body["payload"])
+        if founder_control.FIELD in self._state:
+            founder_control.require_approval(self, self._state, kind, body["payload"], self.height + 1)
         approvers = self._state.get("governors", self._state["validators"])
         requirements = {
             "excluded_families": self._state["retired_families"] if retired is None else retired,
@@ -1167,6 +1190,11 @@ class Ledger:
         message = tx_message(body)
         retired = state["retired_families"]
 
+        founder_governed = founder_control.FIELD in state
+        if founder_governed:
+            founder_control.before(self._genesis, body)
+        elif kind in founder_control.ACCOUNT_INTENTS:
+            raise LedgerError("this genesis has no founder control authority")
         if (actor == self._genesis.get("contribution_pool", {}).get("account")
                 and kind not in ("rotate", "recover", "set_recovery", "clear_recovery")):
             raise LedgerError("pool expenditure requires a sponsored governance commission")
@@ -1178,8 +1206,12 @@ class Ledger:
             if nonce != state["governance_nonce"] or version != state["epoch"]:
                 raise LedgerError("stale governance nonce or epoch")
             exclusions, replacement = self._governance_policy(state, kind, payload)
+            if founder_governed:
+                decision_key, decision = founder_control.require_approval(self, state, kind, payload, height)
             self._quorum(state, item["approvals"], message, retirement=exclusions, governance=True)
-            if kind in ("commission_instrument", "cancel_instrument"):
+            if kind in founder_control.GOVERNANCE_INTENTS:
+                founder_control.apply_governance(self, state, kind, body, item["proof"], replacement)
+            elif kind in ("commission_instrument", "cancel_instrument"):
                 from . import frontier_institution
                 if replacement is not None:
                     self._authorize(replacement, item["proof"], proof_message(body), retired)
@@ -1266,6 +1298,11 @@ class Ledger:
                     revoked = {digest("revoked-validator-key", key) for key in removed}
                     state["revoked_validator_keys"] = sorted(revoked.union(state["revoked_validator_keys"]))
                 state["validators"][incoming] = deepcopy(replacement)
+            if founder_governed:
+                state[founder_control.FIELD]["decisions"][decision_key] = {
+                    **decision, "status": "executed", "executed_at": height,
+                    "transaction": digest("sovereign-institutional-execution-v1", body),
+                }
             state["governance_nonce"] += 1
             state["epoch"] += 1
             return
@@ -1304,7 +1341,9 @@ class Ledger:
         if custodial:
             from . import monetary_constitution
             previous_credentials = monetary_constitution.public_credentials(account)
-        if kind == "fund_contributions":
+        if kind in founder_control.ACCOUNT_INTENTS:
+            founder_control.apply_account_intent(self, state, body, item["proof"], height)
+        elif kind == "fund_contributions":
             from . import contribution_pool
             contribution_pool.fund(self, state, item, height)
         elif kind == "refund_sponsored_work":
@@ -1426,14 +1465,19 @@ class Ledger:
         treasuries = list(monetary_treasury.budgets(self._genesis).values())
         if "omega_treasury" in self._genesis:
             treasuries.append(self._genesis["omega_treasury"]["account"])
+        founder_governed = founder_control.FIELD in candidate
         for item in transactions:
             previous = {name: candidate["accounts"][name]["balance"] for name in treasuries}
+            if founder_governed:
+                reserve_balances = founder_control.balance_snapshot(self._genesis, candidate)
             # Execution reads the entering block's time. Exclusive governance
             # instead checks the exact state of the outgoing checkpoint.
             if (block_time is not None and type(item) is dict and type(item.get("body")) is dict
                     and item["body"].get("kind") == "compute"):
                 candidate["certified_time"] = block_time
             self._apply(candidate, item, height)
+            if founder_governed:
+                founder_control.after(self._genesis, candidate, item["body"], reserve_balances)
             if "contribution_pool" in self._genesis:
                 from . import contribution_pool
                 contribution_pool.after(self._genesis, candidate, item["body"])

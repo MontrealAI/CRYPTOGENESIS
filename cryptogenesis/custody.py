@@ -10,6 +10,7 @@ import re
 import sys
 import warnings
 
+from . import founder_control
 from .archive import verify_archive
 from .certified_time import preview_at_head
 from .codec import canonical, digest
@@ -21,7 +22,8 @@ REQUEST_SCHEMA = "cryptogenesis.offline-transaction.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-fragment.v1"
 _BODY_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version", "valid_until", "payload"}
 _PROOF_KINDS = ("rotate", "recover", "set_recovery", "sponsor_account")
-_ACCOUNT_KINDS = ("compute", "transfer", "register", "clear_recovery", *_PROOF_KINDS)
+_ACCOUNT_KINDS = ("compute", "transfer", "register", "clear_recovery", *_PROOF_KINDS,
+                  *sorted(founder_control.ACCOUNT_INTENTS))
 _PURPOSES = ("authorize", "proof", "sponsor")
 _COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}\Z")
 
@@ -88,6 +90,9 @@ def _policies(ledger: Ledger, body: dict) -> tuple[dict, dict | None]:
         return policy, None
     account = state["accounts"][actor]
     spending = account["policy"]
+    if kind in founder_control.ACCOUNT_INTENTS:
+        founder_control.review_account_intent(ledger, state, body, ledger.height + 1)
+        return spending, None
     if kind in {"transfer", "sponsor_account"}:
         try:
             _, _, _, possession = ledger._payment(state, kind, actor, payload)
@@ -143,7 +148,11 @@ def _resolve(ledger: Ledger, request: dict, approved_request: str | None = None)
 def inspect_request(ledger: Ledger, request: dict) -> dict:
     body, authorization, proof = _resolve(ledger, request)
     sponsor = "fee_sponsor" in body["payload"] and body["kind"] in ("transfer", "compute")
+    review = {}
+    if body["kind"] == founder_control.DECIDE:
+        review["institutional_proposal"] = founder_control.inspect(ledger, body["payload"]["decision_key"])
     return {"request_id": _request_id(request), "anchor": _anchor(ledger), "transaction": body,
+            **review,
             "authorization_policy": authorization, "possession_policy": None if sponsor else proof,
             **({"fee_sponsor_policy": proof} if sponsor else {}),
             "every_authorization_key_required": body["kind"] == "register"}
@@ -249,6 +258,9 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--purpose", choices=_PURPOSES, default="authorize")
         if name == "combine":
             command.add_argument("--fragment", type=Path, action="append", required=True)
+    status = commands.add_parser("founder-status", help="review certified TEST allocations and decisions")
+    _pinned_arguments(status)
+    status.add_argument("--decision-key", help="inspect the exact proposal and its effective decision")
     backup = commands.add_parser("backup", help="encrypt a private wallet into a new local file")
     backup.add_argument("--wallet", type=Path, required=True)
     backup.add_argument("--output", type=Path, required=True)
@@ -281,6 +293,9 @@ def _dispatch(args: argparse.Namespace) -> dict:
             restore_wallet(args.backup, args.output, _read_passphrase(False))
         return {"operation": args.command, "output": str(args.output)}
     ledger = load_pinned_history(args.archive, args.expected_chain_id, args.expected_tip)
+    if args.command == "founder-status":
+        return (founder_control.inspect(ledger, args.decision_key) if args.decision_key is not None
+                else founder_control.status(ledger))
     if args.command == "prepare":
         request = prepare_request(ledger, args.kind, args.actor, read_json(args.payload), valid_for=args.valid_for)
         write_json(args.output, request)

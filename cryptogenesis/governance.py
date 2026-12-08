@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sys
 
+from . import founder_control
 from .certified_time import preview_at_head
 from .codec import canonical, digest
 from .crypto import SUPPORTED_ALGORITHMS
@@ -18,7 +19,7 @@ REQUEST_SCHEMA = "cryptogenesis.offline-governance.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-governance-fragment.v1"
 OPERATIONS = ("commission_instrument", "cancel_instrument", "grow_commission_pages", "budget_disbursement", "commission_contribution", "treasury_disbursement", "retire_family", "admit_reserve", "rotate_validator", "replace_validator",
               "rotate_governor", "replace_governor", "set_validator_payee", "advance_profile", "admit_capability",
-              "add_validator")
+              "add_validator", *sorted(founder_control.GOVERNANCE_INTENTS))
 _POSSESSION = {"admit_capability": "component", "advance_profile": "stage", "rotate_validator": "validator", "replace_validator": "incoming",
                "rotate_governor": "governor", "replace_governor": "incoming", "set_validator_payee": "payee",
                "add_validator": "incoming"}
@@ -72,6 +73,13 @@ def _eligible_key(ledger, body, requirements, validator, algorithm, purpose):
         from .monetary_treasury import source_account
         if validator != source_account(ledger.genesis, body["kind"], body["payload"]):
             raise ValueError("the proof signer must be the enrolled treasury custodian")
+        policy = requirements["possession_policy"]
+    elif purpose == "proof" and body["kind"] in founder_control.GOVERNANCE_INTENTS:
+        config = ledger.genesis[founder_control.FIELD]
+        expected = (config["allocations"][body["payload"]["institution"]]
+                    if body["kind"] == founder_control.DISBURSE else config["authority"])
+        if validator != expected:
+            raise ValueError("founder governance proof requires the exact enrolled role")
         policy = requirements["possession_policy"]
     elif purpose == "proof" and body["kind"] in _POSSESSION:
         target = _POSSESSION[body["kind"]]
