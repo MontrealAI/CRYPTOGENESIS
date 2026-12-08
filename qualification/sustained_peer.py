@@ -23,6 +23,7 @@ class SustainedPeer(LivePeer):
     """Persist the round floor, highest valid value and complete finality before release."""
 
     def __init__(self, identity, store, db, rules, server, queue, install):
+        self.round_budget = rules.ledger.round_envelope_budget
         self.latest_prevote = None
         self.decision = None
         db.execute("CREATE TABLE IF NOT EXISTS prevote_certificates (number INTEGER PRIMARY KEY, record BLOB NOT NULL)")
@@ -31,7 +32,7 @@ class SustainedPeer(LivePeer):
         settled = db.execute("SELECT record FROM peer_state WHERE name='decision'").fetchone()
         candidates = [item["announcement"] for item in saved_proofs]
         if settled:
-            candidates.append(loads(settled[0])["announcement"])
+            candidates.append(loads(settled[0], max_bytes=self.round_budget)["announcement"])
         super().__init__(identity, store, db, rules, server, queue, install, additional_announcements=candidates)
         if self.number and not self.quorum("timeout", self.number - 1):
             raise LedgerError("persisted round floor has no authenticated timeout quorum")
@@ -39,7 +40,7 @@ class SustainedPeer(LivePeer):
             self._check_prevote(record)
             self.latest_prevote = record
         if settled:
-            self.decision = loads(settled[0])
+            self.decision = loads(settled[0], max_bytes=self.round_budget)
             self._check_decision(self.decision)
             if self.finality != self.decision["precommits"]:
                 raise LedgerError("persisted finality differs from its round evidence")
@@ -156,7 +157,7 @@ class SustainedPeer(LivePeer):
             self.proposals[proof["proposal"]] = body
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
-            self.db.execute("INSERT INTO peer_state VALUES ('decision', ?)", (canonical(decision),))
+            self.db.execute("INSERT INTO peer_state VALUES ('decision', ?)", (canonical(decision, max_bytes=self.round_budget),))
             super()._remember_finality(proof)
         self.decision = decision
 
@@ -277,11 +278,11 @@ class SustainedPeer(LivePeer):
                 "anchor": self.rules.anchor, "timeout": [], "announcement": None, "prevote": None,
                 "prior": None, "decision": self.decision,
                 "messages": [packet for packet in messages if packet["kind"] == "application"],
-            })
+            }, max_bytes=self.round_budget)
             return
         self.server.sealed[PROGRESS] = canonical({
             "anchor": self.rules.anchor,
             "timeout": self.quorum("timeout", self.number - 1) if self.number else [],
             "announcement": current, "prevote": self.latest_prevote, "prior": prior,
             "decision": self.decision, "messages": messages,
-        })
+        }, max_bytes=self.round_budget)

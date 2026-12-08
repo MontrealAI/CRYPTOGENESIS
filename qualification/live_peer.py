@@ -142,7 +142,7 @@ def open_operator(identity, state, initial, possession, crypto, topology, creden
     client = PeerClient(credentials)
 
     def fetch(name, path):
-        return client.fetch(topology.endpoints[name], path)
+        return client.fetch(topology.endpoints[name], path, round_budget=initial.round_envelope_budget)
 
     with ExitStack() as stack:
         pending = SimpleNamespace(wire=b"[]", sealed={})

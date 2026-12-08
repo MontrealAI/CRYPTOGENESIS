@@ -29,6 +29,9 @@ NATIVE_ROUND_PROFILES = (NATIVE_ROUND_PROFILE, SUSTAINED_ROUND_PROFILE)
 VALIDATOR_REPLACEMENT_PROFILE = "fixed-cardinality-replacement-v1"
 EXPANDABLE_VALIDATOR_PROFILE = "valueless-bounded-validator-expansion-v1"
 EXPANDABLE_VALIDATOR_LIMIT = 13
+EXPANDED_TEST_PROFILE = "valueless-bounded-validator-expansion-v2"
+EXPANDED_TEST_LIMIT = 25
+EXPANDED_TEST_ROUND_BYTES = 3 * 1024 * 1024
 FEE_SPONSORSHIP = "cosigned-transfer-v1"
 QUORUM = 3
 VALIDATORS = 4
@@ -49,7 +52,7 @@ _GOVERNOR_CHANGES = {"rotate_governor", "replace_governor"}
 _GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve", "replace_validator"} | _GOVERNOR_CHANGES
 _GOVERNANCE.update({"treasury_disbursement", "budget_disbursement"})
 _GOVERNANCE.update({"set_validator_payee", "advance_profile", "admit_capability"})
-_GOVERNANCE.add("add_validator")
+_GOVERNANCE.update(("add_validator", "retire_validator"))
 _GOVERNANCE.update(("commission_contribution", "grow_commission_pages", "commission_instrument", "cancel_instrument"))
 _PAYMENTS = {"transfer", "sponsor_account"}
 _CAPACITY_BATCH = "sponsor_accounts"
@@ -288,7 +291,7 @@ class Ledger:
                 raise LedgerError("native rounds require the standard PQ-only profile, separate governors and membership")
         if "validator_capacity" in genesis:
             fields.add("validator_capacity")
-            if (genesis["validator_capacity"] != EXPANDABLE_VALIDATOR_PROFILE
+            if (genesis["validator_capacity"] not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE)
                     or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
                     or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
                     or {"financial_authority", "validator_economics", "evolution_registry"}.intersection(genesis)):
@@ -386,7 +389,10 @@ class Ledger:
             raise LedgerError("fee collector must be an existing genesis account")
         if not 1 <= len(accounts) <= MAX_ACCOUNTS:
             raise LedgerError("invalid genesis account count")
-        if len(validators) not in (VALIDATORS, 7):
+        if genesis.get("validator_capacity") == EXPANDED_TEST_PROFILE:
+            if not VALIDATORS <= len(validators) <= EXPANDED_TEST_LIMIT:
+                raise LedgerError("expanded TEST genesis requires four to 25 validators")
+        elif len(validators) not in (VALIDATORS, 7):
             raise LedgerError("genesis requires four or seven validators")
         retired = ["elliptic-curve"] if pq_only else []
         admitted = self._LAUNCH_PROFILES[profile] if pq_only else DEFAULT_ALGORITHMS
@@ -613,7 +619,22 @@ class Ledger:
 
     @property
     def expandable_validator_roster(self) -> bool:
-        return self._genesis.get("validator_capacity") == EXPANDABLE_VALIDATOR_PROFILE
+        return self.validator_roster_limit is not None
+
+    @property
+    def validator_roster_limit(self) -> int | None:
+        capacity = self._genesis.get("validator_capacity")
+        if capacity == EXPANDED_TEST_PROFILE:
+            return EXPANDED_TEST_LIMIT
+        if capacity == EXPANDABLE_VALIDATOR_PROFILE:
+            return EXPANDABLE_VALIDATOR_LIMIT
+        return None
+
+    @property
+    def round_envelope_budget(self) -> int:
+        if self._genesis.get("validator_capacity") == EXPANDED_TEST_PROFILE:
+            return EXPANDED_TEST_ROUND_BYTES
+        return MAX_BYTES
 
     @property
     def block_body_budget(self) -> int:
@@ -968,7 +989,8 @@ class Ledger:
             self._check_payee(state, seat, payload["payee"])
             return None, state["accounts"][payload["payee"]]["policy"]
         if kind == "add_validator":
-            if not self.expandable_validator_roster or len(state["validators"]) >= EXPANDABLE_VALIDATOR_LIMIT:
+            limit = self.validator_roster_limit
+            if limit is None or len(state["validators"]) >= limit:
                 raise LedgerError("validator expansion is unavailable at this head")
             _object(payload, {"incoming", "policy", "parent"}, "validator admission payload")
             if payload["parent"] != self.tip:
@@ -982,6 +1004,15 @@ class Ledger:
             self._policy(new, retired, expected_version=1, admitted=PQ_ONLY_ALGORITHMS)
             self._ensure_distinct_keys(state, new)
             return None, new
+        if kind == "retire_validator":
+            if self._genesis.get("validator_capacity") != EXPANDED_TEST_PROFILE or len(state["validators"]) <= VALIDATORS:
+                raise LedgerError("validator contraction is unavailable at this head")
+            _object(payload, {"outgoing", "parent"}, "validator retirement payload")
+            if payload["parent"] != self.tip:
+                raise LedgerError("validator retirement requires its exact certified parent")
+            if _identifier(payload["outgoing"], "outgoing validator") not in state["validators"]:
+                raise LedgerError("outgoing validator is not in the active set")
+            return None, None
         if kind == "replace_validator":
             if "validator_membership" not in self._genesis:
                 raise LedgerError("validator replacement is unavailable under this genesis")
@@ -1249,6 +1280,14 @@ class Ledger:
             elif kind == "add_validator":
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
                 state["validators"][payload["incoming"]] = deepcopy(replacement)
+            elif kind == "retire_validator":
+                if item["proof"]:
+                    raise LedgerError("validator retirement takes no possession proof")
+                outgoing = payload["outgoing"]
+                old = state["validators"].pop(outgoing)
+                state["retired_validators"] = sorted([*state["retired_validators"], outgoing])
+                revoked = {digest("revoked-validator-key", key) for key in old["keys"].values()}
+                state["revoked_validator_keys"] = sorted(revoked.union(state["revoked_validator_keys"]))
             else:
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
                 if kind == "replace_validator":
@@ -1406,7 +1445,7 @@ class Ledger:
             raise LedgerError("reserve admission must be certified in its own block")
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") in ("replace_validator", "add_validator",
-                                                                          "set_validator_payee")
+                                                                          "retire_validator", "set_validator_payee")
                                          for item in transactions):
             raise LedgerError("validator roster and payee changes require their own block")
         if isinstance(self._state["accounts"], native_accounts.Accounts):

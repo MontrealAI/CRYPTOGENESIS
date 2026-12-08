@@ -42,7 +42,7 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
             client = transport.client()
 
             def fetch(peer, path):
-                return client.fetch(transport.endpoints[peer], path)
+                return client.fetch(transport.endpoints[peer], path, round_budget=peer_budget)
         server.wire, server.sealed = b"[]", {}
         thread = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": 0.05})
         thread.start()
@@ -52,6 +52,7 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
                             governed=governed, outages=outages)
             if transport is not None:
                 peer.enable_framed(server, client, transport.endpoints)
+            peer_budget = peer.ledger.round_envelope_budget
             ready.value = 1
             while not stopped.value:
                 peer.poll()
@@ -88,7 +89,7 @@ class LiveNetwork(Network):
     def fetch(self, identity, path):
         if self.transport is None:
             return get_peer_value(self.endpoints[identity], path)
-        return self.client.fetch(self.transport.endpoints[identity], path)
+        return self.client.fetch(self.transport.endpoints[identity], path, round_budget=self.ledger.round_envelope_budget)
 
     def transport_for(self, identity):
         return self.transport.role(identity) if self.transport else None

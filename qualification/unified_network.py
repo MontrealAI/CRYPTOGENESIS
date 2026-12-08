@@ -241,7 +241,7 @@ class _Node:
         return uses(self.ledger._state, "storage", STORAGE_V2)
 
     def _read_retained(self, height):
-        return versioned_seals.read(self.node / "seals", height)[0]
+        return versioned_seals.read(self.node / "seals", height, max_bytes=self.ledger.round_envelope_budget)[0]
 
     def _seal_path(self, height):
         return self.node / "seals" / f"{height:08d}.json"
@@ -256,7 +256,7 @@ class _Node:
         if not self.base_height < height <= self.ledger.height:
             return None
         try:
-            return canonical(self._read_retained(height)["seal"])
+            return canonical(self._read_retained(height)["seal"], max_bytes=self.ledger.round_envelope_budget)
         except (ValueError, OSError, KeyError, TypeError, sqlite3.DatabaseError):
             return None
 
@@ -293,7 +293,7 @@ class _Node:
             if self._compact_storage():
                 versioned_seals.write(self.node / "seals", height, record)
             else:
-                write_json(self._seal_path(height), record)
+                write_json(self._seal_path(height), record, max_bytes=self.ledger.round_envelope_budget)
             if self.plan and self.plan["scenario"] == {"interrupt": self.identity}:
                 write_json(self.node / "interrupted.json", {
                     "height": height, "tip": advanced.tip, "store_height": self.store.ledger.height,
@@ -325,7 +325,7 @@ class _Node:
         if self.disk_history:
             self.sources.pop(str(height - 128), None)
         else:
-            self.server.sealed[f"/certified/{height}"] = canonical(seal)
+            self.server.sealed[f"/certified/{height}"] = canonical(seal, max_bytes=self.ledger.round_envelope_budget)
         if not durable:
             self._report()
 

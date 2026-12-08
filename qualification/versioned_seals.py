@@ -122,7 +122,7 @@ def _stored(root, height):
     return value
 
 
-def read(root, height, *, expected_compressed=None):
+def read(root, height, *, expected_compressed=None, max_bytes=MAX_BYTES):
     root = Path(root)
     path = root / f"{height:08d}.json"
     compact = _stored(root, height)
@@ -132,4 +132,4 @@ def read(root, height, *, expected_compressed=None):
         return compact, True
     if expected_compressed:
         raise LedgerError("missing certified record in the admitted storage backend")
-    return read_json(path), False
+    return read_json(path, max_bytes=max_bytes), False
