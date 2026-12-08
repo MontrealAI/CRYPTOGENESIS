@@ -1,11 +1,13 @@
 """Verify an exact governor-authorized release and topology successor before deployment."""
 
 from argparse import ArgumentParser
+from base64 import b64encode
 from hashlib import sha256
 from pathlib import Path
 import re
 from time import time
 
+from cryptogenesis import founder_authority, reserve_mandates
 from cryptogenesis.codec import canonical, digest
 from cryptogenesis.ledger import LedgerError, _object
 from cryptogenesis.peer_tls import read_topology
@@ -48,9 +50,10 @@ def verify(initial, read_seal, receipt, policy, approval, *, predecessor_pin, su
             or statement["predecessor"] != predecessor_pin):
         raise LedgerError("operational successor differs from the independently retained transition commitments")
 
-    authorized, current, state, opening = financial_continuity._authenticate(
+    authorized, current, ledger, opening = financial_continuity._authenticate(
         initial, read_seal, receipt, policy, approval, first_witness=first_witness, **scope,
     )
+    state = ledger._state
     if current["issued_at"] < opening["issued_at"]:
         raise LedgerError("the operational checkpoint predates the authenticated opening witness")
     snapshot = {field: current[field] for field in ("height", "block_id", "state_root")}
@@ -60,15 +63,20 @@ def verify(initial, read_seal, receipt, policy, approval, *, predecessor_pin, su
     release = statement["release"]
     if type(release) is not str or not re.fullmatch(r"[0-9a-f]{40}", release):
         raise LedgerError("operational succession requires an exact release source")
-    if sha256(read_bounded(release_manifest, 8 * 1024 * 1024)).hexdigest() != statement["release_manifest_sha256"]:
+    founder = state.get(founder_authority.FIELD)
+    deployable = founder is not None and reserve_mandates.FIELD in founder
+    if deployable:
+        if ledger.compute_config() is not None:
+            raise LedgerError("operational deployment requires separate application upgrade admission")
+        financial_continuity.verify_deployment_manifest(release_manifest, release, statement["release_manifest_sha256"])
+    elif sha256(read_bounded(release_manifest, 8 * 1024 * 1024)).hexdigest() != statement["release_manifest_sha256"]:
         raise LedgerError("the supplied release manifest differs from the governor-approved bytes")
     view = read_topology(topology, statement["topology_sha256"], authorized.chain_id)
     if view.endpoints.keys() != state["validators"].keys() or not view.observer_pins:
         raise LedgerError("the successor topology must cover the certified validator roster and independent observation")
 
-    if "founder_authority" in state:
-        from cryptogenesis.founder_authority import verify_operational_successor
-        verify_operational_successor(state, statement)
+    if founder is not None:
+        founder_authority.verify_operational_successor(state, statement)
     governors = state["governors"]
     approvals = _object(successor["approvals"], label="operational governor approvals")
     if not governors or not approvals.keys() <= governors.keys() or len(approvals) < 2 * len(governors) // 3 + 1:
@@ -76,12 +84,20 @@ def verify(initial, read_seal, receipt, policy, approval, *, predecessor_pin, su
     for name, signatures in approvals.items():
         initial._authorize(governors[name], signatures, message(statement), state["retired_families"],
                            exclude_retired=True)
-    return {
+    readback = {
         "schema": "sovereign.operational-successor-readback.v1",
         "successor": commitment, "chain_id": authorized.chain_id, "checkpoint": snapshot,
         "release": release, "topology_sha256": statement["topology_sha256"],
         "release_manifest_sha256": statement["release_manifest_sha256"], "verified_governors": len(approvals),
     }
+    if deployable:
+        action = {"kind": founder_authority.SUCCESSOR, **{key: statement[key] for key in founder_authority.SUCCESSOR_FIELDS}}
+        payload = {"decision": founder_authority.ACTIVATE_SUCCESSOR, "parent": ledger.tip, "action": action}
+        body = ledger.transaction(founder_authority.KIND, founder["identity"], payload, valid_for=1)
+        readback["native_activation"] = {
+            "body": body, "message_b64": b64encode(founder_authority.message(body)).decode("ascii"),
+        }
+    return readback
 
 
 def main(argv=None):

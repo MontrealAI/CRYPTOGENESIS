@@ -3,9 +3,10 @@
 from contextlib import closing
 from dataclasses import dataclass
 
-from cryptogenesis import financial_gate, history as witnesses
-from cryptogenesis.codec import canonical
+from cryptogenesis import financial_gate, founder_authority, history as witnesses
+from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+from cryptogenesis.research_storage import read_bounded, sha256
 from cryptogenesis.wallet import read_json
 
 from .native_history import NativeHistory, seal_reader
@@ -18,6 +19,7 @@ class Continuation:
     identity: str
     height: int
     block_id: str
+    deployment_id: str | None = None
 
 
 SCHEMA = "sovereign.financial-commissioning.v1"
@@ -161,25 +163,61 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
         history.advance(checkpoint["height"], checkpoint["block_id"], checkpoint=retained)
         if history.ledger.state_commitment() != checkpoint["state_root"]:
             raise LedgerError("commissioned history differs from the independently authenticated current state")
-        state = history.ledger.state
-        witnesses._check_no_role_overlap(state, witness_keys)
+        current = history.ledger
+        witnesses._check_no_role_overlap(current.state, witness_keys)
     _first_block_time(first, approval, observed_at)
-    return authorized, checkpoint, state, first_checkpoint
+    return authorized, checkpoint, current, first_checkpoint
 
 
-def verify(initial, identity, read_seal, receipt, policy, approval, **scope):
-    """Verify historic commissioning and the current witnessed roster without rebasing a signer store."""
-    authorized, checkpoint, state, _ = _authenticate(initial, read_seal, receipt, policy, approval, **scope)
+def verify_deployment_manifest(path, release, manifest_sha256):
+    """Bind the exact controlled release inventory to the selected source."""
+    from .production_release import MANIFEST, PRODUCTS, REQUIRED_PRODUCTS, delivery
+
+    manifest = read_bounded(path, MAX_BYTES)
+    if sha256(manifest) != manifest_sha256:
+        raise LedgerError("release manifest differs from the authorized deployment")
+    entry = _object(loads(manifest), {"schema", "repository", "tag", "source", "tree", "files"},
+                    "production deployment manifest")
+    if entry["schema"] != MANIFEST or entry["repository"] != delivery.REPO or entry["source"] != release:
+        raise LedgerError("release manifest differs from the authorized production source")
+    products = set()
+    for asset in _object(entry["files"], label="operational successor release inventory").values():
+        record = _object(asset, {"product", "bytes", "sha256"}, "operational successor release asset")
+        if type(record["product"]) is not str or record["product"] not in PRODUCTS:
+            raise LedgerError("operational successor release inventory contains an unknown product")
+        products.add(record["product"])
+    if not REQUIRED_PRODUCTS <= products:
+        raise LedgerError("operational successor release inventory omits a required product")
+
+
+def verify(initial, identity, read_seal, receipt, policy, approval, *, runtime_release=None,
+           runtime_topology=None, deployment_manifest=None, **scope):
+    """Verify historic commissioning and the current witnessed validator deployment."""
+    authorized, checkpoint, current, opening = _authenticate(initial, read_seal, receipt, policy, approval, **scope)
+    state = current._state
     if _identifier(identity, "continuing validator") not in state["validators"]:
         raise LedgerError("the identity is outside the authenticated current validator roster")
-    return Continuation(authorized, identity, checkpoint["height"], checkpoint["block_id"])
+    deployment = founder_authority.operational_deployment(state)
+    runtime = (authorized.release_sha if runtime_release is None else runtime_release,
+               authorized.topology_sha256 if runtime_topology is None else runtime_topology)
+    if deployment is None:
+        if deployment_manifest is not None or runtime != (authorized.release_sha, authorized.topology_sha256):
+            raise LedgerError("a runtime successor requires a witnessed certified operational deployment")
+    else:
+        if opening is None or deployment_manifest is None:
+            raise LedgerError("operational deployment requires the opening witness and exact release manifest")
+        if runtime != (deployment["release"], deployment["topology_sha256"]):
+            raise LedgerError("runtime source or topology differs from the witnessed certified deployment")
+        verify_deployment_manifest(deployment_manifest, deployment["release"], deployment["release_manifest_sha256"])
+    return Continuation(authorized, identity, checkpoint["height"], checkpoint["block_id"],
+                        deployment["id"] if deployment is not None else None)
 
 
 def observe(initial, read_seal, receipt, policy, approval, *, first_witness, **scope):
     """Produce a keyless observation from independently witnessed opening and current checkpoints."""
     if first_witness is None:
         raise LedgerError("founding observation requires an independently authenticated opening witness")
-    authorized, checkpoint, state, opening = _authenticate(
+    authorized, checkpoint, current, opening = _authenticate(
         initial, read_seal, receipt, policy, approval, first_witness=first_witness, **scope,
     )
     return {
@@ -197,6 +235,6 @@ def observe(initial, read_seal, receipt, policy, approval, *, first_witness, **s
         "checkpoint_witness_time": checkpoint["issued_at"],
         "checkpoint_anchor": checkpoint,
         "checkpoint_valid_until": scope["checkpoint_bundle"]["statement"]["valid_until"],
-        "validator_count": len(state["validators"]),
+        "validator_count": current.validator_count,
         "verified_at": scope["at_unix"],
     }

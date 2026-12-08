@@ -1462,6 +1462,15 @@ class Ledger:
                                                                           "set_validator_payee")
                                          for item in transactions):
             raise LedgerError("validator roster and payee changes require their own block")
+        if len(transactions) > 1 and "founder_authority" in self._genesis:
+            from .founder_authority import ACTIVATE_SUCCESSOR
+
+            for item in transactions:
+                body = item.get("body") if type(item) is dict else None
+                if type(body) is dict and body.get("kind") == FOUNDER_DECISION:
+                    payload = body.get("payload")
+                    if type(payload) is dict and payload.get("decision") == ACTIVATE_SUCCESSOR:
+                        raise LedgerError("operational deployment must be certified in its own block")
         if isinstance(self._state["accounts"], native_accounts.Accounts):
             candidate = deepcopy(self._state)
             candidate["accounts"] = self._state["accounts"].draft()

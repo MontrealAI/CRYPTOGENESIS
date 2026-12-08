@@ -350,6 +350,56 @@ class FounderAuthorityTests(unittest.TestCase):
         with self.assertRaisesRegex(ledger.LedgerError, "veto"):
             founder_authority.verify_operational_successor(self.chain.state, statement)
 
+    def test_successor_consumes_certified_authority_and_extends_the_current_deployment(self):
+        self.chain = StandardNativeLedger(self.reserve_genesis(), self.crypto)
+        first = {"kind": founder_authority.SUCCESSOR, "predecessor": self.chain.chain_id, "release": "a" * 40,
+                 "topology_sha256": "b" * 64, "release_manifest_sha256": "c" * 64}
+
+        def activation(action, *, parent=None):
+            return {"decision": founder_authority.ACTIVATE_SUCCESSOR, "action": action,
+                    "parent": self.chain.tip if parent is None else parent}
+
+        self.assert_refused(self.control(activation(first), committee=True), "effective certified founder approval")
+        self.decide("authorize", first, through_height=8)
+        self.assert_refused(self.control(activation(first, parent=self.chain.chain_id), committee=True), "current certified parent")
+        self.assert_refused(self.control(activation(first)), "distinct governor approvals")
+        self.assert_refused(self.control(activation(first), committee=True, signed_by=self.successor), "signature")
+        other_manifest = {**first, "release_manifest_sha256": "d" * 64}
+        self.assert_refused(self.control(activation(other_manifest), committee=True), "effective certified founder approval")
+        payment = self.spending_envelope(self.payment(source="founder"), committee=False)
+        with self.assertRaisesRegex(ledger.LedgerError, "certified in its own block"):
+            self.chain.prepare_block([self.control(activation(first), committee=True), payment])
+        balances = self.chain.state["accounts"]
+        mandates = self.chain.state[founder_authority.FIELD]["reserve_mandates"]
+        self.certify(self.control(activation(first), committee=True))
+        certified = founder_authority.operational_deployment(self.chain.state)
+        self.assertEqual(certified["predecessor"], self.chain.chain_id)
+        self.assertEqual(certified["height"], self.chain.height)
+        self.assertEqual(self.chain.state[founder_authority.FIELD]["permits"], {})
+        self.assertEqual(self.chain.state["accounts"], balances)
+        self.assertEqual(self.chain.state[founder_authority.FIELD]["reserve_mandates"], mandates)
+        self.assert_refused(self.control(activation(first), committee=True), "current certified predecessor")
+        second = {**other_manifest, "predecessor": certified["id"]}
+        self.decide("authorize", second, through_height=20)
+        self.decide("veto", second)
+        self.assert_refused(self.control(activation(second), committee=True), "veto")
+        transition = {"decision": "succeed", "identity": self.successor,
+                      "policy": ledger.make_policy(self.keys[self.successor].values(), version=2),
+                      "evidence": self.evidence}
+        self.certify(self.control(transition, proof_by=self.successor, committee=True))
+        self.assertEqual(founder_authority.operational_deployment(self.chain.state), certified)
+        self.assert_refused(self.control(activation(second), committee=True), "veto")
+        third = {**second, "release": "e" * 40}
+        self.decide("authorize", third, through_height=20)
+        self.certify(self.control(activation(third), committee=True))
+        deployed = founder_authority.operational_deployment(self.chain.state)
+        self.assertEqual(deployed["predecessor"], certified["id"])
+        replayed = StandardNativeLedger(self.chain.genesis, self.crypto)
+        for certificate in self.blocks:
+            replayed.commit(certificate)
+        self.assertEqual(replayed.tip, self.chain.tip)
+        self.assertEqual(founder_authority.operational_deployment(replayed.state), deployed)
+
     def test_schedule_can_execute_identical_payments_at_separate_heights(self):
         first = self.payment(amount=330)
         second = {**first, "nonce": first["nonce"] + 1}

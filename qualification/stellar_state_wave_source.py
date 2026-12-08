@@ -76,6 +76,10 @@ EXTENDED_READER_PROFILES = {
         {"70fd03f2b49cca3606b63b35049bd85710384328ea7b9b3f9c7f42ecfa584526"},
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py"),
     ),
+    "51b08c8542c478551accb33023d9af7cbfbe797b557bc456c31314c6f9ff0f0b": (
+        {"a27ee869063ef2eda58ba3cce7a8dd0f06054f7e4f0183c95b2a2e409e6b2f4e"},  # Certified operational handoff
+        FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py"),
+    ),
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
         {"37b593887fee41674a5456a7697211f9490f97206b9e8c0a66e280553718e645"}, RESOURCE_READER_FILES + TEMPORAL_READER_FILES,

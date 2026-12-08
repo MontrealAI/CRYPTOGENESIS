@@ -32,6 +32,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 The founding candidate enforces revocable mandates for each of the four institutional reserves. The native ledger checks approved recipients, block windows and fee-inclusive spending limits. [Constitutional reserve mandates](docs/SOVEREIGN-FOUNDER-AUTHORITY.md#constitutional-reserve-mandates)
 
+The constitutional reserve profile can certify a source, topology and manifest change. After cutover, peers resume from an independently witnessed checkpoint on the same chain. [Operational succession](docs/SOVEREIGN-CONTINUITY.md#verify-a-governed-successor)
+
 [A Civilization of Possibility](docs/CIVILIZATION-OF-POSSIBILITY.md)
 
 [Release operations](docs/SOVEREIGN-RELEASE-OPERATIONS.md) · [Wallet installation](docs/WALLET-EN.md) · [Guide français](docs/WALLET-FR.md) · [Wallet SDK](docs/SOVEREIGN-WALLET-SDK.md) · [Wallet source licence](docs/WALLET-LICENCE.md)

@@ -32,6 +32,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 La version fondatrice en cours d’examen applique un mandat révocable à chacune des quatre réserves institutionnelles. Le registre natif vérifie les bénéficiaires, les périodes d’exécution et les plafonds de dépenses, frais compris. [Mandats constitutionnels des réserves](docs/SOVEREIGN-FOUNDER-AUTHORITY.md#mandats-constitutionnels-des-réserves)
 
+Le profil des réserves constitutionnelles peut certifier un changement de version, de topologie et de manifeste. Après la transition, les pairs reprennent sur la même chaîne à partir d’un point de contrôle attesté par des témoins indépendants. [Relève opérationnelle](docs/SOVEREIGN-CONTINUITY.md#verify-a-governed-successor)
+
 Le code source du portefeuille permet de vérifier une sauvegarde selon les clés certifiées du compte et de lire un code QR de proposition de transfert non signée. [Guide du portefeuille](docs/WALLET-BACKUP-AND-HANDOFF.md#vérifier-les-sauvegardes-et-les-propositions-de-transfert) · [Registre des capacités et des preuves](docs/SOVEREIGN-WALLET-CAPABILITIES.json)
 
 Authentifiez hors ligne le premier installateur avec une politique de publication obtenue indépendamment et son approbation signée. [Guide de vérification](docs/WALLET-DESKTOP.md#vérifier-le-premier-installateur)
