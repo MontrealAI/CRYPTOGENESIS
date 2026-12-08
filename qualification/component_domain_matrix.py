@@ -3,7 +3,7 @@
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from resource import RUSAGE_CHILDREN, getrusage
+from resource import RUSAGE_CHILDREN, RUSAGE_SELF, getrusage
 from tempfile import TemporaryDirectory
 from threading import Barrier
 from time import monotonic_ns
@@ -27,7 +27,8 @@ def time_ms():
     return monotonic_ns() // 1_000_000
 
 
-def certify_domain(name, destination, engine, barrier):
+def certify_domain(name, destination, engine, barrier, coalesced_poll):
+    beginning = time_ms()
     crypto, seats, keys, genesis = jobs.material(ComponentCrypto(engine))
     genesis.update(name=name, validator_capacity=ledger.COMPONENT_TEST_PROFILE,
                    native_asset={"symbol": "TEST", "decimals": 0},
@@ -40,7 +41,8 @@ def certify_domain(name, destination, engine, barrier):
     try:
         with TemporaryDirectory(prefix=name + "-", dir=destination.parent) as directory, RemoteComponentNetwork(
                 Path(directory), initial, {name: keys[name] for name in seats}, memory_library=engine,
-                governed=True) as net:
+                governed=True, coalesced_poll=coalesced_poll) as net:
+            provisioned = time_ms()
             net.start(seats)
             require(len({p.pid for p in net.members.values()}) == len(seats), "native role processes were not distinct")
             started = time_ms()
@@ -66,21 +68,29 @@ def certify_domain(name, destination, engine, barrier):
             require(monetary["job_status"] == "settled" and monetary["escrow"] == 0,
                     "native funded job did not settle")
             barrier.wait(timeout=150)
+            traffic = {}
+            for seat in seats:
+                counters = wallet.read_json(net.root / seat / "proof-metrics.json")
+                for key, value in counters.items():
+                    traffic[key] = traffic.get(key, 0) + value
         finished = time_ms()
     except BaseException:
         barrier.abort()
         raise
     wallet.write_json(destination / "checkpoint.json", terminal)
     return {"domain": name, "native_role_processes": len(seats), "started_ms": started, "finished_ms": finished,
-            "checkpoint": terminal, "phases": observations, "test_supply": supply}
+            "checkpoint": terminal, "phases": observations, "test_supply": supply,
+            "provisioning_ms": provisioned - beginning, "peer_start_ms": started - provisioned,
+            "reported_peer_reads_at_finality": traffic}
 
 
-def measured_wave(pool, names, output, engine):
+def measured_wave(pool, names, output, engine, coalesced_poll):
     barrier = Barrier(len(names))
     submitted = time_ms()
     network_start = loopback_bytes()
     cpu_start = getrusage(RUSAGE_CHILDREN)
-    futures = [pool.submit(certify_domain, name, output / name, engine, barrier) for name in names]
+    control_start = getrusage(RUSAGE_SELF)
+    futures = [pool.submit(certify_domain, name, output / name, engine, barrier, coalesced_poll) for name in names]
     domains = [entry.result() for entry in futures]
     elapsed = time_ms() - submitted
     cpu = getrusage(RUSAGE_CHILDREN)
@@ -91,11 +101,12 @@ def measured_wave(pool, names, output, engine):
             "max_simultaneous_native_domains": len(names), "observed_common_active_ms": shared,
             "completed_jobs": len(domains), "wall_ms_including_startup": elapsed,
             "children_cpu_ms": resource_cost(cpu) - resource_cost(cpu_start),
+            "controller_cpu_ms": resource_cost(getrusage(RUSAGE_SELF)) - resource_cost(control_start),
             "max_child_rss_kib": cpu.ru_maxrss,
             "loopback_received_bytes": None if network_start is None or network_end is None else network_end - network_start}
 
 
-def run(output, engine, domains, online_domains):
+def run(output, engine, domains, online_domains, *, coalesced_poll=False):
     source, tree = source_identity()
     engine = engine.resolve(strict=True)
     output.mkdir(mode=0o700)
@@ -104,7 +115,7 @@ def run(output, engine, domains, online_domains):
     with ThreadPoolExecutor(max_workers=online_domains) as pool:
         for offset in range(0, domains, online_domains):
             wave = measured_wave(pool, tuple(f"domain-{index:04}" for index in
-                range(offset, min(domains, offset + online_domains))), output, engine)
+                range(offset, min(domains, offset + online_domains))), output, engine, coalesced_poll)
             waves.append(wave)
             print(canonical({"wave": len(waves), "active_role_processes": wave["active_role_processes"],
                              "completed_jobs": wave["completed_jobs"],
@@ -114,6 +125,7 @@ def run(output, engine, domains, online_domains):
     require(len({d["checkpoint"]["chain_id"] for d in histories}) == domains, "TEST domains share a chain ID")
     report = {"source": source, "tree": tree, "physical_hosts": 1, "administrative_domains": 1,
               "test_supply_count": domains, "funded_jobs_settled": len(histories),
+              "proof_discovery": "coalesced-v1" if coalesced_poll else "separate",
               "certified_native_blocks": sum(d["checkpoint"]["height"] for d in histories),
               "distinct_role_process_activations": sum(d["native_role_processes"] for d in histories),
               "peak_active_role_processes": max(wave["active_role_processes"] for wave in waves),
@@ -129,8 +141,10 @@ def main():
     parser.add_argument("--libcrypto", type=Path, required=True)
     parser.add_argument("--domains", type=int, required=True)
     parser.add_argument("--online-domains", type=int, required=True)
+    parser.add_argument("--coalesced-poll", action="store_true")
     config = parser.parse_args()
-    run(config.output, config.libcrypto, config.domains, config.online_domains)
+    run(config.output, config.libcrypto, config.domains, config.online_domains,
+        coalesced_poll=config.coalesced_poll)
 
 
 if __name__ == "__main__":

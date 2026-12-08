@@ -34,18 +34,21 @@ def discovery_window(endpoints, cursor):
 
 
 class RemoteComponentNode(ComponentNode):
-    def __init__(self, identity, root, genesis, crypto, server, endpoints, **options):
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, coalesced_poll=False, **options):
         if not isinstance(server, PeerTLSServer) or "financial_authority" in genesis:
             raise LedgerError("remote proof peers require pinned TLS and a valueless TEST chain")
         self.inbound = None
         self.progress_wire = None
         self.discovery_offsets = {}
         self.initial_discovery_offset = int.from_bytes(sha256(identity.encode("ascii")).digest()[:4], "big")
+        self.coalesced_poll = coalesced_poll
+        self.poll_views = {}
         super().__init__(identity, root, genesis, crypto, server, endpoints, **options)
         try:
             self.public_progress = transport.PageCache(self.node / "public-progress")
             self.download_cache = transport.PageCache(self.node / "proof-downloads")
             server.component_read = self._serve_component
+            server.component_poll = self.coalesced_poll
         except BaseException:
             self.close()
             raise
@@ -99,6 +102,14 @@ class RemoteComponentNode(ComponentNode):
         if self.inbound is not None:
             write_json(self.node / "proof-metrics.json", self.inbound.metrics, replace=True)
 
+    def poll(self):
+        # Only reuse views within one pass. Certificate installation and voting
+        # still use the existing native verifier and durable journals.
+        try:
+            super().poll()
+        finally:
+            self.poll_views.clear()
+
     def _fetch_peers(self, identities, path):
         if self.inbound is None:
             raise LedgerError("remote component reads must be admitted over pinned TLS")
@@ -119,9 +130,19 @@ class RemoteComponentNode(ComponentNode):
             discover = partial(self.inbound.discovery, scope=scope, kind=kind)
         alternates = dict(zip(endpoints, endpoints[1:] + endpoints[:1]))
         for group in batched(visited, DISCOVERY_PARALLELISM):
+            if self.coalesced_poll:
+                missing = [endpoint for endpoint in group if endpoint not in self.poll_views]
+                load_view = partial(self.inbound.poll_view, height=scope["height"])
+                for endpoint, view in zip(missing, self.requests.map(load_view, missing), strict=True):
+                    self.poll_views[endpoint] = view
+                seal_path, queue_path, progress_path = transport.poll_routes(scope["height"])
+                route = queue_path if path == "/transfer-intake" else progress_path if path == PROGRESS else seal_path
+                readings = (self.inbound.view_reading(endpoint, route, self.poll_views[endpoint]) for endpoint in group)
+            else:
+                readings = self.requests.map(discover, group)
             # Discover up to four small manifests simultaneously. Reconstruct
             # and pass at most one complete native packet to the verifier.
-            for endpoint, reading in zip(group, self.requests.map(discover, group), strict=True):
+            for endpoint, reading in zip(group, readings, strict=True):
                 try:
                     if path == "/transfer-intake":
                         value = self.inbound.queue(endpoint, reading)
@@ -142,11 +163,12 @@ class RemoteComponentNetwork(ComponentNetwork):
 
     handler = transport.ComponentHandler
 
-    def __init__(self, root, ledger, wallets, *, memory_library, **options):
+    def __init__(self, root, ledger, wallets, *, memory_library, coalesced_poll=False, **options):
         LiveNetwork.__init__(self, root, ledger, wallets, tls=True, **options)
         for reservation in self.sockets.values():
             reservation.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.peer_type = partial(RemoteComponentNode, memory_library=memory_library)
+        self.peer_type = partial(RemoteComponentNode, memory_library=memory_library,
+                                 coalesced_poll=coalesced_poll)
         self.ledger = type(ledger)(self.genesis, ComponentCrypto(memory_library))
         self.observer = transport.ComponentPull(self.transport.client(OBSERVER),
                                                 transport.PageCache(Path(root) / "observer-downloads"))
