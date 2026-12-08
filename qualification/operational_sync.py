@@ -23,8 +23,9 @@ from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet import load_wallet, read_json
 from cryptogenesis.wallet_storage import sync_directory
 
-from . import operational_tasks as tasks
 from . import operational_store as store
+from . import operational_tasks as tasks
+from . import resilience
 from .operational_control import Control, MAX_BUNDLE, entry_id, initialize_votes, journal_url
 from .operational_review import render
 
@@ -268,6 +269,9 @@ def main(argv=None):
     report = commands.add_parser("status")
     report.add_argument("--format", choices=("json", "html"), default="json")
     report.add_argument("--lang", choices=("en", "fr"), default="en")
+    report.add_argument("--resilience-register", type=Path)
+    report.add_argument("--resilience-pin")
+    report.add_argument("--continuity-dependencies", type=Path)
     commands.add_parser("schedule")
     supervise = commands.add_parser("supervise", help="propose a catalog renewal or an eligible assignment")
     supervise.add_argument("--renew-before", type=int, required=True)
@@ -311,6 +315,10 @@ def main(argv=None):
             vote.add_argument("--worker-proof", type=Path)
             vote.add_argument("--archive", type=Path)
     args = parser.parse_args(argv)
+    if args.action == "status":
+        resilience_inputs = (args.resilience_register, args.resilience_pin, args.continuity_dependencies)
+        if any(resilience_inputs) and not all(resilience_inputs):
+            parser.error("resilience status requires --resilience-register, --resilience-pin and --continuity-dependencies")
     if args.action == "restore-recovery" and args.bootstrap is None:
         parser.error("restore-recovery requires --bootstrap")
     if args.action in ("init-store", "archive-store", "restore-store") and args.store is None:
@@ -417,8 +425,14 @@ def main(argv=None):
         else:
             now = int(time())
             result = status(view, now)
+            register = None
+            if args.resilience_register is not None:
+                register, order = resilience.load_register(
+                    args.resilience_register, args.continuity_dependencies, args.resilience_pin)
+                result["resilience"] = resilience.assess(register, order, args.resilience_pin)
             if args.format == "html":
-                print(render(result, control.checkpoint(view), args.floor, now, args.lang))
+                print(render(result, control.checkpoint(view), args.floor, now, args.lang,
+                             resilience_register=register))
                 return
         print(canonical(result).decode("ascii"))
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error) as error:

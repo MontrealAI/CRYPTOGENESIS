@@ -3,6 +3,8 @@
 from datetime import datetime, timezone
 from html import escape
 
+from .resilience_review import render_resilience
+
 
 LABELS = {
     "en": {
@@ -61,7 +63,7 @@ def _rows(values):
     return "".join(f"<dt>{_text(name)}</dt><dd>{_text(value)}</dd>" for name, value in values)
 
 
-def render(report, checkpoint, floor, now, lang):
+def render(report, checkpoint, floor, now, lang, *, resilience_register=None):
     labels = LABELS[lang]
     if report["result"] is not None:
         task_state = "complete"
@@ -94,6 +96,7 @@ def render(report, checkpoint, floor, now, lang):
     else:
         catalog = f'<p>{labels["empty"]}</p>'
 
+    resilience = render_resilience(resilience_register, report["resilience"], lang) if resilience_register else ""
     return f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -139,6 +142,7 @@ def render(report, checkpoint, floor, now, lang):
     <section aria-labelledby="discovery"><h2 id="discovery">{labels["discovery"]}</h2>{catalog}</section>
   </div>
   <details><summary>{labels["pins"]}</summary><dl>{_rows(anchors)}</dl></details>
+  {resilience}
   <p class="note">{labels["time"]} <time datetime="{_time(now)}">{_time(now)}</time>. {labels["note"]}</p>
 </main></body>
 </html>'''
