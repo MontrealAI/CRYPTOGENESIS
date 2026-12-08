@@ -77,7 +77,7 @@ EXTENDED_READER_PROFILES = {
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py"),
     ),
     "347481adfb168349fab4dddb25bc01e5a097399e0371de5573b98cdb41d9cb57": (
-        {"ae1647d0952a12d2c8392e6c9155dbeb0ffa25bd4d137153bfa2d9e71de216bf"},
+        {"f4699ad30d77367229b3278cbb548a560d5819858bb1f2522bef184cf225b9d2"},
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
                                 "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
     ),

@@ -235,6 +235,9 @@ def apply(ledger, state, authority, item, height, message, proof, install, autho
         intent = digest("founder-exact-native-intent-v1", payload["action"])
         if intent not in stewardship["remaining"]:
             raise LedgerError("stewardship payment is outside the remaining exact mandate")
+        existing = authority["permits"].get(intent)
+        if existing is not None and existing["through_height"] >= height:
+            raise LedgerError("stewardship must preserve the existing certified authorization")
         authorize_payment(payload)
         authority["permits"][intent]["stewardship"] = payload["designation"]
         stewardship["remaining"].remove(intent)
