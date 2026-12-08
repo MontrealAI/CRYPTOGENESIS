@@ -51,8 +51,11 @@ def remote_receipt(directory, head, agreed):
     require(job["spec"] == agreed["destination_spec"] and job["amount"] == agreed["destination_amount"],
             "destination Job terms differ from the committed acceptance policy")
     settlement = blocks[-1]["body"]["transactions"]
-    require(len(settlement) == 1 and settlement[0]["body"]["payload"] == {
-        "action": "job_settle", "input": {"job": agreed["destination_job"]}}, "pinned block is not the Job settlement")
+    require(len(settlement) == 1 and settlement[0]["body"]["kind"] == "compute", "pinned block is not the Job settlement")
+    payload = settlement[0]["body"]["payload"]
+    # The native ledger also places its logically separate execution fee in the signed payload.
+    require(payload["action"] == "job_settle" and payload["input"] == {"job": agreed["destination_job"]},
+            "pinned block is not the Job settlement")
     return {"head": head, "evidence": digest("test-job-relay-outcome-v1", {"terms": agreed, "head": head}),
             "verdict": digest("test-job-relay-review-v1", {"terms": agreed, "head": head,
                                                          "destination_evidence": job["evidence"]})}
