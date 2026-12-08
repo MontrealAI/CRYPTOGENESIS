@@ -3,8 +3,8 @@
 from collections import OrderedDict
 from contextlib import suppress
 from http.client import HTTPException, HTTPResponse
-from pathlib import Path
 import re
+from threading import Lock
 
 from cryptogenesis.codec import MAX_BYTES, loads
 from cryptogenesis.ledger import LedgerError
@@ -96,11 +96,9 @@ class PageCache:
         return None
 
     def store(self, identity, raw):
-        if len(raw) > proofs.PAGE_BYTES or sha256(raw) != identity:
+        if not 0 < len(raw) <= proofs.PAGE_BYTES or sha256(raw) != identity:
             raise LedgerError("remote native proof page failed its content identity")
-        if identity in self.entries:
-            self.entries.move_to_end(identity)
-        else:
+        if self.read(identity, len(raw)) is None:
             self._trim(self.capacity - 1)
             retain_bytes(self.root, raw)
             self.entries[identity] = self.root / (identity + ".bin")
@@ -111,14 +109,20 @@ class ComponentPull:
         self.context = client.context
         self.cache = cache
         self.seen = {}
+        self.lock = Lock()
         self.metrics = dict(requests=0, bodies=0, body_bytes=0, unchanged=0, rejected=0, cache_hits=0)
+
+    def count(self, **values):
+        with self.lock:
+            for name, value in values.items():
+                self.metrics[name] += value
 
     def read(self, endpoint, path, limit, media, expected_tag=None):
         connection = _Connection(endpoint, self.context)
         headers = {"Accept": media}
         if expected_tag is not None:
             headers["If-None-Match"] = expected_tag
-        self.metrics["requests"] += 1
+        self.count(requests=1)
         try:
             connection.request("GET", path, headers=headers)
             with HTTPResponse(connection.sock, method="GET") as response:
@@ -127,7 +131,7 @@ class ComponentPull:
                 lengths = response.headers.get_all("Content-Length", [])
                 if response.status == 304 and not response.chunked and expected_tag is not None \
                         and tags == [expected_tag] and lengths == ["0"]:
-                    self.metrics["unchanged"] += 1
+                    self.count(unchanged=1)
                     return None, None
                 if (response.status != 200 or response.chunked or
                         response.headers.get_all("Content-Type", []) != [media] or
@@ -135,14 +139,13 @@ class ComponentPull:
                     return None, None
                 length = int(lengths[0])
                 if not 0 < length <= limit:
-                    self.metrics["rejected"] += 1
+                    self.count(rejected=1)
                     return None, None
                 body = response.read(length)
-                self.metrics["body_bytes"] += len(body)
-                self.metrics["bodies"] += 1
+                self.count(body_bytes=len(body), bodies=1)
                 if len(body) != length or (media == MANIFEST_TYPE and
                         (len(tags) != 1 or not TAG.fullmatch(tags[0]) or tags[0] != tag_for(body))):
-                    self.metrics["rejected"] += 1
+                    self.count(rejected=1)
                     return None, None
                 return body, tags[0] if tags else None
         except (OSError, HTTPException, ValueError):
@@ -150,25 +153,31 @@ class ComponentPull:
         finally:
             connection.finish()
 
-    def queue(self, endpoint):
+    def intake(self, endpoint):
         key = endpoint, "/transfer-intake"
-        raw, tag = self.read(endpoint, key[1], MAX_BYTES, MANIFEST_TYPE, self.seen.get(key))
+        return self.read(endpoint, key[1], MAX_BYTES, MANIFEST_TYPE, self.seen.get(key))
+
+    def queue(self, endpoint, reading):
+        raw, tag = reading
         if raw is not None:
             value = loads(raw)
-            self.seen[key] = tag
+            self.seen[endpoint, "/transfer-intake"] = tag
             return value
 
-    def packet(self, endpoint, scope, kind, *, alternate=None):
+    def discovery(self, endpoint, scope, kind):
         path = PROGRESS_PATH if kind == "progress" else f"/proof-seal/{scope['height']}"
         key = endpoint, path
-        raw, tag = self.read(endpoint, path, MAX_BYTES, MANIFEST_TYPE, self.seen.get(key))
+        return self.read(endpoint, path, MAX_BYTES, MANIFEST_TYPE, self.seen.get(key))
+
+    def packet(self, endpoint, scope, kind, *, alternate=None, reading=None):
+        raw, tag = self.discovery(endpoint, scope, kind) if reading is None else reading
         if raw is None:
             return None
 
         def page(identity, size):
             retained = self.cache.read(identity, size)
             if retained is not None:
-                self.metrics["cache_hits"] += 1
+                self.count(cache_hits=1)
                 return retained
             for source in (endpoint, alternate) if alternate is not None else (endpoint,):
                 content, _ = self.read(source, f"/proof-page/{identity}", size, PAGE_TYPE)
@@ -179,5 +188,5 @@ class ComponentPull:
 
         value = proofs.reconstruct(raw, page, kind, scope)
         if kind == "progress":
-            self.seen[key] = tag
+            self.seen[endpoint, PROGRESS_PATH] = tag
         return value

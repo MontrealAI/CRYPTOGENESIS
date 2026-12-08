@@ -1,7 +1,9 @@
 """Opt-in native TEST consensus using mutually authenticated proof reads."""
 
 from functools import partial
+from itertools import batched
 from pathlib import Path
+import socket
 
 from cryptogenesis.codec import MAX_BYTES, canonical
 from cryptogenesis.ledger import LedgerError
@@ -92,22 +94,29 @@ class RemoteComponentNode(ComponentNode):
             self.inbound.seen.clear()
             self._inbound_context = reference
         endpoints = tuple(self.remote_endpoints[name] for name in identities)
-        for index, endpoint in enumerate(endpoints):
-            try:
-                if path == "/transfer-intake":
-                    value = self.inbound.queue(endpoint)
-                elif path == PROGRESS:
-                    value = self.inbound.packet(endpoint, scope, "progress")
-                elif path.startswith("/certified/"):
-                    alternate = endpoints[(index + 1) % len(endpoints)] if len(endpoints) > 1 else None
-                    value = self.inbound.packet(endpoint, scope, "seal", alternate=alternate)
-                    value = None if value is None else value["seal"]
-                else:
-                    raise LedgerError("unsupported remote component read")
-            except (OSError, ValueError, TypeError, KeyError):
-                continue
-            if value is not None:
-                yield value
+        if path == "/transfer-intake":
+            discover = self.inbound.intake
+        else:
+            kind = "progress" if path == PROGRESS else "seal"
+            discover = partial(self.inbound.discovery, scope=scope, kind=kind)
+        alternates = dict(zip(endpoints, endpoints[1:] + endpoints[:1]))
+        for group in batched(endpoints, 4):
+            # Discover up to four small manifests simultaneously. Reconstruct
+            # and pass at most one complete native packet to the verifier.
+            for endpoint, reading in zip(group, self.requests.map(discover, group), strict=True):
+                try:
+                    if path == "/transfer-intake":
+                        value = self.inbound.queue(endpoint, reading)
+                    elif path == PROGRESS:
+                        value = self.inbound.packet(endpoint, scope, "progress", reading=reading)
+                    else:
+                        alternate = alternates[endpoint] if len(endpoints) > 1 else None
+                        record = self.inbound.packet(endpoint, scope, "seal", alternate=alternate, reading=reading)
+                        value = None if record is None else record["seal"]
+                except (OSError, ValueError, TypeError, KeyError):
+                    continue
+                if value is not None:
+                    yield value
 
 
 class RemoteComponentNetwork(ComponentNetwork):
@@ -117,10 +126,29 @@ class RemoteComponentNetwork(ComponentNetwork):
 
     def __init__(self, root, ledger, wallets, *, memory_library, **options):
         LiveNetwork.__init__(self, root, ledger, wallets, tls=True, **options)
+        for reservation in self.sockets.values():
+            reservation.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.peer_type = partial(RemoteComponentNode, memory_library=memory_library)
         self.ledger = type(ledger)(self.genesis, ComponentCrypto(memory_library))
         self.observer = transport.ComponentPull(self.transport.client(OBSERVER),
                                                 transport.PageCache(Path(root) / "observer-downloads"))
+
+    def stop(self, identity, *, graceful=False):
+        pid = super().stop(identity, graceful=graceful)
+        # The parent holds a duplicate of each inherited listener. Close that
+        # listening socket too, so a stopped role cannot accept a TCP connection.
+        listener = self.sockets[identity]
+        address = listener.getsockname()
+        listener.close()
+        reservation = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            reservation.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            reservation.bind(address)
+        except BaseException:
+            reservation.close()
+            raise
+        self.sockets[identity] = reservation
+        return pid
 
     def fetch(self, identity, path):
         if not path.startswith("/certified/"):
