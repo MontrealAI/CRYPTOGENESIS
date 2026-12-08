@@ -206,11 +206,10 @@ class _Node:
                     or identity in persisted["retired_validators"]):
                 self._activate()
             directory = self.node / "seals"
-            retained = [int(entry.stem) for entry in directory.glob("*.json")]
-            for height, position in enumerate(sorted(retained + versioned_seals.heights(directory)), start=self.base_height + 1):
+            for height, position in enumerate(self._retained_heights(directory), start=self.base_height + 1):
                 if position != height:
                     raise LedgerError("unified sealed history is not a contiguous prefix")
-                record, _ = versioned_seals.read(directory, height, expected_compressed=self._compact_storage())
+                record = self._read_recovery(directory, height)
                 self._install(record["seal"], record["source"], durable=True)
             if self.store.ledger.height > self.ledger.height:
                 raise LedgerError("persisted unified native state lacks its matching round certificates")
@@ -254,6 +253,19 @@ class _Node:
 
     def _read_retained(self, height):
         return read_retained_seal(self.node / "seals", height, max_bytes=self.ledger.round_envelope_budget)[0]
+
+    def _retained_heights(self, directory):
+        retained = [int(entry.stem) for entry in directory.glob("*.json")]
+        return sorted(retained + versioned_seals.heights(directory))
+
+    def _read_recovery(self, directory, height):
+        return versioned_seals.read(directory, height, expected_compressed=self._compact_storage())[0]
+
+    def _persist_seal(self, height, record):
+        if self._compact_storage():
+            versioned_seals.write(self.node / "seals", height, record)
+        else:
+            write_json(self._seal_path(height), record, max_bytes=self.ledger.round_envelope_budget)
 
     def _seal_path(self, height):
         return self.node / "seals" / f"{height:08d}.json"
@@ -302,10 +314,7 @@ class _Node:
         native = seal["native_block"]
         if not durable:
             record = {"source": source, "seal": seal}
-            if self._compact_storage():
-                versioned_seals.write(self.node / "seals", height, record)
-            else:
-                write_json(self._seal_path(height), record, max_bytes=self.ledger.round_envelope_budget)
+            self._persist_seal(height, record)
             if self.plan and self.plan["scenario"] == {"interrupt": self.identity}:
                 write_json(self.node / "interrupted.json", {
                     "height": height, "tip": advanced.tip, "store_height": self.store.ledger.height,

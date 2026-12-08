@@ -30,9 +30,10 @@ class SustainedPeer(LivePeer):
         db.execute("CREATE TABLE IF NOT EXISTS peer_state (name TEXT PRIMARY KEY, record BLOB NOT NULL)")
         saved_proofs = [loads(raw) for (raw,) in db.execute("SELECT record FROM prevote_certificates ORDER BY number")]
         settled = db.execute("SELECT record FROM peer_state WHERE name='decision'").fetchone()
+        restored = self._decode_decision(db, rules.anchor, settled[0]) if settled else None
         candidates = [item["announcement"] for item in saved_proofs]
         if settled:
-            candidates.append(loads(settled[0], max_bytes=self.round_budget)["announcement"])
+            candidates.append(restored["announcement"])
         super().__init__(identity, store, db, rules, server, queue, install, additional_announcements=candidates)
         if self.number and not self.quorum("timeout", self.number - 1):
             raise LedgerError("persisted round floor has no authenticated timeout quorum")
@@ -40,13 +41,19 @@ class SustainedPeer(LivePeer):
             self._check_prevote(record)
             self.latest_prevote = record
         if settled:
-            self.decision = loads(settled[0], max_bytes=self.round_budget)
+            self.decision = restored
             self._check_decision(self.decision)
             if self.finality != self.decision["precommits"]:
                 raise LedgerError("persisted finality differs from its round evidence")
         elif self.finality is not None:
             raise LedgerError("persisted finality is missing round evidence")
         self.publish()
+
+    def _decode_decision(self, db, anchor, record):
+        return loads(record, max_bytes=self.round_budget)
+
+    def _encode_decision(self, decision):
+        return canonical(decision, max_bytes=self.round_budget)
 
     def publish_announcements(self):
         # Version two publishes a single bounded frame with the referenced proofs.
@@ -157,7 +164,7 @@ class SustainedPeer(LivePeer):
             self.proposals[proof["proposal"]] = body
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
-            self.db.execute("INSERT INTO peer_state VALUES ('decision', ?)", (canonical(decision, max_bytes=self.round_budget),))
+            self.db.execute("INSERT INTO peer_state VALUES ('decision', ?)", (self._encode_decision(decision),))
             super()._remember_finality(proof)
         self.decision = decision
 
@@ -274,15 +281,18 @@ class SustainedPeer(LivePeer):
         if self.rules.ledger.expandable_validator_roster and self.decision is not None:
             # The verified decision already carries its proposal, phase and
             # entry proofs. Only application votes are still needed to seal.
-            self.server.sealed[PROGRESS] = canonical({
+            self._publish_frame({
                 "anchor": self.rules.anchor, "timeout": [], "announcement": None, "prevote": None,
                 "prior": None, "decision": self.decision,
                 "messages": [packet for packet in messages if packet["kind"] == "application"],
-            }, max_bytes=self.round_budget)
+            })
             return
-        self.server.sealed[PROGRESS] = canonical({
+        self._publish_frame({
             "anchor": self.rules.anchor,
             "timeout": self.quorum("timeout", self.number - 1) if self.number else [],
             "announcement": current, "prevote": self.latest_prevote, "prior": prior,
             "decision": self.decision, "messages": messages,
-        }, max_bytes=self.round_budget)
+        })
+
+    def _publish_frame(self, value):
+        self.server.sealed[PROGRESS] = canonical(value, max_bytes=self.round_budget)

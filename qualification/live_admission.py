@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
+from itertools import chain
 import os
 from pathlib import Path
 from secrets import token_hex
@@ -462,7 +463,7 @@ class LiveNode(_Node):
         peer_type = LivePeer
         if self.sustained:
             from .sustained_peer import SustainedPeer
-            peer_type = SustainedPeer
+            peer_type = getattr(self, "sustained_peer_type", SustainedPeer)
         self.peer = peer_type(self.identity, self.store, self.db, rules, self.server, self.queue, self._install_local)
 
     def _after_install(self):
@@ -568,8 +569,10 @@ class LiveNode(_Node):
                 return
         frames = []
         if self.sustained:
-            frames = [frame for frame in self._fetch_peers(remote_peers, "/round-sync") if type(frame) is dict]
-            announcements = [frame.get("announcement") for frame in frames]
+            frames = (frame for frame in self._fetch_peers(remote_peers, "/round-sync") if type(frame) is dict)
+            if not getattr(self, "stream_progress", False):
+                frames = list(frames)
+                announcements = [frame.get("announcement") for frame in frames]
         else:
             for updates in self._fetch_peers(remote_peers, "/live-proposals"):
                 if type(updates) is list and len(updates) <= ROUND_LIMIT + 1:
@@ -578,7 +581,14 @@ class LiveNode(_Node):
         if self.peer is None:
             rounds_path = self.node / f"round-{height}.sqlite3"
             if not self.queue.pending() and not rounds_path.exists() and not self._signed_activity(announcements):
-                return
+                if not self.sustained or not getattr(self, "stream_progress", False):
+                    return
+                for frame in frames:
+                    if self._signed_activity([frame.get("announcement")]):
+                        frames = chain((frame,), frames)
+                        break
+                else:
+                    return
             self._start_round(rounds_path)
         peer = self.peer
         if self.sustained:
