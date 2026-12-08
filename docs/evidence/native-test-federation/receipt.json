@@ -1,0 +1,1793 @@
+{
+  "campaigns": {
+    "exact-12-batched": {
+      "accounting_cuts": {
+        "cancellation_requested": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 1,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "cancelled_awaiting_refund": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 1,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "destination_spendable_source_ack_pending": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 11,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "genesis": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_accept": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_commission": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_review": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_settle": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_submit": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "reserved": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 11,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 2750,
+          "spendable": 997250,
+          "supply": 1000000
+        },
+        "terminal": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 1,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "unavailable_destination": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 11,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 2750,
+          "spendable": 997250,
+          "supply": 1000000
+        }
+      },
+      "adaptive_idle_poll": false,
+      "administrative_domains": 1,
+      "concurrent_role_processes": 48,
+      "controls": {
+        "allocation_witness_bound": {
+          "accepted": false,
+          "reason": "federation membership witness differs from the allocation root"
+        },
+        "certified_claim_cannot_authorize_refund": {
+          "accepted": false,
+          "reason": "native receipt certifies a different transition"
+        },
+        "certified_output_index_bound": {
+          "accepted": false,
+          "reason": "certified reservation belongs to a different entitlement or destination"
+        },
+        "foreign_amount_signature_bound": {
+          "accepted": false,
+          "reason": "invalid cryptographic signature"
+        },
+        "foreign_dual_family_required": {
+          "accepted": false,
+          "reason": "proof of possession requires every new key"
+        },
+        "foreign_quorum_required": {
+          "accepted": false,
+          "reason": "foreign native certificate requires an exact fixed-roster quorum"
+        },
+        "fresh_nonce_duplicate_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "fresh_nonce_duplicate_refund": {
+          "accepted": false,
+          "reason": "this owner has no unresolved source reservation"
+        },
+        "late_cancellation_after_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "late_claim_after_cancellation": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "no_refund_without_destination_certificate": {
+          "accepted": false,
+          "reason": "native receipt has the wrong peer domain"
+        },
+        "only_beneficiary_claims": {
+          "accepted": false,
+          "reason": "only the named recipient can decide an allocated entitlement"
+        },
+        "oversized_batch_reserves_nothing": {
+          "accepted": false,
+          "reason": "insufficient balance for all domain reservation outputs"
+        },
+        "source_cannot_spend_reserved_value": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "unfunded_destination_spend": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "wrong_destination_refused": {
+          "accepted": false,
+          "reason": "certified reservation belongs to a different entitlement or destination"
+        }
+      },
+      "funded_jobs_settled": 12,
+      "hosts": 1,
+      "idle_poll_ms": 40,
+      "inconsistent_cut_refusal": "destination decision lacks its matching certified source reservation",
+      "keyless_reconstruction": true,
+      "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+      "measurement": {
+        "below_quorum_pending_ms": 1502,
+        "children_cpu_ms": 902391,
+        "controller_cpu_ms": 12115,
+        "funded_jobs_per_campaign_second": 0.09027,
+        "funded_jobs_per_job_phase_second": 0.490717,
+        "initial_cohort_window_ms": 123067,
+        "initial_reservation_blocks": 1,
+        "initial_reservation_ms": 2433,
+        "job_stage_latency": {
+          "job_accept": {
+            "max_ms": 4616,
+            "median_ms": 4364.0,
+            "p95_ms": 4616
+          },
+          "job_commission": {
+            "max_ms": 5232,
+            "median_ms": 4995.5,
+            "p95_ms": 5232
+          },
+          "job_review": {
+            "max_ms": 4864,
+            "median_ms": 4783.0,
+            "p95_ms": 4864
+          },
+          "job_settle": {
+            "max_ms": 4477,
+            "median_ms": 4279.0,
+            "p95_ms": 4477
+          },
+          "job_submit": {
+            "max_ms": 4812,
+            "median_ms": 4662.5,
+            "p95_ms": 4812
+          }
+        },
+        "loopback_rx_bytes": 2149159474,
+        "maximum_native_block_body_bytes": 274505,
+        "minimum_sampled_host_available_kib": 5434244,
+        "peak_sampled_open_file_descriptors": 1036,
+        "peak_sampled_pss_kib": 2028972,
+        "peak_sampled_threads": 655,
+        "productive_job_wall_ms": 24454,
+        "source_acknowledgements_certified": 11,
+        "source_observed_ms_first_ack_to_last_ack": 51589,
+        "source_observed_ms_first_reserve_to_last_ack": 68882,
+        "wall_ms": 132935
+      },
+      "native_blocks": 110,
+      "public_pin": "77e6dc7d5e7cdb503566576d08a34573db386933d5548f9e5dae2c8b43748d8fd2f0372e53a949267e70ca33fa2846fe:18deb9e3fef7a297f6d1cb6dc4ff690f8e81af152f400de3d3f973dc20f1223592402107fac48e4b5237d46790b9e2e9",
+      "registry": {
+        "domains": 12,
+        "root": "b8aa2f37b652f6d5eba5f343d4100ed2842964195543b15e8c7846f3454d83a1fa8ec88e1b663e6b9e7ca217632eee91:6fe614259d0338bc9182a25f7b9f02280bde512337ccfc9a49593330ce6f5358b3229413daf639894ff4b0222b5b7873",
+        "supply": 1000000
+      },
+      "role_identities_in_native_application_certificates": 47,
+      "source": "aa1ed2a9ba97c5a4f60c08b532d0bafe689d6f28",
+      "terminal": {
+        "application_escrow": 0,
+        "domains": 12,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 1,
+          "settled": 11
+        },
+        "in_transit": 0,
+        "spendable": 1000000,
+        "supply": 1000000
+      },
+      "tree": "0944914f02bdd0507da5acdcbeb76f2a19eb3ff1"
+    },
+    "exact-12-separate": {
+      "accounting_cuts": {
+        "cancellation_requested": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 1,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "cancelled_awaiting_refund": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 1,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "destination_spendable_source_ack_pending": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 11,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "genesis": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_accept": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_commission": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_review": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_settle": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_submit": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "reserved": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 11,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 2750,
+          "spendable": 997250,
+          "supply": 1000000
+        },
+        "terminal": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 1,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "unavailable_destination": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 11,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 2750,
+          "spendable": 997250,
+          "supply": 1000000
+        }
+      },
+      "adaptive_idle_poll": false,
+      "administrative_domains": 1,
+      "concurrent_role_processes": 48,
+      "controls": {
+        "allocation_witness_bound": {
+          "accepted": false,
+          "reason": "federation membership witness differs from the allocation root"
+        },
+        "certified_claim_cannot_authorize_refund": {
+          "accepted": false,
+          "reason": "native receipt certifies a different transition"
+        },
+        "certified_output_index_bound": {
+          "accepted": false,
+          "reason": "invalid certified output index"
+        },
+        "foreign_amount_signature_bound": {
+          "accepted": false,
+          "reason": "invalid cryptographic signature"
+        },
+        "foreign_dual_family_required": {
+          "accepted": false,
+          "reason": "proof of possession requires every new key"
+        },
+        "foreign_quorum_required": {
+          "accepted": false,
+          "reason": "foreign native certificate requires an exact fixed-roster quorum"
+        },
+        "fresh_nonce_duplicate_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "fresh_nonce_duplicate_refund": {
+          "accepted": false,
+          "reason": "this owner has no unresolved source reservation"
+        },
+        "late_cancellation_after_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "late_claim_after_cancellation": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "no_refund_without_destination_certificate": {
+          "accepted": false,
+          "reason": "native receipt has the wrong peer domain"
+        },
+        "only_beneficiary_claims": {
+          "accepted": false,
+          "reason": "only the named recipient can decide an allocated entitlement"
+        },
+        "oversized_batch_reserves_nothing": {
+          "accepted": false,
+          "reason": "insufficient balance for all domain reservation outputs"
+        },
+        "source_cannot_spend_reserved_value": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "unfunded_destination_spend": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "wrong_destination_refused": {
+          "accepted": false,
+          "reason": "certified reservation belongs to a different entitlement or destination"
+        }
+      },
+      "funded_jobs_settled": 12,
+      "hosts": 1,
+      "idle_poll_ms": 40,
+      "inconsistent_cut_refusal": "destination decision lacks its matching certified source reservation",
+      "keyless_reconstruction": true,
+      "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+      "measurement": {
+        "below_quorum_pending_ms": 1504,
+        "children_cpu_ms": 1043579,
+        "controller_cpu_ms": 12443,
+        "funded_jobs_per_campaign_second": 0.080122,
+        "funded_jobs_per_job_phase_second": 0.571129,
+        "initial_cohort_window_ms": 140130,
+        "initial_reservation_blocks": 11,
+        "initial_reservation_ms": 30315,
+        "job_stage_latency": {
+          "job_accept": {
+            "max_ms": 4339,
+            "median_ms": 4158.5,
+            "p95_ms": 4339
+          },
+          "job_commission": {
+            "max_ms": 4399,
+            "median_ms": 3992.0,
+            "p95_ms": 4399
+          },
+          "job_review": {
+            "max_ms": 3986,
+            "median_ms": 3730.5,
+            "p95_ms": 3986
+          },
+          "job_settle": {
+            "max_ms": 3965,
+            "median_ms": 3729.5,
+            "p95_ms": 3965
+          },
+          "job_submit": {
+            "max_ms": 4104,
+            "median_ms": 3969.0,
+            "p95_ms": 4104
+          }
+        },
+        "loopback_rx_bytes": 2455165800,
+        "maximum_native_block_body_bytes": 273965,
+        "minimum_sampled_host_available_kib": 5591332,
+        "peak_sampled_open_file_descriptors": 1021,
+        "peak_sampled_pss_kib": 2031052,
+        "peak_sampled_threads": 636,
+        "productive_job_wall_ms": 21011,
+        "source_acknowledgements_certified": 11,
+        "source_observed_ms_first_ack_to_last_ack": 45783,
+        "source_observed_ms_first_reserve_to_last_ack": 90447,
+        "wall_ms": 149772
+      },
+      "native_blocks": 120,
+      "public_pin": "2e91b55214a9a28807a89f3f9b1391605dd27120439f7b3ca5ff9a1dda926c7de792b0a0a7576bf90a1e03e58ed06ee4:7d101c5adec3287ad56e98a96bd042b977c6318a1096231f258740b9f4068809b33e0bda6214ec0b463b8985a0ea6864",
+      "registry": {
+        "domains": 12,
+        "root": "0c6f23b229ef17be6079954f8416293bec5f71ab7c395d0be55f40c0edbfc3256e100acae3d9c8858197cfd03b039b61:79411a816c138a617eae6a74e1d1c44aae266492e4c3866d8387bceb05af08b8596ae289a4baff591cf8ce74ec0fab6d",
+        "supply": 1000000
+      },
+      "role_identities_in_native_application_certificates": 48,
+      "source": "aa1ed2a9ba97c5a4f60c08b532d0bafe689d6f28",
+      "terminal": {
+        "application_escrow": 0,
+        "domains": 12,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 1,
+          "settled": 11
+        },
+        "in_transit": 0,
+        "spendable": 1000000,
+        "supply": 1000000
+      },
+      "tree": "0944914f02bdd0507da5acdcbeb76f2a19eb3ff1"
+    },
+    "final-12-adaptive": {
+      "accounting_cuts": {
+        "cancellation_requested": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 1,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "cancelled_awaiting_refund": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 1,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "destination_spendable_source_ack_pending": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 11,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "genesis": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_accept": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_commission": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_review": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_settle": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_submit": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "reserved": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 11,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 2750,
+          "spendable": 997250,
+          "supply": 1000000
+        },
+        "terminal": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 1,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "unavailable_destination": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 11,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 2750,
+          "spendable": 997250,
+          "supply": 1000000
+        }
+      },
+      "adaptive_idle_poll": true,
+      "administrative_domains": 1,
+      "concurrent_role_processes": 48,
+      "controls": {
+        "allocation_witness_bound": {
+          "accepted": false,
+          "reason": "federation membership witness differs from the allocation root"
+        },
+        "certified_claim_cannot_authorize_refund": {
+          "accepted": false,
+          "reason": "native receipt certifies a different transition"
+        },
+        "certified_output_index_bound": {
+          "accepted": false,
+          "reason": "certified reservation belongs to a different entitlement or destination"
+        },
+        "foreign_amount_signature_bound": {
+          "accepted": false,
+          "reason": "invalid cryptographic signature"
+        },
+        "foreign_dual_family_required": {
+          "accepted": false,
+          "reason": "proof of possession requires every new key"
+        },
+        "foreign_quorum_required": {
+          "accepted": false,
+          "reason": "foreign native certificate requires an exact fixed-roster quorum"
+        },
+        "fresh_nonce_duplicate_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "fresh_nonce_duplicate_refund": {
+          "accepted": false,
+          "reason": "this owner has no unresolved source reservation"
+        },
+        "late_cancellation_after_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "late_claim_after_cancellation": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "no_refund_without_destination_certificate": {
+          "accepted": false,
+          "reason": "native receipt has the wrong peer domain"
+        },
+        "only_beneficiary_claims": {
+          "accepted": false,
+          "reason": "only the named recipient can decide an allocated entitlement"
+        },
+        "oversized_batch_reserves_nothing": {
+          "accepted": false,
+          "reason": "insufficient balance for all domain reservation outputs"
+        },
+        "source_cannot_spend_reserved_value": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "unfunded_destination_spend": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "wrong_destination_refused": {
+          "accepted": false,
+          "reason": "certified reservation belongs to a different entitlement or destination"
+        }
+      },
+      "funded_jobs_settled": 12,
+      "hosts": 1,
+      "idle_poll_ms": 160,
+      "inconsistent_cut_refusal": "destination decision lacks its matching certified source reservation",
+      "keyless_reconstruction": true,
+      "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+      "measurement": {
+        "below_quorum_pending_ms": 1501,
+        "children_cpu_ms": 418586,
+        "controller_cpu_ms": 10876,
+        "funded_jobs_per_campaign_second": 0.14895,
+        "funded_jobs_per_job_phase_second": 0.667854,
+        "initial_cohort_window_ms": 71093,
+        "initial_reservation_blocks": 1,
+        "initial_reservation_ms": 1529,
+        "job_stage_latency": {
+          "job_accept": {
+            "max_ms": 3630,
+            "median_ms": 3574.5,
+            "p95_ms": 3630
+          },
+          "job_commission": {
+            "max_ms": 3707,
+            "median_ms": 3663.5,
+            "p95_ms": 3707
+          },
+          "job_review": {
+            "max_ms": 3513,
+            "median_ms": 3457.0,
+            "p95_ms": 3513
+          },
+          "job_settle": {
+            "max_ms": 3698,
+            "median_ms": 3637.0,
+            "p95_ms": 3698
+          },
+          "job_submit": {
+            "max_ms": 3349,
+            "median_ms": 3253.0,
+            "p95_ms": 3349
+          }
+        },
+        "loopback_rx_bytes": 1346623191,
+        "maximum_native_block_body_bytes": 274505,
+        "minimum_sampled_host_available_kib": 4780152,
+        "peak_sampled_open_file_descriptors": 1036,
+        "peak_sampled_pss_kib": 2005194,
+        "peak_sampled_threads": 589,
+        "productive_job_wall_ms": 17968,
+        "source_acknowledgements_certified": 11,
+        "source_observed_ms_first_ack_to_last_ack": 22513,
+        "source_observed_ms_first_reserve_to_last_ack": 33929,
+        "wall_ms": 80564
+      },
+      "native_blocks": 110,
+      "public_pin": "46798f443058b3f95c3340f0a15876613739ed49f83424e370e42a968e1af77a78c881aa3507e6e596d5c4cf7356886b:394866552f298b2bc08784471ad1f1fb92c0db64fc859539ed44a13f7102076b0670d0a9b37bcb50a73111a1931ce897",
+      "registry": {
+        "domains": 12,
+        "root": "be8bf4b3e4fbd66d37d39e2016b318035ad92f5385f802407494531b4315e9364774af9b2fd9c1586d98cfba96bb4897:4ffb50a80e100aa35922bbfb7b2e73c8952bea402d8fa90f777b5fe74a166557a75cffdd66139908a5f84acc960960f1",
+        "supply": 1000000
+      },
+      "role_identities_in_native_application_certificates": 48,
+      "source": "4557babafdc915832d03101d9754651eeacd3013",
+      "terminal": {
+        "application_escrow": 0,
+        "domains": 12,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 1,
+          "settled": 11
+        },
+        "in_transit": 0,
+        "spendable": 1000000,
+        "supply": 1000000
+      },
+      "tree": "499c1cd0bea72f513e532a15b8d3ac5676ad0100"
+    },
+    "final-12-fixed": {
+      "accounting_cuts": {
+        "cancellation_requested": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 1,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "cancelled_awaiting_refund": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 1,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "destination_spendable_source_ack_pending": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 11,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "genesis": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_accept": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_commission": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_review": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "job_settle": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_submit": {
+          "application_escrow": 180,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 999820,
+          "supply": 1000000
+        },
+        "reserved": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 11,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 2750,
+          "spendable": 997250,
+          "supply": 1000000
+        },
+        "terminal": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 1,
+            "settled": 11
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "unavailable_destination": {
+          "application_escrow": 0,
+          "domains": 12,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 11,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 2750,
+          "spendable": 997250,
+          "supply": 1000000
+        }
+      },
+      "adaptive_idle_poll": false,
+      "administrative_domains": 1,
+      "concurrent_role_processes": 48,
+      "controls": {
+        "allocation_witness_bound": {
+          "accepted": false,
+          "reason": "federation membership witness differs from the allocation root"
+        },
+        "certified_claim_cannot_authorize_refund": {
+          "accepted": false,
+          "reason": "native receipt certifies a different transition"
+        },
+        "certified_output_index_bound": {
+          "accepted": false,
+          "reason": "certified reservation belongs to a different entitlement or destination"
+        },
+        "foreign_amount_signature_bound": {
+          "accepted": false,
+          "reason": "invalid cryptographic signature"
+        },
+        "foreign_dual_family_required": {
+          "accepted": false,
+          "reason": "proof of possession requires every new key"
+        },
+        "foreign_quorum_required": {
+          "accepted": false,
+          "reason": "foreign native certificate requires an exact fixed-roster quorum"
+        },
+        "fresh_nonce_duplicate_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "fresh_nonce_duplicate_refund": {
+          "accepted": false,
+          "reason": "this owner has no unresolved source reservation"
+        },
+        "late_cancellation_after_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "late_claim_after_cancellation": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "no_refund_without_destination_certificate": {
+          "accepted": false,
+          "reason": "native receipt has the wrong peer domain"
+        },
+        "only_beneficiary_claims": {
+          "accepted": false,
+          "reason": "only the named recipient can decide an allocated entitlement"
+        },
+        "oversized_batch_reserves_nothing": {
+          "accepted": false,
+          "reason": "insufficient balance for all domain reservation outputs"
+        },
+        "source_cannot_spend_reserved_value": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "unfunded_destination_spend": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "wrong_destination_refused": {
+          "accepted": false,
+          "reason": "certified reservation belongs to a different entitlement or destination"
+        }
+      },
+      "funded_jobs_settled": 12,
+      "hosts": 1,
+      "idle_poll_ms": 40,
+      "inconsistent_cut_refusal": "destination decision lacks its matching certified source reservation",
+      "keyless_reconstruction": true,
+      "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+      "measurement": {
+        "below_quorum_pending_ms": 1500,
+        "children_cpu_ms": 943400,
+        "controller_cpu_ms": 12197,
+        "funded_jobs_per_campaign_second": 0.088695,
+        "funded_jobs_per_job_phase_second": 0.546996,
+        "initial_cohort_window_ms": 124185,
+        "initial_reservation_blocks": 1,
+        "initial_reservation_ms": 3048,
+        "job_stage_latency": {
+          "job_accept": {
+            "max_ms": 4279,
+            "median_ms": 4158.0,
+            "p95_ms": 4279
+          },
+          "job_commission": {
+            "max_ms": 4578,
+            "median_ms": 4331.0,
+            "p95_ms": 4578
+          },
+          "job_review": {
+            "max_ms": 4170,
+            "median_ms": 3899.0,
+            "p95_ms": 4170
+          },
+          "job_settle": {
+            "max_ms": 4377,
+            "median_ms": 4198.5,
+            "p95_ms": 4377
+          },
+          "job_submit": {
+            "max_ms": 4359,
+            "median_ms": 4079.5,
+            "p95_ms": 4359
+          }
+        },
+        "loopback_rx_bytes": 2168727281,
+        "maximum_native_block_body_bytes": 274505,
+        "minimum_sampled_host_available_kib": 4522108,
+        "peak_sampled_open_file_descriptors": 1035,
+        "peak_sampled_pss_kib": 2058951,
+        "peak_sampled_threads": 651,
+        "productive_job_wall_ms": 21938,
+        "source_acknowledgements_certified": 11,
+        "source_observed_ms_first_ack_to_last_ack": 54564,
+        "source_observed_ms_first_reserve_to_last_ack": 73677,
+        "wall_ms": 135295
+      },
+      "native_blocks": 110,
+      "public_pin": "34bd408e946f0eeb74472f3aae20c880f9f5acb2912bd846ddef979a817efa94050c7a183df7d8e967191524505ea211:f5daf7ae3709655c8e716299a35ea799661b02e83afe22adbefb5e0e4b1fcb2acac28f5daa7f162dac56509e02d50000",
+      "registry": {
+        "domains": 12,
+        "root": "c89d5fefb311164fa18a91bd0c5c3dc90ea135f5bab22e7315ae69990a175a56aa1e6a8cdb1366448e95f2c44ceda0dc:b2efa03ef03c0de7da578a4ad2d28ec803bef388e56117ab2b0c3615cfa3e13fb58cd5df9304fba5bd7bf790b3fdd02c",
+        "supply": 1000000
+      },
+      "role_identities_in_native_application_certificates": 48,
+      "source": "4557babafdc915832d03101d9754651eeacd3013",
+      "terminal": {
+        "application_escrow": 0,
+        "domains": 12,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 1,
+          "settled": 11
+        },
+        "in_transit": 0,
+        "spendable": 1000000,
+        "supply": 1000000
+      },
+      "tree": "499c1cd0bea72f513e532a15b8d3ac5676ad0100"
+    },
+    "retry-36-adaptive": {
+      "accounting_cuts": {
+        "cancellation_requested": {
+          "application_escrow": 0,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 1,
+            "refunded": 0,
+            "settled": 35
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "cancelled_awaiting_refund": {
+          "application_escrow": 0,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 1,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 35
+          },
+          "in_transit": 31,
+          "spendable": 999969,
+          "supply": 1000000
+        },
+        "destination_spendable_source_ack_pending": {
+          "application_escrow": 0,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 35,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "genesis": {
+          "application_escrow": 0,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_accept": {
+          "application_escrow": 540,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 35
+          },
+          "in_transit": 0,
+          "spendable": 999460,
+          "supply": 1000000
+        },
+        "job_commission": {
+          "application_escrow": 540,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 35
+          },
+          "in_transit": 0,
+          "spendable": 999460,
+          "supply": 1000000
+        },
+        "job_review": {
+          "application_escrow": 540,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 35
+          },
+          "in_transit": 0,
+          "spendable": 999460,
+          "supply": 1000000
+        },
+        "job_settle": {
+          "application_escrow": 0,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 35
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "job_submit": {
+          "application_escrow": 540,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 35
+          },
+          "in_transit": 0,
+          "spendable": 999460,
+          "supply": 1000000
+        },
+        "reserved": {
+          "application_escrow": 0,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 35,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 8750,
+          "spendable": 991250,
+          "supply": 1000000
+        },
+        "terminal": {
+          "application_escrow": 0,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 1,
+            "settled": 35
+          },
+          "in_transit": 0,
+          "spendable": 1000000,
+          "supply": 1000000
+        },
+        "unavailable_destination": {
+          "application_escrow": 0,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 35,
+            "refunded": 0,
+            "settled": 0
+          },
+          "in_transit": 8750,
+          "spendable": 991250,
+          "supply": 1000000
+        }
+      },
+      "adaptive_idle_poll": true,
+      "administrative_domains": 1,
+      "concurrent_role_processes": 144,
+      "controls": {
+        "allocation_witness_bound": {
+          "accepted": false,
+          "reason": "federation membership witness differs from the allocation root"
+        },
+        "certified_claim_cannot_authorize_refund": {
+          "accepted": false,
+          "reason": "native receipt certifies a different transition"
+        },
+        "certified_output_index_bound": {
+          "accepted": false,
+          "reason": "certified reservation belongs to a different entitlement or destination"
+        },
+        "foreign_amount_signature_bound": {
+          "accepted": false,
+          "reason": "invalid cryptographic signature"
+        },
+        "foreign_dual_family_required": {
+          "accepted": false,
+          "reason": "proof of possession requires every new key"
+        },
+        "foreign_quorum_required": {
+          "accepted": false,
+          "reason": "foreign native certificate requires an exact fixed-roster quorum"
+        },
+        "fresh_nonce_duplicate_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "fresh_nonce_duplicate_refund": {
+          "accepted": false,
+          "reason": "this owner has no unresolved source reservation"
+        },
+        "late_cancellation_after_claim": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "late_claim_after_cancellation": {
+          "accepted": false,
+          "reason": "incoming entitlement already has a certified decision"
+        },
+        "no_refund_without_destination_certificate": {
+          "accepted": false,
+          "reason": "native receipt has the wrong peer domain"
+        },
+        "only_beneficiary_claims": {
+          "accepted": false,
+          "reason": "only the named recipient can decide an allocated entitlement"
+        },
+        "oversized_batch_reserves_nothing": {
+          "accepted": false,
+          "reason": "insufficient balance for all domain reservation outputs"
+        },
+        "source_cannot_spend_reserved_value": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "unfunded_destination_spend": {
+          "accepted": false,
+          "reason": "insufficient balance"
+        },
+        "wrong_destination_refused": {
+          "accepted": false,
+          "reason": "certified reservation belongs to a different entitlement or destination"
+        }
+      },
+      "funded_jobs_settled": 36,
+      "hosts": 1,
+      "idle_poll_ms": 640,
+      "inconsistent_cut_refusal": "destination decision lacks its matching certified source reservation",
+      "keyless_reconstruction": true,
+      "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+      "measurement": {
+        "below_quorum_pending_ms": 1501,
+        "children_cpu_ms": 1318395,
+        "controller_cpu_ms": 43800,
+        "funded_jobs_per_campaign_second": 0.129891,
+        "funded_jobs_per_job_phase_second": 0.547187,
+        "initial_cohort_window_ms": 234527,
+        "initial_reservation_blocks": 1,
+        "initial_reservation_ms": 2184,
+        "job_stage_latency": {
+          "job_accept": {
+            "max_ms": 13919,
+            "median_ms": 13577.5,
+            "p95_ms": 13909
+          },
+          "job_commission": {
+            "max_ms": 13229,
+            "median_ms": 13053.0,
+            "p95_ms": 13226
+          },
+          "job_review": {
+            "max_ms": 13629,
+            "median_ms": 13402.0,
+            "p95_ms": 13622
+          },
+          "job_settle": {
+            "max_ms": 12731,
+            "median_ms": 12494.0,
+            "p95_ms": 12726
+          },
+          "job_submit": {
+            "max_ms": 11745,
+            "median_ms": 11561.0,
+            "p95_ms": 11736
+          }
+        },
+        "loopback_rx_bytes": 4222017955,
+        "maximum_native_block_body_bytes": 276685,
+        "minimum_sampled_host_available_kib": 1226200,
+        "observer_incomplete_proof_retries": 0,
+        "peak_sampled_open_file_descriptors": 3112,
+        "peak_sampled_pss_kib": 5700972,
+        "peak_sampled_threads": 1847,
+        "productive_job_wall_ms": 65791,
+        "source_acknowledgements_certified": 35,
+        "source_observed_ms_first_ack_to_last_ack": 100745,
+        "source_observed_ms_first_reserve_to_last_ack": 129684,
+        "wall_ms": 277155
+      },
+      "native_blocks": 326,
+      "public_pin": "de77527aff7951cc6291f368d3fe0a30110eddb78fd0d5bab206e7564256d691cc6a725ed490293040399c289354da63:b9b5851805574cf4653aa928f029941fb30808deed6f5f5559bf4121cbb8aec5c441a242e50726c5e328ef6fed50698d",
+      "registry": {
+        "domains": 36,
+        "root": "5afddef03cd13ab63de4b884359b9ca689eb17e771ba9a4e1499eb2adff68579a51b1510196e4341e85fb005638fd1b2:fab303ae6d6e8a8b9c82e531236402192f8ae11eb2946b6b23b57b759d0d0729572b06ac5911199c78daed67ca43b2bf",
+        "supply": 1000000
+      },
+      "role_identities_in_native_application_certificates": 143,
+      "source": "23c2c67f46b194d37a485714a98477c45ab13d12",
+      "terminal": {
+        "application_escrow": 0,
+        "domains": 36,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 1,
+          "settled": 35
+        },
+        "in_transit": 0,
+        "spendable": 1000000,
+        "supply": 1000000
+      },
+      "tree": "3264026c67224027ac291e868ecc0b0c323835a6"
+    }
+  },
+  "comparisons": {
+    "adaptive_polling": {
+      "job_phase_throughput_improvement": 1.220948,
+      "loopback_fraction_removed": 0.379072,
+      "validator_cpu_fraction_removed": 0.556301,
+      "whole_campaign_speedup": 1.679348
+    },
+    "batched_reservation": {
+      "initial_reserve_speedup": 12.459926,
+      "whole_campaign_speedup": 1.126656
+    },
+    "same_host_density_12_to_36": {
+      "committee_multiplier": 3,
+      "complete_campaign_throughput_multiplier": 0.872044,
+      "first_36_attempt_to_completed_36_source_ack_path_speedup": 4.046067,
+      "funded_job_burst_throughput_multiplier": 0.819321,
+      "marginal_funded_jobs_per_second_per_added_committee_during_burst": -0.005028,
+      "same_host_distinct_source_and_idle_poll_configuration": true
+    }
+  },
+  "configuration": {
+    "fixed_membership": true,
+    "fixed_supply": 1000000,
+    "fixed_validator_roles_per_committee": 4,
+    "independent_operator_deployment": false,
+    "maximum_assumed_byzantine_roles_per_committee": 1,
+    "native_decimals": 0,
+    "native_symbol": "TEST",
+    "post_genesis_issuance": 0,
+    "real_value_activation": false,
+    "required_signature_families": [
+      "ML-DSA-65",
+      "SLH-DSA-SHA2-128f"
+    ],
+    "required_signatures_per_native_application_certificate": 3
+  },
+  "environment": {
+    "administrative_domains": 1,
+    "host_count": 1,
+    "host_memory_gib_approximate": 9.7,
+    "logical_cpu_count": 9,
+    "native_proof_transport": "authenticated loopback mTLS",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "storage": "workspace disk-backed peer stores",
+    "wasmtime_wheel_sha256": "cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c"
+  },
+  "exact_source_hosted_federation_run": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48071106634",
+  "guardian_service_recheck_tests_passed": 5,
+  "hosted_producer_independent_local_readback": {
+    "hosted-exact-three": {
+      "download_verified_local_keyless_replay_passed": true,
+      "funded_jobs_settled": 3,
+      "local_replay_byte_matches_separate_hosted_runner": true,
+      "native_blocks": 29,
+      "producer_artifact_id": 16170996907,
+      "producer_artifact_sha256": "f32014231d35966540acf6305e96436486eb361417f591b1547b9527723acbe8",
+      "public_pin": "d05841fcb94eeb786895d2e51e5fbec4241d0e5c50d6165053bc6ded0151309129db367bf64ea7cd1bd7798753c58070:b4771cd9de1a6045fbb7cace720dd45ed043e288ca88fc6f2f5117fc88cb8e8dafcc1fbdc5de17ec43403d7d48a447a1",
+      "separate_hosted_runner_archive_sha256": "7491e64933b2b27e21fda04aa359231c453095114ab77a5d79dd8488016d20ce",
+      "separate_hosted_runner_artifact_id": 16171077809,
+      "source": "4557babafdc915832d03101d9754651eeacd3013",
+      "terminal": {
+        "application_escrow": 0,
+        "domains": 3,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 1,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 1000000,
+        "supply": 1000000
+      },
+      "tree": "499c1cd0bea72f513e532a15b8d3ac5676ad0100"
+    },
+    "hosted-retry-three": {
+      "download_verified_local_keyless_replay_passed": true,
+      "funded_jobs_settled": 3,
+      "local_replay_byte_matches_separate_hosted_runner": true,
+      "native_blocks": 29,
+      "producer_artifact_id": 16172662310,
+      "producer_artifact_sha256": "29dee416d23df09f76d85649a2b92e0a3e5d67dac94572ae4719de5a1fa47176",
+      "public_pin": "5e9f94468cb1670ea717ba671396c280101f68dccbf65aec6b01ff9fee954c93496745e2824a03cb9b3c76c259f9cb99:275e19b252976719cb8f7577765535f83382677355099217754d68be8f546be3a7a95e1e9015fb8fd0651ec34df201f3",
+      "separate_hosted_runner_archive_sha256": "e460b558833484708c5ab46ab050cfeb0ff3249055e5a980ddc71e23d37d6d44",
+      "separate_hosted_runner_artifact_id": 16172657487,
+      "source": "23c2c67f46b194d37a485714a98477c45ab13d12",
+      "terminal": {
+        "application_escrow": 0,
+        "domains": 3,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 1,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 1000000,
+        "supply": 1000000
+      },
+      "tree": "3264026c67224027ac291e868ecc0b0c323835a6"
+    }
+  },
+  "limitations": [
+    "One disk-backed run per variant. No dispersion, steady-state ceiling, energy measurement, or scale projection.",
+    "Startup, setup, controlled pause, all phases of useful work, and shutdown are included in whole-campaign time.",
+    "The funded Job phase is a matched finite burst after cross-domain funding. It does not establish sustained capacity.",
+    "Role identities in native application certificates are counted independently of live process count.",
+    "Cross-domain receipt delivery is coordinated by the campaign. The receiving ledger verifies the evidence independently.",
+    "Fixed topology, and one shared initial source account in this campaign. Source acknowledgements are serial in the benchmark.",
+    "No independently administered operation, autonomous topology changes, monetary production qualification, or real value."
+  ],
+  "local_installed_stellar_qualification": {
+    "archived_dependency_change_controls_passed": true,
+    "fresh_native_account_counts": [
+      21,
+      35,
+      63
+    ],
+    "historical_account_count_in_selective_proof": 49152,
+    "tested_commit": "58b8b3a893f048368b8c3a1aa5c4423b17a52be7",
+    "tree": "499c1cd0bea72f513e532a15b8d3ac5676ad0100"
+  },
+  "local_regression_test_count": 63,
+  "predecessor_local_regression_tests": {
+    "count": 86,
+    "source": "4557babafdc915832d03101d9754651eeacd3013"
+  },
+  "preserved_failed_attempts": {
+    "first_thirty_six_committee_campaign": {
+      "completed_campaign": false,
+      "concurrent_role_processes": 144,
+      "correction": "Treat incomplete reads as retryable within the existing collection deadline. Retain validated pages and apply the same certificate gates.",
+      "domains": 36,
+      "failure": "The observer received a native seal manifest but a requested proof page was unavailable. The collector propagated missing-page LedgerError and stopped.",
+      "minimum_sampled_host_available_kib": 1164416,
+      "native_blocks_preserved": 286,
+      "passed_campaign_terminal_checks": false,
+      "peak_sampled_pss_kib": 5849000,
+      "prefix_keyless_replay": {
+        "completed_campaign": false,
+        "conservation": {
+          "application_escrow": 540,
+          "domains": 36,
+          "entitlements": {
+            "cancelled": 0,
+            "claimed": 0,
+            "pending": 0,
+            "refunded": 0,
+            "settled": 35
+          },
+          "in_transit": 0,
+          "spendable": 999460,
+          "supply": 1000000
+        },
+        "funded_jobs_by_status": {
+          "accepted": 35,
+          "approved": 1
+        },
+        "keyless": true,
+        "native_blocks": 286,
+        "observed_roles": 144,
+        "registry": {
+          "domains": 36,
+          "root": "0633656d5bd04f3ed67a347c4556d64a00f67118161c755874edc4eb7fe3d584d68aa3a4961d40b78de8c08ee0d22c2b:63a5f3268b87924229b25e27480f2c331f62cee5798f86be65689634ff4ff9b7858aa5ba64ee52d4e1aa5814ee0d4b2b",
+          "supply": 1000000
+        },
+        "retrospective_prefix_pin": "1c6049d1f89e756fcb939c0e6c60009f37b5baed8e470e4a4fb81c1fe10bf5617e29ea4aaab8f94fa287f7e6845adebb:ce84c4737f9d919f09e4de30933f440d4ab2246755df866343532d78c480713e95c53d88b284fa7482492a398fde6dc8"
+      },
+      "source": "4557babafdc915832d03101d9754651eeacd3013",
+      "source_observed_ms_first_ack_to_last_ack": 407621,
+      "tree": "499c1cd0bea72f513e532a15b8d3ac5676ad0100",
+      "wall_ms": 602540
+    },
+    "install_dependency_exact_identity": {
+      "correction": "Enroll exact reviewed successor byte profiles and retain existing profiles and rejection tests.",
+      "hosted_failure": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48066800512/job/147478821077",
+      "observed": "Pinned historical replay loaders refused unreviewed successor dependency bytes."
+    },
+    "wire_depth": {
+      "correction": "Canonical encoding of the signed output vector. Global transport caps kept intact.",
+      "observed": "Nested destination receipt exceeded the existing JSON structural depth in native progress.",
+      "source": "ccb7ee1a8041bb0984a33566b860d69f24e9565c",
+      "tree": "d6c4d13e585304ad03cc5e2b0478d7e205e2bbee"
+    }
+  },
+  "prior_hosted_federation_run": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48068091620",
+  "pull_request": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/140",
+  "schema": "sovereign.native-test-federation.qualification.v1",
+  "source": "23c2c67f46b194d37a485714a98477c45ab13d12",
+  "tree": "3264026c67224027ac291e868ecc0b0c323835a6"
+}
