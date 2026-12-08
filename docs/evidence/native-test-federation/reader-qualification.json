@@ -1,4 +1,59 @@
 {
+  "authenticated_public_reader": {
+    "domains": [
+      {
+        "authenticated_public_state_restoration": true,
+        "bilingual_public_render": true,
+        "checkpoint": {
+          "block_id": "1a8e3056ed4e5e4297b41e5ad59c9c90d8a10fb78538688cb85f3e6644e76b6157155007e2c264632f01e8997b0e057e:bf58da658d0eeda807dec67afa296abccacf1c5a4d05e71db29471bf92ec13b53b337aa7c7fdb6b8f026ee69ab11684a",
+          "chain_id": "2dbff108869f8ae1a2ae46c6806ba103257fe673618616fa8e298ae7e277285fb273502b2c333d8cb9cb6dab9238a8dd:b4ebc0a260fe2e08f4cd5b8f9a77afd0ba26bb19a9bbfc0aefd3aa309c3ca6621dcefab62c1db94588f2ff6e50d972e7",
+          "height": 45,
+          "state_root": "585fbc3feb5543c951b5f66de928b173698e19a6cafcace2b9ce00d2a47753ad46249ba7b57f33b802dbc8be531e2f32:f1145b387be2631ef3aa376f6ac7e83ef7c8603e68779c6eefb931d568153352391ffad99405fcc404b613668f85f03b"
+        },
+        "domain": 0,
+        "local_supply": "991250"
+      },
+      {
+        "authenticated_public_state_restoration": true,
+        "bilingual_public_render": true,
+        "checkpoint": {
+          "block_id": "76ee63aaa353cd59c4c2f27939156f06655dd18fcead1ad15a56df81ca2e2f88564dbed361dd81cf14e41311e4fcc7ba:b3b826bb6dab3c745c9dff1e31e04ced6e820524a864d55a79a5d6175d0c997130a138013ae474c6781ca1d194a3cb04",
+          "chain_id": "defe6b03d5a3884df4cde12f080b267bf87226fde9747200e9bc55e9c32d3bf7e0bbe6ed1a360ad122ad2ec370b95b3d:387e6215ac65072de2ccee808f0b667abde3f3179ac3f407cf8c0f19a4f5a440e963def20f7ba1172063d87b1ff64630",
+          "height": 9,
+          "state_root": "1bf3bfee9695e4d4d2599d1195242807dc415954e64f112fe10f3fee8f27691373d4c887c682c20598b60d6b14f6be9a:c1f1578af8c4b4dbd083a645273a12459ba796532ea5756596b16e5d81934eadd6c1c2b833aef0c7b5826a1fc5a3fc7d"
+        },
+        "domain": 1,
+        "local_supply": "250"
+      }
+    ],
+    "pin": "de77527aff7951cc6291f368d3fe0a30110eddb78fd0d5bab206e7564256d691cc6a725ed490293040399c289354da63:b9b5851805574cf4653aa928f029941fb30808deed6f5f5559bf4121cbb8aec5c441a242e50726c5e328ef6fed50698d",
+    "source": "7d899c3c9398a31407a087ad66dc07022c7cf3f1",
+    "tree": "3d4140a515948d12c35d9b440c2ce978fc8af858",
+    "witness_scope": "disposable local TEST fixture"
+  },
+  "hosted_exact_source_download_and_readback": {
+    "byte_for_byte_keyless_match": true,
+    "certification_artifact_id": 16174365144,
+    "certification_artifact_sha256": "daf743ccd7cdf4332f2ad8bab5909130d23545675f5a8e28c82615352c24120b",
+    "funded_jobs_settled": 3,
+    "keyless_replay_artifact_id": 16173099859,
+    "keyless_replay_artifact_sha256": "f98d063334843fc6b71e167fa2af88fa069a35379f4e1d8a9c8d8adab804a77b",
+    "public_pin": "94087c4618b021d6da3c197ef7b4226537683fc482ee0337d54feae837a99885c8e0512d21466ecc1b1ee2a32287ea37:61e6112d67a36a21daa50c06ea5dde6943476bfea5c8c5b0621e53396d1044c81787db67786ffb6edc7de617d92be014",
+    "terminal": {
+      "application_escrow": 0,
+      "domains": 3,
+      "entitlements": {
+        "cancelled": 0,
+        "claimed": 0,
+        "pending": 0,
+        "refunded": 1,
+        "settled": 2
+      },
+      "in_transit": 0,
+      "spendable": 1000000,
+      "supply": 1000000
+    }
+  },
   "hosted_exact_source_federation_run": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48073007183",
   "installed_stellar_small_passed": true,
   "keyless_custody_and_checkpoint_readback": {
