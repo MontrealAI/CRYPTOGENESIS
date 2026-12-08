@@ -80,3 +80,7 @@ The result reports the shortfall even when fees are concentrated at a different 
 ## Transfer keyless TEST verification between operators
 
 The [governed operational task interface](SOVEREIGN-OPERATIONAL-TASKS.md) retains signed assignment, heartbeat and completion across process and journal recovery. Enrolled workers verify an exact native TEST checkpoint in an alternate-peer proof archive. The task journal and worker keys are separate from validator state and signing custody. The interface is a follow-on TEST capability.
+
+## Replace coordination and discovery origins
+
+The [quorum-certified control journal](SOVEREIGN-OPERATIONAL-CONTROL.md) carries a scoped TEST obligation, its assignments and discovered service locations across coordinator epochs. A separately enrolled observer can recover through another verified route while retaining its original topology and native checkpoint pins.
