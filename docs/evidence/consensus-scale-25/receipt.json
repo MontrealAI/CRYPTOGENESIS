@@ -1,0 +1,168 @@
+{
+  "binary_certificate": {
+    "binary_bytes": 2015743,
+    "controls_rejected": 15,
+    "json_bytes": 2597435,
+    "reduction_percent": 22.3949,
+    "wire_adopted": false
+  },
+  "bundle": {
+    "bytes": 22334401,
+    "filename": "SOVEREIGN-Consensus-25-Evidence.zip",
+    "manifest_sha256": "44b68f668a056c1e2080906640620ad4aac7eefa151aac972b0f4a2ec2d2faf9",
+    "sha256": "baaf3aa58e84abd9d4702a0437ec59cd718170314ada5462e01d004e912c5029"
+  },
+  "campaign": {
+    "below_quorum_duration_ms": 6092,
+    "below_quorum_peers": 16,
+    "blocks": [
+      {
+        "balances": {
+          "alice": 1000,
+          "bob": 0
+        },
+        "epoch": 1,
+        "height": 1,
+        "intent": "add_validator",
+        "observed_peers": 25,
+        "offer_to_all_observed_ms": 33450,
+        "quorum": 17,
+        "round": 0,
+        "seal_bytes": 1644771,
+        "seats_after": 25,
+        "seats_before": 24,
+        "tip": "82aa0cdb126dcb2e3adecb905427cd90b7cc40bd6f16499c7d3d499fde20f49eb5bb3016ce06fc1e1bf70ef52f5547cc:fff4d0dfdb27f51cad6513ba5bb8ba4e67ff74f5c8d90a309c15a84722a26da717a6f61fd416debb76e98af142b6df3a"
+      },
+      {
+        "balances": {
+          "alice": 998,
+          "bob": 2
+        },
+        "epoch": 1,
+        "height": 2,
+        "intent": "transfer",
+        "observed_peers": 17,
+        "offer_to_all_observed_ms": 74433,
+        "quorum": 17,
+        "round": 1,
+        "seal_bytes": 1939463,
+        "seats_after": 25,
+        "seats_before": 25,
+        "tip": "768b701febac779afa8f3cb9a9eda13bdc8e32b9a6d6b85b6b52ed14ed561704db6045ce5b131cb5d3f53e0d3f8a5500:e0981377c5d1cfc0cf05d1722db34ed7c1c1047e34c56af0601dcf73336f89eb02703a5fa4631ec20acd70ac8aebb722"
+      },
+      {
+        "balances": {
+          "alice": 995,
+          "bob": 5
+        },
+        "epoch": 1,
+        "height": 3,
+        "intent": "transfer",
+        "observed_peers": 17,
+        "offer_to_all_observed_ms": 52548,
+        "quorum": 17,
+        "round": 0,
+        "seal_bytes": 1475277,
+        "seats_after": 25,
+        "seats_before": 25,
+        "tip": "da40bb6b74de089a962d6d66d0a5da4b422b30bedc9fcf6e328868a0c5230d2cedb95bba18d0e5a70bbe94177f38fa67:195ef6686bd625885d5591632d76e9ace17e93b8bfcfd05444ff5adc02fdecbff093575db4e06903fdba127ae6ab57cd"
+      },
+      {
+        "balances": {
+          "alice": 995,
+          "bob": 5
+        },
+        "epoch": 2,
+        "height": 4,
+        "intent": "retire_validator",
+        "observed_peers": 25,
+        "offer_to_all_observed_ms": 24188,
+        "quorum": 17,
+        "round": 0,
+        "seal_bytes": 1584743,
+        "seats_after": 24,
+        "seats_before": 25,
+        "tip": "61dcb5ea7cf07a6945d714190bdde2400d2d36a17f835ee95f7f5d743673f3864e4ba3218879d9fc7c507060aabd7263:0be662741639873479ccac061846705d3dc9b1bb0b1e16bb93e74e637956a5d76481ced6949007ee6eeb2148b037bf25"
+      },
+      {
+        "balances": {
+          "alice": 990,
+          "bob": 10
+        },
+        "epoch": 2,
+        "height": 5,
+        "intent": "transfer",
+        "observed_peers": 24,
+        "offer_to_all_observed_ms": 23131,
+        "quorum": 17,
+        "round": 0,
+        "seal_bytes": 1475277,
+        "seats_after": 24,
+        "seats_before": 24,
+        "tip": "9d3b7b8e78bfe1052e6f0e71ecd6169591a0824c8fa468820775f879738603ceb7b70731a027c2ed7c768c6b8dc3e4a4:31e1e0f5b639e757ee867091088c9c3dde60574a04d356fc2c3e3df6e59c9e662b20e20a0a5c3d28ca7193368c8d6cc2"
+      }
+    ],
+    "checkpoint": {
+      "chain_id": "cd2a8ae761053db9f7bf427185b18b5e328bd7f56d9c0a68ff491db880d7623c042aa4ce9328b55e62d33eec503a920c:f1bcdada75bbebbc1edd439ccd42521b6a4bd085e873f5c4bc95f868101cf97faad01f7304d485a40b18d51bc6faf93c",
+      "height": 5,
+      "state_root": "87b5d41509406a2f999092413520d641633e60d77b84b77bc0bc9bd99704e90d504efab504e5e85c176f663bb80af1ba:6d22f2c281173bfaa4660a138827dfe82a235491095514909bdcd8cb7b730f8fbcba3757762e2a4bda4b66bc7bf8a9ed",
+      "tip": "9d3b7b8e78bfe1052e6f0e71ecd6169591a0824c8fa468820775f879738603ceb7b70731a027c2ed7c768c6b8dc3e4a4:31e1e0f5b639e757ee867091088c9c3dde60574a04d356fc2c3e3df6e59c9e662b20e20a0a5c3d28ca7193368c8d6cc2"
+    },
+    "initial_seats": 24,
+    "max_active_seats": 25,
+    "processes": 25,
+    "scope": "isolated loopback mTLS; one administered host; disposable TEST keys",
+    "source": "150d6d4b7a1ba116d514c0fe0ed87fb6d26c898e",
+    "tree": "8b47d2f9ccefabe1df37df23c73aeee804472a45",
+    "wall_ms": 270746
+  },
+  "campaign_completed_utc": "2026-12-08T01:47:06+00:00",
+  "canonical_baseline": "491a388868f0f48c90899f6fe6c48d954e8394de",
+  "configuration": {
+    "administrative_domains": 1,
+    "environment": "Linux x86-64, Python 3.12.16, OpenSSL 3.5.9, isolated tmpfs journals",
+    "hosts": 1,
+    "native_signature_families": [
+      "ML-DSA-65",
+      "SLH-DSA-SHA2-128f"
+    ],
+    "processes": 25,
+    "round_envelope_bytes": 3145728,
+    "transport": "loopback mutual TLS"
+  },
+  "keyless_replay": {
+    "balances": {
+      "alice": 990,
+      "bob": 10
+    },
+    "checkpoint": {
+      "chain_id": "cd2a8ae761053db9f7bf427185b18b5e328bd7f56d9c0a68ff491db880d7623c042aa4ce9328b55e62d33eec503a920c:f1bcdada75bbebbc1edd439ccd42521b6a4bd085e873f5c4bc95f868101cf97faad01f7304d485a40b18d51bc6faf93c",
+      "height": 5,
+      "state_root": "87b5d41509406a2f999092413520d641633e60d77b84b77bc0bc9bd99704e90d504efab504e5e85c176f663bb80af1ba:6d22f2c281173bfaa4660a138827dfe82a235491095514909bdcd8cb7b730f8fbcba3757762e2a4bda4b66bc7bf8a9ed",
+      "tip": "9d3b7b8e78bfe1052e6f0e71ecd6169591a0824c8fa468820775f879738603ceb7b70731a027c2ed7c768c6b8dc3e4a4:31e1e0f5b639e757ee867091088c9c3dde60574a04d356fc2c3e3df6e59c9e662b20e20a0a5c3d28ca7193368c8d6cc2"
+    },
+    "keyless": true,
+    "seats": 24
+  },
+  "limits": [
+    "one administered host",
+    "sampled process outages and restarts",
+    "independent operator verification open",
+    "funded Jobs and 49-seat campaigns open",
+    "full network bytes and sustained throughput unmeasured"
+  ],
+  "proof_files": {
+    "integration-candidate/checkpoint.json": "1eb35e585e9026bfa7cd43abd26c54a38ffae4cc89bd35c1fc16e4f539e8e500",
+    "integration-candidate/genesis.json": "086f4aa4569b815b7f31d6a9177d94a033dc2eed95a588a4fbf961942fa2260d",
+    "integration-candidate/report.json": "d7b952e9c1bf17f0c4b30e090ce720b44e1aaa7848737736e86f128aff39e8d4",
+    "integration-candidate/seals/00000001.json": "9676dfe407113e3c08a9609b833137023da825e749bd9f912156eedd062559c0",
+    "integration-candidate/seals/00000002.json": "e7293c973c6b504a94f986f10c0d8041f68d603e26e6d0285cef610e2a1a5793",
+    "integration-candidate/seals/00000003.json": "7cc8628b531f8c1cf2334b5065a4137d2793c60ea136c4a056fd51d91757db00",
+    "integration-candidate/seals/00000004.json": "d94cb7d192244d475dfcab6877ab8c1067747d84783415b417dfa2cc7a2ce083",
+    "integration-candidate/seals/00000005.json": "b89c5488df1f55c80c3a1588c89eb9e069486e628cda378ac682ea6afd27eee6"
+  },
+  "rc13_source": "8aa36391db8cadd0fc80e74527261f6de66e31f9",
+  "schema": "sovereign.consensus.expanded-test-receipt.v1",
+  "source": "150d6d4b7a1ba116d514c0fe0ed87fb6d26c898e",
+  "tree": "8b47d2f9ccefabe1df37df23c73aeee804472a45"
+}
