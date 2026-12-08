@@ -1,0 +1,36 @@
+{
+  "administrative_domains": 1,
+  "archive_bytes": 81529409,
+  "archive_sha256": "2ebf749316d05283e335e32dff1bbf351946bcbaebaf9aed1e87acfef10fae6c",
+  "arms": {
+    "batch": {
+      "controller_cpu_ms": 8556,
+      "funded_jobs": 48,
+      "loopback_rx_bytes": 867686328,
+      "native_blocks": 60,
+      "overlap_ms": 13694,
+      "peer_cpu_ms": 131249,
+      "wall_ms": 18874
+    },
+    "single": {
+      "controller_cpu_ms": 11720,
+      "funded_jobs": 48,
+      "loopback_rx_bytes": 2347678659,
+      "native_blocks": 240,
+      "overlap_ms": 40740,
+      "peer_cpu_ms": 330980,
+      "wall_ms": 45560
+    }
+  },
+  "domains_per_arm": 12,
+  "equal_workload": "four funded native Jobs per committee",
+  "independent_keyless_replayed_blocks": 300,
+  "independent_keyless_replayed_domains_per_arm": 12,
+  "matching_settlement_records_and_account_balances": true,
+  "online_role_processes_per_arm": 48,
+  "physical_hosts": 1,
+  "schema": "sovereign.native-batched-domain-holdout.v1",
+  "source": "de7ee661e00b6fc880d2b3a8f914f07e10fac126",
+  "terminal_escrow_TEST": 0,
+  "tree": "61e1b0a85bd9d3f57a8c2fdebcc016a912d8f718"
+}
