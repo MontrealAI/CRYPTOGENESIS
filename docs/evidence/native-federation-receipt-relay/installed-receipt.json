@@ -1,0 +1,43 @@
+{
+  "schema": "sovereign.installed-receipt-relay.qualification.v1",
+  "source": "b4d1f58d529b16e9def7a7bcf0b363169e2239d8",
+  "tree": "807b9479b44012aa46b9eab2d9eb721d8723d689",
+  "wheel_filename": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+  "wheel_sha256": "00b16a827c259c491324fea638ff8aa2c2b7a4e0a7b8015d74407425fb688e22",
+  "pinned_wasmtime_sha256": "cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c",
+  "public_pin": "06b03a548c4f93d84379d61d1626010bd2d6eff73f2bfebf46ac0c5edd77f97df40f2901f23c3d98ed870e1fca14dcab:923e04292151ee355093e65e0974dafd0c9eeeae92edef4f237223acebdab94c18916aa979ff1a782d6cecff4f1014a8",
+  "funded_jobs_settled": 3,
+  "certified_blocks": 33,
+  "settled_transfers": 3,
+  "certified_refunds": 3,
+  "interrupted_operator": {
+    "pending_was_retained": true,
+    "process_status": -9
+  },
+  "interrupted_provider": {
+    "certified_during_outage_height": 3,
+    "certifying_roles": [
+      "validator-0",
+      "validator-2",
+      "validator-3"
+    ],
+    "domain": 1,
+    "elapsed_ms": 34035,
+    "role": "validator-1"
+  },
+  "terminal": {
+    "application_escrow": 0,
+    "domains": 3,
+    "entitlements": {
+      "cancelled": 0,
+      "claimed": 0,
+      "pending": 0,
+      "refunded": 3,
+      "settled": 3
+    },
+    "in_transit": 0,
+    "spendable": 1000000,
+    "supply": 1000000
+  },
+  "scope": "Fresh local virtual environment. Producer and reader ran outside the source checkout with the exact installed wheel. One TEST host and administrator."
+}
