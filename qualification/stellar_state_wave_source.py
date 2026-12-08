@@ -120,6 +120,13 @@ EXTENDED_READER_PROFILES = {
         WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
                              "qualification/sustained_peer.py"),
     ),
+    "0f5ed651559853f7988023f1e5319fa598579f673d881eaea8e2d92b215d85a3": (
+        {"e6416c5a8274e748ca41eaad8dfc6b4fb5546156e997c95167923e5339174a58"},  # Expanded TEST roster, explicit round envelopes and durable replay
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py", "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py",
+                             "cryptogenesis/wallet.py", "qualification/live_peer.py", "qualification/native_history.py",
+                             "qualification/versioned_seals.py"),
+    ),
 }
 
 

@@ -67,6 +67,7 @@ ARCHIVED_PORTAL_INPUTS = {
     "explorer/docs.html", "explorer/docs-fr.html",
 }
 ARCHIVED_PORTAL_SOURCE = "055de3aea48d240a2f9cda152abfc3b7a31acbed"
+ARCHIVED_CODEC_SOURCE = "491a388868f0f48c90899f6fe6c48d954e8394de"
 
 
 def checked_input(root, relative, digest, checkpoint):
@@ -74,13 +75,16 @@ def checked_input(root, relative, digest, checkpoint):
     if Path(relative).is_absolute() or ".." in Path(relative).parts or path.resolve() != root.resolve() / relative:
         raise ValueError(f"unsafe documentation source: {relative}")
     raw = path.read_bytes()
-    if relative in ARCHIVED_PORTAL_INPUTS and hashlib.sha256(raw).hexdigest() != digest:
+    archived_source = ARCHIVED_PORTAL_SOURCE if relative in ARCHIVED_PORTAL_INPUTS else None
+    if relative == "cryptogenesis/codec.py":
+        archived_source = ARCHIVED_CODEC_SOURCE
+    if archived_source and hashlib.sha256(raw).hexdigest() != digest:
         result = subprocess.run(
-            ["git", "-C", str(root), "cat-file", "blob", f"{ARCHIVED_PORTAL_SOURCE}:{relative}"],
+            ["git", "-C", str(root), "cat-file", "blob", f"{archived_source}:{relative}"],
             capture_output=True, check=False,
         )
         if result.returncode:
-            raise ValueError(f"missing immutable portal input; fetch {ARCHIVED_PORTAL_SOURCE} before verification")
+            raise ValueError(f"missing immutable guide input; fetch {archived_source} before verification")
         raw = result.stdout
     if hashlib.sha256(raw).hexdigest() != digest and relative in ARCHIVED_DOCUMENTATION:
         if not re.fullmatch(r"[0-9a-f]{40}", checkpoint):
