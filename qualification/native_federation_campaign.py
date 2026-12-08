@@ -106,7 +106,7 @@ def material(count, provider):
     return fixtures
 
 
-def run(output, provider, count, *, separate_reservations=False):
+def run(output, provider, count, *, separate_reservations=False, fixed_poll=False):
     source, tree = source_identity()
     require(count >= 2 and FUNDING * (count - 1) + DECLINED < SUPPLY, "insufficient campaign funding")
     output.mkdir(mode=0o700)
@@ -130,7 +130,7 @@ def run(output, provider, count, *, separate_reservations=False):
             initial = StandardNativeLedger(genesis, crypto)
             net = stack.enter_context(RemoteComponentNetwork(Path(tmp) / str(slot), initial,
                                       {seat: keys[seat] for seat in seats}, memory_library=provider,
-                                      governed=True, coalesced_poll=True))
+                                      governed=True, coalesced_poll=True, adaptive_poll=not fixed_poll))
             domains.append(Domain(net, seats, keys, folder))
         pool = stack.enter_context(ThreadPoolExecutor(max_workers=count))
         list(pool.map(Domain.start, domains))
@@ -260,6 +260,7 @@ def run(output, provider, count, *, separate_reservations=False):
     pin = {"registry": registry, "cuts": cuts}
     wallet.write_json(output / "public-pins.json", pin)
     report = {"source": source, "tree": tree, "hosts": 1, "administrative_domains": 1,
+              "adaptive_idle_poll": not fixed_poll,
               "concurrent_role_processes": 4 * count, "funded_jobs_settled": count,
               "native_blocks": sum(row["height"] for row in cuts["terminal"]["checkpoints"]),
               "public_pin": digest("test-federation-checkpoints-v1", pin), "controls": controls,
@@ -322,10 +323,12 @@ def main():
     parser.add_argument("--libcrypto", type=Path, required=True)
     parser.add_argument("--pin")
     parser.add_argument("--separate-reservations", action="store_true")
+    parser.add_argument("--fixed-poll", action="store_true")
     args = parser.parse_args()
     provider = args.libcrypto.resolve(strict=True)
     if args.mode == "run":
-        outcome = run(args.output, provider, args.domains, separate_reservations=args.separate_reservations)
+        outcome = run(args.output, provider, args.domains, separate_reservations=args.separate_reservations,
+                      fixed_poll=args.fixed_poll)
         print(canonical({key: value for key, value in outcome.items() if key not in ("cuts", "measurements")}).decode())
     else:
         if not args.pin:
