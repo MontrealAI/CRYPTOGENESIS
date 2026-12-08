@@ -19,6 +19,7 @@ from .validation_transcendence import elapsed_ms, require
 
 
 JOB = "verification-0"
+CANCELLED = "verification-1"
 ORIGIN, DESTINATION = DOMAINS
 
 
@@ -36,7 +37,7 @@ def open_history(directory, head):
         chain, blocks = native.advance(head["height"], head["tip"])
     require(checkpoint(chain) == head, "relay history differs from the pinned head")
     supply = sum(account["balance"] for account in genesis["accounts"].values())
-    balance = state(chain)
+    balance = relay_state(chain)
     require(balance["accounts"] + balance["escrow"] == supply, "native TEST supply changed")
     return chain, blocks
 
@@ -65,8 +66,19 @@ def origin_intent(chain, keys, phase, agreed, receipt=None):
         if key in inputs:
             require(receipt is not None, "origin approval requires a verified destination receipt")
             inputs[key] = receipt[key]
+    return signed_intent(chain, keys, actor, phase, inputs)
+
+
+def signed_intent(chain, keys, actor, phase, inputs):
     body = chain.transaction("compute", actor, {"action": phase, "input": inputs})
     return ledger.envelope(body, wallet.sign_message(chain.crypto, keys[actor], ledger.tx_message(body)))
+
+
+def relay_state(chain):
+    balance = state(chain)
+    jobs_state = chain._state.get("compute", {}).get("jobs", {})
+    return {**balance, "escrow": sum(job["escrow"] for job in jobs_state.values()),
+            "cancelled_status": jobs_state.get(CANCELLED, {}).get("status")}
 
 
 def certified(network, seats, envelope, output, trace, scope, started):
@@ -76,8 +88,11 @@ def certified(network, seats, envelope, output, trace, scope, started):
     seal = network.collect(index, seats)
     require(seal["native_block"]["body"]["transactions"] == [envelope], "unexpected certified relay transaction")
     wallet.write_json(output / "seals" / f"{index:08}.json", seal)
+    balance = relay_state(network.ledger)
+    supply = sum(account["balance"] for account in network.genesis["accounts"].values())
+    require(balance["accounts"] + balance["escrow"] == supply, "native TEST supply changed")
     trace.append({"domain": scope, "height": index, "phase": envelope["body"]["payload"]["action"],
-                  "at_ms": elapsed_ms(started), **state(network.ledger)})
+                  "at_ms": elapsed_ms(started), **balance})
 
 
 def refused(command, reason):
@@ -135,18 +150,40 @@ def run(output):
 
         result = remote_receipt(output / DESTINATION, checkpoint(remote.ledger), agreed)
         require(state(origin.ledger)["escrow"] == jobs.REWARD, "origin did not retain the agreed prefunding")
+        wallet.write_json(output / "retained-destination-receipt.json", result)
+        held = checkpoint(origin.ledger)
+        stopped = origin.stop(origin_seats[0])
+        origin.start((origin_seats[0],))
+        restored = origin.members[origin_seats[0]].pid
+        require(restored != stopped and origin.status(origin_seats[0], held["height"])["tip"] == held["tip"],
+                "origin intake restart changed its prefunded checkpoint")
+        require(wallet.read_json(output / "retained-destination-receipt.json") == result
+                == remote_receipt(output / DESTINATION, checkpoint(remote.ledger), agreed),
+                "retained receipt changed across delivery interruption")
         for phase in jobs.PHASES[1:]:
             payout = origin_intent(origin.ledger, origin_keys, phase, agreed, result)
             execute(ORIGIN, payout)
         duplicate = submit(origin.root / origin_seats[0], payout, standard=True)
         require(duplicate.get("accepted") is False, "duplicate payout was admitted")
+
+        actor, inputs = jobs.commands("job_commission", 1, origin.genesis)
+        execute(ORIGIN, signed_intent(origin.ledger, origin_keys, actor, "job_commission", inputs))
+        early_refund = submit(origin.root / origin_seats[0], signed_intent(
+            origin.ledger, origin_keys, actor, "job_refund", {"job": CANCELLED}), standard=True)
+        require(early_refund.get("accepted") is False, "unexpired standalone refund was admitted")
+        cancel = signed_intent(origin.ledger, origin_keys, inputs["worker"], "job_cancel", {"job": CANCELLED})
+        execute(ORIGIN, cancel)
+        duplicate_cancel = submit(origin.root / origin_seats[0], cancel, standard=True)
+        require(duplicate_cancel.get("accepted") is False, "duplicate cancellation was admitted")
         heads = {name: checkpoint(net.ledger) for name, net in peers.items()}
 
     require(source_identity() == (source, tree), "relay campaign source changed")
     report = {"source": source, "tree": tree, "administrator_count": 1, "hosts": 1, "peer_processes": 8,
               "terms": agreed, "heads": heads, "receipt": result, "trace": trace,
+              "delivery_restart": {"head_before": held, "head_after_tip": held["tip"], "process_changed": True},
               "controls": {"unsettled_remote_job": pending, "wrong_destination": wrong_chain,
-                           "premature_local_settlement": premature, "duplicate_local_settlement": duplicate}}
+                           "premature_local_settlement": premature, "duplicate_local_settlement": duplicate,
+                           "unexpired_refund": early_refund, "duplicate_cancellation": duplicate_cancel}}
     wallet.write_json(output / "report.json", report)
     return report
 
@@ -156,8 +193,8 @@ def replay(output, heads):
     require(agreed == terms({name: head["chain_id"] for name, head in heads.items()}), "relay terms differ from trusted heads")
     receipt = remote_receipt(output / DESTINATION, heads[DESTINATION], agreed)
     origin, blocks = open_history(output / ORIGIN, heads[ORIGIN])
-    require(len(blocks) == len(jobs.PHASES), "origin Job lifecycle is incomplete")
-    for block, phase in zip(blocks, jobs.PHASES, strict=True):
+    require(len(blocks) == len(jobs.PHASES) + 2, "origin Job lifecycles are incomplete")
+    for block, phase in zip(blocks[:len(jobs.PHASES)], jobs.PHASES, strict=True):
         txs = block["body"]["transactions"]
         require(len(txs) == 1, "unexpected origin transaction count")
         payload = txs[0]["body"]["payload"]
@@ -168,12 +205,17 @@ def replay(output, heads):
             require(payload["input"]["evidence"] == receipt["evidence"], "origin attests evidence other than the verified receipt")
         if phase in ("job_review", "job_accept"):
             require(payload["input"]["verdict"] == receipt["verdict"], "origin verdict differs from the verified receipt")
-    require(state(origin)["job_status"] == "settled" and state(origin)["escrow"] == 0,
-            "origin payout failed to settle")
+    for block, phase in zip(blocks[-2:], ("job_commission", "job_cancel"), strict=True):
+        txs = block["body"]["transactions"]
+        require(len(txs) == 1 and txs[0]["body"]["payload"]["action"] == phase
+                and txs[0]["body"]["payload"]["input"]["job"] == CANCELLED, "unexpected cancellation transition")
+    balance = relay_state(origin)
+    require(balance["job_status"] == "settled" and balance["escrow"] == 0
+            and balance["cancelled_status"] == "refunded", "origin payouts did not reconcile")
     remote, _ = open_history(output / DESTINATION, heads[DESTINATION])
-    return {"origin": state(origin), "destination": state(remote), "heads": heads, "receipt": receipt,
-            "aggregate_accounts": state(origin)["accounts"] + state(remote)["accounts"],
-            "aggregate_escrow": state(origin)["escrow"] + state(remote)["escrow"], "requires_operator_review": True}
+    return {"origin": balance, "destination": state(remote), "heads": heads, "receipt": receipt,
+            "aggregate_accounts": balance["accounts"] + state(remote)["accounts"],
+            "aggregate_escrow": balance["escrow"] + state(remote)["escrow"], "requires_operator_review": True}
 
 
 def main():
