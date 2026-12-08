@@ -147,19 +147,26 @@ def run(output, count, memory_library):
         halt_ms = elapsed_ms(halt_start)
         net.start((paused,))
         certify(pending_review, "review", active, offered=when)
-        # Each returning role verifies the complete prefix before the next
-        # signer opens its own archives and native validation state.
+        # Verify each returning role under the observed one-host resource
+        # limit. Keep a spare in service so retirement leaves a full quorum.
         for name in absent:
             net.start((name,))
             require(net.status(name, 4)["tip"] == net.ledger.tip, "restarted peer missed certified prefix")
-        require(all(net.status(name, 4)["tip"] == net.ledger.tip for name in seats), "restored peers disagree")
-        certify(job("job_accept"), "accept", seats)
-        certify(job("job_settle"), "settle", seats)
+            if name != absent[0]:
+                net.stop(name)
+        available = tuple(sorted((*active, absent[0])))
+        require(all(net.status(name, 4)["tip"] == net.ledger.tip for name in available), "restored peers disagree")
+        certify(job("job_accept"), "accept", available)
+        certify(job("job_settle"), "settle", available)
         require(state(net.ledger)["job_status"] == "settled" and state(net.ledger)["escrow"] == 0,
                 "payout did not settle")
-        certify(govern("retire_validator", {"outgoing": entrant}), "retire", seats)
+        certify(govern("retire_validator", {"outgoing": entrant}), "retire", available)
         require(not net.status(entrant, 7)["active"] and net.ledger.validator_count == count - 1,
                 "retirement failed to fence voting authority")
+        net.stop(entrant)
+        body = net.ledger.transaction("transfer", "sponsor-0", {"to": "worker-0", "amount": 1})
+        transfer = ledger.envelope(body, wallet.sign_message(crypto, keys["sponsor-0"], ledger.tx_message(body)))
+        certify(transfer, "continued", tuple(name for name in available if name != entrant))
         terminal = checkpoint(net.ledger)
 
     elapsed, child = elapsed_ms(started), getrusage(RUSAGE_CHILDREN)
@@ -169,6 +176,7 @@ def run(output, count, memory_library):
               "administrative_domains": 1, "transport": "bounded proof components over local filesystem",
               "volatile_test_volume": True, "checkpoint": terminal, "blocks": rows, "quorum_halt_ms": halt_ms,
               "below_quorum_peers": len(held_peers), "wall_ms": elapsed,
+              "returning_peers_reached_checkpoint": len(absent), "operating_peers_after_recovery": len(available),
               "libcrypto_sha256": sha256(memory_library.read_bytes()).hexdigest(), "libcrypto_version": crypto.version,
               "children_cpu_ms": resource_cost(child) - resource_cost(begin_cpu),
               "max_child_rss_kib": child.ru_maxrss, "test_supply": supply}
