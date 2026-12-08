@@ -215,7 +215,9 @@ def main():
     observer.add_argument("--output", type=Path, required=True)
     observer.add_argument("--control-config", type=Path)
     observer.add_argument("--control-pin")
-    observer.add_argument("--control-journal", type=Path)
+    history = observer.add_mutually_exclusive_group()
+    history.add_argument("--control-journal", type=Path)
+    history.add_argument("--control-store", type=Path)
     observer.add_argument("--control-floor")
     args = parser.parse_args()
     initial = test_genesis(read_json(args.genesis), args.chain_id)
@@ -223,17 +225,22 @@ def main():
     if args.action == "run":
         operate(args, initial, topology)
         return
-    anchors = (args.control_config, args.control_pin, args.control_journal, args.control_floor)
+    anchors = (args.control_config, args.control_pin, args.control_journal or args.control_store, args.control_floor)
     if any(anchors):
         if not all(anchors):
-            parser.error("provide all four control configuration and journal arguments together")
+            parser.error("provide the control configuration, history, and two independently retained pins together")
+        from . import operational_store, operational_tasks
         from .operational_control import Control
         from .operational_sync import retained, validator_routes
 
         control = Control(read_json(args.control_config), args.control_pin)
         if control.task.config["checkpoint"]["chain_id"] != initial.chain_id:
             raise LedgerError("operational control belongs to a different native TEST chain")
-        _, view, _ = retained(control, args.control_journal, args.control_floor)
+        if args.control_store is not None:
+            with closing(operational_tasks.database(args.control_store)) as db:
+                view = operational_store.read(db, control, args.control_floor)
+        else:
+            _, view, _ = retained(control, args.control_journal, args.control_floor)
         now = int(time())
         if view.issued_at > now or not view.discoveries(now):
             raise LedgerError("operational discovery requires a current certified catalog")

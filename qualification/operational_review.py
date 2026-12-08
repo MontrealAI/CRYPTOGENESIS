@@ -16,6 +16,13 @@ LABELS = {
         "catalog": "Catalog expires", "pins": "Verification anchors", "chain": "Native TEST chain",
         "checkpoint_tip": "Task checkpoint tip", "checkpoint_state": "Task checkpoint state",
         "floor": "Independently retained floor", "head": "Verified control head", "time": "Verified at",
+        "journal_checkpoint": "Journal checkpoint revision", "task_id": "Task identifier",
+        "operation": "Authorized capability", "verify": "Verify a native TEST checkpoint",
+        "backup": "Back up and verify a native TEST checkpoint",
+        "next": "Next authorized step",
+        "next_complete": "Retain the verified result and prepare the next checkpoint proposal.",
+        "next_assigned": "Verify the assigned checkpoint, complete the task and submit the signed result.",
+        "next_waiting": "Prepare an assignment for the next eligible worker and collect quorum approval.",
         "note": "This view verifies a retained history. Current reachability, network health and backup operation require live evidence.",
     },
     "fr": {
@@ -30,6 +37,13 @@ LABELS = {
         "pins": "Ancrages de vérification", "chain": "Chaîne native TEST", "checkpoint_tip": "Bloc du point de contrôle",
         "checkpoint_state": "État du point de contrôle", "floor": "Ancrage conservé indépendamment",
         "head": "Tête du journal vérifiée", "time": "Heure de vérification",
+        "journal_checkpoint": "Révision du point de contrôle du journal", "task_id": "Identifiant de la tâche",
+        "operation": "Capacité autorisée", "verify": "Vérifier un point de contrôle natif TEST",
+        "backup": "Sauvegarder et vérifier un point de contrôle natif TEST",
+        "next": "Prochaine étape autorisée",
+        "next_complete": "Conserver le résultat vérifié et préparer la proposition du prochain point de contrôle.",
+        "next_assigned": "Vérifier le point de contrôle attribué, exécuter la tâche et soumettre le résultat signé.",
+        "next_waiting": "Préparer le mandat de la prochaine personne admissible et recueillir l’approbation du quorum.",
         "note": "Cette vue vérifie l’historique conservé. La disponibilité, l’état du réseau et les sauvegardes exigent des preuves en direct.",
     },
 }
@@ -58,13 +72,19 @@ def render(report, checkpoint, floor, now, lang):
 
     summary = _rows(((labels["task"], labels[task_state]), (labels["epoch"], report["epoch"]),
                      (labels["revision"], report["revision"])))
-    authority = _rows(((labels["worker"], report["worker"]), (labels["lease"], _time(report["lease_until"])),
-                       (labels["workers"], ", ".join(report["eligible_workers"])),
-                       (labels["coordinators"], ", ".join(report["coordinators"])),
-                       (labels["height"], checkpoint["height"]), (labels["completion"], report["result"])))
-    anchors = _rows(((labels["chain"], checkpoint["chain_id"]), (labels["checkpoint_tip"], checkpoint["tip"]),
-                     (labels["checkpoint_state"], checkpoint["state_root"]), (labels["floor"], floor),
-                     (labels["head"], report["head"])))
+    authority = [(labels["worker"], report["worker"]), (labels["lease"], _time(report["lease_until"])),
+                 (labels["workers"], ", ".join(report["eligible_workers"])),
+                 (labels["coordinators"], ", ".join(report["coordinators"])),
+                 (labels["height"], checkpoint["height"]), (labels["completion"], report["result"])]
+    anchors = [(labels["chain"], checkpoint["chain_id"]), (labels["checkpoint_tip"], checkpoint["tip"]),
+               (labels["checkpoint_state"], checkpoint["state_root"]), (labels["floor"], floor),
+               (labels["head"], report["head"])]
+    if report.get("checkpoint_revision"):
+        operation = "backup" if report["task_id"] is not None else "verify"
+        next_step = "next_waiting" if task_state == "expired" else "next_" + task_state
+        authority.extend([(labels["operation"], labels[operation]), (labels["task_id"], report["task_id"]),
+                          (labels["next"], labels[next_step])])
+        anchors.append((labels["journal_checkpoint"], report["checkpoint_revision"]))
     entries = "".join(f'<tr><th scope="row">{_text(name)}</th><td>{_text(item["kind"])}</td>'
                       f'<td>{_text(item["domain"])}</td></tr>' for name, item in sorted(report["services"].items()))
     if entries:
@@ -115,10 +135,10 @@ def render(report, checkpoint, floor, now, lang):
     <dl class="summary">{summary}</dl>
   </header>
   <div class="panels">
-    <section aria-labelledby="authority"><h2 id="authority">{labels["authority"]}</h2><dl>{authority}</dl></section>
+    <section aria-labelledby="authority"><h2 id="authority">{labels["authority"]}</h2><dl>{_rows(authority)}</dl></section>
     <section aria-labelledby="discovery"><h2 id="discovery">{labels["discovery"]}</h2>{catalog}</section>
   </div>
-  <details><summary>{labels["pins"]}</summary><dl>{anchors}</dl></details>
+  <details><summary>{labels["pins"]}</summary><dl>{_rows(anchors)}</dl></details>
   <p class="note">{labels["time"]} <time datetime="{_time(now)}">{_time(now)}</time>. {labels["note"]}</p>
 </main></body>
 </html>'''

@@ -32,6 +32,14 @@ MAX_WORKERS = 32
 CLOCK_WINDOW = 60
 
 
+def checkpoint_pin(checkpoint):
+    _object(checkpoint, {"chain_id", "height", "tip", "state_root"}, "task checkpoint")
+    _integer(checkpoint["height"], 1, label="task checkpoint height")
+    for name in ("chain_id", "tip", "state_root"):
+        _commitment(checkpoint[name], name)
+    return checkpoint
+
+
 def message(statement):
     return b"SOVEREIGN/operational-task-event/v1\x00" + canonical(statement)
 
@@ -67,10 +75,7 @@ class Task:
         if config["schema"] != CONFIG or self.pin != pin or config["capability"] != CAPABILITY:
             raise LedgerError("task differs from its independent configuration pin or supported capability")
         _identifier(config["task"], "task identity")
-        checkpoint = _object(config["checkpoint"], {"chain_id", "height", "tip", "state_root"}, "task checkpoint")
-        _integer(checkpoint["height"], 1, label="task checkpoint height")
-        for name in ("chain_id", "tip", "state_root"):
-            _commitment(checkpoint[name], name)
+        checkpoint_pin(config["checkpoint"])
         self.crypto = OpenSSLCrypto()
         self.keys = set()
         self.coordinators = self._roles(config["coordinators"], 4, 4, "coordinators")
@@ -142,9 +147,17 @@ class Task:
             return replace(state, result=_commitment(payload["result"], "task result"))
         return replace(state, heartbeat_at=issued)
 
-    def verify_archive(self, archive, *, additional_reserved_keys=()):
+    def verify_archive(self, archive, *, additional_reserved_keys=(), checkpoint=None, predecessor=None):
         """Verify exact certified TEST state without any native signing key."""
-        checkpoint = self.config["checkpoint"]
+        founding = self.config["checkpoint"]
+        checkpoint = founding if checkpoint is None else checkpoint_pin(checkpoint)
+        pins = {founding["height"]: founding}
+        for pin in (checkpoint,) if predecessor is None else (checkpoint, checkpoint_pin(predecessor)):
+            if pin["chain_id"] != founding["chain_id"] or not founding["height"] <= pin["height"] <= checkpoint["height"]:
+                raise LedgerError("task checkpoints must belong to the enrolled TEST history")
+            if pin["height"] in pins and pins[pin["height"]] != pin:
+                raise LedgerError("task history pins disagree at the same height")
+            pins[pin["height"]] = pin
         genesis = _object(read_json(archive / "genesis.json"), label="native genesis")
         asset = _object(genesis.get("native_asset"), label="native TEST asset")
         if asset.get("symbol") != "TEST" or "financial_authority" in genesis:
@@ -161,8 +174,9 @@ class Task:
             seal = load(directory, "seal", anchor(parent))["seal"] if directory.is_dir() else flat(height)
             parent = verify_certified(parent, seal)
             _check_no_role_overlap(parent.state, reserved_keys)
-        if parent.tip != checkpoint["tip"] or parent.state_commitment() != checkpoint["state_root"]:
-            raise LedgerError("archive does not match the task's exact certified checkpoint")
+            if (pin := pins.get(height)) is not None and (parent.tip, parent.state_commitment()) != (
+                    pin["tip"], pin["state_root"]):
+                raise LedgerError("archive does not match the task's exact certified checkpoint")
         receipt = {"schema": "sovereign.operational-test-verification.v1",
                    "task_pin": self.pin, "checkpoint": checkpoint}
         return {**receipt, "result": digest(receipt["schema"], receipt)}

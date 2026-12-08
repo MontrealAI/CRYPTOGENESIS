@@ -24,6 +24,7 @@ from cryptogenesis.wallet import load_wallet, read_json
 from cryptogenesis.wallet_storage import sync_directory
 
 from . import operational_tasks as tasks
+from . import operational_store as store
 from .operational_control import Control, MAX_BUNDLE, entry_id, initialize_votes, journal_url
 from .operational_review import render
 
@@ -238,12 +239,19 @@ def validator_routes(control, view, topology, now):
 
 
 def status(view, now):
+    _integer(view.issued_at, 0, now, "verified journal issuance")
     _integer(now, view.issued_at, label="control observation time")
-    return {"head": view.head, "revision": view.revision, "epoch": view.epoch,
+    result = {"head": view.head, "revision": view.revision, "epoch": view.epoch,
             "coordinators": sorted(view.coordinators), "eligible_workers": list(view.active_workers),
             "worker": view.worker if now < view.lease_until else None,
             "lease": view.lease if now < view.lease_until else None, "lease_until": view.lease_until,
             "result": view.result, "services": view.discoveries(now), "catalog_until": view.catalog_until}
+    if view.checkpoint_revision:
+        result.update(checkpoint_revision=view.checkpoint_revision, task_id=view.task_id,
+                      task_checkpoint=view.task_checkpoint,
+                      eligible_operation="verify-native-test-checkpoint" if view.task_id is None
+                      else "backup-native-test-checkpoint")
+    return result
 
 
 def main(argv=None):
@@ -252,13 +260,29 @@ def main(argv=None):
     source.add_argument("--config", type=Path)
     source.add_argument("--bootstrap", type=Path, help="portable public recovery file")
     parser.add_argument("--pin", required=True)
-    parser.add_argument("--journal", required=True, type=Path)
+    storage = parser.add_mutually_exclusive_group(required=True)
+    storage.add_argument("--journal", type=Path)
+    storage.add_argument("--store", type=Path, help="transactional control journal")
     parser.add_argument("--floor", required=True)
     commands = parser.add_subparsers(dest="action", required=True)
     report = commands.add_parser("status")
     report.add_argument("--format", choices=("json", "html"), default="json")
     report.add_argument("--lang", choices=("en", "fr"), default="en")
     commands.add_parser("schedule")
+    supervise = commands.add_parser("supervise", help="propose a catalog renewal or an eligible assignment")
+    supervise.add_argument("--renew-before", type=int, required=True)
+    supervise.add_argument("--lifetime", type=int, required=True)
+    init = commands.add_parser("init-store", help="initialize a store or import the original flat journal")
+    init.add_argument("--legacy", type=Path)
+    archive = commands.add_parser("archive-store", help="export and verify a clean recovery of a control store")
+    archive.add_argument("--output", required=True, type=Path)
+    commands.add_parser("restore-store", help="restore a new store from an authenticated archive directory")
+    commands.add_parser("propose-checkpoint", help="prepare an unsigned checkpoint of the verified control state")
+    successor = commands.add_parser("propose-task", help="prepare the next approved TEST checkpoint backup")
+    successor.add_argument("--checkpoint", required=True, type=Path)
+    run = commands.add_parser("execute-backup", help="prepare a scoped public backup for the current assignment")
+    run.add_argument("--archive", required=True, type=Path)
+    run.add_argument("--output", required=True, type=Path)
     propose = commands.add_parser("propose-workers", help="prepare an unsigned replacement policy")
     propose.add_argument("--workers", required=True, type=Path)
     proof = commands.add_parser("worker-proof", help="prove possession or verify and sign an assigned result")
@@ -289,15 +313,37 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.action == "restore-recovery" and args.bootstrap is None:
         parser.error("restore-recovery requires --bootstrap")
+    if args.action in ("init-store", "archive-store", "restore-store") and args.store is None:
+        parser.error(f"{args.action} requires --store")
+    if args.action in ("recover", "export-recovery", "restore-recovery") and args.journal is None:
+        parser.error(f"{args.action} requires a flat --journal")
+    if args.action == "restore-store" and args.bootstrap is None:
+        parser.error("restore-store requires a --bootstrap directory")
     try:
         if args.action == "restore-recovery":
             view = restore_recovery(args.bootstrap, args.pin, args.journal, args.floor, int(time()))
             print(canonical(status(view, int(time()))).decode("ascii"))
             return
-        if args.bootstrap is not None:
+        if args.bootstrap is not None and args.bootstrap.is_dir():
+            control = Control(store.archive_manifest(args.bootstrap)["configuration"], args.pin)
+        elif args.bootstrap is not None:
             control, _, _, _ = load_recovery(args.bootstrap, args.pin, int(time()))
         else:
             control = Control(read_json(args.config), args.pin)
+        if args.action == "init-store":
+            view = store.initialize(args.store, control, args.floor, legacy=args.legacy)
+            print(canonical(status(view, int(time()))).decode("ascii"))
+            return
+        if args.action == "restore-store":
+            view = store.restore(args.store, control, args.floor, args.bootstrap)
+            print(canonical(status(view, int(time()))).decode("ascii"))
+            return
+        if args.action == "archive-store":
+            with writer(args.output), closing(tasks.database(args.store)) as db:
+                manifest = store.export(db, control, args.floor, args.output)
+            print(canonical({"head": manifest["head"], "revision": manifest["revision"],
+                             "segments": manifest["segments"], "clean_restore_verified": True}).decode("ascii"))
+            return
         if args.action == "export-recovery":
             view = export_recovery(control, args.journal, args.floor, args.output, int(time()))
             print(canonical(status(view, int(time()))).decode("ascii"))
@@ -321,12 +367,34 @@ def main(argv=None):
                     return
                 sleep(args.poll_seconds)
         if args.action == "commit":
-            view, appended = commit(control, args.journal, args.floor, read_json(args.entry))
+            entry = read_json(args.entry)
+            if args.store is None:
+                view, appended = commit(control, args.journal, args.floor, entry)
+            else:
+                with closing(tasks.database(args.store, write=True)) as db:
+                    view, appended = store.commit(db, control, args.floor, entry)
             print(canonical({**status(view, int(time())), "appended": appended}).decode("ascii"))
             return
-        _, view, _ = retained(control, args.journal, args.floor)
+        if args.store is None:
+            _, view, _ = retained(control, args.journal, args.floor)
+        else:
+            with closing(tasks.database(args.store)) as db:
+                view = store.read(db, control, args.floor)
         if args.action == "schedule":
             result = control.schedule(view, int(time()))
+        elif args.action == "supervise":
+            result = control.supervise(view, int(time()), args.renew_before, args.lifetime)
+        elif args.action == "propose-checkpoint":
+            now = int(time())
+            result = control.proposal(view, "checkpoint", {"projection": control.projection(view)}, now)
+            control.preview(view, result, now)
+        elif args.action == "propose-task":
+            now = int(time())
+            result = control.proposal(view, "next-task", {"previous_result": view.result,
+                                      "checkpoint": read_json(args.checkpoint)}, now)
+            control.preview(view, result, now)
+        elif args.action == "execute-backup":
+            result = control.execute_backup(view, args.archive, args.output, int(time()))
         elif args.action == "propose-workers":
             now = int(time())
             result = control.proposal(view, "replace-workers", {"workers": read_json(args.workers)}, now)
@@ -350,7 +418,7 @@ def main(argv=None):
             now = int(time())
             result = status(view, now)
             if args.format == "html":
-                print(render(result, control.task.config["checkpoint"], args.floor, now, args.lang))
+                print(render(result, control.checkpoint(view), args.floor, now, args.lang))
                 return
         print(canonical(result).decode("ascii"))
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error) as error:
