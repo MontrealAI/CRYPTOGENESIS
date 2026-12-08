@@ -22,6 +22,7 @@ class ProofComponents(TestCase):
     def test_complete_components_preserve_exact_payload(self):
         pack = {"anchor": self.anchor, "votes": [self.signature(n) for n in range(33)]}
         pack["repeated"] = pack["votes"][0]
+        pack["announced_policy"] = {suite: "public-key" for suite in c.SUITES}
         value = c.prepare(pack, "progress", self.anchor)
         self.assertEqual([part["pairs"] for part in value.manifest["parts"]], [16, 16, 1])
         with TemporaryDirectory() as folder:

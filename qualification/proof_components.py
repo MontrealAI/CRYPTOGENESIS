@@ -78,7 +78,9 @@ def prepare(value, kind, expected_anchor):
 
     def project(item, path):
         if type(item) is dict:
-            if item.keys() == set(SUITES):
+            if (item.keys() == set(SUITES)
+                    and all(type(item[suite]) is str and len(item[suite]) == 4 * ((width + 2) // 3)
+                            for suite, width in zip(SUITES, WIDTHS, strict=True))):
                 raw = pairs_to_bytes(item)
                 index = identities.get(raw)
                 if index is None:
