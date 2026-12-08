@@ -79,6 +79,20 @@ def verify(genesis, consents, proposal, review, expected_review, topology_path, 
         "allocations_atoms": {role: str(amount) for role, amount in allocations.items()},
         "activation_checked": False,
     }
+    if "founder_authority" in genesis:
+        authority = genesis["founder_authority"]
+        if authority["allocation_accounts"] != beneficiaries:
+            raise ValueError("reviewed allocations differ from the native Founder Authority")
+        receipt["founder_authority"] = {
+            "identity": authority["identity"], "policy_commitment": codec.digest("founder-signing-policy", authority["policy"]),
+            "profile": authority["schema"], "allocation_accounts": authority["allocation_accounts"],
+        }
+        mandates = state["founder_authority"].get("reserve_mandates")
+        if mandates is not None:
+            receipt["reserve_mandates"] = {
+                mandate["role"]: {key: mandate[key] for key in ("account", "id", "terms")}
+                for mandate in mandates.values()
+            }
     if test_genesis is not None:
         receipt["test_chain_id"] = test_chain.chain_id
     return receipt

@@ -50,7 +50,32 @@ WIDE_READER_FILES = (
        "cryptogenesis/crypto.py", "cryptogenesis/economic_amount.py", "sovereign_compute/wide_economy.py",
        "sovereign_compute/proof_bundle.py")
 )
+FOUNDER_READER_FILES = WIDE_READER_FILES + (
+    "cryptogenesis/governance.py", "qualification/round_transcript.py",
+    "qualification/sustained_peer.py", "qualification/live_admission.py",
+    "cryptogenesis/founder_authority.py", "cryptogenesis/sov_constitution.py",
+    "cryptogenesis/financial_gate.py", "cryptogenesis/custody.py",
+)
 EXTENDED_READER_PROFILES = {
+    "b2cff3c99cd535af8fe8381fe4a37447a49a34635504477573bd7399bf4fb550": (
+        {
+            "cf33b3bd8d363002ae8cceba284429ad43a801bd7a5fe23a9024cee45b69f0a4",  # Permanent Founder Authority
+            "c19fc2435d56031b968bed497f50df8d25a0821691df9e2687a837c0aec6990b",  # Constitutional transaction enrollment and prior certification
+            "ebea1f7b06161f41d6a03e4cecf8fc9a692ee02fd9a15a40d0da07d39fb4fe7a",  # Founder-designated contingency recovery
+        },
+        FOUNDER_READER_FILES,
+    ),
+    "a336957d3abd375bde954a71d5b540c9ee2ba9718914dfebb3d64860cb4a0015": (
+        {
+            "d24f43c302d7742b9450952a16a054d325bf19d1218e30a972fced3d62984f2b",  # Independent checkpoint witnesses
+            "b45a67a9c741ef69689119b4dba87a41982ed217cd13e92a733dda1a92ca145b",  # Individual authorization windows
+        },
+        FOUNDER_READER_FILES + ("qualification/native_history.py",),
+    ),
+    "f3cb4bd9fbef7de4dcbe222913e433e25c542103a65cfe62613554985bc03811": (
+        {"70fd03f2b49cca3606b63b35049bd85710384328ea7b9b3f9c7f42ecfa584526"},
+        FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py"),
+    ),
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
         {"37b593887fee41674a5456a7697211f9490f97206b9e8c0a66e280553718e645"}, RESOURCE_READER_FILES + TEMPORAL_READER_FILES,

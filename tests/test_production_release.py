@@ -96,6 +96,22 @@ class ProductionPublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "release files"):
             self.verify()
 
+    def test_publication_requires_independent_constitutional_and_capital_evidence(self):
+        name = "acceptance-record.json"
+        accepted = wallet.read_json(self.assets / name)
+        self.write(name, {**accepted, "schema": "sovereign.production-release-acceptance.v1"})
+        self.approve({**self.statement, "acceptance_sha256": self.digest(name)})
+        with self.assertRaisesRegex(ValueError, "constitutional acceptance record"):
+            self.verify()
+        for required in ("founder-authority", "founder-personal-custody", "institutional-capital", "succession"):
+            with self.subTest(required=required):
+                remaining = dict(accepted["evidence"])
+                del remaining[required]
+                self.write(name, {**accepted, "evidence": remaining})
+                self.approve({**self.statement, "acceptance_sha256": self.digest(name)})
+                with self.assertRaisesRegex(ValueError, "production acceptance evidence"):
+                    self.verify()
+
     def test_production_operator_prepares_and_assembles_exact_publication_bytes(self):
         stage = self.root / "unsigned-delivery"
         stage.mkdir()

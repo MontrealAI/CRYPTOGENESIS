@@ -150,8 +150,10 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
     def sealed(height):
         return first if height == 1 else read_seal(height)
 
+    constitutional = "founder_authority" in initial.genesis
+    replay_witness_keys = witness_keys if constitutional else ()
     with closing(NativeHistory(initial.genesis, initial.chain_id, sealed, retain_blocks=False,
-                               backend=initial.crypto)) as history:
+                               backend=initial.crypto, witness_keys=replay_witness_keys)) as history:
         if previous_checkpoint is not None:
             history.advance(previous_checkpoint["height"], previous_checkpoint["block_id"], checkpoint=retained)
             if history.ledger.state_commitment() != previous_checkpoint["state_root"]:

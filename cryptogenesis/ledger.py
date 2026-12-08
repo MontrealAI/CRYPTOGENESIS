@@ -52,8 +52,9 @@ _GOVERNANCE.update({"set_validator_payee", "advance_profile", "admit_capability"
 _GOVERNANCE.add("add_validator")
 _GOVERNANCE.update(("commission_contribution", "grow_commission_pages", "commission_instrument", "cancel_instrument"))
 _PAYMENTS = {"transfer", "sponsor_account"}
+FOUNDER_DECISION = "founder_decision"
 _CAPACITY_BATCH = "sponsor_accounts"
-_KINDS = _PAYMENTS | {_CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
+_KINDS = _PAYMENTS | {FOUNDER_DECISION, _CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
 
 
 class LedgerError(ValueError):
@@ -121,7 +122,7 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  active_commission_pages: dict | None = None, economic_delegation: str | None = None,
                  capital_reinvestment: str | None = None, monetary_constitution: dict | None = None, omega_reserve: dict | None = None,
                  evolution_registry: dict | None = None, certified_time: dict | None = None,
-                 validator_capacity: str | None = None) -> dict:
+                 validator_capacity: str | None = None, founder_authority: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -152,6 +153,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["validator_economics"] = validator_economics
     if financial_authority is not None:
         genesis["financial_authority"] = financial_authority
+    if founder_authority is not None:
+        genesis["founder_authority"] = founder_authority
     if native_batch is not None:
         genesis["native_batch"] = native_batch
     if omega_treasury is not None:
@@ -376,6 +379,10 @@ class Ledger:
                     or genesis.get("native_compute", {}).get("profile") != native.STRICT_PROFILE):
                 raise LedgerError("certified time requires the enrolled sustained valueless execution registry")
             certified_time.config(genesis["certified_time"])
+        if "founder_authority" in genesis:
+            if "financial_authority" not in genesis or "governors" not in genesis:
+                raise LedgerError("founder authority requires the governed financial profile")
+            fields.add("founder_authority")
         _object(genesis, fields, "genesis")
         _integer(genesis["protocol"], PROTOCOL, PROTOCOL, "protocol")
         if type(genesis["name"]) is not str or not 1 <= len(genesis["name"]) <= 128:
@@ -472,6 +479,9 @@ class Ledger:
         if "frontier_institution" in genesis:
             from . import frontier_institution
             state["frontier_institution"] = frontier_institution.configure(genesis)
+        if "founder_authority" in genesis:
+            from . import founder_authority
+            founder_authority.configure(self, genesis, state, seen_keys, admitted)
         self._genesis = deepcopy(genesis)
         self._state = state
         self._account_page_cache = []
@@ -777,6 +787,9 @@ class Ledger:
                               validator: str | None = None, governor: str | None = None,
                               recovery: bool = False) -> None:
         proposed = set(policy["keys"].values())
+        if "founder_authority" in state:
+            from .founder_authority import protect_role_keys
+            protect_role_keys(state, proposed)
         if "monetary_constitution" in self._genesis:
             from .monetary_constitution import check_credentials
             check_credentials(state, proposed, account)
@@ -854,6 +867,11 @@ class Ledger:
             if actor != "governance":
                 raise LedgerError("governance actor required")
             nonce, version = self._state["governance_nonce"], self._state["epoch"]
+        elif kind == FOUNDER_DECISION:
+            authority = self._state.get("founder_authority")
+            if authority is None or actor != authority["identity"]:
+                raise LedgerError("this decision requires the enrolled founder identity")
+            nonce, version = authority["nonce"], authority["generation"]
         elif kind == "register":
             nonce, version = 0, 1
         else:
@@ -867,6 +885,9 @@ class Ledger:
             operation = "transfer" if kind == "transfer" else "registration"
             payload = dict(_object(payload, label="payment payload"))
             payload.setdefault("fee", fees[operation])
+            mandate = self._state.get("founder_authority", {}).get("reserve_mandates", {}).get(actor)
+            if kind == "transfer" and mandate is not None:
+                payload.setdefault("reserve_mandate", mandate["id"])
         if kind == _CAPACITY_BATCH:
             if fees is None or native_accounts.reservation(self._state) is None:
                 raise LedgerError("sponsored account batches require governed native account state and fees")
@@ -1092,6 +1113,9 @@ class Ledger:
                 raise LedgerError("a governed budget cannot act as a fee sponsor")
         if payer == self._genesis.get("omega_treasury", {}).get("account"):
             raise LedgerError("treasury cannot act as a fee sponsor")
+        if "founder_authority" in state:
+            if payer in state["founder_authority"]["institutional_accounts"]:
+                raise LedgerError("institutional capital cannot be used as a third-party fee sponsor")
         if payer == actor or payer not in state["accounts"]:
             raise LedgerError("fee sponsor must be a distinct registered account")
         record = state["accounts"][payer]
@@ -1111,6 +1135,10 @@ class Ledger:
                 raise LedgerError("sponsored registration requires a genesis fee policy")
             _object(payload, {"account", "amount", "fee", "policy"}, "sponsored registration payload")
             recipient = _identifier(payload["account"], "new account")
+            if "founder_authority" in state:
+                from .founder_authority import protects_identity
+                if protects_identity(state, recipient):
+                    raise LedgerError("account identity is reserved for constitutional founder authority")
             if (recipient == "governance" or recipient in state["accounts"] or recipient in state["validators"]
                     or recipient in state.get("retired_validators", ()) or recipient in state.get("governors", {})
                     or recipient in state.get("retired_governors", ()) or len(state["accounts"]) >= self.account_capacity):
@@ -1124,6 +1152,8 @@ class Ledger:
             fields = {"to", "amount"} if fees is None else {"to", "amount", "fee"}
             if fees and fees.get("sponsorship") == FEE_SPONSORSHIP and "fee_sponsor" in payload:
                 fields.add("fee_sponsor")
+            if actor in state.get("founder_authority", {}).get("reserve_mandates", {}):
+                fields.add("reserve_mandate")
             _object(payload, fields, "transfer payload")
             recipient = _identifier(payload["to"], "recipient")
             if recipient not in state["accounts"]:
@@ -1166,6 +1196,25 @@ class Ledger:
             _object(item[name], label=name)
         message = tx_message(body)
         retired = state["retired_families"]
+
+        institutional = False
+        if kind == FOUNDER_DECISION:
+            if "founder_authority" not in state:
+                raise LedgerError("founder authority is not enrolled for this chain")
+            from . import founder_authority
+            founder_authority.apply(self, state, self._genesis, _GOVERNANCE, item, height)
+            return
+        if "founder_authority" in state:
+            from . import founder_authority
+            protected = state["founder_authority"]["institutional_accounts"]
+            institutional = founder_authority.consume(self, state, item, height, governed=kind in _GOVERNANCE,
+                                                      institutional=protected)
+            if kind in ("replace_validator", "replace_governor", "add_validator"):
+                incoming = payload.get("incoming")
+            else:
+                incoming = actor
+            if founder_authority.protects_identity(state, incoming):
+                raise LedgerError("identity is reserved for constitutional founder authority")
 
         if (actor == self._genesis.get("contribution_pool", {}).get("account")
                 and kind not in ("rotate", "recover", "set_recovery", "clear_recovery")):
@@ -1222,7 +1271,11 @@ class Ledger:
             elif kind == "retire_family":
                 if item["proof"]:
                     raise LedgerError("retirement takes no proof")
-                state["retired_families"] = sorted([*retired, payload["family"]])
+                next_retired = sorted([*retired, payload["family"]])
+                authority = state.get("founder_authority")
+                if authority is not None and not self._policy_ready(authority["policy"], set(next_retired)):
+                    raise LedgerError("signature retirement would disable constitutional founder authority")
+                state["retired_families"] = next_retired
             elif kind == "admit_reserve":
                 if item["proof"]:
                     raise LedgerError("reserve admission takes no proof")
@@ -1270,7 +1323,7 @@ class Ledger:
             state["epoch"] += 1
             return
 
-        if actor == "governance" or item["approvals"]:
+        if actor == "governance" or (item["approvals"] and not institutional):
             raise LedgerError("invalid account transaction envelope")
         if kind == "register":
             if "native_fees" in self._genesis:
@@ -1426,8 +1479,12 @@ class Ledger:
         treasuries = list(monetary_treasury.budgets(self._genesis).values())
         if "omega_treasury" in self._genesis:
             treasuries.append(self._genesis["omega_treasury"]["account"])
+        authority = candidate.get("founder_authority", {})
         for item in transactions:
             previous = {name: candidate["accounts"][name]["balance"] for name in treasuries}
+            protected_balances = {name: candidate["accounts"][name]["balance"]
+                                  for name in authority.get("institutional_accounts", ())}
+
             # Execution reads the entering block's time. Exclusive governance
             # instead checks the exact state of the outgoing checkpoint.
             if (block_time is not None and type(item) is dict and type(item.get("body")) is dict
@@ -1444,6 +1501,9 @@ class Ledger:
 
                 omega_reserve.check_balance(self._genesis, candidate)
             body = item["body"]
+            if any(candidate["accounts"][name]["balance"] < balance and body["actor"] != name
+                   for name, balance in protected_balances.items()):
+                raise LedgerError("institutional capital cannot be debited through an indirect execution path")
             source = (monetary_treasury.source_account(self._genesis, body["kind"], body["payload"])
                       if body["kind"] in (monetary_treasury.KIND, monetary_treasury.BUDGET) else None)
             for name, balance in previous.items():

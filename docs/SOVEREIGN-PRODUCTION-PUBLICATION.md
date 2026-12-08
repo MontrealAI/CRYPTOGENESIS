@@ -11,7 +11,7 @@ Each of the five JSON documents uses the bounded canonical protocol JSON profile
 | File | Required contents |
 | --- | --- |
 | `release-manifest.json` | Schema `sovereign.production-release-manifest.v1`, the identity fields, and `files` mapping each public asset filename to `product`, `bytes` and `sha256`. The inventory includes reviewed source, validator, wallet and verifier files. |
-| `acceptance-record.json` | Schema `sovereign.production-release-acceptance.v1`, the identity fields, and `evidence` mapping every `REVIEW_EVIDENCE` label in `qualification.production_release` to the dual SHA-384 and SHA3-384 commitment to its independently accepted review. |
+| `acceptance-record.json` | Schema `sovereign.production-release-acceptance.v2`, the identity fields, and `evidence` mapping every `REVIEW_EVIDENCE` label in `qualification.production_release` to the dual SHA-384 and SHA3-384 commitment to its independently accepted review. |
 | `qualified-main-runs.json` | The complete `main` push qualification result for the same source, including the job attempts and conclusions. |
 | `publication-policy.json` | Schema `sovereign.production-publication-policy.v1`, `threshold`, and `signers` mapping separately enrolled release signer identities to both native public keys. Retain `policy_pin(policy)` through an authenticated channel independent of distribution. |
 | `publication-approval.json` | `statement` with schema `sovereign.production-software-publication.v1`, the identity fields, purpose `software-publication`, SHA-256 of the three exact manifest, acceptance and qualification files as `manifest_sha256`, `acceptance_sha256` and `main_qualification_sha256`, and Unix-second `issued_at` and `valid_until`. The `signatures` map holds the enrolled quorum’s native dual-family bundles over `signing_message(statement)`. |
@@ -26,6 +26,8 @@ python -m qualification.production_release capture-qualification ./public-delive
 ```
 
 Reviewers authenticate the underlying evidence before issuing their commitments. Each protected release signer uses the authenticated verifier, an independently retained policy pin, the accepted source and tree, and a separately confirmed window. Generate the request from those inputs in the protected environment and compare it byte for byte with the operator's request before reviewing and signing its decoded native transcript. Keep the unsigned request and detached fragments outside public delivery. Each fragment uses the signer name as `authority` and its native dual-family bundle as `signatures`.
+
+Require explicit review commitments for the permanent Founder Authority, the Founder's personal custody and its separation from institutional and constitutional credentials, enforceable institutional capital controls, and the established succession requirements. The protected publication signatures bind these commitments to the exact software. Obtain the reviews through the enrolled authorities and retain the underlying evidence privately. The previous frozen source and its assets remain reviewed evidence.
 
 ```sh
 python -m qualification.production_release prepare ./public-delivery \
@@ -63,6 +65,8 @@ Record the independently downloaded consumer installation receipts against the a
 ## Publication de la version fondatrice
 
 Le flux manuel publie `sovereign-v1.0.0` à partir d’une révision exacte et qualifiée de `main`. Le dossier public associe les logiciels, le manifeste, le dossier d’acceptation et les validations canoniques. Le quorum de publication postquantique signe la révision, l’arbre Git, les empreintes des documents et la période d’autorisation. Obtenez le vérificateur et l’empreinte de la politique par un canal indépendant de la diffusion.
+
+Le dossier d’acceptation v2 exige des engagements d’examen indépendants pour l’autorité permanente du fondateur, la séparation de sa garde personnelle et des pouvoirs constitutionnels et institutionnels, la protection du capital institutionnel et la succession. Les signatures de publication lient ces engagements à la révision exacte. Conservez les preuves sous-jacentes dans les systèmes privés autorisés. La révision gelée et ses fichiers demeurent des pièces d’examen.
 
 Préparez l’inventaire avec `manifest` et consignez les validations GitHub avec `capture-qualification`. Chaque signataire reconstruit la demande avec `prepare` dans son environnement protégé et vérifie les octets avant de signer. Gardez la demande et les fragments de signature hors du dossier public. `assemble` vérifie les signatures distinctes et produit l’approbation pendant sa période de validité.
 

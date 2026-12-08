@@ -59,6 +59,9 @@ REPLAY_FILE_PROFILES = {
     "116dbb5407775633b18368d605aec82bbc075bf3e7a97fb375ac13258453833a",  # Desktop wallet provider selection
     "0654bb76997a2564a01669eac3f2ea50c795a3be3f322e90e99abc25ba6d8876",  # Opt-in TEST validator expansion
     "3a0774b193aba9a572f7a01338e353904152d7416b6b119829709a5db6200d7c",  # Certified founding boundary
+    "e58095bd33d23e5e03ff420690b96ba6698863fbbfda2262f6e15fcf387ca8b5",  # Permanent Founder Authority
+    "ece89c802fda2638de125265770355a704449ac611faf68970dde6d7f2dcb7ce",  # Independent checkpoint witnesses
+    "c08b3153f0e0d086efdde8b99f67de5d7c3fbd87cd991c2a8a03be2be2388ecb",  # Constitutional reserve mandates
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -172,7 +175,13 @@ DESKTOP_WALLET_EXTRA_FILES = (
 )
 WIDE_WALLET_PROFILE = "4401b4bc580941a7adcff5f5028200e64878804194dc2444d80d5c09ac07ce07"
 WIDE_WALLET_CLOSURE = "d2a2b44cb9194e1fafd8690b91254417f6406ebc3709e4e4fc82b4c6c11ead8c"
+FOUNDER_AUTHORITY_WALLET_PROFILE = "1e398292fe52791b8a1b266c6b16c6f8e71da42a3ba159cd77fb16279d7c6207"
+FOUNDER_WITNESS_WALLET_PROFILE = "5a6bc22ee595c0c08ecbb6fed278ab43ef705d834889570f719cf9247557d6fe"
+FOUNDER_RESERVE_WALLET_PROFILE = "746d87c0a6e2922292ce74dac2cfaf06437e0970455df087d6ffc1e0af1f82ef"
 WIDE_WALLET_REPLAY_PROFILES = {
+    FOUNDER_AUTHORITY_WALLET_PROFILE: set(),
+    FOUNDER_WITNESS_WALLET_PROFILE: set(),
+    FOUNDER_RESERVE_WALLET_PROFILE: set(),
     WIDE_WALLET_PROFILE: {
         WIDE_WALLET_CLOSURE,
         "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05",  # Independent mirror route
@@ -193,15 +202,33 @@ WIDE_WALLET_EXTRA_FILES = (
     "sovereign_compute/wide_economy.py",
     "sovereign_compute/proof_bundle.py",
 )
+FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES = (
+    "cryptogenesis/founder_authority.py",
+    "cryptogenesis/sov_constitution.py",
+    "cryptogenesis/financial_gate.py",
+    "cryptogenesis/custody.py",
+)
+FOUNDER_WITNESS_REPLAY_EXTRA_FILES = FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES + ("cryptogenesis/history.py",)
+FOUNDER_RESERVE_REPLAY_EXTRA_FILES = FOUNDER_WITNESS_REPLAY_EXTRA_FILES + ("cryptogenesis/reserve_mandates.py",)
 # Browser releases also bind the public submission path used by this reader.
 BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
 BROWSER_WALLET_REPLAY_CLOSURES = {
+    FOUNDER_RESERVE_WALLET_PROFILE: {"88af6e07931ca34d6c0f2d523740ab811fa5926801e16d05b38021b75340c96b"},
+    FOUNDER_WITNESS_WALLET_PROFILE: {
+        "1d4375f22aa7121930c474e58218579b6f9cdabe26c6482e331a54001fe01f48",  # Independent checkpoint witnesses
+        "1e5dba3b3d2842c0a2cf83a1a46d24ac7ccab080498aedf8fef9c1ee64129557",  # Individual authorization windows
+    },
+    FOUNDER_AUTHORITY_WALLET_PROFILE: {
+        "f577f972e9ce4ca5556e60b02517b486c7ae5de53d65c4cbbbc89677d081ab6f",
+        "0b503b6bd21e201936d1030eb9fd88d4a109fa6ed2ebd700c8684dc3d526455c",
+        "8b1d7d71e2d18a0feb1fb9ddc0d2e06350f6b43f74890798a750db9a97ea5aad",  # Founder-designated contingency recovery
+    },
     "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78":
-        "9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90",
+        {"9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90"},
     "17f98e107805bcbc4ecd6a4264dfd3f98b6b882aee3e0e8773e273d05fa2a377":
-        "96660c93a437e2042edd6cb3c29b6269be2d2d8f9af2b43ef4bfc2973237e78e",  # With TEST validator expansion
+        {"96660c93a437e2042edd6cb3c29b6269be2d2d8f9af2b43ef4bfc2973237e78e"},  # With TEST validator expansion
     "de0b626fab10e1b9d7b0b5d9f04342d5e6cb6c2cee004a0fb770f6f74386f1f5":
-        "c4d2d4bf22ca58b25b71511e95ae72fc9be04070273ed3e70d145f4bd178bf82",  # Certified founding boundary
+        {"c4d2d4bf22ca58b25b71511e95ae72fc9be04070273ed3e70d145f4bd178bf82"},  # Certified founding boundary
 }
 COMPENSATION_REPLAY_PROFILES = {
     COMPENSATION_WALLET_PROFILE: COMPENSATION_REPLAY_CLOSURE,
@@ -369,6 +396,12 @@ def verify_source_files(source, recorded, installed_root):
             if wide_closures is not None:
                 extras += WIDE_WALLET_EXTRA_FILES
                 expected_closures = wide_closures
+            if wallet_profile == FOUNDER_AUTHORITY_WALLET_PROFILE:
+                extras += FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES
+            elif wallet_profile == FOUNDER_WITNESS_WALLET_PROFILE:
+                extras += FOUNDER_WITNESS_REPLAY_EXTRA_FILES
+            elif wallet_profile == FOUNDER_RESERVE_WALLET_PROFILE:
+                extras += FOUNDER_RESERVE_REPLAY_EXTRA_FILES
             for name in extras:
                 check((installed_root / name).is_file(),
                       "installed wallet handoff codec is missing" if name == WALLET_HANDOFF_CODEC
@@ -376,12 +409,12 @@ def verify_source_files(source, recorded, installed_root):
                       else "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                 installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
             approved = sha256(canonical(installed)).hexdigest() in expected_closures
-            browser_closure = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
-            if not approved and browser_closure is not None:
+            browser_closures = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
+            if not approved and browser_closures is not None:
                 submission_source = installed_root / BROWSER_SUBMISSION_SOURCE
                 check(submission_source.is_file(), "installed browser submission source is missing")
                 installed[BROWSER_SUBMISSION_SOURCE] = sha256(submission_source.read_bytes()).hexdigest()
-                approved = sha256(canonical(installed)).hexdigest() == browser_closure
+                approved = sha256(canonical(installed)).hexdigest() in browser_closures
             check(approved,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
             return

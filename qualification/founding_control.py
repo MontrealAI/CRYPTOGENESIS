@@ -153,10 +153,11 @@ th,td{text-align:left;padding:.65rem;border-bottom:1px solid var(--rule)}
 td,thead th:last-child{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 tfoot{font-weight:750}details{margin:1.3rem 0}summary{cursor:pointer;padding:.45rem 0}
 dt{font-weight:700;margin-top:.7rem}dd{margin:0;overflow-wrap:anywhere;color:var(--muted);font-family:monospace}
+code{overflow-wrap:anywhere}
 footer{padding:1rem 0 2rem;border-top:1px solid var(--rule);color:var(--muted)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch;font:inherit}
 @media(max-width:32rem){.button,button{width:100%;justify-content:center}th,td{padding:.55rem .25rem}
-td,thead th:last-child{font-size:clamp(.78rem,3.25vw,.95rem);white-space:nowrap}}
+td,thead th:last-child{font-size:clamp(.78rem,3.25vw,.95rem)}}
 """
 
 
@@ -307,8 +308,55 @@ def render(registry, language, constitution=""):
         badge = '<span class="status" data-progress>' if state == "QUALIFYING" else '<span class="status">'
         rows.append(f'<li><h3>{label}</h3>{badge}{text}</span>'
                     f'<p>{note}</p></li>')
+    authority = readback.get("founder_authority")
+    authority_panel = ""
+    accounts = authority["allocation_accounts"] if authority else {}
+    if authority:
+        title, description, account_label = (
+            ("Permanent Founder Authority",
+             "Discretionary native governance and institutional spending require effective certified founder approval. "
+             "Personal ownership remains separate from this authority.", "Native account")
+            if language == "en" else
+            ("Autorité constitutionnelle permanente de la fondation",
+             "Les décisions discrétionnaires de gouvernance et les dépenses institutionnelles exigent une "
+             "autorisation fondatrice certifiée et en vigueur. La propriété personnelle demeure distincte.",
+             "Compte natif")
+        )
+        authority_panel = (
+            f'<section aria-labelledby="founder-authority-title"><h3 id="founder-authority-title">{title}</h3>'
+            f'<p>{description}</p><p>{escape(authority["identity"])}</p>'
+            f'<code>{escape(authority["policy_commitment"])}</code></section>'
+        )
+        account_header = f'<th scope="col">{account_label}</th>'
+    else:
+        account_header = ""
+    reserve_panel = ""
+    if readback.get("reserve_mandates"):
+        title, labels, held = (
+            ("Constitutional reserve mandates",
+             ("Reviewed purpose", "Cumulative limit in atoms", "Per-payment limit in atoms",
+              "First block", "Last block", "Approved recipients", "Mandate commitment"),
+             "Disbursements held")
+            if language == "en" else
+            ("Mandats constitutionnels des réserves",
+             ("Objet examiné", "Plafond cumulatif en unités atomiques", "Plafond par paiement en unités atomiques",
+              "Premier bloc", "Dernier bloc", "Destinataires approuvés", "Empreinte du mandat"),
+             "Décaissements suspendus")
+        )
+        entries = []
+        for role, mandate in sorted(readback["reserve_mandates"].items()):
+            terms = mandate["terms"]
+            values = (terms["purpose"], terms["total_atoms"], terms["per_payment_atoms"], terms["from_height"],
+                      terms["through_height"], ", ".join(terms["recipients"]) or held, mandate["id"])
+            facts = "".join(f'<dt>{label}</dt><dd>{escape(str(value))}</dd>'
+                            for label, value in zip(labels, values, strict=True))
+            heading = f'{copy["roles"][role]} · {escape(mandate["account"])}'
+            entries.append(f'<details><summary>{heading}</summary><dl>{facts}</dl></details>')
+        reserve_panel = f'<section aria-labelledby="mandates-title"><h3 id="mandates-title">{title}</h3>{"".join(entries)}</section>'
     allocations = "".join(
-        f'<tr><th scope="row">{label}</th><td>{int(readback["allocations_atoms"][role]):,}</td></tr>'
+        f'<tr><th scope="row">{label}</th>'
+        + (f'<td>{escape(accounts[role])}</td>' if authority else "")
+        + f'<td>{int(readback["allocations_atoms"][role]):,}</td></tr>'
         for role, label in copy["roles"].items()
     )
     pins = "".join(f'<dt>{label}</dt><dd>{escape(readback[key])}</dd>'
@@ -348,10 +396,10 @@ lang="{copy['alternate']}">{copy['language']}</a></header>
 {copy['precision']} <strong>{proposal['decimals']}</strong><br>
 {copy['issuance']} <strong>{proposal['post_genesis_issuance_atoms']} {proposal['symbol']}</strong></p>
 <table><caption>{copy['proposal']}</caption><thead><tr>
-<th scope="col">{copy['bucket']}</th><th scope="col">{copy['atoms']}</th>
+<th scope="col">{copy['bucket']}</th>{account_header}<th scope="col">{copy['atoms']}</th>
 </tr></thead><tbody>{allocations}</tbody><tfoot>
-<tr><th scope="row">{copy['total']}</th><td>{total}</td></tr></tfoot></table>
-{exact_terms}{decision_actions}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
+<tr><th scope="row" colspan="{2 if authority else 1}">{copy['total']}</th><td>{total}</td></tr></tfoot></table>
+{authority_panel}{reserve_panel}{exact_terms}{decision_actions}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
 <a href="review.json">{copy['reports']}</a></section></main>
 <footer>{copy['local']}</footer></body></html>
 """
