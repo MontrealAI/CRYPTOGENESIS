@@ -1,0 +1,301 @@
+"""Qualify enrollment, live observation and retirement against actual TEST operators."""
+
+from argparse import ArgumentParser
+from contextlib import ExitStack, closing
+from dataclasses import asdict
+from hashlib import file_digest
+import json
+from pathlib import Path
+import socket
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic, sleep
+from unittest.mock import patch
+
+from cryptogenesis import genesis_ceremony, governance, guardian_test, ledger, wallet
+from cryptogenesis.codec import digest as commitment
+from cryptogenesis.peer_tls import certificate_pin
+from cryptogenesis.validator_status import verify
+from . import proof_components
+from .component_topology import FORMAT
+from .consensus_scale_ramp import checkpoint, source_identity
+from .live_admission import submit
+from .peer_tls_fixture import OBSERVER, lab_transport
+from .unified_network import StandardCrypto
+from .unified_rules import StandardNativeLedger
+from .validation_transcendence import require
+
+
+def digest(path):
+    with Path(path).open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def wait_for(probe, description, seconds=100):
+    deadline = monotonic() + seconds
+    while monotonic() < deadline:
+        result = probe()
+        if result:
+            return result
+        sleep(.2)
+    raise RuntimeError(f"timed out waiting for {description}")
+
+
+def reserve(names):
+    with ExitStack() as stack:
+        ports = {}
+        for name in names:
+            sock = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_STREAM))
+            sock.bind(("127.0.0.1", 0))
+            ports[name] = sock.getsockname()[1]
+        return ports
+
+
+def run(output, library, *, graphical=None):
+    source, tree = source_identity()
+    output.mkdir(mode=0o700)
+    role = "guardian-01"
+    peer_roles = ["operator-01", "operator-02", "operator-03", "operator-04"]
+    owners = ["alice", "bob"]
+    governors = [f"governor-{n:02d}" for n in range(1, 5)]
+    crypto = StandardCrypto()
+    keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for name in owners + peer_roles + governors}
+    policies = {name: ledger.make_policy(pairs.values()) for name, pairs in keys.items()}
+    genesis = ledger.make_genesis(
+        {name: {"balance": 1000 if name == "alice" else 0, "policy": policies[name]} for name in owners},
+        {name: policies[name] for name in peer_roles}, name="Guardian Genesis isolated native TEST",
+        pq_only=True, native_asset={"symbol": "TEST", "decimals": 0}, validator_replacement=True,
+        governors={name: policies[name] for name in governors}, native_rounds=True, sustained_rounds=True,
+        validator_capacity=ledger.COMPONENT_TEST_PROFILE,
+    )
+    chain = StandardNativeLedger(genesis, crypto)
+    genesis_file = output / "genesis.json"
+    wallet.write_json(genesis_file, genesis)
+    pin = output / "opening-checkpoint.json"
+    wallet.write_json(pin, checkpoint(chain))
+    ports = reserve([*peer_roles, role])
+    genesis_ports = {name: ports[name] for name in peer_roles}
+    candidate = {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis,
+                 "chain_id": chain.chain_id, "ports": genesis_ports}
+    consents = [genesis_ceremony.approve(candidate, chain.chain_id, kind, name, keys[name])
+                for kind, names in (("owner", owners), ("validator", peer_roles), ("governor", governors))
+                for name in names]
+    history = []
+
+    with TemporaryDirectory(prefix="guardian-test-", dir=output.parent) as disposable, ExitStack() as stack:
+        private = Path(disposable)
+        state = private / "states"
+        state.mkdir(mode=0o700)
+        desktop = None
+        if graphical is not None:
+            from .guardian_desktop import DesktopCampaign
+
+            desktop = DesktopCampaign(graphical)
+            stack.callback(desktop.close)
+        wrong_pin = private / "wrong-checkpoint.json"
+        wallet.write_json(wrong_pin, {**checkpoint(chain), "chain_id": commitment("qualification-other-genesis", role)})
+        try:
+            guardian_test.create_identity(output, wrong_pin, role, state)
+        except ledger.LedgerError:
+            require(not (state / role).exists(), "foreign genesis created local credentials")
+        else:
+            raise ValueError("the enrollment accepted a foreign genesis")
+        run_command = subprocess.run
+
+        def fail_transport(cmd, *args, **kwargs):
+            if list(cmd[:2]) == ["openssl", "req"]:
+                raise subprocess.TimeoutExpired(cmd, timeout=20)
+            return run_command(cmd, *args, **kwargs)
+
+        with patch("cryptogenesis.guardian_test.subprocess.run", side_effect=fail_transport):
+            try:
+                guardian_test.create_identity(output, pin, role, state)
+            except subprocess.TimeoutExpired:
+                require(not (state / role).exists(), "interrupted enrollment left credentials behind")
+            else:
+                raise ValueError("the qualification transport interruption was not exercised")
+        prepare = desktop.create if desktop else guardian_test.create_identity
+        public = prepare(output, pin, role, state)
+        registration = wallet.read_json(public)
+        guardian_test.verify_identity(chain, registration)
+        require(registration["role"] == role, "the app did not generate the intended role")
+        checks = ("PRIVATE KEY", "private_pem")
+        require(not any(marker in public.read_text() for marker in checks),
+                "public enrollment contains private material")
+        try:
+            guardian_test.verify_identity(chain, {**registration, "transport_csr": registration["transport_csr"] + "\n"})
+        except ledger.LedgerError:
+            pass
+        else:
+            raise ValueError("modified transport request escaped the native possession check")
+        for name in peer_roles:
+            (state / name).mkdir(mode=0o700)
+            wallet.save_wallet(state / name / "wallet-1.json", keys[name])
+        transport = lab_transport(private / "tls", ports, enrolled_csrs={role: state / role / "transport.csr"})
+        topology = private / "topology.json"
+        wallet.write_json(topology, {"format": FORMAT, "chain_id": chain.chain_id,
+                                     "peers": {name: {key: value for key, value in asdict(endpoint).items()
+                                                      if key != "alternate_pins"}
+                                               for name, endpoint in transport.endpoints.items()},
+                                     "observer_pins": [certificate_pin(transport.credentials[OBSERVER].certificate)]})
+        possession = private / "genesis-possession.json"
+        wallet.write_json(possession, {"chain_id": chain.chain_id, "ports": genesis_ports, "approvals": consents})
+        library = library.resolve(strict=True)
+        library_pin = digest(library)
+        peers = {}
+
+        def stop(name):
+            process = peers.pop(name, None)
+            if process is None or process.poll() is not None:
+                return
+            process.terminate()
+            try:
+                process.wait(timeout=12)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+
+        def start(name):
+            credentials = transport.credentials[name]
+            flags = ["-I"] if sys.flags.isolated else []
+            cmd = [sys.executable, *flags, "-m", "qualification.component_operator", "run",
+                   "--genesis", str(genesis_file), "--genesis-possession", str(possession),
+                   "--chain-id", chain.chain_id, "--topology", str(topology), "--topology-sha256", digest(topology),
+                   "--ca", str(credentials.ca), "--certificate", str(credentials.certificate),
+                   "--tls-key", str(credentials.key), "--listen", "127.0.0.1", "--state", str(state),
+                   "--identity", name, "--libcrypto", str(library), "--libcrypto-sha256", library_pin]
+            with (output / f"{name}.log").open("ab") as log:
+                peers[name] = subprocess.Popen(cmd, stdout=log, stderr=log)
+            stack.callback(stop, name)
+
+        def status(name, height, *, alive=True):
+            if alive and peers[name].poll() is not None:
+                raise RuntimeError(f"{name} exited. See the public operator log.")
+            path = state / name / "status.json"
+            value = wallet.read_json(path) if path.is_file() else {}
+            return value if value.get("height", -1) >= height else None
+
+        for name in [*peer_roles, role]:
+            start(name)
+        for name in [*peer_roles, role]:
+            wait_for(lambda: status(name, 0), name)
+        observer_cred = transport.credentials[OBSERVER]
+        profile = private / "live-profile.json"
+        wallet.write_json(profile, {"schema": guardian_test.LIVE_SCHEMA, "role": role,
+                                    "readback_peer": peer_roles[0], "evidence": str(output),
+                                    "checkpoint": checkpoint(chain), "topology": str(topology),
+                                    "topology_sha256": digest(topology), "ca": str(observer_cred.ca),
+                                    "ca_sha256": digest(observer_cred.ca),
+                                    "observer_certificate": str(observer_cred.certificate),
+                                    "observer_tls_key": str(observer_cred.key)})
+        with closing(guardian_test.LiveObserver(profile)) as observer:
+            initial = wait_for(lambda: (value if all((value := observer.refresh())["peers_authenticated"].values())
+                                        else None), "initial live synchronization")
+            require(initial["status"] == "awaiting_admission", "transport enrollment conferred voting authority")
+            if desktop:
+                desktop.connect(profile)
+
+            def certify(envelope, names):
+                require(submit(state / peer_roles[0], envelope, standard=True)["accepted"], "native offer rejected")
+                height = observer.chain.height + 1
+                wait_for(lambda: (value if (value := observer.refresh())["height"] == height else None),
+                         f"native certificate {height}")
+                for name in names:
+                    wait_for(lambda: status(name, height), f"{name} retained height {height}")
+                parent = proof_components.anchor(chain_at_parent(height))
+                record = observer.pull.packet(observer.peers[peer_roles[0]], parent, "seal")
+                require(record["seal"]["native_block"]["body"]["transactions"] == [envelope],
+                        "native certificate differs from the exact authorized envelope")
+                proof_components.publish(output / "seals" / f"{height:08d}",
+                                         proof_components.prepare(record, "seal", parent))
+                history.append(observer.chain)
+                return wait_for(lambda: (value if (value := observer.refresh())["status"] != "synchronizing"
+                                         else None), "matching fresh operator and readback reports")
+
+            def chain_at_parent(height):
+                return history[height - 2] if height > 1 else chain
+
+            def approvals(body):
+                return {name: wallet.sign_message(crypto, keys[name], ledger.tx_message(body))
+                        for name in governors[:3]}
+
+            request = governance.prepare_request(chain, "add_validator", {
+                "parent": chain.tip, "incoming": role, "policy": registration["policy"]}, valid_for=1)
+            request_file = output / "reviewed-admission.json"
+            wallet.write_json(request_file, request)
+            proof_file = output / "admission-proof.json"
+            consent = desktop.approve if desktop else guardian_test.approve_enrollment
+            consent(output, pin, state / role, request_file, proof_file)
+            reviewed = governance.inspect_request(chain, request)
+            fragments = wallet.read_json(proof_file)
+            # The operation is authorized here by the disposable qualification governors.
+            # The app supplies only the entrant's independently verified possession proof.
+            proof = {item["algorithm"]: item["signature"] for item in fragments}
+            for item in fragments:
+                require(item["request_id"] == reviewed["request_id"] and item["purpose"] == "proof",
+                        "public proof is detached from the reviewed admission")
+            admission = request["transaction"]
+            assigned = certify(ledger.envelope(admission, approvals=approvals(admission), proof=proof), [*peer_roles, role])
+            require(assigned["status"] == "assigned", "certification did not assign the role")
+            if desktop:
+                desktop.observe("assigned")
+            stop(peer_roles[3])
+            body = observer.chain.transaction("transfer", "alice", {"to": "bob", "amount": 19})
+            payment = ledger.envelope(body, wallet.sign_message(crypto, keys["alice"], ledger.tx_message(body)))
+            active = certify(payment, [*peer_roles[:3], role])
+            require(active["status"] == "validating" and active["last_observed_cosignature_height"] == 2,
+                    "live observation did not verify the assigned role's current co-signature")
+            if desktop:
+                desktop.observe("validating")
+            stop(role)
+            degraded = observer.refresh()
+            require(degraded["status"] == "degraded" and not degraded["peers_authenticated"][role],
+                    "stopped validator retained live healthy status")
+            if desktop:
+                desktop.observe("degraded")
+            start(role)
+            wait_for(lambda: observer.refresh()["peers_authenticated"][role], "restarted validator mTLS")
+            require(status(role, 2)["tip"] == observer.chain.tip, "restart lost the retained signing history")
+            start(peer_roles[3])
+            wait_for(lambda: status(peer_roles[3], 2), "returning peer catch-up")
+            # Retirement is certified by governors and the existing native quorum.
+            request = governance.prepare_request(observer.chain, "retire_validator",
+                                                 {"parent": observer.chain.tip, "outgoing": role}, valid_for=1)
+            retirement = request["transaction"]
+            retired = certify(ledger.envelope(retirement, approvals=approvals(retirement)), peer_roles)
+            require(retired["status"] == "retired", "retirement did not clear active participation")
+            if desktop:
+                desktop.observe("retired")
+                desktop.verify_copy()
+            terminal = checkpoint(observer.chain)
+    terminal_pin = output / "terminal-checkpoint.json"
+    wallet.write_json(terminal_pin, terminal)
+    restored = verify(output, terminal_pin, role, destination=output.parent / (output.name + "-restored"))
+    require(restored["public_state_restored"] and restored["roster_status"] == "retired", "keyless restore failed")
+    balances = {name: record["balance"] for name, record in history[-1].state["accounts"].items()}
+    require(balances == {"alice": 981, "bob": 19}, "TEST balances were not conserved")
+    require(source_identity() == (source, tree), "qualification source changed")
+    result = {"source": source, "tree": tree, "scope": "Five loopback processes, one host, one administrator",
+              "observations": [initial, assigned, active, degraded, retired], "provider_sha256": library_pin,
+              "terminal_checkpoint": terminal, "balances_test": balances, "keyless_restore": True,
+              "restarted_native_signer_with_same_durable_store": True, "real_value_rewards_active": False,
+              "applicant_signed_native_binding_to_transport_csr": True,
+              "foreign_genesis_rejected": True, "interrupted_enrollment_cleanup": True}
+    if desktop:
+        result.update(graphical_language=desktop.language, graphical_observations=desktop.observations)
+    wallet.write_json(output / "receipt.json", result)
+    return result
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--libcrypto", type=Path, required=True)
+    parser.add_argument("--gui", choices=("en", "fr"), help="exercise the graphical controls on the active display")
+    args = parser.parse_args()
+    print(json.dumps(run(args.output, args.libcrypto, graphical=args.gui), sort_keys=True), flush=True)
+
+
+if __name__ == "__main__":
+    main()

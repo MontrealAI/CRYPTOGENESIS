@@ -6,6 +6,7 @@ from ipaddress import ip_address
 from pathlib import Path
 import signal
 from threading import Event, Thread
+from time import time
 import os
 import stat
 
@@ -19,13 +20,35 @@ from cryptogenesis.wallet import read_json, write_json
 
 from . import proof_components as components
 from .component_topology import read_component_topology
-from .component_transport import ComponentHandler, ComponentPull, PageCache
+from .component_transport import ComponentHandler, ComponentPull, MANIFEST_TYPE, PageCache, tag_for
 from .consensus_scale_ramp import checkpoint
 from .live_peer import _listener
 from .remote_component_consensus import RemoteComponentNode
 from .service_supervision import poll_operator
 from .unified_network import verify_certified
 from .unified_rules import StandardNativeLedger
+
+
+HEAD_PATH = "/guardian-head"
+
+
+class OperatorHandler(ComponentHandler):
+    def do_GET(self):
+        if self.path != HEAD_PATH:
+            return super().do_GET()
+        body = getattr(self.server, "guardian_head", None)
+        if body is None:
+            return self._reply(404)
+        return self._reply(200, body, MANIFEST_TYPE, tag_for(body))
+
+
+class ObservedComponentNode(RemoteComponentNode):
+    def poll(self):
+        super().poll()
+        self.server.guardian_head = canonical({
+            "chain_id": self.ledger.chain_id, "role": self.identity, "height": self.ledger.height,
+            "tip": self.ledger.tip, "voting": self.active, "observed_unix": int(time()),
+        })
 
 
 def test_genesis(genesis, expected_chain):
@@ -64,10 +87,10 @@ def operate(args, initial, topology):
 
     with ExitStack() as resources:
         reservation = resources.enter_context(listener)
-        server = PeerTLSServer(reservation, ComponentHandler, credentials, topology.allowed_clients())
+        server = PeerTLSServer(reservation, OperatorHandler, credentials, topology.allowed_clients())
         resources.callback(server.server_close)
         server.wire, server.sealed = b"[]", {}
-        peer = RemoteComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
+        peer = ObservedComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
                                    memory_library=library, fetch=None, governed=True)
         resources.callback(peer.close)
         peer.enable_framed(server, PeerClient(credentials), topology.endpoints)
