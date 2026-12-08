@@ -11,6 +11,9 @@ from cryptogenesis.codec import MAX_BYTES, loads
 
 EVOLUTION_FILES = {"genesis.json", "pins.json", "prior-pins.json", "report.json", "peer-observations.json",
                    "producer-storage.json", "source.txt"} | {f"seals/{i:08d}.json" for i in range(1, 10)}
+OMEGA_ASSETS_ARCHIVE = "omega-assets-certified-reference.zip"
+WIDE_ECONOMY_WORKLOADS = ("hierarchy", "licence", "turnover")
+SEAL_FILE = r"[0-9]{8}\.json"
 
 
 def json_names(prefix, stems):
@@ -19,7 +22,7 @@ def json_names(prefix, stems):
 
 def public_layout(name):
     """Return mandatory members, required repeatable series and optional reviewed paths."""
-    seal = r"[0-9]{8}\.json"
+    seal = SEAL_FILE
     page = r"[0-9a-f]{96}-[0-9a-f]{96}\.json"
     if name in {"cross-host-4.zip", "cross-host-7.zip"}:
         cohort = int(name[-5])
@@ -43,7 +46,7 @@ def public_layout(name):
             fixed |= {prefix + "ledger.jsonl", prefix + "report.json"}
             series.append(prefix + "seals/" + seal)
         return fixed, series, set()
-    if name == "omega-assets-certified-reference.zip":
+    if name == OMEGA_ASSETS_ARCHIVE:
         fixed = {"source.txt", "usage/continuity-instrument.py"} | json_names("", "genesis manifest pins proof")
         fixed |= json_names("commerce/", "asset-proof description genesis manifest paid-proof pins plan reverted-proof scope")
         fixed |= json_names("usage/", "asset-proof execution-costs genesis licence-receipt maintenance-plan manifest "
@@ -149,15 +152,24 @@ def _check_partitioned_recovery(archive):
         raise ValueError("partitioned recovery receipt differs from certified accounts or custody")
 
 
-def verify_members(archive, name, *, require_partitioned=False):
+def verify_members(archive, name, *, require_partitioned=False, require_wide=False):
     required, series, optional = public_layout(name)
+    members = archive.infolist()
+    wide = name == OMEGA_ASSETS_ARCHIVE and (
+        require_wide or any(member.filename.startswith("wide/") for member in members)
+    )
+    if wide:
+        for workload in WIDE_ECONOMY_WORKLOADS:
+            prefix = f"wide/{workload}/"
+            required |= json_names(prefix, "accounting genesis pins")
+            series.append(prefix + "seals/" + SEAL_FILE)
     patterns = [re.compile(pattern) for pattern in series]
     approved = required | optional
     seen = set()
     matched = set()
     directories = set()
     expanded = 0
-    for member in archive.infolist():
+    for member in members:
         path = member.filename
         if member.is_dir():
             directories.add(path[:-1])
@@ -194,6 +206,16 @@ def verify_members(archive, name, *, require_partitioned=False):
     parents = {str(parent) for file in seen for parent in PurePosixPath(file).parents}
     if not required <= seen or len(matched) != len(patterns) or not directories <= parents:
         raise ValueError("public evidence is incomplete or includes an unreviewed directory")
+    if wide:
+        for workload in WIDE_ECONOMY_WORKLOADS:
+            prefix = f"wide/{workload}/"
+            pins = loads(archive.read(prefix + "pins.json"))
+            seals = sorted(path for path in seen if path.startswith(prefix + "seals/"))
+            if (type(pins) is not dict or set(pins) != {"chain_id", "height", "tip", "root"}
+                    or type(pins["height"]) is not int or pins["height"] != len(seals)
+                    or any(path != f"{prefix}seals/{height:08d}.json"
+                           for height, path in enumerate(seals, 1))):
+                raise ValueError(f"public wide-economy history differs from its pinned certificate range: {workload}")
     if name == "native-account-campaign.zip":
         if "partitioned-recovery.json" in seen:
             _check_partitioned_recovery(archive)

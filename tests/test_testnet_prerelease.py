@@ -198,6 +198,29 @@ class TestnetPrerelease(unittest.TestCase):
             with self.subTest(absent=absent), self.assertRaises(ValueError):
                 self.check({name: payload for name, payload in self.files.items() if name != absent})
 
+    def test_wide_economy_export_accepts_all_and_only_the_three_pinned_histories(self):
+        self.check(self.files)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            self.check(self.files, require_wide=True)
+        records = dict(self.files)
+        for workload in ("hierarchy", "licence", "turnover"):
+            prefix = f"wide/{workload}/"
+            for path in ("accounting.json", "genesis.json", "seals/00000001.json", "seals/00000002.json"):
+                records[prefix + path] = b"{}"
+            records[prefix + "pins.json"] = json.dumps({"chain_id": self.sha, "height": 2,
+                                                        "tip": self.sha, "root": self.sha})
+        self.check(records, require_wide=True)
+        for missing in ("wide/licence/accounting.json", "wide/turnover/seals/00000001.json"):
+            with self.subTest(missing=missing), self.assertRaises(ValueError):
+                self.check({path: data for path, data in records.items() if path != missing})
+        for path, payload, message in (
+            ("wide/unreviewed/accounting.json", b"{}", "unexpected"),
+            ("wide/hierarchy/seals/00000003.json", b"{}", "pinned certificate range"),
+            ("wide/hierarchy/seals/00000001.json", b'{"private_key":"fixture"}', "credential material"),
+        ):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, message):
+                self.check({**records, path: payload}, require_wide=True)
+
     def test_credential_or_symlink_in_expected_path(self):
         for private_bytes in (b'{"Private_Key":"not-a-real-key"}', b'-----BEGIN PRIVATE KEY-----'):
             with self.subTest(data=private_bytes), self.assertRaises(ValueError):

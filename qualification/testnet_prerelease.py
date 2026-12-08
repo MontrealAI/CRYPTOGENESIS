@@ -17,7 +17,7 @@ from time import sleep
 from urllib.parse import quote
 from zipfile import ZipFile
 
-from qualification.public_evidence import verify_members
+from qualification.public_evidence import OMEGA_ASSETS_ARCHIVE, verify_members
 from qualification.published_rc_download import (
     CIVILIZATION_ARTIFACT, CIVILIZATION_PACKET, CIVILIZATION_PUBLIC_RECORDS, GENESIS_OMEGA_TAG,
     OPERATOR_KIT, TAG, WALLET_RECEIPT,
@@ -218,7 +218,7 @@ def layout(sha, attempts, *, tag=TAG):
             "testnet-monetary-arithmetic": ({"monetary-arithmetic.json": "monetary-arithmetic.json"}, "source.txt"),
             "testnet-public-productive-lifecycle": ("productive-and-commercial-testnet.zip", "source.txt"),
             "testnet-public-universal-evolution": ("universal-evolution-testnet.zip", "source.txt")},
-        "omega-assets": {"omega-asset-certified-reference": ("omega-assets-certified-reference.zip", "source.txt")},
+        "omega-assets": {"omega-asset-certified-reference": (OMEGA_ASSETS_ARCHIVE, "source.txt")},
         "stellar-scale": {
             "sovereign-native-account-campaign": ("native-account-campaign.zip", "source.txt"),
             "sovereign-source-capacity": ({"source-coverage.json": "source-coverage.json",
@@ -255,7 +255,7 @@ def export_artifact(path, output, selection, marker, sha):
                 with archive.open(info) as src, (output / target).open("xb") as dest:
                     shutil.copyfileobj(src, dest)
         else:
-            verify_members(archive, selection, require_partitioned=True)
+            verify_members(archive, selection, require_partitioned=True, require_wide=True)
             shutil.copyfile(path, output / selection)
 
 
@@ -437,7 +437,7 @@ def verify_directory(output, sha, runs, *, tag=TAG):
             with ZipFile(file) as archive:
                 if marker:
                     checked(archive.read(marker).decode("ascii").strip() == sha, "evidence ZIP belongs to another source")
-                verify_members(archive, selection, require_partitioned=True)
+                verify_members(archive, selection, require_partitioned=True, require_wide=True)
     verify_software(output, sha)
     if tag == GENESIS_OMEGA_TAG:
         verify_wallet_receipt(output / WALLET_RECEIPT, sha, checksum(output / WHEEL))

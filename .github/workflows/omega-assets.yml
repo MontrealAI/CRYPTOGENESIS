@@ -9,6 +9,9 @@ on:
       - 'cryptogenesis/state_pages.py'
       - 'sovereign_compute/wide_economy.py'
       - 'sovereign_compute/native.py'
+      - 'qualification/public_evidence.py'
+      - 'qualification/testnet_prerelease.py'
+      - 'tests/test_testnet_prerelease.py'
       - 'tests/test_wide_economy.py'
   workflow_dispatch:
 permissions:
@@ -37,6 +40,22 @@ jobs:
           python -m qualification.omega_usage_gate certify reference/usage
           SOVEREIGN_WIDE_ECONOMY_EVIDENCE=reference/wide python -m unittest tests.test_wide_economy -v
           git rev-parse HEAD > reference/source.txt
+      - name: Check the produced archive against the publisher's public inventory
+        run: |
+          python -m unittest tests.test_testnet_prerelease -v
+          python - <<'PY'
+          from pathlib import Path
+          from shutil import make_archive
+          from tempfile import TemporaryDirectory
+          from zipfile import ZipFile
+
+          from qualification.public_evidence import OMEGA_ASSETS_ARCHIVE, verify_members
+
+          with TemporaryDirectory() as temp:
+              packed = make_archive(str(Path(temp) / "public-evidence"), "zip", "reference")
+              with ZipFile(packed) as archive:
+                  verify_members(archive, OMEGA_ASSETS_ARCHIVE, require_wide=True)
+          PY
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: omega-asset-certified-reference
