@@ -129,7 +129,10 @@ class ComponentNode(LiveNode):
         if retained + prepared.wire_bytes > MAX_CERTIFIED_BYTES:
             raise LedgerError("certified TEST storage reservation exhausted")
         components.publish(directory / f"{height:08}", prepared,
-                           public_pool=self.root / "public-component-pool")
+                           public_pool=self._certified_pool())
+
+    def _certified_pool(self):
+        return self.root / "public-component-pool"
 
     def _fetch_peers(self, identities, path):
         current = self.peer
