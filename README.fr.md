@@ -1,5 +1,23 @@
 # 🌌♾️ SOVEREIGN Ω — La blockchain pour l’ère de l’intelligence.
 
+## LA NAISSANCE D’UNE ÉCONOMIE SOUVERAINE
+
+**Une économie souveraine pour toutes les formes d’intelligence.**
+
+[**Lire la vision fondatrice**](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html) · [**Télécharger la trousse publique** (ZIP, 4,6 Mo)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) · [Recherche et architecture](docs/GENESIS-PREMIER-FR.md)
+
+La trousse réunit le manifeste en français et en anglais, sa version Word modifiable, une carte stratégique sur une page, le [texte original anglais](docs/genesis-premier/manifesto-en.txt) et l’illustration *Genesis Dawn*.
+
+Notre mission : bâtir une économie souveraine dont les capacités productives s’élargissent continuellement avec son intelligence.
+
+**Dernière version TEST publiée: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — version d’essai immuable publiée le 8 décembre 2026, 38 éléments, sans valeur financière. L’adoption constitutionnelle et l’activation financière restent des décisions distinctes.
+
+Explorer la frontière. Capturer l’exponentiel. Faire fructifier l’avenir.
+
+[![Genesis Dawn. Une cité de jardins et d’observatoires sous un ciel violet au lever du soleil. Lire la vision fondatrice illustrée.](docs/genesis-premier/genesis-dawn-720.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html)
+
+---
+
 **VALIDATION TRANSCENDENCE ∞** fournit aux exploitants inscrits une console bilingue hors ligne pour vérifier l’affectation au réseau TEST et la participation certifiée, puis restaurer l’état public à partir d’un point de contrôle conservé séparément. [Console de validation et preuves publiques](docs/SOVEREIGN-VALIDATOR-CONTROL.md#français)
 
 **[Centre de déploiement international](docs/worldwide/START-HERE-FR.md)** · [Preuves techniques STELLAR GENESIS](docs/stellar-genesis/START-FR.md)
