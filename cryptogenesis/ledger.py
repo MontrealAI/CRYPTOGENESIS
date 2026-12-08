@@ -32,6 +32,8 @@ EXPANDABLE_VALIDATOR_LIMIT = 13
 EXPANDED_TEST_PROFILE = "valueless-bounded-validator-expansion-v2"
 EXPANDED_TEST_LIMIT = 25
 EXPANDED_TEST_ROUND_BYTES = 3 * 1024 * 1024
+COMPONENT_TEST_PROFILE = "valueless-component-validator-expansion-v3"
+COMPONENT_TEST_LIMIT = 49
 FEE_SPONSORSHIP = "cosigned-transfer-v1"
 QUORUM = 3
 VALIDATORS = 4
@@ -291,7 +293,7 @@ class Ledger:
                 raise LedgerError("native rounds require the standard PQ-only profile, separate governors and membership")
         if "validator_capacity" in genesis:
             fields.add("validator_capacity")
-            if (genesis["validator_capacity"] not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE)
+            if (genesis["validator_capacity"] not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
                     or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
                     or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
                     or {"financial_authority", "validator_economics", "evolution_registry"}.intersection(genesis)):
@@ -389,7 +391,10 @@ class Ledger:
             raise LedgerError("fee collector must be an existing genesis account")
         if not 1 <= len(accounts) <= MAX_ACCOUNTS:
             raise LedgerError("invalid genesis account count")
-        if genesis.get("validator_capacity") == EXPANDED_TEST_PROFILE:
+        if genesis.get("validator_capacity") == COMPONENT_TEST_PROFILE:
+            if not VALIDATORS <= len(validators) <= COMPONENT_TEST_LIMIT:
+                raise LedgerError("component TEST genesis requires four to 49 validators")
+        elif genesis.get("validator_capacity") == EXPANDED_TEST_PROFILE:
             if not VALIDATORS <= len(validators) <= EXPANDED_TEST_LIMIT:
                 raise LedgerError("expanded TEST genesis requires four to 25 validators")
         elif len(validators) not in (VALIDATORS, 7):
@@ -624,6 +629,8 @@ class Ledger:
     @property
     def validator_roster_limit(self) -> int | None:
         capacity = self._genesis.get("validator_capacity")
+        if capacity == COMPONENT_TEST_PROFILE:
+            return COMPONENT_TEST_LIMIT
         if capacity == EXPANDED_TEST_PROFILE:
             return EXPANDED_TEST_LIMIT
         if capacity == EXPANDABLE_VALIDATOR_PROFILE:
@@ -1005,7 +1012,8 @@ class Ledger:
             self._ensure_distinct_keys(state, new)
             return None, new
         if kind == "retire_validator":
-            if self._genesis.get("validator_capacity") != EXPANDED_TEST_PROFILE or len(state["validators"]) <= VALIDATORS:
+            if (self._genesis.get("validator_capacity") not in (EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
+                    or len(state["validators"]) <= VALIDATORS):
                 raise LedgerError("validator contraction is unavailable at this head")
             _object(payload, {"outgoing", "parent"}, "validator retirement payload")
             if payload["parent"] != self.tip:

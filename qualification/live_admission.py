@@ -462,7 +462,7 @@ class LiveNode(_Node):
         peer_type = LivePeer
         if self.sustained:
             from .sustained_peer import SustainedPeer
-            peer_type = SustainedPeer
+            peer_type = getattr(self, "sustained_peer_type", SustainedPeer)
         self.peer = peer_type(self.identity, self.store, self.db, rules, self.server, self.queue, self._install_local)
 
     def _after_install(self):

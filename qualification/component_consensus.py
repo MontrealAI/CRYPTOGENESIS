@@ -1,0 +1,153 @@
+"""Run the existing native peer with bounded proof components on one TEST host."""
+
+from pathlib import Path
+
+from cryptogenesis.codec import MAX_BYTES, canonical, loads
+from cryptogenesis.ledger import COMPONENT_TEST_PROFILE, LedgerError
+from cryptogenesis.research_storage import read_bounded
+from cryptogenesis.wallet import write_json
+
+from . import proof_components as components
+from .live_admission import LiveNode
+from .live_admission_campaign import LiveNetwork
+from .sustained_peer import PROGRESS, SustainedPeer
+
+
+MAX_CERTIFIED_BYTES = 128 * 1024 * 1024
+
+
+class ComponentRoundPeer(SustainedPeer):
+    def __init__(self, *args, **options):
+        super().__init__(*args, **options)
+        self.round_wait = 25.0
+
+    def _decode_decision(self, db, anchor, record):
+        def fetch(identity, _):
+            row = db.execute("SELECT payload FROM decision_components WHERE identity=?", (identity,)).fetchone()
+            return row[0] if row else None
+
+        return components.reconstruct(record, fetch, "decision", anchor)
+
+    def _encode_decision(self, decision):
+        prepared = components.prepare(decision, "decision", self.rules.anchor)
+        # This write is in the parent's decision/finality transaction.
+        self.db.execute("CREATE TABLE IF NOT EXISTS decision_components (identity TEXT PRIMARY KEY, payload BLOB NOT NULL)")
+        self.db.executemany("INSERT INTO decision_components VALUES (?, ?)", prepared.pages.items())
+        return canonical(prepared.manifest)
+
+    def _publish_frame(self, value):
+        self.server.publish_progress(value, self.rules.anchor)
+
+
+class ComponentNode(LiveNode):
+    sustained_peer_type = ComponentRoundPeer
+
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, **options):
+        if genesis.get("validator_capacity") != COMPONENT_TEST_PROFILE:
+            raise LedgerError("component peers require the authorized TEST component profile")
+        self._previous_progress = None
+        self._previous_intake = None
+        self._seen = {}
+        self._inbound_context = None
+        server.publish_progress = self._publish_progress
+        super().__init__(identity, root, genesis, crypto, server, endpoints, **options)
+
+    def _publish_progress(self, frame, anchor):
+        if frame == self._previous_progress:
+            return
+        directory = self.node / "component-progress"
+        prepared = components.prepare(frame, "progress", anchor)
+        components.publish(directory, prepared, replace=True)
+        # Publish the new inventory first. Readers racing the old inventory retry.
+        for path in (directory / "parts").glob("*.bin"):
+            if path.stem not in prepared.pages:
+                path.unlink()
+        self._previous_progress = frame
+
+    def publish_queue(self):
+        wire = self.queue.broadcast()
+        if wire != self._previous_intake:
+            write_json(self.node / "component-intake.json", loads(wire), replace=True)
+            self._previous_intake = wire
+
+    def _after_install(self):
+        (self.node / "component-progress" / "manifest.json").unlink(missing_ok=True)
+        self._previous_progress = None
+        self._seen.clear()
+        self._inbound_context = None
+        super()._after_install()
+
+    def _retained_heights(self, directory):
+        return sorted(int(path.name) for path in directory.iterdir()
+                      if path.name.isdecimal() and (path / "manifest.json").is_file()) if directory.exists() else []
+
+    def _read_recovery(self, directory, height):
+        return components.load(directory / f"{height:08}", "seal", components.anchor(self.ledger))
+
+    def _read_retained(self, height):
+        path = self.node / "seals" / f"{height:08}"
+        # Serving retained history does not authenticate it as a new state transition.
+        raw = read_bounded(path / "manifest.json", MAX_BYTES)
+        scope = loads(raw)["anchor"]
+        if scope["chain_id"] != self.ledger.chain_id or scope["height"] != height:
+            raise LedgerError("retained native seal is filed under the wrong position")
+        return components.load(path, "seal", scope)
+
+    def _persist_seal(self, height, record):
+        directory = self.node / "seals"
+        prepared = components.prepare(record, "seal", components.anchor(self.ledger))
+        retained = sum(path.stat().st_size for path in directory.rglob("*") if path.is_file())
+        if retained + prepared.wire_bytes > MAX_CERTIFIED_BYTES:
+            raise LedgerError("certified TEST storage reservation exhausted")
+        components.publish(directory / f"{height:08}", prepared)
+
+    def _fetch_peers(self, identities, path):
+        current = self.peer
+        scope = components.anchor(self.ledger)
+        context = (scope["height"], current.number if current else None,
+                   bool(current and current.finality), len(current.proposals) if current else 0)
+        if context != self._inbound_context:
+            self._seen.clear()
+            self._inbound_context = context
+
+        def fetch():
+            for name in identities:
+                remote = self.root / name
+                key = (name, path)
+                try:
+                    if path.startswith("/certified/"):
+                        height = int(path.removeprefix("/certified/"))
+                        yield components.load(remote / "seals" / f"{height:08}", "seal", scope)["seal"]
+                        continue
+                    directory = remote / "component-progress"
+                    file = (directory / "manifest.json" if path == PROGRESS
+                            else remote / "component-intake.json")
+                    metadata = file.stat()
+                    if metadata.st_size > MAX_BYTES:
+                        continue
+                    identity = metadata.st_ino, metadata.st_mtime_ns, metadata.st_size
+                    if self._seen.get(key) == identity:
+                        continue
+                    value = (components.load(directory, "progress", scope) if path == PROGRESS
+                             else loads(read_bounded(file, MAX_BYTES)))
+                    self._seen[key] = identity
+                    yield value
+                except (OSError, ValueError, TypeError, KeyError):
+                    continue
+        return fetch()
+
+
+class ComponentNetwork(LiveNetwork):
+    """Run separate signers with a filesystem transport confined to a TEST host."""
+
+    peer_type = ComponentNode
+
+    def fetch(self, identity, path):
+        if not path.startswith("/certified/"):
+            raise LedgerError("unsupported component observer path")
+        height = int(path.removeprefix("/certified/"))
+        try:
+            directory = self.root / identity / "seals" / f"{height:08}"
+            return components.load(directory, "seal", components.anchor(self.ledger))["seal"]
+        except FileNotFoundError:
+            return None
