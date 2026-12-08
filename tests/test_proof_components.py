@@ -78,3 +78,15 @@ class ProofComponents(TestCase):
                        lambda m: m["references"].pop()):
             with self.assertRaises(LedgerError):
                 c.reconstruct(modified(change), fetch, "decision", self.anchor)
+
+    def test_public_pool_reuses_physical_bytes_with_separate_manifests(self):
+        pack = {"vote": self.signature(4)}
+        evidence = c.prepare(pack, "seal", self.anchor)
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("source", "replica"):
+                c.publish(root / name, evidence, public_pool=root / "pool")
+                self.assertEqual(c.load(root / name, "seal", self.anchor), pack)
+            identity = evidence.manifest["parts"][0]["id"]
+            left, right = (root / name / "parts" / (identity + ".bin") for name in ("source", "replica"))
+            self.assertEqual(left.stat().st_ino, right.stat().st_ino)

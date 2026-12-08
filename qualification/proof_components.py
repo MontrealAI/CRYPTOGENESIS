@@ -3,12 +3,13 @@
 from base64 import b64decode, b64encode
 from dataclasses import dataclass
 from hashlib import sha384
+import os
 import re
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import ALGORITHMS
 from cryptogenesis.ledger import PQ_ONLY_ALGORITHMS, LedgerError, _integer, _object
-from cryptogenesis.research_storage import read_bounded, retain_bytes, sha256
+from cryptogenesis.research_storage import directory as ensure_directory, read_bounded, retain_bytes, sha256
 from cryptogenesis.wallet import write_json
 
 
@@ -182,13 +183,27 @@ def reconstruct(raw, read_component, kind, expected_anchor):
     return document
 
 
-def publish(directory, prepared, *, replace=False):
+def publish(directory, prepared, *, replace=False, public_pool=None):
+    parts = ensure_directory(directory / "parts")
     for identity, page in prepared.pages.items():
-        existing = directory / "parts" / (identity + ".bin")
+        existing = parts / (identity + ".bin")
         if existing.is_file() and read_bounded(existing, len(page)) == page:
             continue
-        if retain_bytes(directory / "parts", page) != identity:
+        pool = parts if public_pool is None else public_pool
+        if retain_bytes(pool, page) != identity:
             raise LedgerError("native proof component retention mismatch")
+        if public_pool is not None:
+            try:
+                os.link(pool / existing.name, existing)
+            except FileExistsError:
+                if read_bounded(existing, len(page)) != page:
+                    raise LedgerError("stored native component differs from the authenticated bytes")
+    if public_pool is not None:
+        descriptor = os.open(parts, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
     write_json(directory / "manifest.json", prepared.manifest, replace=replace)
 
 

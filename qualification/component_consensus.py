@@ -127,7 +127,8 @@ class ComponentNode(LiveNode):
         retained = sum(path.stat().st_size for path in directory.rglob("*") if path.is_file())
         if retained + prepared.wire_bytes > MAX_CERTIFIED_BYTES:
             raise LedgerError("certified TEST storage reservation exhausted")
-        components.publish(directory / f"{height:08}", prepared)
+        components.publish(directory / f"{height:08}", prepared,
+                           public_pool=self.root / "public-component-pool")
 
     def _fetch_peers(self, identities, path):
         current = self.peer

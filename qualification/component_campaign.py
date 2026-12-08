@@ -110,6 +110,7 @@ def run(output, count):
                    "reference_json_bytes": sum(len(part) for part in LEGACY.iterencode(seal)),
                    **accounts}
             rows.append(row)
+            wallet.write_json(output / "checkpoint-progress.json", checkpoint(net.ledger), replace=True)
             print(canonical(row).decode(), flush=True)
             return seal
 
@@ -143,8 +144,12 @@ def run(output, count):
         halt_ms = elapsed_ms(halt_start)
         net.start((paused,))
         certify(pending_review, "review", active, offered=when)
-        net.start(absent)
-        require(all(net.status(name, 4)["tip"] == net.ledger.tip for name in seats), "restarted peer missed certified prefix")
+        # Each returning role verifies the complete prefix before the next
+        # signer opens its own archives and native validation state.
+        for name in absent:
+            net.start((name,))
+            require(net.status(name, 4)["tip"] == net.ledger.tip, "restarted peer missed certified prefix")
+        require(all(net.status(name, 4)["tip"] == net.ledger.tip for name in seats), "restored peers disagree")
         certify(job("job_accept"), "accept", seats)
         certify(job("job_settle"), "settle", seats)
         require(state(net.ledger)["job_status"] == "settled" and state(net.ledger)["escrow"] == 0,
