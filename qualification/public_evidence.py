@@ -11,10 +11,20 @@ from cryptogenesis.codec import MAX_BYTES, loads
 
 EVOLUTION_FILES = {"genesis.json", "pins.json", "prior-pins.json", "report.json", "peer-observations.json",
                    "producer-storage.json", "source.txt"} | {f"seals/{i:08d}.json" for i in range(1, 10)}
+WIDE_ASSET_HISTORY_HEIGHTS = {"hierarchy": 10, "licence": 6, "turnover": 3}
 
 
 def json_names(prefix, stems):
     return {prefix + name + ".json" for name in stems.split()}
+
+
+def wide_asset_members():
+    files = set()
+    for workload, height in WIDE_ASSET_HISTORY_HEIGHTS.items():
+        prefix = f"wide/{workload}/"
+        files.update(json_names(prefix, "accounting genesis pins"))
+        files.update(f"{prefix}seals/{number:08d}.json" for number in range(1, height + 1))
+    return files
 
 
 def public_layout(name):
@@ -50,7 +60,7 @@ def public_layout(name):
                                       "overlap-receipt pins plan primary-receipt successor-plan successor-receipt")
         series = [prefix + pattern for prefix in ("", "commerce/", "usage/")
                   for pattern in ("seals/" + seal, "pages/" + page)]
-        return fixed, series, {"usage/public-opportunity.json"}
+        return fixed, series, {"usage/public-opportunity.json"} | wide_asset_members()
     if name == "universal-evolution-testnet.zip":
         return EVOLUTION_FILES, [], set()
     if name == "native-account-campaign.zip":
@@ -194,6 +204,16 @@ def verify_members(archive, name, *, require_partitioned=False):
     parents = {str(parent) for file in seen for parent in PurePosixPath(file).parents}
     if not required <= seen or len(matched) != len(patterns) or not directories <= parents:
         raise ValueError("public evidence is incomplete or includes an unreviewed directory")
+    if name == "omega-assets-certified-reference.zip":
+        wide = wide_asset_members()
+        if seen & wide and not wide <= seen:
+            raise ValueError("public wide-value histories are incomplete")
+        for workload, height in WIDE_ASSET_HISTORY_HEIGHTS.items():
+            pins = f"wide/{workload}/pins.json"
+            if pins in seen:
+                record = loads(archive.read(pins))
+                if type(record) is not dict or type(record.get("height")) is not int or record["height"] != height:
+                    raise ValueError("public wide-value checkpoint differs from the qualified history")
     if name == "native-account-campaign.zip":
         if "partitioned-recovery.json" in seen:
             _check_partitioned_recovery(archive)

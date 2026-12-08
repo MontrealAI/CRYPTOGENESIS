@@ -37,6 +37,21 @@ class TestnetPrerelease(unittest.TestCase):
         with ZipFile(stream) as archive:
             evidence.verify_members(archive, self.profile, **requirements)
 
+    def test_wide_asset_histories_are_admitted_as_the_complete_public_inventory(self):
+        files = {**self.files, **{name: b"{}" for name in evidence.wide_asset_members()}}
+        for workload, height in evidence.WIDE_ASSET_HISTORY_HEIGHTS.items():
+            files[f"wide/{workload}/pins.json"] = json.dumps({"height": height}).encode("ascii")
+        self.check(files)
+        excluded = "wide/licence/seals/00000006.json"
+        with self.assertRaisesRegex(ValueError, "wide-value histories are incomplete"):
+            self.check({name: content for name, content in files.items() if name != excluded})
+        with self.assertRaisesRegex(ValueError, "checkpoint differs"):
+            self.check({**files, "wide/licence/pins.json": b'{"height":5}'})
+        with self.assertRaisesRegex(ValueError, "unexpected or duplicate member"):
+            self.check({**files, "wide/licence/unreviewed.json": b"{}"})
+        with self.assertRaisesRegex(ValueError, "credential material"):
+            self.check({**files, "wide/licence/accounting.json": b'{"private_key":"disposable TEST fixture"}'})
+
     def test_genesis_omega_presentation_uses_qualified_bytes_only_for_rc13(self):
         tag = "sovereign-testnet-v0.1.0-rc.13"
         notes_path = "docs/GENESIS-OMEGA-RC13.md"
