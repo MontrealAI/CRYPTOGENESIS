@@ -1,0 +1,564 @@
+{
+  "certificates": 326,
+  "global_conservation": {
+    "application_escrow": 0,
+    "domains": 36,
+    "entitlements": {
+      "cancelled": 0,
+      "claimed": 0,
+      "pending": 0,
+      "refunded": 1,
+      "settled": 35
+    },
+    "in_transit": 0,
+    "spendable": 1000000,
+    "supply": 1000000
+  },
+  "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+  "local_readbacks": [
+    {
+      "balances": {
+        "accounts": "991250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "991250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "2dbff108869f8ae1a2ae46c6806ba103257fe673618616fa8e298ae7e277285fb273502b2c333d8cb9cb6dab9238a8dd:b4ebc0a260fe2e08f4cd5b8f9a77afd0ba26bb19a9bbfc0aefd3aa309c3ca6621dcefab62c1db94588f2ff6e50d972e7",
+        "height": 45,
+        "state_root": "585fbc3feb5543c951b5f66de928b173698e19a6cafcace2b9ce00d2a47753ad46249ba7b57f33b802dbc8be531e2f32:f1145b387be2631ef3aa376f6ac7e83ef7c8603e68779c6eefb931d568153352391ffad99405fcc404b613668f85f03b",
+        "tip": "1a8e3056ed4e5e4297b41e5ad59c9c90d8a10fb78538688cb85f3e6644e76b6157155007e2c264632f01e8997b0e057e:bf58da658d0eeda807dec67afa296abccacf1c5a4d05e71db29471bf92ec13b53b337aa7c7fdb6b8f026ee69ab11684a"
+      },
+      "domain": 0
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "defe6b03d5a3884df4cde12f080b267bf87226fde9747200e9bc55e9c32d3bf7e0bbe6ed1a360ad122ad2ec370b95b3d:387e6215ac65072de2ccee808f0b667abde3f3179ac3f407cf8c0f19a4f5a440e963def20f7ba1172063d87b1ff64630",
+        "height": 9,
+        "state_root": "1bf3bfee9695e4d4d2599d1195242807dc415954e64f112fe10f3fee8f27691373d4c887c682c20598b60d6b14f6be9a:c1f1578af8c4b4dbd083a645273a12459ba796532ea5756596b16e5d81934eadd6c1c2b833aef0c7b5826a1fc5a3fc7d",
+        "tip": "76ee63aaa353cd59c4c2f27939156f06655dd18fcead1ad15a56df81ca2e2f88564dbed361dd81cf14e41311e4fcc7ba:b3b826bb6dab3c745c9dff1e31e04ced6e820524a864d55a79a5d6175d0c997130a138013ae474c6781ca1d194a3cb04"
+      },
+      "domain": 1
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "4dabd54fb88954cc576feb4f2a08717a9b7a20808d7d74b8880e5bc742609a16d5b91920f04388448782203e1ad0eea1:0450b3d90145f2ebc77e8e562953d585dbb9873f5c76ae154852bf706a3f5908212f600fb6ca13d0c2ff7bd686be32e7",
+        "height": 8,
+        "state_root": "8e5e147c4dc7626aef9c3e9f814804078c1a191b6151430ed86754be4bb6d1d46239b5ed9c1e6eee1768a0961ecd2cb4:43dfc8023566dd0d989a309b3d277244bf1bc2618746a57fbc3ce9996d0ad2db4b93f8f87edbb3242fdda2d909a94cb7",
+        "tip": "9ee80d961ecd86737e189b42ac401387ce816c0e6250a26079fd071a4c4395c998b653a44bedf6990c884c245e14cf49:c8aa304273b65a346d75928eb32a4101010c36768d548b5d6803f310d2656d8e61519fe037d101d974ad7bac000aa531"
+      },
+      "domain": 2
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "21d16b0b5266c25c08571a42ab989d2c078aea04338a1c9e84a2f5e646991dcceba874b308f7eccc1e8e6c1064db50a7:609a5b50a482bade12f889047e3410076575869549704d3e68ccea6840fcc5ea14f4612e468e5971c51003f94961080d",
+        "height": 8,
+        "state_root": "6edf64cb2a77357808bf386acfdfcbd667e9896d046e3ba75732b19351aa2801883d5c9eaba0e6fc4ee5f55cb63a946b:2bd739c7fd5872d95f3b6e44a27d625d78eeaf40a2b16e1243a5563e4b88f526cf834c255b47afd05de0bf168a777f6b",
+        "tip": "2a4bb9e67443b8e187d03522591d84458dbb00f845a5ff1b27c7b97ad382778bb87efcb5d9d8a3b4d3a0079eb8c85412:67dac29b2d78b7f56ad0da2ff5e7c609e5c163b4db8c957e803d1dd4acc2c725685f02f59e47357223031a6fae3e8252"
+      },
+      "domain": 3
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "6aa83da0d83cc88219f8c66d20d1a2e0e03e9c86df38e5368b77391b1d2f8d9cea658f13b092f3f82fad5ee33132ea3e:ad499e0ec4b914cd47cd23a9f176f1f4c345fbf9baab4349d96820a6f6ef2b74c8d96528be47a4e5bfaceb32ca4a2efe",
+        "height": 8,
+        "state_root": "919d8db35b4c9146de6dfd900f4fb5600c2d2137dd32452d7045cef0c6e1c850c4df7e8f7611343c80476d2a8f25758b:c554f9b1ebd85a9321219ba0d80e8a0a0369dd60660475c92ec533097e7f39b610ad6eb5e495959c7a791eaaee3dee3f",
+        "tip": "64ef1c98c69aaf7df713be5e656aa614234cf01e2401b751b4bbf2b1ccaee567e4cc144e73f8c367b65fd878df04ea16:211affcb94b8881faf51e7550cca35de58beb8efb3de45d19ad7e7e3110c105ef8096aa6653a7f4034b811e0995e91ac"
+      },
+      "domain": 4
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "4f75506bbc7470ec637951c8b23d781070ebb087f5cfa7ab83d7168beef4e2fa9ef6c11f41d75786a563f0099f29808f:0246499391b309aa2afde7ddb38b9f22a505a6f6153a0d1f82c365b1fe4cacdd5a3e8a1a7e0a5fc9386cbcd16c7eafbf",
+        "height": 8,
+        "state_root": "b6529a2a5d963cef6d64736634b5c8df107f30e23c5e9f39907c8b2d3366d7100a1c3018c966b7cfe37b0ed2ae62d727:319a67ebbe2febf14f8eb277822494b5206aba197077954432cb692050a6caf7965e9af47059d4934d27f3d7ebebb327",
+        "tip": "49cd88e4a901e220c827dbec581988876b0e89a1f2f6d18f33e9d8a760bdc84e99ff6f6b23cd5f303089d0914aaad1c1:7c6cf04f30ed9e9dc6e1a008645e47076d8552cbcdf2757189950ad4fc014263c28b3e36c96e1a42a480dae81e242490"
+      },
+      "domain": 5
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "61c2e704246f6b8d0c2579f741aa74192e3cb548f99517e13c5ac2c7ef61052a833a872f66ca5d73737f71325a4f8364:a47b441914477d323039434f7e4e680874e542258f4262df295c80ddcd024bbc44630b076e43337f1c7d95096df112bb",
+        "height": 8,
+        "state_root": "b1403ad9216965f90d66f67ae5bbb346c184dfd593c89b2900ae13c9ba99c2ea93daf147f10931982ac21ba713fb7607:108aafe15088d0ec1e930102ac25f6af362b032bda8c4f93b3a7b1473d64117342c03e15c4442015f82e6de43cd089b5",
+        "tip": "717c23b88e12e861029a1e45c44b4db6b8096992d2b600e59ee5fbf9549f306b7fc67d0345958ad55819882a15fb7b6e:1bfdee40c5075e14eeb3fb6f18f669446ee24f19d3e82d365e7a2cbbe352789a67eda2c8717506ca724f1fd1ef56e9d7"
+      },
+      "domain": 6
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "a3ab9b7d49485da8ae045930a7506d1c37278e80aa9beb342545b4ace05888a6e637391d874c453989dc9e8df7194425:232223fd7bc65f7a4ad9ed828248375d9f66b10807054fe5daf095dcef6788cb672ac3f9afc05b1fe87c16f3eb5df5f1",
+        "height": 8,
+        "state_root": "9b5f44f00daadf94656ca85db978d6747d5cbd595e02faceb2e4187ed664cb9f40816ca6951460ec98cda5709420a7f8:498e3491dc10576ab28aa9f9a4563fcf6e582cd00b69f240af1aa0640dcb1c327e1d78172e73e00d25cef215c2fab9f9",
+        "tip": "9bea2440328a144a6eafd146b706e4c175abb8f93a0ae699a6e4ffa7273bc51ff3f9aaaeb9479628f20c8b218b9d4b61:f772a99713d4e78d2828bffd9d6e71329dd4dea6b7265cf7390621f69bdf12afe1054a0e1d45bd3aae8e489f9df9a616"
+      },
+      "domain": 7
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "93d7e57d5486e9377c4bb09891c3fd6f107056e8581f79af2dcb323893976ea33bb837db5d1fbefd258949b68042c839:402bb85bb561de4464dc8f590e09e3648e2dae5d89947188013c6035f2f44da0d5a8ab9f84b3b1c9ff4d3b8b21d3e040",
+        "height": 8,
+        "state_root": "b510a1d4232b1054eda893504a67eb035bdbff5b86f2f873ac61bde5123069f1dcd2e0fde2f10d4b019371c7c70b485f:0cb37f4e5e5dfe324d82f07fe5d7843dfc0a9816cdb6a0691835a753a61f75265617431a4ea817d3d32af4888172e2c9",
+        "tip": "fec0687c1f0ae4f4bdd00c4484d29a3ff43e053bef5edadd147ef36ae23f84cf0ed09bc476eceb7c3aca6c24843b5ade:8b3cf9d0477fbac4cd124e06bb9d281e16871a813089c0f6842fbff89946bc4aac38d43855c189ea5bd7ce4662f210e9"
+      },
+      "domain": 8
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "27b22252a98aa5bcab4adce91fcbfca473cb35ae7afb67bb132dbefd4bccc7dadf2edd22359748745406ca75b80d47ce:c3720ddaf8142ff697c8345ed28056f49465b26ce6fcf7aff91ae4ba52aeaa9208ae649d5aa1d8f1955bffee271fdacb",
+        "height": 8,
+        "state_root": "23a1f495bbdc251076bbbfbcd34d70366327e2e064971091c9f5007b2d5f56a4ab09d544c06a868fbb1763bd9a5496d7:edd38d52302209fb83df00c0670acf649818fe9c0588f9bf05a20a56d77bc1a1186148ceb365f66949bac8af90d140ca",
+        "tip": "405c762e36106a81c7987d53554e214585dcea38c0d1d6c5ecf3eeafc810825f5ecee86fb66e271d1e7f872294b47a6a:a30b34e8cc9d86f2bdfec47ac171e2cc3b6841a37ad321a624fbbf8edafc8d71c67662fc5157bff8336806d53e21b335"
+      },
+      "domain": 9
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "1cd4c1599d1077bfef9e01c2647687a8342236ef74efece3a1f72d52b244678712cc1042133a5a378dbc84eab2e9af03:1749f24333ccfd0746dfe27900be21c2ed0eb605fe79836c232151df5d5e553de56c19c026ff931ec8e9114657d4d24f",
+        "height": 8,
+        "state_root": "5e8deb361f4275d1b012c32492e3aec17fb5ad3d1f2604a2591ec701144cafc06b1f8841255c008595afd89870ecaaf2:838f6b304afeed91553e8a1fa0e20e7e97e81f6cc963152f8bb30b3d5dc25730ad1cf460c3df975567a6213a186563fc",
+        "tip": "19d5c1bd100f552f39efddc611df1c305720f2a4025db6994c7621d304063c3008906eacb0a681da8da0e8092f72ddb1:376d97f74f514a42d275d1ef8cab9fafcfbc60bb937a2e9aa910a4658e050ee522717b4fb8dfdb3d68052fd41905f82d"
+      },
+      "domain": 10
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "7eab7b51a49524efc605c08dd801feb749f02fbe528b4702953c135550f07555696e582ab00259db1d69620f3417e4a6:58d772fd62ba0ae8b4dbbdbf99328cabd7db2494a7db66cbddc931c834a2518497dbdc856a9bd7dc1118d5d3e5dfe2de",
+        "height": 8,
+        "state_root": "4a1b0f3c2e477f25da39e6f426521ab85bb9992e7a8a6c538ae96a460c60be98bf4fb10454c3bfd23460a8535958a37f:0c2e7d130202164640e160ee06946dc66ce8c22e19bc3c60890c245b6284ab29f860a1867c596cf0c39d419140226fcd",
+        "tip": "cd916a5ba15c2841ddd936b40c47f47d5d7f667cab4a542b3064e0f6fc41ef91d9251fb8ffdef763dc2aba72f2199b94:91e1705945cc9883389aac6688ed8a9aa97c0a2bf590b04501b6738b7b337a6793bfa474873a8298e3ea749d0979eb90"
+      },
+      "domain": 11
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "c6d170f6a6d6cc2472c03ab36e4627750cc77eb560c6cd1b77682af68fba7bca1d8c21638d5e0d4fbc6564e1482a2533:35a82fee5a0899d359a413e0f5b766f2bcbff2126bf6cf5a6021eeafc0036e9c100f8492fd253e59999c0bdb45fd7ae8",
+        "height": 8,
+        "state_root": "32fdfd76d8e77acf3ffb2b08c2e915d176310ea08a3f0efb625215ee02fbec954794cbdac7d452acb6c0eb5c9c23b0b7:25edb98c68aca3d7638917adc1e4aa6c7d8bec9e51230bbef60328c583d6f08f522069421e4f8271db42db7ed62c95a9",
+        "tip": "23b6c649a41965ceb89a4363f5bf02feb9af635d046280ae3de56eb94b0cc6fabe807b94f542ac9d7795648188157c9c:72e482661d4e1250231d44e392af345bbffd3badbe4ac12a0a7a75f941f4703eeb56c58d0bba6b6741a7f50b071c5a19"
+      },
+      "domain": 12
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "1ab8858f48660a5f8ea399adb884a0472411c0d044084e6d7041544dc5e5025f683967567f945d40ab180220e8b679e9:09a32e3f76c21a262a2865812a9d1f57e6d530f0a11dc490f576923dac7b78d414bc008289b2c3932f49d20affb8c4a5",
+        "height": 8,
+        "state_root": "ff18ca206dc7666a908fb07062ed4f89a5cb38eebdee9348aed80143ce05664af9fbc4a9664118b8fd400352768a2570:009471321ec5899186a671368ab7f9f13bb3468cfe7102a22e7ed8ce7d6631ac7ebe50b5528ecdcf5d198d42ef026806",
+        "tip": "20c6664f01cffe58164234665cca066af3de7be72a499e1d7226dac8508c6c91bdcd64e4d1a1f820923d0a7c79656a34:616f1bd2e4dc046b92f656770d0f1c964db04e14fc84ebe81da5cf374ef049b92c55ef7180b25a1e13099fa4279d2865"
+      },
+      "domain": 13
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "7a06ca0e233f075782680bea720097851ff7fccc98ef41dfae2e954cbb7494f4cb74bf27dff639f595d95155dc042aaf:1d360da8491fb70260e764dd6f066a65b3da516b55749237db6c5856d64ca2d33745fbaaf599686a395eb43fe1e5d1a4",
+        "height": 8,
+        "state_root": "b02d3efba13155a3225c0dad2105b4b8c22a798ffdb4c37f24b3574d391122ac6efd0da49689ec4883abadfac7a1fe70:064908a9c9222c2fe54dbfd8143b2cb98097662e24dd7c42fcf02c51d13522fdd21643b57b2bf0492bed21968a1822ad",
+        "tip": "68d3572f375673bb53e24319eeb36f8ba49dc57506938bcc6e73c7b3311fc0eb0961248a4637a99c15c996b08b63f4d9:3bf18069df459955ed791dfbf6fd91d844bfea88ebe923edda9f7bb99ef379d89192bcfa5e86543c9513f3ba792e115a"
+      },
+      "domain": 14
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "4b0669b25a1353f728747300b2818415d043ebcd9c37dc82ff6d0c005d67563cf29b8df8f66cf1a5bc96dbbad69fadf9:09723045174e7afbcb20b3c8dc9e45c974f2879dad87e2901e2fe648772fd7dc6705c9d9511966c130c47e9fb14c8951",
+        "height": 8,
+        "state_root": "2eecff2fe821832cd8327d8bcde8c262e808275ef5e2c182b9296a4aea794692270565f80301d48f4196a15e05c6de6b:f511112fb809ce8d0e7306249b97293b296a84966aeae00dde26c952ea22fcb46afda2a88b567b8c39ec22a823827151",
+        "tip": "b44c0a6c6c91f68f4bbacc54f920e4da022306dac3728d14d88d1f6869232b04f4253929bf5004c52dbb6b05219b9aa9:9ba5ca4a7ccfe25817e6db66848b48b8deda7fdf6909639e9fe64e881a0f90fe97cc8370326df664c4581eaa7038b280"
+      },
+      "domain": 15
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "110371ddb4446aeb512334a9186e12f362fc4450a93b60e787426be5f5a4a52a461464fcc920ac7fba465f24a9dc6ecb:f916bdf5a015b7afb1497d5b14e5b54afbe415d1ea0dee72b4f1633e81950cf4008026e63ed29c1478b89de0f4291ce1",
+        "height": 8,
+        "state_root": "c4de4f93734af15bef91e1317a2609418942219b58abb542c7367681648ea2041566f9dec67af4beb82424293ef5e4ef:6e77a4bd5d45f189bed9fb22cd49e62300a5b6ff0c6d3a9166336f414597a8e27f7f82251d8ccec0c46d1768e6f45557",
+        "tip": "2f1efa720bbf155005c78d8eecf06c6a4a69a93b53f8c5e6672b6df0349feefcc281c6d4b112778f3cef187a7ef106fa:93d3803c30e624905503d2b0b385330108d7493dcc9d45ec099024d16d1b67b772037a560cc2603f1dce30a918826f7c"
+      },
+      "domain": 16
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "1995235003aaae592cdf9f3fe59d929a062bf055b1ebc5b5c2faa366c9885f22b619f219486049b6434ff2750c82be91:cb15e25f4f1a0822afb46ea4d3c103b4030695a105436cae4b929efa1800dcc0beb97c569bc3687cf85019d8a2441eb8",
+        "height": 8,
+        "state_root": "f3b035ebb87ac336f054b302c88f33702d1b5cf5af2f36aeca2ad485d0e3fc4065598bca6c0f78e06243c8ce1c43905f:d7bab740cf37a700fa5a9fa13965f45f9bda2a56a21602458ad1ca4efe0143bf0324c57097087c0d02be767658cebdc1",
+        "tip": "dff2291e1079082ccd4c0d31a82cec270ea70b700041358fd8eb4fef0cb1ab36a74f5848e29af808110a7ac210bfc317:439e31121ef49e6f671d86f20c81cff0ec331405494742eb7f3d3dc726bcf1a007c30fec9ccd9d8e3de4be117499c379"
+      },
+      "domain": 17
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "46007179863134cbb43d0d2ef114b2fb95f6a82d8f0d773280418b77d1dcc5e65712e5dc0dfa03ff82a343c8493f5d8b:7681cde5af7ff8be3ef6e2904925cfb25a552e7ba8a5a0a38a524677aed5767ca48395a68f378981c1e5deffa2104151",
+        "height": 8,
+        "state_root": "e82954ddb517bd742de522f5c243c3e32a0712c5f8097c5e15948c28e880b168ba227d3b35a7809bc75cf20f2c0db5df:2e90178e1be8e7b09b9771d8f4c42f7d8d36dbb924f6a3eb702205253b4c02c58804399156e3adecc72390a2826e20ee",
+        "tip": "dc7acb5fbf62d7fe253ad476314615e1d3f9420175f2b752a4b930e97e51f8bb8a19e30471782a2009c8b1d71484610e:cb275704021e0ed9b09ddead301f13fb72a1522571e6f9d4a3aedb8285509549e1e77808b69ac301f1c1197f87177346"
+      },
+      "domain": 18
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "0a82929ab52a5478d0ee9480e23838cca655c71103c3806ca63111bbe2cb82fc0371639d7c517c126409de7f3a965f15:0eba05e059d1ca9dcc1b86050fbbabeb0a613f010e031f7b5d23a5c2b153117fd5ebcb2c88517b3498f9c3c88897bc0f",
+        "height": 8,
+        "state_root": "c202ae53ea11686b72cc2dac725871e36be190e61bd0cd0f03eb6552c585ae37d274e11e62de8a2068f708828abcabc1:1676e7287d47244418adeb636912359fa4cc7de525c32f6ac157c8bf4f7d2be074ee9062ced62bb90a9d9c1a201ee66e",
+        "tip": "516fd21d7b9f13e49d27c04cd2842f394b2226884fbf7bb989020321744d92dd45cac8a36918bd12d91b11375e62c30b:4c84cf2c3c21b4d916d5465378d76699ab3cf70ee8422a13288e68874cabc4c4af511018d9ffa223d21131862803da8b"
+      },
+      "domain": 19
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "068f769d3e954d0f81e722634b4d994dd6426728e5f3a61577ff52955d0ce609068e4bb7d940f7b794e71f5121a1fd46:2c5cec967541304af9fd293166de8f26bc185856acfb0869728ef5f538eb2d052912d56c6adb6b368201823a6d6cd5de",
+        "height": 8,
+        "state_root": "ad0160f2fac09aed9e322403971cf07a991371d616eb3df7e79162f9d9db90afedf4a7b91516eae47690176d867ad873:e5bd62aa32b7bcf073580b83a58b78a31d01b8320cf2c7f8251dd44911b188b76aa9f64fff55b4a75eb330b2894d7cba",
+        "tip": "5eb62e2f637ac838680c83d6dc9762e2cba1fd5bb3172dcb47fc1f494b66cc0b22ec2ec8253050721ce8a133d0a75d8f:de1d5921a1fb9a9e2867ce21de1c16e286a015fb280d03c998e0d8cff6f651e8eef1ba3841fddb1523a1baf1a0ae3887"
+      },
+      "domain": 20
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "dc1c5237cd82210ef7187141b7abbaa4aff4973e844483f612da148cbc10c8672089e15338fed95e35f2cafe72878db6:5b38cd1172b55c0e0b88ab06c9abdb07da574aa5899181c0cb6f0b5f47bb8d96b436853050e78b4a3f2a1c006bae347e",
+        "height": 8,
+        "state_root": "28e4c234002751f1e083c13a3c64ab04713709c9f19d4e421345b7679ec1fb80c83c4a1506657740f44854039196d55e:9bb05c5801a88d8b67541d9e995622cb8a97b31083e894c58fda6fad7b86e8a56f32f8caf385f3d691bce7e428b74786",
+        "tip": "aa525ed525bd7326653d167c1039369a2510ed5a8c100bb9989d2b38068de077844def1fa1534c088575d8ff7276890c:003e9e3db7954d2605b3c2fe34ce0b8311f2c1fa42ce55c2989274c86d3950444294b1d1f09cc9f167e397eff680becf"
+      },
+      "domain": 21
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "01ed8f6efb2072879aa976f1ee9e6168acff76225057d5f06ee96ba9d87ecb6ee037c4f9f94a79bff9ddcccb04524755:bd9a35fa4bd6e7ceefe40dd45f1fa0b5166c97415aff5a08da4a8999643cef240275d4efd7feb89760123a8220857678",
+        "height": 8,
+        "state_root": "05a255b2dd865cd6710487414a5f443df55f11af65212e76375796128ff5535a38dc9f003c3db7ce2a0e8bbe3e2c5984:9c3c512431aaf851f1a7b4c1458121f2de5fdf4b6ce862f32484bd5ca81e324588f0326c9ff8cbd22ee7e179df8b0ebf",
+        "tip": "d7a69c77512f38d6779698ba8313ad190ad8fd590db57564117f2fe03391eeffbe3299585d1ac265b6fc1684aaf1d712:11eaaad6688a935cd22b43d39bb9fa92fd9d68adb77f294b73aa11b247458fd923c6eb51912eef3f6ba48fefa407ad93"
+      },
+      "domain": 22
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "252e11b23a0d90aefd0ca0cded91cc69d0e950263aa5341f9076f63df759e9b2301e393c3a28b74fa1dbcedfdf171b47:7ddbc0860119b39acb17116544eded6c4347ca0d8fe6ca2d7794ea86ccf5adb082e1b319ab600a04f615f4d8806a3571",
+        "height": 8,
+        "state_root": "adabd9ec28abf4737f2459cc00faa0e528bd66e3b612ae261c752aa47efa93de836248406a4a022ffc86f0815456db1a:7bcf11c82e407de831158ee4f1621fe6b108222eb6d14bf642b48dee55f2b9e7a99014ec7b703dfcbe38b84e8810c965",
+        "tip": "7523db588dbad73fb67f8c6c321e1fd136d8a01dc267b664ea91bd98cc52be443238762a4d858f01f5ab3fd5a471d83e:5806c64431b0a2093cc2dc6ad381b9eace8013ad4239a75617202ecac03ec4666b9ab12ddee0591f5dd22bd58af1e7f0"
+      },
+      "domain": 23
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "1133d9c622c093ab375f0437a38f482aeceb15b7eab75d9c908ce90090fb23143029d8149cd22c71dc0654e5b48e2418:3c1caf3a3b734341a8cddbbb3a2e3643f7baf64c0316f242cbeab9695867dbb8a9b335d481feb980e1e41f9c7257bc25",
+        "height": 8,
+        "state_root": "376c4f174a0e2ff8ec385690d0c570833d43526a2eebebe3512f978e6884cdf5a0dc5cf34e3b9413f15459cd550c65ff:6d083c010d0d7b1389a02b078d2469dbffdec27e297466cb55b9d14a0a025a975d72b7b9365d8f1926939814ce7f4d4e",
+        "tip": "69e19e875bcc16fa96062721ef4c29eb9c785cde368d6b819c1d1541efa80b5198aa7008f8a5d6ea77b3f2bb44edaa47:8de9830147faba344b2139e2ba3a93380aae286275f1132f6d9f7fde711a9d002ef519b71843092089cb8b6118f98152"
+      },
+      "domain": 24
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "ae2664c2cb54af61d68d0b3b0fb78130fb265c3152c4f118107771107580b14ec64e9257108e331b6e7b0caa4c139a37:011a26bf6f8cd029de679d0750809cf5341bc4cd8834ecfce808c2b31904b204ddc7e8ab659b1190f0bef8159a3e4470",
+        "height": 8,
+        "state_root": "9926f3ccd458e78f58296f198c77f6653c12a0fbb3da39e7df923d230d9a997fbb5b605b0f6c494c4386de2109b7be46:19640ad0c109619f49e1de71e8ef825f66e696eb992051950c604ecfc52450f5b4ce6a31d044577147e02609871e7d39",
+        "tip": "1eb553712e412b580b48edcb8c794e36dbb05909a5a00b3e052244743d87175e396c22187283f3da4c944cb85e584a1f:836ce69f7e5340226af46c175a7715a6131f56b8aa1a33ac700282395a78b3e0cd787da60c21299f54d7986d5d711574"
+      },
+      "domain": 25
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "5c23f059af5aac75f25516c1721221977c77e5ec3412fe716c9dee73c23a0209c7a2b81aa4451c78cce0e28e44bca7b0:b7e948b46dca7f3f17c34e4a6937ed0e6a61bfbc12a72afe1f25e7fb8bb4ced8eb8c7a81dc0e0db1a8adc44c84ebea2a",
+        "height": 8,
+        "state_root": "02dea576277ffa9ff38f5c00114bb8c2e973930ba04b9f83911d83129612fd80bcaec0191228aaff6f5b958f514ead88:a76f737597d711baaa1f2e5b656153ea33ef243d3ed7b408c4ef4f2adb7cfdf499c968d07a3be72a5d1fbd6439411dde",
+        "tip": "2bd388655328515a985a4545828017d36441e2aec82433e6faf30709d9f617c513c28f61e49740fa964605e47bb0fb61:29f8da431058bbe104b7067a1e255d2e3d0c6a1b5b1c10ee261ed3a1e40d97d7a1f2d6ca1ce42d9b4356324e1cf6912a"
+      },
+      "domain": 26
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "74bd23ec6b4ea8fc2ff9db776258a54ed783b67ef2581e0bd4df23d95943f6904b86656c11d6ee63c26e5b01871d1d2b:ff15c63f583aabc81a87d866fdfe14f38d804a64c1b7b22771a018382c4abfe394679755febb1da0411b201a094208e4",
+        "height": 8,
+        "state_root": "f90c30bb91bfbdea3f0ebeacd3f21c094cd492d7c08c903c3a4ddd4c79d1ce6304953e2d47f5517c205d6e604813f7d8:f3641ff1f53e3d6dd49ef31ca3b45d20a6c9d663f2efb72791ac38acc8497ffb0dd7d3236924b513e57e843966cda969",
+        "tip": "8f16c01a5787f1d981b01186d6b87f34f5aa934ac603108f3866d33c4c946cc679c4b4add1995ba3e3b3d654211347b0:b41086c25b6ee4e66f11735ee183d7dfb84656f86d9727a88e0626f47836a840f34be1ec19de797843c4f2a2b35a7b08"
+      },
+      "domain": 27
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "3500a595ac860805cf925ae245b8a1ef2bb4b2e15e977fc7e63c70f0ec68d3554971487dcabfd73d22d9f5a4ece9ece4:faf7db29c6d383376b78ab6b9572cfaadee165af456a216af8f43b3f1ae91aa3922a3c3d6d3b160a11f1e1ca2fe6395f",
+        "height": 8,
+        "state_root": "39466ce59ca505d2de397d1101027ef763095ce918e7e44e6e40ffd0c1f70bd8f1372623feb1e5b0c7661f0c83161b09:52df8b949e6278639e38d38c76d31160d32e8d929773d0d7e2626e7f5d0668d3bd856e148e470b927b28cfb62c229b56",
+        "tip": "6f23651a62c76b2163dc25371661d7b4dfe36d16bf284aa7b5966840534d855b518d77dde14754254951bf6e670afd59:70ecfef1ffbb00e073cfd8dad9f949754030ce24f08bb7c1e6f8dccd23fc182bf372292101001f3029d42de092288061"
+      },
+      "domain": 28
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "98a5de39e521955cdb49d89594bdc05cfb1bcdc3ae77beb5d1566121210d358d849ccc9895e5f7bb70fdb11d0e119d0e:1d9c22eef6c0115b3cb0cb5b8d8c590e95b103ed5c21fbe2ce07bc0b33ab1a7e08aa40134f975098381072c08b3158ed",
+        "height": 8,
+        "state_root": "00832a165c46062e886dd0b323faf4d9161fc5e36c762285a643e289aef4875e3c58f9935609949d09fadd4194386054:a3b754943d8fb15a528dc05e86c183992212454f97f6b7093e312b42fdfe73ff4567da82f376b800e8b9c95fd9ebac59",
+        "tip": "ceb942087cbeccd82a1a58f7263237592bb352ebe442fb57bf6daaf56c7c0b0a0db2dbc0dd47e6aaae0be0f55d0c286b:5db4f8f2d74df104036a186b1ff233bf603fc116dcdd81c083c9c332c687b15ec083ea9b53d64311f86c224a20979705"
+      },
+      "domain": 29
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "61af0912a90c704a9dc4f47e1cc262317157b6cb70e185d2bd14f6c9fdeaff0fda660bf8ea345d4ebfd49fde357e5ef1:d933fdfe82240107dc6cb1f826f1f66b105c11a2bbbb7c7626b944793f3e43f6f98df1a9f26422afc8d7f71edb96ee9d",
+        "height": 8,
+        "state_root": "9b17a8a90e7fbbb2e3bccf34604796ae05dfdbf6be579adf38d9b7cc7f4c2b9f87c7fdd383bf955ad735a296ba3a1f08:28b38a3ce08580f62e30badc3f43a3216705902dbb1567b7f925ddbee46f6f7c279a46f15a0cab86c9ae4afef65e09b0",
+        "tip": "ec119196b2c86d092f17d2d63b2714d96dcc293746e8890cc31e200c9fdb186f7c49369067af7b8cbf6de61fcb9100c9:4f7b5bdb5c7fafa24d08685d687737c6d377b8d6052ce6b24ed1874ae529ee1f57f30dd4148e17caf0f0a6502668ca94"
+      },
+      "domain": 30
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "88764fb775bc5b23f61abf2423d633bdaca14b3ea15bf01d2f323e06d83294857df8639ef7b10b4c03593cfc736f2193:dc658cc8689421fe618b4340eda751462f34f1997697c8baf1f63f04c5e6078779bb8384a5f384f0b13a7dcdb15a882e",
+        "height": 8,
+        "state_root": "00ea66d3726022094c55723b596d6173c0221bf6624e62a0008b66ed78f2715204d4c0271f86e381672d00398151b796:028f56984aa1a26cd9fdd928564a6bbbf59669bee7fd406386b7ff377872d9b8f0a74fb366c9028f37c3e942a5c82832",
+        "tip": "d28e51ab46814328e66eecb793e5115aa8a89f9616a7017396699fa9ad0a15d5395d6fc825475b8eeb3fe7f2e94b7017:c32149fd16e07f25106eecfe21a99b1b5634ed89965ddea8fec5ee49b6755c649f20bebe80f659c9db8fe2c0037cd16d"
+      },
+      "domain": 31
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "f6d99f229e81b1ad228c30d7e2fa221efbfaf0cc8b446cb6eb45574826e4acedb655bc79c4af5c0bda3ade5a13df21c6:44f91642dbd0c5420e9cb1743065aad2afeff7245b2b4386022a9610d0fe90c7fb1dda25c0958ac3f5c2294b4f5621db",
+        "height": 8,
+        "state_root": "35c633004f1946b5540a348d6f54a6ac9abd9dd08ffd86e70ebc13522e9857bf7d1d4ccfffd2c05d4bf395c1b71388ed:e91845ec1a18aa86c1d5f589d9eb19814fd7e6479895e53d4aa4c3847c1f58d69f44a0d12da1fcab66333f7e818f7ea6",
+        "tip": "d9e6ef94184f3e5d0dee670067b8e3af011ae6001bfe92eb8b2b86e756c5436089dfd3ce9ab0ce83bb1d3e375195e039:329304d7d3d9f8129a6224162c91d2ab57e70625f02635e56d09344fef0558dc1555436335973c713dba84013fc08ef6"
+      },
+      "domain": 32
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "b4de25988bff887f04c4291e66b315ac91cdf42c692f8a3351e7c63aac3135575c5f0270c4e0e3cccbe98161a9317e04:a9b1455c98ab58fd47fc4cd14f0c99716ad1e0d31419bbba5372038975a8f89a3113320a12f5c4f664ab2036a7e7096d",
+        "height": 8,
+        "state_root": "c573bf3dc020b3c88d2e3a7c5396dd2957d46dabdf6965c04af0f6e8f72ce6441a595a9570bef9a236bc78efe0293524:b8d03fa1a26e00a552e674543580d28579826b16f78c026b86834c52dc6980d82b868cba831e42a9594438fcf891a1a4",
+        "tip": "faaf9079dc60cd35a45b56231cefecd6d8864eb5043ca027a6bfd38bf259fca059535f3e527fe314d728fc6cc1185093:34282e2bad265c1d010e6b6be58ea0b308bd23de388de1eefd3b1b15ecc9f336a06011de7033a002d37e4fa8a15c14b6"
+      },
+      "domain": 33
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "7ba6a0188d79604c492855a3dea692bba35678e962c55aae99dff758789845e2730a6d33ee187ecede01c9ce6d11b588:54fb865dfd489e4eca4dd17e782f98b8b3233494ca0912d44b5c806e8bb0b04493bc173b12fd7abdc3befe4b4412a7cc",
+        "height": 8,
+        "state_root": "2e73aed12a42c9d02ba37f9db2f5b0ff1b07fe6cd73b353014a1f3f2ce414b7f130ba63bc694c0b8d6426ca69c157cf6:69b059d8aba9bf35031f45a7a5519743432f635a5b3a86c1051f9ab70239d8aa65ebc15825307c4609ce6448ec7158bd",
+        "tip": "6551bd83094ff356b151b145607aa34099b73c42e3f67f42af877bafc01e08dbd336c7e5f84d5f2d08b1e511d2ae2968:1bfda69bcc6abf54c1ffef99213f8d89e3af9b8f4821a077b58a5f474e7fbb3d0aad9ff8690b5a838beb2142c8a789e6"
+      },
+      "domain": 34
+    },
+    {
+      "balances": {
+        "accounts": "250",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "250"
+      },
+      "certified_checkpoint": {
+        "chain_id": "42c77b5a489ff2367f861802aca4b65d9bd46329539a19b2f53249ca2ba095d51237296615c2144c41f85dcf77c1072c:022956ebf5dc579914978411307de55c4937303a0c5c4246e2d831306e0149b93918751e3b1f5a537cd55166fb5edc0a",
+        "height": 8,
+        "state_root": "4dec8770ba51dfd5dba001b28756a54078a650a14809e587ca33d88230ffe5223fe9e4f5c9b523f17d8e5e4c779675d0:abe0e787757d641cb364854026437a51f176819251140d566acd17ba2330748561bad710ddf0c9242aca4e5febc29661",
+        "tip": "837bb90e751c5ba4e74210fe7625ff1e9b765c128484ea0a9db45aa15f35a448b796632041036c8e5b0757bccd465ffe:c490dca276401e5bc0f278d574fdbe942f2c904ff917e5d813e7b692020b3e9bff0a3cefbef2897d9b58a85ae3010840"
+      },
+      "domain": 35
+    }
+  ],
+  "public_pin": "de77527aff7951cc6291f368d3fe0a30110eddb78fd0d5bab206e7564256d691cc6a725ed490293040399c289354da63:b9b5851805574cf4653aa928f029941fb30808deed6f5f5559bf4121cbb8aec5c441a242e50726c5e328ef6fed50698d",
+  "source": "7d899c3c9398a31407a087ad66dc07022c7cf3f1",
+  "tree": "3d4140a515948d12c35d9b440c2ce978fc8af858",
+  "validated_domain_checkpoints": 36
+}

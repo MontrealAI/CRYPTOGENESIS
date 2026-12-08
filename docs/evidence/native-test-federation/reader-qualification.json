@@ -1,0 +1,391 @@
+{
+  "hosted_exact_source_federation_run": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48073007183",
+  "installed_stellar_small_passed": true,
+  "keyless_custody_and_checkpoint_readback": {
+    "certificates": 326,
+    "global_conservation": {
+      "application_escrow": 0,
+      "domains": 36,
+      "entitlements": {
+        "cancelled": 0,
+        "claimed": 0,
+        "pending": 0,
+        "refunded": 1,
+        "settled": 35
+      },
+      "in_transit": 0,
+      "spendable": 1000000,
+      "supply": 1000000
+    },
+    "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+    "public_pin": "de77527aff7951cc6291f368d3fe0a30110eddb78fd0d5bab206e7564256d691cc6a725ed490293040399c289354da63:b9b5851805574cf4653aa928f029941fb30808deed6f5f5559bf4121cbb8aec5c441a242e50726c5e328ef6fed50698d",
+    "source": "7d899c3c9398a31407a087ad66dc07022c7cf3f1",
+    "tree": "3d4140a515948d12c35d9b440c2ce978fc8af858",
+    "validated_domain_checkpoints": 36
+  },
+  "live_campaign": {
+    "administrative_domains": 1,
+    "concurrent_role_processes": 48,
+    "controls": {
+      "allocation_witness_bound": {
+        "accepted": false,
+        "reason": "federation membership witness differs from the allocation root"
+      },
+      "certified_claim_cannot_authorize_refund": {
+        "accepted": false,
+        "reason": "native receipt certifies a different transition"
+      },
+      "certified_output_index_bound": {
+        "accepted": false,
+        "reason": "certified reservation belongs to a different entitlement or destination"
+      },
+      "foreign_amount_signature_bound": {
+        "accepted": false,
+        "reason": "invalid cryptographic signature"
+      },
+      "foreign_dual_family_required": {
+        "accepted": false,
+        "reason": "proof of possession requires every new key"
+      },
+      "foreign_quorum_required": {
+        "accepted": false,
+        "reason": "foreign native certificate requires an exact fixed-roster quorum"
+      },
+      "fresh_nonce_duplicate_claim": {
+        "accepted": false,
+        "reason": "incoming entitlement already has a certified decision"
+      },
+      "fresh_nonce_duplicate_refund": {
+        "accepted": false,
+        "reason": "this owner has no unresolved source reservation"
+      },
+      "late_cancellation_after_claim": {
+        "accepted": false,
+        "reason": "incoming entitlement already has a certified decision"
+      },
+      "late_claim_after_cancellation": {
+        "accepted": false,
+        "reason": "incoming entitlement already has a certified decision"
+      },
+      "no_refund_without_destination_certificate": {
+        "accepted": false,
+        "reason": "native receipt has the wrong peer domain"
+      },
+      "only_beneficiary_claims": {
+        "accepted": false,
+        "reason": "only the named recipient can decide an allocated entitlement"
+      },
+      "oversized_batch_reserves_nothing": {
+        "accepted": false,
+        "reason": "insufficient balance for all domain reservation outputs"
+      },
+      "source_cannot_spend_reserved_value": {
+        "accepted": false,
+        "reason": "insufficient balance"
+      },
+      "unfunded_destination_spend": {
+        "accepted": false,
+        "reason": "insufficient balance"
+      },
+      "wrong_destination_refused": {
+        "accepted": false,
+        "reason": "certified reservation belongs to a different entitlement or destination"
+      }
+    },
+    "funded_jobs_settled": 12,
+    "hosts": 1,
+    "keyless_replay_passed": true,
+    "measurements": {
+      "below_quorum_pending_ms": 1501,
+      "children_cpu_ms": 420806,
+      "controller_cpu_ms": 10936,
+      "initial_cohort_window_ms": 70723,
+      "initial_reservation_blocks": 1,
+      "initial_reservation_ms": 1617,
+      "loopback_rx_bytes": 1346079347,
+      "maximum_native_block_body_bytes": 274505,
+      "observer_incomplete_proof_retries": 0,
+      "parallel_job_phase_timings": {
+        "job_accept": [
+          {
+            "elapsed_ms": 3450,
+            "slot": 0
+          },
+          {
+            "elapsed_ms": 3481,
+            "slot": 1
+          },
+          {
+            "elapsed_ms": 3480,
+            "slot": 2
+          },
+          {
+            "elapsed_ms": 3481,
+            "slot": 3
+          },
+          {
+            "elapsed_ms": 3428,
+            "slot": 4
+          },
+          {
+            "elapsed_ms": 3405,
+            "slot": 5
+          },
+          {
+            "elapsed_ms": 3445,
+            "slot": 6
+          },
+          {
+            "elapsed_ms": 3452,
+            "slot": 7
+          },
+          {
+            "elapsed_ms": 3447,
+            "slot": 8
+          },
+          {
+            "elapsed_ms": 3460,
+            "slot": 9
+          },
+          {
+            "elapsed_ms": 3476,
+            "slot": 10
+          },
+          {
+            "elapsed_ms": 3353,
+            "slot": 11
+          }
+        ],
+        "job_commission": [
+          {
+            "elapsed_ms": 4069,
+            "slot": 0
+          },
+          {
+            "elapsed_ms": 3877,
+            "slot": 1
+          },
+          {
+            "elapsed_ms": 3597,
+            "slot": 2
+          },
+          {
+            "elapsed_ms": 4051,
+            "slot": 3
+          },
+          {
+            "elapsed_ms": 3952,
+            "slot": 4
+          },
+          {
+            "elapsed_ms": 4032,
+            "slot": 5
+          },
+          {
+            "elapsed_ms": 3985,
+            "slot": 6
+          },
+          {
+            "elapsed_ms": 3814,
+            "slot": 7
+          },
+          {
+            "elapsed_ms": 4020,
+            "slot": 8
+          },
+          {
+            "elapsed_ms": 4032,
+            "slot": 9
+          },
+          {
+            "elapsed_ms": 4037,
+            "slot": 10
+          },
+          {
+            "elapsed_ms": 3956,
+            "slot": 11
+          }
+        ],
+        "job_review": [
+          {
+            "elapsed_ms": 3771,
+            "slot": 0
+          },
+          {
+            "elapsed_ms": 3736,
+            "slot": 1
+          },
+          {
+            "elapsed_ms": 3580,
+            "slot": 2
+          },
+          {
+            "elapsed_ms": 3647,
+            "slot": 3
+          },
+          {
+            "elapsed_ms": 3663,
+            "slot": 4
+          },
+          {
+            "elapsed_ms": 3453,
+            "slot": 5
+          },
+          {
+            "elapsed_ms": 3632,
+            "slot": 6
+          },
+          {
+            "elapsed_ms": 3724,
+            "slot": 7
+          },
+          {
+            "elapsed_ms": 3713,
+            "slot": 8
+          },
+          {
+            "elapsed_ms": 3725,
+            "slot": 9
+          },
+          {
+            "elapsed_ms": 3755,
+            "slot": 10
+          },
+          {
+            "elapsed_ms": 3301,
+            "slot": 11
+          }
+        ],
+        "job_settle": [
+          {
+            "elapsed_ms": 3667,
+            "slot": 0
+          },
+          {
+            "elapsed_ms": 3668,
+            "slot": 1
+          },
+          {
+            "elapsed_ms": 3523,
+            "slot": 2
+          },
+          {
+            "elapsed_ms": 3659,
+            "slot": 3
+          },
+          {
+            "elapsed_ms": 3476,
+            "slot": 4
+          },
+          {
+            "elapsed_ms": 3605,
+            "slot": 5
+          },
+          {
+            "elapsed_ms": 3527,
+            "slot": 6
+          },
+          {
+            "elapsed_ms": 3664,
+            "slot": 7
+          },
+          {
+            "elapsed_ms": 3320,
+            "slot": 8
+          },
+          {
+            "elapsed_ms": 3546,
+            "slot": 9
+          },
+          {
+            "elapsed_ms": 3662,
+            "slot": 10
+          },
+          {
+            "elapsed_ms": 3609,
+            "slot": 11
+          }
+        ],
+        "job_submit": [
+          {
+            "elapsed_ms": 3487,
+            "slot": 0
+          },
+          {
+            "elapsed_ms": 3297,
+            "slot": 1
+          },
+          {
+            "elapsed_ms": 3212,
+            "slot": 2
+          },
+          {
+            "elapsed_ms": 3508,
+            "slot": 3
+          },
+          {
+            "elapsed_ms": 3276,
+            "slot": 4
+          },
+          {
+            "elapsed_ms": 3526,
+            "slot": 5
+          },
+          {
+            "elapsed_ms": 3316,
+            "slot": 6
+          },
+          {
+            "elapsed_ms": 3364,
+            "slot": 7
+          },
+          {
+            "elapsed_ms": 3516,
+            "slot": 8
+          },
+          {
+            "elapsed_ms": 3337,
+            "slot": 9
+          },
+          {
+            "elapsed_ms": 3515,
+            "slot": 10
+          },
+          {
+            "elapsed_ms": 3494,
+            "slot": 11
+          }
+        ]
+      },
+      "productive_job_wall_ms": 18577,
+      "wall_ms": 79325
+    },
+    "native_blocks": 110,
+    "public_pin": "f49bb5462d61c9f088fefba6d95ad1bd1486ff6ba0cc7d05ac1cf80614a74538861c6618231c38ba0ea1c75455c92334:4df4a092365db768e4bfe1f24cdb5ed2814ea17d13321a979f0ddb023d7d120038897ec94e4c451e4692676df32c1191",
+    "registry": {
+      "domains": 12,
+      "root": "4959cd86c63e6ebcebddc273292610e3840afd23213f1a1a592366d489b1afb8ddaff9608ba58fc69753a6777215b8ff:7a10b5c8b9e37b862ae7960d4fe077c6342d72293981a8a50db8aa7f7ba7d9bcb36877aaafda2915ca10a0f74767376c",
+      "supply": 1000000
+    },
+    "terminal": {
+      "application_escrow": 0,
+      "domains": 12,
+      "entitlements": {
+        "cancelled": 0,
+        "claimed": 0,
+        "pending": 0,
+        "refunded": 1,
+        "settled": 11
+      },
+      "in_transit": 0,
+      "spendable": 1000000,
+      "supply": 1000000
+    }
+  },
+  "local_focused_tests": 64,
+  "previous_full_campaign_source": "23c2c67f46b194d37a485714a98477c45ab13d12",
+  "schema": "sovereign.native-federation-reader.qualification.v1",
+  "scope": "One host and one administrator for the 12-committee campaign. The corrected custody and checkpoint readers independently checked the already certified 36-domain histories.",
+  "source": "7d899c3c9398a31407a087ad66dc07022c7cf3f1",
+  "tree": "3d4140a515948d12c35d9b440c2ce978fc8af858"
+}
