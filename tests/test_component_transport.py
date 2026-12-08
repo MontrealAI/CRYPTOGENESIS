@@ -7,6 +7,7 @@ from pathlib import Path
 from socket import socket
 from tempfile import TemporaryDirectory
 from threading import Thread
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -19,7 +20,7 @@ from qualification.component_topology import read_component_topology
 from qualification.component_transport import (POLL_HEADER, ComponentHandler, ComponentPull, PageCache,
                                                decode_poll, encode_poll)
 from qualification.peer_tls_fixture import OBSERVER, UNLISTED, lab_transport
-from qualification.remote_component_consensus import DISCOVERY_PER_POLL, discovery_window
+from qualification.remote_component_consensus import DISCOVERY_PER_POLL, RemoteComponentNetwork, discovery_window
 
 
 class ComponentTransportTests(TestCase):
@@ -61,6 +62,7 @@ class ComponentTransportTests(TestCase):
         ]}
         packet = proofs.prepare(values, "seal", scope)
         first, missing = packet.pages
+        primary_page_ready = False
         with TemporaryDirectory() as folder, ExitStack() as resources:
             root = Path(folder)
             listeners = {}
@@ -83,7 +85,7 @@ class ComponentTransportTests(TestCase):
                     if page is not None:
                         identity = page[1]
                         raw = packet.pages.get(identity)
-                        if identity == missing and name == "primary":
+                        if identity == missing and name == "primary" and not primary_page_ready:
                             return b"\0" * len(raw)
                         return raw
                     return None
@@ -131,8 +133,24 @@ class ComponentTransportTests(TestCase):
             primary.component_poll = False
             self.assertEqual(view_reader.poll_view(endpoint, scope["height"]), {})
 
+            observer_packet = proofs.prepare({"seal": values}, "seal", scope)
+            self.assertEqual(observer_packet.pages, packet.pages)
+            packet = observer_packet
+            network = SimpleNamespace(transport=fixture, ledger=None, observer_incomplete_proofs=0,
+                                      observer=ComponentPull(legitimate, PageCache(root / "observer")))
+            with patch.object(proofs, "anchor", return_value=scope):
+                self.assertIsNone(RemoteComponentNetwork.fetch(network, "primary", "/certified/9"))
+                self.assertEqual(network.observer_incomplete_proofs, 1)
+                primary_page_ready = True
+                self.assertEqual(RemoteComponentNetwork.fetch(network, "primary", "/certified/9"), values)
+                self.assertEqual(network.observer.metrics["cache_hits"], 1)
+            with patch.object(proofs, "anchor", return_value={**scope, "chain_id": "other"}):
+                with self.assertRaisesRegex(LedgerError, "different profile"):
+                    RemoteComponentNetwork.fetch(network, "primary", "/certified/9")
+
             primary.shutdown()
             primary.server_close()
+            packet = proofs.prepare(values, "seal", scope)
             repeated = ComponentPull(legitimate, PageCache(cache))
             self.assertEqual(repeated.packet(replica, scope, "seal"), values)
             self.assertEqual(repeated.metrics["requests"], 1)

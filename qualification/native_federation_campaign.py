@@ -106,9 +106,10 @@ def material(count, provider):
     return fixtures
 
 
-def run(output, provider, count, *, separate_reservations=False, fixed_poll=False):
+def run(output, provider, count, *, separate_reservations=False, fixed_poll=False, idle_poll_ms=160):
     source, tree = source_identity()
     require(count >= 2 and FUNDING * (count - 1) + DECLINED < SUPPLY, "insufficient campaign funding")
+    require(40 <= idle_poll_ms <= 1000, "TEST discovery interval must be 40 to 1000 ms")
     output.mkdir(mode=0o700)
     before, start_cpu, start_control = loopback_bytes(), getrusage(RUSAGE_CHILDREN), getrusage(RUSAGE_SELF)
     started = monotonic()
@@ -130,7 +131,8 @@ def run(output, provider, count, *, separate_reservations=False, fixed_poll=Fals
             initial = StandardNativeLedger(genesis, crypto)
             net = stack.enter_context(RemoteComponentNetwork(Path(tmp) / str(slot), initial,
                                       {seat: keys[seat] for seat in seats}, memory_library=provider,
-                                      governed=True, coalesced_poll=True, adaptive_poll=not fixed_poll))
+                                      governed=True, coalesced_poll=True, adaptive_poll=not fixed_poll,
+                                      idle_poll=idle_poll_ms / 1000))
             domains.append(Domain(net, seats, keys, folder))
         pool = stack.enter_context(ThreadPoolExecutor(max_workers=count))
         list(pool.map(Domain.start, domains))
@@ -251,6 +253,7 @@ def run(output, provider, count, *, separate_reservations=False, fixed_poll=Fals
                 "terminal TEST conservation did not close all liabilities")
         measurements["initial_cohort_window_ms"] = round(1000 * (monotonic() - live_since))
         measurements["maximum_native_block_body_bytes"] = max(d.max_body_bytes for d in domains)
+        measurements["observer_incomplete_proof_retries"] = sum(d.network.observer_incomplete_proofs for d in domains)
     end = loopback_bytes()
     measurements.update(wall_ms=round(1000 * (monotonic() - started)),
                         children_cpu_ms=resource_cost(getrusage(RUSAGE_CHILDREN)) - resource_cost(start_cpu),
@@ -261,6 +264,7 @@ def run(output, provider, count, *, separate_reservations=False, fixed_poll=Fals
     wallet.write_json(output / "public-pins.json", pin)
     report = {"source": source, "tree": tree, "hosts": 1, "administrative_domains": 1,
               "adaptive_idle_poll": not fixed_poll,
+              "idle_poll_ms": 40 if fixed_poll else idle_poll_ms,
               "concurrent_role_processes": 4 * count, "funded_jobs_settled": count,
               "native_blocks": sum(row["height"] for row in cuts["terminal"]["checkpoints"]),
               "public_pin": digest("test-federation-checkpoints-v1", pin), "controls": controls,
@@ -324,11 +328,12 @@ def main():
     parser.add_argument("--pin")
     parser.add_argument("--separate-reservations", action="store_true")
     parser.add_argument("--fixed-poll", action="store_true")
+    parser.add_argument("--idle-poll-ms", type=int, default=160)
     args = parser.parse_args()
     provider = args.libcrypto.resolve(strict=True)
     if args.mode == "run":
         outcome = run(args.output, provider, args.domains, separate_reservations=args.separate_reservations,
-                      fixed_poll=args.fixed_poll)
+                      fixed_poll=args.fixed_poll, idle_poll_ms=args.idle_poll_ms)
         print(canonical({key: value for key, value in outcome.items() if key not in ("cuts", "measurements")}).decode())
     else:
         if not args.pin:
