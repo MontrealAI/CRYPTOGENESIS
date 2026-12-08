@@ -1,8 +1,11 @@
 """Run the existing native peer with bounded proof components on one TEST host."""
 
-from pathlib import Path
+from collections import OrderedDict
+from hashlib import sha384
+from multiprocessing import get_context, set_forkserver_preload
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
+from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import COMPONENT_TEST_PROFILE, LedgerError
 from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet import write_json
@@ -14,6 +17,29 @@ from .sustained_peer import PROGRESS, SustainedPeer
 
 
 MAX_CERTIFIED_BYTES = 128 * 1024 * 1024
+MAX_VERIFICATION_ENTRIES = 4096
+
+
+class ComponentCrypto(OpenSSLCrypto):
+    def __init__(self):
+        super().__init__()
+        self._verified = OrderedDict()
+
+    def verify(self, algorithm, public_key, signature, message):
+        digest = sha384(b"CRYPTOGENESIS/component-verification-memo/v1\x00")
+        for value in (algorithm, public_key, signature, message):
+            raw = value.encode("utf-8") if type(value) is str else value
+            digest.update(len(raw).to_bytes(8, "big"))
+            digest.update(raw)
+        key = digest.digest()
+        if key not in self._verified:
+            if not super().verify(algorithm, public_key, signature, message):
+                return False
+            self._verified[key] = True
+            if len(self._verified) > MAX_VERIFICATION_ENTRIES:
+                self._verified.popitem(last=False)
+        self._verified.move_to_end(key)
+        return True
 
 
 class ComponentRoundPeer(SustainedPeer):
@@ -41,6 +67,7 @@ class ComponentRoundPeer(SustainedPeer):
 
 class ComponentNode(LiveNode):
     sustained_peer_type = ComponentRoundPeer
+    stream_progress = True
 
     def __init__(self, identity, root, genesis, crypto, server, endpoints, **options):
         if genesis.get("validator_capacity") != COMPONENT_TEST_PROFILE:
@@ -52,7 +79,7 @@ class ComponentNode(LiveNode):
         self._scope_ledger = None
         self._scope = None
         server.publish_progress = self._publish_progress
-        super().__init__(identity, root, genesis, crypto, server, endpoints, **options)
+        super().__init__(identity, root, genesis, ComponentCrypto(), server, endpoints, **options)
 
     def _publish_progress(self, frame, anchor):
         if frame == self._previous_progress:
@@ -146,6 +173,13 @@ class ComponentNetwork(LiveNetwork):
     """Run separate signers with a filesystem transport confined to a TEST host."""
 
     peer_type = ComponentNode
+
+    def __init__(self, root, ledger, wallets, **options):
+        super().__init__(root, ledger, wallets, **options)
+        # The forkserver preloads code only. Each role opens its own signer and provider.
+        set_forkserver_preload(["qualification.component_consensus"])
+        self.context = get_context("forkserver")
+        self.stopped = self.context.Value("b", 0, lock=False)
 
     def fetch(self, identity, path):
         if not path.startswith("/certified/"):
