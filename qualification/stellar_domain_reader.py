@@ -62,6 +62,7 @@ REPLAY_FILE_PROFILES = {
     "e58095bd33d23e5e03ff420690b96ba6698863fbbfda2262f6e15fcf387ca8b5",  # Permanent Founder Authority
     "ece89c802fda2638de125265770355a704449ac611faf68970dde6d7f2dcb7ce",  # Independent checkpoint witnesses
     "c08b3153f0e0d086efdde8b99f67de5d7c3fbd87cd991c2a8a03be2be2388ecb",  # Constitutional reserve mandates
+    "e42cc8c8df0abb7ebefc134bae28d993ccafa1b7d2f5dd3bfe584624c0273118",  # Wallet qualification fixture lifetime
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -178,10 +179,12 @@ WIDE_WALLET_CLOSURE = "d2a2b44cb9194e1fafd8690b91254417f6406ebc3709e4e4fc82b4c6c
 FOUNDER_AUTHORITY_WALLET_PROFILE = "1e398292fe52791b8a1b266c6b16c6f8e71da42a3ba159cd77fb16279d7c6207"
 FOUNDER_WITNESS_WALLET_PROFILE = "5a6bc22ee595c0c08ecbb6fed278ab43ef705d834889570f719cf9247557d6fe"
 FOUNDER_RESERVE_WALLET_PROFILE = "746d87c0a6e2922292ce74dac2cfaf06437e0970455df087d6ffc1e0af1f82ef"
+WALLET_JOURNEY_LIFETIME_PROFILE = "50cfc81fae3e5e27a090049c7903752ef7a5c36badd31141d7169a12a077159a"
 WIDE_WALLET_REPLAY_PROFILES = {
     FOUNDER_AUTHORITY_WALLET_PROFILE: set(),
     FOUNDER_WITNESS_WALLET_PROFILE: set(),
     FOUNDER_RESERVE_WALLET_PROFILE: set(),
+    WALLET_JOURNEY_LIFETIME_PROFILE: set(),
     WIDE_WALLET_PROFILE: {
         WIDE_WALLET_CLOSURE,
         "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05",  # Independent mirror route
@@ -214,6 +217,7 @@ FOUNDER_RESERVE_REPLAY_EXTRA_FILES = FOUNDER_WITNESS_REPLAY_EXTRA_FILES + ("cryp
 BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
 BROWSER_WALLET_REPLAY_CLOSURES = {
     FOUNDER_RESERVE_WALLET_PROFILE: {"88af6e07931ca34d6c0f2d523740ab811fa5926801e16d05b38021b75340c96b"},
+    WALLET_JOURNEY_LIFETIME_PROFILE: {"c6597a8956afee6437b96009b96be11fc1df2a126caab73e1456cb527f94f033"},
     FOUNDER_WITNESS_WALLET_PROFILE: {
         "1d4375f22aa7121930c474e58218579b6f9cdabe26c6482e331a54001fe01f48",  # Independent checkpoint witnesses
         "1e5dba3b3d2842c0a2cf83a1a46d24ac7ccab080498aedf8fef9c1ee64129557",  # Individual authorization windows
@@ -400,7 +404,7 @@ def verify_source_files(source, recorded, installed_root):
                 extras += FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES
             elif wallet_profile == FOUNDER_WITNESS_WALLET_PROFILE:
                 extras += FOUNDER_WITNESS_REPLAY_EXTRA_FILES
-            elif wallet_profile == FOUNDER_RESERVE_WALLET_PROFILE:
+            elif wallet_profile in (FOUNDER_RESERVE_WALLET_PROFILE, WALLET_JOURNEY_LIFETIME_PROFILE):
                 extras += FOUNDER_RESERVE_REPLAY_EXTRA_FILES
             for name in extras:
                 check((installed_root / name).is_file(),

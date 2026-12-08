@@ -1,12 +1,29 @@
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from cryptogenesis import ledger, submission, wallet, wallet_enrollment, wallet_sdk
+from cryptogenesis import history, ledger, submission, wallet, wallet_enrollment, wallet_sdk
 from cryptogenesis.crypto import OpenSSLCrypto
 from qualification.unified_rules import StandardNativeLedger
-from qualification.wallet_journey import SealingFixture
+from qualification.wallet_journey import JourneyNetwork, SealingFixture
+
+
+class WalletJourneyCheckpointTests(TestCase):
+    def test_checkpoint_covers_slow_hosted_journey_and_expires_at_policy_limit(self):
+        with ExitStack() as resources:
+            root = Path(resources.enter_context(TemporaryDirectory()))
+            journey = JourneyNetwork(root, resources, in_process=True)
+            bundle = wallet.read_json(journey.bundle_path)
+            issued_at = bundle["statement"]["issued_at"]
+            valid_until = bundle["statement"]["valid_until"]
+            self.assertEqual(valid_until - issued_at, journey.witness_policy["maximum_age_seconds"])
+            history.authenticate(journey.witness_policy, journey.witness_pin, bundle,
+                                 at_unix=issued_at + 25 * 60, backend=journey.crypto)
+            with self.assertRaisesRegex(history.HistoryError, "checkpoint is expired"):
+                history.authenticate(journey.witness_policy, journey.witness_pin, bundle,
+                                     at_unix=valid_until, backend=journey.crypto)
 
 
 class SponsoredEnrollmentTests(TestCase):
