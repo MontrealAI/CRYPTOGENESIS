@@ -28,6 +28,7 @@ EVENT = "sovereign.operational-task-event.v1"
 CAPABILITY = "verify-native-test-checkpoint"
 MAX_EVENTS = 256
 MAX_LEASE = 3600
+MAX_WORKERS = 32
 CLOCK_WINDOW = 60
 
 
@@ -73,7 +74,7 @@ class Task:
         self.crypto = OpenSSLCrypto()
         self.keys = set()
         self.coordinators = self._roles(config["coordinators"], 4, 4, "coordinators")
-        self.workers = self._roles(config["workers"], 1, 32, "workers")
+        self.workers = self._roles(config["workers"], 1, MAX_WORKERS, "workers")
         if self.coordinators.keys() & self.workers.keys():
             raise LedgerError("task workers and coordinators must be distinct roles")
 

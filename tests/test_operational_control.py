@@ -96,12 +96,12 @@ def forwarder(stack, destination):
     return relay
 
 
-def external_worker(root, statement, keys, env):
+def external_worker(root, statement, keys, env, *, identity, purpose="worker"):
     request = root / "worker-request.json"
     transcript = root / "worker-transcript.bin"
     wallet.write_json(request, statement)
     encoded = subprocess.check_output(["jq", "-cSj", ".", request], env=env, timeout=10)
-    transcript.write_bytes(b"SOVEREIGN/operational-control/v1/worker\x00" + encoded)
+    transcript.write_bytes(b"SOVEREIGN/operational-control/v1/" + purpose.encode("ascii") + b"\x00" + encoded)
     signatures = {}
     for algorithm, key in keys.items():
         path = root / (algorithm + ".pem")
@@ -112,7 +112,7 @@ def external_worker(root, statement, keys, env):
              "-pkeyopt", "context-string:" + SIGNATURE_CONTEXT], env=env, timeout=15)
         path.unlink()
         signatures[algorithm] = b64encode(signature).decode("ascii")
-    return {"replacement": signatures}
+    return {identity: signatures}
 
 
 @unittest.skipUnless(sys.platform == "linux" and shutil.which("jq"), "requires Linux, jq and OpenSSL 3.5+")
@@ -150,7 +150,7 @@ class AbsoluteContinuity(unittest.TestCase):
             original_root, alternate_root, successor_root = (root / name for name in ("original", "alternate", "successor"))
             original_server, original_url = mirror(stack, original_root)
             alternate_server, alternate_url = mirror(stack, alternate_root)
-            _, successor_url = mirror(stack, successor_root)
+            successor_server, successor_url = mirror(stack, successor_root)
             first_location, second_location, third_location = (home / "control.jsonl"
                                                                  for home in (original_root, alternate_root, successor_root))
             for name in ("independent-readback", "isolated-home"):
@@ -281,13 +281,42 @@ class AbsoluteContinuity(unittest.TestCase):
             with self.assertRaisesRegex(ledger.LedgerError, "current signatures lack"):
                 sync.commit(control, third_location, rotated.head,
                             {"statement": proposal, "current": retired, "incoming": {}, "worker": {}}, clock())
-            resumed, _ = apply(third_location, successor, proposal, second)
-            self.assertEqual((resumed.worker, resumed.active_workers), ("replacement", ("replacement",)))
+            old_assignment, _ = apply(third_location, successor, proposal, second)
+            self.assertEqual((old_assignment.worker, old_assignment.active_workers), ("replacement", ("replacement",)))
+
+            # Enroll a worker whose key pair did not exist when the pinned configuration was written.
+            newcomer = "portable-worker"
+            newcomer_keys = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+            newcomer_policy = {name: key.public_key for name, key in newcomer_keys.items()}
+            self.assertNotIn(newcomer, v1.config["workers"])
+            worker_policy = {newcomer: newcomer_policy}
+            proposed_workers = root / "proposed-workers.json"
+            wallet.write_json(proposed_workers, worker_policy)
+            coordinator_cli = [sys.executable, "-m", "qualification.operational_sync", "--config", str(config_path),
+                               "--pin", pin, "--journal", str(third_location), "--floor", old_assignment.head]
+            enrollment = json.loads(subprocess.check_output(
+                [*coordinator_cli, "propose-workers", "--workers", str(proposed_workers)],
+                cwd=root / "independent-readback", env=successor_env, timeout=20))
+            role, (vote_path, bundle) = next(iter(second.items()))
+            with closing(tasks.database(vote_path, write=True)) as db:
+                with self.assertRaisesRegex(ledger.LedgerError, "worker-possession signatures lack"):
+                    control.reserve_vote(db, old_assignment, enrollment, {}, "current", role, bundle, now=clock())
+            adapter_root = root / "enrollment-adapter"
+            adapter_root.mkdir()
+            proof = external_worker(adapter_root, enrollment, newcomer_keys, successor_env,
+                                    identity=newcomer, purpose="worker-possession")
+            enrolled, _ = apply(third_location, old_assignment, enrollment, second, worker=proof)
+            self.assertIsNone(enrolled.lease)
+            self.assertEqual(enrolled.active_workers, (newcomer,))
+            retired_policy = {newcomer: v1.config["workers"]["replacement"]}
+            stale_enrollment = control.proposal(enrolled, "replace-workers", {"workers": retired_policy}, clock())
+            with self.assertRaisesRegex(ledger.LedgerError, "valid and unused"):
+                control.preview(enrolled, stale_enrollment, clock())
             old_backup = root / "old-backup"
-            _, stale_url = mirror(stack, old_backup)
+            stale_server, stale_url = mirror(stack, old_backup)
             sync.write_bundle(old_backup / "control.jsonl", stale_data)
             with self.assertRaisesRegex(ledger.LedgerError, "no reachable authenticated mirror"):
-                sync.recover(control, root / "refused.jsonl", resumed.head, [original_url, stale_url], clock())
+                sync.recover(control, root / "refused.jsonl", enrolled.head, [original_url, stale_url], clock())
             self.assertFalse((root / "refused.jsonl").exists())
 
             native = root / "native"
@@ -300,34 +329,81 @@ class AbsoluteContinuity(unittest.TestCase):
                  "--topology", topology, "--topology-sha256", sha256(topology.read_bytes()).hexdigest(),
                  "--ca", observer.ca, "--certificate", observer.certificate, "--tls-key", observer.key,
                  "--checkpoint", checkpoint_file, "--output", native, "--control-config", config_path,
-                 "--control-pin", pin, "--control-journal", third_location, "--control-floor", resumed.head],
+                 "--control-pin", pin, "--control-journal", third_location, "--control-floor", enrolled.head],
                 cwd=root / "independent-readback", env=successor_env, timeout=40)
             restored = json.loads(readback)
             self.assertEqual(restored["certificate_sources"], {seats[1]: 5})
-            self.assertEqual(restored["operational_control_head"], resumed.head)
-            test_result = control.verify_archive(resumed, native)["result"]
-            expired = control.proposal(resumed, "complete", {"lease": reassigned.lease, "result": test_result}, clock())
+            self.assertEqual(restored["operational_control_head"], enrolled.head)
+            test_result = control.verify_archive(enrolled, native)["result"]
+            resumed, _ = apply(third_location, enrolled, control.schedule(enrolled, clock()), second)
+            self.assertEqual(resumed.worker, newcomer)
+            expired = control.proposal(resumed, "complete", {"lease": old_assignment.lease, "result": test_result}, clock())
             with self.assertRaisesRegex(ledger.LedgerError, "current unexpired lease"):
                 control.preview(resumed, expired, clock())
             done = control.proposal(resumed, "complete", {"lease": resumed.lease, "result": test_result}, clock())
-            worker = external_worker(root, done, v1keys["replacement"], successor_env)
+            with self.assertRaisesRegex(ledger.LedgerError, "currently assigned worker"):
+                control.prove_worker(resumed, done, "replacement", v1keys["replacement"], clock(), archive=native)
+            reference_proof = control.prove_worker(resumed, done, newcomer, newcomer_keys, clock(), archive=native)
+            self.assertEqual(set(reference_proof), {newcomer})
+            worker = external_worker(root, done, newcomer_keys, successor_env, identity=newcomer)
             completed, saved = apply(third_location, resumed, done, second, worker=worker, archive=native)
             self.assertEqual(sync.commit(control, third_location, resumed.head, saved, clock()), (completed, False))
-            next_change = control.proposal(completed, "rotate", {"coordinators": third_keys, "workers": ["replacement"],
+            next_change = control.proposal(completed, "rotate", {"coordinators": third_keys, "workers": [newcomer],
                                           "catalog": next_catalog, "valid_until": clock() + 600}, clock())
             final, _ = apply(third_location, completed, next_change, second, incoming=third)
             self.assertEqual((final.epoch, final.result), (2, test_result))
             copy, origins = sync.recover(control, recovered, final.head, [original_url, successor_url], clock())
             self.assertEqual((copy.head, origins), (final.head, [successor_url]))
             self.assertIsNone(control.schedule(copy, clock()))
+
+            portable = root / "control.recovery"
+            older = root / "older.recovery"
+            sync.export_recovery(control, recovered, final.head, portable, clock())
+            sync.export_recovery(control, old_backup / "control.jsonl", observed.head, older, clock())
+            for server in (stale_server, successor_server):
+                server.terminate()
+                server.wait(timeout=10)
+            recovered.unlink()
+            config_path.unlink()
+            offline = root / "independent-readback" / "offline-control.jsonl"
+            cli = [sys.executable, "-m", "qualification.operational_sync", "--bootstrap", str(portable),
+                   "--pin", pin, "--journal", str(offline), "--floor", final.head]
+            readback = subprocess.check_output([*cli, "restore-recovery"], cwd=offline.parent,
+                                               env=successor_env, timeout=20)
+            offline_state = json.loads(readback)
+            self.assertEqual((offline_state["head"], offline_state["result"], offline_state["eligible_workers"]),
+                             (final.head, test_result, [newcomer]))
+            offline_data = offline.read_bytes()
+            ref_control, data, view, _ = sync.load_recovery(portable, pin, clock())
+            self.assertEqual(data, offline_data)
+            self.assertEqual(ref_control.verify_archive(view, native)["result"], test_result)
+            with self.assertRaisesRegex(ledger.LedgerError, "retained floor"):
+                sync.restore_recovery(older, pin, offline, final.head, clock())
+            self.assertEqual(sync.restore_recovery(older, pin, offline, observed.head, clock()).head, final.head)
+            tampered = root / "tampered.recovery"
+            tampered.write_bytes(portable.read_bytes()[:-1])
+            with self.assertRaisesRegex(ledger.LedgerError, "journal inventory"):
+                sync.load_recovery(tampered, pin, clock())
+            self.assertEqual(offline.read_bytes(), offline_data)
+            views = {}
+            for language, heading in (("en", "Certified completion"), ("fr", "Achèvement certifié")):
+                page = subprocess.check_output([*cli, "status", "--format", "html", "--lang", language],
+                                               cwd=offline.parent, env=successor_env, text=True, timeout=20)
+                self.assertIn(heading, page)
+                self.assertIn(final.head, page)
+                views[language] = page
+
             network.start((seats[0],))
             self.assertEqual(network.status(seats[0], 5)["tip"], network.ledger.tip)
 
             if folder := os.getenv("SOVEREIGN_CONTROL_EVIDENCE"):
                 out = Path(folder)
                 out.mkdir(mode=0o700)
-                shutil.copy2(config_path, out / "control-config.json")
-                shutil.copy2(recovered, out / "control.jsonl")
+                wallet.write_json(out / "control-config.json", ref_control.config)
+                shutil.copy2(offline, out / "control.jsonl")
+                shutil.copy2(portable, out / "control.recovery")
+                for language, page in views.items():
+                    (out / f"continuity-{language}.html").write_text(page, encoding="utf-8")
                 proof = out / "native"
                 proof.mkdir()
                 shutil.copy2(native / "genesis.json", proof / "genesis.json")
@@ -343,6 +419,7 @@ class AbsoluteContinuity(unittest.TestCase):
                     "independent_installation_path_used": successor_env["PYTHONPATH"] != source,
                     "shutdowns": ["original-worker-adapter", "two-mirror-processes", "original-mtls-route", "one-validator"],
                     "one_administrator": True, "physical_hosts": 1, "successor_worker_adapter": "jq and OpenSSL",
+                    "worker_enrolled_after_initial_pin": newcomer, "offline_recovery_head": offline_state["head"],
                     "retired_quorum_refused": True, "former_lease_refused": True, "completion_retry_appended": False,
                 })
 
