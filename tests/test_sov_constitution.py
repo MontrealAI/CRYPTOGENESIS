@@ -1,16 +1,23 @@
 """Native founding authority tests with disposable keys and reviewed-budget fixtures."""
 
+from base64 import b64decode
+from contextlib import closing
 from copy import deepcopy
+from hashlib import sha256
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 from cryptogenesis import (
-    codec, financial_gate, founder_authority, founder_continuity, ledger, monetary_activity,
+    codec, financial_gate, founder_authority, founder_continuity, history, history_renewal, ledger, monetary_activity,
     pre_genesis_continuity, reserve_mandates, sov_constitution, wallet,
 )
+from qualification import financial_continuity, operational_succession, production_release
 from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
+from qualification.wallet_journey import SealingFixture
 
 
 class ConstitutionalFoundingTests(unittest.TestCase):
@@ -144,6 +151,10 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         return {"schema": schema, **self.founder_policy,
                 "allocation_accounts": self.allocations, "reserve_mandates": opening_mandates}
 
+    def native_founder_genesis(self):
+        self.policy["schema"] = financial_gate.FOUNDER_AUTHORITY_POLICY
+        return {**self.genesis, "founder_authority": self.configuration(reserve_mandates.SCHEMA)}
+
     def test_legacy_founder_authority_remains_verifiable_after_launch_policy_advances(self):
         self.policy["schema"] = financial_gate.FOUNDER_AUTHORITY_POLICY
         configuration = self.configuration(reserve_mandates.SCHEMA)
@@ -231,6 +242,156 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         charter_path.write_bytes(b"Different charter")
         with self.assertRaisesRegex(ValueError, "charter differs from the native constitutional commitment"):
             financial_gate.verify_new_launch(chain, self.policy, self.sign(chain, self.budget(chain)), **scope)
+
+    @unittest.skipUnless(os.name == "posix", "The operator path requires POSIX custody and service APIs")
+    def test_witnessed_upgrade_fences_old_peer_and_resumes_the_same_signer_store(self):
+        from qualification.live_peer import _OperatorPeer
+        from qualification.native_signer import SCHEMA as DEVICE_REGISTRY
+
+        chain = self.build(self.native_founder_genesis())
+        fixture = SealingFixture(chain, self.validators, self.keys)
+        identity, founder = self.validators[0], self.founder_policy["identity"]
+        governors = tuple(sorted(chain.genesis["governors"]))[:3]
+        approval = self.sign(chain, self.budget(chain))
+        scope = {"release_sha": self.release, "topology_sha256": self.topology, "founding_package": self.package}
+
+        def sign(name, message):
+            return wallet.sign_message(self.crypto, self.keys[name], message)
+
+        def transfer():
+            body = fixture.ledger.transaction("transfer", "founder", {"to": "treasury", "amount": 10})
+            return ledger.envelope(body, sign("founder", ledger.tx_message(body)))
+
+        fixture.include(transfer())
+        opening = fixture.ledger
+        statement = financial_continuity.prepare(chain, fixture.seals[0], self.policy, approval, at_unix=120, **scope)
+        receipt = {"statement": statement, "signatures": {
+            name: sign(name, financial_continuity.message(statement)) for name in self.authorities[:3]}}
+        opening_policy, opening_keys = history_renewal._fixture_policy(chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, self.crypto)
+        current_policy, current_keys = history_renewal._fixture_policy(chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, self.crypto)
+
+        def witness(subject, policy, keys, when):
+            signed = {"schema": history.STATEMENT, "chain_id": subject.chain_id, "policy_digest": history.policy_digest(policy),
+                      "policy_version": policy["version"], "height": subject.height, "block_id": subject.tip,
+                      "state_root": subject.state_commitment(), "issued_at": when, "valid_until": when + 90}
+            return {"schema": history.BUNDLE, "statement": signed, "approvals": {
+                name: wallet.sign_message(self.crypto, keys[name], history.checkpoint_message(signed))
+                for name in tuple(keys)[:policy["witness_threshold"]]}}
+
+        opening_witness = (opening_policy, history.policy_digest(opening_policy),
+                           witness(opening, opening_policy, opening_keys, 119))
+        topology = self.root / "successor-topology.json"
+        topology.write_bytes(codec.canonical({
+            "format": "cryptogenesis.peer-topology.v1", "chain_id": chain.chain_id,
+            "peers": {name: {"address": "127.0.0.1", "port": 28000 + index, "name": "localhost",
+                             "pin": sha256(name.encode()).hexdigest()}
+                      for index, name in enumerate(self.validators)},
+            "observer_pins": [sha256(b"independent-disposable-observer").hexdigest()],
+        }))
+        distribution = self.root / "disposable-distribution"
+        distribution.mkdir()
+        products = {f"{name}.bin": name for name in production_release.REQUIRED_PRODUCTS}
+        for filename in products:
+            (distribution / filename).write_text(f"Disposable release bytes for {filename}", encoding="utf-8")
+        manifest = distribution / "release-manifest.json"
+        release = "c" * 40
+        manifest.write_bytes(codec.canonical(production_release.manifest(distribution, products, release, "d" * 40)))
+        action = {"kind": founder_authority.SUCCESSOR, "predecessor": chain.chain_id, "release": release,
+                  "topology_sha256": sha256(topology.read_bytes()).hexdigest(),
+                  "release_manifest_sha256": sha256(manifest.read_bytes()).hexdigest()}
+        authorization = opening.transaction(founder_authority.KIND, founder, {
+            "decision": "authorize", "action": action, "evidence": codec.digest("disposable-upgrade", "review"),
+            "through_height": 3,
+        })
+        fixture.include(ledger.envelope(authorization, sign(founder, founder_authority.message(authorization))))
+        parent = fixture.ledger
+        parent_witness = witness(parent, current_policy, current_keys, 195)
+
+        def read_seal(height):
+            return fixture.seals[height - 1]
+
+        witnessed = {**scope, "at_unix": 200, "first_witness": opening_witness,
+                     "witness_policy": current_policy, "witness_pin": history.policy_digest(current_policy)}
+
+        def continue_with(checkpoint_bundle, **runtime):
+            return financial_continuity.verify(chain, identity, read_seal, receipt, self.policy, approval,
+                                               checkpoint_bundle=checkpoint_bundle, **witnessed, **runtime)
+
+        before = continue_with(parent_witness)
+        runtime = {"runtime_release": release, "runtime_topology": action["topology_sha256"], "deployment_manifest": manifest}
+        with self.assertRaisesRegex(ValueError, "requires a witnessed certified operational deployment"):
+            continue_with(parent_witness, **runtime)
+        successor = {
+            "schema": operational_succession.SCHEMA, "chain_id": chain.chain_id, "founding_approval": before.authorization.approval_id,
+            **{key: action[key] for key in founder_authority.SUCCESSOR_FIELDS},
+            "checkpoint": {key: parent_witness["statement"][key] for key in ("height", "block_id", "state_root")},
+            "governors": operational_succession.policy_commitment(parent.state),
+        }
+        review = operational_succession.verify(
+            chain, read_seal, receipt, self.policy, approval, checkpoint_bundle=parent_witness, **witnessed,
+            predecessor_pin=chain.chain_id, successor_pin=codec.digest(operational_succession.SCHEMA, successor),
+            successor={"statement": successor, "approvals": {
+                name: sign(name, operational_succession.message(successor)) for name in governors}},
+            topology=topology, release_manifest=manifest,
+        )
+        body = review["native_activation"]["body"]
+        transcript = b64decode(review["native_activation"]["message_b64"], validate=True)
+        self.assertEqual(transcript, founder_authority.message(body))
+        fixture.include(ledger.envelope(body, sign(founder, transcript),
+                                       approvals={name: sign(name, transcript) for name in governors}))
+        cutover = fixture.ledger
+        cutover_witness = witness(cutover, current_policy, current_keys, 196)
+        self.assertEqual(parent.state["accounts"], cutover.state["accounts"])
+        activated = founder_authority.operational_deployment(cutover.state)
+        self.assertEqual(activated["height"], cutover.height)
+        self.assertEqual(activated["predecessor"], chain.chain_id)
+        with self.assertRaisesRegex(ValueError, "opening witness and exact release manifest"):
+            continue_with(cutover_witness)
+        with self.assertRaisesRegex(ValueError, "source or topology differs"):
+            continue_with(cutover_witness, **(runtime | {"runtime_release": self.release}))
+        with self.assertRaisesRegex(ValueError, "source or topology differs"):
+            continue_with(cutover_witness, **(runtime | {"runtime_topology": self.topology}))
+        wrong_manifest = self.root / "wrong-manifest.json"
+        wrong_manifest.write_bytes(manifest.read_bytes() + b" ")
+        with self.assertRaisesRegex(ValueError, "manifest differs"):
+            continue_with(cutover_witness, **(runtime | {"deployment_manifest": wrong_manifest}))
+        after = continue_with(cutover_witness, **runtime)
+        self.assertEqual(after.deployment_id, activated["id"])
+        self.assertEqual(after.authorization, before.authorization)
+
+        # The fixture exercises the durable operator store and retained quorum
+        # seals with device routes that are never contacted for public replay.
+        role = self.root / identity
+        routes = {family: {"public_key": key.public_key, "socket": str(self.root / f"device-{index}.sock"),
+                           "uid": os.getuid()} for index, (family, key) in enumerate(self.keys[identity].items())}
+        wallet.write_json(role / "signers-1.json", {"schema": DEVICE_REGISTRY, "keys": routes})
+        for height in range(1, parent.height + 1):
+            wallet.write_json(role / "seals" / f"{height:08d}.json", {"seal": read_seal(height), "source": "peer-sync"})
+        fixture.include(transfer())
+
+        def fetch(_, path):
+            return next((seal for seal in fixture.seals if path == f"/certified/{seal['native_block']['body']['height']}"), None)
+
+        def open_peer(continuation):
+            return _OperatorPeer(identity, self.root, chain.genesis, self.crypto, SimpleNamespace(sealed={}),
+                                 dict.fromkeys(self.validators), approval_keys=None, restart=None, fetch=fetch,
+                                 activation=continuation.authorization, continuity=continuation, external_signing=True)
+
+        with closing(open_peer(before)) as incumbent:
+            self.assertTrue(incumbent.active)
+            incumbent.poll()
+            self.assertEqual(incumbent.ledger.tip, cutover.tip)
+            self.assertFalse(incumbent.active)
+            self.assertIsNotNone(incumbent.certified_frame(f"/certified/{cutover.height}"))
+            incumbent.poll()
+            self.assertEqual(incumbent.store.ledger.height, cutover.height)
+        with self.assertRaisesRegex(ValueError, "witnessed deployment differs from the retained signer store"):
+            open_peer(before)
+        with closing(open_peer(after)) as successor_peer:
+            self.assertTrue(successor_peer.active)
+            self.assertEqual(successor_peer.ledger.tip, cutover.tip)
+            successor_peer.poll()
+            self.assertEqual(successor_peer.store.ledger.tip, fixture.ledger.tip)
 
     def test_a_fresh_quorum_cannot_change_the_pinned_constitution_or_supply(self):
         self.constitution.write_text("Different constitutional terms", encoding="utf-8")

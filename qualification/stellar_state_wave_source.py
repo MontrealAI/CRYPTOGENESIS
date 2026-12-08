@@ -81,6 +81,15 @@ EXTENDED_READER_PROFILES = {
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
                                 "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
     ),
+    "51b08c8542c478551accb33023d9af7cbfbe797b557bc456c31314c6f9ff0f0b": (
+        {"a27ee869063ef2eda58ba3cce7a8dd0f06054f7e4f0183c95b2a2e409e6b2f4e"},  # Certified operational handoff
+        FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py"),
+    ),
+    "b20b3069883ab016cae9de704b10f02f7faf7b4603ed37b7886c1ae19d5eb8d3": (
+        {"af23351578cbae87f12e4c9a22061d892cc9888540075b9ccca479ab5c679fd9"},
+        FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
+                                "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
+    ),
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
         {"37b593887fee41674a5456a7697211f9490f97206b9e8c0a66e280553718e645"}, RESOURCE_READER_FILES + TEMPORAL_READER_FILES,

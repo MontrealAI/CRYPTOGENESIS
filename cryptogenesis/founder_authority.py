@@ -12,6 +12,8 @@ FIELD = "founder_authority"
 SCHEMA = "sovereign.founder-authority.v1"
 KIND = "founder_decision"
 SUCCESSOR = "operational_successor"
+ACTIVATE_SUCCESSOR = "activate_operational_successor"
+DEPLOYMENT = "operational_deployment"
 CUSTODY = frozenset({"rotate", "recover", "set_recovery", "clear_recovery"})
 SPENDING = frozenset({"transfer", "sponsor_account"})
 # A new ledger governance kind must be explicitly enrolled here before it
@@ -82,6 +84,8 @@ def message(body):
         purpose = decision.replace("_", "-")
     elif decision == "enroll_institution":
         purpose = "institutional-enrollment"
+    elif decision == ACTIVATE_SUCCESSOR:
+        purpose = "operational-deployment"
     else:
         purpose = "institutional-decision"
     return DOMAIN + purpose.encode("ascii") + b"/v1\x00" + canonical(body)
@@ -194,6 +198,8 @@ def _apply_holder(ledger, state, genesis, governance, authority, item, payload, 
         _enroll(ledger, state, genesis, authority, item)
     elif decision == "designate_contingency":
         _designate(ledger, state, authority, item, height)
+    elif decision == ACTIVATE_SUCCESSOR:
+        _activate_successor(ledger, state, genesis, authority, item, height)
     else:
         if item["proof"] or item["approvals"]:
             raise LedgerError("founder control requires the separate founder credential")
@@ -269,6 +275,39 @@ def _decide(ledger, genesis, governance, authority, payload, height):
 
     permits[exact] = {"effect": effect_id, "from_height": start, "through_height": expires,
                       "evidence": payload["evidence"]}
+
+
+def operational_deployment(state):
+    return state.get(FIELD, {}).get(DEPLOYMENT)
+
+
+def _deployment_predecessor(authority, chain_id, proposed):
+    current = authority.get(DEPLOYMENT)
+    predecessor = chain_id if current is None else current["id"]
+    if proposed != predecessor:
+        raise LedgerError("operational deployment does not extend the current certified predecessor")
+
+
+def _activate_successor(ledger, state, genesis, authority, item, height):
+    body = item["body"]
+    payload = _object(body["payload"], {"decision", "parent", "action"}, "operational activation")
+    if reserve_mandates.FIELD not in authority:
+        raise LedgerError("operational deployment requires the constitutional reserve profile")
+    if "native_compute" in genesis:
+        raise LedgerError("operational deployment requires separate application upgrade admission")
+    if item["proof"] or payload["parent"] != ledger.tip:
+        raise LedgerError("operational deployment requires the exact current certified parent")
+    action = _successor_effect(payload["action"])
+    _deployment_predecessor(authority, ledger.chain_id, action["predecessor"])
+    exact = digest("founder-operational-successor-v1", action)
+    _require(authority, action, exact, height)
+    ledger._quorum(state, item["approvals"], message(body), retirement=state["retired_families"], governance=True)
+    deployment = {**{key: action[key] for key in SUCCESSOR_FIELDS}, "height": height}
+    commitment = digest("sovereign-certified-operational-deployment-v1", {
+        "chain_id": ledger.chain_id, "parent": ledger.tip, **deployment,
+    })
+    authority[DEPLOYMENT] = {**deployment, "id": commitment}
+    del authority["permits"][exact]
 
 
 def _enroll(ledger, state, genesis, authority, item):
@@ -446,4 +485,9 @@ def verify_operational_successor(state, statement):
     """Check the latest witnessed certified authority before release preflight."""
     action = _successor_effect({"kind": SUCCESSOR, **{key: statement[key] for key in SUCCESSOR_FIELDS}})
     exact = digest("founder-operational-successor-v1", action)
-    _require(state[FIELD], action, exact, statement["checkpoint"]["height"])
+    authority = state[FIELD]
+    height = statement["checkpoint"]["height"]
+    if reserve_mandates.FIELD in authority:
+        _deployment_predecessor(authority, statement["chain_id"], action["predecessor"])
+        height += 1
+    _require(authority, action, exact, height)
