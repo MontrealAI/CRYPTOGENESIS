@@ -51,7 +51,7 @@ def source_identity():
     return source, tree
 
 
-def run(output, halt_seconds):
+def run(output, halt_seconds, *, network_factory=LiveNetwork):
     source, tree = source_identity()
     crypto = StandardCrypto()
     roles = tuple(f"validator-{i:02}" for i in range(1, ledger.EXPANDED_TEST_LIMIT + 1))
@@ -78,7 +78,7 @@ def run(output, halt_seconds):
     started = monotonic()
     with TemporaryDirectory(prefix="consensus-peers-", dir=output.parent) as scratch:
         root = Path(scratch)
-        with LiveNetwork(root, initial, {role: keys[role] for role in roles}, tls=True) as network:
+        with network_factory(root, initial, {role: keys[role] for role in roles}, tls=True) as network:
             network.start(roles)
             require(len({process.pid for process in network.members.values()}) == len(roles)
                     and not network.status(incoming, 0)["active"], "staged identity unexpectedly holds a voting seat")
