@@ -228,6 +228,55 @@ class UbuntuOperatorTests(unittest.TestCase):
             self.assertEqual(applied, [s["native_block"] for s in fixture.seals[1:]])
             self.assertEqual(list(compact.blocks), [s["native_block"] for s in fixture.seals])
 
+    def test_validator_status_distinguishes_assignment_from_certified_participation(self):
+        from cryptogenesis import ledger, validator_status, wallet
+        from cryptogenesis.codec import digest
+        from qualification.unified_rules import StandardNativeLedger
+        from qualification.wallet_journey import SealingFixture
+        from sovereign_compute.batch_campaign import material
+
+        backend, roles, keys, genesis = material()
+        fixture = SealingFixture(StandardNativeLedger(genesis, backend), roles, keys)
+        body = fixture.ledger.transaction("transfer", "sponsor-0", {"to": "worker-0", "amount": 1})
+        signature = wallet.sign_message(backend, keys["sponsor-0"], ledger.tx_message(body))
+        fixture.include(ledger.envelope(body, signature))
+        seal = fixture.seals[0]
+        voters = set(seal["native_block"]["certificate"])
+        signed, unsigned = min(voters), min(set(roles) - voters)
+        chain = fixture.ledger
+        pin = {"chain_id": chain.chain_id, "block_id": chain.tip, "height": 1,
+               "state_root": chain.state_commitment()}
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            public = root / "public"
+            seals = public / "seals"
+            seals.mkdir(parents=True)
+            wallet.write_json(public / "genesis.json", genesis)
+            wallet.write_json(seals / "00000001.json", seal)
+            checkpoint = root / "checkpoint.json"
+            wallet.write_json(checkpoint, pin)
+
+            signed_report = validator_status.verify(public, checkpoint, signed, destination=root / "restore")
+            self.assertEqual(signed_report["roster_status"], "assigned")
+            self.assertEqual(signed_report["blocks_cosigned"], 1)
+            self.assertEqual(signed_report["last_cosigned_height"], 1)
+            self.assertTrue(signed_report["public_state_restored"])
+            self.assertFalse(signed_report["live_connection_verified"])
+            self.assertFalse(signed_report["real_value_rewards_active"])
+            unsigned_report = validator_status.verify(public, checkpoint, unsigned)
+            self.assertEqual(unsigned_report["roster_status"], "assigned")
+            self.assertEqual(unsigned_report["blocks_cosigned"], 0)
+            self.assertIsNone(unsigned_report["last_cosigned_height"])
+
+            for wrong in ({"state_root": digest("other-state", 1)}, {"block_id": digest("other-tip", 1)}):
+                wrong_checkpoint = root / f"wrong-{next(iter(wrong))}.json"
+                wallet.write_json(wrong_checkpoint, {**pin, **wrong})
+                destination = root / "refused"
+                with self.subTest(wrong=wrong), self.assertRaises(ledger.LedgerError):
+                    validator_status.verify(public, wrong_checkpoint, signed, destination=destination)
+                self.assertFalse(destination.exists())
+
     def test_compact_tip_index_has_fixed_disk_cost_per_certified_position(self):
         from cryptogenesis.codec import digest
         from qualification.native_history import _SealedPrefix
