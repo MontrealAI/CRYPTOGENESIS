@@ -26,11 +26,11 @@ SCHEMA = "cryptogenesis.unified-live-admission.v1"
 
 
 def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready, stopped, transport,
-                  governed=False, outages=(), peer_type=LiveNode):
+                  governed=False, outages=(), peer_type=LiveNode, handler=_Handler):
     """Start a disposable independent operator process with the selected read transport."""
     with _node_crypto(root / identity, specs) as crypto:
         if transport is None:
-            server = _Server(reservation.getsockname(), _Handler, bind_and_activate=False)
+            server = _Server(reservation.getsockname(), handler, bind_and_activate=False)
             server.socket.close()
             server.socket = reservation
             server.server_activate()
@@ -38,7 +38,7 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
             def fetch(peer, path):
                 return get_peer_value(endpoints[peer], path)
         else:
-            server = transport.server(reservation, _Handler)
+            server = transport.server(reservation, handler)
             client = transport.client()
 
             def fetch(peer, path):
@@ -69,6 +69,7 @@ class LiveNetwork(Network):
     """Control lifecycle and collect public observations while peers select blocks."""
 
     peer_type = LiveNode
+    handler = _Handler
 
     def __init__(self, root, ledger, wallets, *, tls=False, governed=False):
         super().__init__(root, ledger, wallets)
@@ -104,7 +105,8 @@ class LiveNetwork(Network):
             process = self.context.Process(
                 target=run_live_peer, name=identity,
                 args=(identity, self.sockets[identity], self.endpoints, self.root, self.genesis,
-                      self.specs, flag, self.stopped, transport, self.governed, self.outages, self.peer_type),
+                      self.specs, flag, self.stopped, transport, self.governed, self.outages, self.peer_type,
+                      self.handler),
             )
             process.start()
             self.members[identity] = process
