@@ -35,3 +35,31 @@ Dans la console graphique, sélectionnez le dossier public produit par
 `qualification.component_operator reconstruct` et le point de contrôle
 conservé séparément. La console vérifie les preuves natives de finalité
 et restaure l’état public à partir de la même archive par composants.
+
+## Guardian Genesis TEST
+
+The **TEST operations** menu includes a Linux runtime check, native key generation, detached proof approval and live observation. This successor uses the TEST proof-component profile. The RC.13 deployment kit follows its own release procedure.
+
+- **Prepare enrollment.** Select public history and a separately retained checkpoint. Choose a private directory and a role name approved by your operator. The console generates a native signing wallet and a dedicated TLS key. Send only `enrollment-public.json` to the enrolled operator. The applicant’s native signatures bind the dedicated TLS certificate request to the role, signing policy and TEST checkpoint. Keep `wallet-1.json` and `peer-key.pem` in local custody.
+- **Approve a reviewed admission.** Select the exact native `add_validator` request received through the operator’s trusted channel. The console checks the certified parent, requested role and signing policy, then exports native proof fragments. The enrolled governors and validator quorum carry out approval and certification. The request and a transport connection confer no consensus assignment.
+- **Watch live participation.** Load the profile supplied through the operator’s trusted channel. The app authenticates the enrolled observer, retrieves proof components over mutual TLS and verifies the native certificate and matching live heads. It displays active participation after catching up and observing a fresh co-signature from the selected role during this live session. A broken connection clears live participation. Certified retirement takes precedence.
+
+The profile contains `schema` set to `sovereign.guardian-live-test.v1`, the validator `role`, and a distinct `readback_peer` from the pinned `topology`. The `checkpoint` gives the independently retained `chain_id`, `height`, `tip` and optional `state_root`. Use `topology_sha256` and `ca_sha256` for the independently retained SHA-256 pins. The local paths `evidence`, `topology`, `ca`, `observer_certificate` and `observer_tls_key` can be relative to the profile. The enrolled observer uses its own mTLS transport credentials without a consensus wallet.
+
+The installed console works with a separately supervised `qualification.component_operator` peer. The isolated qualification procedure starts five such operators and checks a certified admission, payment, temporary loss of the new signer, restart against the same signing journal, and certified retirement with keyless recovery. To run the graphical trial from a clean authenticated checkout with the candidate wheel installed, set the display and run:
+
+```sh
+python -I -m qualification.guardian_genesis NEW_OUTPUT --libcrypto /usr/lib/x86_64-linux-gnu/libcrypto.so.3 --gui en
+```
+
+Supply `--gui fr` for the French trial with a different output folder. The local file-dialog paths are supplied by the qualification driver. Public state recovery leaves validator signing custody to the operator procedure.
+
+## Guardian Genesis TEST en français
+
+Le menu **Opérations TEST** propose une vérification du poste Linux, la création de clés natives, l’autorisation d’une demande d’admission par preuve détachée et le suivi en direct. Ce successeur utilise le profil TEST de preuves segmentées. L’installation de la RC.13 suit sa propre procédure de publication.
+
+- **Préparer l’inscription.** Sélectionnez l’historique public et le point de contrôle reçu séparément. Choisissez un dossier privé et le nom de rôle convenu avec l’exploitant. La console crée un portefeuille de signature native et une clé TLS distincte. Transmettez uniquement `enrollment-public.json` à l’exploitant inscrit. Gardez `wallet-1.json` et `peer-key.pem` sous votre garde locale.
+- **Autoriser une admission examinée.** Sélectionnez la demande native `add_validator` exacte reçue par le canal de confiance de l’exploitant. La console vérifie le parent certifié, le rôle et la politique de signature, puis exporte les preuves natives. Les gouverneurs et le quorum de validateurs inscrits autorisent et certifient l’admission.
+- **Suivre la participation en direct.** Ouvrez le profil fourni par le canal de confiance de l’exploitant. La console authentifie l’observateur inscrit, récupère les preuves sur le transport TLS mutuellement authentifié et vérifie les certificats natifs ainsi que les deux têtes observées. Elle affiche la participation active après une cosignature récente observée pendant la session. Une interruption de connexion efface le statut actif. Le retrait certifié est prioritaire.
+
+Le profil `sovereign.guardian-live-test.v1` décrit le rôle, le pair de vérification distinct, la topologie, l’autorité TLS et leurs empreintes conservées séparément, ainsi que le point de contrôle de confiance. L’observateur utilise ses propres identifiants de transport. Les champs sont détaillés dans la section anglaise. La procédure de qualification exécute les opérations natives avec cinq processus sur un seul hôte. Utilisez l’option `--gui fr` pour exercer le parcours français.
