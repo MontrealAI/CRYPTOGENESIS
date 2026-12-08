@@ -208,6 +208,7 @@ BROWSER_WALLET_REPLAY_CLOSURES = {
     FOUNDER_AUTHORITY_WALLET_PROFILE: {
         "f577f972e9ce4ca5556e60b02517b486c7ae5de53d65c4cbbbc89677d081ab6f",
         "0b503b6bd21e201936d1030eb9fd88d4a109fa6ed2ebd700c8684dc3d526455c",
+        "8b1d7d71e2d18a0feb1fb9ddc0d2e06350f6b43f74890798a750db9a97ea5aad",  # Founder-designated contingency recovery
     },
     "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78":
         {"9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90"},

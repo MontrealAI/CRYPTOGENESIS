@@ -25,6 +25,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 SOURCE = re.compile(r"[0-9a-f]{40}")
 DOMAIN = b"SOVEREIGN/constitutional-founder/"
 ROTATIONS = frozenset({"rotate", "succeed"})
+CONTINGENCY_DECISIONS = frozenset({"designate_contingency", "cancel_contingency", "recover_contingency"})
 
 
 def configure(ledger, genesis, state, seen_keys, admitted):
@@ -64,6 +65,8 @@ def message(body):
     decision = body["payload"]["decision"]
     if decision in ROTATIONS:
         purpose = "authority-transition"
+    elif decision in CONTINGENCY_DECISIONS:
+        purpose = decision.replace("_", "-")
     elif decision == "enroll_institution":
         purpose = "institutional-enrollment"
     else:
@@ -133,16 +136,32 @@ def apply(ledger, state, genesis, governance, item, height):
     decision = payload.get("decision")
     if type(decision) is not str:
         raise LedgerError("invalid founder decision")
-    ledger._authorize(authority["policy"], item["signatures"], message(body), state["retired_families"],
-                      exclude_retired=True)
+    if decision == "recover_contingency":
+        _recover(ledger, state, authority, item, height)
+    else:
+        ledger._authorize(authority["policy"], item["signatures"], message(body), state["retired_families"],
+                          exclude_retired=True)
+        _apply_holder(ledger, state, genesis, governance, authority, item, payload, decision, height)
+    authority["nonce"] += 1
+    # Verify the authority's structural bounds before state-root computation.
+    canonical(authority)
+
+
+def _apply_holder(ledger, state, genesis, governance, authority, item, payload, decision, height):
     if decision in ROTATIONS:
         _rotate(ledger, state, authority, item, decision)
     elif decision == "enroll_institution":
         _enroll(ledger, state, genesis, authority, item)
+    elif decision == "designate_contingency":
+        _designate(ledger, state, authority, item, height)
     else:
         if item["proof"] or item["approvals"]:
             raise LedgerError("founder control requires the separate founder credential")
-        if decision in ("suspend", "resume"):
+        if decision == "cancel_contingency":
+            _object(payload, {"decision", "designation"}, "founder contingency cancellation")
+            _contingency(authority, payload)
+            del authority["contingency"]
+        elif decision in ("suspend", "resume"):
             _object(payload, {"decision"}, "founder suspension decision")
             authority["suspended"] = decision == "suspend"
             if authority["suspended"]:
@@ -161,10 +180,7 @@ def apply(ledger, state, genesis, governance, item, height):
                         from_height=entry["from_height"])
         else:
             _decide(ledger, genesis, governance, authority, payload, height)
-    authority["nonce"] += 1
-    # The signed wire and authenticated state share the same structural bounds.
-    # Verify this slice before any state-root computation or certification.
-    canonical(authority)
+
 
 
 def _decide(ledger, genesis, governance, authority, payload, height, *, from_height=None):
@@ -230,45 +246,111 @@ def _enroll(ledger, state, genesis, authority, item):
 def _rotate(ledger, state, authority, item, decision):
     payload = _object(item["body"]["payload"], {"decision", "identity", "policy", "evidence"},
                       "constitutional authority transition")
-    identity = _identifier(payload["identity"], "successor identity")
     if not _is_commitment(payload["evidence"]):
         raise LedgerError("authority transition requires independent evidence")
-    if decision == "rotate":
-        if identity != authority["identity"] or item["approvals"]:
-            raise LedgerError("key replacement must preserve the holder")
-    else:
-        occupied = {authority["identity"], "governance", *authority["former_holders"]}
+    identity = _identifier(payload["identity"], "successor identity")
+    same_holder = identity == authority["identity"]
+    if decision == "rotate" and (not same_holder or item["approvals"]):
+        raise LedgerError("key replacement must preserve the holder")
+    if decision == "succeed":
+        if same_holder:
+            raise LedgerError("succession requires a distinct eligible incoming holder")
+        ledger._quorum(state, item["approvals"], message(item["body"]), governance=True)
+    new_policy = payload["policy"]
+    _validate_next_policy(ledger, state, authority, identity, new_policy)
+    ledger._authorize(new_policy, item["proof"], possession_message(item["body"]), state["retired_families"],
+                      all_keys=True)
+    _install_successor(authority, identity, new_policy)
+
+
+def _validate_next_policy(ledger, state, authority, identity, policy):
+    if identity != authority["identity"]:
+        occupied = {"governance", *authority["former_holders"]}
         for role in ("accounts", "validators", "governors", "retired_validators", "retired_governors"):
             occupied.update(state.get(role, ()))
         if identity in occupied:
             raise LedgerError("succession requires a distinct eligible incoming holder")
-        ledger._quorum(state, item["approvals"], message(item["body"]), governance=True)
-    new_policy = payload["policy"]
-    ledger._policy(new_policy, state["retired_families"], expected_version=authority["policy"]["version"] + 1,
+    ledger._policy(policy, state["retired_families"], expected_version=authority["policy"]["version"] + 1,
                    admitted=ledger._admitted_algorithms(state))
-    if new_policy["threshold"] < authority["policy"]["threshold"]:
+    if policy["threshold"] < authority["policy"]["threshold"]:
         raise LedgerError("constitutional threshold cannot be reduced")
-    ledger._ensure_distinct_keys(state, new_policy)
-    ledger._authorize(new_policy, item["proof"], possession_message(item["body"]), state["retired_families"],
-                      all_keys=True)
+    ledger._ensure_distinct_keys(state, policy)
+
+
+def _designate(ledger, state, authority, item, height):
+    body = item["body"]
+    payload = _object(body["payload"], {"decision", "identity", "policy", "witness_policy", "evidence",
+                                        "not_before", "through_height"}, "founder contingency designation")
+    if "contingency" in authority:
+        raise LedgerError("cancel the existing founder contingency before designating another")
+    if not _is_commitment(payload["evidence"]):
+        raise LedgerError("founder contingency requires independent designation evidence")
+    first_height = _integer(payload["not_before"], height + 1, label="founder contingency activation height")
+    _integer(payload["through_height"], first_height, label="founder contingency expiration height")
+    identity = _identifier(payload["identity"], "designated authority identity")
+    policy, witness = payload["policy"], payload["witness_policy"]
+    _validate_next_policy(ledger, state, authority, identity, policy)
+    retired = state["retired_families"]
+    ledger._policy(witness, retired, expected_version=1, admitted=ledger._admitted_algorithms(state))
+    ledger._ensure_distinct_keys(state, witness)
+    if set(policy["keys"].values()) & set(witness["keys"].values()):
+        raise LedgerError("founder contingency witness and recipient require distinct keys")
+    ledger._authorize(policy, item["proof"], possession_message(body), retired, all_keys=True)
+    ledger._quorum(state, item["approvals"], message(body), governance=True)
+    authority["contingency"] = {**deepcopy(payload), "id": digest("founder-contingency-v1", body)}
+
+
+def _contingency(authority, payload):
+    plan = authority.get("contingency")
+    if plan is None or payload["designation"] != plan["id"]:
+        raise LedgerError("no matching certified founder contingency")
+    return plan
+
+
+def _recover(ledger, state, authority, item, height):
+    body = item["body"]
+    payload = _object(body["payload"], {"decision", "designation", "evidence"}, "founder contingency recovery")
+    plan = _contingency(authority, payload)
+    if not plan["not_before"] <= height <= plan["through_height"]:
+        raise LedgerError("founder contingency is outside its certified activation window")
+    if not _is_commitment(payload["evidence"]):
+        raise LedgerError("founder contingency recovery requires independent event evidence")
+    retired = state["retired_families"]
+    ledger._authorize(plan["witness_policy"], item["signatures"], message(body), retired, exclude_retired=True)
+    ledger._authorize(plan["policy"], item["proof"], possession_message(body), retired, all_keys=True)
+    ledger._quorum(state, item["approvals"], message(body), governance=True)
+    _install_successor(authority, plan["identity"], plan["policy"])
+
+
+def _install_successor(authority, identity, policy):
     retired = {digest("former-founder-key-v1", key) for key in authority["policy"]["keys"].values()}
     authority["revoked_keys"] = sorted(retired.union(authority["revoked_keys"]))
-    if decision == "succeed":
+    if identity != authority["identity"]:
         authority["former_holders"].append(authority["identity"])
-    authority.update(identity=identity, policy=deepcopy(new_policy), generation=authority["generation"] + 1)
+    authority.update(identity=identity, policy=deepcopy(policy), generation=authority["generation"] + 1)
     authority["permits"].clear()
+    authority.pop("contingency", None)
 
 
 def protect_role_keys(state, proposed):
     authority = state[FIELD]
-    if (proposed & set(authority["policy"]["keys"].values())
+    protected = set(authority["policy"]["keys"].values())
+    if "contingency" in authority:
+        plan = authority["contingency"]
+        protected.update(plan["policy"]["keys"].values())
+        protected.update(plan["witness_policy"]["keys"].values())
+    if (proposed & protected
             or {digest("former-founder-key-v1", key) for key in proposed}.intersection(authority["revoked_keys"])):
         raise LedgerError("key is reserved for constitutional founder authority")
 
 
 def protects_identity(state, name):
     authority = state.get(FIELD)
-    return authority is not None and name in (authority["identity"], *authority["former_holders"])
+    if authority is None:
+        return False
+    if name in (authority["identity"], *authority["former_holders"]):
+        return True
+    return "contingency" in authority and name == authority["contingency"]["identity"]
 
 
 def _require(authority, effect, exact, height):

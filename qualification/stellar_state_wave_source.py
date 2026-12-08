@@ -55,6 +55,7 @@ EXTENDED_READER_PROFILES = {
         {
             "cf33b3bd8d363002ae8cceba284429ad43a801bd7a5fe23a9024cee45b69f0a4",  # Permanent Founder Authority
             "c19fc2435d56031b968bed497f50df8d25a0821691df9e2687a837c0aec6990b",  # Constitutional transaction enrollment and prior certification
+            "ebea1f7b06161f41d6a03e4cecf8fc9a692ee02fd9a15a40d0da07d39fb4fe7a",  # Founder-designated contingency recovery
         },
         WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
                              "qualification/sustained_peer.py", "qualification/live_admission.py",

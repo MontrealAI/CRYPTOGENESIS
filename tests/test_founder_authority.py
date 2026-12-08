@@ -26,7 +26,7 @@ class FounderAuthorityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.crypto = StandardCrypto()
         identities = (*cls.validators, *cls.governors, *cls.payees, *cls.allocations,
-                      cls.founder, cls.successor, "rotated-founder", "fees")
+                      cls.founder, cls.successor, "rotated-founder", "contingency-witness", "fees")
         cls.keys = {name: wallet.new_keys(cls.crypto, ledger.PQ_ONLY_ALGORITHMS) for name in identities}
         cls.policies = {name: ledger.make_policy(keys.values()) for name, keys in cls.keys.items()}
         cls.genesis = ledger.make_genesis(
@@ -254,6 +254,76 @@ class FounderAuthorityTests(unittest.TestCase):
         self.certify(self.spending_envelope(second))
         self.assertEqual(self.chain.state[founder_authority.FIELD]["nonce"], 1)
         self.assertEqual(self.chain.state[founder_authority.FIELD]["permits"], {})
+
+    def designate(self, identity, key_name, *, delay=2, duration=6):
+        first = self.chain.height + delay
+        plan = {"decision": "designate_contingency", "identity": identity,
+                "policy": ledger.make_policy(self.keys[key_name].values(), version=2),
+                "witness_policy": self.policies["contingency-witness"], "evidence": self.evidence,
+                "not_before": first, "through_height": first + duration}
+        self.certify(self.control(plan, proof_by=key_name, committee=True))
+        return self.chain.state[founder_authority.FIELD]["contingency"]["id"]
+
+    def recovery(self, designation, *, key_name=None, witness="contingency-witness", committee=True):
+        return self.control({"decision": "recover_contingency", "designation": designation, "evidence": self.evidence},
+                            signed_by=witness, proof_by=key_name, committee=committee)
+
+    def test_designated_successor_can_recover_without_current_key_after_public_replay(self):
+        self.decide("veto", self.payment(amount=50))
+        self.decide("authorize", self.payment(amount=100))
+        designation = self.designate(self.successor, self.successor, delay=3)
+        self.assert_refused(self.recovery(designation, key_name=self.successor), "outside its certified activation window")
+        ordinary = self.spending_envelope(self.payment(source="founder", amount=7), committee=False)
+        self.certify(ordinary)
+        stale = self.control({"decision": "resume"})
+        self.assert_refused(self.recovery(designation, key_name=self.successor, committee=False), "governor approvals")
+        self.assert_refused(self.recovery(designation, key_name=self.successor, witness=self.governors[0]),
+                            "invalid cryptographic signature")
+        self.assert_refused(self.recovery(designation, key_name="rotated-founder"), "invalid cryptographic signature")
+        private = self.chain.state["accounts"]["founder"]
+        self.certify(self.recovery(designation, key_name=self.successor))
+        recovered = self.chain.state[founder_authority.FIELD]
+        self.assertEqual(recovered["identity"], self.successor)
+        self.assertEqual(recovered["generation"], 2)
+        self.assertEqual(recovered["permits"], {})
+        self.assertNotIn("contingency", recovered)
+        self.assert_refused(stale, "generation, nonce or holder")
+        self.assert_refused(self.spending_envelope(self.payment(amount=50)), "veto")
+        self.assertEqual(self.chain.state["accounts"]["founder"], private)
+        self.assertEqual(sum(row["balance"] for row in self.chain.state["accounts"].values()), 10**18)
+        cold = StandardNativeLedger(self.genesis, StandardCrypto())
+        for signed_block in self.blocks:
+            cold.commit(signed_block)
+        self.assertEqual(cold.state_commitment(), self.chain.state_commitment())
+
+    def test_same_holder_recovery_and_revocation_of_old_credentials(self):
+        designation = self.designate(self.founder, "rotated-founder")
+        self.certify(self.recovery(designation, key_name="rotated-founder"))
+        self.assertEqual(self.chain.state[founder_authority.FIELD]["identity"], self.founder)
+        self.assert_refused(self.control({"decision": "suspend"}), "invalid cryptographic signature")
+        self.certify(self.control({"decision": "suspend"}, signed_by="rotated-founder"))
+        sponsor = self.chain.transaction("sponsor_account", "founder",
+            {"account": "rekey-elsewhere", "amount": 0, "policy": self.policies[self.founder]})
+        self.assert_refused(self.spending_envelope(sponsor, committee=False),
+                            "key is reserved for constitutional founder authority")
+
+    def test_expired_contingency_confers_no_authority(self):
+        designation = self.designate(self.successor, self.successor, duration=0)
+        ordinary = self.spending_envelope(self.payment(source="founder", amount=3), committee=False)
+        self.certify(ordinary)
+        self.assert_refused(self.recovery(designation, key_name=self.successor), "outside its certified activation window")
+        self.assertEqual(self.chain.state[founder_authority.FIELD]["identity"], self.founder)
+
+    def test_contingency_reserves_credentials_and_can_be_canceled(self):
+        designation = self.designate(self.successor, self.successor)
+        account = self.chain.transaction("sponsor_account", "founder",
+            {"account": self.successor, "amount": 0, "policy": self.policies["rotated-founder"]})
+        self.assert_refused(self.spending_envelope(account, committee=False), "identity is reserved")
+        other = self.chain.transaction("sponsor_account", "founder",
+            {"account": "other-holder", "amount": 0, "policy": self.policies[self.successor]})
+        self.assert_refused(self.spending_envelope(other, committee=False), "key is reserved")
+        self.certify(self.control({"decision": "cancel_contingency", "designation": designation}))
+        self.assert_refused(self.recovery(designation, key_name=self.successor), "no matching certified founder contingency")
 
     def test_institutional_enrollment_requires_custodian_and_independent_quorum(self):
         name = "rotated-founder"
