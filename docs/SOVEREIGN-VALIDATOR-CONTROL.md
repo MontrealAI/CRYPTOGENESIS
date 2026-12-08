@@ -23,3 +23,15 @@ La console hors ligne rejoue les preuves de consensus du réseau TEST natif jusq
 Pour une vérification automatisée, utilisez `sovereign-validator-status --evidence DOSSIER_PUBLIC --checkpoint POINT.json --role ROLE_VALIDATEUR`. Ajoutez `--restore NOUVEAU_DOSSIER` pour restaurer l’état public.
 
 Pour un validateur Ubuntu TEST inscrit, utilisez le [guide d’installation, de supervision et de reprise](UBUNTU-TESTNET-SERVICES-FR.md). L’inscription publique en libre-service et la rémunération de valeur réelle exigent une qualification et une autorisation distinctes.
+
+## Bounded native TEST evidence / Preuves TEST natives par composants
+
+In the graphical console, select the public output folder from
+`qualification.component_operator reconstruct` and the independently retained
+checkpoint. The console verifies the native finality proofs and recovers
+public state from the same component archive.
+
+Dans la console graphique, sélectionnez le dossier public produit par
+`qualification.component_operator reconstruct` et le point de contrôle
+conservé séparément. La console vérifie les preuves natives de finalité
+et restaure l’état public à partir de la même archive par composants.
