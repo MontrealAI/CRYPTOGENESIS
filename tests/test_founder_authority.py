@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from cryptogenesis import codec, founder_authority, genesis_ceremony, history, ledger, sov_constitution, wallet
+from cryptogenesis import codec, founder_authority, genesis_ceremony, history, ledger, reserve_mandates, sov_constitution, wallet
 from qualification.live_admission import TransferQueue, _wire_intent
 from qualification.native_history import NativeHistory
 from qualification.unified_network import StandardCrypto
@@ -132,6 +132,104 @@ class FounderAuthorityTests(unittest.TestCase):
         self.certify(self.spending_envelope(self.payment(source="founder", amount=1), committee=False))
         self.certify(payment)
         self.assertEqual(self.chain.height, 3)
+
+    def reserve_genesis(self, **terms):
+        genesis = deepcopy(self.genesis)
+        genesis[founder_authority.FIELD].update({
+            "schema": reserve_mandates.SCHEMA,
+            reserve_mandates.FIELD: {
+                role: {"purpose": codec.digest("reviewed-reserve-purpose", role), "recipients": ["payee-0"],
+                       "from_height": 1, "through_height": 20, "total_atoms": 250, "per_payment_atoms": 150, **terms}
+                for role in reserve_mandates.ROLES
+            },
+        })
+        return genesis
+
+    def reserve_mandate(self, role="treasury"):
+        return self.chain.state[founder_authority.FIELD][reserve_mandates.FIELD][self.allocations[role]]
+
+    def test_reserve_mandate_certifies_capped_spending_with_custody_and_quorum(self):
+        genesis = self.reserve_genesis()
+        self.chain = StandardNativeLedger(genesis, self.crypto)
+        fixture = SealingFixture(self.chain, self.validators, self.keys)
+        action = self.payment()
+        self.assertEqual(action["payload"][reserve_mandates.PAYMENT_FIELD], self.reserve_mandate()["id"])
+        missing = deepcopy(action)
+        del missing["payload"][reserve_mandates.PAYMENT_FIELD]
+        self.assert_refused(self.spending_envelope(missing), "exact certified mandate")
+        self.assert_refused(self.spending_envelope(action, committee=False), "distinct governor approvals")
+        self.assert_refused(self.spending_envelope(self.payment(payee="payee-1")), "outside the signed reserve mandate")
+        self.assert_refused(self.spending_envelope(self.payment(amount=142)), "signed spending ceiling")
+        delegated = self.chain.transaction("transfer", "treasury", {
+            "to": "payee-0", "amount": 100, "fee_sponsor": {"account": "founder", "nonce": 0, "policy_version": 1},
+        })
+        self.assert_refused(self.spending_envelope(delegated), "exact certified mandate")
+        with TemporaryDirectory() as directory, closing(TransferQueue(Path(directory) / "queue.db", self.chain)) as queue:
+            self.assertTrue(queue.admit(self.chain, self.spending_envelope(action))["accepted"])
+        for _ in range(2):
+            fixture.include(self.spending_envelope(self.payment()))
+            self.chain = fixture.ledger
+        self.assertEqual(self.reserve_mandate()["spent_atoms"], 218)
+        self.assert_refused(self.spending_envelope(self.payment(amount=24)), "signed spending ceiling")
+        self.assertEqual(self.chain.state[founder_authority.FIELD]["nonce"], 0)
+        with closing(NativeHistory(genesis, self.chain.chain_id, lambda height: fixture.seals[height - 1],
+                                   retain_blocks=False)) as replay:
+            recovered, _ = replay.advance(self.chain.height, self.chain.tip)
+            self.assertEqual(recovered.state_commitment(), self.chain.state_commitment())
+        self.assertEqual(sum(row["balance"] for row in self.chain.state["accounts"].values()), 10**18)
+
+    def test_reserve_mandate_revocation_and_replacement_bind_exact_reviewed_state(self):
+        self.chain = StandardNativeLedger(self.reserve_genesis(from_height=2), self.crypto)
+        old = self.reserve_mandate()
+        self.assert_refused(self.spending_envelope(self.payment()), "outside its certified window")
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=1), committee=False))
+        self.certify(self.spending_envelope(self.payment(amount=30)))
+        pending = self.spending_envelope(self.payment())
+        self.certify(self.control({"decision": reserve_mandates.REVOKE, "role": "treasury", "predecessor": old["id"]}))
+        self.assert_refused(pending, "reserve mandate is revoked")
+        replacement = {"decision": reserve_mandates.SET, "role": "treasury", "predecessor": old["id"],
+                       "expected_spent_atoms": 0,
+                       "terms": {**old["terms"], "from_height": 5, "through_height": 5}}
+        self.assert_refused(self.control(replacement), "reserve spending changed")
+        replacement["expected_spent_atoms"] = 39
+        self.certify(self.control(replacement))
+        self.assertNotEqual(self.reserve_mandate()["id"], old["id"])
+        self.assert_refused(pending, "exact certified mandate")
+        self.certify(self.spending_envelope(self.payment(amount=10)))
+        self.assert_refused(self.spending_envelope(self.payment(amount=10)), "outside its certified window")
+        self.assertEqual(self.reserve_mandate()["spent_atoms"], 19)
+
+    def test_reserve_mandate_cannot_reauthorize_a_vetoed_recipient_from_another_reserve(self):
+        self.chain = StandardNativeLedger(self.reserve_genesis(), self.crypto)
+        self.decide("veto", self.payment())
+        for reserve in ("treasury", "ecosystem"):
+            self.assert_refused(self.spending_envelope(self.payment(source=reserve, amount=25)), "founder veto")
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=25), committee=False))
+        veto, = self.chain.state[founder_authority.FIELD]["vetoes"]
+        self.certify(self.control({"decision": "withdraw_veto", "effect": veto}))
+        self.certify(self.spending_envelope(self.payment(source="ecosystem", amount=25)))
+        self.assertEqual(self.reserve_mandate("ecosystem")["spent_atoms"], 34)
+
+    def test_opening_reserve_mandates_require_every_allocation_and_actual_funding(self):
+        genesis = self.reserve_genesis()
+        policies = genesis[founder_authority.FIELD][reserve_mandates.FIELD]
+        del policies["network-security"]
+        with self.assertRaisesRegex(ledger.LedgerError, "opening constitutional reserve mandates"):
+            StandardNativeLedger(genesis, self.crypto)
+        genesis = self.reserve_genesis(total_atoms=sov_constitution.OPENING_ATOMS)
+        with self.assertRaisesRegex(ledger.LedgerError, "reserve mandate ceiling"):
+            StandardNativeLedger(genesis, self.crypto)
+
+    def test_founder_succession_preserves_spent_reserve_budget_and_active_veto(self):
+        self.chain = StandardNativeLedger(self.reserve_genesis(), self.crypto)
+        self.certify(self.spending_envelope(self.payment()))
+        self.decide("veto", self.payment())
+        mandate = self.reserve_mandate()
+        designation = self.designate(self.successor, self.successor)
+        self.certify(self.recovery(designation, key_name=self.successor))
+        self.assertEqual(self.reserve_mandate(), mandate)
+        self.assertEqual(self.reserve_mandate()["spent_atoms"], 109)
+        self.assert_refused(self.spending_envelope(self.payment(amount=25)), "founder veto")
 
     def test_new_governance_kind_requires_explicit_constitutional_enrollment(self):
         action = self.chain.transaction("advance_profile", "governance", {"stage": "unqualified"})

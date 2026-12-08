@@ -87,6 +87,12 @@ def verify(genesis, consents, proposal, review, expected_review, topology_path, 
             "identity": authority["identity"], "policy_commitment": codec.digest("founder-signing-policy", authority["policy"]),
             "profile": authority["schema"], "allocation_accounts": authority["allocation_accounts"],
         }
+        mandates = state["founder_authority"].get("reserve_mandates")
+        if mandates is not None:
+            receipt["reserve_mandates"] = {
+                mandate["role"]: {key: mandate[key] for key in ("account", "id", "terms")}
+                for mandate in mandates.values()
+            }
     if test_genesis is not None:
         receipt["test_chain_id"] = test_chain.chain_id
     return receipt

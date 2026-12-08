@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from cryptogenesis import archive, codec, financial_gate, founder_authority, genesis_ceremony, history, history_renewal, ledger, wallet
+from cryptogenesis import archive, codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, reserve_mandates, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
 from qualification import financial_continuity, founding_control, founding_publication, operational_succession, production_release
 from qualification import founding_genesis_readback as readback
@@ -165,8 +165,12 @@ class FoundingGenesisReadbackTests(TestCase):
             genesis["validator_economics"]["payees"][validator] = name
         founder = self.activation_policy["founder"]
         bindings = self.review["allocation_accounts"]
+        terms = {role: {"purpose": codec.digest("test-reserve-purpose", role), "recipients": ["payout-0"],
+                        "total_atoms": 500, "per_payment_atoms": 100, "from_height": 1, "through_height": 90}
+                 for role in reserve_mandates.ROLES}
         genesis["founder_authority"] = {
-            "schema": founder_authority.SCHEMA, **founder, "allocation_accounts": bindings,
+            "schema": reserve_mandates.SCHEMA, **founder, "allocation_accounts": bindings,
+            reserve_mandates.FIELD: terms,
         }
         chain_id = StandardNativeLedger(genesis, crypto).chain_id
         ports = self.consents["ports"]
@@ -191,10 +195,18 @@ class FoundingGenesisReadbackTests(TestCase):
             package = founding_control.review_package(
                 genesis, consents, self.proposal, review, codec.digest(readback.REVIEW, review), path, test)
         self.assertEqual(package["readback"]["founder_authority"]["allocation_accounts"], bindings)
-        for language, title in (("en", "Permanent Founder Authority"),
-                                ("fr", "Autorité constitutionnelle permanente de la fondation")):
+        mandates = package["readback"]["reserve_mandates"]
+        self.assertEqual({role: record["terms"] for role, record in mandates.items()}, terms)
+        for language, title, mandates_title in (
+            ("en", "Permanent Founder Authority", "Constitutional reserve mandates"),
+            ("fr", "Autorité constitutionnelle permanente de la fondation", "Mandats constitutionnels des réserves"),
+        ):
             page = founding_control.render(package, language)
             self.assertIn(title, page)
+            self.assertIn(mandates_title, page)
+            self.assertIn(mandates["treasury"]["id"], page)
+            self.assertIn(terms["network-security"]["purpose"], page)
+            self.assertIn("payout-0", page)
             self.assertIn(founder["identity"], page)
             self.assertIn("<td>frontier-reserve</td>", page)
             self.assertNotIn('download="genesis-activation-request.json"', page)

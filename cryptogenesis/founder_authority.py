@@ -3,6 +3,7 @@
 from copy import deepcopy
 import re
 
+from . import reserve_mandates
 from .codec import canonical, digest
 from .ledger import MAX_TRANSACTIONS, LedgerError, _TX_FIELDS, _identifier, _integer, _object, tx_message
 from .sov_constitution import ALLOCATION_BPS, DECIMALS, OPENING_ATOMS
@@ -29,9 +30,14 @@ CONTINGENCY_DECISIONS = frozenset({"designate_contingency", "cancel_contingency"
 
 
 def configure(ledger, genesis, state, seen_keys, admitted):
-    entry = _object(genesis[FIELD], {"schema", "identity", "policy", "allocation_accounts"}, "founder authority")
-    if entry["schema"] != SCHEMA or genesis.get("native_asset") != {"symbol": "SOV", "decimals": DECIMALS}:
+    entry = _object(genesis[FIELD], label="founder authority")
+    schema = entry.get("schema")
+    if schema not in (SCHEMA, reserve_mandates.SCHEMA) or genesis.get("native_asset") != {"symbol": "SOV", "decimals": DECIMALS}:
         raise LedgerError("founder authority requires the constitutional SOV denomination")
+    fields = {"schema", "identity", "policy", "allocation_accounts"}
+    if schema == reserve_mandates.SCHEMA:
+        fields.add(reserve_mandates.FIELD)
+    _object(entry, fields, "founder authority")
     actor = _identifier(entry["identity"], "founder authority identity")
     if actor == "governance" or any(actor in state[role] for role in ("accounts", "validators", "governors")):
         raise LedgerError("founder authority requires a distinct native identity")
@@ -50,6 +56,8 @@ def configure(ledger, genesis, state, seen_keys, admitted):
     state[FIELD] = {"identity": actor, "policy": deepcopy(entry["policy"]), "generation": 1, "nonce": 0,
                     "suspended": False, "vetoes": {}, "permits": {}, "revoked_keys": [], "former_holders": [],
                     "institutional_accounts": sorted(_initial_institutional_accounts(genesis))}
+    if schema == reserve_mandates.SCHEMA:
+        state[FIELD][reserve_mandates.FIELD] = reserve_mandates.configure(state, entry)
 
 
 def _initial_institutional_accounts(genesis):
@@ -89,13 +97,17 @@ def _successor_effect(action):
     return effect
 
 
-def _effect(body):
+def _effect(body, *, reserve_profile=False):
     kind, actor, payload = body["kind"], body["actor"], body["payload"]
     if kind in SPENDING:
         # The same economic payment keeps its veto across institutional source
         # accounts, envelope renewal, and transfer versus account provisioning.
-        return {"category": "payment", "payee": payload.get("to", payload.get("account")),
-                "amount": payload.get("amount")}
+        effect = {"category": "payment", "payee": payload.get("to", payload.get("account"))}
+        # Standing mandate payments can vary in amount. A recipient veto must
+        # also cover partial payments from an already authorized mandate.
+        if not reserve_profile:
+            effect["amount"] = payload.get("amount")
+        return effect
     if kind in CUSTODY:
         return {"category": "custody", "kind": kind, "account": actor,
                 "keys": payload.get("policy", {}).get("keys") if type(payload.get("policy")) is dict else None}
@@ -106,7 +118,7 @@ def _effect(body):
     return {"category": "governance", "kind": kind, "payload": policy}
 
 
-def _action(ledger, genesis, governance, institutional, action):
+def _action(ledger, genesis, governance, authority, action):
     if type(action) is dict and action.get("kind") == SUCCESSOR:
         effect = _successor_effect(action)
         return effect, digest("founder-operational-successor-v1", effect)
@@ -117,9 +129,10 @@ def _action(ledger, genesis, governance, institutional, action):
     actor = _identifier(body["actor"], "reviewed actor")
     _object(body["payload"], label="reviewed payload")
     if not (kind in GOVERNED_ACTIONS and kind in governance and actor == "governance"
-            or kind in SPENDING | CUSTODY and actor in institutional):
+            or kind in SPENDING | CUSTODY and actor in authority["institutional_accounts"]):
         raise LedgerError("founder review requires a supported discretionary action")
-    return _effect(body), digest("founder-exact-native-intent-v1", body)
+    return (_effect(body, reserve_profile=reserve_mandates.FIELD in authority),
+            digest("founder-exact-native-intent-v1", body))
 
 
 def _effect_id(effect):
@@ -166,6 +179,8 @@ def _apply_holder(ledger, state, genesis, governance, authority, item, payload, 
             authority["suspended"] = decision == "suspend"
             if authority["suspended"]:
                 authority["permits"].clear()
+        elif decision in (reserve_mandates.SET, reserve_mandates.REVOKE):
+            reserve_mandates.decide(state, authority, genesis[FIELD], payload, height)
         elif decision == "authorize_schedule":
             _object(payload, {"decision", "entries"}, "founder payment schedule")
             entries = payload["entries"]
@@ -203,7 +218,7 @@ def _decide(ledger, genesis, governance, authority, payload, height):
         raise LedgerError("unsupported founder decision")
     if not _is_commitment(payload["evidence"]):
         raise LedgerError("founder decision requires the disclosed evidence commitment")
-    effect, exact = _action(ledger, genesis, governance, authority["institutional_accounts"], payload["action"])
+    effect, exact = _action(ledger, genesis, governance, authority, payload["action"])
     effect_id = _effect_id(effect)
     if decision == "veto":
         vetoes[effect_id] = payload["evidence"]
@@ -212,11 +227,14 @@ def _decide(ledger, genesis, governance, authority, payload, height):
         return
     if authority["suspended"] or effect_id in vetoes:
         raise LedgerError("the founder veto or institutional suspension is active")
+    action = payload["action"]
+    if (action.get("kind") in SPENDING
+            and action.get("actor") in authority.get(reserve_mandates.FIELD, {})):
+        raise LedgerError("constitutional reserve payments use their signed reserve mandate")
     # An execution can consume only authority certified in a previous block.
     first_execution = height + 1
     start = _integer(payload.get("from_height", first_execution), first_execution, label="founder schedule start")
     expires = _integer(payload["through_height"], start, label="founder authorization expiry")
-    action = payload["action"]
     if action.get("kind") != SUCCESSOR and expires > _integer(action["valid_until"], height, label="action expiry"):
         raise LedgerError("founder approval cannot outlive the exact intent")
     for expired in tuple(key for key, row in permits.items() if row["through_height"] < height):
@@ -369,9 +387,16 @@ def consume(ledger, state, item, height, *, governed, institutional):
         raise LedgerError("governance action has no enrolled constitutional authorization path")
     if not governed and kind not in SPENDING | CUSTODY:
         raise LedgerError("institutional account action has no founder-controlled execution path")
-    effect = _effect(body)
-    exact = digest("founder-exact-native-intent-v1", body)
     authority = state[FIELD]
+    effect = _effect(body, reserve_profile=reserve_mandates.FIELD in authority)
+    mandate = authority.get(reserve_mandates.FIELD, {}).get(actor)
+    if mandate is not None and kind in SPENDING:
+        if authority["suspended"] or _effect_id(effect) in authority["vetoes"]:
+            raise LedgerError("the founder veto or institutional suspension is active")
+        ledger._quorum(state, item["approvals"], tx_message(body), governance=True)
+        reserve_mandates.charge(mandate, body, height)
+        return True
+    exact = digest("founder-exact-native-intent-v1", body)
     _require(authority, effect, exact, height)
     if not governed:
         ledger._quorum(state, item["approvals"], tx_message(body), governance=True)

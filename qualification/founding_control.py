@@ -329,6 +329,29 @@ def render(registry, language, constitution=""):
         account_header = f'<th scope="col">{account_label}</th>'
     else:
         account_header = ""
+    reserve_panel = ""
+    if readback.get("reserve_mandates"):
+        title, labels, held = (
+            ("Constitutional reserve mandates",
+             ("Reviewed purpose", "Cumulative limit in atoms", "Per-payment limit in atoms",
+              "First block", "Last block", "Approved recipients", "Mandate commitment"),
+             "Disbursements held")
+            if language == "en" else
+            ("Mandats constitutionnels des réserves",
+             ("Objet examiné", "Plafond cumulatif en unités atomiques", "Plafond par paiement en unités atomiques",
+              "Premier bloc", "Dernier bloc", "Destinataires approuvés", "Empreinte du mandat"),
+             "Décaissements suspendus")
+        )
+        entries = []
+        for role, mandate in sorted(readback["reserve_mandates"].items()):
+            terms = mandate["terms"]
+            values = (terms["purpose"], terms["total_atoms"], terms["per_payment_atoms"], terms["from_height"],
+                      terms["through_height"], ", ".join(terms["recipients"]) or held, mandate["id"])
+            facts = "".join(f'<dt>{label}</dt><dd>{escape(str(value))}</dd>'
+                            for label, value in zip(labels, values, strict=True))
+            heading = f'{copy["roles"][role]} · {escape(mandate["account"])}'
+            entries.append(f'<details><summary>{heading}</summary><dl>{facts}</dl></details>')
+        reserve_panel = f'<section aria-labelledby="mandates-title"><h3 id="mandates-title">{title}</h3>{"".join(entries)}</section>'
     allocations = "".join(
         f'<tr><th scope="row">{label}</th>'
         + (f'<td>{escape(accounts[role])}</td>' if authority else "")
@@ -375,7 +398,7 @@ lang="{copy['alternate']}">{copy['language']}</a></header>
 <th scope="col">{copy['bucket']}</th>{account_header}<th scope="col">{copy['atoms']}</th>
 </tr></thead><tbody>{allocations}</tbody><tfoot>
 <tr><th scope="row" colspan="{2 if authority else 1}">{copy['total']}</th><td>{total}</td></tr></tfoot></table>
-{authority_panel}{exact_terms}{decision_actions}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
+{authority_panel}{reserve_panel}{exact_terms}{decision_actions}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
 <a href="review.json">{copy['reports']}</a></section></main>
 <footer>{copy['local']}</footer></body></html>
 """

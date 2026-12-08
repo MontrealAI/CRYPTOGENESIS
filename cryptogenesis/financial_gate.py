@@ -121,10 +121,14 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
 
 def verify_new_launch(ledger, policy, approval, **scope):
     """Apply the constitutional admission requirement to the first live SOV startup."""
-    if ledger.genesis.get("native_asset", {}).get("symbol") == "SOV" and (
-            type(policy) is not dict or policy.get("schema") != FOUNDER_AUTHORITY_POLICY
-            or "founder_authority" not in ledger.genesis):
-        raise LedgerError("new SOV startup requires the permanent genesis-pinned constitutional Founder Authority")
+    genesis = ledger.genesis
+    if genesis.get("native_asset", {}).get("symbol") == "SOV":
+        from . import reserve_mandates
+
+        enrolled = genesis.get("founder_authority", {})
+        if (type(policy) is not dict or policy.get("schema") != FOUNDER_AUTHORITY_POLICY
+                or enrolled.get("schema") != reserve_mandates.SCHEMA):
+            raise LedgerError("new SOV startup requires genesis-pinned constitutional Founder Authority and reserve mandates")
     return verify(ledger, policy, approval, **scope)
 
 
@@ -206,7 +210,11 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
     if founding:
         expected.add("legal")
         if permanent:
+            from . import reserve_mandates
+
             expected.add("founder-authority")
+            if enrolled["schema"] == reserve_mandates.SCHEMA:
+                expected.add("reserve-mandates")
         if founding_package is None:
             raise LedgerError("founding activation requires the four retained founding files")
         commitments = _object(statement["founding_package"], set(FOUNDING_FILES), "founding package commitments")

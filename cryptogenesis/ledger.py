@@ -885,6 +885,9 @@ class Ledger:
             operation = "transfer" if kind == "transfer" else "registration"
             payload = dict(_object(payload, label="payment payload"))
             payload.setdefault("fee", fees[operation])
+            mandate = self._state.get("founder_authority", {}).get("reserve_mandates", {}).get(actor)
+            if kind == "transfer" and mandate is not None:
+                payload.setdefault("reserve_mandate", mandate["id"])
         if kind == _CAPACITY_BATCH:
             if fees is None or native_accounts.reservation(self._state) is None:
                 raise LedgerError("sponsored account batches require governed native account state and fees")
@@ -1149,6 +1152,8 @@ class Ledger:
             fields = {"to", "amount"} if fees is None else {"to", "amount", "fee"}
             if fees and fees.get("sponsorship") == FEE_SPONSORSHIP and "fee_sponsor" in payload:
                 fields.add("fee_sponsor")
+            if actor in state.get("founder_authority", {}).get("reserve_mandates", {}):
+                fields.add("reserve_mandate")
             _object(payload, fields, "transfer payload")
             recipient = _identifier(payload["to"], "recipient")
             if recipient not in state["accounts"]:

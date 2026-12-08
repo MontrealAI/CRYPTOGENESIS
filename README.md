@@ -30,6 +30,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 [Sustained native implementation, financial launch boundary, wallet and extension interfaces](docs/SOVEREIGN-MAINNET-IMPLEMENTATION.md)
 
+The founding candidate enforces revocable mandates for each of the four institutional reserves. The native ledger checks approved recipients, block windows and fee-inclusive spending limits. [Constitutional reserve mandates](docs/SOVEREIGN-FOUNDER-AUTHORITY.md#constitutional-reserve-mandates)
+
 [A Civilization of Possibility](docs/CIVILIZATION-OF-POSSIBILITY.md)
 
 [Release operations](docs/SOVEREIGN-RELEASE-OPERATIONS.md) · [Wallet installation](docs/WALLET-EN.md) · [Guide français](docs/WALLET-FR.md) · [Wallet SDK](docs/SOVEREIGN-WALLET-SDK.md) · [Wallet source licence](docs/WALLET-LICENCE.md)

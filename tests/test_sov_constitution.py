@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from cryptogenesis import codec, financial_gate, founder_authority, ledger, monetary_activity, sov_constitution, wallet
+from cryptogenesis import codec, financial_gate, founder_authority, ledger, monetary_activity, reserve_mandates, sov_constitution, wallet
 from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
 
@@ -76,6 +76,8 @@ class ConstitutionalFoundingTests(unittest.TestCase):
                     ("security", "operators", "hardware", "recovery", "legal")}
         if self.policy["schema"] == financial_gate.FOUNDER_AUTHORITY_POLICY:
             evidence["founder-authority"] = codec.digest("external-review-fixture", "founder-authority")
+        if chain.genesis.get("founder_authority", {}).get("schema") == reserve_mandates.SCHEMA:
+            evidence["reserve-mandates"] = codec.digest("external-review-fixture", "reserve-mandates")
         evidence["economics"] = financial_gate.document_commitment(self.budget_file.read_bytes())
         statement = {
             "schema": financial_gate.FOUNDING_APPROVAL, "chain_id": chain.chain_id, "release": self.release,
@@ -123,8 +125,13 @@ class ConstitutionalFoundingTests(unittest.TestCase):
 
     def test_first_start_requires_native_founder_and_review_bound_to_genesis(self):
         self.policy["schema"] = financial_gate.FOUNDER_AUTHORITY_POLICY
-        configuration = {"schema": founder_authority.SCHEMA, **self.founder_policy,
-                         "allocation_accounts": self.allocations}
+        opening_mandates = {
+            role: {"purpose": codec.digest("reviewed-opening-mandate", role), "recipients": [],
+                   "total_atoms": 0, "per_payment_atoms": 0, "from_height": 1, "through_height": 100}
+            for role in reserve_mandates.ROLES
+        }
+        configuration = {"schema": reserve_mandates.SCHEMA, **self.founder_policy,
+                         "allocation_accounts": self.allocations, "reserve_mandates": opening_mandates}
         chain = self.build({**self.genesis, "founder_authority": configuration})
         approval = self.sign(chain, self.budget(chain))
         scope = {"release_sha": self.release, "topology_sha256": self.topology,
@@ -138,6 +145,18 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         del altered["statement"]["review_evidence"]["founder-authority"]
         with self.assertRaisesRegex(ValueError, "review evidence commitments"):
             financial_gate.verify_new_launch(chain, self.policy, altered, **scope)
+        altered = deepcopy(approval)
+        del altered["statement"]["review_evidence"]["reserve-mandates"]
+        with self.assertRaisesRegex(ValueError, "review evidence commitments"):
+            financial_gate.verify_new_launch(chain, self.policy, altered, **scope)
+        legacy_config = {**configuration, "schema": founder_authority.SCHEMA}
+        del legacy_config[reserve_mandates.FIELD]
+        legacy = self.build({**self.genesis, "founder_authority": legacy_config})
+        legacy_approval = self.sign(legacy, self.budget(legacy))
+        self.check(legacy, legacy_approval)
+        with self.assertRaisesRegex(ValueError, "constitutional Founder Authority and reserve mandates"):
+            financial_gate.verify_new_launch(legacy, self.policy, legacy_approval, **scope)
+        self.budget_file.write_bytes(codec.canonical(self.budget(chain)))
         wrong_policy = {**self.policy, "founder": {"identity": "lookalike", "policy": self.founder_policy["policy"]}}
         wrong_genesis = {**chain.genesis, "financial_authority": financial_gate.policy_pin(wrong_policy)}
         wrong_chain = StandardNativeLedger(wrong_genesis, self.crypto)
