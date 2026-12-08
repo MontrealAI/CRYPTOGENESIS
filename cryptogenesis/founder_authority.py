@@ -176,14 +176,13 @@ def _apply_holder(ledger, state, genesis, governance, authority, item, payload, 
                 action = _object(entry["action"], _TX_FIELDS, "scheduled native intent")
                 if type(action["kind"]) is not str or action["kind"] not in SPENDING:
                     raise LedgerError("standing schedules require exact institutional payments")
-                _decide(ledger, genesis, governance, authority, {**entry, "decision": "authorize"}, height,
-                        from_height=entry["from_height"])
+                _decide(ledger, genesis, governance, authority, {**entry, "decision": "authorize"}, height)
         else:
             _decide(ledger, genesis, governance, authority, payload, height)
 
 
 
-def _decide(ledger, genesis, governance, authority, payload, height, *, from_height=None):
+def _decide(ledger, genesis, governance, authority, payload, height):
     decision = payload["decision"]
     permits, vetoes = authority["permits"], authority["vetoes"]
     if decision == "withdraw_veto":
@@ -215,8 +214,7 @@ def _decide(ledger, genesis, governance, authority, payload, height, *, from_hei
         raise LedgerError("the founder veto or institutional suspension is active")
     # An execution can consume only authority certified in a previous block.
     first_execution = height + 1
-    start = (_integer(from_height, first_execution, label="founder schedule start")
-             if "from_height" in payload else first_execution)
+    start = _integer(payload.get("from_height", first_execution), first_execution, label="founder schedule start")
     expires = _integer(payload["through_height"], start, label="founder authorization expiry")
     action = payload["action"]
     if action.get("kind") != SUCCESSOR and expires > _integer(action["valid_until"], height, label="action expiry"):

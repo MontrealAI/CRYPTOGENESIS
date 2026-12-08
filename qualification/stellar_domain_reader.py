@@ -209,7 +209,10 @@ FOUNDER_WITNESS_REPLAY_EXTRA_FILES = FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES + ("cr
 # Browser releases also bind the public submission path used by this reader.
 BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
 BROWSER_WALLET_REPLAY_CLOSURES = {
-    FOUNDER_WITNESS_WALLET_PROFILE: {"1d4375f22aa7121930c474e58218579b6f9cdabe26c6482e331a54001fe01f48"},
+    FOUNDER_WITNESS_WALLET_PROFILE: {
+        "1d4375f22aa7121930c474e58218579b6f9cdabe26c6482e331a54001fe01f48",  # Independent checkpoint witnesses
+        "1e5dba3b3d2842c0a2cf83a1a46d24ac7ccab080498aedf8fef9c1ee64129557",  # Individual authorization windows
+    },
     FOUNDER_AUTHORITY_WALLET_PROFILE: {
         "f577f972e9ce4ca5556e60b02517b486c7ae5de53d65c4cbbbc89677d081ab6f",
         "0b503b6bd21e201936d1030eb9fd88d4a109fa6ed2ebd700c8684dc3d526455c",

@@ -123,6 +123,16 @@ class FounderAuthorityTests(unittest.TestCase):
         self.certify(approval)
         self.certify(payment)
 
+    def test_standalone_founder_authorization_honors_its_signed_start_height(self):
+        action = self.payment()
+        self.certify(self.control({"decision": "authorize", "action": action, "evidence": self.evidence,
+                                   "from_height": 3, "through_height": 3}))
+        payment = self.spending_envelope(action)
+        self.assert_refused(payment, "effective certified founder approval")
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=1), committee=False))
+        self.certify(payment)
+        self.assertEqual(self.chain.height, 3)
+
     def test_new_governance_kind_requires_explicit_constitutional_enrollment(self):
         action = self.chain.transaction("advance_profile", "governance", {"stage": "unqualified"})
         approval = self.control({"decision": "authorize", "action": action, "evidence": self.evidence,

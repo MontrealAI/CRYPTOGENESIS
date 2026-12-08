@@ -66,7 +66,10 @@ EXTENDED_READER_PROFILES = {
         FOUNDER_READER_FILES,
     ),
     "a336957d3abd375bde954a71d5b540c9ee2ba9718914dfebb3d64860cb4a0015": (
-        {"d24f43c302d7742b9450952a16a054d325bf19d1218e30a972fced3d62984f2b"},
+        {
+            "d24f43c302d7742b9450952a16a054d325bf19d1218e30a972fced3d62984f2b",  # Independent checkpoint witnesses
+            "b45a67a9c741ef69689119b4dba87a41982ed217cd13e92a733dda1a92ca145b",  # Individual authorization windows
+        },
         FOUNDER_READER_FILES + ("qualification/native_history.py",),
     ),
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
