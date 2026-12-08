@@ -35,7 +35,7 @@ def verify_balance_proof(proof, *, chain_id, height, tip, state_root, account):
 
 
 def native_supply(ledger):
-    """Reconcile native balances at a verified head against its genesis allocation."""
+    """Reconcile native custody at a verified head against its applicable allocation."""
     state = ledger._state
     owners = state["accounts"]
     accounts = owners.supply if isinstance(owners, native_accounts.Accounts) else sum(
@@ -45,7 +45,13 @@ def native_supply(ledger):
     escrow = sum(item["escrow"] for item in compute.get("jobs", {}).values())
     evm = sum(item["balance"] for item in compute.get("evm", {}).values())
     total = accounts + contracts + escrow + evm
-    if total != sum(item["balance"] for item in ledger.genesis["accounts"].values()):
+    genesis = ledger.genesis
+    if "test_federation" in genesis:
+        from .native_federation import reconciled_local_supply
+
+        if total != reconciled_local_supply(ledger, state):
+            raise ValueError("native custody buckets differ from local federation circulation")
+    elif total != sum(item["balance"] for item in genesis["accounts"].values()):
         raise ValueError("native custody buckets differ from the genesis allocation")
     buckets = {"accounts": str(accounts), "contracts": str(contracts), "job_escrow": str(escrow), "total": str(total)}
     if "evm" in compute:

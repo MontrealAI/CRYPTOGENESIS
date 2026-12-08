@@ -31,7 +31,7 @@ SERVICE_KINDS = {"journal", "validator", "domain", "observer", "operator", "mirr
 
 
 def transcript(statement, purpose):
-    if purpose not in ("current", "incoming", "worker"):
+    if purpose not in ("current", "incoming", "worker", "worker-possession"):
         raise LedgerError("unknown operational signature purpose")
     return b"SOVEREIGN/operational-control/v1/" + purpose.encode("ascii") + b"\x00" + canonical(statement)
 
@@ -83,6 +83,7 @@ def catalog(raw):
 class View:
     head: str
     coordinators: dict
+    workers: dict
     used_keys: frozenset
     active_workers: tuple
     revision: int = 0
@@ -104,12 +105,14 @@ class Control:
         _object(config, {"schema", "task", "domain", "lease_seconds"}, "operational control config")
         if config["schema"] != CONFIG or digest(CONFIG, config) != pin:
             raise LedgerError("operational control configuration differs from its retained pin")
+        self.config = config
         self.pin = pin
         self.domain = _identifier(config["domain"], "control domain")
         self.lease_seconds = _integer(config["lease_seconds"], 10, 3600, "task lease duration")
         self.task = tasks.Task(config["task"], digest(tasks.CONFIG, config["task"]))
         self.crypto = StandardCrypto()
-        self.initial = View(pin, self.task.coordinators, frozenset(self.task.keys), tuple(sorted(self.task.workers)))
+        self.initial = View(pin, self.task.coordinators, self.task.workers, frozenset(self.task.keys),
+                            tuple(sorted(self.task.workers)))
 
     def proposal(self, view, action, payload, now):
         return {"schema": ENTRY, "control": self.pin, "previous": view.head, "revision": view.revision + 1,
@@ -126,7 +129,7 @@ class Control:
 
     def _incoming(self, view, roles):
         _object(roles, label="incoming coordinator policy")
-        if len(roles) != 4 or roles.keys() & self.task.workers.keys():
+        if len(roles) != 4 or roles.keys() & (view.workers.keys() | self.task.workers.keys()):
             raise LedgerError("incoming policy requires four coordinators distinct from workers")
         used = set(view.used_keys)
         for identity, keys in roles.items():
@@ -137,6 +140,28 @@ class Control:
                     raise LedgerError("incoming key must be valid and unused in this control history")
                 used.add(key)
         return frozenset(used)
+
+    def _replace_workers(self, view, workers):
+        _object(workers, label="replacement worker policy")
+        if not 1 <= len(workers) <= tasks.MAX_WORKERS or workers.keys() & view.coordinators.keys():
+            raise LedgerError("worker policy requires one to 32 identities distinct from coordinators")
+        used = set(view.used_keys)
+        for identity, keys in workers.items():
+            _identifier(identity, "worker identity")
+            _object(keys, set(PQ_ONLY_ALGORITHMS), "replacement worker dual-family keys")
+            if keys == view.workers.get(identity):
+                continue
+            for algorithm, key in keys.items():
+                if type(key) is not str or key in used or not self.crypto.validate_public_key(algorithm, key):
+                    raise LedgerError("replacement worker keys must be valid and unused in this control history")
+                used.add(key)
+        active = tuple(sorted(workers))
+        if workers == view.workers and active == view.active_workers:
+            raise LedgerError("worker succession must change the authorized worker policy")
+        successor = replace(view, workers=workers, active_workers=active, used_keys=frozenset(used))
+        if view.lease is not None and workers.get(view.worker) != view.workers[view.worker]:
+            successor = replace(successor, lease=None, lease_until=0)
+        return successor
 
     def _catalog(self, view, payload, issued, now):
         until = _integer(payload["valid_until"], now + 1, issued + CATALOG_LIFETIME, "catalog expiration")
@@ -162,12 +187,15 @@ class Control:
             used = self._incoming(view, payload["coordinators"])
             workers = payload["workers"]
             if (type(workers) is not list or not workers
-                    or any(type(name) is not str or name not in self.task.workers for name in workers)
+                    or any(type(name) is not str or name not in view.workers for name in workers)
                     or workers != sorted(set(workers))):
                 raise LedgerError("succession requires a canonical subset of authorized scoped workers")
             successor = self._catalog(advanced, payload, issued, now)
             return replace(successor, epoch=epoch + 1, coordinators=payload["coordinators"], used_keys=used,
                            active_workers=tuple(workers), lease=None, lease_until=0)
+        if action == "replace-workers":
+            _object(payload, {"workers"}, "worker succession")
+            return self._replace_workers(advanced, payload["workers"])
         if action == "assign":
             _object(payload, {"worker"}, "worker assignment")
             expected = self.schedule(view, issued)
@@ -193,11 +221,15 @@ class Control:
                        for algorithm, signature in signatures.items()):
                 raise LedgerError(f"{purpose} signature verification failed")
 
-    def _worker(self, view, statement, worker):
+    def _worker(self, view, advanced, statement, worker):
         if statement["action"] == "complete":
-            self._verify({view.worker: self.task.workers[view.worker]}, worker, statement, "worker", 1)
+            self._verify({view.worker: view.workers[view.worker]}, worker, statement, "worker", 1)
+        elif statement["action"] == "replace-workers":
+            incoming = {identity: keys for identity, keys in advanced.workers.items()
+                        if keys != view.workers.get(identity)}
+            self._verify(incoming, worker, statement, "worker-possession", len(incoming))
         elif worker != {}:
-            raise LedgerError("worker proofs apply only to completion")
+            raise LedgerError("worker proofs apply only to completion or worker succession")
 
     def advance(self, view, entry, now):
         _object(entry, {"statement", "current", "incoming", "worker"}, "certified control entry")
@@ -208,18 +240,35 @@ class Control:
             self._verify(advanced.coordinators, entry["incoming"], statement, "incoming", 3)
         elif entry["incoming"] != {}:
             raise LedgerError("incoming signatures apply only to coordinator succession")
-        self._worker(view, statement, entry["worker"])
+        self._worker(view, advanced, statement, entry["worker"])
         return advanced
 
     def verify_archive(self, view, archive):
         return self.task.verify_archive(archive, additional_reserved_keys=view.used_keys)
+
+    def prove_worker(self, view, statement, identity, keys, now, *, archive=None):
+        advanced = self.preview(view, statement, now)
+        public = {algorithm: key.public_key for algorithm, key in keys.items()}
+        if statement["action"] == "replace-workers":
+            if public != advanced.workers.get(identity) or public == view.workers.get(identity):
+                raise LedgerError("wallet is not an incoming worker in this proposal")
+            purpose = "worker-possession"
+        elif statement["action"] == "complete":
+            if identity != view.worker or public != view.workers[identity]:
+                raise LedgerError("wallet does not match the currently assigned worker")
+            if archive is None or self.verify_archive(view, archive)["result"] != advanced.result:
+                raise LedgerError("worker completion requires the exact verified TEST archive")
+            purpose = "worker"
+        else:
+            raise LedgerError("worker proofs apply only to completion or worker succession")
+        return {identity: sign_message(self.crypto, keys, transcript(statement, purpose))}
 
     def reserve_vote(self, db, view, statement, worker, purpose, identity, keys, *, now=None, archive=None):
         def wall_clock():
             return int(time()) if now is None else now
 
         advanced = self.preview(view, statement, wall_clock())
-        self._worker(view, statement, worker)
+        self._worker(view, advanced, statement, worker)
         if purpose == "current":
             roles = view.coordinators
         elif purpose == "incoming" and statement["action"] == "rotate":

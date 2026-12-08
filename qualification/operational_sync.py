@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 import fcntl
+from hashlib import sha256
 from http.client import HTTPConnection, HTTPException, HTTPSConnection
 import os
 from pathlib import Path
@@ -14,7 +15,7 @@ from time import monotonic, sleep, time
 from types import MappingProxyType
 from urllib.parse import urlsplit
 
-from cryptogenesis.codec import canonical
+from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.custody import _commitment
 from cryptogenesis.ledger import LedgerError, _integer, _object
 from cryptogenesis.peer_tls import Endpoint, Topology, _address, _deadline
@@ -24,10 +25,12 @@ from cryptogenesis.wallet_storage import sync_directory
 
 from . import operational_tasks as tasks
 from .operational_control import Control, MAX_BUNDLE, entry_id, initialize_votes, journal_url
+from .operational_review import render
 
 
 MAX_ORIGINS = 8
 TIMEOUT = 3
+RECOVERY = "sovereign.operational-recovery.v1"
 
 
 class MirrorUnavailable(LedgerError):
@@ -58,7 +61,7 @@ def writer(path):
         yield
 
 
-def write_bundle(path, data):
+def write_bundle(path, data, *, replace=True):
     if path.is_symlink():
         raise LedgerError("control journal cannot be a symbolic link")
     with TemporaryDirectory(prefix="control-bundle-", dir=path.parent) as temporary:
@@ -68,7 +71,10 @@ def write_bundle(path, data):
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(stage, path)
+        if replace:
+            os.replace(stage, path)
+        else:
+            os.link(stage, path)
         sync_directory(path.parent)
 
 
@@ -123,6 +129,54 @@ def consistent(long, short):
         raise LedgerError("conflicting certified control histories require quorum investigation")
 
 
+def _adopt(control, journal, data, verified, heads):
+    with writer(journal):
+        current = read_bundle(journal)
+        current_view, current_heads = control.replay(current)
+        if len(current_heads) > len(heads):
+            consistent(current_heads, heads)
+            return current_view
+        consistent(heads, current_heads)
+        if len(heads) > len(current_heads) or not journal.exists():
+            write_bundle(journal, data)
+    return verified
+
+
+def export_recovery(control, journal, floor, output, now):
+    data, view, _ = retained(control, journal, floor)
+    _integer(view.issued_at, 0, now, "recovery head issuance")
+    header = {"schema": RECOVERY, "control": control.config, "head": view.head,
+              "journal_bytes": len(data), "journal_sha256": sha256(data).hexdigest()}
+    write_bundle(output, canonical(header) + b"\n" + data, replace=False)
+    return view
+
+
+def load_recovery(recovery, pin, now):
+    raw = read_bounded(recovery, MAX_BYTES + 1 + MAX_BUNDLE)
+    header_line, sep, data = raw.partition(b"\n")
+    if not sep:
+        raise LedgerError("offline recovery file requires a header and journal delimiter")
+    header = _object(loads(header_line), {"schema", "control", "head", "journal_bytes", "journal_sha256"},
+                     "offline recovery header")
+    if (header_line != canonical(header) or header["schema"] != RECOVERY
+            or _integer(header["journal_bytes"], 0, MAX_BUNDLE, "recovery journal length") != len(data)
+            or header["journal_sha256"] != sha256(data).hexdigest()):
+        raise LedgerError("offline recovery file differs from its canonical journal inventory")
+    control = Control(header["control"], pin)
+    view, heads = control.replay(data)
+    if header["head"] != view.head:
+        raise LedgerError("offline recovery head differs from the certified journal")
+    _integer(view.issued_at, 0, now, "recovery head issuance")
+    return control, data, view, heads
+
+
+def restore_recovery(recovery, pin, journal, floor, now):
+    control, data, view, heads = load_recovery(recovery, pin, now)
+    if _commitment(floor, "retained control floor") not in heads:
+        raise LedgerError("offline recovery lacks the independently retained floor")
+    return _adopt(control, journal, data, view, heads)
+
+
 def recover(control, journal, floor, seeds, now):
     """Adopt an authenticated comparable prefix from independent mirror locations."""
     _commitment(floor, "retained control floor")
@@ -164,16 +218,7 @@ def recover(control, journal, floor, seeds, now):
                     origin_queue.append(origin)
     if not accepted or floor not in best_heads:
         raise MirrorUnavailable("no reachable authenticated mirror reached the retained control floor")
-    with writer(journal):
-        current = read_bundle(journal)
-        current_view, current_heads = control.replay(current)
-        if len(current_heads) > len(best_heads):
-            consistent(current_heads, best_heads)
-            return current_view, accepted
-        consistent(best_heads, current_heads)
-        if len(best_heads) > len(current_heads):
-            write_bundle(journal, data)
-    return best, accepted
+    return _adopt(control, journal, data, best, best_heads), accepted
 
 
 def validator_routes(control, view, topology, now):
@@ -203,18 +248,32 @@ def status(view, now):
 
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--config", required=True, type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--config", type=Path)
+    source.add_argument("--bootstrap", type=Path, help="portable public recovery file")
     parser.add_argument("--pin", required=True)
     parser.add_argument("--journal", required=True, type=Path)
     parser.add_argument("--floor", required=True)
     commands = parser.add_subparsers(dest="action", required=True)
-    commands.add_parser("status")
+    report = commands.add_parser("status")
+    report.add_argument("--format", choices=("json", "html"), default="json")
+    report.add_argument("--lang", choices=("en", "fr"), default="en")
     commands.add_parser("schedule")
+    propose = commands.add_parser("propose-workers", help="prepare an unsigned replacement policy")
+    propose.add_argument("--workers", required=True, type=Path)
+    proof = commands.add_parser("worker-proof", help="prove possession or verify and sign an assigned result")
+    proof.add_argument("--role", required=True)
+    proof.add_argument("--wallet", required=True, type=Path)
+    proof.add_argument("--statement", required=True, type=Path)
+    proof.add_argument("--archive", type=Path)
     verify = commands.add_parser("verify")
     verify.add_argument("--archive", required=True, type=Path)
     mirror = commands.add_parser("recover")
     mirror.add_argument("--origin", action="append", required=True)
     mirror.add_argument("--poll-seconds", type=int, help="retry mirror discovery at this interval")
+    export = commands.add_parser("export-recovery", help="retain the authenticated public journal and configuration")
+    export.add_argument("--output", required=True, type=Path)
+    commands.add_parser("restore-recovery", help="restore using the independently pinned --bootstrap file")
     apply = commands.add_parser("commit")
     apply.add_argument("--entry", required=True, type=Path)
     for action in ("init-votes", "vote"):
@@ -228,8 +287,21 @@ def main(argv=None):
             vote.add_argument("--worker-proof", type=Path)
             vote.add_argument("--archive", type=Path)
     args = parser.parse_args(argv)
+    if args.action == "restore-recovery" and args.bootstrap is None:
+        parser.error("restore-recovery requires --bootstrap")
     try:
-        control = Control(read_json(args.config), args.pin)
+        if args.action == "restore-recovery":
+            view = restore_recovery(args.bootstrap, args.pin, args.journal, args.floor, int(time()))
+            print(canonical(status(view, int(time()))).decode("ascii"))
+            return
+        if args.bootstrap is not None:
+            control, _, _, _ = load_recovery(args.bootstrap, args.pin, int(time()))
+        else:
+            control = Control(read_json(args.config), args.pin)
+        if args.action == "export-recovery":
+            view = export_recovery(control, args.journal, args.floor, args.output, int(time()))
+            print(canonical(status(view, int(time()))).decode("ascii"))
+            return
         if args.action == "recover":
             if args.poll_seconds is not None:
                 _integer(args.poll_seconds, 1, 60, "recovery poll interval")
@@ -255,6 +327,14 @@ def main(argv=None):
         _, view, _ = retained(control, args.journal, args.floor)
         if args.action == "schedule":
             result = control.schedule(view, int(time()))
+        elif args.action == "propose-workers":
+            now = int(time())
+            result = control.proposal(view, "replace-workers", {"workers": read_json(args.workers)}, now)
+            control.preview(view, result, now)
+        elif args.action == "worker-proof":
+            keys = load_wallet(args.wallet, control.crypto)
+            result = control.prove_worker(view, read_json(args.statement), args.role, keys, int(time()),
+                                          archive=args.archive)
         elif args.action == "verify":
             result = control.verify_archive(view, args.archive)
         elif args.action in ("init-votes", "vote"):
@@ -267,7 +347,11 @@ def main(argv=None):
                 result = control.reserve_vote(db, view, read_json(args.statement), proof, args.purpose,
                                               args.role, keys, archive=args.archive)
         else:
-            result = status(view, int(time()))
+            now = int(time())
+            result = status(view, now)
+            if args.format == "html":
+                print(render(result, control.task.config["checkpoint"], args.floor, now, args.lang))
+                return
         print(canonical(result).decode("ascii"))
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error) as error:
         parser.exit(2, f"operational control refused: {error}\n")

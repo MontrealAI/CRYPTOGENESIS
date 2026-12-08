@@ -46,11 +46,13 @@ class LabTransport:
         return self.role(identity).server(reservation, handler)
 
 
-def lab_transport(root, endpoints, *, renew=()):
+def lab_transport(root, endpoints, *, renew=(), enrolled_csrs=None):
     """Issue fixture leaves. Return only each role's own key to its peer process."""
     root = Path(root).resolve()
+    enrolled_csrs = enrolled_csrs or {}
     if (not endpoints or {OBSERVER, UNLISTED}.intersection(endpoints)
-            or len(set(renew)) != len(renew) or set(renew) - endpoints.keys()):
+            or len(set(renew)) != len(renew) or set(renew) - endpoints.keys()
+            or enrolled_csrs.keys() - endpoints.keys() or enrolled_csrs.keys() & set(renew)):
         raise ValueError("invalid TLS fixture identities")
     for name in endpoints:
         _identifier(name, "fixture transport role")
@@ -74,9 +76,14 @@ def lab_transport(root, endpoints, *, renew=()):
             "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
             f"extendedKeyUsage=serverAuth,clientAuth\nsubjectAltName=DNS:{hostname}\n", encoding="ascii"
         )
-        _openssl("req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-noenc",
-                 "-subj", f"/CN={hostname}", "-keyout", str(key), "-out", str(request))
-        key.chmod(0o600)
+        supplied = enrolled_csrs.get(name)
+        if supplied is None:
+            _openssl("req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-noenc",
+                     "-subj", f"/CN={hostname}", "-keyout", str(key), "-out", str(request))
+            key.chmod(0o600)
+        else:
+            request = supplied
+            key = supplied.parent / "peer-key.pem"
         _openssl("x509", "-req", "-in", str(request), "-CA", str(ca), "-CAkey", str(ca_key),
                  "-set_serial", str(serial), "-days", "2", "-extfile", str(extensions), "-out", str(pem))
         credentials = Credentials(ca, pem, key)
@@ -86,7 +93,8 @@ def lab_transport(root, endpoints, *, renew=()):
             keys[name] = credentials
             pins[name] = certificate_pin(pem)
             hosts[name] = hostname
-        request.unlink()
+        if supplied is None:
+            request.unlink()
         extensions.unlink()
     ca_key.unlink()
     remotes = {}
