@@ -546,6 +546,46 @@ class FounderAuthorityTests(unittest.TestCase):
         self.assertEqual(status["generation"], 1)
         self.assertIsNone(status[founder_continuity.FIELD]["stewardship"])
 
+    def test_chartered_restoration_uses_current_witness_after_original_credential_expires(self):
+        self.charter()
+        original = self.new_designation("steward", "steward-witness", "stewardship",
+                                        ["temporary-incapacity"], through=3)
+        standby = self.new_designation("alternate-successor", "alternate-witness", "stewardship",
+                                       ["temporary-incapacity"], priority=1)
+        self.certify(self.activate_designation(original, "steward-witness", "steward", event="temporary-incapacity"))
+        self.assertEqual(self.chain.height, 3)
+        before = deepcopy(self.chain.state)
+
+        def restore(designation, witness, *, case=original, holder_proof=self.founder):
+            return self.control({
+                "decision": founder_continuity.RESTORE, "parent": self.chain.tip,
+                "designation": designation, "evidence": self.evidence, "case": case,
+            }, signed_by=witness, proof_by=holder_proof, committee=True)
+
+        self.assert_refused(restore(original, "steward-witness"), "outside their certified window")
+        self.assert_refused(restore(standby, "steward-witness"), "invalid cryptographic signature")
+        self.assert_refused(restore(standby, "alternate-witness", case=standby), "active stewardship")
+        self.assert_refused(restore(standby, "alternate-witness", holder_proof="alternate-successor"),
+                            "invalid cryptographic signature")
+        under_quorum = restore(standby, "alternate-witness")
+        del under_quorum["approvals"][self.governors[0]]
+        self.assert_refused(under_quorum, "3 distinct governor approvals")
+
+        self.certify(restore(standby, "alternate-witness"))
+        authority = self.chain.state[founder_authority.FIELD]
+        before_authority = before[founder_authority.FIELD]
+        for field in ("identity", "generation", "policy"):
+            self.assertEqual(authority[field], before_authority[field])
+        self.assertEqual(self.chain.state["accounts"], before["accounts"])
+        self.assertEqual(self.chain.state["governors"], before["governors"])
+        self.assertIsNone(authority[founder_continuity.FIELD]["stewardship"])
+        self.assertNotIn(original, authority[founder_continuity.FIELD]["designations"])
+
+        reader = StandardNativeLedger(self.chain.genesis, StandardCrypto())
+        for block in self.blocks:
+            reader.commit(block)
+        self.assertEqual(reader.state_commitment(), self.chain.state_commitment())
+
     def test_chartered_same_holder_rekey_preserves_other_designations(self):
         self.charter()
         succession = self.new_designation(self.successor, "contingency-witness", "succession", ["retirement"])
