@@ -2,7 +2,6 @@
 
 from collections import OrderedDict
 from hashlib import sha384
-from multiprocessing import get_context, set_forkserver_preload
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
@@ -173,13 +172,6 @@ class ComponentNetwork(LiveNetwork):
     """Run separate signers with a filesystem transport confined to a TEST host."""
 
     peer_type = ComponentNode
-
-    def __init__(self, root, ledger, wallets, **options):
-        super().__init__(root, ledger, wallets, **options)
-        # The forkserver preloads code only. Each role opens its own signer and provider.
-        set_forkserver_preload(["qualification.component_consensus"])
-        self.context = get_context("forkserver")
-        self.stopped = self.context.Value("b", 0, lock=False)
 
     def fetch(self, identity, path):
         if not path.startswith("/certified/"):

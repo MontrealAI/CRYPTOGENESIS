@@ -48,6 +48,7 @@ AUTHENTICATED_STORAGE_PRODUCER_PROFILE = "334f78ee7cd9bf74e2298e8b95e030f78fb303
 # Successor fa59052194132d47290bc587a0adcbc917cdd053, tree 62742f0a92e91cc908da748f7f780e02de157e11.
 REPLAY_FILE_PROFILES = {
     "f4b5ee1953cca1e5d56c8d383631f2a0738445084e50797bb7879bd8dd9418ac",  # Expanded TEST roster reader
+    "cf6b927de66ffdc5fff6914e869e1c2c73c8e3680468294c04704b0e1b381d71",  # Component TEST roster reader
     HISTORICAL_FILES,
     "ff7b99de4eca9a84a473f16d981aef43b21ce18a2c1a3230c48b17d0ec6cb7ec",
     RESOURCE_PRODUCER_PROFILE,
@@ -174,8 +175,10 @@ DESKTOP_WALLET_EXTRA_FILES = (
 WIDE_WALLET_PROFILE = "4401b4bc580941a7adcff5f5028200e64878804194dc2444d80d5c09ac07ce07"
 WIDE_WALLET_CLOSURE = "d2a2b44cb9194e1fafd8690b91254417f6406ebc3709e4e4fc82b4c6c11ead8c"
 EXPANDED_TEST_WALLET_PROFILE = "47f59cf0cb9e8674b83fb58116e56c9cf5ffa3a5c42c783fa16ce64f94d6b8dd"
+COMPONENT_TEST_WALLET_PROFILE = "a77728c4e2e7879e365b06ae6f6479c5cf361390f69e0024a9604575a85386b1"
 WIDE_WALLET_REPLAY_PROFILES = {
     EXPANDED_TEST_WALLET_PROFILE: set(),
+    COMPONENT_TEST_WALLET_PROFILE: set(),
     WIDE_WALLET_PROFILE: {
         WIDE_WALLET_CLOSURE,
         "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05",  # Independent mirror route
@@ -205,6 +208,7 @@ EXPANDED_TEST_REPLAY_EXTRA_FILES = (
 )
 BROWSER_WALLET_REPLAY_CLOSURES = {
     EXPANDED_TEST_WALLET_PROFILE: "84613b6e5042db6f66769fed15f579570f226c531fdc2fa1ef9907b106f92756",
+    COMPONENT_TEST_WALLET_PROFILE: "a8a4e5a48e26125dc24d8f231a0e9488211518929d571a732926965112907a05",
     "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78":
         "9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90",
     "17f98e107805bcbc4ecd6a4264dfd3f98b6b882aee3e0e8773e273d05fa2a377":
@@ -390,7 +394,7 @@ def verify_source_files(source, recorded, installed_root):
                 submission_source = installed_root / BROWSER_SUBMISSION_SOURCE
                 check(submission_source.is_file(), "installed browser submission source is missing")
                 installed[BROWSER_SUBMISSION_SOURCE] = sha256(submission_source.read_bytes()).hexdigest()
-                if wallet_profile == EXPANDED_TEST_WALLET_PROFILE:
+                if wallet_profile in (EXPANDED_TEST_WALLET_PROFILE, COMPONENT_TEST_WALLET_PROFILE):
                     for name in EXPANDED_TEST_REPLAY_EXTRA_FILES:
                         path = installed_root / name
                         check(path.is_file(), "installed expanded TEST replay dependency is missing")
