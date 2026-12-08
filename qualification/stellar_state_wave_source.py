@@ -50,6 +50,12 @@ WIDE_READER_FILES = (
        "cryptogenesis/crypto.py", "cryptogenesis/economic_amount.py", "sovereign_compute/wide_economy.py",
        "sovereign_compute/proof_bundle.py")
 )
+FEDERATION_READER_FILES = WIDE_READER_FILES + (
+    "cryptogenesis/governance.py", "qualification/round_transcript.py", "qualification/sustained_peer.py",
+    "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py", "cryptogenesis/wallet.py",
+    "qualification/live_peer.py", "qualification/native_history.py", "qualification/versioned_seals.py",
+    "cryptogenesis/native_federation.py",
+)
 EXTENDED_READER_PROFILES = {
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
@@ -133,6 +139,14 @@ EXTENDED_READER_PROFILES = {
                              "qualification/sustained_peer.py", "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py",
                              "cryptogenesis/wallet.py", "qualification/live_peer.py", "qualification/native_history.py",
                              "qualification/versioned_seals.py"),
+    ),
+    "e640c8401dcb5475990f7a0df20a6496a91ff17343732ad7b924080ccaf69f30": (
+        {"ea4390d635335e835969957e83e6d46a7abd9b0ea3d55ae58abea082de6e425e"},
+        FEDERATION_READER_FILES,
+    ),
+    "af6828192d0235dc1f85fa22beffc6d08a9c2d3376c20e3ae8eb4b6af1550cd1": (
+        {"6f38d9bf6ca50c42e4326edec0285d23f0a23c6b0267b12ff53f78fabc1d6a60"},
+        FEDERATION_READER_FILES,
     ),
 }
 

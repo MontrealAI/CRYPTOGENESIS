@@ -46,7 +46,7 @@ def loopback_bytes():
     return None
 
 
-def run(output, count, memory_library, *, remote=False, node_volume=None):
+def run(output, count, memory_library, *, remote=False, node_volume=None, initial_online=None):
     source, tree = source_identity()
     memory_library = Path(memory_library).resolve(strict=True)
     crypto, _, keys, genesis = jobs.material(ComponentCrypto(memory_library))
@@ -69,13 +69,17 @@ def run(output, count, memory_library, *, remote=False, node_volume=None):
     rows = []
     supply = state(initial)["accounts"]
     quorum = 2 * count // 3 + 1
+    online_count = count if initial_online is None else initial_online
+    require(quorum + 1 <= online_count <= count, "start at least the native quorum and one spare")
+    starting = seats if online_count == count else (*seats[:online_count - 1], entrant)
+    peak = len(starting)
 
     network = RemoteComponentNetwork if remote else ComponentNetwork
     with TemporaryDirectory(prefix="component-peers-", dir=node_volume or output.parent) as tmp, network(
             Path(tmp), initial, {name: keys[name] for name in seats}, memory_library=memory_library,
             governed=True) as net:
-        net.start(seats)
-        require(len({p.pid for p in net.members.values()}) == count, "expected separate native processes")
+        net.start(starting)
+        require(len({p.pid for p in net.members.values()}) == online_count, "expected separate native processes")
 
         def govern(kind, payload, *, possession=None):
             chain = net.ledger
@@ -138,16 +142,19 @@ def run(output, count, memory_library, *, remote=False, node_volume=None):
             return seal
 
         certify(govern("add_validator", {"incoming": entrant, "policy": policy(entrant)}, possession=entrant),
-                "admit", seats)
+                "admit", starting)
         require(net.status(entrant, 1)["active"] and net.ledger.validator_count == count, "new signer is inactive")
-        certify(job("job_commission"), "fund", seats)
+        certify(job("job_commission"), "fund", starting)
 
         height = net.ledger.height + 1
         first, second = (leader(seats, number, height) for number in (0, 1))
-        absent = [first, *[name for name in reversed(seats) if name not in (first, second, seats[0], entrant)][:count - quorum - 1]]
+        dormant = [name for name in seats if name not in starting]
+        absent = [first, *dormant, *[name for name in reversed(starting)
+                   if name not in (first, second, seats[0], entrant)][:online_count - quorum - 1]]
         require(len(absent) == count - quorum and seats[0] not in absent, "invalid leader-loss schedule")
         for name in absent:
-            net.stop(name)
+            if name in net.members:
+                net.stop(name)
         active = tuple(name for name in seats if name not in absent)
         seal = certify(job("job_submit"), "deliver", active)
         require(seal["precommits"]["round"] >= 1, "no replacement round was observed")
@@ -171,6 +178,7 @@ def run(output, count, memory_library, *, remote=False, node_volume=None):
         # limit. Keep a spare in service so retirement leaves a full quorum.
         for name in absent:
             net.start((name,))
+            peak = max(peak, len(net.members))
             require(net.status(name, 4)["tip"] == net.ledger.tip, "restarted peer missed certified prefix")
             if name != absent[0]:
                 net.stop(name)
@@ -204,6 +212,7 @@ def run(output, count, memory_library, *, remote=False, node_volume=None):
     require(source_identity() == (source, tree), "component qualification source changed")
     wallet.write_json(output / "checkpoint.json", terminal)
     report = {"source": source, "tree": tree, "peer_processes": count, "physical_hosts": 1,
+              "initial_online_peers": online_count, "peak_concurrent_peers": peak,
               "administrative_domains": 1, "transport": "bounded proof components over pinned TLS" if remote else
                            "bounded proof components over local filesystem",
               "checkpoint": terminal, "blocks": rows, "quorum_halt_ms": halt_ms,
@@ -255,13 +264,14 @@ def main():
     capture.add_argument("--libcrypto", type=Path, required=True)
     capture.add_argument("--transport", choices=("filesystem", "tls"), default="filesystem")
     capture.add_argument("--node-volume", type=Path)
+    capture.add_argument("--initial-online", type=int, help="start the remainder individually during certified recovery")
     read = commands.add_parser("replay")
     read.add_argument("output", type=Path)
     read.add_argument("--trusted-checkpoint", required=True, type=Path)
     read.add_argument("--restore", required=True, type=Path)
     args = parser.parse_args()
     answer = (run(args.output, args.seats, args.libcrypto, remote=args.transport == "tls",
-                  node_volume=args.node_volume) if args.action == "run"
+                  node_volume=args.node_volume, initial_online=args.initial_online) if args.action == "run"
               else replay(args.output, wallet.read_json(args.trusted_checkpoint), args.restore))
     print(canonical(answer).decode("ascii"))
 

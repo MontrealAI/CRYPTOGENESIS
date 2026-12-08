@@ -16,7 +16,8 @@ from verify_worldwide_docs import verify as verify_worldwide
 FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
          "docs.html", "docs-fr.html", "docs.css", "docs-search.js", "interface-en.webp", "interface-fr.webp",
          "worldwide.html", "worldwide-fr.html", "worldwide.css", "worldwide-operator-kit.zip",
-         "worldwide-operator-field-guide.pdf", "sovereign-civilization.webp", "verify-release.html"}
+         "worldwide-operator-field-guide.pdf", "sovereign-civilization.webp", "verify-release.html",
+         "validators.html", "validators-fr.html"}
 REPOSITORY = "https://github.com/MontrealAI/CRYPTOGENESIS"
 DOWNLOADS = REPOSITORY + "/releases"
 FOUNDATION = "sovereign-foundation-v0.1.0-alpha.1"
@@ -190,6 +191,15 @@ def verify(base):
         worldwide = "worldwide.html" if lang == "en" else "worldwide-fr.html"
         operator = Page()
         operator.feed((base / worldwide).read_text(encoding="utf-8"))
+        validators = "validators.html" if lang == "en" else "validators-fr.html"
+        other_validators = "validators-fr.html" if lang == "en" else "validators.html"
+        validator_page = Page()
+        validator_page.feed((base / validators).read_text(encoding="utf-8"))
+        operator_guide = f"{docs}/{ubuntu}"
+        require(validators in page.links and validator_page.language == lang and
+                {other_validators, worldwide, verifier, operator_guide, FEATURED_CONSUMERS,
+                 f"{DOWNLOADS}/tag/{FEATURED_RELEASE}"} <= validator_page.links,
+                f"Missing localized validator participation or evidence links for {lang}")
         require(operator_links <= page.links and operator_links | {FEATURED_CONSUMERS} <= operator.links,
                 f"Missing current operator kit, Ubuntu guide, or installation evidence for {lang}")
         require(page.proofs == expected_proofs, f"Displayed evidence differs from snapshot in {filename}")

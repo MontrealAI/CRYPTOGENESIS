@@ -7,19 +7,52 @@ from pathlib import Path
 from socket import socket
 from tempfile import TemporaryDirectory
 from threading import Thread
+from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
-from cryptogenesis.codec import canonical
+from cryptogenesis.codec import MAX_BYTES, canonical
 from cryptogenesis.ledger import LedgerError
 from cryptogenesis.peer_tls import read_topology
 from cryptogenesis.research_storage import sha256
 from qualification import proof_components as proofs
 from qualification.component_topology import read_component_topology
-from qualification.component_transport import ComponentHandler, ComponentPull, PageCache
+from qualification.component_transport import (POLL_HEADER, ComponentHandler, ComponentPull, PageCache,
+                                               decode_poll, encode_poll)
 from qualification.peer_tls_fixture import OBSERVER, UNLISTED, lab_transport
+from qualification.remote_component_consensus import DISCOVERY_PER_POLL, RemoteComponentNetwork, discovery_window
 
 
 class ComponentTransportTests(TestCase):
+    def test_poll_frame_must_cover_exactly_three_bounded_parts(self):
+        expected = {"/proof-seal/9": b"seal", "/proof-progress": b"progress"}
+        raw = encode_poll((b"seal", b"", b"progress"))
+        self.assertEqual(decode_poll(raw, 9), expected)
+        for altered in (raw[:3], raw[:-1], raw + b"!", POLL_HEADER.pack(MAX_BYTES + 1, 0, 0)):
+            with self.subTest(altered=altered), self.assertRaises(LedgerError):
+                decode_poll(altered, 9)
+
+    def test_peer_that_never_handshakes_expires_as_unavailable(self):
+        with TemporaryDirectory() as folder, socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(1)
+            root = Path(folder)
+            fixture = lab_transport(root / "tls", {"silent": listener.getsockname()[1]})
+            client = ComponentPull(fixture.client(OBSERVER), PageCache(root / "pages"))
+            with patch("qualification.component_transport.CONNECTION_BUDGET", 0.05):
+                self.assertIsNone(client.packet(fixture.endpoints["silent"], {"height": 1}, "seal"))
+
+    def test_discovery_window_covers_a_49_role_roster(self):
+        endpoints, cursor, visited = tuple(range(49)), 19, set()
+        for _ in range(7):
+            peers, cursor = discovery_window(endpoints, cursor)
+            self.assertEqual(len(peers), DISCOVERY_PER_POLL)
+            self.assertEqual(len(set(peers)), len(peers))
+            visited.update(peers)
+        self.assertEqual(visited, set(endpoints))
+        self.assertEqual(discovery_window((), cursor), ((), cursor))
+        self.assertEqual(set(discovery_window(endpoints[:3], cursor)[0]), {0, 1, 2})
+
     def test_restart_fallback_and_authentication(self):
         scope = {"chain_id": "exact-test", "height": 9, "parent": "p", "epoch": 0, "roster": "r"}
         values = {"votes": [
@@ -29,6 +62,7 @@ class ComponentTransportTests(TestCase):
         ]}
         packet = proofs.prepare(values, "seal", scope)
         first, missing = packet.pages
+        primary_page_ready = False
         with TemporaryDirectory() as folder, ExitStack() as resources:
             root = Path(folder)
             listeners = {}
@@ -43,18 +77,21 @@ class ComponentTransportTests(TestCase):
                 server = fixture.server(name, listener, ComponentHandler)
                 resources.callback(server.server_close)
 
-                def read(_path, page, seal):
+                def read(path, page, seal):
+                    if path == "/transfer-intake":
+                        return b"[]"
                     if seal is not None and int(seal[1]) == scope["height"]:
                         return canonical(packet.manifest)
                     if page is not None:
                         identity = page[1]
                         raw = packet.pages.get(identity)
-                        if identity == missing and name == "primary":
+                        if identity == missing and name == "primary" and not primary_page_ready:
                             return b"\0" * len(raw)
                         return raw
                     return None
 
                 server.component_read = read
+                server.component_poll = True
                 worker = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": .05})
                 worker.start()
                 resources.callback(worker.join, 3)
@@ -82,9 +119,38 @@ class ComponentTransportTests(TestCase):
             unlisted = ComponentPull(fixture.client(UNLISTED), PageCache(root / "unlisted"))
             self.assertIsNone(unlisted.packet(endpoint, scope, "seal"))
             self.assertIsNone(resumed.packet(replace(replica, pin="0" * 64), scope, "seal"))
+            view_reader = ComponentPull(legitimate, PageCache(cache))
+            path = "/proof-seal/9"
+            view = view_reader.poll_view(endpoint, scope["height"])
+            self.assertEqual(view, {path: canonical(packet.manifest), "/transfer-intake": b"[]"})
+            reading = view_reader.view_reading(endpoint, path, view)
+            self.assertEqual(view_reader.packet(endpoint, scope, "seal", reading=reading), values)
+            self.assertEqual(view_reader.metrics["requests"], 1)
+            self.assertEqual(view_reader.queue(endpoint, view_reader.view_reading(endpoint, "/transfer-intake", view)), [])
+            self.assertEqual(view_reader.poll_view(endpoint, scope["height"]), {path: canonical(packet.manifest)})
+            self.assertEqual(unlisted.poll_view(endpoint, scope["height"]), {})
+            self.assertEqual(view_reader.poll_view(replace(endpoint, pin="0" * 64), scope["height"]), {})
+            primary.component_poll = False
+            self.assertEqual(view_reader.poll_view(endpoint, scope["height"]), {})
+
+            observer_packet = proofs.prepare({"seal": values}, "seal", scope)
+            self.assertEqual(observer_packet.pages, packet.pages)
+            packet = observer_packet
+            network = SimpleNamespace(transport=fixture, ledger=None, observer_incomplete_proofs=0,
+                                      observer=ComponentPull(legitimate, PageCache(root / "observer")))
+            with patch.object(proofs, "anchor", return_value=scope):
+                self.assertIsNone(RemoteComponentNetwork.fetch(network, "primary", "/certified/9"))
+                self.assertEqual(network.observer_incomplete_proofs, 1)
+                primary_page_ready = True
+                self.assertEqual(RemoteComponentNetwork.fetch(network, "primary", "/certified/9"), values)
+                self.assertEqual(network.observer.metrics["cache_hits"], 1)
+            with patch.object(proofs, "anchor", return_value={**scope, "chain_id": "other"}):
+                with self.assertRaisesRegex(LedgerError, "different profile"):
+                    RemoteComponentNetwork.fetch(network, "primary", "/certified/9")
 
             primary.shutdown()
             primary.server_close()
+            packet = proofs.prepare(values, "seal", scope)
             repeated = ComponentPull(legitimate, PageCache(cache))
             self.assertEqual(repeated.packet(replica, scope, "seal"), values)
             self.assertEqual(repeated.metrics["requests"], 1)
