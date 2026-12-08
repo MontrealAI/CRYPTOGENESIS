@@ -142,8 +142,11 @@ class JourneyNetwork:
         history_input = root / "history.jsonl"
         archive.write_archive(history_input, genesis, [self.peers.seals[0]["native_block"]])
         now = int(time())
+        # The installed journey can exceed 15 minutes on a hosted runner.
+        # Keep its signed TEST checkpoint within the fixture's pinned policy.
+        valid_until = now + self.witness_policy["maximum_age_seconds"]
         checkpoint = history.create_statement(history_input, self.witness_policy, self.witness_pin,
-            expected_tip=self.ledger.tip, issued_at=now, valid_until=now + 900, backend=self.crypto)
+            expected_tip=self.ledger.tip, issued_at=now, valid_until=valid_until, backend=self.crypto)
         bundle = history.assemble([history._sign(name, keys, checkpoint, self.witness_policy, self.crypto)
             for name, keys in list(witness_keys.items())[:self.witness_policy["witness_threshold"]]])
         if not in_process:
