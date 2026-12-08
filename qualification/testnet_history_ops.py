@@ -19,7 +19,10 @@ from qualification.native_history import NativeHistory, restore, seal_reader
 
 
 def load_pin(path):
-    pin = read_json(path)
+    return checkpoint_pin(read_json(path))
+
+
+def checkpoint_pin(pin):
     if "tip" not in pin and "block_id" in pin:
         pin = {**pin, "tip": pin["block_id"]}
     if "block_id" in pin and pin["block_id"] != pin["tip"]:
