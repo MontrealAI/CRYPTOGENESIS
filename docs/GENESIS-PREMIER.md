@@ -7,6 +7,10 @@ Founding vision · Premier Edition · 8 December 2026
 
 [Illustrated public edition](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html) · [Français](GENESIS-PREMIER-FR.md) · [Latest published TEST release: RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)
 
+[**Download the Public Vision Kit** (ZIP, 4.6 MB)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) · [Bilingual manifesto (PDF)](https://montrealai.github.io/CRYPTOGENESIS/genesis/02_Manifesto.pdf) · [Strategic map (PDF)](https://montrealai.github.io/CRYPTOGENESIS/genesis/Strategic_Vision.pdf)
+
+The kit also includes the editable Word manifesto, the original English text and the full-resolution *Genesis Dawn* illustration.
+
 Our mission: build a sovereign economy whose productive capabilities continuously expand with its intelligence.
 
 - **Bitcoin** — Mine computational proof.

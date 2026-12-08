@@ -30,7 +30,10 @@ VALIDATION = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'escrow.mjs')
 VALIDATION_SOURCE = 'qualification/validation_intelligence/studio/'
 DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
 DISCOVERY_SOURCE = 'qualification/discovery_transcendence/studio/'
-GENESIS = ('index.html', 'fr.html', 'theme.css', 'manifesto-en.txt', 'release.json')
+GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt', 'release.json',
+           'genesis-dawn-720.webp', 'genesis-dawn-1024.webp', 'genesis-dawn.webp',
+           '02_Manifesto.pdf', '02_Manifesto.docx', 'Strategic_Vision.pdf',
+           'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
 SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS}
 PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
@@ -140,6 +143,72 @@ def criteria(raw, lang):
             + f'<p><a href="criteria-{lang}.md" download>{label}</a>{en}</p></section>')
 
 
+def founding_navigation(page, home, lang, release):
+    """Group existing navigation destinations inside a native disclosure on the public home."""
+    other, other_lang = ('fr.html', 'fr') if lang == 'en' else ('index.html', 'en')
+    software = 'Download TEST software' if lang == 'en' else 'Télécharger le logiciel TEST'
+    lang_label = 'Français' if lang == 'en' else 'English'
+    match = re.search(r'(<nav aria-label="[^"]+">)(.*?)</nav>', page, re.S)
+    check(match is not None, 'expected root navigation')
+    original = match.group(2)
+    other_link = f'<a href="{other}" hreflang="{other_lang}" lang="{other_lang}">{lang_label}</a>'
+    genesis_link = f'<a href="genesis/{home}">GENESIS · Premier</a>'
+    check(other_link in original and genesis_link in original, 'expected both publication and language routes')
+    secondary = original.replace(other_link, '').replace(genesis_link, '').strip()
+    nav = (f'{match.group(1)}<a class="home-genesis" href="genesis/{home}">Genesis</a>'
+           f'<a href="{release}" aria-label="{software}">TEST</a>'
+           f'<a href="{other}" hreflang="{other_lang}" lang="{other_lang}" aria-label="{lang_label}">{other_lang.upper()}</a>'
+           f'<details class="home-menu"><summary>Menu</summary><div>{secondary}</div></details></nav>')
+    return page[:match.start()] + nav + page[match.end():]
+
+
+def founding_edition_hero(page, home, lang, old_release):
+    """Apply the current publication to the live hero while retaining the archived release page."""
+    try_test = 'Try the valueless testnet' if lang == 'en' else 'Essayer le réseau d’essai sans valeur'
+    explore = 'Explore the vision' if lang == 'en' else 'Découvrir la vision'
+    read = 'Read the founding vision' if lang == 'en' else 'Lire la vision fondatrice'
+    download = 'Download the vision kit (ZIP)' if lang == 'en' else 'Télécharger la trousse (ZIP)'
+    old_actions = (f'<a class="button primary" href="{old_release}">{try_test}</a>'
+                   f'<a class="button secondary" href="#frontier-title">{explore}</a>')
+    new_actions = (f'<a class="button primary" href="genesis/{home}">{read}</a>'
+                   f'<a class="button secondary" href="genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip" download>{download}</a>')
+    check(page.count(old_actions) == 1, 'expected the opening vision actions')
+    page = page.replace(old_actions, new_actions, 1)
+    archived_title = ('SOVEREIGN Ω Blockchain — A Civilization of Possibility' if lang == 'en'
+                      else 'Blockchain SOVEREIGN Ω — Une civilisation de possibilités')
+    edition_title = ('SOVEREIGN Ω — The Birth of a Sovereign Economy' if lang == 'en'
+                     else 'SOVEREIGN Ω — La naissance d’une économie souveraine')
+    page = page.replace(archived_title, edition_title)
+    art = 'genesis/genesis-dawn.webp'
+    alt = ('A golden sunrise lights a terraced city of observatories, gardens and bridges under a violet sky.'
+           if lang == 'en' else
+           'Sous un ciel violet, le soleil levant éclaire une cité en terrasses, ses observatoires, ses jardins et ses ponts.')
+    image = (f'<img src="{art}" width="1550" height="872" alt="{alt}" '
+             'srcset="genesis/genesis-dawn-720.webp 720w, genesis/genesis-dawn-1024.webp 1024w, '
+             f'{art} 1550w" sizes="(min-width: 76rem) 42rem, 90vw" fetchpriority="high">')
+    # Keep the title, artwork and reading paths together before the supporting copy on small screens.
+    hero = re.compile(r'<div class="vision-hero-grid"><div class="vision-copy">'
+                      r'(?P<heading>.*?<p class="vision-subtitle">.*?</p>)'
+                      r'(?P<tagline><p class="vision-tagline">.*?</p>)'
+                      r'(?P<support>.*?)<div class="actions">(?P<actions>.*?)</div></div>'
+                      r'<figure class="vision-art"><img src="sovereign-civilization\.webp"[^>]+></figure></div>', re.S)
+    match = hero.search(page)
+    check(match is not None, 'expected the archived hero composition')
+    replacement = (f'<div class="home-feature"><div class="home-heading">{match["heading"]}</div>'
+                   f'<figure class="vision-art">{image}</figure><div class="home-reading">'
+                   f'{match["tagline"]}<div class="actions">{match["actions"]}</div></div>'
+                   f'<div class="home-support">{match["support"]}</div></div>')
+    page = page[:match.start()] + replacement + page[match.end():]
+    page = page.replace('<link rel="stylesheet" href="style.css">',
+                        '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="genesis/home.css">', 1)
+    page = page.replace('https://montrealai.github.io/CRYPTOGENESIS/sovereign-civilization.webp',
+                        f'https://montrealai.github.io/CRYPTOGENESIS/{art}')
+    page = page.replace('property="og:image:width" content="1672"', 'property="og:image:width" content="1550"')
+    page = page.replace('<meta property="og:image:height" content="941">',
+                        f'<meta property="og:image:height" content="872">\n<meta property="og:image:alt" content="{alt}">')
+    return page
+
+
 def expected(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
@@ -166,20 +235,26 @@ def expected(root=ROOT):
             title = 'Latest published TEST release · RC.14' if lang == 'en' else 'Dernière version TEST publiée · RC.14'
             intro = ('Published 8 December 2026 · 38 listed assets · immutable · valueless TEST.' if lang == 'en' else
                      'Publiée le 8 décembre 2026 · 38 éléments répertoriés · immuable · sans valeur financière.')
-            read = 'Discover the GENESIS Library' if lang == 'en' else 'Découvrir la bibliothèque GENESIS'
             get = 'Download RC.14' if lang == 'en' else 'Télécharger la RC.14'
             archived = 'Archived RC.13 verification journey' if lang == 'en' else 'Parcours de vérification historique RC.13'
             page = page.replace('Verified release · December 7, 2026' if lang == 'en' else 'Version vérifiée · 7 décembre 2026', archived)
             page = page.replace('A Civilization of Possibility</p>' if lang == 'en' else 'Une civilisation de possibilités</p>',
                                 'The Birth of a Sovereign Economy</p>' if lang == 'en' else 'La naissance d’une économie souveraine</p>', 1)
+            old_release = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13'
+            page = founding_edition_hero(page, lab["home"], lang, old_release)
+            page = founding_navigation(page, lab["home"], lang, current)
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
-            card = (f'<section class="vision-section"><p class="eyebrow">GENESIS · PREMIER EDITION</p><h2>{title}</h2><p>{intro}</p>'
-                    f'<div class="actions"><a class="button primary" href="{current}">{get}</a> <a class="button secondary" href="genesis/{lab["home"]}">{read}</a></div></section>')
+            card = (f'<section class="vision-section home-release"><h2>{title}</h2><p>{intro}</p>'
+                    f'<div class="actions"><a class="button primary" href="{current}">{get}</a></div></section>')
             page = page.replace(marker, card + marker, 1)
-            # The initial call to action leads to the latest publication; the detailed RC.13 journey stays pinned.
-            old_release = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13'
-            page = page.replace(f'href="{old_release}"', f'href="{current}"', 1)
+            # The closing download promotes the current release. RC.13 installation guides remain pinned.
+            previous = 'Download RC.13' if lang == 'en' else 'Télécharger la RC.13'
+            old_download = f'<a class="button primary" href="{old_release}">{previous}</a>'
+            check(page.count(old_download) == 1, 'expected the closing release download')
+            page = page.replace(old_download, f'<a class="button primary" href="{current}">{get}</a>', 1)
+            page = page.replace('Install the verified release' if lang == 'en' else 'Installer la version vérifiée',
+                                'Install the archived RC.13 release' if lang == 'en' else 'Installer la version archivée RC.13', 1)
         elif name in ('docs.html', 'docs-fr.html'):
             label = 'Latest published TEST release: RC.14' if lang == 'en' else 'Dernière version TEST publiée : RC.14'
             archive = 'RC.13 archived installation journey' if lang == 'en' else 'Parcours d’installation historique RC.13'

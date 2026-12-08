@@ -4,13 +4,17 @@
 
 **A Sovereign Economy for All Forms of Intelligence.**
 
-[**Explore the GENESIS Library · Premier Edition**](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html) · [Vision, research and architecture](docs/GENESIS-PREMIER.md) · [Original manifesto (English)](docs/genesis-premier/manifesto-en.txt)
+[**Read the founding vision**](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html) · [**Download the Public Vision Kit** (ZIP, 4.6 MB)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) · [Research and architecture](docs/GENESIS-PREMIER.md)
+
+The kit includes the two-page English and French manifesto, an editable Word edition, a one-page strategic map, the [original English text](docs/genesis-premier/manifesto-en.txt) and the *Genesis Dawn* illustration.
 
 Our mission: build a sovereign economy whose productive capabilities continuously expand with its intelligence.
 
 **Latest published TEST release: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — immutable valueless testnet prerelease published 8 December 2026, 38 listed assets. Constitutional adoption and financial activation remain separate decisions.
 
 Mine the Frontier. Capture the Exponential. Compound the Future.
+
+[![Genesis Dawn. A gold-lit city of gardens and observatories beneath a violet sky. Read the illustrated founding vision.](docs/genesis-premier/genesis-dawn-720.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html)
 
 ---
 

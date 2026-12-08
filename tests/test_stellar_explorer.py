@@ -1,11 +1,13 @@
 """Check the public release tree, historical source exception and bilingual capacity routes."""
 from hashlib import sha256
+from io import BytesIO
 from json import loads
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -70,6 +72,36 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn('TOKENOGENESIS Ω', self.files[home].decode())
         self.assertEqual(set(n for n in self.files if n.startswith('genesis/')),
                          {'genesis/' + n for n in publication.GENESIS})
+
+    def test_vision_kit_matches_both_readers_and_individual_downloads(self):
+        kit = 'SOVEREIGN_OMEGA_Public_Vision_Kit.zip'
+        documents = ('02_Manifesto.pdf', '02_Manifesto.docx', 'Strategic_Vision.pdf')
+        receipts = {'00_START_HERE.txt', *documents, '04_Original_Manifesto_EN.txt', 'Genesis_Dawn.png'}
+        with ZipFile(BytesIO(self.files['genesis/' + kit])) as archive:
+            self.assertCountEqual(archive.namelist(), receipts | {'SHA256SUMS.txt'})
+            expected = {}
+            for line in archive.read('SHA256SUMS.txt').decode().splitlines():
+                digest, name = line.split('  ', 1)
+                expected[name] = digest
+            self.assertEqual(set(expected), receipts)
+            for name, digest in expected.items():
+                self.assertEqual(sha256(archive.read(name)).hexdigest(), digest, name)
+            for name in documents:
+                self.assertEqual(self.files['genesis/' + name], archive.read(name))
+            self.assertEqual(self.files['genesis/manifesto-en.txt'], archive.read('04_Original_Manifesto_EN.txt'))
+        for home in ('index.html', 'fr.html'):
+            homepage = self.files[home].decode()
+            self.assertIn(f'href="genesis/{kit}"', homepage)
+            self.assertIn('src="genesis/genesis-dawn.webp"', homepage)
+            reader = self.files['genesis/' + home].decode()
+            for name in (*documents, kit, 'manifesto-en.txt'):
+                self.assertIn(f'href="{name}"', reader)
+            self.assertIn('id="downloads"', reader)
+            for variant, width in (('genesis-dawn-720.webp', 720), ('genesis-dawn-1024.webp', 1024),
+                                   ('genesis-dawn.webp', 1550)):
+                self.assertIn(f'{variant} {width}w', reader)
+                self.assertIn(f'genesis/{variant} {width}w', homepage)
+                self.assertIn('genesis/' + variant, self.files)
 
     def test_public_economic_tools_link_both_languages_and_exact_evidence(self):
         evidence = loads(self.files['tokenogenesis/construction.json'])
