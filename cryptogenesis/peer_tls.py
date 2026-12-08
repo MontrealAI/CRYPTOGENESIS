@@ -213,29 +213,17 @@ class Topology:
 
 def read_topology(path, expected_sha256, chain_id):
     """Accept an independently pinned topology for this exact genesis."""
-    return _read_topology(path, expected_sha256, chain_id, "cryptogenesis.peer-topology.v1", 32)
-
-
-def read_component_topology(path, expected_sha256, chain_id):
-    """Accept a versioned topology for the isolated proof-component TEST operator."""
-    from .ledger import COMPONENT_TEST_LIMIT
-
-    return _read_topology(path, expected_sha256, chain_id, "cryptogenesis.component-test-topology.v1",
-                          COMPONENT_TEST_LIMIT)
-
-
-def _read_topology(path, expected_sha256, chain_id, version, limit):
     source = read_bounded(path, 128 * 1024)
     if not _pinned(expected_sha256) or sha256(source).hexdigest() != expected_sha256:
         raise ValueError("peer topology differs from its independent SHA-256 pin")
     config = loads(source)
     if (type(config) is not dict or config.keys() != {"format", "chain_id", "peers", "observer_pins"}
-            or config["format"] != version
+            or config["format"] != "cryptogenesis.peer-topology.v1"
             or type(chain_id) is not str or not CHAIN_ID.fullmatch(chain_id) or config["chain_id"] != chain_id):
         raise ValueError("peer topology is outside the trusted chain and configuration format")
     peers = config["peers"]
-    if type(peers) is not dict or not 1 <= len(peers) <= limit:
-        raise ValueError(f"peer topology must enumerate between one and {limit} roles")
+    if type(peers) is not dict or not 1 <= len(peers) <= 32:
+        raise ValueError("peer topology must enumerate between one and 32 roles")
     endpoints = {}
     for identity, entry in peers.items():
         _identifier(identity, "configured peer")

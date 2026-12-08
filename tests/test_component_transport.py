@@ -11,9 +11,10 @@ from unittest import TestCase
 
 from cryptogenesis.codec import canonical
 from cryptogenesis.ledger import LedgerError
-from cryptogenesis.peer_tls import read_component_topology, read_topology
+from cryptogenesis.peer_tls import read_topology
 from cryptogenesis.research_storage import sha256
 from qualification import proof_components as proofs
+from qualification.component_topology import read_component_topology
 from qualification.component_transport import ComponentHandler, ComponentPull, PageCache
 from qualification.peer_tls_fixture import OBSERVER, UNLISTED, lab_transport
 

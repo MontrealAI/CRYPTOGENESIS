@@ -35,7 +35,15 @@ def resource_cost(t):
 
 def loopback_bytes():
     path = Path("/sys/class/net/lo/statistics/rx_bytes")
-    return int(path.read_text()) if path.is_file() else None
+    if path.is_file():
+        return int(path.read_text())
+    counters = Path("/proc/net/dev")
+    if counters.is_file():
+        for line in counters.read_text().splitlines():
+            name, delimiter, fields = line.partition(":")
+            if delimiter and name.strip() == "lo":
+                return int(fields.split()[0])
+    return None
 
 
 def run(output, count, memory_library, *, remote=False, node_volume=None):

@@ -13,11 +13,12 @@ from cryptogenesis.codec import canonical
 from cryptogenesis.genesis_ceremony import verify_native_consents
 from cryptogenesis.ledger import COMPONENT_TEST_PROFILE, LedgerError, _identifier
 from cryptogenesis.node import Store
-from cryptogenesis.peer_tls import Credentials, PeerClient, PeerTLSServer, certificate_pin, read_component_topology
+from cryptogenesis.peer_tls import Credentials, PeerClient, PeerTLSServer, certificate_pin
 from cryptogenesis.research_storage import read_bounded, sha256
 from cryptogenesis.wallet import read_json, write_json
 
 from . import proof_components as components
+from .component_topology import read_component_topology
 from .component_transport import ComponentHandler, ComponentPull, PageCache
 from .consensus_scale_ramp import checkpoint
 from .live_peer import _listener
