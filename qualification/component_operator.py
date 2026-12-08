@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from contextlib import ExitStack, closing
 from ipaddress import ip_address
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import signal
 from threading import Event, Thread
 import os
@@ -16,6 +17,7 @@ from cryptogenesis.node import Store
 from cryptogenesis.peer_tls import Credentials, PeerClient, PeerTLSServer, certificate_pin
 from cryptogenesis.research_storage import read_bounded, sha256
 from cryptogenesis.wallet import read_json, write_json
+from cryptogenesis.wallet_storage import sync_directory
 
 from . import proof_components as components
 from .component_topology import read_component_topology
@@ -83,25 +85,53 @@ def operate(args, initial, topology):
             worker.join(timeout=3)
 
 
+def bootstrap_topology(paths, expected_sha256, chain_id):
+    """Use any enrolled distribution copy that matches the independently retained pin."""
+    if not 1 <= len(paths) <= 8:
+        raise LedgerError("provide between one and eight enrolled topology copies")
+    for path in paths:
+        try:
+            return read_component_topology(path, expected_sha256, chain_id)
+        except (OSError, ValueError):
+            continue
+    raise LedgerError("no available topology copy matches the independent chain and SHA-256 pins")
+
+
 def reconstruct(args, initial, topology):
     credentials = Credentials(args.ca, args.certificate, args.tls_key)
     if certificate_pin(args.certificate) not in topology.observer_pins:
         raise LedgerError("keyless reconstruction requires a separately pinned observer transport leaf")
     trusted = read_json(args.checkpoint)
-    if (type(trusted) is not dict or trusted.get("chain_id") != initial.chain_id
-            or type(trusted.get("height")) is not int or trusted["height"] < 1):
+    if (type(trusted) is not dict or trusted.keys() != {"chain_id", "height", "tip", "state_root"}
+            or trusted["chain_id"] != initial.chain_id
+            or type(trusted["height"]) is not int or trusted["height"] < 1):
         raise LedgerError("keyless reconstruction requires a retained certified checkpoint")
-    args.output.mkdir(mode=0o700)
-    write_json(args.output / "genesis.json", initial.genesis)
-    reader = ComponentPull(PeerClient(credentials), PageCache(args.output / "downloaded-pages"))
-    endpoints = tuple(topology.endpoints.values())
+    if args.output.exists() or args.output.is_symlink():
+        raise LedgerError("choose a new reconstruction destination")
+    with TemporaryDirectory(dir=args.output.parent, prefix="native-bootstrap-") as temporary:
+        stage = Path(temporary) / "verified"
+        stage.mkdir(mode=0o700)
+        result = reconstruct_into(initial, topology, trusted, credentials, stage)
+        if args.output.exists() or args.output.is_symlink():
+            raise LedgerError("reconstruction destination appeared while verifying the checkpoint")
+        os.rename(stage, args.output)
+        sync_directory(args.output.parent)
+    print(canonical(result).decode("ascii"))
+    return result
+
+
+def reconstruct_into(initial, topology, trusted, credentials, output):
+    write_json(output / "genesis.json", initial.genesis)
+    reader = ComponentPull(PeerClient(credentials), PageCache(output / "downloaded-pages"))
+    endpoints = tuple(topology.endpoints.items())
+    sources = {}
     parent = initial
-    with closing(Store(args.output / "native", initial.genesis)) as store:
+    with closing(Store(output / "native", initial.genesis)) as store:
         for height in range(1, trusted["height"] + 1):
             scope = components.anchor(parent)
-            for index, endpoint in enumerate(endpoints):
+            for index, (identity, endpoint) in enumerate(endpoints):
                 try:
-                    alternate = endpoints[(index + 1) % len(endpoints)] if len(endpoints) > 1 else None
+                    alternate = endpoints[(index + 1) % len(endpoints)][1] if len(endpoints) > 1 else None
                     record = reader.packet(endpoint, scope, "seal", alternate=alternate)
                     if record is None:
                         continue
@@ -110,17 +140,19 @@ def reconstruct(args, initial, topology):
                 except (OSError, ValueError, KeyError, TypeError):
                     continue
                 prepared = components.prepare({"source": "peer-sync", "seal": seal}, "seal", scope)
-                components.publish(args.output / "seals" / f"{height:08d}", prepared)
+                components.publish(output / "seals" / f"{height:08d}", prepared)
                 store.commit(seal["native_block"])
                 parent = advanced
+                sources[identity] = sources.get(identity, 0) + 1
                 break
             else:
                 raise LedgerError(f"independent reconstruction lacks a valid native certificate at height {height}")
         if checkpoint(store.ledger) != checkpoint(parent) or checkpoint(parent) != trusted:
             raise LedgerError("independent reconstruction differs from the trusted checkpoint")
-    result = {"checkpoint": trusted, "transport": reader.metrics, "native_signer": False}
-    write_json(args.output / "reconstruction.json", result)
-    print(canonical(result).decode("ascii"))
+    result = {"checkpoint": trusted, "transport": reader.metrics, "certificate_sources": sources,
+              "native_signer": False}
+    write_json(output / "reconstruction.json", result)
+    return result
 
 
 def main():
@@ -130,7 +162,8 @@ def main():
     for command in (operator, observer):
         command.add_argument("--genesis", type=Path, required=True)
         command.add_argument("--chain-id", required=True)
-        command.add_argument("--topology", type=Path, required=True)
+        command.add_argument("--topology", type=Path, action="append", required=True,
+                             help="repeat for alternate copies of the same pinned topology")
         command.add_argument("--topology-sha256", required=True)
         command.add_argument("--ca", type=Path, required=True)
         command.add_argument("--certificate", type=Path, required=True)
@@ -145,7 +178,7 @@ def main():
     observer.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     initial = test_genesis(read_json(args.genesis), args.chain_id)
-    topology = read_component_topology(args.topology, args.topology_sha256, args.chain_id)
+    topology = bootstrap_topology(args.topology, args.topology_sha256, args.chain_id)
     action = operate if args.action == "run" else reconstruct
     action(args, initial, topology)
 
