@@ -271,6 +271,33 @@ def local_supply(genesis, state):
     return _integer(state[FIELD]["circulating"], 0, genesis[FIELD]["registry"]["supply"], "local circulating allocation")
 
 
+def reconciled_local_supply(chain, state):
+    """Check local circulation against its allocation and certified entitlement records."""
+    registry = chain._genesis[FIELD]["registry"]
+    domain = slot(chain)
+    routes = _object(state[FIELD], {"outgoing", "incoming", "circulating"}, "local federation state")
+    circulation = chain._supply
+    for direction, statuses in (("incoming", ("claimed", "cancelled")), ("outgoing", ("reserved", "settled", "refunded"))):
+        for identity, record in _object(routes[direction], label=f"{direction} entitlements").items():
+            commitment(identity, "entitlement")
+            _object(record, {"origin", "destination", "owner", "recipient", "amount", "status"}, "entitlement record")
+            origin = _integer(record["origin"], 0, registry["domains"] - 1, "source domain")
+            target = _integer(record["destination"], 0, registry["domains"] - 1, "destination domain")
+            amount = _integer(record["amount"], 1, registry["supply"], "entitlement amount")
+            _identifier(record["owner"], "source account")
+            _identifier(record["recipient"], "destination account")
+            status = record["status"]
+            if origin == target or (target if direction == "incoming" else origin) != domain or status not in statuses:
+                raise LedgerError("local federation entitlement has an invalid route or decision")
+            if direction == "incoming" and status == "claimed":
+                circulation += amount
+            elif direction == "outgoing" and status != "refunded":
+                circulation -= amount
+    if circulation != local_supply(chain._genesis, state):
+        raise LedgerError("local circulation differs from certified domain entitlements")
+    return circulation
+
+
 def reconcile(chains, registry):
     """Reconcile a causally consistent cut of already verified domain histories."""
     from sovereign_compute.native import locked_supply
@@ -290,10 +317,7 @@ def reconcile(chains, registry):
         if "compute" in chain._state:
             application_escrow += locked_supply(chain._state)
         records = chain._state[FIELD]
-        imports = sum(row["amount"] for row in records["incoming"].values() if row["status"] == "claimed")
-        exports = sum(row["amount"] for row in records["outgoing"].values() if row["status"] != "refunded")
-        if records["circulating"] != chain._supply + imports - exports:
-            raise LedgerError("local circulation differs from certified domain entitlements")
+        reconciled_local_supply(chain, chain._state)
         for identity, record in records["incoming"].items():
             origin = by_slot[record["origin"]]._state[FIELD]["outgoing"].get(identity)
             if origin is None or any(origin[key] != record[key] for key in record if key != "status"):

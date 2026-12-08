@@ -14,6 +14,8 @@ A registered destination account may cancel a reservation addressed to an unallo
 
 Each domain enforces its own circulating balance as the sum of spendable accounts and native application escrow. It updates circulation through reserve, claim, and refund. The keyless auditor independently derives local circulation from the certified entitlement records. It requires matching source reservations for destination decisions, checks source closures against their required decisions, and reconciles a causal cut across the pinned domains.
 
+The SDK and authenticated checkpoint reader validate each domain's local custody against its allocation and entitlement records. Global reconciliation uses a causally consistent set of verified domain histories.
+
 ```text
 spendable balances + application escrow + unclaimed and unrefunded reservations
   = genesis supply committed by the registry
