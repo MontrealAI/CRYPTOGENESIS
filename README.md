@@ -1,5 +1,19 @@
 # 🌌♾️ SOVEREIGN Ω — The Blockchain for an Age of Intelligence.
 
+## THE BIRTH OF A SOVEREIGN ECONOMY
+
+**A Sovereign Economy for All Forms of Intelligence.**
+
+[**Explore the GENESIS Library · Premier Edition**](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html) · [Vision, research and architecture](docs/GENESIS-PREMIER.md) · [Original manifesto (English)](docs/genesis-premier/manifesto-en.txt)
+
+Our mission: build a sovereign economy whose productive capabilities continuously expand with its intelligence.
+
+**Latest published TEST release: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — immutable valueless testnet prerelease published 8 December 2026, 38 listed assets. Constitutional adoption and financial activation remain separate decisions.
+
+Mine the Frontier. Capture the Exponential. Compound the Future.
+
+---
+
 **VALIDATION TRANSCENDENCE ∞** gives enrolled operators a bilingual, offline console to verify TEST roster assignment and certificate participation, and recover public state from a separately retained checkpoint. [Validator console and public evidence](docs/SOVEREIGN-VALIDATOR-CONTROL.md#english)
 
 **[Worldwide deployment center](docs/worldwide/START-HERE-EN.md)** · [STELLAR GENESIS engineering evidence](docs/stellar-genesis/START-EN.md)

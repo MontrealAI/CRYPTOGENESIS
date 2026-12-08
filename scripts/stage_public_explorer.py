@@ -30,7 +30,9 @@ VALIDATION = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'escrow.mjs')
 VALIDATION_SOURCE = 'qualification/validation_intelligence/studio/'
 DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
 DISCOVERY_SOURCE = 'qualification/discovery_transcendence/studio/'
-SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY}
+GENESIS = ('index.html', 'fr.html', 'theme.css', 'manifesto-en.txt', 'release.json')
+GENESIS_SOURCE = 'docs/genesis-premier/'
+SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS}
 PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
@@ -149,18 +151,41 @@ def expected(root=ROOT):
         links = (f'<a href="stellar/model-{lang}.html">{label}</a> '
                  f'<a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a> '
                  f'<a href="validation/{lab["home"]}">{verify_label}</a> '
-                 f'<a href="discovery/{lab["home"]}">{discover_label}</a>')
+                 f'<a href="discovery/{lab["home"]}">{discover_label}</a> '
+                 f'<a href="genesis/{lab["home"]}">GENESIS · Premier</a>')
         page = insert_nav(files[name].decode(), links)
         if name == lab['home']:
-            old = 'Three engines of advancement' if lang == 'en' else 'Trois moteurs d’avancement'
-            new = 'Four engines of advancement' if lang == 'en' else 'Quatre moteurs d’avancement'
-            page = page.replace(old, new, 1)
-            boundary = page.index('</div></section>', page.index('id="engines-title"'))
-            role = ('Discover how to align incentives, capture value and evolve the economy.' if lang == 'en' else
-                    'Découvrir comment aligner les incitations, capter la valeur et faire évoluer l’économie.')
-            card = (f'<article class="vision-card"><h3>TOKENOGENESIS Ω</h3><p>{role}</p>'
-                    f'<a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a></article>')
-            page = page[:boundary] + card + page[boundary:]
+            # Keep the three founding engines; TOKENOGENESIS is complementary economic research.
+            boundary = page.index('</div></section>', page.index('id="engines-title"')) + len('</div></section>')
+            role = ('Complementary economic research: TOKENOGENESIS Ω — incentives, funding and value capture.' if lang == 'en' else
+                    'Recherche économique complémentaire : TOKENOGENESIS Ω — incitations, financement et captation de valeur.')
+            page = page[:boundary] + (f'<section class="vision-section"><p>{role}</p><a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a></section>') + page[boundary:]
+            # Preserve the reviewed RC.13 wallet, recovery and historical verification links.
+            # A dated RC.14 discovery/download card points to the immutable new release.
+            current = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14'
+            title = 'Latest published TEST release · RC.14' if lang == 'en' else 'Dernière version TEST publiée · RC.14'
+            intro = ('Published 8 December 2026 · 38 listed assets · immutable · valueless TEST.' if lang == 'en' else
+                     'Publiée le 8 décembre 2026 · 38 éléments répertoriés · immuable · sans valeur financière.')
+            read = 'Discover the GENESIS Library' if lang == 'en' else 'Découvrir la bibliothèque GENESIS'
+            get = 'Download RC.14' if lang == 'en' else 'Télécharger la RC.14'
+            archived = 'Archived RC.13 verification journey' if lang == 'en' else 'Parcours de vérification historique RC.13'
+            page = page.replace('Verified release · December 7, 2026' if lang == 'en' else 'Version vérifiée · 7 décembre 2026', archived)
+            page = page.replace('A Civilization of Possibility</p>' if lang == 'en' else 'Une civilisation de possibilités</p>',
+                                'The Birth of a Sovereign Economy</p>' if lang == 'en' else 'La naissance d’une économie souveraine</p>', 1)
+            marker = '<aside class="vision-status"'
+            check(page.count(marker) == 1, 'expected one historical release panel')
+            card = (f'<section class="vision-section"><p class="eyebrow">GENESIS · PREMIER EDITION</p><h2>{title}</h2><p>{intro}</p>'
+                    f'<div class="actions"><a class="button primary" href="{current}">{get}</a> <a class="button secondary" href="genesis/{lab["home"]}">{read}</a></div></section>')
+            page = page.replace(marker, card + marker, 1)
+            # The initial call to action leads to the latest publication; the detailed RC.13 journey stays pinned.
+            old_release = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13'
+            page = page.replace(f'href="{old_release}"', f'href="{current}"', 1)
+        elif name in ('docs.html', 'docs-fr.html'):
+            label = 'Latest published TEST release: RC.14' if lang == 'en' else 'Dernière version TEST publiée : RC.14'
+            archive = 'RC.13 archived installation journey' if lang == 'en' else 'Parcours d’installation historique RC.13'
+            current = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14'
+            page = page.replace('Download RC.13' if lang == 'en' else 'Télécharger la RC.13', archive, 1)
+            page = page.replace('<p class="edition" id="current-release">', f'<p class="edition"><a href="{current}"><strong>{label}</strong></a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p><p class="edition" id="current-release">', 1)
         files[name] = page.encode()
     model = {name: read_file(root, source) for name, source in MODELS.items()}
     data = json.loads(model['scenario-results.json'])
@@ -183,6 +208,7 @@ def expected(root=ROOT):
     files.update({'tokenogenesis/' + name: raw for name, raw in economic_pages(root).items()})
     files.update({'validation/' + name: read_file(root, VALIDATION_SOURCE + name) for name in VALIDATION})
     files.update({'discovery/' + name: read_file(root, DISCOVERY_SOURCE + name) for name in DISCOVERY})
+    files.update({'genesis/' + name: read_file(root, GENESIS_SOURCE + name) for name in GENESIS})
     return files
 
 
@@ -212,6 +238,7 @@ def verify_links(files):
         check(f'tokenogenesis/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing economic tools in {name}')
         check(f'validation/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing validation tools in {name}')
         check(f'discovery/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing discovery tools in {name}')
+        check(f'genesis/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing Genesis library in {name}')
 
 
 def verify_tree(output, files):
@@ -240,7 +267,7 @@ def stage(output, files):
 
 def current_inputs(root, previous, candidate):
     paths = ['explorer', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
-             'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE,
+             'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
 

@@ -47,6 +47,30 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn(f'href="{repo}/issues/80"', page)
             self.assertIn(f'href="{release}agent-interfaces.v1.json"', page)
 
+    def test_genesis_premier_public_library_and_release_boundary(self):
+        record = loads(self.files['genesis/release.json'])
+        self.assertEqual(record['release'], 'sovereign-testnet-v0.1.0-rc.14')
+        self.assertEqual(record['source'], '47779d44fd86deda5e456d3c4e70a79bc44a1bb2')
+        self.assertEqual(record['asset_count'], 38)
+        self.assertTrue(record['prerelease'] and record['immutable'])
+        manifest = self.files['genesis/manifesto-en.txt'].decode()
+        for term in ('OUT-EXECUTE', 'OUT-SCALE', 'OUT-DEFEND', 'OUT-OPERATE', 'OUT-EVOLVE',
+                     'CIVILIZATION TRANSCENDENCE Ω', 'CRYPTOGENESIS Ω', 'AUTOGENESIS Ω'):
+            self.assertIn(term, manifest)
+        for home, other, lang in (('index.html', 'fr.html', 'en'), ('fr.html', 'index.html', 'fr')):
+            page = self.files['genesis/' + home].decode()
+            self.assertIn(f'<html lang="{lang}">', page)
+            self.assertIn(f'href="{other}"', page)
+            self.assertIn('href="manifesto-en.txt"', page)
+            self.assertIn(record['release_url'], page)
+            self.assertIn('sovereign-testnet-v0.1.0-rc.13', page)
+            self.assertNotIn('<script', page)
+            self.assertIn('genesis/' + home, self.files[home].decode())
+            self.assertIn(record['release_url'], self.files[home].decode())
+            self.assertIn('TOKENOGENESIS Ω', self.files[home].decode())
+        self.assertEqual(set(n for n in self.files if n.startswith('genesis/')),
+                         {'genesis/' + n for n in publication.GENESIS})
+
     def test_public_economic_tools_link_both_languages_and_exact_evidence(self):
         evidence = loads(self.files['tokenogenesis/construction.json'])
         self.assertEqual(evidence['reference']['grid'], {'cases': 2240, 'pass': 540, 'rejected': 1700})

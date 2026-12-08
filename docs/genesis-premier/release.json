@@ -1,0 +1,21 @@
+{
+  "schema": "sovereign.genesis.public-release-snapshot.v1",
+  "observed_date": "2026-12-08",
+  "scope": "published immutable valueless testnet; no financial activation or production commissioning assertion",
+  "source": "47779d44fd86deda5e456d3c4e70a79bc44a1bb2",
+  "release": "sovereign-testnet-v0.1.0-rc.14",
+  "published_at": "2026-12-08T21:13:33Z",
+  "immutable": true,
+  "prerelease": true,
+  "asset_count": 38,
+  "release_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14",
+  "publication_run": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48159853190",
+  "previous_installation_reference": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13",
+  "founding_authority_pr": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/147",
+  "archive_qualification_pr": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/151",
+  "continuity_drafts": [
+    "https://github.com/MontrealAI/CRYPTOGENESIS/pull/150",
+    "https://github.com/MontrealAI/CRYPTOGENESIS/pull/153"
+  ],
+  "founding_acceptance_issue": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/145"
+}
