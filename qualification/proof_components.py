@@ -34,8 +34,9 @@ def anchor(parent):
     state = parent._state
     return {"chain_id": parent.chain_id, "height": parent.height + 1,
             "parent": parent.tip, "epoch": state["epoch"],
-            "roster": digest("research-round-roster-v1", {
-                "validators": state["validators"], "retired_families": state["retired_families"]})}
+            "roster": digest("unified-round-roster-v1", {
+                "validators": state["validators"], "retired_families": state["retired_families"],
+                "admitted_reserves": state.get("admitted_reserves", [])})}
 
 
 def root(manifest):

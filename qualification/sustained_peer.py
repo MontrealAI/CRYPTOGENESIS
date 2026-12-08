@@ -32,7 +32,7 @@ class SustainedPeer(LivePeer):
         settled = db.execute("SELECT record FROM peer_state WHERE name='decision'").fetchone()
         restored = self._decode_decision(db, rules.anchor, settled[0]) if settled else None
         candidates = [item["announcement"] for item in saved_proofs]
-        if restored is not None:
+        if settled:
             candidates.append(restored["announcement"])
         super().__init__(identity, store, db, rules, server, queue, install, additional_announcements=candidates)
         if self.number and not self.quorum("timeout", self.number - 1):
@@ -40,7 +40,7 @@ class SustainedPeer(LivePeer):
         for record in saved_proofs:
             self._check_prevote(record)
             self.latest_prevote = record
-        if restored is not None:
+        if settled:
             self.decision = restored
             self._check_decision(self.decision)
             if self.finality != self.decision["precommits"]:

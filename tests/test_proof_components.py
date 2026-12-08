@@ -7,8 +7,12 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from cryptogenesis.codec import canonical
+from cryptogenesis import ledger, wallet
 from cryptogenesis.ledger import LedgerError
+from qualification.live_admission import LiveRoutes
 from qualification import proof_components as c
+from qualification.unified_network import StandardCrypto
+from qualification.unified_rules import StandardNativeLedger
 
 
 class ProofComponents(TestCase):
@@ -18,6 +22,20 @@ class ProofComponents(TestCase):
     def signature(self, number):
         return {name: b64encode(bytes([number]) * width).decode("ascii")
                 for name, width in zip(c.SUITES, c.WIDTHS, strict=True)}
+
+    def test_round_scope_matches_the_native_packet_verifier(self):
+        crypto = StandardCrypto()
+
+        def policy():
+            return ledger.make_policy(wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS).values())
+
+        genesis = ledger.make_genesis({"account": {"balance": 1000, "policy": policy()}},
+            {f"seat-{i}": policy() for i in range(4)}, pq_only=True, native_rounds=True,
+            sustained_rounds=True, validator_replacement=True,
+            governors={f"governor-{i}": policy() for i in range(4)}, native_asset={"symbol": "TEST", "decimals": 0},
+            validator_capacity=ledger.COMPONENT_TEST_PROFILE)
+        parent = StandardNativeLedger(genesis, crypto)
+        self.assertEqual(c.anchor(parent), LiveRoutes(parent, governed=True).anchor)
 
     def test_complete_components_preserve_exact_payload(self):
         pack = {"anchor": self.anchor, "votes": [self.signature(n) for n in range(33)]}

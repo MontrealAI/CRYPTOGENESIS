@@ -49,6 +49,8 @@ class ComponentNode(LiveNode):
         self._previous_intake = None
         self._seen = {}
         self._inbound_context = None
+        self._scope_ledger = None
+        self._scope = None
         server.publish_progress = self._publish_progress
         super().__init__(identity, root, genesis, crypto, server, endpoints, **options)
 
@@ -103,7 +105,10 @@ class ComponentNode(LiveNode):
 
     def _fetch_peers(self, identities, path):
         current = self.peer
-        scope = components.anchor(self.ledger)
+        if self._scope_ledger is not self.ledger:
+            self._scope = components.anchor(self.ledger)
+            self._scope_ledger = self.ledger
+        scope = self._scope
         context = (scope["height"], current.number if current else None,
                    bool(current and current.finality), len(current.proposals) if current else 0)
         if context != self._inbound_context:
