@@ -10,7 +10,9 @@ from unittest.mock import Mock
 
 from cryptogenesis import codec, governance, ledger, wallet
 from qualification.distributed_peer import _Handler
+from qualification.native_history import seal_reader
 from qualification.peer_tls_fixture import OBSERVER, lab_transport
+from qualification.unified_network import read_retained_seal
 from qualification.unified_rules import StandardNativeLedger
 
 
@@ -106,6 +108,22 @@ class ExpandedTestProfileChecks(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
                 thread.join(timeout=3)
+
+    def test_live_and_cold_readers_preserve_both_retained_seal_profiles(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            ordinary = {"seal": {"height": 1}, "source": "local-quorum"}
+            wallet.write_json(root / "00000001.json", ordinary)
+            self.assertEqual(read_retained_seal(root, 1), (ordinary, False))
+            self.assertEqual(seal_reader(root, sealed_store=True)(1), ordinary["seal"])
+
+            budget = ledger.EXPANDED_TEST_ROUND_BYTES
+            expanded = {"seal": {"votes": ["x" * 240_000] * 9}, "source": "local-quorum"}
+            wallet.write_json(root / "00000002.json", expanded, max_bytes=budget)
+            self.assertEqual(read_retained_seal(root, 2, max_bytes=budget), (expanded, False))
+            self.assertEqual(seal_reader(root, sealed_store=True, max_bytes=budget)(2), expanded["seal"])
+            with self.assertRaises(wallet.WalletError):
+                read_retained_seal(root, 2)
 
 
 if __name__ == "__main__":

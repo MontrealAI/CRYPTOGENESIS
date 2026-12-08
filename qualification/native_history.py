@@ -9,11 +9,11 @@ from weakref import finalize
 
 from cryptogenesis.codec import MAX_BYTES, canonical, digest, loads
 from cryptogenesis.custody import _commitment
-from cryptogenesis.ledger import EXPANDED_TEST_ROUND_BYTES, LedgerError, _integer, _object, block_id
+from cryptogenesis.ledger import LedgerError, _integer, _object, block_id
 from cryptogenesis.node import Store
 from cryptogenesis.wallet import read_json
 
-from .unified_network import StandardCrypto, verify_certified
+from .unified_network import StandardCrypto, read_retained_seal, verify_certified
 from .unified_rules import StandardNativeLedger
 
 
@@ -164,15 +164,9 @@ def observe_history(genesis_path, seals, pin, observe_state):
 
 def seal_reader(root, *, sealed_store=False, max_bytes=MAX_BYTES):
     root = Path(root)
-    if max_bytes == EXPANDED_TEST_ROUND_BYTES and not sealed_store:
-        # The expanded TEST genesis cannot activate the pinned storage adapter.
-        return lambda height: read_json(root / f"{height:08d}.json", max_bytes=max_bytes)
-    if max_bytes != MAX_BYTES:
-        raise LedgerError("unsupported certified history envelope")
 
     def read(height):
-        from .versioned_seals import read
-        value, compressed = read(root, height)
+        value, compressed = read_retained_seal(root, height, max_bytes=max_bytes)
         if compressed:
             return value["seal"]
         if sealed_store:

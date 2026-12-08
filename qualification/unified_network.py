@@ -13,10 +13,13 @@ from threading import Thread
 import time
 
 from cryptogenesis import archive
-from cryptogenesis.codec import canonical
+from cryptogenesis.codec import MAX_BYTES, canonical
 from cryptogenesis.crypto import KeyPair, OpenSSLCrypto
 from cryptogenesis.financial_gate import AuthorizedActivation
-from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id
+from cryptogenesis.ledger import (
+    EXPANDED_TEST_ROUND_BYTES, LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
+    _identifier, _integer, _object, block_id,
+)
 from cryptogenesis.wallet import _read_regular, load_wallet, read_json, save_wallet, write_json
 
 from . import versioned_seals
@@ -33,6 +36,15 @@ ROUND_WAIT = 7.0
 INTERRUPTED = 81
 GOVERNED_SEAL_FORMAT = "cryptogenesis.governed-live-seal.v1"
 SUSTAINED_SEAL_FORMAT = "cryptogenesis.governed-live-seal.v2"
+
+
+def read_retained_seal(root, height, *, max_bytes=MAX_BYTES):
+    if max_bytes == EXPANDED_TEST_ROUND_BYTES:
+        # The expanded TEST genesis cannot activate the pinned storage adapter.
+        return read_json(root / f"{height:08d}.json", max_bytes=max_bytes), False
+    if max_bytes != MAX_BYTES:
+        raise LedgerError("unsupported certified history envelope")
+    return versioned_seals.read(root, height)
 
 
 def verify_certified(ledger, seal, *, witness_keys=()):
@@ -241,7 +253,7 @@ class _Node:
         return uses(self.ledger._state, "storage", STORAGE_V2)
 
     def _read_retained(self, height):
-        return versioned_seals.read(self.node / "seals", height, max_bytes=self.ledger.round_envelope_budget)[0]
+        return read_retained_seal(self.node / "seals", height, max_bytes=self.ledger.round_envelope_budget)[0]
 
     def _seal_path(self, height):
         return self.node / "seals" / f"{height:08d}.json"
