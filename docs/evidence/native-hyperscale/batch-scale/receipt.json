@@ -1,0 +1,93 @@
+{
+  "archive_bytes": 349976920,
+  "archive_sha256": "1cf8483bf6f14143c76ed885918ec5f915a2be4221304b8580fbbb3c4330f02c",
+  "exact_kernel_kill_attribution": null,
+  "holdouts": {
+    "12": {
+      "administrative_domains": 1,
+      "arms": {
+        "batch": {
+          "controller_cpu_ms": 8556,
+          "funded_jobs": 48,
+          "loopback_rx_bytes": 867686328,
+          "native_blocks": 60,
+          "overlap_ms": 13694,
+          "peer_cpu_ms": 131249,
+          "wall_ms": 18874
+        },
+        "single": {
+          "controller_cpu_ms": 11720,
+          "funded_jobs": 48,
+          "loopback_rx_bytes": 2347678659,
+          "native_blocks": 240,
+          "overlap_ms": 40740,
+          "peer_cpu_ms": 330980,
+          "wall_ms": 45560
+        }
+      },
+      "domains_per_arm": 12,
+      "equal_workload": "four funded native Jobs per committee",
+      "independent_keyless_replayed_blocks": 300,
+      "matching_settlement_records_and_account_balances": true,
+      "online_role_processes_per_arm": 48,
+      "physical_hosts": 1,
+      "source": "de7ee661e00b6fc880d2b3a8f914f07e10fac126",
+      "terminal_escrow_TEST": 0,
+      "tree": "61e1b0a85bd9d3f57a8c2fdebcc016a912d8f718"
+    },
+    "25": {
+      "administrative_domains": 1,
+      "arms": {
+        "batch": {
+          "controller_cpu_ms": 22747,
+          "funded_jobs": 100,
+          "loopback_rx_bytes": 2088846267,
+          "native_blocks": 125,
+          "overlap_ms": 39656,
+          "peer_cpu_ms": 374110,
+          "wall_ms": 54250
+        },
+        "single": {
+          "controller_cpu_ms": 30862,
+          "funded_jobs": 100,
+          "loopback_rx_bytes": 5173548875,
+          "native_blocks": 500,
+          "overlap_ms": 104716,
+          "peer_cpu_ms": 848325,
+          "wall_ms": 116684
+        }
+      },
+      "domains_per_arm": 25,
+      "equal_workload": "four funded native Jobs per committee",
+      "independent_keyless_replayed_blocks": 625,
+      "matching_settlement_records_and_account_balances": true,
+      "online_role_processes_per_arm": 100,
+      "physical_hosts": 1,
+      "source": "de7ee661e00b6fc880d2b3a8f914f07e10fac126",
+      "terminal_escrow_TEST": 0,
+      "tree": "61e1b0a85bd9d3f57a8c2fdebcc016a912d8f718"
+    }
+  },
+  "interrupted_ram_backed_control": {
+    "held_escrow_across_incomplete_TEST_prefixes": 1260,
+    "process_exit": {
+      "elapsed_s": 94.14670073700017,
+      "returncode": -9
+    },
+    "retained_volume": {
+      "allocated_tmpfs_bytes": 3090235392,
+      "available_tmpfs_bytes_after_move": 5135282176,
+      "available_tmpfs_bytes_before_move": 2433429504,
+      "matching_disposable_peer_stores": 25
+    },
+    "settled_jobs_observed_in_prefixes": 16,
+    "source": "de7ee661e00b6fc880d2b3a8f914f07e10fac126",
+    "tree": "61e1b0a85bd9d3f57a8c2fdebcc016a912d8f718",
+    "verified_prefix_blocks": 416
+  },
+  "node_volumes": {
+    "12": "tmpfs",
+    "25": "ext4"
+  },
+  "schema": "sovereign.native-batched-domain-holdouts.v1"
+}
