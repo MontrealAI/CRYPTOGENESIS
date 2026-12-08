@@ -17,7 +17,8 @@ APPROVAL = "cryptogenesis.financial-activation.v1"
 DOMAIN = b"CRYPTOGENESIS/owner-approved-activation/v1\x00"
 FOUNDING_POLICY = "cryptogenesis.financial-authority.v2"
 CONSTITUTIONAL_POLICY = "cryptogenesis.financial-authority.v3"
-FOUNDING_POLICIES = (FOUNDING_POLICY, CONSTITUTIONAL_POLICY)
+FOUNDER_AUTHORITY_POLICY = "cryptogenesis.financial-authority.v4"
+FOUNDING_POLICIES = (FOUNDING_POLICY, CONSTITUTIONAL_POLICY, FOUNDER_AUTHORITY_POLICY)
 FOUNDING_APPROVAL = "cryptogenesis.financial-activation.v2"
 FOUNDING_DOMAIN = b"CRYPTOGENESIS/authority-approved-founding-activation/v2\x00"
 ADOPTION_DOMAIN = b"CRYPTOGENESIS/founder-constitution-adoption/v2\x00"
@@ -121,8 +122,9 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
 def verify_new_launch(ledger, policy, approval, **scope):
     """Apply the constitutional admission requirement to the first live SOV startup."""
     if ledger.genesis.get("native_asset", {}).get("symbol") == "SOV" and (
-            type(policy) is not dict or policy.get("schema") != CONSTITUTIONAL_POLICY):
-        raise LedgerError("new SOV startup requires the genesis-pinned constitutional authority")
+            type(policy) is not dict or policy.get("schema") != FOUNDER_AUTHORITY_POLICY
+            or "founder_authority" not in ledger.genesis):
+        raise LedgerError("new SOV startup requires the permanent genesis-pinned constitutional Founder Authority")
     return verify(ledger, policy, approval, **scope)
 
 
@@ -136,7 +138,11 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
     pinned = ledger.genesis.get("financial_authority")
     _object(policy, label="financial activation policy")
     founding = policy.get("schema") in FOUNDING_POLICIES
-    constitutional = policy.get("schema") == CONSTITUTIONAL_POLICY
+    permanent = policy.get("schema") == FOUNDER_AUTHORITY_POLICY
+    constitutional = permanent or policy.get("schema") == CONSTITUTIONAL_POLICY
+    enrolled = ledger.genesis.get("founder_authority")
+    if permanent != (enrolled is not None):
+        raise LedgerError("financial policy and permanent Founder Authority enrollment differ")
     if inspection and not founding:
         raise LedgerError("founding review requires a founding authority")
     fields = {"schema", "authorities"}
@@ -157,6 +163,10 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
         if founder_name in roles:
             raise LedgerError("founder authorization needs its own role identity")
         roles[founder_name] = founder["policy"]
+        if permanent and (founder != {key: enrolled[key] for key in founder}
+                          or not isinstance(policy["monetary_terms"], dict)
+                          or policy["monetary_terms"].get("allocation_accounts") != enrolled["allocation_accounts"]):
+            raise LedgerError("founding signer and allocation accounts must match the native Founder Authority")
         if ledger.genesis.get("native_asset", {}).get("symbol") != "SOV":
             raise LedgerError("founding authorization requires the separate SOV financial genesis")
     elif founding_package is not None:
@@ -170,7 +180,10 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
         if name in native_roles:
             raise LedgerError("activation authority needs its own role identity")
         ledger._policy(entry, state["retired_families"], admitted=ledger.active_algorithms)
-        ledger._ensure_distinct_keys(state, entry)
+        # Genesis already verifies the enrolled founder's separation from all
+        # native roles. Other signing roles must also exclude those credentials.
+        if not permanent or name != founder_name:
+            ledger._ensure_distinct_keys(state, entry)
         proposed = set(entry["keys"].values())
         if proposed & all_keys:
             raise LedgerError("activation authorities must have disjoint signing keys")
@@ -192,6 +205,8 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
     expected = {"security", "operators", "hardware", "recovery", "economics"}
     if founding:
         expected.add("legal")
+        if permanent:
+            expected.add("founder-authority")
         if founding_package is None:
             raise LedgerError("founding activation requires the four retained founding files")
         commitments = _object(statement["founding_package"], set(FOUNDING_FILES), "founding package commitments")

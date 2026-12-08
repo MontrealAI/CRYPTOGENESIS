@@ -19,7 +19,7 @@ def prepare(spec, registrations):
     required = {"network", "native_asset", "accounts", "profile"}
     optional = {"validator_replacement", "native_fees", "governors", "native_rounds", "sustained_rounds",
                 "validator_economics", "financial_authority", "native_batch", "native_compute",
-                "compute_admission", "commerce_admission", "valueless_profile_progression", "evolution_registry", *MONETARY_OPTIONS}
+                "compute_admission", "commerce_admission", "valueless_profile_progression", "evolution_registry", "founder_authority", *MONETARY_OPTIONS}
     if type(spec) is not dict or not required <= set(spec) <= required | optional:
         raise ValueError("provide network, native_asset, explicit accounts and profile")
     replacement = spec.get("validator_replacement", False)
@@ -49,6 +49,7 @@ def prepare(spec, registrations):
                            commerce_admission=spec.get("commerce_admission"),
                            valueless_profile_progression=spec.get("valueless_profile_progression"),
                            evolution_registry=spec.get("evolution_registry"),
+                           founder_authority=spec.get("founder_authority"),
                            **{key: spec[key] for key in MONETARY_OPTIONS if key in spec})
     ledger = Ledger(genesis)
     return {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis, "chain_id": ledger.chain_id,
@@ -76,6 +77,8 @@ def policy(ledger, role, name):
         return ledger.state["validators"][name]
     if role == "governor" and name in ledger.state.get("governors", {}):
         return ledger.state["governors"][name]
+    if role == "founder" and ledger.genesis.get("founder_authority", {}).get("identity") == name:
+        return ledger.genesis["founder_authority"]["policy"]
     raise ValueError("unknown genesis consent role or identity")
 
 
@@ -116,6 +119,9 @@ def _verify_consents(candidate, expected, fragments):
                     if record["balance"] > 0 or "round_protocol" in ledger.genesis)
     if "native_fees" in ledger.genesis:
         required.add(("owner", ledger.genesis["native_fees"]["collector"]))
+    founder = ledger.genesis.get("founder_authority")
+    if founder is not None and ("founder", founder["identity"]) not in collected:
+        raise ValueError("the constitutional founder must attest this exact genesis")
     if not required <= collected.keys():
         raise ValueError("every validator and initially funded owner must attest this ceremony, along with any governors and fee collector")
     consents = []
@@ -164,7 +170,7 @@ def main():
     issue.add_argument("--spec", type=Path, required=True)
     issue.add_argument("--registration", type=Path, action="append", required=True)
     signer = cmds.add_parser("approve")
-    signer.add_argument("--role", choices=("owner", "validator", "governor"), required=True)
+    signer.add_argument("--role", choices=("owner", "validator", "governor", "founder"), required=True)
     signer.add_argument("--id", required=True)
     signer.add_argument("--wallet", type=Path, required=True)
     final = cmds.add_parser("seal")

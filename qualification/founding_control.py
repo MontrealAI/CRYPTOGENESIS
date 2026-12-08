@@ -307,8 +307,32 @@ def render(registry, language, constitution=""):
         badge = '<span class="status" data-progress>' if state == "QUALIFYING" else '<span class="status">'
         rows.append(f'<li><h3>{label}</h3>{badge}{text}</span>'
                     f'<p>{note}</p></li>')
+    authority = readback.get("founder_authority")
+    authority_panel = ""
+    accounts = authority["allocation_accounts"] if authority else {}
+    if authority:
+        title, description, account_label = (
+            ("Permanent Founder Authority",
+             "Discretionary native governance and institutional spending require effective certified founder approval. "
+             "Personal ownership remains separate from this authority.", "Native account")
+            if language == "en" else
+            ("Autorité constitutionnelle permanente de la fondation",
+             "Les décisions discrétionnaires de gouvernance et les dépenses institutionnelles exigent une "
+             "autorisation fondatrice certifiée et en vigueur. La propriété personnelle demeure distincte.",
+             "Compte natif")
+        )
+        authority_panel = (
+            f'<section aria-labelledby="founder-authority-title"><h3 id="founder-authority-title">{title}</h3>'
+            f'<p>{description}</p><p>{escape(authority["identity"])}</p>'
+            f'<code>{escape(authority["policy_commitment"])}</code></section>'
+        )
+        account_header = f'<th scope="col">{account_label}</th>'
+    else:
+        account_header = ""
     allocations = "".join(
-        f'<tr><th scope="row">{label}</th><td>{int(readback["allocations_atoms"][role]):,}</td></tr>'
+        f'<tr><th scope="row">{label}</th>'
+        + (f'<td>{escape(accounts[role])}</td>' if authority else "")
+        + f'<td>{int(readback["allocations_atoms"][role]):,}</td></tr>'
         for role, label in copy["roles"].items()
     )
     pins = "".join(f'<dt>{label}</dt><dd>{escape(readback[key])}</dd>'
@@ -348,10 +372,10 @@ lang="{copy['alternate']}">{copy['language']}</a></header>
 {copy['precision']} <strong>{proposal['decimals']}</strong><br>
 {copy['issuance']} <strong>{proposal['post_genesis_issuance_atoms']} {proposal['symbol']}</strong></p>
 <table><caption>{copy['proposal']}</caption><thead><tr>
-<th scope="col">{copy['bucket']}</th><th scope="col">{copy['atoms']}</th>
+<th scope="col">{copy['bucket']}</th>{account_header}<th scope="col">{copy['atoms']}</th>
 </tr></thead><tbody>{allocations}</tbody><tfoot>
-<tr><th scope="row">{copy['total']}</th><td>{total}</td></tr></tfoot></table>
-{exact_terms}{decision_actions}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
+<tr><th scope="row" colspan="{2 if authority else 1}">{copy['total']}</th><td>{total}</td></tr></tfoot></table>
+{authority_panel}{exact_terms}{decision_actions}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
 <a href="review.json">{copy['reports']}</a></section></main>
 <footer>{copy['local']}</footer></body></html>
 """

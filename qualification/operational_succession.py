@@ -66,6 +66,9 @@ def verify(initial, read_seal, receipt, policy, approval, *, predecessor_pin, su
     if view.endpoints.keys() != state["validators"].keys() or not view.observer_pins:
         raise LedgerError("the successor topology must cover the certified validator roster and independent observation")
 
+    if "founder_authority" in state:
+        from cryptogenesis.founder_authority import verify_operational_successor
+        verify_operational_successor(state, statement)
     governors = state["governors"]
     approvals = _object(successor["approvals"], label="operational governor approvals")
     if not governors or not approvals.keys() <= governors.keys() or len(approvals) < 2 * len(governors) // 3 + 1:

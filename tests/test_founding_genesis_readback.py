@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from cryptogenesis import archive, codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, wallet
+from cryptogenesis import archive, codec, financial_gate, founder_authority, genesis_ceremony, history, history_renewal, ledger, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
 from qualification import financial_continuity, founding_control, founding_publication, operational_succession, production_release
 from qualification import founding_genesis_readback as readback
@@ -153,6 +153,51 @@ class FoundingGenesisReadbackTests(TestCase):
                 self.assertNotIn("<script", page)
             with self.assertRaisesRegex(ValueError, "new review directory"):
                 founding_control.write_review(output, package)
+
+    def test_bilingual_readback_displays_the_sealed_founder_and_accounts(self):
+        genesis = deepcopy(self.genesis)
+        crypto = OpenSSLCrypto()
+        keys = dict(self.fixture_keys)
+        for index, validator in enumerate(genesis["validators"]):
+            name = f"payout-{index}"
+            keys[name] = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+            genesis["accounts"][name] = {"balance": 0, "policy": ledger.make_policy(keys[name].values())}
+            genesis["validator_economics"]["payees"][validator] = name
+        founder = self.activation_policy["founder"]
+        bindings = self.review["allocation_accounts"]
+        genesis["founder_authority"] = {
+            "schema": founder_authority.SCHEMA, **founder, "allocation_accounts": bindings,
+        }
+        chain_id = StandardNativeLedger(genesis, crypto).chain_id
+        ports = self.consents["ports"]
+        roles = [(role, name) for role, group in (("owner", "accounts"), ("validator", "validators"),
+                                                 ("governor", "governors")) for name in genesis[group]]
+        candidate = {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis,
+                     "chain_id": chain_id, "ports": ports}
+        consents = {"chain_id": chain_id, "ports": ports, "approvals": [
+            genesis_ceremony.approve(candidate, chain_id, role, name, keys[name]) for role, name in roles
+        ]}
+        consents["approvals"].append(genesis_ceremony.approve(
+            candidate, chain_id, "founder", founder["identity"], self.founder_keys))
+        test = deepcopy(self.genesis)
+        del test["financial_authority"]
+        test["native_asset"] = {"symbol": "TEST", "decimals": 9}
+        topology_bytes = codec.canonical({**self.topology, "chain_id": chain_id})
+        review = {**self.review, "chain_id": chain_id, "topology_sha256": sha256(topology_bytes).hexdigest(),
+                  "test_chain_id": StandardNativeLedger(test, crypto).chain_id}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "topology.json"
+            path.write_bytes(topology_bytes)
+            package = founding_control.review_package(
+                genesis, consents, self.proposal, review, codec.digest(readback.REVIEW, review), path, test)
+        self.assertEqual(package["readback"]["founder_authority"]["allocation_accounts"], bindings)
+        for language, title in (("en", "Permanent Founder Authority"),
+                                ("fr", "Autorité constitutionnelle permanente de la fondation")):
+            page = founding_control.render(package, language)
+            self.assertIn(title, page)
+            self.assertIn(founder["identity"], page)
+            self.assertIn("<td>frontier-reserve</td>", page)
+            self.assertNotIn('download="genesis-activation-request.json"', page)
 
     def test_founder_review_distinguishes_signed_readiness_and_both_signed_decisions(self):
         test_genesis = deepcopy(self.genesis)

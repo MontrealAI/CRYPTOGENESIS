@@ -38,10 +38,11 @@ SUBMISSION_WAIT = 12
 def _wire_intent(item, *, governed, standard=False):
     _object(item, {"body", "signatures", "proof", "approvals"}, "live intent envelope")
     kind = _object(item["body"], label="live intent body").get("kind")
+    committee_transfer = standard and kind == "transfer" and bool(item["approvals"])
     if kind == "transfer":
         payload = item["body"].get("payload")
         sponsored = type(payload) is dict and "fee_sponsor" in payload
-        if (not sponsored and item["proof"] != {}) or item["approvals"] != {}:
+        if (not sponsored and item["proof"] != {}) or (item["approvals"] != {} and not committee_transfer):
             raise LedgerError("live transfers cannot include possession or governance approvals")
     elif standard:
         if type(kind) is not str or kind not in STANDARD_LIVE_KINDS:
@@ -51,7 +52,10 @@ def _wire_intent(item, *, governed, standard=False):
     elif type(kind) is not str or kind not in LIVE_MIGRATION_KINDS:
         raise LedgerError("intent is outside governed live migration")
     wire = canonical(item)
-    maximum = {"transfer": MAX_TRANSFER_BYTES, "sponsor_accounts": MAX_NATIVE_BATCH_BYTES}
+    # Standard-ledger preview authenticates the quorum and founder authority
+    # before accepting a governed transfer. Legacy payment limits still apply.
+    transfer_limit = MAX_MIGRATION_BYTES if committee_transfer else MAX_TRANSFER_BYTES
+    maximum = {"transfer": transfer_limit, "sponsor_accounts": MAX_NATIVE_BATCH_BYTES}
     limit = maximum.get(kind, MAX_MIGRATION_BYTES)
     if standard and kind == "admit_capability":
         from cryptogenesis import validator_compensation
