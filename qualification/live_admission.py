@@ -13,7 +13,8 @@ from time import monotonic, sleep
 from cryptogenesis import certified_time
 from cryptogenesis.codec import MAX_BYTES, canonical, digest, loads
 from cryptogenesis.ledger import (
-    MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS, LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
+    FEDERATION_BODY_BYTES, FEDERATION_KINDS, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
+    LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
     _integer, _object, block_id,
 )
 from cryptogenesis.submission import nonce_occupant
@@ -54,6 +55,8 @@ def _wire_intent(item, *, governed, standard=False):
     wire = canonical(item)
     maximum = {"transfer": MAX_TRANSFER_BYTES, "sponsor_accounts": MAX_NATIVE_BATCH_BYTES}
     limit = maximum.get(kind, MAX_MIGRATION_BYTES)
+    if standard and kind in FEDERATION_KINDS:
+        limit = FEDERATION_BODY_BYTES
     if standard and kind == "admit_capability":
         from cryptogenesis import validator_compensation
 

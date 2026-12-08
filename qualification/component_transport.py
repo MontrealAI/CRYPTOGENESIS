@@ -32,6 +32,10 @@ POLL_LIMIT = POLL_HEADER.size + 3 * MAX_BYTES
 POLL_TAGS = ("X-Sovereign-Seal-Tag", "X-Sovereign-Intake-Tag", "X-Sovereign-Progress-Tag")
 
 
+class IncompleteProof(LedgerError):
+    """No authenticated source returned the requested content-addressed page."""
+
+
 def tag_for(raw):
     return '"' + sha256(raw) + '"'
 
@@ -286,7 +290,7 @@ class ComponentPull:
                 if content is not None and len(content) == size and sha256(content) == identity:
                     self.cache.store(identity, content)
                     return content
-            raise LedgerError("remote native proof is incomplete")
+            raise IncompleteProof("remote native proof is incomplete")
 
         value = proofs.reconstruct(raw, page, kind, scope)
         if kind == "progress":

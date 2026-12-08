@@ -58,7 +58,9 @@ _GOVERNANCE.update(("add_validator", "retire_validator"))
 _GOVERNANCE.update(("commission_contribution", "grow_commission_pages", "commission_instrument", "cancel_instrument"))
 _PAYMENTS = {"transfer", "sponsor_account"}
 _CAPACITY_BATCH = "sponsor_accounts"
-_KINDS = _PAYMENTS | {_CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
+FEDERATION_KINDS = frozenset({"domain_reserve", "domain_claim", "domain_cancel", "domain_settle", "domain_refund"})
+FEDERATION_BODY_BYTES = 320 * 1024
+_KINDS = _PAYMENTS | {_CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE | FEDERATION_KINDS
 
 
 class LedgerError(ValueError):
@@ -242,6 +244,8 @@ class Ledger:
         _wire(genesis)
         _object(genesis, label="genesis")
         fields = {"protocol", "name", "accounts", "validators"}
+        if "test_federation" in genesis:
+            fields.add("test_federation")
         if "retirement_rule" in genesis:
             fields.add("retirement_rule")
             if genesis["retirement_rule"] != SURVIVORS_RULE:
@@ -488,7 +492,12 @@ class Ledger:
         self._account_page_cache = []
         self._proposal_execution = None
         self._height = 0
-        self._chain_id = digest("genesis", genesis)
+        if "test_federation" in genesis:
+            from . import native_federation
+
+            self._chain_id = native_federation.configure(genesis, state, total)
+        else:
+            self._chain_id = digest("genesis", genesis)
         self._tip = self._chain_id
         self._supply = total
 
@@ -645,6 +654,8 @@ class Ledger:
 
     @property
     def block_body_budget(self) -> int:
+        if "test_federation" in self._genesis:
+            return FEDERATION_BODY_BYTES
         if self.expandable_validator_roster:
             return MAX_NATIVE_BATCH_BYTES
         return MAX_BLOCK_BODY_BYTES
@@ -876,6 +887,7 @@ class Ledger:
         """Build an unsigned body from the current head; signing is external."""
         if type(kind) is not str or kind not in _KINDS:
             raise LedgerError("unknown transaction kind")
+        self._check_federation_kind(kind)
         _identifier(actor, "actor")
         _integer(valid_for, 1, 100_000, "validity window")
         if kind in _GOVERNANCE:
@@ -1186,6 +1198,13 @@ class Ledger:
             raise LedgerError("insufficient balance")
         return recipient, amount, fee, new_policy
 
+    def _check_federation_kind(self, kind):
+        if "test_federation" in self._genesis:
+            if kind not in FEDERATION_KINDS and kind not in {"transfer", "compute"}:
+                raise LedgerError("the fixed TEST federation only admits payments, Compute and domain transitions")
+        elif kind in FEDERATION_KINDS:
+            raise LedgerError("domain transitions require a TEST federation genesis")
+
     def _apply(self, state: dict, item: dict, height: int) -> None:
         _object(item, {"body", "signatures", "proof", "approvals"}, "transaction envelope")
         body = _object(item["body"], _TX_FIELDS, "transaction body")
@@ -1195,6 +1214,7 @@ class Ledger:
         kind = body["kind"]
         if type(kind) is not str or kind not in _KINDS:
             raise LedgerError("unknown transaction kind")
+        self._check_federation_kind(kind)
         actor = _identifier(body["actor"], "actor")
         nonce = _integer(body["nonce"], 0, MAX_INT - 1, "nonce")
         version = _integer(body["policy_version"], 0, MAX_INT - 1, "policy version")
@@ -1351,7 +1371,11 @@ class Ledger:
         if custodial:
             from . import monetary_constitution
             previous_credentials = monetary_constitution.public_credentials(account)
-        if kind == "fund_contributions":
+        if kind in FEDERATION_KINDS:
+            from . import native_federation
+
+            native_federation.apply(self, state, item)
+        elif kind == "fund_contributions":
             from . import contribution_pool
             contribution_pool.fund(self, state, item, height)
         elif kind == "refund_sponsored_work":
@@ -1438,6 +1462,11 @@ class Ledger:
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
                                          and item["body"].get("kind") in ("advance_profile", "admit_capability", _CAPACITY_BATCH) for item in transactions):
             raise LedgerError("profile or batch admission must be certified in its own block")
+        if len(transactions) > 1 and "test_federation" in self._genesis and any(
+                type(item) is dict and type(item.get("body")) is dict
+                and type(item["body"].get("kind")) is str and item["body"]["kind"] in FEDERATION_KINDS
+                for item in transactions):
+            raise LedgerError("each domain transition requires its own certified block")
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
                                          and item["body"].get("kind") in ("attest_monetary_time", "commission_contribution", "reward_contribution",
                                                                           "commission_instrument", "cancel_instrument")
@@ -1508,7 +1537,12 @@ class Ledger:
             from sovereign_compute import native
 
             supply += native.locked_supply(candidate)
-        if supply != self._supply:
+        expected_supply = self._supply
+        if "test_federation" in candidate:
+            from . import native_federation
+
+            expected_supply = native_federation.local_supply(self._genesis, candidate)
+        if supply != expected_supply:
             raise LedgerError("supply invariant violated")
         if self._genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE:
             _wire(candidate)
