@@ -68,11 +68,16 @@ class _SealedPrefix:
 
 
 class NativeHistory:
-    def __init__(self, genesis, chain_id, read_seal, *, retain_blocks=True, backend=None):
+    def __init__(self, genesis, chain_id, read_seal, *, retain_blocks=True, backend=None, witness_keys=()):
         self.ledger = StandardNativeLedger(genesis, StandardCrypto() if backend is None else backend)
         if self.ledger.chain_id != _commitment(chain_id, "chain ID"):
             raise LedgerError("native history does not belong to independently trusted genesis")
         self.read_seal = read_seal
+        self.witness_keys = frozenset(witness_keys)
+        if self.witness_keys:
+            from cryptogenesis.history import _observes_history
+
+            _observes_history(self.witness_keys)(self.ledger, None)
         self.blocks = [] if retain_blocks else _SealedPrefix(read_seal, chain_id)
 
     def close(self):
@@ -102,7 +107,7 @@ class NativeHistory:
         try:
             for index in range(staged.height + 1, height + 1):
                 seal = self.read_seal(index)
-                staged = verify_certified(staged, seal)
+                staged = verify_certified(staged, seal, witness_keys=self.witness_keys)
                 block = seal["native_block"]
                 if compact:
                     self.blocks.stage(index - 1, staged.tip, block)

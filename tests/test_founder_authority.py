@@ -7,10 +7,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from cryptogenesis import codec, founder_authority, genesis_ceremony, ledger, sov_constitution, wallet
+from cryptogenesis import codec, founder_authority, genesis_ceremony, history, ledger, sov_constitution, wallet
 from qualification.live_admission import TransferQueue, _wire_intent
+from qualification.native_history import NativeHistory
 from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger, live_intents
+from qualification.wallet_journey import SealingFixture
 
 
 class FounderAuthorityTests(unittest.TestCase):
@@ -324,6 +326,43 @@ class FounderAuthorityTests(unittest.TestCase):
         self.assert_refused(self.spending_envelope(other, committee=False), "key is reserved")
         self.certify(self.control({"decision": "cancel_contingency", "designation": designation}))
         self.assert_refused(self.recovery(designation, key_name=self.successor), "no matching certified founder contingency")
+
+    def test_checkpoint_witnesses_are_separate_from_current_and_contingent_founder_roles(self):
+        founder_keys = set(self.policies[self.founder]["keys"].values())
+        with self.assertRaisesRegex(history.HistoryError, "reused by a ledger role"):
+            history._check_no_role_overlap(self.chain.state, founder_keys)
+
+        fixture = SealingFixture(self.chain, self.validators, self.keys)
+        fixture.include(self.control({
+            "decision": "designate_contingency",
+            "identity": self.successor,
+            "policy": ledger.make_policy(self.keys[self.successor].values(), version=2),
+            "witness_policy": self.policies["contingency-witness"],
+            "evidence": self.evidence,
+            "not_before": 2,
+            "through_height": 8,
+        }, proof_by=self.successor, committee=True))
+        self.chain = fixture.ledger
+        designation = self.chain.state[founder_authority.FIELD]["contingency"]["id"]
+        fixture.include(self.control({"decision": "cancel_contingency", "designation": designation}))
+        self.assertNotIn("contingency", fixture.ledger.state[founder_authority.FIELD])
+
+        def read_seal(height):
+            return fixture.seals[height - 1]
+
+        for identity in (self.successor, "contingency-witness"):
+            with self.subTest(identity=identity):
+                keys = set(self.policies[identity]["keys"].values())
+                with closing(NativeHistory(self.genesis, self.chain.chain_id, read_seal,
+                                           retain_blocks=False, backend=self.crypto, witness_keys=keys)) as replay:
+                    with self.assertRaisesRegex(history.HistoryError, "reused by a ledger role"):
+                        replay.advance(fixture.ledger.height, fixture.ledger.tip)
+                    self.assertEqual(replay.ledger.height, 0)
+        independent_keys = set(self.policies["rotated-founder"]["keys"].values())
+        with closing(NativeHistory(self.genesis, self.chain.chain_id, read_seal, retain_blocks=False,
+                                   backend=self.crypto, witness_keys=independent_keys)) as replay:
+            accepted, _ = replay.advance(fixture.ledger.height, fixture.ledger.tip)
+            self.assertEqual(accepted.state_commitment(), fixture.ledger.state_commitment())
 
     def test_institutional_enrollment_requires_custodian_and_independent_quorum(self):
         name = "rotated-founder"

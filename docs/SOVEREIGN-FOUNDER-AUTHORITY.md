@@ -20,6 +20,8 @@ The holder may designate one exact contingency for same-holder credential loss o
 
 Activation requires the designated witness's dual-family authorization, current proof of possession of the designated replacement credentials, separate governor quorum, and an exact independently reviewed event commitment. The rule has no timing-based default. Recovery preserves vetoes and suspension, discards the predecessor's pending permits, and cannot change personal account ownership or custody. The witness and governor signatures attest the event; consensus does not itself determine death, incapacity, or the truth of a custody claim.
 
+Independent checkpoint witnesses keep distinct credentials from the active Founder and the designated successor and recovery witness. Financial continuity verifies that separation throughout the certified history. A canceled designation remains part of the verified history.
+
 The existing operational-successor preflight also checks a founder permit for the exact predecessor, release source, topology and manifest from the current independently witnessed ledger state. The runtime still uses the already established admitted topology and continuity path. Future governed protocol migrations need their own acceptance and runtime handoff.
 
 ## Review and operating scope
