@@ -1,5 +1,6 @@
-"""Quorum-certified control of one keyless native TEST verification task."""
+"""Quorum-certified control of keyless native TEST verification and backup."""
 
+from contextlib import closing
 from dataclasses import dataclass, replace
 from ipaddress import ip_address
 import os
@@ -7,17 +8,19 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 from time import time
-from contextlib import closing
 from urllib.parse import urlsplit
 
-from cryptogenesis.codec import canonical, digest, loads
+from cryptogenesis.codec import MAX_INT, canonical, digest, loads
 from cryptogenesis.custody import _commitment
 from cryptogenesis.ledger import LedgerError, PQ_ONLY_ALGORITHMS, _identifier, _integer, _object
 from cryptogenesis.peer_tls import Endpoint
-from cryptogenesis.wallet import sign_message
+from cryptogenesis.validator_status import component_reader
+from cryptogenesis.wallet import read_json, sign_message
 from cryptogenesis.wallet_storage import sync_directory
 
 from . import operational_tasks as tasks
+from . import testnet_history_ops as native_ops
+from .native_history import seal_reader
 from .unified_network import StandardCrypto
 
 
@@ -27,6 +30,8 @@ CATALOG_LIFETIME = 24 * 3600
 CLOCK_WINDOW = 60
 MAX_ENTRIES = 48
 MAX_BUNDLE = 8 * 1024 * 1024
+CHECKPOINT = "sovereign.operational-control-checkpoint.v1"
+BACKUP_RESULT = "sovereign.operational-test-backup.v1"
 SERVICE_KINDS = {"journal", "validator", "domain", "observer", "operator", "mirror", "capability"}
 
 
@@ -95,6 +100,10 @@ class View:
     lease: str | None = None
     lease_until: int = 0
     result: str | None = None
+    checkpoint_revision: int = 0
+    task_id: str | None = None
+    task_checkpoint: dict | None = None
+    previous_checkpoint: dict | None = None
 
     def discoveries(self, now):
         return self.catalog if self.catalog is not None and now < self.catalog_until else {}
@@ -126,6 +135,28 @@ class Control:
         # Nearby pollers propose the same lease. A delayed recovery uses a later slot.
         slot = max(now - now % 5, view.issued_at, view.lease_until)
         return self.proposal(view, "assign", {"worker": workers[index]}, slot)
+
+    def checkpoint(self, view):
+        return self.task.config["checkpoint"] if view.task_checkpoint is None else view.task_checkpoint
+
+    def projection(self, view):
+        return digest(CHECKPOINT, {"control": self.pin, "head": view.head, "revision": view.revision,
+                      "epoch": view.epoch, "issued_at": view.issued_at,
+                      "coordinators": view.coordinators, "workers": view.workers,
+                      "active_workers": list(view.active_workers), "catalog": view.catalog,
+                      "catalog_until": view.catalog_until, "worker": view.worker, "lease": view.lease,
+                      "lease_until": view.lease_until, "result": view.result,
+                      "checkpoint_revision": view.checkpoint_revision,
+                      "task": view.task_id, "task_checkpoint": self.checkpoint(view),
+                      "previous_checkpoint": view.previous_checkpoint})
+
+    def supervise(self, view, now, renew_before, lifetime):
+        _integer(now, view.issued_at, label="control observation time")
+        _integer(renew_before, 0, CATALOG_LIFETIME - 1, "catalog renewal window")
+        _integer(lifetime, renew_before + 1, CATALOG_LIFETIME, "renewed catalog lifetime")
+        if view.checkpoint_revision and view.catalog is not None and view.catalog_until <= now + renew_before:
+            return self.proposal(view, "renew", {"valid_until": now + lifetime}, now)
+        return self.schedule(view, now)
 
     def _incoming(self, view, roles):
         _object(roles, label="incoming coordinator policy")
@@ -170,18 +201,40 @@ class Control:
     def preview(self, view, statement, now):
         _object(statement, {"schema", "control", "previous", "revision", "epoch", "issued_at", "action", "payload"},
                 "operational control statement")
-        revision = _integer(statement["revision"], 1, MAX_ENTRIES, "control revision")
+        action, payload = statement["action"], statement["payload"]
+        limit = MAX_INT if view.checkpoint_revision else MAX_ENTRIES + (action == "checkpoint")
+        revision = _integer(statement["revision"], 1, limit, "control revision")
         epoch = _integer(statement["epoch"], label="control epoch")
         if (statement["schema"], statement["control"], statement["previous"], revision, epoch) != (
                 ENTRY, self.pin, view.head, view.revision + 1, view.epoch):
             raise LedgerError("statement must extend the current control revision and epoch")
         _integer(now, view.issued_at, label="control clock")
         issued = _integer(statement["issued_at"], max(view.issued_at, now - CLOCK_WINDOW), now, "control issuance")
-        action, payload = statement["action"], statement["payload"]
         advanced = replace(view, head=entry_id(statement), revision=revision, issued_at=issued)
+        if action == "checkpoint":
+            _object(payload, {"projection"}, "journal checkpoint")
+            if payload["projection"] != self.projection(view):
+                raise LedgerError("journal checkpoint differs from the verified predecessor state")
+            return replace(advanced, checkpoint_revision=revision)
+        if action == "next-task":
+            _object(payload, {"previous_result", "checkpoint"}, "next operational task")
+            prior = self.checkpoint(view)
+            target = tasks.checkpoint_pin(payload["checkpoint"])
+            if (not view.checkpoint_revision or view.result is None or payload["previous_result"] != view.result
+                    or target["chain_id"] != prior["chain_id"] or target["height"] <= prior["height"]):
+                raise LedgerError("next task requires the last completion and a later checkpoint on the enrolled chain")
+            return replace(advanced, task_id=advanced.head, task_checkpoint=target, previous_checkpoint=prior,
+                           result=None, lease=None, lease_until=0)
         if action == "publish":
             _object(payload, {"catalog", "valid_until"}, "catalog publication")
             return self._catalog(advanced, payload, issued, now)
+        if action == "renew":
+            _object(payload, {"valid_until"}, "catalog renewal")
+            if not view.checkpoint_revision or view.catalog is None:
+                raise LedgerError("catalog renewal requires a checkpointed journal and a certified catalog")
+            until = _integer(payload["valid_until"], max(now, view.catalog_until) + 1,
+                             issued + CATALOG_LIFETIME, "renewed catalog expiration")
+            return replace(advanced, catalog_until=until)
         if action == "rotate":
             _object(payload, {"coordinators", "workers", "catalog", "valid_until"}, "coordinator succession")
             used = self._incoming(view, payload["coordinators"])
@@ -244,7 +297,32 @@ class Control:
         return advanced
 
     def verify_archive(self, view, archive):
-        return self.task.verify_archive(archive, additional_reserved_keys=view.used_keys)
+        pin = self.checkpoint(view)
+        if view.task_id is not None and native_ops.load_pin(archive / "checkpoint.json") != native_ops.checkpoint_pin(pin):
+            raise LedgerError("backup checkpoint differs from the assigned task")
+        result = self.task.verify_archive(archive, additional_reserved_keys=view.used_keys, checkpoint=pin,
+                                          predecessor=view.previous_checkpoint)
+        if view.task_id is None:
+            return result
+        receipt = {"schema": BACKUP_RESULT, "control": self.pin, "task": view.task_id, "checkpoint": pin}
+        return {**receipt, "result": digest(BACKUP_RESULT, receipt)}
+
+    def execute_backup(self, view, archive, output, now):
+        _integer(now, view.issued_at, label="control observation time")
+        if view.task_id is None or view.result is not None or view.lease is None or now >= view.lease_until:
+            raise LedgerError("native TEST backup requires a current unexpired assignment")
+        self.task.verify_archive(archive, additional_reserved_keys=view.used_keys, checkpoint=view.task_checkpoint,
+                                 predecessor=view.previous_checkpoint)
+        genesis = read_json(archive / "genesis.json")
+        seals = archive / "seals"
+        pin = native_ops.checkpoint_pin(view.task_checkpoint)
+        components, flat = component_reader(seals, pin["chain_id"]), seal_reader(seals)
+
+        def source(height):
+            return components(height) if (seals / f"{height:08d}").is_dir() else flat(height)
+
+        backup = native_ops.backup(genesis, source, pin, output)
+        return {**self.verify_archive(view, backup), "archive": backup.name}
 
     def prove_worker(self, view, statement, identity, keys, now, *, archive=None):
         advanced = self.preview(view, statement, now)
@@ -281,6 +359,11 @@ class Control:
         if statement["action"] == "complete":
             if archive is None or self.verify_archive(view, archive)["result"] != advanced.result:
                 raise LedgerError("coordinator requires independently verified completion evidence")
+        if statement["action"] == "next-task":
+            if archive is None:
+                raise LedgerError("coordinator requires the public archive for the successor checkpoint")
+            self.task.verify_archive(archive, additional_reserved_keys=advanced.used_keys,
+                                     checkpoint=advanced.task_checkpoint, predecessor=advanced.previous_checkpoint)
 
         owner = digest("sovereign-control-vote-owner-v1", [self.pin, identity, public])
         wire = transcript(statement, purpose)
@@ -304,13 +387,16 @@ class Control:
             raise LedgerError("control bundle exceeds its bound or is incomplete")
         view, heads = self.initial, [self.pin]
         for line in data.split(b"\n")[:-1]:
-            item = _object(loads(line), {"statement", "current", "incoming", "worker"}, "retained control entry")
-            statement = _object(item["statement"], label="retained control statement")
-            if line != canonical(item):
-                raise LedgerError("control bundle requires canonical entries")
-            view = self.advance(view, item, statement.get("issued_at"))
+            view = self.replay_entry(view, line)
             heads.append(view.head)
         return view, tuple(heads)
+
+    def replay_entry(self, view, line):
+        item = _object(loads(line), {"statement", "current", "incoming", "worker"}, "retained control entry")
+        statement = _object(item["statement"], label="retained control statement")
+        if line != canonical(item):
+            raise LedgerError("control bundle requires canonical entries")
+        return self.advance(view, item, statement.get("issued_at"))
 
 
 def initialize_votes(path, control, identity, keys):
