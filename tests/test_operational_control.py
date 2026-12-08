@@ -18,11 +18,12 @@ from threading import Thread
 from time import monotonic, sleep, time
 import unittest
 
-from cryptogenesis import ledger, wallet
+from cryptogenesis import ledger, validator_status, wallet
 from cryptogenesis.codec import digest, loads
 from cryptogenesis.crypto import SIGNATURE_CONTEXT
 from cryptogenesis.peer_tls import certificate_pin
 from qualification import operational_control as protocol, operational_sync as sync, operational_tasks as tasks
+from qualification import operational_store as store
 from qualification.component_consensus import ComponentCrypto
 from qualification.resilience import SCHEMA as RESILIENCE_SCHEMA
 from qualification.component_topology import FORMAT
@@ -238,7 +239,8 @@ class AbsoluteContinuity(unittest.TestCase):
                            "--pin", pin, "--journal", str(first_location), "--floor", assigned.head, "status"]
             loop = "import os,subprocess,sys; subprocess.run(sys.argv[1:], check=True); os.execv('/bin/sleep',['sleep','60'])"
             adapter = spawn(stack, [sys.executable, "-c", loop, *adapter_cli], env=env, stdout=subprocess.PIPE)
-            self.assertEqual(json.loads(adapter.stdout.readline())["worker"], "original")
+            with adapter.stdout as stdout:
+                self.assertEqual(json.loads(stdout.readline())["worker"], "original")
             adapter.terminate()
             adapter.wait(timeout=10)
             self.assertLess(adapter.returncode, 0)
@@ -250,8 +252,10 @@ class AbsoluteContinuity(unittest.TestCase):
             recovered = root / "recovered.jsonl"
             observed, origins = sync.recover(control, recovered, assigned.head, [original_url, alternate_url], clock())
             self.assertEqual((observed.head, origins), (assigned.head, [alternate_url]))
+            progressed = []
             for phase in jobs.PHASES[1:]:
                 certify(phase, seats[1:])
+                progressed.append(checkpoint(network.ledger))
             self.assertEqual(state(network.ledger), {"accounts": funded["accounts"] + funded["escrow"],
                                                      "escrow": 0, "job_status": "settled"})
             while clock() < observed.lease_until:
@@ -413,6 +417,122 @@ class AbsoluteContinuity(unittest.TestCase):
 
             network.start((seats[0],))
             self.assertEqual(network.status(seats[0], 5)["tip"], network.ledger.tip)
+
+            # Migrate the original nine certificates and perform two new assignments.
+            sustained = root / "sustained.sqlite"
+            self.assertEqual(store.initialize(sustained, ref_control, final.head, legacy=offline), final)
+
+            def append(view, request, **opts):
+                item = event(view, request, third, **opts)
+                with closing(tasks.database(sustained, write=True)) as db:
+                    advanced, appended = store.commit(db, control, view.head, item, clock())
+                self.assertTrue(appended)
+                return advanced
+
+            initial_checkpoint = control.proposal(final, "checkpoint", {"projection": control.projection(final)}, clock())
+            continuing = append(final, initial_checkpoint)
+            self.assertEqual(continuing.checkpoint_revision, final.revision + 1)
+            backup_root = root / "native-backups"
+            runs = []
+            task_roles = [(newcomer, newcomer_keys)]
+            for index, native_target in enumerate((progressed[0], progressed[-1])):
+                if index:
+                    identity = "local-continuity"
+                    local_keys = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+                    locals_policy = {identity: {name: key.public_key for name, key in local_keys.items()}}
+                    roll = control.proposal(continuing, "replace-workers", {"workers": locals_policy}, clock())
+                    worker = control.prove_worker(continuing, roll, identity, local_keys, clock())
+                    continuing = append(continuing, roll, worker=worker)
+                    task_roles.append((identity, local_keys))
+                identity, credential = task_roles[-1]
+                target_file = root / f"backup-pin-{index}.json"
+                wallet.write_json(target_file, native_target)
+                cli = [sys.executable, "-m", "qualification.operational_sync", "--bootstrap", str(portable),
+                       "--pin", pin, "--store", str(sustained), "--floor", continuing.head]
+                request = json.loads(subprocess.check_output(
+                    [*cli, "propose-task", "--checkpoint", target_file], cwd=offline.parent, env=successor_env,
+                    timeout=20))
+                if not index:
+                    candidate = {**native_target, "state_root": v1.config["checkpoint"]["state_root"]}
+                    wrong = {**request, "payload": {**request["payload"], "checkpoint": candidate}}
+                    with self.assertRaisesRegex(ledger.LedgerError, "exact certified checkpoint"):
+                        approvals(continuing, wrong, third, archive=native)
+                    with self.assertRaisesRegex(ledger.LedgerError, "public archive"):
+                        approvals(continuing, request, third)
+                continuing = append(continuing, request, archive=native)
+                continuing = append(continuing, control.schedule(continuing, clock()))
+                self.assertEqual(continuing.worker, identity)
+                self.assertIsNotNone(continuing.lease)
+                # The adapter verifies the same certified assignment before invoking the keyless native backup.
+                backup = json.loads(subprocess.check_output(
+                    [*cli, "execute-backup", "--archive", native, "--output", backup_root],
+                    cwd=offline.parent, env=successor_env, timeout=20))
+                output = backup_root / backup["archive"]
+                complete = control.proposal(continuing, "complete", {"lease": continuing.lease,
+                                            "result": backup["result"]}, clock())
+                if index:
+                    with self.assertRaisesRegex(ledger.LedgerError, "currently assigned worker"):
+                        control.prove_worker(continuing, complete, newcomer, newcomer_keys, clock(), archive=output)
+                    worker = control.prove_worker(continuing, complete, identity, credential, clock(), archive=output)
+                else:
+                    worker_dir = root / "backup-worker-adapter"
+                    worker_dir.mkdir()
+                    worker = external_worker(worker_dir, complete, credential, successor_env, identity=identity)
+                continuing = append(continuing, complete, worker=worker, archive=output)
+                independent = validator_status.verify(output, target_file, seats[1],
+                                                      destination=root / f"recovered-native-{index}")
+                self.assertEqual(independent["checkpoint"]["state_root"], native_target["state_root"])
+                self.assertEqual(continuing.result, backup["result"])
+                runs.append({**backup, "worker": identity, "control_head": continuing.head})
+
+            archive = root / "sustained-archive"
+            restored_store = root / "recovered-control.sqlite"
+            with closing(tasks.database(sustained)) as db:
+                manifest = store.export(db, control, final.head, archive)
+            self.assertEqual(manifest["head"], continuing.head)
+            sustained.unlink()
+            restored_cli = [sys.executable, "-m", "qualification.operational_sync", "--bootstrap", str(archive),
+                            "--pin", pin, "--store", str(restored_store), "--floor", continuing.head]
+            restored = json.loads(subprocess.check_output([*restored_cli, "restore-store"], cwd=offline.parent,
+                                                          env=successor_env, timeout=20))
+            self.assertEqual((restored["head"], restored["result"]), (continuing.head, runs[-1]["result"]))
+            latest_checkpoint = ref_control.checkpoint(continuing)
+            for language in ("en", "fr"):
+                page = subprocess.check_output([*restored_cli, "status", *resilience_options, "--format", "html",
+                                                "--lang", language], cwd=offline.parent,
+                                               env=successor_env, text=True, timeout=20)
+                self.assertIn(continuing.head, page)
+                self.assertIn(latest_checkpoint["tip"], page)
+                self.assertIn("SOVEREIGN RESILIENCE Ω", page)
+            restored_config = root / "restored-config.json"
+            wallet.write_json(restored_config, ref_control.config)
+            route_replay = json.loads(subprocess.check_output(
+                [sys.executable, "-m", "qualification.component_operator", "reconstruct",
+                 "--genesis", genesis_file, "--chain-id", initial.chain_id,
+                 "--topology", topology, "--topology-sha256", sha256(topology.read_bytes()).hexdigest(),
+                 "--ca", observer.ca, "--certificate", observer.certificate, "--tls-key", observer.key,
+                 "--checkpoint", checkpoint_file, "--output", root / "sustained-route-replay",
+                 "--control-config", restored_config, "--control-pin", pin,
+                 "--control-store", restored_store, "--control-floor", continuing.head],
+                cwd=offline.parent, env=successor_env, timeout=40))
+            self.assertEqual(route_replay["operational_control_head"], continuing.head)
+            if folder := os.getenv("SOVEREIGN_SUSTAINED_EVIDENCE"):
+                out = Path(folder)
+                out.mkdir(mode=0o700)
+                shutil.copytree(archive, out / "control-archive")
+                for backup in runs:
+                    shutil.copytree(backup_root / backup["archive"], out / backup["archive"])
+                for language in ("en", "fr"):
+                    page = subprocess.check_output([*restored_cli, "status", "--format", "html", "--lang", language],
+                                                   cwd=offline.parent, env=successor_env, text=True, timeout=20)
+                    (out / f"continuity-{language}.html").write_text(page, encoding="utf-8")
+                wallet.write_json(out / "receipt.json", {
+                    "schema": "sovereign.sustained-operational-control-test.v1", "control_pin": pin,
+                    "original_head": final.head, "original_revision": final.revision, "restored": restored,
+                    "operator_administrations": 1, "native_economic_state": state(network.ledger),
+                    "backup_tasks": runs, "discovered_native_recovery": route_replay,
+                    "implementation_signers": ["jq and OpenSSL", "Python and OpenSSL"],
+                })
 
             if folder := os.getenv("SOVEREIGN_CONTROL_EVIDENCE"):
                 out = Path(folder)
