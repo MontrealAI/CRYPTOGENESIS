@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from contextlib import closing
+from hashlib import sha256
 from json import JSONEncoder
 from pathlib import Path
 from resource import RUSAGE_CHILDREN, getrusage
@@ -14,7 +15,7 @@ from cryptogenesis.node import Store
 from sovereign_compute import batch_campaign as jobs, native
 
 from . import proof_components as components
-from .component_consensus import ComponentNetwork
+from .component_consensus import ComponentCrypto, ComponentNetwork
 from .consensus_domain_lab import intent, state
 from .consensus_scale_ramp import checkpoint, source_identity
 from .distributed_peer import leader
@@ -31,9 +32,10 @@ def resource_cost(t):
     return round(1000 * (t.ru_utime + t.ru_stime))
 
 
-def run(output, count):
+def run(output, count, memory_library):
     source, tree = source_identity()
-    crypto, _, keys, genesis = jobs.material()
+    memory_library = Path(memory_library).resolve(strict=True)
+    crypto, _, keys, genesis = jobs.material(ComponentCrypto(memory_library))
     seats = tuple(f"participant-{i:02}" for i in range(count))
     entrant = seats[-1]
     for seat in seats:
@@ -54,7 +56,8 @@ def run(output, count):
     quorum = 2 * count // 3 + 1
 
     with TemporaryDirectory(prefix="component-peers-", dir=output.parent) as tmp, ComponentNetwork(
-            Path(tmp), initial, {name: keys[name] for name in seats}, governed=True) as net:
+            Path(tmp), initial, {name: keys[name] for name in seats}, memory_library=memory_library,
+            governed=True) as net:
         net.start(seats)
         require(len({p.pid for p in net.members.values()}) == count, "expected separate native processes")
 
@@ -166,6 +169,7 @@ def run(output, count):
               "administrative_domains": 1, "transport": "bounded proof components over local filesystem",
               "volatile_test_volume": True, "checkpoint": terminal, "blocks": rows, "quorum_halt_ms": halt_ms,
               "below_quorum_peers": len(held_peers), "wall_ms": elapsed,
+              "libcrypto_sha256": sha256(memory_library.read_bytes()).hexdigest(), "libcrypto_version": crypto.version,
               "children_cpu_ms": resource_cost(child) - resource_cost(begin_cpu),
               "max_child_rss_kib": child.ru_maxrss, "test_supply": supply}
     wallet.write_json(output / "report.json", report)
@@ -201,12 +205,13 @@ def main():
     capture = commands.add_parser("run")
     capture.add_argument("output", type=Path)
     capture.add_argument("--seats", type=int, choices=range(7, ledger.COMPONENT_TEST_LIMIT + 1), default=49)
+    capture.add_argument("--libcrypto", type=Path, required=True)
     read = commands.add_parser("replay")
     read.add_argument("output", type=Path)
     read.add_argument("--trusted-checkpoint", required=True, type=Path)
     read.add_argument("--restore", required=True, type=Path)
     args = parser.parse_args()
-    answer = (run(args.output, args.seats) if args.action == "run"
+    answer = (run(args.output, args.seats, args.libcrypto) if args.action == "run"
               else replay(args.output, wallet.read_json(args.trusted_checkpoint), args.restore))
     print(canonical(answer).decode("ascii"))
 

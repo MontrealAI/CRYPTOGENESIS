@@ -1,6 +1,7 @@
 """Run the existing native peer with bounded proof components on one TEST host."""
 
 from collections import OrderedDict
+from functools import partial
 from hashlib import sha384
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
@@ -20,8 +21,8 @@ MAX_VERIFICATION_ENTRIES = 4096
 
 
 class ComponentCrypto(OpenSSLCrypto):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, memory_library):
+        super().__init__(memory_library=str(memory_library))
         self._verified = OrderedDict()
 
     def verify(self, algorithm, public_key, signature, message):
@@ -68,7 +69,7 @@ class ComponentNode(LiveNode):
     sustained_peer_type = ComponentRoundPeer
     stream_progress = True
 
-    def __init__(self, identity, root, genesis, crypto, server, endpoints, **options):
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, memory_library, **options):
         if genesis.get("validator_capacity") != COMPONENT_TEST_PROFILE:
             raise LedgerError("component peers require the authorized TEST component profile")
         self._previous_progress = None
@@ -78,7 +79,7 @@ class ComponentNode(LiveNode):
         self._scope_ledger = None
         self._scope = None
         server.publish_progress = self._publish_progress
-        super().__init__(identity, root, genesis, ComponentCrypto(), server, endpoints, **options)
+        super().__init__(identity, root, genesis, ComponentCrypto(memory_library), server, endpoints, **options)
 
     def _publish_progress(self, frame, anchor):
         if frame == self._previous_progress:
@@ -173,6 +174,11 @@ class ComponentNetwork(LiveNetwork):
     """Run separate signers with a filesystem transport confined to a TEST host."""
 
     peer_type = ComponentNode
+
+    def __init__(self, root, ledger, wallets, *, memory_library, **options):
+        super().__init__(root, ledger, wallets, **options)
+        self.peer_type = partial(ComponentNode, memory_library=memory_library)
+        self.ledger = type(ledger)(self.genesis, ComponentCrypto(memory_library))
 
     def fetch(self, identity, path):
         if not path.startswith("/certified/"):
