@@ -34,7 +34,8 @@ def discovery_window(endpoints, cursor):
 
 
 class RemoteComponentNode(ComponentNode):
-    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, coalesced_poll=False, **options):
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, coalesced_poll=False,
+                 adaptive_poll=False, idle_poll=0.16, **options):
         if not isinstance(server, PeerTLSServer) or "financial_authority" in genesis:
             raise LedgerError("remote proof peers require pinned TLS and a valueless TEST chain")
         self.inbound = None
@@ -42,6 +43,8 @@ class RemoteComponentNode(ComponentNode):
         self.discovery_offsets = {}
         self.initial_discovery_offset = int.from_bytes(sha256(identity.encode("ascii")).digest()[:4], "big")
         self.coalesced_poll = coalesced_poll
+        self.adaptive_poll = adaptive_poll
+        self.idle_poll = idle_poll
         self.poll_views = {}
         super().__init__(identity, root, genesis, crypto, server, endpoints, **options)
         try:
@@ -110,6 +113,10 @@ class RemoteComponentNode(ComponentNode):
         finally:
             self.poll_views.clear()
 
+    def wait_interval(self):
+        # Only idle discovery can back off. Active rounds keep their cadence.
+        return self.idle_poll if self.adaptive_poll and self.peer is None else 0.04
+
     def _fetch_peers(self, identities, path):
         if self.inbound is None:
             raise LedgerError("remote component reads must be admitted over pinned TLS")
@@ -163,15 +170,17 @@ class RemoteComponentNetwork(ComponentNetwork):
 
     handler = transport.ComponentHandler
 
-    def __init__(self, root, ledger, wallets, *, memory_library, coalesced_poll=False, **options):
+    def __init__(self, root, ledger, wallets, *, memory_library, coalesced_poll=False,
+                 adaptive_poll=False, idle_poll=0.16, **options):
         LiveNetwork.__init__(self, root, ledger, wallets, tls=True, **options)
         for reservation in self.sockets.values():
             reservation.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.peer_type = partial(RemoteComponentNode, memory_library=memory_library,
-                                 coalesced_poll=coalesced_poll)
+                                 coalesced_poll=coalesced_poll, adaptive_poll=adaptive_poll, idle_poll=idle_poll)
         self.ledger = type(ledger)(self.genesis, ComponentCrypto(memory_library))
         self.observer = transport.ComponentPull(self.transport.client(OBSERVER),
                                                 transport.PageCache(Path(root) / "observer-downloads"))
+        self.observer_incomplete_proofs = 0
 
     def stop(self, identity, *, graceful=False):
         pid = super().stop(identity, graceful=graceful)
@@ -194,5 +203,11 @@ class RemoteComponentNetwork(ComponentNetwork):
         if not path.startswith("/certified/"):
             raise LedgerError("unsupported remote component observer path")
         endpoint = self.transport.endpoints[identity]
-        retained = self.observer.packet(endpoint, components.anchor(self.ledger), "seal")
+        try:
+            retained = self.observer.packet(endpoint, components.anchor(self.ledger), "seal")
+        except transport.IncompleteProof:
+            # Retry within the caller's collection deadline. Verified pages
+            # remain cached and an incomplete seal never reaches consensus.
+            self.observer_incomplete_proofs += 1
+            return None
         return None if retained is None else retained["seal"]

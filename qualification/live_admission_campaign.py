@@ -53,10 +53,11 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
             if transport is not None:
                 peer.enable_framed(server, client, transport.endpoints)
             peer_budget = peer.ledger.round_envelope_budget
+            wait_interval = getattr(peer, "wait_interval", None)
             ready.value = 1
             while not stopped.value:
                 peer.poll()
-                sleep(0.04)
+                sleep(0.04 if wait_interval is None else wait_interval())
         finally:
             with suppress(OSError):
                 server.shutdown()

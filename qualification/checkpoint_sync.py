@@ -139,7 +139,13 @@ def _validate_state(ledger, state, height):
     frontier_institution.validate_snapshot(ledger.genesis, state)
     if "capital_reinvestment" in ledger.genesis and state.get("capital_reinvestment") != {}:
         raise LedgerError("capital reinvestment marker differs from its genesis enrollment")
-    if supply != ledger._supply:
+    if "test_federation" in state:
+        from cryptogenesis.native_federation import reconciled_local_supply
+
+        if (state["validators"] != ledger.genesis["validators"] or state["epoch"] != 0
+                or supply != reconciled_local_supply(ledger, state)):
+            raise LedgerError("snapshot differs from the fixed federation roster, epoch or locally circulating supply")
+    elif supply != ledger._supply:
         raise LedgerError("snapshot changes the genesis supply")
 
 

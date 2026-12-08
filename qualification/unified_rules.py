@@ -4,7 +4,8 @@ from types import MappingProxyType
 from copy import deepcopy
 
 from cryptogenesis.codec import MAX_INT, canonical, digest
-from cryptogenesis.ledger import Ledger, LedgerError, NATIVE_ROUND_PROFILES, PQ_ONLY_ALGORITHMS, SUSTAINED_ROUND_PROFILE, _object, block_message
+from cryptogenesis.ledger import (FEDERATION_KINDS, Ledger, LedgerError, NATIVE_ROUND_PROFILES, PQ_ONLY_ALGORITHMS,
+                                 SUSTAINED_ROUND_PROFILE, _object, block_message)
 from cryptogenesis.node import NodeError, Store
 
 from .prepared_pq import SUITES
@@ -22,7 +23,7 @@ STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
     "commission_instrument", "cancel_instrument", "grow_commission_pages", "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "commission_contribution", "reward_contribution", "budget_disbursement", "treasury_disbursement",
     "admit_capability", "advance_profile", "compute", "sponsor_account", "sponsor_accounts", "rotate_governor", "replace_governor", "set_validator_payee",
     "add_validator", "retire_validator",
-}
+} | FEDERATION_KINDS
 
 
 def live_intents(ledger, proposal, *, standard, governed):
