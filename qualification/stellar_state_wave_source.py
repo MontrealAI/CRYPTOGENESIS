@@ -134,6 +134,13 @@ EXTENDED_READER_PROFILES = {
                              "cryptogenesis/wallet.py", "qualification/live_peer.py", "qualification/native_history.py",
                              "qualification/versioned_seals.py"),
     ),
+    "e640c8401dcb5475990f7a0df20a6496a91ff17343732ad7b924080ccaf69f30": (
+        {"ea4390d635335e835969957e83e6d46a7abd9b0ea3d55ae58abea082de6e425e"},
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py", "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py",
+                             "cryptogenesis/wallet.py", "qualification/live_peer.py", "qualification/native_history.py",
+                             "qualification/versioned_seals.py", "cryptogenesis/native_federation.py"),
+    ),
 }
 
 
