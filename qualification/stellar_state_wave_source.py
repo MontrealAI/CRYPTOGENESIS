@@ -73,7 +73,10 @@ EXTENDED_READER_PROFILES = {
         FOUNDER_READER_FILES + ("qualification/native_history.py",),
     ),
     "f3cb4bd9fbef7de4dcbe222913e433e25c542103a65cfe62613554985bc03811": (
-        {"70fd03f2b49cca3606b63b35049bd85710384328ea7b9b3f9c7f42ecfa584526"},
+        {
+            "70fd03f2b49cca3606b63b35049bd85710384328ea7b9b3f9c7f42ecfa584526",
+            "3b8650e5fe5086bc8175506a68fbf3d5da365b7581817b4787c8d506c8269a5c",  # Wallet qualification fixture lifetime
+        },
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py"),
     ),
     "347481adfb168349fab4dddb25bc01e5a097399e0371de5573b98cdb41d9cb57": (
@@ -86,7 +89,10 @@ EXTENDED_READER_PROFILES = {
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py"),
     ),
     "b20b3069883ab016cae9de704b10f02f7faf7b4603ed37b7886c1ae19d5eb8d3": (
-        {"4eb7abbb1b2b197012bd3f8046d695dcd7a80428caf5246ebe720a13d26be84c"},
+        {
+            "4eb7abbb1b2b197012bd3f8046d695dcd7a80428caf5246ebe720a13d26be84c",
+            "06686cf16801cb048b9c620e7a420815e6254575fb2f5f84dc005900d60d3019",  # Wallet qualification fixture lifetime
+        },
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
                                 "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
     ),

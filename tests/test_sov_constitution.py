@@ -190,7 +190,7 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must match the native Founder Authority"):
             financial_gate.verify(wrong_chain, wrong_policy, approval, **scope)
 
-    def test_first_start_requires_authenticated_active_continuity_and_a_separate_signature(self):
+    def chartered_founder_genesis(self):
         self.policy["schema"] = financial_gate.DYNASTY_POLICY
         charter = b"Disposable Dynasty charter for the tested opening profile.\n"
         charter_path = self.package / pre_genesis_continuity.FILES[pre_genesis_continuity.CHARTER]
@@ -207,6 +207,10 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         }
         path = self.package / pre_genesis_continuity.FILES[pre_genesis_continuity.RECORD]
         wallet.write_json(path, instrument)
+        return chain, charter_path, path, instrument
+
+    def test_first_start_requires_authenticated_active_continuity_and_a_separate_signature(self):
+        chain, charter_path, path, instrument = self.chartered_founder_genesis()
         scope = {"release_sha": self.release, "topology_sha256": self.topology,
                  "at_unix": self.clock, "founding_package": self.package}
         approval = self.sign(chain, self.budget(chain))
@@ -245,14 +249,28 @@ class ConstitutionalFoundingTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "posix", "The operator path requires POSIX custody and service APIs")
     def test_witnessed_upgrade_fences_old_peer_and_resumes_the_same_signer_store(self):
+        chain = self.build(self.native_founder_genesis())
+        approval = self.sign(chain, self.budget(chain))
+        self.exercise_witnessed_upgrade(chain, approval, self.check(chain, approval))
+
+    @unittest.skipUnless(os.name == "posix", "The operator path requires POSIX custody and service APIs")
+    def test_chartered_founder_launch_retains_its_authorization_across_witnessed_upgrade(self):
+        chain, _, _, _ = self.chartered_founder_genesis()
+        approval = self.sign(chain, self.budget(chain))
+        authorization = financial_gate.verify_new_launch(
+            chain, self.policy, approval, at_unix=self.clock, release_sha=self.release,
+            topology_sha256=self.topology, founding_package=self.package,
+            continuity_pin=codec.digest("financial-activation", approval["statement"]),
+        )
+        self.exercise_witnessed_upgrade(chain, approval, authorization)
+
+    def exercise_witnessed_upgrade(self, chain, approval, initial_authorization):
         from qualification.live_peer import _OperatorPeer
         from qualification.native_signer import SCHEMA as DEVICE_REGISTRY
 
-        chain = self.build(self.native_founder_genesis())
         fixture = SealingFixture(chain, self.validators, self.keys)
         identity, founder = self.validators[0], self.founder_policy["identity"]
         governors = tuple(sorted(chain.genesis["governors"]))[:3]
-        approval = self.sign(chain, self.budget(chain))
         scope = {"release_sha": self.release, "topology_sha256": self.topology, "founding_package": self.package}
 
         def sign(name, message):
@@ -318,6 +336,7 @@ class ConstitutionalFoundingTests(unittest.TestCase):
                                                checkpoint_bundle=checkpoint_bundle, **witnessed, **runtime)
 
         before = continue_with(parent_witness)
+        self.assertEqual(before.authorization, initial_authorization)
         runtime = {"runtime_release": release, "runtime_topology": action["topology_sha256"], "deployment_manifest": manifest}
         with self.assertRaisesRegex(ValueError, "requires a witnessed certified operational deployment"):
             continue_with(parent_witness, **runtime)
