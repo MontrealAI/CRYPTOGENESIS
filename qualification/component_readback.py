@@ -125,7 +125,9 @@ def main():
     parser.add_argument("--trusted-checkpoint", type=Path, required=True)
     args = parser.parse_args()
     result = run(args.directory, wallet.read_json(args.trusted_checkpoint), args.repetitions)
-    print(canonical(result).decode("ascii"))
+    # Wall-clock statistics can contain half-nanosecond medians. This is an
+    # offline report, so it does not use the integer-only protocol encoding.
+    print(json.dumps(result, sort_keys=True, separators=(",", ":")))
 
 
 if __name__ == "__main__":
