@@ -1,7 +1,7 @@
 name: Native TEST federation and keyless conservation
 on:
   pull_request:
-    branches: [integration/validator-component-evidence-test]
+    branches: [integration/validator-component-evidence-test, evidence/native-hyperscale-coalescing]
     paths:
       - 'cryptogenesis/ledger.py'
       - 'cryptogenesis/native_federation.py'
