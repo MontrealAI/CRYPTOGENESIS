@@ -1,0 +1,266 @@
+{
+  "activation_scope": "Bounded single-admin TEST, draft source integration",
+  "bundle": {
+    "bytes": 47568374,
+    "manifest_sha256": "c2376eba22d22fb7284160c4fe93fd9e3216e8de2f7a2377d05a834dc92ed379",
+    "name": "SOVEREIGN-Certification-49-Evidence.zip",
+    "sha256": "f4bc204eee703e576335c50b9a7cab57671eff20467d284decd6b3a8d48a996d"
+  },
+  "campaign": {
+    "administrative_domains": 1,
+    "below_quorum_peers": 32,
+    "blocks": [
+      {
+        "accounts": 260000,
+        "escrow": 0,
+        "first_copy_bytes": 2141106,
+        "height": 1,
+        "job_status": null,
+        "manifest_bytes": 19818,
+        "offer_to_retained_ms": 19556,
+        "peers": 49,
+        "phase": "admit",
+        "proof_components": 7,
+        "quorum": 33,
+        "reference_json_bytes": 2953023,
+        "round": 0,
+        "seats": 49
+      },
+      {
+        "accounts": 259985,
+        "escrow": 15,
+        "first_copy_bytes": 2074048,
+        "height": 2,
+        "job_status": "open",
+        "manifest_bytes": 13951,
+        "offer_to_retained_ms": 14999,
+        "peers": 49,
+        "phase": "fund",
+        "proof_components": 7,
+        "quorum": 33,
+        "reference_json_bytes": 2784207,
+        "round": 0,
+        "seats": 49
+      },
+      {
+        "accounts": 259985,
+        "escrow": 15,
+        "first_copy_bytes": 2751491,
+        "height": 3,
+        "job_status": "submitted",
+        "manifest_bytes": 18293,
+        "offer_to_retained_ms": 35515,
+        "peers": 33,
+        "phase": "deliver",
+        "proof_components": 9,
+        "quorum": 33,
+        "reference_json_bytes": 3685563,
+        "round": 1,
+        "seats": 49
+      },
+      {
+        "accounts": 259985,
+        "escrow": 15,
+        "first_copy_bytes": 2074715,
+        "height": 4,
+        "job_status": "approved",
+        "manifest_bytes": 14618,
+        "offer_to_retained_ms": 12981,
+        "peers": 33,
+        "phase": "review",
+        "proof_components": 7,
+        "quorum": 33,
+        "reference_json_bytes": 2784877,
+        "round": 0,
+        "seats": 49
+      },
+      {
+        "accounts": 259985,
+        "escrow": 15,
+        "first_copy_bytes": 2074683,
+        "height": 5,
+        "job_status": "accepted",
+        "manifest_bytes": 14586,
+        "offer_to_retained_ms": 9198,
+        "peers": 34,
+        "phase": "accept",
+        "proof_components": 7,
+        "quorum": 33,
+        "reference_json_bytes": 2784845,
+        "round": 0,
+        "seats": 49
+      },
+      {
+        "accounts": 260000,
+        "escrow": 0,
+        "first_copy_bytes": 2073452,
+        "height": 6,
+        "job_status": "settled",
+        "manifest_bytes": 13355,
+        "offer_to_retained_ms": 9788,
+        "peers": 34,
+        "phase": "settle",
+        "proof_components": 7,
+        "quorum": 33,
+        "reference_json_bytes": 2783611,
+        "round": 0,
+        "seats": 49
+      },
+      {
+        "accounts": 260000,
+        "escrow": 0,
+        "first_copy_bytes": 2115028,
+        "height": 7,
+        "job_status": "settled",
+        "manifest_bytes": 14137,
+        "offer_to_retained_ms": 9906,
+        "peers": 34,
+        "phase": "retire",
+        "proof_components": 7,
+        "quorum": 33,
+        "reference_json_bytes": 2892995,
+        "round": 0,
+        "seats": 48
+      },
+      {
+        "accounts": 260000,
+        "escrow": 0,
+        "first_copy_bytes": 2073397,
+        "height": 8,
+        "job_status": "settled",
+        "manifest_bytes": 13300,
+        "offer_to_retained_ms": 8277,
+        "peers": 33,
+        "phase": "continued",
+        "proof_components": 7,
+        "quorum": 33,
+        "reference_json_bytes": 2783559,
+        "round": 0,
+        "seats": 48
+      }
+    ],
+    "checkpoint": {
+      "chain_id": "acdaa997937054cc442b177641991e388da20ba0e81ce0a85f61c9abf4e60f893de86830621270fd634bcc87e6d8bd02:e4c60a4f13b2b13a232dcea8acf84aecad3e27bd88ad92dc199e3f706ab36c903a9ad746d3571824514aa2180e6640b3",
+      "height": 8,
+      "state_root": "0ebc6ba200f53257e943af481dc886857772f65d8c457ba655f7d5ad890600825a6227ef5d5749c7e6c07a6a9f501249:4ed47e8a4070a4318d270c9d84f33d5d6bf6af9518c2201ff317aaaef7d53b8e083c130e31f6ffd2781a2df207b70adf",
+      "tip": "fbd1d967cc39c7a5d1ce93674e6074e0cd0f24c7d32fc176ebd3d551eb6b45b58b6abb59d7ca4be1c2f1f5f2889629f8:5bbf3272b482792e72864a9ad24052465d1c1d00ee9d15607c39f068160b5ebf875df72ca3f49fd5de65913bdcdd23f4"
+    },
+    "children_cpu_ms": 847427,
+    "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+    "libcrypto_version": "OpenSSL 3.5.9 29 Sep 2026",
+    "max_child_rss_kib": 66020,
+    "operating_peers_after_recovery": 34,
+    "peer_processes": 49,
+    "physical_hosts": 1,
+    "quorum_halt_ms": 5076,
+    "returning_peers_reached_checkpoint": 16,
+    "source": "304d98f315245e6490238a4acf58e9d1181f668b",
+    "test_supply": 260000,
+    "transport": "bounded proof components over local filesystem",
+    "tree": "5e4a23f3f3335876390607857a36f5929ba93824",
+    "volatile_test_volume": true,
+    "wall_ms": 161764
+  },
+  "exact_source_regression": {
+    "failures": 0,
+    "log_sha256": "da854c54662a7247fefa06d7bb9c575014fcf2f8bf733eddcc63f2391d53d1b1",
+    "tests": 67
+  },
+  "first_copy_bytes": {
+    "component": 17377928,
+    "json_reference": 23452680
+  },
+  "first_copy_reduction_percent": 25.9022,
+  "keyless": {
+    "accounts": 260000,
+    "checkpoint": {
+      "chain_id": "acdaa997937054cc442b177641991e388da20ba0e81ce0a85f61c9abf4e60f893de86830621270fd634bcc87e6d8bd02:e4c60a4f13b2b13a232dcea8acf84aecad3e27bd88ad92dc199e3f706ab36c903a9ad746d3571824514aa2180e6640b3",
+      "height": 8,
+      "state_root": "0ebc6ba200f53257e943af481dc886857772f65d8c457ba655f7d5ad890600825a6227ef5d5749c7e6c07a6a9f501249:4ed47e8a4070a4318d270c9d84f33d5d6bf6af9518c2201ff317aaaef7d53b8e083c130e31f6ffd2781a2df207b70adf",
+      "tip": "fbd1d967cc39c7a5d1ce93674e6074e0cd0f24c7d32fc176ebd3d551eb6b45b58b6abb59d7ca4be1c2f1f5f2889629f8:5bbf3272b482792e72864a9ad24052465d1c1d00ee9d15607c39f068160b5ebf875df72ca3f49fd5de65913bdcdd23f4"
+    },
+    "escrow": 0,
+    "job_status": "settled",
+    "keyless": true,
+    "measurements": [
+      {
+        "height": 1,
+        "native_verification_ns": 1190580931,
+        "reconstruction_ns": 13388056
+      },
+      {
+        "height": 2,
+        "native_verification_ns": 1135816575,
+        "reconstruction_ns": 6983368
+      },
+      {
+        "height": 3,
+        "native_verification_ns": 1604421552,
+        "reconstruction_ns": 7486836
+      },
+      {
+        "height": 4,
+        "native_verification_ns": 1288358446,
+        "reconstruction_ns": 18677075
+      },
+      {
+        "height": 5,
+        "native_verification_ns": 1050643350,
+        "reconstruction_ns": 16037476
+      },
+      {
+        "height": 6,
+        "native_verification_ns": 1116841026,
+        "reconstruction_ns": 16038387
+      },
+      {
+        "height": 7,
+        "native_verification_ns": 1286830317,
+        "reconstruction_ns": 7338423
+      },
+      {
+        "height": 8,
+        "native_verification_ns": 1437260036,
+        "reconstruction_ns": 10219539
+      }
+    ],
+    "seats": 48
+  },
+  "max_sampled_descendant_rss_kib": 2938124,
+  "observed_proof_component_bytes": 326352,
+  "published_utc": "2026-12-08T02:53:09+00:00",
+  "readback": {
+    "controls": {
+      "corrupt_component": "missing or corrupt native proof component",
+      "incomplete_native_quorum": "33 distinct validator approvals are required",
+      "invalid_signature_with_valid_component_hashes": "invalid cryptographic signature",
+      "missing_component": "[Errno 2] No such file or directory: '/tmp/tmp8pwq7ptr/input/parts/947e6c2701dc3c5033e85a062e61fc3d9499cedd9a0e8b18884627d41167cfde.bin'",
+      "resumed_read_identical": true,
+      "wrong_chain": "native proof manifest is for a different profile, role, or certified parent"
+    },
+    "median_by_arm_ns": {
+      "component": {
+        "cpu_ns": 128567071.5,
+        "retrieve_and_decode_ns": 5585245.0,
+        "wall_ns": 1078648193.0
+      },
+      "unbounded_json_reference": {
+        "cpu_ns": 121728416.0,
+        "retrieve_and_decode_ns": 3620789.5,
+        "wall_ns": 1066058819.0
+      }
+    },
+    "raw_sha256": "f4f2ee4c11b95b5ba7b1755c4bfbbd85bccd5e49d7bb220863d9f9fa716d3d48",
+    "samples_per_height_per_arm": 3,
+    "scope": "local archive reads against an in-memory unbounded JSON parse control",
+    "source": "5f766cf3dde0b46d3a498a4c90251a5112d4c2a5"
+  },
+  "rss_scope": "Process RSS sum counts shared pages more than once and sampled descendants include helpers",
+  "schema": "sovereign.native-certification-components-test-evidence.v1",
+  "source": "304d98f315245e6490238a4acf58e9d1181f668b",
+  "tree": "5e4a23f3f3335876390607857a36f5929ba93824",
+  "trust_inputs_sha256": {
+    "genesis": "c94baf2e9d8571806e66079fa4785e99abd389f7824a38e48a26b207c7e30d11",
+    "retained_checkpoint": "b76a1179fa385279da0db5e01cb1745aed8217a66755886ce5fb25fbfd65f661"
+  }
+}
