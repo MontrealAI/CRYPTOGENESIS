@@ -62,7 +62,7 @@ def test_genesis(genesis, expected_chain):
     return initial
 
 
-def operate(args, initial, topology):
+def operator_inputs(args, initial, topology):
     identity = _identifier(args.identity, "component operator identity")
     role = args.state.resolve(strict=True) / identity
     info = role.lstat()
@@ -74,12 +74,24 @@ def operate(args, initial, topology):
              if name in topology.endpoints}
     if possession["ports"] != ports:
         raise LedgerError("component peers differ from the genesis-bound consent ports")
-    credentials = topology.credentials_for(identity, args.ca, args.certificate, args.tls_key)
+    ca_pem = None
+    if getattr(args, "ca_sha256", None) is not None:
+        raw = read_bounded(args.ca, 1024 * 1024)
+        if sha256(raw) != args.ca_sha256:
+            raise LedgerError("the service CA differs from its independently retained pin")
+        ca_pem = raw.decode("ascii")
+    credentials = topology.credentials_for(identity, args.ca, args.certificate, args.tls_key, ca_pem=ca_pem)
     library = args.libcrypto.resolve(strict=True)
     if sha256(read_bounded(library, 64 * 1024 * 1024)) != args.libcrypto_sha256:
         raise LedgerError("native component provider differs from its reviewed file pin")
 
-    listener = _listener(ip_address(args.listen), topology.endpoints[identity].port)
+    address = ip_address(args.listen)
+    return identity, role, credentials, library, address
+
+
+def operate(args, initial, topology):
+    identity, role, credentials, library, address = operator_inputs(args, initial, topology)
+    listener = _listener(address, topology.endpoints[identity].port)
     stopping = Event()
 
     def stop(_signal, _frame):

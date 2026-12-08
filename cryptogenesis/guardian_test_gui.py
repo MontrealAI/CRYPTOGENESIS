@@ -8,6 +8,7 @@ from threading import Thread
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+from . import guardian_service
 from .guardian_test import LiveObserver, approve_enrollment, create_identity, host_readiness
 from .validator_status import EVIDENCE_ERRORS
 
@@ -16,6 +17,18 @@ TEXT = {
     "en": {
         "menu": "TEST operations", "live": "Watch live participation…", "join": "Prepare enrollment…",
         "live_title": "Live TEST participation", "join_title": "Prepare a TEST validator",
+        "service": "Manage the local TEST service…", "service_title": "Local TEST validator service",
+        "service_profile": "Approved service profile", "pin": "SHA-256 received separately",
+        "service_scope": "This service runs in your Linux user session. Certified participation appears in the live TEST view.",
+        "service_check": "Check service status", "service_install": "Install and start…",
+        "service_restart": "Restart safely…", "service_stop": "Stop and disable…",
+        "confirm_install": "Install this approved TEST role in your Linux user session and start it using its existing custody directory?",
+        "confirm_restart": "Restart this TEST service against its current durable signing journal?",
+        "confirm_stop": "Stop automatic operation for this TEST role? Contact your operator before stopping a role needed for quorum.",
+        "service_missing": "This TEST service is ready to install.",
+        "service_active": "The native service is running.", "service_inactive": "The native service is not running.",
+        "service_metrics": "Role {role} · PID {pid} · Memory {memory}",
+        "service_enabled": "Automatic startup is enabled for this user session.",
         "watch": "Connect to TEST", "browse": "Browse…", "profile": "Operator-provided live profile",
         "load": "Verifying network identity and reading native certificates…", "failed": "Check the selected files or contact your TEST operator.",
         "assigned": "Assigned and reachable. Awaiting a current certified co-signature.",
@@ -42,6 +55,18 @@ TEXT = {
     "fr": {
         "menu": "Opérations TEST", "live": "Suivre la participation en direct…", "join": "Préparer l’inscription…",
         "live_title": "Participation TEST en direct", "join_title": "Préparer un validateur TEST",
+        "service": "Gérer le service TEST local…", "service_title": "Service local de validation TEST",
+        "service_profile": "Profil de service approuvé", "pin": "Empreinte SHA-256 reçue séparément",
+        "service_scope": "Ce service s’exécute dans votre session Linux. La participation certifiée apparaît dans le suivi TEST en direct.",
+        "service_check": "Vérifier l’état du service", "service_install": "Installer et démarrer…",
+        "service_restart": "Redémarrer en toute sécurité…", "service_stop": "Arrêter et désactiver…",
+        "confirm_install": "Installer ce rôle TEST approuvé dans votre session Linux et le démarrer avec son dossier de garde actuel?",
+        "confirm_restart": "Redémarrer ce service TEST avec son journal de signature actuel?",
+        "confirm_stop": "Arrêter l’exploitation automatique de ce rôle TEST? Communiquez avec l’exploitant si ce rôle est nécessaire au quorum.",
+        "service_missing": "Ce service TEST est prêt à être installé.",
+        "service_active": "Le service natif est en cours d’exécution.", "service_inactive": "Le service natif est à l’arrêt.",
+        "service_metrics": "Rôle {role} · PID {pid} · Mémoire {memory}",
+        "service_enabled": "Le démarrage automatique est activé pour cette session.",
         "watch": "Se connecter au réseau TEST", "browse": "Parcourir…", "profile": "Profil fourni par l’exploitant",
         "load": "Vérification de l’identité du réseau et des certificats natifs…",
         "failed": "Vérifiez les fichiers choisis ou contactez votre exploitant TEST.",
@@ -94,6 +119,14 @@ class GuardianPanel:
             self.button("watch", self.connect)
             self.button("pause", self.stop)
             self.button("details", self.copy)
+        elif mode == "service":
+            self.add_label(text["service_scope"])
+            self.field("service_profile", "file")
+            self.field("pin", None)
+            self.button("service_check", lambda: self.manage_service("check"))
+            self.button("service_install", lambda: self.manage_service("install"))
+            self.button("service_restart", lambda: self.manage_service("restart"))
+            self.button("service_stop", lambda: self.manage_service("stop"))
         else:
             self.add_label(text["explain"])
             for name, kind in (("evidence", "dir"), ("checkpoint", "file"), ("storage", "dir"), ("role", None)):
@@ -173,7 +206,40 @@ class GuardianPanel:
         if not all(values):
             self.status.set(self.text["failed"])
             return None
-        return [Path(value) if name != "role" else value for name, value in zip(names, values, strict=True)]
+        return [Path(value) if name not in ("role", "pin") else value for name, value in zip(names, values, strict=True)]
+
+    def manage_service(self, action):
+        args = self.inputs("service_profile", "pin")
+        if args is None:
+            return
+
+        def confirmed(service):
+            if action == "check":
+                self.run(lambda: guardian_service.current(service), lambda data: self.show_service(service, data))
+                return
+            if not messagebox.askyesno(self.text["service_title"],
+                                       self.text["confirm_" + action] + "\n\n" + service.identity,
+                                       parent=self.window):
+                self.status.set("")
+                return
+            command = {"install": guardian_service.install_and_start, "restart": guardian_service.restart,
+                       "stop": guardian_service.stop}[action]
+            self.run(lambda: command(service), lambda data: self.show_service(service, data))
+
+        self.run(lambda: guardian_service.checked(*args)[0], confirmed)
+
+    def show_service(self, service, data):
+        if data["status"] == "not_installed":
+            self.status.set(self.text["service_missing"])
+            return
+        running = data.get("active") == "active" and data.get("sub_state") == "running"
+        memory = data.get("MemoryCurrent")
+        details = self.text["service_metrics"].format(role=service.identity, pid=data.get("MainPID", "—"),
+                                                      memory=f"{int(memory) / 1048576:.1f} MiB" if memory else "—")
+        state = self.text["service_active" if running else "service_inactive"]
+        if data["enabled"]:
+            details += "\n" + self.text["service_enabled"]
+        self.status.set(state + "\n" + details)
 
     def diagnostics(self):
         args = self.inputs("storage")
@@ -251,5 +317,6 @@ def add_menu(root, language):
     modes = tk.Menu(menu, tearoff=False)
     modes.add_command(label=text["join"], command=lambda: GuardianPanel(root, text, "join"))
     modes.add_command(label=text["live"], command=lambda: GuardianPanel(root, text, "live"))
+    modes.add_command(label=text["service"], command=lambda: GuardianPanel(root, text, "service"))
     menu.add_cascade(label=text["menu"], menu=modes)
     root.configure(menu=menu)
