@@ -238,7 +238,8 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
         if dynasty:
             expected.add("founder-continuity")
         if founding_package is None:
-            raise LedgerError("founding activation requires the retained founding files")
+            file_count = "six" if dynasty else "four"
+            raise LedgerError(f"founding activation requires the {file_count} retained founding files")
         retained = package_commitments(founding_package, continuity=dynasty)
         commitments = _object(statement["founding_package"], set(retained), "founding package commitments")
         if commitments != retained:

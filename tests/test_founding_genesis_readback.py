@@ -9,7 +9,10 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from cryptogenesis import archive, codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, reserve_mandates, wallet
+from cryptogenesis import (
+    archive, codec, financial_gate, founder_continuity, genesis_ceremony, history, history_renewal, ledger,
+    pre_genesis_continuity, reserve_mandates, sov_constitution, wallet,
+)
 from cryptogenesis.crypto import OpenSSLCrypto
 from qualification import financial_continuity, founding_control, founding_publication, operational_succession, production_release
 from qualification import founding_genesis_readback as readback
@@ -210,6 +213,116 @@ class FoundingGenesisReadbackTests(TestCase):
             self.assertIn(founder["identity"], page)
             self.assertIn("<td>frontier-reserve</td>", page)
             self.assertNotIn('download="genesis-activation-request.json"', page)
+
+    def test_dynasty_review_verifies_the_protected_request_and_redacts_public_assurance(self):
+        crypto = OpenSSLCrypto()
+        root = Path(self.enterContext(TemporaryDirectory()))
+        documents = root / "founding-package"
+        documents.mkdir()
+        for name in financial_gate.FOUNDING_FILES.values():
+            (documents / name).write_text("Disposable founding input", encoding="utf-8")
+        charter = "Charte de continuité <test>"
+        charter_hash = financial_gate.document_commitment(charter.encode())
+        (documents / pre_genesis_continuity.FILES[pre_genesis_continuity.CHARTER]).write_text(charter, encoding="utf-8")
+        bindings = self.review["allocation_accounts"]
+        policy = {
+            **self.activation_policy, "schema": financial_gate.DYNASTY_POLICY,
+            "monetary_terms": {
+                "schema": sov_constitution.TERMS, "allocation_accounts": bindings,
+                "document": financial_gate.document_commitment(b"Disposable founding input"),
+            },
+        }
+        genesis = deepcopy(self.genesis)
+        keys = dict(self.fixture_keys)
+        for validator in genesis["validators"]:
+            name = f"payout-{validator}"
+            keys[name] = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+            genesis["accounts"][name] = {"balance": 0, "policy": ledger.make_policy(keys[name].values())}
+            genesis["validator_economics"]["payees"][validator] = name
+        founder = policy["founder"]
+        genesis["financial_authority"] = financial_gate.policy_pin(policy)
+        genesis["founder_authority"] = {
+            "schema": founder_continuity.SCHEMA, **founder, "allocation_accounts": bindings,
+            pre_genesis_continuity.CHARTER: charter_hash, reserve_mandates.FIELD: {
+                role: {"purpose": codec.digest("reserve-review", role), "recipients": [],
+                       "total_atoms": 0, "per_payment_atoms": 0, "from_height": 1, "through_height": 100}
+                for role in reserve_mandates.ROLES
+            },
+        }
+        chain_id = StandardNativeLedger(genesis, crypto).chain_id
+        ports = self.consents["ports"]
+        candidate = {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis,
+                     "chain_id": chain_id, "ports": ports}
+        consents = {"chain_id": chain_id, "ports": ports, "approvals": [
+            genesis_ceremony.approve(candidate, chain_id, role, name, keys[name])
+            for role, group in (("owner", "accounts"), ("validator", "validators"), ("governor", "governors"))
+            for name in genesis[group]
+        ]}
+        consents["approvals"].append(genesis_ceremony.approve(candidate, chain_id, "founder", founder["identity"],
+                                                            self.founder_keys))
+        test = deepcopy(self.genesis)
+        del test["financial_authority"]
+        test["native_asset"] = {"symbol": "TEST", "decimals": 9}
+        topology = root / "topology.json"
+        topology_bytes = codec.canonical({**self.topology, "chain_id": chain_id})
+        topology.write_bytes(topology_bytes)
+        review = {**self.review, "chain_id": chain_id, "topology_sha256": sha256(topology_bytes).hexdigest(),
+                  "test_chain_id": ledger.Ledger(test).chain_id}
+        inputs = (genesis, consents, self.proposal, review, codec.digest(readback.REVIEW, review), topology, test)
+        wallet.write_json(root / "activation-policy.json", policy)
+        wallet.write_json(root / "release.json", {"release_sha": review["source"], "topology_sha256": review["topology_sha256"]})
+        budget = documents / sov_constitution.BUDGET_FILE
+        wallet.write_json(budget, {
+            "schema": sov_constitution.BUDGET, "chain_id": chain_id, "transition": [],
+            "evidence": {name: codec.digest("budget-review", name) for name in sov_constitution.EVIDENCE},
+            "steady_state": {"interval": "steady", "gross_fee_floor_atoms": "0", "operators": {
+                name: {"routine_cost_atoms": "0", "recovery_cost_atoms": "0", "reserve_cap_atoms": "0"}
+                for name in genesis["validators"]
+            }},
+        })
+        evidence = {name: codec.digest("review", name) for name in (
+            "security", "operators", "hardware", "recovery", "legal", "founder-authority", "reserve-mandates",
+            "founder-continuity",
+        )}
+        evidence["economics"] = financial_gate.document_commitment(budget.read_bytes())
+        instrument = documents / pre_genesis_continuity.FILES[pre_genesis_continuity.RECORD]
+        private = {field: codec.digest("private-continuity", field) for field in (
+            "legal_authority", "designation", "independent_retention", "disposition_evidence",
+        )}
+        for state, can_sign in (("holder-cleared", True), ("held", False)):
+            instrument.write_bytes(codec.canonical({
+                "schema": pre_genesis_continuity.SCHEMA, "holder": founder["identity"], "disposition": state, **private,
+            }))
+            statement = {
+                "schema": financial_gate.FOUNDING_APPROVAL, "chain_id": chain_id, "release": review["source"],
+                "topology_sha256": review["topology_sha256"], "issued_at": 100, "valid_until": 160,
+                "founding_package": financial_gate.package_commitments(documents, continuity=True), "review_evidence": evidence,
+            }
+            wallet.write_json(root / "founding-review.json", {
+                "statement": statement, "approvals": {
+                    name: wallet.sign_message(crypto, self.authority_keys[name], financial_gate.message(statement))
+                    for name in tuple(self.authority_keys)[:3]
+                },
+            }, replace=True)
+            package = founding_control.review_package(*inputs, admission=root, at_unix=110)
+            output = root / state
+            founding_control.write_review(output, package, admission=root)
+            request = output / founding_control.SIGNING_FILES["continuity_adoption"]
+            self.assertEqual(request.is_file(), can_sign)
+            for language in ("en", "fr"):
+                review_html = (output / f"review-{language}.html").read_text()
+                public_html = (output / f"continuity-assurance-{language}.html").read_text()
+                self.assertIn("Charte de continuité &lt;test&gt;", review_html)
+                self.assertNotIn(charter, public_html)
+                self.assertNotIn(founder["identity"], public_html)
+                self.assertTrue(all(value not in public_html for value in private.values()))
+            if can_sign:
+                with patch.object(founding_control, "time", return_value=110):
+                    verified = founding_control.verify_signing_request(
+                        *inputs, admission=root, decision="continuity_adoption", request=request,
+                    )
+                self.assertEqual(b64decode(verified["request"]["transcript_base64"], validate=True),
+                                 pre_genesis_continuity.adoption_message(statement))
 
     def test_founder_review_distinguishes_signed_readiness_and_both_signed_decisions(self):
         test_genesis = deepcopy(self.genesis)
