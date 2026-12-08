@@ -1,0 +1,329 @@
+{
+  "archived_distinct_signers_by_profile": {
+    "sovereign-matrix-12-live": {
+      "distinct_certifying_roles": 47,
+      "native_role_process_activations": 48,
+      "per_domain": [
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0000"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0001"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0002"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0003"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0004"
+        },
+        {
+          "checked_signed_roles": 3,
+          "domain": "domain-0005"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0006"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0007"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0008"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0009"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0010"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0011"
+        }
+      ]
+    },
+    "sovereign-matrix-25": {
+      "distinct_certifying_roles": 99,
+      "native_role_process_activations": 100,
+      "per_domain": [
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0000"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0001"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0002"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0003"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0004"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0005"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0006"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0007"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0008"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0009"
+        },
+        {
+          "checked_signed_roles": 3,
+          "domain": "domain-0010"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0011"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0012"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0013"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0014"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0015"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0016"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0017"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0018"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0019"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0020"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0021"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0022"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0023"
+        },
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0024"
+        }
+      ]
+    },
+    "sovereign-matrix-control": {
+      "distinct_certifying_roles": 4,
+      "native_role_process_activations": 4,
+      "per_domain": [
+        {
+          "checked_signed_roles": 4,
+          "domain": "domain-0000"
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "bytes": 61268116,
+    "file_count": 642,
+    "manifest_sha256": "9afbfb0c17f51c4b0bbcba17de24f89233463d285c7b707d9cc83d610d69c10c",
+    "name": "SOVEREIGN-Parallel-Consensus-Evidence.zip",
+    "sha256": "21803fdc8e439723e202907a0788b1290e38e8fa41aede58b7db12000fc71d10"
+  },
+  "control": {
+    "administrative_domains": 1,
+    "certified_native_blocks": 5,
+    "distinct_role_process_activations": 4,
+    "funded_jobs_settled": 1,
+    "funded_test_jobs_per_second": "0.1362",
+    "loopback_received_bytes": 51890108,
+    "max_simultaneous_native_domains": 1,
+    "peak_active_role_processes": 4,
+    "physical_hosts": 1,
+    "summed_child_cpu_ms": 17192,
+    "test_supply_count": 1,
+    "wall_ms_including_startup": 7340,
+    "waves": [
+      {
+        "active_role_processes": 4,
+        "children_cpu_ms": 17192,
+        "completed_jobs": 1,
+        "loopback_received_bytes": 51890108,
+        "max_child_rss_kib": 46636,
+        "max_simultaneous_native_domains": 1,
+        "observed_common_active_ms": 6515,
+        "wall_ms_including_startup": 7340
+      }
+    ]
+  },
+  "extended_concurrency": {
+    "exit_code": 137,
+    "qualified": false
+  },
+  "high_concurrency": {
+    "keyless_verification": {
+      "certified_head_height": 5,
+      "duration_ns": 5400913674,
+      "terminal_escrow_total": 0,
+      "verified_distinct_test_chains": 12
+    },
+    "observed": {
+      "administrative_domains": 1,
+      "certified_native_blocks": 60,
+      "distinct_role_process_activations": 48,
+      "funded_jobs_settled": 12,
+      "funded_test_jobs_per_second": "0.3184",
+      "loopback_received_bytes": 659746375,
+      "max_simultaneous_native_domains": 12,
+      "peak_active_role_processes": 48,
+      "physical_hosts": 1,
+      "summed_child_cpu_ms": 233800,
+      "test_supply_count": 12,
+      "wall_ms_including_startup": 37686,
+      "waves": [
+        {
+          "active_role_processes": 48,
+          "children_cpu_ms": 233800,
+          "completed_jobs": 12,
+          "loopback_received_bytes": 659746375,
+          "max_child_rss_kib": 47864,
+          "max_simultaneous_native_domains": 12,
+          "observed_common_active_ms": 28250,
+          "wall_ms_including_startup": 37686
+        }
+      ]
+    }
+  },
+  "keyless_verification": {
+    "certified_head_height": 5,
+    "duration_ns": 12971128343,
+    "terminal_escrow_total": 0,
+    "verified_distinct_test_chains": 25
+  },
+  "matrix": {
+    "administrative_domains": 1,
+    "certified_native_blocks": 125,
+    "distinct_role_process_activations": 100,
+    "funded_jobs_settled": 25,
+    "funded_test_jobs_per_second": "0.3360",
+    "loopback_received_bytes": 1282631224,
+    "max_simultaneous_native_domains": 6,
+    "peak_active_role_processes": 24,
+    "physical_hosts": 1,
+    "summed_child_cpu_ms": 465706,
+    "test_supply_count": 25,
+    "wall_ms_including_startup": 74395,
+    "waves": [
+      {
+        "active_role_processes": 24,
+        "children_cpu_ms": 110183,
+        "completed_jobs": 6,
+        "loopback_received_bytes": 304121524,
+        "max_child_rss_kib": 47780,
+        "max_simultaneous_native_domains": 6,
+        "observed_common_active_ms": 12710,
+        "wall_ms_including_startup": 15357
+      },
+      {
+        "active_role_processes": 24,
+        "children_cpu_ms": 115136,
+        "completed_jobs": 6,
+        "loopback_received_bytes": 307021362,
+        "max_child_rss_kib": 60612,
+        "max_simultaneous_native_domains": 6,
+        "observed_common_active_ms": 13251,
+        "wall_ms_including_startup": 17243
+      },
+      {
+        "active_role_processes": 24,
+        "children_cpu_ms": 110623,
+        "completed_jobs": 6,
+        "loopback_received_bytes": 309876380,
+        "max_child_rss_kib": 60612,
+        "max_simultaneous_native_domains": 6,
+        "observed_common_active_ms": 13077,
+        "wall_ms_including_startup": 15836
+      },
+      {
+        "active_role_processes": 24,
+        "children_cpu_ms": 110319,
+        "completed_jobs": 6,
+        "loopback_received_bytes": 308367515,
+        "max_child_rss_kib": 61068,
+        "max_simultaneous_native_domains": 6,
+        "observed_common_active_ms": 13055,
+        "wall_ms_including_startup": 17368
+      },
+      {
+        "active_role_processes": 4,
+        "children_cpu_ms": 19445,
+        "completed_jobs": 1,
+        "loopback_received_bytes": 53244443,
+        "max_child_rss_kib": 61088,
+        "max_simultaneous_native_domains": 1,
+        "observed_common_active_ms": 7195,
+        "wall_ms_including_startup": 8591
+      }
+    ]
+  },
+  "matrix_to_control_job_rate_ratio": "2.47",
+  "published_utc": "2026-12-08T03:50:18+00:00",
+  "schema": "sovereign.productive-native-test-domain-matrix.v1",
+  "scope": "Separately certified fixed-supply TEST chains on one host and one administrator, with actual mTLS peers. Startup and release were driven by the bounded TEST queue. Each four-seat committee used its native three-vote quorum. Production authorization and protocol-level monetary composition have separate acceptance criteria.",
+  "source": "dc409b5acb8aae94e51b2a2988e64e680992ca59",
+  "stress_100": {
+    "exit_code": 137,
+    "ledger_logs": "matrix-100-live.log",
+    "qualified": false,
+    "retained_certified_domain_checkpoints": []
+  },
+  "tree": "7805b6c2d35b3de92222ea986014a6a7e0ffbab8"
+}
