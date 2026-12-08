@@ -55,6 +55,12 @@ class StellarExplorerTests(unittest.TestCase):
         self.assertEqual(record['source'], '47779d44fd86deda5e456d3c4e70a79bc44a1bb2')
         self.assertEqual(record['asset_count'], 38)
         self.assertTrue(record['prerelease'] and record['immutable'])
+        self.assertEqual(record['consumer_installation_status'], 'three_platform_clean_installation_not_established_in_dated_record')
+        enrolled = record['authorized_test_commissioning']
+        self.assertEqual(enrolled['release'], 'sovereign-testnet-v0.1.0-rc.13')
+        self.assertEqual(enrolled['source'], '8aa36391db8cadd0fc80e74527261f6de66e31f9')
+        self.assertEqual(enrolled['authorization'], 'https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542')
+        self.assertEqual(enrolled['consumer_verification'], 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686')
         manifest = self.files['genesis/manifesto-en.txt'].decode()
         for term in ('OUT-EXECUTE', 'OUT-SCALE', 'OUT-DEFEND', 'OUT-OPERATE', 'OUT-EVOLVE',
                      'CIVILIZATION TRANSCENDENCE Ω', 'CRYPTOGENESIS Ω', 'AUTOGENESIS Ω'):
@@ -70,6 +76,14 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn('genesis/' + home, self.files[home].decode())
             self.assertIn(record['release_url'], self.files[home].decode())
             self.assertIn('TOKENOGENESIS Ω', self.files[home].decode())
+            notice = ("RC.13 is the authorized controlled TEST commissioning baseline." if lang == 'en' else "La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée.")
+            consumer_notice = ("RC.14 clean-machine installation verification on all three platforms is not established by this dated record." if lang == 'en' else "Cet état daté n’établit pas la vérification des installations RC.14 sur machines propres pour les trois plateformes.")
+            guide = 'docs.html' if lang == 'en' else 'docs-fr.html'
+            for rendered in (page, self.files[home].decode(), self.files[guide].decode()):
+                self.assertIn(notice, rendered)
+                self.assertIn(consumer_notice, rendered)
+                self.assertIn(enrolled['authorization'], rendered)
+                self.assertIn(enrolled['consumer_verification'], rendered)
         self.assertEqual(set(n for n in self.files if n.startswith('genesis/')),
                          {'genesis/' + n for n in publication.GENESIS})
 
