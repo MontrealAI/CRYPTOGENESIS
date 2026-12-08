@@ -1,6 +1,7 @@
 """Opt-in native TEST consensus using mutually authenticated proof reads."""
 
 from functools import partial
+from hashlib import sha256
 from itertools import batched
 from pathlib import Path
 import socket
@@ -19,12 +20,27 @@ from .peer_tls_fixture import OBSERVER
 from .sustained_peer import PROGRESS
 
 
+DISCOVERY_PARALLELISM = 4
+DISCOVERY_PER_POLL = 2 * DISCOVERY_PARALLELISM
+
+
+def discovery_window(endpoints, cursor):
+    """Visit every endpoint while keeping one poll's fan-out bounded."""
+    if not endpoints:
+        return (), cursor
+    cursor %= len(endpoints)
+    count = min(len(endpoints), DISCOVERY_PER_POLL)
+    return tuple(endpoints[(cursor + index) % len(endpoints)] for index in range(count)), cursor + count
+
+
 class RemoteComponentNode(ComponentNode):
     def __init__(self, identity, root, genesis, crypto, server, endpoints, **options):
         if not isinstance(server, PeerTLSServer) or "financial_authority" in genesis:
             raise LedgerError("remote proof peers require pinned TLS and a valueless TEST chain")
         self.inbound = None
         self.progress_wire = None
+        self.discovery_offsets = {}
+        self.initial_discovery_offset = int.from_bytes(sha256(identity.encode("ascii")).digest()[:4], "big")
         super().__init__(identity, root, genesis, crypto, server, endpoints, **options)
         try:
             self.public_progress = transport.PageCache(self.node / "public-progress")
@@ -94,13 +110,15 @@ class RemoteComponentNode(ComponentNode):
             self.inbound.seen.clear()
             self._inbound_context = reference
         endpoints = tuple(self.remote_endpoints[name] for name in identities)
+        visited, position = discovery_window(endpoints, self.discovery_offsets.get(path, self.initial_discovery_offset))
+        self.discovery_offsets[path] = position
         if path == "/transfer-intake":
             discover = self.inbound.intake
         else:
             kind = "progress" if path == PROGRESS else "seal"
             discover = partial(self.inbound.discovery, scope=scope, kind=kind)
         alternates = dict(zip(endpoints, endpoints[1:] + endpoints[:1]))
-        for group in batched(endpoints, 4):
+        for group in batched(visited, DISCOVERY_PARALLELISM):
             # Discover up to four small manifests simultaneously. Reconstruct
             # and pass at most one complete native packet to the verifier.
             for endpoint, reading in zip(group, self.requests.map(discover, group), strict=True):

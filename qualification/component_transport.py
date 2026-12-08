@@ -2,13 +2,16 @@
 
 from collections import OrderedDict
 from contextlib import suppress
-from http.client import HTTPException, HTTPResponse
+from http.client import HTTPConnection, HTTPException, HTTPResponse
 import re
-from threading import Lock
+from socket import SHUT_RDWR, socket
+from ssl import SSLError
+from threading import Lock, Timer
+from time import monotonic
 
 from cryptogenesis.codec import MAX_BYTES, loads
 from cryptogenesis.ledger import LedgerError
-from cryptogenesis.peer_tls import _Connection
+from cryptogenesis.peer_tls import CONNECTION_BUDGET, _Connection, _remote_pin
 from cryptogenesis.research_storage import directory, read_bounded, retain_bytes, sha256
 
 from . import proof_components as proofs
@@ -26,6 +29,33 @@ CACHE_PAGES = 2 * proofs.MAX_PARTS
 
 def tag_for(raw):
     return '"' + sha256(raw) + '"'
+
+
+class ComponentConnection(_Connection):
+    """Interrupt an expired socket without clearing an in-flight SSL object."""
+
+    def connect(self):
+        started = monotonic()
+        HTTPConnection.connect(self)
+        self.sock = self.context.wrap_socket(self.sock, server_hostname=self.endpoint.name,
+                                             do_handshake_on_connect=False)
+        remaining = CONNECTION_BUDGET - (monotonic() - started)
+        if remaining <= 0:
+            raise TimeoutError("component TLS exchange deadline expired")
+        connected = self.sock
+
+        def interrupt():
+            with suppress(OSError):
+                # SSLSocket.shutdown clears _sslobj. A timer must not mutate
+                # that object while the request thread is entering OpenSSL.
+                socket.shutdown(connected, SHUT_RDWR)
+
+        self.timer = Timer(remaining, interrupt)
+        self.timer.daemon = True
+        self.timer.start()
+        connected.do_handshake()
+        if _remote_pin(connected) not in self.endpoint.pins():
+            raise SSLError("server leaf differs from the configured peer pin")
 
 
 class ComponentHandler(_Handler):
@@ -118,7 +148,7 @@ class ComponentPull:
                 self.metrics[name] += value
 
     def read(self, endpoint, path, limit, media, expected_tag=None):
-        connection = _Connection(endpoint, self.context)
+        connection = ComponentConnection(endpoint, self.context)
         headers = {"Accept": media}
         if expected_tag is not None:
             headers["If-None-Match"] = expected_tag

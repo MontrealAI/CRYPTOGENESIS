@@ -8,6 +8,7 @@ from socket import socket
 from tempfile import TemporaryDirectory
 from threading import Thread
 from unittest import TestCase
+from unittest.mock import patch
 
 from cryptogenesis.codec import canonical
 from cryptogenesis.ledger import LedgerError
@@ -17,9 +18,31 @@ from qualification import proof_components as proofs
 from qualification.component_topology import read_component_topology
 from qualification.component_transport import ComponentHandler, ComponentPull, PageCache
 from qualification.peer_tls_fixture import OBSERVER, UNLISTED, lab_transport
+from qualification.remote_component_consensus import DISCOVERY_PER_POLL, discovery_window
 
 
 class ComponentTransportTests(TestCase):
+    def test_peer_that_never_handshakes_expires_as_unavailable(self):
+        with TemporaryDirectory() as folder, socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(1)
+            root = Path(folder)
+            fixture = lab_transport(root / "tls", {"silent": listener.getsockname()[1]})
+            client = ComponentPull(fixture.client(OBSERVER), PageCache(root / "pages"))
+            with patch("qualification.component_transport.CONNECTION_BUDGET", 0.05):
+                self.assertIsNone(client.packet(fixture.endpoints["silent"], {"height": 1}, "seal"))
+
+    def test_discovery_window_covers_a_49_role_roster(self):
+        endpoints, cursor, visited = tuple(range(49)), 19, set()
+        for _ in range(7):
+            peers, cursor = discovery_window(endpoints, cursor)
+            self.assertEqual(len(peers), DISCOVERY_PER_POLL)
+            self.assertEqual(len(set(peers)), len(peers))
+            visited.update(peers)
+        self.assertEqual(visited, set(endpoints))
+        self.assertEqual(discovery_window((), cursor), ((), cursor))
+        self.assertEqual(set(discovery_window(endpoints[:3], cursor)[0]), {0, 1, 2})
+
     def test_restart_fallback_and_authentication(self):
         scope = {"chain_id": "exact-test", "height": 9, "parent": "p", "epoch": 0, "roster": "r"}
         values = {"votes": [
