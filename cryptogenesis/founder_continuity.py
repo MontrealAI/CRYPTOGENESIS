@@ -1,0 +1,248 @@
+"""Certified, generation-bound continuity under the v3 Founder Authority profile."""
+
+from copy import deepcopy
+import re
+
+from .codec import digest
+from .ledger import LedgerError, _identifier, _integer, _object
+from .pre_genesis_continuity import CHARTER
+
+
+SCHEMA = "sovereign.founder-authority.v3"
+FIELD = "continuity"
+ENROLL = "enroll_contingency"
+REVOKE = "revoke_contingency"
+ACTIVATE = "activate_contingency"
+HOLD = "hold_contingency"
+RESOLVE = "resolve_contingency"
+RESTORE = "restore_holder"
+AUTHORIZE = "authorize_stewarded_payment"
+DECISIONS = frozenset({ENROLL, REVOKE, ACTIVATE, HOLD, RESOLVE, RESTORE, AUTHORIZE})
+EVENTS = {
+    "recovery": frozenset({"credential-loss", "credential-compromise"}),
+    "stewardship": frozenset({"temporary-incapacity"}),
+    "succession": frozenset({"retirement", "permanent-incapacity", "death"}),
+}
+_COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
+
+
+def _commitment(value):
+    return type(value) is str and _COMMITMENT.fullmatch(value) is not None
+
+
+def configure(entry):
+    if not _commitment(entry[CHARTER]):
+        raise LedgerError("Founder continuity requires the exact constitutional charter commitment")
+    return {CHARTER: entry[CHARTER], "designations": {}, "stewardship": None, "dispute": None}
+
+
+def policies(authority):
+    for plan in authority.get(FIELD, {}).get("designations", {}).values():
+        yield plan["policy"]
+        yield plan["witness_policy"]
+
+
+def restricted(authority):
+    continuity = authority.get(FIELD)
+    return continuity is not None and (continuity["stewardship"] is not None or continuity["dispute"] is not None)
+
+
+def _parent(ledger, payload):
+    if payload.get("parent") != ledger.tip:
+        raise LedgerError("continuity decision requires the exact certified predecessor")
+
+
+def _evidence(value):
+    if not _commitment(value):
+        raise LedgerError("continuity decision requires an independent evidence commitment")
+
+
+def _plan(continuity, designation):
+    if not _commitment(designation) or designation not in continuity["designations"]:
+        raise LedgerError("no matching certified continuity designation")
+    return continuity["designations"][designation]
+
+
+def _window(plan, height):
+    if not plan["not_before"] <= height <= plan["through_height"]:
+        raise LedgerError("continuity credentials are outside their certified window")
+
+
+def _authorize(ledger, state, policy, signatures, message, *, possession=False):
+    ledger._authorize(policy, signatures, message, state["retired_families"],
+                      exclude_retired=True, all_keys=possession)
+
+
+def _enroll(ledger, state, authority, item, height, message, possession_message):
+    body = item["body"]
+    payload = _object(body["payload"], {"decision", "parent", "designation", "replaces"},
+                      "continuity enrollment")
+    _parent(ledger, payload)
+    proposal = _object(payload["designation"], {"mode", "identity", "events", "priority", "policy",
+                        "witness_policy", "not_before", "through_height", "evidence", "payment_intents"},
+                       "continuity designation")
+    mode, events = proposal["mode"], proposal["events"]
+    if (type(mode) is not str or mode not in EVENTS or type(events) is not list or not events
+            or any(type(event) is not str or event not in EVENTS[mode] for event in events)
+            or len(events) != len(set(events))):
+        raise LedgerError("continuity designation requires distinct events for one authority scope")
+    _integer(proposal["priority"], label="continuity precedence")
+    first = _integer(proposal["not_before"], height + 1, label="continuity activation height")
+    _integer(proposal["through_height"], first, label="continuity credential expiry")
+    _evidence(proposal["evidence"])
+    intents = proposal["payment_intents"]
+    if (type(intents) is not list or any(not _commitment(intent) for intent in intents)
+            or len(intents) != len(set(intents)) or (mode != "stewardship" and intents)):
+        raise LedgerError("only stewardship may enroll exact payment intents")
+    identity = _identifier(proposal["identity"], "continuity recipient")
+    roles = ("accounts", "validators", "governors", "retired_validators", "retired_governors")
+    if ((mode == "recovery") != (identity == authority["identity"])
+            or identity == "governance" or identity in authority["former_holders"]
+            or any(identity in state.get(role, ()) for role in roles)):
+        raise LedgerError("continuity recipient is ineligible for this authority scope")
+    continuity = authority[FIELD]
+    plans = continuity["designations"]
+    replaces = payload["replaces"]
+    if replaces is not None:
+        _plan(continuity, replaces)
+        del plans[replaces]
+    if any(plan["priority"] == proposal["priority"] and set(events).intersection(plan["events"])
+           for plan in plans.values()):
+        raise LedgerError("overlapping contingency events require explicit precedence")
+    candidate, witness = proposal["policy"], proposal["witness_policy"]
+    for policy in (candidate, witness):
+        ledger._policy(policy, state["retired_families"], expected_version=1,
+                       admitted=ledger._admitted_algorithms(state))
+        ledger._ensure_distinct_keys(state, policy)
+    if set(candidate["keys"].values()).intersection(witness["keys"].values()):
+        raise LedgerError("continuity witness and recipient require distinct credentials")
+    if mode != "stewardship" and candidate["threshold"] < authority["policy"]["threshold"]:
+        raise LedgerError("constitutional threshold cannot be reduced")
+    acceptance = _object(item["proof"], {"recipient", "witness"}, "continuity acceptance")
+    _authorize(ledger, state, candidate, acceptance["recipient"], possession_message, possession=True)
+    _authorize(ledger, state, witness, acceptance["witness"], possession_message, possession=True)
+    ledger._quorum(state, item["approvals"], message, governance=True)
+    plans[digest("founder-continuity-designation-v1", body)] = deepcopy(proposal)
+
+
+def _activate(ledger, state, authority, continuity, item, plan, height, message, proof, install):
+    payload = _object(item["body"]["payload"], {"decision", "parent", "designation", "event", "evidence",
+                                               "displaced", "fallback_evidence"}, "continuity activation")
+    if continuity["dispute"] is not None:
+        raise LedgerError("contested continuity requires a separate certified resolution")
+    event = payload["event"]
+    if type(event) is not str or event not in plan["events"]:
+        raise LedgerError("contingency does not cover the asserted event")
+    stewardship = continuity["stewardship"]
+    if stewardship is not None and (plan["mode"] == "stewardship" or event == "retirement"):
+        raise LedgerError("continuity activation requires a restored active holder")
+    prior = sorted(key for key, alternative in continuity["designations"].items()
+                   if event in alternative["events"] and alternative["priority"] < plan["priority"])
+    fallback = payload["fallback_evidence"]
+    if payload["displaced"] != prior or (prior and not _commitment(fallback)) or (not prior and fallback is not None):
+        raise LedgerError("alternate continuity requires authenticated evidence for every higher designation")
+    _window(plan, height)
+    signer = authority["policy"] if event == "retirement" else plan["witness_policy"]
+    _authorize(ledger, state, signer, item["signatures"], message)
+    _authorize(ledger, state, plan["policy"], item["proof"], proof, possession=True)
+    ledger._quorum(state, item["approvals"], message, governance=True)
+    if plan["mode"] == "stewardship":
+        continuity["stewardship"] = {"designation": payload["designation"],
+                                    "remaining": list(plan["payment_intents"])}
+        return
+    if plan["policy"]["threshold"] < authority["policy"]["threshold"]:
+        raise LedgerError("constitutional threshold cannot be reduced")
+    same_holder = plan["mode"] == "recovery"
+    next_policy = {**plan["policy"], "version": authority["policy"]["version"] + 1}
+    install(authority, plan["identity"], next_policy)
+    if same_holder:
+        del continuity["designations"][payload["designation"]]
+
+
+def _adjudicate(ledger, state, authority, continuity, item, plan, height, message, proof):
+    payload = _object(item["body"]["payload"], {"decision", "parent", "designation", "evidence", "case"},
+                      "continuity adjudication")
+    decision = payload["decision"]
+    _window(plan, height)
+    if decision == HOLD:
+        if continuity["dispute"] is not None or payload["case"] is not None:
+            raise LedgerError("only one unresolved continuity dispute may be active")
+    elif decision == RESOLVE:
+        dispute = continuity["dispute"]
+        if dispute is None or payload["case"] != dispute["case"]:
+            raise LedgerError("resolution must identify the exact held contingency case")
+        held_plan = _plan(continuity, dispute["designation"])
+        if not set(plan["events"]).intersection(held_plan["events"]):
+            raise LedgerError("resolution requires a certified witness for the held contingency")
+    else:
+        stewardship = continuity["stewardship"]
+        if (continuity["dispute"] is not None or stewardship is None
+                or payload["case"] != stewardship["designation"] or plan["mode"] != "stewardship"):
+            raise LedgerError("restoration must resolve the active stewardship with an undisputed holder")
+        _authorize(ledger, state, authority["policy"], item["proof"], proof)
+    if decision != RESTORE and item["proof"]:
+        raise LedgerError("a continuity hold or resolution cannot delegate constitutional authority")
+    _authorize(ledger, state, plan["witness_policy"], item["signatures"], message)
+    ledger._quorum(state, item["approvals"], message, governance=True)
+    if decision == HOLD:
+        continuity["dispute"] = {"designation": payload["designation"],
+                                 "case": digest("founder-continuity-dispute-v1", item["body"])}
+    elif decision == RESOLVE:
+        continuity["dispute"] = None
+    else:
+        del continuity["designations"][continuity["stewardship"]["designation"]]
+        continuity["stewardship"] = None
+        for intent in [key for key, permit in authority["permits"].items() if "stewardship" in permit]:
+            del authority["permits"][intent]
+
+
+def apply(ledger, state, authority, item, height, message, proof, install, authorize_payment):
+    body = item["body"]
+    payload = body["payload"]
+    decision = payload["decision"]
+    continuity = authority[FIELD]
+    if decision in (ENROLL, REVOKE):
+        if restricted(authority):
+            raise LedgerError("only an active constitutional holder may change designations")
+        _authorize(ledger, state, authority["policy"], item["signatures"], message)
+        if decision == ENROLL:
+            _enroll(ledger, state, authority, item, height, message, proof)
+        else:
+            _object(payload, {"decision", "parent", "designation"}, "continuity revocation")
+            _parent(ledger, payload)
+            _plan(continuity, payload["designation"])
+            if item["proof"] or item["approvals"]:
+                raise LedgerError("designation revocation requires the active holder only")
+            del continuity["designations"][payload["designation"]]
+        return
+    _parent(ledger, payload)
+    plan = _plan(continuity, payload.get("designation"))
+    _evidence(payload.get("evidence"))
+    if decision == ACTIVATE:
+        _activate(ledger, state, authority, continuity, item, plan, height, message, proof, install)
+    elif decision == AUTHORIZE:
+        _object(payload, {"decision", "parent", "designation", "action", "evidence", "through_height"},
+                "stewardship payment authorization")
+        stewardship = continuity["stewardship"]
+        if (continuity["dispute"] is not None or stewardship is None
+                or payload["designation"] != stewardship["designation"]):
+            raise LedgerError("stewardship payment requires an active undisputed mandate")
+        if item["proof"] or item["approvals"]:
+            raise LedgerError("stewardship authorizes only the permit; payment has separate custody and quorum")
+        _window(plan, height)
+        _integer(payload["through_height"], height + 1, plan["through_height"], "stewardship payment expiry")
+        _authorize(ledger, state, plan["policy"], item["signatures"], message)
+        intent = digest("founder-exact-native-intent-v1", payload["action"])
+        if intent not in stewardship["remaining"]:
+            raise LedgerError("stewardship payment is outside the remaining exact mandate")
+        authorize_payment(payload)
+        authority["permits"][intent]["stewardship"] = payload["designation"]
+        stewardship["remaining"].remove(intent)
+    else:
+        _adjudicate(ledger, state, authority, continuity, item, plan, height, message, proof)
+
+
+def after_install(authority, *, same_holder):
+    continuity = authority.get(FIELD)
+    if continuity is not None and not same_holder:
+        continuity.update(designations={}, stewardship=None, dispute=None)

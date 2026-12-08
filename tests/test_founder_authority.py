@@ -7,7 +7,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from cryptogenesis import codec, founder_authority, genesis_ceremony, history, ledger, reserve_mandates, sov_constitution, wallet
+from cryptogenesis import (
+    codec, founder_authority, founder_continuity, genesis_ceremony, history, ledger,
+    reserve_mandates, sov_constitution, wallet,
+)
 from qualification.live_admission import TransferQueue, _wire_intent
 from qualification.native_history import NativeHistory
 from qualification.unified_network import StandardCrypto
@@ -28,7 +31,8 @@ class FounderAuthorityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.crypto = StandardCrypto()
         identities = (*cls.validators, *cls.governors, *cls.payees, *cls.allocations,
-                      cls.founder, cls.successor, "rotated-founder", "contingency-witness", "fees")
+                      cls.founder, cls.successor, "rotated-founder", "contingency-witness", "fees",
+                      "alternate-successor", "alternate-witness", "steward", "steward-witness")
         cls.keys = {name: wallet.new_keys(cls.crypto, ledger.PQ_ONLY_ALGORITHMS) for name in identities}
         cls.policies = {name: ledger.make_policy(keys.values()) for name, keys in cls.keys.items()}
         cls.genesis = ledger.make_genesis(
@@ -377,6 +381,131 @@ class FounderAuthorityTests(unittest.TestCase):
     def recovery(self, designation, *, key_name=None, witness="contingency-witness", committee=True):
         return self.control({"decision": "recover_contingency", "designation": designation, "evidence": self.evidence},
                             signed_by=witness, proof_by=key_name, committee=committee)
+
+    def charter(self):
+        self.genesis = self.reserve_genesis()
+        self.genesis[founder_authority.FIELD].update({
+            "schema": founder_continuity.SCHEMA,
+            founder_continuity.CHARTER: self.evidence,
+        })
+
+    def new_designation(self, candidate, witness, mode, events, *, priority=0, through=60, payments=(), identity=None):
+        authority = self.chain.state[founder_authority.FIELD]
+        body = self.chain.transaction(founder_authority.KIND, authority["identity"], {
+            "decision": founder_continuity.ENROLL, "parent": self.chain.tip, "replaces": None,
+            "designation": {
+                "identity": identity or candidate, "policy": self.policies[candidate],
+                "witness_policy": self.policies[witness], "mode": mode, "events": events, "priority": priority,
+                "not_before": self.chain.height + 2, "through_height": through, "evidence": self.evidence,
+                "payment_intents": [codec.digest("founder-exact-native-intent-v1", action) for action in payments],
+            },
+        })
+        message = founder_authority.message(body)
+        possession = founder_authority.possession_message(body)
+        signed = ledger.envelope(body, self.sign(authority["identity"], message), {
+            "recipient": self.sign(candidate, possession), "witness": self.sign(witness, possession),
+        }, self.approvals(message))
+        self.certify(signed)
+        return codec.digest("founder-continuity-designation-v1", body)
+
+    def continuity_decision(self, decision, designation, witness, *, recipient=None, **fields):
+        return self.control({"decision": decision, "parent": self.chain.tip, "designation": designation,
+                             "evidence": self.evidence, **fields}, signed_by=witness, proof_by=recipient, committee=True)
+
+    def activate_designation(self, designation, witness, candidate, *, event, displaced=()):
+        return self.continuity_decision(
+            founder_continuity.ACTIVATE, designation, witness, recipient=candidate,
+            event=event, displaced=sorted(displaced), fallback_evidence=self.evidence if displaced else None,
+        )
+
+    def test_chartered_alternates_dispute_and_second_generation_replay(self):
+        self.charter()
+        primary = self.new_designation(self.successor, "contingency-witness", "succession", ["death"], through=2)
+        backup = self.new_designation("alternate-successor", "alternate-witness", "succession",
+                                      ["death", "permanent-incapacity"], priority=1)
+        def activate():
+            return self.activate_designation(backup, "alternate-witness", "alternate-successor",
+                                             event="death", displaced=[primary])
+        self.assert_refused(self.activate_designation(backup, "alternate-witness", "alternate-successor", event="death"),
+                            "evidence for every higher designation")
+        self.assert_refused(self.activate_designation(primary, "contingency-witness", self.successor, event="death"),
+                            "outside their certified window")
+        stale = activate()
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=1), committee=False))
+        self.assert_refused(stale, "exact certified predecessor")
+        self.decide("veto", self.payment(amount=50))
+        hold = self.continuity_decision(founder_continuity.HOLD, backup, "alternate-witness", case=None)
+        self.certify(hold)
+        self.assert_refused(activate(), "separate certified resolution")
+        authority = self.chain.state[founder_authority.FIELD]
+        case = authority[founder_continuity.FIELD]["dispute"]["case"]
+        self.certify(self.continuity_decision(founder_continuity.RESOLVE, backup, "alternate-witness", case=case))
+        private = self.chain.state["accounts"]["founder"]
+        self.certify(activate())
+        authority = self.chain.state[founder_authority.FIELD]
+        self.assertEqual(authority["identity"], "alternate-successor")
+        self.assertEqual(authority["generation"], 2)
+        self.assertEqual(len(authority["vetoes"]), 1)
+        self.assertEqual(authority[founder_continuity.FIELD]["designations"], {})
+        later = self.new_designation(self.successor, "contingency-witness", "succession", ["permanent-incapacity"])
+        self.certify(self.activate_designation(later, "contingency-witness", self.successor, event="permanent-incapacity"))
+        self.assertEqual(self.chain.state[founder_authority.FIELD]["generation"], 3)
+        self.assertEqual(self.chain.state[founder_authority.FIELD]["identity"], self.successor)
+        self.assertEqual(self.chain.state["accounts"]["founder"], private)
+        self.assertEqual(sum(row["balance"] for row in self.chain.state["accounts"].values()), 10**18)
+        reader = StandardNativeLedger(self.genesis, StandardCrypto())
+        for seal in self.blocks:
+            reader.commit(seal)
+        self.assertEqual(reader.state_commitment(), self.chain.state_commitment())
+
+    def test_chartered_stewardship_is_bounded_and_restores_the_same_holder(self):
+        self.charter()
+        self.certify(self.spending_envelope(self.payment(source="founder", payee="fees", amount=500), committee=False))
+        payment = self.payment(source="fees", amount=100)
+        second = {**payment, "nonce": payment["nonce"] + 1}
+        designation = self.new_designation("steward", "steward-witness", "stewardship",
+                                           ["temporary-incapacity"], payments=[payment, second])
+        self.certify(self.activate_designation(designation, "steward-witness", "steward", event="temporary-incapacity"))
+        self.assert_refused(self.control({"decision": "resume"}), "active undisputed holder")
+        self.assert_refused(self.control({"decision": "resume"}, signed_by="steward"), "active undisputed holder")
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=10), committee=False))
+
+        def permit(action):
+            return self.control({
+                "decision": founder_continuity.AUTHORIZE, "parent": self.chain.tip, "designation": designation,
+                "action": action, "evidence": self.evidence, "through_height": payment["valid_until"],
+            }, signed_by="steward")
+
+        self.assert_refused(permit(self.payment(source="fees", amount=125)), "outside the remaining exact mandate")
+        self.certify(permit(payment))
+        self.assert_refused(self.spending_envelope(payment, committee=False), "distinct governor approvals")
+        self.certify(self.spending_envelope(payment))
+        self.assert_refused(permit(payment), "outside the remaining exact mandate")
+        self.certify(permit(second))
+        restored = self.continuity_decision(founder_continuity.RESTORE, designation, "steward-witness",
+                                            recipient=self.founder, case=designation)
+        self.certify(restored)
+        self.assert_refused(self.spending_envelope(second), "effective certified founder approval")
+        self.assert_refused(permit(second), "no matching certified continuity designation")
+        status = self.chain.state[founder_authority.FIELD]
+        self.assertEqual(status["identity"], self.founder)
+        self.assertEqual(status["generation"], 1)
+        self.assertIsNone(status[founder_continuity.FIELD]["stewardship"])
+
+    def test_chartered_same_holder_rekey_preserves_other_designations(self):
+        self.charter()
+        succession = self.new_designation(self.successor, "contingency-witness", "succession", ["retirement"])
+        recovery = self.new_designation("rotated-founder", "alternate-witness", "recovery",
+                                        ["credential-compromise"], identity=self.founder)
+        self.certify(self.activate_designation(recovery, "alternate-witness", "rotated-founder",
+                                                event="credential-compromise"))
+        authority = self.chain.state[founder_authority.FIELD]
+        self.assertEqual((authority["identity"], authority["generation"]), (self.founder, 2))
+        self.assertEqual(set(authority[founder_continuity.FIELD]["designations"]), {succession})
+        self.assert_refused(self.activate_designation(succession, "contingency-witness", self.successor,
+                                                      event="retirement"), "invalid cryptographic signature")
+        self.certify(self.activate_designation(succession, "rotated-founder", self.successor, event="retirement"))
+        self.assertEqual(self.chain.state[founder_authority.FIELD]["identity"], self.successor)
 
     def test_designated_successor_can_recover_without_current_key_after_public_replay(self):
         self.decide("veto", self.payment(amount=50))

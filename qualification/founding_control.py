@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import time
 
-from cryptogenesis import codec, financial_gate, wallet
+from cryptogenesis import codec, financial_gate, pre_genesis_continuity, wallet
 from cryptogenesis.monetary_activity import financial_admission
 from cryptogenesis.research_storage import read_bounded
 from qualification import financial_continuity, founding_genesis_readback
@@ -24,6 +24,44 @@ SIGNING_REQUEST = "sovereign.founder-decision-request.v1"
 DECISION_FILES = {
     "constitution_adoption": "constitution-adoption-request.json",
     "founder_activation": "genesis-activation-request.json",
+}
+CONTINUITY_DECISION = "continuity_adoption"
+SIGNING_FILES = {**DECISION_FILES, CONTINUITY_DECISION: "continuity-adoption-request.json"}
+CONTINUITY_COPY = {
+    "en": {
+        "title": "DYNASTY CONTROL Ω", "charter": "Exact continuity charter",
+        "missing": "The pre-Genesis continuity instrument awaits authenticated review.",
+        "holder-cleared": "The reviewers cleared the enrolled holder to proceed to protected decisions.",
+        "preparation-only": "The authorized representative may perform the specified preparatory work. Genesis remains held.",
+        "reauthorization-required": "A change to founding authority requires a newly reviewed and authorized package.",
+        "held": "Genesis remains held pending resolution of the continuity evidence.",
+        "adopted": "The protected continuity adoption signature is verified for this package.",
+        "download": "Download continuity adoption request",
+        "assurance": "Continuity assurance",
+        "assurance_pending": "Continuity acceptance is pending.",
+        "assurance_accepted": "The protected continuity signature was verified with the independent founding review.",
+        "assurance_scope": "This offline receipt records the status at verification time.",
+        "personal": "Personal custody and inheritance require their own signed arrangements.",
+        "corporate": "Ownership and voting control require the applicable corporate instruments.",
+        "operational": "Qualified operators may continue activities within their standing mandates.",
+    },
+    "fr": {
+        "title": "DYNASTY CONTROL Ω", "charter": "Texte exact de la charte de continuité",
+        "missing": "L’instrument de continuité prégenèse attend une revue authentifiée.",
+        "holder-cleared": "Les autorités de revue ont confirmé que le titulaire inscrit peut passer aux décisions protégées.",
+        "preparation-only": "La personne mandatée peut accomplir les travaux préparatoires prévus. La genèse demeure suspendue.",
+        "reauthorization-required": "Un changement de titulaire exige une nouvelle revue et de nouvelles autorisations.",
+        "held": "La genèse demeure suspendue tant que les preuves de continuité restent à clarifier.",
+        "adopted": "La signature protégée d’adoption de la continuité est vérifiée pour ce dossier.",
+        "download": "Télécharger la demande d’adoption de la continuité",
+        "assurance": "Attestation de continuité",
+        "assurance_pending": "L’acceptation de la continuité est en attente.",
+        "assurance_accepted": "La signature protégée de continuité a été vérifiée avec la revue indépendante du dossier fondateur.",
+        "assurance_scope": "Ce reçu hors ligne indique l’état au moment de la vérification.",
+        "personal": "La garde des biens personnels et leur transmission exigent des actes distincts.",
+        "corporate": "La propriété et les droits de vote relèvent des actes corporatifs applicables.",
+        "operational": "Les exploitants qualifiés peuvent poursuivre les activités prévues par leurs mandats permanents.",
+    },
 }
 DIMENSIONS = (
     "software", "access", "validators", "security", "economics", "constitution", "genesis", "activation",
@@ -215,7 +253,10 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
         if (readiness.chain_id, readiness.release_sha, readiness.topology_sha256) != (
                 readback["chain_id"], readback["reviewed_source"], readback["topology_sha256"]):
             raise ValueError("Authority review differs from the pinned founding readback")
-        package["authority_review"] = {**asdict(readiness), "verified_at": observed_at}
+        authority_review = asdict(readiness)
+        if readiness.continuity is None:
+            del authority_review["continuity"]
+        package["authority_review"] = {**authority_review, "verified_at": observed_at}
         for dimension, labels in (("software", (readiness.commitments["release_manifest"],)),
                                   ("validators", (readiness.evidence["operators"],)),
                                   ("security", (readiness.evidence["security"], readiness.evidence["hardware"])),
@@ -229,13 +270,14 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
                 raise ValueError("Founder decisions differ from the authenticated authority review")
             if observed and granted.approval_id != observed["approval_id"]:
                 raise ValueError("Founding observation differs from the authenticated approval")
-            package["financial_authorization"] = {
-                "available": False, "checked": True, "decisions": asdict(granted.founding_decisions),
-            }
             decisions = granted.founding_decisions
+            receipt = asdict(decisions)
+            if decisions.continuity_adoption_id is None:
+                del receipt["continuity_adoption_id"]
+            package["financial_authorization"] = {"available": False, "checked": True, "decisions": receipt}
             for dimension, receipt in (("constitution", decisions.adoption_id), ("activation", decisions.activation_id)):
                 package["dimensions"][dimension] = {"state": "QUALIFIED", "evidence": [receipt]}
-        else:
+        elif readiness.continuity is None or readiness.continuity.clears_founding:
             authority = wallet.read_json(admission / "founding-review.json")
             statement = authority["statement"]
             if codec.digest("financial-activation", statement) != readiness.review_id:
@@ -244,6 +286,8 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
                 "constitution_adoption": financial_gate.constitution_message(statement),
                 "founder_activation": financial_gate.founder_activation_message(statement),
             }
+            if readiness.continuity is not None:
+                messages[CONTINUITY_DECISION] = pre_genesis_continuity.adoption_message(statement)
             package["founder_signing_requests"] = {
                 decision: {
                     "schema": SIGNING_REQUEST, "decision": decision, "review_id": readiness.review_id,
@@ -262,7 +306,43 @@ def _utc_timestamp(seconds):
         return f"{seconds} Unix seconds"
 
 
-def render(registry, language, constitution=""):
+def _continuity_panel(registry, language, charter):
+    copy = CONTINUITY_COPY[language]
+    continuity = registry.get("authority_review", {}).get("continuity")
+    decisions = registry["financial_authorization"].get("decisions", {})
+    status = copy[continuity["disposition"]] if continuity else copy["missing"]
+    adopted = f'<p>{copy["adopted"]}</p>' if decisions.get("continuity_adoption_id") else ""
+    terms = (f'<details><summary>{copy["charter"]}</summary><pre>{escape(charter)}</pre></details>'
+             if charter else "")
+    return (f'<section aria-labelledby="continuity-title"><h3 id="continuity-title">{copy["title"]}</h3>'
+            f'<p>{status}</p>{adopted}<ul><li>{copy["personal"]}</li><li>{copy["corporate"]}</li>'
+            f'<li>{copy["operational"]}</li></ul>{terms}</section>')
+
+
+def render_continuity_assurance(registry, language):
+    """Provide the founding commitment and checked status without the private dossier."""
+    copy = CONTINUITY_COPY[language]
+    review = registry["authority_review"]
+    receipt = registry["financial_authorization"].get("decisions", {}).get("continuity_adoption_id")
+    status = copy["assurance_accepted"] if receipt else copy["assurance_pending"]
+    facts = (
+        (COPY[language]["verified_at"], _utc_timestamp(review["verified_at"])),
+        (COPY[language]["valid_until"], _utc_timestamp(review["valid_until"])),
+        (COPY[language]["pins"][0], review["review_id"]),
+        (copy["charter"], review["continuity"]["charter"]),
+    )
+    details = "".join(f"<dt>{label}</dt><dd>{escape(value)}</dd>" for label, value in facts)
+    return f"""<!doctype html>
+<html lang="{language}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>{copy['assurance']}</title><style>{STYLE}</style></head>
+<body><main><section><h1>{copy['assurance']}</h1><p>{status}</p>
+<p>{copy['assurance_scope']}</p><dl>{details}</dl></section></main></body></html>
+"""
+
+
+def render(registry, language, constitution="", charter=""):
     copy = COPY[language]
     readback = registry["readback"]
     readiness = registry.get("authority_review")
@@ -373,9 +453,11 @@ def render(registry, language, constitution=""):
     requests = registry.get("founder_signing_requests")
     if requests:
         links = []
-        for decision, path in DECISION_FILES.items():
-            payload = b64encode(codec.canonical(requests[decision]) + b"\n").decode("ascii")
-            links.append(f'<a class="button" href="data:application/json;base64,{payload}" download="{path}">{copy[decision]}</a>')
+        for decision, request in requests.items():
+            payload = b64encode(codec.canonical(request) + b"\n").decode("ascii")
+            path = SIGNING_FILES[decision]
+            label = CONTINUITY_COPY[language]["download"] if decision == CONTINUITY_DECISION else copy[decision]
+            links.append(f'<a class="button" href="data:application/json;base64,{payload}" download="{path}">{label}</a>')
         decision_actions = (f'<section aria-labelledby="decision-title"><h3 id="decision-title">{copy["decision_requests"]}</h3>'
                             f'<p>{copy["decision_instructions"]}</p><div class="actions">{"".join(links)}</div></section>')
     return f"""<!doctype html>
@@ -399,16 +481,18 @@ lang="{copy['alternate']}">{copy['language']}</a></header>
 <th scope="col">{copy['bucket']}</th>{account_header}<th scope="col">{copy['atoms']}</th>
 </tr></thead><tbody>{allocations}</tbody><tfoot>
 <tr><th scope="row" colspan="{2 if authority else 1}">{copy['total']}</th><td>{total}</td></tr></tfoot></table>
-{authority_panel}{reserve_panel}{exact_terms}{decision_actions}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
+{authority_panel}{reserve_panel}{_continuity_panel(registry, language, charter)}
+{exact_terms}{decision_actions}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
 <a href="review.json">{copy['reports']}</a></section></main>
 <footer>{copy['local']}</footer></body></html>
 """
 
 
-def _read_constitution(admission, authority_review):
-    location = admission / "founding-package" / financial_gate.FOUNDING_FILES["constitution"]
+def _retained_text(admission, authority_review, field):
+    files = financial_gate.FOUNDING_FILES | pre_genesis_continuity.FILES
+    location = admission / "founding-package" / files[field]
     content = read_bounded(location, codec.MAX_BYTES)
-    if financial_gate.document_commitment(content) != authority_review["commitments"]["constitution"]:
+    if financial_gate.document_commitment(content) != authority_review["commitments"][field]:
         raise ValueError("The constitutional terms changed after verification")
     return content.decode("utf-8")
 
@@ -416,7 +500,7 @@ def _read_constitution(admission, authority_review):
 def verify_signing_request(genesis, consents, proposal, review, expected_review, topology_path, test_genesis, *,
                            admission, decision, request):
     """Reconstruct the selected unsigned decision from independently authenticated inputs."""
-    if admission is None or decision not in DECISION_FILES:
+    if admission is None or decision not in SIGNING_FILES:
         raise ValueError("Signing preflight requires an authenticated admission and a selected founder decision")
     package = review_package(
         genesis, consents, proposal, review, expected_review, topology_path, test_genesis,
@@ -428,21 +512,28 @@ def verify_signing_request(genesis, consents, proposal, review, expected_review,
     if read_bounded(request, codec.MAX_BYTES) != codec.canonical(expected) + b"\n":
         raise ValueError("Signing request differs from the authenticated founder decision")
     authority_review = package["authority_review"]
-    return {
+    result = {
         "schema": "sovereign.verified-founder-decision-request.v1",
         "request": expected,
         "verified_at": authority_review["verified_at"],
         "genesis_readback": package["readback"],
-        "constitution": _read_constitution(admission, authority_review),
+        "constitution": _retained_text(admission, authority_review, "constitution"),
     }
+    if "continuity" in authority_review:
+        result["continuity_charter"] = _retained_text(admission, authority_review, pre_genesis_continuity.CHARTER)
+    return result
 
 
 def write_review(output, package, *, admission=None):
     constitution = ""
+    charter = ""
     if "authority_review" in package:
         if admission is None:
             raise ValueError("Exporting an authority review requires its retained founding package")
-        constitution = _read_constitution(admission, package["authority_review"])
+        authority_review = package["authority_review"]
+        constitution = _retained_text(admission, authority_review, "constitution")
+        if "continuity" in authority_review:
+            charter = _retained_text(admission, authority_review, pre_genesis_continuity.CHARTER)
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new review directory")
     with TemporaryDirectory(dir=output.parent) as temporary:
@@ -452,9 +543,13 @@ def write_review(output, package, *, admission=None):
         if "certified_observation" in package:
             wallet.write_json(staging / "observation-anchor.json", package["certified_observation"]["checkpoint"])
         for decision, request in package.get("founder_signing_requests", {}).items():
-            wallet.write_json(staging / DECISION_FILES[decision], request)
+            wallet.write_json(staging / SIGNING_FILES[decision], request)
         for language in COPY:
-            (staging / f"review-{language}.html").write_text(render(package, language, constitution), encoding="utf-8")
+            (staging / f"review-{language}.html").write_text(render(package, language, constitution, charter), encoding="utf-8")
+            if charter:
+                (staging / f"continuity-assurance-{language}.html").write_text(
+                    render_continuity_assurance(package, language), encoding="utf-8",
+                )
         os.rename(staging, output)
 
 
@@ -467,7 +562,7 @@ def main(argv=None):
     operation = parser.add_mutually_exclusive_group(required=True)
     operation.add_argument("--output", type=Path, help="directory for the exported bilingual review")
     operation.add_argument("--verify-signing-request", type=Path, help="reconstruct and check a downloaded founder request")
-    parser.add_argument("--decision", choices=DECISION_FILES, help="founder decision selected in the protected environment")
+    parser.add_argument("--decision", choices=SIGNING_FILES, help="founder decision selected in the protected environment")
     parser.add_argument("--observation", type=Path, help="public commissioning receipt, witness bundle, policy and seals")
     parser.add_argument("--opening-witness-pin", help="independently retained opening witness policy commitment")
     parser.add_argument("--witness-pin", "--current-witness-pin", help="independently retained current witness policy commitment")

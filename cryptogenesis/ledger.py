@@ -1457,6 +1457,10 @@ class Ledger:
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") == "admit_reserve" for item in transactions):
             raise LedgerError("reserve admission must be certified in its own block")
+        if (len(transactions) > 1 and "continuity" in self._state.get("founder_authority", {})
+                and any(type(item) is dict and type(item.get("body")) is dict
+                        and item["body"].get("kind") == FOUNDER_DECISION for item in transactions)):
+            raise LedgerError("chartered Founder decisions must be certified in their own block")
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") in ("replace_validator", "add_validator",
                                                                           "set_validator_payee")

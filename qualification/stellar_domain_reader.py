@@ -62,6 +62,7 @@ REPLAY_FILE_PROFILES = {
     "e58095bd33d23e5e03ff420690b96ba6698863fbbfda2262f6e15fcf387ca8b5",  # Permanent Founder Authority
     "ece89c802fda2638de125265770355a704449ac611faf68970dde6d7f2dcb7ce",  # Independent checkpoint witnesses
     "c08b3153f0e0d086efdde8b99f67de5d7c3fbd87cd991c2a8a03be2be2388ecb",  # Constitutional reserve mandates
+    "c46963aea434939036bbec8e60bd795845ce34634020b6787e864c4afb46fc2f",  # Chartered Founder continuity
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -178,10 +179,12 @@ WIDE_WALLET_CLOSURE = "d2a2b44cb9194e1fafd8690b91254417f6406ebc3709e4e4fc82b4c6c
 FOUNDER_AUTHORITY_WALLET_PROFILE = "1e398292fe52791b8a1b266c6b16c6f8e71da42a3ba159cd77fb16279d7c6207"
 FOUNDER_WITNESS_WALLET_PROFILE = "5a6bc22ee595c0c08ecbb6fed278ab43ef705d834889570f719cf9247557d6fe"
 FOUNDER_RESERVE_WALLET_PROFILE = "746d87c0a6e2922292ce74dac2cfaf06437e0970455df087d6ffc1e0af1f82ef"
+DYNASTY_WALLET_PROFILE = "f7967ba2a77e2f261858fa5e60525c5afd22eacee10701ef73ef78b6aab2770f"
 WIDE_WALLET_REPLAY_PROFILES = {
     FOUNDER_AUTHORITY_WALLET_PROFILE: set(),
     FOUNDER_WITNESS_WALLET_PROFILE: set(),
     FOUNDER_RESERVE_WALLET_PROFILE: set(),
+    DYNASTY_WALLET_PROFILE: set(),
     WIDE_WALLET_PROFILE: {
         WIDE_WALLET_CLOSURE,
         "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05",  # Independent mirror route
@@ -210,9 +213,13 @@ FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES = (
 )
 FOUNDER_WITNESS_REPLAY_EXTRA_FILES = FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES + ("cryptogenesis/history.py",)
 FOUNDER_RESERVE_REPLAY_EXTRA_FILES = FOUNDER_WITNESS_REPLAY_EXTRA_FILES + ("cryptogenesis/reserve_mandates.py",)
+DYNASTY_REPLAY_EXTRA_FILES = FOUNDER_RESERVE_REPLAY_EXTRA_FILES + (
+    "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py",
+)
 # Browser releases also bind the public submission path used by this reader.
 BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
 BROWSER_WALLET_REPLAY_CLOSURES = {
+    DYNASTY_WALLET_PROFILE: {"4a8109523fd2dfed782b41ad3d713a43b423a44d7ac361f38b9d7244abf39ede"},
     FOUNDER_RESERVE_WALLET_PROFILE: {"88af6e07931ca34d6c0f2d523740ab811fa5926801e16d05b38021b75340c96b"},
     FOUNDER_WITNESS_WALLET_PROFILE: {
         "1d4375f22aa7121930c474e58218579b6f9cdabe26c6482e331a54001fe01f48",  # Independent checkpoint witnesses
@@ -402,6 +409,8 @@ def verify_source_files(source, recorded, installed_root):
                 extras += FOUNDER_WITNESS_REPLAY_EXTRA_FILES
             elif wallet_profile == FOUNDER_RESERVE_WALLET_PROFILE:
                 extras += FOUNDER_RESERVE_REPLAY_EXTRA_FILES
+            elif wallet_profile == DYNASTY_WALLET_PROFILE:
+                extras += DYNASTY_REPLAY_EXTRA_FILES
             for name in extras:
                 check((installed_root / name).is_file(),
                       "installed wallet handoff codec is missing" if name == WALLET_HANDOFF_CODEC

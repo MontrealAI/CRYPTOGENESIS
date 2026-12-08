@@ -5,7 +5,7 @@ from hmac import compare_digest
 from pathlib import Path
 import re
 
-from cryptogenesis import codec, genesis_ceremony, ledger, sdk, wallet
+from cryptogenesis import codec, genesis_ceremony, ledger, pre_genesis_continuity, sdk, wallet
 from cryptogenesis.peer_tls import read_topology
 from qualification.founding_monetary_rehearsal import PROFILE, ROLES, VerifyOnlyCrypto, exact_allocations
 from qualification.unified_rules import StandardNativeLedger
@@ -87,6 +87,8 @@ def verify(genesis, consents, proposal, review, expected_review, topology_path, 
             "identity": authority["identity"], "policy_commitment": codec.digest("founder-signing-policy", authority["policy"]),
             "profile": authority["schema"], "allocation_accounts": authority["allocation_accounts"],
         }
+        if pre_genesis_continuity.CHARTER in authority:
+            receipt["founder_authority"][pre_genesis_continuity.CHARTER] = authority[pre_genesis_continuity.CHARTER]
         mandates = state["founder_authority"].get("reserve_mandates")
         if mandates is not None:
             receipt["reserve_mandates"] = {

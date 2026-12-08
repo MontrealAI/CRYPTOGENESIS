@@ -290,7 +290,8 @@ def run(args):
                      "compute_review": reviewed_compute, "commerce_review": reviewed_commerce,
                      "founding_package": founding_package}
             if not all(commissioning):
-                activation = verify_new_launch(candidate, activation_policy, approval, other_keys=protected, **scope)
+                activation = verify_new_launch(candidate, activation_policy, approval, other_keys=protected,
+                                               continuity_pin=getattr(args, "pre_genesis_continuity_pin", None), **scope)
             else:
                 from .native_history import seal_reader
 
@@ -346,7 +347,8 @@ def main(argv=None):
     launch.add_argument("--minimum-checkpoint-height", type=int, default=1)
     launch.add_argument("--activation-policy", type=Path)
     launch.add_argument("--activation-approval", type=Path)
-    launch.add_argument("--founding-package", type=Path, help="directory of four signed founding artifacts")
+    launch.add_argument("--founding-package", type=Path, help="directory of exact signed founding artifacts")
+    launch.add_argument("--pre-genesis-continuity-pin", help="independently retained current founding review commitment")
     launch.add_argument("--commissioning-receipt", type=Path, help="quorum receipt of the first certified SOV block")
     launch.add_argument("--commissioning-checkpoint", type=Path, help="fresh independently witnessed continuation checkpoint")
     launch.add_argument("--commissioning-witness-policy", type=Path)
