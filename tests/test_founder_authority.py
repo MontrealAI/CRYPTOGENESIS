@@ -513,8 +513,10 @@ class FounderAuthorityTests(unittest.TestCase):
         self.certify(self.spending_envelope(self.payment(source="founder", payee="fees", amount=500), committee=False))
         payment = self.payment(source="fees", amount=100)
         second = {**payment, "nonce": payment["nonce"] + 1}
+        standing = {**second, "payload": {**second["payload"], "amount": 50}}
+        self.decide("authorize", standing)
         designation = self.new_designation("steward", "steward-witness", "stewardship",
-                                           ["temporary-incapacity"], payments=[payment, second])
+                                           ["temporary-incapacity"], payments=[payment, second, standing])
         self.certify(self.activate_designation(designation, "steward-witness", "steward", event="temporary-incapacity"))
         self.assert_refused(self.control({"decision": "resume"}), "active undisputed holder")
         self.assert_refused(self.control({"decision": "resume"}, signed_by="steward"), "active undisputed holder")
@@ -527,6 +529,7 @@ class FounderAuthorityTests(unittest.TestCase):
             }, signed_by="steward")
 
         self.assert_refused(permit(self.payment(source="fees", amount=125)), "outside the remaining exact mandate")
+        self.assert_refused(permit(standing), "preserve the existing certified authorization")
         self.certify(permit(payment))
         self.assert_refused(self.spending_envelope(payment, committee=False), "distinct governor approvals")
         self.certify(self.spending_envelope(payment))
@@ -537,6 +540,7 @@ class FounderAuthorityTests(unittest.TestCase):
         self.certify(restored)
         self.assert_refused(self.spending_envelope(second), "effective certified founder approval")
         self.assert_refused(permit(second), "no matching certified continuity designation")
+        self.certify(self.spending_envelope(standing))
         status = self.chain.state[founder_authority.FIELD]
         self.assertEqual(status["identity"], self.founder)
         self.assertEqual(status["generation"], 1)
