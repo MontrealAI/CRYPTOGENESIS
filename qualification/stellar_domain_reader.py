@@ -59,6 +59,7 @@ REPLAY_FILE_PROFILES = {
     "116dbb5407775633b18368d605aec82bbc075bf3e7a97fb375ac13258453833a",  # Desktop wallet provider selection
     "0654bb76997a2564a01669eac3f2ea50c795a3be3f322e90e99abc25ba6d8876",  # Opt-in TEST validator expansion
     "3a0774b193aba9a572f7a01338e353904152d7416b6b119829709a5db6200d7c",  # Certified founding boundary
+    "f16bb469da0139beb578c45d7b847445ebc90690af46a353a977658aacab7154",  # Founder control TEST successor
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -172,7 +173,9 @@ DESKTOP_WALLET_EXTRA_FILES = (
 )
 WIDE_WALLET_PROFILE = "4401b4bc580941a7adcff5f5028200e64878804194dc2444d80d5c09ac07ce07"
 WIDE_WALLET_CLOSURE = "d2a2b44cb9194e1fafd8690b91254417f6406ebc3709e4e4fc82b4c6c11ead8c"
+FOUNDER_CONTROL_WALLET_PROFILE = "2da4043bf1650901e4ec23fd0dbfbf416e494ce95440051a6e639b783467ddf2"
 WIDE_WALLET_REPLAY_PROFILES = {
+    FOUNDER_CONTROL_WALLET_PROFILE: set(),
     WIDE_WALLET_PROFILE: {
         WIDE_WALLET_CLOSURE,
         "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05",  # Independent mirror route
@@ -193,9 +196,17 @@ WIDE_WALLET_EXTRA_FILES = (
     "sovereign_compute/wide_economy.py",
     "sovereign_compute/proof_bundle.py",
 )
+# Founder control also binds the new transitive ledger and offline signing modules.
+FOUNDER_CONTROL_REPLAY_EXTRA_FILES = (
+    "cryptogenesis/founder_control.py",
+    "cryptogenesis/custody.py",
+    "cryptogenesis/governance.py",
+)
 # Browser releases also bind the public submission path used by this reader.
 BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
 BROWSER_WALLET_REPLAY_CLOSURES = {
+    FOUNDER_CONTROL_WALLET_PROFILE:
+        "461698fa25aad69f81fe59c514b1a0e42d4a78ac614cced5c9086df3b26521b5",
     "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78":
         "9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90",
     "17f98e107805bcbc4ecd6a4264dfd3f98b6b882aee3e0e8773e273d05fa2a377":
@@ -381,6 +392,11 @@ def verify_source_files(source, recorded, installed_root):
                 submission_source = installed_root / BROWSER_SUBMISSION_SOURCE
                 check(submission_source.is_file(), "installed browser submission source is missing")
                 installed[BROWSER_SUBMISSION_SOURCE] = sha256(submission_source.read_bytes()).hexdigest()
+                if wallet_profile == FOUNDER_CONTROL_WALLET_PROFILE:
+                    for name in FOUNDER_CONTROL_REPLAY_EXTRA_FILES:
+                        path = installed_root / name
+                        check(path.is_file(), "installed Founder control replay dependency is missing")
+                        installed[name] = sha256(path.read_bytes()).hexdigest()
                 approved = sha256(canonical(installed)).hexdigest() == browser_closure
             check(approved,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")

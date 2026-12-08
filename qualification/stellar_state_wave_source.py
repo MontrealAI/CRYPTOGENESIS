@@ -51,6 +51,12 @@ WIDE_READER_FILES = (
        "sovereign_compute/proof_bundle.py")
 )
 EXTENDED_READER_PROFILES = {
+    "f677c795b7a00b2d8aebfd1983a51834318f2bdb6a7ef69770e98e929bfee802": (
+        {"4cb0a9a697e29d873f400874babe1cdbf3a4b654f8f490d978e4a6f793adb80c"},  # Founder control TEST successor
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py", "cryptogenesis/custody.py",
+                             "cryptogenesis/founder_control.py"),
+    ),
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
         {"37b593887fee41674a5456a7697211f9490f97206b9e8c0a66e280553718e645"}, RESOURCE_READER_FILES + TEMPORAL_READER_FILES,
