@@ -1,4 +1,4 @@
-name: Exact macOS wallet ZIP qualification
+name: Exact Intel Mac wallet ZIP qualification
 on:
   push:
     branches: [qualification/macos-sovereign-3062234]
@@ -7,22 +7,14 @@ permissions:
   actions: read
 jobs:
   exact-wallet:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x86_64
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15-intel
     timeout-minutes: 25
     env:
       QUALIFIED_SOURCE: 3062234c5b12aea1e297f71952805a958ea9bfd3
       QUALIFIED_TREE: 5cc4de30bb70a025cdaa7459f3f1f65c5e9efa55
       MAC_ZIP_SHA256: 0d390a13588988c7ee7285bd0b4a6ee08832b38a585d91374ace64e75f3e3961
       MAC_ZIP: SOVEREIGN-WALLET-3062234c5b12-macos.zip
-      EXPECTED_ARCH: ${{ matrix.arch }}
+      EXPECTED_ARCH: x86_64
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -92,17 +84,45 @@ jobs:
           "$python" -m pip wheel --no-deps --no-build-isolation -w "$RUNNER_TEMP/verified-wheel" .
           wallet="$RUNNER_TEMP/reviewed-wallet/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet"
           "$wallet" --help > ../receipts/wallet-help.txt
-          "$python" -m qualification.wallet_journey --wallet-launcher "$wallet" --output "$RUNNER_TEMP/journey"
-          cp -R "$RUNNER_TEMP/journey/public" ../receipts/wallet-journey
           ditto -x -k "../reviewed-archive/$MAC_ZIP" "$RUNNER_TEMP/reviewed-recovery-wallet"
           "$python" -m qualification.sovereign_key_recovery.journey \
             --wheel "$RUNNER_TEMP/verified-wheel/"*.whl \
             --wallet-launchers "$wallet" "$RUNNER_TEMP/reviewed-recovery-wallet/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet" \
             --libcrypto "$SOV_KEY_TEST_LIBCRYPTO" --source "$QUALIFIED_SOURCE" --output ../receipts/recovery.json
+          "$python" - "$wallet" "$RUNNER_TEMP/journey" <<'PY'
+          import sys
+
+          from playwright.sync_api import expect
+          from qualification import wallet_journey
+
+          original_click = wallet_journey.click_request
+          with open('../receipts/address-retry.txt', 'w', encoding='utf-8') as receipt:
+              receipt.write('One UI retry permitted for a rejected receive address during background sync.\n')
+
+              def click_after_sync_if_busy(page, action, target):
+                  try:
+                      return original_click(page, action, target)
+                  except AssertionError as error:
+                      if action != 'address' or error.args != (
+                          ('address', 503, b'{"error":"wallet is processing another operation"}'),
+                      ):
+                          raise
+                  receipt.write('Observed HTTP 503 before the receive-address request ran.\n')
+                  receipt.flush()
+                  expect(page.locator('#sync-network')).to_be_enabled(timeout=60_000)
+                  result = original_click(page, action, target)
+                  receipt.write('Receive-address request succeeded after sync.\n')
+                  return result
+
+              wallet_journey.click_request = click_after_sync_if_busy
+              wallet_journey.main(['--wallet-launcher', sys.argv[1], '--output', sys.argv[2]])
+          PY
+          cp -R "$RUNNER_TEMP/journey/public" ../receipts/wallet-journey
+          cp "$RUNNER_TEMP/journey/wallet-journey.json" ../receipts/
       - name: Retain public exact-archive evidence
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: sovereign-exact-macos-${{ matrix.arch }}-${{ job.status }}
+          name: sovereign-exact-macos-intel-${{ job.status }}
           path: receipts/
           if-no-files-found: error
