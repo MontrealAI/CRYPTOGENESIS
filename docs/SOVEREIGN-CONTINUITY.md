@@ -17,6 +17,8 @@ The bilingual offline v5 review offers three public signing requests once the en
 
 ## Prepare the commissioning receipt
 
+GENESIS CONTROL Ω generates the request when the authenticated opening witness covers the certified first block. The enrolled authorities return detached responses through the protected commissioning inbox. The engine assembles the receipt at verified quorum and checks an independently signed current checkpoint before reporting commissioning. The enrolled operator can use the standalone verifier for the same receipt format.
+
 Run `python -m qualification.commissioning_handoff prepare --help` for the public inputs. Bring the independently pinned chain identity, source and topology, all retained founding files including the v5 continuity instruments, the complete signed version-two approval and the first certified native seal. The command verifies those inputs against the current UTC time and writes the exact public commissioning statement and its Base64-encoded signing transcript.
 
 Each enrolled authority independently inspects the same founding inputs and observes the first certificate during the approval window. Its protected signer signs the decoded transcript with the required enrolled algorithms. Each authority returns one JSON fragment containing `authority` and `signatures`. The signatures map uses the native algorithm names and encoded detached signatures. Keep signing keys in their existing custody systems.

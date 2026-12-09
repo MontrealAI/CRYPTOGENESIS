@@ -373,7 +373,7 @@ def verify_published(directory, source, tree, pin):
             "asset_count": len(files), "manifest_sha256": files["release-manifest.json"][1].removeprefix("sha256:")}
 
 
-def publish(artifact_id, artifact_digest, approved_source, policy_pin_value, selected_id):
+def publish(artifact_id, artifact_digest, approved_source, policy_pin_value, selected_id, *, ceremony_valid_until=None):
     delivery.checked(os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and _GIT.fullmatch(approved_source),
                      "production publication requires explicit dispatch with an approved source")
     source = delivery.canonical_release_source(TAG, approved_source)
@@ -383,6 +383,8 @@ def publish(artifact_id, artifact_digest, approved_source, policy_pin_value, sel
         output = Path(temporary) / "assets"
         _receive(artifact_id, artifact_digest, source, output)
         issued, expires = verify(output, source, tree, policy_pin_value, expected_runs=runs)
+        if ceremony_valid_until is not None:
+            expires = min(expires, _integer(ceremony_valid_until, 1, label="founding ceremony publication deadline"))
         _require_current((issued, expires))
 
         def recheck_source():
@@ -426,11 +428,13 @@ def main(argv=None):
     promote.add_argument("--artifact-id", type=int, required=True)
     promote.add_argument("--artifact-sha256", required=True)
     promote.add_argument("--release-id", type=int)
+    promote.add_argument("--ceremony-valid-until", type=int)
     promote.add_argument("--approved-source", required=True)
     args = parser.parse_args(argv)
     if args.command == "publish":
         publish(args.artifact_id, args.artifact_sha256, args.approved_source,
-                os.environ.get("SOVEREIGN_PUBLICATION_POLICY_PIN", ""), args.release_id)
+                os.environ.get("SOVEREIGN_PUBLICATION_POLICY_PIN", ""), args.release_id,
+                ceremony_valid_until=args.ceremony_valid_until)
         return
 
     directory, source, tree = args.directory, args.approved_source, args.tree

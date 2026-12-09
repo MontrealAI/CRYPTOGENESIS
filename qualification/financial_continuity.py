@@ -81,15 +81,17 @@ def check_opening_state(checkpoint, seal):
         raise LedgerError("the independent opening witness predates the first certified block")
 
 
-def verify_authority_signatures(initial, policy, statement, signatures):
+def verify_authority_signatures(initial, policy, statement, signatures, *, allow_incomplete=False):
     """Check the receipt quorum against the authenticated founding policy."""
     authorities = policy["authorities"]
     signatures = _object(signatures, label="commissioning authority signatures")
-    if not signatures.keys() <= authorities.keys() or len(signatures) < 2 * len(authorities) // 3 + 1:
+    quorum = len(signatures) >= 2 * len(authorities) // 3 + 1
+    if not signatures.keys() <= authorities.keys() or (not quorum and not allow_incomplete):
         raise LedgerError("commissioning requires the enrolled authority quorum")
     retired = initial.state["retired_families"]
     for name, bundle in signatures.items():
         initial._authorize(authorities[name], bundle, message(statement), retired, exclude_retired=True)
+    return quorum
 
 
 def witnessed_inputs(initial, admission, observation, *, at_unix, opening_witness_pin, witness_pin,

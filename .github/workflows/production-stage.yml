@@ -1,4 +1,5 @@
 name: Stage verified SOVEREIGN founding software
+run-name: Stage SOVEREIGN ${{ inputs.archive_sha256 }}
 on:
   workflow_dispatch:
     inputs:

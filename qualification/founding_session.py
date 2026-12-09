@@ -10,7 +10,7 @@ from subprocess import SubprocessError
 from time import time
 
 from cryptogenesis import codec, financial_gate, genesis_ceremony, history, pre_genesis_continuity, wallet
-from cryptogenesis.ledger import _object, block_id
+from cryptogenesis.ledger import _identifier, _integer, _object, block_id
 from cryptogenesis.monetary_activity import financial_admission_inputs
 from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet_storage import private_directory, sync_directory
@@ -119,8 +119,8 @@ class FoundingSession:
         self.window = production_release.verify(stage, pins["source"], pins["tree"], pins["publication_policy"])
         manifest = read(self.manifest_path)
         seats = self.chain.state["validators"].keys()
-        if (runtime_approvals(self.manifest_path, manifest, opening=True).keys() != seats
-                or runtime_approvals(self.manifest_path, manifest).keys() != seats):
+        self.opening_runtimes = runtime_approvals(self.manifest_path, manifest, opening=True)
+        if self.opening_runtimes.keys() != seats or runtime_approvals(self.manifest_path, manifest).keys() != seats:
             raise ValueError("the signed stage must include opening and restart readbacks for the enrolled validators")
         witness_keys = set()
         for mode in ("opening", "current"):
@@ -195,9 +195,11 @@ class FoundingSession:
                 done.append(step)
         return done, list(verified.values())
 
-    def _seal(self, fragments):
+    def _seal(self, fragments, *, create=True):
         output = self.root / "sealed"
         if not output.exists() and not output.is_symlink():
+            if not create:
+                raise ValueError("the sealed production Genesis has not been retained")
             genesis_ceremony.seal(self.candidate, self.chain.chain_id, fragments, output)
             sync_directory(self.root)
         private_directory(output, "sealed Genesis directory must be private", create=False)
@@ -244,54 +246,42 @@ class FoundingSession:
                               b64decode(request["transcript_base64"], validate=True),
                               self.chain.state["retired_families"], exclude_retired=True)
 
-    def _commissioning_signing_request(self, outbox, policy, scope, approval, published_at, now):
+    def _opening_certificate(self, approval, published_at, now):
         seal_path = self.observation / "seals" / "00000001.json"
         checkpoint_path = self.observation / "opening-checkpoint.json"
         if not (seal_path.is_file() and checkpoint_path.is_file()):
-            return
+            return None
         first = read(seal_path)
+        bundle = read(checkpoint_path)
+        observed_at = _integer(bundle["statement"]["issued_at"], 1, now, "opening witness time")
         first_witness = (read(self.observation / "opening-witness-policy.json"), self.pins["opening_witness"],
-                         read(checkpoint_path))
+                         bundle)
         checkpoint, _ = financial_continuity.authenticate_opening(
-            self.chain, first_witness, approval, block_id(first["native_block"]["body"]), at_unix=now,
+            self.chain, first_witness, approval, block_id(first["native_block"]["body"]), at_unix=observed_at,
         )
-        observed_at = checkpoint["issued_at"]
         if published_at > observed_at:
             raise ValueError("the immutable release postdates the authenticated opening witness")
         financial_continuity.check_opening_state(checkpoint, first)
-        statement = financial_continuity.prepare(self.chain, first, policy, approval, **(scope | {"at_unix": observed_at}))
-        retain(outbox / "commissioning-signing-request.json", commissioning_handoff.signing_request(statement))
+        return first, checkpoint["issued_at"]
 
-    def _state(self, now, *, refresh=False):
-        done, fragments = self._consents()
-        receipt = self.observation / "commissioning-receipt.json"
-        complete_journal = len(done) == len(CONSENTS) and all(
-            (self.journal / (step + ".json")).is_file() for step in STEPS[len(CONSENTS):]
-        )
-        resuming = complete_journal and (receipt.is_file() or now >= self.window[1])
-        if self.published is None and (refresh or resuming):
-            try:
-                self.published = self.check_publication(self.stage, self.pins["source"], self.pins["tree"],
-                                                        self.pins["publication_policy"])
-            except (RuntimeError, OSError, SubprocessError) as error:
-                raise ValueError("the authenticated release readback is unavailable") from error
-        published_at = None
-        if self.published is not None:
-            published_at = datetime.fromisoformat(self.published["published_at"].replace("Z", "+00:00")).timestamp()
-            if published_at > now:
-                raise ValueError("the immutable release publication time is in the future on this workstation")
-        observed_at = now
-        observing = self.published is not None and complete_journal and receipt.is_file()
-        if observing:
-            # The actual receipt is authenticated below before it can advance a state.
-            observed_at = financial_continuity.observation_time(read(receipt), now)
-        elif self.published is None and not self.window[0] <= now < self.window[1]:
-            raise AuthorizationClosed("the independently approved software publication window is closed")
-        policy, scope, recorded, review = self._preflight(observed_at)
-        if self.founding_review is not None:
-            retain(self.admission / "founding-review.json", recorded)
-        retain(self.journal / "binding.json", self.binding)
-        sealed = self._seal(fragments) if len(done) == len(CONSENTS) else None
+    def _assemble_commissioning(self, outbox, policy, scope, approval, first):
+        statement = financial_continuity.prepare(self.chain, first, policy, approval, **scope)
+        retain(outbox / "commissioning-signing-request.json", commissioning_handoff.signing_request(statement))
+        inbox = self.observation / "commissioning-signatures"
+        if not (inbox.exists() or inbox.is_symlink()):
+            return None
+        private_directory(inbox, "the commissioning signature inbox must be private", create=False)
+        fragments = []
+        for authority in sorted(policy["authorities"]):
+            path = inbox / (_identifier(authority, "commissioning authority") + ".json")
+            if path.exists() or path.is_symlink():
+                fragment = read(path)
+                if _object(fragment, {"authority", "signatures"}, "commissioning response")["authority"] != authority:
+                    raise ValueError("the commissioning response differs from its enrolled signer")
+                fragments.append(fragment)
+        return commissioning_handoff.assemble(self.chain, policy, statement, fragments, allow_incomplete=True)
+
+    def _decisions(self, done, recorded, review, policy):
         approval = recorded.copy()
         for step in STEPS[len(CONSENTS):]:
             path = self.journal / (step + ".json")
@@ -304,33 +294,124 @@ class FoundingSession:
             if step in DECISIONS:
                 approval[step] = value["signatures"]
             done.append(step)
+        return approval
+
+    def _publication_request(self, review):
+        return {
+            "repository": production_release.delivery.REPO,
+            "workflow": "production-release.yml",
+            "ref": "release/" + production_release.TAG,
+            "inputs": {"approved_source": self.pins["source"], "artifact_id": str(self.pins["staged_artifact_id"]),
+                       "artifact_sha256": self.pins["staged_artifact_sha256"]},
+            "founding_review": review.review_id, "chain_id": self.chain.chain_id,
+            "valid_until": min(review.valid_until, self.window[1]),
+        }
+
+    def _validator_initialization(self, review):
+        inputs = {
+            "genesis": self.root / "sealed" / "genesis.json",
+            "genesis_possession": self.root / "sealed" / "consents.json",
+            "topology": self.topology,
+            "activation_policy": self.admission / "activation-policy.json",
+            "activation_approval": self.admission / "activation-approval.json",
+        }
+        for capability in ("compute", "commerce"):
+            if capability + "_admission" in self.chain.genesis:
+                inputs[capability + "_admission"] = self.admission / (capability + "-admission.json")
+        return {
+            "schema": "sovereign.validator-initialization.v1",
+            "chain_id": self.chain.chain_id, "source": self.pins["source"], "tree": self.pins["tree"],
+            "founding_review": review.review_id, "valid_until": review.valid_until,
+            "release": self.published, "manifest_sha256": self.manifest_hash, "opening_runtimes": self.opening_runtimes,
+            "inputs": {name: {"path": path.relative_to(self.root).as_posix(),
+                              "sha256": sha256(read_bounded(path, codec.MAX_BYTES)).hexdigest()}
+                       for name, path in inputs.items()},
+            "founding_package": (self.admission / "founding-package").relative_to(self.root).as_posix(),
+            "founding_documents": review.commitments,
+        }
+
+    def publication_intent(self, now):
+        """Rebuild the dispatch intent without any publication or initialization effects."""
+        if self.opening_consents is None or not self.window[0] <= now < self.window[1]:
+            raise AuthorizationClosed("the independently approved software publication window is closed")
+        done, fragments = self._consents()
+        policy, scope, recorded, review = self._preflight(now)
+        approval = self._decisions(done, recorded, review, policy)
+        if len(done) != len(STEPS):
+            raise ValueError("publication requires all protected founding decisions")
+        self._seal(fragments, create=False)
+        financial_gate.verify_new_launch(self.chain, policy, approval, at_unix=now, **scope,
+                                         continuity_pin=self.pins["founding_review"])
+        intent = self._publication_request(review)
+        if read(self.root / "handoff" / "publication-request.json") != intent:
+            raise ValueError("the dispatch intent differs from the verified founding decisions")
+        return intent
+
+    def _state(self, now, *, refresh=False):
+        done, fragments = self._consents()
+        receipt = self.observation / "commissioning-receipt.json"
+        activation = self.admission / "activation-approval.json"
+        complete_journal = len(done) == len(CONSENTS) and all(
+            (self.journal / (step + ".json")).is_file() for step in STEPS[len(CONSENTS):]
+        )
+        resuming = complete_journal and (activation.is_file() or receipt.is_file() or now >= self.window[1])
+        if self.published is None and (refresh or resuming):
+            try:
+                self.published = self.check_publication(self.stage, self.pins["source"], self.pins["tree"],
+                                                        self.pins["publication_policy"])
+            except (RuntimeError, OSError, SubprocessError) as error:
+                raise ValueError("the authenticated release readback is unavailable") from error
+        published_at = None
+        if self.published is not None:
+            published_at = datetime.fromisoformat(self.published["published_at"].replace("Z", "+00:00")).timestamp()
+            if published_at > now:
+                raise ValueError("the immutable release publication time is in the future on this workstation")
+        observed_at = now
+        opened = None
+        have_receipt = self.published is not None and complete_journal and receipt.is_file()
+        if have_receipt:
+            # The actual receipt is authenticated below before it can advance a state.
+            observed_at = financial_continuity.observation_time(read(receipt), now)
+        elif self.published is not None and complete_journal and self.opening_consents is not None and activation.is_file():
+            opened = self._opening_certificate(read(activation), published_at, now)
+            if opened is not None:
+                observed_at = opened[1]
+        elif self.published is None and not self.window[0] <= now < self.window[1]:
+            raise AuthorizationClosed("the independently approved software publication window is closed")
+        policy, scope, recorded, review = self._preflight(observed_at)
+        if self.founding_review is not None:
+            retain(self.admission / "founding-review.json", recorded)
+        retain(self.journal / "binding.json", self.binding)
+        sealed = self._seal(fragments) if len(done) == len(CONSENTS) else None
+        approval = self._decisions(done, recorded, review, policy)
         verified = None
         if len(done) == len(STEPS):
             verified = financial_gate.verify_new_launch(self.chain, policy, approval, at_unix=observed_at, **scope,
                                                        continuity_pin=self.pins["founding_review"])
-            if self.published is not None and not observing:
-                retain(self.admission / "activation-approval.json", approval)
+            if self.published is not None:
+                if not have_receipt and opened is None:
+                    retain(activation, approval)
+                elif codec.canonical(read(activation)) != codec.canonical(approval):
+                    raise ValueError("the commissioned approval differs from the retained ceremony decisions")
             if self.opening_consents is not None:
                 outbox = private_directory(self.root / "handoff", "the authenticated Genesis handoff must be private")
-                retain(outbox / "publication-request.json", {
-                    "repository": production_release.delivery.REPO,
-                    "workflow": "production-release.yml",
-                    "ref": "release/" + production_release.TAG,
-                    "inputs": {"approved_source": self.pins["source"], "artifact_id": str(self.pins["staged_artifact_id"]),
-                               "artifact_sha256": self.pins["staged_artifact_sha256"]},
-                    "founding_review": review.review_id, "chain_id": self.chain.chain_id,
-                    "valid_until": min(review.valid_until, self.window[1]),
-                })
+                retain(outbox / "publication-request.json", self._publication_request(review))
                 if self.published is not None:
                     retain(outbox / "commissioning-request.json", {
                         "chain_id": self.chain.chain_id, "approval": verified.approval_id,
                         "release": self.published, "valid_until": review.valid_until,
                     })
-                    if not observing:
-                        self._commissioning_signing_request(outbox, policy, scope, approval, published_at, now)
+                    retain(outbox / "validator-initialization.json", self._validator_initialization(review))
+                    if opened is not None:
+                        assembled = self._assemble_commissioning(
+                            outbox, policy, scope | {"at_unix": observed_at}, approval, opened[0],
+                        )
+                        if assembled is not None:
+                            retain(receipt, assembled)
+                            have_receipt = True
 
         observed = None
-        if observing:
+        if have_receipt and ((self.observation / "current-checkpoint.json").is_file() or self.opening_consents is None):
             anchor = self.journal / "observation-anchor.json"
             previous = read(anchor) if anchor.exists() or anchor.is_symlink() else None
             inputs = financial_continuity.witnessed_inputs(
@@ -345,6 +426,16 @@ class FoundingSession:
             if published_at > observed["opening_witness_time"]:
                 raise ValueError("the immutable release postdates the authenticated opening witness")
             wallet.write_json(anchor, observed["checkpoint_anchor"], replace=True)
+            if self.opening_consents is not None:
+                retain(outbox / "public-opening-review.json", {
+                    "schema": "sovereign.public-opening-review.v1",
+                    "source": self.pins["source"], "tree": self.pins["tree"], "chain_id": observed["chain_id"],
+                    "founding_review": review.review_id, "founding_approval": observed["approval_id"],
+                    "release": self.published, "first_block": observed["first_block"],
+                    "opening_witness": observed["opening_witness_pin"], "observed_at": observed["commissioned_at"],
+                    "opening_supply_atoms": self.readback["opening_supply_atoms"],
+                    "opening_state": self.readback["genesis_state"], "founding_documents": review.commitments,
+                })
 
         step = next((key for key in STEPS if key not in done), None)
         request = self._request(step, recorded, review) if step and step != "sealed_review" else None

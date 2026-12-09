@@ -5,6 +5,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+from shutil import copytree
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -13,6 +14,7 @@ from zipfile import ZipFile
 from cryptogenesis import codec, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import PQ_ONLY_ALGORITHMS
+from qualification import genesis_release_ops as operation
 from qualification import production_release as production
 from qualification import production_staging
 from tests.production_qualification_fixture import qualification_records
@@ -213,6 +215,105 @@ class ProductionPublicationTests(unittest.TestCase):
             clock.return_value = 30
             with self.assertRaisesRegex(ValueError, "expired"):
                 kwargs["recheck_source"]()
+            clock.return_value = 25
+            production.publish(45, "c" * 64, self.source, self.pin, None, ceremony_valid_until=26)
+            clock.return_value = 26
+            with self.assertRaisesRegex(ValueError, "expired"):
+                publish.call_args.kwargs["recheck_source"]()
+            publish.reset_mock()
+            with self.assertRaisesRegex(ValueError, "validity window"):
+                production.publish(45, "c" * 64, self.source, self.pin, None, ceremony_valid_until=26)
+            publish.assert_not_called()
+
+    def test_enrolled_release_service_recovers_a_lost_dispatch_and_requires_separate_approval(self):
+        origin = "https://delivery.example/"
+        public = self.root / "https"
+        public.mkdir()
+        intake = self.root / "intake"
+        intake.mkdir(mode=0o700)
+        wallet.write_json(self.root / "ceremony.json", {"source": self.source, "tree": self.tree})
+        generation = self.root / "software-handoff" / ("1" * 64)
+        generation.parent.mkdir(mode=0o700)
+        generation.mkdir(mode=0o700)
+        archive = generation / (production.TAG + "-" + generation.name + ".zip")
+        with ZipFile(archive, "w") as package:
+            for asset in self.assets.iterdir():
+                package.write(asset, asset.name)
+        inputs = {"approved_source": self.source, "archive_url": origin + archive.name,
+                  "archive_sha256": production.delivery.checksum(archive)}
+        wallet.write_json(generation / "stage-request.json", {
+            "repository": production.delivery.REPO, "workflow": operation.STAGE, "ref": operation.REF,
+            "inputs": inputs, "valid_until": 30,
+        })
+        approved = {"id": 11, "name": operation.ENVIRONMENT}
+        run = {"id": 17, "event": "workflow_dispatch", "head_branch": operation.REF, "head_sha": self.source,
+               "path": ".github/workflows/" + operation.STAGE, "display_title": operation._title(operation.STAGE, inputs),
+               "head_repository": {"full_name": production.delivery.REPO},
+               "repository": {"full_name": production.delivery.REPO}, "status": "completed", "conclusion": "success",
+               "actor": {"id": 5}, "triggering_actor": {"id": 5}}
+        environment = None
+        recent = []
+        reviewer = 5
+        submitted = []
+
+        def api(path, *, optional=False):
+            if path == "environments/" + operation.ENVIRONMENT:
+                return environment
+            if path.startswith("actions/workflows/"):
+                return {"workflow_runs": recent}
+            rows = {
+                f"environments/{operation.ENVIRONMENT}/variables/SOVEREIGN_PUBLICATION_POLICY_PIN": {"value": self.pin},
+                f"environments/{operation.ENVIRONMENT}/variables/SOVEREIGN_PUBLIC_STAGING_ORIGIN": {"value": origin},
+                "git/ref/heads/" + operation.REF: {"object": {"type": "commit", "sha": self.source}},
+                "git/commits/" + self.source: {"tree": {"sha": self.tree}},
+                f"compare/{self.source}...main": {"merge_base_commit": {"sha": self.source}},
+                "actions/runs/17": run,
+                "actions/runs/17/approvals": [{"state": "approved", "user": {"id": reviewer}, "environments": [approved]}],
+                "actions/runs/17/artifacts?per_page=100": {"artifacts": [
+                    {"name": production.ARTIFACT, "id": 41, "expired": False, "digest": "sha256:" + "2" * 64}
+                ]},
+            }
+            return rows[path]
+
+        def dispatch(workflow, arguments):
+            submitted.append((workflow, arguments))
+            return None
+
+        def receive(identifier, digest, source, output):
+            self.assertEqual((identifier, digest, source), (41, "2" * 64, self.source))
+            copytree(self.assets, output)
+            return 17
+
+        def service():
+            return operation.ReleaseOperation(self.root, self.source, self.tree, public, api=api, dispatch=dispatch,
+                                              receive=receive, clock=lambda: 25)
+
+        with self.assertRaisesRegex(ValueError, "enrolled environment"):
+            service().advance()
+        self.assertFalse(submitted)
+        self.assertEqual(list(public.iterdir()), [])
+        environment = approved | {"protection_rules": [
+            {"type": "required_reviewers", "prevent_self_review": True, "reviewers": [{"type": "User", "reviewer": {"id": 6}}]}
+        ]}
+        self.assertEqual(service().advance(), "stage_pending")
+        self.assertEqual(service().advance(), "stage_pending")
+        self.assertEqual(submitted, [(operation.STAGE, inputs)])
+        recent.append(run)
+        with self.assertRaisesRegex(ValueError, "independent enrolled deployment approval"):
+            service().advance()
+        self.assertFalse((intake / "stage-pins.json").exists())
+        reviewer = 6
+        self.assertEqual(service().advance(), "awaiting_independent_genesis_pins")
+        pins = {"source": self.source, "tree": self.tree, "publication_policy": self.pin,
+                "genesis_review": codec.digest("disposable", "genesis"), "opening_witness": codec.digest("disposable", "opening"),
+                "current_witness": codec.digest("disposable", "current")}
+        wallet.write_json(intake / "genesis-pins.json", pins)
+        self.assertEqual(service().advance(), "stage_verified")
+        self.assertEqual(wallet.read_json(intake / "stage-pins.json"),
+                         pins | {"staged_artifact_id": 41, "staged_artifact_sha256": "2" * 64})
+        self.assertEqual((public / archive.name).read_bytes(), archive.read_bytes())
+        self.assertEqual(service().advance(), "awaiting_founder_decisions")
+        self.assertEqual(submitted, [(operation.STAGE, inputs)])
 
     def test_staging_refuses_other_source_or_unapproved_paths(self):
         archive = self.root / "payload.zip"

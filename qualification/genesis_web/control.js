@@ -21,11 +21,11 @@ const copy = {
     package: 'Software, validators and witnesses', download: 'Download signing request',
     signature: 'Signed receipt from the enrolled signer', verify: 'Verify signed receipt',
     confirm: 'Confirm sealed Genesis review', refresh: 'Verify publication and first block',
-    ready: 'GO — READY FOR FOUNDER LAUNCH', commissioned: 'Publication and native commissioning verified', held: 'Founding held',
+    ready: 'Protected founding decisions', commissioned: 'Publication and native commissioning verified', held: 'Founding held',
     awaiting_publication: 'Founder decisions authenticated · Publication pending',
     awaiting_commissioning: 'Immutable release verified · First-block witnessing pending',
     readyDetail: 'Review the founding record and follow the protected steps in order.',
-    awaiting_publicationDetail: 'The enrolled publication coordinator completes the protected release.',
+    awaiting_publicationDetail: 'The signed release advances through the protected publication workflow.',
     awaiting_commissioningDetail: 'The production operators and independent witnesses complete commissioning.',
     commissionedDetail: 'The published software and independently witnessed native SOV first block are verified. Public opening proceeds through the authenticated founding decision.',
     noSession: 'Open the protected session prepared by the enrolled operator.',
@@ -81,11 +81,11 @@ const copy = {
     receipts: 'Preuves de fondation', package: 'Logiciels, validateurs et témoins', download: 'Télécharger la demande de signature',
     signature: 'Reçu signé par le signataire enregistré', verify: 'Vérifier le reçu signé',
     confirm: 'Confirmer l’examen de la Genèse scellée', refresh: 'Vérifier la publication et le premier bloc',
-    ready: 'FEU VERT — CÉRÉMONIE PRÊTE', commissioned: 'Publication et mise en service native vérifiées', held: 'Fondation en attente',
+    ready: 'Décisions de fondation protégées', commissioned: 'Publication et mise en service native vérifiées', held: 'Fondation en attente',
     awaiting_publication: 'Décisions du Fondateur authentifiées · Publication en attente',
     awaiting_commissioning: 'Version immuable vérifiée · Attestation du premier bloc en attente',
     readyDetail: 'Consultez le dossier de fondation, puis suivez les étapes protégées dans l’ordre.',
-    awaiting_publicationDetail: 'Le responsable habilité procède à la publication protégée.',
+    awaiting_publicationDetail: 'La version signée suit le processus protégé de publication.',
     awaiting_commissioningDetail: 'Les opérateurs du réseau et les témoins indépendants terminent la mise en service.',
     commissionedDetail: 'Les logiciels publiés et le premier bloc de SOV natif attesté indépendamment sont vérifiés. L’ouverture au public relève de la décision de fondation authentifiée.',
     noSession: 'Ouvrez la séance protégée préparée par l’opérateur habilité.',
@@ -279,11 +279,11 @@ function render() {
   renderRecord(record);
 }
 
-async function request(path, payload = {}) {
+async function request(path, payload = {}, automatic = false) {
   if (busy) return;
   const previous = record?.step;
   busy = true;
-  const actions = [...document.querySelectorAll('#workspace button, #receipt, #initiate')];
+  const actions = automatic ? [] : [...document.querySelectorAll('#workspace button, #receipt, #initiate')];
   actions.forEach((node) => { node.disabled = true; });
   try {
     const response = await fetch('/api/' + path, {
@@ -293,7 +293,7 @@ async function request(path, payload = {}) {
     });
     if (!response.ok) throw new Error(path === 'receipt' && response.status === 400 ? 'receiptRejected' : 'unavailable');
     record = await response.json();
-    fault = path === 'refresh' && !record.publication ? 'noRelease' : null;
+    fault = path === 'refresh' && !automatic && !record.publication ? 'noRelease' : null;
     if (path === 'receipt') byId('receipt-form').reset();
   } catch (error) {
     fault = error.message === 'receiptRejected' ? 'receiptRejected' : 'unavailable';
@@ -342,7 +342,12 @@ byId('initiate').addEventListener('click', () => request('initiate'));
 if (token) {
   request('state');
   setInterval(() => {
-    if (record?.milestone !== 'uninitialized' && bootstrapStates.includes(record?.milestone)) request('state');
+    const state = record?.milestone;
+    if (state === 'awaiting_publication') request('refresh', {}, true);
+    if (state === 'ready' || state === 'awaiting_commissioning' ||
+        (state !== 'uninitialized' && bootstrapStates.includes(state))) {
+      request('state', {}, true);
+    }
   }, 8000);
 }
 else { fault = 'noSession'; render(); }

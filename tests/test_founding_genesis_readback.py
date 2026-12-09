@@ -19,7 +19,7 @@ from cryptogenesis import (
 from cryptogenesis.crypto import OpenSSLCrypto
 from qualification import financial_continuity, founding_control, founding_publication, operational_succession, production_release
 from qualification import founding_genesis_readback as readback
-from qualification import deployment_runtime, founding_bootstrap, founding_session, founding_web
+from qualification import deployment_runtime, founding_bootstrap, founding_session, founding_web, genesis_release_ops
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
@@ -514,7 +514,13 @@ class FoundingGenesisReadbackTests(TestCase):
         personal = genesis_ceremony.approve(candidate, chain.chain_id, "owner", "founder", keys["founder"])
         with self.assertRaisesRegex(ValueError, "credential for the requested"):
             active.submit("founder_consent", personal)
-        active.submit("founder_consent", constitutional)
+        with self.assertRaisesRegex(ValueError, "all protected"):
+            active.session.publication_intent(now)
+        device_responses = intake / "protected-decisions"
+        device_responses.mkdir(mode=0o700)
+        founder_request, = (package / "handoff" / "decisions").glob("founder_consent-*.json")
+        wallet.write_json(device_responses / founder_request.name, constitutional)
+        self.assertEqual(active.state()["step"], "personal_consent")
         for filename in ("enrollment", "financial-review-inputs", "opening-consents", "stage-pins", "founding-review",
                          "founding-review-pin"):
             (intake / (filename + ".json")).unlink()
@@ -531,7 +537,62 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(state["milestone"], "awaiting_publication")
         handoff = package / "handoff" / "publication-request.json"
         original = handoff.read_bytes()
+        self.assertEqual(active.session.publication_intent(now), codec.loads(original))
         self.assertFalse((attempt / "activation-approval.json").exists())
+        ops = genesis_release_ops
+        approved_env = {"id": 19, "name": ops.ENVIRONMENT}
+        actors = {"actor": {"id": 13}, "triggering_actor": {"id": 13}}
+        responses = {
+            "environments/" + ops.ENVIRONMENT: approved_env | {"protection_rules": [
+                {"type": "required_reviewers", "prevent_self_review": True,
+                 "reviewers": [{"type": "User", "reviewer": {"id": 18}}]}
+            ]},
+            f"environments/{ops.ENVIRONMENT}/variables/SOVEREIGN_PUBLICATION_POLICY_PIN": {"value": publication_pin},
+            f"environments/{ops.ENVIRONMENT}/variables/SOVEREIGN_PUBLIC_STAGING_ORIGIN": {"value": "https://delivery.example/"},
+            "git/ref/heads/" + ops.REF: {"object": {"type": "commit", "sha": source}},
+            "git/commits/" + source: {"tree": {"sha": tree}},
+            f"compare/{source}...main": {"merge_base_commit": {"sha": source}},
+            "releases/tags/" + production_release.TAG: None,
+            "actions/runs/42": actors | {"id": 42},
+            "actions/runs/42/approvals": [{"state": "approved", "user": {"id": 18}, "environments": [approved_env]}],
+        }
+        submitted = []
+
+        def api(path, *, optional=False):
+            return {"workflow_runs": []} if path.startswith("actions/workflows/") else responses[path]
+
+        def dispatch(workflow, inputs):
+            submitted.append((workflow, inputs))
+            responses["actions/runs/52"] = actors | {
+                "id": 52, "event": "workflow_dispatch", "head_branch": ops.REF, "head_sha": source,
+                "display_title": ops._title(workflow, inputs), "path": ".github/workflows/" + workflow,
+                "repository": {"full_name": production_release.delivery.REPO},
+                "head_repository": {"full_name": production_release.delivery.REPO},
+                "status": "in_progress", "conclusion": None,
+            }
+            return 52
+
+        def receive(artifact_id, digest, approved_source, destination):
+            self.assertEqual((artifact_id, digest, approved_source), (12, "e" * 64, source))
+            return fetch({"staged_artifact_id": artifact_id}, destination)
+
+        public = root / "https"
+        public.mkdir()
+        release_operation = ops.ReleaseOperation(work, source, tree, public, api=api, dispatch=dispatch,
+                                                 receive=receive, clock=lambda: now)
+        wallet.write_json(handoff, codec.loads(original) | {"inputs": {"approved_source": "f" * 40}}, replace=True)
+        with self.assertRaisesRegex(ValueError, "differs from the verified founding decisions"):
+            release_operation.advance()
+        self.assertFalse(submitted)
+        wallet.write_json(handoff, codec.loads(original), replace=True)
+        self.assertEqual(release_operation.advance(), "publication_pending")
+        self.assertEqual(release_operation.advance(), "publication_pending")
+        self.assertEqual(submitted, [(ops.PUBLISH, codec.loads(original)["inputs"] | {"ceremony_valid_until": "180"})])
+        responses["actions/runs/52"].update(status="completed", conclusion="success")
+        responses["actions/runs/52/approvals"] = responses["actions/runs/42/approvals"]
+        responses["releases/tags/" + production_release.TAG] = {"draft": False}
+        self.assertEqual(release_operation.advance(), "awaiting_immutable_release_verification")
+        self.assertEqual(wallet.read_json(work / "release-operation" / "publication-52-approval.json")["reviewers"], [18])
         now = 180
         self.assertEqual(start().state()["milestone"], "authorization_closed")
         self.assertEqual(handoff.read_bytes(), original)
@@ -541,6 +602,11 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(resumed["milestone"], "awaiting_commissioning")
         self.assertTrue((attempt / "activation-approval.json").is_file())
         self.assertTrue((package / "handoff" / "commissioning-request.json").is_file())
+        validator = wallet.read_json(package / "handoff" / "validator-initialization.json")
+        self.assertEqual(set(validator["opening_runtimes"]), set(chain.genesis["validators"]))
+        approval_input = validator["inputs"]["activation_approval"]
+        self.assertEqual(package / approval_input["path"], attempt / "activation-approval.json")
+        self.assertEqual(approval_input["sha256"], sha256((package / approval_input["path"]).read_bytes()).hexdigest())
         self.assertEqual(handoff.read_bytes(), original)
 
         native = SealingFixture(StandardNativeLedger(candidate["genesis"], crypto), tuple(chain.genesis["validators"]), keys)
@@ -556,19 +622,46 @@ class FoundingGenesisReadbackTests(TestCase):
                                               issued_at=182, valid_until=230, backend=crypto)
         witnessed = history.assemble([history._sign(name, witness_keys[name], checkpoint, witness_policy, crypto)
                                       for name in list(witness_keys)[:witness_policy["witness_threshold"]]])
-        now = 183
-        for phase in ("opening", "current"):
-            wallet.write_json(observation / (phase + "-checkpoint.json"), witnessed)
+        wallet.write_json(observation / "opening-checkpoint.json", witnessed)
+        now = 237
         self.assertEqual(start().state()["milestone"], "awaiting_commissioning")
         signing = wallet.read_json(package / "handoff" / "commissioning-signing-request.json")
         statement = signing["statement"]
         self.assertEqual(statement["first_block"], ledger.block_id(block["body"]))
+        self.assertEqual(statement["observed_at"], 182)
         signatures = {name: wallet.sign_message(crypto, self.authority_keys[name], financial_continuity.message(statement))
                       for name in list(self.authority_keys)[:3]}
-        wallet.write_json(observation / "commissioning-receipt.json", {"statement": statement, "signatures": signatures})
+        responses = observation / "commissioning-signatures"
+        responses.mkdir(mode=0o700)
+        receipt_path = observation / "commissioning-receipt.json"
+        first_authority, second_authority, third_authority = signatures
+        wallet.write_json(responses / (first_authority + ".json"),
+                          {"authority": second_authority, "signatures": signatures[second_authority]})
+        with self.assertRaisesRegex(ValueError, "differs from its enrolled signer"):
+            start().state()
+        self.assertFalse(receipt_path.exists())
+        for name in (first_authority, second_authority):
+            wallet.write_json(responses / (name + ".json"), {"authority": name, "signatures": signatures[name]}, replace=True)
+        self.assertEqual(start().state()["milestone"], "awaiting_commissioning")
+        self.assertFalse(receipt_path.exists())
+        wallet.write_json(responses / (third_authority + ".json"),
+                          {"authority": third_authority, "signatures": signatures[third_authority]})
+        self.assertEqual(start().state()["milestone"], "awaiting_commissioning")
+        self.assertEqual(receipt_path.read_bytes(), codec.canonical({"statement": statement, "signatures": signatures}) + b"\n")
+        current = history.create_statement(history_file, witness_policy, witness_pin,
+                                           expected_tip=statement["first_block"],
+                                           issued_at=236, valid_until=284, backend=crypto)
+        wallet.write_json(observation / "current-checkpoint.json", history.assemble([
+            history._sign(name, witness_keys[name], current, witness_policy, crypto)
+            for name in list(witness_keys)[:witness_policy["witness_threshold"]]
+        ]))
         commissioned = start().state()
         self.assertEqual(commissioned["milestone"], "commissioned")
         self.assertEqual(commissioned["observation"]["first_block"], statement["first_block"])
+        public_review = wallet.read_json(package / "handoff" / "public-opening-review.json")
+        self.assertEqual(public_review["first_block"], statement["first_block"])
+        self.assertEqual(public_review["release"], published)
+        self.assertEqual(public_review["founding_approval"], statement["approval_id"])
         self.assertEqual((package / "handoff" / "publication-request.json").read_bytes(), original)
 
     def test_genesis_on_demand_prepares_and_archives_the_exact_publication_request(self):

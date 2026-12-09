@@ -52,6 +52,14 @@ An authorized repository release operator or a service with scoped workflow disp
 
 The repository release operator enrolls the `sovereign-production-publication` GitHub environment for `release/sovereign-v1.0.0` and sets its independently approved `SOVEREIGN_PUBLICATION_POLICY_PIN` and `SOVEREIGN_PUBLIC_STAGING_ORIGIN`. An authorized read-only administration credential in `IMMUTABILITY_READ_TOKEN` lets the publisher verify the repository’s live immutability setting. Only the protected publication job receives scoped delivery credentials.
 
+### Scoped release operation
+
+The enrolled operations host can run `sovereign-genesis-release --watch` with the approved workspace, source, tree and directory served at the approved HTTPS origin. Configure its repository credential with Actions write and Environments read access. Use an environment requiring independent deployment review with self-review disabled. The browser keeps its separate read-only credential.
+
+The service verifies the exact signed archive before serving it and checks the live environment, reference and main history before dispatch. It records each exact dispatch intent and recovers the associated authenticated Actions run by its inputs. If dispatch returns no confirmed run, the service reconciles through Actions history. The operations team can resolve a failed or uncertain run through the protected process. The service verifies the stage's independent environment approval and artifact before adding the artifact ID and digest to the independently enrolled Genesis pins. It reconstructs the publication intent from the retained sealed Genesis and protected decisions before requesting promotion. The protected job applies the earlier of the publication and ceremony deadlines.
+
+### Operator workflow
+
 Create the release branch at the selected qualified main commit. On that branch, dispatch **Stage verified SOVEREIGN founding software** with the exact source, public archive URL and retained archive SHA-256. The read-only job verifies the approved origin, archive digest, live canonical qualification, release quorum and exact public files. It uploads the verified directory as `sovereign-v1.0.0-public-delivery` and records its artifact ID and Actions archive SHA-256. Preserve the staging receipt and archive for retries.
 
 Dispatch **Publish approved SOVEREIGN founding software** on the same revision with the exact source and the staging job's artifact ID and Actions archive SHA-256. The publisher rechecks the exact-source Actions run, release quorum, package bytes and approval window. It records the draft release ID, uploads only missing approved bytes, and rechecks qualification, tag and immutability before public promotion. If interrupted, reuse the recorded `release_id` with the same source and package. The final readback verifies the immutable release and its exact asset inventory.

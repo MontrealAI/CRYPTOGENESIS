@@ -1,4 +1,5 @@
 name: Publish approved SOVEREIGN founding software
+run-name: Publish SOVEREIGN ${{ inputs.artifact_id }} ${{ inputs.artifact_sha256 }} ${{ inputs.ceremony_valid_until }}
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +17,10 @@ on:
         required: true
       release_id:
         description: Resume by the recorded numeric release ID
+        type: string
+        required: false
+      ceremony_valid_until:
+        description: Additional Unix deadline for a decision verified by the Genesis release service
         type: string
         required: false
 permissions: {}
@@ -49,11 +54,13 @@ jobs:
           ARTIFACT_ID: ${{ inputs.artifact_id }}
           ARTIFACT_SHA256: ${{ inputs.artifact_sha256 }}
           RELEASE_ID: ${{ inputs.release_id }}
+          CEREMONY_VALID_UNTIL: ${{ inputs.ceremony_valid_until }}
         run: |
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           args=()
           if [[ -n "$RELEASE_ID" ]]; then args+=(--release-id "$RELEASE_ID"); fi
+          if [[ -n "$CEREMONY_VALID_UNTIL" ]]; then args+=(--ceremony-valid-until "$CEREMONY_VALID_UNTIL"); fi
           python -m qualification.production_release publish \
             --approved-source "$APPROVED_SOURCE" --artifact-id "$ARTIFACT_ID" \
             --artifact-sha256 "$ARTIFACT_SHA256" "${args[@]}"

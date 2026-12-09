@@ -433,6 +433,25 @@ class FoundingBootstrap:
         self.session = active
         return snapshot
 
+    def _protected_decisions(self, snapshot):
+        while snapshot.get("request") is not None:
+            step = snapshot["step"]
+            request = codec.loads(snapshot["request"])
+            digest = sha256(codec.canonical(request)).hexdigest()
+            filename = f"{step}-{digest}.json"
+            handoff = private_directory(self.draft / "handoff", "the authenticated Genesis handoff must be private")
+            requests = private_directory(handoff / "decisions", "the protected signer handoff must be private")
+            founding_session.retain(requests / filename, request)
+            inbox = self.inbox / "protected-decisions"
+            if not (inbox.exists() or inbox.is_symlink()):
+                break
+            private_directory(inbox, "the protected signer inbox must be private", create=False)
+            response = inbox / filename
+            if not (response.exists() or response.is_symlink()):
+                break
+            snapshot = self.session.submit(step, founding_session.read(response))
+        return snapshot
+
     def state(self):
         if not self.marker.exists() and not self.marker.is_symlink():
             return self._status("uninitialized")
@@ -448,20 +467,20 @@ class FoundingBootstrap:
                 pending = self._connect(receipt)
                 if type(pending) is str:
                     return self._status(pending, marker["id"], receipt)
-                return pending
-            return self.session.state()
+                return self._protected_decisions(pending)
+            return self._protected_decisions(self.session.state())
         except founding_session.AuthorizationClosed:
             return self._status("authorization_closed", marker["id"], receipt)
 
     def submit(self, step, evidence):
         if self.session is None:
             raise ValueError("the independent founding evidence is still pending")
-        return self.session.submit(step, evidence)
+        return self._protected_decisions(self.session.submit(step, evidence))
 
     def refresh_publication(self):
         if self.session is None:
             return self.state()
         try:
-            return self.session.refresh_publication()
+            return self._protected_decisions(self.session.refresh_publication())
         except founding_session.AuthorizationClosed:
             return self.state()
