@@ -283,6 +283,7 @@ class ConstitutionalFoundingTests(unittest.TestCase):
     def exercise_witnessed_upgrade(self, chain, approval, initial_authorization):
         from zipfile import ZipFile
 
+        import qualification
         from qualification import deployment_runtime
         from qualification.live_peer import _OperatorPeer
         from qualification.native_signer import SCHEMA as DEVICE_REGISTRY
@@ -372,9 +373,15 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         witnessed = {**scope, "at_unix": 200, "first_witness": opening_witness,
                      "witness_policy": current_policy, "witness_pin": history.policy_digest(current_policy)}
 
-        def continue_with(checkpoint_bundle, **runtime):
+        def continue_with(checkpoint_bundle, *, extra_qualification_path=None, **runtime):
             verify_installation = deployment_runtime.verify_installation
-            with (patch.object(deployment_runtime, "interpreter_digest", side_effect=measure_exe),
+            # The checkout and the installed distribution both contribute to
+            # this namespace during test discovery. Model the isolated service.
+            qualification_paths = [str(Path(deployment_runtime.__file__).resolve().parent)]
+            if extra_qualification_path is not None:
+                qualification_paths.append(str(extra_qualification_path))
+            with (patch.object(qualification, "__path__", qualification_paths),
+                  patch.object(deployment_runtime, "interpreter_digest", side_effect=measure_exe),
                   patch.object(deployment_runtime, "verify_installation",
                                side_effect=lambda asset, root: verify_installation(asset, installed))):
                 return financial_continuity.verify(chain, identity, read_seal, receipt, self.policy, approval,
@@ -430,6 +437,8 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "service configuration differs"):
             changed = SimpleNamespace(deployment_wheel=wheel, listen="127.0.0.2")
             continue_with(cutover_witness, **(runtime | {"deployment_launch": changed}))
+        with self.assertRaisesRegex(ValueError, "a loaded validator module is outside the approved installation"):
+            continue_with(cutover_witness, extra_qualification_path=installed / "qualification", **runtime)
         module = installed / "qualification" / "fixture.py"
         original = module.read_bytes()
         module.write_bytes(original.replace(b"qualification", b"untrustedcode"))
