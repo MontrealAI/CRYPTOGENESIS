@@ -17,6 +17,7 @@ HOLD = "hold_contingency"
 RESOLVE = "resolve_contingency"
 RESTORE = "restore_holder"
 AUTHORIZE = "authorize_stewarded_payment"
+POST_WINDOW_POLICY = "post_window_witness_policy"
 DECISIONS = frozenset({ENROLL, REVOKE, ACTIVATE, HOLD, RESOLVE, RESTORE, AUTHORIZE})
 EVENTS = {
     "recovery": frozenset({"credential-loss", "credential-compromise"}),
@@ -40,6 +41,8 @@ def policies(authority):
     for plan in authority.get(FIELD, {}).get("designations", {}).values():
         yield plan["policy"]
         yield plan["witness_policy"]
+        if POST_WINDOW_POLICY in plan:
+            yield plan[POST_WINDOW_POLICY]
 
 
 def restricted(authority):
@@ -78,9 +81,10 @@ def _enroll(ledger, state, authority, item, height, message, possession_message)
     payload = _object(body["payload"], {"decision", "parent", "designation", "replaces"},
                       "continuity enrollment")
     _parent(ledger, payload)
-    proposal = _object(payload["designation"], {"mode", "identity", "events", "priority", "policy",
-                        "witness_policy", "not_before", "through_height", "evidence", "payment_intents"},
-                       "continuity designation")
+    proposal = _object(payload["designation"], label="continuity designation")
+    fields = {"mode", "identity", "events", "priority", "policy",
+              "witness_policy", "not_before", "through_height", "evidence", "payment_intents"}
+    _object(proposal, fields | ({POST_WINDOW_POLICY} & proposal.keys()), "continuity designation")
     mode, events = proposal["mode"], proposal["events"]
     if (type(mode) is not str or mode not in EVENTS or type(events) is not list or not events
             or any(type(event) is not str or event not in EVENTS[mode] for event in events)
@@ -109,18 +113,23 @@ def _enroll(ledger, state, authority, item, height, message, possession_message)
     if any(plan["priority"] == proposal["priority"] and set(events).intersection(plan["events"])
            for plan in plans.values()):
         raise LedgerError("overlapping contingency events require explicit precedence")
-    candidate, witness = proposal["policy"], proposal["witness_policy"]
-    for policy in (candidate, witness):
+    candidate = proposal["policy"]
+    roles = {"recipient": candidate, "witness": proposal["witness_policy"]}
+    if POST_WINDOW_POLICY in proposal:
+        roles["post_window_witness"] = proposal[POST_WINDOW_POLICY]
+    acceptance = _object(item["proof"], set(roles), "continuity acceptance")
+    enrolled_keys = set()
+    for role, policy in roles.items():
         ledger._policy(policy, state["retired_families"], expected_version=1,
                        admitted=ledger._admitted_algorithms(state))
         ledger._ensure_distinct_keys(state, policy)
-    if set(candidate["keys"].values()).intersection(witness["keys"].values()):
-        raise LedgerError("continuity witness and recipient require distinct credentials")
+        keys = set(policy["keys"].values())
+        if enrolled_keys & keys:
+            raise LedgerError("continuity recipient and witnesses require distinct credentials")
+        enrolled_keys.update(keys)
+        _authorize(ledger, state, policy, acceptance[role], possession_message, possession=True)
     if mode != "stewardship" and candidate["threshold"] < authority["policy"]["threshold"]:
         raise LedgerError("constitutional threshold cannot be reduced")
-    acceptance = _object(item["proof"], {"recipient", "witness"}, "continuity acceptance")
-    _authorize(ledger, state, candidate, acceptance["recipient"], possession_message, possession=True)
-    _authorize(ledger, state, witness, acceptance["witness"], possession_message, possession=True)
     ledger._quorum(state, item["approvals"], message, governance=True)
     plans[digest("founder-continuity-designation-v1", body)] = deepcopy(proposal)
 
@@ -160,19 +169,31 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
 
 
 def _adjudicate(ledger, state, authority, continuity, item, plan, height, message, proof):
-    payload = _object(item["body"]["payload"], {"decision", "parent", "designation", "evidence", "case"},
-                      "continuity adjudication")
+    payload = item["body"]["payload"]
     decision = payload["decision"]
-    _window(plan, height)
+    fields = {"decision", "parent", "designation", "evidence", "case"}
+    if decision == HOLD and "event" in payload:
+        fields.add("event")
+    _object(payload, fields, "continuity adjudication")
+    post_window = decision != HOLD and height > plan["through_height"] and POST_WINDOW_POLICY in plan
+    if not post_window:
+        _window(plan, height)
     if decision == HOLD:
         if continuity["dispute"] is not None or payload["case"] is not None:
             raise LedgerError("only one unresolved continuity dispute may be active")
+        if "event" in payload:
+            event = payload["event"]
+            if type(event) is not str or event not in plan["events"]:
+                raise LedgerError("hold must identify an event covered by the designation")
+        elif POST_WINDOW_POLICY in plan and len(plan["events"]) > 1:
+            raise LedgerError("hold with post-window resolution requires an exact event")
     elif decision == RESOLVE:
         dispute = continuity["dispute"]
         if dispute is None or payload["case"] != dispute["case"]:
             raise LedgerError("resolution must identify the exact held contingency case")
         held_plan = _plan(continuity, dispute["designation"])
-        if not set(plan["events"]).intersection(held_plan["events"]):
+        events = [dispute["event"]] if "event" in dispute else held_plan["events"]
+        if (post_window and len(events) != 1) or not set(plan["events"]).intersection(events):
             raise LedgerError("resolution requires a certified witness for the held contingency")
     else:
         stewardship = continuity["stewardship"]
@@ -182,11 +203,14 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
         _authorize(ledger, state, authority["policy"], item["proof"], proof)
     if decision != RESTORE and item["proof"]:
         raise LedgerError("a continuity hold or resolution cannot delegate constitutional authority")
-    _authorize(ledger, state, plan["witness_policy"], item["signatures"], message)
+    witness = plan[POST_WINDOW_POLICY] if post_window else plan["witness_policy"]
+    _authorize(ledger, state, witness, item["signatures"], message)
     ledger._quorum(state, item["approvals"], message, governance=True)
     if decision == HOLD:
         continuity["dispute"] = {"designation": payload["designation"],
                                  "case": digest("founder-continuity-dispute-v1", item["body"])}
+        if "event" in payload:
+            continuity["dispute"]["event"] = payload["event"]
     elif decision == RESOLVE:
         continuity["dispute"] = None
     else:

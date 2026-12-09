@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from base64 import b64encode
+from contextlib import contextmanager
 from hashlib import file_digest, sha256
 from hmac import compare_digest
 import json
@@ -23,7 +24,7 @@ from qualification import testnet_prerelease as delivery
 
 
 TAG = "sovereign-v1.0.0"
-TITLE = "SOVEREIGN Ω v1.0.0 — THE BIRTH OF A SOVEREIGN ECONOMY"
+TITLE = "SOVEREIGN Ω v1.0.0 — GENESIS ∞"
 ARTIFACT = "sovereign-v1.0.0-public-delivery"
 MANIFEST = "sovereign.production-release-manifest.v1"
 ACCEPTANCE = "sovereign.production-release-acceptance.v2"
@@ -172,17 +173,37 @@ def _check_inventory(directory, filenames, controls):
 def _asset_record(path, product, *, expected_size=None):
     delivery.checked(type(product) is str and product in PRODUCTS, "unrecognized production asset product")
     with os.fdopen(regular_fd(path), "rb") as asset:
-        before = os.fstat(asset.fileno())
-        delivery.checked(stat.S_ISREG(before.st_mode), "production assets must be regular files")
-        size = _integer(before.st_size, 1, delivery.MAX_ASSET, "production asset size")
-        delivery.checked(expected_size is None or size == expected_size,
-                         f"production asset differs from its signed inventory: {path.name}")
-        digest = file_digest(asset, "sha256").hexdigest()
-        after = os.fstat(asset.fileno())
-        delivery.checked((after.st_size, after.st_mtime_ns, after.st_ctime_ns)
-                         == (size, before.st_mtime_ns, before.st_ctime_ns),
-                         "production asset changed during verification")
-    return {"product": product, "bytes": size, "sha256": digest}
+        with _measure_asset(asset, path, product, expected_size) as record:
+            return record
+
+
+@contextmanager
+def _measure_asset(asset, path, product, expected_size):
+    before = os.fstat(asset.fileno())
+    delivery.checked(stat.S_ISREG(before.st_mode), "production assets must be regular files")
+    size = _integer(before.st_size, 1, delivery.MAX_ASSET, "production asset size")
+    delivery.checked(expected_size is None or size == expected_size,
+                     f"production asset differs from its signed inventory: {path.name}")
+    digest = file_digest(asset, "sha256").hexdigest()
+    yield {"product": product, "bytes": size, "sha256": digest}
+    after = os.fstat(asset.fileno())
+    delivery.checked((after.st_size, after.st_mtime_ns, after.st_ctime_ns)
+                     == (size, before.st_mtime_ns, before.st_ctime_ns),
+                     "production asset changed during verification")
+
+
+@contextmanager
+def open_verified_asset(manifest, path, *, product):
+    """Read one asset from an authenticated production manifest on the verified descriptor."""
+    delivery.checked(_ASSET.fullmatch(path.name) and path.name not in CONTROL,
+                     "invalid production asset filename")
+    expected = _object(manifest["files"].get(path.name), {"product", "bytes", "sha256"},
+                       "authorized production asset")
+    size = _integer(expected["bytes"], 1, delivery.MAX_ASSET, "production asset size")
+    with os.fdopen(regular_fd(path), "rb") as asset, _measure_asset(asset, path, product, size) as record:
+        delivery.checked(expected == record, f"production asset differs from its signed inventory: {path.name}")
+        asset.seek(0)
+        yield asset
 
 
 def _require_products(products):
@@ -330,10 +351,10 @@ def publish(artifact_id, artifact_digest, approved_source, policy_pin_value, sel
                              "production approval expired or its exact qualification changed before promotion")
             return current
 
-        notes = (f"**SOVEREIGN Ω v1.0.0 · Founding software**\n\nReviewed source `{source}` and tree `{tree}`. "
+        notes = (f"**THE BIRTH OF A SOVEREIGN ECONOMY**\n\nReviewed source `{source}` and tree `{tree}`. "
                  "Verify the exact release manifest and publication quorum using an independently enrolled policy. "
                  "Constitutional adoption, financial activation and network commissioning have their own recorded decisions.\n\n"
-                 f"**SOVEREIGN Ω v1.0.0 · Logiciel fondateur**\n\nRévision examinée `{source}` et arbre `{tree}`. "
+                 f"**LA NAISSANCE D’UNE ÉCONOMIE SOUVERAINE**\n\nRévision examinée `{source}` et arbre `{tree}`. "
                  "Vérifiez le manifeste et le quorum de publication avec une politique obtenue de manière indépendante. "
                  "L’adoption constitutionnelle, l’activation financière et la mise en service font l’objet de décisions distinctes.")
         return delivery.publish_verified_files({path.name: path for path in output.iterdir()}, source, selected_id,

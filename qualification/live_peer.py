@@ -268,8 +268,10 @@ def run(args):
         continuity = None
         commissioning, opening, commissioning_history = _commissioning_inputs(args, genesis)
         deployment_manifest = getattr(args, "deployment_manifest", None)
-        if deployment_manifest is not None and not all(commissioning):
-            raise LedgerError("a deployment manifest requires witnessed financial commissioning")
+        deployment_wheel = getattr(args, "deployment_wheel", None)
+        if ((deployment_manifest is not None or deployment_wheel is not None)
+                and not (deployment_manifest is not None and deployment_wheel is not None and all(commissioning))):
+            raise LedgerError("the deployment manifest and validator wheel require witnessed financial commissioning")
         if args.compute_admission and "compute_admission" not in genesis:
             raise LedgerError("unexpected Compute admission dossier for this genesis")
         if args.commerce_admission and "commerce_admission" not in genesis:
@@ -330,6 +332,7 @@ def run(args):
                     protected_keys=protected, transport_keys=authority.keyset if authority else (), **scope,
                     first_witness=first_witness, runtime_release=args.release_sha,
                     runtime_topology=args.topology_sha256, deployment_manifest=deployment_manifest,
+                    deployment_launch=args if deployment_wheel is not None else None,
                 )
                 activation = continuity.authorization
         listener = _listener(address, topology.endpoints[identity].port)
@@ -387,6 +390,9 @@ def main(argv=None):
     launch.add_argument("--commerce-admission", type=Path, help="separate signed financial Ω Assets review package")
     launch.add_argument("--release-sha")
     launch.add_argument("--deployment-manifest", type=Path, help="exact production manifest for a certified successor")
+    launch.add_argument("--deployment-wheel", type=Path, help="approved validator wheel installed for this service")
+    launch.add_argument("--describe-deployment-runtime", action="store_true",
+                        help="read the effective executable and service configuration without starting the peer")
     for key in ("topology", "ca", "certificate", "tls-key", "genesis", "genesis-possession"):
         launch.add_argument(f"--{key}", required=True, type=Path)
     launch.add_argument("--sqisign-archive", type=Path)
@@ -402,6 +408,10 @@ def main(argv=None):
         if args.command == "submit":
             print(json.dumps(submit_file(args.role_directory, args.envelope,
                                          governed=args.governed_migration, standard=args.standard), sort_keys=True))
+        elif args.describe_deployment_runtime:
+            from .deployment_runtime import describe
+
+            print(json.dumps(describe(args), sort_keys=True))
         else:
             run(args)
     except (OSError, ValueError) as error:

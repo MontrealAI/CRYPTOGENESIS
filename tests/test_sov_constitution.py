@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from cryptogenesis import (
     codec, financial_gate, founder_authority, founder_continuity, history, history_renewal, ledger, monetary_activity,
@@ -265,6 +266,9 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         self.exercise_witnessed_upgrade(chain, approval, authorization)
 
     def exercise_witnessed_upgrade(self, chain, approval, initial_authorization):
+        from zipfile import ZipFile
+
+        from qualification import deployment_runtime
         from qualification.live_peer import _OperatorPeer
         from qualification.native_signer import SCHEMA as DEVICE_REGISTRY
 
@@ -313,6 +317,28 @@ class ConstitutionalFoundingTests(unittest.TestCase):
             (distribution / filename).write_text(f"Disposable release bytes for {filename}", encoding="utf-8")
         manifest = distribution / "release-manifest.json"
         release = "c" * 40
+        wheel = distribution / "cryptogenesis_omega-0.1.0-py3-none-any.whl"
+        installed = self.root / "installed-validator"
+        with ZipFile(wheel, "w") as archive:
+            for package in deployment_runtime.PACKAGES:
+                entry = installed / package / "fixture.py"
+                entry.parent.mkdir(parents=True)
+                entry.write_bytes(f"# {package}\n".encode())
+                archive.write(entry, entry.relative_to(installed))
+        launch = SimpleNamespace(deployment_wheel=wheel, listen="127.0.0.1")
+        exe = self.root / "service-interpreter"
+        exe.write_bytes(b"Reviewed disposable service interpreter")
+
+        def measure_exe():
+            return sha256(exe.read_bytes()).hexdigest()
+
+        with patch.object(deployment_runtime, "interpreter_digest", side_effect=measure_exe):
+            local_approval = deployment_runtime.describe(launch)
+        (distribution / deployment_runtime.APPROVALS).write_bytes(codec.canonical({
+            "schema": deployment_runtime.SCHEMA,
+            "roles": {seat: local_approval for seat in self.validators},
+        }))
+        products.update({wheel.name: "validator", deployment_runtime.APPROVALS: "validator"})
         manifest.write_bytes(codec.canonical(production_release.manifest(distribution, products, release, "d" * 40)))
         action = {"kind": founder_authority.SUCCESSOR, "predecessor": chain.chain_id, "release": release,
                   "topology_sha256": sha256(topology.read_bytes()).hexdigest(),
@@ -332,12 +358,17 @@ class ConstitutionalFoundingTests(unittest.TestCase):
                      "witness_policy": current_policy, "witness_pin": history.policy_digest(current_policy)}
 
         def continue_with(checkpoint_bundle, **runtime):
-            return financial_continuity.verify(chain, identity, read_seal, receipt, self.policy, approval,
-                                               checkpoint_bundle=checkpoint_bundle, **witnessed, **runtime)
+            verify_installation = deployment_runtime.verify_installation
+            with (patch.object(deployment_runtime, "interpreter_digest", side_effect=measure_exe),
+                  patch.object(deployment_runtime, "verify_installation",
+                               side_effect=lambda asset, root: verify_installation(asset, installed))):
+                return financial_continuity.verify(chain, identity, read_seal, receipt, self.policy, approval,
+                                                   checkpoint_bundle=checkpoint_bundle, **witnessed, **runtime)
 
         before = continue_with(parent_witness)
         self.assertEqual(before.authorization, initial_authorization)
-        runtime = {"runtime_release": release, "runtime_topology": action["topology_sha256"], "deployment_manifest": manifest}
+        runtime = {"runtime_release": release, "runtime_topology": action["topology_sha256"],
+                   "deployment_manifest": manifest, "deployment_launch": launch}
         with self.assertRaisesRegex(ValueError, "requires a witnessed certified operational deployment"):
             continue_with(parent_witness, **runtime)
         successor = {
@@ -374,6 +405,22 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         wrong_manifest.write_bytes(manifest.read_bytes() + b" ")
         with self.assertRaisesRegex(ValueError, "manifest differs"):
             continue_with(cutover_witness, **(runtime | {"deployment_manifest": wrong_manifest}))
+        with self.assertRaisesRegex(ValueError, "requires the verified operator runtime"):
+            continue_with(cutover_witness, **(runtime | {"deployment_launch": None}))
+        executable = exe.read_bytes()
+        exe.write_bytes(b"Unreviewed disposable service interpreter")
+        with self.assertRaisesRegex(ValueError, "running validator executable differs"):
+            continue_with(cutover_witness, **runtime)
+        exe.write_bytes(executable)
+        with self.assertRaisesRegex(ValueError, "service configuration differs"):
+            changed = SimpleNamespace(deployment_wheel=wheel, listen="127.0.0.2")
+            continue_with(cutover_witness, **(runtime | {"deployment_launch": changed}))
+        module = installed / "qualification" / "fixture.py"
+        original = module.read_bytes()
+        module.write_bytes(original.replace(b"qualification", b"untrustedcode"))
+        with self.assertRaisesRegex(ValueError, "installed validator file differs"):
+            continue_with(cutover_witness, **runtime)
+        module.write_bytes(original)
         after = continue_with(cutover_witness, **runtime)
         self.assertEqual(after.deployment_id, activated["id"])
         self.assertEqual(after.authorization, before.authorization)

@@ -32,7 +32,8 @@ class FounderAuthorityTests(unittest.TestCase):
         cls.crypto = StandardCrypto()
         identities = (*cls.validators, *cls.governors, *cls.payees, *cls.allocations,
                       cls.founder, cls.successor, "rotated-founder", "contingency-witness", "fees",
-                      "alternate-successor", "alternate-witness", "steward", "steward-witness")
+                      "alternate-successor", "alternate-witness", "steward", "steward-witness",
+                      "after-window-witness", "after-window-standby", "after-window-unrelated")
         cls.keys = {name: wallet.new_keys(cls.crypto, ledger.PQ_ONLY_ALGORITHMS) for name in identities}
         cls.policies = {name: ledger.make_policy(keys.values()) for name, keys in cls.keys.items()}
         cls.genesis = ledger.make_genesis(
@@ -439,22 +440,29 @@ class FounderAuthorityTests(unittest.TestCase):
             founder_continuity.CHARTER: self.evidence,
         })
 
-    def new_designation(self, candidate, witness, mode, events, *, priority=0, through=60, payments=(), identity=None):
+    def new_designation(self, candidate, witness, mode, events, *, priority=0, through=60, payments=(),
+                        identity=None, post_window_witness=None):
         authority = self.chain.state[founder_authority.FIELD]
+        proposal = {
+            "identity": identity or candidate, "policy": self.policies[candidate],
+            "witness_policy": self.policies[witness], "mode": mode, "events": events, "priority": priority,
+            "not_before": self.chain.height + 2, "through_height": through, "evidence": self.evidence,
+            "payment_intents": [codec.digest("founder-exact-native-intent-v1", action) for action in payments],
+        }
+        if post_window_witness is not None:
+            proposal[founder_continuity.POST_WINDOW_POLICY] = self.policies[post_window_witness]
         body = self.chain.transaction(founder_authority.KIND, authority["identity"], {
             "decision": founder_continuity.ENROLL, "parent": self.chain.tip, "replaces": None,
-            "designation": {
-                "identity": identity or candidate, "policy": self.policies[candidate],
-                "witness_policy": self.policies[witness], "mode": mode, "events": events, "priority": priority,
-                "not_before": self.chain.height + 2, "through_height": through, "evidence": self.evidence,
-                "payment_intents": [codec.digest("founder-exact-native-intent-v1", action) for action in payments],
-            },
+            "designation": proposal,
         })
         message = founder_authority.message(body)
         possession = founder_authority.possession_message(body)
-        signed = ledger.envelope(body, self.sign(authority["identity"], message), {
+        proof = {
             "recipient": self.sign(candidate, possession), "witness": self.sign(witness, possession),
-        }, self.approvals(message))
+        }
+        if post_window_witness is not None:
+            proof["post_window_witness"] = self.sign(post_window_witness, possession)
+        signed = ledger.envelope(body, self.sign(authority["identity"], message), proof, self.approvals(message))
         self.certify(signed)
         return codec.digest("founder-continuity-designation-v1", body)
 
@@ -582,6 +590,115 @@ class FounderAuthorityTests(unittest.TestCase):
         self.assertNotIn(original, authority[founder_continuity.FIELD]["designations"])
 
         reader = StandardNativeLedger(self.chain.genesis, StandardCrypto())
+        for block in self.blocks:
+            reader.commit(block)
+        self.assertEqual(reader.state_commitment(), self.chain.state_commitment())
+
+    def test_chartered_hold_resolves_after_all_activation_windows_expire(self):
+        self.charter()
+        self.decide("veto", self.payment(amount=50))
+        original = self.new_designation(self.successor, "contingency-witness", "succession",
+                                        ["death", "retirement"], through=6,
+                                        post_window_witness="after-window-witness")
+        standby = self.new_designation("alternate-successor", "alternate-witness", "succession",
+                                       ["death"], priority=1, through=6,
+                                       post_window_witness="after-window-standby")
+        unrelated = self.new_designation("steward", "steward-witness", "succession", ["retirement"],
+                                         priority=1, through=6, post_window_witness="after-window-unrelated")
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=1), committee=False))
+        self.assert_refused(self.continuity_decision(founder_continuity.HOLD, original, "contingency-witness",
+                                                    case=None), "exact event")
+        self.certify(self.continuity_decision(founder_continuity.HOLD, original, "contingency-witness",
+                                             case=None, event="death"))
+        self.assertEqual(self.chain.height, 6)
+        before_authority = self.chain.state[founder_authority.FIELD]
+        case = before_authority[founder_continuity.FIELD]["dispute"]["case"]
+
+        def resolve(designation, witness, *, case_id=case):
+            return self.continuity_decision(founder_continuity.RESOLVE, designation, witness, case=case_id)
+
+        stale = resolve(original, "after-window-witness")
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=2), committee=False))
+        self.assert_refused(stale, "exact certified predecessor")
+        self.assert_refused(resolve(original, "after-window-witness", case_id=original), "exact held contingency case")
+        self.assert_refused(resolve(unrelated, "after-window-unrelated"), "witness for the held contingency")
+        self.assert_refused(resolve(original, self.governors[0]), "invalid cryptographic signature")
+        self.assert_refused(resolve(original, "contingency-witness"), "invalid cryptographic signature")
+        self.assert_refused(self.activate_designation(original, "after-window-witness", self.successor,
+                                                      event="death"), "separate certified resolution")
+        before_accounts = self.chain.state["accounts"]
+        self.certify(resolve(standby, "after-window-standby"))
+        authority = self.chain.state[founder_authority.FIELD]
+        self.assertIsNone(authority[founder_continuity.FIELD]["dispute"])
+        for field in ("identity", "policy", "generation", "vetoes", "permits"):
+            self.assertEqual(authority[field], before_authority[field])
+        self.assertEqual(self.chain.state["accounts"], before_accounts)
+        self.assertEqual(sum(row["balance"] for row in before_accounts.values()), sov_constitution.OPENING_ATOMS)
+        self.assert_refused(self.activate_designation(original, "after-window-witness", self.successor,
+                                                      event="death"), "outside their certified window")
+        self.assert_refused(self.continuity_decision(founder_continuity.HOLD, original, "after-window-witness",
+                                                    case=None, event="death"), "outside their certified window")
+        self.assert_refused(self.spending_envelope(self.payment(amount=50)), "veto")
+        reader = StandardNativeLedger(self.genesis, StandardCrypto())
+        for block in self.blocks:
+            reader.commit(block)
+        self.assertEqual(reader.state_commitment(), self.chain.state_commitment())
+
+    def test_chartered_expired_stewardship_can_restore_only_the_proven_incumbent(self):
+        self.charter()
+        self.certify(self.spending_envelope(self.payment(source="founder", payee="fees", amount=500),
+                                            committee=False))
+        payment = self.payment(source="fees", amount=100)
+        standing = {**payment, "payload": {**payment["payload"], "amount": 50}}
+        self.decide("authorize", standing)
+        designation = self.new_designation("steward", "steward-witness", "stewardship", ["temporary-incapacity"],
+                                           through=6, payments=[payment], post_window_witness="after-window-witness")
+        self.certify(self.activate_designation(designation, "steward-witness", "steward", event="temporary-incapacity"))
+        self.certify(self.control({
+            "decision": founder_continuity.AUTHORIZE, "parent": self.chain.tip, "designation": designation,
+            "action": payment, "evidence": self.evidence, "through_height": 6,
+        }, signed_by="steward"))
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=1), committee=False))
+        self.assertEqual(self.chain.height, 6)
+
+        def restore(witness, *, incumbent=self.founder):
+            return self.continuity_decision(founder_continuity.RESTORE, designation, witness,
+                                            recipient=incumbent, case=designation)
+
+        self.assert_refused(restore("steward-witness"), "invalid cryptographic signature")
+        self.assert_refused(restore("after-window-witness", incumbent="steward"), "invalid cryptographic signature")
+        insufficient_quorum = restore("after-window-witness")
+        del insufficient_quorum["approvals"][self.governors[0]]
+        self.assert_refused(insufficient_quorum, "3 distinct governor approvals")
+        self.assert_refused(self.spending_envelope(payment), "effective certified founder approval")
+        self.certify(restore("after-window-witness"))
+        authority = self.chain.state[founder_authority.FIELD]
+        self.assertEqual((authority["identity"], authority["generation"]), (self.founder, 1))
+        self.assertIsNone(authority[founder_continuity.FIELD]["stewardship"])
+        self.assertEqual(len(authority["permits"]), 1)
+        self.certify(self.spending_envelope(standing))
+        self.assertEqual(sum(row["balance"] for row in self.chain.state["accounts"].values()),
+                         sov_constitution.OPENING_ATOMS)
+        reader = StandardNativeLedger(self.genesis, StandardCrypto())
+        for block in self.blocks:
+            reader.commit(block)
+        self.assertEqual(reader.state_commitment(), self.chain.state_commitment())
+
+    def test_chartered_expired_dispute_without_lawful_witness_stays_held(self):
+        self.charter()
+        with self.assertRaisesRegex(ledger.LedgerError, "recipient and witnesses require distinct credentials"):
+            self.new_designation(self.successor, "contingency-witness", "succession", ["death"], through=2,
+                                 post_window_witness="contingency-witness")
+        designation = self.new_designation(self.successor, "contingency-witness", "succession", ["death"], through=2)
+        self.certify(self.continuity_decision(founder_continuity.HOLD, designation, "contingency-witness", case=None))
+        self.assertEqual(self.chain.height, 2)
+        self.certify(self.spending_envelope(self.payment(source="founder", amount=1), committee=False))
+        authority = self.chain.state[founder_authority.FIELD]
+        case = authority[founder_continuity.FIELD]["dispute"]["case"]
+        self.assert_refused(self.continuity_decision(founder_continuity.RESOLVE, designation,
+                                                    "contingency-witness", case=case), "outside their certified window")
+        self.assert_refused(self.control({"decision": "resume"}, committee=True), "active undisputed holder")
+        reader = StandardNativeLedger(self.genesis, StandardCrypto())
         for block in self.blocks:
             reader.commit(block)
         self.assertEqual(reader.state_commitment(), self.chain.state_commitment())

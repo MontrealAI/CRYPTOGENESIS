@@ -204,7 +204,10 @@ class ProductionPublicationTests(unittest.TestCase):
             clock.return_value = 25
             production.publish(45, "c" * 64, self.source, self.pin, None)
             kwargs = publish.call_args.kwargs
-            self.assertEqual(kwargs["tag"], production.TAG)
+            self.assertEqual(kwargs["tag"], "sovereign-v1.0.0")
+            self.assertEqual(kwargs["title"], "SOVEREIGN Ω v1.0.0 — GENESIS ∞")
+            self.assertTrue(kwargs["notes"].startswith("**THE BIRTH OF A SOVEREIGN ECONOMY**\n\n"))
+            self.assertIn("\n\n**LA NAISSANCE D’UNE ÉCONOMIE SOUVERAINE**\n\n", kwargs["notes"])
             self.assertFalse(kwargs["prerelease"])
             self.assertEqual(kwargs["recheck_source"](), self.source)
             clock.return_value = 30

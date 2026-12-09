@@ -22,6 +22,8 @@ Silence, absence, expiry and unavailable keys confer no succession authority. An
 
 For voluntary retirement, the active holder shall sign a distinct succession decision. For permanent incapacity or death, the lawful event and appointment must be authenticated through the adopted evidence and independent authorization rules. A dispute holds the contested authority changes until certified resolution. Restoring capacity requires authenticated evidence, proof by the incumbent and enrolled independent authorization. Restoration fences unused stewardship permissions. When no lawful route is available, authorized obligations and safety rules continue within their scope while affected discretionary changes remain held.
 
+An active holder may enroll independent adjudication credentials for a specified event before contingency restrictions apply. Their certified scope after the designation window is limited to resolving the exact held case or witnessing the return of the proven incumbent. Each decision requires current governing quorum and authenticated case evidence. Activation, stewardship spending and succession retain their separately adopted requirements.
+
 ### Article 6 · Certified transition
 
 Each transition shall identify the network, authority generation, certified predecessor, designation, event and relevant evidence. The recipient shall prove possession of the designated credentials. The protocol shall recognize a single holder. Permanent succession fences obsolete credentials and unused permissions, preserves vetoes and monetary accounting, and leaves independent accounts subject to their own rules. The successor shall establish and verify the next generation's arrangements.

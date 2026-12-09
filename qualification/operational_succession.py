@@ -13,7 +13,7 @@ from cryptogenesis.ledger import LedgerError, _object
 from cryptogenesis.peer_tls import read_topology
 from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet import read_json
-from qualification import financial_continuity
+from qualification import deployment_runtime, financial_continuity
 from qualification.founding_monetary_rehearsal import VerifyOnlyCrypto
 from qualification.unified_rules import StandardNativeLedger
 
@@ -68,7 +68,11 @@ def verify(initial, read_seal, receipt, policy, approval, *, predecessor_pin, su
     if deployable:
         if ledger.compute_config() is not None:
             raise LedgerError("operational deployment requires separate application upgrade admission")
-        financial_continuity.verify_deployment_manifest(release_manifest, release, statement["release_manifest_sha256"])
+        manifest = financial_continuity.verify_deployment_manifest(
+            release_manifest, release, statement["release_manifest_sha256"],
+        )
+        if deployment_runtime.approvals(release_manifest, manifest).keys() != state["validators"].keys():
+            raise LedgerError("operational deployment requires an approved runtime for every certified validator")
     elif sha256(read_bounded(release_manifest, 8 * 1024 * 1024)).hexdigest() != statement["release_manifest_sha256"]:
         raise LedgerError("the supplied release manifest differs from the governor-approved bytes")
     view = read_topology(topology, statement["topology_sha256"], authorized.chain_id)

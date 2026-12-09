@@ -92,6 +92,7 @@ EXTENDED_READER_PROFILES = {
         {
             "4eb7abbb1b2b197012bd3f8046d695dcd7a80428caf5246ebe720a13d26be84c",
             "06686cf16801cb048b9c620e7a420815e6254575fb2f5f84dc005900d60d3019",  # Wallet qualification fixture lifetime
+            "a20862b8c9c29d7671a778859d13fe80f546bb38a49a4f80c9dc3e3befca337b",  # Post-expiry adjudication
         },
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
                                 "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),

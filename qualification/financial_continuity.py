@@ -188,10 +188,11 @@ def verify_deployment_manifest(path, release, manifest_sha256):
         products.add(record["product"])
     if not REQUIRED_PRODUCTS <= products:
         raise LedgerError("operational successor release inventory omits a required product")
+    return entry
 
 
 def verify(initial, identity, read_seal, receipt, policy, approval, *, runtime_release=None,
-           runtime_topology=None, deployment_manifest=None, **scope):
+           runtime_topology=None, deployment_manifest=None, deployment_launch=None, **scope):
     """Verify historic commissioning and the current witnessed validator deployment."""
     authorized, checkpoint, current, opening = _authenticate(initial, read_seal, receipt, policy, approval, **scope)
     state = current._state
@@ -201,14 +202,20 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, runtime_r
     runtime = (authorized.release_sha if runtime_release is None else runtime_release,
                authorized.topology_sha256 if runtime_topology is None else runtime_topology)
     if deployment is None:
-        if deployment_manifest is not None or runtime != (authorized.release_sha, authorized.topology_sha256):
+        if (deployment_manifest is not None or deployment_launch is not None
+                or runtime != (authorized.release_sha, authorized.topology_sha256)):
             raise LedgerError("a runtime successor requires a witnessed certified operational deployment")
     else:
         if opening is None or deployment_manifest is None:
             raise LedgerError("operational deployment requires the opening witness and exact release manifest")
         if runtime != (deployment["release"], deployment["topology_sha256"]):
             raise LedgerError("runtime source or topology differs from the witnessed certified deployment")
-        verify_deployment_manifest(deployment_manifest, deployment["release"], deployment["release_manifest_sha256"])
+        from .deployment_runtime import verify as verify_runtime
+
+        manifest = verify_deployment_manifest(
+            deployment_manifest, deployment["release"], deployment["release_manifest_sha256"],
+        )
+        verify_runtime(deployment_manifest, manifest, identity, deployment_launch)
     return Continuation(authorized, identity, checkpoint["height"], checkpoint["block_id"],
                         deployment["id"] if deployment is not None else None)
 
