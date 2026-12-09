@@ -13,7 +13,7 @@ from cryptogenesis.ledger import _object
 from cryptogenesis.wallet_app import WalletHandler, WalletServer
 from cryptogenesis.wallet_storage import private_directory, private_lock
 
-from . import founding_session as session
+from . import founding_bootstrap, founding_session as session
 
 
 ASSETS = {
@@ -28,6 +28,8 @@ class GenesisApplication:
     def __init__(self, ceremony):
         self.ceremony = ceremony
         self.routes = {"state": self.state, "receipt": self.receipt, "refresh": self.refresh}
+        if isinstance(ceremony, founding_bootstrap.FoundingBootstrap):
+            self.routes["initiate"] = self.initiate
 
     def state(self, request):
         _object(request, set(), "state request")
@@ -42,6 +44,10 @@ class GenesisApplication:
     def refresh(self, request):
         _object(request, set(), "publication readback request")
         return self.ceremony.refresh_publication()
+
+    def initiate(self, request):
+        _object(request, set(), "ceremony initiation")
+        return self.ceremony.begin()
 
 
 class GenesisHandler(WalletHandler):
@@ -66,13 +72,16 @@ class GenesisServer(WalletServer):
         self.RequestHandlerClass = GenesisHandler
 
 
-def launch(workspace, pins_path, *, port, open_window):
-    workspace = private_directory(workspace, "the enrolled Genesis workspace must be private", create=False)
-    pins = session.enrollment(pins_path)
+def launch(workspace, pins_path, *, port, open_window, source=None, tree=None):
+    workspace = private_directory(workspace, "the Genesis workspace must be private", create=pins_path is None)
     with private_lock(workspace / "control.lock"), TemporaryDirectory(dir=workspace) as temporary:
-        stage = Path(temporary) / "stage"
-        run = session.fetch_stage(pins, stage)
-        ceremony = session.FoundingSession(workspace, pins, stage, run)
+        if pins_path is None:
+            ceremony = founding_bootstrap.FoundingBootstrap(workspace, source, tree, Path(temporary))
+        else:
+            pins = session.enrollment(pins_path)
+            stage = Path(temporary) / "stage"
+            run = session.fetch_stage(pins, stage)
+            ceremony = session.FoundingSession(workspace, pins, stage, run)
         with GenesisServer(ceremony, port) as server:
             url = server.origin + "/#" + server.token
             if not open_window or not open_browser(url, new=1):
@@ -83,12 +92,18 @@ def launch(workspace, pins_path, *, port, open_window):
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True, help="operator-owned private ceremony workspace")
-    parser.add_argument("--pins", type=Path, required=True, help="independently retained launch pins")
+    parser.add_argument("--pins", type=Path, help="independently retained launch pins for a previously assembled package")
+    parser.add_argument("--source", help="exact reviewed engine source for a new ceremony")
+    parser.add_argument("--tree", help="exact reviewed engine Git tree for a new ceremony")
     parser.add_argument("--port", type=int, default=0, help="private loopback port selected by the operator")
     parser.add_argument("--open", action="store_true", help="open the Founder’s local browser")
     args = parser.parse_args(argv)
+    if args.pins is None and not (args.source and args.tree):
+        parser.error("a new ceremony requires the enrolled --source and --tree")
+    if args.pins is not None and (args.source or args.tree):
+        parser.error("select either an existing --pins package or a new --source and --tree ceremony")
     try:
-        launch(args.workspace, args.pins, port=args.port, open_window=args.open)
+        launch(args.workspace, args.pins, port=args.port, open_window=args.open, source=args.source, tree=args.tree)
     except KeyboardInterrupt:
         return
     except (ValueError, OSError, KeyError, TypeError, RuntimeError, SubprocessError) as error:

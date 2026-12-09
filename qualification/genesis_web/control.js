@@ -5,6 +5,18 @@ const copy = {
     skip: 'Skip to the ceremony', switch: 'Afficher en français', checking: 'Verifying the enrolled founding package',
     tagline: 'The birth of a sovereign economy', footer: 'Protected founding session', decisions: 'Founding decisions',
     record: 'Founding record', opening: 'Native SOV opening state', allocation: 'Allocation', constitution: 'Constitution',
+    bootstrap: 'Genesis ceremony', initiate: 'INITIATE GENESIS ∞', ceremonyId: 'Ceremony ID',
+    uninitialized: 'The First Block Ω', uninitializedDetail: 'Open the protected ceremony to prepare the founding record.',
+    uninitializedHelp: 'Starting creates a private ceremony. Each consent and authorization is a separate protected decision.',
+    enrolling: 'Founding enrollment', enrollingDetail: 'The operations team is enrolling the opening roles.',
+    enrollingHelp: 'The system will assemble the proposed Genesis from the public records returned by the enrolled custodians and operators.',
+    awaiting_stage: 'Genesis draft assembled', awaiting_stageDetail: 'Independent Genesis review and protected staging are pending.',
+    awaiting_stageHelp: 'The review covers the proposed opening balances, Constitution, continuity charter and validator topology.',
+    awaiting_review: 'Independent acceptance in progress', awaiting_reviewDetail: 'The operations team is collecting the authenticated founding evidence.',
+    awaiting_reviewHelp: 'The decision screen opens after the independent signatures and enrollment records verify.',
+    authorization_closed: 'Authorization window closed', authorization_closedDetail: 'The operations team must verify the current authorization.',
+    authorization_closedHelp: 'Your ceremony is retained. The system checks the authorized records before it advances.',
+    draftChain: 'Proposed SOV chain', draftSupply: 'Proposed opening supply',
     founder: 'Permanent Founder Authority', reserves: 'Institutional reserve mandates', receipts: 'Founding receipts',
     package: 'Software, validators and witnesses', download: 'Download signing request',
     signature: 'Signed receipt from the enrolled signer', verify: 'Verify signed receipt',
@@ -53,6 +65,18 @@ const copy = {
     skip: 'Aller à la cérémonie', switch: 'Switch to English', checking: 'Vérification du dossier de fondation authentifié',
     tagline: 'La naissance d’une économie souveraine', footer: 'Séance de fondation protégée', decisions: 'Décisions de fondation',
     record: 'Dossier de fondation', opening: 'État initial du SOV natif', allocation: 'Dotation', constitution: 'Constitution',
+    bootstrap: 'Cérémonie de la Genèse', initiate: 'INITIER LA GENÈSE ∞', ceremonyId: 'Identifiant de la cérémonie',
+    uninitialized: 'Le premier bloc Ω', uninitializedDetail: 'Ouvrez la séance protégée pour préparer le dossier de fondation.',
+    uninitializedHelp: 'Cette action ouvre une séance privée. Chaque consentement et chaque autorisation fait l’objet d’une décision protégée distincte.',
+    enrolling: 'Inscription des participants', enrollingDetail: 'L’équipe des opérations inscrit les titulaires des rôles de fondation.',
+    enrollingHelp: 'Le système assemblera le projet de Genèse à partir des données publiques des dépositaires et des opérateurs habilités.',
+    awaiting_stage: 'Projet de Genèse assemblé', awaiting_stageDetail: 'L’examen indépendant et la préparation protégée de la version sont en attente.',
+    awaiting_stageHelp: 'L’examen porte sur les soldes initiaux proposés, la Constitution, la charte de continuité et le réseau de validation.',
+    awaiting_review: 'Acceptation indépendante en cours', awaiting_reviewDetail: 'L’équipe des opérations réunit les preuves de fondation authentifiées.',
+    awaiting_reviewHelp: 'Les décisions s’afficheront après vérification des signatures indépendantes et des inscriptions.',
+    authorization_closed: 'Période d’autorisation fermée', authorization_closedDetail: 'L’équipe des opérations doit vérifier les autorisations en vigueur.',
+    authorization_closedHelp: 'Votre dossier est conservé. Le système vérifie les autorisations avant de poursuivre.',
+    draftChain: 'Chaîne SOV proposée', draftSupply: 'Masse monétaire initiale proposée',
     founder: 'Autorité constitutionnelle permanente de la fondation', reserves: 'Mandats des réserves institutionnelles',
     receipts: 'Preuves de fondation', package: 'Logiciels, validateurs et témoins', download: 'Télécharger la demande de signature',
     signature: 'Reçu signé par le signataire enregistré', verify: 'Vérifier le reçu signé',
@@ -100,6 +124,7 @@ const copy = {
   },
 };
 
+const bootstrapStates = ['uninitialized', 'enrolling', 'awaiting_stage', 'awaiting_review', 'authorization_closed'];
 const steps = ['founder_consent', 'personal_consent', 'sealed_review', 'continuity_adoption',
   'constitution_adoption', 'founder_activation'];
 const reserves = ['frontier-reserve', 'network-security', 'ecosystem', 'treasury'];
@@ -217,7 +242,17 @@ function render() {
   const problem = fault ? (w[fault] || w.unavailable) : '';
   byId('status-detail').textContent = problem || w[state + 'Detail'] || '';
   byId('status').parentElement.dataset.error = String(Boolean(fault));
-  byId('workspace').hidden = !record;
+  const bootstrapping = bootstrapStates.includes(state);
+  byId('bootstrap').hidden = !bootstrapping;
+  byId('workspace').hidden = !record || bootstrapping;
+  if (bootstrapping) {
+    byId('bootstrap-detail').textContent = w[state + 'Help'];
+    byId('initiate').hidden = state !== 'uninitialized';
+    pairs(byId('bootstrap-record'), [[w.ceremonyId, record.ceremony], [w.source, record.source], [w.tree, record.tree],
+      [w.draftChain, record.draft?.chain_id],
+      [w.draftSupply, record.draft ? sov(record.draft.opening_supply_atoms) + ' SOV' : null]]);
+    return;
+  }
   if (!record) return;
 
   const active = record.step;
@@ -248,7 +283,7 @@ async function request(path, payload = {}) {
   if (busy) return;
   const previous = record?.step;
   busy = true;
-  const actions = [...document.querySelectorAll('#workspace button, #receipt')];
+  const actions = [...document.querySelectorAll('#workspace button, #receipt, #initiate')];
   actions.forEach((node) => { node.disabled = true; });
   try {
     const response = await fetch('/api/' + path, {
@@ -303,5 +338,11 @@ byId('acknowledge').addEventListener('click', () => request('receipt', {
   step: 'sealed_review', evidence: JSON.stringify({review: record.readback.review}),
 }));
 byId('refresh').addEventListener('click', () => request('refresh'));
-if (token) request('state');
+byId('initiate').addEventListener('click', () => request('initiate'));
+if (token) {
+  request('state');
+  setInterval(() => {
+    if (record?.milestone !== 'uninitialized' && bootstrapStates.includes(record?.milestone)) request('state');
+  }, 8000);
+}
 else { fault = 'noSession'; render(); }

@@ -10,18 +10,24 @@ from subprocess import SubprocessError
 from time import time
 
 from cryptogenesis import codec, financial_gate, genesis_ceremony, history, pre_genesis_continuity, wallet
-from cryptogenesis.ledger import _object
+from cryptogenesis.ledger import _object, block_id
 from cryptogenesis.monetary_activity import financial_admission_inputs
 from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet_storage import private_directory, sync_directory
 
-from . import financial_continuity, founding_control, founding_genesis_readback, production_release
+from . import commissioning_handoff, financial_continuity, founding_control, founding_genesis_readback, production_release
 from .deployment_runtime import approvals as runtime_approvals
 
 
 CONSENTS = ("founder_consent", "personal_consent")
 DECISIONS = ("continuity_adoption", "constitution_adoption", "founder_activation")
 STEPS = (*CONSENTS, "sealed_review", *DECISIONS)
+STAGE_PINS = {"source", "tree", "genesis_review", "publication_policy",
+              "staged_artifact_id", "staged_artifact_sha256", "opening_witness", "current_witness"}
+
+
+class AuthorizationClosed(ValueError):
+    """A protected authorization is unavailable at the current time."""
 
 
 def read(path):
@@ -37,19 +43,28 @@ def retain(path, value):
             raise ValueError("a different receipt has already been retained for this step") from None
 
 
-def enrollment(path):
-    pins = _object(read(path), {"source", "tree", "genesis_review", "founding_review", "publication_policy",
-                                "staged_artifact_id", "staged_artifact_sha256", "opening_witness", "current_witness"},
-                   "independently enrolled launch pins")
+def stage_enrollment(pins):
+    _object(pins, STAGE_PINS, "independently enrolled publication and Genesis pins")
     for name in ("source", "tree"):
         if type(pins[name]) is not str or not re.fullmatch(r"[0-9a-f]{40}", pins[name]):
             raise ValueError("the launch pins must name an exact source and tree")
-    for name in ("genesis_review", "founding_review", "publication_policy", "opening_witness", "current_witness"):
+    for name in ("genesis_review", "publication_policy", "opening_witness", "current_witness"):
         history._commitment(pins[name], name)
     production_release.delivery.positive_id(pins["staged_artifact_id"])
     if type(pins["staged_artifact_sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", pins["staged_artifact_sha256"]):
         raise ValueError("the launch pins must name the authenticated staging archive digest")
     return pins
+
+
+def validate_enrollment(pins):
+    _object(pins, STAGE_PINS | {"founding_review"}, "independently enrolled launch pins")
+    stage_enrollment({key: pins[key] for key in STAGE_PINS})
+    history._commitment(pins["founding_review"], "founding_review")
+    return pins
+
+
+def enrollment(path):
+    return validate_enrollment(read(path))
 
 
 def fetch_stage(pins, destination):
@@ -66,7 +81,8 @@ def fetch_stage(pins, destination):
 class FoundingSession:
     """An operator-owned, keyless ceremony journal. Every decision is checked on replay."""
 
-    def __init__(self, workspace, pins, stage, stage_run, *, clock=time,
+    def __init__(self, workspace, pins, stage, stage_run, *, admission=None, observation=None, opening_consents=None,
+                 founding_review=None, clock=time,
                  published_verifier=production_release.verify_published):
         self.root = private_directory(workspace, "the Genesis workspace must be owned by its operator", create=False)
         self.pins = pins
@@ -75,10 +91,13 @@ class FoundingSession:
         self.clock = clock
         self.check_publication = published_verifier
 
-        self.admission = private_directory(self.root / "admission", "financial admission must be private", create=False)
+        self.admission = private_directory(admission or self.root / "admission", "financial admission must be private",
+                                           create=False)
         self.journal = private_directory(self.root / "decisions", "the Genesis receipt journal must be private")
-        self.observation = private_directory(self.root / "observation", "the production witness inbox must be private",
+        self.observation = private_directory(observation or self.root / "observation", "the production witness inbox must be private",
                                              create=False)
+        self.opening_consents = opening_consents
+        self.founding_review = founding_review
         self.candidate = read(self.root / "candidate.json")
         self.proposal = read(self.root / "proposal.json")
         self.test_genesis = read(self.root / "test-genesis.json")
@@ -111,15 +130,31 @@ class FoundingSession:
                 raise ValueError("the production witness policy does not cover the enrolled chain and opening block")
         history._check_capability_review_roles(self.chain.genesis, witness_keys)
         history._check_no_role_overlap(self.chain.state, witness_keys)
-        self.witness_keys = witness_keys
-        retain(self.journal / "binding.json", {**pins, "genesis": self.chain.chain_id,
-                                              "ports": codec.digest("genesis-ceremony-ports", self.candidate["ports"])})
+        self.external_keys = witness_keys
+        if self.opening_consents is not None:
+            publication_policy = read(stage / "publication-policy.json")
+            publication_keys = {key for signer in publication_policy["signers"].values() for key in signer.values()}
+            if publication_keys & witness_keys:
+                raise ValueError("publication and witnessing require separate enrolled keys")
+            history._check_capability_review_roles(self.chain.genesis, publication_keys)
+            history._check_no_role_overlap(self.chain.state, publication_keys)
+            self.external_keys = publication_keys | witness_keys
+        self.binding = {**pins, "genesis": self.chain.chain_id,
+                        "ports": codec.digest("genesis-ceremony-ports", self.candidate["ports"])}
+        if self.opening_consents is not None:
+            self.binding["opening_consents"] = codec.digest("genesis-opening-consents", self.opening_consents)
+        bound = self.journal / "binding.json"
+        if (bound.exists() or bound.is_symlink()) and read(bound) != self.binding:
+            raise ValueError("the retained ceremony is bound to a different authorized package")
         self.published = None
 
     def _preflight(self, at_unix):
-        policy, scope = financial_admission_inputs(self.chain, self.admission, self.witness_keys, at_unix)
-        scope["other_keys"] = self.witness_keys
-        recorded = read(self.admission / "founding-review.json")
+        policy, scope = financial_admission_inputs(self.chain, self.admission, self.external_keys, at_unix)
+        scope["other_keys"] = self.external_keys
+        recorded = self.founding_review if self.founding_review is not None else read(self.admission / "founding-review.json")
+        statement = recorded["statement"]
+        if not statement["issued_at"] <= at_unix < statement["valid_until"]:
+            raise AuthorizationClosed("the financial founding review is unavailable or expired")
         review = financial_gate.inspect_founding(self.chain, policy, recorded, at_unix=at_unix, **scope)
         if (review.review_id != self.pins["founding_review"] or review.release_sha != self.pins["source"]
                 or review.topology_sha256 != self.readback["topology_sha256"]
@@ -132,12 +167,14 @@ class FoundingSession:
         return policy, scope, recorded, review
 
     def _consents(self):
-        base = read(self.root / "opening-consents.json")
+        base = self.opening_consents if self.opening_consents is not None else read(self.root / "opening-consents.json")
         if type(base) is not list or len(base) > 128:
             raise ValueError("expected a bounded list of enrolled opening consents")
         verified = {}
         for item in base:
             role = genesis_ceremony.verify_consent(self.chain, self.candidate, item)
+            if self.opening_consents is not None and role in self.roles.values():
+                raise ValueError("Founder and personal custody consents must use their distinct protected steps")
             if role in verified:
                 raise ValueError("duplicate enrolled opening consent")
             verified[role] = item
@@ -207,6 +244,24 @@ class FoundingSession:
                               b64decode(request["transcript_base64"], validate=True),
                               self.chain.state["retired_families"], exclude_retired=True)
 
+    def _commissioning_signing_request(self, outbox, policy, scope, approval, published_at, now):
+        seal_path = self.observation / "seals" / "00000001.json"
+        checkpoint_path = self.observation / "opening-checkpoint.json"
+        if not (seal_path.is_file() and checkpoint_path.is_file()):
+            return
+        first = read(seal_path)
+        first_witness = (read(self.observation / "opening-witness-policy.json"), self.pins["opening_witness"],
+                         read(checkpoint_path))
+        checkpoint, _ = financial_continuity.authenticate_opening(
+            self.chain, first_witness, approval, block_id(first["native_block"]["body"]), at_unix=now,
+        )
+        observed_at = checkpoint["issued_at"]
+        if published_at > observed_at:
+            raise ValueError("the immutable release postdates the authenticated opening witness")
+        financial_continuity.check_opening_state(checkpoint, first)
+        statement = financial_continuity.prepare(self.chain, first, policy, approval, **(scope | {"at_unix": observed_at}))
+        retain(outbox / "commissioning-signing-request.json", commissioning_handoff.signing_request(statement))
+
     def _state(self, now, *, refresh=False):
         done, fragments = self._consents()
         receipt = self.observation / "commissioning-receipt.json"
@@ -231,8 +286,11 @@ class FoundingSession:
             # The actual receipt is authenticated below before it can advance a state.
             observed_at = financial_continuity.observation_time(read(receipt), now)
         elif self.published is None and not self.window[0] <= now < self.window[1]:
-            raise ValueError("the independently approved software publication window is closed")
+            raise AuthorizationClosed("the independently approved software publication window is closed")
         policy, scope, recorded, review = self._preflight(observed_at)
+        if self.founding_review is not None:
+            retain(self.admission / "founding-review.json", recorded)
+        retain(self.journal / "binding.json", self.binding)
         sealed = self._seal(fragments) if len(done) == len(CONSENTS) else None
         approval = recorded.copy()
         for step in STEPS[len(CONSENTS):]:
@@ -252,6 +310,24 @@ class FoundingSession:
                                                        continuity_pin=self.pins["founding_review"])
             if self.published is not None and not observing:
                 retain(self.admission / "activation-approval.json", approval)
+            if self.opening_consents is not None:
+                outbox = private_directory(self.root / "handoff", "the authenticated Genesis handoff must be private")
+                retain(outbox / "publication-request.json", {
+                    "repository": production_release.delivery.REPO,
+                    "workflow": "production-release.yml",
+                    "ref": "release/" + production_release.TAG,
+                    "inputs": {"approved_source": self.pins["source"], "artifact_id": str(self.pins["staged_artifact_id"]),
+                               "artifact_sha256": self.pins["staged_artifact_sha256"]},
+                    "founding_review": review.review_id, "chain_id": self.chain.chain_id,
+                    "valid_until": min(review.valid_until, self.window[1]),
+                })
+                if self.published is not None:
+                    retain(outbox / "commissioning-request.json", {
+                        "chain_id": self.chain.chain_id, "approval": verified.approval_id,
+                        "release": self.published, "valid_until": review.valid_until,
+                    })
+                    if not observing:
+                        self._commissioning_signing_request(outbox, policy, scope, approval, published_at, now)
 
         observed = None
         if observing:

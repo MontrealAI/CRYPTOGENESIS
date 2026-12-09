@@ -59,6 +59,28 @@ def prepare(initial, seal, policy, approval, **scope):
             "first_block": certified.tip, "observed_at": scope["at_unix"]}
 
 
+def authenticate_opening(initial, first_witness, approval, block_id, *, at_unix):
+    policy, pin, bundle = first_witness
+    checkpoint, keys = witnesses.authenticate(
+        policy, pin, bundle, at_unix=at_unix, minimum_height=1, backend=initial.crypto,
+    )
+    subject = checkpoint["chain_id"], checkpoint["height"], checkpoint["block_id"]
+    if subject != (initial.chain_id, 1, block_id) or checkpoint["issued_at"] < approval["statement"]["issued_at"]:
+        raise LedgerError("the independent opening witness must cover the first certificate within approval")
+    witnesses._check_capability_review_roles(initial.genesis, keys)
+    witnesses._check_no_role_overlap(initial.state, keys)
+    return checkpoint, keys
+
+
+def check_opening_state(checkpoint, seal):
+    body = seal["native_block"]["body"]
+    if checkpoint["state_root"] != body["state_root"]:
+        raise LedgerError("the independent opening witness differs from the first certified state")
+    timestamp = body.get("timestamp")
+    if timestamp is not None and timestamp > checkpoint["issued_at"]:
+        raise LedgerError("the independent opening witness predates the first certified block")
+
+
 def verify_authority_signatures(initial, policy, statement, signatures):
     """Check the receipt quorum against the authenticated founding policy."""
     authorities = policy["authorities"]
@@ -112,14 +134,9 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
         raise LedgerError("continuing startup requires a current authenticated checkpoint for the same genesis")
     first_checkpoint = None
     if first_witness is not None:
-        first_policy, first_pin, first_bundle = first_witness
-        first_checkpoint, first_keys = witnesses.authenticate(
-            first_policy, first_pin, first_bundle, at_unix=observed_at, minimum_height=1, backend=initial.crypto,
+        first_checkpoint, first_keys = authenticate_opening(
+            initial, first_witness, approval, receipt["statement"]["first_block"], at_unix=observed_at,
         )
-        first_subject = (first_checkpoint["chain_id"], first_checkpoint["height"], first_checkpoint["block_id"])
-        if (first_subject != (initial.chain_id, 1, receipt["statement"]["first_block"])
-                or first_checkpoint["issued_at"] < approval["statement"]["issued_at"]):
-            raise LedgerError("the independent opening witness must cover the first certificate within approval")
         if checkpoint["issued_at"] < first_checkpoint["issued_at"]:
             raise LedgerError("the current checkpoint predates the authenticated opening witness")
         witness_keys = set(witness_keys) | set(first_keys)
@@ -142,12 +159,7 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
     retained = {"chain_id": initial.chain_id, "height": 1, "block_id": statement["first_block"]}
     first = read_seal(1)
     if first_checkpoint is not None:
-        body = first["native_block"]["body"]
-        if first_checkpoint["state_root"] != body["state_root"]:
-            raise LedgerError("the independent opening witness differs from the first certified state")
-        timestamp = body.get("timestamp")
-        if timestamp is not None and timestamp > first_checkpoint["issued_at"]:
-            raise LedgerError("the independent opening witness predates the first certified block")
+        check_opening_state(first_checkpoint, first)
 
     def sealed(height):
         return first if height == 1 else read_seal(height)

@@ -35,7 +35,7 @@ def _scope(args, ledger, observed_at):
     }
 
 
-def _request(statement):
+def signing_request(statement):
     return {"schema": REQUEST, "statement": statement,
             "transcript_base64": b64encode(financial_continuity.message(statement)).decode("ascii")}
 
@@ -69,13 +69,13 @@ def main(argv=None):
         now = int(time())
         if args.operation == "prepare":
             statement = financial_continuity.prepare(ledger, first, policy, approval, **_scope(args, ledger, now))
-            write_json(args.output, _request(statement))
+            write_json(args.output, signing_request(statement))
             return
 
         request = _object(read_json(args.request), {"schema", "statement", "transcript_base64"}, "commissioning request")
         observed_at = financial_continuity.observation_time({"statement": request["statement"], "signatures": {}}, now)
         expected = financial_continuity.prepare(ledger, first, policy, approval, **_scope(args, ledger, observed_at))
-        if request != _request(expected):
+        if request != signing_request(expected):
             raise LedgerError("commissioning request differs from the exact verified founding transcript")
         if len(args.fragment) > len(policy["authorities"]):
             raise LedgerError("too many detached authority fragments")

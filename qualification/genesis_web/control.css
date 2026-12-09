@@ -53,6 +53,8 @@ h1 span { color: var(--gold); font-weight: 400; }
 #status-detail:empty { display: none; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 1rem; align-items: start; }
 .panel { min-width: 0; padding: clamp(1.15rem, 3vw, 2rem); border: 1px solid var(--rule); border-radius: .9rem; background: var(--panel); }
+#bootstrap-detail { max-width: 66ch; color: var(--muted); line-height: 1.55; }
+#bootstrap-record:empty { display: none; }
 h2 { margin: 0 0 1.35rem; font-size: clamp(1.9rem, 4vw, 2.65rem); line-height: 1.08; letter-spacing: -.045em; }
 h3 { font-size: 1.02rem; margin: 0 0 .7rem; }
 .steps { list-style: none; margin: 1.45rem 0 0; padding: 0; }

@@ -48,6 +48,8 @@ Put the verified public directory's files at the root of a ZIP archive and retai
 
 ## Publish and verify
 
+An authorized repository release operator or a service with scoped workflow dispatch may coordinate the delivery. GENESIS CONTROL Ω can prepare the manifest, quorum request, verified ZIP and workflow inputs from the exact accepted records. The workflow evaluates the signed approval and the protected GitHub environment. The release quorum, founding review, custody and witnessing retain their own enrolled authorities.
+
 The repository release operator enrolls the `sovereign-production-publication` GitHub environment for `release/sovereign-v1.0.0` and sets its independently approved `SOVEREIGN_PUBLICATION_POLICY_PIN` and `SOVEREIGN_PUBLIC_STAGING_ORIGIN`. An authorized read-only administration credential in `IMMUTABILITY_READ_TOKEN` lets the publisher verify the repository’s live immutability setting. Only the protected publication job receives scoped delivery credentials.
 
 Create the release branch at the selected qualified main commit. On that branch, dispatch **Stage verified SOVEREIGN founding software** with the exact source, public archive URL and retained archive SHA-256. The read-only job verifies the approved origin, archive digest, live canonical qualification, release quorum and exact public files. It uploads the verified directory as `sovereign-v1.0.0-public-delivery` and records its artifact ID and Actions archive SHA-256. Preserve the staging receipt and archive for retries.
