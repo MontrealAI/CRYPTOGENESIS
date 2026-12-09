@@ -17,5 +17,14 @@
     "https://github.com/MontrealAI/CRYPTOGENESIS/pull/150",
     "https://github.com/MontrealAI/CRYPTOGENESIS/pull/153"
   ],
-  "founding_acceptance_issue": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/145"
+  "founding_acceptance_issue": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/145",
+  "consumer_installation_status": "three_platform_clean_installation_not_established_in_dated_record",
+  "authorized_test_commissioning": {
+    "release": "sovereign-testnet-v0.1.0-rc.13",
+    "source": "8aa36391db8cadd0fc80e74527261f6de66e31f9",
+    "release_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13",
+    "authorization": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542",
+    "consumer_verification": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686",
+    "scope": "controlled valueless TEST; not production commissioning or financial activation"
+  }
 }

@@ -235,6 +235,8 @@ def expected(root=ROOT):
             title = 'Latest published TEST release · RC.14' if lang == 'en' else 'Dernière version TEST publiée · RC.14'
             intro = ('Published 8 December 2026 · 38 listed assets · immutable · valueless TEST.' if lang == 'en' else
                      'Publiée le 8 décembre 2026 · 38 éléments répertoriés · immuable · sans valeur financière.')
+            boundary_notice = ("<p>RC.14 clean-machine installation verification on all three platforms is not established by this dated record. RC.13 is the authorized controlled TEST commissioning baseline. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Commissioning authorization</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">RC.13 three-platform installation evidence</a>.</p>" if lang == 'en' else
+                               "<p>Cet état daté n’établit pas la vérification des installations RC.14 sur machines propres pour les trois plateformes. La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Autorisation de mise en service</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">Preuves d’installation RC.13 sur les trois plateformes</a>.</p>")
             get = 'Download RC.14' if lang == 'en' else 'Télécharger la RC.14'
             archived = 'Archived RC.13 verification journey' if lang == 'en' else 'Parcours de vérification historique RC.13'
             page = page.replace('Verified release · December 7, 2026' if lang == 'en' else 'Version vérifiée · 7 décembre 2026', archived)
@@ -245,7 +247,7 @@ def expected(root=ROOT):
             page = founding_navigation(page, lab["home"], lang, current)
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
-            card = (f'<section class="vision-section home-release"><h2>{title}</h2><p>{intro}</p>'
+            card = (f'<section class="vision-section home-release"><h2>{title}</h2><p>{intro}</p>{boundary_notice}'
                     f'<div class="actions"><a class="button primary" href="{current}">{get}</a></div></section>')
             page = page.replace(marker, card + marker, 1)
             # The closing download promotes the current release. RC.13 installation guides remain pinned.
@@ -260,7 +262,9 @@ def expected(root=ROOT):
             archive = 'RC.13 archived installation journey' if lang == 'en' else 'Parcours d’installation historique RC.13'
             current = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14'
             page = page.replace('Download RC.13' if lang == 'en' else 'Télécharger la RC.13', archive, 1)
-            page = page.replace('<p class="edition" id="current-release">', f'<p class="edition"><a href="{current}"><strong>{label}</strong></a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p><p class="edition" id="current-release">', 1)
+            boundary_notice = ("<p>RC.14 clean-machine installation verification on all three platforms is not established by this dated record. RC.13 is the authorized controlled TEST commissioning baseline. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Commissioning authorization</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">RC.13 three-platform installation evidence</a>.</p>" if lang == 'en' else
+                               "<p>Cet état daté n’établit pas la vérification des installations RC.14 sur machines propres pour les trois plateformes. La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Autorisation de mise en service</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">Preuves d’installation RC.13 sur les trois plateformes</a>.</p>")
+            page = page.replace('<p class="edition" id="current-release">', f'<p class="edition"><a href="{current}"><strong>{label}</strong></a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p>{boundary_notice}<p class="edition" id="current-release">', 1)
         files[name] = page.encode()
     model = {name: read_file(root, source) for name, source in MODELS.items()}
     data = json.loads(model['scenario-results.json'])
