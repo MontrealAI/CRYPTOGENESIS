@@ -90,22 +90,26 @@ jobs:
 
           def main():
               original_click = wallet_journey.click_request
-              with open('../receipts/address-retry.txt', 'w', encoding='utf-8') as receipt:
-                  receipt.write('One UI retry permitted for a rejected receive address during background sync.\n')
+              wallet_pages = set()
+              with open('../receipts/read-retry.txt', 'w', encoding='utf-8') as receipt:
+                  receipt.write('Read-only wallet requests rejected before execution may be retried once after sync.\n')
 
                   def click_after_sync_if_busy(page, action, target):
+                      wallet_pages.add(page)
                       try:
                           return original_click(page, action, target)
                       except AssertionError as error:
-                          if action != 'address' or error.args != (
-                              ('address', 503, b'{"error":"wallet is processing another operation"}'),
+                          if action not in {'address', 'overview'} or error.args != (
+                              (action, 503, b'{"error":"wallet is processing another operation"}'),
                           ):
                               raise
-                      receipt.write('Observed HTTP 503 before the receive-address request ran.\n')
+                      receipt.write(f'Observed HTTP 503 before {action} ran.\n')
                       receipt.flush()
-                      expect(page.locator('#sync-network')).to_be_enabled(timeout=60_000)
+                      for wallet_page in wallet_pages:
+                          if not wallet_page.is_closed():
+                              expect(wallet_page.locator('#sync-network')).to_be_enabled(timeout=60_000)
                       result = original_click(page, action, target)
-                      receipt.write('Receive-address request succeeded after sync.\n')
+                      receipt.write(f'{action} succeeded after sync.\n')
                       return result
 
                   wallet_journey.click_request = click_after_sync_if_busy
