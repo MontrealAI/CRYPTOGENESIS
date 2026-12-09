@@ -2,6 +2,12 @@
 
 The production publisher releases software under `sovereign-v1.0.0` before the protected Genesis ceremony. It requires independent exact-source software acceptance, canonical `main` qualification, the exact public release package, and a current native software publication approval. The ceremony handles role enrollment, continuity adoption, constitutional adoption, financial activation and commissioning under their separate authorities.
 
+## Build the repository review candidate
+
+Dispatch **Assemble exact SOVEREIGN founding software candidate** on `main` with the full selected commit. The read-only workflow authenticates the exact canonical workflow matrix and the software, macOS and Windows Actions archives. It reproduces the Git source archive and creates a verifier bundle from the source-matched wheel. The resulting `sovereign-v1.0.0-review-candidate` artifact includes the candidate manifest and qualification records in `software/`, with the producer receipts and product classification alongside that directory.
+
+Carry forward the exact reviewed `software/` bytes. Keep `candidate-receipt.json` and `products.json` outside the publication directory. This initial unsigned inventory covers the native software and source. Review any additional browser assets and their build provenance against the final inventory before seeking its release authorizations. Previously accepted inventories retain their original source and scope.
+
 ## Assemble and approve the public delivery
 
 Use the exact accepted Git commit and tree for build provenance, product evidence and independent release review. In a flat public directory, place the reviewed assets, the independent `acceptance-record.json` and the enrolled `publication-policy.json`. Keep private evidence, custody details, credentials, genesis signing materials and operator configuration in their authorized systems.
@@ -85,6 +91,8 @@ python -m qualification.production_release fetch-published ./verified-release \
 Record the independently downloaded consumer installation receipts against the authorized manifest. **GO — SOFTWARE RELEASE** means publication and consumer verification are complete. The qualified installed engine can then reach **GO — READY TO INITIATE GENESIS** while the founding-specific inputs are still empty. **GO — GENESIS COMPLETE** follows authorized native activation and verification of the witnessed first block and commissioning receipt. [Protected Genesis session](FOUNDING-QUALIFICATION.md#genesis-control--protected-session)
 
 ## Publication de la version fondatrice
+
+Lancez **Assemble exact SOVEREIGN founding software candidate** depuis `main` avec la révision complète choisie. Ce flux en lecture seule vérifie les travaux canoniques, les archives Actions et la concordance du code source. L’artefact `sovereign-v1.0.0-review-candidate` contient le logiciel et les preuves dans `software/`. Conservez `candidate-receipt.json` et `products.json` à l’extérieur du dossier de publication. Cet inventaire initial non signé couvre le logiciel natif et son code source. Examinez tout ajout destiné au navigateur et la provenance de sa compilation dans l’inventaire final avant de demander les autorisations de publication. Les inventaires déjà acceptés conservent leur révision et leur portée d’origine.
 
 Le flux manuel publie `sovereign-v1.0.0` à partir d’une révision exacte et qualifiée de `main`. Le dossier public associe les logiciels, le manifeste, le dossier d’acceptation et les validations canoniques. Le quorum de publication postquantique signe la révision, l’arbre Git, les empreintes des documents et la période d’autorisation. Obtenez le vérificateur et l’empreinte de la politique par un canal indépendant de la diffusion.
 

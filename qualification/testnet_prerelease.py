@@ -260,8 +260,11 @@ def export_artifact(path, output, selection, marker, sha):
 
 
 def collect(sha, runs, output, *, tag=TAG):
+    return collect_artifacts(sha, runs, output, layout(sha, artifact_attempts(runs), tag=tag))
+
+
+def collect_artifacts(sha, runs, output, plan):
     records = []
-    plan = layout(sha, artifact_attempts(runs), tag=tag)
     for workflow, choices in plan.items():
         rid = runs[workflow]["id"]
         pages = api(f"actions/runs/{rid}/artifacts?per_page=100", pages=True)
