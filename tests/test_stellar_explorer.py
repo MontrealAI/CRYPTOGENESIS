@@ -79,9 +79,10 @@ class StellarExplorerTests(unittest.TestCase):
             notice = ("RC.13 is the authorized controlled TEST commissioning baseline." if lang == 'en' else "La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée.")
             consumer_notice = ("RC.14 clean-machine installation verification on all three platforms is not established by this dated record." if lang == 'en' else "Cet état daté n’établit pas la vérification des installations RC.14 sur machines propres pour les trois plateformes.")
             guide = 'docs.html' if lang == 'en' else 'docs-fr.html'
+            self.assertIn(consumer_notice, page)  # preserve the original dated observation
             for rendered in (page, self.files[home].decode(), self.files[guide].decode()):
                 self.assertIn(notice, rendered)
-                self.assertIn(consumer_notice, rendered)
+                self.assertIn('48375476503', rendered)
                 self.assertIn(enrolled['authorization'], rendered)
                 self.assertIn(enrolled['consumer_verification'], rendered)
         self.assertEqual(set(n for n in self.files if n.startswith('genesis/')),
@@ -103,6 +104,34 @@ class StellarExplorerTests(unittest.TestCase):
                 self.assertIn(f'ecosystem/{path}'.encode(), self.files[home])
                 self.assertIn(b'href="public-state.json"', page)
         self.assertTrue(self.files['genesis/Founding_Overview.pdf'].startswith(b'%PDF-'))
+
+    def test_later_hosted_consumer_evidence_is_scoped_and_bilingual(self):
+        gateway = publication.public_gateway
+        state = loads((ROOT/'docs/public-state.json').read_bytes())
+        release = loads((ROOT/'docs/genesis-premier/release.json').read_bytes())
+        atlas = loads((ROOT/'docs/public-ecosystem.json').read_bytes())
+        gateway.validate(state, release, atlas)
+        receipt = state['hosted_test_consumer']
+        for lang, route in gateway.ROUTES.items():
+            page = self.files['ecosystem/' + route['status']].decode()
+            library = self.files['ecosystem/' + route['library']].decode()
+            for row in receipt['platforms']:
+                self.assertIn(f'/actions/runs/{receipt["run_id"]}/job/{row["job_id"]}', page)
+            for suffix in ('EN', 'FR'):
+                name = f'Architecture_of_Possibility_{suffix}.md'
+                self.assertIn('genesis/' + name, self.files)
+                self.assertIn('genesis/' + name, library)
+        receipt['source'] = '0' * 40
+        with self.assertRaisesRegex(ValueError, 'hosted consumer evidence differs'):
+            gateway.validate(state, release, atlas)
+        receipt['source'] = release['source']
+        receipt['platforms'][0]['conclusion'] = 'failure'
+        with self.assertRaisesRegex(ValueError, 'incomplete hosted TEST consumer evidence'):
+            gateway.validate(state, release, atlas)
+        receipt['platforms'][0]['conclusion'] = 'success'
+        atlas['capabilities'][0]['links'][0]['href'] = release['previous_installation_reference']
+        with self.assertRaisesRegex(ValueError, 'atlas must link'):
+            gateway.validate(state, release, atlas)
 
     def test_vision_kit_matches_both_readers_and_individual_downloads(self):
         kit = 'SOVEREIGN_OMEGA_Public_Vision_Kit.zip'

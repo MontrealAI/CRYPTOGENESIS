@@ -207,6 +207,20 @@
       "links": [
         {
           "label": {
+            "en": "Current release and hosted consumer qualification",
+            "fr": "Version actuelle et qualification sur plateformes hébergées"
+          },
+          "href": "ecosystem/status.html"
+        },
+        {
+          "label": {
+            "en": "État de la version et qualification (FR)",
+            "fr": "État de la version et qualification"
+          },
+          "href": "ecosystem/etat.html"
+        },
+        {
+          "label": {
             "en": "Desktop download instructions",
             "fr": "Instructions de téléchargement (EN)"
           },
@@ -871,6 +885,20 @@
             "fr": "Vision stratégique et recherche"
           },
           "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/GENESIS-PREMIER-FR.md"
+        },
+        {
+          "label": {
+            "en": "Architecture of Possibility — research companion (EN, Markdown)",
+            "fr": "Architecture des possibilités — compagnon de recherche (EN, Markdown)"
+          },
+          "href": "genesis/Architecture_of_Possibility_EN.md"
+        },
+        {
+          "label": {
+            "en": "Architecture of Possibility — research companion (FR, Markdown)",
+            "fr": "Architecture des possibilités — compagnon de recherche (FR, Markdown)"
+          },
+          "href": "genesis/Architecture_of_Possibility_FR.md"
         }
       ]
     },

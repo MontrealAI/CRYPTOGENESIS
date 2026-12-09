@@ -39,5 +39,34 @@
     "status": "historical-test",
     "snapshot": "snapshot.json",
     "ledger": "ledger.jsonl"
+  },
+  "hosted_test_consumer": {
+    "tag": "sovereign-testnet-v0.1.0-rc.14",
+    "source": "47779d44fd86deda5e456d3c4e70a79bc44a1bb2",
+    "release_id": 474340121,
+    "manifest_sha256": "c16b0cc2c07a495ef2fd7263b24cc0cfbcc5718de1424b392147e8aab21b6c8d",
+    "observed_on": "2026-12-09",
+    "run_id": 48375476503,
+    "platforms": [
+      {
+        "platform": "ubuntu-24.04",
+        "job_id": 148558901468,
+        "conclusion": "success",
+        "scope": "installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture"
+      },
+      {
+        "platform": "macos-15",
+        "job_id": 148558901381,
+        "conclusion": "success",
+        "scope": "installed macOS application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture"
+      },
+      {
+        "platform": "windows-2025",
+        "job_id": 148558900880,
+        "conclusion": "success",
+        "scope": "installed Windows x64 application, Chromium desktop and emulated mobile browser, in-process valueless native certificates"
+      }
+    ],
+    "financial_activation": false
   }
 }

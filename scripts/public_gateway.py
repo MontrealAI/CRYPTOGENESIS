@@ -108,6 +108,7 @@ def validate(state, release, atlas):
     require(release['immutable'] is True and release['prerelease'] is True
             and release['release_url'] == f'{REPO}/releases/tag/{release["release"]}'
             and re.fullmatch(r'[0-9a-f]{40}', release['source']), 'invalid published TEST release identity')
+    validate_hosted_consumer(state['hosted_test_consumer'], release)
     inventory = release['assets']
     names = {item['name'] for item in inventory}
     require(len(names) == len(inventory) == release['asset_count'] and type(release['release_id']) is int
@@ -150,9 +151,58 @@ def validate(state, release, atlas):
                         or not url.scheme and not url.netloc and not url.path.startswith('/') and url.path),
                         f'invalid evidence link: {key}')
     require(set(atlas) == {'capabilities', 'library'} and all(atlas.values()), 'incomplete ecosystem registry')
+    ledger = next(row for row in atlas['capabilities'] if row['id'] == 'sovereign-omega')
+    require(any(item['href'] == release['release_url'] for item in ledger['links']),
+            'atlas must link to the registered current TEST release')
     access = next(row for row in atlas['capabilities'] if row['id'] == 'sovereign-access')
     require(access['status'] == ('review-pending' if browser['status'] == 'isolated-qualified' else 'implemented'),
             'browser status differs across the public registry')
+
+
+def validate_hosted_consumer(receipt, release):
+    """Keep the later hosted consumer observation distinct from the dated release snapshot."""
+    require(receipt['tag'] == 'sovereign-testnet-v0.1.0-rc.14'
+            and re.fullmatch(r'[0-9a-f]{40}', receipt['source'])
+            and re.fullmatch(r'[0-9a-f]{64}', receipt['manifest_sha256'])
+            and type(receipt['release_id']) is int and type(receipt['run_id']) is int
+            and receipt['financial_activation'] is False, 'invalid hosted TEST consumer scope')
+    date.fromisoformat(receipt['observed_on'])
+    platforms = receipt['platforms']
+    require(len(platforms) == 3
+            and {row['platform'] for row in platforms} == {'ubuntu-24.04', 'macos-15', 'windows-2025'}
+            and len({row['job_id'] for row in platforms}) == 3
+            and all(type(row['job_id']) is int and row['conclusion'] == 'success'
+                    and isinstance(row['scope'], str) and row['scope'].strip() for row in platforms),
+            'incomplete hosted TEST consumer evidence')
+    if receipt['tag'] == release['release']:
+        manifest = next(row for row in release['assets'] if row['name'] == 'SHA256SUMS')
+        require(receipt['release_id'] == release['release_id']
+                and receipt['source'] == release['source']
+                and receipt['manifest_sha256'] == manifest['sha256'],
+                'hosted consumer evidence differs from registered release')
+
+
+def hosted_consumer_notice(state, release, lang):
+    receipt = state['hosted_test_consumer']
+    if receipt['tag'] != release['release']:
+        return ''
+    run = f'{REPO}/actions/runs/{receipt["run_id"]}'
+    description = (
+        'Later RC.14 hosted consumer qualification passed installed wallet and valueless verification journeys on Linux, macOS and Windows. These are scoped hosted-runner results, not independent end-user installation or financial activation.'
+        if lang == 'en' else
+        'Une qualification ultérieure de la RC.14 sur plateformes hébergées a réussi les parcours de portefeuille installé et de vérification sans valeur financière sous Linux, macOS et Windows. Ces résultats sont limités aux environnements hébergés; ils ne constituent ni une installation indépendante par un utilisateur final ni une activation financière.')
+    label = 'Hosted consumer evidence' if lang == 'en' else 'Preuves de qualification hébergée'
+    jobs = ' · '.join(link(f'{run}/job/{row["job_id"]}', row['platform']) for row in receipt['platforms'])
+    return f'<p>{description} {link(run, label)} · {jobs}.</p>'
+
+
+def commissioning_notice(state, release, lang):
+    evidence = release['authorized_test_commissioning']
+    description = ('RC.13 is the authorized controlled TEST commissioning baseline.' if lang == 'en' else
+                   'La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée.')
+    return (f'<p>{description} {link(evidence["authorization"], COPY[lang]["commission"])} · '
+            f'{link(evidence["consumer_verification"], COPY[lang]["consumer"])}.</p>'
+            + hosted_consumer_notice(state, release, lang))
 
 
 def validate_readback(release, raw):
@@ -204,7 +254,7 @@ def render_status(state, release, lang):
     states = ''.join(f'<div><dt>{label}</dt><dd>{description} {ref}</dd></div>'
                      for label, description, ref in founding_states)
     name = release['release'].split('-')[-1].upper()
-    consumer_scope = f'<p>{words["rc14_consumer"]}</p>' if name == 'RC.14' else ''
+    consumer_scope = hosted_consumer_notice(state, release, lang)
     verifier = '../verify-release.html' + ('#fr' if lang == 'fr' else '')
     home = words['home']
     return f'''<section aria-labelledby="test"><h2 id="test">{words['test']} · {name}</h2>
@@ -303,7 +353,17 @@ def check_live(state, release):
                 and not published['draft'] and not published['prerelease'], 'founding publication record differs')
     else:
         require(published is None or published['draft'], 'founding software is now public; reconcile its evidence')
+    founding = state['founding_implementation']
+    merged = api_json(f'/pulls/{founding["pr"]}')
+    require(merged['merged'] and merged['merge_commit_sha'] == founding['merge']
+            and merged['head']['sha'] == founding['qualified_source']
+            and api_json('/git/commits/' + founding['qualified_source'])['tree']['sha'] == founding['tree'],
+            'founding integration identity differs; reconcile the evidence')
     browser = state['browser_access']
+    isolated = api_json(f'/pulls/{browser["isolated_pr"]}')
+    require(isolated['head']['sha'] == browser['qualified_source']
+            and api_json('/git/commits/' + browser['qualified_source'])['tree']['sha'] == browser['tree'],
+            'isolated browser qualification identity differs; reconcile the evidence')
     canonical = api_json(f'/pulls/{browser["integration_pr"]}')
     require((browser['status'] == 'canonical') == canonical['merged']
             and (browser['status'] != 'canonical' or browser['integration_merge'] == canonical['merge_commit_sha']),
