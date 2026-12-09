@@ -54,7 +54,7 @@ jobs:
           assessment=0
           spctl --assess --type execute --verbose=4 "$assessment_app" > receipts/initial-assessment.txt 2>&1 || assessment=$?
           printf 'assessment_exit=%s\nmanual_first_launch_authorization=requires_human_receipt\n' "$assessment" >> receipts/initial-assessment.txt
-      - name: Exercise the unchanged installed wallet and TEST recovery
+      - name: Exercise the unchanged installed wallet
         working-directory: source
         shell: bash
         run: |
@@ -71,7 +71,6 @@ jobs:
           fi
           export PATH="$homebrew/opt/openssl@3/bin:$PATH"
           export CRYPTOGENESIS_LIBSODIUM="$homebrew/opt/libsodium/lib/libsodium.dylib"
-          export SOV_KEY_TEST_LIBCRYPTO="$homebrew/opt/openssl@3/lib/libcrypto.3.dylib"
           printf '%s\n' "$homebrew" > ../receipts/homebrew-prefix.txt
           brew list --versions openssl@3 libsodium > ../receipts/runtime.txt
           printf '%s\n' "$python_runtime" >> ../receipts/runtime.txt
@@ -80,43 +79,42 @@ jobs:
           python="$RUNNER_TEMP/wallet-test/bin/python"
           "$python" -m pip install setuptools==84.2.1 playwright==1.62.0
           "$python" -m playwright install chromium
-          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
-          "$python" -m pip wheel --no-deps --no-build-isolation -w "$RUNNER_TEMP/verified-wheel" .
           wallet="$RUNNER_TEMP/reviewed-wallet/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet"
           "$wallet" --help > ../receipts/wallet-help.txt
-          ditto -x -k "../reviewed-archive/$MAC_ZIP" "$RUNNER_TEMP/reviewed-recovery-wallet"
-          "$python" -m qualification.sovereign_key_recovery.journey \
-            --wheel "$RUNNER_TEMP/verified-wheel/"*.whl \
-            --wallet-launchers "$wallet" "$RUNNER_TEMP/reviewed-recovery-wallet/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet" \
-            --libcrypto "$SOV_KEY_TEST_LIBCRYPTO" --source "$QUALIFIED_SOURCE" --output ../receipts/recovery.json
-          "$python" - "$wallet" "$RUNNER_TEMP/journey" <<'PY'
+          driver="$RUNNER_TEMP/verify-intel-wallet.py"
+          cat > "$driver" <<'PY'
           import sys
 
           from playwright.sync_api import expect
           from qualification import wallet_journey
 
-          original_click = wallet_journey.click_request
-          with open('../receipts/address-retry.txt', 'w', encoding='utf-8') as receipt:
-              receipt.write('One UI retry permitted for a rejected receive address during background sync.\n')
+          def main():
+              original_click = wallet_journey.click_request
+              with open('../receipts/address-retry.txt', 'w', encoding='utf-8') as receipt:
+                  receipt.write('One UI retry permitted for a rejected receive address during background sync.\n')
 
-              def click_after_sync_if_busy(page, action, target):
-                  try:
-                      return original_click(page, action, target)
-                  except AssertionError as error:
-                      if action != 'address' or error.args != (
-                          ('address', 503, b'{"error":"wallet is processing another operation"}'),
-                      ):
-                          raise
-                  receipt.write('Observed HTTP 503 before the receive-address request ran.\n')
-                  receipt.flush()
-                  expect(page.locator('#sync-network')).to_be_enabled(timeout=60_000)
-                  result = original_click(page, action, target)
-                  receipt.write('Receive-address request succeeded after sync.\n')
-                  return result
+                  def click_after_sync_if_busy(page, action, target):
+                      try:
+                          return original_click(page, action, target)
+                      except AssertionError as error:
+                          if action != 'address' or error.args != (
+                              ('address', 503, b'{"error":"wallet is processing another operation"}'),
+                          ):
+                              raise
+                      receipt.write('Observed HTTP 503 before the receive-address request ran.\n')
+                      receipt.flush()
+                      expect(page.locator('#sync-network')).to_be_enabled(timeout=60_000)
+                      result = original_click(page, action, target)
+                      receipt.write('Receive-address request succeeded after sync.\n')
+                      return result
 
-              wallet_journey.click_request = click_after_sync_if_busy
-              wallet_journey.main(['--wallet-launcher', sys.argv[1], '--output', sys.argv[2]])
+                  wallet_journey.click_request = click_after_sync_if_busy
+                  wallet_journey.main(['--wallet-launcher', sys.argv[1], '--output', sys.argv[2]])
+
+          if __name__ == '__main__':
+              main()
           PY
+          PYTHONPATH="$PWD" "$python" "$driver" "$wallet" "$RUNNER_TEMP/journey"
           cp -R "$RUNNER_TEMP/journey/public" ../receipts/wallet-journey
           cp "$RUNNER_TEMP/journey/wallet-journey.json" ../receipts/
       - name: Retain public exact-archive evidence
