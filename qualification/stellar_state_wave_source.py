@@ -44,6 +44,15 @@ WALLET_HANDOFF_CODEC = "sovereign_compute/wallet_ethereum_codec.py"
 WALLET_HANDOFF_BASE = "4566ef257d9a5c268d2f1ceaa0209896aed2e0c429e4bd5c07985dadfaffbf59"
 WALLET_HANDOFF_EXTENDED = "b2f2660e0cebad013014be7716397ac52e0505e9e8e540dd78cf4c22ee4e7968"
 WALLET_HANDOFF_CLOSURE = "83c2b76620f5d7879c9f7cc209680145fb86c1de6d98c2a2176feb8f810f1967"
+CHARTERED_PAYOUT_PROFILE = "7acff857ed6230f2c0f71df7aad2d21311371967be0d33103b3958696b878004"
+REPOSITORY_ADMISSION_READER_FILES = (
+    "qualification/financial_continuity.py",
+    "qualification/production_release.py",
+    "qualification/repository_distribution.py",
+    "qualification/repository_financial_admission.py",
+    "qualification/testnet_prerelease.py",
+)
+REPOSITORY_ADMISSION_READER_CLOSURE = "1ca68bec657ddddc350818110f50b817df98997d2a4c53b6addb4484ce68fdf1"
 WIDE_READER_FILES = (
     RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES + AUTHENTICATED_STORAGE_READER_FILES
     + (WALLET_HANDOFF_CODEC, "sovereign_compute/native_jobs.py", "cryptogenesis/validator_compensation.py",
@@ -97,7 +106,7 @@ EXTENDED_READER_PROFILES = {
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
                                 "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
     ),
-    "7acff857ed6230f2c0f71df7aad2d21311371967be0d33103b3958696b878004": (
+    CHARTERED_PAYOUT_PROFILE: (
         {
             "37f7137970aaa31fe07bf3bacd2a60311edbe6dd506e75149e047d09f7d930ee",  # Chartered payout accounts
             "325b49b7d246c60d599e969d1a522d32aaddfb258945e97e86d0905ef597ad0a",  # Release before Genesis activation
@@ -201,6 +210,12 @@ def verify_source(source, recorded, names, installed_root):
             installed[WALLET_HANDOFF_CODEC] = sha256(codec.read_bytes()).hexdigest()
             closure = sha256(canonical(installed)).hexdigest()
             expected = {WALLET_HANDOFF_CLOSURE}
+        if reviewed == CHARTERED_PAYOUT_PROFILE and closure not in expected:
+            if all((installed_root / name).is_file() for name in REPOSITORY_ADMISSION_READER_FILES):
+                installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
+                                  for name in REPOSITORY_ADMISSION_READER_FILES})
+                if sha256(canonical(installed)).hexdigest() == REPOSITORY_ADMISSION_READER_CLOSURE:
+                    return
         if closure not in expected:
             raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
     elif recorded != installed:
