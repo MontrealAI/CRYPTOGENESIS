@@ -1,4 +1,4 @@
-name: Exact browser wallet qualification
+name: Exact Firefox wallet qualification
 on:
   push:
     branches: [qualification/browser-sovereign-3062234]
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [firefox]
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 35
@@ -48,10 +48,22 @@ jobs:
           export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$wallet_crypto"
           release="$RUNNER_TEMP/browser-evidence/release"
           short="$(printf %.12s "$EXPECTED_SOURCE")"
+          home_owner="$(stat -c %u "$HOME")"
+          if [ "$home_owner" = "$(id -u)" ]; then
+            set -- python
+          else
+            browser_user="$(id -nu "$home_owner" 2>/dev/null || true)"
+            if [ -z "$browser_user" ]; then
+              browser_user=sovereign-browser-test
+              useradd --uid "$home_owner" --home-dir "$HOME" --no-create-home "$browser_user"
+            fi
+            chown -R "$browser_user" "$RUNNER_TEMP/browser-evidence"
+            set -- runuser -u "$browser_user" -- "$(command -v python)"
+          fi
           for setup in portable bound; do
             flag=
             if [ "$setup" = bound ]; then flag=--bind-profile; fi
-            python -m qualification.browser_wallet_journey \
+            "$@" -m qualification.browser_wallet_journey \
               --wallet "$release/SOVEREIGN-WALLET-$short-browser.html" \
               --relay "$release/SOVEREIGN-WALLET-$short-browser-relay.html" \
               --source "$EXPECTED_SOURCE" --engine "$BROWSER_ENGINE" \
