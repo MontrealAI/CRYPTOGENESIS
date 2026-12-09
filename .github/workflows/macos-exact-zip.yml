@@ -1,0 +1,98 @@
+name: Exact macOS wallet ZIP qualification
+on:
+  push:
+    branches: [qualification/macos-sovereign-3062234]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-wallet:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      QUALIFIED_SOURCE: 3062234c5b12aea1e297f71952805a958ea9bfd3
+      QUALIFIED_TREE: 5cc4de30bb70a025cdaa7459f3f1f65c5e9efa55
+      MAC_ZIP_SHA256: 0d390a13588988c7ee7285bd0b4a6ee08832b38a585d91374ace64e75f3e3961
+      MAC_ZIP: SOVEREIGN-WALLET-3062234c5b12-macos.zip
+      EXPECTED_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.QUALIFIED_SOURCE }}
+          persist-credentials: false
+          path: source
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: sovereign-wallet-macos-public-attempt-1
+          run-id: 48307259176
+          github-token: ${{ github.token }}
+          path: reviewed-archive
+      - name: Verify exact software identity and Mac processor family
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          test "$(git -C source rev-parse HEAD)" = "$QUALIFIED_SOURCE"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$QUALIFIED_TREE"
+          mkdir receipts
+          printf '%s  %s\n' "$MAC_ZIP_SHA256" "reviewed-archive/$MAC_ZIP" | shasum -a 256 -c
+          ditto -x -k "reviewed-archive/$MAC_ZIP" "$RUNNER_TEMP/reviewed-wallet"
+          plist="$RUNNER_TEMP/reviewed-wallet/SOVEREIGN Wallet.app/Contents/Info.plist"
+          plutil -lint "$plist"
+          test "$(plutil -extract SovereignSourceCommit raw "$plist")" = "$QUALIFIED_SOURCE"
+          printf '%s\n' "$QUALIFIED_SOURCE" > receipts/source.txt
+          printf '%s\n' "$QUALIFIED_TREE" > receipts/tree.txt
+          printf '%s\n' "$MAC_ZIP_SHA256" > receipts/wallet-zip.sha256
+          uname -m > receipts/architecture.txt
+          sw_vers > receipts/macos-version.txt
+          spctl --status > receipts/gatekeeper-status.txt 2>&1 || true
+          reviewed_app="$RUNNER_TEMP/reviewed-wallet/SOVEREIGN Wallet.app"
+          assessment_app="$RUNNER_TEMP/first-launch-assessment/SOVEREIGN Wallet.app"
+          ditto "$reviewed_app" "$assessment_app"
+          xattr -w com.apple.quarantine "0081;$(printf '%x' "$(date +%s)");SovereignQualification;" "$assessment_app"
+          xattr -p com.apple.quarantine "$assessment_app" > receipts/assessment-quarantine.txt
+          assessment=0
+          spctl --assess --type execute --verbose=4 "$assessment_app" > receipts/initial-assessment.txt 2>&1 || assessment=$?
+          printf 'assessment_exit=%s\nmanual_first_launch_authorization=requires_human_receipt\n' "$assessment" >> receipts/initial-assessment.txt
+      - name: Exercise the unchanged installed wallet and TEST recovery
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew install openssl@3 libsodium python@3.13
+          homebrew="$(brew --prefix)"
+          export PATH="$homebrew/opt/openssl@3/bin:$PATH"
+          export CRYPTOGENESIS_LIBSODIUM="$homebrew/opt/libsodium/lib/libsodium.dylib"
+          export SOV_KEY_TEST_LIBCRYPTO="$homebrew/opt/openssl@3/lib/libcrypto.3.dylib"
+          printf '%s\n' "$homebrew" > ../receipts/homebrew-prefix.txt
+          brew list --versions openssl@3 libsodium python@3.13 > ../receipts/runtime.txt
+          "$homebrew/opt/python@3.13/bin/python3.13" -m venv "$RUNNER_TEMP/wallet-test"
+          python="$RUNNER_TEMP/wallet-test/bin/python"
+          "$python" -m pip install setuptools==84.2.1 playwright==1.62.0
+          "$python" -m playwright install chromium
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          "$python" -m pip wheel --no-deps --no-build-isolation -w "$RUNNER_TEMP/verified-wheel" .
+          wallet="$RUNNER_TEMP/reviewed-wallet/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet"
+          "$wallet" --help > ../receipts/wallet-help.txt
+          "$python" -m qualification.wallet_journey --wallet-launcher "$wallet" --output "$RUNNER_TEMP/journey"
+          cp -R "$RUNNER_TEMP/journey/public" ../receipts/wallet-journey
+          ditto -x -k "../reviewed-archive/$MAC_ZIP" "$RUNNER_TEMP/reviewed-recovery-wallet"
+          "$python" -m qualification.sovereign_key_recovery.journey \
+            --wheel "$RUNNER_TEMP/verified-wheel/"*.whl \
+            --wallet-launchers "$wallet" "$RUNNER_TEMP/reviewed-recovery-wallet/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet" \
+            --libcrypto "$SOV_KEY_TEST_LIBCRYPTO" --source "$QUALIFIED_SOURCE" --output ../receipts/recovery.json
+      - name: Retain public exact-archive evidence
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-exact-macos-${{ matrix.arch }}-${{ job.status }}
+          path: receipts/
+          if-no-files-found: error
