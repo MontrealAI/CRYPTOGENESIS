@@ -87,6 +87,23 @@ class StellarExplorerTests(unittest.TestCase):
         self.assertEqual(set(n for n in self.files if n.startswith('genesis/')),
                          {'genesis/' + n for n in publication.GENESIS})
 
+    def test_public_registry_connects_both_languages_and_distinct_founding_states(self):
+        registry = loads(self.files['ecosystem/public-state.json'])
+        test_release = registry['latest_test_release']
+        self.assertEqual(test_release, loads(self.files['genesis/release.json']))
+        self.assertEqual(len(test_release['assets']), test_release['asset_count'])
+        self.assertIsNone(registry['financial_genesis']['public_receipt'])
+        self.assertIsNone(registry['founding_software']['release_id'])
+        for lang, other, home in (('en', 'fr', 'index.html'), ('fr', 'en', 'fr.html')):
+            for key, path in registry['routes'][lang].items():
+                page = self.files['ecosystem/' + path]
+                alternate = registry['routes'][other][key]
+                self.assertIn(f'<html lang="{lang}">'.encode(), page)
+                self.assertIn(f'href="{alternate}"'.encode(), page)
+                self.assertIn(f'ecosystem/{path}'.encode(), self.files[home])
+                self.assertIn(b'href="public-state.json"', page)
+        self.assertTrue(self.files['genesis/Founding_Overview.pdf'].startswith(b'%PDF-'))
+
     def test_vision_kit_matches_both_readers_and_individual_downloads(self):
         kit = 'SOVEREIGN_OMEGA_Public_Vision_Kit.zip'
         documents = ('02_Manifesto.pdf', '02_Manifesto.docx', 'Strategic_Vision.pdf')

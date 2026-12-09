@@ -1,0 +1,1124 @@
+{
+  "capabilities": [
+    {
+      "id": "sovereign-omega",
+      "name": "SOVEREIGN Ω · SOV",
+      "status": "published-test",
+      "description": {
+        "en": "SOVEREIGN Ω records native balances, authorizations and certified settlement. Published TEST uses valueless units. The native SOV profile and its monetary terms require protected founding decisions and an independently witnessed opening.",
+        "fr": "SOVEREIGN Ω tient les soldes natifs et consigne les autorisations et les règlements certifiés. La version TEST publiée utilise des unités sans valeur financière. Le profil natif SOV et ses dispositions monétaires exigent des décisions de fondation protégées et une ouverture attestée par des témoins indépendants."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Published TEST downloads",
+            "fr": "Téléchargements TEST publiés"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14"
+        },
+        {
+          "label": {
+            "en": "Monetary research (EN)",
+            "fr": "Recherche monétaire (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/MONETARY-RESEARCH-EN.md"
+        },
+        {
+          "label": {
+            "en": "Monetary research (FR)",
+            "fr": "Recherche monétaire"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/MONETARY-RESEARCH-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "certified-history",
+      "name": "Network 001",
+      "status": "published-test",
+      "description": {
+        "en": "Inspect the recorded Network 001 snapshot and replay its certified TEST blocks. This is a historical single-host record. Verify the checkpoint separately before relying on the history it anchors.",
+        "fr": "Consultez l’instantané historique du réseau 001 et rejouez ses blocs TEST certifiés. Cet historique a été produit sur un seul hôte. Vérifiez le point de contrôle par un canal distinct avant de vous appuyer sur l’historique qu’il ancre."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Historical explorer (EN)",
+            "fr": "Explorateur historique (EN)"
+          },
+          "href": "index.html#archive"
+        },
+        {
+          "label": {
+            "en": "Historical explorer (FR)",
+            "fr": "Explorateur historique"
+          },
+          "href": "fr.html#archive"
+        },
+        {
+          "label": {
+            "en": "Machine-readable snapshot",
+            "fr": "Instantané lisible par machine"
+          },
+          "href": "snapshot.json"
+        }
+      ]
+    },
+    {
+      "id": "civilization-transcendence",
+      "name": "CIVILIZATION TRANSCENDENCE Ω",
+      "status": "research",
+      "description": {
+        "en": "The scaling engine studies the number and coordination of participants, funded work and independent settlement domains. Read the workload and commissioning matrix to distinguish experiments, working software and deployed capacity.",
+        "fr": "Le moteur de mise à l’échelle étudie le nombre et la coordination des participants, des mandats financés et des domaines de règlement indépendants. La matrice des charges et de mise en service distingue les expériences, les logiciels fonctionnels et la capacité déployée."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Measured readiness",
+            "fr": "Préparation mesurée (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CIVILIZATION-READINESS.md"
+        },
+        {
+          "label": {
+            "en": "Préparation mesurée (FR)",
+            "fr": "Préparation mesurée"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CIVILIZATION-READINESS-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "cryptogenesis",
+      "name": "CRYPTOGENESIS Ω",
+      "status": "qualified-test",
+      "description": {
+        "en": "The security engine exercises post-quantum authorization, cryptographic migration, independently replayable history and recovery. Additional signature families and production admission have their own rules and evidence.",
+        "fr": "Le moteur de sécurité met à l’essai l’autorisation postquantique, la migration cryptographique, le rejeu indépendant de l’historique et la reprise. L’admission en production et celle de familles de signatures supplémentaires exigent des preuves qui leur sont propres."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Release decisions and cryptographic gates (EN)",
+            "fr": "Décisions de publication et critères cryptographiques (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-GATES.md"
+        },
+        {
+          "label": {
+            "en": "Defensive engineering (EN)",
+            "fr": "Ingénierie défensive (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CRYPTOGENESIS-GLOBAL.md"
+        },
+        {
+          "label": {
+            "en": "Ingénierie défensive (FR)",
+            "fr": "Ingénierie défensive"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CRYPTOGENESIS-GLOBAL-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "autogenesis",
+      "name": "AUTOGENESIS Ω",
+      "status": "research",
+      "description": {
+        "en": "The advancement engine tests methods for discovering and qualifying successors. One laboratory planner improved on a frozen benchmark and failed under changed transfer rules. Open-ended recursive improvement remains a research objective.",
+        "fr": "Ce moteur étudie comment découvrir et qualifier des solutions de remplacement. En laboratoire, un planificateur a progressé sur un banc d’essai figé, puis a échoué quand les règles de transfert ont changé. L’autoamélioration récursive ouverte demeure un objectif de recherche."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Experiments and adverse findings (EN)",
+            "fr": "Expériences et résultats défavorables (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/AUTOGENESIS-RSI.md"
+        },
+        {
+          "label": {
+            "en": "French strategic overview",
+            "fr": "Présentation stratégique française"
+          },
+          "href": "genesis/fr.html"
+        }
+      ]
+    },
+    {
+      "id": "tokenogenesis",
+      "name": "TOKENOGENESIS Ω",
+      "status": "research",
+      "description": {
+        "en": "Complementary economic research examines incentives, validator compensation and construction funding. Interactive scenarios model valueless credits and hypothetical cash flows. A separate native TEST experiment provides reproducible evidence.",
+        "fr": "Ce programme de recherche complémentaire étudie les incitations, la rémunération des validateurs et le financement de la construction. Les scénarios interactifs modélisent des crédits sans valeur et des flux monétaires hypothétiques. Une expérience sur le réseau TEST natif fournit des preuves reproductibles."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Economic research studio",
+            "fr": "Studio de recherche économique (EN)"
+          },
+          "href": "tokenogenesis/index.html"
+        },
+        {
+          "label": {
+            "en": "Studio de recherche économique (FR)",
+            "fr": "Studio de recherche économique"
+          },
+          "href": "tokenogenesis/fr.html"
+        }
+      ]
+    },
+    {
+      "id": "sovereign-compute",
+      "name": "SOVEREIGN COMPUTE Ω",
+      "status": "qualified-test",
+      "description": {
+        "en": "Isolated Wasm and Prague execution profiles support scoped programmable applications and certified reads. The repository identifies which runtimes, contract workloads and custody assumptions were qualified.",
+        "fr": "Les profils d’exécution isolés Wasm et Prague permettent d’exécuter des applications programmables dans un périmètre défini et de lire l’état certifié. Le dépôt précise les moteurs d’exécution, les charges de contrats et les hypothèses de garde couverts par la qualification."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Universal programmability",
+            "fr": "Programmabilité universelle (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/UNIVERSAL-PROGRAMMABILITY.md"
+        },
+        {
+          "label": {
+            "en": "Programmabilité universelle (FR)",
+            "fr": "Programmabilité universelle"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "sovereign-key",
+      "name": "SOVEREIGN KEY Ω",
+      "status": "published-test",
+      "description": {
+        "en": "Published desktop wallets are available for Linux, macOS and Windows. The RC.13 archive contains the exact installed TEST recovery receipt for the 24-word procedure and optional secret. Follow the verification instructions for the specific package you download.",
+        "fr": "Les portefeuilles de bureau publiés couvrent Linux, macOS et Windows. L’archive RC.13 contient le reçu exact de récupération TEST après installation pour la procédure à 24 mots et secret facultatif. Suivez les instructions de vérification propres au paquet téléchargé."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Desktop download instructions",
+            "fr": "Instructions de téléchargement (EN)"
+          },
+          "href": "genesis/index.html"
+        },
+        {
+          "label": {
+            "en": "Instructions de téléchargement (FR)",
+            "fr": "Instructions de téléchargement"
+          },
+          "href": "genesis/fr.html"
+        },
+        {
+          "label": {
+            "en": "RC.13 recovery and evidence",
+            "fr": "Récupération RC.13 et preuves"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/WALLET-KEY-RC13.md"
+        }
+      ]
+    },
+    {
+      "id": "sovereign-access",
+      "name": "SOVEREIGN ACCESS ∞",
+      "status": "implemented",
+      "description": {
+        "en": "Browser-first access keeps signing on the local device. The browser-native SOV implementation is merged, with browser and valueless settlement evidence for the qualified source. The public TEST release and production opening follow their own publication and admission records.",
+        "fr": "L’accès par navigateur conserve la signature sur l’appareil local. La mise en œuvre de SOV natif dans le navigateur est intégrée. Les preuves sur navigateur et de règlement sans valeur financière portent sur la révision qualifiée. La version TEST publique et l’ouverture de production suivent leurs propres procédures de publication et d’admission."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Browser wallet guide",
+            "fr": "Guide du portefeuille pour navigateur"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/c51e18a305f13d2d11088b46a0daadd774aba610/docs/WALLET-BROWSER.md"
+        },
+        {
+          "label": {
+            "en": "Exact successor evidence",
+            "fr": "Preuves de la révision successeure"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/157"
+        },
+        {
+          "label": {
+            "en": "Canonical integration record",
+            "fr": "Dossier d’intégration canonique"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/158"
+        }
+      ]
+    },
+    {
+      "id": "validation-transcendence",
+      "name": "VALIDATION TRANSCENDENCE ∞",
+      "status": "qualified-test",
+      "description": {
+        "en": "Enrolled operators can verify roster assignment and certificate participation from an independently retained checkpoint. The bilingual offline console also recovers public state without consensus keys. Its readback represents the checkpoint it verified.",
+        "fr": "Les exploitants inscrits peuvent vérifier l’affectation des rôles et leur participation aux certificats à partir d’un point de contrôle conservé indépendamment. La console bilingue hors ligne restaure aussi l’état public sans clés de consensus. Elle rend compte du point de contrôle vérifié."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Validator participation",
+            "fr": "Participation des validateurs (EN)"
+          },
+          "href": "validators.html"
+        },
+        {
+          "label": {
+            "en": "Participation des validateurs (FR)",
+            "fr": "Participation des validateurs"
+          },
+          "href": "validators-fr.html"
+        },
+        {
+          "label": {
+            "en": "Offline validator console",
+            "fr": "Console des validateurs hors ligne"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-VALIDATOR-CONTROL.md"
+        }
+      ]
+    },
+    {
+      "id": "consensus-transcendence",
+      "name": "CONSENSUS TRANSCENDENCE ∞",
+      "status": "research",
+      "description": {
+        "en": "Bounded native TEST and domain coordination campaigns exercise validator profiles and independent replay. Prospective multi-domain capacity depends on workload, quorum, topology, evidence size and operational cost.",
+        "fr": "Des campagnes TEST natives et interdomaines à périmètre défini mettent à l’essai les profils de validation et le rejeu indépendant. La capacité multidomaine envisagée dépend des charges, du quorum, de la topologie, du volume de preuves et des coûts d’exploitation."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Scale progression and controls (EN)",
+            "fr": "Progression et contrôles d’échelle (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CIVILIZATION-SCALE-RAMP.md"
+        },
+        {
+          "label": {
+            "en": "Performance and limits (EN)",
+            "fr": "Performances et limites (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SCALABILITY-AND-PERFORMANCE.md"
+        },
+        {
+          "label": {
+            "en": "Performances et limites (FR)",
+            "fr": "Performances et limites"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SCALABILITY-AND-PERFORMANCE-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "guardian-genesis",
+      "name": "GUARDIAN GENESIS Ω",
+      "status": "qualified-test",
+      "description": {
+        "en": "Installed native TEST operation includes supervised startup, restart, recovery and retirement. The operator must have an authorized role. Current participation calls for live observations from the applicable enrolled network.",
+        "fr": "L’exploitation TEST native sur système installé couvre le démarrage supervisé, le redémarrage, la reprise et le retrait. L’exploitant doit disposer d’un rôle autorisé. La participation actuelle se vérifie à l’aide d’observations récentes du réseau auquel le rôle appartient."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Installed supervision qualification",
+            "fr": "Qualification de la supervision sur système installé"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/138"
+        },
+        {
+          "label": {
+            "en": "Ubuntu operator guide (EN)",
+            "fr": "Guide d’exploitation Ubuntu (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/UBUNTU-TESTNET-SERVICES.md"
+        },
+        {
+          "label": {
+            "en": "Guide d’exploitation Ubuntu (FR)",
+            "fr": "Guide d’exploitation Ubuntu"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/UBUNTU-TESTNET-SERVICES-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "sovereign-continuity",
+      "name": "SOVEREIGN CONTINUITY ∞",
+      "status": "qualified-test",
+      "description": {
+        "en": "Continuity qualification exercises successor deployments and recovery against retained certified history. Actual operational succession requires separate authenticated approvals and witnessed checkpoints.",
+        "fr": "La qualification de la continuité met à l’essai les déploiements de relève et la reprise par rapport à l’historique certifié conservé. Une relève d’exploitation réelle exige des approbations authentifiées distinctes et des points de contrôle attestés."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Operational continuity (EN)",
+            "fr": "Continuité des opérations (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-CONTINUITY.md"
+        },
+        {
+          "label": {
+            "en": "Sustained TEST campaign",
+            "fr": "Campagne TEST prolongée"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/149"
+        },
+        {
+          "label": {
+            "en": "Recovery evaluation (FR)",
+            "fr": "Évaluation de la reprise"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CIVILIZATION-RECOVERY-EVALUATION-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "sovereign-resilience",
+      "name": "SOVEREIGN RESILIENCE ∞",
+      "status": "qualified-test",
+      "description": {
+        "en": "Resilience work binds a risk assessment to a reproducible TEST continuity readback. The retained register covers 12 services, nine risk records and 14 synthetic scenarios. Live service health and current recovery readiness require direct evidence.",
+        "fr": "Les travaux de résilience relient une évaluation des risques à une vérification reproductible de la continuité TEST. Le registre conservé couvre 12 services, neuf dossiers de risque et 14 scénarios synthétiques. L’état des services et la capacité actuelle de reprise exigent des preuves directes."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Pinned TEST resilience register (JSON)",
+            "fr": "Registre TEST de résilience lié à sa révision (JSON)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/db2b11ceea3e64c76db075f4fd3a91633a1460b5/docs/sovereign-resilience-register.json"
+        },
+        {
+          "label": {
+            "en": "Risk assessment and bilingual readback",
+            "fr": "Évaluation des risques et vérification bilingue"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/148"
+        },
+        {
+          "label": {
+            "en": "Recovery evidence (EN)",
+            "fr": "Preuves de reprise (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CIVILIZATION-RECOVERY-EVALUATION.md"
+        },
+        {
+          "label": {
+            "en": "Preuves de reprise (FR)",
+            "fr": "Preuves de reprise"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CIVILIZATION-RECOVERY-EVALUATION-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "sovereign-dynasty",
+      "name": "SOVEREIGN DYNASTY ∞",
+      "status": "proposed",
+      "description": {
+        "en": "A proposed constitutional amendment defines Founder-designated succession, temporary stewardship and independent witnessing. Its qualification record covers implementation exercises. Adoption belongs to the enrolled constitutional authorities.",
+        "fr": "Un projet de modification constitutionnelle définit la succession désignée par le Fondateur, l’intérim et le rôle de témoins indépendants. Son dossier de qualification couvre des exercices de mise en œuvre. L’adoption relève des autorités constitutionnelles inscrites."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Proposed charter (EN)",
+            "fr": "Projet de charte (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/dynasty-charter.md"
+        },
+        {
+          "label": {
+            "en": "Qualification record",
+            "fr": "Dossier de qualification"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/153"
+        }
+      ]
+    },
+    {
+      "id": "founder-authority",
+      "name": "Founder Authority",
+      "status": "implemented",
+      "description": {
+        "en": "The merged implementation enforces scoped reserve mandates, constitutional checks and Founder authority in its applicable profile. Institutional authorization and adoption require separate authenticated decisions.",
+        "fr": "Le code intégré applique des mandats de réserve à portée limitée, les règles constitutionnelles et l’autorité du Fondateur dans le profil applicable. L’autorisation institutionnelle et l’adoption exigent des décisions authentifiées distinctes."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Authority and reserve rules (EN)",
+            "fr": "Règles d’autorité et de réserve (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-FOUNDER-AUTHORITY.md"
+        },
+        {
+          "label": {
+            "en": "Canonical implementation",
+            "fr": "Intégration canonique"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/147"
+        }
+      ]
+    },
+    {
+      "id": "stellar-genesis",
+      "name": "STELLAR GENESIS and HYPERSCALE",
+      "status": "research",
+      "description": {
+        "en": "The capacity model publishes scenarios and assumptions. In a separate source-pinned TEST run, 32 committees and 128 validator processes on one host finalized 160 blocks and settled 32 funded valueless Jobs. A separate readback process verified all 160 blocks. Multi-host operation under independent administrators has its own qualification requirements.",
+        "fr": "Le modèle de capacité publie ses scénarios et ses hypothèses. Lors d’un essai TEST distinct, lié à une révision précise, 32 comités et 128 processus de validation sur un seul hôte ont certifié 160 blocs et réglé 32 mandats financés sans valeur financière. Un processus de vérification distinct a validé les 160 blocs. L’exploitation sur plusieurs hôtes sous des administrations indépendantes exige sa propre qualification."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Capacity model and criteria",
+            "fr": "Modèle et critères de capacité (EN)"
+          },
+          "href": "stellar/model-en.html"
+        },
+        {
+          "label": {
+            "en": "Modèle et critères de capacité (FR)",
+            "fr": "Modèle et critères de capacité"
+          },
+          "href": "stellar/model-fr.html"
+        },
+        {
+          "label": {
+            "en": "32-committee TEST results and reproduction (EN)",
+            "fr": "Résultats TEST et reproduction pour 32 comités (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/0068d809d06e2d040748b9ea6a00950c3da4d396/docs/evidence/native-hyperscale/README.md"
+        },
+        {
+          "label": {
+            "en": "Funded state waves (EN)",
+            "fr": "Vagues d’état financé (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/STELLAR-STATE-WAVES.md"
+        },
+        {
+          "label": {
+            "en": "Vagues d’état financé (FR)",
+            "fr": "Vagues d’état financé"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/STELLAR-STATE-WAVES-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "proof-of-frontier-capture",
+      "name": "PROOF OF FRONTIER CAPTURE Ω",
+      "status": "qualified-test",
+      "description": {
+        "en": "In the published TEST profile, a sponsor commits funding and acceptance criteria for a Job. The receipt can certify scoped work, a valueless payout, reuse rights or the return of escrow. Commercial evidence requires accepted delivery and real external receipts.",
+        "fr": "Dans le profil TEST publié, un commanditaire engage le financement et fixe les critères d’acceptation d’un mandat. Le reçu peut certifier les travaux convenus, un paiement sans valeur financière, des droits de réutilisation ou la restitution des fonds sous séquestre. Une preuve commerciale exige une livraison acceptée et de véritables recettes externes."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Protocol and reproduction",
+            "fr": "Protocole et reproduction (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/PROOF-OF-FRONTIER-CAPTURE.md"
+        },
+        {
+          "label": {
+            "en": "Protocole et reproduction (FR)",
+            "fr": "Protocole et reproduction"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/PROOF-OF-FRONTIER-CAPTURE-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "frontier-omega",
+      "name": "FRONTIER Ω and Ω ALPHA",
+      "status": "strategy",
+      "description": {
+        "en": "FRONTIER Ω identifies valuable opportunities and the missing means to realize them. The founding library connects this research to scoped construction, evidence, economic capture and compounding.",
+        "fr": "FRONTIER Ω repère des possibilités à forte valeur et les moyens qui manquent pour les concrétiser. La bibliothèque fondatrice relie cette recherche à la construction de solutions ciblées, à l’établissement de preuves, à la captation de valeur et à son réinvestissement."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Founding ecosystem and research (EN)",
+            "fr": "Écosystème fondateur et recherche (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/GENESIS-PREMIER.md"
+        },
+        {
+          "label": {
+            "en": "Écosystème fondateur et recherche (FR)",
+            "fr": "Écosystème fondateur et recherche"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/GENESIS-PREMIER-FR.md"
+        },
+        {
+          "label": {
+            "en": "AGI Alpha Invention Flywheel Lab",
+            "fr": "AGI Alpha Invention Flywheel Lab"
+          },
+          "href": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab"
+        }
+      ]
+    },
+    {
+      "id": "agi-alpha-jobs",
+      "name": "AGI ALPHA and AGI Jobs",
+      "status": "qualified-test",
+      "description": {
+        "en": "Job and agent guides cover scoped mandates, funded work and receipt verification. Native TEST histories and application-layer demonstrations have distinct settlement profiles. Check the exact profile before reusing a receipt or integrating.",
+        "fr": "Les guides des mandats et des agents couvrent les autorisations limitées, les travaux financés et la vérification des reçus. Les historiques TEST natifs et les démonstrations au niveau applicatif suivent des profils de règlement distincts. Vérifiez le profil exact avant de réutiliser un reçu ou de réaliser une intégration."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Developer and agent guide",
+            "fr": "Guide de développement et d’intégration d’agents (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-EN.md"
+        },
+        {
+          "label": {
+            "en": "Guide de développement et d’intégration d’agents (FR)",
+            "fr": "Guide de développement et d’intégration d’agents"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-FR.md"
+        },
+        {
+          "label": {
+            "en": "AGIJobManager integration audit (EN)",
+            "fr": "Audit d’intégration AGIJobManager (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/AGIJOBMANAGER-COST-AUDIT.md"
+        }
+      ]
+    },
+    {
+      "id": "omega-assets",
+      "name": "Ω ASSETS",
+      "status": "qualified-test",
+      "description": {
+        "en": "Register a productive capability, verify its commitments and exercise licensing and operating rights in an opt-in TEST profile. Compare the signed reference and configured settlement terms before using an example.",
+        "fr": "Le profil TEST facultatif permet d’enregistrer une capacité productive, d’en vérifier les engagements et d’exercer des droits de licence et d’exploitation. Comparez la référence signée et les modalités de règlement configurées avant d’utiliser un exemple."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Asset specifications and evidence (EN)",
+            "fr": "Spécifications et preuves relatives aux actifs (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/OMEGA-ASSETS.md"
+        },
+        {
+          "label": {
+            "en": "Licensing walkthrough (EN)",
+            "fr": "Parcours de licence (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/START-HERE-EN.md#assets"
+        },
+        {
+          "label": {
+            "en": "Parcours de licence (FR)",
+            "fr": "Parcours de licence"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/START-HERE-FR.md#assets"
+        }
+      ]
+    },
+    {
+      "id": "omega-markets",
+      "name": "Ω MARKETS",
+      "status": "qualified-test",
+      "description": {
+        "en": "Native exchange and programmable commerce have scoped TEST implementations. Published examples exercise exchange routing, bridge accounting or offers and escrow under different qualifications. Read each profile’s scope before choosing an integration.",
+        "fr": "Les échanges natifs et le commerce programmable disposent d’implémentations TEST à portée définie. Les exemples publiés portent sur l’acheminement des échanges, la comptabilité des passerelles ou encore les offres et le séquestre, selon des qualifications distinctes. Consultez le périmètre de chaque profil avant de choisir une intégration."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Native exchange and bridge qualification (EN)",
+            "fr": "Qualification des échanges natifs et des passerelles (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-EXCHANGE.md"
+        },
+        {
+          "label": {
+            "en": "Commerce qualification",
+            "fr": "Qualification du commerce"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/OMEGA-COMMERCE-COMMISSIONING.md"
+        }
+      ]
+    },
+    {
+      "id": "omega-enterprises",
+      "name": "Ω ENTERPRISES",
+      "status": "strategy",
+      "description": {
+        "en": "The proposed enterprise architecture connects agents, repeatable services, reusable operating rights and governed settlement. The R01 research record distinguishes certified TEST transactions, modeled economics and external cash receipts.",
+        "fr": "L’architecture d’entreprise proposée relie les agents, les services reproductibles, les droits d’exploitation réutilisables et le règlement soumis à des règles de gouvernance. Le dossier de recherche R01 distingue les transactions TEST certifiées, les simulations économiques et les encaissements externes."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "R01 research and economics (EN)",
+            "fr": "Recherche et résultats économiques de R01 (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CIVILIZATION-GENESIS-R01.md"
+        },
+        {
+          "label": {
+            "en": "Recherche et résultats économiques de R01 (FR)",
+            "fr": "Recherche et résultats économiques de R01"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/CIVILIZATION-GENESIS-R01-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "omega-capital",
+      "name": "Ω CAPITAL",
+      "status": "research",
+      "description": {
+        "en": "Research and TEST work cover funded instruments, scoped treasury and reserve controls, and wide-value application accounting. Signed TEST evidence for a fixed asset supply and hierarchy of obligations applies to its specific profile.",
+        "fr": "Les travaux de recherche et TEST couvrent les instruments financés, les contrôles de trésorerie et de réserve à portée limitée ainsi que la comptabilité d’actifs applicatifs de grande valeur nominale. Les preuves TEST signées concernant l’offre fixe d’un actif et la hiérarchie des obligations s’appliquent à leur profil propre."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Economic fabric (EN)",
+            "fr": "Architecture économique (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-ECONOMIC-FABRIC.md"
+        },
+        {
+          "label": {
+            "en": "Monetary and institutional research (EN)",
+            "fr": "Recherche monétaire et institutionnelle (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/MONETARY-RESEARCH-EN.md"
+        },
+        {
+          "label": {
+            "en": "Recherche monétaire et institutionnelle (FR)",
+            "fr": "Recherche monétaire et institutionnelle"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/MONETARY-RESEARCH-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "genesis-bootstrap",
+      "name": "GENESIS BOOTSTRAP ∞",
+      "status": "implemented",
+      "description": {
+        "en": "The merged software workflow defines immutable software publication before financial Genesis. The release record and verification receipt determine what public consumers can download and authenticate.",
+        "fr": "Le parcours logiciel intégré définit la publication immuable des logiciels avant la Genèse financière. Le dossier de publication et le reçu de vérification établissent les éléments que le public peut télécharger et authentifier."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Merged founding integration",
+            "fr": "Intégration fondatrice fusionnée"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/156"
+        },
+        {
+          "label": {
+            "en": "Publication and verification procedure",
+            "fr": "Procédure de publication et de vérification"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md"
+        }
+      ]
+    },
+    {
+      "id": "initiate-genesis",
+      "name": "INITIATE GENESIS ∞",
+      "status": "protected",
+      "description": {
+        "en": "The protected founding session covers enrolled identities, custody, separate constitutional and financial decisions, validator startup, a witnessed first block and public opening. Consult the public evidence status for each step.",
+        "fr": "La séance de fondation protégée couvre l’inscription des identités, la garde, les décisions constitutionnelles et financières distinctes, le démarrage des validateurs, le premier bloc attesté et l’ouverture publique. Consultez l’état des preuves publiques pour chaque étape."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Founding qualification and boundaries (EN)",
+            "fr": "Qualification et périmètre de la fondation (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session"
+        },
+        {
+          "label": {
+            "en": "Public founding issue",
+            "fr": "Dossier public de fondation"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/145"
+        }
+      ]
+    }
+  ],
+  "library": [
+    {
+      "id": "manifesto",
+      "title": {
+        "en": "Founding manifesto",
+        "fr": "Manifeste fondateur"
+      },
+      "description": {
+        "en": "Premier Edition, 8 December 2026. Read the founding mission and five objectives in both languages. The vision kit includes the editable manifesto and original illustration.",
+        "fr": "Édition Premier, 8 décembre 2026. Lisez la mission fondatrice et ses cinq objectifs dans les deux langues. La trousse comprend le manifeste modifiable et l’illustration originale."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "English illustrated edition",
+            "fr": "Édition illustrée anglaise"
+          },
+          "href": "genesis/index.html"
+        },
+        {
+          "label": {
+            "en": "Édition illustrée en français",
+            "fr": "Édition illustrée en français"
+          },
+          "href": "genesis/fr.html"
+        },
+        {
+          "label": {
+            "en": "Bilingual manifesto (PDF)",
+            "fr": "Manifeste bilingue (PDF)"
+          },
+          "href": "genesis/02_Manifesto.pdf"
+        },
+        {
+          "label": {
+            "en": "Editable bilingual manifesto (DOCX)",
+            "fr": "Manifeste bilingue modifiable (DOCX)"
+          },
+          "href": "genesis/02_Manifesto.docx"
+        },
+        {
+          "label": {
+            "en": "Public Vision Kit (ZIP)",
+            "fr": "Trousse publique de la vision (ZIP)"
+          },
+          "href": "genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip"
+        }
+      ]
+    },
+    {
+      "id": "strategy",
+      "title": {
+        "en": "Executive and strategic vision",
+        "fr": "Vision stratégique et synthèse"
+      },
+      "description": {
+        "en": "The Premier Edition strategic map links the founding objectives, three advancement engines and productive flywheel. The bilingual illustrated edition gives the corresponding strategic narrative.",
+        "fr": "La carte stratégique de l’édition Premier relie les objectifs fondateurs, les trois moteurs de progrès et le cycle productif. L’édition illustrée présente la stratégie dans les deux langues."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Founding overview (PDF, EN / FR)",
+            "fr": "Synthèse fondatrice (PDF, EN / FR)"
+          },
+          "href": "genesis/Founding_Overview.pdf"
+        },
+        {
+          "label": {
+            "en": "Editable founding overview (Markdown)",
+            "fr": "Synthèse fondatrice modifiable (Markdown)"
+          },
+          "href": "genesis/Founding_Overview.md"
+        },
+        {
+          "label": {
+            "en": "Strategic map (PDF, English)",
+            "fr": "Carte stratégique (PDF, en anglais)"
+          },
+          "href": "genesis/Strategic_Vision.pdf"
+        },
+        {
+          "label": {
+            "en": "Strategic vision and research (EN)",
+            "fr": "Vision stratégique et recherche (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/GENESIS-PREMIER.md"
+        },
+        {
+          "label": {
+            "en": "Vision stratégique et recherche (FR)",
+            "fr": "Vision stratégique et recherche"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/GENESIS-PREMIER-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": {
+        "en": "Ecosystem and economic architecture",
+        "fr": "Écosystème et architecture économique"
+      },
+      "description": {
+        "en": "See how permissions, programmable execution, funded work and productive rights fit together. The capability register records operating boundaries and links each area to source or evidence.",
+        "fr": "Voyez comment s’articulent les autorisations, l’exécution programmable, les travaux financés et les droits productifs. Le registre des capacités précise le périmètre de chaque domaine et renvoie au code source ou aux preuves."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Completion and production register (EN)",
+            "fr": "Registre de qualification et de production (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-OMEGA-REGISTER.md"
+        },
+        {
+          "label": {
+            "en": "Public TEST capability matrix",
+            "fr": "Matrice des capacités TEST publiques"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/PUBLIC-TESTNET-MATRIX.md"
+        },
+        {
+          "label": {
+            "en": "Wallet capability register (JSON)",
+            "fr": "Registre des capacités du portefeuille (JSON)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-WALLET-CAPABILITIES.json"
+        }
+      ]
+    },
+    {
+      "id": "participants",
+      "title": {
+        "en": "Participant guides",
+        "fr": "Guides de participation"
+      },
+      "description": {
+        "en": "Choose a wallet, make a local TEST transaction, inspect a receipt, learn to recover access and verify an archive. The guides identify the release used for each worked example.",
+        "fr": "Choisissez un portefeuille, effectuez une transaction TEST locale, examinez un reçu, apprenez à rétablir l’accès et vérifiez une archive. Les guides précisent la version utilisée pour chaque exemple."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Public guides (EN)",
+            "fr": "Guides publics (EN)"
+          },
+          "href": "docs.html"
+        },
+        {
+          "label": {
+            "en": "Guides publics (FR)",
+            "fr": "Guides publics"
+          },
+          "href": "docs-fr.html"
+        },
+        {
+          "label": {
+            "en": "Start here (EN)",
+            "fr": "Premiers pas (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/START-HERE-EN.md"
+        },
+        {
+          "label": {
+            "en": "Premiers pas (FR)",
+            "fr": "Premiers pas"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/START-HERE-FR.md"
+        }
+      ]
+    },
+    {
+      "id": "operators",
+      "title": {
+        "en": "Developer and operator documentation",
+        "fr": "Documentation de développement et d’exploitation"
+      },
+      "description": {
+        "en": "Find runnable development examples, agent permission boundaries and operator deployment and recovery guidance. For validator participation, check the applicable enrollment path.",
+        "fr": "Trouvez des exemples de développement exécutables, les limites des autorisations accordées aux agents et les guides de déploiement et de reprise. Pour participer à la validation, consultez le parcours d’inscription applicable."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Developer and agent guide (EN)",
+            "fr": "Guide de développement et des agents (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-EN.md"
+        },
+        {
+          "label": {
+            "en": "Guide de développement et des agents (FR)",
+            "fr": "Guide de développement et des agents"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-FR.md"
+        },
+        {
+          "label": {
+            "en": "Worldwide deployment (EN)",
+            "fr": "Déploiement mondial (EN)"
+          },
+          "href": "worldwide.html"
+        },
+        {
+          "label": {
+            "en": "Déploiement mondial (FR)",
+            "fr": "Déploiement mondial"
+          },
+          "href": "worldwide-fr.html"
+        }
+      ]
+    },
+    {
+      "id": "specifications",
+      "title": {
+        "en": "Specifications and research",
+        "fr": "Spécifications et recherche"
+      },
+      "description": {
+        "en": "Consult protocol and interface specifications and measured research. The STELLAR simulator provides separately downloadable model inputs, computed results and prospective criteria.",
+        "fr": "Consultez les spécifications du protocole et des interfaces ainsi que les résultats de recherche mesurés. Le simulateur STELLAR permet de télécharger séparément les hypothèses, les résultats du modèle et les critères prospectifs."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Core protocol (EN)",
+            "fr": "Protocole de base (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/PROTOCOL.md"
+        },
+        {
+          "label": {
+            "en": "Agent interfaces (JSON)",
+            "fr": "Interfaces pour agents (JSON)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/agent-interfaces.v1.json"
+        },
+        {
+          "label": {
+            "en": "STELLAR model and assumptions (EN)",
+            "fr": "Modèle et hypothèses STELLAR (EN)"
+          },
+          "href": "stellar/model-en.html"
+        },
+        {
+          "label": {
+            "en": "Modèle et hypothèses STELLAR (FR)",
+            "fr": "Modèle et hypothèses STELLAR"
+          },
+          "href": "stellar/model-fr.html"
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": {
+        "en": "Qualification and independent verification",
+        "fr": "Qualification et vérification indépendante"
+      },
+      "description": {
+        "en": "Authenticate the signed manifest and publisher provenance before comparing each downloaded file’s digest. Use a separately authenticated checkpoint when verifying history. Published receipts document which machines and workloads were actually checked.",
+        "fr": "Authentifiez le manifeste signé et la provenance de la publication avant de comparer l’empreinte de chaque fichier téléchargé. Utilisez un point de contrôle authentifié séparément pour vérifier l’historique. Les reçus publiés précisent les machines et les charges effectivement vérifiées."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Offline digest verifier (EN)",
+            "fr": "Vérificateur d’empreintes hors ligne (EN)"
+          },
+          "href": "verify-release.html"
+        },
+        {
+          "label": {
+            "en": "Vérificateur d’empreintes hors ligne (FR)",
+            "fr": "Vérificateur d’empreintes hors ligne"
+          },
+          "href": "verify-release.html#fr"
+        },
+        {
+          "label": {
+            "en": "Release consumer verification",
+            "fr": "Vérification des versions publiées"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/PUBLISHED-RC-VERIFICATION.md"
+        },
+        {
+          "label": {
+            "en": "Verification guide (EN)",
+            "fr": "Guide de vérification (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/VERIFICATION.md"
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "title": {
+        "en": "Historical archives",
+        "fr": "Archives historiques"
+      },
+      "description": {
+        "en": "Keep prior release tags, signed manifests and checkpoints available for exact replay. The RC.13 record contains the tested desktop and controlled commissioning paths. The older Network 001 snapshot has its own verification instructions.",
+        "fr": "Les étiquettes de versions antérieures, les manifestes signés et les points de contrôle restent accessibles pour permettre le rejeu exact. Le dossier RC.13 contient les parcours validés pour les portefeuilles de bureau et la mise en service contrôlée. L’instantané antérieur du réseau 001 possède ses propres instructions de vérification."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Release archive",
+            "fr": "Archives des versions"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases"
+        },
+        {
+          "label": {
+            "en": "RC.13 signed release",
+            "fr": "Version signée RC.13"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13"
+        },
+        {
+          "label": {
+            "en": "Recorded Network 001 (EN)",
+            "fr": "Historique du réseau 001 (EN)"
+          },
+          "href": "index.html#archive"
+        },
+        {
+          "label": {
+            "en": "Historique du réseau 001 (FR)",
+            "fr": "Historique du réseau 001"
+          },
+          "href": "fr.html#archive"
+        },
+        {
+          "label": {
+            "en": "Recorded ledger (JSON Lines)",
+            "fr": "Registre historique (JSON Lines)"
+          },
+          "href": "ledger.jsonl"
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
+import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,9 +34,10 @@ DISCOVERY_SOURCE = 'qualification/discovery_transcendence/studio/'
 GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt', 'release.json',
            'genesis-dawn-720.webp', 'genesis-dawn-1024.webp', 'genesis-dawn.webp',
            '02_Manifesto.pdf', '02_Manifesto.docx', 'Strategic_Vision.pdf',
+           'Founding_Overview.md', 'Founding_Overview.pdf',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
-SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS}
+SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
 PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
@@ -212,7 +214,13 @@ def founding_edition_hero(page, home, lang, old_release):
 def expected(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
+    state, release, atlas = public_gateway.load(root, read_file)
+    current = release['release_url']
+    short_release = release['release'].split('-')[-1].upper()
     for name, lang in PORTALS.items():
+        routes = public_gateway.ROUTES[lang]
+        words = public_gateway.COPY[lang]
+        gateway_links = ' '.join(f'<a href="ecosystem/{url}">{words[key]}</a>' for key, url in routes.items())
         label = 'Capacity model' if lang == 'en' else 'Modèle de capacité'
         verify_label = 'Validation Studio' if lang == 'en' else 'Studio de validation'
         discover_label = 'Discovery Studio' if lang == 'en' else 'Studio de découverte'
@@ -221,7 +229,7 @@ def expected(root=ROOT):
                  f'<a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a> '
                  f'<a href="validation/{lab["home"]}">{verify_label}</a> '
                  f'<a href="discovery/{lab["home"]}">{discover_label}</a> '
-                 f'<a href="genesis/{lab["home"]}">GENESIS · Premier</a>')
+                 f'<a href="genesis/{lab["home"]}">GENESIS · Premier</a> {gateway_links}')
         page = insert_nav(files[name].decode(), links)
         if name == lab['home']:
             # Keep the three founding engines; TOKENOGENESIS is complementary economic research.
@@ -230,14 +238,12 @@ def expected(root=ROOT):
                     'Recherche économique complémentaire : TOKENOGENESIS Ω — incitations, financement et captation de valeur.')
             page = page[:boundary] + (f'<section class="vision-section"><p>{role}</p><a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a></section>') + page[boundary:]
             # Preserve the reviewed RC.13 wallet, recovery and historical verification links.
-            # A dated RC.14 discovery/download card points to the immutable new release.
-            current = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14'
-            title = 'Latest published TEST release · RC.14' if lang == 'en' else 'Dernière version TEST publiée · RC.14'
-            intro = ('Published 8 December 2026 · 38 listed assets · immutable · valueless TEST.' if lang == 'en' else
-                     'Publiée le 8 décembre 2026 · 38 éléments répertoriés · immuable · sans valeur financière.')
+            # Current downloads are separate from the pinned commissioning archive.
+            title = f"{words['test']} · {short_release}"
+            intro = f'{release["published_at"][:10]} · {release["asset_count"]} {words["assets"]} · TEST.'
             boundary_notice = ("<p>RC.14 clean-machine installation verification on all three platforms is not established by this dated record. RC.13 is the authorized controlled TEST commissioning baseline. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Commissioning authorization</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">RC.13 three-platform installation evidence</a>.</p>" if lang == 'en' else
                                "<p>Cet état daté n’établit pas la vérification des installations RC.14 sur machines propres pour les trois plateformes. La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Autorisation de mise en service</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">Preuves d’installation RC.13 sur les trois plateformes</a>.</p>")
-            get = 'Download RC.14' if lang == 'en' else 'Télécharger la RC.14'
+            get = f'Download {short_release}' if lang == 'en' else f'Télécharger la {short_release}'
             archived = 'Archived RC.13 verification journey' if lang == 'en' else 'Parcours de vérification historique RC.13'
             page = page.replace('Verified release · December 7, 2026' if lang == 'en' else 'Version vérifiée · 7 décembre 2026', archived)
             page = page.replace('A Civilization of Possibility</p>' if lang == 'en' else 'Une civilisation de possibilités</p>',
@@ -248,7 +254,8 @@ def expected(root=ROOT):
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
             card = (f'<section class="vision-section home-release"><h2>{title}</h2><p>{intro}</p>{boundary_notice}'
-                    f'<div class="actions"><a class="button primary" href="{current}">{get}</a></div></section>')
+                    f'<div class="actions"><a class="button primary" href="{current}">{get}</a>'
+                    f'<a class="button secondary" href="ecosystem/{routes["status"]}">{words["status"]}</a></div></section>')
             page = page.replace(marker, card + marker, 1)
             # The closing download promotes the current release. RC.13 installation guides remain pinned.
             previous = 'Download RC.13' if lang == 'en' else 'Télécharger la RC.13'
@@ -258,10 +265,15 @@ def expected(root=ROOT):
             page = page.replace('Install the verified release' if lang == 'en' else 'Installer la version vérifiée',
                                 'Install the archived RC.13 release' if lang == 'en' else 'Installer la version archivée RC.13', 1)
         elif name in ('docs.html', 'docs-fr.html'):
-            label = 'Latest published TEST release: RC.14' if lang == 'en' else 'Dernière version TEST publiée : RC.14'
+            label = f'{words["test"]} · {short_release}'
             archive = 'RC.13 archived installation journey' if lang == 'en' else 'Parcours d’installation historique RC.13'
-            current = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14'
-            page = page.replace('Download RC.13' if lang == 'en' else 'Télécharger la RC.13', archive, 1)
+            historical = 'Download RC.13' if lang == 'en' else 'Télécharger la RC.13'
+            old_primary = f'<a class="button primary" href="{release["previous_installation_reference"]}">{historical}</a>'
+            check(page.count(old_primary) == 1, 'expected archived documentation download')
+            page = page.replace(old_primary, f'<a class="button primary" href="ecosystem/{routes["status"]}">{label}</a>', 1)
+            status_marker = '<p class="edition" id="current-release">'
+            archived_link = f'<a href="{release["previous_installation_reference"]}">{archive}</a> · '
+            page = page.replace(status_marker, status_marker + archived_link, 1)
             boundary_notice = ("<p>RC.14 clean-machine installation verification on all three platforms is not established by this dated record. RC.13 is the authorized controlled TEST commissioning baseline. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Commissioning authorization</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">RC.13 three-platform installation evidence</a>.</p>" if lang == 'en' else
                                "<p>Cet état daté n’établit pas la vérification des installations RC.14 sur machines propres pour les trois plateformes. La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Autorisation de mise en service</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">Preuves d’installation RC.13 sur les trois plateformes</a>.</p>")
             page = page.replace('<p class="edition" id="current-release">', f'<p class="edition"><a href="{current}"><strong>{label}</strong></a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p>{boundary_notice}<p class="edition" id="current-release">', 1)
@@ -288,6 +300,15 @@ def expected(root=ROOT):
     files.update({'validation/' + name: read_file(root, VALIDATION_SOURCE + name) for name in VALIDATION})
     files.update({'discovery/' + name: read_file(root, DISCOVERY_SOURCE + name) for name in DISCOVERY})
     files.update({'genesis/' + name: read_file(root, GENESIS_SOURCE + name) for name in GENESIS})
+    for lang, words in public_gateway.COPY.items():
+        name = f'genesis/{words["home"]}'
+        routes = public_gateway.ROUTES[lang]
+        files[name] = insert_nav(files[name].decode(),
+                                 f'<a href="../ecosystem/{routes["library"]}">{words["library"]}</a>').encode()
+    css = read_file(root, public_gateway.INPUTS[2])
+    files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css).items()})
+    files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)
+    public_gateway.validate_readback(release, files['ecosystem/rc14-download-readback.json'])
     return files
 
 
@@ -347,7 +368,7 @@ def stage(output, files):
 def current_inputs(root, previous, candidate):
     paths = ['explorer', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
-             *sorted(set(MODELS.values()))]
+             *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
 
 

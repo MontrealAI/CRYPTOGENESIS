@@ -1,0 +1,251 @@
+{
+  "scope": "Public download verification of immutable valueless RC.14. Linux is the only runtime platform exercised in this audit.",
+  "observed_at": "2026-12-09T18:26:29+00:00",
+  "release_id": 474340121,
+  "tag": "sovereign-testnet-v0.1.0-rc.14",
+  "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14",
+  "source": "47779d44fd86deda5e456d3c4e70a79bc44a1bb2",
+  "published_at": "2026-12-08T21:13:33Z",
+  "immutable": true,
+  "prerelease": true,
+  "financial_activation": false,
+  "assets_verified": 38,
+  "asset_total_bytes": 4248423502,
+  "manifest_payloads_verified": 36,
+  "assets": {
+    "civilization-genesis-r01-decision-controls.json": {
+      "bytes": 1348,
+      "sha256": "7dc1d86063a71edf0e47ea11f45ec6fd2508419d60bb4cd1e7dcf692c22866d8"
+    },
+    "civilization-genesis-r01-h29-pin.txt": {
+      "bytes": 65,
+      "sha256": "e908577dc6faad973bce37d71b0015d19922862c770837b64e633d0a8c5f0f50"
+    },
+    "civilization-genesis-r01-h29-readback.json": {
+      "bytes": 5376,
+      "sha256": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e"
+    },
+    "civilization-genesis-r01-h29.zip": {
+      "bytes": 11429050,
+      "sha256": "49ac387a7a6bd1b2d6604bdda32b193cfc197b38f17c435fa0391dffcf4d1cb2"
+    },
+    "cross-host-4.zip": {
+      "bytes": 1046375,
+      "sha256": "ee7060875a1d6ea4872a0ca2e898b532e01f41f7dc8f1fb58fa36760b9b7749e"
+    },
+    "cross-host-7.zip": {
+      "bytes": 1558690,
+      "sha256": "68ec52742d2662287aeab159b64a1e80cd61d97d852ce49705feededf78dcc50"
+    },
+    "CRYPTOGENESIS-SOVEREIGN-47779d44fd86.bom.json": {
+      "bytes": 1554,
+      "sha256": "c678ac1259607c3bc134a5994d3e9a78f602014c6a014dee4d1269ef3fba6691"
+    },
+    "CRYPTOGENESIS-SOVEREIGN-47779d44fd86.runtime-lock.json": {
+      "bytes": 19767,
+      "sha256": "b60a56004d9ca036d88f7d87e2f0ecb393ea54f7a3ae2f72d9c910e0f6867eb9"
+    },
+    "CRYPTOGENESIS-SOVEREIGN-47779d44fd86.tar.gz": {
+      "bytes": 34040779,
+      "sha256": "527c702dd7134555ab9ff07fd94b334c1d2342742ebd43fd3ac0e57ed2cce307"
+    },
+    "cryptogenesis_omega-0.1.0-py3-none-any.whl": {
+      "bytes": 2689233,
+      "sha256": "f770cb09c590b54affa57361d84ef3029b37fee8c016f6d54ca1effa464cf227"
+    },
+    "frontier-capture-workbench.zip": {
+      "bytes": 1313134,
+      "sha256": "811332ebf2222f6096c02828de7d2ab2f6c26ba4669ca17ac66ee48ebed3a2a7"
+    },
+    "frontier-capture.zip": {
+      "bytes": 5985670,
+      "sha256": "cfcc8c1f5662a8cc8bb324ebffe5343154d95b4a0c5b27e644b9e24dea1b69aa"
+    },
+    "monetary-arithmetic.json": {
+      "bytes": 1723,
+      "sha256": "78f907fdd7a5572f8b8fa7d0f549ba01b2060bf3bef5007a07664ce0be6b9dd6"
+    },
+    "native-account-campaign.zip": {
+      "bytes": 1254598985,
+      "sha256": "c5ee66bdd472fb8ca389d848ccd306a8d832158d5f4052463f0a99e324b44b63"
+    },
+    "native-readiness-4.zip": {
+      "bytes": 10275432,
+      "sha256": "46a6c23b46b408a7840ea829b8f7310d8530bd0d5cdc5032cf252625eb25a9ea"
+    },
+    "native-readiness-7.zip": {
+      "bytes": 15324012,
+      "sha256": "283670f475b821550d80d9bde7eaf5f332051648fe9f32133533675abc530e88"
+    },
+    "omega-assets-certified-reference.zip": {
+      "bytes": 13382648,
+      "sha256": "242741566882a6afd4b7080f62f3d324ee37a09f008d52bf11fbec0099dd4deb"
+    },
+    "operator-deployment.zip": {
+      "bytes": 58911,
+      "sha256": "247ce3feec4417faad7515fbed5d3cb1a310d7975df0f41c930c26a1f353b560"
+    },
+    "operator-documentation.zip": {
+      "bytes": 10733461,
+      "sha256": "611dcb26be6718212ee3f5709e471e46de6ec3b191e2fb5e27434bea583b0e95"
+    },
+    "populated-continuity.zip": {
+      "bytes": 1359096164,
+      "sha256": "f92a6990822df2a9c405dc0afccafa4a4b909a69c5ca4b613b1e01d8ea2b4af3"
+    },
+    "populated-frontier-capture.zip": {
+      "bytes": 1360117775,
+      "sha256": "ffd71b5b5a797874555ae51c32f574f5519e24cdedd5c1009babacbe959b797f"
+    },
+    "portable-institutional-qualification.json": {
+      "bytes": 3753,
+      "sha256": "aa20a50b47cf1675a1b9f4f377bc373b1eb3eb59c78201b4ced1970d8445b683"
+    },
+    "productive-and-commercial-testnet.zip": {
+      "bytes": 23936076,
+      "sha256": "4fb5c9bc916b540e2bc17a25bde2daeb8ff65036d89710572bac849f9ccdea4e"
+    },
+    "provenance.json": {
+      "bytes": 34060,
+      "sha256": "278fe3ab5ad10f1e266d6c1b731637d651ad01c1667a15b48c05fa0664e845fb"
+    },
+    "SHA256SUMS": {
+      "bytes": 3526,
+      "sha256": "c16b0cc2c07a495ef2fd7263b24cc0cfbcc5718de1424b392147e8aab21b6c8d"
+    },
+    "SHA256SUMS.sigstore.json": {
+      "bytes": 12152,
+      "sha256": "3624841550befd17926f3db7d7bdffaa01513b34bc795d8d6935e5528e94629b"
+    },
+    "source-coverage.json": {
+      "bytes": 507021,
+      "sha256": "7cc42d0c858fde954f902e2da81153ebcc7948f94e8beeb56f25fa1b8230bf65"
+    },
+    "source-limits.csv": {
+      "bytes": 537752,
+      "sha256": "0e420c114508ff53048eafe791b5174924b3a51a92fb7b1a434b0cd7fb094520"
+    },
+    "sovereign-validator-linux-amd64": {
+      "bytes": 1626891,
+      "sha256": "6cfc0909d6571c98cfaa55fff53ece464393ce6ae6e9dbd61acabb3ab6348df6"
+    },
+    "SOVEREIGN-WALLET-47779d44fd86-macos.zip": {
+      "bytes": 2780743,
+      "sha256": "d4f0e36eda7e2c7c97b35457ee970fe8cba4d3f0f4e8fae89b20e15c6972479f"
+    },
+    "SOVEREIGN-WALLET-47779d44fd86-windows-x64.zip": {
+      "bytes": 33585650,
+      "sha256": "65ee0a9cc550bbb5cabf6f87c752a292fa83ec4ecd46ed37f8976bd16d0e9554"
+    },
+    "SOVEREIGN-WALLET-47779d44fd86.tar.gz": {
+      "bytes": 2620515,
+      "sha256": "4e0ccc9380b5ae2ca474d3e394be1a15481812cdf321a60592bf809f56d14c0d"
+    },
+    "sponsor-bound-frontier-capture.zip": {
+      "bytes": 5987089,
+      "sha256": "52170afe0dc54e26a8cea94ef01e48b4599a57b771c334e4655eebb5118da0dd"
+    },
+    "universal-evolution-testnet.zip": {
+      "bytes": 1785893,
+      "sha256": "4281a998295cc49e8e9bfeb50dedc088f0839a016d6b735d79d0c221d5108686"
+    },
+    "universal-programmability.zip": {
+      "bytes": 47872342,
+      "sha256": "70413c4884aa9298f3888317900ce182230c8f77bd3b235377cc80f298214b1d"
+    },
+    "validator-image.cdx.json": {
+      "bytes": 39018,
+      "sha256": "cacc3452ac499a0f366fbe3776d9ee8b9162610d78e750e59df83ed3d555de0c"
+    },
+    "validator-linux-amd64.oci.tar.gz": {
+      "bytes": 43947575,
+      "sha256": "cf8e816014dfc858249171a5330c3407591464a26b17f725e14173ea76ef1901"
+    },
+    "worldwide-operator-kit.zip": {
+      "bytes": 1463294,
+      "sha256": "61693a241b5e44ab0c8025e77cac062418a197f75b9841917b920d392a820540"
+    }
+  },
+  "manifest_attestation": {
+    "predicate": "https://slsa.dev/provenance/v1",
+    "manifest_sha256": "c16b0cc2c07a495ef2fd7263b24cc0cfbcc5718de1424b392147e8aab21b6c8d",
+    "publisher_workflow": {
+      "path": ".github/workflows/testnet-prerelease.yml",
+      "ref": "refs/heads/release/sovereign-testnet-v0.1.0-rc.14",
+      "repository": "https://github.com/MontrealAI/CRYPTOGENESIS"
+    },
+    "producer": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48159853190/attempts/1",
+    "github_hosted_runner_verified": true
+  },
+  "installed_linux_history": {
+    "anchor_source": "edc3de996ac05548f058b43182b8819b4395792a",
+    "validator_elf_and_wheel_identical": true,
+    "receipt": {
+      "active_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ],
+      "anchor_freshness_verified": false,
+      "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+      "checkpoint_height": null,
+      "height": 2,
+      "history_anchor_checked": true,
+      "launch_profile": "pq-only-valueless-v1",
+      "supplied_anchor_checked": true,
+      "terminal_tip_checked": true,
+      "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8",
+      "verified": true
+    }
+  },
+  "installed_linux_wallet": {
+    "host": "Debian GNU/Linux 13 x86_64",
+    "runtime": "CPython 3.14.10",
+    "browser": "Chrome for Testing 151.0.7922.34",
+    "scope": "Installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture",
+    "native_client_checks": {
+      "wheel": {
+        "provider": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+        "algorithms": [
+          "ed25519",
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ],
+        "height": 2,
+        "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+      },
+      "linux_amd64_elf": {
+        "provider": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+        "algorithms": [
+          "ed25519",
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ],
+        "height": 2,
+        "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+      }
+    },
+    "height": 6,
+    "checks": {
+      "replayed_exact_retry": true,
+      "verified_activity": true,
+      "verified_pre_checkpoint_activity": true,
+      "qr_read_verified": true,
+      "transfer_handoff_exact_review": true,
+      "transfer_qr_exact_review": true,
+      "wrong_chain_qr_refused": true,
+      "backup_offline_spending_recovery_verified": true,
+      "retired_backup_keys_refused": true,
+      "initial_refresh_preserved_typed_account": true,
+      "french_mobile_qr_and_finality": true,
+      "desktop_reopened_existing_private_session": true
+    },
+    "verified_fixture_transactions": {
+      "funded": "b4ae714681a950e0b6172df550b321a7374de5e1a62e7e9b7c18f4a2b0a0ae65",
+      "transferred": "80ccbf82116a305c01a564903b78ea3729fe2a443a0084eea1d0a9efc7e78645",
+      "rotated": "75684612a34975ccf35a35ec0dc44f4e97474dfab0855461095a77a61b45dcdf",
+      "recovery_prepared": "4a2d625a473d8d9bd0f2a427ba07ad8ac0ef464833c33611af3ea03cd80af06d",
+      "recovered": "f3f090a5d2730e1d549adc000d0a7e197168c91f984eaa932766adb2b647402c"
+    }
+  },
+  "macos_and_windows_scope": "Published ZIPs verified against the signed manifest and decompression CRC fields. Runtime launch and recovery not exercised on either operating system."
+}
