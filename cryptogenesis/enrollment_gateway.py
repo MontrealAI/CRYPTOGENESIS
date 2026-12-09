@@ -1,7 +1,8 @@
-"""Optional public handoff to a policy-authorized TEST enrollment broker."""
+"""Optional public handoff to a policy-authorized wallet enrollment broker."""
 
 import re
 import sqlite3
+from time import time
 
 from . import submission
 from .codec import loads
@@ -20,7 +21,7 @@ class EnrollmentGateway(submission.AdmissionServer):
 
     def __init__(self, port, view, broker, sync):
         self.enrollment = broker
-        super().__init__(port, view, broker.pool, sync, browser_access=True)
+        super().__init__(port, view, broker.pool, sync, browser_access=True, admitted=broker.admitted)
         self.RequestHandlerClass = EnrollmentHandler
 
 
@@ -68,15 +69,21 @@ class EnrollmentHandler(submission.AdmissionHandler):
         broker = self.server.enrollment
         card, grant = packet["card"], packet["grant"]
         try:
+            checkpoint = self.server.sync.get("/v1/sync/bundle") if self.server.admitted is not None else None
+            if self.server.admitted is not None:
+                submission._browser_head(ledger, checkpoint, self.server.admitted, int(time()))
             if self.path == OFFER_PATH:
                 receipt = broker.resume(ledger, card, grant)
                 if receipt is not None:
                     return self._json(200, {"schema": RETRY, "receipt": receipt})
                 request = broker.prepare(ledger, card, grant)["request"]
-                checkpoint = self.server.sync.get("/v1/sync/bundle")
+                if checkpoint is None:
+                    checkpoint = self.server.sync.get("/v1/sync/bundle")
                 if checkpoint is None:
                     return self._json(503, {"error": "witnessed enrollment checkpoint unavailable"})
-                proof = submission.browser_checkpoint(ledger, checkpoint, [request["transaction"]["actor"]])
+                proof = submission.browser_checkpoint(
+                    ledger, checkpoint, [request["transaction"]["actor"]], admitted=self.server.admitted,
+                )
                 return self._json(200, {"schema": OFFER, "request": request, "checkpoint": proof})
             receipt = broker.enroll(ledger, card, grant, packet["request"], packet["proofs"])
         except submission.QueueFull:

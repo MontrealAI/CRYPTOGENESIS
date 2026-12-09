@@ -4,8 +4,10 @@ import { test } from "node:test";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import { slh_dsa_sha2_128f } from "@noble/post-quantum/slh-dsa.js";
 import { hexToBytes } from "@noble/hashes/utils.js";
+import { verifyProfile } from "./checkpoint.mjs";
 import { deriveKeys, initialAccount, publicKeys, signMessage, verifySignature } from "./keys.mjs";
 import { releaseManifest, verifyRelease } from "./release.mjs";
+import { verifySettlement } from "./settlement.mjs";
 import { canonical, digest, encode, parseWire, shaHex, transcript } from "./wire.mjs";
 import { amountFromText, authorizeRegistration, findAccount, receivingCard, reviewRegistration } from "./wallet.mjs";
 
@@ -40,6 +42,66 @@ test("native post-quantum provider matches the 35 enrolled NIST public-key vecto
 
 const chain = "a".repeat(96) + ":" + "b".repeat(96);
 const words = "abandon ".repeat(23) + "art";
+
+test("SOV profile admits only the exact constitutional opening and proves witnessed settlement", () => {
+  const keys = (name) => deriveKeys(words, name, chain);
+  const policy = (key) => ({ version: 1n, threshold: 2n, keys: publicKeys(key) });
+  const approvals = (signers, domain, statement) => Object.fromEntries(
+    Object.entries(signers).map(([name, key]) => [name, signMessage(key, transcript(domain, statement))]),
+  );
+  const founder = keys("founder");
+  const authorities = Object.fromEntries(["a", "b", "c", "d"].map((name) => [name, keys(name)]));
+  const signing = { a: authorities.a, b: authorities.b, c: authorities.c };
+  const witnesses = { one: keys("witness one"), two: keys("witness two") };
+  const allocation = { founder: "personal" };
+  const activation = { schema: "cryptogenesis.financial-authority.v5",
+    authorities: Object.fromEntries(Object.entries(authorities).map(([name, key]) => [name, policy(key)])),
+    founder: { identity: "founder", policy: policy(founder) }, monetary_terms: { allocation_accounts: allocation } };
+  const genesis = { round_protocol: "standard-dual-pq-rounds-v2", launch_profile: "pq-only-valueless-v1",
+    native_asset: { symbol: "SOV", decimals: 9n }, native_fees: { transfer: 1n }, accounts: {}, validators: {},
+    financial_authority: digest("financial-activation-authority", activation),
+    founder_authority: { schema: "sovereign.founder-authority.v3", ...activation.founder, allocation_accounts: allocation } };
+  const chainId = digest("genesis", genesis);
+  const witnessPolicy = { schema: "cryptogenesis.checkpoint-policy.v1", chain_id: chainId, version: 1n,
+    witness_threshold: 2n, minimum_height: 1n, maximum_age_seconds: 20n,
+    witnesses: Object.fromEntries(Object.entries(witnesses).map(([name, key]) => [name, {
+      keys: publicKeys(key), threshold: 2n,
+    }])) };
+  const network = { schema: "cryptogenesis.wallet.network.v1", chain_id: chainId, genesis, minimum_height: 1n,
+    witness_policy: witnessPolicy, witness_pin: digest("checkpoint-witness-policy", witnessPolicy) };
+  const item = { body: { amount: 19n } };
+  const block = { chain_id: chainId, height: 1n, parent_hash: chainId, state_root: digest("state", {}),
+    transactions: [item] };
+  const first = digest("block", block);
+  const commissioning = { schema: "sovereign.financial-commissioning.v1", chain_id: chainId,
+    approval_id: digest("approval", {}), first_block: first, observed_at: 100n };
+  const certified = { statement: commissioning,
+    signatures: approvals(signing, "SOVEREIGN/commissioned-financial-chain/v1", commissioning) };
+  const opening = { schema: "sovereign.browser-public-opening.v1", source: "a".repeat(40), tree: "b".repeat(40),
+    manifest_sha256: "c".repeat(64), chain_id: chainId, network_profile: digest("wallet-network-profile-v1", network),
+    commissioning: digest("browser-commissioning-v1", certified), founding_approval: commissioning.approval_id,
+    first_block: first };
+  const profile = { schema: "sovereign.browser-network.v1", network, activation_policy: activation,
+    commissioning: certified, opening: { statement: opening,
+      signatures: signMessage(founder, transcript("SOVEREIGN/browser-public-opening/v1", opening)) } };
+  const pin = digest(profile.schema, profile);
+  const admitted = verifyProfile(profile, pin, 102n);
+  assert.equal(admitted.symbol, "SOV");
+  assert.throws(() => verifyProfile(network, opening.network_profile, 102n));
+  const modified = structuredClone(profile);
+  modified.opening.statement.manifest_sha256 = "d".repeat(64);
+  assert.throws(() => verifyProfile(modified, digest(modified.schema, modified), 102n));
+  const statement = { schema: "cryptogenesis.checkpoint-statement.v1", chain_id: chainId,
+    policy_digest: network.witness_pin, policy_version: 1n, height: 1n, block_id: first, state_root: block.state_root,
+    issued_at: 101n, valid_until: 120n };
+  const id = shaHex(encode(canonical(item)));
+  const packet = { schema: "cryptogenesis.wallet.browser-settlement.v1", id, blocks: [block],
+    checkpoint: { schema: "cryptogenesis.checkpoint-bundle.v1", statement,
+      approvals: approvals(witnesses, "CRYPTOGENESIS/checkpoint/v1", statement) } };
+  assert.equal(verifySettlement(admitted, packet, id, 102n).block, first);
+  assert.throws(() => verifySettlement(admitted, packet, id, 120n));
+  assert.throws(() => verifySettlement(admitted, { ...packet, blocks: [{ ...block, transactions: [] }] }, id, 102n));
+});
 
 test("wallet derivation binds the exact optional secret and protocol signature context", () => {
   const keys = deriveKeys(words, "TEST", chain);

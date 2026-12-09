@@ -7,6 +7,12 @@ const copy = {
     record: 'Founding record', opening: 'Native SOV opening state', allocation: 'Allocation', constitution: 'Constitution',
     bootstrap: 'Genesis ceremony', initiate: 'INITIATE GENESIS ∞', ceremonyId: 'Ceremony ID',
     downloadEnrollment: 'Download enrollment request',
+    browserAccess: 'Browser access', browserRequest: 'Download public-opening request',
+    browserSignature: 'Signed public-opening receipt', browserProfile: 'Download the SOV browser profile',
+    browserPending: 'Send the request to the enrolled Founder signer and return its detached public-opening receipt.',
+    browserReady: 'Browser opening verified. Distribute the profile and its pin through independent authenticated channels.',
+    browserHeld: 'Browser opening is held. The operator can inspect the retained commissioning and opening records.',
+    browserPin: 'Independently retained profile pin',
     uninitialized: 'The First Block Ω', uninitializedDetail: 'Open the protected ceremony to prepare the founding record.',
     uninitializedHelp: 'Starting creates a private ceremony. Each consent and authorization is a separate protected decision.',
     softwareRelease: 'Software release', initiation: 'Ready to initiate Genesis', genesisComplete: 'Genesis complete',
@@ -73,6 +79,12 @@ const copy = {
     record: 'Dossier de fondation', opening: 'État initial du SOV natif', allocation: 'Dotation', constitution: 'Constitution',
     bootstrap: 'Cérémonie de la Genèse', initiate: 'INITIER LA GENÈSE ∞', ceremonyId: 'Identifiant de la cérémonie',
     downloadEnrollment: 'Télécharger la demande d’inscription',
+    browserAccess: 'Accès par navigateur', browserRequest: 'Télécharger la demande d’ouverture publique',
+    browserSignature: 'Reçu d’ouverture publique signé', browserProfile: 'Télécharger le profil Web SOV',
+    browserPending: 'Transmettez la demande au signataire fondateur inscrit, puis importez son reçu d’ouverture publique.',
+    browserReady: 'L’ouverture Web est vérifiée. Diffusez le profil et son empreinte par des canaux authentifiés indépendants.',
+    browserHeld: 'L’ouverture Web est suspendue. L’opérateur peut examiner les preuves de mise en service et d’ouverture conservées.',
+    browserPin: 'Empreinte du profil conservée indépendamment',
     uninitialized: 'Le premier bloc Ω', uninitializedDetail: 'Ouvrez la séance protégée pour préparer le dossier de fondation.',
     uninitializedHelp: 'Cette action ouvre une séance privée. Chaque consentement et chaque autorisation fait l’objet d’une décision protégée distincte.',
     softwareRelease: 'Publication du logiciel', initiation: 'Prêt à initier la Genèse', genesisComplete: 'Genèse achevée',
@@ -297,6 +309,14 @@ function render() {
   byId('signed-actions').hidden = !record.request;
   byId('acknowledge').hidden = active !== 'sealed_review';
   byId('refresh').hidden = Boolean(active) || state === 'commissioned';
+  const browser = record.browser_access;
+  byId('browser-access').hidden = !browser;
+  byId('browser-access-status').textContent = browser?.held ? w.browserHeld :
+    browser?.profile ? w.browserReady : w.browserPending;
+  byId('download-browser-request').hidden = !browser?.request;
+  byId('browser-receipt-form').hidden = !browser?.request;
+  byId('download-browser-profile').hidden = !browser?.profile;
+  pairs(byId('browser-access-pin'), [[w.browserPin, browser?.pin]]);
   renderRecord(record);
 }
 
@@ -304,7 +324,7 @@ async function request(path, payload = {}, automatic = false) {
   if (busy) return;
   const previous = record?.step;
   busy = true;
-  const actions = automatic ? [] : [...document.querySelectorAll('#workspace button, #receipt, #initiate')];
+  const actions = automatic ? [] : [...document.querySelectorAll('#workspace button, #receipt, #browser-receipt, #initiate')];
   actions.forEach((node) => { node.disabled = true; });
   try {
     const response = await fetch('/api/' + path, {
@@ -315,7 +335,10 @@ async function request(path, payload = {}, automatic = false) {
     if (!response.ok) throw new Error(path === 'receipt' && response.status === 400 ? 'receiptRejected' : 'unavailable');
     record = await response.json();
     fault = path === 'refresh' && !automatic && !record.publication ? 'noRelease' : null;
-    if (path === 'receipt') byId('receipt-form').reset();
+    if (path === 'receipt') {
+      byId('receipt-form').reset();
+      byId('browser-receipt-form').reset();
+    }
   } catch (error) {
     fault = error.message === 'receiptRejected' ? 'receiptRejected' : 'unavailable';
   } finally {
@@ -346,10 +369,14 @@ byId('download').addEventListener('click', () => {
 byId('download-enrollment').addEventListener('click', () => {
   downloadJson('sovereign-genesis-enrollment-request.json', record?.enrollment_request);
 });
-byId('receipt-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const file = byId('receipt').files[0];
-  const step = record?.step;
+byId('download-browser-request').addEventListener('click', () => {
+  downloadJson('sovereign-browser-opening-request.json', record?.browser_access?.request);
+});
+byId('download-browser-profile').addEventListener('click', () => {
+  downloadJson('sovereign-sov-browser-profile.json', record?.browser_access?.profile);
+});
+async function uploadReceipt(input, step) {
+  const file = byId(input).files[0];
   if (!file || !step || busy) return;
   let evidence;
   try {
@@ -361,6 +388,14 @@ byId('receipt-form').addEventListener('submit', async (event) => {
     return;
   }
   await request('receipt', {step, evidence});
+}
+byId('receipt-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  await uploadReceipt('receipt', record?.step);
+});
+byId('browser-receipt-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  await uploadReceipt('browser-receipt', 'browser_public_opening');
 });
 byId('acknowledge').addEventListener('click', () => request('receipt', {
   step: 'sealed_review', evidence: JSON.stringify({review: record.readback.review}),

@@ -61,6 +61,11 @@
           <button id="submit" type="button" data-t="submit">Send to gateway</button>
         </section>
       </section>
+      <form id="settlement" class="panel">
+        <h2 data-t="settlement">Verify settlement</h2>
+        <label><span data-t="settlementId">Transaction ID</span><input id="settlement-id" type="text" pattern="[0-9a-f]{64}" maxlength="64" autocomplete="off" spellcheck="false" required></label>
+        <button type="submit" data-t="settlementDownload">Verify and download settlement proof</button>
+      </form>
     </section>
     <p id="status" class="status" role="status" aria-live="polite"></p>
     <p id="receipt-id" class="mono" hidden></p>
