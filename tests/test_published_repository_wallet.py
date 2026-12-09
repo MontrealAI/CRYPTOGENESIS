@@ -66,6 +66,13 @@ class PublishedRepositoryConsumerTests(TestCase):
                 consumer.fetch(self.work, self.source, self.tree, self.manifest_sha256, 42, "linux-amd64")
         self.assertFalse((self.work / "public-fetch.json").exists())
 
+    def test_linux_browser_recovery_requires_an_explicit_memory_provider(self):
+        pin = self.download()
+        with patch.object(consumer, "install") as install:
+            with self.assertRaisesRegex(ValueError, "in-memory OpenSSL library"):
+                consumer.exercise(self.work, pin)
+        install.assert_not_called()
+
     def test_wrong_runner_architecture_is_refused_before_download(self):
         with patch.object(distribution, "fetch_published") as fetch:
             with self.assertRaisesRegex(ValueError, "runner architecture"):

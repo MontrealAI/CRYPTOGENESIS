@@ -175,8 +175,11 @@ def _verified_inputs(work, readback_sha256):
     return record
 
 
-def exercise(work, readback_sha256, chromium=None):
+def exercise(work, readback_sha256, chromium=None, *, browser_libcrypto=None):
     downloaded = _verified_inputs(work, readback_sha256)
+    linux = downloaded["platform"] == "Linux"
+    if linux and (browser_libcrypto is None or not browser_libcrypto.is_file()):
+        raise ValueError("the Linux browser fixture requires its trusted in-memory OpenSSL library")
     release = downloaded["release"]
     source = release["source"]
     assets = work / "assets"
@@ -201,13 +204,14 @@ def exercise(work, readback_sha256, chromium=None):
               "architecture": downloaded["architecture"], "target": downloaded["target"],
               "public_fetch_sha256": readback_sha256,
               "desktop": desktop}
-    if downloaded["platform"] == "Linux":
+    if linux:
         name = f"SOVEREIGN-WALLET-{source[:12]}-browser"
         html, relay = name + ".html", name + "-relay.html"
         output = fresh / "portable-browser.json"
         command(py, "-I", "-m", "qualification.browser_wallet_journey",
                 "--wallet", assets / html, "--relay", assets / relay, "--source", source, *browser,
-                "--output", output)
+                "--output", output,
+                fixture_env={"CRYPTOGENESIS_BUNDLED_LIBCRYPTO": str(browser_libcrypto.resolve())})
         portable = json.loads(output.read_bytes())
         if (portable["source"] != source or portable["bundled_network_profile"] is not False
                 or portable["independent_browser_settlement"] is not True
@@ -233,11 +237,12 @@ def main():
     consume.add_argument("--work", type=Path, required=True)
     consume.add_argument("--readback-sha256", required=True)
     consume.add_argument("--chromium", type=Path, help="use an already installed Chromium for a local rehearsal")
+    consume.add_argument("--browser-libcrypto", type=Path, help="trusted Linux OpenSSL library for the browser TEST fixture")
     args = parser.parse_args()
     if args.operation == "fetch":
         print(fetch(args.work.resolve(), args.source, args.tree, args.manifest_sha256, args.release_id, args.target))
     else:
-        exercise(args.work.resolve(), args.readback_sha256, args.chromium)
+        exercise(args.work.resolve(), args.readback_sha256, args.chromium, browser_libcrypto=args.browser_libcrypto)
 
 
 if __name__ == "__main__":

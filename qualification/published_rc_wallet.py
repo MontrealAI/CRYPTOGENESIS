@@ -20,10 +20,11 @@ def install(assets, fresh, source):
     system = platform.system()
     fresh.mkdir()
     env = os.environ.copy()
-    for name in ("PYTHONPATH", "PYTHONHOME", "GH_TOKEN", "GITHUB_TOKEN", "CRYPTOGENESIS_LIBCRYPTO", "CRYPTOGENESIS_LIBSODIUM"):
+    for name in ("PYTHONPATH", "PYTHONHOME", "GH_TOKEN", "GITHUB_TOKEN", "CRYPTOGENESIS_LIBCRYPTO",
+                 "CRYPTOGENESIS_BUNDLED_LIBCRYPTO", "CRYPTOGENESIS_LIBSODIUM"):
         env.pop(name, None)
-    def command(*args, capture=False):
-        return run(*args, cwd=fresh, env=env, capture=capture)
+    def command(*args, capture=False, fixture_env=None):
+        return run(*args, cwd=fresh, env=env if fixture_env is None else env | fixture_env, capture=capture)
     command(sys.executable, "-I", "-m", "venv", fresh / "client")
     py = fresh / "client" / ("Scripts/python.exe" if system == "Windows" else "bin/python")
     command(py, "-I", "-m", "pip", "--disable-pip-version-check", "install", "--no-index", "--no-deps",
