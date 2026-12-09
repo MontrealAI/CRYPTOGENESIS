@@ -269,9 +269,11 @@ def run(args):
         commissioning, opening, commissioning_history = _commissioning_inputs(args, genesis)
         deployment_manifest = getattr(args, "deployment_manifest", None)
         deployment_wheel = getattr(args, "deployment_wheel", None)
+        sov = genesis.get("native_asset", {}).get("symbol") == "SOV"
         if ((deployment_manifest is not None or deployment_wheel is not None)
-                and not (deployment_manifest is not None and deployment_wheel is not None and all(commissioning))):
-            raise LedgerError("the deployment manifest and validator wheel require witnessed financial commissioning")
+                and not (deployment_manifest is not None and deployment_wheel is not None
+                         and "financial_authority" in genesis and (sov or all(commissioning)))):
+            raise LedgerError("the deployment manifest and validator wheel require an authorized financial startup")
         if args.compute_admission and "compute_admission" not in genesis:
             raise LedgerError("unexpected Compute admission dossier for this genesis")
         if args.commerce_admission and "commerce_admission" not in genesis:
@@ -319,6 +321,10 @@ def run(args):
             if not all(commissioning):
                 activation = verify_new_launch(candidate, activation_policy, approval, other_keys=protected,
                                                continuity_pin=getattr(args, "pre_genesis_continuity_pin", None), **scope)
+                if sov:
+                    financial_continuity.verify_founding_runtime(
+                        activation, approval, identity, deployment_manifest, args, opening=True,
+                    )
             else:
                 from .native_history import seal_reader
 
@@ -389,7 +395,7 @@ def main(argv=None):
     launch.add_argument("--compute-admission", type=Path, help="separate signed financial Compute review package")
     launch.add_argument("--commerce-admission", type=Path, help="separate signed financial Ω Assets review package")
     launch.add_argument("--release-sha")
-    launch.add_argument("--deployment-manifest", type=Path, help="exact production manifest for a certified successor")
+    launch.add_argument("--deployment-manifest", type=Path, help="exact production manifest for this authorized startup")
     launch.add_argument("--deployment-wheel", type=Path, help="approved validator wheel installed for this service")
     launch.add_argument("--describe-deployment-runtime", action="store_true",
                         help="read the effective executable and service configuration without starting the peer")
@@ -411,7 +417,7 @@ def main(argv=None):
         elif args.describe_deployment_runtime:
             from .deployment_runtime import describe
 
-            print(json.dumps(describe(args), sort_keys=True))
+            print(json.dumps(describe(args, opening=args.commissioning_receipt is None), sort_keys=True))
         else:
             run(args)
     except (OSError, ValueError) as error:

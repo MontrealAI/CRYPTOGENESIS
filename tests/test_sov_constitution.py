@@ -1,7 +1,7 @@
 """Native founding authority tests with disposable keys and reviewed-budget fixtures."""
 
 from base64 import b64decode
-from contextlib import closing
+from contextlib import closing, contextmanager
 from copy import deepcopy
 from hashlib import sha256
 import os
@@ -265,22 +265,14 @@ class ConstitutionalFoundingTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "posix", "The operator path requires POSIX custody and service APIs")
     def test_witnessed_upgrade_fences_old_peer_and_resumes_the_same_signer_store(self):
-        chain = self.build(self.native_founder_genesis())
-        approval = self.sign(chain, self.budget(chain))
-        self.exercise_witnessed_upgrade(chain, approval, self.check(chain, approval))
+        self.exercise_witnessed_upgrade(self.build(self.native_founder_genesis()))
 
     @unittest.skipUnless(os.name == "posix", "The operator path requires POSIX custody and service APIs")
     def test_chartered_founder_launch_retains_its_authorization_across_witnessed_upgrade(self):
         chain, _, _, _ = self.chartered_founder_genesis()
-        approval = self.sign(chain, self.budget(chain))
-        authorization = financial_gate.verify_new_launch(
-            chain, self.policy, approval, at_unix=self.clock, release_sha=self.release,
-            topology_sha256=self.topology, founding_package=self.package,
-            continuity_pin=codec.digest("financial-activation", approval["statement"]),
-        )
-        self.exercise_witnessed_upgrade(chain, approval, authorization)
+        self.exercise_witnessed_upgrade(chain)
 
-    def exercise_witnessed_upgrade(self, chain, approval, initial_authorization):
+    def exercise_witnessed_upgrade(self, chain):
         from zipfile import ZipFile
 
         import qualification
@@ -292,6 +284,86 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         identity, founder = self.validators[0], self.founder_policy["identity"]
         governors = tuple(sorted(chain.genesis["governors"]))[:3]
         scope = {"release_sha": self.release, "topology_sha256": self.topology, "founding_package": self.package}
+        chartered = self.policy["schema"] == financial_gate.DYNASTY_POLICY
+        installed = self.root / "installed-validator"
+        for package in deployment_runtime.PACKAGES:
+            entry = installed / package / "fixture.py"
+            entry.parent.mkdir(parents=True)
+            entry.write_bytes(f"# {package}\n".encode())
+        exe = self.root / "service-interpreter"
+        exe.write_bytes(b"Reviewed disposable service interpreter")
+
+        def measure_exe():
+            return sha256(exe.read_bytes()).hexdigest()
+
+        def distribution(directory, source, *, founding=False):
+            directory.mkdir()
+            products = {f"{name}.bin": name for name in production_release.REQUIRED_PRODUCTS}
+            for filename in products:
+                (directory / filename).write_text(f"Disposable release bytes for {filename}", encoding="utf-8")
+            wheel = directory / "cryptogenesis_omega-0.1.0-py3-none-any.whl"
+            with ZipFile(wheel, "w") as archive:
+                for entry in sorted(installed.glob("*/fixture.py")):
+                    archive.write(entry, entry.relative_to(installed))
+            products[wheel.name] = "validator"
+            launch = SimpleNamespace(deployment_wheel=wheel, listen="127.0.0.1")
+            opening_launch = SimpleNamespace(deployment_wheel=wheel, listen="127.0.0.1", commissioning_receipt=None)
+            readbacks = [(deployment_runtime.APPROVALS, launch, False)]
+            if founding:
+                readbacks.append((deployment_runtime.OPENING_APPROVALS, opening_launch, True))
+            with patch.object(deployment_runtime, "interpreter_digest", side_effect=measure_exe):
+                for name, options, opening in readbacks:
+                    readback = deployment_runtime.describe(options, opening=opening)
+                    (directory / name).write_bytes(codec.canonical({
+                        "schema": deployment_runtime.SCHEMA,
+                        "roles": {seat: readback for seat in self.validators},
+                    }))
+                    products[name] = "validator"
+            manifest = directory / "release-manifest.json"
+            manifest.write_bytes(codec.canonical(production_release.manifest(directory, products, source, "d" * 40)))
+            return manifest, launch, opening_launch
+
+        @contextmanager
+        def installed_runtime(extra_qualification_path=None):
+            verify_installation = deployment_runtime.verify_installation
+            # The checkout and the installed distribution both contribute to
+            # this namespace during test discovery. Model the isolated service.
+            qualification_paths = [str(Path(deployment_runtime.__file__).resolve().parent)]
+            if extra_qualification_path is not None:
+                qualification_paths.append(str(extra_qualification_path))
+            with (patch.object(qualification, "__path__", qualification_paths),
+                  patch.object(deployment_runtime, "interpreter_digest", side_effect=measure_exe),
+                  patch.object(deployment_runtime, "verify_installation",
+                               side_effect=lambda asset, root: verify_installation(asset, installed))):
+                yield
+
+        founding_runtime = {}
+        if chartered:
+            origin, continuing_launch, opening_launch = distribution(
+                self.root / "founding-distribution", self.release, founding=True,
+            )
+            (self.package / financial_gate.FOUNDING_FILES["release_manifest"]).write_bytes(origin.read_bytes())
+            founding_runtime = {"deployment_manifest": origin, "deployment_launch": continuing_launch}
+        approval = self.sign(chain, self.budget(chain))
+        if chartered:
+            initial_authorization = financial_gate.verify_new_launch(
+                chain, self.policy, approval, at_unix=self.clock, **scope,
+                continuity_pin=codec.digest("financial-activation", approval["statement"]),
+            )
+            with installed_runtime():
+                with self.assertRaisesRegex(ValueError, "requires the exact founding distribution"):
+                    financial_continuity.verify_founding_runtime(
+                        initial_authorization, approval, identity, None, opening_launch, opening=True,
+                    )
+                with self.assertRaisesRegex(ValueError, "service configuration differs"):
+                    financial_continuity.verify_founding_runtime(
+                        initial_authorization, approval, identity, origin, continuing_launch, opening=True,
+                    )
+                financial_continuity.verify_founding_runtime(
+                    initial_authorization, approval, identity, origin, opening_launch, opening=True,
+                )
+        else:
+            initial_authorization = self.check(chain, approval)
 
         def sign(name, message):
             return wallet.sign_message(self.crypto, self.keys[name], message)
@@ -326,36 +398,8 @@ class ConstitutionalFoundingTests(unittest.TestCase):
                       for index, name in enumerate(self.validators)},
             "observer_pins": [sha256(b"independent-disposable-observer").hexdigest()],
         }))
-        distribution = self.root / "disposable-distribution"
-        distribution.mkdir()
-        products = {f"{name}.bin": name for name in production_release.REQUIRED_PRODUCTS}
-        for filename in products:
-            (distribution / filename).write_text(f"Disposable release bytes for {filename}", encoding="utf-8")
-        manifest = distribution / "release-manifest.json"
         release = "c" * 40
-        wheel = distribution / "cryptogenesis_omega-0.1.0-py3-none-any.whl"
-        installed = self.root / "installed-validator"
-        with ZipFile(wheel, "w") as archive:
-            for package in deployment_runtime.PACKAGES:
-                entry = installed / package / "fixture.py"
-                entry.parent.mkdir(parents=True)
-                entry.write_bytes(f"# {package}\n".encode())
-                archive.write(entry, entry.relative_to(installed))
-        launch = SimpleNamespace(deployment_wheel=wheel, listen="127.0.0.1")
-        exe = self.root / "service-interpreter"
-        exe.write_bytes(b"Reviewed disposable service interpreter")
-
-        def measure_exe():
-            return sha256(exe.read_bytes()).hexdigest()
-
-        with patch.object(deployment_runtime, "interpreter_digest", side_effect=measure_exe):
-            local_approval = deployment_runtime.describe(launch)
-        (distribution / deployment_runtime.APPROVALS).write_bytes(codec.canonical({
-            "schema": deployment_runtime.SCHEMA,
-            "roles": {seat: local_approval for seat in self.validators},
-        }))
-        products.update({wheel.name: "validator", deployment_runtime.APPROVALS: "validator"})
-        manifest.write_bytes(codec.canonical(production_release.manifest(distribution, products, release, "d" * 40)))
+        manifest, launch, _ = distribution(self.root / "successor-distribution", release)
         action = {"kind": founder_authority.SUCCESSOR, "predecessor": chain.chain_id, "release": release,
                   "topology_sha256": sha256(topology.read_bytes()).hexdigest(),
                   "release_manifest_sha256": sha256(manifest.read_bytes()).hexdigest()}
@@ -374,20 +418,16 @@ class ConstitutionalFoundingTests(unittest.TestCase):
                      "witness_policy": current_policy, "witness_pin": history.policy_digest(current_policy)}
 
         def continue_with(checkpoint_bundle, *, extra_qualification_path=None, **runtime):
-            verify_installation = deployment_runtime.verify_installation
-            # The checkout and the installed distribution both contribute to
-            # this namespace during test discovery. Model the isolated service.
-            qualification_paths = [str(Path(deployment_runtime.__file__).resolve().parent)]
-            if extra_qualification_path is not None:
-                qualification_paths.append(str(extra_qualification_path))
-            with (patch.object(qualification, "__path__", qualification_paths),
-                  patch.object(deployment_runtime, "interpreter_digest", side_effect=measure_exe),
-                  patch.object(deployment_runtime, "verify_installation",
-                               side_effect=lambda asset, root: verify_installation(asset, installed))):
+            with installed_runtime(extra_qualification_path):
                 return financial_continuity.verify(chain, identity, read_seal, receipt, self.policy, approval,
                                                    checkpoint_bundle=checkpoint_bundle, **witnessed, **runtime)
 
-        before = continue_with(parent_witness)
+        if chartered:
+            with self.assertRaisesRegex(ValueError, "requires the exact founding distribution"):
+                continue_with(parent_witness)
+            with self.assertRaisesRegex(ValueError, "service configuration differs"):
+                continue_with(parent_witness, **(founding_runtime | {"deployment_launch": opening_launch}))
+        before = continue_with(parent_witness, **founding_runtime)
         self.assertEqual(before.authorization, initial_authorization)
         runtime = {"runtime_release": release, "runtime_topology": action["topology_sha256"],
                    "deployment_manifest": manifest, "deployment_launch": launch}
@@ -435,7 +475,7 @@ class ConstitutionalFoundingTests(unittest.TestCase):
             continue_with(cutover_witness, **runtime)
         exe.write_bytes(executable)
         with self.assertRaisesRegex(ValueError, "service configuration differs"):
-            changed = SimpleNamespace(deployment_wheel=wheel, listen="127.0.0.2")
+            changed = SimpleNamespace(deployment_wheel=launch.deployment_wheel, listen="127.0.0.2")
             continue_with(cutover_witness, **(runtime | {"deployment_launch": changed}))
         with self.assertRaisesRegex(ValueError, "a loaded validator module is outside the approved installation"):
             continue_with(cutover_witness, extra_qualification_path=installed / "qualification", **runtime)

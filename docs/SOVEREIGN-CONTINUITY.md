@@ -4,19 +4,20 @@ The founding and runtime authority checks have different inputs and different va
 
 | Event | Required authority |
 | --- | --- |
-| Adopt and authorize | The separately enrolled founder signs constitutional adoption and financial activation. The enrolled founding quorum binds the exact package, chain, scope and validity window. |
+| Seal | The enrolled participants attest to the exact Genesis. This includes the constitutional Founder role and the personal opening account under separate signing policies. |
+| Adopt and authorize | The chartered Founder signs continuity adoption, constitutional adoption and financial activation. The enrolled founding quorum binds the exact package, chain, scope and validity window. |
 | Certify and observe founding | The enrolled native validator quorum certifies the first transition. The independent founding witnesses bind its certificate to the original approval while the approval is timely. Retain both the certificate and its independent timing evidence. |
-| Restart | Verify the retained founding package at its authenticated historical time. Verify the current checkpoint, roster, authorized release, current credential and exclusive signer journal separately. |
+| Restart | Verify the retained founding package at its authenticated historical time. Check the current checkpoint, roster, approved installed runtime, current credential and exclusive signer journal. |
 | Govern a change | Certify it under the current authority. Fence the prior signer or obsolete release and verify the successor from a current checkpoint. |
 | Lose authority | Preserve certified data and halt the affected authority. Resume only after current quorum, custody and checkpoint evidence can be established. |
 
 After a verified founding, the intended GENESIS CONTROL Ω mode is observation and any legitimately retained functions under the adopted constitution.
 
-The bilingual offline founding review offers two public signing requests once the enrolled authority review verifies. Review the exact terms in the offline application and keep each decision separate in the protected signing procedure. Each file contains the applicable domain-separated transcript, the verified review commitment, and the genesis-pinned authority policy commitment. The financial gate still requires fresh verification of both returned founder signature bundles and the enrolled quorum.
+The bilingual offline v5 review offers three public signing requests once the enrolled authority review verifies and its continuity disposition clears founding. Each request has its own domain-separated transcript, verified review commitment and Genesis-pinned authority policy commitment. Review the exact terms and verify each request on the protected signer. The financial gate verifies all three Founder signature bundles and the enrolled quorum.
 
 ## Prepare the commissioning receipt
 
-Run `python -m qualification.commissioning_handoff prepare --help` for the public inputs. Bring the independently pinned chain identity, source and topology, the four founding files, the complete version-two approval, and the first certified native seal. The command verifies those inputs against the current UTC time and writes the exact public commissioning statement and its Base64-encoded signing transcript.
+Run `python -m qualification.commissioning_handoff prepare --help` for the public inputs. Bring the independently pinned chain identity, source and topology, all retained founding files including the v5 continuity instruments, the complete signed version-two approval and the first certified native seal. The command verifies those inputs against the current UTC time and writes the exact public commissioning statement and its Base64-encoded signing transcript.
 
 Each enrolled authority independently inspects the same founding inputs and observes the first certificate during the approval window. Its protected signer signs the decoded transcript with the required enrolled algorithms. Each authority returns one JSON fragment containing `authority` and `signatures`. The signatures map uses the native algorithm names and encoded detached signatures. Keep signing keys in their existing custody systems.
 

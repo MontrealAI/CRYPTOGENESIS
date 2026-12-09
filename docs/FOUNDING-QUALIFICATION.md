@@ -88,11 +88,11 @@ L’option `--admission` vérifie les pièces et le quorum inscrits pour la gen�
 
 ### Verify a founder request in the protected environment
 
-Run the verifier in the protected signing environment using authenticated software and an independently retained review pin. Use the same public inputs and `--admission` directory, replace `--output` with `--verify-signing-request "$request"`, and select `--decision constitution_adoption` or `--decision founder_activation` independently of the request file.
+Run the verifier in the protected signing environment using authenticated software and an independently retained review pin. Use the same public inputs and `--admission` directory and replace `--output` with `--verify-signing-request "$request"`. For the chartered v5 profile, independently select `--decision continuity_adoption`, `--decision constitution_adoption` and `--decision founder_activation` on their respective requests. The sealed Genesis already includes a separate constitutional Founder consent and the consent for each opening account under its own key policy.
 
 This mode revalidates the genesis readback and the current authority quorum and rebuilds the requested native transcript. It compares the complete export byte for byte and returns the verified decision, exact constitutional terms and genesis readback on standard output. The protected signer uses that locally verified result to display the decision for explicit approval. The verifier uses public inputs only. Signature generation and the native startup gate use their separate protected procedures.
 
-Dans l’environnement de signature protégé, utilisez le vérificateur authentifié et l’empreinte de revue obtenue indépendamment. Remplacez `--output` par `--verify-signing-request "$request"` et sélectionnez la décision avec `--decision`. Le vérificateur reconstruit la demande, contrôle ses octets et restitue les termes exacts pour l’examen avant signature.
+Dans l’environnement de signature protégé, utilisez le vérificateur authentifié et l’empreinte de revue obtenue indépendamment. Remplacez `--output` par `--verify-signing-request "$request"`. Pour le profil v5, choisissez séparément `continuity_adoption`, `constitution_adoption` et `founder_activation` avec `--decision`. La genèse scellée contient déjà le consentement distinct du fondateur constitutionnel et celui de chaque compte d’ouverture selon sa propre politique de signature.
 
 ### Certified post-founding observation
 

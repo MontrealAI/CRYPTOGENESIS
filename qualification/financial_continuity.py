@@ -169,12 +169,12 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
     return authorized, checkpoint, current, first_checkpoint
 
 
-def verify_deployment_manifest(path, release, manifest_sha256):
+def verify_deployment_manifest(path, release, manifest_commitment, *, digest_manifest=sha256):
     """Bind the exact controlled release inventory to the selected source."""
     from .production_release import MANIFEST, PRODUCTS, REQUIRED_PRODUCTS, delivery
 
     manifest = read_bounded(path, MAX_BYTES)
-    if sha256(manifest) != manifest_sha256:
+    if digest_manifest(manifest) != manifest_commitment:
         raise LedgerError("release manifest differs from the authorized deployment")
     entry = _object(loads(manifest), {"schema", "repository", "tag", "source", "tree", "files"},
                     "production deployment manifest")
@@ -191,6 +191,18 @@ def verify_deployment_manifest(path, release, manifest_sha256):
     return entry
 
 
+def verify_founding_runtime(authorized, approval, identity, manifest_path, launch, *, opening=False):
+    """Check the exact founding distribution before attaching the validator signer."""
+    from .deployment_runtime import verify as verify_runtime
+
+    if manifest_path is None or launch is None:
+        raise LedgerError("chartered SOV startup requires the exact founding distribution and verified operator runtime")
+    commitment = approval["statement"]["founding_package"]["release_manifest"]
+    manifest = verify_deployment_manifest(manifest_path, authorized.release_sha, commitment,
+                                          digest_manifest=financial_gate.document_commitment)
+    verify_runtime(manifest_path, manifest, identity, launch, opening=opening)
+
+
 def verify(initial, identity, read_seal, receipt, policy, approval, *, runtime_release=None,
            runtime_topology=None, deployment_manifest=None, deployment_launch=None, **scope):
     """Verify historic commissioning and the current witnessed validator deployment."""
@@ -202,9 +214,12 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, runtime_r
     runtime = (authorized.release_sha if runtime_release is None else runtime_release,
                authorized.topology_sha256 if runtime_topology is None else runtime_topology)
     if deployment is None:
-        if (deployment_manifest is not None or deployment_launch is not None
-                or runtime != (authorized.release_sha, authorized.topology_sha256)):
+        chartered = policy["schema"] == financial_gate.DYNASTY_POLICY
+        if (runtime != (authorized.release_sha, authorized.topology_sha256)
+                or (not chartered and (deployment_manifest is not None or deployment_launch is not None))):
             raise LedgerError("a runtime successor requires a witnessed certified operational deployment")
+        if chartered:
+            verify_founding_runtime(authorized, approval, identity, deployment_manifest, deployment_launch)
     else:
         if opening is None or deployment_manifest is None:
             raise LedgerError("operational deployment requires the opening witness and exact release manifest")

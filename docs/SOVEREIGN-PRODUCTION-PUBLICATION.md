@@ -1,6 +1,6 @@
 # SOVEREIGN Ω v1.0.0 production publication
 
-The manual production publisher releases software under `sovereign-v1.0.0`. It requires the canonical `main` qualification matrix for the selected commit, the exact public release package, and a distinct native software publication approval. Constitutional adoption, financial activation, and continuing operator authorization use their own signing and verification paths.
+The manual production publisher releases software under `sovereign-v1.0.0`. It requires the canonical `main` qualification matrix for the selected commit, the exact public release package, and a distinct native software publication approval. Continuity adoption, constitutional adoption, financial activation and continuing operator authorization have separate signing and verification paths.
 
 ## Assemble and approve the public delivery
 
@@ -25,7 +25,9 @@ python -m qualification.production_release capture-qualification ./public-delive
   --approved-source "$APPROVED_SOURCE" --tree "$APPROVED_TREE"
 ```
 
-Reviewers authenticate the underlying evidence before issuing their commitments. Each protected release signer uses the authenticated verifier, an independently retained policy pin, the accepted source and tree, and a separately confirmed window. Generate the request from those inputs in the protected environment and compare it byte for byte with the operator's request before reviewing and signing its decoded native transcript. Keep the unsigned request and detached fragments outside public delivery. Each fragment uses the signer name as `authority` and its native dual-family bundle as `signatures`.
+Reviewers authenticate the underlying evidence before issuing their commitments. The chartered founding manifest includes the approved validator wheel and the separate opening and continuing runtime readbacks for the enrolled seats. [Prepare the runtime evidence](SOVEREIGN-MAINNET-IMPLEMENTATION.md#separate-founding-decisions-and-protected-startup)
+
+Each protected release signer uses the authenticated verifier, an independently retained policy pin, the accepted source and tree, and a separately confirmed window. Generate the request from those inputs in the protected environment and compare it byte for byte with the operator's request before reviewing and signing its decoded native transcript. Keep the unsigned request and detached fragments outside public delivery. Each fragment uses the signer name as `authority` and its native dual-family bundle as `signatures`.
 
 Require explicit review commitments for the permanent Founder Authority, the Founder's personal custody and its separation from institutional and constitutional credentials, enforceable institutional capital controls, and the established succession requirements. The protected publication signatures bind these commitments to the exact software. Obtain the reviews through the enrolled authorities and retain the underlying evidence privately. The previous frozen source and its assets remain reviewed evidence.
 
