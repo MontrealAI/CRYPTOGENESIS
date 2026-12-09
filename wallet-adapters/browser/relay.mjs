@@ -1,32 +1,35 @@
-import { en, fr } from "./copy.mjs";
+import { en, fr, phrase } from "./copy.mjs";
 import { verifyBundledNetwork, verifyProfile, verifyCheckpoint } from "./checkpoint.mjs";
 import { formatAmount } from "./wallet.mjs";
+import { transactionPattern, verifySettlement } from "./settlement.mjs";
 import { accountPattern, canonical, check, encode, fields, integer, matches, parseWire, shaHex,
   wireLimit } from "./wire.mjs";
 
 const words = {
   en: { ...en, title: "Public relay", gatewayTitle: "Select an HTTPS gateway", gateway: "Gateway address",
-    intro: "Enroll a TEST wallet, download public proofs or submit a signed TEST payment.",
+    intro: "Enroll a {asset} wallet, download public proofs or submit a signed {asset} payment.",
     accounts: "Account IDs separated by spaces", fetchProof: "Verify and download proofs",
-    enrollmentTitle: "Enroll a TEST wallet", enrollmentGrant: "Signed funding grant",
+    enrollmentTitle: "Enroll a {asset} wallet", enrollmentGrant: "Signed funding grant",
     enrollmentProof: "Signed proof from your local wallet", getEnrollment: "Download enrollment offer",
     finishEnrollment: "Submit registration", enrollmentSaved: "Open the offer in your local wallet to authorize registration.",
     enrollmentReported: "The gateway reported registration. Verify a certified account proof before spending.",
-    payment: "Submit a signed TEST payment", signedFile: "Signed transaction file", submit: "Send to gateway",
-    verifiedProfile: "The TEST network profile matches your commitment.", proofSaved: "Witnessed proofs verified and downloaded.",
+    payment: "Submit a signed {asset} payment", signedFile: "Signed transaction file", submit: "Send to gateway",
+    verifiedProfile: "The {asset} network profile matches your commitment.", proofSaved: "Witnessed proofs verified and downloaded.",
     error_gateway: "Use an HTTPS gateway origin without credentials, a path or a query.",
+    error_settlement_pending: "No recent witnessed proof is available. Try again after the payment is certified.",
     error_relay: "The selected gateway did not accept the request.", reported: "The gateway reported acceptance. Check a certified receipt for settlement.",
   },
   fr: { ...fr, title: "Relais public", gatewayTitle: "Choisir une passerelle HTTPS", gateway: "Adresse de la passerelle",
-    intro: "Inscrivez un portefeuille TEST, téléchargez des preuves publiques ou soumettez un paiement TEST signé.",
+    intro: "Inscrivez un portefeuille {asset}, téléchargez des preuves publiques ou soumettez un paiement {asset} signé.",
     accounts: "Identifiants des comptes séparés par des espaces", fetchProof: "Vérifier et télécharger les preuves",
-    enrollmentTitle: "Inscrire un portefeuille TEST", enrollmentGrant: "Autorisation de financement signée",
+    enrollmentTitle: "Inscrire un portefeuille {asset}", enrollmentGrant: "Autorisation de financement signée",
     enrollmentProof: "Preuve signée par votre portefeuille local", getEnrollment: "Télécharger l’offre d’inscription",
     finishEnrollment: "Soumettre l’inscription", enrollmentSaved: "Ouvrez l’offre dans votre portefeuille local pour autoriser l’inscription.",
     enrollmentReported: "La passerelle signale une inscription. Vérifiez une preuve de compte certifiée avant de dépenser.",
-    payment: "Soumettre un paiement TEST signé", signedFile: "Fichier de transaction signé", submit: "Envoyer à la passerelle",
-    verifiedProfile: "Le profil du réseau TEST correspond à votre empreinte.", proofSaved: "Les preuves attestées ont été vérifiées et téléchargées.",
+    payment: "Soumettre un paiement {asset} signé", signedFile: "Fichier de transaction signé", submit: "Envoyer à la passerelle",
+    verifiedProfile: "Le profil du réseau {asset} correspond à votre empreinte.", proofSaved: "Les preuves attestées ont été vérifiées et téléchargées.",
     error_gateway: "Utilisez une origine HTTPS sans identifiants, chemin ni paramètres.",
+    error_settlement_pending: "Aucune preuve récente n’est disponible. Réessayez après la certification du paiement.",
     error_relay: "La passerelle choisie a refusé la requête.", reported: "La passerelle signale une acceptation. Vérifiez un reçu certifié pour confirmer le règlement.",
   },
 };
@@ -39,7 +42,7 @@ let network, previous, reviewed, enrollment, operation = 0, profileOperation = 0
 
 function showStatus(key, error = false) {
   statusKey = key;
-  get("status").textContent = copy[key] ?? "";
+  get("status").textContent = phrase(copy, key, network);
   get("status").classList.toggle("error", error);
 }
 
@@ -72,13 +75,13 @@ function gateway() {
   return url.origin;
 }
 
-async function request(url, body) {
+async function request(url, body, unavailable = "relay") {
   const response = await fetch(url, {
     credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store",
     signal: AbortSignal.timeout(15000),
     ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body } : {}),
   });
-  check(response.ok && response.body, "relay");
+  check(response.ok && response.body, unavailable);
   const reader = response.body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let length = 0;
@@ -119,19 +122,22 @@ function showEnrollmentReceipt(result) {
     ["queued", "certified"].includes(result.receipt.state), "relay");
   get("receipt-id").hidden = false;
   get("receipt-id").textContent = result.receipt.id;
+  setSettlementTarget(result.receipt);
   showStatus("enrollmentReported");
 }
 
 function render() {
   document.documentElement.lang = locale;
   document.title = copy.title;
-  document.querySelectorAll("[data-t]").forEach((element) => { element.textContent = copy[element.dataset.t]; });
-  get("status").textContent = copy[statusKey] ?? "";
+  document.querySelectorAll("[data-t]").forEach((element) => {
+    element.textContent = phrase(copy, element.dataset.t, network);
+  });
+  get("status").textContent = phrase(copy, statusKey, network);
   if (!reviewed) return;
   const payload = reviewed.item.body.payload;
   const unit = (amount) => {
     const text = formatAmount(amount, network.decimals);
-    return (locale === "fr" ? text.replace(".", ",") : text) + " TEST";
+    return (locale === "fr" ? text.replace(".", ",") : text) + " " + network.symbol;
   };
   get("review-host").textContent = reviewed.host;
   get("review-recipient").textContent = payload.to;
@@ -144,6 +150,10 @@ function clearReview() {
   reviewed = undefined;
   get("review").hidden = true;
   get("receipt-id").hidden = true;
+}
+
+function setSettlementTarget(receipt) {
+  get("settlement-id").value = receipt.id;
 }
 
 if (window.top === window.self) {
@@ -179,6 +189,7 @@ if (window.top === window.self) {
     profileOperation++;
     network = previous = undefined;
     get("actions").hidden = true;
+    get("settlement").reset();
     clearReview();
     clearEnrollment();
   });
@@ -189,6 +200,7 @@ if (window.top === window.self) {
     if (selected !== profileOperation) return;
     network = verifyProfile(value, pin);
     get("actions").hidden = false;
+    render();
     showStatus("verifiedProfile");
   });
   bind("proof", async (selected) => {
@@ -266,9 +278,21 @@ if (window.top === window.self) {
     check(result.id === id && ["queued", "certified"].includes(result.state), "relay");
     get("receipt-id").hidden = false;
     get("receipt-id").textContent = id;
+    setSettlementTarget(result);
     get("review").hidden = true;
     reviewed = undefined;
     showStatus("reported");
+  });
+  get("settlement").addEventListener("input", () => { operation++; });
+  bind("settlement", async (selected) => {
+    const id = get("settlement-id").value.trim();
+    check(matches(id, transactionPattern), "proof");
+    const proof = await request(gateway() + "/v1/browser-settlement/" + id, undefined, "settlement_pending");
+    if (selected !== operation) return;
+    const confirmed = verifySettlement(network, proof, id, now(), previous);
+    previous = confirmed.statement;
+    download("sovereign-settlement-" + id.slice(0, 12) + ".json", proof);
+    showStatus("settlementVerified");
   });
   get("language").value = locale;
   render();

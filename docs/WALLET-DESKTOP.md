@@ -14,6 +14,8 @@ Download the **separately authenticated Desktop Wallet** for your operating syst
 
 The app opens the wallet in your default browser through an authenticated local session. Its packaged Python, OpenSSL and libsodium provide the wallet runtime. Keep your normal system security settings.
 
+For a separately verified sovereign macOS ZIP, choose the archive for your chip, extract it and launch the app from Finder. Confirm the exact bytes with the authenticated SOVEREIGN manifest first. If macOS blocks the verified app solely because its developer cannot be verified, use the per-app **Open Anyway** action in **System Settings → Privacy & Security** if your device policy permits it. This route still requires clean first-launch qualification on both Mac architectures for the exact archive offered. [Apple’s first-launch procedure](https://support.apple.com/en-ca/102445)
+
 ### Verify the first installer
 
 Obtain the release policy and its trusted commitment independently of the download source. Download the installer and its signed platform approval from any authorized copy. From a verifier you already trust, check the package before opening it:
@@ -45,6 +47,8 @@ Téléchargez le **Portefeuille pour ordinateur authentifié séparément** pour
 | Ubuntu 24.04 pour ordinateur, x86-64 | Ouvrez le paquet Debian authentifié avec votre gestionnaire de logiciels graphique. Ouvrez **SOVEREIGN Wallet** depuis le menu des applications. |
 
 Le portefeuille s’ouvre dans votre navigateur par défaut au moyen d’une session locale authentifiée. Python, OpenSSL et libsodium sont intégrés au programme. Conservez les réglages de sécurité habituels de votre système.
+
+Pour une archive ZIP souveraine macOS authentifiée séparément, choisissez le fichier qui correspond à votre puce, décompressez-le et ouvrez l’application avec le Finder. Vérifiez d’abord l’archive exacte à l’aide du manifeste SOVEREIGN authentifié. Si macOS bloque l’application vérifiée uniquement parce que son développeur ne peut pas être vérifié, utilisez **Ouvrir quand même** dans **Réglages Système → Confidentialité et sécurité**, si la politique de l’appareil le permet. Le premier lancement de l’archive distribuée doit être qualifié sur les deux architectures Mac. [Procédure de premier lancement d’Apple](https://support.apple.com/fr-ca/102445)
 
 ### Vérifier le premier installateur
 

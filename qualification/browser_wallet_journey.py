@@ -95,13 +95,19 @@ def _exercise(root, fixture, args, resources):
             cwd=browser_src, check=True)
         local_html, relay_html = output / local_html.name, output / relay_html.name
     bundle_file = root / "browser-bundle.json"
+    proof_seals = root / "browser-seals"
+    proof_seals.mkdir(mode=0o700)
 
     def bundle():
         chain = fixture.ledger
         timestamp = int(time())
         path = root / f"archive-{chain.height}.jsonl"
-        archive.write_archive(path, chain.genesis,
-                              [seal["native_block"] for seal in fixture.peers.seals[:chain.height]])
+        seals = fixture.peers.seals[:chain.height]
+        for height, seal in enumerate(seals, 1):
+            destination = proof_seals / f"{height:08d}.json"
+            if not destination.exists():
+                wallet.write_json(destination, seal)
+        archive.write_archive(path, chain.genesis, [seal["native_block"] for seal in seals])
         statement = history.create_statement(path, policy, pin, expected_tip=chain.tip,
                                              issued_at=timestamp, valid_until=timestamp + 900, backend=fixture.crypto)
         signed = history.assemble([history._sign(name, keys, statement, policy, fixture.crypto)
@@ -128,7 +134,8 @@ def _exercise(root, fixture, args, resources):
         root / "enrollment", sponsor_policy, enrollment_pin, fixture.pool, sponsor_fragments,
     )
     browser_server = resources.enter_context(enrollment_gateway.EnrollmentGateway(
-        0, SimpleNamespace(current=lambda: fixture.ledger), broker, submission.PublicSync(bundle=bundle_file),
+        0, SimpleNamespace(current=lambda: fixture.ledger), broker,
+        submission.PublicSync(bundle=bundle_file, seals=proof_seals),
     ))
     server = Thread(target=browser_server.serve_forever, daemon=True)
     server.start()
@@ -302,6 +309,19 @@ def _exercise(root, fixture, args, resources):
         expect(transport.locator("#receipt-id")).to_have_text(identity)
         certified = fixture.wait_receipt(identity)
         assert fixture.ledger.state["accounts"][account]["balance"] == 60
+        bundle()
+        expect(transport.locator("#settlement-id")).to_have_value(identity)
+        proof = _download(transport, "#settlement button")
+        expect(transport.locator("#status")).to_have_text("Witnessed transaction inclusion verified.")
+        assert proof["blocks"][-1]["height"] == certified["included_height"]
+        tampered = deepcopy(proof)
+        tampered["blocks"][-1]["transactions"][0]["body"]["payload"]["amount"] = 32
+        _input(recovered, "#settlement-file", tampered)
+        recovered.locator("#settlement button").click()
+        expect(recovered.locator("#wallet-status")).to_have_class(re.compile(r"\berror\b"))
+        _input(recovered, "#settlement-file", proof)
+        recovered.locator("#settlement button").click()
+        expect(recovered.locator("#wallet-status")).to_have_text("Inclusion de la transaction attestée et vérifiée.")
         assert all(scheme in {"file", "blob", "data"} for scheme in seen)
         browser.close()
 
@@ -314,6 +334,7 @@ def _exercise(root, fixture, args, resources):
             "registration": registration, "certified_payment": certified, "balance": 60,
             "enrollment_policy": enrollment_pin, "recovered_before_enrollment": True,
             "public_enrollment_retry": True, "invalid_enrollment_grant_refused": True,
+            "independent_browser_settlement": True, "altered_settlement_refused": True,
             "enrollment_transport": "loopback HTTP with browser HTTPS route",
             "local_signer_http_requests": 0, "languages": ["en-CA", "fr-CA"], "engine": args.engine,
             "bundled_network_profile": args.bind_profile,

@@ -10,12 +10,14 @@ import re
 import socket
 import sqlite3
 from threading import BoundedSemaphore, Lock, Timer
+from time import time
 from urllib.parse import parse_qs, urlsplit
 
+from . import browser_access as access
 from .certified_time import preview_at_head
 from .codec import canonical, loads
 from .history_renewal import retained_checkpoint
-from .ledger import LedgerError, PQ_ONLY_LAUNCH_PROFILE, SUSTAINED_ROUND_PROFILE, _identifier, block_id
+from .ledger import LedgerError, _identifier, _integer, block_id
 from .network import Coordinator
 from .sdk import WitnessedClient, balance_proof
 from .wallet import read_json
@@ -32,6 +34,9 @@ COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 TXID = re.compile(r"[0-9a-f]{64}")
 RECEIPT = re.compile(r"/v1/transactions/([0-9a-f]{64})")
 ACCOUNT = re.compile(r"/v1/accounts/([A-Za-z0-9][A-Za-z0-9_.:-]{0,63})")
+BROWSER_SETTLEMENT = re.compile(r"/v1/browser-settlement/([0-9a-f]{64})(?:\?height=([1-9][0-9]{0,18}))?")
+SETTLEMENT_SCHEMA = "cryptogenesis.wallet.browser-settlement.v1"
+MAX_SETTLEMENT_BLOCKS = 12
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cursor (
     key INTEGER PRIMARY KEY CHECK (key = 0),
@@ -398,30 +403,65 @@ class PublicSync:
         return None
 
 
-def browser_checkpoint(ledger, bundle, accounts):
-    """Package public proof objects for a browser that verifies its own witness policy."""
-    if (ledger.genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
-            or ledger.genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
-            or ledger.genesis.get("native_asset", {}).get("symbol", "TEST") != "TEST"
-            or "financial_authority" in ledger.genesis or not 1 <= len(accounts) <= 12
-            or len(set(accounts)) != len(accounts)):
+def _browser_head(ledger, bundle, admitted, at_unix):
+    if admitted is None and not access.test_network(ledger):
         raise ValueError("unsupported browser TEST checkpoint")
-    statement = bundle["statement"]
+    statement = bundle["statement"] if admitted is None else admitted.checkpoint(ledger, bundle, at_unix)
     if (statement["chain_id"], statement["height"], statement["block_id"], statement["state_root"]) != (
             ledger.chain_id, ledger.height, ledger.tip, ledger.state_commitment()):
         raise ValueError("a witness bundle for the current certified head is required")
+    return statement
+
+
+def browser_checkpoint(ledger, bundle, accounts, *, admitted=None, at_unix=None):
+    """Package public account proofs anchored to the current certified head."""
+    if not 1 <= len(accounts) <= 12 or len(set(accounts)) != len(accounts):
+        raise ValueError("invalid browser checkpoint account selection")
+    _browser_head(ledger, bundle, admitted, int(time()) if at_unix is None else at_unix)
     return {"schema": "cryptogenesis.wallet.browser-checkpoint.v1", "checkpoint": bundle,
             "accounts": [balance_proof(ledger, account) for account in accounts]}
+
+
+def browser_settlement(ledger, bundle, body_at, identifier, height=None, *, admitted=None, at_unix=None):
+    """Authenticate an inclusion path from a transaction to the latest witness."""
+    statement = _browser_head(ledger, bundle, admitted, int(time()) if at_unix is None else at_unix)
+    floor = max(1, statement["height"] - MAX_SETTLEMENT_BLOCKS + 1)
+    if height is not None:
+        floor = _integer(height, floor, statement["height"], "browser settlement proof height")
+    if type(identifier) is not str or not TXID.fullmatch(identifier):
+        raise ValueError("invalid browser settlement identifier")
+    block = statement["block_id"]
+    bodies = []
+    for index in range(statement["height"], floor - 1, -1):
+        body = body_at(index)
+        if (body is None or body["chain_id"] != ledger.chain_id or body["height"] != index
+                or block_id(body) != block
+                or (index == statement["height"] and body["state_root"] != statement["state_root"])):
+            raise ValueError("certified settlement history is unavailable")
+        if index == 1 and admitted is not None and block != admitted.first_block:
+            raise ValueError("settlement history conflicts with the commissioned first block")
+        bodies.append(body)
+        if (height is None or index == height) and any(
+                transaction_id(item) == identifier for item in body["transactions"]):
+            return {"schema": SETTLEMENT_SCHEMA, "checkpoint": bundle, "id": identifier, "blocks": bodies}
+        block = body["parent_hash"]
+    raise ValueError("the requested transaction is not included in the selected history")
 
 
 class AdmissionServer(ThreadingHTTPServer):
     request_queue_size = 32
     daemon_threads = True
 
-    def __init__(self, port, view, pool, sync=None, *, browser_access=False):
+    def __init__(self, port, view, pool, sync=None, *, browser_access=False, admitted=None):
+        if admitted is not None:
+            if not browser_access or sync is None:
+                raise ValueError("SOV browser access requires a witnessed proof source")
+            if admitted.chain_id != pool.chain_id:
+                raise ValueError("browser access and transaction pool differ")
         self.view, self.pool = view, pool
         self.sync = sync
         self.browser_access = browser_access
+        self.admitted = admitted
         self.slots = BoundedSemaphore(MAX_ACTIVE)
         super().__init__(("127.0.0.1", port), AdmissionHandler)
 
@@ -464,7 +504,7 @@ class AdmissionHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         if self.server.browser_access and (
                 self.path == "/v1/transactions" or self.path.startswith("/v1/browser-checkpoint?")
-                or RECEIPT.fullmatch(self.path)):
+                or BROWSER_SETTLEMENT.fullmatch(self.path) or RECEIPT.fullmatch(self.path)):
             self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Connection", "close")
         self.end_headers()
@@ -501,6 +541,10 @@ class AdmissionHandler(BaseHTTPRequestHandler):
             return self._json(400, {"error": "invalid JSON envelope"})
         try:
             ledger = self.server.view.current()
+            if self.server.admitted is not None:
+                _browser_head(ledger, self.server.sync.get("/v1/sync/bundle"), self.server.admitted, int(time()))
+            elif self.server.browser_access and not access.test_network(ledger):
+                raise ValueError("SOV browser access requires authenticated public opening")
         except (ValueError, OSError, TypeError, KeyError):
             return self._json(503, {"error": "witnessed history unavailable"})
         try:
@@ -527,9 +571,19 @@ class AdmissionHandler(BaseHTTPRequestHandler):
                 bundle = self.server.sync.get("/v1/sync/bundle")
                 if bundle is None:
                     return self._json(503, {"error": "witness bundle unavailable"})
-                packet = browser_checkpoint(self.server.view.current(), bundle, accounts)
+                packet = browser_checkpoint(self.server.view.current(), bundle, accounts, admitted=self.server.admitted)
                 self._json(200, packet)
                 return
+            settlement = BROWSER_SETTLEMENT.fullmatch(self.path)
+            if self.server.browser_access and settlement and self.server.sync:
+                bundle = self.server.sync.get("/v1/sync/bundle")
+                if bundle is None:
+                    return self._json(503, {"error": "witness bundle unavailable"})
+                packet = browser_settlement(
+                    self.server.view.current(), bundle, lambda height: self.server.sync.get(f"/v1/sync/body/{height}"),
+                    settlement[1], int(settlement[2]) if settlement[2] else None, admitted=self.server.admitted,
+                )
+                return self._json(200, packet)
             if self.path.startswith("/v1/sync/") and self.server.sync:
                 record = self.server.sync.get(self.path)
                 if record is not None:
@@ -566,7 +620,9 @@ def main(argv=None):
     serve.add_argument("--sync-bundle", type=Path)
     serve.add_argument("--sync-seals", type=Path)
     serve.add_argument("--browser-access", action="store_true",
-                       help="serve public TEST account proofs and allow cross-origin public transaction relay")
+                       help="serve bounded browser proofs and allow cross-origin public transaction relay")
+    serve.add_argument("--browser-profile", type=Path, help="the authenticated SOV public-opening profile")
+    serve.add_argument("--browser-profile-pin", help="the independently retained SOV browser profile pin")
     queue = sub.add_parser("enqueue", help="admit a detached signed envelope without a web server")
     queue.add_argument("--archive", type=Path, required=True)
     queue.add_argument("--envelope", type=Path, required=True)
@@ -602,10 +658,15 @@ def main(argv=None):
             if view.current().chain_id != pool.chain_id:
                 raise AdmissionError("witnessed archive belongs to another chain")
             if args.command == "serve":
-                if bool(args.sync_snapshot) != bool(args.sync_bundle):
+                if args.sync_snapshot and not args.sync_bundle:
                     parser.error("public state snapshots require a corresponding signed bundle")
+                if bool(args.browser_profile) != bool(args.browser_profile_pin):
+                    parser.error("supply the browser profile and its independent pin together")
+                admitted = (access.Access(read_json(args.browser_profile), args.browser_profile_pin)
+                            if args.browser_profile else None)
                 source = PublicSync(args.sync_snapshot, args.sync_bundle, args.sync_seals or args.native_seals)
-                with AdmissionServer(args.port, view, pool, source, browser_access=args.browser_access) as server:
+                with AdmissionServer(args.port, view, pool, source,
+                                     browser_access=args.browser_access, admitted=admitted) as server:
                     server.serve_forever()
                 return
             result = pool.submit(read_json(args.envelope), view.current())

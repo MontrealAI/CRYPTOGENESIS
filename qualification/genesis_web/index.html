@@ -53,6 +53,18 @@
         </div>
         <button type="button" id="refresh" class="primary" data-copy="refresh" hidden>Verify founding progress</button>
         <ol id="steps" class="steps"></ol>
+        <details id="browser-access" hidden>
+          <summary data-copy="browserAccess">Browser access</summary>
+          <p id="browser-access-status" role="status"></p>
+          <button type="button" id="download-browser-request" data-copy="browserRequest" hidden>Download public-opening request</button>
+          <form id="browser-receipt-form" hidden>
+            <label for="browser-receipt" data-copy="browserSignature">Signed public-opening receipt</label>
+            <input type="file" id="browser-receipt" accept=".json,application/json" required>
+            <button type="submit" class="primary" data-copy="verify">Verify signed receipt</button>
+          </form>
+          <button type="button" id="download-browser-profile" data-copy="browserProfile" hidden>Download the SOV browser profile</button>
+          <dl id="browser-access-pin"></dl>
+        </details>
       </section>
       <section class="panel record" aria-labelledby="record-title">
         <h2 id="record-title" data-copy="record">Founding record</h2>

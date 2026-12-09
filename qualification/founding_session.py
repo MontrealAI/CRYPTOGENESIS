@@ -9,7 +9,7 @@ import re
 from subprocess import SubprocessError
 from time import time
 
-from cryptogenesis import codec, financial_gate, genesis_ceremony, history, pre_genesis_continuity, wallet
+from cryptogenesis import browser_access, codec, financial_gate, genesis_ceremony, history, pre_genesis_continuity, wallet
 from cryptogenesis.ledger import _identifier, _integer, _object, block_id
 from cryptogenesis.monetary_activity import financial_admission_inputs
 from cryptogenesis.research_storage import read_bounded
@@ -388,6 +388,24 @@ class FoundingSession:
             raise ValueError("the dispatch intent differs from the verified founding decisions")
         return intent
 
+    def _browser_opening(self, outbox, review, inputs, now):
+        try:
+            request = browser_access.prepare(
+                self.chain, inputs["policy"], inputs["receipt"], inputs["witness_policy"],
+                inputs["witness_pin"], review, at_unix=now,
+            )
+            retain(outbox / "browser-opening-request.json", request)
+            signed = self.journal / "browser_public_opening.json"
+            if not signed.exists() and not signed.is_symlink():
+                return {"request": codec.canonical(request).decode("ascii") + "\n"}
+            profile, pin = browser_access.assemble(self.chain, request, read(signed), at_unix=now)
+            retain(outbox / "sov-browser-profile.json", profile)
+            retain(outbox / "sov-browser-profile-pin.json", pin)
+            return {"profile": codec.canonical(profile).decode("ascii") + "\n", "pin": pin}
+        except (ValueError, OSError, KeyError, TypeError):
+            # A browser handoff is optional and cannot hold the native ceremony.
+            return {"held": True}
+
     def _state(self, now, *, refresh=False):
         done, fragments = self._consents()
         receipt = self.observation / "commissioning-receipt.json"
@@ -453,6 +471,7 @@ class FoundingSession:
                             have_receipt = True
 
         observed = None
+        browser = None
         if have_receipt and ((self.observation / "current-checkpoint.json").is_file() or self.opening_consents is None):
             anchor = self.journal / "observation-anchor.json"
             previous = read(anchor) if anchor.exists() or anchor.is_symlink() else None
@@ -469,7 +488,7 @@ class FoundingSession:
                 raise ValueError("the immutable release postdates the authenticated opening witness")
             wallet.write_json(anchor, observed["checkpoint_anchor"], replace=True)
             if self.opening_consents is not None:
-                retain(outbox / "public-opening-review.json", {
+                public_review = {
                     "schema": "sovereign.public-opening-review.v1",
                     "source": self.pins["source"], "tree": self.pins["tree"], "chain_id": observed["chain_id"],
                     "founding_review": review.review_id, "founding_approval": observed["approval_id"],
@@ -477,7 +496,10 @@ class FoundingSession:
                     "opening_witness": observed["opening_witness_pin"], "observed_at": observed["commissioned_at"],
                     "opening_supply_atoms": self.readback["opening_supply_atoms"],
                     "opening_state": self.readback["genesis_state"], "founding_documents": review.commitments,
-                })
+                }
+                retain(outbox / "public-opening-review.json", public_review)
+                if self.release_first:
+                    browser = self._browser_opening(outbox, public_review, inputs, now)
 
         step = next((key for key in STEPS if key not in done), None)
         request = self._request(step, recorded, review) if step and step != "sealed_review" else None
@@ -496,12 +518,23 @@ class FoundingSession:
             "constitution": founding_control._retained_text(self.admission, asdict(review), "constitution"),
             "charter": founding_control._retained_text(self.admission, asdict(review), pre_genesis_continuity.CHARTER),
             "decisions": asdict(verified.founding_decisions) if verified else None, "observation": observed,
+            "browser_access": browser,
         }
 
     def state(self):
         return self._state(int(self.clock()))
 
     def submit(self, step, evidence):
+        if step == "browser_public_opening":
+            now = int(self.clock())
+            current = self._state(now)
+            option = current.get("browser_access")
+            if not option or option.get("held"):
+                raise ValueError("the witnessed browser-opening request is not available")
+            request = read(self.root / "handoff" / "browser-opening-request.json")
+            browser_access.assemble(self.chain, request, evidence, at_unix=now)
+            retain(self.journal / "browser_public_opening.json", evidence)
+            return self._state(now)
         if step not in STEPS:
             raise ValueError("unknown founding ceremony step")
         now = int(self.clock())

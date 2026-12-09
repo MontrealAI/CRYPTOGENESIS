@@ -13,8 +13,9 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from cryptogenesis import (
-    archive, codec, financial_gate, founder_continuity, genesis_ceremony, history, history_renewal, ledger, multihost,
-    pre_genesis_continuity, reserve_mandates, sov_constitution, wallet,
+    archive, browser_access, codec, financial_gate, founder_continuity, genesis_ceremony, history, history_renewal,
+    ledger, multihost, pre_genesis_continuity, reserve_mandates, sov_constitution, submission, wallet, wallet_enrollment,
+    wallet_sdk,
 )
 from cryptogenesis.crypto import OpenSSLCrypto
 from qualification import financial_continuity, founding_control, founding_publication, operational_succession, production_release
@@ -666,8 +667,111 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(public_review["founding_approval"], statement["approval_id"])
         if release_first:
             self.assertFalse(handoff.exists())
+            handoff_directory = package / "handoff"
+            profile_file = handoff_directory / "sov-browser-profile.json"
+            self.assertFalse(profile_file.exists())
+            request = codec.loads(commissioned["browser_access"]["request"])
+            self.assertEqual(request["statement"]["first_block"], public_review["first_block"])
+            self.assertEqual(request["statement"]["manifest_sha256"], published["manifest_sha256"])
+            message = browser_access.opening_message(request["statement"])
+            self.assertEqual(b64decode(request["transcript_base64"]), message)
+            application = founding_web.GenesisApplication(start())
+            application.state({})
+
+            def opening_receipt(signer):
+                receipt = {"statement": request["statement"], "signatures": wallet.sign_message(crypto, signer, message)}
+                return {"step": "browser_public_opening", "evidence": codec.canonical(receipt).decode("ascii")}
+
+            with self.assertRaises(ValueError):
+                application.receipt(opening_receipt(keys["founder"]))
+            self.assertFalse(profile_file.exists())
+            receipt = opening_receipt(self.founder_keys)
+            admitted = application.receipt(receipt)["browser_access"]
+            self.assertEqual(application.receipt(receipt)["browser_access"]["pin"], admitted["pin"])
+            self.assertEqual(start().state()["browser_access"], admitted)
+            profile = wallet.read_json(profile_file)
+            self.assertEqual(codec.loads(admitted["profile"]), profile)
+            with self.assertRaisesRegex(ValueError, "enrolled pin"):
+                browser_access.Access(profile, "0" * 96 + ":" + "0" * 96, at_unix=now)
+            admitted_network = browser_access.Access(profile, admitted["pin"], at_unix=now)
+            self._check_browser_enrollment_and_settlement(root, admitted_network, native, witness_keys, profile,
+                                                          keys["founder"], now)
         else:
             self.assertEqual(handoff.read_bytes(), original)
+
+    def _check_browser_enrollment_and_settlement(self, root, admitted, native, witnesses, profile, personal, now):
+        crypto = native.ledger.crypto
+        keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for name in ("sponsor", "owner", "issuer")}
+        policies = {name: ledger.make_policy(value.values()) for name, value in keys.items()}
+        chain = native.ledger
+        fund = chain.transaction("sponsor_account", "founder",
+                                 {"account": "sponsor", "amount": 100, "fee": 1, "policy": policies["sponsor"]})
+        native.include(ledger.envelope(fund, wallet.sign_message(crypto, personal, ledger.tx_message(fund)),
+                                      wallet.sign_message(crypto, keys["sponsor"], ledger.proof_message(fund))))
+        chain = native.ledger
+        pool = submission.TransactionPool(root / "browser-pool", chain.chain_id)
+        scope = {"schema": wallet_enrollment.SOV_POLICY, "chain_id": chain.chain_id, "browser_profile": admitted.pin,
+                 "sponsor": "sponsor", "issuer": policies["issuer"], "amount": 15, "fee_limit": 1, "budget": 16,
+                 "valid_until": 20}
+        card = wallet_sdk.receive_card(chain.chain_id, "owner", policies["owner"])
+
+        def sign_sponsor(current, request, approval):
+            return [wallet_sdk._fragment(current, request, approval, key, "authorize")
+                    for key in keys["sponsor"].values()]
+
+        pin = wallet_enrollment.policy_pin(scope)
+        broker = wallet_enrollment.SponsoredEnrollment(root / "browser-sponsor", scope, pin, pool,
+                                                       sign_sponsor, admitted=admitted)
+        statement = {"schema": wallet_enrollment.GRANT, "policy": pin, "card": card["fingerprint"], "valid_until": 20}
+        grant = {"statement": statement, "signatures": wallet.sign_message(
+            crypto, keys["issuer"], wallet_enrollment.grant_message(statement),
+        )}
+        planned = broker.prepare(chain, card, grant)
+        request, review = planned["request"], planned["review"]
+        proofs = [wallet_sdk._fragment(chain, request, review["request_id"], key, "proof")
+                  for key in keys["owner"].values()]
+        queued = broker.enroll(chain, card, grant, request, proofs)
+        _, proposal = pool._plans(chain, [seal["native_block"] for seal in native.seals], reserve=False, count=1)[0]
+        native.include(proposal["transactions"][0])
+        chain = native.ledger
+        pool._plans(chain, [seal["native_block"] for seal in native.seals], reserve=False, count=1)
+        certified = broker.resume(chain, card, grant)
+        self.assertEqual((certified["id"], certified["state"]), (queued["id"], "certified"))
+        self.assertEqual(chain.state["accounts"]["owner"]["balance"], 15)
+        payment = chain.transaction("transfer", "owner", {"to": "sponsor", "amount": 5, "fee": 1})
+        signed = ledger.envelope(payment, wallet.sign_message(crypto, keys["owner"], ledger.tx_message(payment)))
+        native.include(signed)
+        self.assertEqual(native.ledger.state["accounts"]["owner"]["balance"], 9)
+        self.assertEqual(sum(account["balance"] for account in native.ledger.state["accounts"].values()), 10**18)
+        # An additional certifiable block makes the inclusion path prove a real parent link.
+        next_payment = native.ledger.transaction("transfer", "sponsor", {"to": "owner", "amount": 1, "fee": 1})
+        native.include(ledger.envelope(next_payment, wallet.sign_message(crypto, keys["sponsor"],
+                                                                        ledger.tx_message(next_payment))))
+        chain = native.ledger
+        blocks = [seal["native_block"] for seal in native.seals]
+        replay = root / "disposable-browser-replay.jsonl"
+        archive.write_archive(replay, chain.genesis, blocks)
+        witness = profile["network"]["witness_policy"]
+        witness_pin = profile["network"]["witness_pin"]
+        checkpoint = history.create_statement(
+            replay, witness, witness_pin, expected_tip=chain.tip, issued_at=now, valid_until=now + 20, backend=crypto,
+        )
+        bundle = history.assemble([history._sign(name, key, checkpoint, witness, crypto)
+                                   for name, key in list(witnesses.items())[:witness["witness_threshold"]]])
+        accounts = submission.browser_checkpoint(chain, bundle, ["owner"], admitted=admitted, at_unix=now)
+        self.assertEqual(accounts["checkpoint"]["statement"]["state_root"], chain.state_commitment())
+        with self.assertRaisesRegex(ValueError, "unsupported browser TEST checkpoint"):
+            submission.browser_checkpoint(chain, bundle, ["owner"], at_unix=now)
+        with self.assertRaisesRegex(ValueError, "expired"):
+            submission.browser_checkpoint(chain, bundle, ["owner"], admitted=admitted, at_unix=now + 20)
+        body_at = lambda index: blocks[index - 1]["body"]
+        identity = submission.transaction_id(signed)
+        packet = submission.browser_settlement(chain, bundle, body_at, identity, chain.height - 1,
+                                               admitted=admitted, at_unix=now)
+        self.assertEqual([item["height"] for item in packet["blocks"]], [chain.height, chain.height - 1])
+        with self.assertRaisesRegex(ValueError, "not included"):
+            submission.browser_settlement(chain, bundle, body_at, "0" * 64, chain.height - 1,
+                                           admitted=admitted, at_unix=now)
 
     def _check_legacy_release_dispatch(self, root, work, source, tree, publication_pin, fetch, handoff, original):
         ops = genesis_release_ops
