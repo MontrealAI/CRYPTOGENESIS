@@ -15,6 +15,7 @@ from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
 from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
 from qualification.stellar_domain_reader import (
     AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES,
+    BROWSER_ACCESS_SOURCE,
     BROWSER_SUBMISSION_SOURCE,
     COMPENSATION_SOURCE,
     DYNASTY_REPLAY_EXTRA_FILES,
@@ -154,7 +155,8 @@ class PublicDomainEvidence(TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
-            successor = (DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES + (BROWSER_SUBMISSION_SOURCE,)
+            successor = (DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES
+                         + (BROWSER_SUBMISSION_SOURCE, BROWSER_ACCESS_SOURCE)
                          + DYNASTY_REPLAY_EXTRA_FILES)
             for name in (closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                          + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES
@@ -232,6 +234,12 @@ class PublicDomainEvidence(TestCase):
                 with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
                     verify_source_files(PRODUCER, historical, root)
                 member.write_bytes(original)
+            admission = root / BROWSER_ACCESS_SOURCE
+            source = admission.read_bytes()
+            admission.unlink()
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            admission.write_bytes(source)
             verify_source_files(PRODUCER, historical, root)
             with (root / "cryptogenesis/ledger.py").open("ab") as writer:
                 writer.write(b"\n# changed installed source\n")
