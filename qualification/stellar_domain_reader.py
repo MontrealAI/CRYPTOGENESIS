@@ -243,7 +243,10 @@ BROWSER_WALLET_REPLAY_CLOSURES = {
         "88465ea3d9b4949856c12e58fdce850a1f5d73b0bd8047648c9aecd5e3cf9a22",
         "ea6557f32762b7af2bee7b7475483902e27391324ad01ec3291f0e7ced9cb87c",  # Post-expiry adjudication
     },
-    DYNASTY_SEPARATE_PAYOUT_PROFILE: {"e2382b825b7bede3e65f688b8a514827df864e6ba851110ff892a20535d95966"},
+    DYNASTY_SEPARATE_PAYOUT_PROFILE: {
+        "e2382b825b7bede3e65f688b8a514827df864e6ba851110ff892a20535d95966",
+        "1ef46e987e982d9b67d7948fbddf4da912a08f453e30afa2a491f32d13f8e22e",  # Release before Genesis activation
+    },
     FOUNDER_WITNESS_WALLET_PROFILE: {
         "1d4375f22aa7121930c474e58218579b6f9cdabe26c6482e331a54001fe01f48",  # Independent checkpoint witnesses
         "1e5dba3b3d2842c0a2cf83a1a46d24ac7ccab080498aedf8fef9c1ee64129557",  # Individual authorization windows

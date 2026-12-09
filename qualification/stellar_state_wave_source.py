@@ -98,7 +98,10 @@ EXTENDED_READER_PROFILES = {
                                 "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
     ),
     "7acff857ed6230f2c0f71df7aad2d21311371967be0d33103b3958696b878004": (
-        {"37f7137970aaa31fe07bf3bacd2a60311edbe6dd506e75149e047d09f7d930ee"},  # Chartered payout accounts
+        {
+            "37f7137970aaa31fe07bf3bacd2a60311edbe6dd506e75149e047d09f7d930ee",  # Chartered payout accounts
+            "325b49b7d246c60d599e969d1a522d32aaddfb258945e97e86d0905ef597ad0a",  # Release before Genesis activation
+        },
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
                                 "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
     ),
