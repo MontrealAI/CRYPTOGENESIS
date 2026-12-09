@@ -67,6 +67,7 @@ REPLAY_FILE_PROFILES = {
     "2ff906c820595d8a89f191bb13851ca44aeea5a724323f49763179b498213395",  # Continuity with certified operational handoff
     "e42cc8c8df0abb7ebefc134bae28d993ccafa1b7d2f5dd3bfe584624c0273118",  # Wallet qualification fixture lifetime
     "ce75097c5a0b57fe0ef3c5177d627b236362eef3f4f6d9c946f47b0ce3d05496",  # Operational handoff with wallet qualification repair
+    "6b5a038e6e5bdb20264d8cde2deb9068e916fc5bd638a15e049dbc26526faa4a",  # Chartered separation of allocations and payout accounts
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -188,6 +189,7 @@ DYNASTY_HANDOFF_WALLET_PROFILE = "d96903f83796664612f3040c26d2d19c79b6d55fe56a37
 FOUNDER_DEPLOYMENT_WALLET_PROFILE = "a4d5b51c726eecdc84c4585b9b13105d7f62d58a0a014b024aaf3e63b6a4ffad"
 WALLET_JOURNEY_LIFETIME_PROFILE = "50cfc81fae3e5e27a090049c7903752ef7a5c36badd31141d7169a12a077159a"
 DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE = "e52f8bd83529ca8d2cdabdc5815abb2d9bbd14ca1aec48a9d332e32876e395bd"
+DYNASTY_SEPARATE_PAYOUT_PROFILE = "d671ced3e966645105eb1d76c76973740a8036fd2f37e783a06adf6acd91e1c0"
 WIDE_WALLET_REPLAY_PROFILES = {
     FOUNDER_AUTHORITY_WALLET_PROFILE: set(),
     FOUNDER_WITNESS_WALLET_PROFILE: set(),
@@ -197,6 +199,7 @@ WIDE_WALLET_REPLAY_PROFILES = {
     FOUNDER_DEPLOYMENT_WALLET_PROFILE: set(),
     WALLET_JOURNEY_LIFETIME_PROFILE: set(),
     DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE: set(),
+    DYNASTY_SEPARATE_PAYOUT_PROFILE: set(),
     WIDE_WALLET_PROFILE: {
         WIDE_WALLET_CLOSURE,
         "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05",  # Independent mirror route
@@ -240,6 +243,7 @@ BROWSER_WALLET_REPLAY_CLOSURES = {
         "88465ea3d9b4949856c12e58fdce850a1f5d73b0bd8047648c9aecd5e3cf9a22",
         "ea6557f32762b7af2bee7b7475483902e27391324ad01ec3291f0e7ced9cb87c",  # Post-expiry adjudication
     },
+    DYNASTY_SEPARATE_PAYOUT_PROFILE: {"e2382b825b7bede3e65f688b8a514827df864e6ba851110ff892a20535d95966"},
     FOUNDER_WITNESS_WALLET_PROFILE: {
         "1d4375f22aa7121930c474e58218579b6f9cdabe26c6482e331a54001fe01f48",  # Independent checkpoint witnesses
         "1e5dba3b3d2842c0a2cf83a1a46d24ac7ccab080498aedf8fef9c1ee64129557",  # Individual authorization windows
@@ -430,7 +434,7 @@ def verify_source_files(source, recorded, installed_root):
                                     WALLET_JOURNEY_LIFETIME_PROFILE):
                 extras += FOUNDER_RESERVE_REPLAY_EXTRA_FILES
             elif wallet_profile in (DYNASTY_WALLET_PROFILE, DYNASTY_HANDOFF_WALLET_PROFILE,
-                                    DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE):
+                                    DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE, DYNASTY_SEPARATE_PAYOUT_PROFILE):
                 extras += DYNASTY_REPLAY_EXTRA_FILES
             for name in extras:
                 check((installed_root / name).is_file(),

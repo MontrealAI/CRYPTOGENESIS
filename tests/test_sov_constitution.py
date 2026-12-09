@@ -210,6 +210,21 @@ class ConstitutionalFoundingTests(unittest.TestCase):
         wallet.write_json(path, instrument)
         return chain, charter_path, path, instrument
 
+    def test_chartered_validator_payee_changes_preserve_opening_allocation_separation(self):
+        chain, _, _, _ = self.chartered_founder_genesis()
+        seat = self.validators[0]
+        current = chain.state["validator_payees"][seat]
+        self.assertIn("possession_policy", chain.governance_requirements(chain.transaction(
+            "set_validator_payee", "governance", {"validator": seat, "payee": current},
+        )))
+        for account in self.allocations.values():
+            with self.subTest(allocation=account):
+                update = chain.transaction("set_validator_payee", "governance", {
+                    "validator": seat, "payee": account,
+                })
+                with self.assertRaisesRegex(ValueError, "constitutional allocation accounts cannot receive"):
+                    chain.governance_requirements(update)
+
     def test_first_start_requires_authenticated_active_continuity_and_a_separate_signature(self):
         chain, charter_path, path, instrument = self.chartered_founder_genesis()
         scope = {"release_sha": self.release, "topology_sha256": self.topology,

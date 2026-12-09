@@ -112,8 +112,8 @@ def verify(manifest_path, manifest, identity, launch):
             continue
         path = getattr(module, "__file__", None)
         if path is None:
-            locations = tuple(Path(item).resolve() for item in getattr(module, "__path__", ()))
-            if locations == (root.joinpath(*name.split(".")),):
+            locations = {Path(item).resolve() for item in getattr(module, "__path__", ())}
+            if locations == {root.joinpath(*name.split("."))}:
                 continue
         elif Path(path).resolve().is_relative_to(root / top):
             continue

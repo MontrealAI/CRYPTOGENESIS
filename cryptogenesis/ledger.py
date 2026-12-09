@@ -1052,6 +1052,12 @@ class Ledger:
                 raise LedgerError("allocated custody cannot receive validator compensation")
         if name == self._genesis.get("omega_treasury", {}).get("account"):
             raise LedgerError("treasury cannot be designated as a validator payee")
+        founder = self._genesis.get("founder_authority")
+        if founder is not None:
+            from .founder_continuity import SCHEMA as CHARTERED_FOUNDER
+
+            if founder["schema"] == CHARTERED_FOUNDER and name in founder["allocation_accounts"].values():
+                raise LedgerError("constitutional allocation accounts cannot receive validator compensation")
         if (name not in state["accounts"] or name == self._genesis["native_fees"]["collector"]
                 or any(other != seat and value == name for other, value in state["validator_payees"].items())
                 or not self._account_ready(state["accounts"][name], set(state["retired_families"]))):
