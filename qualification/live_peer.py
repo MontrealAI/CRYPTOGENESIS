@@ -324,6 +324,7 @@ def run(args):
                 if sov:
                     financial_continuity.verify_founding_runtime(
                         activation, approval, identity, deployment_manifest, args, opening=True,
+                        founding_package=founding_package,
                     )
             else:
                 from .native_history import seal_reader

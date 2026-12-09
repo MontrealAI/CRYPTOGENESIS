@@ -1,28 +1,25 @@
 """Assemble a chartered native SOV founding on the enrolled ceremony workstation."""
 
 from base64 import b64encode
-from contextlib import contextmanager
+from datetime import datetime
 from hashlib import sha256
 import os
 from pathlib import Path
 import re
-from shutil import copyfileobj
 from subprocess import SubprocessError
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 from time import time
-from urllib.parse import urlsplit
 from uuid import uuid4
-from zipfile import ZipFile
 
 from cryptogenesis import (
     codec, financial_gate, founder_continuity, genesis_ceremony, history, ledger, pre_genesis_continuity,
     reserve_mandates, sov_constitution, wallet,
 )
 from cryptogenesis.research_storage import read_bounded
-from cryptogenesis.wallet_storage import private_directory, sync_directory
-from cryptogenesis.wallet_update import _mirror
+from cryptogenesis.wallet_storage import private_directory
 
 from . import founding_genesis_readback, founding_monetary_rehearsal, founding_session, production_release
+from .production_preparation import SoftwarePreparation, assemble_directory
 
 
 BOOTSTRAP = "sovereign.genesis-bootstrap.v1"
@@ -43,18 +40,6 @@ def proposal():
         "genesis_supply_whole_units": sov_constitution.OPENING_ATOMS // 10**sov_constitution.DECIMALS,
         "post_genesis_issuance_atoms": 0, "allocation_basis_points": dict(sov_constitution.ALLOCATION_BPS),
     }
-
-
-@contextmanager
-def assemble_directory(destination):
-    """Publish a complete generation at once. An interrupted generation can be retried."""
-    with TemporaryDirectory(dir=destination.parent) as temporary:
-        assembled = Path(temporary) / "assembled"
-        assembled.mkdir(mode=0o700)
-        yield assembled
-        sync_directory(assembled)
-        os.rename(assembled, destination)
-        sync_directory(destination.parent)
 
 
 def _retain_bytes(path, raw):
@@ -208,7 +193,8 @@ class FoundingBootstrap:
     """One durable ceremony workspace. The browser has no custody or release credentials."""
 
     def __init__(self, workspace, source, tree, staging, *, clock=time, fetch_stage=founding_session.fetch_stage,
-                 published_verifier=production_release.verify_published):
+                 published_verifier=production_release.verify_published, publication_pin=None,
+                 fetch_release=production_release.fetch_published):
         if any(type(value) is not str or not re.fullmatch(r"[a-f0-9]{40}", value) for value in (source, tree)):
             raise ValueError("the operator must configure the exact engine source and Git tree")
         self.root = private_directory(workspace, "the Genesis ceremony workspace must be private", create=False)
@@ -222,7 +208,13 @@ class FoundingBootstrap:
         self.published_verifier = published_verifier
         self.session = None
         self.stage = None
-        self.software_request = None
+        self.software = SoftwarePreparation(self.root, self.identity, clock)
+        if publication_pin is not None:
+            history._commitment(publication_pin, "independently trusted production publication policy")
+        self.publication_pin = publication_pin
+        self.fetch_release = fetch_release
+        self.released = None
+        self.next_release_readback = 0
 
     def begin(self):
         if not self.marker.exists():
@@ -230,7 +222,13 @@ class FoundingBootstrap:
         return self.state()
 
     def _status(self, milestone, ceremony=None, receipt=None):
-        return {"milestone": milestone, **self.identity, "ceremony": ceremony, "draft": receipt}
+        state = {"milestone": milestone, **self.identity, "ceremony": ceremony, "draft": receipt}
+        if milestone == "enrolling":
+            request = read_bounded(self.root / "enrollment-request.json", codec.MAX_BYTES)
+            state["enrollment_request"] = request.decode("ascii")
+        if self.released is not None:
+            state["publication"] = self.released[2]
+        return state
 
     def _draft(self, ceremony):
         enrollment = {"schema": ENROLLMENT_REQUEST, "response_schema": ENROLLMENT, "ceremony": ceremony["id"],
@@ -249,82 +247,40 @@ class FoundingBootstrap:
         return founding_session.read(self.draft / "genesis-readback.json")
 
     def _prepare_software(self):
-        """Generate the exact publication request and a quorum-signed public staging archive."""
-        config = self.inbox / "release-inputs.json"
-        if not config.exists():
-            return
-        settings = ledger._object(founding_session.read(config), {"products", "policy_pin", "origin", "issued_at", "valid_until"},
-                                  "enrolled publication preparation inputs")
-        origin = _mirror(settings["origin"])
-        if urlsplit(origin).path != "/":
-            raise ValueError("staging requires the enrolled public HTTPS origin")
-        issued = ledger._integer(settings["issued_at"], label="publication issuance")
-        expiry = ledger._integer(settings["valid_until"], issued + 1, label="publication expiry")
-        if not issued <= self.clock() < expiry:
-            raise founding_session.AuthorizationClosed("software publication preparation is outside its authorized window")
-        directory = private_directory(self.inbox / "software", "software intake must be private", create=False)
-        manifest_path = directory / "release-manifest.json"
-        source, tree = self.identity["source"], self.identity["tree"]
-        if not manifest_path.exists():
-            manifest = production_release.manifest(directory, settings["products"], source, tree)
-            founding_session.retain(manifest_path, manifest)
-        manifest = founding_session.read(manifest_path)
-        if {name: item["product"] for name, item in manifest["files"].items()} != settings["products"]:
-            raise ValueError("the publication inventory differs from the retained reviewed product classification")
-        controls = {name: read_bounded(directory / name, codec.MAX_BYTES) for name in production_release.UNSIGNED_CONTROL}
-        if self.software_request is None or self.software_request[:2] != (settings, controls):
-            request = production_release.prepare(directory, source, tree, settings["policy_pin"], issued, expiry)
-            production_release._check_controls_unchanged(directory, controls)
-            self.software_request = settings, controls, request
-        _, controls, request = self.software_request
-        request_id = sha256(codec.canonical(request)).hexdigest()
-        outbox = private_directory(self.root / "software-handoff", "the release coordination handoff must be private")
-        request_path = outbox / (request_id + "-request.json")
-        founding_session.retain(request_path, request)
-        signatures_path = self.inbox / "publication-signatures.json"
-        delivery = outbox / request_id
-        if signatures_path.exists() and not delivery.exists():
-            bundle = ledger._object(founding_session.read(signatures_path), {"request", "fragments"}, "release quorum response")
-            if bundle["request"] != request_id:
-                return
-            if type(bundle["fragments"]) is not list or not 1 <= len(bundle["fragments"]) <= 7:
-                raise ValueError("provide the enrolled publication quorum fragments")
-            with TemporaryDirectory(dir=outbox) as temporary:
-                fragments = []
-                for index, signature in enumerate(bundle["fragments"]):
-                    path = Path(temporary) / f"{index}.json"
-                    wallet.write_json(path, signature)
-                    fragments.append(path)
-                approval = production_release.assemble(directory, source, tree, settings["policy_pin"], request_path, fragments)
-            production_release._check_controls_unchanged(directory, controls)
-            manifest = codec.loads(controls["release-manifest.json"])
+        self.software.prepare()
 
-            with assemble_directory(delivery) as output:
-                archive = output / (production_release.TAG + "-" + request_id + ".zip")
-                with archive.open("xb") as stream:
-                    with ZipFile(stream, "w") as package:
-                        for name, asset in sorted(manifest["files"].items()):
-                            with (production_release.open_verified_asset(manifest, directory / name, product=asset["product"])
-                                  as source_file, package.open(name, "w", force_zip64=True) as archived):
-                                copyfileobj(source_file, archived)
-                        for name, raw in sorted(controls.items()):
-                            package.writestr(name, raw)
-                        package.writestr(production_release.APPROVAL_FILE, codec.canonical(approval) + b"\n")
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                # The existing protected workflow verifies every byte against the canonical source and quorum.
-                production_release._require_current((issued, expiry))
-                wallet.write_json(output / "stage-request.json", {
-                    "repository": production_release.delivery.REPO, "workflow": "production-stage.yml",
-                    "ref": "release/" + production_release.TAG,
-                    "inputs": {"approved_source": source, "archive_url": origin + archive.name,
-                               "archive_sha256": production_release.delivery.checksum(archive)},
-                    "valid_until": expiry,
-                })
-
-    def _staged(self, receipt, pins):
+    def _check_pins(self, receipt, pins):
         if (any(pins[key] != value for key, value in self.identity.items()) or pins["genesis_review"] != receipt["review"]):
             raise ValueError("independently enrolled pins differ from the generated engine or Genesis")
+
+    def _released_software(self, pin):
+        if self.publication_pin is not None and pin != self.publication_pin:
+            raise ValueError("the Genesis enrollment differs from the independently configured publication policy")
+        if self.released is not None:
+            if self.released[0] != pin:
+                raise ValueError("the Genesis enrollment differs from the verified software publication")
+            return self.released[1:]
+        now = self.clock()
+        if now < self.next_release_readback:
+            return None
+        directory = Path(mkdtemp(dir=self.staging)) / "software"
+        try:
+            publication = self.fetch_release(self.identity["source"], self.identity["tree"], pin, directory)
+        except (OSError, SubprocessError):
+            publication = None
+        finally:
+            if not directory.exists():
+                directory.parent.rmdir()
+        if publication is None:
+            self.next_release_readback = now + 60
+            return None
+        if datetime.fromisoformat(publication["published_at"].replace("Z", "+00:00")).timestamp() > self.clock():
+            raise ValueError("the immutable release publication time is in the future on this workstation")
+        self.released = pin, directory, publication
+        return self.released[1:]
+
+    def _staged(self, receipt, pins):
+        self._check_pins(receipt, pins)
         stage = self.staging / sha256(codec.canonical(pins)).hexdigest()
         if self.stage is None or self.stage[0] != pins:
             if not stage.exists():
@@ -340,13 +296,20 @@ class FoundingBootstrap:
             )
         return self.stage[1:]
 
-    def _financial_attempt(self, pins, staged):
-        directory, _, _ = staged
+    def _financial_attempt(self, pins, directory, *, release_first=False):
         request = self.inbox / "financial-review-inputs.json"
         if not request.exists():
             return None
         inputs = founding_session.read(request)
-        digest = sha256(codec.canonical({"stage": pins, "inputs": inputs})).hexdigest()
+        review_inputs = {"stage": pins, "inputs": inputs}
+        runtimes = {}
+        if release_first:
+            filenames = financial_gate.FOUNDING_RUNTIME_FILES.values()
+            if not all((self.inbox / name).is_file() for name in filenames):
+                return None
+            runtimes = {name: read_bounded(self.inbox / name, codec.MAX_BYTES) for name in filenames}
+            review_inputs["runtimes"] = {name: financial_gate.document_commitment(raw) for name, raw in runtimes.items()}
+        digest = sha256(codec.canonical(review_inputs)).hexdigest()
         attempts = private_directory(self.draft / "review-attempts", "the review archive must be private")
         attempt = attempts / digest
         if not attempt.exists():
@@ -361,6 +324,8 @@ class FoundingBootstrap:
                 for name in ("release_manifest", "acceptance_record"):
                     filename = financial_gate.FOUNDING_FILES[name]
                     _retain_bytes(package / filename, read_bounded(directory / filename, codec.MAX_BYTES))
+                for filename, raw in runtimes.items():
+                    _retain_bytes(package / filename, raw)
                 packet = _prepare_financial_request(inputs, package, founding_session.read(self.draft / "candidate.json"),
                                                     founding_session.read(self.draft / "genesis-review.json"))
                 wallet.write_json(output / "financial-review-request.json", packet)
@@ -377,23 +342,44 @@ class FoundingBootstrap:
                 raise ValueError("invalid retained financial review generation")
             attempt = private_directory(self.draft / "review-attempts" / record["attempt"],
                                         "the retained financial review generation must be private", create=False)
-            stage = {name: pins[name] for name in founding_session.STAGE_PINS}
-            directory, run, _ = self._staged(receipt, stage)
+            if "staged_artifact_id" in pins:
+                stage = {name: pins[name] for name in founding_session.STAGE_PINS}
+                directory, run, _ = self._staged(receipt, stage)
+                publication = None
+            else:
+                self._check_pins(receipt, pins)
+                released = self._released_software(pins["publication_policy"])
+                if released is None:
+                    return "awaiting_release"
+                directory, publication = released
+                run = None
             return self._open(attempt, pins, directory, run, founding_session.read(attempt / "opening-consents.json"),
-                              founding_session.read(attempt / "founding-review.json"))
+                              founding_session.read(attempt / "founding-review.json"), publication=publication)
 
         stage_pin_path = self.inbox / "stage-pins.json"
-        if not stage_pin_path.exists():
-            self._prepare_software()
-            return "awaiting_stage"
-        pins = founding_session.stage_enrollment(founding_session.read(stage_pin_path))
-        staged = self._staged(receipt, pins)
-        directory, run, window = staged
+        if stage_pin_path.exists() and self.publication_pin is None:
+            pins = founding_session.stage_enrollment(founding_session.read(stage_pin_path))
+            directory, run, window = self._staged(receipt, pins)
+            publication = None
+        else:
+            enrollment = self.inbox / "genesis-pins.json"
+            if not enrollment.is_file():
+                if self.publication_pin is not None:
+                    return "awaiting_review" if self.released is not None else "awaiting_release"
+                self._prepare_software()
+                return "awaiting_stage"
+            pins = founding_session.genesis_enrollment(founding_session.read(enrollment))
+            self._check_pins(receipt, pins)
+            released = self._released_software(pins["publication_policy"])
+            if released is None:
+                return "awaiting_release"
+            directory, publication = released
+            run = window = None
         now = self.clock()
         bound = (self.draft / "decisions" / "binding.json").is_file()
-        if not bound and not window[0] <= now < window[1]:
+        if not bound and window is not None and not window[0] <= now < window[1]:
             return "authorization_closed"
-        attempt = self._financial_attempt(pins, staged)
+        attempt = self._financial_attempt(pins, directory, release_first=publication is not None)
         if attempt is None:
             return "awaiting_review"
         packet = founding_session.read(attempt / "financial-review-request.json")
@@ -419,13 +405,15 @@ class FoundingBootstrap:
                     founding_session.retain(attempt / name, sidecar)
                 else:
                     wallet.write_json(attempt / name, sidecar, replace=True)
-        return self._open(attempt, pins, directory, run, founding_session.read(consents), recorded)
+        return self._open(attempt, pins, directory, run, founding_session.read(consents), recorded,
+                          publication=publication)
 
-    def _open(self, attempt, pins, stage, run, consent_records, recorded):
+    def _open(self, attempt, pins, stage, run, consent_records, recorded, *, publication=None):
         active = founding_session.FoundingSession(
             self.draft, pins, stage, run, admission=attempt, observation=self.inbox / "observation",
             opening_consents=consent_records,
             founding_review=recorded, clock=self.clock, published_verifier=self.published_verifier,
+            publication=publication,
         )
         snapshot = active.state()
         founding_session.retain(attempt / "opening-consents.json", consent_records)
@@ -453,6 +441,8 @@ class FoundingBootstrap:
         return snapshot
 
     def state(self):
+        if self.publication_pin is not None and self.released is None:
+            self._released_software(self.publication_pin)
         if not self.marker.exists() and not self.marker.is_symlink():
             return self._status("uninitialized")
         marker = founding_session.read(self.marker)

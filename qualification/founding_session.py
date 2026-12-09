@@ -22,8 +22,8 @@ from .deployment_runtime import approvals as runtime_approvals
 CONSENTS = ("founder_consent", "personal_consent")
 DECISIONS = ("continuity_adoption", "constitution_adoption", "founder_activation")
 STEPS = (*CONSENTS, "sealed_review", *DECISIONS)
-STAGE_PINS = {"source", "tree", "genesis_review", "publication_policy",
-              "staged_artifact_id", "staged_artifact_sha256", "opening_witness", "current_witness"}
+GENESIS_PINS = {"source", "tree", "genesis_review", "publication_policy", "opening_witness", "current_witness"}
+STAGE_PINS = GENESIS_PINS | {"staged_artifact_id", "staged_artifact_sha256"}
 
 
 class AuthorizationClosed(ValueError):
@@ -43,13 +43,19 @@ def retain(path, value):
             raise ValueError("a different receipt has already been retained for this step") from None
 
 
-def stage_enrollment(pins):
-    _object(pins, STAGE_PINS, "independently enrolled publication and Genesis pins")
+def genesis_enrollment(pins):
+    _object(pins, GENESIS_PINS, "independently enrolled publication and Genesis pins")
     for name in ("source", "tree"):
         if type(pins[name]) is not str or not re.fullmatch(r"[0-9a-f]{40}", pins[name]):
             raise ValueError("the launch pins must name an exact source and tree")
     for name in ("genesis_review", "publication_policy", "opening_witness", "current_witness"):
         history._commitment(pins[name], name)
+    return pins
+
+
+def stage_enrollment(pins):
+    _object(pins, STAGE_PINS, "independently enrolled publication and Genesis pins")
+    genesis_enrollment({name: pins[name] for name in GENESIS_PINS})
     production_release.delivery.positive_id(pins["staged_artifact_id"])
     if type(pins["staged_artifact_sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", pins["staged_artifact_sha256"]):
         raise ValueError("the launch pins must name the authenticated staging archive digest")
@@ -57,14 +63,21 @@ def stage_enrollment(pins):
 
 
 def validate_enrollment(pins):
-    _object(pins, STAGE_PINS | {"founding_review"}, "independently enrolled launch pins")
-    stage_enrollment({key: pins[key] for key in STAGE_PINS})
+    _object(pins, label="independently enrolled launch pins")
+    if pins.keys() == GENESIS_PINS | {"founding_review"}:
+        genesis_enrollment({key: pins[key] for key in GENESIS_PINS})
+    else:
+        _object(pins, STAGE_PINS | {"founding_review"}, "independently enrolled launch pins")
+        stage_enrollment({key: pins[key] for key in STAGE_PINS})
     history._commitment(pins["founding_review"], "founding_review")
     return pins
 
 
 def enrollment(path):
-    return validate_enrollment(read(path))
+    pins = validate_enrollment(read(path))
+    if "staged_artifact_id" not in pins:
+        raise ValueError("open a release-first ceremony with the enrolled source, tree and publication pin")
+    return pins
 
 
 def fetch_stage(pins, destination):
@@ -82,7 +95,7 @@ class FoundingSession:
     """An operator-owned, keyless ceremony journal. Every decision is checked on replay."""
 
     def __init__(self, workspace, pins, stage, stage_run, *, admission=None, observation=None, opening_consents=None,
-                 founding_review=None, clock=time,
+                 founding_review=None, clock=time, publication=None,
                  published_verifier=production_release.verify_published):
         self.root = private_directory(workspace, "the Genesis workspace must be owned by its operator", create=False)
         self.pins = pins
@@ -90,6 +103,9 @@ class FoundingSession:
         self.stage_run = stage_run
         self.clock = clock
         self.check_publication = published_verifier
+        self.release_first = publication is not None
+        if (stage_run is None) != self.release_first:
+            raise ValueError("supply either an authenticated stage run or the verified immutable software")
 
         self.admission = private_directory(admission or self.root / "admission", "financial admission must be private",
                                            create=False)
@@ -116,12 +132,17 @@ class FoundingSession:
                       "personal_consent": ("owner", authority["allocation_accounts"]["founder"])}
         self.manifest_path = stage / "release-manifest.json"
         self.manifest_hash = sha256(read_bounded(self.manifest_path, codec.MAX_BYTES)).hexdigest()
-        self.window = production_release.verify(stage, pins["source"], pins["tree"], pins["publication_policy"])
-        manifest = read(self.manifest_path)
-        seats = self.chain.state["validators"].keys()
-        self.opening_runtimes = runtime_approvals(self.manifest_path, manifest, opening=True)
-        if self.opening_runtimes.keys() != seats or runtime_approvals(self.manifest_path, manifest).keys() != seats:
-            raise ValueError("the signed stage must include opening and restart readbacks for the enrolled validators")
+        self.window = production_release.verify(stage, pins["source"], pins["tree"], pins["publication_policy"],
+                                                software_only=self.release_first)
+        self.manifest = read(self.manifest_path)
+        if self.release_first:
+            expected_publication = {"source": pins["source"], "tree": pins["tree"], "tag": production_release.TAG,
+                                    "manifest_sha256": self.manifest_hash}
+            if any(publication.get(name) != value for name, value in expected_publication.items()):
+                raise ValueError("the immutable release differs from the enrolled founding software")
+            production_release._check_publication_time(publication, self.window)
+        else:
+            self.opening_runtimes = self._runtime_approvals()
         witness_keys = set()
         for mode in ("opening", "current"):
             enrolled = read(self.observation / (mode + "-witness-policy.json"))
@@ -146,7 +167,15 @@ class FoundingSession:
         bound = self.journal / "binding.json"
         if (bound.exists() or bound.is_symlink()) and read(bound) != self.binding:
             raise ValueError("the retained ceremony is bound to a different authorized package")
-        self.published = None
+        self.published = publication
+
+    def _runtime_approvals(self, commitments=None):
+        scope = {"founding_package": self.admission / "founding-package", "commitments": commitments}
+        opening = runtime_approvals(self.manifest_path, self.manifest, opening=True, **scope)
+        continuing = runtime_approvals(self.manifest_path, self.manifest, **scope)
+        if opening.keys() != self.chain.state["validators"].keys() or continuing.keys() != opening.keys():
+            raise ValueError("the approved opening and restart readbacks must cover the enrolled validators")
+        return opening
 
     def _preflight(self, at_unix):
         policy, scope = financial_admission_inputs(self.chain, self.admission, self.external_keys, at_unix)
@@ -164,6 +193,13 @@ class FoundingSession:
         if (sha256(manifest).hexdigest() != self.manifest_hash
                 or review.commitments["release_manifest"] != financial_gate.document_commitment(manifest)):
             raise ValueError("the founding approval differs from the exact authorized publication inventory")
+        if self.release_first:
+            accepted = read_bounded(self.stage / "acceptance-record.json", codec.MAX_BYTES)
+            if review.commitments["acceptance_record"] != financial_gate.document_commitment(accepted):
+                raise ValueError("the founding approval differs from the exact software acceptance record")
+            if not financial_gate.FOUNDING_RUNTIME_FILES.keys() <= review.commitments.keys():
+                raise ValueError("the signed founding review must bind both per-seat runtime measurements")
+            self.opening_runtimes = self._runtime_approvals(review.commitments)
         return policy, scope, recorded, review
 
     def _consents(self):
@@ -315,6 +351,9 @@ class FoundingSession:
             "activation_policy": self.admission / "activation-policy.json",
             "activation_approval": self.admission / "activation-approval.json",
         }
+        for key, filename in financial_gate.FOUNDING_RUNTIME_FILES.items():
+            if key in review.commitments:
+                inputs[key] = self.admission / "founding-package" / filename
         for capability in ("compute", "commerce"):
             if capability + "_admission" in self.chain.genesis:
                 inputs[capability + "_admission"] = self.admission / (capability + "-admission.json")
@@ -332,6 +371,8 @@ class FoundingSession:
 
     def publication_intent(self, now):
         """Rebuild the dispatch intent without any publication or initialization effects."""
+        if self.release_first:
+            raise ValueError("the software was published under its separate authorization")
         if self.opening_consents is None or not self.window[0] <= now < self.window[1]:
             raise AuthorizationClosed("the independently approved software publication window is closed")
         done, fragments = self._consents()
@@ -395,7 +436,8 @@ class FoundingSession:
                     raise ValueError("the commissioned approval differs from the retained ceremony decisions")
             if self.opening_consents is not None:
                 outbox = private_directory(self.root / "handoff", "the authenticated Genesis handoff must be private")
-                retain(outbox / "publication-request.json", self._publication_request(review))
+                if not self.release_first:
+                    retain(outbox / "publication-request.json", self._publication_request(review))
                 if self.published is not None:
                     retain(outbox / "commissioning-request.json", {
                         "chain_id": self.chain.chain_id, "approval": verified.approval_id,

@@ -205,16 +205,18 @@ def verify_deployment_manifest(path, release, manifest_commitment, *, digest_man
     return entry
 
 
-def verify_founding_runtime(authorized, approval, identity, manifest_path, launch, *, opening=False):
+def verify_founding_runtime(authorized, approval, identity, manifest_path, launch, *, opening=False,
+                            founding_package=None):
     """Check the exact founding distribution before attaching the validator signer."""
     from .deployment_runtime import verify as verify_runtime
 
     if manifest_path is None or launch is None:
         raise LedgerError("chartered SOV startup requires the exact founding distribution and verified operator runtime")
-    commitment = approval["statement"]["founding_package"]["release_manifest"]
-    manifest = verify_deployment_manifest(manifest_path, authorized.release_sha, commitment,
+    commitments = approval["statement"]["founding_package"]
+    manifest = verify_deployment_manifest(manifest_path, authorized.release_sha, commitments["release_manifest"],
                                           digest_manifest=financial_gate.document_commitment)
-    verify_runtime(manifest_path, manifest, identity, launch, opening=opening)
+    verify_runtime(manifest_path, manifest, identity, launch, opening=opening,
+                   founding_package=founding_package, commitments=commitments)
 
 
 def verify(initial, identity, read_seal, receipt, policy, approval, *, runtime_release=None,
@@ -233,7 +235,8 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, runtime_r
                 or (not chartered and (deployment_manifest is not None or deployment_launch is not None))):
             raise LedgerError("a runtime successor requires a witnessed certified operational deployment")
         if chartered:
-            verify_founding_runtime(authorized, approval, identity, deployment_manifest, deployment_launch)
+            verify_founding_runtime(authorized, approval, identity, deployment_manifest, deployment_launch,
+                                    founding_package=scope.get("founding_package"))
     else:
         if opening is None or deployment_manifest is None:
             raise LedgerError("operational deployment requires the opening witness and exact release manifest")

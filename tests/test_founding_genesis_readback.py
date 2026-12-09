@@ -340,7 +340,7 @@ class FoundingGenesisReadbackTests(TestCase):
                 self.assertEqual(b64decode(verified["request"]["transcript_base64"], validate=True),
                                  pre_genesis_continuity.adoption_message(packet["statement"]))
 
-    def signed_ceremony_stage(self, stage, source, tree, *, issued=105, expires=140):
+    def signed_ceremony_stage(self, stage, source, tree, *, issued=105, expires=140, software_only=False):
         stage.mkdir(mode=0o700)
         crypto = OpenSSLCrypto()
         identity = {"source": source, "tree": tree, "tag": production_release.TAG,
@@ -350,8 +350,9 @@ class FoundingGenesisReadbackTests(TestCase):
         files = {"validator.whl": ("validator", b"disposable wheel fixture")}
         for product in production_release.REQUIRED_PRODUCTS - {"validator"}:
             files[product + ".bin"] = (product, product.encode())
-        for name in (deployment_runtime.OPENING_APPROVALS, deployment_runtime.APPROVALS):
-            files[name] = ("validator", codec.canonical({"schema": deployment_runtime.SCHEMA, "roles": roles}))
+        if not software_only:
+            for name in financial_gate.FOUNDING_RUNTIME_FILES.values():
+                files[name] = ("validator", codec.canonical({"schema": deployment_runtime.SCHEMA, "roles": roles}))
         for name, (_, data) in files.items():
             (stage / name).write_bytes(data)
         manifest_path = stage / "release-manifest.json"
@@ -359,8 +360,10 @@ class FoundingGenesisReadbackTests(TestCase):
             name: {"product": product, "bytes": len(data), "sha256": sha256(data).hexdigest()}
             for name, (product, data) in files.items()
         }})
-        wallet.write_json(stage / "acceptance-record.json", {**identity, "schema": production_release.ACCEPTANCE,
-            "evidence": {name: codec.digest("fixture-acceptance", name) for name in production_release.REVIEW_EVIDENCE}})
+        schema, evidence = ((production_release.SOFTWARE_ACCEPTANCE, production_release.SOFTWARE_REVIEW_EVIDENCE)
+                            if software_only else (production_release.ACCEPTANCE, production_release.REVIEW_EVIDENCE))
+        wallet.write_json(stage / "acceptance-record.json", {**identity, "schema": schema,
+                          "evidence": {name: codec.digest("fixture-acceptance", name) for name in evidence}})
         wallet.write_json(stage / "qualified-main-runs.json", qualification_records())
         signers = {f"publish-{i}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for i in range(3)}
         policy = {"schema": production_release.POLICY, "threshold": 3, "signers": {
@@ -379,6 +382,12 @@ class FoundingGenesisReadbackTests(TestCase):
         return production_release.policy_pin(policy), manifest_path.read_bytes()
 
     def test_genesis_on_demand_builds_and_resumes_an_independently_signed_draft(self):
+        self._exercise_genesis_on_demand(release_first=False)
+
+    def test_published_software_can_found_and_commission_after_its_publication_window(self):
+        self._exercise_genesis_on_demand(release_first=True)
+
+    def _exercise_genesis_on_demand(self, *, release_first):
         crypto = OpenSSLCrypto()
         root = Path(self.enterContext(TemporaryDirectory()))
         work = root / "ceremony"
@@ -389,19 +398,35 @@ class FoundingGenesisReadbackTests(TestCase):
         now = 142
         remote = {}
         published = None
+        publication_pin = None
+        if release_first:
+            software = root / "published"
+            publication_pin, manifest = self.signed_ceremony_stage(software, source, tree, software_only=True)
+            published = {"source": source, "tree": tree, "tag": production_release.TAG,
+                         "manifest_sha256": sha256(manifest).hexdigest(), "published_at": "1970-01-01T00:02:00Z"}
+
+        def fetch_release(approved_source, approved_tree, pin, destination):
+            self.assertEqual((approved_source, approved_tree, pin), (source, tree, publication_pin))
+            copytree(software, destination)
+            return published
 
         def fetch(pins, destination):
+            self.assertFalse(release_first, "opening from published software cannot depend on an Actions artifact")
             copytree(remote[pins["staged_artifact_id"]], destination)
             return pins["staged_artifact_id"] + 30
 
         def start():
             return founding_bootstrap.FoundingBootstrap(
                 work, source, tree, staging, clock=lambda: now, fetch_stage=fetch, published_verifier=lambda *args: published,
+                publication_pin=publication_pin if release_first else None, fetch_release=fetch_release,
             )
 
         bootstrap = start()
         app = founding_web.GenesisApplication(bootstrap)
-        self.assertEqual(app.state({})["milestone"], "uninitialized")
+        initial = app.state({})
+        self.assertEqual(initial["milestone"], "uninitialized")
+        if release_first:
+            self.assertEqual(initial["publication"], published)
         self.assertEqual(list(work.iterdir()), [])
         with self.assertRaisesRegex(ValueError, "independent founding evidence"):
             app.receipt({"step": "founder_activation", "evidence": "{}"})
@@ -409,7 +434,9 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(opened["milestone"], "enrolling")
         self.assertEqual(founding_web.GenesisApplication(start()).initiate({}), opened)
         self.assertFalse((work / "genesis-package").exists())
-        self.assertEqual(wallet.read_json(work / "enrollment-request.json")["ceremony"], opened["ceremony"])
+        request = (work / "enrollment-request.json").read_bytes()
+        self.assertEqual(opened["enrollment_request"].encode("ascii"), request)
+        self.assertEqual(codec.loads(request)["ceremony"], opened["ceremony"])
 
         preexisting = root / "disposable"
         preexisting.mkdir(mode=0o700)
@@ -449,7 +476,7 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertFalse((work / "genesis-package").exists())
         wallet.write_json(intake / "enrollment.json", opening, replace=True)
         draft = start().state()
-        self.assertEqual(draft["milestone"], "awaiting_stage")
+        self.assertEqual(draft["milestone"], "awaiting_review" if release_first else "awaiting_stage")
         self.assertEqual(draft["draft"]["opening_supply_atoms"], "1000000000000000000")
         package = work / "genesis-package"
         self.assertFalse((package / "sealed").exists())
@@ -467,18 +494,24 @@ class FoundingGenesisReadbackTests(TestCase):
         observation.mkdir(mode=0o700)
         for name in ("opening", "current"):
             wallet.write_json(observation / (name + "-witness-policy.json"), witness_policy)
-        for stage_id, issued, expires in ((11, 105, 140), (12, 141, 180)):
-            remote[stage_id] = root / f"stage-{stage_id}"
-            publication_pin, _ = self.signed_ceremony_stage(remote[stage_id], source, tree, issued=issued, expires=expires)
+        if release_first:
             pins = {"source": source, "tree": tree, "genesis_review": review_pin, "publication_policy": publication_pin,
-                    "staged_artifact_id": stage_id, "staged_artifact_sha256": "e" * 64,
                     "opening_witness": witness_pin, "current_witness": witness_pin}
-            if stage_id == 11:
-                wallet.write_json(intake / "stage-pins.json", pins | {"genesis_review": history.policy_digest(witness_policy)})
-                with self.assertRaisesRegex(ValueError, "enrolled pins differ"):
-                    bootstrap.state()
-            wallet.write_json(intake / "stage-pins.json", pins, replace=True)
-            self.assertEqual(bootstrap.state()["milestone"], "authorization_closed" if stage_id == 11 else "awaiting_review")
+            wallet.write_json(intake / "genesis-pins.json", pins)
+        else:
+            for stage_id, issued, expires in ((11, 105, 140), (12, 141, 180)):
+                remote[stage_id] = root / f"stage-{stage_id}"
+                publication_pin, _ = self.signed_ceremony_stage(remote[stage_id], source, tree, issued=issued, expires=expires)
+                pins = {"source": source, "tree": tree, "genesis_review": review_pin, "publication_policy": publication_pin,
+                        "staged_artifact_id": stage_id, "staged_artifact_sha256": "e" * 64,
+                        "opening_witness": witness_pin, "current_witness": witness_pin}
+                if stage_id == 11:
+                    wallet.write_json(intake / "stage-pins.json", pins | {"genesis_review": history.policy_digest(witness_policy)})
+                    with self.assertRaisesRegex(ValueError, "enrolled pins differ"):
+                        bootstrap.state()
+                wallet.write_json(intake / "stage-pins.json", pins, replace=True)
+                self.assertEqual(bootstrap.state()["milestone"],
+                                 "authorization_closed" if stage_id == 11 else "awaiting_review")
 
         budget_file = preexisting / "founding-package" / sov_constitution.BUDGET_FILE
         budget = {name: value for name, value in wallet.read_json(budget_file).items() if name not in ("schema", "chain_id")}
@@ -489,9 +522,18 @@ class FoundingGenesisReadbackTests(TestCase):
                          "continuity": {"disposition": "holder-cleared", **continuity}}
         wallet.write_json(intake / "financial-review-inputs.json", review_inputs)
         self.assertEqual(bootstrap.state()["milestone"], "awaiting_review")
+        if release_first:
+            self.assertFalse((package / "review-attempts").exists())
+            roles = {name: {"wheel": "validator.whl", "interpreter_sha256": "c" * 64, "configuration_sha256": "d" * 64}
+                     for name in chain.genesis["validators"]}
+            for filename in financial_gate.FOUNDING_RUNTIME_FILES.values():
+                wallet.write_json(intake / filename, {"schema": deployment_runtime.SCHEMA, "roles": roles})
+            self.assertEqual(bootstrap.state()["milestone"], "awaiting_review")
         attempt, = (package / "review-attempts").iterdir()
         request = wallet.read_json(attempt / "financial-review-request.json")
         statement = request["statement"]
+        if release_first:
+            self.assertLessEqual(financial_gate.FOUNDING_RUNTIME_FILES.keys(), statement["founding_package"].keys())
         self.assertEqual(financial_gate.message(statement), b64decode(request["transcript_base64"]))
         founding_pin = codec.digest("financial-activation", statement)
         wallet.write_json(intake / "founding-review-pin.json", founding_pin)
@@ -514,14 +556,15 @@ class FoundingGenesisReadbackTests(TestCase):
         personal = genesis_ceremony.approve(candidate, chain.chain_id, "owner", "founder", keys["founder"])
         with self.assertRaisesRegex(ValueError, "credential for the requested"):
             active.submit("founder_consent", personal)
-        with self.assertRaisesRegex(ValueError, "all protected"):
+        with self.assertRaisesRegex(ValueError, "separate authorization" if release_first else "all protected"):
             active.session.publication_intent(now)
         device_responses = intake / "protected-decisions"
         device_responses.mkdir(mode=0o700)
         founder_request, = (package / "handoff" / "decisions").glob("founder_consent-*.json")
         wallet.write_json(device_responses / founder_request.name, constitutional)
         self.assertEqual(active.state()["step"], "personal_consent")
-        for filename in ("enrollment", "financial-review-inputs", "opening-consents", "stage-pins", "founding-review",
+        pin_file = "genesis-pins" if release_first else "stage-pins"
+        for filename in ("enrollment", "financial-review-inputs", "opening-consents", pin_file, "founding-review",
                          "founding-review-pin"):
             (intake / (filename + ".json")).unlink()
         active = start()
@@ -534,70 +577,28 @@ class FoundingGenesisReadbackTests(TestCase):
             request = codec.loads(state["request"])
             signatures = wallet.sign_message(crypto, self.founder_keys, b64decode(request["transcript_base64"]))
             state = active.submit(step, {"decision": step, "review_id": founding_pin, "signatures": signatures})
-        self.assertEqual(state["milestone"], "awaiting_publication")
         handoff = package / "handoff" / "publication-request.json"
-        original = handoff.read_bytes()
-        self.assertEqual(active.session.publication_intent(now), codec.loads(original))
-        self.assertFalse((attempt / "activation-approval.json").exists())
-        ops = genesis_release_ops
-        approved_env = {"id": 19, "name": ops.ENVIRONMENT}
-        actors = {"actor": {"id": 13}, "triggering_actor": {"id": 13}}
-        responses = {
-            "environments/" + ops.ENVIRONMENT: approved_env | {"protection_rules": [
-                {"type": "required_reviewers", "prevent_self_review": True,
-                 "reviewers": [{"type": "User", "reviewer": {"id": 18}}]}
-            ]},
-            f"environments/{ops.ENVIRONMENT}/variables/SOVEREIGN_PUBLICATION_POLICY_PIN": {"value": publication_pin},
-            f"environments/{ops.ENVIRONMENT}/variables/SOVEREIGN_PUBLIC_STAGING_ORIGIN": {"value": "https://delivery.example/"},
-            "git/ref/heads/" + ops.REF: {"object": {"type": "commit", "sha": source}},
-            "git/commits/" + source: {"tree": {"sha": tree}},
-            f"compare/{source}...main": {"merge_base_commit": {"sha": source}},
-            "releases/tags/" + production_release.TAG: None,
-            "actions/runs/42": actors | {"id": 42},
-            "actions/runs/42/approvals": [{"state": "approved", "user": {"id": 18}, "environments": [approved_env]}],
-        }
-        submitted = []
-
-        def api(path, *, optional=False):
-            return {"workflow_runs": []} if path.startswith("actions/workflows/") else responses[path]
-
-        def dispatch(workflow, inputs):
-            submitted.append((workflow, inputs))
-            responses["actions/runs/52"] = actors | {
-                "id": 52, "event": "workflow_dispatch", "head_branch": ops.REF, "head_sha": source,
-                "display_title": ops._title(workflow, inputs), "path": ".github/workflows/" + workflow,
-                "repository": {"full_name": production_release.delivery.REPO},
-                "head_repository": {"full_name": production_release.delivery.REPO},
-                "status": "in_progress", "conclusion": None,
-            }
-            return 52
-
-        def receive(artifact_id, digest, approved_source, destination):
-            self.assertEqual((artifact_id, digest, approved_source), (12, "e" * 64, source))
-            return fetch({"staged_artifact_id": artifact_id}, destination)
-
-        public = root / "https"
-        public.mkdir()
-        release_operation = ops.ReleaseOperation(work, source, tree, public, api=api, dispatch=dispatch,
-                                                 receive=receive, clock=lambda: now)
-        wallet.write_json(handoff, codec.loads(original) | {"inputs": {"approved_source": "f" * 40}}, replace=True)
-        with self.assertRaisesRegex(ValueError, "differs from the verified founding decisions"):
-            release_operation.advance()
-        self.assertFalse(submitted)
-        wallet.write_json(handoff, codec.loads(original), replace=True)
-        self.assertEqual(release_operation.advance(), "publication_pending")
-        self.assertEqual(release_operation.advance(), "publication_pending")
-        self.assertEqual(submitted, [(ops.PUBLISH, codec.loads(original)["inputs"] | {"ceremony_valid_until": "180"})])
-        responses["actions/runs/52"].update(status="completed", conclusion="success")
-        responses["actions/runs/52/approvals"] = responses["actions/runs/42/approvals"]
-        responses["releases/tags/" + production_release.TAG] = {"draft": False}
-        self.assertEqual(release_operation.advance(), "awaiting_immutable_release_verification")
-        self.assertEqual(wallet.read_json(work / "release-operation" / "publication-52-approval.json")["reviewers"], [18])
-        now = 180
-        self.assertEqual(start().state()["milestone"], "authorization_closed")
-        self.assertEqual(handoff.read_bytes(), original)
-        self.assertFalse((attempt / "activation-approval.json").exists())
-        published = {"tag": production_release.TAG, "published_at": "1970-01-01T00:02:30Z"}
+        if release_first:
+            self.assertEqual(state["milestone"], "awaiting_commissioning")
+            self.assertFalse(handoff.exists())
+            self.assertEqual(state["publication"], published)
+            runtime = attempt / "founding-package" / deployment_runtime.OPENING_APPROVALS
+            retained = runtime.read_bytes()
+            runtime.write_bytes(b"{}")
+            with self.assertRaisesRegex(ValueError, "founding package differs"):
+                start().state()
+            runtime.write_bytes(retained)
+        else:
+            self.assertEqual(state["milestone"], "awaiting_publication")
+            original = handoff.read_bytes()
+            self.assertEqual(active.session.publication_intent(now), codec.loads(original))
+            self.assertFalse((attempt / "activation-approval.json").exists())
+            self._check_legacy_release_dispatch(root, work, source, tree, publication_pin, fetch, handoff, original)
+            now = 180
+            self.assertEqual(start().state()["milestone"], "authorization_closed")
+            self.assertEqual(handoff.read_bytes(), original)
+            self.assertFalse((attempt / "activation-approval.json").exists())
+            published = {"tag": production_release.TAG, "published_at": "1970-01-01T00:02:30Z"}
         resumed = start().state()
         self.assertEqual(resumed["milestone"], "awaiting_commissioning")
         self.assertTrue((attempt / "activation-approval.json").is_file())
@@ -607,7 +608,8 @@ class FoundingGenesisReadbackTests(TestCase):
         approval_input = validator["inputs"]["activation_approval"]
         self.assertEqual(package / approval_input["path"], attempt / "activation-approval.json")
         self.assertEqual(approval_input["sha256"], sha256((package / approval_input["path"]).read_bytes()).hexdigest())
-        self.assertEqual(handoff.read_bytes(), original)
+        if not release_first:
+            self.assertEqual(handoff.read_bytes(), original)
 
         native = SealingFixture(StandardNativeLedger(candidate["genesis"], crypto), tuple(chain.genesis["validators"]), keys)
         body = native.ledger.transaction("transfer", "founder", {"to": "fees", "amount": 1, "fee": 1})
@@ -662,7 +664,66 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(public_review["first_block"], statement["first_block"])
         self.assertEqual(public_review["release"], published)
         self.assertEqual(public_review["founding_approval"], statement["approval_id"])
-        self.assertEqual((package / "handoff" / "publication-request.json").read_bytes(), original)
+        if release_first:
+            self.assertFalse(handoff.exists())
+        else:
+            self.assertEqual(handoff.read_bytes(), original)
+
+    def _check_legacy_release_dispatch(self, root, work, source, tree, publication_pin, fetch, handoff, original):
+        ops = genesis_release_ops
+        approved_env = {"id": 19, "name": ops.ENVIRONMENT}
+        actors = {"actor": {"id": 13}, "triggering_actor": {"id": 13}}
+        responses = {
+            "environments/" + ops.ENVIRONMENT: approved_env | {"protection_rules": [
+                {"type": "required_reviewers", "prevent_self_review": True,
+                 "reviewers": [{"type": "User", "reviewer": {"id": 18}}]}
+            ]},
+            f"environments/{ops.ENVIRONMENT}/variables/SOVEREIGN_PUBLICATION_POLICY_PIN": {"value": publication_pin},
+            f"environments/{ops.ENVIRONMENT}/variables/SOVEREIGN_PUBLIC_STAGING_ORIGIN": {"value": "https://delivery.example/"},
+            "git/ref/heads/" + ops.REF: {"object": {"type": "commit", "sha": source}},
+            "git/commits/" + source: {"tree": {"sha": tree}},
+            f"compare/{source}...main": {"merge_base_commit": {"sha": source}},
+            "releases/tags/" + production_release.TAG: None,
+            "actions/runs/42": actors | {"id": 42},
+            "actions/runs/42/approvals": [{"state": "approved", "user": {"id": 18}, "environments": [approved_env]}],
+        }
+        submitted = []
+
+        def api(path, *, optional=False):
+            return {"workflow_runs": []} if path.startswith("actions/workflows/") else responses[path]
+
+        def dispatch(workflow, inputs):
+            submitted.append((workflow, inputs))
+            responses["actions/runs/52"] = actors | {
+                "id": 52, "event": "workflow_dispatch", "head_branch": ops.REF, "head_sha": source,
+                "display_title": ops._title(workflow, inputs), "path": ".github/workflows/" + workflow,
+                "repository": {"full_name": production_release.delivery.REPO},
+                "head_repository": {"full_name": production_release.delivery.REPO},
+                "status": "in_progress", "conclusion": None,
+            }
+            return 52
+
+        def receive(artifact_id, digest, approved_source, destination):
+            self.assertEqual((artifact_id, digest, approved_source), (12, "e" * 64, source))
+            return fetch({"staged_artifact_id": artifact_id}, destination)
+
+        public = root / "https"
+        public.mkdir()
+        release_operation = ops.ReleaseOperation(work, source, tree, public, api=api, dispatch=dispatch,
+                                                 receive=receive, clock=lambda: 142)
+        wallet.write_json(handoff, codec.loads(original) | {"inputs": {"approved_source": "f" * 40}}, replace=True)
+        with self.assertRaisesRegex(ValueError, "differs from the verified founding decisions"):
+            release_operation.advance()
+        self.assertFalse(submitted)
+        wallet.write_json(handoff, codec.loads(original), replace=True)
+        self.assertEqual(release_operation.advance(), "publication_pending")
+        self.assertEqual(release_operation.advance(), "publication_pending")
+        self.assertEqual(submitted, [(ops.PUBLISH, codec.loads(original)["inputs"] | {"ceremony_valid_until": "180"})])
+        responses["actions/runs/52"].update(status="completed", conclusion="success")
+        responses["actions/runs/52/approvals"] = responses["actions/runs/42/approvals"]
+        responses["releases/tags/" + production_release.TAG] = {"draft": False}
+        self.assertEqual(release_operation.advance(), "awaiting_immutable_release_verification")
+        self.assertEqual(wallet.read_json(work / "release-operation" / "publication-52-approval.json")["reviewers"], [18])
 
     def test_genesis_on_demand_prepares_and_archives_the_exact_publication_request(self):
         root = Path(self.enterContext(TemporaryDirectory()))

@@ -25,11 +25,16 @@ FOUNDING_APPROVAL = "cryptogenesis.financial-activation.v2"
 FOUNDING_DOMAIN = b"CRYPTOGENESIS/authority-approved-founding-activation/v2\x00"
 ADOPTION_DOMAIN = b"CRYPTOGENESIS/founder-constitution-adoption/v2\x00"
 FOUNDER_DOMAIN = b"CRYPTOGENESIS/founder-financial-activation/v1\x00"
+SOFTWARE_ACCEPTANCE = "sovereign.production-software-acceptance.v1"
 FOUNDING_FILES = {
     "release_manifest": "release-manifest.json",
     "constitution": "monetary-constitution.md",
     "acceptance_record": "acceptance-record.json",
     "capability_profile": "capability-profile.json",
+}
+FOUNDING_RUNTIME_FILES = {
+    "opening_runtimes": "opening-operator-runtime-approvals.json",
+    "continuing_runtimes": "operator-runtime-approvals.json",
 }
 _SHA = re.compile(r"[0-9a-f]{40}")
 _DIGEST = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
@@ -108,12 +113,23 @@ def document_commitment(content):
 
 
 def package_commitments(directory, *, continuity=False):
-    """Commit to the exact retained founding files without interpreting their contents."""
+    """Commit to the exact retained founding files for the accepted software profile."""
+    directory = Path(directory)
     commitments = {}
     files = FOUNDING_FILES | pre_genesis_continuity.FILES if continuity else FOUNDING_FILES
+    acceptance = read_bounded(directory / files["acceptance_record"], MAX_BYTES)
+    commitments["acceptance_record"] = document_commitment(acceptance)
+    if continuity:
+        try:
+            record = loads(acceptance)
+        except ValueError:
+            # Earlier profiles committed to opaque acceptance documents.
+            record = None
+        if type(record) is dict and record.get("schema") == SOFTWARE_ACCEPTANCE:
+            files = files | FOUNDING_RUNTIME_FILES
     for key, filename in files.items():
-        content = read_bounded(Path(directory) / filename, MAX_BYTES)
-        commitments[key] = document_commitment(content)
+        if key != "acceptance_record":
+            commitments[key] = document_commitment(read_bounded(directory / filename, MAX_BYTES))
     return commitments
 
 

@@ -76,6 +76,12 @@ class ProductionPublicationTests(unittest.TestCase):
         return production.verify(self.assets, self.source, self.tree, pin or self.pin,
                                  expected_runs=self.runs if runs is None else runs, backend=self.crypto)
 
+    def independent_software_acceptance(self):
+        self.write("acceptance-record.json", {**self.identity, "schema": production.SOFTWARE_ACCEPTANCE,
+                   "evidence": {name: codec.digest("fixture", name) for name in production.SOFTWARE_REVIEW_EVIDENCE}})
+        self.statement["acceptance_sha256"] = self.digest("acceptance-record.json")
+        self.approve(self.statement)
+
     def test_pinned_publication_quorum_and_exact_bytes(self):
         self.assertEqual(self.verify(), (20, 30))
         with self.assertRaisesRegex(ValueError, "enrolled pin"):
@@ -113,6 +119,20 @@ class ProductionPublicationTests(unittest.TestCase):
                 self.approve({**self.statement, "acceptance_sha256": self.digest(name)})
                 with self.assertRaisesRegex(ValueError, "production acceptance evidence"):
                     self.verify()
+
+    def test_separate_software_review_preserves_scope_and_excludes_live_runtime_files(self):
+        with self.assertRaisesRegex(ValueError, "independent software acceptance"):
+            production.verify(self.assets, self.source, self.tree, self.pin, software_only=True)
+        self.independent_software_acceptance()
+        self.assertEqual(self.verify(), (20, 30))
+        name = "opening-operator-runtime-approvals.json"
+        (self.assets / name).write_bytes(b"{}")
+        manifest = wallet.read_json(self.assets / "release-manifest.json")
+        manifest["files"][name] = {"product": "validator", "bytes": 2, "sha256": self.digest(name)}
+        self.write("release-manifest.json", manifest)
+        self.approve({**self.statement, "manifest_sha256": self.digest("release-manifest.json")})
+        with self.assertRaisesRegex(ValueError, "protected founding package"):
+            self.verify()
 
     def test_production_operator_prepares_and_assembles_exact_publication_bytes(self):
         stage = self.root / "unsigned-delivery"
@@ -226,12 +246,20 @@ class ProductionPublicationTests(unittest.TestCase):
             publish.assert_not_called()
 
     def test_enrolled_release_service_recovers_a_lost_dispatch_and_requires_separate_approval(self):
+        self._exercise_release_service(software_only=False)
+
+    def test_enrolled_release_service_publishes_before_any_ceremony(self):
+        self.independent_software_acceptance()
+        self._exercise_release_service(software_only=True)
+
+    def _exercise_release_service(self, *, software_only):
         origin = "https://delivery.example/"
         public = self.root / "https"
         public.mkdir()
         intake = self.root / "intake"
         intake.mkdir(mode=0o700)
-        wallet.write_json(self.root / "ceremony.json", {"source": self.source, "tree": self.tree})
+        if not software_only:
+            wallet.write_json(self.root / "ceremony.json", {"source": self.source, "tree": self.tree})
         generation = self.root / "software-handoff" / ("1" * 64)
         generation.parent.mkdir(mode=0o700)
         generation.mkdir(mode=0o700)
@@ -255,6 +283,7 @@ class ProductionPublicationTests(unittest.TestCase):
         recent = []
         reviewer = 5
         submitted = []
+        published = None
 
         def api(path, *, optional=False):
             if path == "environments/" + operation.ENVIRONMENT:
@@ -262,6 +291,7 @@ class ProductionPublicationTests(unittest.TestCase):
             if path.startswith("actions/workflows/"):
                 return {"workflow_runs": recent}
             rows = {
+                "releases/tags/" + production.TAG: published,
                 f"environments/{operation.ENVIRONMENT}/variables/SOVEREIGN_PUBLICATION_POLICY_PIN": {"value": self.pin},
                 f"environments/{operation.ENVIRONMENT}/variables/SOVEREIGN_PUBLIC_STAGING_ORIGIN": {"value": origin},
                 "git/ref/heads/" + operation.REF: {"object": {"type": "commit", "sha": self.source}},
@@ -284,9 +314,15 @@ class ProductionPublicationTests(unittest.TestCase):
             copytree(self.assets, output)
             return 17
 
+        def fetch_published(source, tree, pin, destination):
+            self.assertEqual((source, tree, pin), (self.source, self.tree, self.pin))
+            copytree(self.assets, destination)
+            return published
+
         def service():
             return operation.ReleaseOperation(self.root, self.source, self.tree, public, api=api, dispatch=dispatch,
-                                              receive=receive, clock=lambda: 25)
+                                              receive=receive, clock=lambda: 25, software_only=software_only,
+                                              fetch_published=fetch_published)
 
         with self.assertRaisesRegex(ValueError, "enrolled environment"):
             service().advance()
@@ -303,6 +339,19 @@ class ProductionPublicationTests(unittest.TestCase):
             service().advance()
         self.assertFalse((intake / "stage-pins.json").exists())
         reviewer = 6
+        if software_only:
+            publisher = service()
+            self.assertEqual(publisher.advance(), "publication_pending")
+            self.assertEqual(service().advance(), "publication_pending")
+            self.assertEqual(submitted, [(operation.STAGE, inputs), (operation.PUBLISH, {
+                "approved_source": self.source, "artifact_id": "41", "artifact_sha256": "2" * 64,
+            })])
+            self.assertFalse((self.root / "ceremony.json").exists())
+            self.assertFalse((intake / "stage-pins.json").exists())
+            published = {"id": 95, "draft": False}
+            self.assertEqual(service().advance(), "software_released")
+            self.assertEqual(wallet.read_json(self.root / "release-operation" / "software-release.json"), published)
+            return
         self.assertEqual(service().advance(), "awaiting_independent_genesis_pins")
         pins = {"source": self.source, "tree": self.tree, "publication_policy": self.pin,
                 "genesis_review": codec.digest("disposable", "genesis"), "opening_witness": codec.digest("disposable", "opening"),
@@ -398,6 +447,39 @@ class ProductionPublicationTests(unittest.TestCase):
                 patch.object(production.delivery, "gh", side_effect=download):
             with self.assertRaisesRegex(ValueError, "downloaded official release"):
                 verify()
+
+    def test_official_software_download_works_without_any_ci_stage(self):
+        self.independent_software_acceptance()
+        entry = {"id": 83, "name": production.TITLE, "tag_name": production.TAG, "prerelease": False,
+                 "draft": False, "immutable": True, "target_commitish": self.source,
+                 "published_at": "1970-01-01T00:00:25Z"}
+        target = {"object": {"type": "commit", "sha": self.source}}
+        payloads = {identifier: path for identifier, path in enumerate(self.assets.iterdir(), 1)}
+        rows = [{"id": identifier, "name": path.name, "state": "uploaded", "size": path.stat().st_size,
+                 "digest": production.delivery.digest_value(path)} for identifier, path in payloads.items()]
+        destination = self.root / "download"
+
+        paths = {
+            f"releases/tags/{production.TAG}": entry,
+            f"git/ref/tags/{production.TAG}": target,
+            "releases/83/assets?per_page=100&page=1": rows,
+        }
+        contents = {path.name: path.read_bytes() for path in payloads.values()}
+
+        def response(url, hosts):
+            if url.startswith("https://api.github.com/"):
+                self.assertEqual(hosts, {"api.github.com"})
+                return BytesIO(json.dumps(paths[url.split(production.delivery.REPO + "/", 1)[1]]).encode())
+            self.assertIn("github.com", hosts)
+            return BytesIO(contents[url.rsplit("/", 1)[1]])
+
+        with patch.object(production, "_response", side_effect=response) as reads, \
+                patch.object(production.delivery, "gh", side_effect=AssertionError("public readback needs no credential")):
+            receipt = production.fetch_published(self.source, self.tree, self.pin, destination)
+        self.assertEqual(receipt["manifest_sha256"], self.digest("release-manifest.json"))
+        self.assertEqual({path.name: path.read_bytes() for path in destination.iterdir()},
+                         contents)
+        self.assertEqual(reads.call_count, 3 + len(contents))
 
     def test_read_only_stage_produces_exact_verified_public_files(self):
         with BytesIO() as archive:

@@ -72,11 +72,12 @@ class GenesisServer(WalletServer):
         self.RequestHandlerClass = GenesisHandler
 
 
-def launch(workspace, pins_path, *, port, open_window, source=None, tree=None):
+def launch(workspace, pins_path, *, port, open_window, source=None, tree=None, publication_pin=None):
     workspace = private_directory(workspace, "the Genesis workspace must be private", create=pins_path is None)
     with private_lock(workspace / "control.lock"), TemporaryDirectory(dir=workspace) as temporary:
         if pins_path is None:
-            ceremony = founding_bootstrap.FoundingBootstrap(workspace, source, tree, Path(temporary))
+            ceremony = founding_bootstrap.FoundingBootstrap(workspace, source, tree, Path(temporary),
+                                                           publication_pin=publication_pin)
         else:
             pins = session.enrollment(pins_path)
             stage = Path(temporary) / "stage"
@@ -95,15 +96,17 @@ def main(argv=None):
     parser.add_argument("--pins", type=Path, help="independently retained launch pins for a previously assembled package")
     parser.add_argument("--source", help="exact reviewed engine source for a new ceremony")
     parser.add_argument("--tree", help="exact reviewed engine Git tree for a new ceremony")
+    parser.add_argument("--publication-pin", help="independently trusted software publication policy commitment")
     parser.add_argument("--port", type=int, default=0, help="private loopback port selected by the operator")
     parser.add_argument("--open", action="store_true", help="open the Founder’s local browser")
     args = parser.parse_args(argv)
     if args.pins is None and not (args.source and args.tree):
         parser.error("a new ceremony requires the enrolled --source and --tree")
-    if args.pins is not None and (args.source or args.tree):
+    if args.pins is not None and (args.source or args.tree or args.publication_pin):
         parser.error("select either an existing --pins package or a new --source and --tree ceremony")
     try:
-        launch(args.workspace, args.pins, port=args.port, open_window=args.open, source=args.source, tree=args.tree)
+        launch(args.workspace, args.pins, port=args.port, open_window=args.open, source=args.source, tree=args.tree,
+               publication_pin=args.publication_pin)
     except KeyboardInterrupt:
         return
     except (ValueError, OSError, KeyError, TypeError, RuntimeError, SubprocessError) as error:

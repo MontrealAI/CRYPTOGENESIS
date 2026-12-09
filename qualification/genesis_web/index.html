@@ -26,11 +26,13 @@
       <p id="status" class="notice-title" data-copy="checking">Verifying the enrolled founding package</p>
       <p id="status-detail"></p>
     </div>
+    <dl id="lifecycle" class="notice" aria-live="polite" hidden></dl>
     <noscript><p class="notice">JavaScript is required for the protected ceremony. La cérémonie protégée requiert JavaScript.</p></noscript>
     <section id="bootstrap" class="panel" aria-labelledby="bootstrap-title" hidden>
       <h2 id="bootstrap-title" data-copy="bootstrap">Genesis ceremony</h2>
       <p id="bootstrap-detail"></p>
       <button type="button" id="initiate" class="primary" data-copy="initiate" hidden>INITIATE GENESIS ∞</button>
+      <button type="button" id="download-enrollment" data-copy="downloadEnrollment" hidden>Download enrollment request</button>
       <dl id="bootstrap-record"></dl>
     </section>
     <div id="workspace" class="grid" hidden>
@@ -49,7 +51,7 @@
           </div>
           <button type="button" class="primary" id="acknowledge" data-copy="confirm" hidden>Confirm sealed Genesis review</button>
         </div>
-        <button type="button" id="refresh" class="primary" data-copy="refresh" hidden>Verify publication and first block</button>
+        <button type="button" id="refresh" class="primary" data-copy="refresh" hidden>Verify founding progress</button>
         <ol id="steps" class="steps"></ol>
       </section>
       <section class="panel record" aria-labelledby="record-title">

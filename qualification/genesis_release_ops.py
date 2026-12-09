@@ -18,6 +18,7 @@ from cryptogenesis.wallet_storage import private_directory, private_lock, regula
 from cryptogenesis.wallet_update import _mirror
 
 from . import founding_session as founding, production_release as release
+from .production_preparation import SoftwarePreparation
 
 
 ENVIRONMENT = "sovereign-production-publication"
@@ -47,16 +48,15 @@ def _dispatch(workflow, inputs):
 def _title(workflow, inputs):
     if workflow == STAGE:
         return "Stage SOVEREIGN " + inputs["archive_sha256"]
-    return "Publish SOVEREIGN " + " ".join(inputs[key] for key in (
-        "artifact_id", "artifact_sha256", "ceremony_valid_until",
-    ))
+    return ("Publish SOVEREIGN " + inputs["artifact_id"] + " " + inputs["artifact_sha256"]
+            + (" " + inputs["ceremony_valid_until"] if "ceremony_valid_until" in inputs else ""))
 
 
 class ReleaseOperation:
     """A separate, scoped release operation. Every mutation follows a retained intent."""
 
     def __init__(self, root, source, tree, public_directory, *, api=release.delivery.api, dispatch=_dispatch,
-                 receive=release._receive, clock=time):
+                 receive=release._receive, clock=time, software_only=False, fetch_published=release.fetch_published):
         if any(type(value) is not str or not GIT_SHA.fullmatch(value) for value in (source, tree)):
             raise ValueError("release operations must use the exact enrolled source and tree")
         self.root = private_directory(root, "the protected ceremony workspace must be private", create=False)
@@ -73,6 +73,10 @@ class ReleaseOperation:
         self.clock = clock
         self.served = None
         self.verified_publish = None
+        self.software_only = software_only
+        self.preparation = SoftwarePreparation(self.root, self.identity, clock)
+        self.fetch_published = fetch_published
+        self.software_receipt = None
 
     def _environment(self):
         enrollment = self.api(f"environments/{ENVIRONMENT}", optional=True)
@@ -99,7 +103,7 @@ class ReleaseOperation:
 
     def _matches(self, run, workflow, title):
         return (run.get("event") == "workflow_dispatch" and run.get("head_branch") == REF
-                and run.get("head_sha") == self.identity["source"] and run.get("display_title") == title
+                and run.get("head_sha") == self.identity["source"] and run.get("display_title", "").rstrip() == title
                 and run.get("path") == ".github/workflows/" + workflow
                 and all(run.get(field, {}).get("full_name") == release.delivery.REPO
                         for field in ("repository", "head_repository")))
@@ -196,7 +200,8 @@ class ReleaseOperation:
                 raise ValueError("the public staging archive differs from the exact signed delivery")
             package = archive.parent / "verify"
             release.unpack_delivery(archive, package)
-            issued, expiry = release.verify(package, self.identity["source"], self.identity["tree"], policy)
+            issued, expiry = release.verify(package, self.identity["source"], self.identity["tree"], policy,
+                                            software_only=self.software_only)
             if not issued <= now < expiry or request["valid_until"] != expiry:
                 raise ValueError("the stage request is outside its signed publication authorization")
             if not dest.exists():
@@ -204,7 +209,7 @@ class ReleaseOperation:
                 os.link(archive, dest)
                 sync_directory(self.public)
 
-    def _record_stage(self, run, environment, policy, now):
+    def _stage_asset(self, run, environment):
         approvers = self._environment_approval(run, environment)
         payload = self.api(f"actions/runs/{run['id']}/artifacts?per_page=100")
         active = [row for row in payload["artifacts"] if row["name"] == release.ARTIFACT and row["expired"] is False]
@@ -215,27 +220,38 @@ class ReleaseOperation:
         digest = artifact["digest"]
         if type(digest) is not str or not digest.startswith("sha256:") or not SHA256.fullmatch(digest[7:]):
             raise ValueError("the stage artifact has no authenticated SHA-256 digest")
+        return approvers, artifact_id, digest[7:]
+
+    def _verify_stage(self, run, artifact_id, digest, policy, now):
+        with TemporaryDirectory(dir=self.state) as temporary:
+            package = Path(temporary) / "stage"
+            source, tree = self.identity["source"], self.identity["tree"]
+            if self.receive(artifact_id, digest, source, package) != run["id"]:
+                raise ValueError("the delivery artifact belongs to a different protected stage run")
+            issued, expiry = release.verify(package, source, tree, policy, software_only=self.software_only)
+            if not issued <= now < expiry:
+                raise ValueError("the staged software approval is closed")
+
+    def _retain_stage_approval(self, run, environment, approvers, artifact_id, digest):
+        founding.retain(self.state / f"stage-{run['id']}-approval.json", {
+            "run_id": run["id"], "environment_id": environment, "reviewers": approvers,
+            "source": self.identity["source"], "artifact_id": artifact_id, "artifact_sha256": digest,
+        })
+
+    def _record_stage(self, run, environment, policy, now):
+        approvers, artifact_id, digest = self._stage_asset(run, environment)
         independent = self.intake / "genesis-pins.json"
         if not independent.is_file():
             return "awaiting_independent_genesis_pins"
         pins = founding.stage_enrollment({
             **_object(founding.read(independent), founding.STAGE_PINS - {"staged_artifact_id", "staged_artifact_sha256"},
                       "independently enrolled Genesis pins"),
-            "staged_artifact_id": artifact_id, "staged_artifact_sha256": digest[7:],
+            "staged_artifact_id": artifact_id, "staged_artifact_sha256": digest,
         })
         if any(pins[key] != value for key, value in self.identity.items()) or pins["publication_policy"] != policy:
             raise ValueError("the published stage differs from the independently enrolled source or policy")
-        with TemporaryDirectory(dir=self.state) as temporary:
-            package = Path(temporary) / "stage"
-            if self.receive(artifact_id, digest[7:], pins["source"], package) != run["id"]:
-                raise ValueError("the delivery artifact belongs to a different protected stage run")
-            issued, expiry = release.verify(package, pins["source"], pins["tree"], policy)
-            if not issued <= now < expiry:
-                raise ValueError("the staged software approval is closed")
-        founding.retain(self.state / f"stage-{run['id']}-approval.json", {
-            "run_id": run["id"], "environment_id": environment, "reviewers": approvers,
-            "source": pins["source"], "artifact_id": artifact_id, "artifact_sha256": digest[7:],
-        })
+        self._verify_stage(run, artifact_id, digest, policy, now)
+        self._retain_stage_approval(run, environment, approvers, artifact_id, digest)
         founding.retain(self.intake / "stage-pins.json", pins)
         return "stage_verified"
 
@@ -289,35 +305,82 @@ class ReleaseOperation:
             })
         return "awaiting_immutable_release_verification" if run and run["conclusion"] == "success" else "publication_pending"
 
+    def _stage(self, generation, policy, origin, now):
+        directory, request = generation
+        if self.served != (directory, request, policy, origin):
+            self._serve_archive(directory, request, policy, origin, now)
+            self.served = directory, request, policy, origin
+        if int(self.clock()) >= request["valid_until"]:
+            raise founding.AuthorizationClosed("the verified stage request has expired")
+        run = self._run(STAGE, request["inputs"])
+        if run is None or run["status"] != "completed":
+            return None
+        if run["conclusion"] != "success":
+            raise ValueError("the protected staging run did not complete successfully")
+        return run
+
+    def _advance_software(self, now):
+        current = self.api("releases/tags/" + release.TAG, optional=True)
+        if current is not None and current.get("draft") is False:
+            environment, policy, _ = self._environment()
+            if self.verified_publish is not None and self.verified_publish[:2] == (environment, policy):
+                run = self._run(PUBLISH, self.verified_publish[2], observe_only=True)
+                if run is not None and self._publication_status(run, environment) == "publication_pending":
+                    return "publication_pending"
+            if self.software_receipt != (policy, current["id"]):
+                with TemporaryDirectory(dir=self.state) as temporary:
+                    receipt = self.fetch_published(
+                        self.identity["source"], self.identity["tree"], policy, Path(temporary) / "software",
+                    )
+                if receipt is None:
+                    return "awaiting_immutable_release_verification"
+                if receipt["id"] != current["id"]:
+                    raise ValueError("the public release readback differs from the recognized release ID")
+                founding.retain(self.state / "software-release.json", receipt)
+                self.software_receipt = policy, current["id"]
+            return "software_released"
+        generation = self._stage_request(now)
+        if generation is None:
+            self.preparation.prepare()
+            generation = self._stage_request(now)
+        if generation is None:
+            return "awaiting_approved_software"
+        environment, policy, origin = self._environment()
+        run = self._stage(generation, policy, origin, now)
+        if run is None:
+            return "stage_pending"
+        approvers, artifact_id, digest = self._stage_asset(run, environment)
+        inputs = {"approved_source": self.identity["source"], "artifact_id": str(artifact_id),
+                  "artifact_sha256": digest}
+        if self.verified_publish != (environment, policy, inputs):
+            self._verify_stage(run, artifact_id, digest, policy, int(self.clock()))
+            self._retain_stage_approval(run, environment, approvers, artifact_id, digest)
+            self.verified_publish = environment, policy, inputs
+        if int(self.clock()) >= generation[1]["valid_until"]:
+            raise founding.AuthorizationClosed("the verified publication intent has expired")
+        return self._publication_status(self._run(PUBLISH, inputs), environment)
+
     def advance(self):
         """Run one safe transition. The enrolled operations host can call it repeatedly."""
         with private_lock(self.state / "operation.lock"):
+            now = int(self.clock())
+            if self.software_only:
+                return self._advance_software(now)
             marker = self.root / "ceremony.json"
             if not marker.is_file():
                 return "awaiting_ceremony"
             ceremony = founding.read(marker)
             if any(ceremony[key] != value for key, value in self.identity.items()):
                 raise ValueError("the ceremony differs from the enrolled release operation")
-            now = int(self.clock())
             if (self.intake / "stage-pins.json").is_file() or (self.workspace / "continuation.json").is_file():
                 environment, policy, _ = self._environment()
                 return self._publish(environment, policy, now)
             generation = self._stage_request(now)
             if generation is None:
                 return "awaiting_approved_software"
-            directory, request = generation
             environment, policy, origin = self._environment()
-            if self.served != (directory, request, policy, origin):
-                self._serve_archive(directory, request, policy, origin, now)
-                self.served = directory, request, policy, origin
-            if int(self.clock()) >= request["valid_until"]:
-                raise founding.AuthorizationClosed("the verified stage request has expired")
-            run = self._run(STAGE, request["inputs"])
-            if run is None or run["status"] != "completed":
-                return "stage_pending"
-            if run["conclusion"] != "success":
-                raise ValueError("the protected staging run did not complete successfully")
-            return self._record_stage(run, environment, policy, int(self.clock()))
+            run = self._stage(generation, policy, origin, now)
+            return "stage_pending" if run is None else self._record_stage(run, environment, policy, int(self.clock()))
 
 
 def main(argv=None):
@@ -326,12 +389,14 @@ def main(argv=None):
     parser.add_argument("--source", required=True)
     parser.add_argument("--tree", required=True)
     parser.add_argument("--public-directory", type=Path, required=True)
-    parser.add_argument("--watch", action="store_true", help="watch for decisions and authenticated workflow receipts")
+    parser.add_argument("--watch", action="store_true", help="watch for software approvals and authenticated workflow receipts")
+    parser.add_argument("--legacy-ceremony", action="store_true", help="resume a retained ceremony-coupled release operation")
     args = parser.parse_args(argv)
     try:
         if not os.environ.get("GH_TOKEN") or os.environ.get("GH_HOST", "github.com") != "github.com":
             raise ValueError("the release service requires its enrolled GitHub repository credential")
-        service = ReleaseOperation(args.workspace, args.source, args.tree, args.public_directory)
+        service = ReleaseOperation(args.workspace, args.source, args.tree, args.public_directory,
+                                   software_only=not args.legacy_ceremony)
         previous = None
         while True:
             try:

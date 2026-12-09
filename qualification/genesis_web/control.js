@@ -6,12 +6,18 @@ const copy = {
     tagline: 'The birth of a sovereign economy', footer: 'Protected founding session', decisions: 'Founding decisions',
     record: 'Founding record', opening: 'Native SOV opening state', allocation: 'Allocation', constitution: 'Constitution',
     bootstrap: 'Genesis ceremony', initiate: 'INITIATE GENESIS ∞', ceremonyId: 'Ceremony ID',
+    downloadEnrollment: 'Download enrollment request',
     uninitialized: 'The First Block Ω', uninitializedDetail: 'Open the protected ceremony to prepare the founding record.',
     uninitializedHelp: 'Starting creates a private ceremony. Each consent and authorization is a separate protected decision.',
+    softwareRelease: 'Software release', initiation: 'Ready to initiate Genesis', genesisComplete: 'Genesis complete',
+    go: 'GO · Verified', pending: 'Pending', started: 'Initiated',
     enrolling: 'Founding enrollment', enrollingDetail: 'The operations team is enrolling the opening roles.',
     enrollingHelp: 'The system will assemble the proposed Genesis from the public records returned by the enrolled custodians and operators.',
     awaiting_stage: 'Genesis draft assembled', awaiting_stageDetail: 'Independent Genesis review and protected staging are pending.',
     awaiting_stageHelp: 'The review covers the proposed opening balances, Constitution, continuity charter and validator topology.',
+    awaiting_release: 'Official software verification pending',
+    awaiting_releaseDetail: 'The protected session is waiting for the exact immutable software release.',
+    awaiting_releaseHelp: 'Enrollment can continue while the operations team verifies the signed distribution.',
     awaiting_review: 'Independent acceptance in progress', awaiting_reviewDetail: 'The operations team is collecting the authenticated founding evidence.',
     awaiting_reviewHelp: 'The decision screen opens after the independent signatures and enrollment records verify.',
     authorization_closed: 'Authorization window closed', authorization_closedDetail: 'The operations team must verify the current authorization.',
@@ -20,7 +26,7 @@ const copy = {
     founder: 'Permanent Founder Authority', reserves: 'Institutional reserve mandates', receipts: 'Founding receipts',
     package: 'Software, validators and witnesses', download: 'Download signing request',
     signature: 'Signed receipt from the enrolled signer', verify: 'Verify signed receipt',
-    confirm: 'Confirm sealed Genesis review', refresh: 'Verify publication and first block',
+    confirm: 'Confirm sealed Genesis review', refresh: 'Verify founding progress',
     ready: 'Protected founding decisions', commissioned: 'Publication and native commissioning verified', held: 'Founding held',
     awaiting_publication: 'Founder decisions authenticated · Publication pending',
     awaiting_commissioning: 'Immutable release verified · First-block witnessing pending',
@@ -42,7 +48,7 @@ const copy = {
     sealed_reviewHelp: 'Review the sealed chain identity, opening balances and enrolled validator commitments in the founding record.',
     continuity_adoptionHelp: 'Read the exact DYNASTY ∞ charter and sign the protected decision that adopts it for this Genesis.',
     constitution_adoptionHelp: 'Read the exact Constitution and sign the protected decision that adopts it for this Genesis.',
-    founder_activationHelp: 'Sign the separate authorization covering native SOV financial operation on this exact chain and topology. Operators act after protected publication.',
+    founder_activationHelp: 'Sign the separate authorization covering native SOV financial operation on this exact chain and topology. Operators use the verified distribution and authorized Genesis package.',
     signerHelp: 'Use your enrolled signing device, then return its signed JSON receipt here.',
     'frontier-reserve': 'FRONTIER reserve', 'network-security': 'Network security',
     ecosystem: 'Ecosystem', treasury: 'Treasury', founderAllocation: 'Founder’s personal account',
@@ -66,12 +72,18 @@ const copy = {
     tagline: 'La naissance d’une économie souveraine', footer: 'Séance de fondation protégée', decisions: 'Décisions de fondation',
     record: 'Dossier de fondation', opening: 'État initial du SOV natif', allocation: 'Dotation', constitution: 'Constitution',
     bootstrap: 'Cérémonie de la Genèse', initiate: 'INITIER LA GENÈSE ∞', ceremonyId: 'Identifiant de la cérémonie',
+    downloadEnrollment: 'Télécharger la demande d’inscription',
     uninitialized: 'Le premier bloc Ω', uninitializedDetail: 'Ouvrez la séance protégée pour préparer le dossier de fondation.',
     uninitializedHelp: 'Cette action ouvre une séance privée. Chaque consentement et chaque autorisation fait l’objet d’une décision protégée distincte.',
+    softwareRelease: 'Publication du logiciel', initiation: 'Prêt à initier la Genèse', genesisComplete: 'Genèse achevée',
+    go: 'FEU VERT · Vérifié', pending: 'En attente', started: 'Initiée',
     enrolling: 'Inscription des participants', enrollingDetail: 'L’équipe des opérations inscrit les titulaires des rôles de fondation.',
     enrollingHelp: 'Le système assemblera le projet de Genèse à partir des données publiques des dépositaires et des opérateurs habilités.',
     awaiting_stage: 'Projet de Genèse assemblé', awaiting_stageDetail: 'L’examen indépendant et la préparation protégée de la version sont en attente.',
     awaiting_stageHelp: 'L’examen porte sur les soldes initiaux proposés, la Constitution, la charte de continuité et le réseau de validation.',
+    awaiting_release: 'Vérification du logiciel officiel en attente',
+    awaiting_releaseDetail: 'La séance protégée attend la version immuable exacte.',
+    awaiting_releaseHelp: 'Les inscriptions peuvent se poursuivre pendant que l’équipe vérifie la distribution signée.',
     awaiting_review: 'Acceptation indépendante en cours', awaiting_reviewDetail: 'L’équipe des opérations réunit les preuves de fondation authentifiées.',
     awaiting_reviewHelp: 'Les décisions s’afficheront après vérification des signatures indépendantes et des inscriptions.',
     authorization_closed: 'Période d’autorisation fermée', authorization_closedDetail: 'L’équipe des opérations doit vérifier les autorisations en vigueur.',
@@ -80,7 +92,7 @@ const copy = {
     founder: 'Autorité constitutionnelle permanente de la fondation', reserves: 'Mandats des réserves institutionnelles',
     receipts: 'Preuves de fondation', package: 'Logiciels, validateurs et témoins', download: 'Télécharger la demande de signature',
     signature: 'Reçu signé par le signataire enregistré', verify: 'Vérifier le reçu signé',
-    confirm: 'Confirmer l’examen de la Genèse scellée', refresh: 'Vérifier la publication et le premier bloc',
+    confirm: 'Confirmer l’examen de la Genèse scellée', refresh: 'Vérifier l’avancement de la fondation',
     ready: 'Décisions de fondation protégées', commissioned: 'Publication et mise en service native vérifiées', held: 'Fondation en attente',
     awaiting_publication: 'Décisions du Fondateur authentifiées · Publication en attente',
     awaiting_commissioning: 'Version immuable vérifiée · Attestation du premier bloc en attente',
@@ -102,7 +114,7 @@ const copy = {
     sealed_reviewHelp: 'Vérifiez l’identité de la chaîne scellée, les soldes initiaux et les engagements des validateurs dans le dossier.',
     continuity_adoptionHelp: 'Lisez la charte exacte de DYNASTY ∞ et signez la décision protégée qui l’adopte pour cette Genèse.',
     constitution_adoptionHelp: 'Lisez la Constitution exacte et signez la décision protégée qui l’adopte pour cette Genèse.',
-    founder_activationHelp: 'Signez l’autorisation distincte des opérations financières en SOV natif sur cette chaîne et cette topologie. Les opérateurs agissent après la publication protégée.',
+    founder_activationHelp: 'Signez l’autorisation distincte des opérations financières en SOV natif sur cette chaîne et cette topologie. Les opérateurs utilisent la distribution vérifiée et le dossier de Genèse autorisé.',
     signerHelp: 'Utilisez le dispositif de signature enregistré, puis déposez ici son reçu JSON signé.',
     'frontier-reserve': 'Réserve FRONTIER', 'network-security': 'Sécurité du réseau',
     ecosystem: 'Écosystème', treasury: 'Trésorerie', founderAllocation: 'Compte personnel du Fondateur',
@@ -124,7 +136,7 @@ const copy = {
   },
 };
 
-const bootstrapStates = ['uninitialized', 'enrolling', 'awaiting_stage', 'awaiting_review', 'authorization_closed'];
+const bootstrapStates = ['uninitialized', 'enrolling', 'awaiting_stage', 'awaiting_release', 'awaiting_review', 'authorization_closed'];
 const steps = ['founder_consent', 'personal_consent', 'sealed_review', 'continuity_adoption',
   'constitution_adoption', 'founder_activation'];
 const reserves = ['frontier-reserve', 'network-security', 'ecosystem', 'treasury'];
@@ -242,13 +254,22 @@ function render() {
   const problem = fault ? (w[fault] || w.unavailable) : '';
   byId('status-detail').textContent = problem || w[state + 'Detail'] || '';
   byId('status').parentElement.dataset.error = String(Boolean(fault));
+  byId('lifecycle').hidden = !record;
+  const released = Boolean(record?.publication);
+  pairs(byId('lifecycle'), [
+    [w.softwareRelease, released ? w.go : w.pending],
+    [w.initiation, state === 'uninitialized' ? (released ? w.go : w.pending) : w.started],
+    [w.genesisComplete, record?.observation ? w.go : w.pending],
+  ]);
   const bootstrapping = bootstrapStates.includes(state);
   byId('bootstrap').hidden = !bootstrapping;
   byId('workspace').hidden = !record || bootstrapping;
   if (bootstrapping) {
     byId('bootstrap-detail').textContent = w[state + 'Help'];
     byId('initiate').hidden = state !== 'uninitialized';
+    byId('download-enrollment').hidden = !record.enrollment_request;
     pairs(byId('bootstrap-record'), [[w.ceremonyId, record.ceremony], [w.source, record.source], [w.tree, record.tree],
+      [w.release, record.publication?.tag], [w.manifest, record.publication?.manifest_sha256],
       [w.draftChain, record.draft?.chain_id],
       [w.draftSupply, record.draft ? sov(record.draft.opening_supply_atoms) + ' SOV' : null]]);
     return;
@@ -309,14 +330,21 @@ byId('language').addEventListener('click', () => {
   language = language === 'en' ? 'fr' : 'en';
   render();
 });
-byId('download').addEventListener('click', () => {
-  if (!record?.request) return;
-  const url = URL.createObjectURL(new Blob([record.request], {type: 'application/json'}));
+function downloadJson(filename, json) {
+  if (!json) return;
+  const url = URL.createObjectURL(new Blob([json], {type: 'application/json'}));
   const download = document.createElement('a');
   download.href = url;
-  download.download = 'sovereign-' + record.step.replaceAll('_', '-') + '-request.json';
+  download.download = filename;
   download.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+byId('download').addEventListener('click', () => {
+  if (record?.request) downloadJson('sovereign-' + record.step.replaceAll('_', '-') + '-request.json', record.request);
+});
+byId('download-enrollment').addEventListener('click', () => {
+  downloadJson('sovereign-genesis-enrollment-request.json', record?.enrollment_request);
 });
 byId('receipt-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -344,8 +372,7 @@ if (token) {
   setInterval(() => {
     const state = record?.milestone;
     if (state === 'awaiting_publication') request('refresh', {}, true);
-    if (state === 'ready' || state === 'awaiting_commissioning' ||
-        (state !== 'uninitialized' && bootstrapStates.includes(state))) {
+    if (state === 'ready' || state === 'awaiting_commissioning' || bootstrapStates.includes(state)) {
       request('state', {}, true);
     }
   }, 8000);

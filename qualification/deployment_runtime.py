@@ -9,15 +9,17 @@ import stat
 import sys
 from zipfile import BadZipFile, ZipFile
 
+from cryptogenesis import financial_gate
 from cryptogenesis.codec import MAX_BYTES, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _object
+from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet_storage import regular_fd
 
 from .production_release import open_verified_asset
 
 
-APPROVALS = "operator-runtime-approvals.json"
-OPENING_APPROVALS = "opening-operator-runtime-approvals.json"
+APPROVALS = financial_gate.FOUNDING_RUNTIME_FILES["continuing_runtimes"]
+OPENING_APPROVALS = financial_gate.FOUNDING_RUNTIME_FILES["opening_runtimes"]
 SCHEMA = "sovereign.operator-runtime-approvals.v1"
 PACKAGES = ("cryptogenesis", "qualification", "sovereign_compute")
 _SHA256 = re.compile(r"[a-f0-9]{64}")
@@ -59,11 +61,20 @@ def describe(launch, *, opening=False):
             "wheel": wheel.name}
 
 
-def approvals(manifest_path, manifest, *, opening=False):
-    """Read the per-seat runtime approvals covered by the certified manifest digest."""
+def approvals(manifest_path, manifest, *, opening=False, founding_package=None, commitments=None):
+    """Read runtime approvals from the authenticated founding review or a historical release."""
     name = OPENING_APPROVALS if opening else APPROVALS
-    with open_verified_asset(manifest, manifest_path.parent / name, product="validator") as source:
-        packet = _object(loads(source.read(MAX_BYTES + 1)), {"schema", "roles"}, "operator runtime approvals")
+    if commitments is not None and financial_gate.FOUNDING_RUNTIME_FILES.keys() & commitments.keys():
+        if founding_package is None or not financial_gate.FOUNDING_RUNTIME_FILES.keys() <= commitments.keys():
+            raise LedgerError("both runtime approvals require signed founding package commitments")
+        key = "opening_runtimes" if opening else "continuing_runtimes"
+        raw = read_bounded(Path(founding_package) / financial_gate.FOUNDING_RUNTIME_FILES[key], MAX_BYTES)
+        if financial_gate.document_commitment(raw) != commitments[key]:
+            raise LedgerError("operator runtime approvals differ from the signed founding commitments")
+    else:
+        with open_verified_asset(manifest, manifest_path.parent / name, product="validator") as source:
+            raw = source.read(MAX_BYTES + 1)
+    packet = _object(loads(raw), {"schema", "roles"}, "operator runtime approvals")
     if packet["schema"] != SCHEMA:
         raise LedgerError("unrecognized operator runtime approvals")
     roles = _object(packet["roles"], label="approved validator runtimes")
@@ -109,11 +120,12 @@ def verify_installation(wheel, root):
         raise LedgerError("the approved validator asset is not an intact wheel") from error
 
 
-def verify(manifest_path, manifest, identity, launch, *, opening=False):
+def verify(manifest_path, manifest, identity, launch, *, opening=False, founding_package=None, commitments=None):
     if launch is None:
         raise LedgerError("validator startup requires the verified operator runtime")
     observed = describe(launch, opening=opening)
-    approved = approvals(manifest_path, manifest, opening=opening).get(identity)
+    approved = approvals(manifest_path, manifest, opening=opening, founding_package=founding_package,
+                         commitments=commitments).get(identity)
     if approved is None or observed["interpreter_sha256"] != approved["interpreter_sha256"]:
         raise LedgerError("the running validator executable differs from the approved operator readback")
     if observed != approved:
