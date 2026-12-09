@@ -39,7 +39,7 @@ The actual financial genesis additionally requires approved monetary implementat
 
 ### Constitutional founding admission
 
-The first live SOV startup requires `cryptogenesis.financial-authority.v3`. This policy adds `monetary_terms` to the founder and independent authority enrollment. The terms identify schema `sovereign.sov-monetary-constitution.v1`, the dual-hash `document` commitment to `monetary-constitution.md`, and the reviewed `allocation_accounts` for Frontier reserve, network security, ecosystem, treasury and founder. The genesis retains the policy pin. The native gate checks 9 decimals, exactly 10¹⁸ opening atoms, and the 50%, 20%, 15%, 9.78% and 5.22% allocations. Fee collection and validator payout accounts are distinct from those allocations. Native accounting enforces conservation after genesis. The existing continuation verifier retains compatibility with witnessed historical policies.
+The first live SOV startup requires `cryptogenesis.financial-authority.v5` and the [authenticated Founder continuity profile](FOUNDER-CONTINUITY.md). The financial policy retains `monetary_terms`, with schema `sovereign.sov-monetary-constitution.v1`, the dual-hash `document` commitment to `monetary-constitution.md`, and the reviewed `allocation_accounts` for Frontier reserve, network security, ecosystem, treasury and founder. The genesis retains the policy pin. The native gate checks 9 decimals, exactly 10¹⁸ opening atoms, and the 50%, 20%, 15%, 9.78% and 5.22% allocations. Fee collection and validator payout use separate accounts. Governed payee changes and validator replacements keep all five opening allocation accounts separate from validator compensation under the chartered profile. Native accounting enforces conservation after genesis. The continuation verifier retains compatibility with witnessed historical policies.
 
 Retain `validator-security-budget.json` under `founding-package/`. Its exact byte commitment becomes the `economics` entry of the signed founding review. The `sovereign.sov-validator-security-budget.v1` object identifies the `chain_id`, the reviewed `operator-costs`, `fee-floor` and `reserve-custody` evidence commitments in `evidence`, ordered `transition` intervals, and one `steady_state` interval. Each interval includes an `interval` identifier, a reviewed `gross_fee_floor_atoms`, and `operators` keyed by all genesis validator IDs. Each operator record gives `routine_cost_atoms`, `recovery_cost_atoms` and an approved `reserve_cap_atoms`. Amounts use nonnegative decimal atom strings.
 
@@ -62,6 +62,60 @@ For a founding record that also attests the separate valueless history, add its 
 
 Pour inclure l’historique sans valeur dans le dossier fondateur, ajoutez son engagement de genèse authentifié sous `test_chain_id` avant de calculer l’empreinte de revue. Passez la genèse publique TEST avec `--test-genesis`. Le reçu confirme l’identité distincte de la chaîne TEST avec celle de SOV.
 
+## GENESIS CONTROL Ω protected session
+
+The enrolled operator installs the reviewed wheel and opens the bilingual session on the dedicated local ceremony workstation. Supply the exact engine source, Git tree and independently retained publication policy pin. The session verifies the official software through public release readback. The Founder selects **INITIATE GENESIS ∞** to create the private ceremony and enrollment request. Custodians and operators generate credentials on their own enrolled devices and return public enrollment data and signatures through the authenticated operator intake.
+
+| When | Required work and authority |
+| --- | --- |
+| GO — SOFTWARE RELEASE | The delivery team qualifies the exact software and installation. The enrolled release operation obtains independent software acceptance and publication quorum approval, publishes through the protected repository environment, and verifies the immutable distribution. |
+| GO — READY TO INITIATE GENESIS | The installed engine authenticates that distribution and can open the protected ceremony from an empty workspace. |
+| Ceremony enrollment | Participants join through the protected enrollment and return public accounts, validator enrollments, exact instruments and independent commitments. The engine assembles the proposed SOV state and review and signing records. The founding approvals bind this instance. |
+| Protected decisions | The Founder and personal custodian authenticate their respective opening consents. The Founder reviews the sealed Genesis and signs continuity adoption, constitutional adoption and financial activation separately. Enrolled reviewers and the founding quorum authenticate the actual founding package. |
+| GO — GENESIS COMPLETE | Operators use the authorized initialization handoff. Independent witnesses attest the native first block and a current checkpoint. The founding quorum signs the commissioning receipt, and the governing authority handles the separate decision to open publicly. |
+
+```sh
+sovereign-genesis-control --workspace "$ceremony_workspace" --source "$approved_source" --tree "$approved_tree" \
+  --publication-pin "$independent_publication_policy_pin" --open
+```
+
+| Operator intake | Generated record or protected action |
+| --- | --- |
+| **Initiation** | The workstation retains `ceremony.json` and `enrollment-request.json`. Each subsequent consent and authorization has its own decision. |
+| `intake/enrollment.json` and the exact UTF-8 instruments `monetary-constitution.md` and `dynasty-charter.md` | The public enrollment uses schema `sovereign.genesis-enrollment.v1`, the ceremony ID, network name, allocation account map, public account and governor policies, financial review authority policies, distinct Founder identity and policy, reserve mandate terms, fee and validator payout policies, four signed validator registrations, peer and observer TLS pins, instrument commitments, capability profile, separate TEST Genesis and admitted native options. The engine fixes the constitutional SOV amounts and prepares the draft candidate, monetary proposal, topology, reviewer readback and exact opening signing requests in `genesis-package/`. |
+| Independently retained `intake/genesis-pins.json`, `intake/financial-review-inputs.json` and `intake/observation/` | The pins contain the source, tree, Genesis review commitment, publication policy commitment, and opening and current witness commitments. The financial inputs contain the issuance and expiry, independent founding evidence commitments, continuity disposition and its evidence, and the security budget. The engine combines these with the verified software release and the independently reviewed runtime measurements. |
+| `intake/opening-operator-runtime-approvals.json` and `intake/operator-runtime-approvals.json` | The measured opening and restart inventories bind each enrolled validator to its approved configuration and the published validator wheel. Their exact bytes enter the signed private founding package. |
+| `intake/founding-review-pin.json`, `intake/founding-review.json` and `intake/opening-consents.json` | Retain the independent financial review commitment as a JSON string and return its signed quorum response and the other opening role consents. Include any separately authorized compute or commerce evidence required by the selected native profile. The protected decision screen opens after verification. The Founder and personal custodian return their separate consents there. |
+| Protected signing devices | Exact requests appear in `genesis-package/handoff/decisions/`. The enrolled signer verifies the displayed decision and returns its signed receipt through `intake/protected-decisions/`, using the same request filename. The ceremony applies the same checks as for a browser upload. The sealed review still requires confirmation in the ceremony. |
+| Verified Founder decisions and immutable release readback | The engine retains each signed decision and seals the native Genesis. It then writes the financial activation approval and `handoff/validator-initialization.json`, which names the verified software release, committed inputs and each seat's approved runtime. |
+| Authentic first-block witness and quorum responses | The engine builds the signing request from the independently witnessed certificate. Return one signed bundle per enrolled authority in `intake/observation/commissioning-signatures/<authority>.json`. The engine verifies the historical authorization and responses, then assembles the commissioning receipt at quorum. A fresh independently signed checkpoint is required for commissioning readback. |
+
+The workstation retains the decision journal and authenticates the immutable distribution on resumption, including after the software approval window expires. The financial approval window governs new founding effects. A valid historical first-block witness can support later receipt assembly using the originally retained activation approval. The engine writes `handoff/public-opening-review.json` after verifying current commissioning evidence. The founding authority uses that record for its separate authenticated public opening decision.
+
+L’opérateur habilité ouvre GENESIS CONTROL Ω avec la révision, l’arbre Git et l’empreinte de la politique de publication vérifiés. La distribution immuable est authentifiée avant l’ouverture de la séance. En sélectionnant **INITIER LA GENÈSE ∞**, le Fondateur ouvre une séance privée. Le système assemble le projet de Genèse et les demandes de signature au fil des inscriptions authentifiées. Chaque consentement et chaque autorisation fait l’objet d’une décision protégée distincte. Les titulaires des rôles et les témoins conservent leurs propres dispositifs.
+
+### Resume a previously assembled package
+
+The previously qualified stage-based workflow remains available for retained packages. The Founder reviews the records and returns detached signatures from the enrolled devices in the browser.
+
+```sh
+sovereign-genesis-control --workspace "$ceremony_workspace" --pins "$independent_pins" --open
+```
+
+| Input | Authenticated record |
+| --- | --- |
+| `candidate.json`, `proposal.json`, `genesis-review.json`, `topology.json`, `test-genesis.json` | Exact candidate, monetary terms, independent Genesis readback, production topology and the distinct TEST Genesis. |
+| `opening-consents.json` | Array of complete signed consent records for the enrolled opening roles. Already authenticated Founder and personal-account consents can be included. |
+| `admission/` | Financial admission inputs and signed founding review, including the exact Constitution, DYNASTY charter and matching release manifest. |
+| `observation/` | Enrolled `opening-witness-policy.json` and `current-witness-policy.json`. The witness and commissioning teams deposit the signed checkpoints, native seals and commissioning receipt here as they become available. |
+| Separately retained pins JSON | `source`, `tree`, `genesis_review`, `founding_review`, `publication_policy`, `staged_artifact_id`, `staged_artifact_sha256`, `opening_witness`, `current_witness`. |
+
+The session verifies the exact protected stage, its enrolled publication approval, both signed validator runtime inventories, the financial review and the independent witness policies. It resumes from `decisions/` using the same enrolled inputs, validates every retained signature and rejects a receipt for a different step. The two opening consents use the existing Genesis consent statement and transcript. The three protected decisions use the existing founding signing request format and a response object with `decision`, `review_id` and `signatures`. The sealed Genesis review uses the exact authenticated ledger and roster commitments. Follow the protected signing procedure below to independently confirm the decision on its enrolled device.
+
+The authorized release operation uses the protected repository workflow. After the Founder decisions have been authenticated, the browser can independently download and verify the immutable public release. The session then exposes the verified `admission/activation-approval.json` to the enrolled commissioning operators. The initial operator gate checks the installed runtime and follows the approved commissioning sequence. A verified commissioning receipt requires the authenticated opening witness at height one, the commissioning quorum, and an independently witnessed current checkpoint that replays from the same Genesis. Keep the staging receipt and availability of its approved archive for a ceremony restart. A completed journal automatically reauthenticates an already published release on resumption after expiry of the publication window. The operator retains `decisions/observation-anchor.json` through the authenticated continuity procedure. The founding authority records the authenticated public opening decision using the commissioning evidence and the established acceptance process.
+
+L’opérateur habilité ouvre la séance protégée sur le poste local. L’interface présente la Constitution, l’état monétaire initial et les décisions distinctes en français ou en anglais. Elle reprend à partir des reçus déjà vérifiés. Les signataires utilisent leurs dispositifs enregistrés. L’interface vérifie la version immuable publiée et l’attestation indépendante du premier bloc. L’autorité fondatrice consigne la décision d’ouverture au public selon la procédure établie.
+
 ## GENESIS CONTROL Ω offline review
 
 The release operator can prepare a bilingual founding review without opening a network connection. Use the independently authenticated readback tool and the same artifacts, with the TEST genesis included in the pinned review.
@@ -80,19 +134,19 @@ L’exploitant prépare le même dossier à partir des fichiers publics authenti
 
 ### Authenticated review and founder decisions
 
-After the enrolled authority quorum has verified the actual evidence, the release operator can add `--admission "$financial_review"`. The directory holds `release.json`, `activation-policy.json`, `founding-review.json` with the signed quorum statement, and the four exact files in `founding-package/`. The review must match the chain, source and topology already verified by the keyless genesis readback. The display includes the exact constitutional text bound to the review and the verification time and expiry of the quorum's evidence.
+After the enrolled authority quorum verifies the evidence, the release operator can add `--admission "$financial_review"`. The directory holds `release.json`, `activation-policy.json`, `founding-review.json` with the signed quorum statement, and the exact files in `founding-package/`, including the continuity charter and instrument for v5. The review must match the chain, source and topology verified by the keyless genesis readback. The display includes the exact constitutional text and the verification time and expiry of the quorum's evidence.
 
-If the same directory contains `activation-approval.json`, the viewer verifies both protected founder signatures and shows their separate receipt IDs in `review.json`. Startup authority remains in the financial peer and requires its existing operator and device controls. A static review reports evidence at verification time. Read the current operator and observation records for live network status.
+If the same directory contains `activation-approval.json`, the viewer verifies the protected founder signatures and shows their separate receipt IDs in `review.json`. Version five adds a distinct continuity adoption signature. Startup authority remains in the financial peer and requires its operator and device controls. A static review reports evidence at verification time. Read the current operator and observation records for live network status.
 
 L’option `--admission` vérifie les pièces et le quorum inscrits pour la genèse évaluée. Le dossier affiche le texte constitutionnel exact et la période de validité de la revue. Les signatures protégées d’adoption et d’activation sont vérifiées séparément.
 
 ### Verify a founder request in the protected environment
 
-Run the verifier in the protected signing environment using authenticated software and an independently retained review pin. Use the same public inputs and `--admission` directory, replace `--output` with `--verify-signing-request "$request"`, and select `--decision constitution_adoption` or `--decision founder_activation` independently of the request file.
+Run the verifier in the protected signing environment using authenticated software and an independently retained review pin. Use the same public inputs and `--admission` directory and replace `--output` with `--verify-signing-request "$request"`. For the chartered v5 profile, independently select `--decision continuity_adoption`, `--decision constitution_adoption` and `--decision founder_activation` on their respective requests. The sealed Genesis already includes a separate constitutional Founder consent and the consent for each opening account under its own key policy.
 
 This mode revalidates the genesis readback and the current authority quorum and rebuilds the requested native transcript. It compares the complete export byte for byte and returns the verified decision, exact constitutional terms and genesis readback on standard output. The protected signer uses that locally verified result to display the decision for explicit approval. The verifier uses public inputs only. Signature generation and the native startup gate use their separate protected procedures.
 
-Dans l’environnement de signature protégé, utilisez le vérificateur authentifié et l’empreinte de revue obtenue indépendamment. Remplacez `--output` par `--verify-signing-request "$request"` et sélectionnez la décision avec `--decision`. Le vérificateur reconstruit la demande, contrôle ses octets et restitue les termes exacts pour l’examen avant signature.
+Dans l’environnement de signature protégé, utilisez le vérificateur authentifié et l’empreinte de revue obtenue indépendamment. Remplacez `--output` par `--verify-signing-request "$request"`. Pour le profil v5, choisissez séparément `continuity_adoption`, `constitution_adoption` et `founder_activation` avec `--decision`. La genèse scellée contient déjà le consentement distinct du fondateur constitutionnel et celui de chaque compte d’ouverture selon sa propre politique de signature.
 
 ### Certified post-founding observation
 

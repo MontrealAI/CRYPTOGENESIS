@@ -187,7 +187,10 @@ def _check_no_role_overlap(state, witness_keys):
     policies.extend(state.get("governors", {}).values())
     authority = state.get("founder_authority")
     if authority is not None:
+        from .founder_continuity import policies as continuity_policies
+
         policies.append(authority["policy"])
+        policies.extend(continuity_policies(authority))
         contingency = authority.get("contingency")
         if contingency is not None:
             policies.extend((contingency["policy"], contingency["witness_policy"]))
@@ -220,6 +223,9 @@ def _observes_history(witness_keys, *anchors):
                             if body["kind"] == "sponsor_accounts" else [payload.get("policy")])
                 if body["kind"] == "founder_decision" and payload["decision"] == "designate_contingency":
                     policies.append(payload["witness_policy"])
+                if body["kind"] == "founder_decision" and payload["decision"] == "enroll_contingency":
+                    plan = payload["designation"]
+                    policies.extend((plan["policy"], plan["witness_policy"]))
                 if any(policy and witness_keys.intersection(policy["keys"].values()) for policy in policies):
                     raise HistoryError("a checkpoint witness key entered a ledger policy within a block")
         expected = positions.get(ledger.height)

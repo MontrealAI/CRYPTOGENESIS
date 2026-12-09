@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>GENESIS CONTROL Ω · SOVEREIGN Ω</title>
+  <link rel="stylesheet" href="/genesis.css">
+  <script defer src="/genesis.js"></script>
+</head>
+<body>
+  <a class="skip" href="#ceremony" data-copy="skip">Skip to the ceremony</a>
+  <header class="masthead">
+    <span class="brand"><span class="seal" aria-hidden="true">Ω</span> SOVEREIGN Ω</span>
+    <button type="button" id="language" lang="fr" aria-label="Afficher en français">FR</button>
+  </header>
+  <main id="ceremony">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="edition">SOVEREIGN Ω v1.0.0 · GENESIS ∞</p>
+        <h1 id="title">GENESIS<br>CONTROL <span>Ω</span></h1>
+        <p class="tagline" data-copy="tagline">The birth of a sovereign economy</p>
+      </div>
+    </section>
+    <div class="notice" role="status" aria-live="polite">
+      <p id="status" class="notice-title" data-copy="checking">Verifying the enrolled founding package</p>
+      <p id="status-detail"></p>
+    </div>
+    <dl id="lifecycle" class="notice" aria-live="polite" hidden></dl>
+    <noscript><p class="notice">JavaScript is required for the protected ceremony. La cérémonie protégée requiert JavaScript.</p></noscript>
+    <section id="bootstrap" class="panel" aria-labelledby="bootstrap-title" hidden>
+      <h2 id="bootstrap-title" data-copy="bootstrap">Genesis ceremony</h2>
+      <p id="bootstrap-detail"></p>
+      <button type="button" id="initiate" class="primary" data-copy="initiate" hidden>INITIATE GENESIS ∞</button>
+      <button type="button" id="download-enrollment" data-copy="downloadEnrollment" hidden>Download enrollment request</button>
+      <dl id="bootstrap-record"></dl>
+    </section>
+    <div id="workspace" class="grid" hidden>
+      <section class="panel ceremony" aria-labelledby="decisions-title">
+        <h2 id="decisions-title" data-copy="decisions">Founding decisions</h2>
+        <div id="action" class="action" aria-labelledby="action-title" hidden>
+          <h3 id="action-title" tabindex="-1"></h3>
+          <p id="action-copy"></p>
+          <div id="signed-actions" hidden>
+            <button type="button" id="download" data-copy="download">Download signing request</button>
+            <form id="receipt-form">
+              <label for="receipt" data-copy="signature">Signed receipt from the enrolled signer</label>
+              <input type="file" id="receipt" accept=".json,application/json" required>
+              <button type="submit" class="primary" data-copy="verify">Verify signed receipt</button>
+            </form>
+          </div>
+          <button type="button" class="primary" id="acknowledge" data-copy="confirm" hidden>Confirm sealed Genesis review</button>
+        </div>
+        <button type="button" id="refresh" class="primary" data-copy="refresh" hidden>Verify founding progress</button>
+        <ol id="steps" class="steps"></ol>
+      </section>
+      <section class="panel record" aria-labelledby="record-title">
+        <h2 id="record-title" data-copy="record">Founding record</h2>
+        <h3 data-copy="opening">Native SOV opening state</h3>
+        <p class="supply"><span id="supply"></span> <span>SOV</span></p>
+        <p id="money" class="muted"></p>
+        <table>
+          <thead><tr><th scope="col" data-copy="allocation">Allocation</th><th scope="col">SOV</th></tr></thead>
+          <tbody id="allocations"></tbody>
+        </table>
+        <details>
+          <summary data-copy="constitution">Constitution</summary>
+          <pre class="legal" id="constitution" tabindex="0"></pre>
+        </details>
+        <details>
+          <summary data-copy="founder">Permanent Founder Authority</summary>
+          <dl id="authority"></dl>
+        </details>
+        <details>
+          <summary>DYNASTY ∞</summary>
+          <pre class="legal" id="charter" tabindex="0"></pre>
+        </details>
+        <details>
+          <summary data-copy="reserves">Institutional reserve mandates</summary>
+          <div id="reserves"></div>
+        </details>
+        <details>
+          <summary data-copy="package">Software, validators and witnesses</summary>
+          <dl id="package"></dl>
+        </details>
+        <details id="receipts" hidden>
+          <summary data-copy="receipts">Founding receipts</summary>
+          <dl id="receipt-record"></dl>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer><span>MONTREAL.AI × QUÉBEC.AI</span><span data-copy="footer">Protected founding session</span></footer>
+</body>
+</html>

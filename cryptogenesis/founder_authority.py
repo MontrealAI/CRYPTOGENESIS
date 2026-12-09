@@ -3,7 +3,7 @@
 from copy import deepcopy
 import re
 
-from . import reserve_mandates
+from . import founder_continuity, reserve_mandates
 from .codec import canonical, digest
 from .ledger import MAX_TRANSACTIONS, LedgerError, _TX_FIELDS, _identifier, _integer, _object, tx_message
 from .sov_constitution import ALLOCATION_BPS, DECIMALS, OPENING_ATOMS
@@ -12,6 +12,8 @@ FIELD = "founder_authority"
 SCHEMA = "sovereign.founder-authority.v1"
 KIND = "founder_decision"
 SUCCESSOR = "operational_successor"
+ACTIVATE_SUCCESSOR = "activate_operational_successor"
+DEPLOYMENT = "operational_deployment"
 CUSTODY = frozenset({"rotate", "recover", "set_recovery", "clear_recovery"})
 SPENDING = frozenset({"transfer", "sponsor_account"})
 # A new ledger governance kind must be explicitly enrolled here before it
@@ -32,11 +34,14 @@ CONTINGENCY_DECISIONS = frozenset({"designate_contingency", "cancel_contingency"
 def configure(ledger, genesis, state, seen_keys, admitted):
     entry = _object(genesis[FIELD], label="founder authority")
     schema = entry.get("schema")
-    if schema not in (SCHEMA, reserve_mandates.SCHEMA) or genesis.get("native_asset") != {"symbol": "SOV", "decimals": DECIMALS}:
+    if (schema not in (SCHEMA, reserve_mandates.SCHEMA, founder_continuity.SCHEMA)
+            or genesis.get("native_asset") != {"symbol": "SOV", "decimals": DECIMALS}):
         raise LedgerError("founder authority requires the constitutional SOV denomination")
     fields = {"schema", "identity", "policy", "allocation_accounts"}
-    if schema == reserve_mandates.SCHEMA:
+    if schema != SCHEMA:
         fields.add(reserve_mandates.FIELD)
+    if schema == founder_continuity.SCHEMA:
+        fields.add(founder_continuity.CHARTER)
     _object(entry, fields, "founder authority")
     actor = _identifier(entry["identity"], "founder authority identity")
     if actor == "governance" or any(actor in state[role] for role in ("accounts", "validators", "governors")):
@@ -56,8 +61,10 @@ def configure(ledger, genesis, state, seen_keys, admitted):
     state[FIELD] = {"identity": actor, "policy": deepcopy(entry["policy"]), "generation": 1, "nonce": 0,
                     "suspended": False, "vetoes": {}, "permits": {}, "revoked_keys": [], "former_holders": [],
                     "institutional_accounts": sorted(_initial_institutional_accounts(genesis))}
-    if schema == reserve_mandates.SCHEMA:
+    if schema != SCHEMA:
         state[FIELD][reserve_mandates.FIELD] = reserve_mandates.configure(state, entry)
+    if schema == founder_continuity.SCHEMA:
+        state[FIELD][founder_continuity.FIELD] = founder_continuity.configure(entry)
 
 
 def _initial_institutional_accounts(genesis):
@@ -73,17 +80,23 @@ def message(body):
     decision = body["payload"]["decision"]
     if decision in ROTATIONS:
         purpose = "authority-transition"
-    elif decision in CONTINGENCY_DECISIONS:
+    elif decision in CONTINGENCY_DECISIONS | founder_continuity.DECISIONS:
         purpose = decision.replace("_", "-")
     elif decision == "enroll_institution":
         purpose = "institutional-enrollment"
+    elif decision == ACTIVATE_SUCCESSOR:
+        purpose = "operational-deployment"
     else:
         purpose = "institutional-decision"
     return DOMAIN + purpose.encode("ascii") + b"/v1\x00" + canonical(body)
 
 
 def possession_message(body):
-    purpose = b"institutional-custody-consent" if body["payload"]["decision"] == "enroll_institution" else b"successor-possession"
+    decision = body["payload"]["decision"]
+    if decision in founder_continuity.DECISIONS:
+        purpose = ("continuity-possession-" + decision.replace("_", "-")).encode("ascii")
+    else:
+        purpose = b"institutional-custody-consent" if decision == "enroll_institution" else b"successor-possession"
     return DOMAIN + purpose + b"/v1\x00" + canonical(body)
 
 
@@ -149,7 +162,25 @@ def apply(ledger, state, genesis, governance, item, height):
     decision = payload.get("decision")
     if type(decision) is not str:
         raise LedgerError("invalid founder decision")
-    if decision == "recover_contingency":
+    if decision in founder_continuity.DECISIONS:
+        if founder_continuity.FIELD not in authority:
+            raise LedgerError("this chain has no enrolled continuity charter")
+        def authorize_payment(permit):
+            action = _object(permit["action"], _TX_FIELDS, "stewarded payment")
+            if action["kind"] != "transfer":
+                raise LedgerError("stewardship covers exact institutional transfers")
+            _decide(ledger, genesis, governance, authority, {
+                "decision": "authorize", "action": action, "evidence": permit["evidence"],
+                "through_height": permit["through_height"],
+            }, height)
+
+        founder_continuity.apply(ledger, state, authority, item, height, message(body), possession_message(body),
+                                 _install_successor, authorize_payment)
+    elif founder_continuity.FIELD in authority and decision in CONTINGENCY_DECISIONS | {"succeed"}:
+        raise LedgerError("succession requires an event-bound continuity designation")
+    elif founder_continuity.restricted(authority):
+        raise LedgerError("constitutional holder decisions require an active undisputed holder")
+    elif decision == "recover_contingency":
         _recover(ledger, state, authority, item, height)
     else:
         ledger._authorize(authority["policy"], item["signatures"], message(body), state["retired_families"],
@@ -167,6 +198,8 @@ def _apply_holder(ledger, state, genesis, governance, authority, item, payload, 
         _enroll(ledger, state, genesis, authority, item)
     elif decision == "designate_contingency":
         _designate(ledger, state, authority, item, height)
+    elif decision == ACTIVATE_SUCCESSOR:
+        _activate_successor(ledger, state, genesis, authority, item, height)
     else:
         if item["proof"] or item["approvals"]:
             raise LedgerError("founder control requires the separate founder credential")
@@ -242,6 +275,39 @@ def _decide(ledger, genesis, governance, authority, payload, height):
 
     permits[exact] = {"effect": effect_id, "from_height": start, "through_height": expires,
                       "evidence": payload["evidence"]}
+
+
+def operational_deployment(state):
+    return state.get(FIELD, {}).get(DEPLOYMENT)
+
+
+def _deployment_predecessor(authority, chain_id, proposed):
+    current = authority.get(DEPLOYMENT)
+    predecessor = chain_id if current is None else current["id"]
+    if proposed != predecessor:
+        raise LedgerError("operational deployment does not extend the current certified predecessor")
+
+
+def _activate_successor(ledger, state, genesis, authority, item, height):
+    body = item["body"]
+    payload = _object(body["payload"], {"decision", "parent", "action"}, "operational activation")
+    if reserve_mandates.FIELD not in authority:
+        raise LedgerError("operational deployment requires the constitutional reserve profile")
+    if "native_compute" in genesis:
+        raise LedgerError("operational deployment requires separate application upgrade admission")
+    if item["proof"] or payload["parent"] != ledger.tip:
+        raise LedgerError("operational deployment requires the exact current certified parent")
+    action = _successor_effect(payload["action"])
+    _deployment_predecessor(authority, ledger.chain_id, action["predecessor"])
+    exact = digest("founder-operational-successor-v1", action)
+    _require(authority, action, exact, height)
+    ledger._quorum(state, item["approvals"], message(body), retirement=state["retired_families"], governance=True)
+    deployment = {**{key: action[key] for key in SUCCESSOR_FIELDS}, "height": height}
+    commitment = digest("sovereign-certified-operational-deployment-v1", {
+        "chain_id": ledger.chain_id, "parent": ledger.tip, **deployment,
+    })
+    authority[DEPLOYMENT] = {**deployment, "id": commitment}
+    del authority["permits"][exact]
 
 
 def _enroll(ledger, state, genesis, authority, item):
@@ -341,11 +407,13 @@ def _recover(ledger, state, authority, item, height):
 def _install_successor(authority, identity, policy):
     retired = {digest("former-founder-key-v1", key) for key in authority["policy"]["keys"].values()}
     authority["revoked_keys"] = sorted(retired.union(authority["revoked_keys"]))
-    if identity != authority["identity"]:
+    same_holder = identity == authority["identity"]
+    if not same_holder:
         authority["former_holders"].append(authority["identity"])
     authority.update(identity=identity, policy=deepcopy(policy), generation=authority["generation"] + 1)
     authority["permits"].clear()
     authority.pop("contingency", None)
+    founder_continuity.after_install(authority, same_holder=same_holder)
 
 
 def protect_role_keys(state, proposed):
@@ -355,6 +423,8 @@ def protect_role_keys(state, proposed):
         plan = authority["contingency"]
         protected.update(plan["policy"]["keys"].values())
         protected.update(plan["witness_policy"]["keys"].values())
+    for policy in founder_continuity.policies(authority):
+        protected.update(policy["keys"].values())
     if (proposed & protected
             or {digest("former-founder-key-v1", key) for key in proposed}.intersection(authority["revoked_keys"])):
         raise LedgerError("key is reserved for constitutional founder authority")
@@ -366,16 +436,23 @@ def protects_identity(state, name):
         return False
     if name in (authority["identity"], *authority["former_holders"]):
         return True
-    return "contingency" in authority and name == authority["contingency"]["identity"]
+    if "contingency" in authority and name == authority["contingency"]["identity"]:
+        return True
+    return any(name == plan["identity"]
+               for plan in authority.get(founder_continuity.FIELD, {}).get("designations", {}).values())
 
 
 def _require(authority, effect, exact, height):
     effect_id = _effect_id(effect)
     if authority["suspended"] or effect_id in authority["vetoes"]:
         raise LedgerError("the founder veto or institutional suspension is active")
+    if founder_continuity.restricted(authority) and effect.get("category") != "payment":
+        raise LedgerError("continuity hold preserves payments and withholds discretionary authority")
     permit = authority["permits"].get(exact)
     if permit is None or permit["effect"] != effect_id or not permit["from_height"] <= height <= permit["through_height"]:
         raise LedgerError("the exact action requires an effective certified founder approval")
+    if "stewardship" in permit and authority[founder_continuity.FIELD]["dispute"] is not None:
+        raise LedgerError("disputed continuity withholds stewarded payment permits")
 
 
 def consume(ledger, state, item, height, *, governed, institutional):
@@ -408,4 +485,9 @@ def verify_operational_successor(state, statement):
     """Check the latest witnessed certified authority before release preflight."""
     action = _successor_effect({"kind": SUCCESSOR, **{key: statement[key] for key in SUCCESSOR_FIELDS}})
     exact = digest("founder-operational-successor-v1", action)
-    _require(state[FIELD], action, exact, statement["checkpoint"]["height"])
+    authority = state[FIELD]
+    height = statement["checkpoint"]["height"]
+    if reserve_mandates.FIELD in authority:
+        _deployment_predecessor(authority, statement["chain_id"], action["predecessor"])
+        height += 1
+    _require(authority, action, exact, height)

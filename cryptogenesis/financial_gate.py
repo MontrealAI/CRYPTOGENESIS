@@ -6,6 +6,7 @@ from hmac import compare_digest
 from pathlib import Path
 import re
 
+from . import pre_genesis_continuity
 from . import sov_constitution
 from .codec import MAX_BYTES, canonical, digest, loads
 from .ledger import LedgerError, _identifier, _integer, _object
@@ -18,16 +19,22 @@ DOMAIN = b"CRYPTOGENESIS/owner-approved-activation/v1\x00"
 FOUNDING_POLICY = "cryptogenesis.financial-authority.v2"
 CONSTITUTIONAL_POLICY = "cryptogenesis.financial-authority.v3"
 FOUNDER_AUTHORITY_POLICY = "cryptogenesis.financial-authority.v4"
-FOUNDING_POLICIES = (FOUNDING_POLICY, CONSTITUTIONAL_POLICY, FOUNDER_AUTHORITY_POLICY)
+DYNASTY_POLICY = "cryptogenesis.financial-authority.v5"
+FOUNDING_POLICIES = (FOUNDING_POLICY, CONSTITUTIONAL_POLICY, FOUNDER_AUTHORITY_POLICY, DYNASTY_POLICY)
 FOUNDING_APPROVAL = "cryptogenesis.financial-activation.v2"
 FOUNDING_DOMAIN = b"CRYPTOGENESIS/authority-approved-founding-activation/v2\x00"
 ADOPTION_DOMAIN = b"CRYPTOGENESIS/founder-constitution-adoption/v2\x00"
 FOUNDER_DOMAIN = b"CRYPTOGENESIS/founder-financial-activation/v1\x00"
+SOFTWARE_ACCEPTANCE = "sovereign.production-software-acceptance.v1"
 FOUNDING_FILES = {
     "release_manifest": "release-manifest.json",
     "constitution": "monetary-constitution.md",
     "acceptance_record": "acceptance-record.json",
     "capability_profile": "capability-profile.json",
+}
+FOUNDING_RUNTIME_FILES = {
+    "opening_runtimes": "opening-operator-runtime-approvals.json",
+    "continuing_runtimes": "operator-runtime-approvals.json",
 }
 _SHA = re.compile(r"[0-9a-f]{40}")
 _DIGEST = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
@@ -61,6 +68,7 @@ class ReviewedFounding:
     valid_until: int
     commitments: dict[str, str]
     evidence: dict[str, str]
+    continuity: pre_genesis_continuity.ReviewedContinuity | None = None
 
 
 @dataclass(frozen=True)
@@ -69,6 +77,7 @@ class FoundingDecisions:
     adoption_id: str
     activation_id: str
     valid_until: int
+    continuity_adoption_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -103,12 +112,24 @@ def document_commitment(content):
     return sha384(content).hexdigest() + ":" + sha3_384(content).hexdigest()
 
 
-def package_commitments(directory):
-    """Commit to the exact retained founding files without interpreting their contents."""
+def package_commitments(directory, *, continuity=False):
+    """Commit to the exact retained founding files for the accepted software profile."""
+    directory = Path(directory)
     commitments = {}
-    for key, filename in FOUNDING_FILES.items():
-        content = read_bounded(Path(directory) / filename, MAX_BYTES)
-        commitments[key] = document_commitment(content)
+    files = FOUNDING_FILES | pre_genesis_continuity.FILES if continuity else FOUNDING_FILES
+    acceptance = read_bounded(directory / files["acceptance_record"], MAX_BYTES)
+    commitments["acceptance_record"] = document_commitment(acceptance)
+    if continuity:
+        try:
+            record = loads(acceptance)
+        except ValueError:
+            # Earlier profiles committed to opaque acceptance documents.
+            record = None
+        if type(record) is dict and record.get("schema") == SOFTWARE_ACCEPTANCE:
+            files = files | FOUNDING_RUNTIME_FILES
+    for key, filename in files.items():
+        if key != "acceptance_record":
+            commitments[key] = document_commitment(read_bounded(directory / filename, MAX_BYTES))
     return commitments
 
 
@@ -119,17 +140,24 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
                    commerce_review=commerce_review, founding_package=founding_package, inspection=False)
 
 
-def verify_new_launch(ledger, policy, approval, **scope):
+def verify_new_launch(ledger, policy, approval, *, continuity_pin=None, **scope):
     """Apply the constitutional admission requirement to the first live SOV startup."""
     genesis = ledger.genesis
     if genesis.get("native_asset", {}).get("symbol") == "SOV":
-        from . import reserve_mandates
+        from . import founder_continuity
 
         enrolled = genesis.get("founder_authority", {})
-        if (type(policy) is not dict or policy.get("schema") != FOUNDER_AUTHORITY_POLICY
-                or enrolled.get("schema") != reserve_mandates.SCHEMA):
-            raise LedgerError("new SOV startup requires genesis-pinned constitutional Founder Authority and reserve mandates")
-    return verify(ledger, policy, approval, **scope)
+        if (type(policy) is not dict or policy.get("schema") != DYNASTY_POLICY
+                or enrolled.get("schema") != founder_continuity.SCHEMA):
+            raise LedgerError("new SOV startup requires genesis-pinned constitutional Founder Authority, "
+                              "reserve mandates and authenticated Founder continuity")
+        if type(continuity_pin) is not str or not _DIGEST.fullmatch(continuity_pin):
+            raise LedgerError("first SOV startup requires the independently retained current founding review")
+    authorized = verify(ledger, policy, approval, **scope)
+    if genesis.get("native_asset", {}).get("symbol") == "SOV" and not compare_digest(
+            continuity_pin, authorized.approval_id):
+        raise LedgerError("activation differs from the independently retained current founding review")
+    return authorized
 
 
 def inspect_founding(ledger, policy, review, **scope):
@@ -142,11 +170,17 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
     pinned = ledger.genesis.get("financial_authority")
     _object(policy, label="financial activation policy")
     founding = policy.get("schema") in FOUNDING_POLICIES
-    permanent = policy.get("schema") == FOUNDER_AUTHORITY_POLICY
+    dynasty = policy.get("schema") == DYNASTY_POLICY
+    permanent = dynasty or policy.get("schema") == FOUNDER_AUTHORITY_POLICY
     constitutional = permanent or policy.get("schema") == CONSTITUTIONAL_POLICY
     enrolled = ledger.genesis.get("founder_authority")
     if permanent != (enrolled is not None):
         raise LedgerError("financial policy and permanent Founder Authority enrollment differ")
+    if enrolled is not None:
+        from . import founder_continuity
+
+        if dynasty != (enrolled["schema"] == founder_continuity.SCHEMA):
+            raise LedgerError("financial policy and native continuity enrollment differ")
     if inspection and not founding:
         raise LedgerError("founding review requires a founding authority")
     fields = {"schema", "authorities"}
@@ -195,6 +229,8 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
     approval_fields = {"statement", "approvals"}
     if founding and not inspection:
         approval_fields |= {"constitution_adoption", "founder_activation"}
+        if dynasty:
+            approval_fields.add("continuity_adoption")
     _object(approval, approval_fields, "activation approval")
     statement_fields = {"schema", "chain_id", "release", "topology_sha256", "review_evidence", "issued_at", "valid_until"}
     if founding:
@@ -213,12 +249,16 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
             from . import reserve_mandates
 
             expected.add("founder-authority")
-            if enrolled["schema"] == reserve_mandates.SCHEMA:
+            if enrolled["schema"] == reserve_mandates.SCHEMA or dynasty:
                 expected.add("reserve-mandates")
+        if dynasty:
+            expected.add("founder-continuity")
         if founding_package is None:
-            raise LedgerError("founding activation requires the four retained founding files")
-        commitments = _object(statement["founding_package"], set(FOUNDING_FILES), "founding package commitments")
-        if commitments != package_commitments(founding_package):
+            file_count = "six" if dynasty else "four"
+            raise LedgerError(f"founding activation requires the {file_count} retained founding files")
+        retained = package_commitments(founding_package, continuity=dynasty)
+        commitments = _object(statement["founding_package"], set(retained), "founding package commitments")
+        if commitments != retained:
             raise LedgerError("founding package differs from the signed commitments")
     commerce = "commerce_admission" in ledger.genesis
     if commerce:
@@ -261,12 +301,27 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
         if not compare_digest(document_commitment(budget), evidence["economics"]):
             raise LedgerError("validator security budget differs from the quorum-approved economic evidence")
         sov_constitution.verify_budget(ledger.genesis, ledger.chain_id, loads(budget), reserve)
+    continuity = None
+    if dynasty:
+        path = Path(founding_package) / pre_genesis_continuity.FILES[pre_genesis_continuity.RECORD]
+        content = read_bounded(path, MAX_BYTES)
+        if not compare_digest(document_commitment(content), commitments[pre_genesis_continuity.RECORD]):
+            raise LedgerError("pre-Genesis continuity instrument changed during verification")
+        continuity = pre_genesis_continuity.inspect(loads(content), founding_statement=statement, enrolled=enrolled)
     if inspection:
         return ReviewedFounding(ledger.chain_id, release_sha, topology_sha256,
                                 digest("financial-activation", statement), expires, dict(commitments),
-                                dict(evidence))
+                                dict(evidence), continuity)
     decisions = None
     if founding:
+        continuity_adoption = None
+        if continuity is not None:
+            if not continuity.clears_founding:
+                raise LedgerError("the authenticated pre-Genesis continuity disposition holds activation")
+            ledger._authorize(founder["policy"], approval["continuity_adoption"],
+                              pre_genesis_continuity.adoption_message(statement), state["retired_families"],
+                              exclude_retired=True)
+            continuity_adoption = digest("pre-genesis-continuity-adoption", statement)
         ledger._authorize(founder["policy"], approval["constitution_adoption"], constitution_message(statement),
                           state["retired_families"], exclude_retired=True)
         ledger._authorize(founder["policy"], approval["founder_activation"], founder_activation_message(statement),
@@ -276,6 +331,7 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
             digest("founding-constitution-adoption", statement),
             digest("founder-financial-activation", statement),
             expires,
+            continuity_adoption,
         )
     return AuthorizedActivation(ledger.chain_id, release_sha, topology_sha256, digest("financial-activation", statement),
                                 compute_review.evidence_id if compute_review else None,

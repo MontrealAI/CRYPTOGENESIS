@@ -1052,6 +1052,12 @@ class Ledger:
                 raise LedgerError("allocated custody cannot receive validator compensation")
         if name == self._genesis.get("omega_treasury", {}).get("account"):
             raise LedgerError("treasury cannot be designated as a validator payee")
+        founder = self._genesis.get("founder_authority")
+        if founder is not None:
+            from .founder_continuity import SCHEMA as CHARTERED_FOUNDER
+
+            if founder["schema"] == CHARTERED_FOUNDER and name in founder["allocation_accounts"].values():
+                raise LedgerError("constitutional allocation accounts cannot receive validator compensation")
         if (name not in state["accounts"] or name == self._genesis["native_fees"]["collector"]
                 or any(other != seat and value == name for other, value in state["validator_payees"].items())
                 or not self._account_ready(state["accounts"][name], set(state["retired_families"]))):
@@ -1457,11 +1463,24 @@ class Ledger:
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") == "admit_reserve" for item in transactions):
             raise LedgerError("reserve admission must be certified in its own block")
+        if (len(transactions) > 1 and "continuity" in self._state.get("founder_authority", {})
+                and any(type(item) is dict and type(item.get("body")) is dict
+                        and item["body"].get("kind") == FOUNDER_DECISION for item in transactions)):
+            raise LedgerError("chartered Founder decisions must be certified in their own block")
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") in ("replace_validator", "add_validator",
                                                                           "set_validator_payee")
                                          for item in transactions):
             raise LedgerError("validator roster and payee changes require their own block")
+        if len(transactions) > 1 and "founder_authority" in self._genesis:
+            from .founder_authority import ACTIVATE_SUCCESSOR
+
+            for item in transactions:
+                body = item.get("body") if type(item) is dict else None
+                if type(body) is dict and body.get("kind") == FOUNDER_DECISION:
+                    payload = body.get("payload")
+                    if type(payload) is dict and payload.get("decision") == ACTIVATE_SUCCESSOR:
+                        raise LedgerError("operational deployment must be certified in its own block")
         if isinstance(self._state["accounts"], native_accounts.Accounts):
             candidate = deepcopy(self._state)
             candidate["accounts"] = self._state["accounts"].draft()

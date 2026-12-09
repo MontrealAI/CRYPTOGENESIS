@@ -12,6 +12,8 @@ Notre mission : bâtir une économie souveraine dont les capacités productives 
 
 **Dernière version TEST publiée: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — version d’essai immuable publiée le 8 décembre 2026, 38 éléments, sans valeur financière. L’adoption constitutionnelle et l’activation financière restent des décisions distinctes.
 
+**GENESIS BOOTSTRAP ∞** prévoit la publication immuable et protégée du logiciel après son acceptation indépendante. GENESIS CONTROL Ω peut ensuite ouvrir la cérémonie dans un espace de travail vide. Les participants s’inscrivent pendant la séance. Le SOV natif démarre après vérification des décisions de fondation distinctes et des preuves opérationnelles. [Publication du logiciel](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#publication-de-la-version-fondatrice) · [Séance de la Genèse](docs/FOUNDING-QUALIFICATION.md#genesis-control--protected-session)
+
 Explorer la frontière. Capturer l’exponentiel. Faire fructifier l’avenir.
 
 [![Genesis Dawn. Une cité de jardins et d’observatoires sous un ciel violet au lever du soleil. Lire la vision fondatrice illustrée.](docs/genesis-premier/genesis-dawn-720.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html)
@@ -49,6 +51,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 [Exploiter SOVEREIGN et reproduire les essais](docs/SOVEREIGN.md#exploitation-en-français) · [Dossier d’audit indépendant](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Résultats de REGENESIS](docs/REGENESIS.md)
 
 La version fondatrice en cours d’examen applique un mandat révocable à chacune des quatre réserves institutionnelles. Le registre natif vérifie les bénéficiaires, les périodes d’exécution et les plafonds de dépenses, frais compris. [Mandats constitutionnels des réserves](docs/SOVEREIGN-FOUNDER-AUTHORITY.md#mandats-constitutionnels-des-réserves)
+
+Le profil des réserves constitutionnelles peut certifier un changement de version, de topologie et de manifeste. Après la transition, les pairs reprennent sur la même chaîne à partir d’un point de contrôle attesté par des témoins indépendants. [Relève opérationnelle](docs/SOVEREIGN-CONTINUITY.md#verify-a-governed-successor)
 
 Le code source du portefeuille permet de vérifier une sauvegarde selon les clés certifiées du compte et de lire un code QR de proposition de transfert non signée. [Guide du portefeuille](docs/WALLET-BACKUP-AND-HANDOFF.md#vérifier-les-sauvegardes-et-les-propositions-de-transfert) · [Registre des capacités et des preuves](docs/SOVEREIGN-WALLET-CAPABILITIES.json)
 

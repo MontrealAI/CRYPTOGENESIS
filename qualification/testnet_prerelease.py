@@ -515,6 +515,10 @@ def read_release(identifier, sha, notes, tag, title, *, prerelease=True):
 
 def assets_by_name(identifier):
     rows = [row for page in api(f"releases/{identifier}/assets?per_page=100", pages=True) for row in page]
+    return asset_inventory(rows)
+
+
+def asset_inventory(rows):
     ids = {positive_id(row["id"]) for row in rows}
     inventory = {row["name"]:row for row in rows}
     checked(len(ids) == len(inventory) == len(rows) and all(row["state"] == "uploaded"

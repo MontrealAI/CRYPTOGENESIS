@@ -646,6 +646,7 @@ class CompletionTests(unittest.TestCase):
 
             operator = _OperatorPeer.__new__(_OperatorPeer)
             operator.identity = self.validators[0]
+            operator.authorized_deployment = None
             operator.store = SimpleNamespace(validator=operator.identity)
             operator.ledger, operator.base_height, operator.certified_base = current, 0, None
             operator._read_retained = lambda height: {"seal": read_seal(height)}
@@ -675,7 +676,8 @@ class CompletionTests(unittest.TestCase):
 
         peer = _OperatorPeer.__new__(_OperatorPeer)
         peer.founding_deadline = 160
-        peer.ledger = SimpleNamespace(height=0)
+        peer.authorized_deployment = None
+        peer.ledger = SimpleNamespace(height=0, _state={})
         with patch("qualification.live_peer.time", return_value=160), patch.object(LiveNode, "poll") as poll:
             with self.assertRaisesRegex(ValueError, "expired before certified commencement"):
                 peer.poll()

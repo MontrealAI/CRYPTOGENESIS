@@ -62,7 +62,12 @@ REPLAY_FILE_PROFILES = {
     "e58095bd33d23e5e03ff420690b96ba6698863fbbfda2262f6e15fcf387ca8b5",  # Permanent Founder Authority
     "ece89c802fda2638de125265770355a704449ac611faf68970dde6d7f2dcb7ce",  # Independent checkpoint witnesses
     "c08b3153f0e0d086efdde8b99f67de5d7c3fbd87cd991c2a8a03be2be2388ecb",  # Constitutional reserve mandates
+    "c46963aea434939036bbec8e60bd795845ce34634020b6787e864c4afb46fc2f",  # Chartered Founder continuity
+    "fab15ab445bdb3d6a2eb69c3f9ce44c4f56d10692f1374c9e0b944edc6dbd8f9",  # Certified operational handoff
+    "2ff906c820595d8a89f191bb13851ca44aeea5a724323f49763179b498213395",  # Continuity with certified operational handoff
     "e42cc8c8df0abb7ebefc134bae28d993ccafa1b7d2f5dd3bfe584624c0273118",  # Wallet qualification fixture lifetime
+    "ce75097c5a0b57fe0ef3c5177d627b236362eef3f4f6d9c946f47b0ce3d05496",  # Operational handoff with wallet qualification repair
+    "6b5a038e6e5bdb20264d8cde2deb9068e916fc5bd638a15e049dbc26526faa4a",  # Chartered separation of allocations and payout accounts
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -179,12 +184,22 @@ WIDE_WALLET_CLOSURE = "d2a2b44cb9194e1fafd8690b91254417f6406ebc3709e4e4fc82b4c6c
 FOUNDER_AUTHORITY_WALLET_PROFILE = "1e398292fe52791b8a1b266c6b16c6f8e71da42a3ba159cd77fb16279d7c6207"
 FOUNDER_WITNESS_WALLET_PROFILE = "5a6bc22ee595c0c08ecbb6fed278ab43ef705d834889570f719cf9247557d6fe"
 FOUNDER_RESERVE_WALLET_PROFILE = "746d87c0a6e2922292ce74dac2cfaf06437e0970455df087d6ffc1e0af1f82ef"
+DYNASTY_WALLET_PROFILE = "f7967ba2a77e2f261858fa5e60525c5afd22eacee10701ef73ef78b6aab2770f"
+DYNASTY_HANDOFF_WALLET_PROFILE = "d96903f83796664612f3040c26d2d19c79b6d55fe56a37d7bc60b206d626d70f"
+FOUNDER_DEPLOYMENT_WALLET_PROFILE = "a4d5b51c726eecdc84c4585b9b13105d7f62d58a0a014b024aaf3e63b6a4ffad"
 WALLET_JOURNEY_LIFETIME_PROFILE = "50cfc81fae3e5e27a090049c7903752ef7a5c36badd31141d7169a12a077159a"
+DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE = "e52f8bd83529ca8d2cdabdc5815abb2d9bbd14ca1aec48a9d332e32876e395bd"
+DYNASTY_SEPARATE_PAYOUT_PROFILE = "d671ced3e966645105eb1d76c76973740a8036fd2f37e783a06adf6acd91e1c0"
 WIDE_WALLET_REPLAY_PROFILES = {
     FOUNDER_AUTHORITY_WALLET_PROFILE: set(),
     FOUNDER_WITNESS_WALLET_PROFILE: set(),
     FOUNDER_RESERVE_WALLET_PROFILE: set(),
+    DYNASTY_WALLET_PROFILE: set(),
+    DYNASTY_HANDOFF_WALLET_PROFILE: set(),
+    FOUNDER_DEPLOYMENT_WALLET_PROFILE: set(),
     WALLET_JOURNEY_LIFETIME_PROFILE: set(),
+    DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE: set(),
+    DYNASTY_SEPARATE_PAYOUT_PROFILE: set(),
     WIDE_WALLET_PROFILE: {
         WIDE_WALLET_CLOSURE,
         "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05",  # Independent mirror route
@@ -213,11 +228,25 @@ FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES = (
 )
 FOUNDER_WITNESS_REPLAY_EXTRA_FILES = FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES + ("cryptogenesis/history.py",)
 FOUNDER_RESERVE_REPLAY_EXTRA_FILES = FOUNDER_WITNESS_REPLAY_EXTRA_FILES + ("cryptogenesis/reserve_mandates.py",)
+DYNASTY_REPLAY_EXTRA_FILES = FOUNDER_RESERVE_REPLAY_EXTRA_FILES + (
+    "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py",
+)
 # Browser releases also bind the public submission path used by this reader.
 BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
 BROWSER_WALLET_REPLAY_CLOSURES = {
+    DYNASTY_WALLET_PROFILE: {"67f09649bebe4ac89104a5660a2a1862ab970f69e47bead3a86633a4b1fd0771"},
+    DYNASTY_HANDOFF_WALLET_PROFILE: {"d7b4c56907a7a9dfe6753f5332c589b1aec717de5a6bef7075331b263e28825b"},
     FOUNDER_RESERVE_WALLET_PROFILE: {"88af6e07931ca34d6c0f2d523740ab811fa5926801e16d05b38021b75340c96b"},
+    FOUNDER_DEPLOYMENT_WALLET_PROFILE: {"6fd6da58d48272208f26b5060cd6385423c5218ae057c04195335a27492742c5"},
     WALLET_JOURNEY_LIFETIME_PROFILE: {"c6597a8956afee6437b96009b96be11fc1df2a126caab73e1456cb527f94f033"},
+    DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE: {
+        "88465ea3d9b4949856c12e58fdce850a1f5d73b0bd8047648c9aecd5e3cf9a22",
+        "ea6557f32762b7af2bee7b7475483902e27391324ad01ec3291f0e7ced9cb87c",  # Post-expiry adjudication
+    },
+    DYNASTY_SEPARATE_PAYOUT_PROFILE: {
+        "e2382b825b7bede3e65f688b8a514827df864e6ba851110ff892a20535d95966",
+        "1ef46e987e982d9b67d7948fbddf4da912a08f453e30afa2a491f32d13f8e22e",  # Release before Genesis activation
+    },
     FOUNDER_WITNESS_WALLET_PROFILE: {
         "1d4375f22aa7121930c474e58218579b6f9cdabe26c6482e331a54001fe01f48",  # Independent checkpoint witnesses
         "1e5dba3b3d2842c0a2cf83a1a46d24ac7ccab080498aedf8fef9c1ee64129557",  # Individual authorization windows
@@ -404,8 +433,12 @@ def verify_source_files(source, recorded, installed_root):
                 extras += FOUNDER_AUTHORITY_REPLAY_EXTRA_FILES
             elif wallet_profile == FOUNDER_WITNESS_WALLET_PROFILE:
                 extras += FOUNDER_WITNESS_REPLAY_EXTRA_FILES
-            elif wallet_profile in (FOUNDER_RESERVE_WALLET_PROFILE, WALLET_JOURNEY_LIFETIME_PROFILE):
+            elif wallet_profile in (FOUNDER_RESERVE_WALLET_PROFILE, FOUNDER_DEPLOYMENT_WALLET_PROFILE,
+                                    WALLET_JOURNEY_LIFETIME_PROFILE):
                 extras += FOUNDER_RESERVE_REPLAY_EXTRA_FILES
+            elif wallet_profile in (DYNASTY_WALLET_PROFILE, DYNASTY_HANDOFF_WALLET_PROFILE,
+                                    DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE, DYNASTY_SEPARATE_PAYOUT_PROFILE):
+                extras += DYNASTY_REPLAY_EXTRA_FILES
             for name in extras:
                 check((installed_root / name).is_file(),
                       "installed wallet handoff codec is missing" if name == WALLET_HANDOFF_CODEC

@@ -12,6 +12,8 @@ Our mission: build a sovereign economy whose productive capabilities continuousl
 
 **Latest published TEST release: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — immutable valueless testnet prerelease published 8 December 2026, 38 listed assets. Constitutional adoption and financial activation remain separate decisions.
 
+**GENESIS BOOTSTRAP ∞** releases the independently accepted software through protected immutable publication. GENESIS CONTROL Ω can then start the ceremony from an empty workspace. Participants enroll as the ceremony proceeds, and native SOV starts after the distinct founding decisions and production readiness records verify. [Software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Protected Genesis session](docs/FOUNDING-QUALIFICATION.md#genesis-control--protected-session)
+
 Mine the Frontier. Capture the Exponential. Compound the Future.
 
 [![Genesis Dawn. A gold-lit city of gardens and observatories beneath a violet sky. Read the illustrated founding vision.](docs/genesis-premier/genesis-dawn-720.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html)
@@ -49,6 +51,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 [Sustained native implementation, financial launch boundary, wallet and extension interfaces](docs/SOVEREIGN-MAINNET-IMPLEMENTATION.md)
 
 The founding candidate enforces revocable mandates for each of the four institutional reserves. The native ledger checks approved recipients, block windows and fee-inclusive spending limits. [Constitutional reserve mandates](docs/SOVEREIGN-FOUNDER-AUTHORITY.md#constitutional-reserve-mandates)
+
+The constitutional reserve profile can certify a source, topology and manifest change. After cutover, peers resume from an independently witnessed checkpoint on the same chain. [Operational succession](docs/SOVEREIGN-CONTINUITY.md#verify-a-governed-successor)
 
 [A Civilization of Possibility](docs/CIVILIZATION-OF-POSSIBILITY.md)
 

@@ -2,6 +2,8 @@
 
 from argparse import ArgumentParser
 from base64 import b64encode
+from contextlib import contextmanager
+from datetime import datetime
 from hashlib import file_digest, sha256
 from hmac import compare_digest
 import json
@@ -12,21 +14,24 @@ from shutil import copyfileobj, disk_usage
 import stat
 from tempfile import TemporaryDirectory
 from time import time
+from urllib.error import HTTPError
 from zipfile import ZipFile
 
-from cryptogenesis import codec, history, wallet
+from cryptogenesis import codec, financial_gate, history, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import PQ_ONLY_ALGORITHMS, _identifier, _integer, _object
 from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet_storage import regular_fd
+from cryptogenesis.wallet_update import _response
 from qualification import testnet_prerelease as delivery
 
 
 TAG = "sovereign-v1.0.0"
-TITLE = "SOVEREIGN Ω v1.0.0 — THE BIRTH OF A SOVEREIGN ECONOMY"
+TITLE = "SOVEREIGN Ω v1.0.0 — GENESIS ∞"
 ARTIFACT = "sovereign-v1.0.0-public-delivery"
 MANIFEST = "sovereign.production-release-manifest.v1"
 ACCEPTANCE = "sovereign.production-release-acceptance.v2"
+SOFTWARE_ACCEPTANCE = financial_gate.SOFTWARE_ACCEPTANCE
 POLICY = "sovereign.production-publication-policy.v1"
 APPROVAL = "sovereign.production-software-publication.v1"
 REQUEST = "sovereign.production-software-publication-request.v1"
@@ -40,6 +45,12 @@ REVIEW_EVIDENCE = frozenset({"software-integrity", "historical-continuity", "sec
                              "succession", "economics", "monetary-constitution", "legal", "genesis-control",
                              "genesis", "operator-topology", "founder-authority", "founder-personal-custody",
                              "institutional-capital"})
+SOFTWARE_REVIEW_EVIDENCE = (REVIEW_EVIDENCE - {
+    "custody", "economics", "genesis", "operator-topology", "founder-personal-custody",
+}) | {
+    "custody-mechanisms", "economic-mechanisms", "genesis-bootstrap", "operator-enrollment-and-runtime",
+    "founder-personal-custody-mechanisms",
+}
 REQUIRED_PRODUCTS = frozenset({"source", "validator", "wallet", "verifier"})
 PRODUCTS = REQUIRED_PRODUCTS | {"documentation", "provenance", "sdk"}
 _SHA256 = re.compile(r"[a-f0-9]{64}")
@@ -132,7 +143,7 @@ def _check_qualification_records(runs):
         delivery.checked(sorted(job_names) == sorted(delivery.JOBS[name]), "incomplete canonical main job roster")
 
 
-def _read_controls(directory, identity, expected_runs=None, *, signed):
+def _read_controls(directory, identity, expected_runs=None, *, signed, software_only=False):
     delivery.checked(not directory.is_symlink(), "production delivery must be a real local directory")
     controls = CONTROL if signed else UNSIGNED_CONTROL
     control = {name: read_bounded(directory / name, codec.MAX_BYTES) for name in controls}
@@ -142,11 +153,15 @@ def _read_controls(directory, identity, expected_runs=None, *, signed):
                      "production manifest differs from the selected source and tree")
     acceptance = _object(codec.loads(control["acceptance-record.json"]),
                          identity.keys() | {"schema", "evidence"}, "production acceptance record")
-    delivery.checked(acceptance["schema"] == ACCEPTANCE,
+    detached = acceptance["schema"] == SOFTWARE_ACCEPTANCE
+    if software_only:
+        delivery.checked(detached, "separate publication requires the independent software acceptance record")
+    delivery.checked(detached or acceptance["schema"] == ACCEPTANCE,
                      "production publication requires the constitutional acceptance record")
     delivery.checked(all(acceptance[field] == value for field, value in identity.items()),
                      "production acceptance differs from the selected source and tree")
-    evidence = _object(acceptance["evidence"], REVIEW_EVIDENCE, "production acceptance evidence")
+    evidence = _object(acceptance["evidence"], SOFTWARE_REVIEW_EVIDENCE if detached else REVIEW_EVIDENCE,
+                       "production acceptance evidence")
     for receipt in evidence.values():
         history._commitment(receipt, "independent production review evidence commitment")
     runs = codec.loads(control["qualified-main-runs.json"])
@@ -159,6 +174,9 @@ def _read_controls(directory, identity, expected_runs=None, *, signed):
                 "acceptance_sha256": sha256(control["acceptance-record.json"]).hexdigest(),
                 "main_qualification_sha256": sha256(control["qualified-main-runs.json"]).hexdigest()}
     files = _object(manifest["files"], label="production public software assets")
+    if detached:
+        delivery.checked(not files.keys() & set(financial_gate.FOUNDING_RUNTIME_FILES.values()),
+                         "per-seat founding runtime approvals belong in the protected founding package")
     return expected, files, control
 
 
@@ -172,17 +190,37 @@ def _check_inventory(directory, filenames, controls):
 def _asset_record(path, product, *, expected_size=None):
     delivery.checked(type(product) is str and product in PRODUCTS, "unrecognized production asset product")
     with os.fdopen(regular_fd(path), "rb") as asset:
-        before = os.fstat(asset.fileno())
-        delivery.checked(stat.S_ISREG(before.st_mode), "production assets must be regular files")
-        size = _integer(before.st_size, 1, delivery.MAX_ASSET, "production asset size")
-        delivery.checked(expected_size is None or size == expected_size,
-                         f"production asset differs from its signed inventory: {path.name}")
-        digest = file_digest(asset, "sha256").hexdigest()
-        after = os.fstat(asset.fileno())
-        delivery.checked((after.st_size, after.st_mtime_ns, after.st_ctime_ns)
-                         == (size, before.st_mtime_ns, before.st_ctime_ns),
-                         "production asset changed during verification")
-    return {"product": product, "bytes": size, "sha256": digest}
+        with _measure_asset(asset, path, product, expected_size) as record:
+            return record
+
+
+@contextmanager
+def _measure_asset(asset, path, product, expected_size):
+    before = os.fstat(asset.fileno())
+    delivery.checked(stat.S_ISREG(before.st_mode), "production assets must be regular files")
+    size = _integer(before.st_size, 1, delivery.MAX_ASSET, "production asset size")
+    delivery.checked(expected_size is None or size == expected_size,
+                     f"production asset differs from its signed inventory: {path.name}")
+    digest = file_digest(asset, "sha256").hexdigest()
+    yield {"product": product, "bytes": size, "sha256": digest}
+    after = os.fstat(asset.fileno())
+    delivery.checked((after.st_size, after.st_mtime_ns, after.st_ctime_ns)
+                     == (size, before.st_mtime_ns, before.st_ctime_ns),
+                     "production asset changed during verification")
+
+
+@contextmanager
+def open_verified_asset(manifest, path, *, product):
+    """Read one asset from an authenticated production manifest on the verified descriptor."""
+    delivery.checked(_ASSET.fullmatch(path.name) and path.name not in CONTROL,
+                     "invalid production asset filename")
+    expected = _object(manifest["files"].get(path.name), {"product", "bytes", "sha256"},
+                       "authorized production asset")
+    size = _integer(expected["bytes"], 1, delivery.MAX_ASSET, "production asset size")
+    with os.fdopen(regular_fd(path), "rb") as asset, _measure_asset(asset, path, product, size) as record:
+        delivery.checked(expected == record, f"production asset differs from its signed inventory: {path.name}")
+        asset.seek(0)
+        yield asset
 
 
 def _require_products(products):
@@ -264,9 +302,10 @@ def assemble(directory, source, tree, pin, request_path, fragments, *, backend=N
     return approval
 
 
-def verify(directory, source, tree, pin, *, expected_runs=None, backend=None):
+def verify(directory, source, tree, pin, *, expected_runs=None, backend=None, software_only=False):
     """Check the independently authorized package without executing an asset or granting activation."""
-    expected, files, control = _read_controls(directory, _identity(source, tree), expected_runs, signed=True)
+    expected, files, control = _read_controls(directory, _identity(source, tree), expected_runs, signed=True,
+                                              software_only=software_only)
     window = _verify_approval(codec.loads(control["publication-policy.json"]), pin,
                               codec.loads(control[APPROVAL_FILE]), expected,
                               backend if backend is not None else OpenSSLCrypto())
@@ -301,6 +340,8 @@ def _receive(artifact_id, digest, source, output):
                      and artifact["workflow_run"]["head_sha"] == source and artifact["digest"] == "sha256:" + digest
                      and run["id"] == run_id and run["head_sha"] == source and run["status"] == "completed"
                      and run["conclusion"] == "success"
+                     and run.get("path") == ".github/workflows/production-stage.yml"
+                     and run.get("head_branch") == "release/" + TAG and run.get("event") == "workflow_dispatch"
                      and all(run[field]["full_name"] == delivery.REPO for field in ("head_repository", "repository")),
                      "staging artifact does not match a successful exact-source canonical repository run")
     with TemporaryDirectory(dir=output.parent) as staging:
@@ -310,9 +351,132 @@ def _receive(artifact_id, digest, source, output):
         delivery.checked(archive.stat().st_size == artifact["size_in_bytes"]
                          and compare_digest(delivery.checksum(archive), digest), "staging download differs from its pin")
         unpack_delivery(archive, output)
+    return run_id
 
 
-def publish(artifact_id, artifact_digest, approved_source, policy_pin_value, selected_id):
+def _official_release(source, api):
+    entry = api("releases/tags/" + TAG, optional=True)
+    if entry is None or entry.get("draft") is True:
+        return None
+    delivery.positive_id(entry["id"])
+    target = api("git/ref/tags/" + TAG)["object"]
+    delivery.checked(entry.get("tag_name") == TAG and entry.get("target_commitish") == source
+                     and entry.get("name") == TITLE and entry.get("draft") is False
+                     and entry.get("prerelease") is False and entry.get("immutable") is True
+                     and (target.get("type"), target.get("sha")) == ("commit", source),
+                     "official immutable release differs from the independently enrolled source")
+    return entry
+
+
+def _check_publication_time(entry, window):
+    issued, expires = window
+    timestamp = entry.get("published_at")
+    delivery.checked(type(timestamp) is str, "official release has no authenticated publication timestamp")
+    published = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    delivery.checked(published.tzinfo is not None and issued <= published.timestamp() < expires,
+                     "official release publication is outside the enrolled approval window")
+    return timestamp
+
+
+def _published_receipt(entry, directory, source, tree, timestamp, inventory):
+    files = {path.name: (path.stat().st_size, delivery.digest_value(path)) for path in directory.iterdir()}
+    delivery.checked(files == {name: (row["size"], row["digest"]) for name, row in inventory.items()},
+                     "official release asset inventory differs from the approved stage")
+    return {"id": entry["id"], "source": source, "tree": tree, "tag": TAG, "published_at": timestamp,
+            "asset_count": len(files), "manifest_sha256": files["release-manifest.json"][1].removeprefix("sha256:")}
+
+
+def _download_asset(path, asset):
+    asset_id = delivery.positive_id(asset["id"])
+    size = _integer(asset["size"], 1, delivery.MAX_ASSET, "published asset size")
+    with path.open("xb") as target:
+        delivery.gh("api", "-H", "Accept: application/octet-stream",
+                    f"repos/{delivery.REPO}/releases/assets/{asset_id}", stdout=target, timeout=120)
+    delivery.checked((path.stat().st_size, delivery.digest_value(path)) == (size, asset["digest"]),
+                     "downloaded official release asset differs from the signed inventory")
+
+
+def verify_published(directory, source, tree, pin):
+    """Download and verify the immutable official release against the enrolled stage."""
+    entry = _official_release(source, delivery.api)
+    if entry is None:
+        return None
+    # Authenticate the local release before consulting or downloading its public inventory.
+    timestamp = _check_publication_time(entry, verify(directory, source, tree, pin))
+    inventory = delivery.assets_by_name(entry["id"])
+    receipt = _published_receipt(entry, directory, source, tree, timestamp, inventory)
+    with TemporaryDirectory() as temporary:
+        for name, asset in inventory.items():
+            path = Path(temporary) / name
+            _download_asset(path, asset)
+            path.unlink()
+    return receipt
+
+
+def _public_api(path, *, optional=False):
+    try:
+        with _response(f"https://api.github.com/repos/{delivery.REPO}/{path}", {"api.github.com"}) as response:
+            raw = response.read(codec.MAX_BYTES + 1)
+    except HTTPError as error:
+        if optional and error.code == 404:
+            return None
+        raise
+    delivery.checked(len(raw) <= codec.MAX_BYTES, "official release metadata exceeds the read limit")
+    return json.loads(raw)
+
+
+def _public_inventory(identifier):
+    rows = []
+    for page in range(1, 12):
+        batch = _public_api(f"releases/{identifier}/assets?per_page=100&page={page}")
+        delivery.checked(type(batch) is list and len(batch) <= 100, "invalid official release asset page")
+        rows.extend(batch)
+        delivery.checked(len(rows) <= 1000, "official release inventory exceeds 1,000 assets")
+        if len(batch) < 100:
+            return delivery.asset_inventory(rows)
+    raise ValueError("official release inventory exceeds 1,000 assets")
+
+
+def _download_public_asset(path, asset):
+    size = _integer(asset["size"], 1, delivery.MAX_ASSET, "published asset size")
+    url = f"https://github.com/{delivery.REPO}/releases/download/{TAG}/{path.name}"
+    hosts = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
+    remaining = size
+    digest = sha256()
+    with _response(url, hosts) as stream, path.open("xb") as output:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            remaining -= len(chunk)
+            delivery.checked(remaining >= 0, "downloaded official release asset exceeds its reviewed size")
+            digest.update(chunk)
+            output.write(chunk)
+    delivery.checked(remaining == 0 and asset["digest"] == "sha256:" + digest.hexdigest(),
+                     "downloaded official release asset differs from the signed inventory")
+
+
+def fetch_published(source, tree, pin, destination):
+    """Authenticate the finished software release without an Actions stage or ceremony."""
+    entry = _official_release(source, _public_api)
+    if entry is None:
+        return None
+    inventory = _public_inventory(entry["id"])
+    delivery.checked(CONTROL <= inventory.keys() and all(_ASSET.fullmatch(name) for name in inventory)
+                     and len({name.casefold() for name in inventory}) == len(inventory),
+                     "invalid official release asset inventory")
+    delivery.checked(not destination.exists() and not destination.is_symlink(),
+                     "software release download requires a fresh output directory")
+    with TemporaryDirectory(dir=destination.parent) as temporary:
+        directory = Path(temporary) / "delivery"
+        directory.mkdir(mode=0o700)
+        for name, asset in inventory.items():
+            _download_public_asset(directory / name, asset)
+        window = verify(directory, source, tree, pin, software_only=True)
+        timestamp = _check_publication_time(entry, window)
+        receipt = _published_receipt(entry, directory, source, tree, timestamp, inventory)
+        directory.rename(destination)
+    return receipt
+
+
+def publish(artifact_id, artifact_digest, approved_source, policy_pin_value, selected_id, *, ceremony_valid_until=None):
     delivery.checked(os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and _GIT.fullmatch(approved_source),
                      "production publication requires explicit dispatch with an approved source")
     source = delivery.canonical_release_source(TAG, approved_source)
@@ -322,6 +486,8 @@ def publish(artifact_id, artifact_digest, approved_source, policy_pin_value, sel
         output = Path(temporary) / "assets"
         _receive(artifact_id, artifact_digest, source, output)
         issued, expires = verify(output, source, tree, policy_pin_value, expected_runs=runs)
+        if ceremony_valid_until is not None:
+            expires = min(expires, _integer(ceremony_valid_until, 1, label="founding ceremony publication deadline"))
         _require_current((issued, expires))
 
         def recheck_source():
@@ -330,12 +496,14 @@ def publish(artifact_id, artifact_digest, approved_source, policy_pin_value, sel
                              "production approval expired or its exact qualification changed before promotion")
             return current
 
-        notes = (f"**SOVEREIGN Ω v1.0.0 · Founding software**\n\nReviewed source `{source}` and tree `{tree}`. "
+        notes = (f"**THE BIRTH OF A SOVEREIGN ECONOMY**\n\nReviewed source `{source}` and tree `{tree}`. "
                  "Verify the exact release manifest and publication quorum using an independently enrolled policy. "
-                 "Constitutional adoption, financial activation and network commissioning have their own recorded decisions.\n\n"
-                 f"**SOVEREIGN Ω v1.0.0 · Logiciel fondateur**\n\nRévision examinée `{source}` et arbre `{tree}`. "
+                 "This distribution delivers the founding software. Native SOV activation and commissioning "
+                 "require their separately authenticated decisions and evidence.\n\n"
+                 f"**LA NAISSANCE D’UNE ÉCONOMIE SOUVERAINE**\n\nRévision examinée `{source}` et arbre `{tree}`. "
                  "Vérifiez le manifeste et le quorum de publication avec une politique obtenue de manière indépendante. "
-                 "L’adoption constitutionnelle, l’activation financière et la mise en service font l’objet de décisions distinctes.")
+                 "Cette distribution fournit le logiciel de fondation. L’activation du SOV natif et la mise en service "
+                 "exigent leurs propres décisions authentifiées et leurs preuves.")
         return delivery.publish_verified_files({path.name: path for path in output.iterdir()}, source, selected_id,
                                                tag=TAG, title=TITLE, notes=notes, prerelease=False,
                                                recheck_source=recheck_source)
@@ -361,20 +529,27 @@ def main(argv=None):
     assembled.add_argument("--request", type=Path, required=True)
     assembled.add_argument("--fragment", type=Path, action="append", required=True)
     commands.add_parser("verify", parents=[stage, authorized], help="verify a complete signed publication package")
+    commands.add_parser("fetch-published", parents=[stage, authorized], help="verify and download the immutable public software")
     promote = commands.add_parser("publish", help="promote staged software through the manual release workflow")
     promote.add_argument("--artifact-id", type=int, required=True)
     promote.add_argument("--artifact-sha256", required=True)
     promote.add_argument("--release-id", type=int)
+    promote.add_argument("--ceremony-valid-until", type=int)
     promote.add_argument("--approved-source", required=True)
     args = parser.parse_args(argv)
     if args.command == "publish":
         publish(args.artifact_id, args.artifact_sha256, args.approved_source,
-                os.environ.get("SOVEREIGN_PUBLICATION_POLICY_PIN", ""), args.release_id)
+                os.environ.get("SOVEREIGN_PUBLICATION_POLICY_PIN", ""), args.release_id,
+                ceremony_valid_until=args.ceremony_valid_until)
         return
 
     directory, source, tree = args.directory, args.approved_source, args.tree
     try:
-        if args.command == "manifest":
+        if args.command == "fetch-published":
+            receipt = fetch_published(source, tree, args.policy_pin, directory)
+            delivery.checked(receipt is not None, "the official immutable software release is unavailable")
+            print(json.dumps(receipt, ensure_ascii=False, indent=2))
+        elif args.command == "manifest":
             pieces = manifest(directory, wallet.read_json(args.products), source, tree)
             wallet.write_json(directory / "release-manifest.json", pieces)
         elif args.command == "capture-qualification":

@@ -13,10 +13,11 @@ from threading import Event, Thread
 from time import time
 from types import SimpleNamespace
 
+from cryptogenesis.founder_authority import operational_deployment
 from cryptogenesis.genesis_ceremony import verify_native_consents
 from cryptogenesis.financial_gate import AuthorizedActivation, verify_new_launch
 from cryptogenesis.history import _check_no_role_overlap, _observes_history
-from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, _identifier, block_id
+from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, _identifier, _object, block_id
 from cryptogenesis.peer_tls import PeerClient, PeerTLSServer, read_topology
 from cryptogenesis.transport_renewal import operator_topology
 from cryptogenesis.wallet import read_json
@@ -54,6 +55,7 @@ class _OperatorPeer(LiveNode):
         if continuity is not None and (not isinstance(continuity, financial_continuity.Continuation)
                                        or continuity.identity != identity or continuity.authorization != activation):
             raise LedgerError("commissioning evidence differs from the current identity or founding approval")
+        self.authorized_deployment = continuity.deployment_id if continuity is not None else None
         self.founding_deadline = decisions.valid_until if decisions is not None and continuity is None else None
         if self.founding_deadline is not None and options.get("certified_base") is not None:
             raise LedgerError("continuing SOV startup requires verified commissioning evidence")
@@ -86,10 +88,19 @@ class _OperatorPeer(LiveNode):
             retained = block_id(self._read_retained(height)["seal"]["native_block"]["body"])
         if retained != continuity.block_id:
             raise LedgerError("the retained signer store conflicts with the current commissioning checkpoint")
+        if not self._deployment_matches():
+            raise LedgerError("the witnessed deployment differs from the retained signer store")
         if self.store.validator != self.identity or self.identity not in self.ledger.state["validators"]:
             raise LedgerError("continuing startup requires the current durable validator identity")
 
+    def _deployment_matches(self):
+        deployment = operational_deployment(self.ledger._state)
+        return self.authorized_deployment == (deployment["id"] if deployment is not None else None)
+
     def poll(self):
+        if not self._deployment_matches():
+            self._admit_local()
+            return
         if self.founding_deadline is not None:
             if self.ledger.height:
                 # Keep the first public certificate available for the enrolled
@@ -101,11 +112,14 @@ class _OperatorPeer(LiveNode):
 
     @property
     def active(self):
-        return (self.founding_deadline is None or self.ledger.height == 0) and super().active
+        return (self._deployment_matches() and (self.founding_deadline is None or self.ledger.height == 0)
+                and super().active)
 
     def _install(self, seal, source, *, durable=False, advanced=None):
         if self.founding_deadline is not None and self.ledger.height:
             raise LedgerError("retaining history after the first SOV certificate requires verified commissioning evidence")
+        if not durable and not self._deployment_matches():
+            raise LedgerError("continuing after the deployment cutover requires verified successor startup")
         if advanced is None:
             advanced = verify_certified(self.ledger, seal, witness_keys=self.checkpoint_witnesses)
         if self._observe_transport_independence is not None:
@@ -152,6 +166,9 @@ def open_operator(identity, state, initial, possession, crypto, topology, creden
                              certified_base=certified_base, checkpoint_witnesses=checkpoint_witnesses,
                              activation=activation, continuity=continuity)
         stack.callback(peer.close)
+        if peer.authorized_deployment is not None and (
+                topology.endpoints.keys() != peer.ledger._state["validators"].keys() or not topology.observer_pins):
+            raise LedgerError("the operational successor requires the current roster and independent observer topology")
         reservation = stack.enter_context(listener)
         server = PeerTLSServer(reservation, _Handler, credentials, topology.allowed_clients())
         stack.callback(server.server_close)
@@ -250,6 +267,13 @@ def run(args):
         founding_package = getattr(args, "founding_package", None)
         continuity = None
         commissioning, opening, commissioning_history = _commissioning_inputs(args, genesis)
+        deployment_manifest = getattr(args, "deployment_manifest", None)
+        deployment_wheel = getattr(args, "deployment_wheel", None)
+        sov = genesis.get("native_asset", {}).get("symbol") == "SOV"
+        if ((deployment_manifest is not None or deployment_wheel is not None)
+                and not (deployment_manifest is not None and deployment_wheel is not None
+                         and "financial_authority" in genesis and (sov or all(commissioning)))):
+            raise LedgerError("the deployment manifest and validator wheel require an authorized financial startup")
         if args.compute_admission and "compute_admission" not in genesis:
             raise LedgerError("unexpected Compute admission dossier for this genesis")
         if args.commerce_admission and "commerce_admission" not in genesis:
@@ -261,10 +285,17 @@ def run(args):
             reviewed_compute = None
             reviewed_commerce = None
             now = int(time())
+            activation_policy = read_json(args.activation_policy)
+            approval = _object(read_json(args.activation_approval), label="financial approval")
+            release, topology_pin = args.release_sha, args.topology_sha256
             if all(commissioning):
                 receipt = read_json(commissioning[0])
                 reviewed_at = financial_continuity.observation_time(receipt, now)
                 candidate = initial
+                # Historic founding is verified against the original signed
+                # commitments. A witnessed deployment authorizes the runtime.
+                founding = _object(approval.get("statement"), label="original founding approval")
+                release, topology_pin = founding.get("release"), founding.get("topology_sha256")
             else:
                 reviewed_at = now
                 candidate = certified_base if certified_base is not None else initial
@@ -272,25 +303,29 @@ def run(args):
                 if args.compute_admission is None:
                     raise LedgerError("financial Compute requires the separate exact signed review dossier")
                 from .compute_admission import verify as verify_compute
-                reviewed_compute = verify_compute(candidate, read_json(args.compute_admission), release=args.release_sha,
-                                                  topology=args.topology_sha256, at_unix=reviewed_at,
+                reviewed_compute = verify_compute(candidate, read_json(args.compute_admission), release=release,
+                                                  topology=topology_pin, at_unix=reviewed_at,
                                                   protected_keys=protected)
             if "commerce_admission" in genesis:
                 if args.commerce_admission is None:
                     raise LedgerError("financial commerce requires its separate exact signed review dossier")
                 from .commerce_admission import verify as verify_commerce
                 reviewed_commerce = verify_commerce(
-                    candidate, read_json(args.commerce_admission), release=args.release_sha,
-                    topology=args.topology_sha256, at_unix=reviewed_at, core_review=reviewed_compute,
+                    candidate, read_json(args.commerce_admission), release=release,
+                    topology=topology_pin, at_unix=reviewed_at, core_review=reviewed_compute,
                     protected_keys=protected,
                 )
-            activation_policy = read_json(args.activation_policy)
-            approval = read_json(args.activation_approval)
-            scope = {"release_sha": args.release_sha, "topology_sha256": args.topology_sha256, "at_unix": now,
+            scope = {"release_sha": release, "topology_sha256": topology_pin, "at_unix": now,
                      "compute_review": reviewed_compute, "commerce_review": reviewed_commerce,
                      "founding_package": founding_package}
             if not all(commissioning):
-                activation = verify_new_launch(candidate, activation_policy, approval, other_keys=protected, **scope)
+                activation = verify_new_launch(candidate, activation_policy, approval, other_keys=protected,
+                                               continuity_pin=getattr(args, "pre_genesis_continuity_pin", None), **scope)
+                if sov:
+                    financial_continuity.verify_founding_runtime(
+                        activation, approval, identity, deployment_manifest, args, opening=True,
+                        founding_package=founding_package,
+                    )
             else:
                 from .native_history import seal_reader
 
@@ -302,7 +337,9 @@ def run(args):
                     checkpoint_bundle=read_json(commissioning[1]), witness_policy=read_json(commissioning[2]),
                     witness_pin=commissioning[3], minimum_height=args.minimum_checkpoint_height,
                     protected_keys=protected, transport_keys=authority.keyset if authority else (), **scope,
-                    first_witness=first_witness,
+                    first_witness=first_witness, runtime_release=args.release_sha,
+                    runtime_topology=args.topology_sha256, deployment_manifest=deployment_manifest,
+                    deployment_launch=args if deployment_wheel is not None else None,
                 )
                 activation = continuity.authorization
         listener = _listener(address, topology.endpoints[identity].port)
@@ -346,7 +383,8 @@ def main(argv=None):
     launch.add_argument("--minimum-checkpoint-height", type=int, default=1)
     launch.add_argument("--activation-policy", type=Path)
     launch.add_argument("--activation-approval", type=Path)
-    launch.add_argument("--founding-package", type=Path, help="directory of four signed founding artifacts")
+    launch.add_argument("--founding-package", type=Path, help="directory of exact signed founding artifacts")
+    launch.add_argument("--pre-genesis-continuity-pin", help="independently retained current founding review commitment")
     launch.add_argument("--commissioning-receipt", type=Path, help="quorum receipt of the first certified SOV block")
     launch.add_argument("--commissioning-checkpoint", type=Path, help="fresh independently witnessed continuation checkpoint")
     launch.add_argument("--commissioning-witness-policy", type=Path)
@@ -358,6 +396,10 @@ def main(argv=None):
     launch.add_argument("--compute-admission", type=Path, help="separate signed financial Compute review package")
     launch.add_argument("--commerce-admission", type=Path, help="separate signed financial Ω Assets review package")
     launch.add_argument("--release-sha")
+    launch.add_argument("--deployment-manifest", type=Path, help="exact production manifest for this authorized startup")
+    launch.add_argument("--deployment-wheel", type=Path, help="approved validator wheel installed for this service")
+    launch.add_argument("--describe-deployment-runtime", action="store_true",
+                        help="read the effective executable and service configuration without starting the peer")
     for key in ("topology", "ca", "certificate", "tls-key", "genesis", "genesis-possession"):
         launch.add_argument(f"--{key}", required=True, type=Path)
     launch.add_argument("--sqisign-archive", type=Path)
@@ -373,6 +415,10 @@ def main(argv=None):
         if args.command == "submit":
             print(json.dumps(submit_file(args.role_directory, args.envelope,
                                          governed=args.governed_migration, standard=args.standard), sort_keys=True))
+        elif args.describe_deployment_runtime:
+            from .deployment_runtime import describe
+
+            print(json.dumps(describe(args, opening=args.commissioning_receipt is None), sort_keys=True))
         else:
             run(args)
     except (OSError, ValueError) as error:

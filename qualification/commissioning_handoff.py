@@ -35,9 +35,25 @@ def _scope(args, ledger, observed_at):
     }
 
 
-def _request(statement):
+def signing_request(statement):
     return {"schema": REQUEST, "statement": statement,
             "transcript_base64": b64encode(financial_continuity.message(statement)).decode("ascii")}
+
+
+def assemble(initial, policy, statement, fragments, *, allow_incomplete=False):
+    """Validate each detached response and assemble a receipt at quorum."""
+    signatures = {}
+    for fragment in fragments:
+        _object(fragment, {"authority", "signatures"}, "detached authority fragment")
+        authority = _identifier(fragment["authority"], "commissioning authority")
+        if authority in signatures:
+            raise LedgerError("duplicate commissioning authority")
+        signatures[authority] = fragment["signatures"]
+    if financial_continuity.verify_authority_signatures(
+        initial, policy, statement, signatures, allow_incomplete=allow_incomplete,
+    ):
+        return {"statement": statement, "signatures": signatures}
+    return None
 
 
 def main(argv=None):
@@ -56,9 +72,9 @@ def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     operations = parser.add_subparsers(dest="operation", required=True)
     operations.add_parser("prepare", parents=[shared], help="Verify the first certificate and export an unsigned request.")
-    assemble = operations.add_parser("assemble", parents=[shared], help="Verify detached authority signatures.")
-    assemble.add_argument("--request", type=Path, required=True)
-    assemble.add_argument("--fragment", type=Path, action="append", required=True)
+    assembly = operations.add_parser("assemble", parents=[shared], help="Verify detached authority signatures.")
+    assembly.add_argument("--request", type=Path, required=True)
+    assembly.add_argument("--fragment", type=Path, action="append", required=True)
     args = parser.parse_args(argv)
 
     try:
@@ -69,25 +85,17 @@ def main(argv=None):
         now = int(time())
         if args.operation == "prepare":
             statement = financial_continuity.prepare(ledger, first, policy, approval, **_scope(args, ledger, now))
-            write_json(args.output, _request(statement))
+            write_json(args.output, signing_request(statement))
             return
 
         request = _object(read_json(args.request), {"schema", "statement", "transcript_base64"}, "commissioning request")
         observed_at = financial_continuity.observation_time({"statement": request["statement"], "signatures": {}}, now)
         expected = financial_continuity.prepare(ledger, first, policy, approval, **_scope(args, ledger, observed_at))
-        if request != _request(expected):
+        if request != signing_request(expected):
             raise LedgerError("commissioning request differs from the exact verified founding transcript")
         if len(args.fragment) > len(policy["authorities"]):
             raise LedgerError("too many detached authority fragments")
-        signatures = {}
-        for path in args.fragment:
-            fragment = _object(read_json(path), {"authority", "signatures"}, "detached authority fragment")
-            authority = _identifier(fragment["authority"], "commissioning authority")
-            if authority in signatures:
-                raise LedgerError("duplicate commissioning authority")
-            signatures[authority] = fragment["signatures"]
-        financial_continuity.verify_authority_signatures(ledger, policy, expected, signatures)
-        write_json(args.output, {"statement": expected, "signatures": signatures})
+        write_json(args.output, assemble(ledger, policy, expected, [read_json(path) for path in args.fragment]))
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.error(str(exc))
 

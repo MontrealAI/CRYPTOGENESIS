@@ -4,19 +4,22 @@ The founding and runtime authority checks have different inputs and different va
 
 | Event | Required authority |
 | --- | --- |
-| Adopt and authorize | The separately enrolled founder signs constitutional adoption and financial activation. The enrolled founding quorum binds the exact package, chain, scope and validity window. |
+| Seal | The enrolled participants attest to the exact Genesis. This includes the constitutional Founder role and the personal opening account under separate signing policies. |
+| Adopt and authorize | The chartered Founder signs continuity adoption, constitutional adoption and financial activation. The enrolled founding quorum binds the exact package, chain, scope and validity window. |
 | Certify and observe founding | The enrolled native validator quorum certifies the first transition. The independent founding witnesses bind its certificate to the original approval while the approval is timely. Retain both the certificate and its independent timing evidence. |
-| Restart | Verify the retained founding package at its authenticated historical time. Verify the current checkpoint, roster, authorized release, current credential and exclusive signer journal separately. |
+| Restart | Verify the retained founding package at its authenticated historical time. Check the current checkpoint, roster, approved installed runtime, current credential and exclusive signer journal. |
 | Govern a change | Certify it under the current authority. Fence the prior signer or obsolete release and verify the successor from a current checkpoint. |
 | Lose authority | Preserve certified data and halt the affected authority. Resume only after current quorum, custody and checkpoint evidence can be established. |
 
 After a verified founding, the intended GENESIS CONTROL Ω mode is observation and any legitimately retained functions under the adopted constitution.
 
-The bilingual offline founding review offers two public signing requests once the enrolled authority review verifies. Review the exact terms in the offline application and keep each decision separate in the protected signing procedure. Each file contains the applicable domain-separated transcript, the verified review commitment, and the genesis-pinned authority policy commitment. The financial gate still requires fresh verification of both returned founder signature bundles and the enrolled quorum.
+The bilingual offline v5 review offers three public signing requests once the enrolled authority review verifies and its continuity disposition clears founding. Each request has its own domain-separated transcript, verified review commitment and Genesis-pinned authority policy commitment. Review the exact terms and verify each request on the protected signer. The financial gate verifies all three Founder signature bundles and the enrolled quorum.
 
 ## Prepare the commissioning receipt
 
-Run `python -m qualification.commissioning_handoff prepare --help` for the public inputs. Bring the independently pinned chain identity, source and topology, the four founding files, the complete version-two approval, and the first certified native seal. The command verifies those inputs against the current UTC time and writes the exact public commissioning statement and its Base64-encoded signing transcript.
+GENESIS CONTROL Ω generates the request when the authenticated opening witness covers the certified first block. The enrolled authorities return detached responses through the protected commissioning inbox. The engine assembles the receipt at verified quorum and checks an independently signed current checkpoint before reporting commissioning. The enrolled operator can use the standalone verifier for the same receipt format.
+
+Run `python -m qualification.commissioning_handoff prepare --help` for the public inputs. Bring the independently pinned chain identity, source and topology, all retained founding files including the v5 continuity instruments, the complete signed version-two approval and the first certified native seal. The command verifies those inputs against the current UTC time and writes the exact public commissioning statement and its Base64-encoded signing transcript.
 
 Each enrolled authority independently inspects the same founding inputs and observes the first certificate during the approval window. Its protected signer signs the decoded transcript with the required enrolled algorithms. Each authority returns one JSON fragment containing `authority` and `signatures`. The signatures map uses the native algorithm names and encoded detached signatures. Keep signing keys in their existing custody systems.
 
@@ -36,7 +39,13 @@ To update GENESIS CONTROL Ω, regenerate the offline review with `--admission`, 
 
 Run `python -m qualification.operational_succession --help` to verify a governor-approved release and topology offline. Use the same financial admission and public observation directories as GENESIS CONTROL. Provide the genesis file and its independently retained chain ID, the opening and current witness policy pins, and the retained predecessor and successor commitments. Pass the governor-signed successor JSON, the exact proposed release manifest and topology, and your previously retained observation anchor through `--previous-checkpoint` when one is available.
 
-The command checks the currently certified governor keys after rotations. The proposed topology must cover the certified current validator roster and include an observer leaf. On success, standard output contains one `sovereign.operational-successor-readback.v1` JSON receipt. The readback is review evidence. The native peer continues to use the existing active-deployment trust path pending qualification of successor transport, witness policy and hardware fencing.
+The command checks the currently certified governor keys after rotations. The proposed topology must cover the certified current validator roster and include an observer leaf. Standard output contains a `sovereign.operational-successor-readback.v1` receipt. In the constitutional reserve profile, the first predecessor pin is the chain ID. Later successors extend the deployment ID recorded in the latest certified state.
+
+The Founder first certifies a permit for the exact predecessor, source, topology and production manifest. Once that permit is effective for the next block, the readback includes `native_activation.body` and `native_activation.message_b64`. The enrolled Founder and current governor quorum sign the decoded transcript using their existing custody procedures. Put the Founder signature bundle in `signatures`, the governor bundles in `approvals` and an empty object in `proof`. Submit the resulting envelope through the current operator. The activation must be the only transaction in a block extending the witnessed parent. If that parent advances first, obtain a fresh witness and prepare a new transcript.
+
+The incumbent retains and serves the certified cutover and stops signing. Independently verify the successor installation against the approved distribution, obtain a fresh checkpoint at or beyond the cutover, and restart against the same chain and durable signer store. Supply the active source with `--release-sha`, the active topology with `--topology-sha256` and the exact approved file with `--deployment-manifest`. Retain the existing opening witness, commissioning receipt and independently pinned minimum checkpoint height. Startup checks the witnessed deployment against the durable signer store before opening peer transport.
+
+This handoff covers the native constitutional reserve profile. A financial Compute or commerce deployment requires separate successor application admission. Independent acceptance also covers release provenance, the actual installed artifacts, operator and witness custody, and physical device fencing.
 
 ### Validator arithmetic from one to one trillion
 

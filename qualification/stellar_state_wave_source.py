@@ -79,6 +79,32 @@ EXTENDED_READER_PROFILES = {
         },
         FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py"),
     ),
+    "347481adfb168349fab4dddb25bc01e5a097399e0371de5573b98cdb41d9cb57": (
+        {"f4699ad30d77367229b3278cbb548a560d5819858bb1f2522bef184cf225b9d2"},
+        FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
+                                "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
+    ),
+    "51b08c8542c478551accb33023d9af7cbfbe797b557bc456c31314c6f9ff0f0b": (
+        {"a27ee869063ef2eda58ba3cce7a8dd0f06054f7e4f0183c95b2a2e409e6b2f4e"},  # Certified operational handoff
+        FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py"),
+    ),
+    "b20b3069883ab016cae9de704b10f02f7faf7b4603ed37b7886c1ae19d5eb8d3": (
+        {
+            "4eb7abbb1b2b197012bd3f8046d695dcd7a80428caf5246ebe720a13d26be84c",
+            "06686cf16801cb048b9c620e7a420815e6254575fb2f5f84dc005900d60d3019",  # Wallet qualification fixture lifetime
+            "a20862b8c9c29d7671a778859d13fe80f546bb38a49a4f80c9dc3e3befca337b",  # Post-expiry adjudication
+        },
+        FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
+                                "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
+    ),
+    "7acff857ed6230f2c0f71df7aad2d21311371967be0d33103b3958696b878004": (
+        {
+            "37f7137970aaa31fe07bf3bacd2a60311edbe6dd506e75149e047d09f7d930ee",  # Chartered payout accounts
+            "325b49b7d246c60d599e969d1a522d32aaddfb258945e97e86d0905ef597ad0a",  # Release before Genesis activation
+        },
+        FOUNDER_READER_FILES + ("qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
+                                "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py"),
+    ),
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
         {"37b593887fee41674a5456a7697211f9490f97206b9e8c0a66e280553718e645"}, RESOURCE_READER_FILES + TEMPORAL_READER_FILES,
