@@ -1,0 +1,21 @@
+name: SOVEREIGN Ω public release drift
+on:
+  schedule:
+    - cron: '27 13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+jobs:
+  public-release-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify public release, consumer and integration references
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/public_gateway.py --check-live

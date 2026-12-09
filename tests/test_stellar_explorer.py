@@ -3,15 +3,18 @@ from hashlib import sha256
 from io import BytesIO
 from json import loads
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import stage_public_explorer as publication
+from qualification.testnet_release_roster import JOBS
 from verify_worldwide_docs import checked_input
 from verify_explorer_snapshot import FEATURED_SOURCE
 
@@ -79,9 +82,10 @@ class StellarExplorerTests(unittest.TestCase):
             notice = ("RC.13 is the authorized controlled TEST commissioning baseline." if lang == 'en' else "La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée.")
             consumer_notice = ("RC.14 clean-machine installation verification on all three platforms is not established by this dated record." if lang == 'en' else "Cet état daté n’établit pas la vérification des installations RC.14 sur machines propres pour les trois plateformes.")
             guide = 'docs.html' if lang == 'en' else 'docs-fr.html'
+            self.assertIn(consumer_notice, page)  # preserve the original dated observation
             for rendered in (page, self.files[home].decode(), self.files[guide].decode()):
                 self.assertIn(notice, rendered)
-                self.assertIn(consumer_notice, rendered)
+                self.assertIn('48375476503', rendered)
                 self.assertIn(enrolled['authorization'], rendered)
                 self.assertIn(enrolled['consumer_verification'], rendered)
         self.assertEqual(set(n for n in self.files if n.startswith('genesis/')),
@@ -103,6 +107,65 @@ class StellarExplorerTests(unittest.TestCase):
                 self.assertIn(f'ecosystem/{path}'.encode(), self.files[home])
                 self.assertIn(b'href="public-state.json"', page)
         self.assertTrue(self.files['genesis/Founding_Overview.pdf'].startswith(b'%PDF-'))
+
+    def test_later_hosted_consumer_evidence_is_scoped_and_bilingual(self):
+        gateway = publication.public_gateway
+        state = loads((ROOT/'docs/public-state.json').read_bytes())
+        release = loads((ROOT/'docs/genesis-premier/release.json').read_bytes())
+        atlas = loads((ROOT/'docs/public-ecosystem.json').read_bytes())
+        gateway.validate(state, release, atlas)
+        receipt = state['hosted_test_consumer']
+        for lang, route in gateway.ROUTES.items():
+            page = self.files['ecosystem/' + route['status']].decode()
+            library = self.files['ecosystem/' + route['library']].decode()
+            for row in receipt['platforms']:
+                self.assertIn(f'/actions/runs/{receipt["run_id"]}/job/{row["job_id"]}', page)
+            for suffix in ('EN', 'FR'):
+                name = f'Architecture_of_Possibility_{suffix}.md'
+                self.assertIn('genesis/' + name, self.files)
+                self.assertIn('genesis/' + name, library)
+        receipt['source'] = '0' * 40
+        with self.assertRaisesRegex(ValueError, 'hosted consumer evidence differs'):
+            gateway.validate(state, release, atlas)
+        receipt['source'] = release['source']
+        receipt['platforms'][0]['conclusion'] = 'failure'
+        with self.assertRaisesRegex(ValueError, 'incomplete hosted TEST consumer evidence'):
+            gateway.validate(state, release, atlas)
+        receipt['platforms'][0]['conclusion'] = 'success'
+        atlas['capabilities'][0]['links'][0]['href'] = release['previous_installation_reference']
+        with self.assertRaisesRegex(ValueError, 'atlas must link'):
+            gateway.validate(state, release, atlas)
+
+    def test_scheduled_monitor_does_not_change_the_enrolled_push_job_roster(self):
+        workflow = (ROOT / '.github/workflows/sovereign-explorer.yml').read_text()
+        header, separator, jobs = workflow.partition('\njobs:\n')
+        self.assertTrue(separator)
+        self.assertNotIn('  schedule:', header)
+        self.assertEqual(set(re.findall(r'^  ([a-z][a-z-]+):$', jobs, re.M)), set(JOBS['sovereign-explorer']))
+        monitor = (ROOT / '.github/workflows/public-release-drift.yml').read_text()
+        self.assertIn('  schedule:', monitor)
+        self.assertNotIn('  push:', monitor)
+
+    def test_hosted_consumer_job_ids_must_match_and_archive_keeps_its_receipt(self):
+        gateway = publication.public_gateway
+        state = loads((ROOT / 'docs/public-state.json').read_bytes())
+        receipt = state['hosted_test_consumer']
+        run = {'head_sha': receipt['source'], 'head_branch': f'verification/{receipt["tag"]}',
+               'path': '.github/workflows/testnet-published-consumer.yml', 'event': 'workflow_dispatch',
+               'status': 'completed', 'conclusion': 'success', 'run_attempt': 1}
+        jobs = {'jobs': [{'id': row['job_id'], 'name': f'consume ({row["platform"]})',
+                         'status': 'completed', 'conclusion': 'success'} for row in receipt['platforms']]}
+        with patch.object(gateway, 'api_json', side_effect=(run, jobs)):
+            gateway.check_hosted_consumer(receipt)
+        jobs['jobs'][0]['id'] += 1
+        with patch.object(gateway, 'api_json', side_effect=(run, jobs)):
+            with self.assertRaisesRegex(ValueError, 'consumer jobs differ'):
+                gateway.check_hosted_consumer(receipt)
+        successor = {'release': 'sovereign-testnet-v0.1.0-rc.15'}
+        for lang, words in gateway.COPY.items():
+            self.assertEqual(gateway.current_consumer_notice(state, successor, lang), '')
+            archived = self.files['genesis/' + words['home']].decode()
+            self.assertIn(f'/actions/runs/{receipt["run_id"]}', archived)
 
     def test_vision_kit_matches_both_readers_and_individual_downloads(self):
         kit = 'SOVEREIGN_OMEGA_Public_Vision_Kit.zip'

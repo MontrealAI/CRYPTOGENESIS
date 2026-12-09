@@ -35,6 +35,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
            'genesis-dawn-720.webp', 'genesis-dawn-1024.webp', 'genesis-dawn.webp',
            '02_Manifesto.pdf', '02_Manifesto.docx', 'Strategic_Vision.pdf',
            'Founding_Overview.md', 'Founding_Overview.pdf',
+           'Architecture_of_Possibility_EN.md', 'Architecture_of_Possibility_FR.md',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
 SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
@@ -241,8 +242,7 @@ def expected(root=ROOT):
             # Current downloads are separate from the pinned commissioning archive.
             title = f"{words['test']} · {short_release}"
             intro = f'{release["published_at"][:10]} · {release["asset_count"]} {words["assets"]} · TEST.'
-            boundary_notice = ("<p>RC.14 clean-machine installation verification on all three platforms is not established by this dated record. RC.13 is the authorized controlled TEST commissioning baseline. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Commissioning authorization</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">RC.13 three-platform installation evidence</a>.</p>" if lang == 'en' else
-                               "<p>Cet état daté n’établit pas la vérification des installations RC.14 sur machines propres pour les trois plateformes. La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Autorisation de mise en service</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">Preuves d’installation RC.13 sur les trois plateformes</a>.</p>")
+            boundary_notice = public_gateway.commissioning_notice(state, release, lang)
             get = f'Download {short_release}' if lang == 'en' else f'Télécharger la {short_release}'
             archived = 'Archived RC.13 verification journey' if lang == 'en' else 'Parcours de vérification historique RC.13'
             page = page.replace('Verified release · December 7, 2026' if lang == 'en' else 'Version vérifiée · 7 décembre 2026', archived)
@@ -274,8 +274,7 @@ def expected(root=ROOT):
             status_marker = '<p class="edition" id="current-release">'
             archived_link = f'<a href="{release["previous_installation_reference"]}">{archive}</a> · '
             page = page.replace(status_marker, status_marker + archived_link, 1)
-            boundary_notice = ("<p>RC.14 clean-machine installation verification on all three platforms is not established by this dated record. RC.13 is the authorized controlled TEST commissioning baseline. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Commissioning authorization</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">RC.13 three-platform installation evidence</a>.</p>" if lang == 'en' else
-                               "<p>Cet état daté n’établit pas la vérification des installations RC.14 sur machines propres pour les trois plateformes. La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée. <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7486633542\">Autorisation de mise en service</a> · <a href=\"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686\">Preuves d’installation RC.13 sur les trois plateformes</a>.</p>")
+            boundary_notice = public_gateway.commissioning_notice(state, release, lang)
             page = page.replace('<p class="edition" id="current-release">', f'<p class="edition"><a href="{current}"><strong>{label}</strong></a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p>{boundary_notice}<p class="edition" id="current-release">', 1)
         files[name] = page.encode()
     model = {name: read_file(root, source) for name, source in MODELS.items()}
@@ -303,8 +302,12 @@ def expected(root=ROOT):
     for lang, words in public_gateway.COPY.items():
         name = f'genesis/{words["home"]}'
         routes = public_gateway.ROUTES[lang]
-        files[name] = insert_nav(files[name].decode(),
-                                 f'<a href="../ecosystem/{routes["library"]}">{words["library"]}</a>').encode()
+        reader = insert_nav(files[name].decode(),
+                            f'<a href="../ecosystem/{routes["library"]}">{words["library"]}</a>')
+        marker = '<section id="release">'
+        check(reader.count(marker) == 1, 'expected one historical release section')
+        historical_notice = public_gateway.hosted_consumer_notice(state['hosted_test_consumer'], lang)
+        files[name] = reader.replace(marker, marker + historical_notice, 1).encode()
     css = read_file(root, public_gateway.INPUTS[2])
     files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css).items()})
     files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)

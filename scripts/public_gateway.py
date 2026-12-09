@@ -43,7 +43,7 @@ COPY = {
         'authenticate': 'Obtain the expected source and manifest digest through a trusted independent channel. Verify the publisher attestation for the manifest, then check each downloaded file before running it.',
         'test_scope': 'This immutable prerelease uses valueless TEST units. The RC.13 controlled commissioning authorization applies to that earlier release.',
         'readback': 'RC.14 public download and Linux wallet receipt (JSON)',
-        'rc14_consumer': 'RC.14 consumer verification authenticated all 38 downloads and exercised the installed Linux wallet and certified history. The macOS and Windows checks covered the downloaded archives.', 'consumer': 'RC.13 installation evidence', 'commission': 'RC.13 commissioning authorization', 'more': 'Evidence and archives',
+        'consumer': 'RC.13 installation evidence', 'commission': 'RC.13 commissioning authorization', 'more': 'Evidence and archives',
         'founding': 'Founding software and Genesis', 'software': 'Founding software', 'founding_impl': 'Founding implementation',
         'browser': 'Browser-native SOV', 'constitution': 'Constitutional adoption', 'production': 'Production commissioning',
         'finance': 'Financial Genesis', 'pending': 'Pending public record',
@@ -66,7 +66,7 @@ COPY = {
         'authenticate': 'Obtenez la révision source et l’empreinte du manifeste auprès d’une source indépendante de confiance. Authentifiez l’attestation du manifeste, puis vérifiez chaque fichier téléchargé avant de l’exécuter.',
         'test_scope': 'Cette préversion immuable utilise des unités TEST sans valeur financière. L’autorisation de mise en service contrôlée de la RC.13 s’applique à cette version antérieure.',
         'readback': 'Reçu RC.14 des téléchargements et du portefeuille Linux (JSON)',
-        'rc14_consumer': 'La vérification de la RC.14 a authentifié les 38 téléchargements et mis à l’essai le portefeuille installé sous Linux ainsi que l’historique certifié. Les vérifications macOS et Windows portaient sur les archives téléchargées.', 'consumer': 'Preuves d’installation RC.13', 'commission': 'Autorisation de mise en service RC.13', 'more': 'Preuves et archives',
+        'consumer': 'Preuves d’installation RC.13', 'commission': 'Autorisation de mise en service RC.13', 'more': 'Preuves et archives',
         'founding': 'Logiciel fondateur et Genèse', 'software': 'Logiciel fondateur', 'founding_impl': 'Mise en œuvre fondatrice',
         'browser': 'SOV natif dans le navigateur', 'constitution': 'Adoption constitutionnelle', 'production': 'Mise en service de production',
         'finance': 'Genèse financière', 'pending': 'En attente d’une preuve publique',
@@ -85,10 +85,13 @@ def load(root, read_file):
     atlas = json.loads(read_file(root, INPUTS[1]))
     release = json.loads(read_file(root, 'docs/genesis-premier/release.json'))
     validate(state, release, atlas)
-    for path in ('README.md', 'README.fr.md', 'docs/genesis-premier/index.html', 'docs/genesis-premier/fr.html'):
+    for path in ('README.md', 'README.fr.md'):
         copy = read_file(root, path).decode()
         require(release['release_url'] in copy and str(release['asset_count']) in copy,
                 f'featured TEST release or inventory count differs in {path}')
+    historic_url = f'{REPO}/releases/tag/{state["hosted_test_consumer"]["tag"]}'
+    for path in ('docs/genesis-premier/index.html', 'docs/genesis-premier/fr.html'):
+        require(historic_url in read_file(root, path).decode(), f'Genesis historical release link differs in {path}')
     return state, release, atlas
 
 
@@ -108,6 +111,7 @@ def validate(state, release, atlas):
     require(release['immutable'] is True and release['prerelease'] is True
             and release['release_url'] == f'{REPO}/releases/tag/{release["release"]}'
             and re.fullmatch(r'[0-9a-f]{40}', release['source']), 'invalid published TEST release identity')
+    validate_hosted_consumer(state['hosted_test_consumer'], release)
     inventory = release['assets']
     names = {item['name'] for item in inventory}
     require(len(names) == len(inventory) == release['asset_count'] and type(release['release_id']) is int
@@ -150,9 +154,60 @@ def validate(state, release, atlas):
                         or not url.scheme and not url.netloc and not url.path.startswith('/') and url.path),
                         f'invalid evidence link: {key}')
     require(set(atlas) == {'capabilities', 'library'} and all(atlas.values()), 'incomplete ecosystem registry')
+    ledger = next(row for row in atlas['capabilities'] if row['id'] == 'sovereign-omega')
+    require(any(item['href'] == release['release_url'] for item in ledger['links']),
+            'atlas must link to the registered current TEST release')
     access = next(row for row in atlas['capabilities'] if row['id'] == 'sovereign-access')
     require(access['status'] == ('review-pending' if browser['status'] == 'isolated-qualified' else 'implemented'),
             'browser status differs across the public registry')
+
+
+def validate_hosted_consumer(receipt, release):
+    """Keep the later hosted consumer observation distinct from the dated release snapshot."""
+    require(receipt['tag'] == 'sovereign-testnet-v0.1.0-rc.14'
+            and re.fullmatch(r'[0-9a-f]{40}', receipt['source'])
+            and re.fullmatch(r'[0-9a-f]{64}', receipt['manifest_sha256'])
+            and type(receipt['release_id']) is int and type(receipt['run_id']) is int
+            and receipt['financial_activation'] is False, 'invalid hosted TEST consumer scope')
+    date.fromisoformat(receipt['observed_on'])
+    platforms = receipt['platforms']
+    require(len(platforms) == 3
+            and {row['platform'] for row in platforms} == {'ubuntu-24.04', 'macos-15', 'windows-2025'}
+            and len({row['job_id'] for row in platforms}) == 3
+            and all(type(row['job_id']) is int and row['conclusion'] == 'success'
+                    and isinstance(row['scope'], str) and row['scope'].strip() for row in platforms),
+            'incomplete hosted TEST consumer evidence')
+    if receipt['tag'] == release['release']:
+        manifest = next(row for row in release['assets'] if row['name'] == 'SHA256SUMS')
+        require(receipt['release_id'] == release['release_id']
+                and receipt['source'] == release['source']
+                and receipt['manifest_sha256'] == manifest['sha256'],
+                'hosted consumer evidence differs from registered release')
+
+
+def hosted_consumer_notice(receipt, lang):
+    run = f'{REPO}/actions/runs/{receipt["run_id"]}'
+    description = (
+        'RC.14 passed hosted clean-machine wallet installation and valueless TEST verification on Linux, macOS and Windows. The linked jobs identify the runner and scope.'
+        if lang == 'en' else
+        'La RC.14 a réussi l’installation du portefeuille sur des machines hébergées propres et les vérifications TEST sans valeur financière sous Linux, macOS et Windows. Les liens précisent les environnements et la portée des essais.')
+    label = 'Hosted consumer evidence' if lang == 'en' else 'Preuves de qualification hébergée'
+    jobs = ' · '.join(link(f'{run}/job/{row["job_id"]}', row['platform']) for row in receipt['platforms'])
+    return f'<p>{description} {link(run, label)} · {jobs}.</p>'
+
+
+def current_consumer_notice(state, release, lang):
+    receipt = state['hosted_test_consumer']
+    return hosted_consumer_notice(receipt, lang) if receipt['tag'] == release['release'] else ''
+
+
+def commissioning_notice(state, release, lang):
+    evidence = release['authorized_test_commissioning']
+    description = ('RC.13 is the authorized controlled TEST commissioning baseline.' if lang == 'en' else
+                   'La RC.13 est la version de référence autorisée pour la mise en service TEST contrôlée.')
+    return (f'<p>{description} {link(evidence["authorization"], COPY[lang]["commission"])} · '
+            f'{link(evidence["consumer_verification"], COPY[lang]["consumer"])}.</p>'
+            + current_consumer_notice(state, release, lang))
 
 
 def validate_readback(release, raw):
@@ -204,7 +259,7 @@ def render_status(state, release, lang):
     states = ''.join(f'<div><dt>{label}</dt><dd>{description} {ref}</dd></div>'
                      for label, description, ref in founding_states)
     name = release['release'].split('-')[-1].upper()
-    consumer_scope = f'<p>{words["rc14_consumer"]}</p>' if name == 'RC.14' else ''
+    consumer_scope = current_consumer_notice(state, release, lang)
     verifier = '../verify-release.html' + ('#fr' if lang == 'fr' else '')
     home = words['home']
     return f'''<section aria-labelledby="test"><h2 id="test">{words['test']} · {name}</h2>
@@ -274,6 +329,22 @@ def api_json(path):
         return json.load(response)
 
 
+def check_hosted_consumer(receipt):
+    path = f'/actions/runs/{receipt["run_id"]}'
+    run = api_json(path)
+    require(run['head_sha'] == receipt['source']
+            and run['head_branch'] == f'verification/{receipt["tag"]}'
+            and run['path'] == '.github/workflows/testnet-published-consumer.yml'
+            and run['event'] == 'workflow_dispatch' and run['status'] == 'completed'
+            and run['conclusion'] == 'success', 'hosted TEST consumer run identity or outcome differs')
+    registered = {row['job_id']: (f'consume ({row["platform"]})', row['conclusion'])
+                  for row in receipt['platforms']}
+    jobs = api_json(path + f'/attempts/{run["run_attempt"]}/jobs?per_page=100')
+    observed = {job['id']: (job['name'], job['conclusion']) for job in jobs['jobs']
+                if job['status'] == 'completed' and job['name'].startswith('consume (')}
+    require(observed == registered, 'hosted TEST consumer jobs differ from the registered platform receipts')
+
+
 def check_live(state, release):
     observed = api_json('/releases?per_page=30')
     tags = [item for item in observed if item['prerelease'] and not item['draft']
@@ -291,6 +362,7 @@ def check_live(state, release):
             and current['published_at'] == release['published_at'] and registered == api_assets
             and target['type'] == 'commit' and target['sha'] == release['source'],
             'published TEST source, inventory, or release metadata differs')
+    check_hosted_consumer(state['hosted_test_consumer'])
     software = state['founding_software']
     try:
         published = api_json('/releases/tags/' + quote(software['tag']))
@@ -303,7 +375,17 @@ def check_live(state, release):
                 and not published['draft'] and not published['prerelease'], 'founding publication record differs')
     else:
         require(published is None or published['draft'], 'founding software is now public; reconcile its evidence')
+    founding = state['founding_implementation']
+    merged = api_json(f'/pulls/{founding["pr"]}')
+    require(merged['merged'] and merged['merge_commit_sha'] == founding['merge']
+            and merged['head']['sha'] == founding['qualified_source']
+            and api_json('/git/commits/' + founding['qualified_source'])['tree']['sha'] == founding['tree'],
+            'founding integration identity differs; reconcile the evidence')
     browser = state['browser_access']
+    isolated = api_json(f'/pulls/{browser["isolated_pr"]}')
+    require(isolated['head']['sha'] == browser['qualified_source']
+            and api_json('/git/commits/' + browser['qualified_source'])['tree']['sha'] == browser['tree'],
+            'isolated browser qualification identity differs; reconcile the evidence')
     canonical = api_json(f'/pulls/{browser["integration_pr"]}')
     require((browser['status'] == 'canonical') == canonical['merged']
             and (browser['status'] != 'canonical' or browser['integration_merge'] == canonical['merge_commit_sha']),
