@@ -1,0 +1,104 @@
+name: Verify published SOVEREIGN founding software on clean machines
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Independently retained full immutable release commit
+        required: true
+        type: string
+      tree:
+        description: Independently retained Git tree
+        required: true
+        type: string
+      manifest_sha256:
+        description: Independently retained repository software manifest SHA-256
+        required: true
+        type: string
+      release_id:
+        description: Immutable public release ID
+        required: true
+        type: string
+permissions: {}
+jobs:
+  consume:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.ref == 'refs/heads/verification/sovereign-v1.0.0' &&
+      github.sha == inputs.source
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: X64
+          - os: macos-15
+            arch: ARM64
+          - os: macos-15-intel
+            arch: X64
+          - os: windows-2025
+            arch: X64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      EXPECTED_SOURCE: ${{ inputs.source }}
+      EXPECTED_TREE: ${{ inputs.tree }}
+      EXPECTED_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+      EXPECTED_RELEASE_ID: ${{ inputs.release_id }}
+      EXPECTED_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+      - name: Confirm the declared runner architecture
+        shell: bash
+        run: test "$RUNNER_ARCH" = "$EXPECTED_ARCH"
+      - name: Install documented macOS prerequisites
+        if: runner.os == 'macOS'
+        run: brew install openssl@3 libsodium python@3.13
+      - name: Authenticate public software and exercise the installed wallet
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -B -m qualification.published_repository_consumer --work "$RUNNER_TEMP/consumer-root/release" \
+            --source "$EXPECTED_SOURCE" --tree "$EXPECTED_TREE" \
+            --manifest-sha256 "$EXPECTED_MANIFEST_SHA256" --release-id "$EXPECTED_RELEASE_ID"
+      - name: Authenticate and install in the qualified Linux runtime
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/consumer-root"
+          docker run --rm --shm-size=1g \
+            -e GH_TOKEN -e EXPECTED_SOURCE -e EXPECTED_TREE -e EXPECTED_MANIFEST_SHA256 -e EXPECTED_RELEASE_ID \
+            -v "$GITHUB_WORKSPACE:/release:ro" -v "$RUNNER_TEMP/consumer-root:/consumer" \
+            -v "$(command -v gh):/usr/local/bin/gh:ro" \
+            python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 \
+            sh -ec 'apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates git openssl libsodium23 libseccomp2
+              git config --global --add safe.directory /release
+              cd /release
+              python -B -m qualification.published_repository_consumer --work /consumer/release \
+                --source "$EXPECTED_SOURCE" --tree "$EXPECTED_TREE" \
+                --manifest-sha256 "$EXPECTED_MANIFEST_SHA256" --release-id "$EXPECTED_RELEASE_ID"
+              chmod a+rx /consumer/release
+              chmod a+r /consumer/release/public-software-verification.json /consumer/release/wallet-verification.json'
+      - name: Retain scoped consumer receipts
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: repository-software-consumer-${{ matrix.os }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/consumer-root/release/public-software-verification.json
+            ${{ runner.temp }}/consumer-root/release/wallet-verification.json
+          if-no-files-found: error
