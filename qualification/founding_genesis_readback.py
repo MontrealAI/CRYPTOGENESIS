@@ -17,6 +17,16 @@ REVIEW_FIELDS = {"schema", "chain_id", "source", "topology_sha256", "proposal", 
 
 def verify(genesis, consents, proposal, review, expected_review, topology_path, *, test_genesis=None):
     """Read back an independently pinned constitution, roster and sealed consents."""
+    chain, receipt = review_candidate(genesis, proposal, review, expected_review, topology_path,
+                                      test_genesis=test_genesis)
+    genesis_ceremony.verify_native_consents(chain, consents)
+    return receipt | {
+        "scope": "Read-only verification of genesis, reviewed allocations, topology pins and sealed consents.",
+    }
+
+
+def review_candidate(genesis, proposal, review, expected_review, topology_path, *, test_genesis=None):
+    """Check the public Genesis inputs before collecting its remaining role consents."""
     fields = REVIEW_FIELDS | ({"test_chain_id"} if test_genesis is not None else set())
     ledger._object(review, fields, "founding review")
     review_id = codec.digest(REVIEW, review)
@@ -61,11 +71,9 @@ def verify(genesis, consents, proposal, review, expected_review, topology_path, 
     if (len(topology.endpoints) != 4 or topology.endpoints.keys() != state["validators"].keys()
             or not topology.observer_pins):
         raise ValueError("founding topology must name the four validators and an observer leaf")
-    genesis_ceremony.verify_native_consents(chain, consents)
-
     receipt = {
         "schema": "sovereign.founding-genesis-readback.v1",
-        "scope": "Read-only verification of genesis, reviewed allocations, topology pins and sealed consents.",
+        "scope": "Read-only verification of proposed genesis, reviewed allocations and topology pins.",
         "reviewed_source": source,
         "review": review_id,
         "proposal": proposal_id,
@@ -97,7 +105,7 @@ def verify(genesis, consents, proposal, review, expected_review, topology_path, 
             }
     if test_genesis is not None:
         receipt["test_chain_id"] = test_chain.chain_id
-    return receipt
+    return chain, receipt
 
 
 def main(argv=None):

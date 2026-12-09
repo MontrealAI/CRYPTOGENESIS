@@ -97,6 +97,34 @@ def approve(candidate, expected, role, name, keys):
     return {"statement": request, "signatures": signatures}
 
 
+def consent_roles(ledger):
+    """Return the exact roles required to seal this Genesis."""
+    required = {("validator", v) for v in ledger.state["validators"]}
+    required.update(("governor", name) for name in ledger.state.get("governors", {}))
+    required.update(("owner", account) for account, record in ledger.state["accounts"].items()
+                    if record["balance"] > 0 or "round_protocol" in ledger.genesis)
+    if "native_fees" in ledger.genesis:
+        required.add(("owner", ledger.genesis["native_fees"]["collector"]))
+    founder = ledger.genesis.get("founder_authority")
+    if founder is not None:
+        required.add(("founder", founder["identity"]))
+    return required
+
+
+def verify_consent(ledger, candidate, fragment):
+    """Authenticate one complete role consent against the agreed candidate."""
+    if type(fragment) is not dict or set(fragment) != {"statement", "signatures"}:
+        raise ValueError("invalid Genesis consent")
+    record = fragment["statement"]
+    role, name = record["role"], record["id"]
+    expected = statement(ledger, candidate, role, name)
+    if record != expected:
+        raise ValueError("approval does not match the candidate and role")
+    ledger._authorize(policy(ledger, role, name), fragment["signatures"], DOMAIN + codec.canonical(expected),
+                      ledger.state["retired_families"])
+    return role, name
+
+
 def _verify_consents(candidate, expected, fragments):
     ledger = inspect(candidate, expected)
     collected = {}
@@ -113,23 +141,17 @@ def _verify_consents(candidate, expected, fragments):
         if not isinstance(signatures, dict) or not signatures or current.keys() & signatures.keys():
             raise ValueError("empty or duplicate genesis approval")
         current.update(signatures)
-    required = {("validator", v) for v in ledger.state["validators"]}
-    required.update(("governor", name) for name in ledger.state.get("governors", {}))
-    required.update(("owner", account) for account, record in ledger.state["accounts"].items()
-                    if record["balance"] > 0 or "round_protocol" in ledger.genesis)
-    if "native_fees" in ledger.genesis:
-        required.add(("owner", ledger.genesis["native_fees"]["collector"]))
     founder = ledger.genesis.get("founder_authority")
     if founder is not None and ("founder", founder["identity"]) not in collected:
         raise ValueError("the constitutional founder must attest this exact genesis")
-    if not required <= collected.keys():
+    if not consent_roles(ledger) <= collected.keys():
         raise ValueError("every validator and initially funded owner must attest this ceremony, along with any governors and fee collector")
     consents = []
     for (role, name), signatures in sorted(collected.items()):
         s = statement(ledger, candidate, role, name)
-        ledger._authorize(policy(ledger, role, name), signatures, DOMAIN + codec.canonical(s),
-                          ledger.state["retired_families"])
-        consents.append({"statement": s, "signatures": signatures})
+        fragment = {"statement": s, "signatures": signatures}
+        verify_consent(ledger, candidate, fragment)
+        consents.append(fragment)
     return ledger, consents
 
 

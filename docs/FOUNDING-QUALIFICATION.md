@@ -62,6 +62,28 @@ For a founding record that also attests the separate valueless history, add its 
 
 Pour inclure l’historique sans valeur dans le dossier fondateur, ajoutez son engagement de genèse authentifié sous `test_chain_id` avant de calculer l’empreinte de revue. Passez la genèse publique TEST avec `--test-genesis`. Le reçu confirme l’identité distincte de la chaîne TEST avec celle de SOV.
 
+## GENESIS CONTROL Ω protected session
+
+The enrolled operator installs the reviewed wheel and opens the bilingual session on the dedicated local ceremony workstation. Use read-only GitHub access for the independent release readback. Keep the operator workspace private. The Founder reviews the records and returns detached signatures from the enrolled devices in the browser.
+
+```sh
+sovereign-genesis-control --workspace "$ceremony_workspace" --pins "$independent_pins" --open
+```
+
+| Input | Authenticated record |
+| --- | --- |
+| `candidate.json`, `proposal.json`, `genesis-review.json`, `topology.json`, `test-genesis.json` | Exact candidate, monetary terms, independent Genesis readback, production topology and the distinct TEST Genesis. |
+| `opening-consents.json` | Array of complete signed consent records for the enrolled opening roles. Already authenticated Founder and personal-account consents can be included. |
+| `admission/` | Financial admission inputs and signed founding review, including the exact Constitution, DYNASTY charter and matching release manifest. |
+| `observation/` | Enrolled `opening-witness-policy.json` and `current-witness-policy.json`. The witness and commissioning teams deposit the signed checkpoints, native seals and commissioning receipt here as they become available. |
+| Separately retained pins JSON | `source`, `tree`, `genesis_review`, `founding_review`, `publication_policy`, `staged_artifact_id`, `staged_artifact_sha256`, `opening_witness`, `current_witness`. |
+
+The session verifies the exact protected stage, its enrolled publication approval, both signed validator runtime inventories, the financial review and the independent witness policies. It resumes from `decisions/` using the same enrolled inputs, validates every retained signature and rejects a receipt for a different step. The two opening consents use the existing Genesis consent statement and transcript. The three protected decisions use the existing founding signing request format and a response object with `decision`, `review_id` and `signatures`. The sealed Genesis review uses the exact authenticated ledger and roster commitments. Follow the protected signing procedure below to independently confirm the decision on its enrolled device.
+
+The publication coordinator uses the protected repository workflow. After the Founder decisions have been authenticated, the browser can independently download and verify the immutable public release. The session then exposes the verified `admission/activation-approval.json` to the enrolled commissioning operators. The initial operator gate still checks the installed runtime and follows the approved commissioning sequence. A complete founding receipt also requires the authenticated opening witness at height one, the commissioning quorum, and a current independently witnessed checkpoint that replays from the same Genesis. The operator retains `decisions/observation-anchor.json` through the authenticated continuity procedure. External procedures for constitutional adoption, key custody, publication approval and independent acceptance retain their existing authority.
+
+L’opérateur habilité ouvre la séance protégée sur le poste local. L’interface présente la Constitution, l’état monétaire initial et les décisions distinctes en français ou en anglais. Elle reprend à partir des reçus déjà vérifiés. Les signataires utilisent leurs dispositifs enregistrés. L’interface vérifie la version immuable publiée et l’attestation indépendante du premier bloc avant d’afficher la Genèse achevée.
+
 ## GENESIS CONTROL Ω offline review
 
 The release operator can prepare a bilingual founding review without opening a network connection. Use the independently authenticated readback tool and the same artifacts, with the TEST genesis included in the pinned review.

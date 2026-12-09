@@ -48,6 +48,7 @@ prague = [
 sovereign-civilization-replay = "qualification.civilization_reproduce:main"
 cryptogenesis = "cryptogenesis.cli:main"
 sovereign-wallet = "cryptogenesis.wallet_app:main"
+sovereign-genesis-control = "qualification.founding_web:main"
 sovereign-wallet-update = "cryptogenesis.wallet_update:main"
 sovereign-validator-status = "cryptogenesis.validator_status:main"
 sovereign-compute = "sovereign_compute.native_cli:main"
@@ -69,6 +70,7 @@ include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*
 exclude = ["qualification.sovereign_key_recovery.desktop_trial"]
 
 [tool.setuptools.package-data]
+"qualification.genesis_web" = ["*.html", "*.css", "*.js", "*.webp"]
 "qualification.sovereign_key_recovery" = ["english.txt", "UPSTREAM-LICENSE.txt", "README.md", "bip39-vectors.json", "acvp-keygen.json"]
 "qualification.osaka_candidate" = ["*.json", "*.md", "*.mjs", "*.txt"]
 cryptogenesis = ["witness-requirements.txt", "dashboard.html", "dashboard.css", "dashboard.js", "operator_web/*.html", "operator_web/*.css", "operator_web/*.js", "wallet_web/*.html", "wallet_web/*.css", "wallet_web/*.js", "wallet_web/*.txt"]

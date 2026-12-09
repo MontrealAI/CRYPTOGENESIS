@@ -2,10 +2,12 @@ from base64 import b64decode
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
+from http.client import HTTPConnection
 from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Thread
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -16,6 +18,7 @@ from cryptogenesis import (
 from cryptogenesis.crypto import OpenSSLCrypto
 from qualification import financial_continuity, founding_control, founding_publication, operational_succession, production_release
 from qualification import founding_genesis_readback as readback
+from qualification import deployment_runtime, founding_session, founding_web
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
@@ -214,13 +217,14 @@ class FoundingGenesisReadbackTests(TestCase):
             self.assertIn("<td>frontier-reserve</td>", page)
             self.assertNotIn('download="genesis-activation-request.json"', page)
 
-    def test_dynasty_review_verifies_the_protected_request_and_redacts_public_assurance(self):
+    def chartered_founding_fixture(self, root, *, release_manifest=None):
         crypto = OpenSSLCrypto()
-        root = Path(self.enterContext(TemporaryDirectory()))
         documents = root / "founding-package"
         documents.mkdir()
         for name in financial_gate.FOUNDING_FILES.values():
             (documents / name).write_text("Disposable founding input", encoding="utf-8")
+        if release_manifest is not None:
+            (documents / financial_gate.FOUNDING_FILES["release_manifest"]).write_bytes(release_manifest)
         charter = "Charte de continuité <test>"
         charter_hash = financial_gate.document_commitment(charter.encode())
         (documents / pre_genesis_continuity.FILES[pre_genesis_continuity.CHARTER]).write_text(charter, encoding="utf-8")
@@ -289,7 +293,8 @@ class FoundingGenesisReadbackTests(TestCase):
         private = {field: codec.digest("private-continuity", field) for field in (
             "legal_authority", "designation", "independent_retention", "disposition_evidence",
         )}
-        for state, can_sign in (("holder-cleared", True), ("held", False)):
+
+        def record(state):
             instrument.write_bytes(codec.canonical({
                 "schema": pre_genesis_continuity.SCHEMA, "holder": founder["identity"], "disposition": state, **private,
             }))
@@ -298,12 +303,22 @@ class FoundingGenesisReadbackTests(TestCase):
                 "topology_sha256": review["topology_sha256"], "issued_at": 100, "valid_until": 160,
                 "founding_package": financial_gate.package_commitments(documents, continuity=True), "review_evidence": evidence,
             }
-            wallet.write_json(root / "founding-review.json", {
+            review_packet = {
                 "statement": statement, "approvals": {
                     name: wallet.sign_message(crypto, self.authority_keys[name], financial_gate.message(statement))
                     for name in tuple(self.authority_keys)[:3]
                 },
-            }, replace=True)
+            }
+            wallet.write_json(root / "founding-review.json", review_packet, replace=True)
+            return review_packet
+
+        return inputs, candidate, policy, keys, private, record
+
+    def test_dynasty_review_verifies_the_protected_request_and_redacts_public_assurance(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        inputs, _, policy, _, private, record = self.chartered_founding_fixture(root)
+        for state, can_sign in (("holder-cleared", True), ("held", False)):
+            packet = record(state)
             package = founding_control.review_package(*inputs, admission=root, at_unix=110)
             output = root / state
             founding_control.write_review(output, package, admission=root)
@@ -313,8 +328,8 @@ class FoundingGenesisReadbackTests(TestCase):
                 review_html = (output / f"review-{language}.html").read_text()
                 public_html = (output / f"continuity-assurance-{language}.html").read_text()
                 self.assertIn("Charte de continuité &lt;test&gt;", review_html)
-                self.assertNotIn(charter, public_html)
-                self.assertNotIn(founder["identity"], public_html)
+                self.assertNotIn("Charte de continuité <test>", public_html)
+                self.assertNotIn(policy["founder"]["identity"], public_html)
                 self.assertTrue(all(value not in public_html for value in private.values()))
             if can_sign:
                 with patch.object(founding_control, "time", return_value=110):
@@ -322,7 +337,183 @@ class FoundingGenesisReadbackTests(TestCase):
                         *inputs, admission=root, decision="continuity_adoption", request=request,
                     )
                 self.assertEqual(b64decode(verified["request"]["transcript_base64"], validate=True),
-                                 pre_genesis_continuity.adoption_message(statement))
+                                 pre_genesis_continuity.adoption_message(packet["statement"]))
+
+    def signed_ceremony_stage(self, stage, source, tree):
+        stage.mkdir(mode=0o700)
+        crypto = OpenSSLCrypto()
+        identity = {"source": source, "tree": tree, "tag": production_release.TAG,
+                    "repository": production_release.delivery.REPO}
+        roles = {name: {"wheel": "validator.whl", "interpreter_sha256": "c" * 64, "configuration_sha256": "d" * 64}
+                 for name in self.genesis["validators"]}
+        files = {"validator.whl": ("validator", b"disposable wheel fixture")}
+        for product in production_release.REQUIRED_PRODUCTS - {"validator"}:
+            files[product + ".bin"] = (product, product.encode())
+        for name in (deployment_runtime.OPENING_APPROVALS, deployment_runtime.APPROVALS):
+            files[name] = ("validator", codec.canonical({"schema": deployment_runtime.SCHEMA, "roles": roles}))
+        for name, (_, data) in files.items():
+            (stage / name).write_bytes(data)
+        manifest_path = stage / "release-manifest.json"
+        wallet.write_json(manifest_path, {**identity, "schema": production_release.MANIFEST, "files": {
+            name: {"product": product, "bytes": len(data), "sha256": sha256(data).hexdigest()}
+            for name, (product, data) in files.items()
+        }})
+        wallet.write_json(stage / "acceptance-record.json", {**identity, "schema": production_release.ACCEPTANCE,
+            "evidence": {name: codec.digest("fixture-acceptance", name) for name in production_release.REVIEW_EVIDENCE}})
+        wallet.write_json(stage / "qualified-main-runs.json", qualification_records())
+        signers = {f"publish-{i}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for i in range(3)}
+        policy = {"schema": production_release.POLICY, "threshold": 3, "signers": {
+            name: {family: key.public_key for family, key in bundle.items()} for name, bundle in signers.items()
+        }}
+        wallet.write_json(stage / "publication-policy.json", policy)
+        statement = {**identity, "schema": production_release.APPROVAL, "purpose": "software-publication",
+                     "issued_at": 105, "valid_until": 140}
+        for kind, name in (("manifest", "release-manifest"), ("acceptance", "acceptance-record"),
+                           ("main_qualification", "qualified-main-runs")):
+            statement[kind + "_sha256"] = sha256((stage / (name + ".json")).read_bytes()).hexdigest()
+        wallet.write_json(stage / "publication-approval.json", {"statement": statement, "signatures": {
+            name: wallet.sign_message(crypto, bundle, production_release.signing_message(statement))
+            for name, bundle in signers.items()
+        }})
+        return production_release.policy_pin(policy), manifest_path.read_bytes()
+
+    def test_protected_browser_ceremony_resumes_and_requires_actual_witness_evidence(self):
+        crypto = OpenSSLCrypto()
+        root = Path(self.enterContext(TemporaryDirectory()))
+        admission = root / "admission"
+        admission.mkdir(mode=0o700)
+        stage = root / "stage"
+        source, tree = self.review["source"], "b" * 40
+        publication_pin, manifest = self.signed_ceremony_stage(stage, source, tree)
+        inputs, candidate, policy, keys, _, record = self.chartered_founding_fixture(admission, release_manifest=manifest)
+        genesis, consents, proposal, review, review_pin, topology, test = inputs
+        chain = StandardNativeLedger(genesis, crypto)
+        packet = record("holder-cleared")
+        approval_id = codec.digest("financial-activation", packet["statement"])
+        witness_policy, witness_keys = history_renewal._fixture_policy(chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, crypto)
+        witness_pin = history.policy_digest(witness_policy)
+        observation = root / "observation"
+        observation.mkdir(mode=0o700)
+        for phase in ("opening", "current"):
+            wallet.write_json(observation / (phase + "-witness-policy.json"), witness_policy)
+        pins = {"source": source, "tree": tree, "genesis_review": review_pin, "founding_review": approval_id,
+                "publication_policy": publication_pin, "opening_witness": witness_pin, "current_witness": witness_pin,
+                "staged_artifact_id": 11, "staged_artifact_sha256": "e" * 64}
+        founding_roles = {"founder_consent": ("founder", policy["founder"]["identity"]),
+                          "personal_consent": ("owner", "founder")}
+        by_role = {(fragment["statement"]["role"], fragment["statement"]["id"]): fragment for fragment in consents["approvals"]}
+        pending = {step: by_role.pop(role) for step, role in founding_roles.items()}
+        nonceremonial = list(by_role.values())
+        for name, value in (("candidate", candidate), ("proposal", proposal), ("genesis-review", review),
+                            ("test-genesis", test), ("opening-consents", nonceremonial)):
+            wallet.write_json(root / (name + ".json"), value)
+        (root / "topology.json").write_bytes(topology.read_bytes())
+        published = {"tag": production_release.TAG, "published_at": "1970-01-01T00:01:52Z"}
+        now = 110
+        official = None
+
+        def open_session():
+            return founding_session.FoundingSession(root, pins, stage, 41, clock=lambda: now,
+                                                   published_verifier=lambda *args: official)
+
+        session = open_session()
+        approval_path = admission / "activation-approval.json"
+        self.assertEqual(session.state()["milestone"], "ready")
+        self.assertEqual(session.state()["step"], "founder_consent")
+        with self.assertRaisesRegex(ValueError, "credential for the requested"):
+            session.submit("founder_consent", pending["personal_consent"])
+        with self.assertRaisesRegex(ValueError, "current protected step"):
+            session.submit("sealed_review", {"review": review_pin})
+
+        with founding_web.GenesisServer(session) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                http = HTTPConnection("127.0.0.1", server.server_port, timeout=20)
+
+                def sent(method, route, packet=None, *, authorized=True, origin=None):
+                    headers = {"Origin": origin or server.origin}
+                    if authorized:
+                        headers["Authorization"] = "Bearer " + server.token
+                    if packet is not None:
+                        headers["Content-Type"] = "application/json"
+                    http.request(method, route, None if packet is None else codec.canonical(packet), headers)
+                    response = http.getresponse()
+                    return response.status, response.read()
+
+                self.assertIn(b"GENESIS", sent("GET", "/", authorized=False)[1])
+                self.assertEqual(sent("POST", "/api/state", {}, authorized=False)[0], 403)
+                self.assertEqual(sent("POST", "/api/state", {}, origin="https://elsewhere.invalid")[0], 403)
+                status, payload = sent("POST", "/api/receipt", {"step": "founder_consent",
+                    "evidence": codec.canonical(pending["founder_consent"]).decode()})
+                self.assertEqual(status, 200, payload)
+                self.assertEqual(json.loads(payload)["step"], "personal_consent")
+                self.assertEqual(json.loads(payload)["charter"], "Charte de continuité <test>")
+                http.close()
+            finally:
+                server.shutdown()
+                thread.join()
+
+        session = open_session()
+        self.assertEqual(session.submit("founder_consent", pending["founder_consent"])["step"], "personal_consent")
+        self.assertEqual(session.submit("personal_consent", pending["personal_consent"])["step"], "sealed_review")
+        self.assertTrue((root / "sealed" / "genesis.json").is_file())
+        decision_state = session.submit("sealed_review", {"review": review_pin})
+        decisions = {}
+        for step in founding_session.DECISIONS:
+            self.assertEqual(decision_state["step"], step)
+            request = codec.loads(decision_state["request"])
+            signed = wallet.sign_message(crypto, self.founder_keys, b64decode(request["transcript_base64"], validate=True))
+            if decisions:
+                with self.assertRaisesRegex(ValueError, "signature|threshold"):
+                    session.submit(step, {"decision": step, "review_id": approval_id,
+                                          "signatures": next(iter(decisions.values()))})
+            decisions[step] = signed
+            decision_state = session.submit(step, {"decision": step, "review_id": approval_id, "signatures": signed})
+        self.assertEqual(decision_state["milestone"], "awaiting_publication")
+        self.assertFalse(approval_path.exists())
+        self.assertEqual(session.refresh_publication()["milestone"], "awaiting_publication")
+        official = published
+        now = 112
+        self.assertEqual(session.refresh_publication()["milestone"], "awaiting_commissioning")
+        approval = wallet.read_json(approval_path)
+        self.assertEqual(approval, packet | decisions)
+
+        native = SealingFixture(chain, tuple(genesis["validators"]), keys)
+        for height in (1, 2):
+            transfer = native.ledger.transaction("transfer", "founder", {"to": "fees", "amount": 1, "fee": 1})
+            native.include(ledger.envelope(transfer, wallet.sign_message(crypto, keys["founder"], ledger.tx_message(transfer))))
+            wallet.write_json(observation / "seals" / f"{height:08d}.json", native.seals[-1])
+        scope = {"release_sha": source, "topology_sha256": review["topology_sha256"],
+                 "founding_package": admission / "founding-package", "at_unix": 120}
+        receipt = financial_continuity.prepare(chain, native.seals[0], policy, approval, **scope)
+        message = financial_continuity.message(receipt)
+        commissioning = {"statement": receipt, "signatures": {name: wallet.sign_message(crypto, self.authority_keys[name], message)
+                                                              for name in tuple(self.authority_keys)[:3]}}
+        for phase, height, issued in (("opening", 1, 118), ("current", 2, 195)):
+            history_path = root / (phase + "-archive.jsonl")
+            blocks = [seal["native_block"] for seal in native.seals[:height]]
+            archive.write_archive(history_path, genesis, blocks)
+            checkpoint = history.create_statement(history_path, witness_policy, witness_pin,
+                                                  expected_tip=ledger.block_id(blocks[-1]["body"]),
+                                                  issued_at=issued, valid_until=issued + 55, backend=crypto)
+            witnesses = history.assemble([history._sign(name, witness_keys[name], checkpoint, witness_policy, crypto)
+                                          for name in tuple(witness_keys)[:witness_policy["witness_threshold"]]])
+            wallet.write_json(observation / (phase + "-checkpoint.json"), witnesses)
+        now = 200
+        receipt_path = observation / "commissioning-receipt.json"
+        wallet.write_json(receipt_path, commissioning | {"signatures": {}})
+        with self.assertRaisesRegex(ValueError, "enrolled authority quorum"):
+            open_session().refresh_publication()
+        wallet.write_json(receipt_path, commissioning, replace=True)
+        wallet.write_json(approval_path, approval | {"founder_activation": {}}, replace=True)
+        with self.assertRaisesRegex(ValueError, "retained ceremony decisions"):
+            open_session().refresh_publication()
+        wallet.write_json(approval_path, approval, replace=True)
+        complete = open_session().refresh_publication()
+        self.assertEqual(complete["milestone"], "complete")
+        self.assertEqual(complete["observation"]["first_block"], receipt["first_block"])
+        self.assertEqual(complete["observation"]["checkpoint_height"], 2)
 
     def test_founder_review_distinguishes_signed_readiness_and_both_signed_decisions(self):
         test_genesis = deepcopy(self.genesis)

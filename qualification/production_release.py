@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from base64 import b64encode
 from contextlib import contextmanager
+from datetime import datetime
 from hashlib import file_digest, sha256
 from hmac import compare_digest
 import json
@@ -322,6 +323,8 @@ def _receive(artifact_id, digest, source, output):
                      and artifact["workflow_run"]["head_sha"] == source and artifact["digest"] == "sha256:" + digest
                      and run["id"] == run_id and run["head_sha"] == source and run["status"] == "completed"
                      and run["conclusion"] == "success"
+                     and run.get("path") == ".github/workflows/production-stage.yml"
+                     and run.get("head_branch") == "release/" + TAG and run.get("event") == "workflow_dispatch"
                      and all(run[field]["full_name"] == delivery.REPO for field in ("head_repository", "repository")),
                      "staging artifact does not match a successful exact-source canonical repository run")
     with TemporaryDirectory(dir=output.parent) as staging:
@@ -331,6 +334,43 @@ def _receive(artifact_id, digest, source, output):
         delivery.checked(archive.stat().st_size == artifact["size_in_bytes"]
                          and compare_digest(delivery.checksum(archive), digest), "staging download differs from its pin")
         unpack_delivery(archive, output)
+    return run_id
+
+
+def verify_published(directory, source, tree, pin):
+    """Download and verify the immutable official release against the enrolled stage."""
+    entry = delivery.api("releases/tags/" + TAG, optional=True)
+    if entry is None or entry.get("draft") is True:
+        return None
+    identifier = delivery.positive_id(entry["id"])
+    target = delivery.api("git/ref/tags/" + TAG)["object"]
+    delivery.checked(entry.get("tag_name") == TAG and entry.get("target_commitish") == source
+                     and entry.get("name") == TITLE and entry.get("draft") is False
+                     and entry.get("prerelease") is False and entry.get("immutable") is True
+                     and (target.get("type"), target.get("sha")) == ("commit", source),
+                     "official immutable release differs from the independently enrolled source")
+    issued, expires = verify(directory, source, tree, pin)
+    timestamp = entry.get("published_at")
+    delivery.checked(type(timestamp) is str, "official release has no authenticated publication timestamp")
+    published = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    delivery.checked(published.tzinfo is not None and issued <= published.timestamp() < expires,
+                     "official release publication is outside the enrolled approval window")
+    inventory = delivery.assets_by_name(identifier)
+    files = {path.name: (path.stat().st_size, delivery.digest_value(path)) for path in directory.iterdir()}
+    delivery.checked(files == {name: (row["size"], row["digest"]) for name, row in inventory.items()},
+                     "official release asset inventory differs from the approved stage")
+    with TemporaryDirectory() as temporary:
+        for name, (size, digest) in files.items():
+            path = Path(temporary) / name
+            asset_id = delivery.positive_id(inventory[name]["id"])
+            with path.open("xb") as target:
+                delivery.gh("api", "-H", "Accept: application/octet-stream",
+                            f"repos/{delivery.REPO}/releases/assets/{asset_id}", stdout=target, timeout=120)
+            delivery.checked((path.stat().st_size, delivery.digest_value(path)) == (size, digest),
+                             "downloaded official release asset differs from the signed inventory")
+            path.unlink()
+    return {"id": identifier, "source": source, "tree": tree, "tag": TAG, "published_at": timestamp,
+            "asset_count": len(files), "manifest_sha256": files["release-manifest.json"][1].removeprefix("sha256:")}
 
 
 def publish(artifact_id, artifact_digest, approved_source, policy_pin_value, selected_id):

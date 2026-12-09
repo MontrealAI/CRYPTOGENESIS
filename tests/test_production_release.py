@@ -226,7 +226,8 @@ class ProductionPublicationTests(unittest.TestCase):
         info = {"id": 45, "name": production.ARTIFACT, "expired": False, "digest": "sha256:" + digest,
                 "size_in_bytes": len(content), "workflow_run": {"id": 8, "head_sha": self.source}}
         run = {"id": 8, "head_sha": self.source, "status": "completed", "conclusion": "success",
-               "head_repository": common, "repository": common}
+               "head_repository": common, "repository": common, "event": "workflow_dispatch",
+               "path": ".github/workflows/production-stage.yml", "head_branch": "release/" + production.TAG}
         output = self.root / "received"
         with patch.object(production.delivery, "api", side_effect=[info, run]), \
                 patch.object(production.delivery, "gh", side_effect=lambda *args, stdout: stdout.write(content)):
@@ -254,6 +255,48 @@ class ProductionPublicationTests(unittest.TestCase):
             second = production.delivery.publish_verified_files(files, self.source, first["id"], **kwargs)
             self.assertEqual(first, second)
             self.assertEqual(server.calls.count(("releases", "POST")), 1)
+
+    def test_downloaded_release_requires_immutability_exact_source_and_every_signed_byte(self):
+        files = sorted(self.assets.iterdir())
+        entry = {"id": 83, "name": production.TITLE, "tag_name": production.TAG, "prerelease": False,
+                 "draft": False, "immutable": True, "target_commitish": self.source,
+                 "published_at": "1970-01-01T00:00:25Z"}
+        target = {"object": {"type": "commit", "sha": self.source}}
+        rows = [{"id": identifier, "name": path.name, "state": "uploaded", "size": path.stat().st_size,
+                 "digest": production.delivery.digest_value(path)} for identifier, path in enumerate(files, 1)]
+        payloads = {row["id"]: file.read_bytes() for row, file in zip(rows, files)}
+
+        def download(*args, stdout, timeout):
+            self.assertEqual(args[:3], ("api", "-H", "Accept: application/octet-stream"))
+            stdout.write(payloads[int(args[3].rsplit("/", 1)[1])])
+
+        def verify():
+            return production.verify_published(self.assets, self.source, self.tree, self.pin)
+
+        with patch.object(production.delivery, "api", return_value=None):
+            self.assertIsNone(verify())
+        with patch.object(production.delivery, "api", side_effect=[entry | {"immutable": False}, target]):
+            with self.assertRaisesRegex(ValueError, "official immutable release"):
+                verify()
+        with patch.object(production.delivery, "api", side_effect=[entry, {"object": {"sha": self.tree, "type": "commit"}}]):
+            with self.assertRaisesRegex(ValueError, "enrolled source"):
+                verify()
+        with patch.object(production.delivery, "api", side_effect=[entry | {"published_at": "1970-01-01T00:00:30Z"}, target]):
+            with self.assertRaisesRegex(ValueError, "approval window"):
+                verify()
+        with patch.object(production.delivery, "api", side_effect=[entry, target, [rows[:-1]]]):
+            with self.assertRaisesRegex(ValueError, "asset inventory"):
+                verify()
+        with patch.object(production.delivery, "api", side_effect=[entry, target, [rows]]), \
+                patch.object(production.delivery, "gh", side_effect=download) as readback:
+            receipt = verify()
+        self.assertEqual(readback.call_count, len(files))
+        self.assertEqual(receipt["manifest_sha256"], self.digest("release-manifest.json"))
+        payloads[1] = b"x" * len(payloads[1])
+        with patch.object(production.delivery, "api", side_effect=[entry, target, [rows]]), \
+                patch.object(production.delivery, "gh", side_effect=download):
+            with self.assertRaisesRegex(ValueError, "downloaded official release"):
+                verify()
 
     def test_read_only_stage_produces_exact_verified_public_files(self):
         with BytesIO() as archive:
