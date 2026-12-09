@@ -9,13 +9,13 @@ const copy = {
     package: 'Software, validators and witnesses', download: 'Download signing request',
     signature: 'Signed receipt from the enrolled signer', verify: 'Verify signed receipt',
     confirm: 'Confirm sealed Genesis review', refresh: 'Verify publication and first block',
-    ready: 'GO — READY FOR FOUNDER LAUNCH', complete: 'GO — GENESIS COMPLETE', held: 'Founding held',
+    ready: 'GO — READY FOR FOUNDER LAUNCH', commissioned: 'Publication and native commissioning verified', held: 'Founding held',
     awaiting_publication: 'Founder decisions authenticated · Publication pending',
     awaiting_commissioning: 'Immutable release verified · First-block witnessing pending',
     readyDetail: 'Review the founding record and follow the protected steps in order.',
     awaiting_publicationDetail: 'The enrolled publication coordinator completes the protected release.',
     awaiting_commissioningDetail: 'The production operators and independent witnesses complete commissioning.',
-    completeDetail: 'The published software and independently witnessed native SOV first block were verified.',
+    commissionedDetail: 'The published software and independently witnessed native SOV first block are verified. Public opening proceeds through the authenticated founding decision.',
     noSession: 'Open the protected session prepared by the enrolled operator.',
     unavailable: 'The protected session could not be verified. The operator can resume from the retained receipts.',
     badFile: 'Choose the JSON receipt returned by the enrolled signer for this step.',
@@ -57,13 +57,13 @@ const copy = {
     receipts: 'Preuves de fondation', package: 'Logiciels, validateurs et témoins', download: 'Télécharger la demande de signature',
     signature: 'Reçu signé par le signataire enregistré', verify: 'Vérifier le reçu signé',
     confirm: 'Confirmer l’examen de la Genèse scellée', refresh: 'Vérifier la publication et le premier bloc',
-    ready: 'FEU VERT — CÉRÉMONIE PRÊTE', complete: 'FEU VERT — GENÈSE ACHEVÉE', held: 'Fondation en attente',
+    ready: 'FEU VERT — CÉRÉMONIE PRÊTE', commissioned: 'Publication et mise en service native vérifiées', held: 'Fondation en attente',
     awaiting_publication: 'Décisions du Fondateur authentifiées · Publication en attente',
     awaiting_commissioning: 'Version immuable vérifiée · Attestation du premier bloc en attente',
     readyDetail: 'Consultez le dossier de fondation, puis suivez les étapes protégées dans l’ordre.',
     awaiting_publicationDetail: 'Le responsable habilité procède à la publication protégée.',
     awaiting_commissioningDetail: 'Les opérateurs du réseau et les témoins indépendants terminent la mise en service.',
-    completeDetail: 'Les logiciels publiés et le premier bloc de SOV natif attesté indépendamment ont été vérifiés.',
+    commissionedDetail: 'Les logiciels publiés et le premier bloc de SOV natif attesté indépendamment sont vérifiés. L’ouverture au public relève de la décision de fondation authentifiée.',
     noSession: 'Ouvrez la séance protégée préparée par l’opérateur habilité.',
     unavailable: 'La séance protégée n’a pu être vérifiée. L’opérateur peut reprendre à partir des reçus conservés.',
     badFile: 'Choisissez le reçu JSON retourné par le signataire enregistré pour cette étape.',
@@ -240,7 +240,7 @@ function render() {
   byId('action-copy').textContent = active ? w[active + 'Help'] + (record.request ? ' ' + w.signerHelp : '') : '';
   byId('signed-actions').hidden = !record.request;
   byId('acknowledge').hidden = active !== 'sealed_review';
-  byId('refresh').hidden = Boolean(active) || state === 'complete';
+  byId('refresh').hidden = Boolean(active) || state === 'commissioned';
   renderRecord(record);
 }
 

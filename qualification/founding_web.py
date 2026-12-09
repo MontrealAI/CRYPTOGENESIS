@@ -41,10 +41,7 @@ class GenesisApplication:
 
     def refresh(self, request):
         _object(request, set(), "publication readback request")
-        try:
-            return self.ceremony.refresh_publication()
-        except (RuntimeError, OSError, SubprocessError) as error:
-            raise ValueError("The authenticated release or witness readback is unavailable.") from error
+        return self.ceremony.refresh_publication()
 
 
 class GenesisHandler(WalletHandler):

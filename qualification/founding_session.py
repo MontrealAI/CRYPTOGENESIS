@@ -6,6 +6,7 @@ from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
 import re
+from subprocess import SubprocessError
 from time import time
 
 from cryptogenesis import codec, financial_gate, genesis_ceremony, history, pre_genesis_continuity, wallet
@@ -206,18 +207,25 @@ class FoundingSession:
                               b64decode(request["transcript_base64"], validate=True),
                               self.chain.state["retired_families"], exclude_retired=True)
 
-    def _state(self, now):
+    def _state(self, now, *, refresh=False):
         done, fragments = self._consents()
+        receipt = self.observation / "commissioning-receipt.json"
+        complete_journal = len(done) == len(CONSENTS) and all(
+            (self.journal / (step + ".json")).is_file() for step in STEPS[len(CONSENTS):]
+        )
+        resuming = complete_journal and (receipt.is_file() or now >= self.window[1])
+        if self.published is None and (refresh or resuming):
+            try:
+                self.published = self.check_publication(self.stage, self.pins["source"], self.pins["tree"],
+                                                        self.pins["publication_policy"])
+            except (RuntimeError, OSError, SubprocessError) as error:
+                raise ValueError("the authenticated release readback is unavailable") from error
         published_at = None
         if self.published is not None:
             published_at = datetime.fromisoformat(self.published["published_at"].replace("Z", "+00:00")).timestamp()
             if published_at > now:
                 raise ValueError("the immutable release publication time is in the future on this workstation")
         observed_at = now
-        receipt = self.observation / "commissioning-receipt.json"
-        complete_journal = len(done) == len(CONSENTS) and all(
-            (self.journal / (step + ".json")).is_file() for step in STEPS[len(CONSENTS):]
-        )
         observing = self.published is not None and complete_journal and receipt.is_file()
         if observing:
             # The actual receipt is authenticated below before it can advance a state.
@@ -269,7 +277,7 @@ class FoundingSession:
             field: str(mandate["terms"][field]) for field in ("total_atoms", "per_payment_atoms")
         }} for role, mandate in readback["reserve_mandates"].items()}
         return {
-            "milestone": "complete" if observed else "awaiting_commissioning" if verified and self.published
+            "milestone": "commissioned" if observed else "awaiting_commissioning" if verified and self.published
                          else "awaiting_publication" if verified else "ready",
             "completed": done, "step": step,
             "request": codec.canonical(request).decode("utf-8") + "\n" if request is not None else None,
@@ -302,9 +310,5 @@ class FoundingSession:
         return self._state(now)
 
     def refresh_publication(self):
-        if self.published is None:
-            result = self.check_publication(self.stage, self.pins["source"], self.pins["tree"],
-                                            self.pins["publication_policy"])
-            self.published = result
-        return self.state()
+        return self._state(int(self.clock()), refresh=True)
 

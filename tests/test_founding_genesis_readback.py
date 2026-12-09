@@ -473,11 +473,17 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(decision_state["milestone"], "awaiting_publication")
         self.assertFalse(approval_path.exists())
         self.assertEqual(session.refresh_publication()["milestone"], "awaiting_publication")
+        now = 141
+        with self.assertRaisesRegex(ValueError, "publication window is closed"):
+            open_session().state()
+        self.assertFalse(approval_path.exists())
         official = published
         now = 112
         self.assertEqual(session.refresh_publication()["milestone"], "awaiting_commissioning")
         approval = wallet.read_json(approval_path)
         self.assertEqual(approval, packet | decisions)
+        now = 141
+        self.assertEqual(open_session().state()["milestone"], "awaiting_commissioning")
 
         native = SealingFixture(chain, tuple(genesis["validators"]), keys)
         for height in (1, 2):
@@ -510,8 +516,8 @@ class FoundingGenesisReadbackTests(TestCase):
         with self.assertRaisesRegex(ValueError, "retained ceremony decisions"):
             open_session().refresh_publication()
         wallet.write_json(approval_path, approval, replace=True)
-        complete = open_session().refresh_publication()
-        self.assertEqual(complete["milestone"], "complete")
+        complete = founding_web.GenesisApplication(open_session()).state({})
+        self.assertEqual(complete["milestone"], "commissioned")
         self.assertEqual(complete["observation"]["first_block"], receipt["first_block"])
         self.assertEqual(complete["observation"]["checkpoint_height"], 2)
 
