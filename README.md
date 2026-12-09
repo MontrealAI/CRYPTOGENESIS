@@ -12,7 +12,9 @@ Our mission: build a sovereign economy whose productive capabilities continuousl
 
 **Latest published TEST release: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — immutable valueless testnet prerelease published 8 December 2026, 38 listed assets. Constitutional adoption and financial activation remain separate decisions.
 
-**GENESIS BOOTSTRAP ∞** releases the independently accepted software through protected immutable publication. GENESIS CONTROL Ω can then start the ceremony from an empty workspace. Participants enroll as the ceremony proceeds, and native SOV starts after the distinct founding decisions and production readiness records verify. [Software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Protected Genesis session](docs/FOUNDING-QUALIFICATION.md#genesis-control--protected-session)
+**GENESIS BOOTSTRAP ∞** releases the independently accepted software through protected immutable publication. GENESIS CONTROL Ω can then start the ceremony from an empty workspace. Participants enroll as the ceremony proceeds, and native SOV starts after the distinct founding decisions and production readiness records verify. [Software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Protected Genesis session](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
+
+[Network and release status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html) · [Ecosystem atlas](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/index.html) · [Founding library](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/library.html)
 
 Mine the Frontier. Capture the Exponential. Compound the Future.
 

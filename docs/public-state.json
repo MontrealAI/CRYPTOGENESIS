@@ -1,0 +1,43 @@
+{
+  "schema": "sovereign.public-state.v1",
+  "observed_on": "2026-12-09",
+  "observed_main": "c51e18a305f13d2d11088b46a0daadd774aba610",
+  "founding_implementation": {
+    "status": "merged",
+    "pr": 156,
+    "qualified_source": "3062234c5b12aea1e297f71952805a958ea9bfd3",
+    "tree": "5cc4de30bb70a025cdaa7459f3f1f65c5e9efa55",
+    "merge": "8481a1e70bc531195fdbe7a8607a0b1c6fd0f083"
+  },
+  "browser_access": {
+    "status": "canonical",
+    "isolated_pr": 157,
+    "integration_pr": 158,
+    "qualified_source": "59079167a33f9687c4ee80b7754f4ecdb235eb5a",
+    "tree": "26ac5b9b7f2c4ebd0efcd460f75f78018512d521",
+    "integration_merge": "c51e18a305f13d2d11088b46a0daadd774aba610"
+  },
+  "founding_software": {
+    "status": "unpublished",
+    "release_id": null,
+    "tag": "sovereign-v1.0.0",
+    "evidence_url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/145#issuecomment-7560548778"
+  },
+  "constitutional_adoption": {
+    "status": "pending",
+    "public_receipt": null
+  },
+  "production_commissioning": {
+    "status": "pending",
+    "public_receipt": null
+  },
+  "financial_genesis": {
+    "status": "pending",
+    "public_receipt": null
+  },
+  "public_network": {
+    "status": "historical-test",
+    "snapshot": "snapshot.json",
+    "ledger": "ledger.jsonl"
+  }
+}

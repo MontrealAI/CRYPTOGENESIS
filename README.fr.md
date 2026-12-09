@@ -12,7 +12,9 @@ Notre mission : bâtir une économie souveraine dont les capacités productives 
 
 **Dernière version TEST publiée: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — version d’essai immuable publiée le 8 décembre 2026, 38 éléments, sans valeur financière. L’adoption constitutionnelle et l’activation financière restent des décisions distinctes.
 
-**GENESIS BOOTSTRAP ∞** prévoit la publication immuable et protégée du logiciel après son acceptation indépendante. GENESIS CONTROL Ω peut ensuite ouvrir la cérémonie dans un espace de travail vide. Les participants s’inscrivent pendant la séance. Le SOV natif démarre après vérification des décisions de fondation distinctes et des preuves opérationnelles. [Publication du logiciel](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#publication-de-la-version-fondatrice) · [Séance de la Genèse](docs/FOUNDING-QUALIFICATION.md#genesis-control--protected-session)
+**GENESIS BOOTSTRAP ∞** prévoit la publication immuable et protégée du logiciel après son acceptation indépendante. GENESIS CONTROL Ω peut ensuite ouvrir la cérémonie dans un espace de travail vide. Les participants s’inscrivent pendant la séance. Le SOV natif démarre après vérification des décisions de fondation distinctes et des preuves opérationnelles. [Publication du logiciel](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#publication-de-la-version-fondatrice) · [Séance de la Genèse](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
+
+[État du réseau et versions](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html) · [Atlas de l’écosystème](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/fr.html) · [Bibliothèque fondatrice](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/bibliotheque.html)
 
 Explorer la frontière. Capturer l’exponentiel. Faire fructifier l’avenir.
 
