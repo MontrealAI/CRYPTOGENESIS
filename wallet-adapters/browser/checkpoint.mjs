@@ -1,29 +1,53 @@
 import { dualKeys, validateRoster, verifyQuorum } from "./authority.mjs";
+import { profileSchema, verifyOpening } from "./opening.mjs";
 import { accountPattern, check, commitmentPattern, digest, encode, fields, integer, matches,
   maxInteger, object, parseWire, shaHex, transcript } from "./wire.mjs";
 
+function checkRole(witnessKeys, role) {
+  const keys = role.keys ?? role.policy?.keys;
+  check(!Object.values(object(keys)).some((key) => witnessKeys.has(key)), "authority");
+  if (role.recovery) {
+    check(!Object.values(object(role.recovery.keys)).some((key) => witnessKeys.has(key)), "authority");
+  }
+}
+
 function checkNoRolesOverlap(witnessKeys, entries) {
-  for (const role of Object.values(object(entries))) {
-    const keys = role.keys ?? role.policy?.keys;
-    check(!Object.values(object(keys)).some((key) => witnessKeys.has(key)), "authority");
-    if (role.recovery) {
-      check(!Object.values(object(role.recovery.keys)).some((key) => witnessKeys.has(key)), "authority");
+  for (const role of Object.values(object(entries))) checkRole(witnessKeys, role);
+}
+
+function checkIndependentRoles(witnessKeys, state) {
+  checkNoRolesOverlap(witnessKeys, state.validators);
+  checkNoRolesOverlap(witnessKeys, state.governors ?? {});
+  const founder = state.founder_authority;
+  if (founder) {
+    checkRole(witnessKeys, founder);
+    for (const plan of Object.values(founder.continuity?.designations ?? {})) {
+      checkRole(witnessKeys, plan.policy);
+      checkRole(witnessKeys, plan.witness_policy);
+      if (plan.post_window_witness_policy) checkRole(witnessKeys, plan.post_window_witness_policy);
+    }
+    if (founder.contingency) {
+      checkRole(witnessKeys, founder.contingency.policy);
+      checkRole(witnessKeys, founder.contingency.witness_policy);
     }
   }
 }
 
-export function verifyProfile(profile, pin) {
+export function verifyProfile(profile, pin, now = BigInt(Math.floor(Date.now() / 1000))) {
+  const opening = profile?.schema === profileSchema ? verifyOpening(profile, pin, now) : null;
+  if (opening) profile = opening.network;
   fields(profile, ["schema", "chain_id", "genesis", "witness_policy", "witness_pin", "minimum_height"]);
-  check(profile.schema === "cryptogenesis.wallet.network.v1" && matches(pin, commitmentPattern) &&
-    digest("wallet-network-profile-v1", profile) === pin, "pin");
+  check(profile.schema === "cryptogenesis.wallet.network.v1" && (opening ||
+    (matches(pin, commitmentPattern) && digest("wallet-network-profile-v1", profile) === pin)), "pin");
   const genesis = object(profile.genesis);
   const chain = digest("genesis", genesis);
   check(chain === profile.chain_id && genesis.round_protocol === "standard-dual-pq-rounds-v2" &&
-    genesis.launch_profile === "pq-only-valueless-v1" && !Object.hasOwn(genesis, "financial_authority"), "network");
+    genesis.launch_profile === "pq-only-valueless-v1" &&
+    Object.hasOwn(genesis, "financial_authority") === Boolean(opening), "network");
   const asset = genesis.native_asset;
   if (asset) {
     fields(asset, ["symbol", "decimals"]);
-    check(asset.symbol === "TEST", "network");
+    check(asset.symbol === (opening ? "SOV" : "TEST"), "network");
     integer(asset.decimals, 0n, 18n);
   }
   const policy = profile.witness_policy;
@@ -39,16 +63,18 @@ export function verifyProfile(profile, pin) {
     fields(witness, ["threshold", "keys"]);
     check(witness.threshold === 2n, "authority");
     dualKeys(witness.keys, witnessKeys);
+    if (opening) check(!Object.values(witness.keys).some((key) => opening.authorityKeys.has(key)), "authority");
     roster[name] = witness.keys;
   }
   integer(policy.version, 1n);
   integer(policy.maximum_age_seconds, 1n);
   integer(profile.minimum_height, integer(policy.minimum_height, 1n));
   checkNoRolesOverlap(witnessKeys, genesis.accounts);
-  checkNoRolesOverlap(witnessKeys, genesis.validators);
-  checkNoRolesOverlap(witnessKeys, genesis.governors ?? {});
+  checkIndependentRoles(witnessKeys, genesis);
+  checkNoRolesOverlap(witnessKeys, genesis.evolution_registry?.reviewers ?? {});
   return { chain, genesis, policy, roster, witnessKeys, pin: profile.witness_pin,
-    minimum: profile.minimum_height, decimals: Number(asset?.decimals ?? 0n) };
+    minimum: profile.minimum_height, decimals: Number(asset?.decimals ?? 0n),
+    symbol: asset?.symbol ?? "TEST", firstBlock: opening?.firstBlock, admittedAt: opening?.admittedAt };
 }
 
 export function verifyBundledNetwork(element) {
@@ -65,6 +91,10 @@ export function freshCheckpoint(network, statement, now) {
   integer(statement.height, network.minimum);
   const issued = integer(statement.issued_at);
   const valid = integer(statement.valid_until, issued + 1n);
+  if (network.firstBlock) {
+    check((statement.height !== 1n || statement.block_id === network.firstBlock) &&
+      issued >= network.admittedAt, "network");
+  }
   check(now >= issued && now < valid && valid - issued <= network.policy.maximum_age_seconds, "freshness");
 }
 
@@ -125,8 +155,7 @@ function verifyAccount(network, statement, proof) {
   check(Array.isArray(manifest.pages) && Array.isArray(manifest.metadata.retired_families) &&
     manifest.metadata.retired_families.every((family) => family === "elliptic-curve"), "proof");
   const count = integer(manifest.count, 1n);
-  checkNoRolesOverlap(network.witnessKeys, manifest.metadata.validators);
-  checkNoRolesOverlap(network.witnessKeys, manifest.metadata.governors ?? {});
+  checkIndependentRoles(network.witnessKeys, manifest.metadata);
   let record;
   if (tree) {
     check(matches(manifest.account_tree, commitmentPattern), "proof");
@@ -150,11 +179,7 @@ function verifyAccount(network, statement, proof) {
   return record;
 }
 
-export function verifyCheckpoint(network, packet, now, previous) {
-  fields(packet, ["schema", "checkpoint", "accounts"]);
-  check(packet.schema === "cryptogenesis.wallet.browser-checkpoint.v1" && Array.isArray(packet.accounts) &&
-    packet.accounts.length >= 1 && packet.accounts.length <= 12, "proof");
-  const bundle = packet.checkpoint;
+export function verifyWitness(network, bundle, now, previous) {
   fields(bundle, ["schema", "statement", "approvals"]);
   check(bundle.schema === "cryptogenesis.checkpoint-bundle.v1", "network");
   const statement = bundle.statement;
@@ -166,6 +191,14 @@ export function verifyCheckpoint(network, packet, now, previous) {
   }
   verifyQuorum(network.roster, bundle.approvals, network.policy.witness_threshold,
     transcript("CRYPTOGENESIS/checkpoint/v1", statement));
+  return statement;
+}
+
+export function verifyCheckpoint(network, packet, now, previous) {
+  fields(packet, ["schema", "checkpoint", "accounts"]);
+  check(packet.schema === "cryptogenesis.wallet.browser-checkpoint.v1" && Array.isArray(packet.accounts) &&
+    packet.accounts.length >= 1 && packet.accounts.length <= 12, "proof");
+  const statement = verifyWitness(network, packet.checkpoint, now, previous);
   const accounts = Object.create(null);
   for (const proof of packet.accounts) {
     const record = verifyAccount(network, statement, proof);

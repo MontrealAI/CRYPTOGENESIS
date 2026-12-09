@@ -48,6 +48,11 @@ export function reviewTransfer(network, checkpoint, keys, destination, amount, n
   const genesis = network.genesis;
   check(account !== "governance" && account !== genesis.contribution_pool?.account &&
     account !== genesis.omega_reserve?.account, "account");
+  if (network.symbol === "SOV") {
+    const founder = genesis.founder_authority;
+    check(!Object.keys(founder.reserve_mandates).some((role) =>
+      founder.allocation_accounts[role] === account), "account");
+  }
   integer(amount, 1n);
   const fee = genesis.native_fees ? integer(genesis.native_fees.transfer) : 0n;
   check(amount + fee <= checkpoint.accounts[account].balance, "funds");
@@ -80,6 +85,9 @@ export function reviewRegistration(network, checkpoint, keys, request, now) {
   check(findAccount(checkpoint, keys) === null && !Object.hasOwn(checkpoint.accounts, card.account), "account");
   const sponsor = checkpoint.accounts[body.actor];
   const fees = network.genesis.native_fees;
+  if (network.symbol === "SOV") {
+    check(!Object.values(network.genesis.founder_authority.allocation_accounts).includes(body.actor), "account");
+  }
   check(matches(body.actor, accountPattern) && body.actor !== card.account && sponsor &&
     body.protocol === 1n && body.kind === "sponsor_account" && body.chain_id === network.chain &&
     body.nonce === sponsor.nonce && body.policy_version === sponsor.policy.version && fees, "account");

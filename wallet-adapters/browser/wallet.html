@@ -97,6 +97,13 @@
         </section>
       </section>
     </section>
+    <form id="settlement" class="panel" hidden>
+      <h2 data-t="settlement">Verify settlement</h2>
+      <label><span data-t="settlementId">Transaction ID</span><input id="settlement-id" type="text" pattern="[0-9a-f]{64}" maxlength="64" autocomplete="off" spellcheck="false" required></label>
+      <label><span data-t="settlementFile">Witnessed settlement proof</span><input id="settlement-file" type="file" accept=".json,application/json" required></label>
+      <button type="submit" data-t="settlement">Verify settlement</button>
+      <p id="settlement-record" class="mono" role="status"></p>
+    </form>
     <details id="release" class="panel">
       <summary data-t="releaseTitle">Verify a software release</summary>
       <form id="release-form">

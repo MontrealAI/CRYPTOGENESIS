@@ -1,9 +1,10 @@
-import { en, fr } from "./copy.mjs";
+import { en, fr, phrase } from "./copy.mjs";
 import { deriveKeys, clearKeys, makeWords } from "./keys.mjs";
 import { verifyBundledNetwork, verifyProfile, verifyCheckpoint } from "./checkpoint.mjs";
 import { address, amountFromText, authorizeRegistration, authorizeTransfer, findAccount, formatAmount,
   receivingCard, reviewRegistration, reviewTransfer } from "./wallet.mjs";
 import { verifyRelease } from "./release.mjs";
+import { verifySettlement } from "./settlement.mjs";
 import { canonical, check, fields, parseWire, wireLimit } from "./wire.mjs";
 
 const get = (id) => document.getElementById(id);
@@ -22,7 +23,7 @@ function show(id, visible = true) {
 
 function status(id, key, error = false) {
   statuses.set(id, key);
-  get(id).textContent = copy[key] ?? "";
+  get(id).textContent = phrase(copy, key, network);
   get(id).classList.toggle("error", error);
 }
 
@@ -36,9 +37,10 @@ function refresh() {
   document.documentElement.lang = locale;
   document.title = copy.title;
   document.querySelectorAll("[data-t]").forEach((element) => {
-    element.textContent = copy[element.dataset.t];
+    element.textContent = phrase(copy, element.dataset.t, network);
   });
-  for (const [id, key] of statuses) get(id).textContent = copy[key] ?? "";
+  for (const [id, key] of statuses) get(id).textContent = phrase(copy, key, network);
+  show("settlement", Boolean(network));
   renderAccount();
 }
 
@@ -72,7 +74,7 @@ function download(name, value) {
 
 function units(atoms) {
   const text = formatAmount(atoms, network.decimals);
-  return (locale === "fr" ? text.replace(".", ",") : text) + " TEST";
+  return (locale === "fr" ? text.replace(".", ",") : text) + " " + network.symbol;
 }
 
 function renderAccount() {
@@ -141,11 +143,12 @@ function lock() {
   clearReview();
   clearRegistration();
   get("words-display").replaceChildren();
-  for (const id of ["create-form", "recover-form", "checkpoint", "registration", "transfer"]) get(id).reset();
+  for (const id of ["create-form", "recover-form", "checkpoint", "registration", "transfer", "settlement"]) get(id).reset();
   for (const id of ["create-form", "recover-form", "identity", "payment"]) show(id, false);
   get("account-id").textContent = "";
   get("receive-address").value = "";
   get("balance").textContent = "";
+  get("settlement-record").textContent = "";
   show("entry", Boolean(network));
 }
 
@@ -195,17 +198,20 @@ if (window.top === window.self) {
       lock();
       network = lastCheckpoint = undefined;
       show("entry", false);
+      show("settlement", false);
       const operation = walletOperation;
       const profile = await readFile("profile");
       if (operation !== walletOperation) return;
       network = verifyProfile(profile, pin);
       show("entry");
+      refresh();
       status("wallet-status", "");
     });
     get("network").addEventListener("input", () => {
       lock();
       network = lastCheckpoint = undefined;
       show("entry", false);
+      refresh();
     });
     bind("create", () => {
       words = makeWords();
@@ -301,9 +307,29 @@ if (window.top === window.self) {
     });
     bind("sign", () => {
       const result = authorizeTransfer(network, packet, keys, pendingReview, now());
+      get("settlement-id").value = result.id;
+      get("settlement-record").textContent = "";
       download("sovereign-signed-" + result.id.slice(0, 12) + ".json", result.envelope);
       clearReview();
       status("wallet-status", "signed");
+    });
+    get("settlement").addEventListener("input", () => {
+      walletOperation++;
+      get("settlement-record").textContent = "";
+    });
+    bind("settlement", async () => {
+      check(network, "network");
+      const operation = ++walletOperation;
+      const id = get("settlement-id").value.trim();
+      get("settlement-record").textContent = "";
+      const proof = await readFile("settlement-file");
+      if (operation !== walletOperation) return;
+      const confirmed = verifySettlement(network, proof, id, now(), lastCheckpoint);
+      lastCheckpoint = confirmed.statement;
+      if (account && packet?.statement.height !== lastCheckpoint.height) clearCheckpoint();
+      get("settlement-record").textContent = confirmed.id + " · " +
+        phrase(copy, "settlementHeight", network) + " " + confirmed.height.toString();
+      status("wallet-status", "settlementVerified");
     });
   } else {
     show("hosted");

@@ -1,15 +1,16 @@
-"""Complete sponsored TEST enrollment under an independently pinned funding policy."""
+"""Complete sponsored wallet enrollment under an independently pinned funding policy."""
 
 from contextlib import closing
 import sqlite3
 
-from . import custody, wallet_sdk
+from . import browser_access, custody, wallet_sdk
 from .codec import canonical, digest, loads
-from .ledger import LedgerError, PQ_ONLY_LAUNCH_PROFILE, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, proof_message
+from .ledger import LedgerError, _identifier, _integer, _object, proof_message
 from .wallet_storage import private_directory
 
 
 POLICY = "cryptogenesis.wallet.enrollment-policy.v1"
+SOV_POLICY = "sovereign.wallet.enrollment-policy.v1"
 GRANT = "cryptogenesis.wallet.enrollment-grant.v1"
 DOMAIN = b"CRYPTOGENESIS/wallet-enrollment-grant/v1\x00"
 FIELDS = {"schema", "chain_id", "sponsor", "issuer", "amount", "fee_limit", "budget", "valid_until"}
@@ -36,13 +37,17 @@ def grant_message(statement):
 class SponsoredEnrollment:
     """A bounded sponsor worker using a certified head and a protected signing callback."""
 
-    def __init__(self, root, policy, expected_pin, pool, sponsor_fragments):
-        _object(policy, FIELDS, "enrollment policy")
-        if policy["schema"] != POLICY or policy_pin(policy) != expected_pin or policy["chain_id"] != pool.chain_id:
+    def __init__(self, root, policy, expected_pin, pool, sponsor_fragments, *, admitted=None):
+        _object(policy, FIELDS | ({"browser_profile"} if admitted is not None else set()), "enrollment policy")
+        if (policy["schema"] != (SOV_POLICY if admitted is not None else POLICY)
+                or policy_pin(policy) != expected_pin or policy["chain_id"] != pool.chain_id
+                or (admitted is not None and (policy["browser_profile"] != admitted.pin
+                                              or policy["chain_id"] != admitted.chain_id))):
             raise LedgerError("enrollment policy differs from the independently retained chain and scope")
         self.policy = loads(canonical(policy))
         self.pin = expected_pin
         self.pool = pool
+        self.admitted = admitted
         self.sponsor_fragments = sponsor_fragments
         self.sponsor = _identifier(policy["sponsor"], "enrollment sponsor")
         amount = _integer(policy["amount"], 1, label="enrollment funding")
@@ -67,12 +72,15 @@ class SponsoredEnrollment:
 
     def _check_grant(self, ledger, card, grant):
         genesis = ledger.genesis
-        asset = genesis.get("native_asset")
-        if (ledger.chain_id != self.pool.chain_id or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
-                or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
-                or (asset is not None and asset["symbol"] != "TEST")
-                or "financial_authority" in genesis or "native_fees" not in genesis):
-            raise LedgerError("automatic enrollment is restricted to the separately pinned sponsored TEST chain")
+        if ledger.chain_id != self.pool.chain_id or "native_fees" not in genesis:
+            raise LedgerError("enrollment requires its exact native chain and fees")
+        if self.admitted is None:
+            if not browser_access.test_network(ledger):
+                raise LedgerError("automatic enrollment requires the separately pinned sponsored TEST chain")
+        else:
+            self.admitted.require_chain(ledger)
+            if self.sponsor in genesis["founder_authority"]["allocation_accounts"].values():
+                raise LedgerError("browser enrollment requires an ordinary funded sponsor account")
         _object(card, {"schema", "chain_id", "account", "policy", "fingerprint"}, "wallet receive card")
         expected = wallet_sdk.receive_card(ledger.chain_id, card["account"], card["policy"])
         if expected != card:
