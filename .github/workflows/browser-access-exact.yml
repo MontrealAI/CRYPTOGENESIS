@@ -1,24 +1,17 @@
-name: Exact Firefox wallet qualification
+name: Exact Firefox wallet on a native Mac runner
 on:
   push:
     branches: [qualification/browser-sovereign-3062234]
 permissions:
   contents: read
 jobs:
-  browser-wallet:
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [firefox]
-    runs-on: ubuntu-24.04
-    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
-    timeout-minutes: 35
+  firefox-wallet:
+    runs-on: macos-15
+    timeout-minutes: 25
     env:
       EXPECTED_SOURCE: 3062234c5b12aea1e297f71952805a958ea9bfd3
       EXPECTED_TREE: 5cc4de30bb70a025cdaa7459f3f1f65c5e9efa55
-      BROWSER_ENGINE: ${{ matrix.browser }}
     steps:
-      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ env.EXPECTED_SOURCE }}
@@ -26,10 +19,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24.22.3'
-      - name: Rebuild the same browser artifacts twice
+      - name: Rebuild and authenticate the exact browser assets
+        shell: bash
         run: |
-          set -eu
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
           mkdir "$RUNNER_TEMP/browser-evidence"
@@ -38,40 +31,38 @@ jobs:
           npm --prefix wallet-adapters/browser run build -- "$RUNNER_TEMP/browser-evidence/release"
           npm --prefix wallet-adapters/browser run build -- "$RUNNER_TEMP/browser-rebuild"
           diff -r "$RUNNER_TEMP/browser-evidence/release" "$RUNNER_TEMP/browser-rebuild"
-      - name: Certify a payment after local graphical recovery
+      - name: Qualify registration, recovery and certified TEST payment in Firefox
+        shell: bash
         run: |
-          set -eu
-          python -m pip install --disable-pip-version-check playwright==1.62.0
-          python -m playwright install --with-deps "$BROWSER_ENGINE"
-          wallet_crypto="$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')"
-          test -f "$wallet_crypto"
-          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$wallet_crypto"
+          set -euo pipefail
+          brew install openssl@3 libsodium
+          prefix="$(brew --prefix)"
+          runtime="$prefix/opt/python@3.13/bin/python3.13"
+          if [ ! -x "$runtime" ]; then runtime=/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13; fi
+          if [ ! -x "$runtime" ]; then
+            brew install python@3.13
+            runtime="$prefix/opt/python@3.13/bin/python3.13"
+          fi
+          "$runtime" -m venv "$RUNNER_TEMP/firefox-qualification"
+          python="$RUNNER_TEMP/firefox-qualification/bin/python"
+          "$python" -m pip install --disable-pip-version-check playwright==1.62.0
+          "$python" -m playwright install firefox
+          export PATH="$prefix/opt/openssl@3/bin:$PATH"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$prefix/opt/openssl@3/lib/libcrypto.3.dylib"
+          export CRYPTOGENESIS_LIBSODIUM="$prefix/opt/libsodium/lib/libsodium.dylib"
           release="$RUNNER_TEMP/browser-evidence/release"
           short="$(printf %.12s "$EXPECTED_SOURCE")"
-          home_owner="$(stat -c %u "$HOME")"
-          if [ "$home_owner" = "$(id -u)" ]; then
-            set -- python
-          else
-            browser_user="$(id -nu "$home_owner" 2>/dev/null || true)"
-            if [ -z "$browser_user" ]; then
-              browser_user=sovereign-browser-test
-              useradd --uid "$home_owner" --home-dir "$HOME" --no-create-home "$browser_user"
-            fi
-            chown -R "$browser_user" "$RUNNER_TEMP/browser-evidence"
-            set -- runuser -u "$browser_user" -- "$(command -v python)"
-          fi
           for setup in portable bound; do
-            flag=
-            if [ "$setup" = bound ]; then flag=--bind-profile; fi
-            "$@" -m qualification.browser_wallet_journey \
+            if [ "$setup" = bound ]; then set -- --bind-profile; else set --; fi
+            "$python" -m qualification.browser_wallet_journey \
               --wallet "$release/SOVEREIGN-WALLET-$short-browser.html" \
               --relay "$release/SOVEREIGN-WALLET-$short-browser-relay.html" \
-              --source "$EXPECTED_SOURCE" --engine "$BROWSER_ENGINE" \
-              --output "$RUNNER_TEMP/browser-evidence/$setup-receipt.json" $flag
+              --source "$EXPECTED_SOURCE" --engine firefox \
+              --output "$RUNNER_TEMP/browser-evidence/$setup-receipt.json" "$@"
           done
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:
-          name: exact-browser-wallet-${{ matrix.browser }}-${{ job.status }}
+          name: exact-browser-wallet-firefox-native-${{ job.status }}
           path: ${{ runner.temp }}/browser-evidence/
           if-no-files-found: error
