@@ -31,6 +31,7 @@ jobs:
     outputs:
       artifact_id: ${{ steps.retain.outputs.artifact-id }}
       manifest_sha256: ${{ steps.assemble.outputs.manifest_sha256 }}
+      git_tree: ${{ steps.assemble.outputs.git_tree }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -45,6 +46,7 @@ jobs:
         run: |
           python3 -m qualification.production_repository_release assemble "$RUNNER_TEMP/delivery" \
             --approved-source "$APPROVED_SOURCE" --browser-run-id "$BROWSER_RUN_ID"
+          printf 'git_tree=%s\n' "$(git rev-parse HEAD^{tree})" >> "$GITHUB_OUTPUT"
       - name: Retain the exact software candidate
         id: retain
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
@@ -135,27 +137,12 @@ jobs:
             --approved-source "$APPROVED_SOURCE" --manifest-sha256 "$MANIFEST_SHA256" "${args[@]}"
   verify-public:
     needs: [assemble, publish]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
     permissions:
       attestations: read
       contents: read
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Download and verify every immutable public file
-        env:
-          GH_TOKEN: ${{ github.token }}
-          APPROVED_SOURCE: ${{ inputs.approved_source }}
-          MANIFEST_SHA256: ${{ needs.assemble.outputs.manifest_sha256 }}
-          RELEASE_ID: ${{ needs.publish.outputs.release_id }}
-        run: |
-          python3 -m qualification.production_repository_release readback "$RUNNER_TEMP/public-software" \
-            --approved-source "$APPROVED_SOURCE" --manifest-sha256 "$MANIFEST_SHA256" --release-id "$RELEASE_ID"
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        with:
-          name: repository-software-public-readback-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/public-release-readback.json
-          if-no-files-found: error
+    uses: ./.github/workflows/production-published-consumer.yml
+    with:
+      source_commit: ${{ inputs.approved_source }}
+      git_tree: ${{ needs.assemble.outputs.git_tree }}
+      manifest_sha256: ${{ needs.assemble.outputs.manifest_sha256 }}
+      release_id: ${{ needs.publish.outputs.release_id }}
