@@ -3,15 +3,18 @@ from hashlib import sha256
 from io import BytesIO
 from json import loads
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import stage_public_explorer as publication
+from qualification.testnet_release_roster import JOBS
 from verify_worldwide_docs import checked_input
 from verify_explorer_snapshot import FEATURED_SOURCE
 
@@ -132,6 +135,37 @@ class StellarExplorerTests(unittest.TestCase):
         atlas['capabilities'][0]['links'][0]['href'] = release['previous_installation_reference']
         with self.assertRaisesRegex(ValueError, 'atlas must link'):
             gateway.validate(state, release, atlas)
+
+    def test_scheduled_monitor_does_not_change_the_enrolled_push_job_roster(self):
+        workflow = (ROOT / '.github/workflows/sovereign-explorer.yml').read_text()
+        header, separator, jobs = workflow.partition('\njobs:\n')
+        self.assertTrue(separator)
+        self.assertNotIn('  schedule:', header)
+        self.assertEqual(set(re.findall(r'^  ([a-z][a-z-]+):$', jobs, re.M)), set(JOBS['sovereign-explorer']))
+        monitor = (ROOT / '.github/workflows/public-release-drift.yml').read_text()
+        self.assertIn('  schedule:', monitor)
+        self.assertNotIn('  push:', monitor)
+
+    def test_hosted_consumer_job_ids_must_match_and_archive_keeps_its_receipt(self):
+        gateway = publication.public_gateway
+        state = loads((ROOT / 'docs/public-state.json').read_bytes())
+        receipt = state['hosted_test_consumer']
+        run = {'head_sha': receipt['source'], 'head_branch': f'verification/{receipt["tag"]}',
+               'path': '.github/workflows/testnet-published-consumer.yml', 'event': 'workflow_dispatch',
+               'status': 'completed', 'conclusion': 'success', 'run_attempt': 1}
+        jobs = {'jobs': [{'id': row['job_id'], 'name': f'consume ({row["platform"]})',
+                         'status': 'completed', 'conclusion': 'success'} for row in receipt['platforms']]}
+        with patch.object(gateway, 'api_json', side_effect=(run, jobs)):
+            gateway.check_hosted_consumer(receipt)
+        jobs['jobs'][0]['id'] += 1
+        with patch.object(gateway, 'api_json', side_effect=(run, jobs)):
+            with self.assertRaisesRegex(ValueError, 'consumer jobs differ'):
+                gateway.check_hosted_consumer(receipt)
+        successor = {'release': 'sovereign-testnet-v0.1.0-rc.15'}
+        for lang, words in gateway.COPY.items():
+            self.assertEqual(gateway.current_consumer_notice(state, successor, lang), '')
+            archived = self.files['genesis/' + words['home']].decode()
+            self.assertIn(f'/actions/runs/{receipt["run_id"]}', archived)
 
     def test_vision_kit_matches_both_readers_and_individual_downloads(self):
         kit = 'SOVEREIGN_OMEGA_Public_Vision_Kit.zip'

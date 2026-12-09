@@ -1,7 +1,7 @@
 {
   "schema": "sovereign.public-state.v1",
   "observed_on": "2026-12-09",
-  "observed_main": "c51e18a305f13d2d11088b46a0daadd774aba610",
+  "observed_main": "80d21329a0bffaa82050a47065ac3f0b6a865d96",
   "founding_implementation": {
     "status": "merged",
     "pr": 156,

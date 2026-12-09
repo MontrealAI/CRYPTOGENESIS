@@ -306,7 +306,8 @@ def expected(root=ROOT):
                             f'<a href="../ecosystem/{routes["library"]}">{words["library"]}</a>')
         marker = '<section id="release">'
         check(reader.count(marker) == 1, 'expected one historical release section')
-        files[name] = reader.replace(marker, marker + public_gateway.hosted_consumer_notice(state, release, lang), 1).encode()
+        historical_notice = public_gateway.hosted_consumer_notice(state['hosted_test_consumer'], lang)
+        files[name] = reader.replace(marker, marker + historical_notice, 1).encode()
     css = read_file(root, public_gateway.INPUTS[2])
     files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css).items()})
     files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)
