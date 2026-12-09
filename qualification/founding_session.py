@@ -16,6 +16,7 @@ from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet_storage import private_directory, sync_directory
 
 from . import commissioning_handoff, financial_continuity, founding_control, founding_genesis_readback, production_release
+from . import repository_distribution, repository_financial_admission
 from .deployment_runtime import approvals as runtime_approvals
 
 
@@ -104,6 +105,9 @@ class FoundingSession:
         self.clock = clock
         self.check_publication = published_verifier
         self.release_first = publication is not None
+        self.repository_release = self.release_first and publication.get("schema") == repository_distribution.RECEIPT
+        if self.release_first and publication.get("schema") not in (None, repository_distribution.RECEIPT):
+            raise ValueError("unrecognized immutable software readback profile")
         if (stage_run is None) != self.release_first:
             raise ValueError("supply either an authenticated stage run or the verified immutable software")
 
@@ -130,17 +134,30 @@ class FoundingSession:
         authority = self.readback["founder_authority"]
         self.roles = {"founder_consent": ("founder", authority["identity"]),
                       "personal_consent": ("owner", authority["allocation_accounts"]["founder"])}
-        self.manifest_path = stage / "release-manifest.json"
+        self.manifest_path = stage / (repository_distribution.MANIFEST if self.repository_release
+                                      else "release-manifest.json")
         self.manifest_hash = sha256(read_bounded(self.manifest_path, codec.MAX_BYTES)).hexdigest()
-        self.window = production_release.verify(stage, pins["source"], pins["tree"], pins["publication_policy"],
-                                                software_only=self.release_first)
         self.manifest = read(self.manifest_path)
+        if self.repository_release:
+            repository_distribution.verify_directory(stage, pins["source"], pins["tree"], self.manifest_hash)
+            package = self.admission / "founding-package"
+            self.acceptance_path = package / financial_gate.FOUNDING_FILES["acceptance_record"]
+            self.publication_policy = read(package / "publication-policy.json")
+            self.repository_admission = read(package / repository_financial_admission.APPROVAL_FILE)
+            if read(package / financial_gate.FOUNDING_REPOSITORY_FILES["repository_release_readback"]) != publication:
+                raise ValueError("the immutable repository readback differs from the protected founding package")
+            self.window = self._verify_repository_admission(publication, self.repository_admission["statement"]["issued_at"])
+        else:
+            self.acceptance_path = stage / "acceptance-record.json"
+            self.window = production_release.verify(stage, pins["source"], pins["tree"], pins["publication_policy"],
+                                                    software_only=self.release_first)
         if self.release_first:
             expected_publication = {"source": pins["source"], "tree": pins["tree"], "tag": production_release.TAG,
                                     "manifest_sha256": self.manifest_hash}
             if any(publication.get(name) != value for name, value in expected_publication.items()):
                 raise ValueError("the immutable release differs from the enrolled founding software")
-            production_release._check_publication_time(publication, self.window)
+            if not self.repository_release:
+                production_release._check_publication_time(publication, self.window)
         else:
             self.opening_runtimes = self._runtime_approvals()
         witness_keys = set()
@@ -151,9 +168,10 @@ class FoundingSession:
                 raise ValueError("the production witness policy does not cover the enrolled chain and opening block")
         history._check_capability_review_roles(self.chain.genesis, witness_keys)
         history._check_no_role_overlap(self.chain.state, witness_keys)
+        self.witness_keys = witness_keys
         self.external_keys = witness_keys
-        if self.opening_consents is not None:
-            publication_policy = read(stage / "publication-policy.json")
+        if self.opening_consents is not None or self.repository_release:
+            publication_policy = self.publication_policy if self.repository_release else read(stage / "publication-policy.json")
             publication_keys = {key for signer in publication_policy["signers"].values() for key in signer.values()}
             if publication_keys & witness_keys:
                 raise ValueError("publication and witnessing require separate enrolled keys")
@@ -164,10 +182,18 @@ class FoundingSession:
                         "ports": codec.digest("genesis-ceremony-ports", self.candidate["ports"])}
         if self.opening_consents is not None:
             self.binding["opening_consents"] = codec.digest("genesis-opening-consents", self.opening_consents)
+        if self.repository_release:
+            self.binding["repository_admission"] = codec.digest("genesis-repository-admission", self.repository_admission)
         bound = self.journal / "binding.json"
         if (bound.exists() or bound.is_symlink()) and read(bound) != self.binding:
             raise ValueError("the retained ceremony is bound to a different authorized package")
         self.published = publication
+
+    def _verify_repository_admission(self, publication, at_unix):
+        return repository_financial_admission.verify(
+            publication, read_bounded(self.acceptance_path, codec.MAX_BYTES), self.publication_policy,
+            self.pins["publication_policy"], self.repository_admission, at_unix=at_unix, backend=self.chain.crypto,
+        )
 
     def _runtime_approvals(self, commitments=None):
         scope = {"founding_package": self.admission / "founding-package", "commitments": commitments}
@@ -179,11 +205,13 @@ class FoundingSession:
 
     def _preflight(self, at_unix):
         policy, scope = financial_admission_inputs(self.chain, self.admission, self.external_keys, at_unix)
-        scope["other_keys"] = self.external_keys
+        scope["other_keys"] = self.witness_keys if self.repository_release else self.external_keys
         recorded = self.founding_review if self.founding_review is not None else read(self.admission / "founding-review.json")
         statement = recorded["statement"]
         if not statement["issued_at"] <= at_unix < statement["valid_until"]:
             raise AuthorizationClosed("the financial founding review is unavailable or expired")
+        if self.repository_release and not self.window[0] <= at_unix < self.window[1]:
+            raise AuthorizationClosed("the detached repository financial admission is closed")
         review = financial_gate.inspect_founding(self.chain, policy, recorded, at_unix=at_unix, **scope)
         if (review.review_id != self.pins["founding_review"] or review.release_sha != self.pins["source"]
                 or review.topology_sha256 != self.readback["topology_sha256"]
@@ -194,7 +222,7 @@ class FoundingSession:
                 or review.commitments["release_manifest"] != financial_gate.document_commitment(manifest)):
             raise ValueError("the founding approval differs from the exact authorized publication inventory")
         if self.release_first:
-            accepted = read_bounded(self.stage / "acceptance-record.json", codec.MAX_BYTES)
+            accepted = read_bounded(self.acceptance_path, codec.MAX_BYTES)
             if review.commitments["acceptance_record"] != financial_gate.document_commitment(accepted):
                 raise ValueError("the founding approval differs from the exact software acceptance record")
             if not financial_gate.FOUNDING_RUNTIME_FILES.keys() <= review.commitments.keys():

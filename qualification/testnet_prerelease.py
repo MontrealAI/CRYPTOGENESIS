@@ -260,8 +260,11 @@ def export_artifact(path, output, selection, marker, sha):
 
 
 def collect(sha, runs, output, *, tag=TAG):
+    return collect_artifacts(sha, runs, output, layout(sha, artifact_attempts(runs), tag=tag))
+
+
+def collect_artifacts(sha, runs, output, plan):
     records = []
-    plan = layout(sha, artifact_attempts(runs), tag=tag)
     for workflow, choices in plan.items():
         rid = runs[workflow]["id"]
         pages = api(f"actions/runs/{rid}/artifacts?per_page=100", pages=True)
@@ -610,8 +613,9 @@ def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_so
 
 
 def publish_verified_files(files, sha, selected_id, *, tag, title, notes, prerelease, recheck_source,
-                           verify_attestation=None):
+                           verify_attestation=None, make_latest=False):
     """Publish a caller-verified inventory without replacing a tag or an uploaded asset."""
+    checked(not (prerelease and make_latest), "a prerelease cannot become the latest stable release")
     require_immutable_releases()
     names_and_digests = {name: digest_value(path) for name, path in files.items()}
     prerelease_flag = "true" if prerelease else "false"
@@ -668,7 +672,9 @@ def publish_verified_files(files, sha, selected_id, *, tag, title, notes, prerel
         require_immutable_releases()
     checked(api(tag_ref)["object"] == ref["object"] and recheck_source() == sha, "source or immutable tag changed")
     if draft:
-        api(f"releases/{identifier}", method="PATCH", fields=[("draft", "false"), ("prerelease", prerelease_flag), ("make_latest", "false")])
+        api(f"releases/{identifier}", method="PATCH", fields=[
+            ("draft", "false"), ("prerelease", prerelease_flag), ("make_latest", "true" if make_latest else "false"),
+        ])
     result = read_release(identifier, sha, notes, tag, title, prerelease=prerelease)
     checked(result["draft"] is False and api(tag_ref)["object"] == ref["object"]
             and {n:r["digest"] for n,r in assets_by_name(identifier).items()} == names_and_digests,

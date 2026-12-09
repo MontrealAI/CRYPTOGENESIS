@@ -183,16 +183,29 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
     return authorized, checkpoint, current, first_checkpoint
 
 
-def verify_deployment_manifest(path, release, manifest_commitment, *, digest_manifest=sha256):
+def verify_deployment_manifest(path, release, manifest_commitment, *, digest_manifest=sha256,
+                               repository_admitted=False):
     """Bind the exact controlled release inventory to the selected source."""
     from .production_release import MANIFEST, PRODUCTS, REQUIRED_PRODUCTS, delivery
 
     manifest = read_bounded(path, MAX_BYTES)
     if digest_manifest(manifest) != manifest_commitment:
         raise LedgerError("release manifest differs from the authorized deployment")
-    entry = _object(loads(manifest), {"schema", "repository", "tag", "source", "tree", "files"},
-                    "production deployment manifest")
-    if entry["schema"] != MANIFEST or entry["repository"] != delivery.REPO or entry["source"] != release:
+    fields = {"schema", "repository", "tag", "source", "tree", "files"}
+    entry = _object(loads(manifest), label="production deployment manifest")
+    if entry.get("schema") == financial_gate.REPOSITORY_SOFTWARE_MANIFEST and repository_admitted:
+        from . import production_release, repository_distribution
+        _object(entry, fields | {"financial_activation", "qualification_sha256"}, "repository deployment manifest")
+        if entry["tag"] != production_release.TAG or entry["financial_activation"] is not False:
+            raise LedgerError("repository deployment cannot confer financial authority")
+        products = repository_distribution.expected_products(release)
+        if {name: value.get("product") for name, value in entry["files"].items()} != products:
+            raise LedgerError("repository runtime inventory differs from its founding approval")
+    else:
+        _object(entry, fields, "production deployment manifest")
+        if entry["schema"] != MANIFEST:
+            raise LedgerError("unsupported externally authenticated deployment manifest")
+    if entry["repository"] != delivery.REPO or entry["source"] != release:
         raise LedgerError("release manifest differs from the authorized production source")
     products = set()
     for asset in _object(entry["files"], label="operational successor release inventory").values():
@@ -214,7 +227,10 @@ def verify_founding_runtime(authorized, approval, identity, manifest_path, launc
         raise LedgerError("chartered SOV startup requires the exact founding distribution and verified operator runtime")
     commitments = approval["statement"]["founding_package"]
     manifest = verify_deployment_manifest(manifest_path, authorized.release_sha, commitments["release_manifest"],
-                                          digest_manifest=financial_gate.document_commitment)
+                                          digest_manifest=financial_gate.document_commitment,
+                                          repository_admitted=(
+                                              financial_gate.FOUNDING_REPOSITORY_FILES.keys() <= commitments.keys()
+                                          ))
     verify_runtime(manifest_path, manifest, identity, launch, opening=opening,
                    founding_package=founding_package, commitments=commitments)
 

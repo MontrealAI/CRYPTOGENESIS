@@ -1,29 +1,27 @@
-"""Proposed repository-attested software-only profile; never a financial admission.
-
-This read-only verifier is not wired into the stable publisher or the Genesis
-engine. A separate qualified workflow and sovereign admission integration must
-exist before the immutable stable tag can be reserved under this profile.
-"""
+"""Assemble and verify repository-attested software without financial admission."""
+from argparse import ArgumentParser
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
-from cryptogenesis import codec
+from cryptogenesis import codec, financial_gate
 from cryptogenesis.research_storage import read_bounded
 from qualification import production_release as legacy
 
 D = legacy.delivery
-SCHEMA = "sovereign.repository-software-distribution.v1"
+SCHEMA = financial_gate.REPOSITORY_SOFTWARE_MANIFEST
 RECEIPT = "sovereign.repository-software-readback.v1"
 MANIFEST = "repository-software-manifest.json"
 RUNS = "qualified-main-runs.json"
 SUMS = "SHA256SUMS"
 PROOF = "SHA256SUMS.sigstore.json"
+EVIDENCE = "repository-producer-evidence.json"
 CONTROLS = frozenset({MANIFEST, RUNS, SUMS, PROOF})
-# Proposed dedicated workflow identity. Do not substitute the TEST publisher.
 WORKFLOW = D.REPO + "/.github/workflows/production-repository-release.yml"
+BROWSER_WORKFLOW = ".github/workflows/wallet-browser.yml"
+BROWSER_ARTIFACT = "browser-wallet-qualification"
 
 
 def expected_products(source):
@@ -33,8 +31,9 @@ def expected_products(source):
     wallet = "SOVEREIGN-WALLET-" + prefix
     return {
         core + ".tar.gz": "source", core + ".runtime-lock.json": "provenance",
-        core + ".bom.json": "provenance", "sovereign-validator": "validator",
-        D.WHEEL: "verifier", wallet + ".tar.gz": "wallet",
+        core + ".bom.json": "provenance", "sovereign-validator-linux-amd64": "validator",
+        D.WHEEL: "validator", wallet + ".tar.gz": "wallet",
+        f"SOVEREIGN-GENESIS-VERIFIER-{prefix}.zip": "verifier", EVIDENCE: "provenance",
         wallet + "-macos.zip": "wallet", wallet + "-windows-x64.zip": "wallet",
         wallet + "-browser.html": "wallet", wallet + "-browser-relay.html": "wallet",
     }
@@ -67,6 +66,103 @@ def build_manifest(directory, source, tree):
             "qualification_sha256": sha256(runs_raw).hexdigest(), "files": files}
 
 
+def _browser_plan(source, run_id):
+    identifier = D.positive_id(run_id)
+    run = D.api(f"actions/runs/{identifier}")
+    D.checked(run["id"] == identifier and run["path"] == BROWSER_WORKFLOW
+              and run["head_sha"] == source and run["head_branch"] == "main"
+              and run["event"] == "workflow_dispatch"
+              and run["repository"]["full_name"] == D.REPO == run["head_repository"]["full_name"]
+              and (run["status"], run["conclusion"]) == ("completed", "success"),
+              "browser qualification must be the completed canonical-source main dispatch")
+    attempt = D.positive_id(run["run_attempt"])
+    pages = D.api(f"actions/runs/{identifier}/attempts/{attempt}/jobs?per_page=100", pages=True)
+    jobs = [job for page in pages for job in page["jobs"]]
+    D.checked(len(jobs) == 1 and jobs[0]["name"] == "browser-wallet"
+              and jobs[0]["head_sha"] == source and jobs[0]["run_attempt"] == attempt
+              and jobs[0]["conclusion"] == "success", "browser qualification job differs")
+    qualification = {"run": identifier, "attempt": attempt, "job": D.positive_id(jobs[0]["id"])}
+    wallet = f"SOVEREIGN-WALLET-{source[:12]}-browser"
+    products = [wallet + ".html", wallet + "-relay.html"]
+    files = {f"release/{name}": name for name in (*products, SUMS)}
+    files.update({name: name for name in ("portable-receipt.json", "bound-receipt.json")})
+    return {BROWSER_ARTIFACT: (files, None)}, products, qualification
+
+
+def _browser_evidence(directory, source, products):
+    input_digests = {name: D.checksum(directory / name) for name in products}
+    expected = "".join(f"{input_digests[name]}  {name}\n" for name in products).encode("ascii")
+    D.checked(read_bounded(directory / SUMS, codec.MAX_BYTES) == expected, "browser producer checksums differ")
+    (directory / SUMS).unlink()
+    results = {}
+    for mode in ("portable", "bound"):
+        path = directory / f"{mode}-receipt.json"
+        record = codec.loads(read_bounded(path, codec.MAX_BYTES))
+        D.checked(record["source"] == source and record["engine"] == "chromium"
+                  and record["bundled_network_profile"] is (mode == "bound")
+                  and record["languages"] == ["en-CA", "fr-CA"]
+                  and record["certified_payment"]["state"] == "certified"
+                  and record["independent_browser_settlement"] is True
+                  and type(record["local_signer_http_requests"]) is int
+                  and record["local_signer_http_requests"] == 0,
+                  "browser producer receipt differs from the exact valueless journey or product")
+        measured = [record["wallet_sha256"], record["relay_sha256"]]
+        D.checked(all(re.fullmatch(r"[a-f0-9]{64}", digest) for digest in measured)
+                  and (mode != "portable" or measured == list(input_digests.values())),
+                  "portable browser receipt differs from the measured distribution bytes")
+        results[mode] = record
+        path.unlink()
+    return results
+
+
+def write_checksums(directory, digests):
+    checksums = "".join(f"{digests[name]}  {name}\n" for name in sorted(digests)).encode("ascii")
+    with (directory / SUMS).open("xb") as target:
+        target.write(checksums)
+
+
+def assemble(directory, source, tree, browser_run_id):
+    """Build the unsigned distribution and retain its exact browser and native origins."""
+    from qualification import production_candidate as candidate
+    from qualification.production_preparation import assemble_directory
+
+    D.checked(candidate._source_tree(source) == tree, "canonical source tree differs")
+    D.checked(not directory.exists() and not directory.is_symlink(), "choose a fresh output directory")
+    runs = D.gate(source)
+    native_products, plan = candidate._products(source, runs)
+    browser_plan, browser_products, browser_qualification = _browser_plan(source, browser_run_id)
+    with assemble_directory(directory) as output:
+        artifacts = D.collect_artifacts(source, runs, output, plan)
+        artifacts += D.collect_artifacts(source, {"wallet-browser": {"id": browser_run_id}}, output,
+                                         {"wallet-browser": browser_plan})
+        candidate._verify_source(output, source)
+        verifier = candidate._verifier(output, source, tree, repository_profile=True)
+        browsers = _browser_evidence(output, source, browser_products)
+        D.checked(set(native_products) | {verifier, EVIDENCE, *browser_products} == expected_products(source).keys(),
+                  "assembled products differ from the declared inventory")
+        (output / EVIDENCE).write_bytes(codec.canonical({
+            **legacy._identity(source, tree), "schema": "sovereign.repository-producers.v1",
+            "artifacts": artifacts, "browser_qualification": browser_qualification, "browser_test_journeys": browsers,
+        }) + b"\n")
+        (output / RUNS).write_bytes(codec.canonical(runs) + b"\n")
+        manifest = build_manifest(output, source, tree)
+        (output / MANIFEST).write_bytes(codec.canonical(manifest) + b"\n")
+        digests = {name: entry["sha256"] for name, entry in manifest["files"].items()}
+        digests.update({name: D.checksum(output / name) for name in (MANIFEST, RUNS)})
+        write_checksums(output, digests)
+        D.checked(D.gate(source) == runs, "canonical qualification changed during assembly")
+        D.checked(_browser_plan(source, browser_run_id)[2] == browser_qualification,
+                  "canonical browser qualification changed during assembly")
+    return D.checksum(directory / MANIFEST)
+
+
+def verify_attestation(directory, source, proof):
+    D.checked(proof.is_file() and not proof.is_symlink(), "required software attestation is missing")
+    D.gh("attestation", "verify", str(directory / SUMS), "--bundle", str(proof),
+         "--repo", D.REPO, "--signer-workflow", WORKFLOW, "--source-digest", source,
+         "--source-ref", "refs/heads/release/" + legacy.TAG, "--deny-self-hosted-runners", timeout=120)
+
+
 def verify_directory(directory, source, tree, manifest_sha256):
     """Authenticate bytes only against a separately retained manifest pin."""
     identity = legacy._identity(source, tree)
@@ -95,9 +191,7 @@ def verify_directory(directory, source, tree, manifest_sha256):
     digests.update({name: sha256(raw[name]).hexdigest() for name in (MANIFEST, RUNS)})
     expected = "".join(f"{digests[name]}  {name}\n" for name in sorted(digests)).encode("ascii")
     D.checked(raw[SUMS] == expected, "repository checksum manifest differs")
-    D.gh("attestation", "verify", str(directory / SUMS), "--bundle", str(directory / PROOF),
-         "--repo", D.REPO, "--signer-workflow", WORKFLOW, "--source-digest", source,
-         "--source-ref", "refs/heads/release/" + legacy.TAG, timeout=120)
+    verify_attestation(directory, source, directory / PROOF)
     legacy._check_controls_unchanged(directory, raw)
     legacy._verify_assets(directory, files, CONTROLS)
     return {**identity, "schema": RECEIPT, "manifest_sha256": manifest_sha256,
@@ -145,3 +239,26 @@ def fetch_published(source, tree, manifest_sha256, release_id, destination):
         directory.rename(destination)
     return {**receipt, "id": release_id, "published_at": entry["published_at"],
             "immutable_release_verified": True}
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="operation", required=True)
+    for operation in ("verify", "fetch"):
+        command = commands.add_parser(operation)
+        command.add_argument("directory", type=Path)
+        command.add_argument("--source", required=True)
+        command.add_argument("--tree", required=True)
+        command.add_argument("--manifest-sha256", required=True)
+        if operation == "fetch":
+            command.add_argument("--release-id", required=True, type=int)
+    args = parser.parse_args()
+    if args.operation == "fetch":
+        receipt = fetch_published(args.source, args.tree, args.manifest_sha256, args.release_id, args.directory)
+    else:
+        receipt = verify_directory(args.directory, args.source, args.tree, args.manifest_sha256)
+    print(codec.canonical(receipt).decode("utf-8"))
+
+
+if __name__ == "__main__":
+    main()

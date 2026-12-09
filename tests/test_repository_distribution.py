@@ -47,7 +47,7 @@ class RepositoryDistributionTests(unittest.TestCase):
         gh.assert_called_once_with("attestation", "verify", str(self.assets / profile.SUMS),
             "--bundle", str(self.assets / profile.PROOF), "--repo", profile.D.REPO,
             "--signer-workflow", profile.WORKFLOW, "--source-digest", self.source,
-            "--source-ref", "refs/heads/release/" + legacy.TAG, timeout=120)
+            "--source-ref", "refs/heads/release/" + legacy.TAG, "--deny-self-hosted-runners", timeout=120)
         self.assertTrue(receipt["attestation_verified"])
         self.assertFalse(receipt["immutable_release_verified"])
         self.assertFalse(receipt["financial_admission"])

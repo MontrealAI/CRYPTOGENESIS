@@ -21,6 +21,7 @@ from cryptogenesis.crypto import OpenSSLCrypto
 from qualification import financial_continuity, founding_control, founding_publication, operational_succession, production_release
 from qualification import founding_genesis_readback as readback
 from qualification import deployment_runtime, founding_bootstrap, founding_session, founding_web, genesis_release_ops
+from qualification import repository_distribution, repository_financial_admission
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
@@ -388,7 +389,43 @@ class FoundingGenesisReadbackTests(TestCase):
     def test_published_software_can_found_and_commission_after_its_publication_window(self):
         self._exercise_genesis_on_demand(release_first=True)
 
-    def _exercise_genesis_on_demand(self, *, release_first):
+    def test_repository_software_requires_detached_native_admission_and_replays_after_commissioning(self):
+        self._exercise_genesis_on_demand(release_first=True, repository_profile=True)
+
+    def _repository_fixture(self, software, source, tree, crypto):
+        profile = repository_distribution
+        software.mkdir()
+        for name in profile.expected_products(source):
+            (software / name).write_bytes(name.encode("ascii"))
+        wallet.write_json(software / profile.RUNS, qualification_records())
+        wallet.write_json(software / profile.MANIFEST, profile.build_manifest(software, source, tree))
+        digest = sha256((software / profile.MANIFEST).read_bytes()).hexdigest()
+        profile.write_checksums(software, {
+            path.name: sha256(path.read_bytes()).hexdigest() for path in software.iterdir()
+        })
+        (software / profile.PROOF).write_bytes(b"isolated fixture, GitHub attestation transport mocked")
+        self.enterContext(patch.object(profile, "verify_attestation"))
+        verified = profile.verify_directory(software, source, tree, digest)
+        published = {**verified, "id": 42, "published_at": "1970-01-01T00:02:00Z",
+                     "immutable_release_verified": True}
+        identity = production_release._identity(source, tree)
+        acceptance = codec.canonical({**identity, "schema": production_release.SOFTWARE_ACCEPTANCE,
+                                      "evidence": {name: codec.digest("repository-fixture", name)
+                                                   for name in production_release.SOFTWARE_REVIEW_EVIDENCE}}) + b"\n"
+        signers = {f"repository-{index}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for index in range(3)}
+        policy = {"schema": production_release.POLICY, "threshold": 3, "signers": {
+            name: {family: key.public_key for family, key in bundle.items()} for name, bundle in signers.items()
+        }}
+        pin = production_release.policy_pin(policy)
+        statement = repository_financial_admission.prepare(
+            published, acceptance, policy_pin=pin, issued_at=130, valid_until=195,
+        )
+        signed = {"statement": statement, "signatures": {name: wallet.sign_message(
+            crypto, bundle, repository_financial_admission.signing_message(statement)) for name, bundle in signers.items()
+        }}
+        return pin, published, acceptance, policy, signed
+
+    def _exercise_genesis_on_demand(self, *, release_first, repository_profile=False):
         crypto = OpenSSLCrypto()
         root = Path(self.enterContext(TemporaryDirectory()))
         work = root / "ceremony"
@@ -400,7 +437,19 @@ class FoundingGenesisReadbackTests(TestCase):
         remote = {}
         published = None
         publication_pin = None
-        if release_first:
+        repository_release = None
+        if repository_profile:
+            software = root / "published"
+            publication_pin, published, acceptance, publication_policy, signed = self._repository_fixture(
+                software, source, tree, crypto,
+            )
+            repository_release = published["id"], published["manifest_sha256"]
+            def fetch_repository(approved_source, approved_tree, pin, identifier, destination):
+                self.assertEqual((approved_source, approved_tree, identifier, pin), (source, tree, *repository_release))
+                copytree(software, destination)
+                return published
+            self.enterContext(patch.object(repository_distribution, "fetch_published", side_effect=fetch_repository))
+        elif release_first:
             software = root / "published"
             publication_pin, manifest = self.signed_ceremony_stage(software, source, tree, software_only=True)
             published = {"source": source, "tree": tree, "tag": production_release.TAG,
@@ -420,6 +469,7 @@ class FoundingGenesisReadbackTests(TestCase):
             return founding_bootstrap.FoundingBootstrap(
                 work, source, tree, staging, clock=lambda: now, fetch_stage=fetch, published_verifier=lambda *args: published,
                 publication_pin=publication_pin if release_first else None, fetch_release=fetch_release,
+                repository_release=repository_release,
             )
 
         bootstrap = start()
@@ -525,16 +575,35 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(bootstrap.state()["milestone"], "awaiting_review")
         if release_first:
             self.assertFalse((package / "review-attempts").exists())
-            roles = {name: {"wheel": "validator.whl", "interpreter_sha256": "c" * 64, "configuration_sha256": "d" * 64}
+            wheel = production_release.delivery.WHEEL if repository_profile else "validator.whl"
+            roles = {name: {"wheel": wheel, "interpreter_sha256": "c" * 64, "configuration_sha256": "d" * 64}
                      for name in chain.genesis["validators"]}
             for filename in financial_gate.FOUNDING_RUNTIME_FILES.values():
                 wallet.write_json(intake / filename, {"schema": deployment_runtime.SCHEMA, "roles": roles})
+            self.assertEqual(bootstrap.state()["milestone"], "awaiting_review")
+        if repository_profile:
+            self.assertFalse((package / "review-attempts").exists())
+            (intake / "acceptance-record.json").write_bytes(acceptance)
+            wallet.write_json(intake / "publication-policy.json", publication_policy)
+            native = intake / repository_financial_admission.APPROVAL_FILE
+            wallet.write_json(native, {"statement": signed["statement"], "signatures": {}})
+            with self.assertRaisesRegex(ValueError, "enrolled native quorum"):
+                bootstrap.state()
+            self.assertFalse((package / "review-attempts").exists())
+            wallet.write_json(native, signed, replace=True)
             self.assertEqual(bootstrap.state()["milestone"], "awaiting_review")
         attempt, = (package / "review-attempts").iterdir()
         request = wallet.read_json(attempt / "financial-review-request.json")
         statement = request["statement"]
         if release_first:
             self.assertLessEqual(financial_gate.FOUNDING_RUNTIME_FILES.keys(), statement["founding_package"].keys())
+        if repository_profile:
+            self.assertLessEqual(financial_gate.FOUNDING_REPOSITORY_FILES.keys(), statement["founding_package"].keys())
+            with self.assertRaisesRegex(ValueError, "cannot predate the repository admission"):
+                financial_gate._verify_repository_admission(
+                    chain, attempt / "founding-package", source, signed["statement"]["issued_at"] - 1, now, (),
+                    statement["founding_package"],
+                )
         self.assertEqual(financial_gate.message(statement), b64decode(request["transcript_base64"]))
         founding_pin = codec.digest("financial-activation", statement)
         wallet.write_json(intake / "founding-review-pin.json", founding_pin)
@@ -604,8 +673,27 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(resumed["milestone"], "awaiting_commissioning")
         self.assertTrue((attempt / "activation-approval.json").is_file())
         self.assertTrue((package / "handoff" / "commissioning-request.json").is_file())
+        if repository_profile:
+            manifest_file = software / repository_distribution.MANIFEST
+            commitment = sha256(manifest_file.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "unexpected fields"):
+                financial_continuity.verify_deployment_manifest(
+                    manifest_file, source, commitment,
+                )
+            deployment = financial_continuity.verify_deployment_manifest(
+                manifest_file, source, commitment, repository_admitted=True,
+            )
+            self.assertEqual(deployment["files"][production_release.delivery.WHEEL]["product"], "validator")
+            distribution = founding_publication.verify(
+                chain, source, software, attempt, now=now, publication_policy_pin=publication_pin,
+                repository_release_id=repository_release[0],
+            )
+            self.assertEqual(distribution["tag"], production_release.TAG)
         validator = wallet.read_json(package / "handoff" / "validator-initialization.json")
         self.assertEqual(set(validator["opening_runtimes"]), set(chain.genesis["validators"]))
+        if repository_profile:
+            self.assertEqual(validator["valid_until"], signed["statement"]["valid_until"])
+            self.assertEqual(resumed["founding_valid_until"], signed["statement"]["valid_until"])
         approval_input = validator["inputs"]["activation_approval"]
         self.assertEqual(package / approval_input["path"], attempt / "activation-approval.json")
         self.assertEqual(approval_input["sha256"], sha256((package / approval_input["path"]).read_bytes()).hexdigest())

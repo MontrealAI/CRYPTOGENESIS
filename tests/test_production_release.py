@@ -15,10 +15,53 @@ from cryptogenesis import codec, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import PQ_ONLY_ALGORITHMS
 from qualification import genesis_release_ops as operation
+from qualification import production_candidate as candidate
 from qualification import production_release as production
 from qualification import production_staging
 from tests.production_qualification_fixture import qualification_records
 from tests.test_release_id import ReleaseAPI
+
+
+class ProductionCandidateTests(unittest.TestCase):
+    def test_candidate_is_reproducible_and_needs_signed_publication_controls(self):
+        source, tree = "a" * 40, "b" * 40
+        runs = qualification_records()
+        verifier = b"exact-source verifier fixture"
+
+        def collect(_, __, directory, plan):
+            for choices in plan.values():
+                for selection, _ in choices.values():
+                    for name in selection.values():
+                        if name == production.delivery.WHEEL:
+                            with ZipFile(directory / name, "x") as package:
+                                package.writestr(candidate.VERIFIER_MODULE, verifier)
+                        else:
+                            (directory / name).write_bytes(name.encode("ascii"))
+            return []
+
+        with TemporaryDirectory() as work, patch.object(candidate, "_source_tree", return_value=tree), \
+             patch.object(candidate.delivery, "gate", return_value=runs), \
+             patch.object(candidate.delivery, "collect_artifacts", side_effect=collect), \
+             patch.object(candidate, "_verify_source"), \
+             patch.object(candidate.subprocess, "check_output", return_value=verifier):
+            first, second = Path(work) / "first", Path(work) / "second"
+            candidate.assemble(source, first)
+            candidate.assemble(source, second)
+            for path in first.rglob("*"):
+                if path.is_file():
+                    self.assertEqual(path.read_bytes(), (second / path.relative_to(first)).read_bytes())
+            payload = first / "software"
+            manifest = codec.loads((payload / "release-manifest.json").read_bytes())
+            self.assertEqual(manifest["files"][production.delivery.WHEEL]["product"], "validator")
+            self.assertEqual(len(manifest["files"]), 9)
+            self.assertFalse({path.name for path in payload.iterdir()} & {
+                "acceptance-record.json", "publication-policy.json", production.APPROVAL_FILE})
+            self.assertEqual(json.loads((first / "candidate-receipt.json").read_bytes())["classification"],
+                             "unsigned-software-candidate")
+            with self.assertRaises((OSError, ValueError)):
+                production.verify(payload, source, tree, "fixture")
+            with self.assertRaisesRegex(ValueError, "fresh review output"):
+                candidate.assemble(source, first)
 
 
 class ProductionPublicationTests(unittest.TestCase):
