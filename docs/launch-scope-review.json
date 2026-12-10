@@ -1,0 +1,98 @@
+{
+  "schema": "sovereign.launch-scope-review.v1",
+  "assessment": "unreviewed",
+  "authorization": false,
+  "technical_baseline": "a242eed337084903876c8a7d7a2c48da27feeb69",
+  "monetary_design": {
+    "symbol": "SOV",
+    "decimals": 9,
+    "opening_atoms": "1000000000000000000",
+    "post_genesis_issuance_atoms": "0",
+    "allocation_basis_points": {
+      "frontier-reserve": 5000,
+      "network-security": 2000,
+      "ecosystem": 1500,
+      "treasury": 978,
+      "founder": 522
+    }
+  },
+  "features": [
+    {
+      "id": "software-distribution",
+      "status": "software-only",
+      "control": "Repository publisher",
+      "scope": "Immutable software, verification files and guides; no customer asset handling by publication.",
+      "review": "Do not infer production operation from software or TEST."
+    },
+    {
+      "id": "native-transfers-and-fees",
+      "status": "founding-review-required",
+      "control": "Account holders and enrolled validators",
+      "scope": "Self-directed native transfers and protocol fees.",
+      "review": "Verify working production utility, certified settlement, actual control and scope-specific legal review."
+    },
+    {
+      "id": "opening-allocations",
+      "status": "founding-review-required",
+      "control": "Authorized allocation holders and founding authorities",
+      "scope": "Opening balances only under the original constitution.",
+      "review": "Record actual holders, control, consideration, promises, conflicts and offer/distribution connections."
+    },
+    {
+      "id": "validators-and-compensation",
+      "status": "founding-review-required",
+      "control": "Enrolled validator operators and applicable governance",
+      "scope": "Authenticated certification; compensation from existing units under approved policy, not automatic passive yield.",
+      "review": "Verify separate administration, affiliations, control rights, fees and reviewed cost coverage."
+    },
+    {
+      "id": "wallet-and-public-data",
+      "status": "software-only",
+      "control": "Holders of local credentials and public data publishers",
+      "scope": "Local software and historical TEST explorer; no live production receipt inferred.",
+      "review": "Confirm custody remains local; assess privacy and actual support/operation separately."
+    },
+    {
+      "id": "production-relay-and-gateway",
+      "status": "separate-admission",
+      "control": "Actual relay, gateway and mirror operators",
+      "scope": "Transport and public readback; any fee, discretionary action or custody must be identified.",
+      "review": "Identify who controls routing, what is handled or retained, and what lawful scope applies before enabling."
+    },
+    {
+      "id": "exchange-and-bridges",
+      "status": "separate-admission",
+      "control": "Actual operators, counterparties and any asset controllers",
+      "scope": "Potential exchange, routing, wrapping or cross-chain custody.",
+      "review": "Assess listing, trading, transmission, control, fees and market conduct in each served jurisdiction."
+    },
+    {
+      "id": "compute-commerce-and-escrow",
+      "status": "separate-admission",
+      "control": "Actual contracting, escrow and application operators",
+      "scope": "Protocol capability is not an admitted public business or a corporate right conveyed by SOV.",
+      "review": "Review each offered service, contract, customer-fund exposure, handling and fees."
+    },
+    {
+      "id": "programmable-and-financial-products",
+      "status": "separate-admission",
+      "control": "Actual product issuers and service operators",
+      "scope": "Assets and agreements denominated in SOV are distinct from the base monetary asset.",
+      "review": "Assess claims, pooling, yield, automated execution, intermediary activity and disclosures independently."
+    },
+    {
+      "id": "institutional-custody-and-reserves",
+      "status": "separate-admission",
+      "control": "Enrolled holders and authorized institutional authorities",
+      "scope": "Reserve management and any third-party custody are distinct from personal self-custody.",
+      "review": "Verify control, authorization, payment policy, related-party exposure and applicable obligations."
+    },
+    {
+      "id": "community-recognition",
+      "status": "separate-admission",
+      "control": "Authorized reserve governance and the actual distribution operator",
+      "scope": "Prospective, not a launch condition, allocation, offer or entitlement.",
+      "review": "Review historical representations, direct or indirect consideration, distribution terms, privacy and jurisdiction-specific obligations."
+    }
+  ]
+}

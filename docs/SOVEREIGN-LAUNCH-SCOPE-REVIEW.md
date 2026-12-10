@@ -1,0 +1,31 @@
+# SOVEREIGN Ω · Launch scope and independent review
+
+**Status: engineering evidence and review checklist. No legal opinion, operating authorization, or offer.** The immutable software edition is published. It does not establish financial Genesis, production commissioning or public opening. A TEST journey does not demonstrate real monetary activity. See [the public status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) and [the existing operator gates](SOVEREIGN-MAINNET-IMPLEMENTATION.md).
+
+## English
+
+SOV is designed as the native monetary unit of the SOVEREIGN Ω blockchain, not an asset issued on another chain. The accounting design fixes the opening supply at 1,000,000,000 SOV with nine decimal places and no post-Genesis issuance. Base monetary ownership is not designed to confer equity, debt claims, dividends, contractual profit participation, enterprise asset claims or redemption rights. It does not guarantee price, liquidity or return. An offer, allocation, product or intermediary using SOV may have obligations distinct from the asset's design.
+
+The [feature register](launch-scope-review.json) records **what must be reviewed**, not what is permitted. A software-only entry concerns publication, not a live service. A founding-review entry needs the existing protected founding approvals and actual independently reviewed operating evidence. A separately admitted activity stays outside the candidate opening scope unless specifically approved. Do not add customer custody, a sale to fund development, a listing or liquidity commitment, pooled yield, or a community distribution to that scope by inference.
+
+Before native financial opening, assemble the exact source, chain, topology, operating jurisdictions, independent control and affiliations, opening allocation terms and consideration, relevant historical communications, and actual custody, fee and service flows. Keep holder identities and sensitive arrangements in protected records. Identify and record compliance owners and licensed or exempt alternatives if required. Obtain a written opinion from qualified independent counsel for the actual scope; bind the approved evidence through the existing financial authority procedure. The register does not replace that procedure, create a new signatory, or block unrelated inert software publication.
+
+Reassess when issuance, allocation terms, operator control, custody, fees, access, target jurisdictions, intermediary functions or public representations change. Preserve immutable software, historical communications, mandatory disclosures and authentic provenance. TEST remains separate. Do not include unsupported claims of decentralization, market value, universal exemption or legal approval.
+
+## Français
+
+**Statut : éléments techniques et liste de vérification. Aucun avis juridique, aucune autorisation d'exploitation, aucune offre.** L’édition logicielle immuable est publiée. Cela n’établit ni la genèse financière, ni la mise en service en production, ni l’ouverture au public. Un parcours TEST ne démontre pas une activité monétaire réelle.
+
+SOV est conçu comme l’unité monétaire native de la chaîne SOVEREIGN Ω, et non comme un actif émis sur une autre chaîne. Les règles monétaires fixent l’offre initiale à 1 000 000 000 SOV, avec neuf décimales et aucune émission ultérieure. La détention de SOV n’est pas conçue pour conférer une participation au capital, une créance, un dividende, un droit contractuel aux bénéfices, un droit sur les actifs d’une entreprise ou un droit au remboursement. Aucune valeur marchande, liquidité ni rentabilité n’est garantie. Une offre, une distribution, un produit ou un service d’intermédiation utilisant SOV peut être soumis à des obligations distinctes.
+
+Le [registre](launch-scope-review.json) indique les vérifications à effectuer; il n’accorde aucune permission. La publication logicielle, l’ouverture du réseau et l’admission de services distincts ne se confondent pas. Pour l’ouverture financière, documenter les acteurs et leurs liens, les territoires, les droits et contreparties des allocations initiales, les communications pertinentes, la garde, les frais et les services réels. Conserver les identités et arrangements sensibles dans les dossiers protégés. Obtenir un avis écrit d’un conseiller juridique indépendant et qualifié sur le périmètre réel, puis rattacher les éléments approuvés à la procédure financière existante. Ne pas présumer qu’une activité de garde, d’échange ou de distribution communautaire est autorisée.
+
+Réexaminer le dossier lorsque les faits ou le droit changent. Préserver la provenance, les archives et les divulgations obligatoires. La conception technique ne permet pas de promettre une exemption générale ou une approbation juridique.
+
+## Primary references for counsel / Sources primaires pour examen juridique
+
+- Québec and Canada: [Québec Securities Act](https://www.legisquebec.gouv.qc.ca/en/document/cs/V-1.1), [AMF legislative guidance and CSA notices](https://lautorite.qc.ca/en/professionals/fintech-financial-technology/firms-with-an-innovative-project/legislative-guidance), [FINTRAC service obligations](https://fintrac-canafe.canada.ca/msb-esm/msb-eng?wbdisable=false).
+- United States: [SEC interpretation and CFTC guidance, 33-11412](https://www.sec.gov/rule-release/33-11412), [SEC Division staff FAQs, nonbinding](https://www.sec.gov/about/divisions-offices/division-corporation-finance/faqs-crypto-assets), [Howey](https://www.loc.gov/item/usrep328293/), [FinCEN business model guidance](https://www.fincen.gov/resources/statutes-regulations/guidance/application-fincens-regulations-certain-business-models).
+- European Union: [MiCA](https://eur-lex.europa.eu/eli/reg/2023/1114/oj/eng), [ESMA criteria on financial instruments](https://www.esma.europa.eu/document/guidelines-conditions-and-criteria-qualification-crypto-assets-financial-instruments), [Transfer of Funds Regulation](https://eur-lex.europa.eu/eli/reg/2023/1113/oj/eng).
+
+These are issue-spotting references, not findings of applicability. Determine actual jurisdictional nexus and assess securities, market conduct, custody and money services, sanctions, privacy, tax, consumer protection and other applicable law separately.
