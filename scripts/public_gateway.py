@@ -520,6 +520,17 @@ def founding_download_section(state, lang, *, prefix='', full=False):
     guide = f'{REPO}/blob/{software["source"]}/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md'
     install = participation_guide(lang)
     browser = 'Browser · download both files' if en else 'Navigateur · téléchargez les deux fichiers'
+    browser_scope = (
+        'Neither file includes a network profile. To enroll or pay on TEST, get the authenticated profile '
+        'and enrollment details from an authorized TEST operator. This site does not enroll wallets.'
+        if en else
+        'Aucun des deux fichiers n’inclut de profil réseau. Pour vous inscrire ou payer sur TEST, obtenez '
+        'le profil authentifié et les modalités d’inscription auprès d’un opérateur TEST autorisé. '
+        'Ce site n’inscrit pas de portefeuilles.'
+    )
+    local_test = link(participation_guide(lang, '#first-test'),
+                      'Try a local Linux TEST payment without a gateway or sponsor' if en else
+                      'Essayer un paiement TEST local sous Linux, sans passerelle ni parrainage')
     desktop = 'Desktop · choose one package' if en else 'Ordinateur · choisissez un seul paquet'
     verify = 'Verify your files' if en else 'Vérifier vos fichiers'
     jump = ' '.join((link('#wallets', 'Browser' if en else 'Navigateur'),
@@ -562,7 +573,8 @@ def founding_download_section(state, lang, *, prefix='', full=False):
     canonical = (f'{software["canonical_workflows"]} canonical workflows passed' if en else
                  f'{software["canonical_workflows"]} flux canoniques réussis')
     return (opening + f'<p class="wallet-jumps">{jump}</p>'
-            f'<h3 id="wallets">{browser}</h3><ul class="stable-packages">{"".join(packages[:2])}</ul>'
+            f'<h3 id="wallets">{browser}</h3><p>{browser_scope} {local_test}</p>'
+            f'<ul class="stable-packages">{"".join(packages[:2])}</ul>'
             f'<h3 id="desktop">{desktop}</h3><ul class="stable-packages">{"".join(packages[2:])}</ul>'
             f'<p class="stable-actions">{link(install, words["participation"], "stable-primary")} '
             f'{link(url, words["release"], "stable-secondary")}</p>'

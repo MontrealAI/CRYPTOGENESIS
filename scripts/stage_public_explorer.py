@@ -428,6 +428,20 @@ def expected(root=ROOT):
                 archive_label = 'Verify RC.13 · Historical TEST' if lang == 'en' else 'Vérifier la RC.13 · TEST historique'
                 page = page.replace(previous_label, archive_label, 1)
                 page = current_payment_example(page, lang, old_release, primary_release)
+                verification_card = page.index('id="build-path-7"')
+                verification_end = page.index('</article>', verification_card)
+                card = page[verification_card:verification_end]
+                old_action = 'Verify RC.13' if lang == 'en' else 'Vérifier la RC.13'
+                history_action = ('RC.13 · Historical TEST evidence' if lang == 'en'
+                                  else 'RC.13 · Preuves du TEST historique')
+                marker = f'>{old_action} <span aria-hidden="true">→</span></a>'
+                check(card.count(marker) == 1, 'expected one historical verification action')
+                verify = 'Verify GENESIS ∞' if lang == 'en' else 'Vérifier GENESIS ∞'
+                card = card.replace(marker, f'>{history_action}</a>', 1)
+                first_link = card.index('<a class="vision-entry-link"')
+                guide = public_gateway.link(primary_release + '#verification', verify, 'vision-entry-link')
+                page = (page[:verification_card] + card[:first_link] + guide + card[first_link:]
+                        + page[verification_end:])
         elif name in ('docs.html', 'docs-fr.html'):
             label = f'{words["test"]} · {short_release}'
             archive = 'RC.13 archived installation journey' if lang == 'en' else 'Parcours d’installation historique RC.13'
