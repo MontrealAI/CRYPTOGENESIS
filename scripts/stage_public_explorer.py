@@ -293,6 +293,69 @@ def current_documentation(page, lang, links):
     return page
 
 
+def current_build_links(page, lang):
+    """Use maintained instructions for new applications. Preserve the pinned examples for replay."""
+    en = lang == 'en'
+    archived = []
+    for topic, label in (('developers', 'Developers' if en else 'Développement'),
+                         ('agents', 'Agents')):
+        path = f'docs/BUILD-AND-AGENTS-{lang.upper()}.md'
+        target = f'{path}#{topic}'
+        pattern = rf'href="([^"]+/blob/[0-9a-f]{{40}}/{re.escape(target)})"(?: data-repo-source="{re.escape(path)}")?'
+        original = re.findall(pattern, page)
+        check(len(original) == 1, f'expected a pinned {topic} guide')
+        archived.append(public_gateway.link(original[0], label))
+        page = re.sub(pattern, f'href="{public_gateway.REPO}/blob/main/{target}"', page, count=1)
+    marker = '<details class="gateway-history"><summary>'
+    check(marker in page, 'expected an archive for the original development guides')
+    end = page.index('</summary>', page.index(marker)) + len('</summary>')
+    return page[:end] + '<p>RC.13 · ' + ' · '.join(archived) + '</p>' + page[end:]
+
+
+def deployment_center(page, lang, links, software):
+    """Present the current distribution before the preserved operator reference."""
+    en = lang == 'en'
+    words, routes = public_gateway.COPY[lang], public_gateway.ROUTES[lang]
+    download = 'ecosystem/' + routes['downloads']
+    alternate, other, label = ('worldwide-fr.html', 'fr', 'Français') if en else ('worldwide.html', 'en', 'English')
+    docs = 'docs.html' if en else 'docs-fr.html'
+    top = (f'<a class="wordmark" href="{words["home"]}"><span aria-hidden="true">Ω</span> SOVEREIGN</a>'
+           f'<nav aria-label="{words["nav"]}"><a href="{alternate}" lang="{other}" hreflang="{other}" '
+           f'aria-label="{label}">{other.upper()}</a><details class="guide-menu"><summary>Menu</summary>'
+           f'<div><a href="{docs}">Documentation</a> {links}</div></details></nav>')
+    page, found = re.subn(r'<span class="wordmark">.*?</nav>', lambda m: top, page, count=1)
+    check(found == 1, 'expected the worldwide navigation')
+    intro = ('Choose the GENESIS ∞ wallet or validator, verify the software and check network access.'
+             if en else 'Choisissez le portefeuille ou le validateur GENESIS ∞, vérifiez le logiciel et consultez les conditions d’accès au réseau.')
+    page = page.replace('</head><body>', f'<meta name="description" content="{intro}">'
+                        '<link rel="stylesheet" href="ecosystem/gateway.css"></head><body class="docs deployment">', 1)
+    wallet = 'Get a wallet' if en else 'Obtenir un portefeuille'
+    validator = 'Get the Linux validator' if en else 'Obtenir le validateur Linux'
+    verification = 'Verify the release' if en else 'Vérifier la version'
+    scope = ('Running a validator requires an authorized role and a verified network profile. Public enrollment is closed.'
+             if en else 'Pour exploiter un validateur, il faut un rôle autorisé et un profil réseau vérifié. Les inscriptions publiques sont fermées.')
+    archive = 'TEST operator archive' if en else 'Archives des exploitants TEST'
+    instructions = ('Use RC.13 only for the controlled TEST network assigned by your operator. The guides and offline kit below cover earlier TEST releases.'
+                    if en else 'Utilisez la RC.13 uniquement pour le réseau TEST contrôlé désigné par votre exploitant. Les guides et la trousse hors ligne ci-dessous concernent les anciennes versions TEST.')
+    pdf = 'TEST field guide (PDF)' if en else 'Guide de terrain TEST (PDF)'
+    kit = 'Offline TEST kit (ZIP)' if en else 'Trousse TEST hors ligne (ZIP)'
+    current = (f'<section class="stable-release" aria-labelledby="stable-release">'
+               f'<h2 id="stable-release">{escape(software["title"])}</h2>'
+               f'<p><strong>{words["sov"]}</strong> {words["sov_access"]}</p>'
+               f'<p class="stable-actions"><a class="stable-primary" href="{download}#wallets">{wallet}</a>'
+               f'<a class="stable-secondary" href="{download}#validator">{validator}</a></p>'
+               f'<p>{scope}</p><p><a href="{download}#verification">{verification}</a> · '
+               f'<a href="ecosystem/{routes["status"]}#genesis">{words["sov_status"]}</a></p></section>'
+               f'<h2 id="test-archive">{archive}</h2><p>{instructions}</p>'
+               f'<p><a href="worldwide-operator-field-guide.pdf">{pdf}</a> · '
+               f'<a href="worldwide-operator-kit.zip" download>{kit}</a></p>')
+    # Keep the original Ubuntu guide, kit and receipts together, without a blanket RC.13 recommendation.
+    start = page.index('</h1>') + len('</h1>')
+    first = page.index('<a href=', start)
+    check('RC.13' in page[start:first] and '</p>' not in page[start:first], 'unexpected operator introduction')
+    return page[:start] + current + '<p>' + page[first:]
+
+
 def expected(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
@@ -407,6 +470,10 @@ def expected(root=ROOT):
             archive_title = 'Reference guides and TEST examples' if lang == 'en' else 'Guides de référence et exemples TEST'
             page = page.replace(title, archive_title)
             page = page.replace(directory, '<div class="wrap">' + stable + '</div>' + directory, 1)
+        elif stable_published and name in ('worldwide.html', 'worldwide-fr.html'):
+            page = deployment_center(page, lang, links, state['founding_software'])
+        if stable_published and name in (lab['home'], 'docs.html', 'docs-fr.html'):
+            page = current_build_links(page, lang)
         files[name] = absolute_alternate(page).encode()
     model = {name: read_file(root, source) for name, source in MODELS.items()}
     data = json.loads(model['scenario-results.json'])
@@ -469,10 +536,24 @@ def expected(root=ROOT):
         routes, words = public_gateway.ROUTES[lang], public_gateway.COPY[lang]
         page = insert_nav(files[name].decode(), f'<a href="ecosystem/{routes["downloads"]}">{words["get_founding"]}</a>')
         status = public_gateway.link('ecosystem/' + routes['status'] + '#genesis', words['sov_status'])
-        intro = ('GENESIS ∞ v1.0.0 includes the validator software for native SOV. RC.13 enrollment applies only to TEST.'
-                 if lang == 'en' else 'GENESIS ∞ v1.0.0 comprend le logiciel de validation du SOV natif. L’inscription à la RC.13 concerne uniquement le réseau TEST.')
-        intro = f'{intro} {status}'
-        files[name] = page.replace('<aside class="vision-research-panel"', f'<p>{intro}</p><aside class="vision-research-panel"', 1).encode()
+        if stable_published:
+            en = lang == 'en'
+            download = 'ecosystem/' + routes['downloads']
+            validator = 'Download the Linux validator' if en else 'Télécharger le validateur Linux'
+            install = 'Requirements and verification' if en else 'Prérequis et vérification'
+            heading = 'Controlled TEST participation' if en else 'Participation au réseau TEST contrôlé'
+            steps = 'TEST · Install · Join · Validate' if en else 'TEST · Installer · Rejoindre · Valider'
+            intro = ('GENESIS ∞ v1.0.0 includes the Linux x86-64 validator for native SOV. Installation does not enroll your machine. Public enrollment is closed.'
+                     if en else 'GENESIS ∞ v1.0.0 comprend le validateur Linux x86-64 pour le SOV natif. L’installation ne vaut pas inscription. Les inscriptions publiques sont fermées.')
+            entry = (f'<p>{intro} {status}</p><div class="actions">'
+                     f'<a class="button primary" href="{download}#validator">{validator}</a>'
+                     f'<a class="button secondary" href="{public_gateway.participation_guide(lang, "#native")}">{install}</a></div>')
+            page = re.sub(r'<h2 id="availability">.*?</h2>', f'<h2 id="availability">{heading}</h2>', page, count=1)
+            page = re.sub(r'<h2 id="steps">.*?</h2>', f'<h2 id="steps">{steps}</h2>', page, count=1)
+            marker = '<aside class="vision-research-panel"'
+            check(page.count(marker) == 1, 'expected one validator enrollment panel')
+            page = page.replace(marker, entry + marker, 1)
+        files[name] = page.encode()
     css = read_file(root, public_gateway.INPUTS[2])
     files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css, edition, edition_files).items()})
     files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)

@@ -532,8 +532,12 @@ def founding_download_section(state, lang, *, prefix='', full=False):
                    if en else 'Confirmez l’empreinte de SHA256SUMS par une voie indépendante. Utilisez-la dans le vérificateur pour chaque fichier.')
     disclosure = ('The hosted results cover the recorded runner images and a valueless TEST exercise. Consult the participation guide for first-open requirements.'
                   if en else 'Les résultats couvrent les environnements hébergés indiqués et un exercice TEST sans valeur financière. Consultez le guide pour les conditions de la première ouverture.')
+    validator = 'Validator · Linux x86-64' if en else 'Validateur · Linux x86-64'
+    requirements = link(participation_guide(lang, '#native'),
+                        'Check dependencies' if en else 'Vérifier les dépendances')
+    admission = ('Verify the binary before running it. Joining a network requires an authorized assignment.'
+                 if en else 'Vérifiez le fichier avant de l’exécuter. Une affectation autorisée est nécessaire pour rejoindre un réseau.')
     all_files = (
-        ('sovereign-validator-linux-amd64', 'Linux x86-64 validator', 'Validateur Linux x86-64'),
         ('cryptogenesis_omega-0.1.0-py3-none-any.whl', 'Python wheel', 'Paquet Python'),
         (core + '.tar.gz', 'Source archive', 'Archive du code source'),
         (core + '.runtime-lock.json', 'Runtime commitments', 'Engagements d’exécution'),
@@ -565,6 +569,9 @@ def founding_download_section(state, lang, *, prefix='', full=False):
             f'<h3 id="verification">{verify}</h3><p>{instruction} {procedure}</p>'
             f'<p>{asset("SHA256SUMS", "SHA256SUMS")} · SHA-256 <code>{assets["SHA256SUMS"]["sha256"]}</code></p>'
             f'<p>{checker} · {link(guide, "Publisher verification" if en else "Authentifier l’éditeur")}</p>'
+            f'<h3 id="validator">{validator}</h3>'
+            f'<p>{admission} {requirements}</p>'
+            f'<p>{asset("sovereign-validator-linux-amd64", "sovereign-validator-linux-amd64")} · {procedure}</p>'
             f'<details><summary>{integrity}</summary><ul class="stable-packages">{technical}</ul>'
             f'<p>{words["source"]} <code>{software["source"]}</code></p>'
             f'<p>repository-software-manifest.json · SHA-256 <code>{software["manifest_sha256"]}</code></p>'
@@ -587,7 +594,12 @@ def render_status(state, release, lang):
                      else link(software['evidence_url'], words['authority']))
     if software['status'] == 'published':
         software_link += f' · {software["asset_count"]} {words["assets"]} · '
-        software_link += link(software['evidence_url'], words['provenance'])
+        software_link += link(f'{REPO}/attestations/{software["publisher_attestation_id"]}', words['provenance'])
+        original = 'Original run including failed checks' if lang == 'en' else 'Exécution initiale avec échecs'
+        follow_up = 'Intel Mac follow-up' if lang == 'en' else 'Reprise sur Mac Intel'
+        intel = next(row for row in software['consumer_verification']['platforms'] if row['target'] == 'macos-x64')
+        rerun = f'{REPO}/actions/runs/{intel["run_id"]}/attempts/{intel["attempt"]}'
+        software_link += f' · {link(software["evidence_url"], original)} · {link(rerun, follow_up)}'
     browser_key = {'canonical': 'browser_merged', 'isolated-qualified': 'browser_pending'}[browser['status']]
     founding_states = [(words['software'], words[software['status']], software_link),
                        (words['founding_impl'], words['merged'], founding_link),

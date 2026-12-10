@@ -32,7 +32,7 @@ Explorer la frontière. Capturer l’exponentiel. Faire fructifier l’avenir.
 
 **VALIDATION TRANSCENDENCE ∞** fournit aux exploitants inscrits une console bilingue hors ligne pour vérifier l’affectation au réseau TEST et la participation certifiée, puis restaurer l’état public à partir d’un point de contrôle conservé séparément. [Console de validation et preuves publiques](docs/SOVEREIGN-VALIDATOR-CONTROL.md#français)
 
-**[Centre de déploiement international](docs/worldwide/START-HERE-FR.md)** · [Preuves techniques STELLAR GENESIS](docs/stellar-genesis/START-FR.md)
+**[Centre de déploiement international](https://montrealai.github.io/CRYPTOGENESIS/worldwide-fr.html)** · [Preuves techniques STELLAR GENESIS](docs/stellar-genesis/START-FR.md)
 
 [Portail documentaire](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html) · [Vérifier sa première transaction TEST](docs/GENESIS-PARTICIPATION-FR.md#first-test) · [Premiers pas historiques et reproduction RC.4](docs/START-HERE-FR.md) · [Parcours développeurs et agents IA](docs/BUILD-AND-AGENTS-FR.md)
 
@@ -40,7 +40,7 @@ Une civilisation. De multiples formes d’intelligence. Une économie souveraine
 
 **[Versions TEST historiques](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Utilisez le code source, les paquets et les consignes de vérification propres à chaque archive. Le parcours ci-dessous reproduit la [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). Consultez la [matrice de capacité et de qualification](docs/CIVILIZATION-READINESS-FR.md) pour distinguer les mesures observées des conditions de mise en service. L’activation financière et la garde en production exigent un examen indépendant et l’autorisation du propriétaire.
 
-[Téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changements, vérification et décision de mise en service](CHANGELOG.md#genesis-francais) · [Ouvrir l’explorateur](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Installer le portefeuille](docs/WALLET-FR.md) · [Matrice des capacités et commandes d’essai](docs/PUBLIC-TESTNET-MATRIX.md#français) · [English](README.md)
+[Téléchargements](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Changements, vérification et décision de mise en service](CHANGELOG.md#genesis-francais) · [Ouvrir l’explorateur](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Installer le portefeuille](docs/WALLET-FR.md) · [Matrice des capacités et commandes d’essai](docs/PUBLIC-TESTNET-MATRIX.md#français) · [English](README.md)
 
 [Ouvrir les instructions de vérification hors ligne](docs/AUTOGENESIS.md#reproduction-hors-ligne) · [Qualification EVOLUTION](docs/EVOLUTION.md) · [Essais AUTOGENESIS Ω](docs/AUTOGENESIS-OMEGA.md#français) · [Essais RSI](docs/AUTOGENESIS-RSI.md#français) · [Observations vérifiables](docs/AUTOGENESIS-OBSERVATIONS.md#français) · [Instruments de vérification et Jobs locaux](docs/AUTOGENESIS-VERIFICATION.md#français)
 
@@ -88,7 +88,7 @@ La qualification suivante exerce deux retraits avec inscription d’une réserve
 
 **EMERGENCE** ajoute les migrations signées en exploitation, le renouvellement TLS, le redémarrage selon le registre actif, la restauration attestée et l’observation de l’historique public. [Exploitation et preuves](docs/CONTINUUM-EMERGENCE.md#français)
 
-## Exécuter l'expérience
+## Reproduire l’expérience historique de la RC.4
 
 Prérequis : **Python 3.12+**, **OpenSSL 3.5+**, avec les implémentations Ed25519,
 ML-DSA-65 et SLH-DSA-SHA2-128f du fournisseur par défaut, **libsodium** et **Linux ou macOS**.

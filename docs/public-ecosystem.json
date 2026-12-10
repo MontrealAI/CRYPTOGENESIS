@@ -284,7 +284,7 @@
             "en": "Browser wallet guide",
             "fr": "Guide du portefeuille pour navigateur"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/WALLET-BROWSER.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/WALLET-BROWSER.md"
         },
         {
           "label": {
@@ -330,7 +330,7 @@
             "en": "Offline validator console",
             "fr": "Console des validateurs hors ligne"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-VALIDATOR-CONTROL.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/SOVEREIGN-VALIDATOR-CONTROL.md"
         }
       ]
     },
@@ -650,14 +650,14 @@
             "en": "Developer and agent guide",
             "fr": "Guide de développement et d’intégration d’agents (EN)"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-EN.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/BUILD-AND-AGENTS-EN.md"
         },
         {
           "label": {
             "en": "Guide de développement et d’intégration d’agents (FR)",
             "fr": "Guide de développement et d’intégration d’agents"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-FR.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/BUILD-AND-AGENTS-FR.md"
         },
         {
           "label": {
@@ -1063,14 +1063,14 @@
             "en": "Developer and agent guide (EN)",
             "fr": "Guide de développement et des agents (EN)"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-EN.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/BUILD-AND-AGENTS-EN.md"
         },
         {
           "label": {
             "en": "Guide de développement et des agents (FR)",
             "fr": "Guide de développement et des agents"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-FR.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/BUILD-AND-AGENTS-FR.md"
         },
         {
           "label": {
@@ -1149,10 +1149,17 @@
         },
         {
           "label": {
-            "en": "Stable consumer evidence",
-            "fr": "Preuves de qualification de la version stable"
+            "en": "Wallet installation results",
+            "fr": "Résultats d’installation des portefeuilles (EN)"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498"
+          "href": "ecosystem/downloads.html#platform-results"
+        },
+        {
+          "label": {
+            "en": "Wallet installation results (FR)",
+            "fr": "Résultats d’installation des portefeuilles"
+          },
+          "href": "ecosystem/telechargements.html#platform-results"
         },
         {
           "label": {

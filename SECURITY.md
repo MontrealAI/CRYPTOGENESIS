@@ -1,8 +1,14 @@
 # Security scope and reporting
 
-## Current public testnet
+## GENESIS ∞ v1.0.0
 
-The public release covers software for valueless use. The signed package manifest, pinned source and build inventory identify the components a verifier must check. The release includes the native wallet, funded Jobs and optional execution, witness and protocol-transition profiles. The native profile supports authenticated peer transport and enrolled custody adapters. Each operator is responsible for its own provider, recovery records and custody configuration. [Native custody](docs/SOVEREIGN-CUSTODY.md) · [PKCS #11 qualification](docs/PKCS11-CUSTODY.md) · [Transport renewal](docs/EMERGENCE-TRANSPORT-RENEWAL.md)
+[The immutable release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) supports native SOV. Public payments remain closed pending constitutional adoption, production commissioning and financial Genesis. [Check the network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) and [verify your download](docs/GENESIS-PARTICIPATION-EN.md#verify). Keep recovery words, passphrases and private keys in the verified local wallet. Never include them in an issue, a relay request or a support message.
+
+[La version immuable](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) prend en charge le SOV natif. Les paiements publics restent fermés en attendant l’adoption de la Constitution, la mise en service du réseau de production et la Genèse financière. [Consultez l’état du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis) et [vérifiez votre téléchargement](docs/GENESIS-PARTICIPATION-FR.md#verify). Gardez vos mots de récupération, phrases secrètes et clés privées dans le portefeuille local vérifié. Ne les transmettez jamais au relais ni dans une demande d’aide ou un signalement.
+
+## Historical TEST releases
+
+The earlier testnet releases use valueless units. The signed package manifest, pinned source and build inventory identify the components a verifier must check. The release includes the native wallet, funded Jobs and optional execution, witness and protocol-transition profiles. The native profile supports authenticated peer transport and enrolled custody adapters. Each operator is responsible for its own provider, recovery records and custody configuration. [Native custody](docs/SOVEREIGN-CUSTODY.md) · [PKCS #11 qualification](docs/PKCS11-CUSTODY.md) · [Transport renewal](docs/EMERGENCE-TRANSPORT-RENEWAL.md)
 
 Four- and seven-validator test campaigns exercise the documented fault assumptions. The optional rotating-proposer direct-quorum profile can stall when its scheduled proposer is unavailable. Protocol and economic reviewers, operating witnesses, physical custody validation and owner authorization are separate obligations for any valuable deployment. [Consensus evidence](docs/EVOLUTION-CONSENSUS.md) · [Protocol transition and recovery](docs/NATIVE-PROTOCOL-CONTINUITY.md) · [Release decisions](docs/PUBLIC-TESTNET-MATRIX.md)
 

@@ -8,7 +8,7 @@ Datée du 9 décembre 2026 à Montréal, la bibliothèque fondatrice bilingue co
 
 ## sovereign-v1.0.0 · GENESIS ∞
 
-[Official immutable release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Exact source](https://github.com/MontrealAI/CRYPTOGENESIS/commit/9ace5995a423c160bb2f865d4da60416dd1628dc) · [Publication and consumer evidence](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498)
+[Official immutable release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Exact source](https://github.com/MontrealAI/CRYPTOGENESIS/commit/9ace5995a423c160bb2f865d4da60416dd1628dc) · [Build provenance / Provenance](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771) · [Original run / Exécution initiale](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498) · [Intel Mac follow-up / Reprise sur Mac Intel](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48452730067/attempts/2)
 
 <a id="genesis-english"></a>
 
