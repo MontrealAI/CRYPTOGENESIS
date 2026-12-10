@@ -74,7 +74,9 @@
       "evidence": [
         "cryptogenesis/founder_authority.py",
         "cryptogenesis/sov_constitution.py",
+        "scripts/review_sov_validator_economics.py",
         "docs/SOVEREIGN-VALIDATOR-CONTROL.md",
+        "docs/SOVEREIGN-VALIDATOR-ECONOMICS-REVIEW.md",
         "docs/FOUNDER-CONTINUITY.md"
       ],
       "watch": [
