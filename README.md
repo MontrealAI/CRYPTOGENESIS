@@ -32,7 +32,7 @@ Mine the Frontier. Capture the Exponential. Compound the Future.
 
 **VALIDATION TRANSCENDENCE ∞** gives enrolled operators a bilingual, offline console to verify TEST roster assignment and certificate participation, and recover public state from a separately retained checkpoint. [Validator console and public evidence](docs/SOVEREIGN-VALIDATOR-CONTROL.md#english)
 
-**[Worldwide deployment center](https://montrealai.github.io/CRYPTOGENESIS/worldwide.html)** · [STELLAR GENESIS engineering evidence](docs/stellar-genesis/START-EN.md)
+**[Worldwide deployment center](https://montrealai.github.io/CRYPTOGENESIS/worldwide.html)** · [Operator guide](deploy/README.md#english) · [STELLAR GENESIS engineering evidence](docs/stellar-genesis/START-EN.md)
 
 [Documentation portal](https://montrealai.github.io/CRYPTOGENESIS/docs.html) · [Make your first verified TEST transaction](docs/GENESIS-PARTICIPATION-EN.md#first-test) · [Historical first steps and RC.4 reproduction](docs/START-HERE-EN.md) · [Developer and agent paths](docs/BUILD-AND-AGENTS-EN.md)
 

@@ -521,12 +521,11 @@ class StellarExplorerTests(unittest.TestCase):
             root = Path(tmp)
             subprocess.run(['git','init','-q',str(root)],check=True)
             old = b'original packaged documentation\n'
-            guides = ('README.md', 'SECURITY.md', 'docs/SOVEREIGN-GATES.md', 'deploy/OPERATOR-START-HERE.md',
+            guides = ('README.md', 'SECURITY.md', 'docs/SOVEREIGN-GATES.md',
                       'docs/UBUNTU-TESTNET-SERVICES-FR.md', 'docs/UNIVERSAL-PROGRAMMABILITY.md',
                       'docs/START-HERE-EN.md', 'docs/START-HERE-FR.md', 'docs/WALLET-EN.md', 'docs/WALLET-FR.md')
             names = (*guides, 'settings.json')
             (root/'docs').mkdir()
-            (root/'deploy').mkdir()
             for name in names:
                 (root/name).write_bytes(old)
             subprocess.run(['git','-C',str(root),'add','.'],check=True)

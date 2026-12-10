@@ -32,7 +32,7 @@ Explorer la frontière. Capturer l’exponentiel. Faire fructifier l’avenir.
 
 **VALIDATION TRANSCENDENCE ∞** fournit aux exploitants inscrits une console bilingue hors ligne pour vérifier l’affectation au réseau TEST et la participation certifiée, puis restaurer l’état public à partir d’un point de contrôle conservé séparément. [Console de validation et preuves publiques](docs/SOVEREIGN-VALIDATOR-CONTROL.md#français)
 
-**[Centre de déploiement international](https://montrealai.github.io/CRYPTOGENESIS/worldwide-fr.html)** · [Preuves techniques STELLAR GENESIS](docs/stellar-genesis/START-FR.md)
+**[Centre de déploiement international](https://montrealai.github.io/CRYPTOGENESIS/worldwide-fr.html)** · [Guide d’exploitation](deploy/README.md#français) · [Preuves techniques STELLAR GENESIS](docs/stellar-genesis/START-FR.md)
 
 [Portail documentaire](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html) · [Vérifier sa première transaction TEST](docs/GENESIS-PARTICIPATION-FR.md#first-test) · [Premiers pas historiques et reproduction RC.4](docs/START-HERE-FR.md) · [Parcours développeurs et agents IA](docs/BUILD-AND-AGENTS-FR.md)
 
