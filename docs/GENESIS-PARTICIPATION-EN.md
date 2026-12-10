@@ -8,9 +8,9 @@ Start with the [browser wallet](#browser) or choose a [desktop app](#native). [V
 
 ## How SOV works
 
-**SOV is the native currency of SOVEREIGN Ω.** The blockchain records balances and settles payments directly in SOV. The [monetary rules in v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) specify a proposed opening supply of 1,000,000,000 SOV with nine decimal places. The amount in circulation depends on the actual network records.
+**SOV is the native currency of SOVEREIGN Ω.** The protocol records balances, settles payments and charges native fees in SOV. The [monetary rules in v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) specify 1,000,000,000 SOV at financial Genesis, nine decimal places and zero issuance after Genesis. The amount in circulation depends on the actual network records. See [SOV ownership, settlement and risks](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/sov.html).
 
-**Can I send SOV today?** The [public network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) still lists constitutional adoption, production commissioning and financial Genesis as pending. Wait for the authorized public opening before sending or accepting SOV.
+**Can I send SOV today?** The [public network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) records constitutional adoption, financial Genesis, production commissioning and public opening separately. Wait for the authorized public opening before sending or accepting SOV.
 
 Once the network opens, verify the [authorized network profile](WALLET-BROWSER.md#sov-profile) against the fingerprint you obtain independently. Sign on your own device. After the validators certify the payment, the recipient can verify settlement in their wallet.
 

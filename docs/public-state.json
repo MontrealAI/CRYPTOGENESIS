@@ -195,6 +195,10 @@
     "status": "pending",
     "public_receipt": null
   },
+  "public_opening": {
+    "status": "pending",
+    "public_receipt": null
+  },
   "public_network": {
     "status": "historical-test",
     "snapshot": "snapshot.json",
