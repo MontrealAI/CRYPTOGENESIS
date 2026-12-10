@@ -18,7 +18,7 @@ Download the reviewed helper from the operator handoff. Save it as `prepare-gene
 /bin/bash "$HOME/Downloads/prepare-genesis-macos.sh"
 ```
 
-If the helper requests GitHub authentication, run `gh auth login --hostname github.com --web` in Terminal and sign in on GitHub. The helper authenticates the bootstrap wheel, then uses its exact project verifier to check all sixteen immutable release assets, `SHA256SUMS` and the publisher workflow attestation before preparing the private engine. It checks the complete installed engine inventory, both post-quantum signature families, OpenSSL, libsodium and the GENESIS CONTROL entry point. Keep the verified release directory for repeat verification.
+If the helper requests GitHub authentication, run `gh auth login --hostname github.com --web` in Terminal and sign in on GitHub. The helper authenticates the bootstrap wheel, then uses its exact project verifier to check all sixteen immutable release assets, `SHA256SUMS` and the publisher workflow attestation before preparing the private engine. The released GitHub CLI transport reads metadata with your authenticated session. The helper checks the complete installed engine inventory, both post-quantum signature families, OpenSSL, libsodium and the GENESIS CONTROL entry point. Keep the verified release directory for repeat verification.
 
 Look for **SOFTWARE READY · Local launcher verified**. Retain the receipt at `~/SOVEREIGN-Genesis-v1/software/software-readiness.json`. It records the release, publisher attestation, launcher hash and actual runtime versions. Local case identifiers and signer credentials stay in the protected ceremony.
 

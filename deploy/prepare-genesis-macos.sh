@@ -88,7 +88,10 @@ def gh(*args):
 
 def github_inventory():
     release = json.loads(gh('api', f'repos/{REPO}/releases/tags/{TAG}'))
-    if (release['id'], release['tag_name']) != (RELEASE_ID, TAG) or release.get('immutable') is not True:
+    target = json.loads(gh('api', f'repos/{REPO}/git/ref/tags/{TAG}'))['object']
+    if ((release['id'], release['tag_name'], release.get('target_commitish')) != (RELEASE_ID, TAG, SOURCE)
+            or release.get('immutable') is not True or release.get('draft') is not False
+            or release.get('prerelease') is not False or (target.get('type'), target.get('sha')) != ('commit', SOURCE)):
         raise ValueError('The live release identity differs from the approved immutable release.')
     inventory = {}
     for entry in release['assets']:
@@ -107,7 +110,12 @@ def github_inventory():
 PUBLISHER_READBACK = '''
 import sys
 sys.path.append(sys.argv.pop(1))
+from qualification import production_release
 from qualification.repository_distribution import main
+
+# Reuse the released authenticated GET transport for the public metadata reads.
+# The released verifier still checks the Git tag, all assets and the publisher.
+production_release._public_api = production_release.delivery.api
 main()
 '''
 
@@ -308,8 +316,10 @@ def start_control(launcher):
     with TemporaryDirectory(prefix='.control-', dir=software) as temporary:
         authenticate_release(assets, Path(temporary), allow_download=False)
     sys.path.append(str(runtime))
+    from qualification import production_release
     from qualification.founding_web import main
 
+    production_release._public_api = production_release.delivery.api
     main(sys.argv[2:])
 
 
