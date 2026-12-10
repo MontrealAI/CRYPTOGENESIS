@@ -2,14 +2,14 @@
 
 Le portefeuille de bureau ouvre une session dans votre navigateur local. Les clés privées restent dans un coffre chiffré sur votre appareil. Le portefeuille vérifie les preuves du consensus natif à partir de témoins dont vous avez confirmé l’empreinte.
 
-[GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Authentifier la distribution exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Archives TEST](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Portée de la version](../CHANGELOG.md#genesis-francais) · [Explorateur en lecture seule](https://montrealai.github.io/CRYPTOGENESIS/fr.html)
+[Installation de GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-FR.md#native) · [Authentifier la distribution exacte](GENESIS-PARTICIPATION-FR.md#verify) · [Portefeuille navigateur](WALLET-BROWSER.md#français) · [Archives TEST](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Portée de la version](../CHANGELOG.md#genesis-francais) · [Explorateur en lecture seule](https://montrealai.github.io/CRYPTOGENESIS/fr.html)
 
 Authentifiez le paquet exact v1.0.0 avant l’installation. Les exercices TEST locaux utilisent des unités sans valeur financière. L’admission au réseau financier et la garde exigent des profils réseau authentifiés et leurs autorisations de fondation distinctes.
 
 ## Installer et connecter
 
-1. Obtenez le paquet du portefeuille et ses informations de version signées auprès d’un distributeur de confiance. Comparez l’empreinte du paquet avec celle reçue par un canal distinct. Si vous détenez déjà l’empreinte des responsables de version, utilisez la procédure de mise à jour ci-dessous.
-2. Sur Linux, installez Python 3.12 ou une version ultérieure avec pip, OpenSSL 3.5 ou une version ultérieure et libsodium. Extrayez le paquet que vous avez vérifié. Lancez `./install-wallet` depuis le dossier extrait. Le programme installe le portefeuille pour votre compte sans télécharger de dépendances.
+1. Téléchargez depuis la version immuable et suivez les [étapes d’authentification de v1.0.0](GENESIS-PARTICIPATION-FR.md#verify).
+2. Suivez les [instructions propres à votre plateforme](GENESIS-PARTICIPATION-FR.md#native) pour l’archive Linux x86-64, le ZIP macOS ou le ZIP Windows x64. Les trois ouvrent le même portefeuille local.
 3. Ouvrez **Portefeuille SOVEREIGN Ω** dans le menu de vos applications. Le lanceur ouvre la session dans votre navigateur local. Gardez le lien de session privé.
 4. Dans **Réseau**, importez le profil réseau, saisissez son empreinte obtenue séparément et indiquez l’adresse HTTPS du relais. Enregistrez le profil et lancez la synchronisation. Le portefeuille affiche la dernière hauteur vérifiée et indique s’il s’agit d’un réseau de recherche sans valeur ou d’un profil financier.
 
@@ -43,9 +43,9 @@ Dans **Envoyer → Importer une proposition de transfert**, ouvrez un fichier fo
 
 ## Mises à jour et plateformes
 
-Lors d’une mise à jour, conservez le profil signé des responsables de version et le fichier local de protection contre le retour à une ancienne version. Utilisez `sovereign-wallet-update` pour vérifier le quorum, la date de validité et l’empreinte exacte du paquet. Extrayez et installez ensuite le paquet vérifié. Les coffres et profils réseau restent dans votre répertoire utilisateur.
+Utilisez l’[attestation du dépôt](GENESIS-PARTICIPATION-FR.md#verify) pour la première installation de GENESIS ∞. Un canal de mises à jour inscrit possède sa propre politique de publication. Conservez cette politique, son empreinte et le fichier de protection contre le retour à une ancienne version. Pour un paquet issu de ce canal, `sovereign-wallet-update` vérifie le quorum, la validité, l’ordre des versions et les octets avant l’installation. Les coffres et profils réseau restent dans votre répertoire utilisateur.
 
-Linux est la version de bureau prise en charge. Le paquet d’évaluation macOS vise macOS 14 ou ultérieur. Sur un poste de recherche avec Homebrew, installez `python@3.13`, `openssl@3` et `libsodium`. Extrayez le fichier ZIP vérifié et placez `SOVEREIGN Wallet.app` dans le dossier Applications. Consultez les résultats d’essais de la révision exacte pour connaître les plateformes testées. Le paquet non signé sert à l’évaluation contrôlée. Une distribution publique nécessite une application signée et notariée, ainsi qu’une politique de version confirmée séparément.
+GENESIS ∞ fournit des paquets publics pour Linux x86-64, macOS Apple Silicon et Intel, et Windows x64. Le même ZIP macOS couvre les deux architectures et déclare macOS 14 comme version minimale. Il utilise OpenSSL et libsodium de Homebrew et une version de Python prise en charge. Le ZIP Windows inclut son environnement d’exécution et s’installe par utilisateur. Les [reçus d’essais hébergés](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release) couvrent l’installation et l’utilisation sans valeur financière dans les environnements testés. Conservez la politique de sécurité de l’appareil à la première ouverture. Le portefeuille navigateur portable vérifié est disponible si l’installation native est indisponible.
 
 Pour un fichier ZIP macOS, lancez `'<chemin-vers-app>/Contents/MacOS/sovereign-wallet' --verify-update` avec les mêmes paramètres de vérification et un fichier privé de protection propre à macOS. Fermez l’ancienne instance et remplacez l’application après vérification. Vos coffres et votre profil restent dans `~/Library/Application Support/SovereignWallet`.
 

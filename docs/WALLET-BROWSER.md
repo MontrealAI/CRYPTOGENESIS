@@ -2,9 +2,11 @@
 
 ## English
 
+[Download and authenticate GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-EN.md#verify) · [Local TEST walkthrough](GENESIS-PARTICIPATION-EN.md#first-test)
+
 SOVEREIGN KEY Ω opens as a self-contained HTML file in a standard browser. The wallet signs locally. The separate public relay obtains public proofs and submits signed payments through a gateway you choose. Keep the wallet file on the device that holds your recovery words.
 
-1. Obtain a trusted verifier and the release policy commitment through independent channels. In **Verify a software release**, select the matching policy, quorum approval, platform and downloaded file. Keep the resulting receipt with your next update. The signer quorum authorizes the same exact bytes from any HTTPS mirror or offline media.
+1. For GENESIS ∞, authenticate the exact browser wallet and relay with the [immutable release verification steps](GENESIS-PARTICIPATION-EN.md#verify). Keep the resulting verification record. For a later update issued under an enrolled browser-wallet release policy, obtain its verifier and commitment independently, then use **Verify a software release** with the applicable policy, approval and downloaded file.
 2. Open the verified wallet file locally and choose **Create wallet** or **Recover wallet**. Enter or save your 24 recovery words and your optional secret, if used. The wallet keeps its keys in the open session. A network-specific download includes the approved public network profile. In the portable build, import your network profile and its independently authenticated commitment first.
 3. To enroll a new account, download its public registration card. With a grant from an enrolled sponsor, request an offer from the relay. Open the offer in your local wallet, review it and export the proof of possession. Submit that proof in the relay and wait for certified inclusion. You can resume the same enrollment after interruption.
 4. In the relay, verify the same network profile and request a fresh account proof for your wallet and the recipient. Open the proof in the local wallet, review the recipient, amount and fee, and sign. Submit the signed envelope in the relay. Once included, use **Verify settlement** to download a recent inclusion proof and check it again in the local wallet.
@@ -13,9 +15,11 @@ The signing page makes zero network requests. A verified browser download needs 
 
 ## Français
 
+[Télécharger et authentifier GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-FR.md#verify) · [Exercice TEST local](GENESIS-PARTICIPATION-FR.md#first-test)
+
 SOVEREIGN KEY Ω s’ouvre comme un fichier HTML autonome dans un navigateur standard. Le portefeuille signe localement. Le relais public distinct obtient les preuves publiques et transmet les paiements signés par la passerelle de votre choix. Gardez le portefeuille sur l’appareil qui détient vos mots.
 
-1. Obtenez un vérificateur de confiance et l’empreinte de la politique de publication par des voies indépendantes. Dans **Vérifier une version du logiciel**, sélectionnez la politique, l’approbation du quorum, la plateforme et le fichier téléchargé. Conservez le reçu pour la prochaine mise à jour. Le quorum authentifie les mêmes octets sur chaque miroir HTTPS et sur tout support hors ligne.
+1. Pour GENESIS ∞, authentifiez les fichiers exacts du portefeuille navigateur et du relais avec les [étapes de vérification de la version immuable](GENESIS-PARTICIPATION-FR.md#verify). Conservez le reçu. Pour une mise à jour ultérieure issue d’un canal inscrit, obtenez indépendamment le vérificateur et l’empreinte de la politique, puis utilisez **Vérifier une version du logiciel** avec la politique, l’approbation et le fichier applicables.
 2. Ouvrez le fichier de portefeuille vérifié sur votre appareil et choisissez **Créer un portefeuille** ou **Récupérer un portefeuille**. Saisissez ou conservez les 24 mots et votre secret facultatif, s’il y a lieu. Les clés restent dans la session ouverte. Un téléchargement destiné à un réseau précis contient son profil public approuvé. Avec la version portable, importez d’abord le profil du réseau et son empreinte authentifiée indépendamment.
 3. Pour inscrire un compte, téléchargez sa fiche publique. Avec un permis d’un parrain admis, demandez une offre dans le relais. Ouvrez cette offre dans le portefeuille local, examinez-la et exportez la preuve de possession. Remettez cette preuve dans le relais et attendez l’inclusion certifiée. Vous pouvez reprendre la même inscription après une interruption.
 4. Dans le relais, vérifiez le même profil de réseau et demandez une preuve récente pour votre compte et celui du destinataire. Ouvrez la preuve dans le portefeuille local, vérifiez le destinataire, le montant et les frais, puis signez. Soumettez la transaction signée dans le relais. Après son inclusion, utilisez **Vérifier le règlement** pour télécharger une preuve récente et la vérifier dans le portefeuille local.

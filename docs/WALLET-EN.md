@@ -2,14 +2,14 @@
 
 The desktop wallet opens a local browser session. It keeps your private keys in an encrypted vault on your device and uses independently pinned witnesses and native consensus proofs to verify the network.
 
-[GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Verify the exact stable distribution](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Historical TEST releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Release scope](../CHANGELOG.md#genesis-english) · [Read-only explorer](https://montrealai.github.io/CRYPTOGENESIS/)
+[GENESIS ∞ v1.0.0 installation](GENESIS-PARTICIPATION-EN.md#native) · [Verify the exact stable distribution](GENESIS-PARTICIPATION-EN.md#verify) · [Browser wallet](WALLET-BROWSER.md#english) · [Historical TEST releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Release scope](../CHANGELOG.md#genesis-english) · [Read-only explorer](https://montrealai.github.io/CRYPTOGENESIS/)
 
 Authenticate the exact v1.0.0 package before installation. Local TEST exercises use valueless units. Financial network admission and custody require independently verified network profiles and their separate founding authorizations.
 
 ## Install and connect
 
-1. Obtain the exact wallet package and its signed release information from your trusted distributor. Compare the package digest from a separate trusted source. If you already have the wallet's release authority, verify the update as described below.
-2. On Linux, install Python 3.12 or later with pip, OpenSSL 3.5 or later, and libsodium through your operating system. Extract the verified package. Run `./install-wallet` from the extracted folder. It installs for your user and uses its bundled wheel without downloading dependencies.
+1. Download from the immutable release and use the [v1.0.0 authentication steps](GENESIS-PARTICIPATION-EN.md#verify).
+2. Use the [platform instructions](GENESIS-PARTICIPATION-EN.md#native) for the Linux x86-64 archive, the macOS ZIP or the Windows x64 ZIP. Each opens the same local-wallet experience.
 3. Open **SOVEREIGN Ω Wallet** from your applications menu. Allow the desktop launcher to open a local session in your browser. Keep that session link private.
 4. Choose **Network**. Select the network profile file, enter the fingerprint you obtained separately, and enter the HTTPS gateway address. Save and sync. The status shows the last verified height and whether the profile is for valueless research or a financial network.
 
@@ -43,7 +43,7 @@ Use **Send → Import a transfer proposal** to open a proposal file from an appl
 
 ## Updates and supported environments
 
-Use a separately authenticated package on initial installation. For an update, keep your release policy pin and rollback file in a private directory. The verifier authenticates the release quorum, expiry, exact package bytes and monotonic sequence before you extract or execute the update.
+Use the [repository attestation](GENESIS-PARTICIPATION-EN.md#verify) for the initial GENESIS ∞ installation. An enrolled wallet update channel has its own release policy. Keep that policy pin and rollback file in a private directory. For a release issued through that channel, the update verifier authenticates the quorum, expiry, exact package bytes and monotonic sequence before you extract or execute the update.
 
 ```sh
 sovereign-wallet-update --policy release-policy.json --policy-pin "$TRUSTED_PIN" \
@@ -53,7 +53,7 @@ sovereign-wallet-update --policy release-policy.json --policy-pin "$TRUSTED_PIN"
 
 Install the verified package using the same installer. Vaults and network selections remain in your user data directory. Release signing authorities must be enrolled before production update distribution. The wallet only verifies the downloaded update and the user starts installation explicitly.
 
-Linux is the supported desktop release. The macOS evaluation bundle targets macOS 14 or later. On a research machine with Homebrew, install `python@3.13`, `openssl@3` and `libsodium`. Extract the verified ZIP and place `SOVEREIGN Wallet.app` in your Applications folder. Use the exact hosted qualification evidence to check platform coverage. The unsigned build is for controlled evaluation. Public distribution needs a signed and notarized bundle and a separately pinned release policy.
+GENESIS ∞ has public packages for Linux x86-64, macOS Apple Silicon and Intel, and Windows x64. The macOS release contains one ZIP for both architectures and declares macOS 14 as its minimum. It uses Homebrew OpenSSL and libsodium and a supported Python runtime. The Windows ZIP bundles its runtime and installs per user. The [published hosted receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release) cover installation and valueless operation within their tested environments. Keep the device’s security policy in place on first launch. The verified portable browser wallet is available when native installation is unavailable.
 
 For a macOS ZIP, run `'<path-to-app>/Contents/MacOS/sovereign-wallet' --verify-update` with the same verifier arguments and a private, macOS-specific rollback floor. Replace the app after verification and close the old instance before opening the replacement. Your vault and profile remain under `~/Library/Application Support/SovereignWallet`.
 

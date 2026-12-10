@@ -2,7 +2,9 @@
 
 [Ten release decisions in English and French](SOVEREIGN-GATES.md) · [External audit scope](SOVEREIGN-EXTERNAL-REVIEW.md)
 
-SOVEREIGN is a review candidate for an independent, valueless Layer 1. A member of the public can inspect a bilingual, witnessed snapshot without possessing signing software. An operator can reproduce the same balances and transitions from the original genesis. An owner can migrate with surviving credentials. The attainable outcome depends on which credentials remain trustworthy **when the transition is finalized**.
+The immutable [SOVEREIGN Ω v1.0.0 — GENESIS ∞ software](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is publicly available. Use the [participant guide](GENESIS-PARTICIPATION-EN.md) for authenticated downloads and a first local TEST transaction. Constitutional adoption, production commissioning and financial Genesis require separate decisions and evidence.
+
+The technical procedures below describe the tested network profiles and historical experiments. A member of the public can inspect a bilingual, witnessed snapshot without possessing signing software. An operator can reproduce the same balances and transitions from the original genesis. An owner can migrate with surviving credentials. The outcome depends on which credentials remain trustworthy when the transition is finalized.
 
 The five original GENESIS and REGENESIS public CI archives are checked in byte-for-byte in compressed form. Run `python -m cryptogenesis.historical_compat` to recheck all 39 previously certified blocks, including both RSA reserve admissions and second retirements. A mixed-version rehearsal also runs two original and two current validator processes, retires Ed25519, and compares the resulting certificates, balances and replay across both implementations. The original CI artifact IDs, commitments and checksums are recorded in the [compatibility record](HISTORICAL-COMPATIBILITY.md).
 
@@ -62,7 +64,9 @@ No durable public validator endpoint or funded mainnet is supplied. A permanent 
 
 ## Exploitation en français
 
-SOVEREIGN prépare un réseau de test sans valeur financière. Le profil de genèse `--pq-only` exige ML-DSA-65 **et** SLH-DSA-SHA2-128f pour les transferts, la récupération, la gouvernance et la certification de chaque bloc. Si une famille devient indisponible, le registre conserve les soldes et suspend la signature. Les archives de GENESIS et de REGENESIS gardent leurs règles d’origine.
+Le logiciel immuable SOVEREIGN Ω v1.0.0 — GENESIS ∞ est publié. Le [guide de participation](GENESIS-PARTICIPATION-FR.md) explique comment authentifier le logiciel et vérifier une première transaction TEST locale. L’adoption constitutionnelle, la mise en service de production et la Genèse financière exigent leurs décisions et preuves distinctes.
+
+Le profil TEST de genèse `--pq-only` exige ML-DSA-65 **et** SLH-DSA-SHA2-128f pour les transferts, la récupération, la gouvernance et la certification de chaque bloc. Si une famille devient indisponible, le registre conserve les soldes et suspend la signature. Les archives de GENESIS et de REGENESIS gardent leurs règles d’origine.
 
 Pour reproduire les deux scénarios, lancez `make bootstrap`, puis `make quantum-catastrophe pq-only`. Les commandes `make regeneration witness-renewal public-explorer` produisent ensuite l’explorateur bilingue. Ouvrez `fr.html`. Pour un véritable déploiement, obtenez l’empreinte de la politique des témoins par un canal indépendant et protégez l’état de confiance du client. Seuls les quatre fichiers statiques de l’explorateur peuvent être diffusés publiquement. La console de signature et le portefeuille du robinet restent privés.
 

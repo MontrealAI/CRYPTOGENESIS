@@ -4,17 +4,17 @@
 
 **Une économie souveraine pour toutes les formes d’intelligence.**
 
+[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est la version officielle et immuable du logiciel. Les quatre installations hébergées et leurs parcours TEST sans valeur financière ont réussi. La version comprend 16 fichiers authentifiés. L’adoption constitutionnelle, la mise en service de production et la Genèse financière demeurent en attente.
+
+[**Télécharger GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Authentifier et commencer](docs/GENESIS-PARTICIPATION-FR.md) · [État du réseau et qualification](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html) · [English](README.md)
+
 [**Lire la vision fondatrice**](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html) · [**Télécharger la trousse publique** (ZIP, 4,6 Mo)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) · [Recherche et architecture](docs/GENESIS-PREMIER-FR.md)
 
 La trousse réunit le manifeste en français et en anglais, sa version Word modifiable, une carte stratégique sur une page, le [texte original anglais](docs/genesis-premier/manifesto-en.txt) et l’illustration *Genesis Dawn*.
 
 Notre mission : bâtir une économie souveraine dont les capacités productives s’élargissent continuellement avec son intelligence.
 
-**Logiciel fondateur.** [SOVEREIGN Ω v1.0.0 — GENESIS ∞](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est disponible en version publique et immuable, avec 16 fichiers. La mise en service de production, l’adoption constitutionnelle et la Genèse financière attendent leurs décisions et preuves respectives. [Provenance de la compilation](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771)
-
-**[Télécharger GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0)** · [Authentifier la version exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [État des installations et du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release)
-
-**Dernière version TEST publiée: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — version d’essai immuable publiée le 8 décembre 2026, 38 éléments, sans valeur financière. L’adoption constitutionnelle et l’activation financière restent des décisions distinctes.
+[Provenance de la compilation](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771) · [Édition TEST historique RC.14 (38 fichiers)](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)
 
 **GENESIS BOOTSTRAP ∞** prévoit la publication immuable et protégée du logiciel après son acceptation indépendante. GENESIS CONTROL Ω peut ensuite ouvrir la cérémonie dans un espace de travail vide. Les participants s’inscrivent pendant la séance. Le SOV natif démarre après vérification des décisions de fondation distinctes et des preuves opérationnelles. [Publication du logiciel](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#publication-de-la-version-fondatrice) · [Séance de la Genèse](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
 
@@ -30,7 +30,7 @@ Explorer la frontière. Capturer l’exponentiel. Faire fructifier l’avenir.
 
 **[Centre de déploiement international](docs/worldwide/START-HERE-FR.md)** · [Preuves techniques STELLAR GENESIS](docs/stellar-genesis/START-FR.md)
 
-[Portail documentaire](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html) · [Commencer et vérifier sa première transaction](docs/START-HERE-FR.md) · [Parcours développeurs et agents IA](docs/BUILD-AND-AGENTS-FR.md)
+[Portail documentaire](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html) · [Vérifier sa première transaction TEST](docs/GENESIS-PARTICIPATION-FR.md#first-test) · [Premiers pas historiques et reproduction RC.4](docs/START-HERE-FR.md) · [Parcours développeurs et agents IA](docs/BUILD-AND-AGENTS-FR.md)
 
 Une civilisation. De multiples formes d’intelligence. Une économie souveraine.
 

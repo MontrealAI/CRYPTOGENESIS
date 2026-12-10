@@ -1,12 +1,12 @@
 # Développer des applications et autoriser des agents
 
-[Commencer ici](START-HERE-FR.md) · [English](BUILD-AND-AGENTS-EN.md) · [Interfaces lisibles par machine](agent-interfaces.v1.json)
+[Démarrage avec GENESIS ∞](GENESIS-PARTICIPATION-FR.md) · [English](BUILD-AND-AGENTS-EN.md) · [Interfaces lisibles par machine](agent-interfaces.v1.json) · [Guide d’exploitation TEST historique](START-HERE-FR.md)
 
 <a id="developers"></a>
 
 ## Créer une première intégration
 
-Partez de la racine du code source vérifié, sous Linux. Utilisez CPython 3.12+ et des fournisseurs validés par `doctor`. Pour les historiques Compute, il faut aussi les versions épinglées de Wasmtime et des bibliothèques de témoins utilisées par les essais de continuité, ainsi que Bubblewrap, libseccomp et un hôte autorisant le profil d’isolation qualifié. L’installation de l’option Compute nécessite un index approuvé ou un dépôt local de wheels vérifiés. Le portefeuille de base n’exige pas ces compléments.
+Sous Linux, partez de l’archive source authentifiée de GENESIS ∞ v1.0.0 ou d’une copie de travail épinglée à la [révision publiée](GENESIS-PARTICIPATION-FR.md#verify). Associez chaque exemple à la révision qui fournit ses interfaces et ses données d’essai. Utilisez CPython 3.12 ou ultérieur et des fournisseurs validés par `doctor`. Pour les historiques Compute, utilisez aussi les versions épinglées de Wasmtime et des bibliothèques de témoins, Bubblewrap, libseccomp et un hôte autorisant le profil d’isolation qualifié. L’installation de l’option Compute nécessite un index approuvé ou un dépôt local de paquets vérifiés. Le portefeuille de base n’exige pas ces compléments.
 
 ```sh
 python3 -m venv .dev

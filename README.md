@@ -4,17 +4,17 @@
 
 **A Sovereign Economy for All Forms of Intelligence.**
 
+[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is the official immutable software edition. All four hosted wallet installations and valueless TEST journeys passed, and the release contains 16 authenticated assets. Constitutional adoption, production commissioning and financial Genesis remain pending.
+
+[**Download GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html) · [Authenticate and get started](docs/GENESIS-PARTICIPATION-EN.md) · [Network and qualification status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html) · [Français](README.fr.md)
+
 [**Read the founding vision**](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html) · [**Download the Public Vision Kit** (ZIP, 4.6 MB)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) · [Research and architecture](docs/GENESIS-PREMIER.md)
 
 The kit includes the two-page English and French manifesto, an editable Word edition, a one-page strategic map, the [original English text](docs/genesis-premier/manifesto-en.txt) and the *Genesis Dawn* illustration.
 
 Our mission: build a sovereign economy whose productive capabilities continuously expand with its intelligence.
 
-**Founding software:** [SOVEREIGN Ω v1.0.0 — GENESIS ∞](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is public and immutable with 16 release assets. Production commissioning, constitutional adoption and financial Genesis await their separate decisions and evidence. [Build provenance](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771)
-
-**[Download GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0)** · [Authenticate the exact release](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Consumer and network status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release)
-
-**Latest published TEST release: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — immutable valueless testnet prerelease published 8 December 2026, 38 listed assets. Constitutional adoption and financial activation remain separate decisions.
+[Build provenance](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771) · [Historical TEST edition RC.14 (38 assets)](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)
 
 **GENESIS BOOTSTRAP ∞** releases the independently accepted software through protected immutable publication. GENESIS CONTROL Ω can then start the ceremony from an empty workspace. Participants enroll as the ceremony proceeds, and native SOV starts after the distinct founding decisions and production readiness records verify. [Software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Protected Genesis session](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
 
@@ -30,7 +30,7 @@ Mine the Frontier. Capture the Exponential. Compound the Future.
 
 **[Worldwide deployment center](docs/worldwide/START-HERE-EN.md)** · [STELLAR GENESIS engineering evidence](docs/stellar-genesis/START-EN.md)
 
-[Documentation portal](https://montrealai.github.io/CRYPTOGENESIS/docs.html) · [Start here and make your first verified transaction](docs/START-HERE-EN.md) · [Developer and agent paths](docs/BUILD-AND-AGENTS-EN.md)
+[Documentation portal](https://montrealai.github.io/CRYPTOGENESIS/docs.html) · [Make your first verified TEST transaction](docs/GENESIS-PARTICIPATION-EN.md#first-test) · [Historical first steps and RC.4 reproduction](docs/START-HERE-EN.md) · [Developer and agent paths](docs/BUILD-AND-AGENTS-EN.md)
 
 One civilization. Many forms of intelligence. One sovereign economy.
 
