@@ -83,6 +83,7 @@ jobs:
           fi
           python scripts/check_sov_operating_scope.py "$@" > qualification-output/sov-operating-scope.json
           cat qualification-output/sov-operating-scope.json
+          python -m unittest -q tests.test_genesis_funding_coverage
       - name: Obtain and validate the pinned FRONTIER research sources
         run: python -m qualification.frontier_checkout runs/frontier-upstream
       - name: Install pinned qualification dependencies

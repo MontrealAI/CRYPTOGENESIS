@@ -115,7 +115,7 @@ class FoundingGenesisReadbackTests(TestCase):
 
         def verify(record, pin=None):
             return assurance.verify(self.genesis, self.proposal, self.review, self.expected_review,
-                                    self.topology_path, record, pin or codec.digest(assurance.SCHEMA, record))
+                                    self.topology_path, record, pin or codec.digest(record['schema'], record))
 
         receipt = verify(private_review)
         self.assertEqual(receipt['allocation_bindings_checked'], 5)
@@ -148,6 +148,20 @@ class FoundingGenesisReadbackTests(TestCase):
             verify(private_review | {'funding': []})
         self.assertEqual(verify(private_review | {'funding': [], 'financial_disposition': 'no-material-liability'})[
             'funding_positions_checked'], 0)
+
+        source = {'currency': 'CAD', 'capacity_minor': 10, 'available_from': '2026-12-10',
+                  'available_through': '2026-12-10', 'evidence': evidence}
+        liability = {key: position[key] for key in assurance.POSITION_FIELDS}
+        liability.update(due_on='2026-12-10', draws={evidence: 10})
+        shared = private_review | {'schema': assurance.SHARED_FUNDING_SCHEMA,
+                                   'funding_sources': {evidence: source}, 'funding': [liability]}
+        shared_receipt = verify(shared)
+        self.assertEqual(shared_receipt['schema'], 'sovereign.genesis-ownership-review-receipt.v2')
+        self.assertEqual(shared_receipt['funding_sources_checked'], 1)
+        self.assertFalse(shared_receipt['legal_ownership_verified'])
+        self.assertNotIn(evidence, json.dumps(shared_receipt))
+        with self.assertRaisesRegex(ValueError, 'independently retained review'):
+            verify(shared, codec.digest(assurance.SCHEMA, shared))
 
     def test_rejects_changes_to_reviewed_amounts_and_role_consents(self):
         with self.assertRaisesRegex(ValueError, "independently retained commitment"):
