@@ -237,6 +237,62 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     return page
 
 
+def current_payment_example(page, lang, previous, downloads):
+    """Lead with the published exercise and retain reproducible RC.13 instructions."""
+    en = lang == 'en'
+    marker = f'<div class="actions"><a class="button primary" href="{previous}">'
+    check(page.count(marker) == 1, 'expected a single RC.13 build action')
+    start = page.index(marker)
+    end = page.index('</div>', start) + len('</div>')
+    sample = page.index('id="build-path-1"', end)
+    first, last = page.index('<p>', sample), page.index('</article>', sample)
+    historical = page[page.index('</p>', first) + 4:last]
+    archive = 'RC.13 · Reproduce the earlier TEST exercise' if en else 'RC.13 · Reproduire l’exercice TEST historique'
+    practice = 'Try a local payment' if en else 'Effectuer un paiement local'
+    description = ('Send TEST units between two disposable accounts on Linux. Verify the receipt on your own machine.'
+                   if en else 'Transférez des unités TEST entre deux comptes temporaires sous Linux. Vérifiez le reçu sur votre appareil.')
+    current = public_gateway.link(public_gateway.participation_guide(lang, '#first-test'), practice, 'vision-entry-link')
+    actions = (f'<div class="actions"><a class="button primary" href="{downloads}#verification">'
+               + ('Verify GENESIS ∞' if en else 'Vérifier GENESIS ∞') + '</a></div>')
+    return (page[:start] + actions + f'<details class="gateway-history"><summary>{archive}</summary>'
+            + page[start:end] + historical + '</details>' + page[end:first]
+            + f'<p>{description}</p>' + current + page[last:])
+
+
+def current_documentation(page, lang, links):
+    """Update the entry points without modifying the historical documentation bundle."""
+    en = lang == 'en'
+    alternate, other, label = ('docs-fr.html', 'fr', 'Français') if en else ('docs.html', 'en', 'English')
+    nav = (f'<a href="{alternate}" hreflang="{other}" lang="{other}" aria-label="{label}">{other.upper()}</a>'
+           f'<details class="guide-menu"><summary>Menu</summary><div>{links}</div></details>')
+    page, count = re.subn(r'(<nav\b[^>]*>).*?</nav>', lambda match: match[1] + nav + '</nav>',
+                          page, count=1, flags=re.S)
+    check(count == 1, 'expected the documentation menu')
+    topics = (
+        ('start', '#sov', 'Start here', 'Commencer',
+         'What is SOV and when can I use it?', 'Qu’est-ce que le SOV et quand pourrai-je l’utiliser ?'),
+        ('quick-start', '#first-test', 'Try a local payment', 'Effectuer un paiement local',
+         'Send TEST units and verify the receipt.', 'Envoyez des unités TEST et vérifiez le reçu.'),
+        ('install', '#native', 'Install a desktop wallet', 'Installer le portefeuille sur ordinateur',
+         'Check requirements for Linux, macOS or Windows.', 'Consultez les prérequis pour Linux, macOS ou Windows.'),
+        ('wallet', '#browser', 'Use the browser wallet', 'Utiliser le portefeuille dans le navigateur',
+         'Sign locally and use the relay for public requests.', 'Signez sur votre appareil et utilisez le relais pour les requêtes publiques.'),
+        ('verify', '#verify', 'Verify your download', 'Vérifier un téléchargement',
+         'Check the publisher, checksums and files.', 'Vérifiez l’éditeur, les empreintes et les fichiers.'),
+        ('release', '#native', 'Platform requirements', 'Configuration requise',
+         'Check dependencies and first launch on your device.', 'Vérifiez les dépendances et la première ouverture.'),
+        ('money', '#sov', 'Native SOV', 'SOV natif',
+         'Read the proposed monetary rules and check network status.', 'Consultez les règles monétaires proposées et l’état du réseau.'),
+    )
+    for topic, fragment, title, title_fr, description, description_fr in topics:
+        target = public_gateway.participation_guide(lang, fragment)
+        entry = (f'<li data-topic="{topic}"><a href="{target}"><strong>{title if en else title_fr}</strong>'
+                 f'<span>{description if en else description_fr}</span></a></li>')
+        page, count = re.subn(f'<li data-topic="{topic}">.*?</li>', entry, page)
+        check(count == 1, f'expected one documentation entry for {topic}')
+    return page
+
+
 def expected(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
@@ -299,10 +355,16 @@ def expected(root=ROOT):
                 entry = f'<a class="vision-entry-link" href="{old_release}">{previous}'
                 check(page.count(entry) == 1, 'expected one wallet installation card')
                 page = page.replace(entry, f'<a class="vision-entry-link" href="{primary_release}">{words["get_founding"]}', 1)
+                previous_scope = ('The available paths below use released, valueless software or documented local research profiles.'
+                                  if lang == 'en' else 'Les parcours disponibles ci-dessous utilisent un logiciel d’essai publié sans valeur financière ou des profils de recherche locaux documentés.')
+                example_scope = ('These examples use TEST units or local research profiles. They transfer no SOV.'
+                                 if lang == 'en' else 'Ces exemples utilisent des unités TEST ou des profils de recherche locaux. Aucun SOV n’est transféré.')
+                page = page.replace(previous_scope, example_scope, 1)
                 # Keep the original RC.13 reproduction links together, clearly identified as TEST.
                 previous_label = 'Verify and download RC.13' if lang == 'en' else 'Vérifier et télécharger la RC.13'
                 archive_label = 'Verify RC.13 · Historical TEST' if lang == 'en' else 'Vérifier la RC.13 · TEST historique'
                 page = page.replace(previous_label, archive_label, 1)
+                page = current_payment_example(page, lang, old_release, primary_release)
         elif name in ('docs.html', 'docs-fr.html'):
             label = f'{words["test"]} · {short_release}'
             archive = 'RC.13 archived installation journey' if lang == 'en' else 'Parcours d’installation historique RC.13'
@@ -321,14 +383,18 @@ def expected(root=ROOT):
                 page = re.sub(r'<a class="button secondary" href="[^"]+#quick-start"[^>]*>.*?</a>',
                               f'<a class="button secondary" href="{public_gateway.participation_guide(lang)}">{words["participation"]}</a>',
                               page, count=1)
-                page = re.sub(r'(<nav\b[^>]*>.*?)href="https://github\.com/MontrealAI/CRYPTOGENESIS/releases"',
-                              lambda match: match[1] + f'href="{primary_release}"', page, count=1, flags=re.S)
+                page = current_documentation(page, lang, links)
             status_marker = '<p class="edition" id="current-release">'
             archived_link = f'<a href="{release["previous_installation_reference"]}">{archive}</a> · '
             page = page.replace(status_marker, status_marker + archived_link, 1)
             boundary_notice = public_gateway.commissioning_notice(state, release, lang)
             start = page.index(status_marker)
             end = page.index('</p>', start) + len('</p>')
+            if stable_published:
+                # Keep older deployment and verification references with their dated evidence.
+                previous = re.match(r'\s*<p class="edition"><a href="worldwide[^"]*">.*?</p>', page[end:])
+                check(previous is not None, 'expected deployment archives')
+                end += previous.end()
             history = (f'<details class="gateway-history"><summary>{words["historical_test"]}</summary>'
                        f'<p class="edition"><a href="{current}">{label}</a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p>'
                        f'{boundary_notice}{page[start:end]}</details>')
@@ -374,6 +440,14 @@ def expected(root=ROOT):
         reader = re.sub(r'<a class="primary" href="#manifesto">(.*?)</a>',
                         lambda match: f'<a class="primary" href="../ecosystem/{routes["downloads"]}">{words["get_founding"]}</a>'
                                       f'<a class="secondary" href="#manifesto">{match[1]}</a>', reader, count=1)
+        if stable_published:
+            # Historical release notes remain accessible in their original disclosure.
+            reader = reader.replace('href="#release"', f'href="../ecosystem/{routes["status"]}#genesis"', 1)
+            reader = reader.replace('href="#release"', f'href="../ecosystem/{routes["downloads"]}#verification"', 1)
+            reader = reader.replace('Use released valueless software and documented local examples.',
+                                    'Try local examples with TEST units before building your own application.')
+            reader = reader.replace('Utiliser les logiciels sans valeur financière et les exemples locaux documentés.',
+                                    'Essayez les exemples locaux en unités TEST avant de créer votre application.')
         marker = '<section id="release">'
         check(reader.count(marker) == 1, 'expected one historical release section')
         historical_notice = public_gateway.hosted_consumer_notice(state['hosted_test_consumer'], lang)

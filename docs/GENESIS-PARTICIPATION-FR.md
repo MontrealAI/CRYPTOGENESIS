@@ -1,6 +1,6 @@
 # SOVEREIGN Ω v1.0.0 — GENESIS ∞
 
-[English](GENESIS-PARTICIPATION-EN.md) · [Version officielle](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Téléchargements, inventaire et reçus par plateforme](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release)
+[English](GENESIS-PARTICIPATION-EN.md) · [Version officielle](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Téléchargements, inventaire et reçus par plateforme](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html#stable-release)
 
 Choisissez le portefeuille pour navigateur ou une application de bureau. [Authentifiez le fichier](#verify) avant de l’ouvrir.
 
@@ -22,17 +22,30 @@ Vous pouvez dès maintenant [faire un essai local](#first-test). Les unités TES
 
 Téléchargez depuis la version officielle et authentifiez chaque fichier sélectionné avant de l’ouvrir, de l’extraire ou de l’installer. Confirmez la révision et l’empreinte du manifeste par un canal indépendant. Le [registre public des versions](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/public-state.json) consigne l’inventaire exact, les tailles en octets, les empreintes et les preuves.
 
-- Étiquette `sovereign-v1.0.0`, identifiant de version `476059085`.
-- Révision `9ace5995a423c160bb2f865d4da60416dd1628dc`.
-- Arbre Git `547200bd59a9a94bc8dc9c20e7cccfc497dce5ce`.
-- Empreinte SHA-256 du manifeste `86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51`.
+### Vérifier un fichier dans le navigateur
 
-Utilisez une version de confiance de GitHub CLI compatible avec la vérification des versions immuables. Indiquez dans `PACKAGE` le chemin local du fichier téléchargé. Répétez la seconde commande pour chaque fichier choisi, y compris le relais navigateur si vous l’utilisez.
+1. Téléchargez [`SHA256SUMS`](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html#verification) et [les fichiers du portefeuille](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html#wallets) depuis la version officielle. Pour le navigateur, prenez les deux fichiers, le portefeuille et le relais.
+2. Confirmez l’empreinte SHA-256 de `SHA256SUMS` par une voie de confiance indépendante. La valeur publiée est `a851a67ab510f706c60d6feaecedd69a5238169cebe4c0aaa1c8392a833f94ab`.
+3. Ouvrez le [vérificateur de fichiers](https://montrealai.github.io/CRYPTOGENESIS/verify-release.html#fr). Collez l’empreinte confirmée, choisissez `SHA256SUMS`, puis un fichier téléchargé sans l’ouvrir. Vérifiez chaque fichier séparément, y compris le relais. En cas d’échec, arrêtez-vous.
+
+Cette vérification compare le fichier sur votre appareil à la liste des empreintes. Elle ne suffit pas à authentifier l’éditeur. Ne saisissez jamais vos mots de récupération dans le vérificateur ni dans le relais.
+
+### Vérifier la version immuable avec GitHub CLI
+
+Dans le dossier des téléchargements, exécutez ces commandes avec une version de confiance de GitHub CLI qui prend en charge la vérification des versions. Cet exemple vérifie les deux fichiers du navigateur. Pour un paquet de bureau, utilisez son nom exact avec `gh release verify-asset`.
 
 ```sh
 gh release verify sovereign-v1.0.0 --repo MontrealAI/CRYPTOGENESIS
-gh release verify-asset sovereign-v1.0.0 "$PACKAGE" --repo MontrealAI/CRYPTOGENESIS
+gh release verify-asset sovereign-v1.0.0 ./SOVEREIGN-WALLET-9ace5995a423-browser.html --repo MontrealAI/CRYPTOGENESIS
+gh release verify-asset sovereign-v1.0.0 ./SOVEREIGN-WALLET-9ace5995a423-browser-relay.html --repo MontrealAI/CRYPTOGENESIS
 ```
+
+### Vérifier les 16 fichiers
+
+- Étiquette `sovereign-v1.0.0`, identifiant de version `476059085`.
+- Révision `9ace5995a423c160bb2f865d4da60416dd1628dc`.
+- Arbre Git `547200bd59a9a94bc8dc9c20e7cccfc497dce5ce`.
+- `repository-software-manifest.json` (`--manifest-sha256`) · `86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51`.
 
 La version fournit aussi la liste `SHA256SUMS` signée par l’éditeur, son attestation `SHA256SUMS.sigstore.json` et le manifeste `repository-software-manifest.json`. Pour vérifier les 16 fichiers, authentifiez la trousse ZIP du vérificateur avec la commande précédente, puis lisez ses instructions. Installez le paquet Python authentifié dans un environnement neuf sous Python 3.12 ou ultérieur.
 
@@ -63,11 +76,11 @@ Suivez le [guide du portefeuille navigateur](WALLET-BROWSER.md#français) pour l
 | Portefeuille Linux x86-64, `.tar.gz` | Prévoyez Python 3.12 ou ultérieur avec pip, OpenSSL 3.5 ou ultérieur avec les fournisseurs cryptographiques requis, et libsodium. Extrayez l’archive, exécutez `./install-wallet` dans `SOVEREIGN-WALLET` et ouvrez le portefeuille depuis le menu des applications. Le script utilise son paquet Python intégré et installe le portefeuille pour l’utilisateur courant. |
 | Portefeuille macOS, `-macos.zip` | Le même ZIP contient le lanceur pour Apple Silicon et Intel et déclare macOS 14 comme version minimale. Prévoyez OpenSSL 3 et libsodium de Homebrew, ainsi que la version de Python prise en charge. `brew install python@3.13 openssl@3 libsodium` prépare un poste Homebrew courant. Ouvrez l’application extraite depuis Applications si la politique de l’appareil le permet. Cette archive ne porte ni signature Apple Developer ID ni notarisation. |
 | Portefeuille Windows x64, `-windows-x64.zip` | Extrayez l’archive, exécutez `Install-Wallet.cmd` dans le dossier extrait et ouvrez **SOVEREIGN Wallet** depuis le menu Démarrer. L’installation se fait par utilisateur et inclut Python, OpenSSL et libsodium. |
-| Paquet Python, `.whl` | Installez le paquet authentifié dans un environnement virtuel neuf avec `python -m pip install --no-index --no-deps <paquet-vérifié.whl>`. Il se nomme `cryptogenesis_omega-0.1.0-py3-none-any.whl` dans cette version. Exécutez `python -m cryptogenesis doctor` avant un essai natif. |
+| Paquet Python, `.whl` | Installez le paquet authentifié dans un environnement virtuel neuf avec `python -m pip install --no-index --no-deps ./cryptogenesis_omega-0.1.0-py3-none-any.whl`. Il se nomme `cryptogenesis_omega-0.1.0-py3-none-any.whl` dans cette version. Exécutez `python -m cryptogenesis doctor` avant un essai natif. |
 | Validateur Linux x86-64 | Le binaire ELF requiert la bibliothèque partagée et la bibliothèque standard correspondant à CPython 3.14, des bibliothèques système compatibles, OpenSSL 3.5 ou ultérieur et libsodium. Utilisez le registre des dépendances de cette version. Exécutez `./sovereign-validator-linux-amd64 doctor` après avoir authentifié le fichier et fourni l’environnement requis. L’exploitation persistante exige une inscription autorisée. |
 | Archive source et fichiers de référence | L’archive source `.tar.gz` authentifiée, le registre des dépendances et la nomenclature logicielle permettent d’examiner et de développer la révision exacte. Le [guide des applications et des agents](BUILD-AND-AGENTS-FR.md#developers) précise les prérequis des interfaces et des exemples. |
 
-Conservez les réglages de sécurité du système. Si Gatekeeper, SmartScreen ou une politique administrative bloque la première ouverture, suivez les règles de votre environnement ou utilisez le portefeuille navigateur portable vérifié. Le lancement en environnement hébergé n’établit pas l’acceptation de la première ouverture interactive sur un appareil particulier. Les [reçus d’installation et d’opération TEST sans valeur financière](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release) couvrent Linux x86-64, macOS Apple Silicon, macOS Intel et Windows x64. La tâche Linux a aussi exercé le validateur et les deux fichiers navigateur publiés.
+Conservez les réglages de sécurité du système. Si Gatekeeper, SmartScreen ou une politique administrative bloque la première ouverture, suivez les règles de votre environnement ou utilisez le portefeuille navigateur portable vérifié. Le lancement en environnement hébergé n’établit pas l’acceptation de la première ouverture interactive sur un appareil particulier. Les [reçus d’installation et d’opération TEST sans valeur financière](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html#platform-results) couvrent Linux x86-64, macOS Apple Silicon, macOS Intel et Windows x64. La tâche Linux a aussi exercé le validateur et les deux fichiers navigateur publiés.
 
 <a id="first-test"></a>
 

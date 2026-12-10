@@ -221,31 +221,31 @@
       "links": [
         {
           "label": {
-            "en": "Current release and hosted consumer qualification",
-            "fr": "Version actuelle et qualification sur plateformes hébergées"
+            "en": "Wallet test results",
+            "fr": "Résultats des essais du portefeuille (EN)"
           },
-          "href": "ecosystem/status.html"
+          "href": "ecosystem/downloads.html#platform-results"
         },
         {
           "label": {
-            "en": "État de la version et qualification (FR)",
-            "fr": "État de la version et qualification"
+            "en": "Wallet test results (FR)",
+            "fr": "Résultats des essais du portefeuille"
           },
-          "href": "ecosystem/etat.html"
+          "href": "ecosystem/telechargements.html#platform-results"
         },
         {
           "label": {
-            "en": "Desktop download instructions",
-            "fr": "Instructions de téléchargement (EN)"
+            "en": "Browser and desktop wallets",
+            "fr": "Portefeuilles pour navigateur et ordinateur (EN)"
           },
-          "href": "ecosystem/downloads.html#stable-release"
+          "href": "ecosystem/downloads.html#wallets"
         },
         {
           "label": {
-            "en": "Instructions de téléchargement (FR)",
-            "fr": "Instructions de téléchargement"
+            "en": "Browser and desktop wallets (FR)",
+            "fr": "Portefeuilles pour navigateur et ordinateur"
           },
-          "href": "ecosystem/telechargements.html#stable-release"
+          "href": "ecosystem/telechargements.html#wallets"
         },
         {
           "label": {

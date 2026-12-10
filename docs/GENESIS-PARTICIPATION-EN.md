@@ -1,6 +1,6 @@
 # SOVEREIGN Ω v1.0.0 — GENESIS ∞
 
-[Français](GENESIS-PARTICIPATION-FR.md) · [Official release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Downloads, inventory and platform receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release)
+[Français](GENESIS-PARTICIPATION-FR.md) · [Official release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Downloads, inventory and platform receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html#stable-release)
 
 Start with the portable browser wallet or choose a desktop app. [Verify your download](#verify) before opening it.
 
@@ -22,17 +22,30 @@ You can [practice locally](#first-test) now. TEST units have no financial value.
 
 Download from the official release and authenticate each selected file before opening, extracting or installing it. Independently confirm the source and manifest digest. The public [release registry](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/public-state.json) records the exact inventory, byte sizes, digests and evidence.
 
-- Tag `sovereign-v1.0.0`, release ID `476059085`.
-- Source `9ace5995a423c160bb2f865d4da60416dd1628dc`.
-- Git tree `547200bd59a9a94bc8dc9c20e7cccfc497dce5ce`.
-- Manifest SHA-256 `86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51`.
+### Check a file in your browser
 
-With a trusted GitHub CLI that supports immutable-release verification, run these commands. Supply the local path to the selected download as `PACKAGE`. Repeat the second command for each selected file, including the browser relay if you use it.
+1. Download [`SHA256SUMS`](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html#verification) and [your wallet files](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html#wallets) from the official release. For the browser wallet, get both the wallet and the relay.
+2. Independently confirm the SHA-256 fingerprint of `SHA256SUMS` through a trusted channel. The published value is `a851a67ab510f706c60d6feaecedd69a5238169cebe4c0aaa1c8392a833f94ab`.
+3. Open the [file verifier](https://montrealai.github.io/CRYPTOGENESIS/verify-release.html). Paste the confirmed fingerprint, select `SHA256SUMS`, then select one unopened download. Check each file separately, including the relay. Stop if any check fails.
+
+This compares the file on your device with the checksum list. It cannot authenticate the publisher by itself. Never enter recovery words in the verifier or relay.
+
+### Verify the immutable release with GitHub CLI
+
+In the download folder, run the following with a trusted GitHub CLI that supports release verification. The example checks both browser files. For a desktop package, use its exact filename with `gh release verify-asset`.
 
 ```sh
 gh release verify sovereign-v1.0.0 --repo MontrealAI/CRYPTOGENESIS
-gh release verify-asset sovereign-v1.0.0 "$PACKAGE" --repo MontrealAI/CRYPTOGENESIS
+gh release verify-asset sovereign-v1.0.0 ./SOVEREIGN-WALLET-9ace5995a423-browser.html --repo MontrealAI/CRYPTOGENESIS
+gh release verify-asset sovereign-v1.0.0 ./SOVEREIGN-WALLET-9ace5995a423-browser-relay.html --repo MontrealAI/CRYPTOGENESIS
 ```
+
+### Verify all 16 assets
+
+- Tag `sovereign-v1.0.0`, release ID `476059085`.
+- Source `9ace5995a423c160bb2f865d4da60416dd1628dc`.
+- Git tree `547200bd59a9a94bc8dc9c20e7cccfc497dce5ce`.
+- `repository-software-manifest.json` (`--manifest-sha256`) · `86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51`.
 
 The release also supplies the publisher-signed `SHA256SUMS` with `SHA256SUMS.sigstore.json` and the `repository-software-manifest.json`. For exact full-inventory readback, authenticate the verifier ZIP with the command above. Read its bundled instructions, install the authenticated wheel into a fresh Python 3.12+ environment, and run this command. The destination must be new.
 
@@ -63,11 +76,11 @@ Use the [browser wallet guide](WALLET-BROWSER.md#english) for enrollment, signin
 | Linux x86-64 wallet, `.tar.gz` | Provide Python 3.12+ with pip, OpenSSL 3.5+ with the required providers, and libsodium. Extract the archive, run `./install-wallet` from its `SOVEREIGN-WALLET` directory, and open the wallet from your Applications menu. The installer uses its bundled wheel and installs for the current user. |
 | macOS wallet, `-macos.zip` | The same ZIP includes the launcher for Apple Silicon and Intel and declares macOS 14 as its minimum. Provide Homebrew OpenSSL 3 and libsodium and the supported Python runtime. `brew install python@3.13 openssl@3 libsodium` prepares a typical Homebrew host. Open the extracted app from Applications if permitted by your device policy. This archive does not carry an Apple Developer ID signature or notarization. |
 | Windows x64 wallet, `-windows-x64.zip` | Extract the ZIP, then run `Install-Wallet.cmd` from the extracted folder and open **SOVEREIGN Wallet** from Start. The installer is per-user and includes its Python, OpenSSL and libsodium runtime. |
-| Python wheel, `.whl` | Install the authenticated wheel in a fresh virtual environment using `python -m pip install --no-index --no-deps <verified-wheel.whl>`. The wheel is named `cryptogenesis_omega-0.1.0-py3-none-any.whl` in this release. Run `python -m cryptogenesis doctor` before starting a native exercise. |
+| Python wheel, `.whl` | Install the authenticated wheel in a fresh virtual environment using `python -m pip install --no-index --no-deps ./cryptogenesis_omega-0.1.0-py3-none-any.whl`. The wheel is named `cryptogenesis_omega-0.1.0-py3-none-any.whl` in this release. Run `python -m cryptogenesis doctor` before starting a native exercise. |
 | Linux x86-64 validator | The ELF binary needs the matching CPython 3.14 shared library and standard library, compatible host libraries, OpenSSL 3.5+ and libsodium. Use the release runtime lock; run `./sovereign-validator-linux-amd64 doctor` after authenticating the executable and providing the runtime. Persistent network operation requires authorized enrollment. |
 | Source archive and supporting files | The authenticated source `.tar.gz`, runtime lock and software bill of materials support exact-source review and development. Use the [developer and agent guide](BUILD-AND-AGENTS-EN.md#developers) for interface and example prerequisites. |
 
-Keep platform security settings in place. If Gatekeeper, SmartScreen or an administrator policy blocks a first launch, follow the device operator’s policy or choose the verified portable browser wallet. A hosted runner’s launch does not establish interactive first-open approval for a particular machine. The published [installation and valueless TEST receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release) cover Linux x86-64, macOS Apple Silicon, macOS Intel and Windows x64. The hosted Linux job also exercised the published validator and portable browser pair.
+Keep platform security settings in place. If Gatekeeper, SmartScreen or an administrator policy blocks a first launch, follow the device operator’s policy or choose the verified portable browser wallet. A hosted runner’s launch does not establish interactive first-open approval for a particular machine. The published [installation and valueless TEST receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html#platform-results) cover Linux x86-64, macOS Apple Silicon, macOS Intel and Windows x64. The hosted Linux job also exercised the published validator and portable browser pair.
 
 <a id="first-test"></a>
 

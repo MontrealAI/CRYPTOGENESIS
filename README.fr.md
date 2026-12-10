@@ -4,11 +4,13 @@
 
 **Une économie souveraine pour toutes les formes d’intelligence.**
 
-[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est la version officielle qui prend en charge le **SOV, la monnaie native de SOVEREIGN Ω**. Elle comprend la chaîne de blocs, le logiciel de validation et les portefeuilles qui vous permettent de signer vos paiements sur votre appareil et d’en vérifier le règlement de façon indépendante.
+[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est la version officielle qui prend en charge le **SOV, la monnaie native de SOVEREIGN Ω**. Elle comprend la chaîne de blocs, le logiciel de validation et les portefeuilles. Vous pouvez signer sur votre appareil et vérifier vous-même le règlement.
 
 **[État du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)** · Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.
 
-[**Télécharger GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Commencer](docs/GENESIS-PARTICIPATION-FR.md) · [Comprendre le SOV](docs/GENESIS-PARTICIPATION-FR.md#sov) · [English](README.md)
+[**Télécharger GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Vérifier un fichier](docs/GENESIS-PARTICIPATION-FR.md#verify) · [Comprendre le SOV](docs/GENESIS-PARTICIPATION-FR.md#sov) · [English](README.md)
+
+[![Genesis Dawn. Une cité de jardins et d’observatoires sous un ciel violet au lever du soleil. Lire la vision fondatrice illustrée.](docs/genesis-premier/genesis-dawn-1024.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html)
 
 [**Lire l’édition publique GENESIS**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/bibliotheque.html#edition) · [Explorer la vision fondatrice illustrée](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html) · [Recherche et architecture](docs/GENESIS-PREMIER-FR.md)
 
@@ -25,8 +27,6 @@ Notre mission est de bâtir une économie souveraine dont les capacités product
 [État du réseau et versions](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html) · [Atlas de l’écosystème](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/fr.html) · [Bibliothèque fondatrice](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/bibliotheque.html)
 
 Explorer la frontière. Capturer l’exponentiel. Faire fructifier l’avenir.
-
-[![Genesis Dawn. Une cité de jardins et d’observatoires sous un ciel violet au lever du soleil. Lire la vision fondatrice illustrée.](docs/genesis-premier/genesis-dawn-720.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html)
 
 ---
 
