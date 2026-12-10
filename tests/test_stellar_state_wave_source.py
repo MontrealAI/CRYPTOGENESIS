@@ -56,6 +56,12 @@ class StateWaveSource(TestCase):
                 path.parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, path)
             verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            journey = root / "qualification/wallet_journey.py"
+            original_journey = journey.read_bytes()
+            journey.write_bytes(original_journey + b"\n")
+            with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
+                verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            journey.write_bytes(original_journey)
             detached = root / "qualification/repository_financial_admission.py"
             detached_bytes = detached.read_bytes()
             detached.unlink()

@@ -52,6 +52,8 @@ REPOSITORY_ADMISSION_READER_FILES = (
     "qualification/repository_financial_admission.py",
     "qualification/testnet_prerelease.py",
 )
+RECEIPT_READER_CLOSURE = "97b9b2ed6da8afcab0a36aa4f942cac8d4e0257622a5c7460563e5648baa8b9e"
+OBSERVED_RECEIPT_READER_CLOSURE = "5184b1404e5c50f54889ad44afe0db2b37105cc113abab5f5f960f5f8f63c561"
 REPOSITORY_ADMISSION_READER_CLOSURE = "1ca68bec657ddddc350818110f50b817df98997d2a4c53b6addb4484ce68fdf1"
 WIDE_READER_FILES = (
     RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES + AUTHENTICATED_STORAGE_READER_FILES
@@ -214,7 +216,9 @@ def verify_source(source, recorded, names, installed_root):
             if all((installed_root / name).is_file() for name in REPOSITORY_ADMISSION_READER_FILES):
                 installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
                                   for name in REPOSITORY_ADMISSION_READER_FILES})
-                if sha256(canonical(installed)).hexdigest() == REPOSITORY_ADMISSION_READER_CLOSURE:
+                # All these readers require all five admission modules in the full 60-file inventory.
+                if sha256(canonical(installed)).hexdigest() in (
+                        REPOSITORY_ADMISSION_READER_CLOSURE, RECEIPT_READER_CLOSURE, OBSERVED_RECEIPT_READER_CLOSURE):
                     return
         if closure not in expected:
             raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")

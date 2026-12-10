@@ -97,6 +97,26 @@ class FinalWalletControls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     Gateway(source)
 
+    def test_receipt_lookup_does_not_follow_a_network_switch_in_another_window(self):
+        chain = self.fixture.chain()
+        identity = transaction_id(self.fixture.transfer(chain))
+        lookup = {"id": identity, "chain_id": chain.chain_id}
+        view = SimpleNamespace(chain_id=chain.chain_id, receipt=Mock(return_value=None))
+        network = SimpleNamespace(describe=Mock(return_value={"chain_id": chain.chain_id}), gateway=None)
+        with TemporaryDirectory() as root:
+            app = WalletApplication(view, Vault(root, self.backend), network=network)
+            self.assertIsNone(app.verify(lookup)["certificate"])
+            network.describe.return_value = {"chain_id": chain.chain_id[::-1]}
+            with self.assertRaisesRegex(ValueError, "selected network changed"):
+                app.verify(lookup)
+            with self.assertRaisesRegex(ValueError, "unexpected fields"):
+                app.verify({**lookup, "extra": True})
+            view.receipt.assert_called_once_with(identity)
+            app.network = None
+            self.assertIsNone(app.verify(lookup)["certificate"])
+            with self.assertRaisesRegex(ValueError, "selected network changed"):
+                app.verify({**lookup, "chain_id": None})
+
     def test_transfer_handoff_rebuilds_a_bounded_unsigned_request(self):
         chain = self.fixture.chain()
         fee = chain.genesis["native_fees"]["transfer"]

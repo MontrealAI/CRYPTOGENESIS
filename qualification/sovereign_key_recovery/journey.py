@@ -229,7 +229,7 @@ def _balance(ledger, account):
 
 def _browser_spend(chromium, local, fixture, actor, password):
     from playwright.sync_api import expect, sync_playwright
-    from qualification.wallet_journey import click_request, commit, go, select_account
+    from qualification.wallet_journey import click_request, commit, go, select_account, verify_receipt
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=chromium)
@@ -250,8 +250,8 @@ def _browser_spend(chromium, local, fixture, actor, password):
             click_request(page, "sign", '#sign-form button[type="submit"]')
             expect(page.locator("#sign-password")).to_have_value("")
             signed = click_request(page, "assemble", "#assemble")
-            commit(page, fixture, signed["id"])
-            return click_request(page, "verify", '#verify-form button[type="submit"]')["certificate"]
+            receipt = commit(page, fixture, signed["id"])
+            return verify_receipt(page, signed["id"], receipt, fixture.initial.chain_id)
         finally:
             browser.close()
 

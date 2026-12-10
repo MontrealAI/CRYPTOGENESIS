@@ -70,6 +70,7 @@ const fr = {
   active:"Actif",pending:"Parrainage requis",configured:"Préparée",unset:"À préparer",chooseVault:"Choisir un coffre",
   sessionRequired:"Ouvrez le lien de session affiché par l’application locale.",
   historyFailed:"L’historique attesté est indisponible.",failure:"Opération refusée. Vérifiez les données et l’état du réseau.",
+  verifyBusy:"Le portefeuille est occupé. Réessayez de vérifier la transaction dans un instant.",
   accountRequired:"Sélectionnez un compte dans la vue d’ensemble.",copied:"Identifiant copié.",
   equalPass:"Les phrases secrètes doivent correspondre.",vaultCreated:"Coffre créé sur cet appareil.",
   vaultRestored:"Sauvegarde vérifiée et coffre restauré.",cardActive:"Fiche reliée au compte vérifié.",
@@ -202,6 +203,7 @@ Object.assign(en, {
   active:"Active",pending:"Sponsorship required",configured:"Prepared",unset:"Prepare a policy",chooseVault:"Choose a vault",
   sessionRequired:"Open the session link printed by the local wallet application.",
   historyFailed:"Witnessed history is unavailable.",failure:"The wallet refused this operation. Check the inputs and network state.",
+  verifyBusy:"The wallet is busy. Try verifying the transaction again in a moment.",
   accountRequired:"Choose an account in Overview first.",copied:"Account ID copied.",equalPass:"Passphrases must match.",
   vaultCreated:"Vault created on this device.",vaultRestored:"Backup verified and vault restored.",cardActive:"Card bound to the verified account.",
   cardPending:"Share this card with an existing account to request sponsorship.",verified:"Certified inclusion verified",
@@ -276,6 +278,7 @@ let displayedAddressChain = null, displayedAddressAccount = null, legacyReceiveA
 let receiveGeneration = 0;
 let activityCursor = null;
 let activityRequest = 0;
+let verificationRequest = 0;
 let renderedActivity = null;
 let syncing = false;
 let requestQueue = Promise.resolve();
@@ -373,17 +376,23 @@ function route() {
   notice("");
   if (section === "activity") loadActivity().catch(error => notice(error.message || translate("failure"), true));
 }
-function rpc(action, fields) {
-  const operation = requestQueue.then(() => request(action, fields));
+function rpc(action, fields, current) {
+  const operation = requestQueue.then(() => current && !current() ? undefined : request(action, fields, current));
   requestQueue = operation.catch(() => undefined);
   return operation;
 }
-async function request(action, fields) {
+async function request(action, fields, retryIfCurrent) {
   if (!token) throw new Error(translate("sessionRequired"));
   const response = await fetch("/api/" + action, {method:"POST", cache:"no-store", headers:{
     "Content-Type":"application/json","Authorization":"Bearer " + token
   }, body:typeof fields === "string" ? fields : JSON.stringify(fields)});
   const data = await response.json();
+  // Only this read-only operation may retry, once, inside the same queue slot.
+  // A busy response means the local server never admitted the lookup.
+  if (action === "verify" && response.status === 503 && data.error === "wallet is processing another operation") {
+    if (retryIfCurrent?.()) return request(action, fields);
+    throw new Error(translate("verifyBusy"));
+  }
   if (!response.ok) throw new Error(language === "fr" ? translate("failure") : data.error);
   return data;
 }
@@ -478,6 +487,7 @@ async function refresh() {
   const account = selected;
   const overview = await rpc("overview", {account});
   if (account !== selected) return;
+  if (latest?.chain_id !== overview.chain_id) clearVerification();
   latest = overview;
   if (!overview.verified || (displayedAddressChain && displayedAddressChain !== overview.chain_id)) clearReceiveAddress();
   get("agent-draft-panel").hidden = !overview.agent_drafts;
@@ -609,6 +619,7 @@ async function prepare(operation, input) {
 }
 async function switchAccount(name) {
   clearReceiveAddress();
+  if (selected !== name) clearVerification();
   selected = name;
   workPage = null;
   renderWorkJobs();
@@ -677,8 +688,9 @@ async function loadActivity(older = false) {
     }
     text.append(title, detail);
     row.append(text, smallButton("verifyId", () => {
+      if (account !== selected || chain !== latest?.chain_id) return;
       get("transaction-id").value = item.id;
-      get("verify-form").requestSubmit();
+      return verifyTransaction(item.id, item.block_id);
     }));
     list.append(row);
   }
@@ -1322,15 +1334,40 @@ action("sync-archive", async () => {
   await loadActivity();
   notice(translate("archiveChecked"));
 });
-register("verify-form", async input => {
-  const result = await rpc("verify", {id:input.get("id")});
+function clearVerification() {
+  ++verificationRequest;
+  get("verify-result").hidden = true;
+  set("verify-result", "");
+}
+get("transaction-id").addEventListener("input", clearVerification);
+register("verify-form", input => verifyTransaction(input.get("id")));
+async function verifyTransaction(id, expectedBlock) {
+  clearVerification();
+  notice("");
+  const generation = verificationRequest, account = selected, chain = latest?.chain_id;
+  if (!chain) throw new Error(translate("historyFailed"));
+  const current = () => generation === verificationRequest && selected === account &&
+    latest?.chain_id === chain && get("transaction-id").value === id;
+  let result;
+  try {
+    result = await rpc("verify", {id, chain_id:chain}, current);
+  } catch (error) {
+    if (current()) throw error;
+    return;
+  }
+  if (!current()) return;
+  const certificate = result.certificate;
+  if ((expectedBlock && certificate?.block_id !== expectedBlock) ||
+      (certificate && (certificate.id !== id || certificate.chain_id !== chain || certificate.state !== "verified"))) {
+    throw new Error(translate("historyFailed"));
+  }
   const output = [result.certificate
     ? translate("verified") + " · " + translate("height") + " " + number(result.certificate.height) + " · " + result.certificate.block_id
     : translate("receiptPending")];
   if (result.gateway_report) output.push(translate("gatewayStatus") + " · " + result.gateway_report);
   set("verify-result", output.join("  "));
   get("verify-result").hidden = false;
-});
+}
 register("create-form", async input => {
   if (input.get("password") !== input.get("repeat")) throw new Error(translate("equalPass"));
   await rpc("create", {name:input.get("name"),password:encoded(input.get("password"))});
@@ -1446,6 +1483,7 @@ action("assemble", async () => {
 action("export-envelope", () => download("sovereign-signed-transaction.json", signed.envelope));
 action("submit-envelope", async () => {
   const result = await rpc("submit", {envelope:signed.envelope});
+  clearVerification();
   get("transaction-id").value = signed.id;
   dialog.close();
   location.hash = "activity";
