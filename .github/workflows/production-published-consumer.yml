@@ -24,6 +24,15 @@ on:
         description: Independently retained immutable GitHub release ID
         type: string
         required: true
+      verifier_commit:
+        description: Exact commit of a follow-up workflow on the verification branch
+        type: string
+        required: false
+      intel_only:
+        description: Verify only the Intel macOS package
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
   attestations: read
@@ -33,21 +42,19 @@ jobs:
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
       (github.ref == 'refs/heads/release/sovereign-v1.0.0' ||
        github.ref == 'refs/heads/verification/sovereign-v1.0.0') &&
-      github.sha == inputs.source_commit
+      (github.sha == inputs.source_commit ||
+       (github.ref == 'refs/heads/verification/sovereign-v1.0.0' &&
+        github.event_name == 'workflow_dispatch' && github.sha == inputs.verifier_commit))
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {runner: ubuntu-24.04, target: linux-amd64}
-          - {runner: macos-15, target: macos-arm64}
-          - {runner: macos-15-intel, target: macos-x64}
-          - {runner: windows-2025, target: windows-x64}
+        include: ${{ fromJSON(inputs.intel_only && '[{"runner":"macos-15-intel","target":"macos-x64"}]' || '[{"runner":"ubuntu-24.04","target":"linux-amd64"},{"runner":"macos-15","target":"macos-arm64"},{"runner":"macos-15-intel","target":"macos-x64"},{"runner":"windows-2025","target":"windows-x64"}]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.source_commit }}
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
@@ -89,7 +96,14 @@ jobs:
                 --readback-sha256 "$READBACK_SHA256" --browser-libcrypto "$wallet_crypto"'
       - name: Install the documented macOS runtime prerequisites
         if: runner.os == 'macOS'
-        run: brew install openssl@3 libsodium python@3.13
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew install openssl@3 libsodium
+          framework_python=/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13
+          if ! "$framework_python" -I -c 'import sys; assert sys.version_info[:2] == (3, 13)' 2>/dev/null; then
+            brew install python@3.13
+          fi
       - name: Install and exercise the downloaded macOS or Windows packages
         if: runner.os != 'Linux'
         env:

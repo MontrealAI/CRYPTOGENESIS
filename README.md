@@ -10,6 +10,8 @@ The kit includes the two-page English and French manifesto, an editable Word edi
 
 Our mission: build a sovereign economy whose productive capabilities continuously expand with its intelligence.
 
+**Founding software:** [SOVEREIGN Ω v1.0.0 — GENESIS ∞](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is public and immutable with 16 release assets. Production commissioning, constitutional adoption and financial Genesis await their separate decisions and evidence. [Build provenance](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771)
+
 **Latest published TEST release: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — immutable valueless testnet prerelease published 8 December 2026, 38 listed assets. Constitutional adoption and financial activation remain separate decisions.
 
 **GENESIS BOOTSTRAP ∞** releases the independently accepted software through protected immutable publication. GENESIS CONTROL Ω can then start the ceremony from an empty workspace. Participants enroll as the ceremony proceeds, and native SOV starts after the distinct founding decisions and production readiness records verify. [Software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Protected Genesis session](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
