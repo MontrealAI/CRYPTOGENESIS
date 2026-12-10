@@ -142,6 +142,8 @@ def validate(state, release, atlas):
                 and all(re.fullmatch(r'[0-9a-f]{40}', software[key]) for key in ('source', 'tree'))
                 and datetime.fromisoformat(software['published_at'].replace('Z', '+00:00')).tzinfo is not None),
             'missing publication evidence')
+    if software['status'] == 'published':
+        validate_stable_inventory(software)
     for name in ('constitutional_adoption', 'production_commissioning', 'financial_genesis'):
         entry = state[name]
         # A final state requires a separate, attributable public receipt and reviewed rendering support.
@@ -250,6 +252,81 @@ def card_links(items, lang):
                    for item in items)
 
 
+def stable_downloads(software):
+    prefix = f'SOVEREIGN-WALLET-{software["source"][:12]}'
+    return [prefix + suffix for suffix in ('.tar.gz', '-macos.zip', '-windows-x64.zip',
+                                           '-browser.html', '-browser-relay.html')]
+
+
+def validate_stable_inventory(software):
+    assets = software['assets']
+    names = {row['name'] for row in assets}
+    require(software['financial_activation'] is False
+            and len(names) == len(assets) == software['asset_count']
+            and set(stable_downloads(software)) | {'repository-software-manifest.json', 'SHA256SUMS',
+                                                  'SHA256SUMS.sigstore.json'} <= names
+            and all(type(row['bytes']) is int and row['bytes'] > 0
+                    and re.fullmatch(r'[A-Za-z0-9._-]+', row['name'])
+                    and re.fullmatch(r'[0-9a-f]{64}', row['sha256']) for row in assets),
+            'invalid founding software inventory')
+    require(next(row['sha256'] for row in assets if row['name'] == 'repository-software-manifest.json')
+            == software['manifest_sha256'], 'founding manifest digest differs')
+    receipt = software['consumer_verification']
+    require(receipt['scope'] == 'hosted-public-installation-and-valueless-test'
+            and datetime.fromisoformat(receipt['observed_at'].replace('Z', '+00:00')).tzinfo is not None,
+            'invalid stable consumer scope')
+    rows = receipt['platforms']
+    require(len(rows) == 4 and {row['platform'] for row in rows}
+            == {'Linux x86-64', 'macOS Apple Silicon', 'Windows x64', 'macOS Intel'}
+            and all(type(row['run_id']) is int and row['run_id'] > 0
+                    and ((row['status'] == 'success' and type(row['job_id']) is int and row['job_id'] > 0)
+                         or (row['status'] == 'not-established' and row['job_id'] is None)) for row in rows),
+            'invalid stable consumer evidence')
+
+
+def founding_download_section(state, lang):
+    software = state['founding_software']
+    if software['status'] != 'published':
+        return ''
+    words = COPY[lang]
+    validate_stable_inventory(software)
+    url = f'{REPO}/releases/tag/{software["tag"]}'
+    base = f'{REPO}/releases/download/{software["tag"]}/'
+    labels = ['Linux x86-64', 'macOS (Arm64 / Intel)', 'Windows x64',
+              'Portable browser wallet' if lang == 'en' else 'Portefeuille portatif pour navigateur',
+              'Browser relay' if lang == 'en' else 'Relais pour navigateur']
+    packages = ''.join(f'<li>{link(base + name, label)}</li>'
+                       for name, label in zip(stable_downloads(software), labels))
+    boundary = ('Published software only. Constitutional adoption, production commissioning and financial Genesis remain pending.'
+                if lang == 'en' else
+                'Distribution logicielle seulement. L’adoption constitutionnelle, la mise en service de production et la Genèse financière demeurent en attente.')
+    receipt = software['consumer_verification']
+    rows = []
+    for row in receipt['platforms']:
+        run = f'{REPO}/actions/runs/{row["run_id"]}'
+        if row['status'] == 'success':
+            result = 'Passed' if lang == 'en' else 'Réussi'
+            run += f'/job/{row["job_id"]}'
+        else:
+            result = 'Not established in this record; see follow-up' if lang == 'en' else 'Non établi dans ce relevé; voir le suivi'
+        rows.append(f'<li>{link(run, row["platform"])} — {result}</li>')
+    heading = 'Hosted public installation evidence (valueless TEST)' if lang == 'en' else 'Preuves d’installation hébergée (TEST sans valeur financière)'
+    guide = f'{REPO}/blob/{software["source"]}/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md'
+    verification = ' · '.join(link(base + name, label) for name, label in (
+        ('repository-software-manifest.json', words['inventory']), ('SHA256SUMS', words['manifest']),
+        ('SHA256SUMS.sigstore.json', words['signature'])))
+    return (f'<section class="vision-section home-release" aria-labelledby="stable-release">'
+            f'<h2 id="stable-release">SOVEREIGN Ω v1.0.0 — GENESIS ∞</h2>'
+            f'<p>{words["published"]} {software["asset_count"]} {words["assets"]}. {boundary}</p>'
+            f'<p><time datetime="{software["published_at"]}">{software["published_at"]}</time> · '
+            f'{words["source"]} <code>{software["source"]}</code></p>'
+            f'<p>{link(url, words["get_founding"], "button primary")}</p>'
+            f'<h3>{words["platforms"]}</h3><ul class="gateway-pills">{packages}</ul>'
+            f'<p>{words["authenticate"]} {link(guide, words["verify"])}.</p><p>{verification}</p>'
+            f'<h3>{heading}</h3><p><time datetime="{receipt["observed_at"]}">{receipt["observed_at"]}</time></p>'
+            f'<ul>{"".join(rows)}</ul></section>')
+
+
 def render_status(state, release, lang):
     words = COPY[lang]
     path = f'{REPO}/releases/download/{release["release"]}/'
@@ -276,7 +353,7 @@ def render_status(state, release, lang):
     consumer_scope = current_consumer_notice(state, release, lang)
     verifier = '../verify-release.html' + ('#fr' if lang == 'fr' else '')
     home = words['home']
-    return f'''<section aria-labelledby="test"><h2 id="test">{words['test']} · {name}</h2>
+    return founding_download_section(state, lang) + f'''<section aria-labelledby="test"><h2 id="test">{words['test']} · {name}</h2>
 <p>{words['test_scope']}</p><p><time datetime="{release['published_at']}">{release['published_at'][:10]}</time> · {release['asset_count']} {words['assets']}</p>
 <p>{words['source']} <code>{release['source']}</code></p><h3>{words['platforms']}</h3>
 <ul class="gateway-pills">{platforms}</ul><p>{words['authenticate']}</p>
@@ -393,7 +470,8 @@ def check_live(state, release):
         require(published and published['id'] == software['release_id'] and published['immutable']
                 and not published['draft'] and not published['prerelease']
                 and published['published_at'] == software['published_at']
-                and len(published['assets']) == software['asset_count']
+                and {item['name']: (item['size'], item['digest']) for item in published['assets']}
+                == {item['name']: (item['bytes'], 'sha256:' + item['sha256']) for item in software['assets']}
                 and stable_target['type'] == 'commit' and stable_target['sha'] == software['source']
                 and api_json('/git/commits/' + software['source'])['tree']['sha'] == software['tree']
                 and manifest and manifest['digest'] == 'sha256:' + software['manifest_sha256'],

@@ -1,5 +1,23 @@
 # Release notes · Notes de version
 
+## sovereign-v1.0.0 · GENESIS ∞
+
+[Official immutable release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Exact source](https://github.com/MontrealAI/CRYPTOGENESIS/commit/9ace5995a423c160bb2f865d4da60416dd1628dc) · [Publication and consumer evidence](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498)
+
+<a id="genesis-english"></a>
+
+**English.** Published 9 December 2026 at 20:46:37 Montréal (10 December 01:46:37 UTC). Release 476059085 distributes 16 authenticated assets: source, validator, Python wheel, verification bundle, desktop wallets and portable browser wallet and relay. The canonical source passed 25 hosted workflows, including the 18-job cross-host TEST ceremony. Constitutional adoption, production commissioning and financial Genesis remain separately protected and pending. [Verify the exact distribution](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Current installation status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release).
+
+<a id="genesis-francais"></a>
+
+**Français.** Publiée le 9 décembre 2026 à 20 h 46 min 37 s à Montréal (10 décembre à 01 h 46 min 37 s UTC). La version 476059085 distribue 16 fichiers authentifiés : code source, validateur, paquet Python, trousse de vérification, portefeuilles de bureau et portefeuille portatif pour navigateur avec relais. La révision canonique a réussi 25 flux de qualification hébergés, dont la cérémonie TEST interhôtes de 18 tâches. L’adoption constitutionnelle, la mise en service de production et la Genèse financière demeurent distinctes, protégées et en attente. [Vérifier la distribution exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [État des installations](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release).
+
+## sovereign-testnet-v0.1.0-rc.14 · TEST
+
+**English.** The immutable valueless prerelease was published 8 December 2026 with 38 assets. Subsequent [hosted installation verification](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48375476503) passed on Linux, macOS and Windows. RC.13 remains the separately authorized controlled TEST commissioning baseline. [RC.14 archive](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14).
+
+**Français.** La préversion immuable sans valeur financière a été publiée le 8 décembre 2026 avec 38 fichiers. La [qualification des installations hébergées](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48375476503) a réussi sous Linux, macOS et Windows. La RC.13 demeure la référence autorisée distinctement pour la mise en service TEST contrôlée. [Archive RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14).
+
 ## sovereign-testnet-v0.1.0-rc.13 · GENESIS OMEGA ∞
 
 **English.** The controlled valueless release brings together wallet backup checks, unsigned QR proposals, network-bound payments and isolated native TEST recovery. Operators can authenticate all installation files against one publisher and one release manifest. [Release notes and installation](docs/GENESIS-OMEGA-RC13.md#english)

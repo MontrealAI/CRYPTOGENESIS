@@ -1,7 +1,7 @@
 {
   "schema": "sovereign.public-state.v1",
   "observed_on": "2026-12-09",
-  "observed_main": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+  "observed_main": "2cd394a9c4e9146c039a0de5cb332b2884ff5dee",
   "founding_implementation": {
     "status": "merged",
     "pr": 156,
@@ -26,7 +26,120 @@
     "published_at": "2026-12-10T01:46:37Z",
     "asset_count": 16,
     "manifest_sha256": "86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51",
-    "evidence_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498"
+    "evidence_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498",
+    "assets": [
+      {
+        "name": "CRYPTOGENESIS-SOVEREIGN-9ace5995a423.bom.json",
+        "bytes": 1554,
+        "sha256": "5dc53e059ed4e4dbc62feb85d157fe0884a95ba8f4f91cd602a39018974de339"
+      },
+      {
+        "name": "CRYPTOGENESIS-SOVEREIGN-9ace5995a423.runtime-lock.json",
+        "bytes": 19765,
+        "sha256": "1e9c8285f340f3d0feb858ad006d63b6fae276f52e8af064dbadb49f9b8ada77"
+      },
+      {
+        "name": "CRYPTOGENESIS-SOVEREIGN-9ace5995a423.tar.gz",
+        "bytes": 40966864,
+        "sha256": "87c5c5e0860809cf90048871bcece9e48ce7e9652c5c89eb239ddf6b8d7ac1f2"
+      },
+      {
+        "name": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+        "bytes": 2886902,
+        "sha256": "625d71c878d0c9306b0c27aa699c972d466e0321cb5ccdaa2daef3a515a4677f"
+      },
+      {
+        "name": "qualified-main-runs.json",
+        "bytes": 19626,
+        "sha256": "7b134d19e7f78fb78ece7bf74d46d09b2748c976997eaa3f36d3be5b75148598"
+      },
+      {
+        "name": "repository-producer-evidence.json",
+        "bytes": 5088,
+        "sha256": "38478f1b86a54329ce7d482a56036670cb1ee8474599060b050066f982339dcf"
+      },
+      {
+        "name": "repository-software-manifest.json",
+        "bytes": 2259,
+        "sha256": "86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51"
+      },
+      {
+        "name": "SHA256SUMS",
+        "bytes": 1496,
+        "sha256": "a851a67ab510f706c60d6feaecedd69a5238169cebe4c0aaa1c8392a833f94ab"
+      },
+      {
+        "name": "SHA256SUMS.sigstore.json",
+        "bytes": 11959,
+        "sha256": "25fa57476712a854e2448f91f1cb6d2aadcfd5b8c0ad10e7aa8d11f5834c9e0b"
+      },
+      {
+        "name": "SOVEREIGN-GENESIS-VERIFIER-9ace5995a423.zip",
+        "bytes": 2889101,
+        "sha256": "75cabdfdadd5946206f76c4ceff5d26e3a93af23e7d46f51013cbae2bb982add"
+      },
+      {
+        "name": "sovereign-validator-linux-amd64",
+        "bytes": 1673824,
+        "sha256": "ae4ccd35917d8a48216a1d71709f4a14954cdf390b50a22ebf9665dbdecc5bf1"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423-browser-relay.html",
+        "bytes": 86852,
+        "sha256": "02ad333ca02241ecaaad790ce78433c55a4ffd54eb5f92cc1608325a108727e2"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423-browser.html",
+        "bytes": 113482,
+        "sha256": "bdbc4036c3fcdfe0bcdd65b8aebef87a39a48483dc5a57f16fc1dfeda4e32abf"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423-macos.zip",
+        "bytes": 2980007,
+        "sha256": "d0349ce7a4725188d16fd71323bc2534cf1d53030eaaecbceb82a1fca66a4029"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423-windows-x64.zip",
+        "bytes": 34011568,
+        "sha256": "0305c4d93e121cca6e59eae52f6585e9191d7b25359385b45e152bf57356d3c4"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423.tar.gz",
+        "bytes": 2816662,
+        "sha256": "e3b30483395511373fd9548cf2ae7e30788aa1c949a5b2f2c3fb286485c92a0c"
+      }
+    ],
+    "financial_activation": false,
+    "consumer_verification": {
+      "observed_at": "2026-12-10T02:05:51Z",
+      "scope": "hosted-public-installation-and-valueless-test",
+      "platforms": [
+        {
+          "platform": "Linux x86-64",
+          "status": "success",
+          "run_id": 48448982498,
+          "job_id": 148834395503
+        },
+        {
+          "platform": "macOS Apple Silicon",
+          "status": "success",
+          "run_id": 48448982498,
+          "job_id": 148831068462
+        },
+        {
+          "platform": "Windows x64",
+          "status": "success",
+          "run_id": 48448982498,
+          "job_id": 148831068222
+        },
+        {
+          "platform": "macOS Intel",
+          "status": "not-established",
+          "run_id": 48452730067,
+          "job_id": null
+        }
+      ]
+    }
   },
   "constitutional_adoption": {
     "status": "pending",

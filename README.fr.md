@@ -12,6 +12,8 @@ Notre mission : bâtir une économie souveraine dont les capacités productives 
 
 **Logiciel fondateur.** [SOVEREIGN Ω v1.0.0 — GENESIS ∞](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est disponible en version publique et immuable, avec 16 fichiers. La mise en service de production, l’adoption constitutionnelle et la Genèse financière attendent leurs décisions et preuves respectives. [Provenance de la compilation](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771)
 
+**[Télécharger GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0)** · [Authentifier la version exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [État des installations et du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release)
+
 **Dernière version TEST publiée: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — version d’essai immuable publiée le 8 décembre 2026, 38 éléments, sans valeur financière. L’adoption constitutionnelle et l’activation financière restent des décisions distinctes.
 
 **GENESIS BOOTSTRAP ∞** prévoit la publication immuable et protégée du logiciel après son acceptation indépendante. GENESIS CONTROL Ω peut ensuite ouvrir la cérémonie dans un espace de travail vide. Les participants s’inscrivent pendant la séance. Le SOV natif démarre après vérification des décisions de fondation distinctes et des preuves opérationnelles. [Publication du logiciel](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#publication-de-la-version-fondatrice) · [Séance de la Genèse](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
@@ -34,7 +36,7 @@ Une civilisation. De multiples formes d’intelligence. Une économie souveraine
 
 **[Télécharger les versions publiées de SOVEREIGN Ω](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Chaque version d’essai sans valeur financière identifie sa révision, ses paquets et ses instructions de vérification. Le parcours ci-dessous reproduit la [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). Consultez la [matrice de capacité et de qualification](docs/CIVILIZATION-READINESS-FR.md) pour distinguer les mesures observées des conditions de mise en service. L’activation financière et la garde en production exigent un examen indépendant et l’autorisation du propriétaire.
 
-[Téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changements, vérification et décision de mise en service](CHANGELOG.md#français) · [Ouvrir l’explorateur](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Installer le portefeuille](docs/WALLET-FR.md) · [Matrice des capacités et commandes d’essai](docs/PUBLIC-TESTNET-MATRIX.md#français) · [English](README.md)
+[Téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changements, vérification et décision de mise en service](CHANGELOG.md#genesis-francais) · [Ouvrir l’explorateur](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Installer le portefeuille](docs/WALLET-FR.md) · [Matrice des capacités et commandes d’essai](docs/PUBLIC-TESTNET-MATRIX.md#français) · [English](README.md)
 
 [Ouvrir les instructions de vérification hors ligne](docs/AUTOGENESIS.md#reproduction-hors-ligne) · [Qualification EVOLUTION](docs/EVOLUTION.md) · [Essais AUTOGENESIS Ω](docs/AUTOGENESIS-OMEGA.md#français) · [Essais RSI](docs/AUTOGENESIS-RSI.md#français) · [Observations vérifiables](docs/AUTOGENESIS-OBSERVATIONS.md#français) · [Instruments de vérification et Jobs locaux](docs/AUTOGENESIS-VERIFICATION.md#français)
 
@@ -50,7 +52,7 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 **Anticiper la percée. Évoluer plus vite que la menace. Protéger l'avenir.**
 
-**SOVEREIGN est la version candidate de notre chaîne de test indépendante.** Son profil de genèse postquantique exige ML-DSA-65 et SLH-DSA-SHA2-128f pour dépenser, récupérer un compte, gouverner et certifier les blocs. La perte d’une famille peut suspendre la signature tout en préservant le dernier état certifié des propriétaires et des soldes. La qualification d’une troisième famille, la progression complète en présence de fautes byzantines et l’audit externe demeurent ouverts.
+**Profil TEST historique.** Les versions candidates antérieures de notre chaîne d’essai indépendante démontrent ces propriétés. Son profil de genèse postquantique exige ML-DSA-65 et SLH-DSA-SHA2-128f pour dépenser, récupérer un compte, gouverner et certifier les blocs. La perte d’une famille peut suspendre la signature tout en préservant le dernier état certifié des propriétaires et des soldes. La qualification d’une troisième famille, la progression complète en présence de fautes byzantines et l’audit externe demeurent ouverts.
 
 [Exploiter SOVEREIGN et reproduire les essais](docs/SOVEREIGN.md#exploitation-en-français) · [Dossier d’audit indépendant](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Résultats de REGENESIS](docs/REGENESIS.md)
 

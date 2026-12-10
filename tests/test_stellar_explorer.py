@@ -115,6 +115,28 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn(release_url.encode(), self.files[home])
         self.assertTrue(self.files['genesis/Founding_Overview.pdf'].startswith(b'%PDF-'))
 
+    def test_stable_release_primary_navigation_and_inventory(self):
+        gateway = publication.public_gateway
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+        gateway.validate_stable_inventory(software)
+        self.assertEqual(len(software['assets']), 16)
+        url = f'{gateway.REPO}/releases/tag/{software["tag"]}'
+        for lang, route in gateway.ROUTES.items():
+            home = gateway.COPY[lang]['home']
+            guide = 'docs.html' if lang == 'en' else 'docs-fr.html'
+            status = 'ecosystem/' + route['status']
+            for name in (home, guide, status, 'genesis/' + home):
+                page = self.files[name].decode()
+                self.assertEqual(page.count('id="stable-release"'), 1, name)
+                self.assertIn(url, page)
+                self.assertIn('repository-software-manifest.json', page)
+                self.assertIn('48375476503', page)
+            self.assertLess(self.files[status].find(b'id="stable-release"'), self.files[status].find(b'id="test"'))
+            self.assertIn(f'href="{url}"'.encode(), self.files[home].split(b'</nav>', 1)[0])
+        software['assets'].pop()
+        with self.assertRaisesRegex(ValueError, 'founding software inventory'):
+            gateway.validate_stable_inventory(software)
+
     def test_later_hosted_consumer_evidence_is_scoped_and_bilingual(self):
         gateway = publication.public_gateway
         state = loads((ROOT/'docs/public-state.json').read_bytes())

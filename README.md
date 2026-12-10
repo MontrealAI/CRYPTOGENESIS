@@ -12,6 +12,8 @@ Our mission: build a sovereign economy whose productive capabilities continuousl
 
 **Founding software:** [SOVEREIGN Ω v1.0.0 — GENESIS ∞](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is public and immutable with 16 release assets. Production commissioning, constitutional adoption and financial Genesis await their separate decisions and evidence. [Build provenance](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771)
 
+**[Download GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0)** · [Authenticate the exact release](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Consumer and network status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release)
+
 **Latest published TEST release: [RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)** — immutable valueless testnet prerelease published 8 December 2026, 38 listed assets. Constitutional adoption and financial activation remain separate decisions.
 
 **GENESIS BOOTSTRAP ∞** releases the independently accepted software through protected immutable publication. GENESIS CONTROL Ω can then start the ceremony from an empty workspace. Participants enroll as the ceremony proceeds, and native SOV starts after the distinct founding decisions and production readiness records verify. [Software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Protected Genesis session](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
@@ -34,7 +36,7 @@ One civilization. Many forms of intelligence. One sovereign economy.
 
 **[Download published SOVEREIGN Ω software](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Each valueless release identifies its source, packages and verification instructions. The example below reproduces [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). The [capacity and commissioning matrix](docs/CIVILIZATION-READINESS.md) records measured results and operating limits. Financial activation and production custody require independent review and owner authorization.
 
-[Downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changes, verification and release decision](CHANGELOG.md#english) · [Open the explorer](https://montrealai.github.io/CRYPTOGENESIS/) · [Install the wallet](docs/WALLET-EN.md) · [Public capability matrix and test commands](docs/PUBLIC-TESTNET-MATRIX.md#english) · [Français](README.fr.md)
+[Downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changes, verification and release decision](CHANGELOG.md#genesis-english) · [Open the explorer](https://montrealai.github.io/CRYPTOGENESIS/) · [Install the wallet](docs/WALLET-EN.md) · [Public capability matrix and test commands](docs/PUBLIC-TESTNET-MATRIX.md#english) · [Français](README.fr.md)
 
 **Research edition.** Open `START-AUTOGENESIS.html` to review the original proof receipts offline or replay five signed public histories. The bilingual entry point also links to the recorded native explorer and the local valueless wallet. [Offline guide](docs/AUTOGENESIS.md) · [EVOLUTION qualification](docs/EVOLUTION.md) · [AUTOGENESIS Ω experiments](docs/AUTOGENESIS-OMEGA.md) · [RSI experiments](docs/AUTOGENESIS-RSI.md) · [Source-backed observations](docs/AUTOGENESIS-OBSERVATIONS.md) · [Verification instruments and local Jobs](docs/AUTOGENESIS-VERIFICATION.md)
 
@@ -46,7 +48,7 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 **Anticipate the breakthrough. Out-evolve the threat. Secure the future.**
 
-**SOVEREIGN is the valueless Layer 1 release candidate.** Its opt-in genesis requires both ML-DSA-65 and SLH-DSA-SHA2-128f for spending, governance, recovery and block finality. A lost family can halt signing while the last certified owners and balances remain independently verifiable. The published tests cover the original hybrid chains and the new profile. A third post-quantum reserve, full Byzantine liveness and external production qualification remain open.
+**Historical TEST profile.** The earlier valueless Layer 1 release candidates demonstrate these properties. Its opt-in genesis requires both ML-DSA-65 and SLH-DSA-SHA2-128f for spending, governance, recovery and block finality. A lost family can halt signing while the last certified owners and balances remain independently verifiable. The published tests cover the original hybrid chains and the new profile. A third post-quantum reserve, full Byzantine liveness and external production qualification remain open.
 
 [Release decisions and remaining gates](docs/SOVEREIGN-GATES.md) · [Start with the SOVEREIGN release and launch commands](docs/SOVEREIGN.md) · [Independent review packet](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Classical regeneration results](docs/REGENESIS.md)
 

@@ -146,10 +146,11 @@ def criteria(raw, lang):
             + f'<p><a href="criteria-{lang}.md" download>{label}</a>{en}</p></section>')
 
 
-def founding_navigation(page, home, lang, release):
+def founding_navigation(page, home, lang, release, stable=False):
     """Group existing navigation destinations inside a native disclosure on the public home."""
     other, other_lang = ('fr.html', 'fr') if lang == 'en' else ('index.html', 'en')
-    software = 'Download TEST software' if lang == 'en' else 'Télécharger le logiciel TEST'
+    software = ('Download GENESIS ∞' if lang == 'en' else 'Télécharger GENESIS ∞') if stable else ('Download TEST software' if lang == 'en' else 'Télécharger le logiciel TEST')
+    edition = 'v1.0.0' if stable else 'TEST'
     lang_label = 'Français' if lang == 'en' else 'English'
     match = re.search(r'(<nav aria-label="[^"]+">)(.*?)</nav>', page, re.S)
     check(match is not None, 'expected root navigation')
@@ -159,7 +160,7 @@ def founding_navigation(page, home, lang, release):
     check(other_link in original and genesis_link in original, 'expected both publication and language routes')
     secondary = original.replace(other_link, '').replace(genesis_link, '').strip()
     nav = (f'{match.group(1)}<a class="home-genesis" href="genesis/{home}">Genesis</a>'
-           f'<a href="{release}" aria-label="{software}">TEST</a>'
+           f'<a href="{release}" aria-label="{software}">{edition}</a>'
            f'<a href="{other}" hreflang="{other_lang}" lang="{other_lang}" aria-label="{other_lang.upper()} · {lang_label}">{other_lang.upper()}</a>'
            f'<details class="home-menu"><summary>Menu</summary><div>{secondary}</div></details></nav>')
     return page[:match.start()] + nav + page[match.end():]
@@ -217,6 +218,8 @@ def expected(root=ROOT):
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
     state, release, atlas = public_gateway.load(root, read_file)
     current = release['release_url']
+    stable_published = state['founding_software']['status'] == 'published'
+    primary_release = f'{public_gateway.REPO}/releases/tag/{state["founding_software"]["tag"]}' if stable_published else current
     short_release = release['release'].split('-')[-1].upper()
     for name, lang in PORTALS.items():
         routes = public_gateway.ROUTES[lang]
@@ -250,26 +253,19 @@ def expected(root=ROOT):
                                 'The Birth of a Sovereign Economy</p>' if lang == 'en' else 'La naissance d’une économie souveraine</p>', 1)
             old_release = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13'
             page = founding_edition_hero(page, lab["home"], lang, old_release)
-            page = founding_navigation(page, lab["home"], lang, current)
+            page = founding_navigation(page, lab["home"], lang, primary_release, stable_published)
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
             card = (f'<section class="vision-section home-release"><h2>{title}</h2><p>{intro}</p>{boundary_notice}'
                     f'<div class="actions"><a class="button primary" href="{current}">{get}</a>'
                     f'<a class="button secondary" href="ecosystem/{routes["status"]}">{words["status"]}</a></div></section>')
-            software = state['founding_software']
-            if software['status'] == 'published':
-                stable = f'{public_gateway.REPO}/releases/tag/{software["tag"]}'
-                card = (f'<section class="vision-section home-release"><h2>SOVEREIGN Ω v1.0.0 — GENESIS ∞</h2>'
-                        f'<p>{words["published"]} {software["asset_count"]} {words["assets"]}.</p>'
-                        f'<div class="actions"><a class="button primary" href="{stable}">{words["get_founding"]}</a>'
-                        f'<a class="button secondary" href="ecosystem/{routes["status"]}#genesis">{words["status"]}</a>'
-                        f'</div></section>') + card
+            card = public_gateway.founding_download_section(state, lang) + card
             page = page.replace(marker, card + marker, 1)
             # The closing download promotes the current release. RC.13 installation guides remain pinned.
             previous = 'Download RC.13' if lang == 'en' else 'Télécharger la RC.13'
             old_download = f'<a class="button primary" href="{old_release}">{previous}</a>'
             check(page.count(old_download) == 1, 'expected the closing release download')
-            page = page.replace(old_download, f'<a class="button primary" href="{current}">{get}</a>', 1)
+            page = page.replace(old_download, f'<a class="button primary" href="{primary_release}">{words["get_founding"] if stable_published else get}</a>', 1)
             page = page.replace('Install the verified release' if lang == 'en' else 'Installer la version vérifiée',
                                 'Install the archived RC.13 release' if lang == 'en' else 'Installer la version archivée RC.13', 1)
         elif name in ('docs.html', 'docs-fr.html'):
@@ -278,12 +274,12 @@ def expected(root=ROOT):
             historical = 'Download RC.13' if lang == 'en' else 'Télécharger la RC.13'
             old_primary = f'<a class="button primary" href="{release["previous_installation_reference"]}">{historical}</a>'
             check(page.count(old_primary) == 1, 'expected archived documentation download')
-            page = page.replace(old_primary, f'<a class="button primary" href="ecosystem/{routes["status"]}">{label}</a>', 1)
+            page = page.replace(old_primary, f'<a class="button primary" href="{primary_release}">{words["get_founding"] if stable_published else label}</a>', 1)
             status_marker = '<p class="edition" id="current-release">'
             archived_link = f'<a href="{release["previous_installation_reference"]}">{archive}</a> · '
             page = page.replace(status_marker, status_marker + archived_link, 1)
             boundary_notice = public_gateway.commissioning_notice(state, release, lang)
-            page = page.replace('<p class="edition" id="current-release">', f'<p class="edition"><a href="{current}"><strong>{label}</strong></a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p>{boundary_notice}<p class="edition" id="current-release">', 1)
+            page = page.replace('<p class="edition" id="current-release">', public_gateway.founding_download_section(state, lang) + f'<p class="edition"><a href="{current}"><strong>{label}</strong></a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p>{boundary_notice}<p class="edition" id="current-release">', 1)
         files[name] = page.encode()
     model = {name: read_file(root, source) for name, source in MODELS.items()}
     data = json.loads(model['scenario-results.json'])
@@ -315,7 +311,7 @@ def expected(root=ROOT):
         marker = '<section id="release">'
         check(reader.count(marker) == 1, 'expected one historical release section')
         historical_notice = public_gateway.hosted_consumer_notice(state['hosted_test_consumer'], lang)
-        files[name] = reader.replace(marker, marker + historical_notice, 1).encode()
+        files[name] = reader.replace(marker, public_gateway.founding_download_section(state, lang) + marker + historical_notice, 1).encode()
     css = read_file(root, public_gateway.INPUTS[2])
     files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css).items()})
     files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)
