@@ -64,7 +64,35 @@ Pour inclure l’historique sans valeur dans le dossier fondateur, ajoutez son e
 
 ## GENESIS CONTROL Ω protected session
 
-The enrolled operator authenticates and installs the [published v1.0.0 wheel](GENESIS-PARTICIPATION-EN.md#verify) and opens the bilingual session on the dedicated local ceremony workstation. Obtain the released engine source, Git tree, release ID and manifest SHA-256 through an independent channel, alongside the separately retained publication policy pin. The session verifies the exact distribution through public release readback. The Founder selects **INITIATE GENESIS ∞** to create the private ceremony and enrollment request. Custodians and operators generate credentials on their own enrolled devices and return public enrollment data and signatures through the authenticated operator intake.
+<a id="founder-en"></a>
+
+### Before you select INITIATE GENESIS ∞
+
+**Looking for a wallet?** [Start here](GENESIS-PARTICIPATION-EN.md). Only the founding team uses GENESIS CONTROL Ω. [Français](#founder-fr)
+
+1. **Use the designated computer.** The enrolled operator opens the local control panel on the computer assigned to the ceremony. Keep its browser link and working folder private. To resume a ceremony, use the same folder and confirm the ceremony ID. If either is uncertain, stop and check with the operator before starting another session.
+2. **Check the release.** The operator installs the [verified v1.0.0 Python wheel](GENESIS-PARTICIPATION-EN.md#verify). Compare the source, Git tree, release ID and SHA-256 of `repository-software-manifest.json` with the independently confirmed values. The publication policy pin comes separately from the enrolled authority. The hash of `SHA256SUMS` cannot replace either value.
+3. **Check both indicators.** Wait for **Software release** and **Ready to initiate Genesis** to show **GO · Verified**. If either is pending, ask the operator to resolve the release check. The button alone does not establish readiness.
+4. **Start enrollment.** The Founder selects **INITIATE GENESIS ∞**. Confirm the ceremony ID and choose **Download enrollment request**. The operator shares this request only with authorized participants through the established private channel. Each participant returns public records and signatures from their own device. Never include recovery words, private keys or a session link.
+
+The request tells each participant which ceremony to join. Public SOV payments remain closed through enrollment. The founding decisions, financial activation, commissioning, independent verification of the first block and current checkpoint, and authorization to open the network are separate steps. [Check the public record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis)
+
+<a id="founder-fr"></a>
+
+### Avant de sélectionner INITIER LA GENÈSE ∞
+
+**Vous cherchez un portefeuille?** [Commencez ici](GENESIS-PARTICIPATION-FR.md). Seule l’équipe fondatrice utilise GENESIS CONTROL Ω. [English](#founder-en)
+
+1. **Utilisez le poste désigné.** L’opérateur habilité ouvre l’interface locale sur l’ordinateur réservé à la cérémonie. Gardez le lien de session et le dossier de travail confidentiels. Pour reprendre une séance, utilisez le même dossier. En cas de doute sur le poste, le dossier ou l’identifiant, consultez l’opérateur avant de lancer une deuxième cérémonie.
+2. **Vérifiez la version.** L’opérateur installe le [paquet Python v1.0.0 vérifié](GENESIS-PARTICIPATION-FR.md#verify). Comparez la révision, l’arbre Git, l’identifiant de publication et l’empreinte SHA-256 de `repository-software-manifest.json` aux valeurs confirmées par un canal indépendant. L’autorité habilitée fournit séparément l’empreinte de la politique de publication. L’empreinte de `SHA256SUMS` ne remplace aucune des deux.
+3. **Vérifiez les deux indicateurs.** Attendez que **Publication du logiciel** et **Prêt à initier la Genèse** affichent **FEU VERT · Vérifié**. Si une vérification reste en attente, demandez à l’opérateur d’en déterminer la cause. La présence du bouton ne suffit pas.
+4. **Ouvrez les inscriptions.** Le Fondateur sélectionne **INITIER LA GENÈSE ∞**. Confirmez l’identifiant de la cérémonie et choisissez **Télécharger la demande d’inscription**. L’opérateur transmet la demande aux seuls participants autorisés par le canal privé convenu. Chacun renvoie ses données publiques et ses signatures depuis son propre appareil. Ne transmettez jamais de mots de récupération, de clés privées ou de lien de session.
+
+La demande indique à chaque participant à quelle cérémonie se joindre. Les paiements publics en SOV restent fermés pendant les inscriptions. Les décisions fondatrices, l’activation financière, la mise en service, la vérification indépendante du premier bloc et d’un point de contrôle récent, puis l’autorisation d’ouverture au public constituent des étapes distinctes. [Consulter le registre public](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)
+
+### Operator procedure · Procédure de l’opérateur
+
+For a new ceremony, use the independently confirmed values above with the command below. The browser session opens locally. Pour une nouvelle cérémonie, utilisez les valeurs confirmées par un canal indépendant avec la commande ci-dessous. La séance s’ouvre localement.
 
 | When | Required work and authority |
 | --- | --- |
