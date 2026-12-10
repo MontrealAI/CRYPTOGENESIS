@@ -26,7 +26,10 @@ class StellarExplorerTests(unittest.TestCase):
 
     def test_bilingual_routes_match_the_registered_source_and_freeze(self):
         publication.verify_links(self.files)
-        self.assertEqual(set(self.files), publication.PUBLIC_FILES)
+        edition = publication.public_edition
+        record = loads(self.files[f'ecosystem/{edition.REGISTRY}'])
+        projected_files = {f'ecosystem/{name}' for name in edition.assets(record)}
+        self.assertEqual(set(self.files), publication.STATIC_PUBLIC_FILES | projected_files)
         for name, lang in publication.PORTALS.items():
             self.assertIn(f'href="stellar/model-{lang}.html"'.encode(), self.files[name])
         for lang in ('en', 'fr'):
@@ -149,6 +152,46 @@ class StellarExplorerTests(unittest.TestCase):
         software['assets'].pop()
         with self.assertRaisesRegex(ValueError, 'founding software inventory'):
             gateway.validate_stable_inventory(software)
+
+    def test_editorial_archive_and_bilingual_projections(self):
+        edition = publication.public_edition
+        raw = self.files['ecosystem/' + edition.REGISTRY]
+        record = loads(raw)
+        archive = record['archive']
+        original = self.files['ecosystem/' + archive['name']]
+        self.assertEqual(sha256(original).hexdigest(), archive['sha256'])
+        public = loads(self.files['ecosystem/public-state.json'])
+        self.assertEqual(public['editorial_edition']['edition'], record['edition'])
+        self.assertNotIn(archive['name'], {row['name'] for row in public['founding_software']['assets']})
+        with ZipFile(BytesIO(original)) as bundle:
+            for name, member in edition.assets(record).items():
+                if member is not None:
+                    self.assertEqual(self.files['ecosystem/' + name], bundle.read(member))
+        for lang, routes in publication.public_gateway.ROUTES.items():
+            reader_path = edition.READERS[lang]
+            library = self.files['ecosystem/' + routes['library']]
+            self.assertIn(f'href="{reader_path}"'.encode(), library)
+            self.assertLess(library.index(b'id="edition"'), library.index(b'id="stable-release"'))
+            reader = self.files['ecosystem/' + reader_path].decode()
+            for num in range(1, 4):
+                self.assertIn(f'id="volume-{num}"', reader)
+            self.assertIn('<th scope="col">', reader)
+            self.assertIn(f'<html lang="{lang}">', reader)
+
+    def test_editorial_archive_refuses_changed_bytes_and_stale_references(self):
+        edition = publication.public_edition
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+
+        def altered_archive(root, name):
+            raw = publication.read_file(root, name)
+            return raw[:-1] + bytes([raw[-1] ^ 1]) if name.endswith('.zip') else raw
+
+        with self.assertRaisesRegex(ValueError, 'registered size and digest'):
+            edition.load(ROOT, altered_archive, software)
+        self.assertTrue(software['assets'])
+        software['tree'] = '0' * 40
+        with self.assertRaisesRegex(ValueError, 'differs from the current release'):
+            edition.load(ROOT, publication.read_file, software)
 
     def test_stable_consumer_exact_attempts_and_failure_refusal(self):
         gateway = publication.public_gateway

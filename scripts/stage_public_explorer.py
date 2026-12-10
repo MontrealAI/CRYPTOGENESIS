@@ -12,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
+import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
 
@@ -39,7 +40,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
 SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
-PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
+STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
 ECONOMIC_COPY = {
@@ -163,7 +164,7 @@ def founding_navigation(page, home, lang, release, stable=False):
     other_link = f'<a href="{other}" hreflang="{other_lang}" lang="{other_lang}">{lang_label}</a>'
     genesis_link = f'<a href="genesis/{home}">GENESIS · Premier</a>'
     check(other_link in original and genesis_link in original, 'expected both publication and language routes')
-    vision_kit = 'Vision kit (ZIP)' if lang == 'en' else 'Trousse de vision (ZIP)'
+    vision_kit = 'Archived Vision Kit (ZIP)' if lang == 'en' else 'Trousse de vision archivée (ZIP)'
     secondary = original.replace(other_link, '').replace(genesis_link, '').strip()
     secondary += f' <a href="genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip" download>{vision_kit}</a>'
     nav = (f'{match.group(1)}<a class="home-genesis" href="genesis/{home}">Genesis</a>'
@@ -231,6 +232,7 @@ def expected(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
     state, release, atlas = public_gateway.load(root, read_file)
+    edition, edition_files = public_edition.load(root, read_file, state['founding_software'])
     current = release['release_url']
     stable_published = state['founding_software']['status'] == 'published'
     short_release = release['release'].split('-')[-1].upper()
@@ -249,6 +251,7 @@ def expected(root=ROOT):
                  f'<a href="discovery/{lab["home"]}">{discover_label}</a> '
                  f'<a href="genesis/{lab["home"]}">GENESIS · Premier</a> {gateway_links}')
         page = insert_nav(files[name].decode(), links)
+        edition_link = public_gateway.link(f'ecosystem/{routes["library"]}#edition', edition['title'][lang])
         if name in (lab['home'], 'docs.html', 'docs-fr.html'):
             page = page.replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ecosystem/gateway.css">', 1)
         if name == lab['home']:
@@ -268,6 +271,7 @@ def expected(root=ROOT):
             old_release = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13'
             page = founding_edition_hero(page, lab["home"], lang, old_release, primary_release if stable_published else None)
             page = founding_navigation(page, lab["home"], lang, primary_release, stable_published)
+            page = page.replace('</div></section>', f'<p class="edition-entry">{edition_link}</p></div></section>', 1)
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')
@@ -316,6 +320,7 @@ def expected(root=ROOT):
             directory = '<div class="wrap directory">'
             check(page.count(directory) == 1, 'expected one documentation directory')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')
+            stable += f'<p class="edition-entry">{edition_link}</p>'
             title = 'Find a guide' if lang == 'en' else 'Trouver un guide'
             archive_title = 'Reference guides and TEST examples' if lang == 'en' else 'Guides de référence et exemples TEST'
             page = page.replace(title, archive_title)
@@ -359,7 +364,10 @@ def expected(root=ROOT):
         reader = reader.replace('<link rel="stylesheet" href="theme.css">', '<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="../ecosystem/gateway.css">', 1)
         stable_marker = '<section class="release-call"'
         check(reader.count(stable_marker) == 1, 'expected one historical TEST release call')
-        reader = reader.replace(stable_marker, public_gateway.founding_download_section(state, lang, prefix='../ecosystem/') + stable_marker, 1)
+        edition_link = public_gateway.link('../ecosystem/' + routes['library'] + '#edition', edition['title'][lang])
+        reader = reader.replace(stable_marker, f'<p class="edition-entry">{edition_link}</p>'
+                                + public_gateway.founding_download_section(state, lang, prefix='../ecosystem/')
+                                + stable_marker, 1)
         reader = reader.replace(marker, marker + historical_notice, 1)
         for historical_marker in (stable_marker, marker):
             start = reader.index(historical_marker)
@@ -374,7 +382,7 @@ def expected(root=ROOT):
                  if lang == 'en' else 'GENESIS ∞ v1.0.0 est la version logicielle officielle. L’inscription au réseau TEST RC.13 géré relève de sa propre autorisation.')
         files[name] = page.replace('<aside class="vision-research-panel"', f'<p>{intro}</p><aside class="vision-research-panel"', 1).encode()
     css = read_file(root, public_gateway.INPUTS[2])
-    files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css).items()})
+    files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css, edition, edition_files).items()})
     files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)
     files.update({'ecosystem/' + name: raw for name, raw in
                   public_gateway.consumer_archives(root, read_file, state['founding_software']).items()})
@@ -414,8 +422,9 @@ def verify_links(files):
 def verify_tree(output, files):
     check(output.is_dir() and not output.is_symlink(), 'choose a regular staged public directory')
     check({p.name for p in output.iterdir()} == ROOT_FILES | set(SECTIONS), 'unexpected or absent root entry')
-    for section, names in SECTIONS.items():
+    for section in SECTIONS:
         sub = output / section
+        names = {name.split('/', 1)[1] for name in files if name.startswith(section + '/')}
         check(sub.is_dir() and not sub.is_symlink() and {p.name for p in sub.iterdir()} == set(names),
               f'unexpected or absent {section} publication entry')
     for name, data in files.items():

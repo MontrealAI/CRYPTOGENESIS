@@ -1,0 +1,76 @@
+{
+  "schema": "sovereign.public-editorial-edition.v1",
+  "edition": "genesis-public-edition-2026-12-09",
+  "title": {
+    "en": "GENESIS ∞ Public Edition",
+    "fr": "GENESIS ∞ — Édition publique"
+  },
+  "edition_date": "2026-12-09",
+  "edition_timezone": "America/Toronto",
+  "distribution": "editorial-companion",
+  "archive": {
+    "name": "SOVEREIGN_OMEGA_GENESIS_Public_Edition_2026.zip",
+    "bytes": 24666003,
+    "sha256": "213ce7337263a6a48642e305ecf1239ce4814eea49f6d24dc2b1b48204326f4c",
+    "members": 36
+  },
+  "historical_snapshot": {
+    "repository_source": "1ef6ffb6e7358c0167dfa2179e00e3dbea57624c",
+    "pages_run": 48462553028,
+    "readback": "Evidence/Deployment/SOVEREIGN-GENESIS-public-readback.json"
+  },
+  "software_reference": {
+    "tag": "sovereign-v1.0.0",
+    "release_id": 476059085,
+    "source": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+    "tree": "547200bd59a9a94bc8dc9c20e7cccfc497dce5ce",
+    "manifest_sha256": "86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51"
+  },
+  "artwork": "Artwork/01_The_Golden_Gateway.jpg",
+  "languages": {
+    "en": {
+      "complete": "SOVEREIGN_OMEGA_GENESIS_Library_EN.pdf",
+      "markdown": "Editable/SOVEREIGN_OMEGA_GENESIS_Editable_EN.md",
+      "word": "Editable/SOVEREIGN_OMEGA_GENESIS_Editable_EN.docx",
+      "volumes": [
+        {
+          "title": "A Civilization of Possibility",
+          "path": "Publications/01_Civilization_of_Possibility_EN.pdf",
+          "pages": 8
+        },
+        {
+          "title": "The Architecture of Possibility",
+          "path": "Publications/02_Architecture_of_Possibility_EN.pdf",
+          "pages": 16
+        },
+        {
+          "title": "GENESIS ∞ — Release and Participation",
+          "path": "Publications/03_Genesis_Release_and_Participation_EN.pdf",
+          "pages": 12
+        }
+      ]
+    },
+    "fr": {
+      "complete": "SOVEREIGN_OMEGA_GENESIS_Library_FR.pdf",
+      "markdown": "Editable/SOVEREIGN_OMEGA_GENESIS_Editable_FR.md",
+      "word": "Editable/SOVEREIGN_OMEGA_GENESIS_Editable_FR.docx",
+      "volumes": [
+        {
+          "title": "Une civilisation de possibilités",
+          "path": "Publications/01_Civilization_of_Possibility_FR.pdf",
+          "pages": 8
+        },
+        {
+          "title": "L’architecture du possible",
+          "path": "Publications/02_Architecture_of_Possibility_FR.pdf",
+          "pages": 16
+        },
+        {
+          "title": "GENESIS ∞ — Publication et participation",
+          "path": "Publications/03_Genesis_Release_and_Participation_FR.pdf",
+          "pages": 12
+        }
+      ]
+    }
+  }
+}
