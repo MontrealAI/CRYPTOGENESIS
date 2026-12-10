@@ -2,7 +2,19 @@
 
 [Français](GENESIS-PARTICIPATION-FR.md) · [Official release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Downloads, inventory and platform receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release)
 
-SOVEREIGN Ω is an open ledger for authorizing transactions and independently verifying their settlement. Start with the portable browser wallet, install a desktop wallet if you prefer, or reproduce a payment on a disposable local TEST network. Software publication is complete. Constitutional adoption, production commissioning and financial Genesis await their separate decisions and evidence.
+Start with the portable browser wallet or choose a desktop app. [Verify your download](#verify) before opening it.
+
+<a id="sov"></a>
+
+## How SOV works
+
+**SOV is the native currency of SOVEREIGN Ω.** The blockchain records balances and settles payments directly in SOV. The [monetary rules in v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) specify a proposed opening supply of 1,000,000,000 SOV with nine decimal places. The amount in circulation depends on the actual network records.
+
+**Can I send SOV today?** The [public network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) still lists constitutional adoption, production commissioning and financial Genesis as pending. Wait for the authorized public opening before sending or accepting SOV.
+
+Once the network opens, verify the [authorized network profile](WALLET-BROWSER.md#sov-profile) against the fingerprint you obtain independently. Sign on your own device. After the validators certify the payment, the recipient can verify settlement in their wallet.
+
+You can [practice locally](#first-test) now. TEST units have no financial value. These exercises do not credit your SOV balance.
 
 <a id="verify"></a>
 

@@ -131,13 +131,23 @@ class StellarExplorerTests(unittest.TestCase):
             guide = 'docs.html' if lang == 'en' else 'docs-fr.html'
             status = 'ecosystem/' + route['status']
             download = 'ecosystem/' + route['downloads']
-            for name in (home, guide, status, 'genesis/' + home, 'ecosystem/' + route['library'],
+            for name in (home, guide, status, download, 'genesis/' + home, 'ecosystem/' + route['library'],
                          'ecosystem/' + route['atlas']):
                 page = self.files[name].decode()
                 self.assertEqual(page.count('id="stable-release"'), 1, name)
                 self.assertIn(url, page)
                 self.assertIn('gateway.css', page)
                 self.assertIn(route['downloads'], page)
+                card = page.split('id="stable-release"', 1)[1].split('</section>', 1)[0]
+                native = 'native currency' if lang == 'en' else 'monnaie native'
+                opening = 'financial Genesis' if lang == 'en' else 'Genèse financière'
+                self.assertLess(card.index(native), card.index('TEST'), name)
+                self.assertIn(opening, card, name)
+                self.assertIn(route['status'] + '#genesis', card, name)
+                self.assertIn(gateway.participation_guide(lang, '#sov'), card, name)
+            self.assertIn(f'class="vision-entry-link" href="{download}"'.encode(), self.files[home])
+            for path in (home, guide):
+                self.assertRegex(self.files[path], rb'<meta name="description" content="[^"]*\bSOV\b')
             downloads = self.files[download].decode()
             base = f'{gateway.REPO}/releases/download/{software["tag"]}/'
             for row in software['assets']:
@@ -269,9 +279,31 @@ class StellarExplorerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'incomplete hosted TEST consumer evidence'):
             gateway.validate(state, release, atlas)
         receipt['platforms'][0]['conclusion'] = 'success'
-        atlas['capabilities'][0]['links'][0]['href'] = release['previous_installation_reference']
+        ledger = next(row for row in atlas['capabilities'] if row['id'] == 'sovereign-omega')
+        test_link = next(item for item in ledger['links'] if item['href'] == release['release_url'])
+        test_link['href'] = release['previous_installation_reference']
         with self.assertRaisesRegex(ValueError, 'atlas must link'):
             gateway.validate(state, release, atlas)
+
+    def test_native_sov_publication_is_distinct_from_activation(self):
+        gateway = publication.public_gateway
+        state, release, atlas = gateway.load(ROOT, publication.read_file)
+        capabilities = {row['id']: row for row in atlas['capabilities']}
+        for key in ('sovereign-omega', 'sovereign-key'):
+            with patch.dict(capabilities[key], status='published-test'):
+                with self.assertRaisesRegex(ValueError, 'published software'):
+                    gateway.validate(state, release, atlas)
+        with patch.dict(capabilities['sovereign-omega']['links'][0], href=release['release_url']):
+            with self.assertRaisesRegex(ValueError, 'official software first'):
+                gateway.validate(state, release, atlas)
+        for key in ('constitutional_adoption', 'production_commissioning', 'financial_genesis'):
+            with patch.dict(state[key], status='complete'):
+                with self.assertRaisesRegex(ValueError, 'reviewed public receipt'):
+                    gateway.validate(state, release, atlas)
+        for name, currency in (('README.md', 'native currency'), ('README.fr.md', 'monnaie native')):
+            lead = (ROOT / name).read_text().split('TEST', 1)[0]
+            self.assertIn(currency, lead)
+            self.assertIn('#genesis', lead)
 
     def test_scheduled_monitor_does_not_change_the_enrolled_push_job_roster(self):
         workflow = (ROOT / '.github/workflows/sovereign-explorer.yml').read_text()

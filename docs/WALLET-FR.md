@@ -4,7 +4,7 @@ Le portefeuille de bureau ouvre une session dans votre navigateur local. Les cl�
 
 [Installation de GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-FR.md#native) · [Authentifier la distribution exacte](GENESIS-PARTICIPATION-FR.md#verify) · [Portefeuille navigateur](WALLET-BROWSER.md#français) · [Archives TEST](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Portée de la version](../CHANGELOG.md#genesis-francais) · [Explorateur en lecture seule](https://montrealai.github.io/CRYPTOGENESIS/fr.html)
 
-Authentifiez le paquet exact v1.0.0 avant l’installation. Les exercices TEST locaux utilisent des unités sans valeur financière. L’admission au réseau financier et la garde exigent des profils réseau authentifiés et leurs autorisations de fondation distinctes.
+Authentifiez le paquet exact de la version 1.0.0 avant l’installation. **Le SOV est la monnaie native de SOVEREIGN Ω.** Avant d’utiliser le SOV, confirmez [l’ouverture du réseau au public](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis) et vérifiez le profil réseau autorisé par une voie indépendante. Les exercices locaux utilisent des unités TEST sans valeur financière.
 
 ## Installer et connecter
 

@@ -32,6 +32,7 @@ FILES = ({'public-state.json', 'gateway.css', 'rc14-download-readback.json'}
          | {name for routes in ROUTES.values() for name in routes.values()}
          | set(public_edition.READERS.values()))
 STATUSES = {
+    'published-software': ('Published software', 'Logiciel publié'),
     'published-test': ('Published TEST', 'TEST publié'),
     'qualified-test': ('Qualified TEST', 'TEST qualifié'),
     'implemented': ('Implemented', 'Mis en œuvre'),
@@ -46,9 +47,9 @@ COPY = {
         'home': 'index.html', 'language': 'Français', 'skip': 'Skip to content', 'nav': 'Public gateway',
         'status': 'Network & releases', 'atlas': 'Ecosystem atlas', 'library': 'Founding library',
         'downloads': 'Downloads',
-        'downloads_intro': 'Choose your wallet, authenticate the download and try a valueless TEST transaction.',
+        'downloads_intro': 'Choose a wallet for native SOV and verify your download before opening it.',
         'participation': 'Participation and installation guide', 'historical_test': 'Historical TEST editions',
-        'status_intro': 'Check what you can download, what has been exercised in TEST, and which founding decisions remain pending.',
+        'status_intro': 'Check the release, the steps for opening the SOV network and the results of earlier TEST exercises.',
         'atlas_intro': 'Explore the tools, research and institutions behind the sovereign economy. Each entry identifies its demonstrated scope and links to evidence.',
         'library_intro': 'Read the founding vision, follow a practical guide or reproduce a technical result. Historical records retain their original edition and scope.',
         'as_of': 'Records observed', 'data': 'Public evidence registry (JSON)', 'platforms': 'Wallet downloads',
@@ -59,7 +60,10 @@ COPY = {
         'readback': 'RC.14 public download and Linux wallet receipt (JSON)',
         'consumer': 'RC.13 installation evidence', 'commission': 'RC.13 commissioning authorization', 'more': 'Evidence and archives',
         'founding': 'Founding software and Genesis', 'software': 'Founding software', 'founding_impl': 'Founding implementation',
-        'get_founding': 'Download the founding release',
+        'get_founding': 'Download GENESIS ∞',
+        'sov': 'SOV is the native currency of SOVEREIGN Ω.',
+        'sov_access': 'Public SOV payments await financial Genesis and the authorized opening of the network.',
+        'sov_status': 'SOV network status',
         'browser': 'Browser-native SOV', 'constitution': 'Constitutional adoption', 'production': 'Production commissioning',
         'finance': 'Financial Genesis', 'pending': 'Pending public record',
         'unpublished': 'No public founding software release in this record.', 'published': 'Published immutable founding software.',
@@ -73,9 +77,9 @@ COPY = {
         'home': 'fr.html', 'language': 'English', 'skip': 'Aller au contenu', 'nav': 'Portail public',
         'status': 'État du réseau et versions', 'atlas': 'Atlas de l’écosystème', 'library': 'Bibliothèque fondatrice',
         'downloads': 'Téléchargements',
-        'downloads_intro': 'Choisissez votre portefeuille, authentifiez le téléchargement et essayez une transaction TEST sans valeur financière.',
+        'downloads_intro': 'Choisissez un portefeuille pour le SOV natif et authentifiez le fichier avant de l’ouvrir.',
         'participation': 'Guide de participation et d’installation', 'historical_test': 'Éditions TEST historiques',
-        'status_intro': 'Consultez les logiciels téléchargeables, les résultats obtenus en TEST et les décisions fondatrices encore en attente.',
+        'status_intro': 'Consultez la version publiée, les étapes de l’ouverture du réseau SOV et les résultats des essais TEST.',
         'atlas_intro': 'Explorez les outils, les travaux de recherche et les institutions de l’économie souveraine. Chaque fiche précise la portée démontrée et donne accès aux preuves.',
         'library_intro': 'Lisez la vision fondatrice, suivez un guide pratique ou reproduisez un résultat technique. Chaque archive conserve son édition et sa portée d’origine.',
         'as_of': 'Relevé du', 'data': 'Registre public des preuves (JSON)', 'platforms': 'Téléchargements du portefeuille',
@@ -86,8 +90,11 @@ COPY = {
         'readback': 'Reçu RC.14 des téléchargements et du portefeuille Linux (JSON)',
         'consumer': 'Preuves d’installation RC.13', 'commission': 'Autorisation de mise en service RC.13', 'more': 'Preuves et archives',
         'founding': 'Logiciel fondateur et Genèse', 'software': 'Logiciel fondateur', 'founding_impl': 'Mise en œuvre fondatrice',
-        'get_founding': 'Télécharger la version fondatrice',
-        'browser': 'SOV natif dans le navigateur', 'constitution': 'Adoption constitutionnelle', 'production': 'Mise en service de production',
+        'get_founding': 'Télécharger GENESIS ∞',
+        'sov': 'Le SOV est la monnaie native de SOVEREIGN Ω.',
+        'sov_access': 'Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.',
+        'sov_status': 'État du réseau SOV',
+        'browser': 'SOV natif dans le navigateur', 'constitution': 'Adoption constitutionnelle', 'production': 'Mise en service du réseau de production',
         'finance': 'Genèse financière', 'pending': 'En attente d’une preuve publique',
         'unpublished': 'Aucune publication du logiciel fondateur dans ce relevé.', 'published': 'Logiciel fondateur immuable publié.',
         'merged': 'Intégré au dépôt canonique.', 'browser_pending': 'Qualifié dans une branche isolée. L’intégration canonique est en révision.',
@@ -187,6 +194,12 @@ def validate(state, release, atlas):
     ledger = next(row for row in atlas['capabilities'] if row['id'] == 'sovereign-omega')
     require(any(item['href'] == release['release_url'] for item in ledger['links']),
             'atlas must link to the registered current TEST release')
+    if software['status'] == 'published':
+        wallet = next(row for row in atlas['capabilities'] if row['id'] == 'sovereign-key')
+        require(ledger['status'] == wallet['status'] == 'published-software',
+                'ledger and wallet must identify the published software')
+        require(ledger['links'][0]['href'] == f'{REPO}/releases/tag/{software["tag"]}',
+                'atlas must link to the official software first')
     access = next(row for row in atlas['capabilities'] if row['id'] == 'sovereign-access')
     require(access['status'] == ('review-pending' if browser['status'] == 'isolated-qualified' else 'implemented'),
             'browser status differs across the public registry')
@@ -449,15 +462,17 @@ def founding_download_section(state, lang, *, prefix='', full=False):
     base = f'{REPO}/releases/download/{software["tag"]}/'
     en = lang == 'en'
     filenames = stable_downloads(software)
-    boundary = ('Constitutional adoption, production commissioning and financial Genesis remain pending.'
-                if en else 'L’adoption constitutionnelle, la mise en service de production et la Genèse financière demeurent en attente.')
+    status_link = link(prefix + ROUTES[lang]['status'] + '#genesis', words['sov_status'])
+    guide_link = link(participation_guide(lang, '#sov'), 'How SOV works' if en else 'Comprendre le SOV')
     receipt = software['consumer_verification']
     count = sum(row['status'] == 'success' for row in receipt['platforms'])
-    verified = (f'{count}/{len(STABLE_PLATFORMS)} hosted TEST journeys passed · {software["asset_count"]} authenticated assets'
-                if en else f'{count}/{len(STABLE_PLATFORMS)} parcours TEST hébergés réussis · {software["asset_count"]} fichiers authentifiés')
+    verified = (f'{software["asset_count"]} authenticated assets · {count}/{len(STABLE_PLATFORMS)} wallet checks passed with valueless TEST units'
+                if en else f'{software["asset_count"]} fichiers authentifiés · {count}/{len(STABLE_PLATFORMS)} essais du portefeuille réussis avec des unités TEST sans valeur financière')
     opening = ('<section class="stable-release" aria-labelledby="stable-release">'
                f'<h2 id="stable-release">{escape(software["title"])}</h2>'
-               f'<p class="stable-verdict">{verified}</p><p>{boundary}</p>')
+               f'<p><strong>{words["sov"]}</strong> {guide_link}</p>'
+               f'<p>{words["sov_access"]} {status_link}</p>'
+               f'<p class="stable-muted">{verified}</p>')
     if not full:
         return (opening + f'<p class="stable-actions">{link(prefix + ROUTES[lang]["downloads"], words["get_founding"], "stable-primary")} '
                 f'{link(url, words["release"], "stable-secondary")}</p></section>')
@@ -465,11 +480,11 @@ def founding_download_section(state, lang, *, prefix='', full=False):
     core = 'CRYPTOGENESIS-SOVEREIGN-' + software['source'][:12]
     options = (
         (filenames[3], 'Browser wallet · HTML', 'Portefeuille navigateur · HTML',
-         'Open the verified file locally in a browser. The wallet starts with local custody and can run a disposable TEST.',
-         'Ouvrez le fichier vérifié dans un navigateur, sur votre appareil. La garde reste locale et un essai TEST jetable est possible.'),
+         'Sign on your device. For SOV, verify the authorized network profile and its independently obtained fingerprint.',
+         'Signez sur votre appareil. Pour le SOV, vérifiez le profil réseau autorisé et son empreinte obtenue par une voie indépendante.'),
         (filenames[4], 'Browser relay · HTML', 'Relais navigateur · HTML',
-         'Use with an explicitly pinned compatible relay and network profile.',
-         'Utilisez un relais compatible et un profil réseau dont les empreintes sont confirmées.'),
+         'Submit signed payments and retrieve settlement proofs. Keep recovery words in the local wallet.',
+         'Transmettez les paiements signés et récupérez les preuves de règlement. Gardez les mots de récupération dans le portefeuille local.'),
         (filenames[0], 'Linux x86-64 wallet · TAR.GZ', 'Portefeuille Linux x86-64 · TAR.GZ',
          'Python 3.12+, OpenSSL 3.5+ and libsodium. Extract and use the included user-local installer.',
          'Python 3.12+, OpenSSL 3.5+ et libsodium. Extrayez et utilisez l’installateur fourni pour votre compte.'),

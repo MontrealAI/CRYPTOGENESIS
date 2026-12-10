@@ -1,6 +1,6 @@
 # SOVEREIGN Ω v1.0.0 founding qualification
 
-[SOVEREIGN Ω v1.0.0 — GENESIS ∞](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is the official immutable software edition. The historical owner proposal rehearsal below uses the exact [immutable RC.13 TEST release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13). Constitutional adoption, production commissioning and financial Genesis require separate authenticated records. [Public network and release status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis)
+[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is the immutable release for native SOV. Its publication authenticates the software. Constitutional adoption, financial activation and production commissioning each require separate evidence. Follow the [protected session](#genesis-control-ω-protected-session) for native SOV or consult the [public network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis). The historical rehearsal below uses the [RC.13 TEST release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13).
 
 ## Independent SLH-DSA public-vector comparison
 

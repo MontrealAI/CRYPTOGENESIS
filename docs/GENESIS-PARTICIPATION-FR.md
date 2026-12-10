@@ -2,7 +2,19 @@
 
 [English](GENESIS-PARTICIPATION-EN.md) · [Version officielle](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Téléchargements, inventaire et reçus par plateforme](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release)
 
-SOVEREIGN Ω est un registre ouvert qui permet d’autoriser des transactions et de vérifier leur règlement de façon indépendante. Commencez avec le portefeuille navigateur portable, installez le portefeuille pour ordinateur si vous le souhaitez ou reproduisez un paiement sur un réseau TEST local jetable. Le logiciel est officiellement publié. L’adoption constitutionnelle, la mise en service de production et la Genèse financière attendent leurs décisions et preuves distinctes.
+Choisissez le portefeuille pour navigateur ou une application de bureau. [Authentifiez le fichier](#verify) avant de l’ouvrir.
+
+<a id="sov"></a>
+
+## Comprendre le SOV
+
+**Le SOV est la monnaie native de SOVEREIGN Ω.** La chaîne de blocs tient les soldes et règle les paiements directement en SOV. Les [règles monétaires de la version 1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) prévoient une émission initiale de 1 000 000 000 SOV, avec neuf décimales. Seul le registre du réseau permet de vérifier les soldes réels.
+
+**Puis-je envoyer des SOV aujourd’hui ?** Selon le [registre public du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis), l’adoption de la Constitution, la mise en service du réseau de production et la Genèse financière sont encore en attente. Attendez l’ouverture officielle du réseau avant d’envoyer ou d’accepter des SOV.
+
+À l’ouverture du réseau, vérifiez le [profil réseau autorisé](WALLET-BROWSER.md#sov-profile) à l’aide de l’empreinte obtenue par une voie indépendante. Signez le paiement sur votre appareil. Une fois le paiement certifié par les validateurs, le destinataire peut en vérifier le règlement dans son portefeuille.
+
+Vous pouvez dès maintenant [faire un essai local](#first-test). Les unités TEST sont sans valeur financière. Ces exercices ne créditent aucun SOV sur votre compte.
 
 <a id="verify"></a>
 

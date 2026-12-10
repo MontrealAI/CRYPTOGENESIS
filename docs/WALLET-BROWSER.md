@@ -2,7 +2,7 @@
 
 ## English
 
-[Download and authenticate GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-EN.md#verify) · [Local TEST walkthrough](GENESIS-PARTICIPATION-EN.md#first-test)
+[Download and authenticate GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-EN.md#verify) · [Native SOV and network access](GENESIS-PARTICIPATION-EN.md#sov) · [Local TEST walkthrough](GENESIS-PARTICIPATION-EN.md#first-test)
 
 SOVEREIGN KEY Ω opens as a self-contained HTML file in a standard browser. The wallet signs locally. The separate public relay obtains public proofs and submits signed payments through a gateway you choose. Keep the wallet file on the device that holds your recovery words.
 
@@ -15,7 +15,7 @@ The signing page makes zero network requests. A verified browser download needs 
 
 ## Français
 
-[Télécharger et authentifier GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-FR.md#verify) · [Exercice TEST local](GENESIS-PARTICIPATION-FR.md#first-test)
+[Télécharger et authentifier GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-FR.md#verify) · [SOV natif et accès au réseau](GENESIS-PARTICIPATION-FR.md#sov) · [Exercice TEST local](GENESIS-PARTICIPATION-FR.md#first-test)
 
 SOVEREIGN KEY Ω s’ouvre comme un fichier HTML autonome dans un navigateur standard. Le portefeuille signe localement. Le relais public distinct obtient les preuves publiques et transmet les paiements signés par la passerelle de votre choix. Gardez le portefeuille sur l’appareil qui détient vos mots.
 
@@ -25,6 +25,8 @@ SOVEREIGN KEY Ω s’ouvre comme un fichier HTML autonome dans un navigateur sta
 4. Dans le relais, vérifiez le même profil de réseau et demandez une preuve récente pour votre compte et celui du destinataire. Ouvrez la preuve dans le portefeuille local, vérifiez le destinataire, le montant et les frais, puis signez. Soumettez la transaction signée dans le relais. Après son inclusion, utilisez **Vérifier le règlement** pour télécharger une preuve récente et la vérifier dans le portefeuille local.
 
 La page de signature ne fait aucune requête réseau. Votre navigateur suffit pour ouvrir le portefeuille vérifié. Les applications natives facultatives conservent leur format de sauvegarde chiffrée et les procédures de premier lancement propres à leur plateforme. [Portefeuille pour ordinateur](WALLET-DESKTOP.md#français)
+
+<a id="sov-profile"></a>
 
 ## Production network profile · Profil du réseau de production
 

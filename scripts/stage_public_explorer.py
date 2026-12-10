@@ -174,6 +174,12 @@ def founding_navigation(page, home, lang, release, stable=False):
     return page[:match.start()] + nav + page[match.end():]
 
 
+def describe_page(page, description):
+    """Keep the live summary and social preview in sync without changing the archived input."""
+    return re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*',
+                  lambda match: match[1] + escape(description), page)
+
+
 def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     """Apply the current publication to the live hero while retaining the archived release page."""
     try_test = 'Try the valueless testnet' if lang == 'en' else 'Essayer le réseau d’essai sans valeur'
@@ -208,10 +214,13 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
                       r'(?P<tagline><p class="vision-tagline">.*?</p>)'
                       r'(?P<support>.*?)<div class="actions">(?P<actions>.*?)</div></div>'
                       r'<figure class="vision-art"><img src="sovereign-civilization\.webp"[^>]+></figure></div>', re.S)
+    release_line = (('GENESIS ∞ v1.0.0 · Native SOV' if lang == 'en' else 'GENESIS ∞ v1.0.0 · SOV natif')
+                    if stable_release else '')
+    if stable_release:
+        words = public_gateway.COPY[lang]
+        page = describe_page(page, f'{release_line}. {words["sov"]} {words["sov_access"]}')
     match = hero.search(page)
     check(match is not None, 'expected the archived hero composition')
-    release_line = (('GENESIS ∞ v1.0.0 · Official software' if lang == 'en' else 'GENESIS ∞ v1.0.0 · Logiciel officiel')
-                    if stable_release else '')
     edition = f'<p class="home-edition">{release_line}</p>' if release_line else ''
     replacement = (f'<div class="home-feature"><div class="home-heading">{match["heading"]}{edition}</div>'
                    f'<figure class="vision-art">{image}</figure><div class="home-reading">'
@@ -286,8 +295,14 @@ def expected(root=ROOT):
             old_download = f'<a class="button primary" href="{old_release}">{previous}</a>'
             check(page.count(old_download) == 1, 'expected the closing release download')
             page = page.replace(old_download, f'<a class="button primary" href="{primary_release}">{words["get_founding"] if stable_published else get}</a>', 1)
-            page = page.replace('Install the verified release' if lang == 'en' else 'Installer la version vérifiée',
-                                'Install the archived RC.13 release' if lang == 'en' else 'Installer la version archivée RC.13', 1)
+            if stable_published:
+                entry = f'<a class="vision-entry-link" href="{old_release}">{previous}'
+                check(page.count(entry) == 1, 'expected one wallet installation card')
+                page = page.replace(entry, f'<a class="vision-entry-link" href="{primary_release}">{words["get_founding"]}', 1)
+                # Keep the original RC.13 reproduction links together, clearly identified as TEST.
+                previous_label = 'Verify and download RC.13' if lang == 'en' else 'Vérifier et télécharger la RC.13'
+                archive_label = 'Verify RC.13 · Historical TEST' if lang == 'en' else 'Vérifier la RC.13 · TEST historique'
+                page = page.replace(previous_label, archive_label, 1)
         elif name in ('docs.html', 'docs-fr.html'):
             label = f'{words["test"]} · {short_release}'
             archive = 'RC.13 archived installation journey' if lang == 'en' else 'Parcours d’installation historique RC.13'
@@ -299,8 +314,9 @@ def expected(root=ROOT):
                 old_title = 'Testnet documentation' if lang == 'en' else 'Documentation du réseau d’essai'
                 current_title = 'SOVEREIGN Ω documentation' if lang == 'en' else 'Documentation SOVEREIGN Ω'
                 page = page.replace(old_title, current_title)
-                new_lead = ('Choose a verified GENESIS ∞ wallet. Follow the TEST, developer and operator guides for the work you want to do.'
-                            if lang == 'en' else 'Choisissez un portefeuille GENESIS ∞ vérifié. Consultez les guides TEST, développeur et opérateur selon votre objectif.')
+                new_lead = ('Learn how native SOV payments work, verify a GENESIS ∞ wallet and practice on a local TEST network.'
+                            if lang == 'en' else 'Découvrez les paiements en SOV natif, vérifiez un portefeuille GENESIS ∞ et exercez-vous sur un réseau TEST local.')
+                page = describe_page(page, new_lead)
                 page = re.sub(r'<p class="lead">.*?</p>', f'<p class="lead">{new_lead}</p>', page, count=1)
                 page = re.sub(r'<a class="button secondary" href="[^"]+#quick-start"[^>]*>.*?</a>',
                               f'<a class="button secondary" href="{public_gateway.participation_guide(lang)}">{words["participation"]}</a>',
@@ -378,8 +394,10 @@ def expected(root=ROOT):
     for name, lang in (('validators.html', 'en'), ('validators-fr.html', 'fr')):
         routes, words = public_gateway.ROUTES[lang], public_gateway.COPY[lang]
         page = insert_nav(files[name].decode(), f'<a href="ecosystem/{routes["downloads"]}">{words["get_founding"]}</a>')
-        intro = ('GENESIS ∞ v1.0.0 is the official software edition. Managed RC.13 TEST enrollment has its own authorization.'
-                 if lang == 'en' else 'GENESIS ∞ v1.0.0 est la version logicielle officielle. L’inscription au réseau TEST RC.13 géré relève de sa propre autorisation.')
+        status = public_gateway.link('ecosystem/' + routes['status'] + '#genesis', words['sov_status'])
+        intro = ('GENESIS ∞ v1.0.0 includes the validator software for native SOV. RC.13 enrollment applies only to TEST.'
+                 if lang == 'en' else 'GENESIS ∞ v1.0.0 comprend le logiciel de validation du SOV natif. L’inscription à la RC.13 concerne uniquement le réseau TEST.')
+        intro = f'{intro} {status}'
         files[name] = page.replace('<aside class="vision-research-panel"', f'<p>{intro}</p><aside class="vision-research-panel"', 1).encode()
     css = read_file(root, public_gateway.INPUTS[2])
     files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css, edition, edition_files).items()})
