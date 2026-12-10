@@ -34,9 +34,22 @@ python scripts/check_genesis_ownership.py /path/to/genesis-package /path/to/priv
   --expected-review "$NATIVE_REVIEW_PIN" --expected-ownership-review "$OWNERSHIP_REVIEW_PIN"
 ```
 
-The JSON record uses `sovereign.genesis-ownership-and-funding-review.v1` as `schema` and the native review commitment as `genesis_review`. Under `allocations`, include exactly the five role identifiers from `genesis-review.json`. Each role carries `account`, `basis`, `ownership`, `custody` and `control`. Use `direct`, `custody-for-established-beneficiaries` or `discretionary-reserve` for `basis`. Use the repository’s `codec.digest` format for references to the separately retained, authenticated evidence. Keep identities, private agreements, and evidence files inside protected storage. Use high-entropy private reference material for commitments that could otherwise reveal predictable data.
+For a new review, use `sovereign.genesis-ownership-and-funding-review.v2` as `schema` and the native review commitment as `genesis_review`. Under `allocations`, include exactly the five role identifiers from `genesis-review.json`. Each role carries `account`, `basis`, `ownership`, `custody` and `control`. Use `direct`, `custody-for-established-beneficiaries` or `discretionary-reserve` for `basis`. Use the repository’s `codec.digest` format for references to the separately retained, authenticated evidence. Keep identities, private agreements and evidence files inside protected storage. Use high-entropy private reference material for commitments that could otherwise reveal predictable data.
 
-Set `financial_assessment` to the commitment to the independent analysis and record its `financial_disposition` as `covered-material-liabilities` or `no-material-liability`. For covered liabilities, `funding` lists one aggregated position per payer and external currency, with `payer`, `currency`, `due_minor`, `authorized_minor`, `available_minor` and `evidence`. The payer is an opaque reference. The amounts are integers in that currency’s minor units. The reviewer confirms scope, valuation, the legally liable parties, disbursement restrictions and available liquidity. Use an empty funding list only when the reviewed assessment affirmatively identifies no material liability. The checker refuses duplicate positions and funding shortfalls. It produces a limited technical receipt. The authenticated signing, legal review and founding procedures supply their own evidence and decisions.
+Set `financial_assessment` to the commitment to the independent analysis and record its `financial_disposition` as `covered-material-liabilities` or `no-material-liability`. Use an empty `funding` list and `funding_sources` object when the reviewed assessment identifies no material liability. For covered liabilities, prepare the following records.
+
+| Record | Fields and checks |
+| --- | --- |
+| Each `funding_sources` entry | Key the object by an opaque commitment for each distinct pool of available funds. Include `currency`, `capacity_minor`, `available_from`, `available_through` and `evidence`. Record capacity after deducting other commitments. Each entry needs its own evidence commitment, even when distinct funds appear on the same statement. |
+| Each `funding` position | Aggregate by `payer`, `currency` and `due_on`. Include `due_minor`, `authorized_minor`, `evidence` and a `draws` object mapping source commitments to amounts. The schedule requires authorized funding and exact coverage for each position. |
+
+Amounts are integers in the external currency’s minor units. Dates use `YYYY-MM-DD` with inclusive availability bounds. The checker charges each source across all payers and dates and rejects currency mismatches and unavailable funding. For example, two CAD liabilities of 60 and 50 cannot both draw from the same pool of 100, even if their due dates differ. The reviewer must resolve overlapping accounts, facilities and commitments outside the schedule and substantiate legal access to the funds by the payment date. Preserve archived v1 reviews under their original commitment. Their receipt covers individual positions.
+
+After independently reviewing the exact receipt inputs, compute the private commitment in the protected session. Deliver it through the established independent review channel. The checker validates the pinned schedule and returns a limited technical receipt. The authenticated signing, legal review and founding procedures supply their own evidence and decisions.
+
+```sh
+python -c 'import sys; from pathlib import Path; from cryptogenesis import codec, wallet; r = wallet.read_json(Path(sys.argv[1])); print(codec.digest(r["schema"], r))' /path/to/private-review.json
+```
 
 ## Control and economic boundaries
 
