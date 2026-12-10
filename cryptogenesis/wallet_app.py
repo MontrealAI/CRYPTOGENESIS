@@ -885,7 +885,15 @@ class WalletApplication:
         return {"id": data["id"]}
 
     def verify(self, data):
-        _object(data, {"id"}, "transaction receipt lookup")
+        # An older local client may send the ID alone. New clients bind both
+        # attempts to the same network, even if another window switches it.
+        if type(data) is dict and "chain_id" in data:
+            _object(data, {"id", "chain_id"}, "transaction receipt lookup")
+            chain = self.network.describe()["chain_id"] if self.network else self.history.chain_id
+            if not chain or data["chain_id"] != chain:
+                raise ValueError("selected network changed; refresh the wallet")
+        else:
+            _object(data, {"id"}, "transaction receipt lookup")
         verified = self.history.receipt(data["id"])
         reported = None
         if verified is None and self.gateway:

@@ -278,19 +278,37 @@ def verify_receipt(page, identity, expected):
     assert result["certificate"]["block_id"] == expected["included_block"]
 
 
-def verify_received_refresh(page, identity, receipt):
+def verify_received_refresh(page, identity, receipt, chain):
     from playwright.sync_api import expect
 
     row = page.locator("#activity-list li").filter(has=page.get_by_text("Reçu 31", exact=True))
 
-    def verify_visible_payment():
+    busy = {"error": "wallet is processing another operation"}
+
+    def verify_visible_payment(*, inject_busy=False):
+        attempts = []
+
+        def completed(response):
+            if not response.url.endswith("/api/verify"):
+                return False
+            attempts.append(response)
+            return response.status != 503 or len(attempts) == 2
+
         expect(row).to_have_count(1, timeout=90_000)
-        with page.expect_response("**/api/verify", timeout=90_000) as verified:
+        if inject_busy:
+            page.route("**/api/verify", lambda route: route.fulfill(status=503, json=busy), times=1)
+        with page.expect_response(completed, timeout=90_000) as verified:
             row.get_by_role("button").click(timeout=90_000)
         response = verified.value
+        assert not inject_busy or len(attempts) == 2
+        if len(attempts) == 2:
+            assert attempts[0].status == 503 and attempts[0].json() == busy
+        assert all(item.request.post_data_json == {"id": identity, "chain_id": chain} for item in attempts)
         assert response.ok, (response.status, response.body()[:250])
         certificate = response.json()["certificate"]
         assert (certificate["id"], certificate["block_id"]) == (identity, receipt["included_block"])
+        assert certificate["chain_id"] == chain and certificate["state"] == "verified"
+        expect(page.locator("#verify-result")).to_contain_text(receipt["included_block"])
 
     verify_visible_payment()
     go(page, "receive")
@@ -309,6 +327,10 @@ def verify_received_refresh(page, identity, receipt):
     with page.expect_response("**/api/activity", timeout=90_000):
         route.fulfill(response=refreshed)
     verify_visible_payment()
+    expect(row).to_be_visible()
+    # Exercise the same retained row once more. Only the first refusal is
+    # injected. The retry must obtain its certificate from the running wallet.
+    verify_visible_payment(inject_busy=True)
     expect(row).to_be_visible()
 
 
@@ -616,7 +638,7 @@ def main(argv=None):
                     payment, = [item for item in response.json()["entries"] if item["id"] == result["transferred"]]
                     assert (payment["from"], payment["to"], payment["amount"], payment["block_id"]) == (
                         "new-owner", "recipient", "31", receipt["included_block"])
-                    verify_received_refresh(mobile, result["transferred"], receipt)
+                    verify_received_refresh(mobile, result["transferred"], receipt, fixture.initial.chain_id)
                     result["french_mobile_qr_and_finality"] = True
                     if args.fee_sponsorship:
                         result["sponsored_transfer"] = exercise_fee_sponsorship(desktop, fixture, root)
