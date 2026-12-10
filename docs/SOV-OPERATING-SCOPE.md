@@ -23,6 +23,21 @@ The financial profile validates 1,000,000,000 SOV at Genesis with nine decimals,
 | Personal custody and owner control | [Browser signer and relay guide](WALLET-BROWSER.md#sov-profile) · [Founder authority tests](../tests/test_founder_authority.py) |
 | Exact protected opening and keyless review | [Founding qualification](FOUNDING-QUALIFICATION.md) · [Keyless readback tests](../tests/test_founding_genesis_readback.py) · [Detached software admission tests](../tests/test_repository_financial_admission.py) |
 
+## Review original ownership in the protected session
+
+The founding builder credits all five reviewed accounts directly in the opening state. Account enrollment authenticates signing authority. Review the legal ownership, beneficial rights, custody duties and effective control of each allocation against its actual instruments. An internal role or account credential alone establishes none of those legal facts. For proposed changes, compare the rights and effective times against the exact Genesis candidate before adopting any protected instrument.
+
+The [private review checker](../scripts/check_genesis_ownership.py) reconciles the independently pinned Genesis candidate with an independently pinned ownership and funding review. Run it on the protected workstation against the `genesis-package` directory and the retained review. Obtain both expected commitments through the independently authenticated review channel.
+
+```sh
+python scripts/check_genesis_ownership.py /path/to/genesis-package /path/to/private-review.json \
+  --expected-review "$NATIVE_REVIEW_PIN" --expected-ownership-review "$OWNERSHIP_REVIEW_PIN"
+```
+
+The JSON record uses `sovereign.genesis-ownership-and-funding-review.v1` as `schema` and the native review commitment as `genesis_review`. Under `allocations`, include exactly the five role identifiers from `genesis-review.json`. Each role carries `account`, `basis`, `ownership`, `custody` and `control`. Use `direct`, `custody-for-established-beneficiaries` or `discretionary-reserve` for `basis`. Use the repository’s `codec.digest` format for references to the separately retained, authenticated evidence. Keep identities, private agreements, and evidence files inside protected storage. Use high-entropy private reference material for commitments that could otherwise reveal predictable data.
+
+Set `financial_assessment` to the commitment to the independent analysis and record its `financial_disposition` as `covered-material-liabilities` or `no-material-liability`. For covered liabilities, `funding` lists one aggregated position per payer and external currency, with `payer`, `currency`, `due_minor`, `authorized_minor`, `available_minor` and `evidence`. The payer is an opaque reference. The amounts are integers in that currency’s minor units. The reviewer confirms scope, valuation, the legally liable parties, disbursement restrictions and available liquidity. Use an empty funding list only when the reviewed assessment affirmatively identifies no material liability. The checker refuses duplicate positions and funding shortfalls. It produces a limited technical receipt. The authenticated signing, legal review and founding procedures supply their own evidence and decisions.
+
 ## Control and economic boundaries
 
 The chartered profile separates personal signing credentials, reserve custody, enrolled validators, governors, the Founder and witness roles. The Founder can exercise chartered controls over institutional spending, mandates and specified network changes. Governors, applicable custodians and other enrolled roles supply the additional approvals the protocol requires. Founder suspension leaves ordinary owner-signed transfers and protocol fee distribution available under the consensus rules. This supports a boundary between control over institutional reserves and ownership of personal native balances. It does not establish that particular validator, software distribution or infrastructure operators are independent in practice. [Founder authority](SOVEREIGN-FOUNDER-AUTHORITY.md) · [Commissioning and recovery](SOVEREIGN-CONTINUITY.md)
