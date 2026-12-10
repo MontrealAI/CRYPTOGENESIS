@@ -25,6 +25,7 @@ from qualification import repository_distribution, repository_financial_admissio
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
+from scripts import check_genesis_ownership
 from tests.production_qualification_fixture import qualification_records
 
 
@@ -98,6 +99,55 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(receipt["allocations_atoms"]["founder"], "52200000000000000")
         self.assertEqual((receipt["validators"], receipt["observer_leaves"]), (4, 1))
         self.assertFalse(receipt["activation_checked"])
+
+    def test_private_ownership_and_funding_review_binds_the_native_candidate(self):
+        assurance = check_genesis_ownership
+        evidence = codec.digest('disposable-ownership-evidence', {'fixture': True})
+        private_review = {
+            'schema': assurance.SCHEMA, 'genesis_review': self.expected_review,
+            'allocations': {role: {'account': account, 'basis': 'direct', 'ownership': evidence,
+                                   'custody': evidence, 'control': evidence}
+                            for role, account in self.review['allocation_accounts'].items()},
+            'financial_assessment': evidence, 'financial_disposition': 'covered-material-liabilities',
+            'funding': [{'payer': evidence, 'currency': 'CAD', 'due_minor': 10,
+                         'authorized_minor': 12, 'available_minor': 15, 'evidence': evidence}],
+        }
+
+        def verify(record, pin=None):
+            return assurance.verify(self.genesis, self.proposal, self.review, self.expected_review,
+                                    self.topology_path, record, pin or codec.digest(assurance.SCHEMA, record))
+
+        receipt = verify(private_review)
+        self.assertEqual(receipt['allocation_bindings_checked'], 5)
+        self.assertEqual(receipt['funding_positions_checked'], 1)
+        self.assertFalse(receipt['legal_ownership_verified'])
+        self.assertFalse(receipt['activation_checked'])
+        self.assertNotIn(evidence, json.dumps(receipt))
+        with self.assertRaisesRegex(ValueError, 'independently retained review'):
+            verify(private_review, codec.digest(assurance.SCHEMA, {}))
+        with self.assertRaisesRegex(ValueError, 'native candidate'):
+            verify(private_review | {'genesis_review': evidence})
+
+        changed = deepcopy(private_review)
+        changed['allocations']['ecosystem']['account'] = 'treasury'
+        with self.assertRaisesRegex(ValueError, 'account differs for ecosystem'):
+            verify(changed)
+        changed = deepcopy(private_review)
+        changed['allocations']['ecosystem']['personal_information'] = 'disposable test field'
+        with self.assertRaisesRegex(ValueError, 'unexpected fields'):
+            verify(changed)
+
+        position = private_review['funding'][0]
+        for field in ('authorized_minor', 'available_minor'):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, 'declared material liabilities exceed'):
+                    verify(private_review | {'funding': [position | {field: 9}]})
+        with self.assertRaisesRegex(ValueError, 'combine obligations'):
+            verify(private_review | {'funding': [position, position]})
+        with self.assertRaisesRegex(ValueError, 'reviewed financial disposition'):
+            verify(private_review | {'funding': []})
+        self.assertEqual(verify(private_review | {'funding': [], 'financial_disposition': 'no-material-liability'})[
+            'funding_positions_checked'], 0)
 
     def test_rejects_changes_to_reviewed_amounts_and_role_consents(self):
         with self.assertRaisesRegex(ValueError, "independently retained commitment"):
