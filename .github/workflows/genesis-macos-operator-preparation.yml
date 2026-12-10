@@ -1,0 +1,103 @@
+name: GENESIS Control preparation on Apple Silicon
+on:
+  pull_request:
+    paths:
+      - 'deploy/prepare-genesis-macos.sh'
+      - '.github/workflows/genesis-macos-operator-preparation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  attestations: read
+
+jobs:
+  preparation:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Prepare the documented runtime
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          brew install python@3.13 openssl@3 libsodium gh
+      - name: Authenticate and prepare the published engine on a fresh and retained installation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          root="$(mktemp -d "$RUNNER_TEMP/Genesis software.XXXXXXXX")"
+          mkdir -m 700 "$root/ceremony" "$RUNNER_TEMP/preparation-evidence"
+          printf '%s\n' 'existing workspace fixture' > "$root/ceremony/keep"
+          /bin/bash deploy/prepare-genesis-macos.sh --software-root "$root"
+          cp "$root/software/software-readiness.json" "$RUNNER_TEMP/preparation-evidence/fresh.json"
+          /bin/bash deploy/prepare-genesis-macos.sh --software-root "$root"
+          cp "$root/software/software-readiness.json" "$RUNNER_TEMP/preparation-evidence/retained.json"
+          launcher="$root/bin/sovereign-genesis-control"
+          cmp "$launcher" deploy/prepare-genesis-macos.sh
+          "$launcher" --help > "$RUNNER_TEMP/preparation-evidence/launcher-help.txt"
+          grep -Fq -- --repository-release-id "$RUNNER_TEMP/preparation-evidence/launcher-help.txt"
+
+          publisher="$root/software/verified-release/SHA256SUMS.sigstore.json"
+          cp "$publisher" "$root/publisher-attestation.json"
+          printf '%s\n' '{}' > "$publisher"
+          if /bin/bash deploy/prepare-genesis-macos.sh --software-root "$root" \
+            > "$RUNNER_TEMP/preparation-evidence/changed-attestation.txt" 2>&1; then
+            exit 1
+          fi
+          grep -Fq 'The complete publisher verification did not pass' "$RUNNER_TEMP/preparation-evidence/changed-attestation.txt"
+          cp "$root/publisher-attestation.json" "$publisher"
+          printf '\n# changed launcher fixture\n' >> "$launcher"
+          if /bin/bash deploy/prepare-genesis-macos.sh --software-root "$root" \
+            > "$RUNNER_TEMP/preparation-evidence/changed-launcher.txt" 2>&1; then
+            exit 1
+          fi
+          grep -Fq 'The installed Genesis Control launcher differs' "$RUNNER_TEMP/preparation-evidence/changed-launcher.txt"
+          cp deploy/prepare-genesis-macos.sh "$launcher"
+          chmod 700 "$launcher"
+
+          payload="$root/software/verified-engine/qualification/founding_web.py"
+          cp "$payload" "$root/original.py"
+          printf '\n# changed fixture byte\n' >> "$payload"
+          if "$launcher" --help > "$RUNNER_TEMP/preparation-evidence/changed-file.txt" 2>&1; then
+            exit 1
+          fi
+          grep -Fq 'Unexpected or changed engine file' "$RUNNER_TEMP/preparation-evidence/changed-file.txt"
+          cp "$root/original.py" "$payload"
+          printf '%s\n' 'unexpected fixture' > "$root/software/verified-engine/additional.txt"
+          if "$launcher" --help > "$RUNNER_TEMP/preparation-evidence/additional-file.txt" 2>&1; then
+            exit 1
+          fi
+          grep -Fq 'Unexpected or changed engine file' "$RUNNER_TEMP/preparation-evidence/additional-file.txt"
+          test "$(find "$root/ceremony" -mindepth 1 -print)" = "$root/ceremony/keep"
+          test "$(cat "$root/ceremony/keep")" = 'existing workspace fixture'
+          "$(brew --prefix python@3.13)/bin/python3.13" -I -S - "$RUNNER_TEMP/preparation-evidence" <<'PY'
+          from pathlib import Path
+          import json
+          import sys
+
+          root = Path(sys.argv[1])
+          fresh, retained = (json.loads((root / name).read_bytes()) for name in ('fresh.json', 'retained.json'))
+          for receipt in (fresh, retained):
+              assert receipt.pop('observed_at')
+              assert receipt['platform'] == 'Darwin' and receipt['architecture'] == 'arm64'
+              assert receipt['release_id'] == 476059085 and receipt['asset_count'] == 16
+              assert receipt['publisher_attestation_verified'] is True and receipt['immutable_release_verified'] is True
+              assert receipt['libsodium_initialized'] is True and receipt['financial_activation'] is False
+              assert {'ml-dsa-65', 'slh-dsa-sha2-128f'} <= set(receipt['algorithms_passed'])
+          assert fresh == retained
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-genesis-macos-preparation
+          path: ${{ runner.temp }}/preparation-evidence/
+          if-no-files-found: error
