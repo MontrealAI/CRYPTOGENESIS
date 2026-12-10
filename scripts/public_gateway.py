@@ -452,6 +452,12 @@ def participation_guide(lang, fragment=''):
     return f'{REPO}/blob/main/docs/GENESIS-PARTICIPATION-{lang.upper()}.md{fragment}'
 
 
+def publication_guide(lang, revision='main'):
+    section = ('repository-attested-software-distribution' if lang == 'en'
+               else 'diffusion-avec-attestation-du-d%C3%A9p%C3%B4t')
+    return f'{REPO}/blob/{revision}/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#{section}'
+
+
 def founding_download_section(state, lang, *, prefix='', full=False):
     software = state['founding_software']
     if software['status'] != 'published':
@@ -517,7 +523,12 @@ def founding_download_section(state, lang, *, prefix='', full=False):
             result = 'Not established; see follow-up' if en else 'Non établi; voir le suivi'
             rows.append(f'<li><strong>{link(run, row["platform"])}</strong><span>{result}</span></li>')
     heading = 'Hosted platform results' if en else 'Résultats par plateforme hébergée'
-    guide = f'{REPO}/blob/{software["source"]}/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md'
+    guide = publication_guide(lang)
+    release_guide = link(publication_guide(lang, software['source']),
+                         'Instructions at release' if en else 'Instructions d’origine')
+    help_link = link(f'{REPO}/blob/main/docs/WALLET-{lang.upper()}.md#receipt-help',
+                     'Wallet busy? Check a receipt without sending again' if en else
+                     'Portefeuille occupé? Vérifier un reçu sans renvoyer le paiement')
     install = participation_guide(lang)
     browser = 'Browser · download both files' if en else 'Navigateur · téléchargez les deux fichiers'
     browser_scope = (
@@ -576,6 +587,7 @@ def founding_download_section(state, lang, *, prefix='', full=False):
             f'<h3 id="wallets">{browser}</h3><p>{browser_scope} {local_test}</p>'
             f'<ul class="stable-packages">{"".join(packages[:2])}</ul>'
             f'<h3 id="desktop">{desktop}</h3><ul class="stable-packages">{"".join(packages[2:])}</ul>'
+            f'<p>{help_link}</p>'
             f'<p class="stable-actions">{link(install, words["participation"], "stable-primary")} '
             f'{link(url, words["release"], "stable-secondary")}</p>'
             f'<h3 id="verification">{verify}</h3><p>{instruction} {procedure}</p>'
@@ -587,7 +599,7 @@ def founding_download_section(state, lang, *, prefix='', full=False):
             f'<details><summary>{integrity}</summary><ul class="stable-packages">{technical}</ul>'
             f'<p>{words["source"]} <code>{software["source"]}</code></p>'
             f'<p>repository-software-manifest.json · SHA-256 <code>{software["manifest_sha256"]}</code></p>'
-            f'<p>{attestations} · {canonical}</p></details>'
+            f'<p>{attestations} · {canonical} · {release_guide}</p></details>'
             f'<h3 id="platform-results">{heading}</h3>{results}<ul class="stable-evidence">{"".join(rows)}</ul>'
             f'<p class="stable-muted">{disclosure}</p></section>')
 
@@ -630,11 +642,14 @@ def render_status(state, release, lang):
 <p class="gateway-links">{' · '.join(verification)} · {link(verifier, words['verify'])}</p>
 <p>{link(release['release_url'], words['release'])} · {link('public-state.json', words['inventory'])}</p>
 {consumer_scope}<p>{link(evidence['authorization'], words['commission'])} · {link(evidence['consumer_verification'], words['consumer'])} · {link('rc14-download-readback.json', words['readback'])}</p></section></details>'''
+    founder = link(f'{REPO}/blob/main/docs/FOUNDING-QUALIFICATION.md#founder-{lang}',
+                   'How the founding team starts Genesis' if lang == 'en' else
+                   'Comment l’équipe fondatrice lance la Genèse')
     receipts = link(ROUTES[lang]['downloads'] + '#platform-results',
                     'Wallet test results' if lang == 'en' else 'Résultats des essais du portefeuille')
     return founding_download_section(state, lang) + f'''<section aria-labelledby="genesis"><h2 id="genesis">{words['founding']}</h2>
 <p><strong>{words['sov_access']}</strong> {receipts}</p><dl class="gateway-grid">{states}</dl>
-<p>{link(f'{REPO}/blob/{state["observed_main"]}/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md', words['operations'])}</p></section>{history}
+<p>{founder} · {link(publication_guide(lang), words['operations'])}</p></section>{history}
 <section aria-labelledby="archive"><h2 id="archive">{words['archive']}</h2><p>{words['archive_scope']}</p>
 <p>{link(f'../{home}#archive', words['archive'])} · {link('../snapshot.json', words['snapshot'])} · {link('../ledger.jsonl', words['ledger'])}</p></section>'''
 

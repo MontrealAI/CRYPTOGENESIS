@@ -31,6 +31,8 @@ Si le réseau permet le parrainage des frais de transfert, indiquez le compte du
 4. Assemblez puis transmettez la transaction. Si la connexion est interrompue, **Activité → Transactions signées en attente** garde la transaction exacte pour un nouvel envoi explicite. Retirer la copie locale n’annule aucune opération déjà transmise.
 5. Synchronisez et vérifiez l’inclusion à l’aide de l’identifiant de la transaction ou depuis l’activité. Choisissez **Vérifier les blocs précédents** pour remonter à partir du point de contrôle. Le portefeuille indique le premier bloc vérifié. Si votre relais a élagué les blocs précédents, choisissez un relais d’archives de confiance pour le même réseau dans **Réseau**.
 
+<a id="receipt-help"></a>
+
 **Si le portefeuille est occupé lors de la vérification** ([suivi nº 164](https://github.com/MontrealAI/CRYPTOGENESIS/issues/164)), attendez la fin de l’autre opération. Confirmez le réseau, le compte et l’identifiant de la transaction, puis choisissez de nouveau **Vérifier**. Ne renvoyez jamais un paiement pour obtenir un reçu. Si la vérification échoue encore, conservez l’identifiant et considérez le règlement comme non confirmé.
 
 Dans **Envoyer → Importer une proposition de transfert**, ouvrez un fichier fourni par une application comme le Snap MetaMask. Le portefeuille prépare le transfert à partir des données vérifiées du réseau. Comparez le montant et le destinataire avec une source de confiance distincte avant de signer.

@@ -163,6 +163,39 @@ class StellarExplorerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'founding software inventory'):
             gateway.validate_stable_inventory(software)
 
+    def test_current_publication_receipt_help_and_founder_routes(self):
+        from urllib.parse import unquote
+
+        gateway = publication.public_gateway
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+        docs = ROOT / 'docs'
+        publication_text = (docs / 'SOVEREIGN-PRODUCTION-PUBLICATION.md').read_text()
+        session_text = (docs / 'FOUNDING-QUALIFICATION.md').read_text()
+        controls = (ROOT / 'qualification/genesis_web/control.js').read_text()
+        for lang, routes in gateway.ROUTES.items():
+            downloads = self.files['ecosystem/' + routes['downloads']].decode()
+            status = self.files['ecosystem/' + routes['status']].decode()
+            section = ('repository-attested-software-distribution' if lang == 'en'
+                       else 'diffusion-avec-attestation-du-dépôt')
+            file = 'SOVEREIGN-PRODUCTION-PUBLICATION.md'
+            self.assertIn(section, publication_text.lower().replace(' ', '-'))
+            for page in (status, downloads):
+                self.assertIn(f'/blob/main/docs/{file}#{section}"', unquote(page))
+            self.assertIn(f'/blob/{software["source"]}/docs/{file}#{section}"', unquote(downloads))
+            desktop = downloads.split('id="desktop"', 1)[1].split('id="verification"', 1)[0]
+            wallet = f'WALLET-{lang.upper()}.md'
+            self.assertIn(f'/blob/main/docs/{wallet}#receipt-help"', desktop)
+            self.assertIn('id="receipt-help"', (docs / wallet).read_text())
+            self.assertIn(f'/blob/main/docs/FOUNDING-QUALIFICATION.md#founder-{lang}"', status)
+            steps = session_text.split(f'id="founder-{lang}"', 1)[1].split('### Operator procedure', 1)[0]
+            if lang == 'en':
+                steps = steps.split('id="founder-fr"', 1)[0]
+            for label in (('GO · Verified', 'Ready to initiate Genesis', 'Download enrollment request')
+                          if lang == 'en' else ('FEU VERT · Vérifié', 'Prêt à initier la Genèse',
+                                               'Télécharger la demande d’inscription')):
+                self.assertIn(label, steps)
+                self.assertIn(label, controls)
+
     def test_wallet_routes_and_verification_fingerprints(self):
         gateway = publication.public_gateway
         software = loads(self.files['ecosystem/public-state.json'])['founding_software']

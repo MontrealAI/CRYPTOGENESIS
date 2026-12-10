@@ -31,6 +31,8 @@ On networks with transfer sponsorship enabled, enter an optional fee sponsor in 
 4. Assemble and submit. If the connection drops, **Activity → Signed outbox** retains the exact signed transaction for an explicit retry. Removing a local copy leaves any gateway or on-chain submission in place.
 5. Sync and verify by transaction ID or from **Activity**. Only a **Certified inclusion verified** result confirms settlement. Choose **Verify earlier blocks** to work back from the witness checkpoint. The wallet shows the earliest verified block. If the gateway has pruned older records, choose a trusted archival gateway for the same network in **Network**.
 
+<a id="receipt-help"></a>
+
 **If Verify says the wallet is busy** ([issue #164](https://github.com/MontrealAI/CRYPTOGENESIS/issues/164)), wait for the other operation to finish. Check the network, account and transaction ID, then choose **Verify** again. Never send a second payment to obtain a receipt. If the check still fails, keep the transaction ID and treat settlement as unconfirmed.
 
 Use **Send → Import a transfer proposal** to open a proposal file from an application such as the MetaMask Snap. The wallet prepares the transaction from verified network data. Compare the recipient and amount with a separate trusted source before signing.
