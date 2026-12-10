@@ -270,12 +270,86 @@ def sync(page):
     return click_request(page, "sync", "#sync-network")
 
 
-def verify_receipt(page, identity, expected):
+VERIFY_BUSY = {"error": "wallet is processing another operation"}
+
+
+def verify_lookup(page, button, identity, chain, block, *, inject_busy=False):
+    """Observe one user click. Only the wallet may retry a refused read."""
+    from playwright.sync_api import expect
+
+    attempts = []
+
+    def completed(response):
+        if not response.url.endswith("/api/verify"):
+            return False
+        attempts.append(response)
+        # Wait only after a first refusal with the wallet's exact busy response.
+        return len(attempts) > 1 or response.status != 503 or response.json() != VERIFY_BUSY
+
+    if inject_busy:
+        page.route("**/api/verify", lambda route: route.fulfill(status=503, json=VERIFY_BUSY), times=1)
+    with page.expect_response(completed, timeout=90_000) as verified:
+        button.click(timeout=90_000)
+    response = verified.value
+    assert not inject_busy or len(attempts) == 2
+    if len(attempts) == 2:
+        assert attempts[0].status == 503 and attempts[0].json() == VERIFY_BUSY
+    assert all(item.request.post_data_json == {"id": identity, "chain_id": chain} for item in attempts)
+    assert response.ok, (response.status, response.body()[:250])
+    certificate = response.json()["certificate"]
+    assert (certificate["id"], certificate["block_id"]) == (identity, block)
+    assert certificate["chain_id"] == chain and certificate["state"] == "verified"
+    expect(page.locator("#verify-result")).to_contain_text(block, timeout=30_000)
+    return certificate
+
+
+def verify_receipt(page, identity, expected, chain, *, inject_busy=False):
     go(page, "activity")
     page.locator("#transaction-id").fill(identity)
-    result = click_request(page, "verify", '#verify-form button[type="submit"]')
-    assert result["certificate"]["id"] == identity
-    assert result["certificate"]["block_id"] == expected["included_block"]
+    button = page.locator('#verify-form button[type="submit"]')
+    return verify_lookup(page, button, identity, chain, expected["included_block"], inject_busy=inject_busy)
+
+
+def check_receipt_refusals(page, identity, chain):
+    """Verify never falls back to a stale success or retries another error."""
+    from playwright.sync_api import expect
+
+    field = page.locator("#transaction-id")
+    button = page.locator('#verify-form button[type="submit"]')
+    result = page.locator("#verify-result")
+    expect(result).to_be_visible()
+    lookup = {"id": identity, "chain_id": chain}
+    for error, limit in ((VERIFY_BUSY, 2), ({"error": "other failure"}, 1)):
+        requests = []
+
+        def refuse(route):
+            requests.append(route.request.post_data_json)
+            route.fulfill(status=503, json=error)
+
+        page.route("**/api/verify", refuse)
+        try:
+            button.click()
+            expect(button).to_be_enabled()
+            expect(result).to_be_hidden()
+            expect(page.locator('#notice[data-error="true"]')).to_be_visible()
+            assert requests == [lookup] * limit
+        finally:
+            page.unroute("**/api/verify", refuse)
+
+    # Deliver the real certificate only after the user has changed the query.
+    held = []
+    page.route("**/api/verify", lambda route: held.append(route), times=1)
+    with page.expect_request("**/api/verify"):
+        button.click()
+    route, = held
+    assert route.request.post_data_json == lookup
+    field.fill("")
+    response = route.fetch(timeout=90_000)
+    assert response.ok and response.json()["certificate"]["id"] == identity
+    route.fulfill(response=response)
+    expect(button).to_be_enabled(timeout=90_000)
+    expect(result).to_be_hidden()
+    expect(page.locator("#notice")).to_be_hidden()
 
 
 def verify_received_refresh(page, identity, receipt, chain):
@@ -283,32 +357,10 @@ def verify_received_refresh(page, identity, receipt, chain):
 
     row = page.locator("#activity-list li").filter(has=page.get_by_text("Reçu 31", exact=True))
 
-    busy = {"error": "wallet is processing another operation"}
-
     def verify_visible_payment(*, inject_busy=False):
-        attempts = []
-
-        def completed(response):
-            if not response.url.endswith("/api/verify"):
-                return False
-            attempts.append(response)
-            return response.status != 503 or len(attempts) == 2
-
         expect(row).to_have_count(1, timeout=90_000)
-        if inject_busy:
-            page.route("**/api/verify", lambda route: route.fulfill(status=503, json=busy), times=1)
-        with page.expect_response(completed, timeout=90_000) as verified:
-            row.get_by_role("button").click(timeout=90_000)
-        response = verified.value
-        assert not inject_busy or len(attempts) == 2
-        if len(attempts) == 2:
-            assert attempts[0].status == 503 and attempts[0].json() == busy
-        assert all(item.request.post_data_json == {"id": identity, "chain_id": chain} for item in attempts)
-        assert response.ok, (response.status, response.body()[:250])
-        certificate = response.json()["certificate"]
-        assert (certificate["id"], certificate["block_id"]) == (identity, receipt["included_block"])
-        assert certificate["chain_id"] == chain and certificate["state"] == "verified"
-        expect(page.locator("#verify-result")).to_contain_text(receipt["included_block"])
+        verify_lookup(page, row.get_by_role("button"), identity, chain, receipt["included_block"],
+                      inject_busy=inject_busy)
 
     verify_visible_payment()
     go(page, "receive")
@@ -339,7 +391,7 @@ def commit(page, fixture, identity):
     assert result["id"] == identity and result["delivery"] == "reported"
     receipt = fixture.wait_receipt(identity)
     sync(page)
-    verify_receipt(page, identity, receipt)
+    verify_receipt(page, identity, receipt, fixture.initial.chain_id)
     return receipt
 
 
@@ -450,7 +502,10 @@ def exercise(page, fixture, store, root, output):
     expect(page.locator("#activity-scope")).to_have_text("History verified from block 2")
     assert click_request(page, "sync-archive", "#sync-archive") == {"retained_from": 1}
     expect(page.locator("#activity-scope")).to_have_text("History verified from the first block")
-    verify_receipt(page, fixture.first_transaction, {"included_block": fixture.ledger.tip})
+    # Check the manual entry path too. Its second response must come from the wallet.
+    verify_receipt(page, fixture.first_transaction, {"included_block": fixture.ledger.tip},
+                   fixture.initial.chain_id, inject_busy=True)
+    check_receipt_refusals(page, fixture.first_transaction, fixture.initial.chain_id)
     go(page, "vault")
 
     page.locator("#new-name").fill("new-owner")
@@ -513,7 +568,7 @@ def exercise(page, fixture, store, root, output):
     fixture.deliver.set()
     receipt = fixture.wait_receipt(payment["id"])
     sync(page)
-    verify_receipt(page, payment["id"], receipt)
+    verify_receipt(page, payment["id"], receipt, fixture.initial.chain_id)
     go(page, "activity")
     expect(page.locator("#activity-list")).to_contain_text("Sent 31", timeout=30_000)
 

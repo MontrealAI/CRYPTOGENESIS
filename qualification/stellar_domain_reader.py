@@ -46,8 +46,14 @@ TEMPORAL_PRODUCER_PROFILE = "33683ced571b6288d83dcfb79ec2dd203f19710118965e8adc3
 TIMED_GOVERNANCE_PRODUCER_PROFILE = "5131ae55f805299fa6290144e5af06a1f2132386e5f88b8a35b792d8096ca658"
 AUTHENTICATED_STORAGE_PRODUCER_PROFILE = "334f78ee7cd9bf74e2298e8b95e030f78fb303dc51c571ab9e3a63be888fc019"
 # Successor fa59052194132d47290bc587a0adcbc917cdd053, tree 62742f0a92e91cc908da748f7f780e02de157e11.
+# The receipt journey changes the initial 15 files and the 23-file wallet selector.
+# The selector alone cannot approve replay. All 72 inputs are checked below.
+RECEIPT_JOURNEY_PROFILE = "85007b9dcfd9b05b25061169a1e481bf7835935631515d01b1ebd7f030f7431e"
+RECEIPT_WALLET_PROFILE = "bbfec8f197ad62cbf34f55a98d38f62a4362f12065980a1850af295b7bf4d3bd"
+RECEIPT_REPLAY_CLOSURE = "2ef49a5b979f27f23dacb771a138ef13b46a85c1dab8caf4f44c318166e5c971"
 REPLAY_FILE_PROFILES = {
     HISTORICAL_FILES,
+    RECEIPT_JOURNEY_PROFILE,
     "ff7b99de4eca9a84a473f16d981aef43b21ce18a2c1a3230c48b17d0ec6cb7ec",
     RESOURCE_PRODUCER_PROFILE,
     TEMPORAL_PRODUCER_PROFILE,
@@ -191,6 +197,7 @@ WALLET_JOURNEY_LIFETIME_PROFILE = "50cfc81fae3e5e27a090049c7903752ef7a5c36badd31
 DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE = "e52f8bd83529ca8d2cdabdc5815abb2d9bbd14ca1aec48a9d332e32876e395bd"
 DYNASTY_SEPARATE_PAYOUT_PROFILE = "d671ced3e966645105eb1d76c76973740a8036fd2f37e783a06adf6acd91e1c0"
 WIDE_WALLET_REPLAY_PROFILES = {
+    RECEIPT_WALLET_PROFILE: {RECEIPT_REPLAY_CLOSURE},
     FOUNDER_AUTHORITY_WALLET_PROFILE: set(),
     FOUNDER_WITNESS_WALLET_PROFILE: set(),
     FOUNDER_RESERVE_WALLET_PROFILE: set(),
@@ -450,6 +457,10 @@ def verify_source_files(source, recorded, installed_root):
             elif wallet_profile in (DYNASTY_WALLET_PROFILE, DYNASTY_HANDOFF_WALLET_PROFILE,
                                     DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE, DYNASTY_SEPARATE_PAYOUT_PROFILE):
                 extras += DYNASTY_REPLAY_EXTRA_FILES
+            elif wallet_profile == RECEIPT_WALLET_PROFILE:
+                # Never admit a shorter browser or pre-admission inventory for this reader.
+                extras += (DYNASTY_REPLAY_EXTRA_FILES + (BROWSER_SUBMISSION_SOURCE, BROWSER_ACCESS_SOURCE)
+                           + REPOSITORY_ADMISSION_REPLAY_FILES)
             for name in extras:
                 check((installed_root / name).is_file(),
                       "installed wallet handoff codec is missing" if name == WALLET_HANDOFF_CODEC

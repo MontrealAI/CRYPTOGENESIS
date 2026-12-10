@@ -167,6 +167,14 @@ class PublicDomainEvidence(TestCase):
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
             verify_source_files(PRODUCER, historical, root)
             verify_source_files(SUCCESSOR, current, root)
+            for name in ("qualification/wallet_journey.py", "cryptogenesis/wallet_app.py"):
+                with self.subTest(input=name):
+                    member = root / name
+                    original = member.read_bytes()
+                    member.write_bytes(original + b"\n")
+                    with self.assertRaises(ValueError):
+                        verify_source_files(PRODUCER, historical, root)
+                    member.write_bytes(original)
             sdk = root / "sovereign_compute/native_sdk.py"
             original_sdk = sdk.read_bytes()
             sdk.write_bytes(original_sdk + b"\n# substituted an unenrolled installed wallet SDK\n")
