@@ -131,13 +131,23 @@ class StellarExplorerTests(unittest.TestCase):
             guide = 'docs.html' if lang == 'en' else 'docs-fr.html'
             status = 'ecosystem/' + route['status']
             download = 'ecosystem/' + route['downloads']
-            for name in (home, guide, status, 'genesis/' + home, 'ecosystem/' + route['library'],
+            for name in (home, guide, status, download, 'genesis/' + home, 'ecosystem/' + route['library'],
                          'ecosystem/' + route['atlas']):
                 page = self.files[name].decode()
                 self.assertEqual(page.count('id="stable-release"'), 1, name)
                 self.assertIn(url, page)
                 self.assertIn('gateway.css', page)
                 self.assertIn(route['downloads'], page)
+                card = page.split('id="stable-release"', 1)[1].split('</section>', 1)[0]
+                native = 'native currency' if lang == 'en' else 'monnaie native'
+                opening = 'financial Genesis' if lang == 'en' else 'Genèse financière'
+                self.assertLess(card.index(native), card.index('TEST'), name)
+                self.assertIn(opening, card, name)
+                self.assertIn(route['status'] + '#genesis', card, name)
+                self.assertIn(gateway.participation_guide(lang, '#sov'), card, name)
+            self.assertIn(f'class="vision-entry-link" href="{download}"'.encode(), self.files[home])
+            for path in (home, guide):
+                self.assertRegex(self.files[path], rb'<meta name="description" content="[^"]*\bSOV\b')
             downloads = self.files[download].decode()
             base = f'{gateway.REPO}/releases/download/{software["tag"]}/'
             for row in software['assets']:
@@ -152,6 +162,128 @@ class StellarExplorerTests(unittest.TestCase):
         software['assets'].pop()
         with self.assertRaisesRegex(ValueError, 'founding software inventory'):
             gateway.validate_stable_inventory(software)
+
+    def test_wallet_routes_and_verification_fingerprints(self):
+        gateway = publication.public_gateway
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+        assets = {row['name']: row['sha256'] for row in software['assets']}
+        for lang, routes in gateway.ROUTES.items():
+            download = 'ecosystem/' + routes['downloads']
+            page = self.files[download].decode()
+            home = gateway.COPY[lang]['home']
+            docs = self.files['docs.html' if lang == 'en' else 'docs-fr.html'].decode()
+            guide = (ROOT / f'docs/GENESIS-PARTICIPATION-{lang.upper()}.md').read_text()
+            for topic, fragment in (('start', '#sov'), ('quick-start', '#first-test'), ('install', '#native'),
+                                    ('wallet', '#browser'), ('verify', '#verify'), ('money', '#sov')):
+                href = gateway.participation_guide(lang, fragment)
+                self.assertIn(f'data-topic="{topic}"><a href="{href}"', docs)
+                self.assertIn(f'id="{fragment[1:]}"', guide)
+            self.assertIn(gateway.participation_guide(lang, '#first-test'), self.files[home].decode())
+            self.assertIn(f'../{download}#verification', self.files['genesis/' + home].decode())
+            for anchor in ('wallets', 'desktop', 'verification', 'platform-results'):
+                self.assertEqual(page.count(f'id="{anchor}"'), 1)
+            self.assertIn(f'{download}#platform-results', guide)
+            self.assertIn(routes['downloads'] + '#platform-results', self.files['ecosystem/' + routes['status']].decode())
+            browser = page.split('id="wallets"', 1)[1].split('id="desktop"', 1)[0]
+            self.assertIn(gateway.participation_guide(lang, '#first-test'), browser)
+            scope = 'from an authorized TEST operator' if lang == 'en' else 'auprès d’un opérateur TEST autorisé'
+            self.assertIn(scope, browser)
+            self.assertLess(browser.index(scope), browser.index('<ul class="stable-packages">'))
+            homepage = self.files[home].decode()
+            card = homepage.split('id="build-path-7"', 1)[1].split('</article>', 1)[0]
+            current = f'href="{download}#verification"'
+            historical = '/actions/runs/47760299686"'
+            self.assertIn(current, card)
+            self.assertIn(historical, card)
+            self.assertLess(card.index(current), card.index(historical))
+            for filename in gateway.stable_downloads(software)[3:]:
+                self.assertIn(f'/{filename}"', browser)
+                self.assertIn(f'verify-asset {software["tag"]} ./{filename} ', guide)
+            verifier = 'verify-release.html' + ('#fr' if lang == 'fr' else '')
+            self.assertIn(f'../{verifier}"', page)
+            self.assertIn(gateway.SITE + verifier, guide)
+            for name in ('SHA256SUMS', 'repository-software-manifest.json'):
+                self.assertIn(assets[name], page)
+                self.assertTrue(any(name in line and assets[name] in line for line in guide.splitlines()), name)
+            self.assertIn('--manifest-sha256 ' + assets['repository-software-manifest.json'], guide)
+
+    def test_current_deployment_and_validator_routes(self):
+        registry = loads(self.files['ecosystem/public-state.json'])
+        software = registry['founding_software']
+        intel = next(row for row in software['consumer_verification']['platforms'] if row['target'] == 'macos-x64')
+        for lang, routes in registry['routes'].items():
+            suffix = '' if lang == 'en' else '-fr'
+            center = self.files[f'worldwide{suffix}.html'].decode()
+            download = 'ecosystem/' + routes['downloads']
+            validator = self.files[f'validators{suffix}.html'].decode()
+            status = self.files['ecosystem/' + routes['status']].decode()
+            current, archive = center.split('id="test-archive"')
+            self.assertIn(software['title'], current)
+            self.assertNotIn('RC.13', current)
+            for path in ('worldwide-operator-kit.zip', 'worldwide-operator-field-guide.pdf', 'RC.13'):
+                self.assertIn(path, archive)
+            self.assertIn(download + '#wallets', current)
+            for page in (current, validator):
+                self.assertIn(download + '#validator', page)
+                self.assertIn(routes['status'] + '#genesis', page)
+            section = self.files[download].decode().split('id="validator"')[1].split('<details>')[0]
+            self.assertIn('sovereign-validator-linux-amd64', section)
+            self.assertIn(f'/attestations/{software["publisher_attestation_id"]}"', status)
+            self.assertIn(f'/runs/{intel["run_id"]}/attempts/{intel["attempt"]}"', status)
+            for name in (publication.public_gateway.COPY[lang]['home'], f'docs{suffix}.html'):
+                for topic in ('developers', 'agents'):
+                    route = f'/blob/main/docs/BUILD-AND-AGENTS-{lang.upper()}.md#{topic}'
+                    self.assertIn(route, self.files[name].decode())
+
+    def test_participation_commands_match_the_distribution_and_each_other(self):
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+        blocks = []
+        for lang in ('EN', 'FR'):
+            guide = (ROOT / f'docs/GENESIS-PARTICIPATION-{lang}.md').read_text()
+            shell = re.findall(r'^```sh\n(.*?)\n```$', guide, re.M | re.S)
+            blocks.append(shell)
+            commands = '\n'.join(shell)
+            for row in software['assets']:
+                if row['name'].endswith(('.whl', '.html')) or row['name'].startswith('SOVEREIGN-GENESIS-VERIFIER-'):
+                    self.assertIn(f'verify-asset {software["tag"]} ./{row["name"]} ', commands)
+            self.assertIn('--source ' + software['source'], commands)
+            self.assertIn('--tree ' + software['tree'], commands)
+            self.assertIn('--release-id ' + str(software['release_id']), commands)
+            self.assertIn('cryptogenesis transfer ', commands)
+            self.assertIn('cryptogenesis verify certified.jsonl ', commands)
+        self.assertEqual(*blocks)
+
+    def test_repository_guide_links_and_public_destinations(self):
+        """Check inline Markdown paths and fragments without depending on a network connection."""
+        from urllib.parse import unquote, urlsplit
+        inventory = subprocess.check_output(['git', 'ls-files', '-z', '--', '*.md'], cwd=ROOT)
+        files = [ROOT / name.decode() for name in inventory.split(b'\0') if name]
+        self.assertIn(ROOT / 'README.md', files)
+        documents = {}
+        for path in files:
+            documents[path] = re.sub(r'^```.*?^```[^\n]*', '', path.read_text(encoding='utf-8'), flags=re.M | re.S)
+        anchors = {}
+        for path, text in documents.items():
+            anchors[path] = set(re.findall(r'<(?:a|h[1-6])\s+(?:id|name)="([^"]+)"', text))
+            for title in re.findall(r'^#{1,6} +(.+?) *$', text, re.M):
+                label = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', title).lower()
+                label = re.sub(r'<[^>]*>', '', label)
+                anchors[path].add(re.sub(r'[^\w -]', '', label).replace(' ', '-'))
+        site = publication.public_gateway.SITE
+        for path, text in documents.items():
+            for href in re.findall(r'\]\(([^ )\n]+)\)', text):
+                url = urlsplit(href)
+                message = f'{path.relative_to(ROOT)} links to {href}'
+                if href.startswith(site):
+                    page = unquote(urlsplit(href[len(site):]).path) or 'index.html'
+                    self.assertIn(page, self.files.keys(), message)
+                    if url.fragment and page.endswith('.html'):
+                        self.assertIn(f'id="{unquote(url.fragment)}"', self.files[page].decode(), message)
+                elif not url.scheme and not url.netloc:
+                    target = (path.parent / unquote(url.path)).resolve() if url.path else path
+                    self.assertTrue(target.is_relative_to(ROOT) and target.exists(), message)
+                    if url.fragment and target in anchors:
+                        self.assertIn(unquote(url.fragment), anchors[target], message)
 
     def test_editorial_archive_and_bilingual_projections(self):
         edition = publication.public_edition
@@ -269,9 +401,31 @@ class StellarExplorerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'incomplete hosted TEST consumer evidence'):
             gateway.validate(state, release, atlas)
         receipt['platforms'][0]['conclusion'] = 'success'
-        atlas['capabilities'][0]['links'][0]['href'] = release['previous_installation_reference']
+        ledger = next(row for row in atlas['capabilities'] if row['id'] == 'sovereign-omega')
+        test_link = next(item for item in ledger['links'] if item['href'] == release['release_url'])
+        test_link['href'] = release['previous_installation_reference']
         with self.assertRaisesRegex(ValueError, 'atlas must link'):
             gateway.validate(state, release, atlas)
+
+    def test_native_sov_publication_is_distinct_from_activation(self):
+        gateway = publication.public_gateway
+        state, release, atlas = gateway.load(ROOT, publication.read_file)
+        capabilities = {row['id']: row for row in atlas['capabilities']}
+        for key in ('sovereign-omega', 'sovereign-key'):
+            with patch.dict(capabilities[key], status='published-test'):
+                with self.assertRaisesRegex(ValueError, 'published software'):
+                    gateway.validate(state, release, atlas)
+        with patch.dict(capabilities['sovereign-omega']['links'][0], href=release['release_url']):
+            with self.assertRaisesRegex(ValueError, 'official software first'):
+                gateway.validate(state, release, atlas)
+        for key in ('constitutional_adoption', 'production_commissioning', 'financial_genesis'):
+            with patch.dict(state[key], status='complete'):
+                with self.assertRaisesRegex(ValueError, 'reviewed public receipt'):
+                    gateway.validate(state, release, atlas)
+        for name, currency in (('README.md', 'native currency'), ('README.fr.md', 'monnaie native')):
+            lead = (ROOT / name).read_text().split('TEST', 1)[0]
+            self.assertIn(currency, lead)
+            self.assertIn('#genesis', lead)
 
     def test_scheduled_monitor_does_not_change_the_enrolled_push_job_roster(self):
         workflow = (ROOT / '.github/workflows/sovereign-explorer.yml').read_text()
@@ -378,7 +532,8 @@ class StellarExplorerTests(unittest.TestCase):
             root = Path(tmp)
             subprocess.run(['git','init','-q',str(root)],check=True)
             old = b'original packaged documentation\n'
-            guides = ('README.md', 'docs/UBUNTU-TESTNET-SERVICES-FR.md', 'docs/UNIVERSAL-PROGRAMMABILITY.md',
+            guides = ('README.md', 'SECURITY.md', 'docs/SOVEREIGN-GATES.md',
+                      'docs/UBUNTU-TESTNET-SERVICES-FR.md', 'docs/UNIVERSAL-PROGRAMMABILITY.md',
                       'docs/START-HERE-EN.md', 'docs/START-HERE-FR.md', 'docs/WALLET-EN.md', 'docs/WALLET-FR.md')
             names = (*guides, 'settings.json')
             (root/'docs').mkdir()

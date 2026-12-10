@@ -19,7 +19,7 @@ COPY = {
     'en': {
         'date': '9 December 2026 · Montréal',
         'intro': 'The founding vision, the architecture of productive intelligence and a practical guide to participating in GENESIS ∞.',
-        'scope': 'This dated editorial edition preserves the evidence available at publication. See the network status for current results and protected founding decisions.',
+        'scope': 'This edition preserves the original publication record. For current information about native SOV and the public opening, see the network status.',
         'read': 'Read the complete edition',
         'pdf': 'Download complete PDF',
         'zip': 'Download the bilingual archive',
@@ -38,7 +38,7 @@ COPY = {
     'fr': {
         'date': '9 décembre 2026 · Montréal',
         'intro': 'La vision fondatrice, l’architecture de l’intelligence productive et un guide pratique pour participer à GENESIS ∞.',
-        'scope': 'Cette édition datée conserve les preuves disponibles lors de sa publication. Consultez l’état du réseau pour les résultats actuels et les décisions de fondation protégées.',
+        'scope': 'Cette édition conserve les preuves de la publication originale. Pour connaître la situation du SOV natif et suivre l’ouverture au public, consultez l’état du réseau.',
         'read': 'Lire l’édition intégrale',
         'pdf': 'Télécharger le PDF intégral',
         'zip': 'Télécharger l’archive bilingue',

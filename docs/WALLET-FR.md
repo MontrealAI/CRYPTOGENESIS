@@ -4,7 +4,7 @@ Le portefeuille de bureau ouvre une session dans votre navigateur local. Les cl�
 
 [Installation de GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-FR.md#native) · [Authentifier la distribution exacte](GENESIS-PARTICIPATION-FR.md#verify) · [Portefeuille navigateur](WALLET-BROWSER.md#français) · [Archives TEST](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Portée de la version](../CHANGELOG.md#genesis-francais) · [Explorateur en lecture seule](https://montrealai.github.io/CRYPTOGENESIS/fr.html)
 
-Authentifiez le paquet exact v1.0.0 avant l’installation. Les exercices TEST locaux utilisent des unités sans valeur financière. L’admission au réseau financier et la garde exigent des profils réseau authentifiés et leurs autorisations de fondation distinctes.
+Authentifiez le paquet exact de la version 1.0.0 avant l’installation. **Le SOV est la monnaie native de SOVEREIGN Ω.** Avant d’utiliser le SOV, confirmez [l’ouverture du réseau au public](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis) et vérifiez le profil réseau autorisé par une voie indépendante. Les exercices locaux utilisent des unités TEST sans valeur financière.
 
 ## Installer et connecter
 
@@ -31,6 +31,8 @@ Si le réseau permet le parrainage des frais de transfert, indiquez le compte du
 4. Assemblez puis transmettez la transaction. Si la connexion est interrompue, **Activité → Transactions signées en attente** garde la transaction exacte pour un nouvel envoi explicite. Retirer la copie locale n’annule aucune opération déjà transmise.
 5. Synchronisez et vérifiez l’inclusion à l’aide de l’identifiant de la transaction ou depuis l’activité. Choisissez **Vérifier les blocs précédents** pour remonter à partir du point de contrôle. Le portefeuille indique le premier bloc vérifié. Si votre relais a élagué les blocs précédents, choisissez un relais d’archives de confiance pour le même réseau dans **Réseau**.
 
+**Si le portefeuille est occupé lors de la vérification** ([suivi nº 164](https://github.com/MontrealAI/CRYPTOGENESIS/issues/164)), attendez la fin de l’autre opération. Confirmez le réseau, le compte et l’identifiant de la transaction, puis choisissez de nouveau **Vérifier**. Ne renvoyez jamais un paiement pour obtenir un reçu. Si la vérification échoue encore, conservez l’identifiant et considérez le règlement comme non confirmé.
+
 Dans **Envoyer → Importer une proposition de transfert**, ouvrez un fichier fourni par une application comme le Snap MetaMask. Le portefeuille prépare le transfert à partir des données vérifiées du réseau. Comparez le montant et le destinataire avec une source de confiance distincte avant de signer.
 
 ## Sauvegarder, renouveler et récupérer
@@ -45,7 +47,7 @@ Dans **Envoyer → Importer une proposition de transfert**, ouvrez un fichier fo
 
 Utilisez l’[attestation du dépôt](GENESIS-PARTICIPATION-FR.md#verify) pour la première installation de GENESIS ∞. Un canal de mises à jour inscrit possède sa propre politique de publication. Conservez cette politique, son empreinte et le fichier de protection contre le retour à une ancienne version. Pour un paquet issu de ce canal, `sovereign-wallet-update` vérifie le quorum, la validité, l’ordre des versions et les octets avant l’installation. Les coffres et profils réseau restent dans votre répertoire utilisateur.
 
-GENESIS ∞ fournit des paquets publics pour Linux x86-64, macOS Apple Silicon et Intel, et Windows x64. Le même ZIP macOS couvre les deux architectures et déclare macOS 14 comme version minimale. Il utilise OpenSSL et libsodium de Homebrew et une version de Python prise en charge. Le ZIP Windows inclut son environnement d’exécution et s’installe par utilisateur. Les [reçus d’essais hébergés](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release) couvrent l’installation et l’utilisation sans valeur financière dans les environnements testés. Conservez la politique de sécurité de l’appareil à la première ouverture. Le portefeuille navigateur portable vérifié est disponible si l’installation native est indisponible.
+GENESIS ∞ fournit des paquets publics pour Linux x86-64, macOS Apple Silicon et Intel, et Windows x64. Le même ZIP macOS couvre les deux architectures et déclare macOS 14 comme version minimale. Il utilise OpenSSL et libsodium de Homebrew et une version de Python prise en charge. Le ZIP Windows inclut son environnement d’exécution et s’installe par utilisateur. Les [reçus d’essais hébergés](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html#platform-results) couvrent l’installation et l’utilisation sans valeur financière dans les environnements testés. Conservez la politique de sécurité de l’appareil à la première ouverture. Le portefeuille navigateur portable vérifié est disponible si l’installation native est indisponible.
 
 Pour un fichier ZIP macOS, lancez `'<chemin-vers-app>/Contents/MacOS/sovereign-wallet' --verify-update` avec les mêmes paramètres de vérification et un fichier privé de protection propre à macOS. Fermez l’ancienne instance et remplacez l’application après vérification. Vos coffres et votre profil restent dans `~/Library/Application Support/SovereignWallet`.
 

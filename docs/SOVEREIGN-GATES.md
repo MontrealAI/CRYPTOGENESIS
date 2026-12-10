@@ -1,6 +1,10 @@
 # SOVEREIGN release gates
 
-The evidence supports a valueless network candidate. The [qualification workflow](../.github/workflows/qualification.yml) records its full Git revision in `qualification-output/commit.txt`. Match that revision to the [four- and seven-validator ceremony](../.github/workflows/host-ceremony.yml), the source archive and the image manifest before applying these verdicts to a build. The mainnet activation decision belongs to the network owner.
+[GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-EN.md) is the official native SOV software. See the [network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) for the separate decisions required before public payments open.
+
+[GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-FR.md) est le logiciel officiel du SOV natif. Consultez [l’état du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis) pour connaître les décisions requises avant l’ouverture des paiements au public.
+
+The tables below document the earlier valueless network candidate. The [qualification workflow](../.github/workflows/qualification.yml) records its full Git revision in `qualification-output/commit.txt`. Match that revision to the [four- and seven-validator ceremony](../.github/workflows/host-ceremony.yml), the source archive and the image manifest before applying these verdicts to a build. The mainnet activation decision belongs to the network owner.
 
 ## English
 

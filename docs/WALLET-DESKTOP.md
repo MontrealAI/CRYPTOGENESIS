@@ -29,7 +29,7 @@ sovereign-wallet-update --policy release-policy.json --policy-pin "$POLICY_PIN" 
   --approval "$APPROVAL" --package "$INSTALLER" --platform "$PLATFORM"
 ```
 
-Select `macos-arm64`, `macos-x64`, `windows-x64` or `linux-amd64`. The command works offline and prints the verified source, release sequence, platform and SHA-256. Use the corresponding native installation steps after verification. A portable browser verifier is also available for checking file bytes against an independently authenticated checksum manifest. [Browser checksum verifier](../explorer/verify-release.html)
+Select `macos-arm64`, `macos-x64`, `windows-x64` or `linux-amd64`. The command works offline and prints the verified source, release sequence, platform and SHA-256. Use the corresponding native installation steps after verification. A portable browser verifier is also available for checking file bytes against an independently authenticated checksum manifest. [Browser checksum verifier](https://montrealai.github.io/CRYPTOGENESIS/verify-release.html)
 
 1. Choose **Create wallet**, enter a name and a passphrase of at least 16 characters, then select **Create wallet**. Keep a copy of the encrypted backup if you will need to move this vault to another device.
 2. To restore that vault, choose **Recover wallet**, select the encrypted backup and enter its passphrase. An existing RC.13 encrypted vault backup uses the same format.
@@ -60,7 +60,7 @@ Pour un ZIP de ce canal vérifié indépendamment, utilisez le paquet approuvé 
 
 ### Vérifier le premier installateur
 
-Pour les archives officielles de GENESIS ∞, utilisez la [procédure de vérification de la version immuable et de l’attestation](GENESIS-PARTICIPATION-FR.md#verify). Pour un installateur autorisé par le canal distinct, obtenez la politique de publication et son engagement de confiance indépendamment du site de téléchargement. Téléchargez l’installateur et son approbation signée. Utilisez la [commande de vérification](#verify-the-first-installer) avec un vérificateur déjà authentifié. Elle fonctionne hors ligne et indique la source, la version, la plateforme et le SHA-256 vérifiés. Ouvrez ensuite l’installateur selon les instructions de votre système. [Vérificateur d’empreinte dans le navigateur](../explorer/verify-release.html#fr)
+Pour les archives officielles de GENESIS ∞, utilisez la [procédure de vérification de la version immuable et de l’attestation](GENESIS-PARTICIPATION-FR.md#verify). Pour un installateur autorisé par le canal distinct, obtenez la politique de publication et son engagement de confiance indépendamment du site de téléchargement. Téléchargez l’installateur et son approbation signée. Utilisez la [commande de vérification](#verify-the-first-installer) avec un vérificateur déjà authentifié. Elle fonctionne hors ligne et indique la source, la version, la plateforme et le SHA-256 vérifiés. Ouvrez ensuite l’installateur selon les instructions de votre système. [Vérificateur d’empreinte dans le navigateur](https://montrealai.github.io/CRYPTOGENESIS/verify-release.html#fr)
 
 1. Choisissez **Créer un portefeuille**, puis saisissez un nom et une phrase secrète d’au moins 16 caractères. Conservez une copie de la sauvegarde chiffrée si vous devez déplacer ce coffre vers un autre appareil.
 2. Pour retrouver ce coffre, choisissez **Récupérer un portefeuille**, sélectionnez la sauvegarde chiffrée, puis saisissez sa phrase secrète. Les sauvegardes chiffrées de la RC.13 utilisent le même format.
@@ -69,7 +69,7 @@ Pour les archives officielles de GENESIS ∞, utilisez la [procédure de vérifi
 
 Si la source habituelle est inaccessible, choisissez **Utiliser un miroir de publication** et saisissez le répertoire HTTPS d’un miroir indépendant. Vérifiez la source et la version affichées avant d’ouvrir le programme d’installation. Les deux voies utilisent la politique de publication déjà authentifiée par le portefeuille installé et le même numéro de version minimal conservé sur l’appareil.
 
-**Périmètre.** Le canal distinct du portefeuille et les procédures de récupération TEST ont leurs propres qualifications. La récupération par 24 mots suit la procédure TEST qualifiée séparément. La récupération graphique du coffre décrite ici utilise une sauvegarde chiffrée. [Périmètre historique de récupération](WALLET-KEY-RC13.md#français)
+**Périmètre.** Le canal distinct du portefeuille et les procédures de récupération TEST ont leurs propres qualifications. La récupération par 24 mots suit la procédure TEST qualifiée séparément. La récupération graphique du coffre décrite ici utilise une sauvegarde chiffrée. [Périmètre historique de récupération](WALLET-KEY-RC13.md#retrouver-un-compte-test-natif-avec-24-mots)
 
 ## Release qualification
 

@@ -4,39 +4,43 @@
 
 **A Sovereign Economy for All Forms of Intelligence.**
 
-[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is the official immutable software edition. All four hosted wallet installations and valueless TEST journeys passed, and the release contains 16 authenticated assets. Constitutional adoption, production commissioning and financial Genesis remain pending.
+[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is the official release for **SOV, the native currency of SOVEREIGN Ω**. It includes the blockchain, validator software and wallets. You can sign on your own device and independently verify settlement.
 
-[**Download GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html) · [Authenticate and get started](docs/GENESIS-PARTICIPATION-EN.md) · [Network and qualification status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html) · [Français](README.fr.md)
+**[Network status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis)** · Public SOV payments will be available after financial Genesis and the authorized opening of the network.
+
+[**Download GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html) · [Verify a download](docs/GENESIS-PARTICIPATION-EN.md#verify) · [How SOV works](docs/GENESIS-PARTICIPATION-EN.md#sov) · [Français](README.fr.md)
+
+[![Genesis Dawn. A gold-lit city of gardens and observatories beneath a violet sky. Read the illustrated founding vision.](docs/genesis-premier/genesis-dawn-1024.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html)
 
 [**Read the GENESIS Public Edition**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/library.html#edition) · [Explore the illustrated founding vision](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html) · [Research and architecture](docs/GENESIS-PREMIER.md)
 
 The [archived Public Vision Kit from December 8, 2026 (ZIP, 4.6 MB)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) includes the bilingual manifesto, an editable Word edition, a one-page strategic map, the [original English text](docs/genesis-premier/manifesto-en.txt) and the *Genesis Dawn* illustration.
 
-Our mission: build a sovereign economy whose productive capabilities continuously expand with its intelligence.
+Our mission is to build a sovereign economy whose productive capabilities grow with its intelligence.
+
+**Release verification.** The immutable release contains 16 authenticated assets. Wallet installation and practice payments passed on [all four hosted platforms](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html#platform-results). Those checks used valueless TEST units and transferred no SOV.
 
 [Build provenance](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771) · [Historical TEST edition RC.14 (38 assets)](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)
 
-**GENESIS BOOTSTRAP ∞** releases the independently accepted software through protected immutable publication. GENESIS CONTROL Ω can then start the ceremony from an empty workspace. Participants enroll as the ceremony proceeds, and native SOV starts after the distinct founding decisions and production readiness records verify. [Software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Protected Genesis session](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
+**GENESIS CONTROL Ω** coordinates the protected founding ceremony. The Founder signs constitutional adoption and financial activation separately. Independent witnesses verify the first SOV block and a current checkpoint before the network opens to the public. [Software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Protected Genesis session](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
 
 [Network and release status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html) · [Ecosystem atlas](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/index.html) · [Founding library](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/library.html)
 
 Mine the Frontier. Capture the Exponential. Compound the Future.
 
-[![Genesis Dawn. A gold-lit city of gardens and observatories beneath a violet sky. Read the illustrated founding vision.](docs/genesis-premier/genesis-dawn-720.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html)
-
 ---
 
 **VALIDATION TRANSCENDENCE ∞** gives enrolled operators a bilingual, offline console to verify TEST roster assignment and certificate participation, and recover public state from a separately retained checkpoint. [Validator console and public evidence](docs/SOVEREIGN-VALIDATOR-CONTROL.md#english)
 
-**[Worldwide deployment center](docs/worldwide/START-HERE-EN.md)** · [STELLAR GENESIS engineering evidence](docs/stellar-genesis/START-EN.md)
+**[Worldwide deployment center](https://montrealai.github.io/CRYPTOGENESIS/worldwide.html)** · [Operator guide](deploy/README.md#english) · [STELLAR GENESIS engineering evidence](docs/stellar-genesis/START-EN.md)
 
 [Documentation portal](https://montrealai.github.io/CRYPTOGENESIS/docs.html) · [Make your first verified TEST transaction](docs/GENESIS-PARTICIPATION-EN.md#first-test) · [Historical first steps and RC.4 reproduction](docs/START-HERE-EN.md) · [Developer and agent paths](docs/BUILD-AND-AGENTS-EN.md)
 
 One civilization. Many forms of intelligence. One sovereign economy.
 
-**[Download published SOVEREIGN Ω software](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Each valueless release identifies its source, packages and verification instructions. The example below reproduces [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). The [capacity and commissioning matrix](docs/CIVILIZATION-READINESS.md) records measured results and operating limits. Financial activation and production custody require independent review and owner authorization.
+**[Historical TEST releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Use the matching source, packages and verification instructions for each archive. The example below reproduces [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). The [capacity and commissioning matrix](docs/CIVILIZATION-READINESS.md) records measured results and operating limits. Financial activation and production custody require independent review and owner authorization.
 
-[Downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changes, verification and release decision](CHANGELOG.md#genesis-english) · [Open the explorer](https://montrealai.github.io/CRYPTOGENESIS/) · [Install the wallet](docs/WALLET-EN.md) · [Public capability matrix and test commands](docs/PUBLIC-TESTNET-MATRIX.md#english) · [Français](README.fr.md)
+[Downloads](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html) · [Changes, verification and release decision](CHANGELOG.md#genesis-english) · [Open the explorer](https://montrealai.github.io/CRYPTOGENESIS/) · [Install the wallet](docs/WALLET-EN.md) · [Public capability matrix and test commands](docs/PUBLIC-TESTNET-MATRIX.md#english) · [Français](README.fr.md)
 
 **Research edition.** Open `START-AUTOGENESIS.html` to review the original proof receipts offline or replay five signed public histories. The bilingual entry point also links to the recorded native explorer and the local valueless wallet. [Offline guide](docs/AUTOGENESIS.md) · [EVOLUTION qualification](docs/EVOLUTION.md) · [AUTOGENESIS Ω experiments](docs/AUTOGENESIS-OMEGA.md) · [RSI experiments](docs/AUTOGENESIS-RSI.md) · [Source-backed observations](docs/AUTOGENESIS-OBSERVATIONS.md) · [Verification instruments and local Jobs](docs/AUTOGENESIS-VERIFICATION.md)
 
@@ -48,7 +52,7 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 **Anticipate the breakthrough. Out-evolve the threat. Secure the future.**
 
-**Historical TEST profile.** The earlier valueless Layer 1 release candidates demonstrate these properties. Its opt-in genesis requires both ML-DSA-65 and SLH-DSA-SHA2-128f for spending, governance, recovery and block finality. A lost family can halt signing while the last certified owners and balances remain independently verifiable. The published tests cover the original hybrid chains and the new profile. A third post-quantum reserve, full Byzantine liveness and external production qualification remain open.
+**Historical TEST profile.** The earlier Layer 1 release candidates use valueless units. The optional genesis profile requires both ML-DSA-65 and SLH-DSA-SHA2-128f for spending, governance, recovery and block finality. A lost family can halt signing while the last certified owners and balances remain independently verifiable. The published tests cover the original hybrid chains and the new profile. A third post-quantum reserve, full Byzantine liveness and external production qualification remain open.
 
 [Release decisions and remaining gates](docs/SOVEREIGN-GATES.md) · [Start with the SOVEREIGN release and launch commands](docs/SOVEREIGN.md) · [Independent review packet](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Classical regeneration results](docs/REGENESIS.md)
 
@@ -56,7 +60,7 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 [Sustained native implementation, financial launch boundary, wallet and extension interfaces](docs/SOVEREIGN-MAINNET-IMPLEMENTATION.md)
 
-The founding candidate enforces revocable mandates for each of the four institutional reserves. The native ledger checks approved recipients, block windows and fee-inclusive spending limits. [Constitutional reserve mandates](docs/SOVEREIGN-FOUNDER-AUTHORITY.md#constitutional-reserve-mandates)
+The GENESIS ∞ software enforces revocable mandates for each of the four institutional reserves. The native ledger checks approved recipients, block windows and fee-inclusive spending limits. [Constitutional reserve mandates](docs/SOVEREIGN-FOUNDER-AUTHORITY.md#constitutional-reserve-mandates)
 
 The constitutional reserve profile can certify a source, topology and manifest change. After cutover, peers resume from an independently witnessed checkpoint on the same chain. [Operational succession](docs/SOVEREIGN-CONTINUITY.md#verify-a-governed-successor)
 
@@ -88,7 +92,7 @@ The next CONTINUUM qualification stages a replacement through two family exits, 
 
 **EMERGENCE** adds governed live migration, rolling TLS renewal, active-roster restart, native witnessed recovery and separately verified public observation. [Operator and evidence entry point](docs/CONTINUUM-EMERGENCE.md)
 
-## Run the experiment
+## Reproduce the historical RC.4 experiment
 
 Requirements: **Python 3.12+**, **OpenSSL 3.5+** with the default provider's
 Ed25519, ML-DSA-65, and SLH-DSA-SHA2-128f implementations, **libsodium**, and **Linux or macOS**.

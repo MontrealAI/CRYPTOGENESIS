@@ -4,7 +4,7 @@ The desktop wallet opens a local browser session. It keeps your private keys in 
 
 [GENESIS ∞ v1.0.0 installation](GENESIS-PARTICIPATION-EN.md#native) · [Verify the exact stable distribution](GENESIS-PARTICIPATION-EN.md#verify) · [Browser wallet](WALLET-BROWSER.md#english) · [Historical TEST releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Release scope](../CHANGELOG.md#genesis-english) · [Read-only explorer](https://montrealai.github.io/CRYPTOGENESIS/)
 
-Authenticate the exact v1.0.0 package before installation. Local TEST exercises use valueless units. Financial network admission and custody require independently verified network profiles and their separate founding authorizations.
+Authenticate the exact v1.0.0 package before installation. **SOV is the native currency of SOVEREIGN Ω.** Before using SOV, confirm the [public opening](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) and independently verify the authorized network profile. Local exercises use valueless TEST units.
 
 ## Install and connect
 
@@ -31,6 +31,8 @@ On networks with transfer sponsorship enabled, enter an optional fee sponsor in 
 4. Assemble and submit. If the connection drops, **Activity → Signed outbox** retains the exact signed transaction for an explicit retry. Removing a local copy leaves any gateway or on-chain submission in place.
 5. Sync and verify by transaction ID or from **Activity**. Only a **Certified inclusion verified** result confirms settlement. Choose **Verify earlier blocks** to work back from the witness checkpoint. The wallet shows the earliest verified block. If the gateway has pruned older records, choose a trusted archival gateway for the same network in **Network**.
 
+**If Verify says the wallet is busy** ([issue #164](https://github.com/MontrealAI/CRYPTOGENESIS/issues/164)), wait for the other operation to finish. Check the network, account and transaction ID, then choose **Verify** again. Never send a second payment to obtain a receipt. If the check still fails, keep the transaction ID and treat settlement as unconfirmed.
+
 Use **Send → Import a transfer proposal** to open a proposal file from an application such as the MetaMask Snap. The wallet prepares the transaction from verified network data. Compare the recipient and amount with a separate trusted source before signing.
 
 ## Back up, rotate and recover
@@ -53,7 +55,7 @@ sovereign-wallet-update --policy release-policy.json --policy-pin "$TRUSTED_PIN"
 
 Install the verified package using the same installer. Vaults and network selections remain in your user data directory. Release signing authorities must be enrolled before production update distribution. The wallet only verifies the downloaded update and the user starts installation explicitly.
 
-GENESIS ∞ has public packages for Linux x86-64, macOS Apple Silicon and Intel, and Windows x64. The macOS release contains one ZIP for both architectures and declares macOS 14 as its minimum. It uses Homebrew OpenSSL and libsodium and a supported Python runtime. The Windows ZIP bundles its runtime and installs per user. The [published hosted receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release) cover installation and valueless operation within their tested environments. Keep the device’s security policy in place on first launch. The verified portable browser wallet is available when native installation is unavailable.
+GENESIS ∞ has public packages for Linux x86-64, macOS Apple Silicon and Intel, and Windows x64. The macOS release contains one ZIP for both architectures and declares macOS 14 as its minimum. It uses Homebrew OpenSSL and libsodium and a supported Python runtime. The Windows ZIP bundles its runtime and installs per user. The [published hosted receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html#platform-results) cover installation and valueless operation within their tested environments. Keep the device’s security policy in place on first launch. The verified portable browser wallet is available when native installation is unavailable.
 
 For a macOS ZIP, run `'<path-to-app>/Contents/MacOS/sovereign-wallet' --verify-update` with the same verifier arguments and a private, macOS-specific rollback floor. Replace the app after verification and close the old instance before opening the replacement. Your vault and profile remain under `~/Library/Application Support/SovereignWallet`.
 

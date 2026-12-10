@@ -3,25 +3,32 @@
     {
       "id": "sovereign-omega",
       "name": "SOVEREIGN Ω · SOV",
-      "status": "published-test",
+      "status": "published-software",
       "description": {
-        "en": "SOVEREIGN Ω records native balances, authorizations and certified settlement. Published TEST uses valueless units. The native SOV profile and its monetary terms require protected founding decisions and an independently witnessed opening.",
-        "fr": "SOVEREIGN Ω tient les soldes natifs et consigne les autorisations et les règlements certifiés. La version TEST publiée utilise des unités sans valeur financière. Le profil natif SOV et ses dispositions monétaires exigent des décisions de fondation protégées et une ouverture attestée par des témoins indépendants."
+        "en": "SOV is the native currency of SOVEREIGN Ω. The ledger records balances, fees and certified payments in SOV. Public payments await financial Genesis and the authorized opening of the network.",
+        "fr": "Le SOV est la monnaie native de SOVEREIGN Ω. Le registre consigne les soldes, les frais et les paiements certifiés en SOV. Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau."
       },
       "links": [
-        {
-          "label": {
-            "en": "Published TEST downloads",
-            "fr": "Téléchargements TEST publiés"
-          },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14"
-        },
         {
           "label": {
             "en": "Official GENESIS ∞ software",
             "fr": "Logiciel officiel GENESIS ∞"
           },
           "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0"
+        },
+        {
+          "label": {
+            "en": "Native SOV rules in v1.0.0",
+            "fr": "Règles du SOV natif dans la version 1.0.0"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37"
+        },
+        {
+          "label": {
+            "en": "Historical TEST release RC.14",
+            "fr": "Version TEST historique RC.14"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14"
         },
         {
           "label": {
@@ -206,39 +213,39 @@
     {
       "id": "sovereign-key",
       "name": "SOVEREIGN KEY Ω",
-      "status": "published-test",
+      "status": "published-software",
       "description": {
-        "en": "GENESIS ∞ v1.0.0 includes desktop wallets for Linux x86-64, macOS Apple Silicon and Intel, and Windows x64. Hosted installation and valueless TEST journeys passed on all four platforms. The historical RC.13 archive documents the tested 24-word recovery procedure and optional secret.",
-        "fr": "GENESIS ∞ v1.0.0 comprend des portefeuilles de bureau pour Linux x86-64, macOS sur puces Apple et Intel, et Windows x64. Les parcours d’installation et d’utilisation TEST sans valeur financière ont réussi sur les quatre plateformes hébergées. L’archive RC.13 documente l’essai historique de récupération avec 24 mots et un secret facultatif."
+        "en": "GENESIS ∞ includes wallets for Linux, macOS (Apple Silicon and Intel) and Windows. A verified network profile identifies the currency. All four hosted installation and payment checks used valueless TEST units.",
+        "fr": "GENESIS ∞ comprend des portefeuilles pour Linux, macOS (puces Apple et Intel) et Windows. Le profil réseau vérifié indique la monnaie utilisée. Les essais d’installation et de paiement sur les quatre plateformes hébergées ont utilisé des unités TEST sans valeur financière."
       },
       "links": [
         {
           "label": {
-            "en": "Current release and hosted consumer qualification",
-            "fr": "Version actuelle et qualification sur plateformes hébergées"
+            "en": "Wallet test results",
+            "fr": "Résultats des essais du portefeuille (EN)"
           },
-          "href": "ecosystem/status.html"
+          "href": "ecosystem/downloads.html#platform-results"
         },
         {
           "label": {
-            "en": "État de la version et qualification (FR)",
-            "fr": "État de la version et qualification"
+            "en": "Wallet test results (FR)",
+            "fr": "Résultats des essais du portefeuille"
           },
-          "href": "ecosystem/etat.html"
+          "href": "ecosystem/telechargements.html#platform-results"
         },
         {
           "label": {
-            "en": "Desktop download instructions",
-            "fr": "Instructions de téléchargement (EN)"
+            "en": "Browser and desktop wallets",
+            "fr": "Portefeuilles pour navigateur et ordinateur (EN)"
           },
-          "href": "ecosystem/downloads.html#stable-release"
+          "href": "ecosystem/downloads.html#wallets"
         },
         {
           "label": {
-            "en": "Instructions de téléchargement (FR)",
-            "fr": "Instructions de téléchargement"
+            "en": "Browser and desktop wallets (FR)",
+            "fr": "Portefeuilles pour navigateur et ordinateur"
           },
-          "href": "ecosystem/telechargements.html#stable-release"
+          "href": "ecosystem/telechargements.html#wallets"
         },
         {
           "label": {
@@ -254,8 +261,8 @@
       "name": "SOVEREIGN ACCESS ∞",
       "status": "implemented",
       "description": {
-        "en": "GENESIS ∞ v1.0.0 publishes a portable browser wallet and relay. Signing stays on the local device. The merged browser-native SOV implementation has qualification evidence for the browser journeys and valueless settlement covered by its reviewed source. Production admission remains pending.",
-        "fr": "GENESIS ∞ v1.0.0 fournit un portefeuille portatif et un relais pour navigateur. La signature reste sur l’appareil local. La mise en œuvre intégrée de SOV natif dans le navigateur dispose de preuves pour les parcours et les règlements sans valeur financière testés sur la révision examinée. L’admission en production demeure en attente."
+        "en": "The GENESIS ∞ browser wallet signs on your device. Its separate relay submits signed payments and retrieves proofs. SOV payments require the authorized network profile and an independently verified fingerprint.",
+        "fr": "Le portefeuille pour navigateur de GENESIS ∞ signe les paiements sur votre appareil. Un relais distinct transmet les paiements signés et récupère les preuves. Les paiements en SOV exigent le profil réseau autorisé et la vérification indépendante de son empreinte."
       },
       "links": [
         {
@@ -277,7 +284,7 @@
             "en": "Browser wallet guide",
             "fr": "Guide du portefeuille pour navigateur"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/c51e18a305f13d2d11088b46a0daadd774aba610/docs/WALLET-BROWSER.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/WALLET-BROWSER.md"
         },
         {
           "label": {
@@ -323,7 +330,7 @@
             "en": "Offline validator console",
             "fr": "Console des validateurs hors ligne"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-VALIDATOR-CONTROL.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/SOVEREIGN-VALIDATOR-CONTROL.md"
         }
       ]
     },
@@ -643,14 +650,14 @@
             "en": "Developer and agent guide",
             "fr": "Guide de développement et d’intégration d’agents (EN)"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-EN.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/BUILD-AND-AGENTS-EN.md"
         },
         {
           "label": {
             "en": "Guide de développement et d’intégration d’agents (FR)",
             "fr": "Guide de développement et d’intégration d’agents"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-FR.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/BUILD-AND-AGENTS-FR.md"
         },
         {
           "label": {
@@ -828,7 +835,7 @@
             "en": "Founding qualification and boundaries (EN)",
             "fr": "Qualification et périmètre de la fondation (EN)"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session"
         },
         {
           "label": {
@@ -992,10 +999,24 @@
         "fr": "Guides de participation"
       },
       "description": {
-        "en": "Choose a wallet, make a local TEST transaction, inspect a receipt, learn to recover access and verify an archive. The guides identify the release used for each worked example.",
-        "fr": "Choisissez un portefeuille, effectuez une transaction TEST locale, examinez un reçu, apprenez à rétablir l’accès et vérifiez une archive. Les guides précisent la version utilisée pour chaque exemple."
+        "en": "Choose a wallet, learn how SOV payments work and verify a practice payment on a local TEST network. The historical examples identify the software edition they use.",
+        "fr": "Choisissez un portefeuille, découvrez le fonctionnement des paiements en SOV et vérifiez un paiement d’essai sur un réseau TEST local. Chaque exemple historique précise la version utilisée."
       },
       "links": [
+        {
+          "label": {
+            "en": "How SOV works (EN)",
+            "fr": "Fonctionnement du SOV (EN)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/GENESIS-PARTICIPATION-EN.md#sov"
+        },
+        {
+          "label": {
+            "en": "How SOV works (FR)",
+            "fr": "Comprendre le SOV (FR)"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/GENESIS-PARTICIPATION-FR.md#sov"
+        },
         {
           "label": {
             "en": "Public guides (EN)",
@@ -1012,15 +1033,15 @@
         },
         {
           "label": {
-            "en": "Start here (EN)",
-            "fr": "Premiers pas (EN)"
+            "en": "Historical TEST guide (EN)",
+            "fr": "Guide TEST historique (EN)"
           },
           "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/START-HERE-EN.md"
         },
         {
           "label": {
-            "en": "Premiers pas (FR)",
-            "fr": "Premiers pas"
+            "en": "Historical TEST guide (FR)",
+            "fr": "Guide TEST historique (FR)"
           },
           "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/START-HERE-FR.md"
         }
@@ -1042,14 +1063,14 @@
             "en": "Developer and agent guide (EN)",
             "fr": "Guide de développement et des agents (EN)"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-EN.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/BUILD-AND-AGENTS-EN.md"
         },
         {
           "label": {
             "en": "Guide de développement et des agents (FR)",
             "fr": "Guide de développement et des agents"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/BUILD-AND-AGENTS-FR.md"
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/BUILD-AND-AGENTS-FR.md"
         },
         {
           "label": {
@@ -1128,10 +1149,17 @@
         },
         {
           "label": {
-            "en": "Stable consumer evidence",
-            "fr": "Preuves de qualification de la version stable"
+            "en": "Wallet installation results",
+            "fr": "Résultats d’installation des portefeuilles (EN)"
           },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498"
+          "href": "ecosystem/downloads.html#platform-results"
+        },
+        {
+          "label": {
+            "en": "Wallet installation results (FR)",
+            "fr": "Résultats d’installation des portefeuilles"
+          },
+          "href": "ecosystem/telechargements.html#platform-results"
         },
         {
           "label": {
