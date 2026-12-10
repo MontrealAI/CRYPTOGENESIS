@@ -45,6 +45,8 @@ Retain `validator-security-budget.json` under `founding-package/`. Its exact byt
 
 The verifier computes conservative fee credit using the genesis payout share and all seats, checks coverage per operator, adds transition caps against the opening security reserve, and checks steady-state coverage using fees alone. Actual costs, fee demand, reserve custody and payout adoption require independent evidence and the enrolled decisions. Publication has its own authority, and operator continuation uses witnessed certified history under the commissioned founding identity.
 
+Use the [protected validator economics stress review](SOVEREIGN-VALIDATOR-ECONOMICS-REVIEW.md) to compare zero fee demand, zero native purchasing power, reviewed cost and delay scenarios, and correlated control against that exact pinned budget. The tool reports modeled native shortfalls and quorum availability. Keep actual external funding, affiliated operators and approval evidence in the protected review.
+
 ## Offline readback of a sealed founding package
 
 An independent reviewer can check the SOV denomination, funding accounts, exact opening supply, four-validator topology and sealed role consents without importing any signing keys. Prepare a `sovereign.founding-genesis-review.v1` record with `schema`, `chain_id`, the exact `source` commit, `topology_sha256`, the `proposal` digest using the proposal schema as its domain, and `allocation_accounts` mapping the five proposal roles to their reviewed account IDs. Retain the review commitment from `cryptogenesis.codec.digest` with the review schema as its domain through an independently authenticated channel.
