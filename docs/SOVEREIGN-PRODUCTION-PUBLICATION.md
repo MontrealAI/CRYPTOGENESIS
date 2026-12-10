@@ -1,6 +1,6 @@
 # SOVEREIGN Ω v1.0.0 production publication
 
-The production publisher releases software under `sovereign-v1.0.0` before the protected Genesis ceremony. It requires independent exact-source software acceptance, canonical `main` qualification, the exact public release package, and a current native software publication approval. The ceremony handles role enrollment, continuity adoption, constitutional adoption, financial activation and commissioning under their separate authorities.
+The official immutable `sovereign-v1.0.0` software uses the repository-attested distribution profile below. It requires exact canonical qualification, an approved manifest, independent deployment review in the protected environment, and authenticated immutable release readback. The retained native-signed delivery profile has its own independent exact-source software acceptance and native publication quorum requirements. Neither profile authorizes role enrollment, continuity or constitutional adoption, financial activation, or commissioning; those remain separate protected Genesis steps.
 
 ## Build the repository review candidate
 
