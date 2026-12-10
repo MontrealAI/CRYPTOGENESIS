@@ -108,7 +108,7 @@ PUBLISHER_READBACK = '''
 import sys
 sys.path.append(sys.argv.pop(1))
 from qualification.repository_distribution import main
-main(sys.argv[1:])
+main()
 '''
 
 
@@ -136,9 +136,11 @@ def authenticate_release(assets, staging, *, allow_download):
     except CalledProcessError:
         raise ValueError('GitHub could not authenticate the bootstrap wheel. Check GitHub CLI and the connection.') from None
 
+    verifier = staging / 'publisher-verifier'
+    unpack(verifier, wheel_members(wheel))
     directory = staging / 'full-release' if fresh else assets
     mode = 'fetch' if fresh else 'verify'
-    command = [sys.executable, '-I', '-S', '-B', '-c', PUBLISHER_READBACK, str(wheel), mode, str(directory),
+    command = [sys.executable, '-I', '-S', '-B', '-c', PUBLISHER_READBACK, str(verifier), mode, str(directory),
                '--source', SOURCE, '--tree', TREE, '--manifest-sha256', PINS[MANIFEST]]
     if fresh:
         command += ['--release-id', str(RELEASE_ID)]
@@ -165,6 +167,28 @@ def authenticate_release(assets, staging, *, allow_download):
     return receipt
 
 
+def wheel_members(wheel):
+    members = {}
+    with ZipFile(wheel) as archive:
+        for entry in archive.infolist():
+            name = PurePosixPath(entry.filename)
+            if (str(name) != entry.filename or name.is_absolute() or '..' in name.parts or not name.parts
+                    or name.parts[0] not in MODULE_ROOTS or name in members or entry.is_dir()
+                    or stat.S_ISLNK(entry.external_attr >> 16) or name.suffix in {'.pth', '.pyc'}):
+                raise ValueError('The immutable wheel has an unexpected package member.')
+            members[name] = archive.read(entry)
+    return members
+
+
+def unpack(directory, members):
+    directory.mkdir(mode=0o700)
+    for name, content in members.items():
+        item = directory / name
+        item.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with item.open('xb') as destination:
+            destination.write(content)
+
+
 def read_engine(assets):
     for name in PINS:
         require_asset(assets / name, name)
@@ -174,17 +198,7 @@ def read_engine(assets):
         raise ValueError('The manifest differs from the approved source and tree.')
     if manifest['files'][WHEEL]['sha256'] != PINS[WHEEL]:
         raise ValueError('The wheel differs from its manifest entry.')
-
-    members = {}
-    with ZipFile(assets / WHEEL) as archive:
-        for entry in archive.infolist():
-            name = PurePosixPath(entry.filename)
-            if (str(name) != entry.filename or name.is_absolute() or '..' in name.parts or not name.parts
-                    or name.parts[0] not in MODULE_ROOTS or name in members or entry.is_dir()
-                    or stat.S_ISLNK(entry.external_attr >> 16) or name.suffix in {'.pth', '.pyc'}):
-                raise ValueError('The immutable wheel has an unexpected package member.')
-            members[name] = archive.read(entry)
-    return members
+    return wheel_members(assets / WHEEL)
 
 
 def verify_runtime(runtime, members):
@@ -254,12 +268,7 @@ def prepare(root, helper):
             runtime = software / 'verified-engine'
             if not runtime.exists() and not runtime.is_symlink():
                 extracted = stage / 'engine'
-                extracted.mkdir(mode=0o700)
-                for name, content in members.items():
-                    item = extracted / name
-                    item.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-                    with item.open('xb') as destination:
-                        destination.write(content)
+                unpack(extracted, members)
                 extracted.rename(runtime)
             verify_runtime(runtime, members)
             openssl, families, sodium = check_crypto(runtime)
@@ -296,7 +305,8 @@ def start_control(launcher):
     assets = software / 'verified-release'
     runtime = software / 'verified-engine'
     verify_runtime(runtime, read_engine(assets))
-    authenticate_release(assets, None, allow_download=False)
+    with TemporaryDirectory(prefix='.control-', dir=software) as temporary:
+        authenticate_release(assets, Path(temporary), allow_download=False)
     sys.path.append(str(runtime))
     from qualification.founding_web import main
 
