@@ -8,7 +8,9 @@ Commencez avec le [portefeuille pour navigateur](#browser) ou choisissez une [ap
 
 ## Comprendre le SOV
 
-**Le SOV est la monnaie native de SOVEREIGN Ω.** La chaîne de blocs tient les soldes et règle les paiements directement en SOV. Les [règles monétaires de la version 1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) prévoient une émission initiale de 1 000 000 000 SOV, avec neuf décimales. Seul le registre du réseau permet de vérifier les soldes réels.
+**Le SOV est la cryptomonnaie native conçue pour les transferts, les frais de réseau et le règlement sur SOVEREIGN Ω.** Les [règles monétaires de la version 1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) prévoient une offre initiale fixe de 1 000 000 000 SOV, avec neuf décimales et [sans émission après la Genèse](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/ledger.py#L1537-L1544). Ces règles n’établissent ni les soldes en circulation ni une valeur de marché.
+
+La seule détention de SOV n’est pas conçue pour conférer une participation au capital, une créance, des dividendes, une part des bénéfices ni des droits sur les actifs ou les réserves d’une organisation. Aucune valeur, liquidité, rentabilité ni possibilité de rachat n’est promise. Le traitement juridique dépend de l’activité et du droit applicable. Consultez le [périmètre de lancement et les vérifications](SOVEREIGN-LAUNCH-SCOPE-REVIEW.md#français).
 
 **Puis-je envoyer des SOV aujourd’hui ?** Selon le [registre public du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis), l’adoption de la Constitution, la mise en service du réseau de production et la Genèse financière sont encore en attente. Attendez l’ouverture officielle du réseau avant d’envoyer ou d’accepter des SOV.
 

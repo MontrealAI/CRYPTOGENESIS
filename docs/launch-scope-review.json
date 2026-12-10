@@ -1,0 +1,112 @@
+{
+  "schema": "sovereign.launch-scope-review.v1",
+  "assessment": "unreviewed",
+  "authorization": false,
+  "technical_baseline": "a242eed337084903876c8a7d7a2c48da27feeb69",
+  "monetary_design": {
+    "symbol": "SOV",
+    "decimals": 9,
+    "opening_atoms": "1000000000000000000",
+    "post_genesis_issuance_atoms": "0",
+    "allocation_basis_points": {
+      "frontier-reserve": 5000,
+      "network-security": 2000,
+      "ecosystem": 1500,
+      "treasury": 978,
+      "founder": 522
+    }
+  },
+  "features": [
+    {
+      "id": "software-distribution",
+      "status": "software-only",
+      "control": "Repository publisher",
+      "scope": "Immutable software, verification files and guides; no customer asset handling by publication.",
+      "review": "Do not infer production operation from software or TEST."
+    },
+    {
+      "id": "native-transfers-and-fees",
+      "status": "founding-review-required",
+      "control": "Account holders and enrolled validators",
+      "scope": "Self-directed native transfers and protocol fees.",
+      "review": "Verify working production utility, certified settlement, actual control and scope-specific legal review."
+    },
+    {
+      "id": "opening-allocations",
+      "status": "founding-review-required",
+      "control": "Authorized allocation holders and founding authorities",
+      "scope": "Opening balances only under the original constitution.",
+      "review": "Record actual holders, control, consideration, promises, conflicts and offer/distribution connections."
+    },
+    {
+      "id": "validators-and-compensation",
+      "status": "founding-review-required",
+      "control": "Validator operators certify transactions; governor quorum and required constitutional Founder approvals govern covered validator changes and payees.",
+      "scope": "Compensation uses existing units under the applicable separately approved policy, not automatic passive yield; approval is not recorded here.",
+      "review": "Verify separate administration, affiliations, control rights, fees and reviewed cost coverage."
+    },
+    {
+      "id": "wallet-and-public-data",
+      "status": "software-only",
+      "control": "Holders of local credentials and public data publishers",
+      "scope": "Local software and historical TEST explorer; no live production receipt inferred.",
+      "review": "Confirm custody remains local; assess privacy and actual support/operation separately."
+    },
+    {
+      "id": "public-opening-transport-and-readback",
+      "status": "founding-review-required",
+      "control": "Actual relay, gateway and mirror operators",
+      "scope": "Transport and independent readback actually used for any proposed public opening.",
+      "review": "Verify enrolled infrastructure, independent readback, actual routing and protected public-opening authority; assess claim support, data handling, custody and fee responsibility."
+    },
+    {
+      "id": "optional-routing-and-customer-services",
+      "status": "separate-admission",
+      "control": "Actual operator and any asset controller",
+      "scope": "Optional discretionary routing, handling or customer-facing intermediary services beyond the approved opening scope.",
+      "review": "Assess actual customer-asset handling, fees, discretionary control and transborder operation separately."
+    },
+    {
+      "id": "exchange-and-bridges",
+      "status": "separate-admission",
+      "control": "Actual operators, counterparties and any asset controllers",
+      "scope": "Potential exchange, routing, wrapping or cross-chain custody.",
+      "review": "Assess listing, trading, transmission, control, fees and market conduct in each served jurisdiction."
+    },
+    {
+      "id": "compute-commerce-and-escrow",
+      "status": "separate-admission",
+      "control": "Actual contracting, escrow and application operators",
+      "scope": "Protocol capability is not an admitted public business or a corporate right conveyed by SOV.",
+      "review": "Review each offered service, contract, customer-fund exposure, handling and fees."
+    },
+    {
+      "id": "programmable-and-financial-products",
+      "status": "separate-admission",
+      "control": "Actual product issuers and service operators",
+      "scope": "Assets and agreements denominated in SOV are distinct from the base monetary asset.",
+      "review": "Assess claims, pooling, yield, automated execution, intermediary activity and disclosures independently."
+    },
+    {
+      "id": "opening-allocation-custody",
+      "status": "founding-review-required",
+      "control": "Actual allocation holders and authorized reserve roles",
+      "scope": "Exclusive custody, approved holder roles and reserve controls for the five founding allocations.",
+      "review": "Verify custody proof, actual authority and conflicts before opening; not approval for third-party services or later programs."
+    },
+    {
+      "id": "third-party-custody-and-later-reserve-programs",
+      "status": "separate-admission",
+      "control": "Actual custody service operators and applicable institutional authorities",
+      "scope": "Third-party custody services and later discretionary reserve programs are distinct from opening custody and personal self-custody.",
+      "review": "Review asset control, beneficiaries, authority, payment policy, related-party exposure and applicable obligations."
+    },
+    {
+      "id": "community-recognition",
+      "status": "separate-admission",
+      "control": "Authorized reserve governance and the actual distribution operator",
+      "scope": "Prospective, not a launch condition, allocation, offer or entitlement.",
+      "review": "Review historical representations, direct or indirect consideration, distribution terms, privacy and jurisdiction-specific obligations."
+    }
+  ]
+}

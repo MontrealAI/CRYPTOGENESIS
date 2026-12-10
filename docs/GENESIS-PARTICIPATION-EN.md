@@ -8,7 +8,9 @@ Start with the [browser wallet](#browser) or choose a [desktop app](#native). [V
 
 ## How SOV works
 
-**SOV is the native currency of SOVEREIGN Ω.** The blockchain records balances and settles payments directly in SOV. The [monetary rules in v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) specify a proposed opening supply of 1,000,000,000 SOV with nine decimal places. The amount in circulation depends on the actual network records.
+**SOV is the native cryptocurrency designed for transfers, network fees and settlement on SOVEREIGN Ω.** The [monetary rules in v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) specify a proposed fixed opening supply of 1,000,000,000 SOV, nine decimal places and [no issuance after Genesis](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/ledger.py#L1537-L1544). These rules do not establish circulating balances or market value.
+
+Holding SOV, by itself, is not designed to confer equity, debt claims, dividends, profit participation, or rights to an organization's assets or reserves. No value, liquidity, financial return or redemption is promised. Legal treatment depends on the activity and applicable law. See the [launch scope and review record](SOVEREIGN-LAUNCH-SCOPE-REVIEW.md#english).
 
 **Can I send SOV today?** The [public network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) still lists constitutional adoption, production commissioning and financial Genesis as pending. Wait for the authorized public opening before sending or accepting SOV.
 
