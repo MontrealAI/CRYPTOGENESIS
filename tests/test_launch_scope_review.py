@@ -1,4 +1,4 @@
-"""Check that the preparatory scope record is accurate and cannot read as approval."""
+"""Check preparation record structure and literal consistency, not operational authority."""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -11,12 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 STATUS_GROUPS = {
     "software-only": {"software-distribution", "wallet-and-public-data"},
     "founding-review-required": {
-        "native-transfers-and-fees", "opening-allocations", "validators-and-compensation"
+        "native-transfers-and-fees", "opening-allocations", "validators-and-compensation",
+        "opening-allocation-custody", "public-opening-transport-and-readback",
     },
     "separate-admission": {
-        "production-relay-and-gateway", "exchange-and-bridges",
+        "optional-routing-and-customer-services", "exchange-and-bridges",
         "compute-commerce-and-escrow", "programmable-and-financial-products",
-        "institutional-custody-and-reserves", "community-recognition",
+        "third-party-custody-and-later-reserve-programs", "community-recognition",
     },
 }
 

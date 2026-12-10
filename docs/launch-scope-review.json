@@ -41,8 +41,8 @@
     {
       "id": "validators-and-compensation",
       "status": "founding-review-required",
-      "control": "Enrolled validator operators and applicable governance",
-      "scope": "Authenticated certification; compensation from existing units under approved policy, not automatic passive yield.",
+      "control": "Validator operators certify transactions; governor quorum and required constitutional Founder approvals govern covered validator changes and payees.",
+      "scope": "Compensation uses existing units under the applicable separately approved policy, not automatic passive yield; approval is not recorded here.",
       "review": "Verify separate administration, affiliations, control rights, fees and reviewed cost coverage."
     },
     {
@@ -53,11 +53,18 @@
       "review": "Confirm custody remains local; assess privacy and actual support/operation separately."
     },
     {
-      "id": "production-relay-and-gateway",
-      "status": "separate-admission",
+      "id": "public-opening-transport-and-readback",
+      "status": "founding-review-required",
       "control": "Actual relay, gateway and mirror operators",
-      "scope": "Transport and public readback; any fee, discretionary action or custody must be identified.",
-      "review": "Identify who controls routing, what is handled or retained, and what lawful scope applies before enabling."
+      "scope": "Transport and independent readback actually used for any proposed public opening.",
+      "review": "Verify enrolled infrastructure, independent readback, actual routing and protected public-opening authority; assess claim support, data handling, custody and fee responsibility."
+    },
+    {
+      "id": "optional-routing-and-customer-services",
+      "status": "separate-admission",
+      "control": "Actual operator and any asset controller",
+      "scope": "Optional discretionary routing, handling or customer-facing intermediary services beyond the approved opening scope.",
+      "review": "Assess actual customer-asset handling, fees, discretionary control and transborder operation separately."
     },
     {
       "id": "exchange-and-bridges",
@@ -81,11 +88,18 @@
       "review": "Assess claims, pooling, yield, automated execution, intermediary activity and disclosures independently."
     },
     {
-      "id": "institutional-custody-and-reserves",
+      "id": "opening-allocation-custody",
+      "status": "founding-review-required",
+      "control": "Actual allocation holders and authorized reserve roles",
+      "scope": "Exclusive custody, approved holder roles and reserve controls for the five founding allocations.",
+      "review": "Verify custody proof, actual authority and conflicts before opening; not approval for third-party services or later programs."
+    },
+    {
+      "id": "third-party-custody-and-later-reserve-programs",
       "status": "separate-admission",
-      "control": "Enrolled holders and authorized institutional authorities",
-      "scope": "Reserve management and any third-party custody are distinct from personal self-custody.",
-      "review": "Verify control, authorization, payment policy, related-party exposure and applicable obligations."
+      "control": "Actual custody service operators and applicable institutional authorities",
+      "scope": "Third-party custody services and later discretionary reserve programs are distinct from opening custody and personal self-custody.",
+      "review": "Review asset control, beneficiaries, authority, payment policy, related-party exposure and applicable obligations."
     },
     {
       "id": "community-recognition",
