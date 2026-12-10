@@ -321,6 +321,8 @@
       "review_questions": "Public offer, investment contract, tax, AML and privacy depend on actual prior promises, consideration and rollout",
       "admission_boundary": "Require separate authorization. A retrospective program, if approved, should avoid new purchases, promotion or recruiting obligations.",
       "evidence": [
+        "docs/ECOSYSTEM-RECOGNITION-REVIEW.md",
+        "scripts/check_ecosystem_recognition.py",
         "cryptogenesis/sov_constitution.py",
         "cryptogenesis/reserve_mandates.py"
       ],
