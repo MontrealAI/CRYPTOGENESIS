@@ -22,6 +22,14 @@ python -m qualification.repository_distribution fetch ./verified-software \
   --manifest-sha256 "$APPROVED_MANIFEST_SHA256" --release-id "$APPROVED_RELEASE_ID"
 ```
 
+For a repeat review, run `reverify` from the reviewed verifier checkout against a retained download and the same independently held inputs. It rechecks the live immutable release and exact public inventory both before and after verifying all local files and the publisher attestation. It returns the same software-only receipt without fetching the asset payloads again. Keep the retained directory under the operator's control. If any check fails, investigate the evidence or use `fetch` into a fresh directory.
+
+```sh
+python -m qualification.repository_distribution reverify ./verified-software \
+  --source "$APPROVED_SOURCE" --tree "$APPROVED_TREE" \
+  --manifest-sha256 "$APPROVED_MANIFEST_SHA256" --release-id "$APPROVED_RELEASE_ID"
+```
+
 The publisher then runs **Verify and install published SOVEREIGN software** on Linux x86-64, macOS Apple Silicon and Intel, and Windows x64. Each job downloads and authenticates the entire public inventory before installing the wheel and desktop wallet. The Linux job also runs the published validator executable and portable browser wallet and relay. Retain the distinct download, installation and valueless TEST receipts from every runner before recording **GO — SOFTWARE RELEASED**. The hosted tests cover the automated launch paths. Keep any human macOS first-open checks under the applicable Gatekeeper policy as separate evidence.
 
 To repeat consumer verification without publishing again, dispatch that same read-only workflow on the release branch or `verification/sovereign-v1.0.0` at the exact published commit. Supply the independently retained commit, Git tree, manifest digest and release ID.
