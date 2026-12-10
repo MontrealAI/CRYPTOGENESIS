@@ -6,7 +6,9 @@
 
 ## Choisir un parcours
 
-SOVEREIGN Ω est un registre d’essai sans valeur financière. Le titulaire autorise une opération, les validateurs la vérifient et la certifient, puis un lecteur peut rejouer l’historique. CRYPTOGENESIS Ω fournit les mécanismes de transition cryptographique et de vérification historique. Les profils facultatifs de SOVEREIGN COMPUTE Ω exécutent des applications et des mandats financés. Les actifs Ω décrivent qui peut exploiter une capacité numérique. FRONTIER Ω fournit des éléments de recherche qu’un évaluateur peut vérifier avant d’accepter une contribution.
+Pour le SOV natif, consultez le [guide de GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-FR.md#sov) et vérifiez [l’état du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis).
+
+**Guide TEST historique.** Les exemples ci-dessous utilisent un registre distinct et des unités sans valeur financière. Le titulaire autorise une opération, les validateurs la vérifient et la certifient, puis un lecteur peut rejouer l’historique. CRYPTOGENESIS Ω fournit les mécanismes de transition cryptographique et de vérification historique. Les profils facultatifs de SOVEREIGN COMPUTE Ω exécutent des applications et des mandats financés. Les actifs Ω décrivent qui peut exploiter une capacité numérique. FRONTIER Ω fournit des éléments de recherche qu’un évaluateur peut vérifier avant d’accepter une contribution.
 
 | Mon objectif | Point de départ |
 |---|---|
@@ -16,7 +18,7 @@ SOVEREIGN Ω est un registre d’essai sans valeur financière. Le titulaire aut
 | Évaluer un résultat scientifique, un actif ou un paiement | [Exemple d’actif](#assets) · [Comptabilité](#money) · [Vérification indépendante](#verify) |
 | Comprendre une évolution, une menace ou une panne | [Évolution](#evolution) · [Architecture](#security) · [Dépannage](#troubleshooting) |
 
-L’explorateur montre l’historique de Network 001. Sa hauteur est celle de l’archive. Cet exercice local ne demande ni achat, ni dépôt, ni distributeur public d’unités. Le logiciel permet des opérations d’essai. L’activation financière de SOV et la garde en production exigent des autorisations distinctes.
+L’explorateur montre l’historique de Network 001. Sa hauteur est celle de l’archive. Cet exercice local ne demande ni achat, ni dépôt, ni distributeur public d’unités. Ces exercices ne transfèrent aucun SOV.
 
 <a id="install"></a>
 
@@ -26,7 +28,7 @@ L’explorateur montre l’historique de Network 001. Sa hauteur est celle de l�
 
 Les commandes RC.4 ci-dessous reproduisent un parcours TEST historique sans valeur financière; elles ne constituent pas la procédure de vérification de GENESIS ∞. Utilisez le vérificateur correspondant à la version v1.0.0. Ne mélangez pas manifestes, profils réseau ou archives.
 
-Sélectionnez une version sans valeur financière sur la [page des téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases). L’exemple reproductible ci-dessous vise la [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4) et sa [révision source](https://github.com/MontrealAI/CRYPTOGENESIS/commit/fc7292966425201d95f7b928647f9ef3612d764f). Pour vérifier une autre version, sélectionnez son étiquette, sa révision et les instructions de cette édition. Les [mesures de capacité et les conditions d’exploitation](CIVILIZATION-READINESS-FR.md) précisent ce qui a été exercé.
+L’exemple reproductible ci-dessous vise la [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4) et sa [révision source](https://github.com/MontrealAI/CRYPTOGENESIS/commit/fc7292966425201d95f7b928647f9ef3612d764f). Pour vérifier une autre version, sélectionnez son étiquette, sa révision et les instructions de cette édition. Les [mesures de capacité et les conditions d’exploitation](CIVILIZATION-READINESS-FR.md) précisent ce qui a été exercé.
 
 Confirmez la **révision approuvée de 40 caractères** par un canal de confiance indépendant et affectez-la avec `export REVIEWED_SHA=...`. Utilisez GitHub CLI avec la vérification des attestations, Python 3.12 ou ultérieur et un outil SHA-256. Arrêtez l’installation si la vérification de l’identité, de la signature ou d’une empreinte échoue. [Publication et vérification](TESTNET-PRERELEASE.md)
 

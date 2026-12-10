@@ -2,7 +2,7 @@
 
 [Ten release decisions in English and French](SOVEREIGN-GATES.md) · [External audit scope](SOVEREIGN-EXTERNAL-REVIEW.md)
 
-The immutable [SOVEREIGN Ω v1.0.0 — GENESIS ∞ software](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is publicly available. Use the [participant guide](GENESIS-PARTICIPATION-EN.md) for authenticated downloads and a first local TEST transaction. Constitutional adoption, production commissioning and financial Genesis require separate decisions and evidence.
+[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) includes native SOV payments, validators and independent settlement verification. See the [participant guide](GENESIS-PARTICIPATION-EN.md#sov) for wallet setup, the authorized SOV profile and a separate local TEST exercise. Check the [public network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) before using SOV.
 
 The technical procedures below describe the tested network profiles and historical experiments. A member of the public can inspect a bilingual, witnessed snapshot without possessing signing software. An operator can reproduce the same balances and transitions from the original genesis. An owner can migrate with surviving credentials. The outcome depends on which credentials remain trustworthy when the transition is finalized.
 

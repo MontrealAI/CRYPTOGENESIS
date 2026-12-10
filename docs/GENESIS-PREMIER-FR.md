@@ -5,7 +5,7 @@ Vision fondatrice · Édition Premier · 8 décembre 2026
 **La chaîne de blocs pour l’ère de l’intelligence.**  
 **Une économie souveraine pour toutes les formes d’intelligence.**
 
-[Édition illustrée publique](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html) · [English](GENESIS-PREMIER.md) · [Dernière version TEST publiée: RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)
+[Édition illustrée publique](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html) · [English](GENESIS-PREMIER.md) · [GENESIS ∞ v1.0.0 · SOV natif](GENESIS-PARTICIPATION-FR.md#sov) · [Version TEST historique RC.14](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)
 
 [**Télécharger la trousse publique** (ZIP, 4,6 Mo)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) · [Manifeste bilingue (PDF)](https://montrealai.github.io/CRYPTOGENESIS/genesis/02_Manifesto.pdf) · [Carte stratégique (PDF)](https://montrealai.github.io/CRYPTOGENESIS/genesis/Strategic_Vision.pdf)
 

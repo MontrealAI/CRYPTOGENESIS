@@ -4,7 +4,7 @@ The desktop wallet opens a local browser session. It keeps your private keys in 
 
 [GENESIS ∞ v1.0.0 installation](GENESIS-PARTICIPATION-EN.md#native) · [Verify the exact stable distribution](GENESIS-PARTICIPATION-EN.md#verify) · [Browser wallet](WALLET-BROWSER.md#english) · [Historical TEST releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Release scope](../CHANGELOG.md#genesis-english) · [Read-only explorer](https://montrealai.github.io/CRYPTOGENESIS/)
 
-Authenticate the exact v1.0.0 package before installation. Local TEST exercises use valueless units. Financial network admission and custody require independently verified network profiles and their separate founding authorizations.
+Authenticate the exact v1.0.0 package before installation. **SOV is the native currency of SOVEREIGN Ω.** Before using SOV, confirm the [public opening](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis) and independently verify the authorized network profile. Local exercises use valueless TEST units.
 
 ## Install and connect
 

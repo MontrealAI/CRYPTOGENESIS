@@ -4,19 +4,23 @@
 
 **Une économie souveraine pour toutes les formes d’intelligence.**
 
-[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est la version officielle et immuable du logiciel. Les quatre installations hébergées et leurs parcours TEST sans valeur financière ont réussi. La version comprend 16 fichiers authentifiés. L’adoption constitutionnelle, la mise en service de production et la Genèse financière demeurent en attente.
+[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est la version officielle qui prend en charge le **SOV, la monnaie native de SOVEREIGN Ω**. Elle comprend la chaîne de blocs, le logiciel de validation et les portefeuilles qui vous permettent de signer vos paiements sur votre appareil et d’en vérifier le règlement de façon indépendante.
 
-[**Télécharger GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Authentifier et commencer](docs/GENESIS-PARTICIPATION-FR.md) · [État du réseau et qualification](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html) · [English](README.md)
+**[État du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)** · Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.
+
+[**Télécharger GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Commencer](docs/GENESIS-PARTICIPATION-FR.md) · [Comprendre le SOV](docs/GENESIS-PARTICIPATION-FR.md#sov) · [English](README.md)
 
 [**Lire l’édition publique GENESIS**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/bibliotheque.html#edition) · [Explorer la vision fondatrice illustrée](https://montrealai.github.io/CRYPTOGENESIS/genesis/fr.html) · [Recherche et architecture](docs/GENESIS-PREMIER-FR.md)
 
 La [trousse publique de la vision du 8 décembre 2026 (archive ZIP, 4,6 Mo)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) réunit le manifeste bilingue, sa version Word modifiable, une carte stratégique sur une page, le [texte original anglais](docs/genesis-premier/manifesto-en.txt) et l’illustration *Genesis Dawn*.
 
-Notre mission : bâtir une économie souveraine dont les capacités productives s’élargissent continuellement avec son intelligence.
+Notre mission est de bâtir une économie souveraine dont les capacités productives progressent avec son intelligence.
+
+**Vérification de la version.** La version immuable comprend 16 fichiers authentifiés. L’installation du portefeuille et les paiements d’essai ont réussi sur les [quatre plateformes hébergées](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html#platform-results). Ces essais ont utilisé des unités TEST sans valeur financière. Aucun SOV n’a été transféré.
 
 [Provenance de la compilation](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771) · [Édition TEST historique RC.14 (38 fichiers)](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)
 
-**GENESIS BOOTSTRAP ∞** prévoit la publication immuable et protégée du logiciel après son acceptation indépendante. GENESIS CONTROL Ω peut ensuite ouvrir la cérémonie dans un espace de travail vide. Les participants s’inscrivent pendant la séance. Le SOV natif démarre après vérification des décisions de fondation distinctes et des preuves opérationnelles. [Publication du logiciel](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#publication-de-la-version-fondatrice) · [Séance de la Genèse](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
+**GENESIS CONTROL Ω** coordonne la cérémonie de fondation protégée. Le Fondateur signe séparément l’adoption de la Constitution et l’activation financière. Des témoins indépendants vérifient le premier bloc SOV et un point de contrôle récent avant l’ouverture du réseau au public. [Publication du logiciel](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#publication-de-la-version-fondatrice) · [Séance de la Genèse](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
 
 [État du réseau et versions](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html) · [Atlas de l’écosystème](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/fr.html) · [Bibliothèque fondatrice](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/bibliotheque.html)
 
@@ -34,7 +38,7 @@ Explorer la frontière. Capturer l’exponentiel. Faire fructifier l’avenir.
 
 Une civilisation. De multiples formes d’intelligence. Une économie souveraine.
 
-**[Télécharger les versions publiées de SOVEREIGN Ω](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Chaque version d’essai sans valeur financière identifie sa révision, ses paquets et ses instructions de vérification. Le parcours ci-dessous reproduit la [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). Consultez la [matrice de capacité et de qualification](docs/CIVILIZATION-READINESS-FR.md) pour distinguer les mesures observées des conditions de mise en service. L’activation financière et la garde en production exigent un examen indépendant et l’autorisation du propriétaire.
+**[Versions TEST historiques](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Utilisez le code source, les paquets et les consignes de vérification propres à chaque archive. Le parcours ci-dessous reproduit la [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). Consultez la [matrice de capacité et de qualification](docs/CIVILIZATION-READINESS-FR.md) pour distinguer les mesures observées des conditions de mise en service. L’activation financière et la garde en production exigent un examen indépendant et l’autorisation du propriétaire.
 
 [Téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changements, vérification et décision de mise en service](CHANGELOG.md#genesis-francais) · [Ouvrir l’explorateur](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Installer le portefeuille](docs/WALLET-FR.md) · [Matrice des capacités et commandes d’essai](docs/PUBLIC-TESTNET-MATRIX.md#français) · [English](README.md)
 
@@ -56,7 +60,7 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 [Exploiter SOVEREIGN et reproduire les essais](docs/SOVEREIGN.md#exploitation-en-français) · [Dossier d’audit indépendant](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Résultats de REGENESIS](docs/REGENESIS.md)
 
-La version fondatrice en cours d’examen applique un mandat révocable à chacune des quatre réserves institutionnelles. Le registre natif vérifie les bénéficiaires, les périodes d’exécution et les plafonds de dépenses, frais compris. [Mandats constitutionnels des réserves](docs/SOVEREIGN-FOUNDER-AUTHORITY.md#mandats-constitutionnels-des-réserves)
+Le logiciel GENESIS ∞ applique un mandat révocable à chacune des quatre réserves institutionnelles. Le registre natif vérifie les bénéficiaires, les périodes d’exécution et les plafonds de dépenses, frais compris. [Mandats constitutionnels des réserves](docs/SOVEREIGN-FOUNDER-AUTHORITY.md#mandats-constitutionnels-des-réserves)
 
 Le profil des réserves constitutionnelles peut certifier un changement de version, de topologie et de manifeste. Après la transition, les pairs reprennent sur la même chaîne à partir d’un point de contrôle attesté par des témoins indépendants. [Relève opérationnelle](docs/SOVEREIGN-CONTINUITY.md#verify-a-governed-successor)
 
