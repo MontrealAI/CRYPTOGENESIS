@@ -166,7 +166,7 @@ def founding_navigation(page, home, lang, release, stable=False):
     return page[:match.start()] + nav + page[match.end():]
 
 
-def founding_edition_hero(page, home, lang, old_release):
+def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     """Apply the current publication to the live hero while retaining the archived release page."""
     try_test = 'Try the valueless testnet' if lang == 'en' else 'Essayer le réseau d’essai sans valeur'
     explore = 'Explore the vision' if lang == 'en' else 'Découvrir la vision'
@@ -176,6 +176,9 @@ def founding_edition_hero(page, home, lang, old_release):
                    f'<a class="button secondary" href="#frontier-title">{explore}</a>')
     new_actions = (f'<a class="button primary" href="genesis/{home}">{read}</a>'
                    f'<a class="button secondary" href="genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip" download>{download}</a>')
+    if stable_release:
+        label = 'Download GENESIS ∞' if lang == 'en' else 'Télécharger GENESIS ∞'
+        new_actions = f'<a class="button primary" href="{stable_release}">{label}</a>' + new_actions.replace('button primary', 'button secondary', 1)
     check(page.count(old_actions) == 1, 'expected the opening vision actions')
     page = page.replace(old_actions, new_actions, 1)
     archived_title = ('SOVEREIGN Ω Blockchain — A Civilization of Possibility' if lang == 'en'
@@ -235,6 +238,8 @@ def expected(root=ROOT):
                  f'<a href="discovery/{lab["home"]}">{discover_label}</a> '
                  f'<a href="genesis/{lab["home"]}">GENESIS · Premier</a> {gateway_links}')
         page = insert_nav(files[name].decode(), links)
+        if name in (lab['home'], 'docs.html', 'docs-fr.html'):
+            page = page.replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ecosystem/gateway.css">', 1)
         if name == lab['home']:
             # Keep the three founding engines; TOKENOGENESIS is complementary economic research.
             boundary = page.index('</div></section>', page.index('id="engines-title"')) + len('</div></section>')
@@ -252,7 +257,7 @@ def expected(root=ROOT):
             page = page.replace('A Civilization of Possibility</p>' if lang == 'en' else 'Une civilisation de possibilités</p>',
                                 'The Birth of a Sovereign Economy</p>' if lang == 'en' else 'La naissance d’une économie souveraine</p>', 1)
             old_release = 'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13'
-            page = founding_edition_hero(page, lab["home"], lang, old_release)
+            page = founding_edition_hero(page, lab["home"], lang, old_release, primary_release if stable_published else None)
             page = founding_navigation(page, lab["home"], lang, primary_release, stable_published)
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
@@ -279,7 +284,10 @@ def expected(root=ROOT):
             archived_link = f'<a href="{release["previous_installation_reference"]}">{archive}</a> · '
             page = page.replace(status_marker, status_marker + archived_link, 1)
             boundary_notice = public_gateway.commissioning_notice(state, release, lang)
-            page = page.replace('<p class="edition" id="current-release">', public_gateway.founding_download_section(state, lang) + f'<p class="edition"><a href="{current}"><strong>{label}</strong></a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p>{boundary_notice}<p class="edition" id="current-release">', 1)
+            page = page.replace('<p class="edition" id="current-release">', f'<p class="edition"><a href="{current}"><strong>{label}</strong></a> · <a href="genesis/{lab["home"]}">GENESIS · Premier</a></p>{boundary_notice}<p class="edition" id="current-release">', 1)
+            directory = '<div class="wrap directory">'
+            check(page.count(directory) == 1, 'expected one documentation directory')
+            page = page.replace(directory, '<div class="wrap">' + public_gateway.founding_download_section(state, lang) + '</div>' + directory, 1)
         files[name] = page.encode()
     model = {name: read_file(root, source) for name, source in MODELS.items()}
     data = json.loads(model['scenario-results.json'])
@@ -311,7 +319,11 @@ def expected(root=ROOT):
         marker = '<section id="release">'
         check(reader.count(marker) == 1, 'expected one historical release section')
         historical_notice = public_gateway.hosted_consumer_notice(state['hosted_test_consumer'], lang)
-        files[name] = reader.replace(marker, public_gateway.founding_download_section(state, lang) + marker + historical_notice, 1).encode()
+        reader = reader.replace('<link rel="stylesheet" href="theme.css">', '<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="../ecosystem/gateway.css">', 1)
+        stable_marker = '<section class="release-call"'
+        check(reader.count(stable_marker) == 1, 'expected one historical TEST release call')
+        reader = reader.replace(stable_marker, public_gateway.founding_download_section(state, lang) + stable_marker, 1)
+        files[name] = reader.replace(marker, marker + historical_notice, 1).encode()
     css = read_file(root, public_gateway.INPUTS[2])
     files.update({'ecosystem/' + name: raw for name, raw in public_gateway.publish(state, release, atlas, css).items()})
     files['ecosystem/rc14-download-readback.json'] = read_file(root, public_gateway.READBACK)

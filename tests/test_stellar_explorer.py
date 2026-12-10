@@ -120,6 +120,8 @@ class StellarExplorerTests(unittest.TestCase):
         software = loads(self.files['ecosystem/public-state.json'])['founding_software']
         gateway.validate_stable_inventory(software)
         self.assertEqual(len(software['assets']), 16)
+        self.assertEqual({row['name'] for row in software['assets']}, gateway.stable_asset_names(software))
+        self.assertEqual(sum(row['status'] == 'success' for row in software['consumer_verification']['platforms']), 4)
         url = f'{gateway.REPO}/releases/tag/{software["tag"]}'
         for lang, route in gateway.ROUTES.items():
             home = gateway.COPY[lang]['home']
@@ -130,12 +132,41 @@ class StellarExplorerTests(unittest.TestCase):
                 self.assertEqual(page.count('id="stable-release"'), 1, name)
                 self.assertIn(url, page)
                 self.assertIn('repository-software-manifest.json', page)
+                self.assertIn('gateway.css', page)
+                self.assertIn('16359477997', page)
                 self.assertIn('48375476503', page)
             self.assertLess(self.files[status].find(b'id="stable-release"'), self.files[status].find(b'id="test"'))
             self.assertIn(f'href="{url}"'.encode(), self.files[home].split(b'</nav>', 1)[0])
         software['assets'].pop()
         with self.assertRaisesRegex(ValueError, 'founding software inventory'):
             gateway.validate_stable_inventory(software)
+
+    def test_stable_consumer_exact_attempts_and_failure_refusal(self):
+        gateway = publication.public_gateway
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+        replies = {}
+        for row in software['consumer_verification']['platforms']:
+            path = f'/actions/runs/{row["run_id"]}'
+            original = row['verifier_source'] == software['source']
+            identity = {'full_name': 'MontrealAI/CRYPTOGENESIS'}
+            replies[path] = {'id': row['run_id'], 'event': 'workflow_dispatch',
+                             'head_sha': row['verifier_source'], 'repository': identity, 'head_repository': identity,
+                             'path': '.github/workflows/' + ('production-repository-release.yml' if original else 'production-published-consumer.yml'),
+                             'head_branch': ('release/' if original else 'verification/') + software['tag']}
+            attempt = path + f'/attempts/{row["attempt"]}/jobs?per_page=100'
+            job = {'id': row['job_id'], 'run_id': row['run_id'], 'run_attempt': row['attempt'],
+                   'name': ('verify-public / ' if original else '') + f'consume ({row["runner"]}, {row["target"]})',
+                   'head_sha': row['verifier_source'], 'status': 'completed', 'conclusion': 'success',
+                   'steps': [{'name': 'Authenticate every public asset of the immutable software release', 'conclusion': 'success'},
+                             {'name': ('Install and exercise the downloaded Linux, wheel and browser packages'
+                                       if row['target'] == 'linux-amd64' else 'Install and exercise the downloaded macOS or Windows packages'),
+                              'conclusion': 'success'}]}
+            replies.setdefault(attempt, {'jobs': []})['jobs'].append(job)
+        with patch.object(gateway, 'api_json', side_effect=replies.__getitem__):
+            gateway.check_stable_consumers(software)
+            replies[attempt]['jobs'][-1]['conclusion'] = 'failure'
+            with self.assertRaisesRegex(ValueError, 'stable consumer job identity or outcome differs'):
+                gateway.check_stable_consumers(software)
 
     def test_later_hosted_consumer_evidence_is_scoped_and_bilingual(self):
         gateway = publication.public_gateway

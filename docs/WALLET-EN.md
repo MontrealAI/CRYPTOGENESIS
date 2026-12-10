@@ -2,9 +2,9 @@
 
 The desktop wallet opens a local browser session. It keeps your private keys in an encrypted vault on your device and uses independently pinned witnesses and native consensus proofs to verify the network.
 
-[Public testnet downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Release scope and source verification](../CHANGELOG.md#english) · [Read-only explorer](https://montrealai.github.io/CRYPTOGENESIS/)
+[GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Verify the exact stable distribution](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Historical TEST releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Release scope](../CHANGELOG.md#genesis-english) · [Read-only explorer](https://montrealai.github.io/CRYPTOGENESIS/)
 
-For this testnet candidate, start with the release’s source and listed evaluation packages. It uses valueless units. Follow your platform instructions below after authenticating the download.
+Authenticate the exact v1.0.0 package before installation. Local TEST exercises use valueless units. Financial network admission and custody require independently verified network profiles and their separate founding authorizations.
 
 ## Install and connect
 

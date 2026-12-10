@@ -2,9 +2,9 @@
 
 Le portefeuille de bureau ouvre une session dans votre navigateur local. Les clés privées restent dans un coffre chiffré sur votre appareil. Le portefeuille vérifie les preuves du consensus natif à partir de témoins dont vous avez confirmé l’empreinte.
 
-[Téléchargements du réseau d’essai](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Portée et vérification de la version](../CHANGELOG.md#français) · [Explorateur en lecture seule](https://montrealai.github.io/CRYPTOGENESIS/fr.html)
+[GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Authentifier la distribution exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Archives TEST](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Portée de la version](../CHANGELOG.md#genesis-francais) · [Explorateur en lecture seule](https://montrealai.github.io/CRYPTOGENESIS/fr.html)
 
-Pour cette version candidate, partez du code source et des paquets d’évaluation indiqués sur la page de publication. Le réseau utilise des unités d’essai sans valeur. Une fois le téléchargement authentifié, suivez les instructions propres à votre plateforme.
+Authentifiez le paquet exact v1.0.0 avant l’installation. Les exercices TEST locaux utilisent des unités sans valeur financière. L’admission au réseau financier et la garde exigent des profils réseau authentifiés et leurs autorisations de fondation distinctes.
 
 ## Installer et connecter
 

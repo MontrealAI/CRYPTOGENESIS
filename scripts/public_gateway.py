@@ -258,16 +258,33 @@ def stable_downloads(software):
                                            '-browser.html', '-browser-relay.html')]
 
 
+STABLE_PLATFORMS = {
+    'Linux x86-64': ('linux-amd64', 'ubuntu-24.04'),
+    'macOS Apple Silicon': ('macos-arm64', 'macos-15'),
+    'macOS Intel': ('macos-x64', 'macos-15-intel'),
+    'Windows x64': ('windows-x64', 'windows-2025'),
+}
+
+
+def stable_asset_names(software):
+    source = software['source'][:12]
+    core = 'CRYPTOGENESIS-SOVEREIGN-' + source
+    return set(stable_downloads(software)) | {
+        core + '.tar.gz', core + '.bom.json', core + '.runtime-lock.json',
+        'cryptogenesis_omega-0.1.0-py3-none-any.whl',
+        f'SOVEREIGN-GENESIS-VERIFIER-{source}.zip', 'sovereign-validator-linux-amd64',
+        'qualified-main-runs.json', 'repository-producer-evidence.json',
+        'repository-software-manifest.json', 'SHA256SUMS', 'SHA256SUMS.sigstore.json'}
+
+
 def validate_stable_inventory(software):
     assets = software['assets']
     names = {row['name'] for row in assets}
     require(software['financial_activation'] is False
             and len(names) == len(assets) == software['asset_count']
-            and set(stable_downloads(software)) | {'repository-software-manifest.json', 'SHA256SUMS',
-                                                  'SHA256SUMS.sigstore.json'} <= names
+            and names == stable_asset_names(software)
             and all(type(row['bytes']) is int and row['bytes'] > 0
-                    and re.fullmatch(r'[A-Za-z0-9._-]+', row['name'])
-                    and re.fullmatch(r'[0-9a-f]{64}', row['sha256']) for row in assets),
+                    and re.fullmatch(r'[a-f0-9]{64}', row['sha256']) for row in assets),
             'invalid founding software inventory')
     require(next(row['sha256'] for row in assets if row['name'] == 'repository-software-manifest.json')
             == software['manifest_sha256'], 'founding manifest digest differs')
@@ -276,12 +293,56 @@ def validate_stable_inventory(software):
             and datetime.fromisoformat(receipt['observed_at'].replace('Z', '+00:00')).tzinfo is not None,
             'invalid stable consumer scope')
     rows = receipt['platforms']
-    require(len(rows) == 4 and {row['platform'] for row in rows}
-            == {'Linux x86-64', 'macOS Apple Silicon', 'Windows x64', 'macOS Intel'}
-            and all(type(row['run_id']) is int and row['run_id'] > 0
-                    and ((row['status'] == 'success' and type(row['job_id']) is int and row['job_id'] > 0)
-                         or (row['status'] == 'not-established' and row['job_id'] is None)) for row in rows),
-            'invalid stable consumer evidence')
+    require(len(rows) == len(STABLE_PLATFORMS)
+            and {row['platform'] for row in rows} == set(STABLE_PLATFORMS)
+            and all((row['target'], row['runner']) == STABLE_PLATFORMS[row['platform']]
+                    and type(row['run_id']) is int and row['run_id'] > 0
+                    and row['status'] in {'success', 'not-established'} for row in rows),
+            'invalid stable consumer platform evidence')
+    successes = [row for row in rows if row['status'] == 'success']
+    require(len({row['job_id'] for row in successes}) == len(successes)
+            and len({row['artifact_id'] for row in successes}) == len(successes)
+            and all(all(type(row[key]) is int and row[key] > 0 for key in ('attempt', 'job_id', 'artifact_id', 'desktop_test_height'))
+                    and re.fullmatch(r'[a-f0-9]{40}', row['verifier_source'])
+                    and all(re.fullmatch(r'[a-f0-9]{64}', row[key]) for key in ('artifact_sha256', 'public_fetch_sha256'))
+                    for row in successes), 'invalid stable consumer receipt evidence')
+
+
+def check_stable_consumers(software):
+    """Check original successful jobs, including a read-only follow-up on a different verifier source."""
+    validate_stable_inventory(software)
+    run_cache, job_cache = {}, {}
+    for row in software['consumer_verification']['platforms']:
+        if row['status'] != 'success':
+            continue
+        path = f'/actions/runs/{row["run_id"]}'
+        if path not in run_cache:
+            run_cache[path] = api_json(path)
+        run = run_cache[path]
+        original = run['path'] == '.github/workflows/production-repository-release.yml'
+        require(run['id'] == row['run_id'] and run['event'] == 'workflow_dispatch'
+                and run['head_sha'] == row['verifier_source']
+                and run['repository']['full_name'] == run['head_repository']['full_name'] == 'MontrealAI/CRYPTOGENESIS'
+                and (original and run['head_branch'] == 'release/' + software['tag']
+                     and row['verifier_source'] == software['source']
+                     or not original and run['path'] == '.github/workflows/production-published-consumer.yml'
+                     and run['head_branch'] in ('release/' + software['tag'], 'verification/' + software['tag'])),
+                'stable consumer run identity differs')
+        attempt = path + f'/attempts/{row["attempt"]}/jobs?per_page=100'
+        if attempt not in job_cache:
+            job_cache[attempt] = api_json(attempt)['jobs']
+        expected = ('verify-public / ' if original else '') + f'consume ({row["runner"]}, {row["target"]})'
+        job = next((item for item in job_cache[attempt] if item['id'] == row['job_id']), None)
+        require(job and job['name'] == expected and job['head_sha'] == row['verifier_source']
+                and job['run_id'] == row['run_id'] and job['run_attempt'] == row['attempt']
+                and (job['status'], job['conclusion']) == ('completed', 'success'),
+                'stable consumer job identity or outcome differs')
+        steps = {step['name']: step['conclusion'] for step in job['steps']}
+        installation = ('Install and exercise the downloaded Linux, wheel and browser packages'
+                        if row['target'] == 'linux-amd64'
+                        else 'Install and exercise the downloaded macOS or Windows packages')
+        require(steps.get('Authenticate every public asset of the immutable software release') == 'success'
+                and steps.get(installation) == 'success', 'stable consumer download or installation step differs')
 
 
 def founding_download_section(state, lang):
@@ -292,39 +353,59 @@ def founding_download_section(state, lang):
     validate_stable_inventory(software)
     url = f'{REPO}/releases/tag/{software["tag"]}'
     base = f'{REPO}/releases/download/{software["tag"]}/'
-    labels = ['Linux x86-64', 'macOS (Arm64 / Intel)', 'Windows x64',
-              'Portable browser wallet' if lang == 'en' else 'Portefeuille portatif pour navigateur',
-              'Browser relay' if lang == 'en' else 'Relais pour navigateur']
-    packages = ''.join(f'<li>{link(base + name, label)}</li>'
-                       for name, label in zip(stable_downloads(software), labels))
+    en = lang == 'en'
+    filenames = stable_downloads(software)
+    options = [
+        (filenames[3], 'Browser wallet · HTML' if en else 'Portefeuille navigateur · HTML'),
+        (filenames[4], 'Browser relay · HTML' if en else 'Relais navigateur · HTML'),
+        (filenames[0], 'Linux x86-64 · TAR.GZ'),
+        (filenames[1], 'macOS Arm64 / Intel · ZIP'),
+        (filenames[2], 'Windows x64 · ZIP'),
+    ]
+    sizes = {row['name']: row['bytes'] for row in software['assets']}
+    packages = ''.join(f'<li>{link(base + name, label)}'
+                       f'<span>{sizes[name] / 1_000_000:.2f} {"MB" if en else "Mo"}</span></li>'
+                       for name, label in options)
     boundary = ('Published software only. Constitutional adoption, production commissioning and financial Genesis remain pending.'
-                if lang == 'en' else
-                'Distribution logicielle seulement. L’adoption constitutionnelle, la mise en service de production et la Genèse financière demeurent en attente.')
+                if en else 'Distribution logicielle seulement. L’adoption constitutionnelle, la mise en service de production et la Genèse financière demeurent en attente.')
     receipt = software['consumer_verification']
     rows = []
     for row in receipt['platforms']:
         run = f'{REPO}/actions/runs/{row["run_id"]}'
         if row['status'] == 'success':
-            result = 'Passed' if lang == 'en' else 'Réussi'
-            run += f'/job/{row["job_id"]}'
+            result = 'Passed · TEST' if en else 'Réussi · TEST'
+            evidence = link(f'{run}/job/{row["job_id"]}', row['platform'])
+            archive = link(f'{run}/artifacts/{row["artifact_id"]}', 'Receipt' if en else 'Reçu')
+            rows.append(f'<li><strong>{evidence}</strong><span>{result} · {archive}</span></li>')
         else:
-            result = 'Not established in this record; see follow-up' if lang == 'en' else 'Non établi dans ce relevé; voir le suivi'
-        rows.append(f'<li>{link(run, row["platform"])} — {result}</li>')
-    heading = 'Hosted public installation evidence (valueless TEST)' if lang == 'en' else 'Preuves d’installation hébergée (TEST sans valeur financière)'
+            result = 'Not established; see follow-up' if en else 'Non établi; voir le suivi'
+            rows.append(f'<li><strong>{link(run, row["platform"])}</strong><span>{result}</span></li>')
+    count = sum(row['status'] == 'success' for row in receipt['platforms'])
+    verified = (f'{count}/4 hosted installations qualified · 16 authenticated assets'
+                if en else f'{count}/4 installations hébergées qualifiées · 16 fichiers authentifiés')
+    heading = 'Public installation evidence (valueless TEST)' if en else 'Preuves d’installation publique (TEST sans valeur financière)'
     guide = f'{REPO}/blob/{software["source"]}/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md'
     verification = ' · '.join(link(base + name, label) for name, label in (
         ('repository-software-manifest.json', words['inventory']), ('SHA256SUMS', words['manifest']),
-        ('SHA256SUMS.sigstore.json', words['signature'])))
-    return (f'<section class="vision-section home-release" aria-labelledby="stable-release">'
-            f'<h2 id="stable-release">SOVEREIGN Ω v1.0.0 — GENESIS ∞</h2>'
-            f'<p>{words["published"]} {software["asset_count"]} {words["assets"]}. {boundary}</p>'
-            f'<p><time datetime="{software["published_at"]}">{software["published_at"]}</time> · '
-            f'{words["source"]} <code>{software["source"]}</code></p>'
-            f'<p>{link(url, words["get_founding"], "button primary")}</p>'
-            f'<h3>{words["platforms"]}</h3><ul class="gateway-pills">{packages}</ul>'
-            f'<p>{words["authenticate"]} {link(guide, words["verify"])}.</p><p>{verification}</p>'
-            f'<h3>{heading}</h3><p><time datetime="{receipt["observed_at"]}">{receipt["observed_at"]}</time></p>'
-            f'<ul>{"".join(rows)}</ul></section>')
+        ('SHA256SUMS.sigstore.json', words['signature']),
+        ('SOVEREIGN-GENESIS-VERIFIER-' + software['source'][:12] + '.zip', 'Verifier bundle' if en else 'Trousse de vérification')))
+    advanced = 'Source and verification files' if en else 'Révision source et fichiers de vérification'
+    disclosure = ('Hosted tests do not establish human first-open approval or live financial operation.'
+                  if en else 'Les essais hébergés n’établissent ni l’approbation humaine à la première ouverture ni l’exploitation financière en production.')
+    return (f'<section class="stable-release" aria-labelledby="stable-release">'
+            f'<p class="stable-kicker">GENESIS ∞ · {"OFFICIAL RELEASE" if en else "VERSION OFFICIELLE"}</p>'
+            f'<h2 id="stable-release">SOVEREIGN Ω v1.0.0</h2>'
+            f'<p class="stable-verdict">{verified}</p><p>{boundary}</p>'
+            f'<p class="stable-actions">{link(url, words["get_founding"], "stable-primary")} '
+            f'{link(guide, words["verify"], "stable-secondary")}</p>'
+            f'<p class="stable-muted">{words["authenticate"]}</p>'
+            f'<h3>{words["platforms"]}</h3><ul class="stable-packages">{packages}</ul>'
+            f'<h3>{heading}</h3><ul class="stable-evidence">{"".join(rows)}</ul>'
+            f'<p class="stable-muted">{disclosure}</p>'
+            f'<details><summary>{advanced}</summary><p>{words["source"]} <code>{software["source"]}</code></p>'
+            f'<p>{words["manifest"]} SHA-256 <code>{software["manifest_sha256"]}</code></p>'
+            f'<p><time datetime="{receipt["observed_at"]}">{receipt["observed_at"]}</time> · UTC</p>'
+            f'<p>{verification}</p></details></section>')
 
 
 def render_status(state, release, lang):
@@ -476,6 +557,7 @@ def check_live(state, release):
                 and api_json('/git/commits/' + software['source'])['tree']['sha'] == software['tree']
                 and manifest and manifest['digest'] == 'sha256:' + software['manifest_sha256'],
                 'founding publication record differs')
+        check_stable_consumers(software)
     else:
         require(published is None or published['draft'], 'founding software is now public; reconcile its evidence')
     founding = state['founding_implementation']
