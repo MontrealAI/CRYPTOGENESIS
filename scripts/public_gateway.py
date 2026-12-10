@@ -22,8 +22,10 @@ CONSUMER_ARCHIVES = 'docs/evidence/sovereign-v1.0.0-consumers/'
 INPUTS = ('docs/public-state.json', 'docs/public-ecosystem.json', 'docs/public-gateway.css', 'scripts/public_gateway.py',
           CONSUMER_ARCHIVES, public_edition.DIRECTORY, 'scripts/public_edition.py')
 ROUTES = {
-    'en': {'downloads': 'downloads.html', 'status': 'status.html', 'atlas': 'index.html', 'library': 'library.html'},
-    'fr': {'downloads': 'telechargements.html', 'status': 'etat.html', 'atlas': 'fr.html', 'library': 'bibliotheque.html'},
+    'en': {'downloads': 'downloads.html', 'status': 'status.html', 'atlas': 'index.html', 'library': 'library.html',
+           'sov_info': 'sov.html'},
+    'fr': {'downloads': 'telechargements.html', 'status': 'etat.html', 'atlas': 'fr.html', 'library': 'bibliotheque.html',
+           'sov_info': 'sov-fr.html'},
 }
 READBACK = 'docs/evidence/rc14-public-download-verification.json'
 CONSUMER_TARGETS = ('linux-amd64', 'macos-arm64', 'macos-x64', 'windows-x64')
@@ -50,6 +52,8 @@ COPY = {
         'downloads_intro': 'Choose a wallet for native SOV and verify your download before opening it.',
         'participation': 'Participation and installation guide', 'historical_test': 'Historical TEST editions',
         'status_intro': 'Check the release, the steps for opening the SOV network and the results of earlier TEST exercises.',
+        'sov_info': 'SOV and network participation',
+        'sov_info_intro': 'See what SOV does, what is available today and what to verify before making a payment.',
         'atlas_intro': 'Explore the tools, research and institutions behind the sovereign economy. Each entry identifies its demonstrated scope and links to evidence.',
         'library_intro': 'Read the founding vision, follow a practical guide or reproduce a technical result. Historical records retain their original edition and scope.',
         'as_of': 'Records observed', 'data': 'Public evidence registry (JSON)', 'platforms': 'Wallet downloads',
@@ -65,7 +69,7 @@ COPY = {
         'sov_access': 'Public SOV payments will be available after financial Genesis and the authorized opening of the network.',
         'sov_status': 'SOV network status',
         'browser': 'Browser-native SOV', 'constitution': 'Constitutional adoption', 'production': 'Production commissioning',
-        'finance': 'Financial Genesis', 'pending': 'Pending public record',
+        'finance': 'Financial Genesis', 'opening': 'Public network opening', 'pending': 'Pending public record',
         'unpublished': 'No public founding software release in this record.', 'published': 'Published immutable founding software.',
         'merged': 'Merged into the canonical repository.', 'browser_pending': 'Qualified in an isolated integration branch. Canonical integration is under review.',
         'browser_merged': 'Merged into the canonical repository. Qualification applies to its documented scope.',
@@ -80,6 +84,8 @@ COPY = {
         'downloads_intro': 'Choisissez un portefeuille pour le SOV natif et authentifiez le fichier avant de l’ouvrir.',
         'participation': 'Guide de participation et d’installation', 'historical_test': 'Éditions TEST historiques',
         'status_intro': 'Consultez la version publiée, les étapes de l’ouverture du réseau SOV et les résultats des essais TEST.',
+        'sov_info': 'Le SOV et la participation au réseau',
+        'sov_info_intro': 'Découvrez à quoi sert le SOV, ce qui est accessible aujourd’hui et les vérifications à faire avant tout paiement.',
         'atlas_intro': 'Explorez les outils, les travaux de recherche et les institutions de l’économie souveraine. Chaque fiche précise la portée démontrée et donne accès aux preuves.',
         'library_intro': 'Lisez la vision fondatrice, suivez un guide pratique ou reproduisez un résultat technique. Chaque archive conserve son édition et sa portée d’origine.',
         'as_of': 'Relevé du', 'data': 'Registre public des preuves (JSON)', 'platforms': 'Téléchargements du portefeuille',
@@ -95,7 +101,7 @@ COPY = {
         'sov_access': 'Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.',
         'sov_status': 'État du réseau SOV',
         'browser': 'SOV natif dans le navigateur', 'constitution': 'Adoption constitutionnelle', 'production': 'Mise en service du réseau de production',
-        'finance': 'Genèse financière', 'pending': 'En attente d’une preuve publique',
+        'finance': 'Genèse financière', 'opening': 'Ouverture du réseau au public', 'pending': 'En attente d’une preuve publique',
         'unpublished': 'Aucune publication du logiciel fondateur dans ce relevé.', 'published': 'Logiciel fondateur immuable publié.',
         'merged': 'Intégré au dépôt canonique.', 'browser_pending': 'Qualifié dans une branche isolée. L’intégration canonique est en révision.',
         'browser_merged': 'Intégré au dépôt canonique. La qualification s’applique au périmètre documenté.',
@@ -168,7 +174,7 @@ def validate(state, release, atlas):
             'missing publication evidence')
     if software['status'] == 'published':
         validate_stable_inventory(software)
-    for name in ('constitutional_adoption', 'production_commissioning', 'financial_genesis'):
+    for name in ('constitutional_adoption', 'production_commissioning', 'financial_genesis', 'public_opening'):
         entry = state[name]
         # A final state requires a separate, attributable public receipt and reviewed rendering support.
         require(entry == {'status': 'pending', 'public_receipt': None}, f'{name} needs a reviewed public receipt and renderer')
@@ -628,7 +634,7 @@ def render_status(state, release, lang):
     founding_states = [(words['software'], words[software['status']], software_link),
                        (words['founding_impl'], words['merged'], founding_link),
                        (words['browser'], words[browser_key], browser_links),
-                       *((words[key], words['pending'], '') for key in ('constitution', 'production', 'finance'))]
+                       *((words[key], words['pending'], '') for key in ('constitution', 'production', 'finance', 'opening'))]
     states = ''.join(f'<div><dt>{label}</dt><dd>{description} {ref}</dd></div>'
                      for label, description, ref in founding_states)
     name = release['release'].split('-')[-1].upper()
@@ -649,6 +655,7 @@ def render_status(state, release, lang):
                     'Wallet test results' if lang == 'en' else 'Résultats des essais du portefeuille')
     return founding_download_section(state, lang) + f'''<section aria-labelledby="genesis"><h2 id="genesis">{words['founding']}</h2>
 <p><strong>{words['sov_access']}</strong> {receipts}</p><dl class="gateway-grid">{states}</dl>
+<p>{link(ROUTES[lang]['sov_info'], words['sov_info'])}</p>
 <p>{founder} · {link(publication_guide(lang), words['operations'])}</p></section>{history}
 <section aria-labelledby="archive"><h2 id="archive">{words['archive']}</h2><p>{words['archive_scope']}</p>
 <p>{link(f'../{home}#archive', words['archive'])} · {link('../snapshot.json', words['snapshot'])} · {link('../ledger.jsonl', words['ledger'])}</p></section>'''
@@ -665,6 +672,46 @@ def render_cards(entries, lang, atlas):
     return '<div class="gateway-grid">' + ''.join(cards) + '</div>'
 
 
+def render_sov(lang):
+    words, routes = COPY[lang], ROUTES[lang]
+    en = lang == 'en'
+    status = link(routes['status'] + '#genesis', words['sov_status'])
+    practice = link(participation_guide(lang, '#first-test'),
+                    'Practise with valueless TEST units' if en else 'Exercez-vous avec des unités TEST sans valeur financière')
+    repo = REPO + '/blob/main/'
+    governance = link(repo + 'docs/SOVEREIGN-FOUNDER-AUTHORITY.md',
+                      'Founder authority and reserve rules' if en else 'Autorité fondatrice et règles des réserves')
+    custody = link(repo + 'docs/WALLET-BROWSER.md#sov-profile',
+                   'Verify the network profile' if en else 'Vérifier le profil réseau')
+    privacy = link('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+                   'GitHub’s privacy statement' if en else 'Déclaration de confidentialité de GitHub')
+    support = link(REPO + '/issues', 'Public software issues' if en else 'Suivi public du logiciel')
+    security = link(repo + 'SECURITY.md', 'Report a security issue' if en else 'Signaler un problème de sécurité')
+    licence = link(repo + 'docs/WALLET-LICENCE.md', 'Wallet and SDK licence' if en else 'Licence du portefeuille et du SDK')
+    if en:
+        sections = {
+            'availability': ('What you can use today', f'{words["sov_access"]} The published GENESIS ∞ software includes local wallet signing and independent settlement verification. Its published practice payments used valueless TEST units. {status} · {practice}'),
+            'monetary-rules': ('Monetary rules and ownership', 'SOV is the native cryptocurrency of SOVEREIGN Ω. The protocol uses SOV to record balances, transfer value directly and pay native transaction fees. The published founding rules specify 1,000,000,000 SOV at Genesis, nine decimal places and zero issuance after Genesis. The opening supply is a quantity of native units. It carries no market valuation.'),
+            'rights': ('What a balance gives you', 'A native balance gives its enrolled owner the ability to authorize transfers under the network’s rules. Holding SOV alone confers no equity, debt claim, dividend, revenue share, interest in an investment vehicle or claim on institutional reserves or assets. SOV carries no guarantee of price, liquidity, return or redemption. A separate contract or service may create its own rights, obligations and risks.'),
+            'governance': ('Who can act on the network', f'Enrolled validators certify blocks. Owner credentials authorize spending from personal accounts. Institutional reserve payments operate under distinct custody, governance and Founder controls. Those reserve controls give no authority to spend from independently owned personal accounts. Validator admission and changes to the network are governed. {governance}'),
+            'payments': ('Before sending a payment', f'Authenticate the wallet and confirm that the network is open. Independently check the network profile, recipient, amount and fee. The recipient should verify the certificate on the intended chain. A certified transfer cannot be reversed through a wallet chargeback. A recipient can separately authorize a return payment. Delays or outages can affect submission and certification. Loss or compromise of your enrolled keys or recovery materials can prevent recovery or lead to loss. {custody}'),
+            'privacy': ('Privacy and support', f'Keep recovery words, passphrases and keys inside your verified local wallet. A public ledger can reveal account identifiers, balances and transaction details. A relay handles signed envelopes and public queries. Its host or hosting provider may process connection data. The documentation site is hosted on GitHub Pages. Never put identity documents, credentials or recovery material in a public issue or transaction. {privacy} · {support} · {security}'),
+            'services': ('Services, licences and applicable rights', f'Exchange, bridge and other application experiments have separate scopes. Consult the terms, privacy notice and dispute process of any service you choose to use. Legal treatment depends on the activity and jurisdiction, and mandatory statutory rights apply where provided by law. Software licences cover their stated files and upstream components. {licence}'),
+        }
+    else:
+        sections = {
+            'availability': ('Ce que vous pouvez utiliser aujourd’hui', f'{words["sov_access"]} Le logiciel GENESIS ∞ publié permet de signer sur son appareil et de vérifier un règlement de façon indépendante. Les essais publiés ont utilisé des unités TEST sans valeur financière. {status} · {practice}'),
+            'monetary-rules': ('Règles monétaires et propriété', 'Le SOV est la cryptomonnaie native de SOVEREIGN Ω. Le protocole utilise le SOV pour inscrire les soldes, transférer de la valeur directement et payer les frais de transaction natifs. Les règles fondatrices publiées fixent l’offre à 1 000 000 000 SOV à la Genèse, avec neuf décimales et aucune émission ultérieure. Cette offre représente une quantité d’unités natives. Elle ne constitue pas une évaluation de marché.'),
+            'rights': ('Les droits associés à un solde', 'Un solde natif permet à son titulaire inscrit d’autoriser des transferts selon les règles du réseau. La seule détention de SOV ne confère ni participation au capital, ni créance, ni dividende, ni droit au partage de revenus, ni part dans un véhicule d’investissement, ni droit sur les réserves ou les actifs institutionnels. Le SOV ne comporte aucune garantie de prix, de liquidité, de rendement ou de rachat. Un contrat ou un service distinct peut créer ses propres droits, obligations et risques.'),
+            'governance': ('Qui peut agir sur le réseau', f'Les validateurs inscrits certifient les blocs. Les clés des titulaires autorisent les dépenses sur leurs comptes personnels. Les paiements des réserves institutionnelles relèvent de règles distinctes de garde, de gouvernance et d’autorité fondatrice. Ces règles ne donnent aucun pouvoir de dépenser les fonds des comptes personnels détenus de façon indépendante. L’admission des validateurs et les changements au réseau sont soumis à des règles de gouvernance. {governance}'),
+            'payments': ('Avant d’envoyer un paiement', f'Authentifiez le portefeuille et vérifiez que le réseau est ouvert. Confirmez par une source indépendante le profil réseau, puis vérifiez le destinataire, le montant et les frais. Le destinataire devrait vérifier le certificat sur la chaîne prévue. Le portefeuille ne peut pas annuler un transfert certifié. Le destinataire peut autoriser un paiement de retour distinct. Les délais et les pannes peuvent nuire à la transmission ou à la certification. La perte ou la compromission des clés inscrites ou des éléments de récupération peut empêcher la récupération ou entraîner une perte. {custody}'),
+            'privacy': ('Confidentialité et assistance', f'Conservez vos mots de récupération, phrases secrètes et clés dans votre portefeuille local authentifié. Un registre public peut révéler des identifiants de comptes, des soldes et des détails de transaction. Un relais traite des enveloppes signées et des requêtes publiques. Son exploitant ou son hébergeur peut traiter des données de connexion. Le site de documentation est hébergé sur GitHub Pages. N’inscrivez jamais de pièce d’identité, de clé ou d’élément de récupération dans un signalement public ou une transaction. {privacy} · {support} · {security}'),
+            'services': ('Services, licences et droits applicables', f'Les essais liés à l’échange, aux ponts et aux autres applications ont chacun leur propre périmètre. Consultez les conditions, l’avis de confidentialité et la procédure de règlement des différends de tout service que vous choisissez d’utiliser. Le traitement juridique dépend de l’activité et du territoire. Les droits impératifs prévus par la loi s’appliquent. Les licences logicielles visent les fichiers et composants tiers qu’elles précisent. {licence}'),
+        }
+    return ''.join(f'<section aria-labelledby="{key}"><h2 id="{key}">{title}</h2><p>{body}</p></section>'
+                   for key, (title, body) in sections.items())
+
+
 def render_page(kind, lang, state, body, edition=None):
     words, routes = COPY[lang], ROUTES[lang]
     other = 'fr' if lang == 'en' else 'en'
@@ -675,8 +722,8 @@ def render_page(kind, lang, state, body, edition=None):
     intro = public_edition.COPY[lang]['intro'] if is_reader else words[kind + '_intro']
     date_label = (f'<time datetime="{edition["edition_date"]}">{public_edition.COPY[lang]["date"]}</time>'
                   if is_reader else f'{words["as_of"]} <time datetime="{state["observed_on"]}">{state["observed_on"]}</time>')
-    labels = ({'downloads': 'Downloads', 'status': 'Network', 'atlas': 'Atlas', 'library': 'Library'} if lang == 'en'
-              else {'downloads': 'Logiciel', 'status': 'Réseau', 'atlas': 'Atlas', 'library': 'Livres'})
+    labels = ({'downloads': 'Downloads', 'status': 'Network', 'atlas': 'Atlas', 'library': 'Library', 'sov_info': 'SOV'} if lang == 'en'
+              else {'downloads': 'Logiciel', 'status': 'Réseau', 'atlas': 'Atlas', 'library': 'Livres', 'sov_info': 'SOV'})
     nav = ' '.join(f'<a href="{url}"' + (' aria-current="page"' if key == kind else '')
                    + f' title="{escape(words[key])}">{labels[key]}</a>' for key, url in routes.items())
     observed = f'<p class="gateway-observed">{date_label} · {link("public-state.json", words["data"])}</p>'
@@ -691,7 +738,7 @@ def render_page(kind, lang, state, body, edition=None):
 <nav aria-label="{words['nav']}">{nav}</nav><a class="gateway-lang" href="{alternate}" lang="{other}" hreflang="{other}">{words['language']}</a></div></header>
 <main id="main" class="wrap"><div class="gateway-intro"><h1>{escape(title)}</h1><p class="lead">{escape(intro)}</p>
 {observed if kind != 'downloads' else ''}</div>
-{body}{observed if kind == 'downloads' else ''}</main><footer><div class="wrap">{link(REPO, 'MONTREAL.AI · SOVEREIGN Ω')} · {link(REPO + '/releases', words['view_releases'])}</div></footer></body></html>
+{body}{observed if kind == 'downloads' else ''}</main><footer><div class="wrap">{link(REPO, 'Source repository' if lang == 'en' else 'Dépôt du code source')} · {link(REPO + '/releases', words['view_releases'])}</div></footer></body></html>
 '''
 
 
@@ -706,7 +753,7 @@ def publish(state, release, atlas, css, edition, edition_files):
         words = COPY[lang]
         edition_link = link(routes['library'] + '#edition', edition['title'][lang])
         bodies = {'downloads': founding_download_section(state, lang, full=True) + f'<p>{edition_link}</p>',
-                  'status': render_status(state, release, lang),
+                  'status': render_status(state, release, lang), 'sov_info': render_sov(lang),
                   'atlas': stable + f'<p>{edition_link}</p>' + render_cards(atlas['capabilities'], lang, True),
                   'library': public_edition.catalogue(edition, edition_files, lang, routes, words, link)
                              + stable + render_cards(atlas['library'], lang, False)}

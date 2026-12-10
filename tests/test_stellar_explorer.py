@@ -99,7 +99,8 @@ class StellarExplorerTests(unittest.TestCase):
         test_release = registry['latest_test_release']
         self.assertEqual(test_release, loads(self.files['genesis/release.json']))
         self.assertEqual(len(test_release['assets']), test_release['asset_count'])
-        self.assertIsNone(registry['financial_genesis']['public_receipt'])
+        for key in ('constitutional_adoption', 'financial_genesis', 'production_commissioning', 'public_opening'):
+            self.assertEqual(registry[key], {'status': 'pending', 'public_receipt': None})
         founding = registry['founding_software']
         self.assertEqual(founding['status'], 'published')
         self.assertEqual(founding['release_id'], 476059085)
@@ -451,7 +452,7 @@ class StellarExplorerTests(unittest.TestCase):
         with patch.dict(capabilities['sovereign-omega']['links'][0], href=release['release_url']):
             with self.assertRaisesRegex(ValueError, 'official software first'):
                 gateway.validate(state, release, atlas)
-        for key in ('constitutional_adoption', 'production_commissioning', 'financial_genesis'):
+        for key in ('constitutional_adoption', 'production_commissioning', 'financial_genesis', 'public_opening'):
             with patch.dict(state[key], status='complete'):
                 with self.assertRaisesRegex(ValueError, 'reviewed public receipt'):
                     gateway.validate(state, release, atlas)
@@ -459,6 +460,20 @@ class StellarExplorerTests(unittest.TestCase):
             lead = (ROOT / name).read_text().split('TEST', 1)[0]
             self.assertIn(currency, lead)
             self.assertIn('#genesis', lead)
+
+    def test_sov_participation_links_current_scope_and_both_languages(self):
+        gateway = publication.public_gateway
+        for lang, routes in gateway.ROUTES.items():
+            page = self.files['ecosystem/' + routes['sov_info']].decode()
+            status = self.files['ecosystem/' + routes['status']].decode()
+            words = gateway.COPY[lang]
+            self.assertIn(words['sov_access'], page)
+            self.assertIn(f'<dt>{words["opening"]}</dt><dd>{words["pending"]}', status)
+            self.assertIn(f'href="{routes["sov_info"]}"', status)
+            self.assertIn(f'href="{routes["status"]}#genesis"', page)
+            self.assertIn(gateway.participation_guide(lang, '#first-test'), page)
+            for key in ('monetary-rules', 'rights', 'governance', 'payments', 'privacy', 'services'):
+                self.assertIn(f'<h2 id="{key}">', page)
 
     def test_scheduled_monitor_does_not_change_the_enrolled_push_job_roster(self):
         workflow = (ROOT / '.github/workflows/sovereign-explorer.yml').read_text()

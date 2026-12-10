@@ -1,6 +1,6 @@
 # SOVEREIGN Ω · Constitutional Founder Authority
 
-This development revision adds a native control for sovereign founding. It is a review branch. It carries no production authorization.
+The published GENESIS ∞ software includes the native controls described here. Constitutional adoption, financial activation, commissioning and public opening each have separate approval and evidence. [Public network record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis)
 
 ## Genesis enrollment
 

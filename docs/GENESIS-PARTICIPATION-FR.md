@@ -8,9 +8,9 @@ Commencez avec le [portefeuille pour navigateur](#browser) ou choisissez une [ap
 
 ## Comprendre le SOV
 
-**Le SOV est la monnaie native de SOVEREIGN Ω.** La chaîne de blocs tient les soldes et règle les paiements directement en SOV. Les [règles monétaires de la version 1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) prévoient une émission initiale de 1 000 000 000 SOV, avec neuf décimales. Seul le registre du réseau permet de vérifier les soldes réels.
+**Le SOV est la monnaie native de SOVEREIGN Ω.** Le protocole tient les soldes, règle les paiements et prélève les frais natifs en SOV. Les [règles monétaires de la version 1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/cryptogenesis/sov_constitution.py#L9-L37) prévoient 1 000 000 000 SOV à la Genèse financière, neuf décimales et aucune émission après la Genèse. Seul le registre du réseau permet de vérifier les soldes réels. Consultez les [règles de propriété, de règlement et de gestion des risques](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/sov-fr.html).
 
-**Puis-je envoyer des SOV aujourd’hui ?** Selon le [registre public du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis), l’adoption de la Constitution, la mise en service du réseau de production et la Genèse financière sont encore en attente. Attendez l’ouverture officielle du réseau avant d’envoyer ou d’accepter des SOV.
+**Puis-je envoyer des SOV aujourd’hui ?** Le [registre public du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis) indique séparément l’état de l’adoption constitutionnelle, de la Genèse financière, de la mise en service et de l’ouverture au public. Attendez l’ouverture officielle du réseau avant d’envoyer ou d’accepter des SOV.
 
 À l’ouverture du réseau, vérifiez le [profil réseau autorisé](WALLET-BROWSER.md#sov-profile) à l’aide de l’empreinte obtenue par une voie indépendante. Signez le paiement sur votre appareil. Une fois le paiement certifié par les validateurs, le destinataire peut en vérifier le règlement dans son portefeuille.
 

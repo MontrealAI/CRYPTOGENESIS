@@ -1,0 +1,345 @@
+{
+  "schema": "sovereign.operating-scope.v1",
+  "assessment_as_of": "2026-12-10",
+  "reference_software": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+  "independent_legal_opinion": "pending",
+  "jurisdictions": {
+    "CA-QC": "Primary review based on Québec project connection. Confirm each actual operating, distribution and contracting party.",
+    "CA": "Review other provincial and federal touchpoints for actual activity.",
+    "US": "Conditional on US operators, participants, promotion, offers or services. Identify relevant states and federal activity.",
+    "EU": "Conditional on offers, admission to trading or services in the Union. Identify Member States and actual targeting."
+  },
+  "public_claims_watch": [
+    "README*.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "docs/GENESIS-PARTICIPATION-*.md",
+    "docs/SOV-OPERATING-SCOPE.md",
+    "docs/sov-operating-scope.json",
+    "docs/public-*.json",
+    "docs/genesis-premier/*",
+    "scripts/public_gateway.py"
+  ],
+  "capabilities": [
+    {
+      "id": "native-transfers",
+      "scope": "founding-pending",
+      "function": "Owner signs a native transfer and pays a native fee. Enrolled validators certify. Recipients can replay the certificate.",
+      "control": "Personal owner; validators and authorized operators for inclusion",
+      "custody_and_fees": "Owner controls credentials; fees follow the protocol",
+      "review_questions": "Native asset and opening distribution, validator fee flow, factual operational control",
+      "admission_boundary": "Verify native admission, founding and public opening. Assess the actual opening distribution and operator activities.",
+      "evidence": [
+        "cryptogenesis/sov_constitution.py",
+        "cryptogenesis/ledger.py",
+        "cryptogenesis/financial_gate.py",
+        "docs/FOUNDING-QUALIFICATION.md"
+      ],
+      "watch": [
+        "cryptogenesis/native_accounts*.py",
+        "cryptogenesis/certified_fees.py",
+        "qualification/repository_financial_admission.py"
+      ]
+    },
+    {
+      "id": "wallet",
+      "scope": "published-software",
+      "function": "Local wallet signs and verifies. Distributed browser signer and relay are separate files. Hosted payment evidence is TEST.",
+      "control": "User controls local signing; maintainers distribute software",
+      "custody_and_fees": "Local owner keys; published software does not hold a customer balance",
+      "review_questions": "Software licence, product claims, recovery and data handling; reassess hosted custody, money transfer or other services",
+      "admission_boundary": "Keep local signing; assess and admit any hosted operator or custodial variant on its own facts.",
+      "evidence": [
+        "docs/WALLET-BROWSER.md",
+        "docs/WALLET-LICENCE.md",
+        "docs/public-state.json"
+      ],
+      "watch": [
+        "cryptogenesis/wallet*.py",
+        "cryptogenesis/wallet_web/*",
+        "qualification/wallet_package.py",
+        "qualification/wallet_journey.py",
+        "wallet-adapters/*",
+        "deploy/*wallet*"
+      ]
+    },
+    {
+      "id": "validation",
+      "scope": "founding-pending",
+      "function": "Enrolled validators perform consensus. Charter permits govern certain membership and payee changes. Fee payouts compensate validator activity and any transition support is separately authorized.",
+      "control": "Validator operators, governors, Founder within enrolled scope, witness operators",
+      "custody_and_fees": "Operators hold validator credentials; native fees and limited reserve support if adopted",
+      "review_questions": "Operational control and independence, validator fee basis and agreements, absence of passive holder yield in this profile",
+      "admission_boundary": "Retain actual administrators, quorum, affiliations, fee sources and security budget under protected access.",
+      "evidence": [
+        "cryptogenesis/founder_authority.py",
+        "cryptogenesis/sov_constitution.py",
+        "docs/SOVEREIGN-VALIDATOR-CONTROL.md",
+        "docs/FOUNDER-CONTINUITY.md"
+      ],
+      "watch": [
+        "cryptogenesis/governance.py",
+        "qualification/*peer*.py",
+        "deploy/cryptogenesis-native-peer*",
+        "deploy/cryptogenesis-finality-observer*"
+      ]
+    },
+    {
+      "id": "transaction-relay",
+      "scope": "founding-pending",
+      "function": "Transport a signed envelope through a bounded admission service. An accepted submission is distinct from settlement.",
+      "control": "Relay and intake operators; receipt is independently verifiable",
+      "custody_and_fees": "No signing power held by documented relay; service fees and actual logging require confirmation",
+      "review_questions": "Transfer service perimeter, operator intervention, compensation, logging and data retention",
+      "admission_boundary": "Review exact request flow, operating party and jurisdictions before live public submission.",
+      "evidence": [
+        "qualification/native_relay.py",
+        "cryptogenesis/submission.py",
+        "deploy/sovereign-relay.service"
+      ],
+      "watch": [
+        "deploy/sovereign-admission*",
+        "deploy/sovereign-intake*"
+      ]
+    },
+    {
+      "id": "public-gateway",
+      "scope": "founding-pending",
+      "function": "A deployment template proxies public queries and owner-signed transfer submissions. The Pages site is a static release and evidence portal.",
+      "control": "Pages provider, API operator and reverse-proxy administrator",
+      "custody_and_fees": "Template exposes no custody interface. Verify actual data, network access and service charges.",
+      "review_questions": "Privacy, transmission, access and service roles. HTTPS or non-custody alone does not establish legal classification.",
+      "admission_boundary": "Assess actual hosting and network endpoints independently of static Pages.",
+      "evidence": [
+        "deploy/sovereign-public-nginx.conf",
+        "scripts/public_gateway.py"
+      ],
+      "watch": [
+        "scripts/stage_public_explorer.py",
+        ".github/workflows/sovereign-explorer.yml"
+      ]
+    },
+    {
+      "id": "explorer",
+      "scope": "public-information",
+      "function": "Serves release evidence and historical TEST records.",
+      "control": "Static publisher and hosting provider",
+      "custody_and_fees": "No keys or balance control; hosting may process access metadata",
+      "review_questions": "Attribution, availability claims, source integrity, data protection and retention",
+      "admission_boundary": "Publish authenticated archive material. Assess data handling and provenance again before live indexing.",
+      "evidence": [
+        "explorer/index.html",
+        "explorer/snapshot.json",
+        "docs/public-state.json"
+      ],
+      "watch": [
+        "explorer/*",
+        "scripts/verify_published_explorer.py"
+      ]
+    },
+    {
+      "id": "native-exchange",
+      "scope": "test-only",
+      "function": "Isolated native pools, routed swaps and certified receipts.",
+      "control": "Pool managers, liquidity providers and application operators in a proposed deployment",
+      "custody_and_fees": "Pool contract and controls matter; review fee flows and liquidity provider claims",
+      "review_questions": "Trading, dealing, marketplace, derivative or virtual-currency exchange analysis",
+      "admission_boundary": "Assess actual deployed contracts and operator. Keep demos in their existing TEST scope.",
+      "evidence": [
+        "docs/SOVEREIGN-EXCHANGE.md",
+        ".github/workflows/sovereign-exchange-native.yml"
+      ],
+      "watch": [
+        "qualification/sovereign_exchange/*"
+      ]
+    },
+    {
+      "id": "exchange-interface",
+      "scope": "separate-review",
+      "function": "A public routing or exchange interface would be a separately assessed service.",
+      "control": "Interface operator, routing or administration key holders and any intermediaries",
+      "custody_and_fees": "Verify upgrade, custody, routing and commissions, including third-party payments",
+      "review_questions": "Brokerage, exchange, marketplace, advertising and service authorizations",
+      "admission_boundary": "A direct protocol read supports information-only use. Assess interactive routing, listing or fee collection for actual territories.",
+      "evidence": [
+        "docs/SOVEREIGN-EXCHANGE.md"
+      ],
+      "watch": [
+        "qualification/public_commerce.py"
+      ]
+    },
+    {
+      "id": "bridge",
+      "scope": "test-only",
+      "function": "Separate Ethereum and Solana bridge exercises certify TEST representations and receipts.",
+      "control": "Source-chain issuers and bridge custody, mint, pause or recovery agents under the proposed configuration",
+      "custody_and_fees": "Control depends on asset locks, key holders, fees and redemption or settlement obligations",
+      "review_questions": "Transfer and exchange services, asset representation, custodian claims, redemption and sanctions",
+      "admission_boundary": "Retain TEST profiles. Review the exact live asset, operators and proof or custody route before activation.",
+      "evidence": [
+        "docs/SOVEREIGN-EXCHANGE.md",
+        ".github/workflows/sovereign-bridge-test.yml",
+        ".github/workflows/sovereign-direct-spl-test.yml"
+      ],
+      "watch": [
+        "qualification/sovereign_exchange/*"
+      ]
+    },
+    {
+      "id": "programmable-assets",
+      "scope": "test-only",
+      "function": "Native and adapted research profiles qualify programmable assets. Rights can differ from native SOV.",
+      "control": "Asset contract issuer, administrators and application operators",
+      "custody_and_fees": "Asset-specific mint, custody, conversion, fees and contractual rights",
+      "review_questions": "Assess each instrument on its own, including derivative, security, pooling or redemption features",
+      "admission_boundary": "Record legal rights and exact profile before any public issuance or service.",
+      "evidence": [
+        "docs/UNIVERSAL-PROGRAMMABILITY.md",
+        "sovereign_compute/omega-asset.schema.json"
+      ],
+      "watch": [
+        "sovereign_compute/*asset*",
+        "qualification/omega_commerce_gate.py"
+      ]
+    },
+    {
+      "id": "smart-contracts",
+      "scope": "test-only",
+      "function": "Wasm and Prague qualification covers isolated or governed application profiles.",
+      "control": "Deployer, contract administrators, runtime governors and application operators",
+      "custody_and_fees": "Custody, fees and upgrade powers depend on contract and runtime",
+      "review_questions": "Operating versus publishing software; contracts may create financial rights and intermediary obligations",
+      "admission_boundary": "Use existing scoped compute and commerce admission for applicable production profiles.",
+      "evidence": [
+        "docs/UNIVERSAL-PROGRAMMABILITY.md",
+        "qualification/compute_admission.py",
+        "qualification/commerce_admission.py"
+      ],
+      "watch": [
+        "sovereign_compute/native*.py",
+        "qualification/prague/*"
+      ]
+    },
+    {
+      "id": "escrow",
+      "scope": "test-only",
+      "function": "Escrow profiles certify authorized funding, success and refunds under defined terms.",
+      "control": "Job participants, authorized judges and any operator or administrator",
+      "custody_and_fees": "Contract can lock funds; assess unilateral control, refund rights and escrow or operator fees",
+      "review_questions": "Custody, dispute responsibilities, payments and transmission under actual contracts",
+      "admission_boundary": "Prefer direct settlement where suitable. Assess roles and protected profile before using public real-value escrow.",
+      "evidence": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "qualification/commerce_admission.py"
+      ],
+      "watch": [
+        "sovereign_compute/*escrow*",
+        "qualification/omega_commerce_gate.py"
+      ]
+    },
+    {
+      "id": "jobs-marketplace",
+      "scope": "test-only",
+      "function": "Native Jobs evidence covers funding and certified productive-work outcomes in TEST.",
+      "control": "Sponsors, workers, judges and the operator of any listing or payment service",
+      "custody_and_fees": "Escrow depends on profile; document compensation and fees or commissions",
+      "review_questions": "Contract, tax, consumer and payments duties derived from the actual service terms",
+      "admission_boundary": "Prefer direct parties. Admit any real-value service only under its applicable profile and operator scope.",
+      "evidence": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/OMEGA-COMMERCE-COMMISSIONING.md"
+      ],
+      "watch": [
+        "sovereign_compute/*job*",
+        "qualification/*agijob*.py"
+      ]
+    },
+    {
+      "id": "agent-coordination",
+      "scope": "test-only",
+      "function": "Agent tools can coordinate and execute authenticated workflow actions under a delegated profile.",
+      "control": "Principal, delegated signers, service operators and participants",
+      "custody_and_fees": "Determine credential permissions, commissions and whether an operator can move third-party funds",
+      "review_questions": "Agency, discretionary management, payments and identity or data considerations",
+      "admission_boundary": "Keep authority limited to the documented profile and review real-value delegated services individually.",
+      "evidence": [
+        "docs/BUILD-AND-AGENTS-EN.md",
+        "docs/agent-interfaces.v1.json"
+      ],
+      "watch": [
+        "sovereign_compute/*agent*",
+        "sovereign_compute/workflow_cli.py"
+      ]
+    },
+    {
+      "id": "reserves",
+      "scope": "founding-pending",
+      "function": "Four institutional reserves, with separate personal Founder allocation. Governing authority and custody are conditioned by enrolled policy.",
+      "control": "Reserve custodians, governor quorum and Founder authority; independently owned personal allocation",
+      "custody_and_fees": "Mandates constrain purpose commitments, recipients, amounts and windows. Benefits and reserve spend need factual review.",
+      "review_questions": "Initial allocations, beneficial ownership, agreements, entity and tax treatment, commercial or fundraising conduct",
+      "admission_boundary": "Use exact protected instruments. Keep participation claims and asset management products outside ordinary SOV ownership.",
+      "evidence": [
+        "docs/SOVEREIGN-FOUNDER-AUTHORITY.md",
+        "cryptogenesis/reserve_mandates.py",
+        "tests/test_founder_authority.py"
+      ],
+      "watch": [
+        "cryptogenesis/founder_continuity.py",
+        "cryptogenesis/genesis_ceremony.py",
+        "qualification/founding*.py"
+      ]
+    },
+    {
+      "id": "automated-finance",
+      "scope": "separate-review",
+      "function": "Automated execution depends on the authorized profile and exact economic instruction.",
+      "control": "Principal, operators and any party with discretionary control",
+      "custody_and_fees": "Inspect mandates, fees, signing delegation and underlying assets",
+      "review_questions": "Portfolio management, custody, dealing, transfer, leverage or derivatives as applicable to the activity",
+      "admission_boundary": "Scope any operator and lawful alternatives explicitly. Automation supplies no licensing determination.",
+      "evidence": [
+        "qualification/commerce_admission.py",
+        "docs/OMEGA-COMMERCE-COMMISSIONING.md"
+      ],
+      "watch": [
+        "qualification/omega_commerce_gate.py",
+        "sovereign_compute/workflow_cli.py"
+      ]
+    },
+    {
+      "id": "community-recognition",
+      "scope": "separate-review",
+      "function": "A possible future distribution can only use existing SOV under authenticated reserve governance.",
+      "control": "Authorized reserve parties and any distribution operator",
+      "custody_and_fees": "Document eligibility, consideration, fees and collection of data before adoption",
+      "review_questions": "Public offer, investment contract, tax, AML and privacy depend on actual prior promises, consideration and rollout",
+      "admission_boundary": "Require separate authorization. A retrospective program, if approved, should avoid new purchases, promotion or recruiting obligations.",
+      "evidence": [
+        "cryptogenesis/sov_constitution.py",
+        "cryptogenesis/reserve_mandates.py"
+      ],
+      "watch": [
+        "qualification/*distribution*",
+        "docs/*COMMUNITY*"
+      ]
+    },
+    {
+      "id": "third-party-services",
+      "scope": "third-party",
+      "function": "Independent parties can build applications under their own controls and terms.",
+      "control": "Actual third-party service provider and contract administrators",
+      "custody_and_fees": "Review the provider’s actual credentials, rights and fee flows",
+      "review_questions": "Provider-specific securities, transfer, consumer protection and privacy obligations",
+      "admission_boundary": "Describe only the evidenced integration. Require a separate assessment for operation or co-operation by project parties.",
+      "evidence": [
+        "docs/BUILD-AND-AGENTS-EN.md",
+        "docs/public-ecosystem.json"
+      ],
+      "watch": [
+        "docs/*INTEGRATION*",
+        "wallet-adapters/*"
+      ]
+    }
+  ]
+}

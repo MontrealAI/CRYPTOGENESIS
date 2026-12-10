@@ -10,6 +10,8 @@
 
 [**Download GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html) · [Verify a download](docs/GENESIS-PARTICIPATION-EN.md#verify) · [How SOV works](docs/GENESIS-PARTICIPATION-EN.md#sov) · [Français](README.fr.md)
 
+[SOV ownership, fees and payment risks](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/sov.html) · [Review the scope and evidence for each capability](docs/SOV-OPERATING-SCOPE.md)
+
 [![Genesis Dawn. A gold-lit city of gardens and observatories beneath a violet sky. Read the illustrated founding vision.](docs/genesis-premier/genesis-dawn-1024.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html)
 
 [**Read the GENESIS Public Edition**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/library.html#edition) · [Explore the illustrated founding vision](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html) · [Research and architecture](docs/GENESIS-PREMIER.md)
