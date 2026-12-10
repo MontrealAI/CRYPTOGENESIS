@@ -256,6 +256,14 @@ def expected(root=ROOT):
             card = (f'<section class="vision-section home-release"><h2>{title}</h2><p>{intro}</p>{boundary_notice}'
                     f'<div class="actions"><a class="button primary" href="{current}">{get}</a>'
                     f'<a class="button secondary" href="ecosystem/{routes["status"]}">{words["status"]}</a></div></section>')
+            software = state['founding_software']
+            if software['status'] == 'published':
+                stable = f'{public_gateway.REPO}/releases/tag/{software["tag"]}'
+                card = (f'<section class="vision-section home-release"><h2>SOVEREIGN Ω v1.0.0 — GENESIS ∞</h2>'
+                        f'<p>{words["published"]} {software["asset_count"]} {words["assets"]}.</p>'
+                        f'<div class="actions"><a class="button primary" href="{stable}">{words["get_founding"]}</a>'
+                        f'<a class="button secondary" href="ecosystem/{routes["status"]}#genesis">{words["status"]}</a>'
+                        f'</div></section>') + card
             page = page.replace(marker, card + marker, 1)
             # The closing download promotes the current release. RC.13 installation guides remain pinned.
             previous = 'Download RC.13' if lang == 'en' else 'Télécharger la RC.13'

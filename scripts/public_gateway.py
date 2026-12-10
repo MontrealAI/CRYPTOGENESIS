@@ -1,6 +1,6 @@
 """Build the bilingual public gateway from the release snapshot and evidence registry."""
 import argparse
-from datetime import date
+from datetime import date, datetime
 from html import escape
 import json
 import os
@@ -45,6 +45,7 @@ COPY = {
         'readback': 'RC.14 public download and Linux wallet receipt (JSON)',
         'consumer': 'RC.13 installation evidence', 'commission': 'RC.13 commissioning authorization', 'more': 'Evidence and archives',
         'founding': 'Founding software and Genesis', 'software': 'Founding software', 'founding_impl': 'Founding implementation',
+        'get_founding': 'Download the founding release',
         'browser': 'Browser-native SOV', 'constitution': 'Constitutional adoption', 'production': 'Production commissioning',
         'finance': 'Financial Genesis', 'pending': 'Pending public record',
         'unpublished': 'No public founding software release in this record.', 'published': 'Published immutable founding software.',
@@ -68,6 +69,7 @@ COPY = {
         'readback': 'Reçu RC.14 des téléchargements et du portefeuille Linux (JSON)',
         'consumer': 'Preuves d’installation RC.13', 'commission': 'Autorisation de mise en service RC.13', 'more': 'Preuves et archives',
         'founding': 'Logiciel fondateur et Genèse', 'software': 'Logiciel fondateur', 'founding_impl': 'Mise en œuvre fondatrice',
+        'get_founding': 'Télécharger la version fondatrice',
         'browser': 'SOV natif dans le navigateur', 'constitution': 'Adoption constitutionnelle', 'production': 'Mise en service de production',
         'finance': 'Genèse financière', 'pending': 'En attente d’une preuve publique',
         'unpublished': 'Aucune publication du logiciel fondateur dans ce relevé.', 'published': 'Logiciel fondateur immuable publié.',
@@ -89,6 +91,9 @@ def load(root, read_file):
         copy = read_file(root, path).decode()
         require(release['release_url'] in copy and str(release['asset_count']) in copy,
                 f'featured TEST release or inventory count differs in {path}')
+        software = state['founding_software']
+        if software['status'] == 'published':
+            require(f'{REPO}/releases/tag/{software["tag"]}' in copy, f'founding release link is missing in {path}')
     historic_url = f'{REPO}/releases/tag/{state["hosted_test_consumer"]["tag"]}'
     for path in ('docs/genesis-premier/index.html', 'docs/genesis-premier/fr.html'):
         require(historic_url in read_file(root, path).decode(), f'Genesis historical release link differs in {path}')
@@ -130,7 +135,13 @@ def validate(state, release, atlas):
             'invalid browser qualification record')
     software = state['founding_software']
     require((software['status'] == 'unpublished' and software['release_id'] is None)
-            or (software['status'] == 'published' and type(software['release_id']) is int), 'missing publication evidence')
+            or (software['status'] == 'published'
+                and type(software['release_id']) is int and software['release_id'] > 0
+                and type(software['asset_count']) is int and software['asset_count'] > 0
+                and re.fullmatch(r'[0-9a-f]{64}', software['manifest_sha256'])
+                and all(re.fullmatch(r'[0-9a-f]{40}', software[key]) for key in ('source', 'tree'))
+                and datetime.fromisoformat(software['published_at'].replace('Z', '+00:00')).tzinfo is not None),
+            'missing publication evidence')
     for name in ('constitutional_adoption', 'production_commissioning', 'financial_genesis'):
         entry = state[name]
         # A final state requires a separate, attributable public receipt and reviewed rendering support.
@@ -251,6 +262,9 @@ def render_status(state, release, lang):
     browser_links = ' · '.join(link(f'{REPO}/pull/{browser[key]}', f'PR #{browser[key]}') for key in ('isolated_pr', 'integration_pr'))
     software_link = (link(f'{REPO}/releases/tag/{software["tag"]}', software['tag']) if software['status'] == 'published'
                      else link(software['evidence_url'], words['authority']))
+    if software['status'] == 'published':
+        software_link += f' · {software["asset_count"]} {words["assets"]} · '
+        software_link += link(software['evidence_url'], words['provenance'])
     browser_key = {'canonical': 'browser_merged', 'isolated-qualified': 'browser_pending'}[browser['status']]
     founding_states = [(words['software'], words[software['status']], software_link),
                        (words['founding_impl'], words['merged'], founding_link),
@@ -371,8 +385,19 @@ def check_live(state, release):
             raise
         published = None
     if software['status'] == 'published':
+        stable_target = api_json('/git/ref/tags/' + quote(software['tag']))['object']
+        if stable_target['type'] == 'tag':
+            stable_target = api_json('/git/tags/' + stable_target['sha'])['object']
+        manifest = next((item for item in (published or {}).get('assets', [])
+                         if item['name'] == 'repository-software-manifest.json'), None)
         require(published and published['id'] == software['release_id'] and published['immutable']
-                and not published['draft'] and not published['prerelease'], 'founding publication record differs')
+                and not published['draft'] and not published['prerelease']
+                and published['published_at'] == software['published_at']
+                and len(published['assets']) == software['asset_count']
+                and stable_target['type'] == 'commit' and stable_target['sha'] == software['source']
+                and api_json('/git/commits/' + software['source'])['tree']['sha'] == software['tree']
+                and manifest and manifest['digest'] == 'sha256:' + software['manifest_sha256'],
+                'founding publication record differs')
     else:
         require(published is None or published['draft'], 'founding software is now public; reconcile its evidence')
     founding = state['founding_implementation']

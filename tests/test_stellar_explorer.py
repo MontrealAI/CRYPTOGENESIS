@@ -97,7 +97,10 @@ class StellarExplorerTests(unittest.TestCase):
         self.assertEqual(test_release, loads(self.files['genesis/release.json']))
         self.assertEqual(len(test_release['assets']), test_release['asset_count'])
         self.assertIsNone(registry['financial_genesis']['public_receipt'])
-        self.assertIsNone(registry['founding_software']['release_id'])
+        founding = registry['founding_software']
+        self.assertEqual(founding['status'], 'published')
+        self.assertEqual(founding['release_id'], 476059085)
+        release_url = f'https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/{founding["tag"]}'
         for lang, other, home in (('en', 'fr', 'index.html'), ('fr', 'en', 'fr.html')):
             for key, path in registry['routes'][lang].items():
                 page = self.files['ecosystem/' + path]
@@ -106,6 +109,10 @@ class StellarExplorerTests(unittest.TestCase):
                 self.assertIn(f'href="{alternate}"'.encode(), page)
                 self.assertIn(f'ecosystem/{path}'.encode(), self.files[home])
                 self.assertIn(b'href="public-state.json"', page)
+            status = self.files['ecosystem/' + registry['routes'][lang]['status']]
+            self.assertIn(release_url.encode(), status)
+            self.assertIn(founding['evidence_url'].encode(), status)
+            self.assertIn(release_url.encode(), self.files[home])
         self.assertTrue(self.files['genesis/Founding_Overview.pdf'].startswith(b'%PDF-'))
 
     def test_later_hosted_consumer_evidence_is_scoped_and_bilingual(self):

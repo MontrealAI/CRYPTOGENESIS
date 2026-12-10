@@ -1,7 +1,7 @@
 {
   "schema": "sovereign.public-state.v1",
   "observed_on": "2026-12-09",
-  "observed_main": "80d21329a0bffaa82050a47065ac3f0b6a865d96",
+  "observed_main": "9ace5995a423c160bb2f865d4da60416dd1628dc",
   "founding_implementation": {
     "status": "merged",
     "pr": 156,
@@ -18,10 +18,15 @@
     "integration_merge": "c51e18a305f13d2d11088b46a0daadd774aba610"
   },
   "founding_software": {
-    "status": "unpublished",
-    "release_id": null,
+    "status": "published",
+    "release_id": 476059085,
     "tag": "sovereign-v1.0.0",
-    "evidence_url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/145#issuecomment-7560548778"
+    "source": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+    "tree": "547200bd59a9a94bc8dc9c20e7cccfc497dce5ce",
+    "published_at": "2026-12-10T01:46:37Z",
+    "asset_count": 16,
+    "manifest_sha256": "86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51",
+    "evidence_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498"
   },
   "constitutional_adoption": {
     "status": "pending",
