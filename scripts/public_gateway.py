@@ -523,7 +523,7 @@ def founding_download_section(state, lang, *, prefix='', full=False):
     integrity = 'Developer and verification downloads' if en else 'Téléchargements pour le développement et la vérification'
     attestations = ' · '.join((
         link(f'{REPO}/attestations/{software["publisher_attestation_id"]}', words['provenance']),
-        link(f'{REPO}/attestations/{software["immutable_release_attestation_id"]}',
+        link(f'{REPO}/attestations/{software["immutable_release_attestation_id"]}/download',
              'GitHub release attestation' if en else 'Attestation GitHub de publication'),
         link(guide, 'Pinned verification procedure' if en else 'Procédure de vérification figée'),
         link('../verify-release.html' + ('' if en else '#fr'),
