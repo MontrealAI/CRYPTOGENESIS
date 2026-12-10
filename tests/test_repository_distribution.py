@@ -104,13 +104,17 @@ class RepositoryDistributionTests(unittest.TestCase):
                 profile.fetch_published(self.source, self.tree, self.pin, 42, dest)
         self.assertFalse(dest.exists())
 
-    def test_fresh_public_readback_and_no_promotion_of_changed_bytes(self):
+    def public_inventory(self):
         entry = {"id": 42, "published_at": "2026-12-09T00:00:00Z", "tag_name": legacy.TAG,
                  "target_commitish": self.source, "name": legacy.TITLE, "draft": False,
                  "prerelease": False, "immutable": True}
         inventory = {path.name: {"size": path.stat().st_size, "id": number, "state": "uploaded",
                      "digest": "sha256:" + sha256(path.read_bytes()).hexdigest(), "download_count": 0}
                      for number, path in enumerate(sorted(self.assets.iterdir()), 1)}
+        return entry, inventory
+
+    def test_fresh_public_readback_and_no_promotion_of_changed_bytes(self):
+        entry, inventory = self.public_inventory()
         later_inventory = {name: {**row, "download_count": 1} for name, row in inventory.items()}
         def download(path, asset):
             path.write_bytes((self.assets / path.name).read_bytes())
@@ -130,3 +134,53 @@ class RepositoryDistributionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed during readback"):
                 profile.fetch_published(self.source, self.tree, self.pin, 42, dest)
         self.assertFalse(dest.exists())
+
+    def test_retained_readback_checks_release_and_attestation_without_downloading(self):
+        entry, inventory = self.public_inventory()
+        original = {path.name: path.read_bytes() for path in self.assets.iterdir()}
+        destination = self.root / "fresh"
+
+        def download(path, asset):
+            path.write_bytes(original[path.name])
+
+        with patch.object(legacy, "_official_release", return_value=entry), \
+                patch.object(legacy, "_public_inventory", return_value=inventory) as public_inventory, \
+                patch.object(legacy, "_download_public_asset", side_effect=download) as transfer, \
+                patch.object(profile.D, "gh") as attestation:
+            fresh = profile.fetch_published(self.source, self.tree, self.pin, 42, destination)
+            transfer.reset_mock()
+            attestation.reset_mock()
+            public_inventory.reset_mock()
+            retained = profile.reverify_published(self.source, self.tree, self.pin, 42, self.assets)
+            public_inventory.assert_called_with(42)
+            self.assertEqual(public_inventory.call_count, 2)
+            attestation.assert_called_once()
+            transfer.assert_not_called()
+        self.assertEqual(retained, fresh)
+        self.assertEqual({path.name: path.read_bytes() for path in self.assets.iterdir()}, original)
+
+    def test_retained_readback_rejects_changed_local_or_public_evidence(self):
+        entry, inventory = self.public_inventory()
+        arguments = self.source, self.tree, self.pin, 42, self.assets
+        proof = self.assets / profile.PROOF
+        original = proof.read_bytes()
+        later = {**inventory, profile.PROOF: {**inventory[profile.PROOF], "digest": "sha256:" + "0" * 64}}
+        with patch.object(legacy, "_official_release", return_value=entry), \
+                patch.object(legacy, "_public_inventory", return_value=inventory), patch.object(profile.D, "gh"):
+            proof.write_bytes(b"X" * len(original))
+            with self.assertRaisesRegex(ValueError, "public byte inventory changed"):
+                profile.reverify_published(*arguments)
+            self.assertEqual(proof.read_bytes(), b"X" * len(original))
+        proof.write_bytes(original)
+        with patch.object(legacy, "_official_release", return_value=entry), \
+                patch.object(legacy, "_public_inventory", side_effect=[inventory, later]), patch.object(profile.D, "gh"):
+            with self.assertRaisesRegex(ValueError, "changed during readback"):
+                profile.reverify_published(*arguments)
+        with patch.object(legacy, "_official_release", return_value=entry), \
+                patch.object(legacy, "_public_inventory", return_value=inventory), \
+                patch.object(profile.D, "gh", side_effect=CalledProcessError(1, "gh")):
+            with self.assertRaises(CalledProcessError):
+                profile.reverify_published(*arguments)
+        with patch.object(legacy, "_official_release", return_value=None):
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                profile.reverify_published(*arguments)

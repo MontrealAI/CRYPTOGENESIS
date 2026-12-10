@@ -210,12 +210,8 @@ def _inventory_identity(inventory):
             for name, row in inventory.items()}
 
 
-def fetch_published(source, tree, manifest_sha256, release_id, destination):
-    """Download and check a public immutable release; perform no writes to GitHub."""
-    legacy._identity(source, tree)
+def _published_inventory(source, release_id):
     D.positive_id(release_id)
-    destination = Path(destination)
-    D.checked(not destination.exists() and not destination.is_symlink(), "choose a fresh output directory")
     entry = legacy._official_release(source, legacy._public_api)
     D.checked(entry is not None and entry["id"] == release_id, "expected immutable release is unavailable")
     timestamp = datetime.fromisoformat(entry["published_at"].replace("Z", "+00:00"))
@@ -223,38 +219,62 @@ def fetch_published(source, tree, manifest_sha256, release_id, destination):
     inventory = legacy._public_inventory(release_id)
     D.checked(inventory.keys() == expected_products(source).keys() | CONTROLS,
               "public repository distribution inventory differs")
+    return entry, inventory
+
+
+def _verify_published_bytes(directory, source, tree, manifest_sha256, entry, inventory):
+    receipt = verify_directory(directory, source, tree, manifest_sha256)
+    D.checked(all((directory / name).stat().st_size == row["size"]
+                  and D.digest_value(directory / name) == row["digest"] for name, row in inventory.items()),
+              "public byte inventory changed")
+    release_id = entry["id"]
+    latest = legacy._official_release(source, legacy._public_api)
+    D.checked(latest is not None and _release_identity(latest) == _release_identity(entry)
+              and _inventory_identity(legacy._public_inventory(release_id)) == _inventory_identity(inventory),
+              "public release changed during readback")
+    return {**receipt, "id": release_id, "published_at": entry["published_at"],
+            "immutable_release_verified": True}
+
+
+def fetch_published(source, tree, manifest_sha256, release_id, destination):
+    """Download and check a public immutable release; perform no writes to GitHub."""
+    legacy._identity(source, tree)
+    destination = Path(destination)
+    D.checked(not destination.exists() and not destination.is_symlink(), "choose a fresh output directory")
+    entry, inventory = _published_inventory(source, release_id)
     with TemporaryDirectory(dir=destination.parent) as tmp:
         directory = Path(tmp) / "delivery"
         directory.mkdir(mode=0o700)
         for name, asset in sorted(inventory.items()):
             legacy._download_public_asset(directory / name, asset)
-        receipt = verify_directory(directory, source, tree, manifest_sha256)
-        D.checked(all((directory / name).stat().st_size == row["size"]
-                      and D.digest_value(directory / name) == row["digest"] for name, row in inventory.items()),
-                  "public byte inventory changed")
-        latest = legacy._official_release(source, legacy._public_api)
-        D.checked(latest is not None and _release_identity(latest) == _release_identity(entry)
-                  and _inventory_identity(legacy._public_inventory(release_id)) == _inventory_identity(inventory),
-                  "public release changed during readback")
+        receipt = _verify_published_bytes(directory, source, tree, manifest_sha256, entry, inventory)
         directory.rename(destination)
-    return {**receipt, "id": release_id, "published_at": entry["published_at"],
-            "immutable_release_verified": True}
+    return receipt
+
+
+def reverify_published(source, tree, manifest_sha256, release_id, directory):
+    """Check retained files against the live immutable release without downloading asset payloads."""
+    legacy._identity(source, tree)
+    entry, inventory = _published_inventory(source, release_id)
+    return _verify_published_bytes(Path(directory), source, tree, manifest_sha256, entry, inventory)
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
-    for operation in ("verify", "fetch"):
+    for operation in ("verify", "fetch", "reverify"):
         command = commands.add_parser(operation)
         command.add_argument("directory", type=Path)
         command.add_argument("--source", required=True)
         command.add_argument("--tree", required=True)
         command.add_argument("--manifest-sha256", required=True)
-        if operation == "fetch":
+        if operation in ("fetch", "reverify"):
             command.add_argument("--release-id", required=True, type=int)
     args = parser.parse_args()
     if args.operation == "fetch":
         receipt = fetch_published(args.source, args.tree, args.manifest_sha256, args.release_id, args.directory)
+    elif args.operation == "reverify":
+        receipt = reverify_published(args.source, args.tree, args.manifest_sha256, args.release_id, args.directory)
     else:
         receipt = verify_directory(args.directory, args.source, args.tree, args.manifest_sha256)
     print(codec.canonical(receipt).decode("utf-8"))
