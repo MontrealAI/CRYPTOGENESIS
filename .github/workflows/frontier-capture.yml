@@ -24,6 +24,7 @@ jobs:
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m unittest -v tests.test_frontier_reserve_capture tests.test_genesis_funding_coverage
           python -m pip install -r sovereign_compute/prague-requirements.txt
           python -m pip check
           python -m qualification.frontier_checkout "$RUNNER_TEMP/frontier-source"
