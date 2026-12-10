@@ -24,7 +24,7 @@ L’explorateur montre l’historique de Network 001. Sa hauteur est celle de l�
 
 ## Télécharger, authentifier et installer
 
-**[Télécharger GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0)** · [Vérifier la distribution fondatrice exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [État des installations et du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release).
+**[Télécharger GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0)** · [Vérifier la distribution fondatrice exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Résultats des essais du portefeuille](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html#platform-results) · [État du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis).
 
 Les commandes RC.4 ci-dessous reproduisent un parcours TEST historique sans valeur financière; elles ne constituent pas la procédure de vérification de GENESIS ∞. Utilisez le vérificateur correspondant à la version v1.0.0. Ne mélangez pas manifestes, profils réseau ou archives.
 

@@ -62,7 +62,7 @@ COPY = {
         'founding': 'Founding software and Genesis', 'software': 'Founding software', 'founding_impl': 'Founding implementation',
         'get_founding': 'Download GENESIS ∞',
         'sov': 'SOV is the native currency of SOVEREIGN Ω.',
-        'sov_access': 'Public SOV payments await financial Genesis and the authorized opening of the network.',
+        'sov_access': 'Public SOV payments will be available after financial Genesis and the authorized opening of the network.',
         'sov_status': 'SOV network status',
         'browser': 'Browser-native SOV', 'constitution': 'Constitutional adoption', 'production': 'Production commissioning',
         'finance': 'Financial Genesis', 'pending': 'Pending public record',
@@ -471,10 +471,10 @@ def founding_download_section(state, lang, *, prefix='', full=False):
     opening = ('<section class="stable-release" aria-labelledby="stable-release">'
                f'<h2 id="stable-release">{escape(software["title"])}</h2>'
                f'<p><strong>{words["sov"]}</strong> {guide_link}</p>'
-               f'<p>{words["sov_access"]} {status_link}</p>'
-               f'<p class="stable-muted">{verified}</p>')
+               f'<p>{words["sov_access"]} {status_link}</p>')
+    results = f'<p class="stable-muted">{verified}</p>'
     if not full:
-        return (opening + f'<p class="stable-actions">{link(prefix + ROUTES[lang]["downloads"], words["get_founding"], "stable-primary")} '
+        return (opening + results + f'<p class="stable-actions">{link(prefix + ROUTES[lang]["downloads"], words["get_founding"], "stable-primary")} '
                 f'{link(url, words["release"], "stable-secondary")}</p></section>')
 
     core = 'CRYPTOGENESIS-SOVEREIGN-' + software['source'][:12]
@@ -483,8 +483,8 @@ def founding_download_section(state, lang, *, prefix='', full=False):
          'Sign on your device. For SOV, verify the authorized network profile and its independently obtained fingerprint.',
          'Signez sur votre appareil. Pour le SOV, vérifiez le profil réseau autorisé et son empreinte obtenue par une voie indépendante.'),
         (filenames[4], 'Browser relay · HTML', 'Relais navigateur · HTML',
-         'Submit signed payments and retrieve settlement proofs. Keep recovery words in the local wallet.',
-         'Transmettez les paiements signés et récupérez les preuves de règlement. Gardez les mots de récupération dans le portefeuille local.'),
+         'Submit signed payments and retrieve settlement proofs. Never enter recovery words in the relay.',
+         'Transmettez les paiements signés et récupérez les preuves de règlement. Ne saisissez jamais vos mots de récupération dans le relais.'),
         (filenames[0], 'Linux x86-64 wallet · TAR.GZ', 'Portefeuille Linux x86-64 · TAR.GZ',
          'Python 3.12+, OpenSSL 3.5+ and libsodium. Extract and use the included user-local installer.',
          'Python 3.12+, OpenSSL 3.5+ et libsodium. Extrayez et utilisez l’installateur fourni pour votre compte.'),
@@ -501,10 +501,10 @@ def founding_download_section(state, lang, *, prefix='', full=False):
         amount = assets[name]['bytes']
         unit, per = ('MB' if en else 'Mo', 1_000_000) if amount >= 1_000_000 else ('kB' if en else 'ko', 1_000)
         size = f'{amount / per:.2f}' if en else f'{amount / per:.2f}'.replace('.', ',')
-        return f'{link(base + name, label)}<span>{size} {unit}</span>'
+        return f'{link(base + name, label)} <span>{size} {unit}</span>'
 
-    packages = ''.join(f'<li>{asset(name, english if en else french)}<p>{usage if en else usage_fr}</p></li>'
-                       for name, english, french, usage, usage_fr in options)
+    packages = [f'<li>{asset(name, english if en else french)}<p>{usage if en else usage_fr}</p></li>'
+                for name, english, french, usage, usage_fr in options]
     rows = []
     for row in receipt['platforms']:
         run = f'{REPO}/actions/runs/{row["run_id"]}'
@@ -519,8 +519,17 @@ def founding_download_section(state, lang, *, prefix='', full=False):
     heading = 'Hosted platform results' if en else 'Résultats par plateforme hébergée'
     guide = f'{REPO}/blob/{software["source"]}/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md'
     install = participation_guide(lang)
-    package_notes = ('Verify the signed SHA256SUMS and match the selected file before opening it. Keep recovery words and private keys inside your verified local wallet.'
-                     if en else 'Authentifiez le fichier SHA256SUMS signé et comparez l’empreinte du fichier choisi avant de l’ouvrir. Gardez vos mots de récupération et vos clés privées dans votre portefeuille local vérifié.')
+    browser = 'Browser · download both files' if en else 'Navigateur · téléchargez les deux fichiers'
+    desktop = 'Desktop · choose one package' if en else 'Ordinateur · choisissez un seul paquet'
+    verify = 'Verify your files' if en else 'Vérifier vos fichiers'
+    jump = ' '.join((link('#wallets', 'Browser' if en else 'Navigateur'),
+                     link('#desktop', 'Desktop' if en else 'Ordinateur'),
+                     link('#verification', 'Verify' if en else 'Vérifier')))
+    procedure = link(participation_guide(lang, '#verify'), 'Verification guide' if en else 'Guide de vérification')
+    checker = link('../verify-release.html' + ('' if en else '#fr'),
+                   'Check a file in your browser' if en else 'Vérifier un fichier dans le navigateur')
+    instruction = ('Confirm the fingerprint of SHA256SUMS independently. Use it in the browser verifier for each file.'
+                   if en else 'Confirmez l’empreinte de SHA256SUMS par une voie indépendante. Utilisez-la dans le vérificateur pour chaque fichier.')
     disclosure = ('The hosted results cover the recorded runner images and a valueless TEST exercise. Consult the participation guide for first-open requirements.'
                   if en else 'Les résultats couvrent les environnements hébergés indiqués et un exercice TEST sans valeur financière. Consultez le guide pour les conditions de la première ouverture.')
     all_files = (
@@ -531,7 +540,6 @@ def founding_download_section(state, lang, *, prefix='', full=False):
         (core + '.bom.json', 'Software bill of materials', 'Nomenclature logicielle'),
         ('SOVEREIGN-GENESIS-VERIFIER-' + software['source'][:12] + '.zip', 'Offline verification bundle', 'Trousse de vérification hors ligne'),
         ('repository-software-manifest.json', 'Release manifest', 'Manifeste de publication'),
-        ('SHA256SUMS', 'Signed checksums', 'Empreintes signées'),
         ('SHA256SUMS.sigstore.json', 'Publisher attestation bundle', 'Trousse d’attestation de l’éditeur'),
         ('qualified-main-runs.json', 'Canonical qualification record', 'Relevé de qualification canonique'),
         ('repository-producer-evidence.json', 'Producer evidence', 'Preuves de production'),
@@ -543,24 +551,25 @@ def founding_download_section(state, lang, *, prefix='', full=False):
         link(f'{REPO}/attestations/{software["publisher_attestation_id"]}', words['provenance']),
         link(f'{REPO}/attestations/{software["immutable_release_attestation_id"]}/download',
              'GitHub release attestation' if en else 'Attestation GitHub de publication'),
-        link(guide, 'Pinned verification procedure' if en else 'Procédure de vérification figée'),
-        link('../verify-release.html' + ('' if en else '#fr'),
-             'Check a file in your browser' if en else 'Vérifier un fichier dans votre navigateur'),
         link(f'{REPO}/actions/runs/{software["cross_host_test_run_id"]}',
              f'{software["cross_host_test_jobs"]} cross-host TEST jobs' if en else
              f'{software["cross_host_test_jobs"]} tâches TEST entre hôtes'),
     ))
     canonical = (f'{software["canonical_workflows"]} canonical workflows passed' if en else
                  f'{software["canonical_workflows"]} flux canoniques réussis')
-    return (opening + f'<p class="stable-actions">{link(install, words["participation"], "stable-primary")} '
-            f'{link(url, words["release"], "stable-secondary")}</p><p>{package_notes}</p>'
-            f'<h3>{words["platforms"]}</h3><ul class="stable-packages">{packages}</ul>'
-            f'<details id="verification"><summary>{integrity}</summary><ul class="stable-packages">{technical}</ul>'
+    return (opening + f'<p class="wallet-jumps">{jump}</p>'
+            f'<h3 id="wallets">{browser}</h3><ul class="stable-packages">{"".join(packages[:2])}</ul>'
+            f'<h3 id="desktop">{desktop}</h3><ul class="stable-packages">{"".join(packages[2:])}</ul>'
+            f'<p class="stable-actions">{link(install, words["participation"], "stable-primary")} '
+            f'{link(url, words["release"], "stable-secondary")}</p>'
+            f'<h3 id="verification">{verify}</h3><p>{instruction} {procedure}</p>'
+            f'<p>{asset("SHA256SUMS", "SHA256SUMS")} · SHA-256 <code>{assets["SHA256SUMS"]["sha256"]}</code></p>'
+            f'<p>{checker} · {link(guide, "Publisher verification" if en else "Authentifier l’éditeur")}</p>'
+            f'<details><summary>{integrity}</summary><ul class="stable-packages">{technical}</ul>'
             f'<p>{words["source"]} <code>{software["source"]}</code></p>'
             f'<p>repository-software-manifest.json · SHA-256 <code>{software["manifest_sha256"]}</code></p>'
-            f'<p>SHA256SUMS · SHA-256 <code>{assets["SHA256SUMS"]["sha256"]}</code></p>'
             f'<p>{attestations} · {canonical}</p></details>'
-            f'<h3 id="platform-results">{heading}</h3><ul class="stable-evidence">{"".join(rows)}</ul>'
+            f'<h3 id="platform-results">{heading}</h3>{results}<ul class="stable-evidence">{"".join(rows)}</ul>'
             f'<p class="stable-muted">{disclosure}</p></section>')
 
 
@@ -597,7 +606,10 @@ def render_status(state, release, lang):
 <p class="gateway-links">{' · '.join(verification)} · {link(verifier, words['verify'])}</p>
 <p>{link(release['release_url'], words['release'])} · {link('public-state.json', words['inventory'])}</p>
 {consumer_scope}<p>{link(evidence['authorization'], words['commission'])} · {link(evidence['consumer_verification'], words['consumer'])} · {link('rc14-download-readback.json', words['readback'])}</p></section></details>'''
-    return founding_download_section(state, lang) + f'''<section aria-labelledby="genesis"><h2 id="genesis">{words['founding']}</h2><dl class="gateway-grid">{states}</dl>
+    receipts = link(ROUTES[lang]['downloads'] + '#platform-results',
+                    'Wallet test results' if lang == 'en' else 'Résultats des essais du portefeuille')
+    return founding_download_section(state, lang) + f'''<section aria-labelledby="genesis"><h2 id="genesis">{words['founding']}</h2>
+<p><strong>{words['sov_access']}</strong> {receipts}</p><dl class="gateway-grid">{states}</dl>
 <p>{link(f'{REPO}/blob/{state["observed_main"]}/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md', words['operations'])}</p></section>{history}
 <section aria-labelledby="archive"><h2 id="archive">{words['archive']}</h2><p>{words['archive_scope']}</p>
 <p>{link(f'../{home}#archive', words['archive'])} · {link('../snapshot.json', words['snapshot'])} · {link('../ledger.jsonl', words['ledger'])}</p></section>'''
@@ -624,8 +636,11 @@ def render_page(kind, lang, state, body, edition=None):
     intro = public_edition.COPY[lang]['intro'] if is_reader else words[kind + '_intro']
     date_label = (f'<time datetime="{edition["edition_date"]}">{public_edition.COPY[lang]["date"]}</time>'
                   if is_reader else f'{words["as_of"]} <time datetime="{state["observed_on"]}">{state["observed_on"]}</time>')
-    nav = ' '.join(f'<a href="{url}"' + (' aria-current="page"' if key == kind else '') + f'>{words[key]}</a>'
-                   for key, url in routes.items())
+    labels = ({'downloads': 'Downloads', 'status': 'Network', 'atlas': 'Atlas', 'library': 'Library'} if lang == 'en'
+              else {'downloads': 'Logiciel', 'status': 'Réseau', 'atlas': 'Atlas', 'library': 'Livres'})
+    nav = ' '.join(f'<a href="{url}"' + (' aria-current="page"' if key == kind else '')
+                   + f' title="{escape(words[key])}">{labels[key]}</a>' for key, url in routes.items())
+    observed = f'<p class="gateway-observed">{date_label} · {link("public-state.json", words["data"])}</p>'
     return f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
@@ -634,10 +649,10 @@ def render_page(kind, lang, state, body, edition=None):
 <link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="gateway.css"></head>
 <body class="gateway"><a class="skip" href="#main">{words['skip']}</a>
 <header><div class="wrap topbar"><a class="wordmark" href="../{words['home']}" aria-label="Ω SOVEREIGN"><span aria-hidden="true">Ω</span> SOVEREIGN</a>
-<nav aria-label="{words['nav']}">{nav} <a href="{alternate}" lang="{other}" hreflang="{other}">{words['language']}</a></nav></div></header>
+<nav aria-label="{words['nav']}">{nav}</nav><a class="gateway-lang" href="{alternate}" lang="{other}" hreflang="{other}">{words['language']}</a></div></header>
 <main id="main" class="wrap"><div class="gateway-intro"><h1>{escape(title)}</h1><p class="lead">{escape(intro)}</p>
-<p class="gateway-observed">{date_label} · {link('public-state.json', words['data'])}</p></div>
-{body}</main><footer><div class="wrap">{link(REPO, 'MONTREAL.AI · SOVEREIGN Ω')} · {link(REPO + '/releases', words['view_releases'])}</div></footer></body></html>
+{observed if kind != 'downloads' else ''}</div>
+{body}{observed if kind == 'downloads' else ''}</main><footer><div class="wrap">{link(REPO, 'MONTREAL.AI · SOVEREIGN Ω')} · {link(REPO + '/releases', words['view_releases'])}</div></footer></body></html>
 '''
 
 

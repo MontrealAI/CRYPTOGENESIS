@@ -7,14 +7,45 @@
   background: radial-gradient(ellipse at 75% 0, #38204b, var(--paper) 52rem);
 }
 .gateway .wrap { max-width: 76rem; }
-.gateway .topbar { padding-block: .65rem; }
+.gateway .topbar { padding-block: .5rem; }
+.gateway .topbar a, .docs .topbar a, .guide-menu summary {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem;
+}
+.gateway .wordmark, .docs .wordmark { gap: .4rem; }
+.gateway nav { margin-inline-start: auto; gap: .55rem; }
+.gateway-lang { color: var(--gold); }
+.docs .topbar { position: relative; }
+.guide-menu summary { color: var(--gold); gap: .5rem; cursor: pointer; }
+.guide-menu summary::-webkit-details-marker { display: none; }
+.guide-menu summary::after { content: "▾"; }
+.guide-menu[open] summary::after { transform: rotate(180deg); }
+.guide-menu[open] div {
+  position: absolute; z-index: 5; right: 5%; top: 100%; display: grid;
+  width: min(90%, 20rem); max-height: 70vh; overflow-y: auto; padding: .5rem 1rem;
+  background: #21182d; border: 1px solid #856b51; border-radius: .5rem;
+}
+.guide-menu[open] div a { justify-content: flex-start; }
 .gateway nav a, .gateway-pills a { display: inline-block; padding: .38rem .55rem; }
 .gateway nav a[aria-current="page"] { background: #3e2a51; border-radius: .25rem; }
-.gateway-intro { padding-block: clamp(2.4rem, 6vw, 5rem) 2rem; }
+.gateway-intro { padding-top: clamp(1.4rem, 4vw, 3rem); }
 .gateway h1 { font-size: clamp(2.4rem, 6.5vw, 5.6rem); color: var(--gold); text-wrap: balance; }
 .gateway h2 { font-size: clamp(1.6rem, 3.5vw, 2.6rem); }
 .gateway h3 { margin-bottom: .35rem; }
-.gateway .lead { margin-block: 1.1rem; }
+.gateway .lead { margin-block: .7rem; }
+@media (max-width: 52rem) {
+  .gateway .topbar { display: grid; grid-template-columns: 1fr auto; gap: 0; padding-block: .2rem; }
+  .gateway .wordmark { justify-self: start; }
+  .gateway-lang { grid-area: 1 / 2; }
+  .gateway nav { grid-area: 2 / 1 / 3 / 3; justify-content: space-between; gap: .15rem; margin: 0; font-size: .875rem; }
+  .gateway nav a { padding: .15rem .28rem; }
+  .gateway h1 { font-size: clamp(1.95rem, 9vw, 3.4rem); overflow-wrap: anywhere; }
+  .gateway .lead { font-size: 1rem; }
+  .gateway-intro + .stable-release { margin-top: 1rem; }
+}
+@media (max-width: 24rem) {
+  .docs .wordmark { font-size: .75rem; letter-spacing: .09em; }
+  .docs .topbar { gap: .35rem; }
+}
 .gateway-observed, .gateway-label { color: var(--muted); font-size: .88rem; }
 .gateway-label { color: var(--gold); font-weight: 650; margin-top: 0; }
 .gateway-grid {
@@ -72,6 +103,12 @@
 .stable-release li { min-width: 0; border: 1px solid #6e5b7b; border-radius: .35rem; padding: .55rem .7rem; background: #241932; }
 .stable-release .stable-packages li > a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 650; line-height: 1.35; }
 .stable-release li span { display: block; }
+.stable-release .wallet-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; font-size: .875rem; }
+.stable-release .wallet-jumps a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.stable-release :is(h3, h2):target { scroll-margin-top: 1.25rem; }
+.stable-release code { user-select: all; }
+.stable-release li:focus-within { border-color: #d9b879; }
+.gateway-history .vision-entry-link { margin-inline-end: 1rem; }
 .stable-release li p { font-size: .88rem; }
 .stable-release details { margin-top: 1rem; padding: .5rem .65rem; background: #1b1429; border: 1px solid #6e5b7b; border-radius: .35rem; }
 .stable-release summary { display: list-item; min-height: 2.75rem; padding-block: .55rem; cursor: pointer; color: #f9dfae; font-weight: 600; }

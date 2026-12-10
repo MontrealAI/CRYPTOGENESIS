@@ -163,6 +163,39 @@ class StellarExplorerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'founding software inventory'):
             gateway.validate_stable_inventory(software)
 
+    def test_wallet_routes_and_verification_fingerprints(self):
+        gateway = publication.public_gateway
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+        assets = {row['name']: row['sha256'] for row in software['assets']}
+        for lang, routes in gateway.ROUTES.items():
+            download = 'ecosystem/' + routes['downloads']
+            page = self.files[download].decode()
+            home = gateway.COPY[lang]['home']
+            docs = self.files['docs.html' if lang == 'en' else 'docs-fr.html'].decode()
+            guide = (ROOT / f'docs/GENESIS-PARTICIPATION-{lang.upper()}.md').read_text()
+            for topic, fragment in (('start', '#sov'), ('quick-start', '#first-test'), ('install', '#native'),
+                                    ('wallet', '#browser'), ('verify', '#verify'), ('money', '#sov')):
+                href = gateway.participation_guide(lang, fragment)
+                self.assertIn(f'data-topic="{topic}"><a href="{href}"', docs)
+                self.assertIn(f'id="{fragment[1:]}"', guide)
+            self.assertIn(gateway.participation_guide(lang, '#first-test'), self.files[home].decode())
+            self.assertIn(f'../{download}#verification', self.files['genesis/' + home].decode())
+            for anchor in ('wallets', 'desktop', 'verification', 'platform-results'):
+                self.assertEqual(page.count(f'id="{anchor}"'), 1)
+            self.assertIn(f'{download}#platform-results', guide)
+            self.assertIn(routes['downloads'] + '#platform-results', self.files['ecosystem/' + routes['status']].decode())
+            browser = page.split('id="wallets"', 1)[1].split('id="desktop"', 1)[0]
+            for filename in gateway.stable_downloads(software)[3:]:
+                self.assertIn(f'/{filename}"', browser)
+                self.assertIn(f'verify-asset {software["tag"]} ./{filename} ', guide)
+            verifier = 'verify-release.html' + ('#fr' if lang == 'fr' else '')
+            self.assertIn(f'../{verifier}"', page)
+            self.assertIn(gateway.SITE + verifier, guide)
+            for name in ('SHA256SUMS', 'repository-software-manifest.json'):
+                self.assertIn(assets[name], page)
+                self.assertTrue(any(name in line and assets[name] in line for line in guide.splitlines()), name)
+            self.assertIn('--manifest-sha256 ' + assets['repository-software-manifest.json'], guide)
+
     def test_editorial_archive_and_bilingual_projections(self):
         edition = publication.public_edition
         raw = self.files['ecosystem/' + edition.REGISTRY]
