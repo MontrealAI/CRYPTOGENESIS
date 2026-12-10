@@ -1,5 +1,11 @@
 # Release notes · Notes de version
 
+## GENESIS ∞ Public Edition · Édition publique
+
+Dated 9 December 2026, Montréal. The bilingual founding library includes a browser reader, six individual volumes, two complete PDFs and editable manuscripts. The original archive preserves the edition’s qualification and publication evidence. [English library](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/library.html#edition)
+
+Datée du 9 décembre 2026 à Montréal, la bibliothèque fondatrice bilingue comprend une lecture dans le navigateur, six volumes individuels, deux PDF intégraux et des manuscrits modifiables. L’archive originale conserve les preuves de qualification et de publication de cette édition. [Bibliothèque française](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/bibliotheque.html#edition)
+
 ## sovereign-v1.0.0 · GENESIS ∞
 
 [Official immutable release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Exact source](https://github.com/MontrealAI/CRYPTOGENESIS/commit/9ace5995a423c160bb2f865d4da60416dd1628dc) · [Publication and consumer evidence](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498)

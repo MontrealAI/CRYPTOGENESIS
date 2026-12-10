@@ -13,12 +13,14 @@ from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
+import public_edition
+
 REPO = 'https://github.com/MontrealAI/CRYPTOGENESIS'
 SITE = 'https://montrealai.github.io/CRYPTOGENESIS/'
 API = 'https://api.github.com/repos/MontrealAI/CRYPTOGENESIS'
 CONSUMER_ARCHIVES = 'docs/evidence/sovereign-v1.0.0-consumers/'
 INPUTS = ('docs/public-state.json', 'docs/public-ecosystem.json', 'docs/public-gateway.css', 'scripts/public_gateway.py',
-          CONSUMER_ARCHIVES)
+          CONSUMER_ARCHIVES, public_edition.DIRECTORY, 'scripts/public_edition.py')
 ROUTES = {
     'en': {'downloads': 'downloads.html', 'status': 'status.html', 'atlas': 'index.html', 'library': 'library.html'},
     'fr': {'downloads': 'telechargements.html', 'status': 'etat.html', 'atlas': 'fr.html', 'library': 'bibliotheque.html'},
@@ -27,7 +29,8 @@ READBACK = 'docs/evidence/rc14-public-download-verification.json'
 CONSUMER_TARGETS = ('linux-amd64', 'macos-arm64', 'macos-x64', 'windows-x64')
 FILES = ({'public-state.json', 'gateway.css', 'rc14-download-readback.json'}
          | {f'consumer-{target}.zip' for target in CONSUMER_TARGETS}
-         | {name for routes in ROUTES.values() for name in routes.values()})
+         | {name for routes in ROUTES.values() for name in routes.values()}
+         | set(public_edition.READERS.values()))
 STATUSES = {
     'published-test': ('Published TEST', 'TEST publié'),
     'qualified-test': ('Qualified TEST', 'TEST qualifié'),
@@ -596,39 +599,52 @@ def render_cards(entries, lang, atlas):
     return '<div class="gateway-grid">' + ''.join(cards) + '</div>'
 
 
-def render_page(kind, lang, state, body):
+def render_page(kind, lang, state, body, edition=None):
     words, routes = COPY[lang], ROUTES[lang]
     other = 'fr' if lang == 'en' else 'en'
-    page = routes[kind]
-    alternate = ROUTES[other][kind]
+    is_reader = kind == 'reader'
+    page = public_edition.READERS[lang] if is_reader else routes[kind]
+    alternate = public_edition.READERS[other] if is_reader else ROUTES[other][kind]
+    title = edition['title'][lang] if is_reader else words[kind]
+    intro = public_edition.COPY[lang]['intro'] if is_reader else words[kind + '_intro']
+    date_label = (f'<time datetime="{edition["edition_date"]}">{public_edition.COPY[lang]["date"]}</time>'
+                  if is_reader else f'{words["as_of"]} <time datetime="{state["observed_on"]}">{state["observed_on"]}</time>')
     nav = ' '.join(f'<a href="{url}"' + (' aria-current="page"' if key == kind else '') + f'>{words[key]}</a>'
                    for key, url in routes.items())
     return f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="{escape(words[kind + '_intro'])}"><title>{words[kind]} · SOVEREIGN Ω</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="{escape(intro)}"><title>{escape(title)} · SOVEREIGN Ω</title>
 <link rel="canonical" href="{SITE}ecosystem/{page}"><link rel="alternate" hreflang="{other}" href="{SITE}ecosystem/{alternate}">
 <link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="gateway.css"></head>
 <body class="gateway"><a class="skip" href="#main">{words['skip']}</a>
 <header><div class="wrap topbar"><a class="wordmark" href="../{words['home']}" aria-label="Ω SOVEREIGN"><span aria-hidden="true">Ω</span> SOVEREIGN</a>
 <nav aria-label="{words['nav']}">{nav} <a href="{alternate}" lang="{other}" hreflang="{other}">{words['language']}</a></nav></div></header>
-<main id="main" class="wrap"><div class="gateway-intro"><h1>{words[kind]}</h1><p class="lead">{words[kind + '_intro']}</p>
-<p class="gateway-observed">{words['as_of']} <time datetime="{state['observed_on']}">{state['observed_on']}</time> · {link('public-state.json', words['data'])}</p></div>
+<main id="main" class="wrap"><div class="gateway-intro"><h1>{escape(title)}</h1><p class="lead">{escape(intro)}</p>
+<p class="gateway-observed">{date_label} · {link('public-state.json', words['data'])}</p></div>
 {body}</main><footer><div class="wrap">{link(REPO, 'MONTREAL.AI · SOVEREIGN Ω')} · {link(REPO + '/releases', words['view_releases'])}</div></footer></body></html>
 '''
 
 
-def publish(state, release, atlas, css):
-    data = {**state, 'latest_test_release': release, 'routes': ROUTES, **atlas}
-    files = {'gateway.css': css, 'public-state.json': (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()}
+def publish(state, release, atlas, css, edition, edition_files):
+    data = {**state, 'latest_test_release': release, 'routes': ROUTES, **atlas,
+            'editorial_edition': {'edition': edition['edition'], 'record': public_edition.REGISTRY,
+                                  'reading_routes': public_edition.READERS}}
+    files = {**edition_files, 'gateway.css': css,
+             'public-state.json': (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()}
     for lang, routes in ROUTES.items():
         stable = founding_download_section(state, lang)
-        bodies = {'downloads': founding_download_section(state, lang, full=True),
+        words = COPY[lang]
+        edition_link = link(routes['library'] + '#edition', edition['title'][lang])
+        bodies = {'downloads': founding_download_section(state, lang, full=True) + f'<p>{edition_link}</p>',
                   'status': render_status(state, release, lang),
-                  'atlas': stable + render_cards(atlas['capabilities'], lang, True),
-                  'library': stable + render_cards(atlas['library'], lang, False)}
+                  'atlas': stable + f'<p>{edition_link}</p>' + render_cards(atlas['capabilities'], lang, True),
+                  'library': public_edition.catalogue(edition, edition_files, lang, routes, words, link)
+                             + stable + render_cards(atlas['library'], lang, False)}
         for kind, name in routes.items():
             files[name] = render_page(kind, lang, state, bodies[kind]).encode()
+        reader = public_edition.reader(edition, edition_files, lang, routes, words, link)
+        files[public_edition.READERS[lang]] = render_page('reader', lang, state, reader, edition).encode()
     return files
 
 

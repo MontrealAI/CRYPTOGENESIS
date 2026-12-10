@@ -8,9 +8,9 @@
 
 [**Download GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html) · [Authenticate and get started](docs/GENESIS-PARTICIPATION-EN.md) · [Network and qualification status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html) · [Français](README.fr.md)
 
-[**Read the founding vision**](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html) · [**Download the Public Vision Kit** (ZIP, 4.6 MB)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) · [Research and architecture](docs/GENESIS-PREMIER.md)
+[**Read the GENESIS Public Edition**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/library.html#edition) · [Explore the illustrated founding vision](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html) · [Research and architecture](docs/GENESIS-PREMIER.md)
 
-The kit includes the two-page English and French manifesto, an editable Word edition, a one-page strategic map, the [original English text](docs/genesis-premier/manifesto-en.txt) and the *Genesis Dawn* illustration.
+The [archived Public Vision Kit from December 8, 2026 (ZIP, 4.6 MB)](https://montrealai.github.io/CRYPTOGENESIS/genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip) includes the bilingual manifesto, an editable Word edition, a one-page strategic map, the [original English text](docs/genesis-premier/manifesto-en.txt) and the *Genesis Dawn* illustration.
 
 Our mission: build a sovereign economy whose productive capabilities continuously expand with its intelligence.
 

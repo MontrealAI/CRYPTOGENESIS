@@ -208,8 +208,8 @@
       "name": "SOVEREIGN KEY Ω",
       "status": "published-test",
       "description": {
-        "en": "Published desktop wallets are available for Linux, macOS and Windows. The RC.13 archive contains the exact installed TEST recovery receipt for the 24-word procedure and optional secret. Follow the verification instructions for the specific package you download.",
-        "fr": "Les portefeuilles de bureau publiés couvrent Linux, macOS et Windows. L’archive RC.13 contient le reçu exact de récupération TEST après installation pour la procédure à 24 mots et secret facultatif. Suivez les instructions de vérification propres au paquet téléchargé."
+        "en": "GENESIS ∞ v1.0.0 includes desktop wallets for Linux x86-64, macOS Apple Silicon and Intel, and Windows x64. Hosted installation and valueless TEST journeys passed on all four platforms. The historical RC.13 archive documents the tested 24-word recovery procedure and optional secret.",
+        "fr": "GENESIS ∞ v1.0.0 comprend des portefeuilles de bureau pour Linux x86-64, macOS sur puces Apple et Intel, et Windows x64. Les parcours d’installation et d’utilisation TEST sans valeur financière ont réussi sur les quatre plateformes hébergées. L’archive RC.13 documente l’essai historique de récupération avec 24 mots et un secret facultatif."
       },
       "links": [
         {
@@ -231,14 +231,14 @@
             "en": "Desktop download instructions",
             "fr": "Instructions de téléchargement (EN)"
           },
-          "href": "genesis/index.html"
+          "href": "ecosystem/downloads.html#stable-release"
         },
         {
           "label": {
             "en": "Instructions de téléchargement (FR)",
             "fr": "Instructions de téléchargement"
           },
-          "href": "genesis/fr.html"
+          "href": "ecosystem/telechargements.html#stable-release"
         },
         {
           "label": {
@@ -254,8 +254,8 @@
       "name": "SOVEREIGN ACCESS ∞",
       "status": "implemented",
       "description": {
-        "en": "Browser-first access keeps signing on the local device. The browser-native SOV implementation is merged, with browser and valueless settlement evidence for the qualified source. The public TEST release and production opening follow their own publication and admission records.",
-        "fr": "L’accès par navigateur conserve la signature sur l’appareil local. La mise en œuvre de SOV natif dans le navigateur est intégrée. Les preuves sur navigateur et de règlement sans valeur financière portent sur la révision qualifiée. La version TEST publique et l’ouverture de production suivent leurs propres procédures de publication et d’admission."
+        "en": "GENESIS ∞ v1.0.0 publishes a portable browser wallet and relay. Signing stays on the local device. The merged browser-native SOV implementation has qualification evidence for the browser journeys and valueless settlement covered by its reviewed source. Production admission remains pending.",
+        "fr": "GENESIS ∞ v1.0.0 fournit un portefeuille portatif et un relais pour navigateur. La signature reste sur l’appareil local. La mise en œuvre intégrée de SOV natif dans le navigateur dispose de preuves pour les parcours et les règlements sans valeur financière testés sur la révision examinée. L’admission en production demeure en attente."
       },
       "links": [
         {
@@ -594,6 +594,20 @@
       "links": [
         {
           "label": {
+            "en": "GENESIS Public Edition (EN)",
+            "fr": "Édition publique GENESIS (EN)"
+          },
+          "href": "ecosystem/library.html#edition"
+        },
+        {
+          "label": {
+            "en": "Édition publique GENESIS (FR)",
+            "fr": "Édition publique GENESIS (FR)"
+          },
+          "href": "ecosystem/bibliotheque.html#edition"
+        },
+        {
+          "label": {
             "en": "Founding ecosystem and research (EN)",
             "fr": "Écosystème fondateur et recherche (EN)"
           },
@@ -868,8 +882,8 @@
         },
         {
           "label": {
-            "en": "Public Vision Kit (ZIP)",
-            "fr": "Trousse publique de la vision (ZIP)"
+            "en": "Archived Public Vision Kit (ZIP)",
+            "fr": "Archive de la trousse publique de la vision (ZIP)"
           },
           "href": "genesis/SOVEREIGN_OMEGA_Public_Vision_Kit.zip"
         }

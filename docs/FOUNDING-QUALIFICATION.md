@@ -1,6 +1,6 @@
 # SOVEREIGN Ω v1.0.0 founding qualification
 
-The current founding software baseline is [immutable RC.13](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13). These qualification tools exercise two separate choices for its successor.
+[SOVEREIGN Ω v1.0.0 — GENESIS ∞](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is the official immutable software edition. The historical owner proposal rehearsal below uses the exact [immutable RC.13 TEST release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13). Constitutional adoption, production commissioning and financial Genesis require separate authenticated records. [Public network and release status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis)
 
 ## Independent SLH-DSA public-vector comparison
 
@@ -64,7 +64,7 @@ Pour inclure l’historique sans valeur dans le dossier fondateur, ajoutez son e
 
 ## GENESIS CONTROL Ω protected session
 
-The enrolled operator installs the reviewed wheel and opens the bilingual session on the dedicated local ceremony workstation. Supply the exact engine source, Git tree and independently retained publication policy pin. The session verifies the official software through public release readback. The Founder selects **INITIATE GENESIS ∞** to create the private ceremony and enrollment request. Custodians and operators generate credentials on their own enrolled devices and return public enrollment data and signatures through the authenticated operator intake.
+The enrolled operator authenticates and installs the [published v1.0.0 wheel](GENESIS-PARTICIPATION-EN.md#verify) and opens the bilingual session on the dedicated local ceremony workstation. Obtain the released engine source, Git tree, release ID and manifest SHA-256 through an independent channel, alongside the separately retained publication policy pin. The session verifies the exact distribution through public release readback. The Founder selects **INITIATE GENESIS ∞** to create the private ceremony and enrollment request. Custodians and operators generate credentials on their own enrolled devices and return public enrollment data and signatures through the authenticated operator intake.
 
 | When | Required work and authority |
 | --- | --- |
@@ -76,6 +76,7 @@ The enrolled operator installs the reviewed wheel and opens the bilingual sessio
 
 ```sh
 sovereign-genesis-control --workspace "$ceremony_workspace" --source "$approved_source" --tree "$approved_tree" \
+  --repository-release-id "$approved_release_id" --repository-manifest-sha256 "$approved_manifest_sha256" \
   --publication-pin "$independent_publication_policy_pin" --open
 ```
 
@@ -92,7 +93,7 @@ sovereign-genesis-control --workspace "$ceremony_workspace" --source "$approved_
 
 The workstation retains the decision journal and authenticates the immutable distribution on resumption, including after the software approval window expires. The financial approval window governs new founding effects. A valid historical first-block witness can support later receipt assembly using the originally retained activation approval. The engine writes `handoff/public-opening-review.json` after verifying current commissioning evidence. The founding authority uses that record for its separate authenticated public opening decision.
 
-L’opérateur habilité ouvre GENESIS CONTROL Ω avec la révision, l’arbre Git et l’empreinte de la politique de publication vérifiés. La distribution immuable est authentifiée avant l’ouverture de la séance. En sélectionnant **INITIER LA GENÈSE ∞**, le Fondateur ouvre une séance privée. Le système assemble le projet de Genèse et les demandes de signature au fil des inscriptions authentifiées. Chaque consentement et chaque autorisation fait l’objet d’une décision protégée distincte. Les titulaires des rôles et les témoins conservent leurs propres dispositifs.
+L’opérateur habilité authentifie et installe le [paquet wheel v1.0.0 publié](GENESIS-PARTICIPATION-FR.md#verify) sur le poste de cérémonie dédié. Il obtient auprès d’une source indépendante la révision publiée, l’arbre Git, l’identifiant de la version et l’empreinte SHA-256 du manifeste, ainsi que l’empreinte de la politique de publication conservée séparément. GENESIS CONTROL Ω authentifie cette distribution immuable avant l’ouverture de la séance. En sélectionnant **INITIER LA GENÈSE ∞**, le Fondateur ouvre une séance privée. Le système assemble le projet de Genèse et les demandes de signature au fil des inscriptions authentifiées. Chaque consentement et chaque autorisation fait l’objet d’une décision protégée distincte. Les titulaires des rôles et les témoins conservent leurs propres dispositifs.
 
 ### Resume a previously assembled package
 

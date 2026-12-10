@@ -33,6 +33,7 @@ on:
       - 'tests/test_discovery_studio.mjs'
       - 'scripts/stage_public_explorer.py'
       - 'scripts/public_gateway.py'
+      - 'scripts/public_edition.py'
       - 'tests/test_stellar_explorer.py'
       - 'scripts/verify_explorer_snapshot.py'
       - 'scripts/verify_published_explorer.py'
