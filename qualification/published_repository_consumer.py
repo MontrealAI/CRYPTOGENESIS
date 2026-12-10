@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from datetime import datetime
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import platform
 import re
@@ -41,6 +42,16 @@ def _write(path, value):
     return sha256(content).hexdigest()
 
 
+def _read_control(path):
+    if hasattr(os, "O_NONBLOCK"):
+        return read_bounded(path, codec.MAX_BYTES)
+    D.checked(not path.is_symlink() and path.is_file(), "consumer control must be a regular file")
+    with path.open("rb") as stream:
+        raw = stream.read(codec.MAX_BYTES + 1)
+    D.checked(0 < len(raw) <= codec.MAX_BYTES, "invalid consumer control size")
+    return raw
+
+
 def _inventory(assets, source):
     products = distribution.expected_products(source)
     legacy._check_inventory(assets, products.keys(), distribution.CONTROLS)
@@ -66,11 +77,7 @@ def verify_portable(directory, source, tree, pin, release_id, rows, *, products)
         path = directory / name
         D.checked(path.is_file() and not path.is_symlink() and path.stat().st_size == rows[name]["size"]
                   and "sha256:" + digest(path) == rows[name]["digest"], "public consumer asset differs: " + name)
-    raw = {}
-    for name in CONTROLS:
-        with (directory / name).open("rb") as stream:
-            raw[name] = stream.read(legacy.codec.MAX_BYTES + 1)
-        D.checked(0 < len(raw[name]) <= legacy.codec.MAX_BYTES, "invalid consumer control size")
+    raw = {name: _read_control(directory / name) for name in CONTROLS}
     D.checked(sha256(raw[MANIFEST]).hexdigest() == pin, "independent manifest pin differs")
     manifest = legacy.codec.loads(raw[MANIFEST])
     D.checked(type(manifest) is dict and set(manifest) == identity.keys() | {
@@ -103,7 +110,7 @@ def verify_portable(directory, source, tree, pin, release_id, rows, *, products)
             "attestation_verified": True, "financial_activation": False, "financial_admission": False}
 
 
-def _fetch_windows(assets, source, tree, pin, identifier):
+def _fetch_windows(source, tree, pin, identifier, assets):
     """Authenticate the immutable distribution with portable fresh-file reads."""
     entry = legacy._official_release(source, legacy._public_api)
     D.checked(entry is not None and entry["id"] == identifier and entry.get("published_at"), "stable release not public")
@@ -135,14 +142,11 @@ def fetch(work, source, tree, manifest_sha256, release_id, target):
     work.mkdir(parents=True)
     assets = work / "assets"
     expected_identity(source, tree, manifest_sha256, release_id)
-    if system == "Windows":
-        release = _fetch_windows(assets, source, tree, manifest_sha256, release_id)
-    else:
-        release = distribution.fetch_published(source, tree, manifest_sha256, release_id, assets)
+    download_release = _fetch_windows if system == "Windows" else distribution.fetch_published
+    release = download_release(source, tree, manifest_sha256, release_id, assets)
     files = _inventory(assets, source)
-    with (assets / MANIFEST).open("rb") as stream:
-        raw_manifest = stream.read(codec.MAX_BYTES + 1)
-    D.checked(len(raw_manifest) <= codec.MAX_BYTES and sha256(raw_manifest).hexdigest() == manifest_sha256,
+    raw_manifest = _read_control(assets / MANIFEST)
+    D.checked(sha256(raw_manifest).hexdigest() == manifest_sha256,
               "repository manifest changed after verification")
     approved = codec.loads(raw_manifest)["files"]
     D.checked(all(files[name] == {"bytes": row["bytes"], "sha256": row["sha256"]}
@@ -155,7 +159,7 @@ def fetch(work, source, tree, manifest_sha256, release_id, target):
 
 
 def _verified_inputs(work, readback_sha256):
-    raw = read_bounded(work / "public-fetch.json", codec.MAX_BYTES)
+    raw = _read_control(work / "public-fetch.json")
     if sha256(raw).hexdigest() != readback_sha256:
         raise ValueError("public download receipt differs from the verification step")
     record = codec.loads(raw)

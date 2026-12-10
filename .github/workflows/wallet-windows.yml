@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: '3.14.10'
           architecture: x64
+      - name: Exercise stable public receipt validation on Windows
+        run: python -m unittest -v tests.test_published_repository_consumer tests.test_published_repository_wallet
       - name: Build two identical bundles from the exact source
         shell: pwsh
         run: |

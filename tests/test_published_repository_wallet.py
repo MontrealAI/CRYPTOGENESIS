@@ -1,6 +1,7 @@
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -23,7 +24,7 @@ class PublishedRepositoryConsumerTests(TestCase):
         self.enterContext(patch.object(consumer.platform, "system", return_value="Linux"))
         self.enterContext(patch.object(consumer.platform, "machine", return_value="x86_64"))
 
-    def download(self, *, tamper=False, **overrides):
+    def download(self, *, tamper=False, target="linux-amd64", **overrides):
         record = {**legacy._identity(self.source, self.tree), "schema": distribution.RECEIPT,
                   "scope": "software-distribution-only", "id": 42, "asset_count": len(self.names),
                   "manifest_sha256": self.manifest_sha256, "attestation_verified": True,
@@ -39,8 +40,22 @@ class PublishedRepositoryConsumerTests(TestCase):
                 (assets / distribution.D.WHEEL).write_bytes(b"x" * len(distribution.D.WHEEL))
             return {**record, **overrides}
 
-        with patch.object(distribution, "fetch_published", side_effect=fetch):
-            return consumer.fetch(self.work, self.source, self.tree, self.manifest_sha256, 42, "linux-amd64")
+        downloader, method = ((consumer, "_fetch_windows") if target == "windows-x64"
+                              else (distribution, "fetch_published"))
+        with patch.object(downloader, method, side_effect=fetch):
+            return consumer.fetch(self.work, self.source, self.tree, self.manifest_sha256, 42, target)
+
+    def test_windows_receipt_verification_without_posix_open_flags(self):
+        with patch.object(consumer.platform, "system", return_value="Windows"), \
+             patch.object(consumer.platform, "machine", return_value="AMD64"), \
+             patch.object(consumer, "os", SimpleNamespace()):
+            pin = self.download(target="windows-x64")
+            verified = consumer._verified_inputs(self.work, pin)
+            self.assertEqual(verified["target"], "windows-x64")
+            self.assertEqual(set(verified["files"]), self.names)
+            (self.work / "public-fetch.json").write_bytes(b" " * (codec.MAX_BYTES + 1))
+            with self.assertRaisesRegex(ValueError, "consumer control size"):
+                consumer._verified_inputs(self.work, pin)
 
     def test_download_receipt_is_bound_to_exact_bytes_before_installation(self):
         pin = self.download()
