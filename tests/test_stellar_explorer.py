@@ -196,6 +196,84 @@ class StellarExplorerTests(unittest.TestCase):
                 self.assertTrue(any(name in line and assets[name] in line for line in guide.splitlines()), name)
             self.assertIn('--manifest-sha256 ' + assets['repository-software-manifest.json'], guide)
 
+    def test_current_deployment_and_validator_routes(self):
+        registry = loads(self.files['ecosystem/public-state.json'])
+        software = registry['founding_software']
+        intel = next(row for row in software['consumer_verification']['platforms'] if row['target'] == 'macos-x64')
+        for lang, routes in registry['routes'].items():
+            suffix = '' if lang == 'en' else '-fr'
+            center = self.files[f'worldwide{suffix}.html'].decode()
+            download = 'ecosystem/' + routes['downloads']
+            validator = self.files[f'validators{suffix}.html'].decode()
+            status = self.files['ecosystem/' + routes['status']].decode()
+            current, archive = center.split('id="test-archive"')
+            self.assertIn(software['title'], current)
+            self.assertNotIn('RC.13', current)
+            for path in ('worldwide-operator-kit.zip', 'worldwide-operator-field-guide.pdf', 'RC.13'):
+                self.assertIn(path, archive)
+            self.assertIn(download + '#wallets', current)
+            for page in (current, validator):
+                self.assertIn(download + '#validator', page)
+                self.assertIn(routes['status'] + '#genesis', page)
+            section = self.files[download].decode().split('id="validator"')[1].split('<details>')[0]
+            self.assertIn('sovereign-validator-linux-amd64', section)
+            self.assertIn(f'/attestations/{software["publisher_attestation_id"]}"', status)
+            self.assertIn(f'/runs/{intel["run_id"]}/attempts/{intel["attempt"]}"', status)
+            for name in (publication.public_gateway.COPY[lang]['home'], f'docs{suffix}.html'):
+                for topic in ('developers', 'agents'):
+                    route = f'/blob/main/docs/BUILD-AND-AGENTS-{lang.upper()}.md#{topic}'
+                    self.assertIn(route, self.files[name].decode())
+
+    def test_participation_commands_match_the_distribution_and_each_other(self):
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+        blocks = []
+        for lang in ('EN', 'FR'):
+            guide = (ROOT / f'docs/GENESIS-PARTICIPATION-{lang}.md').read_text()
+            shell = re.findall(r'^```sh\n(.*?)\n```$', guide, re.M | re.S)
+            blocks.append(shell)
+            commands = '\n'.join(shell)
+            for row in software['assets']:
+                if row['name'].endswith(('.whl', '.html')) or row['name'].startswith('SOVEREIGN-GENESIS-VERIFIER-'):
+                    self.assertIn(f'verify-asset {software["tag"]} ./{row["name"]} ', commands)
+            self.assertIn('--source ' + software['source'], commands)
+            self.assertIn('--tree ' + software['tree'], commands)
+            self.assertIn('--release-id ' + str(software['release_id']), commands)
+            self.assertIn('cryptogenesis transfer ', commands)
+            self.assertIn('cryptogenesis verify certified.jsonl ', commands)
+        self.assertEqual(*blocks)
+
+    def test_repository_guide_links_and_public_destinations(self):
+        """Check inline Markdown paths and fragments without depending on a network connection."""
+        from urllib.parse import unquote, urlsplit
+        inventory = subprocess.check_output(['git', 'ls-files', '-z', '--', '*.md'], cwd=ROOT)
+        files = [ROOT / name.decode() for name in inventory.split(b'\0') if name]
+        self.assertIn(ROOT / 'README.md', files)
+        documents = {}
+        for path in files:
+            documents[path] = re.sub(r'^```.*?^```[^\n]*', '', path.read_text(encoding='utf-8'), flags=re.M | re.S)
+        anchors = {}
+        for path, text in documents.items():
+            anchors[path] = set(re.findall(r'<(?:a|h[1-6])\s+(?:id|name)="([^"]+)"', text))
+            for title in re.findall(r'^#{1,6} +(.+?) *$', text, re.M):
+                label = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', title).lower()
+                label = re.sub(r'<[^>]*>', '', label)
+                anchors[path].add(re.sub(r'[^\w -]', '', label).replace(' ', '-'))
+        site = publication.public_gateway.SITE
+        for path, text in documents.items():
+            for href in re.findall(r'\]\(([^ )\n]+)\)', text):
+                url = urlsplit(href)
+                message = f'{path.relative_to(ROOT)} links to {href}'
+                if href.startswith(site):
+                    page = unquote(urlsplit(href[len(site):]).path) or 'index.html'
+                    self.assertIn(page, self.files.keys(), message)
+                    if url.fragment and page.endswith('.html'):
+                        self.assertIn(f'id="{unquote(url.fragment)}"', self.files[page].decode(), message)
+                elif not url.scheme and not url.netloc:
+                    target = (path.parent / unquote(url.path)).resolve() if url.path else path
+                    self.assertTrue(target.is_relative_to(ROOT) and target.exists(), message)
+                    if url.fragment and target in anchors:
+                        self.assertIn(unquote(url.fragment), anchors[target], message)
+
     def test_editorial_archive_and_bilingual_projections(self):
         edition = publication.public_edition
         raw = self.files['ecosystem/' + edition.REGISTRY]
@@ -443,7 +521,8 @@ class StellarExplorerTests(unittest.TestCase):
             root = Path(tmp)
             subprocess.run(['git','init','-q',str(root)],check=True)
             old = b'original packaged documentation\n'
-            guides = ('README.md', 'docs/UBUNTU-TESTNET-SERVICES-FR.md', 'docs/UNIVERSAL-PROGRAMMABILITY.md',
+            guides = ('README.md', 'SECURITY.md', 'docs/SOVEREIGN-GATES.md',
+                      'docs/UBUNTU-TESTNET-SERVICES-FR.md', 'docs/UNIVERSAL-PROGRAMMABILITY.md',
                       'docs/START-HERE-EN.md', 'docs/START-HERE-FR.md', 'docs/WALLET-EN.md', 'docs/WALLET-FR.md')
             names = (*guides, 'settings.json')
             (root/'docs').mkdir()

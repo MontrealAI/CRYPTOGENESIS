@@ -32,7 +32,7 @@ Mine the Frontier. Capture the Exponential. Compound the Future.
 
 **VALIDATION TRANSCENDENCE ∞** gives enrolled operators a bilingual, offline console to verify TEST roster assignment and certificate participation, and recover public state from a separately retained checkpoint. [Validator console and public evidence](docs/SOVEREIGN-VALIDATOR-CONTROL.md#english)
 
-**[Worldwide deployment center](docs/worldwide/START-HERE-EN.md)** · [STELLAR GENESIS engineering evidence](docs/stellar-genesis/START-EN.md)
+**[Worldwide deployment center](https://montrealai.github.io/CRYPTOGENESIS/worldwide.html)** · [Operator guide](deploy/README.md#english) · [STELLAR GENESIS engineering evidence](docs/stellar-genesis/START-EN.md)
 
 [Documentation portal](https://montrealai.github.io/CRYPTOGENESIS/docs.html) · [Make your first verified TEST transaction](docs/GENESIS-PARTICIPATION-EN.md#first-test) · [Historical first steps and RC.4 reproduction](docs/START-HERE-EN.md) · [Developer and agent paths](docs/BUILD-AND-AGENTS-EN.md)
 
@@ -40,7 +40,7 @@ One civilization. Many forms of intelligence. One sovereign economy.
 
 **[Historical TEST releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Use the matching source, packages and verification instructions for each archive. The example below reproduces [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). The [capacity and commissioning matrix](docs/CIVILIZATION-READINESS.md) records measured results and operating limits. Financial activation and production custody require independent review and owner authorization.
 
-[Downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changes, verification and release decision](CHANGELOG.md#genesis-english) · [Open the explorer](https://montrealai.github.io/CRYPTOGENESIS/) · [Install the wallet](docs/WALLET-EN.md) · [Public capability matrix and test commands](docs/PUBLIC-TESTNET-MATRIX.md#english) · [Français](README.fr.md)
+[Downloads](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html) · [Changes, verification and release decision](CHANGELOG.md#genesis-english) · [Open the explorer](https://montrealai.github.io/CRYPTOGENESIS/) · [Install the wallet](docs/WALLET-EN.md) · [Public capability matrix and test commands](docs/PUBLIC-TESTNET-MATRIX.md#english) · [Français](README.fr.md)
 
 **Research edition.** Open `START-AUTOGENESIS.html` to review the original proof receipts offline or replay five signed public histories. The bilingual entry point also links to the recorded native explorer and the local valueless wallet. [Offline guide](docs/AUTOGENESIS.md) · [EVOLUTION qualification](docs/EVOLUTION.md) · [AUTOGENESIS Ω experiments](docs/AUTOGENESIS-OMEGA.md) · [RSI experiments](docs/AUTOGENESIS-RSI.md) · [Source-backed observations](docs/AUTOGENESIS-OBSERVATIONS.md) · [Verification instruments and local Jobs](docs/AUTOGENESIS-VERIFICATION.md)
 
@@ -52,7 +52,7 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 **Anticipate the breakthrough. Out-evolve the threat. Secure the future.**
 
-**Historical TEST profile.** The earlier valueless Layer 1 release candidates demonstrate these properties. Its opt-in genesis requires both ML-DSA-65 and SLH-DSA-SHA2-128f for spending, governance, recovery and block finality. A lost family can halt signing while the last certified owners and balances remain independently verifiable. The published tests cover the original hybrid chains and the new profile. A third post-quantum reserve, full Byzantine liveness and external production qualification remain open.
+**Historical TEST profile.** The earlier Layer 1 release candidates use valueless units. The optional genesis profile requires both ML-DSA-65 and SLH-DSA-SHA2-128f for spending, governance, recovery and block finality. A lost family can halt signing while the last certified owners and balances remain independently verifiable. The published tests cover the original hybrid chains and the new profile. A third post-quantum reserve, full Byzantine liveness and external production qualification remain open.
 
 [Release decisions and remaining gates](docs/SOVEREIGN-GATES.md) · [Start with the SOVEREIGN release and launch commands](docs/SOVEREIGN.md) · [Independent review packet](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Classical regeneration results](docs/REGENESIS.md)
 
@@ -92,7 +92,7 @@ The next CONTINUUM qualification stages a replacement through two family exits, 
 
 **EMERGENCE** adds governed live migration, rolling TLS renewal, active-roster restart, native witnessed recovery and separately verified public observation. [Operator and evidence entry point](docs/CONTINUUM-EMERGENCE.md)
 
-## Run the experiment
+## Reproduce the historical RC.4 experiment
 
 Requirements: **Python 3.12+**, **OpenSSL 3.5+** with the default provider's
 Ed25519, ML-DSA-65, and SLH-DSA-SHA2-128f implementations, **libsodium**, and **Linux or macOS**.

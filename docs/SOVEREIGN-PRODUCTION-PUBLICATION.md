@@ -108,7 +108,7 @@ python -m qualification.production_release fetch-published ./verified-release \
   --policy-pin "$INDEPENDENT_PUBLICATION_POLICY_PIN"
 ```
 
-Record the independently downloaded consumer installation receipts against the authorized manifest. **GO — SOFTWARE RELEASE** means publication and consumer verification are complete. The qualified installed engine can then reach **GO — READY TO INITIATE GENESIS** while the founding-specific inputs are still empty. **GO — GENESIS COMPLETE** follows authorized native activation and verification of the witnessed first block and commissioning receipt. [Protected Genesis session](FOUNDING-QUALIFICATION.md#genesis-control--protected-session)
+Record the independently downloaded consumer installation receipts against the authorized manifest. **GO — SOFTWARE RELEASE** means publication and consumer verification are complete. The qualified installed engine can then reach **GO — READY TO INITIATE GENESIS** while the founding-specific inputs are still empty. **GO — GENESIS COMPLETE** follows authorized native activation and verification of the witnessed first block and commissioning receipt. [Protected Genesis session](FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
 
 ## Publication de la version fondatrice
 

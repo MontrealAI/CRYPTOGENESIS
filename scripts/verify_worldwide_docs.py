@@ -54,7 +54,8 @@ class Page(HTMLParser):
 # These published guides and entry points retain their exact checkpoint bytes in the offline kit.
 ARCHIVED_DOCUMENTATION = {
     "deploy/OPERATOR-START-HERE.md",
-    "README.md", "README.fr.md", "scripts/verify_worldwide_docs.py", "scripts/verify_operator_release.py",
+    "README.md", "README.fr.md", "SECURITY.md", "docs/SOVEREIGN-GATES.md",
+    "scripts/verify_worldwide_docs.py", "scripts/verify_operator_release.py",
     "docs/START-HERE-EN.md", "docs/START-HERE-FR.md",
     "docs/WALLET-EN.md", "docs/WALLET-FR.md",
     "docs/BUILD-AND-AGENTS-EN.md", "docs/BUILD-AND-AGENTS-FR.md",
