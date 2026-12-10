@@ -77,6 +77,8 @@ Pour inclure l’historique sans valeur dans le dossier fondateur, ajoutez son e
 3. **Check both indicators.** Wait for **Software release** and **Ready to initiate Genesis** to show **GO · Verified**. If either is pending, ask the operator to resolve the release check. The button alone does not establish readiness.
 4. **Start enrollment.** The Founder selects **INITIATE GENESIS ∞**. Confirm the ceremony ID and choose **Download enrollment request**. The operator shares this request only with authorized participants through the established private channel. Each participant returns public records and signatures from their own device. Never include recovery words, private keys or a session link.
 
+For an Apple Silicon Mac, follow the [software preparation and local receipt procedure](MAC-GENESIS-PREPARATION.md#english).
+
 The request tells each participant which ceremony to join. Public SOV payments remain closed through enrollment. The founding decisions, financial activation, commissioning, independent verification of the first block and current checkpoint, and authorization to open the network are separate steps. [Check the public record](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis)
 
 <a id="founder-fr"></a>
@@ -89,6 +91,8 @@ The request tells each participant which ceremony to join. Public SOV payments r
 2. **Vérifiez la version.** L’opérateur installe le [paquet Python v1.0.0 vérifié](GENESIS-PARTICIPATION-FR.md#verify). Comparez la révision, l’arbre Git, l’identifiant de publication et l’empreinte SHA-256 de `repository-software-manifest.json` aux valeurs confirmées par un canal indépendant. L’autorité habilitée fournit séparément l’empreinte de la politique de publication. L’empreinte de `SHA256SUMS` ne remplace aucune des deux.
 3. **Vérifiez les deux indicateurs.** Attendez que **Publication du logiciel** et **Prêt à initier la Genèse** affichent **FEU VERT · Vérifié**. Si une vérification reste en attente, demandez à l’opérateur d’en déterminer la cause. La présence du bouton ne suffit pas.
 4. **Ouvrez les inscriptions.** Le Fondateur sélectionne **INITIER LA GENÈSE ∞**. Confirmez l’identifiant de la cérémonie et choisissez **Télécharger la demande d’inscription**. L’opérateur transmet la demande aux seuls participants autorisés par le canal privé convenu. Chacun renvoie ses données publiques et ses signatures depuis son propre appareil. Ne transmettez jamais de mots de récupération, de clés privées ou de lien de session.
+
+Pour un Mac Apple Silicon, utilisez la [procédure de préparation et de vérification locale du logiciel](MAC-GENESIS-PREPARATION.md#français).
 
 La demande indique à chaque participant à quelle cérémonie se joindre. Les paiements publics en SOV restent fermés pendant les inscriptions. Les décisions fondatrices, l’activation financière, la mise en service, la vérification indépendante du premier bloc et d’un point de contrôle récent, puis l’autorisation d’ouverture au public constituent des étapes distinctes. [Consulter le registre public](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)
 
