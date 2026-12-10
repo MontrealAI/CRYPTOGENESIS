@@ -185,6 +185,17 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn(f'{download}#platform-results', guide)
             self.assertIn(routes['downloads'] + '#platform-results', self.files['ecosystem/' + routes['status']].decode())
             browser = page.split('id="wallets"', 1)[1].split('id="desktop"', 1)[0]
+            self.assertIn(gateway.participation_guide(lang, '#first-test'), browser)
+            scope = 'from an authorized TEST operator' if lang == 'en' else 'auprès d’un opérateur TEST autorisé'
+            self.assertIn(scope, browser)
+            self.assertLess(browser.index(scope), browser.index('<ul class="stable-packages">'))
+            homepage = self.files[home].decode()
+            card = homepage.split('id="build-path-7"', 1)[1].split('</article>', 1)[0]
+            current = f'href="{download}#verification"'
+            historical = '/actions/runs/47760299686"'
+            self.assertIn(current, card)
+            self.assertIn(historical, card)
+            self.assertLess(card.index(current), card.index(historical))
             for filename in gateway.stable_downloads(software)[3:]:
                 self.assertIn(f'/{filename}"', browser)
                 self.assertIn(f'verify-asset {software["tag"]} ./{filename} ', guide)
