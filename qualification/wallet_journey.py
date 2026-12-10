@@ -277,29 +277,53 @@ def verify_lookup(page, button, identity, chain, block, *, inject_busy=False):
     """Observe one user click. Only the wallet may retry a refused read."""
     from playwright.sync_api import expect
 
+    pattern = "**/api/verify"
     attempts = []
+    intercepted = 0
 
-    def completed(response):
-        if not response.url.endswith("/api/verify"):
-            return False
-        attempts.append(response)
-        # Wait only after a first refusal with the wallet's exact busy response.
-        return len(attempts) > 1 or response.status != 503 or response.json() != VERIFY_BUSY
+    def observe(response):
+        if response.url.endswith("/api/verify"):
+            attempts.append(response)
+
+    def refuse_first(route):
+        # Keep the route installed until the client settles. Removing a
+        # one-shot route can lose the response event for an immediate retry.
+        nonlocal intercepted
+        intercepted += 1
+        if intercepted == 1:
+            route.fulfill(status=503, json=VERIFY_BUSY)
+        else:
+            route.continue_()
 
     if inject_busy:
-        page.route("**/api/verify", lambda route: route.fulfill(status=503, json=VERIFY_BUSY), times=1)
-    with page.expect_response(completed, timeout=90_000) as verified:
-        button.click(timeout=90_000)
-    response = verified.value
-    assert not inject_busy or len(attempts) == 2
+        page.route(pattern, refuse_first)
+    page.on("response", observe)
+    try:
+        with page.expect_response(pattern, timeout=90_000):
+            button.click(timeout=90_000)
+        # Both wallet handlers re-enable the control after the lookup ends.
+        # Inspect response bodies only after the browser has finished them.
+        expect(button).to_be_enabled(timeout=90_000)
+    finally:
+        page.remove_listener("response", observe)
+        if inject_busy:
+            page.unroute(pattern, refuse_first)
+
+    statuses = [response.status for response in attempts]
+    assert 1 <= len(attempts) <= 2, statuses
+    if inject_busy:
+        assert intercepted == len(attempts) == 2, (intercepted, statuses)
     if len(attempts) == 2:
         assert attempts[0].status == 503 and attempts[0].json() == VERIFY_BUSY
     assert all(item.request.post_data_json == {"id": identity, "chain_id": chain} for item in attempts)
+    response = attempts[-1]
     assert response.ok, (response.status, response.body()[:250])
     certificate = response.json()["certificate"]
     assert (certificate["id"], certificate["block_id"]) == (identity, block)
     assert certificate["chain_id"] == chain and certificate["state"] == "verified"
-    expect(page.locator("#verify-result")).to_contain_text(block, timeout=30_000)
+    result = page.locator("#verify-result")
+    expect(result).to_be_visible(timeout=30_000)
+    expect(result).to_contain_text(block, timeout=30_000)
     return certificate
 
 
