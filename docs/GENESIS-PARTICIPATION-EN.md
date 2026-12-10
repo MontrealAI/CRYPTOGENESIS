@@ -1,0 +1,102 @@
+# SOVEREIGN Ω v1.0.0 — GENESIS ∞
+
+[Français](GENESIS-PARTICIPATION-FR.md) · [Official release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) · [Downloads, inventory and platform receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release)
+
+SOVEREIGN Ω is an open ledger for authorizing transactions and independently verifying their settlement. Start with the portable browser wallet, install a desktop wallet if you prefer, or reproduce a payment on a disposable local TEST network. Software publication is complete. Constitutional adoption, production commissioning and financial Genesis await their separate decisions and evidence.
+
+<a id="verify"></a>
+
+## Authenticate your download
+
+Download from the official release and authenticate each selected file before opening, extracting or installing it. Independently confirm the source and manifest digest. The public [release registry](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/public-state.json) records the exact inventory, byte sizes, digests and evidence.
+
+- Tag `sovereign-v1.0.0`, release ID `476059085`.
+- Source `9ace5995a423c160bb2f865d4da60416dd1628dc`.
+- Git tree `547200bd59a9a94bc8dc9c20e7cccfc497dce5ce`.
+- Manifest SHA-256 `86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51`.
+
+With a trusted GitHub CLI that supports immutable-release verification, run these commands. Supply the local path to the selected download as `PACKAGE`. Repeat the second command for each selected file, including the browser relay if you use it.
+
+```sh
+gh release verify sovereign-v1.0.0 --repo MontrealAI/CRYPTOGENESIS
+gh release verify-asset sovereign-v1.0.0 "$PACKAGE" --repo MontrealAI/CRYPTOGENESIS
+```
+
+The release also supplies the publisher-signed `SHA256SUMS` with `SHA256SUMS.sigstore.json` and the `repository-software-manifest.json`. For exact full-inventory readback, authenticate the verifier ZIP with the command above. Read its bundled instructions, install the authenticated wheel into a fresh Python 3.12+ environment, and run this command. The destination must be new.
+
+```sh
+python -m qualification.repository_distribution fetch ./verified-software \
+  --source 9ace5995a423c160bb2f865d4da60416dd1628dc \
+  --tree 547200bd59a9a94bc8dc9c20e7cccfc497dce5ce \
+  --manifest-sha256 86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51 \
+  --release-id 476059085
+```
+
+If authentication fails, stop before opening the package. Keep the verifier, checksum manifest, publisher attestation and independent commitments with an offline copy. The [release operator record](SOVEREIGN-PRODUCTION-PUBLICATION.md#repository-attested-software-distribution) documents the separate publication and native admission procedures.
+
+<a id="browser"></a>
+
+## Open the browser wallet
+
+Choose the `-browser.html` file for local signing and the `-browser-relay.html` file for public network requests. Authenticate both. Open the signer from its downloaded local file. For practice, create disposable words and keep them only on your device. Use a separately authenticated TEST profile and commitment before enrolling or trying a payment. The portable files ship without an embedded network profile. The public website and relay handle public information only. Keep recovery words, optional secrets and private keys inside your local verified signer.
+
+Use the [browser wallet guide](WALLET-BROWSER.md#english) for enrollment, signing and settlement proof. An authorized TEST operator can supply a TEST profile and enrollment details. The [local TEST walkthrough](#first-test) below runs without a public gateway or sponsor.
+
+<a id="native"></a>
+
+## Choose a native package
+
+| Package | Installation and operation |
+| --- | --- |
+| Linux x86-64 wallet, `.tar.gz` | Provide Python 3.12+ with pip, OpenSSL 3.5+ with the required providers, and libsodium. Extract the archive, run `./install-wallet` from its `SOVEREIGN-WALLET` directory, and open the wallet from your Applications menu. The installer uses its bundled wheel and installs for the current user. |
+| macOS wallet, `-macos.zip` | The same ZIP includes the launcher for Apple Silicon and Intel and declares macOS 14 as its minimum. Provide Homebrew OpenSSL 3 and libsodium and the supported Python runtime. `brew install python@3.13 openssl@3 libsodium` prepares a typical Homebrew host. Open the extracted app from Applications if permitted by your device policy. This archive does not carry an Apple Developer ID signature or notarization. |
+| Windows x64 wallet, `-windows-x64.zip` | Extract the ZIP, then run `Install-Wallet.cmd` from the extracted folder and open **SOVEREIGN Wallet** from Start. The installer is per-user and includes its Python, OpenSSL and libsodium runtime. |
+| Python wheel, `.whl` | Install the authenticated wheel in a fresh virtual environment using `python -m pip install --no-index --no-deps <verified-wheel.whl>`. The wheel is named `cryptogenesis_omega-0.1.0-py3-none-any.whl` in this release. Run `python -m cryptogenesis doctor` before starting a native exercise. |
+| Linux x86-64 validator | The ELF binary needs the matching CPython 3.14 shared library and standard library, compatible host libraries, OpenSSL 3.5+ and libsodium. Use the release runtime lock; run `./sovereign-validator-linux-amd64 doctor` after authenticating the executable and providing the runtime. Persistent network operation requires authorized enrollment. |
+| Source archive and supporting files | The authenticated source `.tar.gz`, runtime lock and software bill of materials support exact-source review and development. Use the [developer and agent guide](BUILD-AND-AGENTS-EN.md#developers) for interface and example prerequisites. |
+
+Keep platform security settings in place. If Gatekeeper, SmartScreen or an administrator policy blocks a first launch, follow the device operator’s policy or choose the verified portable browser wallet. A hosted runner’s launch does not establish interactive first-open approval for a particular machine. The published [installation and valueless TEST receipts](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release) cover Linux x86-64, macOS Apple Silicon, macOS Intel and Windows x64. The hosted Linux job also exercised the published validator and portable browser pair.
+
+<a id="first-test"></a>
+
+## Make and verify a local TEST payment
+
+Use a Linux workstation with the authenticated v1.0.0 wheel in a fresh virtual environment. Your desktop and browser wallets use their own authenticated network profiles. This reference CLI example creates Alice and Bob with disposable keys and balances for a local four-process ledger. Use a new private directory with two terminals. No external gateway, faucet, purchase or deposit is needed.
+
+<a id="first-test-commands"></a>
+
+In terminal A, activate the environment and confirm `python -m cryptogenesis doctor` reports `"ok": true`. Run these commands from the private exercise directory, then keep the service running.
+
+```sh
+umask 077
+python -m cryptogenesis init --pq-only --directory localnet
+python -m cryptogenesis network --directory localnet --base-port 8761
+```
+
+In terminal B, activate the same environment and use the same directory. Record the starting state, pay Bob one local test unit, and independently replay the resulting certificate using the chain and tip from your own exercise.
+
+```sh
+umask 077
+python -m cryptogenesis status --directory localnet > before.json
+python -m cryptogenesis transfer --directory localnet --sender alice --recipient bob --amount 1 > transfer.json
+python -m cryptogenesis status --directory localnet > after.json
+python - <<'PY'
+import json
+from pathlib import Path
+from cryptogenesis.archive import write_archive
+from cryptogenesis.network import Coordinator
+
+head, blocks = Coordinator(Path("localnet")).snapshot()
+before, receipt, after = (json.loads(Path(name).read_text())
+                          for name in ("before.json", "transfer.json", "after.json"))
+assert before["chain_id"] == head.chain_id
+assert after["tip"] == receipt["block_id"]
+assert after["accounts"]["bob"]["balance"] == before["accounts"]["bob"]["balance"] + 1
+write_archive(Path("certified.jsonl"), head.genesis, blocks)
+PY
+chain=$(python -c 'import json; print(json.load(open("before.json"))["chain_id"])')
+tip=$(python -c 'import json; print(json.load(open("transfer.json"))["block_id"])')
+python -m cryptogenesis verify certified.jsonl --expected-chain-id "$chain" --expected-tip "$tip"
+```
+
+Expect `"verified": true`, `"terminal_tip_checked": true` and height 1. Stop the service in terminal A with **Ctrl+C**. Keep the generated local wallets private. For a received archive, obtain its chain and tip from an independently authenticated source. The [historical operator guide](START-HERE-EN.md#quick-start) retains the earlier RC.4 reproduction and its restart procedure.

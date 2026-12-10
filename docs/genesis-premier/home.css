@@ -90,6 +90,7 @@
   line-height: 1.1;
   text-wrap: balance;
 }
+.home-edition { margin: .8rem 0 0; color: #f4d59e; font-size: .91rem; font-weight: 650; }
 .home-feature .vision-art {
   grid-area: art;
   width: 100%;

@@ -115,6 +115,93 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn(release_url.encode(), self.files[home])
         self.assertTrue(self.files['genesis/Founding_Overview.pdf'].startswith(b'%PDF-'))
 
+    def test_stable_release_primary_navigation_and_inventory(self):
+        gateway = publication.public_gateway
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+        gateway.validate_stable_inventory(software)
+        self.assertEqual(len(software['assets']), 16)
+        self.assertEqual({row['name'] for row in software['assets']}, gateway.stable_asset_names(software))
+        self.assertEqual(sum(row['status'] == 'success' for row in software['consumer_verification']['platforms']), 4)
+        url = f'{gateway.REPO}/releases/tag/{software["tag"]}'
+        for lang, route in gateway.ROUTES.items():
+            home = gateway.COPY[lang]['home']
+            guide = 'docs.html' if lang == 'en' else 'docs-fr.html'
+            status = 'ecosystem/' + route['status']
+            download = 'ecosystem/' + route['downloads']
+            for name in (home, guide, status, 'genesis/' + home, 'ecosystem/' + route['library'],
+                         'ecosystem/' + route['atlas']):
+                page = self.files[name].decode()
+                self.assertEqual(page.count('id="stable-release"'), 1, name)
+                self.assertIn(url, page)
+                self.assertIn('gateway.css', page)
+                self.assertIn(route['downloads'], page)
+            downloads = self.files[download].decode()
+            base = f'{gateway.REPO}/releases/download/{software["tag"]}/'
+            for row in software['assets']:
+                self.assertEqual(downloads.count(f'href="{base}{row["name"]}"'), 1)
+            self.assertIn('/job/148840734458', downloads)
+            self.assertIn('href="consumer-macos-x64.zip"', downloads)
+            self.assertNotIn('sovereign-testnet-v0.1.0-rc', downloads)
+            self.assertIn('48375476503', self.files[status].decode())
+            self.assertLess(self.files[status].find(b'id="stable-release"'), self.files[status].find(b'id="test"'))
+            self.assertIn(f'href="{download}"'.encode(), self.files[home].split(b'</nav>', 1)[0])
+            self.assertIn(b'class="gateway-history"', self.files[home])
+        software['assets'].pop()
+        with self.assertRaisesRegex(ValueError, 'founding software inventory'):
+            gateway.validate_stable_inventory(software)
+
+    def test_stable_consumer_exact_attempts_and_failure_refusal(self):
+        gateway = publication.public_gateway
+        software = loads(self.files['ecosystem/public-state.json'])['founding_software']
+        replies = {}
+        for row in software['consumer_verification']['platforms']:
+            path = f'/actions/runs/{row["run_id"]}'
+            original = row['verifier_source'] == software['source']
+            branch = ('release/' if original else 'verification/') + software['tag']
+            identity = {'full_name': 'MontrealAI/CRYPTOGENESIS'}
+            replies[path] = {'id': row['run_id'], 'event': 'workflow_dispatch',
+                             'head_sha': row['verifier_source'], 'repository': identity, 'head_repository': identity,
+                             'path': '.github/workflows/' + ('production-repository-release.yml' if original else 'production-published-consumer.yml'),
+                             'head_branch': branch}
+            attempt = path + f'/attempts/{row["attempt"]}/jobs?per_page=100'
+            job = {'id': row['job_id'], 'run_id': row['run_id'], 'run_attempt': row['attempt'],
+                   'name': ('verify-public / ' if original else '') + f'consume ({row["runner"]}, {row["target"]})',
+                   'head_sha': row['verifier_source'], 'status': 'completed', 'conclusion': 'success',
+                   'steps': [{'name': 'Authenticate every public asset of the immutable software release', 'conclusion': 'success'},
+                             {'name': ('Install and exercise the downloaded Linux, wheel and browser packages'
+                                       if row['target'] == 'linux-amd64' else 'Install and exercise the downloaded macOS or Windows packages'),
+                              'conclusion': 'success'},
+                             {'name': 'Run actions/upload-artifact@pin', 'conclusion': 'success'}]}
+            replies.setdefault(attempt, {'jobs': []})['jobs'].append(job)
+            artifact = {'id': row['artifact_id'], 'digest': 'sha256:' + row['artifact_sha256'],
+                        'expires_at': row['artifact_expires_at'],
+                        'name': f'sovereign-stable-consumer-{row["target"]}-attempt-{row["attempt"]}',
+                        'workflow_run': {'id': row['run_id'], 'head_sha': row['verifier_source'], 'head_branch': branch}}
+            replies.setdefault(path + '/artifacts?per_page=100', {'artifacts': []})['artifacts'].append(artifact)
+        with patch.object(gateway, 'api_json', side_effect=replies.__getitem__):
+            gateway.check_stable_consumers(software)
+            digest = artifact['digest']
+            artifact['digest'] = 'sha256:' + '0' * 64
+            with self.assertRaisesRegex(ValueError, 'artifact identity or digest differs'):
+                gateway.check_stable_consumers(software)
+            artifact['digest'] = digest
+            replies[attempt]['jobs'][-1]['conclusion'] = 'failure'
+            with self.assertRaisesRegex(ValueError, 'stable consumer job identity or outcome differs'):
+                gateway.check_stable_consumers(software)
+
+    def test_immutable_consumer_archives_and_financial_scope(self):
+        gateway = publication.public_gateway
+        state = loads((ROOT/'docs/public-state.json').read_bytes())
+        software = state['founding_software']
+        archives = gateway.consumer_archives(ROOT, publication.read_file, software)
+        self.assertEqual(set(archives), {f'consumer-{target}.zip' for target in gateway.CONSUMER_TARGETS})
+        software['consumer_verification']['platforms'][0]['public_fetch_sha256'] = '1' * 64
+        with self.assertRaisesRegex(ValueError, 'consumer receipt evidence differs'):
+            gateway.consumer_archives(ROOT, publication.read_file, software)
+        software['financial_activation'] = True
+        with self.assertRaisesRegex(ValueError, 'invalid founding software inventory'):
+            gateway.validate_stable_inventory(software)
+
     def test_later_hosted_consumer_evidence_is_scoped_and_bilingual(self):
         gateway = publication.public_gateway
         state = loads((ROOT/'docs/public-state.json').read_bytes())
@@ -248,7 +335,8 @@ class StellarExplorerTests(unittest.TestCase):
             root = Path(tmp)
             subprocess.run(['git','init','-q',str(root)],check=True)
             old = b'original packaged documentation\n'
-            guides = ('README.md', 'docs/UBUNTU-TESTNET-SERVICES-FR.md', 'docs/UNIVERSAL-PROGRAMMABILITY.md')
+            guides = ('README.md', 'docs/UBUNTU-TESTNET-SERVICES-FR.md', 'docs/UNIVERSAL-PROGRAMMABILITY.md',
+                      'docs/START-HERE-EN.md', 'docs/START-HERE-FR.md', 'docs/WALLET-EN.md', 'docs/WALLET-FR.md')
             names = (*guides, 'settings.json')
             (root/'docs').mkdir()
             for name in names:

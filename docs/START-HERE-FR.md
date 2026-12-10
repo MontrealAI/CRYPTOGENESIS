@@ -22,6 +22,10 @@ L’explorateur montre l’historique de Network 001. Sa hauteur est celle de l�
 
 ## Télécharger, authentifier et installer
 
+**[Télécharger GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0)** · [Vérifier la distribution fondatrice exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [État des installations et du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#stable-release).
+
+Les commandes RC.4 ci-dessous reproduisent un parcours TEST historique sans valeur financière; elles ne constituent pas la procédure de vérification de GENESIS ∞. Utilisez le vérificateur correspondant à la version v1.0.0. Ne mélangez pas manifestes, profils réseau ou archives.
+
 Sélectionnez une version sans valeur financière sur la [page des téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases). L’exemple reproductible ci-dessous vise la [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4) et sa [révision source](https://github.com/MontrealAI/CRYPTOGENESIS/commit/fc7292966425201d95f7b928647f9ef3612d764f). Pour vérifier une autre version, sélectionnez son étiquette, sa révision et les instructions de cette édition. Les [mesures de capacité et les conditions d’exploitation](CIVILIZATION-READINESS-FR.md) précisent ce qui a été exercé.
 
 Confirmez la **révision approuvée de 40 caractères** par un canal de confiance indépendant et affectez-la avec `export REVIEWED_SHA=...`. Utilisez GitHub CLI avec la vérification des attestations, Python 3.12 ou ultérieur et un outil SHA-256. Arrêtez l’installation si la vérification de l’identité, de la signature ou d’une empreinte échoue. [Publication et vérification](TESTNET-PRERELEASE.md)

@@ -22,6 +22,10 @@ The explorer displays recorded Network 001. Its height is historical. No public 
 
 ## Download, authenticate and install
 
+**[Download GENESIS ∞ v1.0.0](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0)** · [Verify the exact founding distribution](https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Consumer and network status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#stable-release).
+
+The RC.4 commands below are a preserved valueless TEST reproduction, not the stable GENESIS ∞ verification procedure. Use the matched stable verifier above for v1.0.0. Never mix release manifests, network profiles or historical archives.
+
 Select a valueless release from [published downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases). The reproducible example below uses [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4) and its [source revision](https://github.com/MontrealAI/CRYPTOGENESIS/commit/fc7292966425201d95f7b928647f9ef3612d764f). To verify a different release, select that edition’s tag, reviewed source and installation instructions. See the [capacity and commissioning matrix](CIVILIZATION-READINESS.md) for the measured operating envelope.
 
 Confirm the reviewed **40-character commit** through an independently trusted channel and set it with `export REVIEWED_SHA=...`. Use GitHub CLI with attestation support, Python 3.12+ and a SHA-256 checker. Stop on a failed identity, signature or checksum check. [Publisher and verifier](TESTNET-PRERELEASE.md)

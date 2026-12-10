@@ -18,6 +18,13 @@
         },
         {
           "label": {
+            "en": "Official GENESIS ∞ software",
+            "fr": "Logiciel officiel GENESIS ∞"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0"
+        },
+        {
+          "label": {
             "en": "Monetary research (EN)",
             "fr": "Recherche monétaire (EN)"
           },
@@ -251,6 +258,20 @@
         "fr": "L’accès par navigateur conserve la signature sur l’appareil local. La mise en œuvre de SOV natif dans le navigateur est intégrée. Les preuves sur navigateur et de règlement sans valeur financière portent sur la révision qualifiée. La version TEST publique et l’ouverture de production suivent leurs propres procédures de publication et d’admission."
       },
       "links": [
+        {
+          "label": {
+            "en": "Published portable browser wallet",
+            "fr": "Portefeuille portatif publié pour navigateur"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-v1.0.0/SOVEREIGN-WALLET-9ace5995a423-browser.html"
+        },
+        {
+          "label": {
+            "en": "Published browser relay",
+            "fr": "Relais publié pour navigateur"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-v1.0.0/SOVEREIGN-WALLET-9ace5995a423-browser-relay.html"
+        },
         {
           "label": {
             "en": "Browser wallet guide",
@@ -745,23 +766,37 @@
       "name": "GENESIS BOOTSTRAP ∞",
       "status": "implemented",
       "description": {
-        "en": "The merged software workflow defines immutable software publication before financial Genesis. The release record and verification receipt determine what public consumers can download and authenticate.",
-        "fr": "Le parcours logiciel intégré définit la publication immuable des logiciels avant la Genèse financière. Le dossier de publication et le reçu de vérification établissent les éléments que le public peut télécharger et authentifier."
+        "en": "GENESIS ∞ v1.0.0 is published and immutable. Protected publication and its authenticated inventory are separate from native financial admission.",
+        "fr": "GENESIS ∞ v1.0.0 est publiée et immuable. La publication protégée et son inventaire authentifié sont distincts de l’admission financière native."
       },
       "links": [
+        {
+          "label": {
+            "en": "Official v1.0.0 release",
+            "fr": "Version officielle v1.0.0"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0"
+        },
+        {
+          "label": {
+            "en": "Exact-source publication and verification",
+            "fr": "Publication et vérification de la révision exacte"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md"
+        },
+        {
+          "label": {
+            "en": "Integrated publisher and admission",
+            "fr": "Publication intégrée et admission"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/162"
+        },
         {
           "label": {
             "en": "Merged founding integration",
             "fr": "Intégration fondatrice fusionnée"
           },
           "href": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/156"
-        },
-        {
-          "label": {
-            "en": "Publication and verification procedure",
-            "fr": "Procédure de publication et de vérification"
-          },
-          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8481a1e70bc531195fdbe7a8607a0b1c6fd0f083/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md"
         }
       ]
     },
@@ -1070,6 +1105,20 @@
         "fr": "Authentifiez le manifeste signé et la provenance de la publication avant de comparer l’empreinte de chaque fichier téléchargé. Utilisez un point de contrôle authentifié séparément pour vérifier l’historique. Les reçus publiés précisent les machines et les charges effectivement vérifiées."
       },
       "links": [
+        {
+          "label": {
+            "en": "Verify GENESIS ∞",
+            "fr": "Vérifier GENESIS ∞"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/9ace5995a423c160bb2f865d4da60416dd1628dc/docs/SOVEREIGN-PRODUCTION-PUBLICATION.md"
+        },
+        {
+          "label": {
+            "en": "Stable consumer evidence",
+            "fr": "Preuves de qualification de la version stable"
+          },
+          "href": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498"
+        },
         {
           "label": {
             "en": "Offline digest verifier (EN)",

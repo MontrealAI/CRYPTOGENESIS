@@ -4,7 +4,11 @@
 
 ## English
 
-Download the **separately authenticated Desktop Wallet** for your operating system.
+Install the current [GENESIS ∞ v1.0.0 desktop wallet](GENESIS-PARTICIPATION-EN.md#native). It opens an authenticated local session in your default browser. Use the [portable browser wallet](GENESIS-PARTICIPATION-EN.md#browser) if you prefer to avoid a native installation.
+
+The immutable release has a Linux `.tar.gz`, one macOS ZIP for Apple Silicon and Intel, and a Windows x64 ZIP with a bundled runtime. The Linux and macOS packages need a compatible local runtime. Follow the [v1.0.0 platform instructions](GENESIS-PARTICIPATION-EN.md#native) and keep your device’s security policy in place. The signed installer formats below belong to the separate desktop release channel.
+
+### Formats for the separately authorized desktop channel
 
 | Platform | Open the wallet |
 | --- | --- |
@@ -14,11 +18,11 @@ Download the **separately authenticated Desktop Wallet** for your operating syst
 
 The app opens the wallet in your default browser through an authenticated local session. Its packaged Python, OpenSSL and libsodium provide the wallet runtime. Keep your normal system security settings.
 
-For a separately verified sovereign macOS ZIP, choose the archive for your chip, extract it and launch the app from Finder. Confirm the exact bytes with the authenticated SOVEREIGN manifest first. If macOS blocks the verified app solely because its developer cannot be verified, use the per-app **Open Anyway** action in **System Settings → Privacy & Security** if your device policy permits it. This route still requires clean first-launch qualification on both Mac architectures for the exact archive offered. [Apple’s first-launch procedure](https://support.apple.com/en-ca/102445)
+For an independently verified ZIP from this channel, use the approved package for your device and follow its first-launch instructions. Hosted automated launch and interactive Gatekeeper acceptance have separate evidence. [Apple’s first-launch guidance](https://support.apple.com/en-ca/102445)
 
 ### Verify the first installer
 
-Obtain the release policy and its trusted commitment independently of the download source. Download the installer and its signed platform approval from any authorized copy. From a verifier you already trust, check the package before opening it:
+For the official GENESIS ∞ ZIP and TAR packages, use the [immutable release and publisher attestation procedure](GENESIS-PARTICIPATION-EN.md#verify). For a separately authorized desktop-channel installer, obtain the release policy and its trusted commitment independently of the download source. Download the installer and its signed platform approval from any authorized copy. From a verifier you already trust, check the package before opening it.
 
 ```sh
 sovereign-wallet-update --policy release-policy.json --policy-pin "$POLICY_PIN" \
@@ -34,11 +38,15 @@ Select `macos-arm64`, `macos-x64`, `windows-x64` or `linux-amd64`. The command w
 
 If the default release source is unavailable, choose **Use a release mirror** and enter the HTTPS directory of an independent mirror. Review the source and release shown before opening the installer. Both transports use the release policy already authenticated by your installed wallet and the same locally retained update floor.
 
-**Scope.** The Desktop Wallet is a separate software edition for controlled TEST use. Recovery from 24 words follows the separately qualified TEST procedure. The consumer vault recovery above uses an encrypted backup. [Wallet recovery scope](WALLET-KEY-RC13.md)
+**Scope.** The separate desktop release channel and TEST recovery procedures have their own qualification. Recovery from 24 words follows the separately qualified TEST procedure. The vault recovery above uses an encrypted backup. [Historical wallet recovery scope](WALLET-KEY-RC13.md)
 
 ## Français
 
-Téléchargez le **Portefeuille pour ordinateur authentifié séparément** pour votre système.
+Installez le [portefeuille pour ordinateur GENESIS ∞ v1.0.0](GENESIS-PARTICIPATION-FR.md#native). Il ouvre une session locale authentifiée dans votre navigateur par défaut. Le [portefeuille navigateur portable](GENESIS-PARTICIPATION-FR.md#browser) permet de participer sans installation native.
+
+La version immuable fournit une archive `.tar.gz` pour Linux, un ZIP macOS pour Apple Silicon et Intel, ainsi qu’un ZIP Windows x64 avec son environnement d’exécution. Les paquets Linux et macOS requièrent un environnement local compatible. Suivez les [instructions de GENESIS ∞](GENESIS-PARTICIPATION-FR.md#native) et conservez la politique de sécurité de l’appareil. Les formats d’installation signés ci-dessous appartiennent au canal distinct du portefeuille pour ordinateur.
+
+### Formats du canal pour ordinateur autorisé séparément
 
 | Plateforme | Ouvrir le portefeuille |
 | --- | --- |
@@ -48,11 +56,11 @@ Téléchargez le **Portefeuille pour ordinateur authentifié séparément** pour
 
 Le portefeuille s’ouvre dans votre navigateur par défaut au moyen d’une session locale authentifiée. Python, OpenSSL et libsodium sont intégrés au programme. Conservez les réglages de sécurité habituels de votre système.
 
-Pour une archive ZIP souveraine macOS authentifiée séparément, choisissez le fichier qui correspond à votre puce, décompressez-le et ouvrez l’application avec le Finder. Vérifiez d’abord l’archive exacte à l’aide du manifeste SOVEREIGN authentifié. Si macOS bloque l’application vérifiée uniquement parce que son développeur ne peut pas être vérifié, utilisez **Ouvrir quand même** dans **Réglages Système → Confidentialité et sécurité**, si la politique de l’appareil le permet. Le premier lancement de l’archive distribuée doit être qualifié sur les deux architectures Mac. [Procédure de premier lancement d’Apple](https://support.apple.com/fr-ca/102445)
+Pour un ZIP de ce canal vérifié indépendamment, utilisez le paquet approuvé pour votre appareil et suivez ses instructions de première ouverture. Le lancement automatisé et l’acceptation interactive par Gatekeeper relèvent de preuves distinctes. [Instructions de première ouverture d’Apple](https://support.apple.com/fr-ca/102445)
 
 ### Vérifier le premier installateur
 
-Obtenez la politique de publication et son engagement de confiance indépendamment du site de téléchargement. Téléchargez l’installateur et son approbation signée. Utilisez la [commande de vérification](#verify-the-first-installer) avec un vérificateur déjà authentifié. Elle fonctionne hors ligne et indique la source, la version, la plateforme et le SHA-256 vérifiés. Ouvrez ensuite l’installateur selon les instructions de votre système. [Vérificateur d’empreinte dans le navigateur](../explorer/verify-release.html#fr)
+Pour les archives officielles de GENESIS ∞, utilisez la [procédure de vérification de la version immuable et de l’attestation](GENESIS-PARTICIPATION-FR.md#verify). Pour un installateur autorisé par le canal distinct, obtenez la politique de publication et son engagement de confiance indépendamment du site de téléchargement. Téléchargez l’installateur et son approbation signée. Utilisez la [commande de vérification](#verify-the-first-installer) avec un vérificateur déjà authentifié. Elle fonctionne hors ligne et indique la source, la version, la plateforme et le SHA-256 vérifiés. Ouvrez ensuite l’installateur selon les instructions de votre système. [Vérificateur d’empreinte dans le navigateur](../explorer/verify-release.html#fr)
 
 1. Choisissez **Créer un portefeuille**, puis saisissez un nom et une phrase secrète d’au moins 16 caractères. Conservez une copie de la sauvegarde chiffrée si vous devez déplacer ce coffre vers un autre appareil.
 2. Pour retrouver ce coffre, choisissez **Récupérer un portefeuille**, sélectionnez la sauvegarde chiffrée, puis saisissez sa phrase secrète. Les sauvegardes chiffrées de la RC.13 utilisent le même format.
@@ -61,7 +69,7 @@ Obtenez la politique de publication et son engagement de confiance indépendamme
 
 Si la source habituelle est inaccessible, choisissez **Utiliser un miroir de publication** et saisissez le répertoire HTTPS d’un miroir indépendant. Vérifiez la source et la version affichées avant d’ouvrir le programme d’installation. Les deux voies utilisent la politique de publication déjà authentifiée par le portefeuille installé et le même numéro de version minimal conservé sur l’appareil.
 
-**Périmètre.** Ce portefeuille est une édition logicielle distincte destinée à TEST. La récupération par 24 mots suit la procédure TEST qualifiée séparément. La récupération graphique du coffre décrite ici utilise une sauvegarde chiffrée. [Périmètre de récupération](WALLET-KEY-RC13.md#français)
+**Périmètre.** Le canal distinct du portefeuille et les procédures de récupération TEST ont leurs propres qualifications. La récupération par 24 mots suit la procédure TEST qualifiée séparément. La récupération graphique du coffre décrite ici utilise une sauvegarde chiffrée. [Périmètre historique de récupération](WALLET-KEY-RC13.md#français)
 
 ## Release qualification
 

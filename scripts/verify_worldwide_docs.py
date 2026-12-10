@@ -55,6 +55,9 @@ class Page(HTMLParser):
 ARCHIVED_DOCUMENTATION = {
     "deploy/OPERATOR-START-HERE.md",
     "README.md", "README.fr.md", "scripts/verify_worldwide_docs.py", "scripts/verify_operator_release.py",
+    "docs/START-HERE-EN.md", "docs/START-HERE-FR.md",
+    "docs/WALLET-EN.md", "docs/WALLET-FR.md",
+    "docs/BUILD-AND-AGENTS-EN.md", "docs/BUILD-AND-AGENTS-FR.md",
     "docs/UBUNTU-TESTNET-SERVICES.md", "docs/UBUNTU-TESTNET-SERVICES-FR.md",
     "docs/UNIVERSAL-PROGRAMMABILITY.md", "docs/UNIVERSAL-PROGRAMMABILITY-FR.md",
 }

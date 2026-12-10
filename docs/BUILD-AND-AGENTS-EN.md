@@ -1,12 +1,12 @@
 # Build applications and authorize agents
 
-[Start here](START-HERE-EN.md) · [Français](BUILD-AND-AGENTS-FR.md) · [Machine-readable interface index](agent-interfaces.v1.json)
+[GENESIS ∞ quick start](GENESIS-PARTICIPATION-EN.md) · [Français](BUILD-AND-AGENTS-FR.md) · [Machine-readable interface index](agent-interfaces.v1.json) · [Historical TEST operator guide](START-HERE-EN.md)
 
 <a id="developers"></a>
 
 ## Build a first integration
 
-Work from the verified source root on Linux. Use CPython 3.12+ with the providers that pass `doctor`; native Compute histories additionally need the pinned Wasmtime extra and the witness libraries used by the continuity tests, plus Bubblewrap, libseccomp and a host permitting the qualified isolation profile. `pip install` needs either an approved package index or a local verified wheelhouse for the optional extra. The base wallet requires none of these Compute extras.
+Work from the authenticated GENESIS ∞ v1.0.0 source archive on Linux, or from a checkout pinned to the same [released revision](GENESIS-PARTICIPATION-EN.md#verify). Pin each development example to the source that supplies its interfaces and fixture. Use CPython 3.12+ with the providers that pass `doctor`. Native Compute histories also need the pinned Wasmtime extra and the witness libraries used by the continuity tests, plus Bubblewrap, libseccomp and a host permitting the qualified isolation profile. `pip install` needs either an approved package index or a local verified wheelhouse for the optional extra. The base wallet requires none of these Compute extras.
 
 ```sh
 python3 -m venv .dev

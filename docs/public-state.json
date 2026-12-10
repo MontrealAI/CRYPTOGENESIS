@@ -1,7 +1,7 @@
 {
   "schema": "sovereign.public-state.v1",
   "observed_on": "2026-12-09",
-  "observed_main": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+  "observed_main": "2cd394a9c4e9146c039a0de5cb332b2884ff5dee",
   "founding_implementation": {
     "status": "merged",
     "pr": 156,
@@ -18,6 +18,7 @@
     "integration_merge": "c51e18a305f13d2d11088b46a0daadd774aba610"
   },
   "founding_software": {
+    "title": "SOVEREIGN Ω v1.0.0 — GENESIS ∞",
     "status": "published",
     "release_id": 476059085,
     "tag": "sovereign-v1.0.0",
@@ -26,7 +27,161 @@
     "published_at": "2026-12-10T01:46:37Z",
     "asset_count": 16,
     "manifest_sha256": "86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51",
-    "evidence_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498"
+    "publisher_attestation_id": 78995771,
+    "immutable_release_attestation_id": 79000582,
+    "canonical_workflows": 25,
+    "cross_host_test_jobs": 18,
+    "cross_host_test_run_id": 48444191481,
+    "evidence_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48448982498",
+    "assets": [
+      {
+        "name": "CRYPTOGENESIS-SOVEREIGN-9ace5995a423.bom.json",
+        "bytes": 1554,
+        "sha256": "5dc53e059ed4e4dbc62feb85d157fe0884a95ba8f4f91cd602a39018974de339"
+      },
+      {
+        "name": "CRYPTOGENESIS-SOVEREIGN-9ace5995a423.runtime-lock.json",
+        "bytes": 19765,
+        "sha256": "1e9c8285f340f3d0feb858ad006d63b6fae276f52e8af064dbadb49f9b8ada77"
+      },
+      {
+        "name": "CRYPTOGENESIS-SOVEREIGN-9ace5995a423.tar.gz",
+        "bytes": 40966864,
+        "sha256": "87c5c5e0860809cf90048871bcece9e48ce7e9652c5c89eb239ddf6b8d7ac1f2"
+      },
+      {
+        "name": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+        "bytes": 2886902,
+        "sha256": "625d71c878d0c9306b0c27aa699c972d466e0321cb5ccdaa2daef3a515a4677f"
+      },
+      {
+        "name": "qualified-main-runs.json",
+        "bytes": 19626,
+        "sha256": "7b134d19e7f78fb78ece7bf74d46d09b2748c976997eaa3f36d3be5b75148598"
+      },
+      {
+        "name": "repository-producer-evidence.json",
+        "bytes": 5088,
+        "sha256": "38478f1b86a54329ce7d482a56036670cb1ee8474599060b050066f982339dcf"
+      },
+      {
+        "name": "repository-software-manifest.json",
+        "bytes": 2259,
+        "sha256": "86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51"
+      },
+      {
+        "name": "SHA256SUMS",
+        "bytes": 1496,
+        "sha256": "a851a67ab510f706c60d6feaecedd69a5238169cebe4c0aaa1c8392a833f94ab"
+      },
+      {
+        "name": "SHA256SUMS.sigstore.json",
+        "bytes": 11959,
+        "sha256": "25fa57476712a854e2448f91f1cb6d2aadcfd5b8c0ad10e7aa8d11f5834c9e0b"
+      },
+      {
+        "name": "SOVEREIGN-GENESIS-VERIFIER-9ace5995a423.zip",
+        "bytes": 2889101,
+        "sha256": "75cabdfdadd5946206f76c4ceff5d26e3a93af23e7d46f51013cbae2bb982add"
+      },
+      {
+        "name": "sovereign-validator-linux-amd64",
+        "bytes": 1673824,
+        "sha256": "ae4ccd35917d8a48216a1d71709f4a14954cdf390b50a22ebf9665dbdecc5bf1"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423-browser-relay.html",
+        "bytes": 86852,
+        "sha256": "02ad333ca02241ecaaad790ce78433c55a4ffd54eb5f92cc1608325a108727e2"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423-browser.html",
+        "bytes": 113482,
+        "sha256": "bdbc4036c3fcdfe0bcdd65b8aebef87a39a48483dc5a57f16fc1dfeda4e32abf"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423-macos.zip",
+        "bytes": 2980007,
+        "sha256": "d0349ce7a4725188d16fd71323bc2534cf1d53030eaaecbceb82a1fca66a4029"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423-windows-x64.zip",
+        "bytes": 34011568,
+        "sha256": "0305c4d93e121cca6e59eae52f6585e9191d7b25359385b45e152bf57356d3c4"
+      },
+      {
+        "name": "SOVEREIGN-WALLET-9ace5995a423.tar.gz",
+        "bytes": 2816662,
+        "sha256": "e3b30483395511373fd9548cf2ae7e30788aa1c949a5b2f2c3fb286485c92a0c"
+      }
+    ],
+    "financial_activation": false,
+    "consumer_verification": {
+      "observed_at": "2026-12-10T02:31:07Z",
+      "scope": "hosted-public-installation-and-valueless-test",
+      "platforms": [
+        {
+          "platform": "Linux x86-64",
+          "target": "linux-amd64",
+          "runner": "ubuntu-24.04",
+          "status": "success",
+          "run_id": 48448982498,
+          "attempt": 3,
+          "job_id": 148834395503,
+          "artifact_id": 16356998399,
+          "artifact_expires_at": "2027-03-10T02:01:56Z",
+          "artifact_sha256": "7cd36fa619c39b5602684350b45d663d00982bad86246cc2a7e59fb4e9646056",
+          "public_fetch_sha256": "fd0f68134fcf00d0eb7721ace3fd084a8f4b55af8c39fa772dfde937aa17b981",
+          "verifier_source": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+          "desktop_test_height": 6
+        },
+        {
+          "platform": "macOS Apple Silicon",
+          "target": "macos-arm64",
+          "runner": "macos-15",
+          "status": "success",
+          "run_id": 48448982498,
+          "attempt": 1,
+          "job_id": 148827429681,
+          "artifact_id": 16357695218,
+          "artifact_expires_at": "2027-03-10T01:30:45Z",
+          "artifact_sha256": "3214d3f939f36411bfff7c868091d63bc9ac33ea0b5878950d449549af62191a",
+          "public_fetch_sha256": "b59782722bc9ae2f1af6319d7be419f66c9494ec0bb527f3eaabc587fc472b1e",
+          "verifier_source": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+          "desktop_test_height": 6
+        },
+        {
+          "platform": "macOS Intel",
+          "target": "macos-x64",
+          "runner": "macos-15-intel",
+          "status": "success",
+          "run_id": 48452730067,
+          "attempt": 2,
+          "job_id": 148840734458,
+          "artifact_id": 16359477997,
+          "artifact_expires_at": "2027-03-10T02:15:36Z",
+          "artifact_sha256": "29b1ad858c30403380c9fab6f26c2afaabb5567aa3ef0796592d10f30aaedfce",
+          "public_fetch_sha256": "eb55fa0cf3a858df684aad4dc459842252bafc0ffd399e398bdacd3cce4ea38b",
+          "verifier_source": "8b2c9ac4364d11bdc25ebc2af73b2d4de55815c8",
+          "desktop_test_height": 6
+        },
+        {
+          "platform": "Windows x64",
+          "target": "windows-x64",
+          "runner": "windows-2025",
+          "status": "success",
+          "run_id": 48448982498,
+          "attempt": 1,
+          "job_id": 148827429748,
+          "artifact_id": 16356517055,
+          "artifact_expires_at": "2027-03-10T01:30:45Z",
+          "artifact_sha256": "6bad1d5ddf498a63e0360172dd385aa9ee0a829ff205d07f2b7282fdabeb314d",
+          "public_fetch_sha256": "8bdf1917d301f2461675c853d0d1581f703c6e3c51640fffbcb269d8b36c6c56",
+          "verifier_source": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+          "desktop_test_height": 6
+        }
+      ]
+    }
   },
   "constitutional_adoption": {
     "status": "pending",

@@ -45,3 +45,45 @@
   .gateway { --ink: #17131b; --muted: #3d3244; --gold: #443014; --line: #777; background: white; }
   .gateway-grid > * { background: white; break-inside: avoid; }
 }
+
+/* One release component across the home, reader, documentation and status pages. */
+.stable-release {
+  box-sizing: border-box; width: 100%; min-width: 0;
+  margin: clamp(1.5rem, 4vw, 3rem) auto;
+  padding: clamp(1rem, 3.5vw, 2rem);
+  border: 1px solid #856b51; border-radius: .65rem;
+  background: linear-gradient(135deg, #2b2038, #1b1429 70%);
+  color: #fff8ee; text-align: left; overflow-wrap: anywhere;
+}
+.stable-release .stable-kicker { margin: 0 0 .5rem; color: #f4d59e; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+.stable-release h2 { margin: 0 0 .6rem; color: #f9dfae; font-size: clamp(1.7rem, 4vw, 2.65rem); line-height: 1.15; letter-spacing: -.025em; }
+.stable-release h3 { font-size: 1rem; margin: 1.1rem 0 .55rem; color: #f9dfae; line-height: 1.4; }
+.stable-release p { max-width: 78ch; margin: .55rem 0; line-height: 1.6; }
+.stable-release .stable-verdict { font-weight: 650; color: #cfedd7; }
+.stable-release .stable-muted, .stable-release li span { color: #d8cbdf; font-size: .86rem; }
+.stable-release a { color: #f9dfae; text-underline-offset: .18em; }
+.stable-release a:focus-visible, .stable-release summary:focus-visible { outline: 3px solid #ffe5b1; outline-offset: 3px; }
+.stable-release .stable-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1rem 0; }
+.stable-release :is(.stable-primary,.stable-secondary) { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .6rem .9rem; border: 1px solid #c3a97e; border-radius: .32rem; font-weight: 650; text-decoration: none; text-align: center; line-height: 1.35; }
+.stable-release .stable-primary { background: #f4d59e; color: #24172b; }
+.stable-release .stable-primary:hover { background: #fff1d2; color: #24172b; }
+.stable-release .stable-secondary { background: #21182d; color: #f9dfae; }
+.stable-release :is(.stable-packages,.stable-evidence) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .55rem; padding: 0; margin: .5rem 0; list-style: none; }
+.stable-release li { min-width: 0; border: 1px solid #6e5b7b; border-radius: .35rem; padding: .55rem .7rem; background: #241932; }
+.stable-release .stable-packages li > a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 650; line-height: 1.35; }
+.stable-release li span { display: block; }
+.stable-release li p { font-size: .88rem; }
+.stable-release details { margin-top: 1rem; padding: .5rem .65rem; background: #1b1429; border: 1px solid #6e5b7b; border-radius: .35rem; }
+.stable-release summary { display: list-item; min-height: 2.75rem; padding-block: .55rem; cursor: pointer; color: #f9dfae; font-weight: 600; }
+.stable-release code { white-space: normal; overflow-wrap: anywhere; font-size: .85em; }
+.gateway-history { margin-block: 1rem; padding: .4rem .85rem; border: 1px solid #695676; border-radius: .4rem; }
+.gateway-history > summary { padding-block: .55rem; min-height: 2.75rem; color: #f9dfae; cursor: pointer; }
+.gateway-history > summary:focus-visible { outline: 3px solid #ffe5b1; outline-offset: 3px; }
+.gateway-history .vision-status { margin-block: 1rem; }
+@media (max-width: 31rem) {
+  .stable-release .stable-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .stable-release, .stable-release li, .stable-release details { color: #21182b; background: white; border-color: #aaa; }
+  .stable-release :is(h2,h3,a,.stable-kicker,.stable-muted,.stable-verdict,summary,li span) { color: #30263b; }
+}
