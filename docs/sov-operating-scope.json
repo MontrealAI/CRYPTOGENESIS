@@ -66,7 +66,7 @@
     {
       "id": "validation",
       "scope": "founding-pending",
-      "function": "Enrolled validators perform consensus. Charter permits govern certain membership and payee changes. Fee payouts compensate validator activity and any transition support is separately authorized.",
+      "function": "Enrolled validators perform consensus. Charter permits govern certain membership and payee changes. The published fee splitter allocates the configured share across enrolled seats. Review service quality, transition support and any proposed compensation change separately.",
       "control": "Validator operators, governors, Founder within enrolled scope, witness operators",
       "custody_and_fees": "Operators hold validator credentials; native fees and limited reserve support if adopted",
       "review_questions": "Operational control and independence, validator fee basis and agreements, absence of passive holder yield in this profile",
@@ -283,6 +283,8 @@
         "docs/SOVEREIGN-FOUNDER-AUTHORITY.md",
         "cryptogenesis/reserve_mandates.py",
         "scripts/check_genesis_ownership.py",
+        "scripts/check_frontier_reserve_capture.py",
+        "docs/FRONTIER-RESERVE-VALUE-REVIEW.md",
         "tests/test_founder_authority.py"
       ],
       "watch": [
