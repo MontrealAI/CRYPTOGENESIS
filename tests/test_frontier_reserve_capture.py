@@ -222,6 +222,20 @@ class FrontierReserveReview(TestCase):
         with self.assertRaisesRegex(ValueError, "combined funding draws"):
             self.verify()
 
+    def test_final_review_can_fund_updated_liabilities_and_a_smaller_gross_award(self):
+        old = deepcopy(self.portfolio)
+        pins = self.independent_pins()
+        capture.check_plan(self.plan, old, plan_pin=pins["plan_pin"], portfolio_pin=pins["portfolio_pin"], now=self.now)
+        self.portfolio["reserve_balance_atoms"] = 75
+        self.portfolio["funding"][0].update(due_minor=38, draws={self.liquidity: 38})
+        self.result["finance"] = self.finance(38)
+        amended_pins = self.independent_pins()
+        self.assertEqual(pins["plan_pin"], amended_pins["plan_pin"])
+        self.assertEqual(73, self.verify(amended_pins)["gross_debit_atoms"])
+        self.portfolio["reserve_balance_atoms"] = 72
+        with self.assertRaisesRegex(ValueError, "current reserve balance"):
+            self.verify()
+
     def test_exact_protected_command_returns_review_evidence_and_does_not_write(self):
         pins = self.independent_pins()
         with TemporaryDirectory() as folder:

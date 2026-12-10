@@ -13,7 +13,7 @@ if __package__ is None:
 
 from cryptogenesis import codec, reserve_mandates, wallet
 from cryptogenesis.ledger import _identifier, _integer, _object
-from scripts.check_genesis_ownership import check_shared_funding, external_currency, require_commitment
+from scripts.check_genesis_ownership import check_shared_funding, external_currency, require_commitment, review_date
 
 
 PLAN = "sovereign.frontier-reserve-capture-plan.v1"
@@ -47,13 +47,24 @@ def commitments(record, fields):
         require_commitment(record[field], field)
 
 
-def check_funding(finance, portfolio):
+def financial_positions(finance):
     _object(finance, {"assessment", "disposition", "positions"}, "independent financial review")
     require_commitment(finance["assessment"], "independent financial assessment")
     positions = _object(finance["positions"], label="reviewed liable positions")
     expected = "covered-material-liabilities" if positions else "no-material-liability"
     if finance["disposition"] != expected:
         raise ValueError("liability positions differ from the independent financial disposition")
+    for ref, position in positions.items():
+        require_commitment(ref, "reviewed liability position")
+        _object(position, {"payer", "currency", "due_on", "due_minor"}, "liability in financial assessment")
+        require_commitment(position["payer"], "reviewed liable party")
+        external_currency(position["currency"])
+        review_date(position["due_on"], "assessed liability due date")
+        _integer(position["due_minor"], 1, label="assessed material liability")
+    return positions
+
+
+def check_funding(positions, portfolio):
     funding = portfolio["funding"]
     if type(funding) is not list:
         raise ValueError("shared funding requires the complete reviewed position list")
@@ -62,15 +73,12 @@ def check_funding(finance, portfolio):
     if len(by_evidence) != len(funding):
         raise ValueError("globally reviewed funding positions require distinct evidence")
     for ref, position in positions.items():
-        require_commitment(ref, "reviewed liability position")
-        _object(position, {"payer", "currency", "due_on", "due_minor"}, "liability in financial assessment")
         funded = by_evidence.get(ref)
-        if funded is None or any(codec.canonical(value) != codec.canonical(funded[key])
-                                 for key, value in position.items()):
+        if funded is None or any(value != funded[key] for key, value in position.items()):
             raise ValueError("approved liquidity does not match the assessed party, amount or due date")
 
 
-def check_plan(plan, portfolio, *, plan_pin, portfolio_pin, now):
+def check_plan(plan, portfolio, *, plan_pin, portfolio_pin, now, prospective=True):
     pinned(plan, PLAN_FIELDS, PLAN, plan_pin)
     pinned(portfolio, BOOK_FIELDS, PORTFOLIO, portfolio_pin)
     if plan["class"] not in ("FC-C", "FC-S"):
@@ -128,10 +136,13 @@ def check_plan(plan, portfolio, *, plan_pin, portfolio_pin, now):
     balance = _integer(portfolio["reserve_balance_atoms"], label="witnessed reserve balance")
     minimum_fee = _integer(portfolio["minimum_fee_atoms"], label="current native fee floor")
     if (recipients != sorted(set(recipients)) or recipient not in recipients or reserve in recipients
-            or not first <= height + 1 <= last
-            or not minimum_fee < plan["cap_atoms"] <= min(balance, individual, limit - spent)):
-        raise ValueError("the planned gross award is outside witnessed reserve capacity, recipients or height")
-    check_funding(plan["finance"], portfolio)
+            or not first <= height + 1 <= last):
+        raise ValueError("the planned award is outside witnessed mandate recipients or height")
+    positions = financial_positions(plan["finance"])
+    if prospective:
+        if not minimum_fee < plan["cap_atoms"] <= min(balance, individual, limit - spent):
+            raise ValueError("the planned gross award is outside witnessed reserve capacity")
+        check_funding(positions, portfolio)
 
     history = _object(portfolio["history"], label="retained awards across reserves")
     if plan["award"] in history:
@@ -184,7 +195,8 @@ def realized_benefit(plan, benefit, start, accepted, previous_claims):
 
 def verify(plan, portfolio, result, *, plan_pin, portfolio_pin, result_pin, now):
     """Return economic evidence only. Existing native consent remains required to spend."""
-    height, observation, prior = check_plan(plan, portfolio, plan_pin=plan_pin, portfolio_pin=portfolio_pin, now=now)
+    height, observation, prior = check_plan(plan, portfolio, plan_pin=plan_pin, portfolio_pin=portfolio_pin,
+                                           now=now, prospective=False)
     pinned(result, RESULT_FIELDS, RESULT, result_pin)
     commitments(result, ("acceptance", "retained_asset", "rights"))
     exact = plan_pin, portfolio_pin, plan["evidence"]["rights"], plan["reviewer"]
@@ -196,12 +208,14 @@ def verify(plan, portfolio, result, *, plan_pin, portfolio_pin, result_pin, now)
     _integer(result["valid_until"], now + 1, plan["valid_until"], "settlement review validity")
     gross = realized_benefit(plan, result["benefit"], start, accepted, prior)
 
-    check_funding(result["finance"], portfolio)
+    check_funding(financial_positions(result["finance"]), portfolio)
     amount = _integer(result["amount_atoms"], 1, label="award principal")
     fee = _integer(result["fee_atoms"], portfolio["minimum_fee_atoms"], label="award network fee")
     debit = amount + fee
     if debit > plan["cap_atoms"]:
         raise ValueError("the reward plus its fee exceeds the prospective native ceiling")
+    if debit > portfolio["reserve_balance_atoms"]:
+        raise ValueError("the reward plus its fee exceeds the witnessed current reserve balance")
     reserve_mandates.charge(deepcopy(portfolio["mandate"]), {"kind": "transfer", "payload": {
         "to": plan["recipient"], "amount": amount, "fee": fee, reserve_mandates.PAYMENT_FIELD: plan["mandate"],
     }}, height + 1)
