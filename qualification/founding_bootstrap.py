@@ -19,6 +19,7 @@ from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet_storage import private_directory
 
 from . import founding_genesis_readback, founding_monetary_rehearsal, founding_session, production_release
+from . import repository_distribution, repository_financial_admission
 from .production_preparation import SoftwarePreparation, assemble_directory
 
 
@@ -194,7 +195,7 @@ class FoundingBootstrap:
 
     def __init__(self, workspace, source, tree, staging, *, clock=time, fetch_stage=founding_session.fetch_stage,
                  published_verifier=production_release.verify_published, publication_pin=None,
-                 fetch_release=production_release.fetch_published):
+                 fetch_release=production_release.fetch_published, repository_release=None):
         if any(type(value) is not str or not re.fullmatch(r"[a-f0-9]{40}", value) for value in (source, tree)):
             raise ValueError("the operator must configure the exact engine source and Git tree")
         self.root = private_directory(workspace, "the Genesis ceremony workspace must be private", create=False)
@@ -212,6 +213,12 @@ class FoundingBootstrap:
         if publication_pin is not None:
             history._commitment(publication_pin, "independently trusted production publication policy")
         self.publication_pin = publication_pin
+        if repository_release is not None:
+            release_id, manifest_sha256 = repository_release
+            production_release.delivery.positive_id(release_id)
+            if publication_pin is None or not re.fullmatch(r"[a-f0-9]{64}", manifest_sha256):
+                raise ValueError("repository software requires an independently pinned manifest and admission policy")
+        self.repository_release = repository_release
         self.fetch_release = fetch_release
         self.released = None
         self.next_release_readback = 0
@@ -265,7 +272,13 @@ class FoundingBootstrap:
             return None
         directory = Path(mkdtemp(dir=self.staging)) / "software"
         try:
-            publication = self.fetch_release(self.identity["source"], self.identity["tree"], pin, directory)
+            if self.repository_release is None:
+                publication = self.fetch_release(self.identity["source"], self.identity["tree"], pin, directory)
+            else:
+                release_id, manifest_sha256 = self.repository_release
+                publication = repository_distribution.fetch_published(
+                    self.identity["source"], self.identity["tree"], manifest_sha256, release_id, directory,
+                )
         except (OSError, SubprocessError):
             publication = None
         finally:
@@ -302,6 +315,30 @@ class FoundingBootstrap:
             return None
         inputs = founding_session.read(request)
         review_inputs = {"stage": pins, "inputs": inputs}
+        detached = {}
+        manifest = directory / "release-manifest.json"
+        accepted = directory / "acceptance-record.json"
+        if self.repository_release is not None:
+            if not release_first or self.released is None:
+                raise ValueError("repository admission requires an immutable public release readback")
+            manifest = directory / repository_distribution.MANIFEST
+            detached_names = ("publication-policy.json", repository_financial_admission.APPROVAL_FILE)
+            accepted = self.inbox / accepted.name
+            if not accepted.is_file() or not all((self.inbox / name).is_file() for name in detached_names):
+                return None
+            detached = {name: read_bounded(self.inbox / name, codec.MAX_BYTES) for name in detached_names}
+            accepted_raw = read_bounded(accepted, codec.MAX_BYTES)
+            repository_financial_admission.verify(
+                self.released[2], accepted_raw, codec.loads(detached["publication-policy.json"]),
+                pins["publication_policy"], codec.loads(detached[repository_financial_admission.APPROVAL_FILE]),
+                at_unix=int(self.clock()),
+            )
+            readback_name = financial_gate.FOUNDING_REPOSITORY_FILES["repository_release_readback"]
+            detached[readback_name] = codec.canonical(self.released[2]) + b"\n"
+            review_inputs["repository_admission"] = {
+                name: financial_gate.document_commitment(raw) for name, raw in detached.items()
+            }
+            review_inputs["repository_admission"]["acceptance"] = financial_gate.document_commitment(accepted_raw)
         runtimes = {}
         if release_first:
             filenames = financial_gate.FOUNDING_RUNTIME_FILES.values()
@@ -321,9 +358,11 @@ class FoundingBootstrap:
                 for name in ("constitution", "capability_profile", pre_genesis_continuity.CHARTER):
                     filename = (financial_gate.FOUNDING_FILES | pre_genesis_continuity.FILES)[name]
                     _retain_bytes(package / filename, read_bounded(initial / "founding-package" / filename, codec.MAX_BYTES))
-                for name in ("release_manifest", "acceptance_record"):
+                for name, path in (("release_manifest", manifest), ("acceptance_record", accepted)):
                     filename = financial_gate.FOUNDING_FILES[name]
-                    _retain_bytes(package / filename, read_bounded(directory / filename, codec.MAX_BYTES))
+                    _retain_bytes(package / filename, read_bounded(path, codec.MAX_BYTES))
+                for name, raw in detached.items():
+                    _retain_bytes(package / name, raw)
                 for filename, raw in runtimes.items():
                     _retain_bytes(package / filename, raw)
                 packet = _prepare_financial_request(inputs, package, founding_session.read(self.draft / "candidate.json"),
@@ -474,3 +513,10 @@ class FoundingBootstrap:
             return self._protected_decisions(self.session.refresh_publication())
         except founding_session.AuthorizationClosed:
             return self.state()
+
+
+def require_repository_admission_profile():
+    """Return the publication profile supported by the separate native admission."""
+    if repository_financial_admission.APPROVAL_FILE != financial_gate.FOUNDING_REPOSITORY_FILES["repository_admission"]:
+        raise ValueError("repository admission is outside the reviewed founding package")
+    return repository_distribution.SCHEMA

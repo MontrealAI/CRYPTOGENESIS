@@ -1,0 +1,109 @@
+name: Verify and install published SOVEREIGN software
+on:
+  workflow_call:
+    inputs:
+      source_commit: {type: string, required: true}
+      git_tree: {type: string, required: true}
+      manifest_sha256: {type: string, required: true}
+      release_id: {type: string, required: true}
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Independently retained full release commit
+        type: string
+        required: true
+      git_tree:
+        description: Independently retained release Git tree
+        type: string
+        required: true
+      manifest_sha256:
+        description: Independently retained release manifest SHA-256
+        type: string
+        required: true
+      release_id:
+        description: Independently retained immutable GitHub release ID
+        type: string
+        required: true
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  consume:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      (github.ref == 'refs/heads/release/sovereign-v1.0.0' ||
+       github.ref == 'refs/heads/verification/sovereign-v1.0.0') &&
+      github.sha == inputs.source_commit
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, target: linux-amd64}
+          - {runner: macos-15, target: macos-arm64}
+          - {runner: macos-15-intel, target: macos-x64}
+          - {runner: windows-2025, target: windows-x64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+      - name: Authenticate every public asset of the immutable software release
+        id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+          EXPECTED_TREE: ${{ inputs.git_tree }}
+          MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          TARGET: ${{ matrix.target }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+          python -m qualification.published_repository_consumer fetch --work consumer \
+            --source "$EXPECTED_SOURCE" --tree "$EXPECTED_TREE" \
+            --manifest-sha256 "$MANIFEST_SHA256" --release-id "$RELEASE_ID" --target "$TARGET"
+          readback="$(python -I -c 'import hashlib; from pathlib import Path; print(hashlib.sha256(Path("consumer/public-fetch.json").read_bytes()).hexdigest())')"
+          printf 'sha256=%s\n' "$readback" >> "$GITHUB_OUTPUT"
+      - name: Install and exercise the downloaded Linux, wheel and browser packages
+        if: runner.os == 'Linux'
+        env:
+          READBACK_SHA256: ${{ steps.fetch.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --shm-size=1g -e READBACK_SHA256 \
+            -v "$PWD:/verifier:ro" -v "$PWD/consumer:/consumer" \
+            -v "$PWD/consumer/assets:/consumer/assets:ro" -w /verifier \
+            python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 \
+            sh -ec 'apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates openssl libsodium23 libseccomp2
+              wallet_crypto="$(ldd "$(command -v openssl)" | awk "\$1 == \"libcrypto.so.3\" && \$2 == \"=>\" {print \$3}")"
+              test -f "$wallet_crypto"
+              python -B -m qualification.published_repository_consumer exercise --work /consumer \
+                --readback-sha256 "$READBACK_SHA256" --browser-libcrypto "$wallet_crypto"'
+      - name: Install the documented macOS runtime prerequisites
+        if: runner.os == 'macOS'
+        run: brew install openssl@3 libsodium python@3.13
+      - name: Install and exercise the downloaded macOS or Windows packages
+        if: runner.os != 'Linux'
+        env:
+          READBACK_SHA256: ${{ steps.fetch.outputs.sha256 }}
+        shell: bash
+        run: python -m qualification.published_repository_consumer exercise --work consumer --readback-sha256 "$READBACK_SHA256"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always() && steps.fetch.outcome == 'success'
+        with:
+          name: sovereign-stable-consumer-${{ matrix.target }}-attempt-${{ github.run_attempt }}
+          path: |
+            consumer/public-fetch.json
+            consumer/installation.json
+            consumer/valueless-operation.json
+            consumer/off-checkout/desktop/wallet-journey.json
+            consumer/off-checkout/portable-browser.json
+          if-no-files-found: error

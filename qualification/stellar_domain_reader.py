@@ -236,6 +236,14 @@ BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
 BROWSER_ACCESS_SOURCE = "cryptogenesis/browser_access.py"
 # The native SOV browser successor also imports the admission module from submission.
 BROWSER_SOV_REPLAY_CLOSURE = "76f6406effe20a044ac8af1f60ce6139fa6815142817481a5f6628f057901b65"
+REPOSITORY_ADMISSION_REPLAY_FILES = (
+    "qualification/financial_continuity.py",
+    "qualification/production_release.py",
+    "qualification/repository_distribution.py",
+    "qualification/repository_financial_admission.py",
+    "qualification/testnet_prerelease.py",
+)
+REPOSITORY_ADMISSION_REPLAY_CLOSURE = "14d8f8ab0e99bea53e0dbb683b2e2c602305ffc845e41df55131a6f68cd33a1a"
 BROWSER_WALLET_REPLAY_CLOSURES = {
     DYNASTY_WALLET_PROFILE: {"67f09649bebe4ac89104a5660a2a1862ab970f69e47bead3a86633a4b1fd0771"},
     DYNASTY_HANDOFF_WALLET_PROFILE: {"d7b4c56907a7a9dfe6753f5332c589b1aec717de5a6bef7075331b263e28825b"},
@@ -460,6 +468,11 @@ def verify_source_files(source, recorded, installed_root):
                     if admission_source.is_file():
                         installed[BROWSER_ACCESS_SOURCE] = sha256(admission_source.read_bytes()).hexdigest()
                         approved = sha256(canonical(installed)).hexdigest() == BROWSER_SOV_REPLAY_CLOSURE
+                        if not approved and all((installed_root / name).is_file()
+                                                for name in REPOSITORY_ADMISSION_REPLAY_FILES):
+                            installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
+                                              for name in REPOSITORY_ADMISSION_REPLAY_FILES})
+                            approved = sha256(canonical(installed)).hexdigest() == REPOSITORY_ADMISSION_REPLAY_CLOSURE
             check(approved,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
             return

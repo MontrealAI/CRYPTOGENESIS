@@ -2,7 +2,33 @@
 
 The production publisher releases software under `sovereign-v1.0.0` before the protected Genesis ceremony. It requires independent exact-source software acceptance, canonical `main` qualification, the exact public release package, and a current native software publication approval. The ceremony handles role enrollment, continuity adoption, constitutional adoption, financial activation and commissioning under their separate authorities.
 
-## Assemble and approve the public delivery
+## Build the repository review candidate
+
+Dispatch **Assemble exact SOVEREIGN founding software candidate** on `main` with the full selected commit. The read-only workflow authenticates the exact canonical workflow matrix and the software, macOS and Windows Actions archives. It reproduces the Git source archive and creates a verifier bundle from the source-matched wheel. The resulting `sovereign-v1.0.0-review-candidate` artifact includes the candidate manifest and qualification records in `software/`, with the producer receipts and product classification alongside that directory.
+
+Carry forward the exact reviewed `software/` bytes. Keep `candidate-receipt.json` and `products.json` outside the publication directory. This initial unsigned inventory covers the native software and source. Review any additional browser assets and their build provenance against the final inventory before seeking its release authorizations. Previously accepted inventories retain their original source and scope.
+
+## Repository-attested software distribution
+
+The repository profile uses a dedicated hosted signer and includes both portable browser files. Qualify the exact source on canonical `main` and dispatch the existing browser wallet workflow from that revision. Retain the immutable browser and native producer IDs. The assembly records the certified portable browser journey against the two distributed files and the separately bundled TEST network journey with its own digests.
+
+Dispatch **Publish attested SOVEREIGN founding software** from the exact authorized release branch. The publish job requires the enrolled `sovereign-production-publication` environment, review by an authorized reviewer other than the dispatcher, the live immutability read credential, and approved `SOVEREIGN_REPOSITORY_SOFTWARE_SOURCE` and `SOVEREIGN_REPOSITORY_SOFTWARE_MANIFEST_SHA256` settings. Confirm the exact generated manifest through the release intake. An interrupted publication can resume using its numeric release ID and the same inventory.
+
+Obtain the approved source, Git tree, manifest SHA-256 and release ID through an independent channel. Use Python 3.12 or later and a GitHub CLI with attestation support. The verifier checks the dedicated hosted workflow's signature and fetches the immutable public tag and every published byte.
+
+```sh
+python -m qualification.repository_distribution fetch ./verified-software \
+  --source "$APPROVED_SOURCE" --tree "$APPROVED_TREE" \
+  --manifest-sha256 "$APPROVED_MANIFEST_SHA256" --release-id "$APPROVED_RELEASE_ID"
+```
+
+The publisher then runs **Verify and install published SOVEREIGN software** on Linux x86-64, macOS Apple Silicon and Intel, and Windows x64. Each job downloads and authenticates the entire public inventory before installing the wheel and desktop wallet. The Linux job also runs the published validator executable and portable browser wallet and relay. Retain the distinct download, installation and valueless TEST receipts from every runner before recording **GO — SOFTWARE RELEASED**. The hosted tests cover the automated launch paths. Keep any human macOS first-open checks under the applicable Gatekeeper policy as separate evidence.
+
+To repeat consumer verification without publishing again, dispatch that same read-only workflow on the release branch or `verification/sovereign-v1.0.0` at the exact published commit. Supply the independently retained commit, Git tree, manifest digest and release ID.
+
+Before native Genesis admission, verify the official readback and enroll the separate native policy. Reviewers sign the distinct `sovereign.repository-financial-admission.v1` transcript only after software publication. Keep its approval, policy, exact software acceptance and readback in the protected Genesis intake. The signed founding review commits to those files, the exact release manifest and both per-seat runtime inventories. Start Genesis Control with the independently retained `--repository-release-id`, `--repository-manifest-sha256` and `--publication-pin`. The native verifier uses OpenSSL 3.5 or later and libsodium.
+
+## Assemble and approve the native-signed public delivery
 
 Use the exact accepted Git commit and tree for build provenance, product evidence and independent release review. In a flat public directory, place the reviewed assets, the independent `acceptance-record.json` and the enrolled `publication-policy.json`. Keep private evidence, custody details, credentials, genesis signing materials and operator configuration in their authorized systems.
 
@@ -16,7 +42,7 @@ Each of the five JSON documents uses the bounded canonical protocol JSON profile
 | `publication-policy.json` | Schema `sovereign.production-publication-policy.v1`, `threshold`, and `signers` mapping separately enrolled release signer identities to both native public keys. Retain `policy_pin(policy)` through an authenticated channel independent of distribution. |
 | `publication-approval.json` | `statement` with schema `sovereign.production-software-publication.v1`, the identity fields, purpose `software-publication`, SHA-256 of the three exact manifest, acceptance and qualification files as `manifest_sha256`, `acceptance_sha256` and `main_qualification_sha256`, and Unix-second `issued_at` and `valid_until`. The `signatures` map holds the enrolled quorum’s native dual-family bundles over `signing_message(statement)`. |
 
-Store the product classifications outside the public directory as a JSON object whose keys are the exact filenames and whose values are the product labels. The manifest checks the inventory and records the hash and size of each exact file. The qualification capture uses the authenticated GitHub CLI and checks the local Git object's tree against the selected tree.
+Store the product classifications outside the public directory as a JSON object whose keys are the exact filenames and whose values are the product labels. The manifest checks the inventory and records the hash and size of each exact file. The qualification capture uses the authenticated GitHub CLI and checks the local Git object's tree against the selected tree. When using the hosted review candidate, retain its existing manifest and qualification files. Run these commands when preparing those files manually.
 
 ```sh
 python -m qualification.production_release manifest ./public-delivery \
@@ -86,10 +112,26 @@ Record the independently downloaded consumer installation receipts against the a
 
 ## Publication de la version fondatrice
 
+Lancez **Assemble exact SOVEREIGN founding software candidate** depuis `main` avec la révision complète choisie. Ce flux en lecture seule vérifie les travaux canoniques, les archives Actions et la concordance du code source. L’artefact `sovereign-v1.0.0-review-candidate` contient le logiciel et les preuves dans `software/`. Conservez `candidate-receipt.json` et `products.json` à l’extérieur du dossier de publication. Cet inventaire initial non signé couvre le logiciel natif et son code source. Examinez tout ajout destiné au navigateur et la provenance de sa compilation dans l’inventaire final avant de demander les autorisations de publication. Les inventaires déjà acceptés conservent leur révision et leur portée d’origine.
+
+### Diffusion avec attestation du dépôt
+
+Qualifiez la révision exacte sur `main` et lancez le flux du portefeuille navigateur depuis cette révision. Conservez les identifiants d’artefacts des compilations et du navigateur. La diffusion inclut les deux fichiers portables liés au reçu certifié TEST. Le réseau TEST préconfiguré possède son propre reçu et ses propres empreintes.
+
+Le flux **Publish attested SOVEREIGN founding software** suit la branche de publication autorisée. L’environnement `sovereign-production-publication` exige la vérification par une personne autorisée distincte de celle qui lance le flux, le contrôle de l’immuabilité et les paramètres approuvés `SOVEREIGN_REPOSITORY_SOFTWARE_SOURCE` et `SOVEREIGN_REPOSITORY_SOFTWARE_MANIFEST_SHA256`. Utilisez le même inventaire et le même identifiant de version numérique en cas de reprise.
+
+Obtenez la révision, l’arbre Git, l’empreinte SHA-256 du manifeste et l’identifiant de version par un canal indépendant. Exécutez la commande `qualification.repository_distribution fetch` ci-dessus avec Python 3.12 ou ultérieur et une version de GitHub CLI qui vérifie les attestations. La commande vérifie le flux signataire et tous les fichiers publics immuables.
+
+Le flux **Verify and install published SOVEREIGN software** vérifie l’inventaire public et installe le paquet Python et le portefeuille sur Linux x86-64, macOS Apple Silicon et Intel, et Windows x64. La tâche Linux exécute aussi le validateur, le portefeuille navigateur et son relais publiés. Conservez les reçus distincts de téléchargement, d’installation et d’opération TEST sans valeur de chaque plateforme avant de déclarer **GO — LOGICIEL PUBLIÉ**. Conservez séparément les vérifications humaines de première ouverture sur macOS avec la politique Gatekeeper applicable. Pour répéter ces vérifications, lancez le même flux en lecture seule sur la branche de publication exacte avec les quatre paramètres retenus.
+
+Pour l’admission à la Genèse, faites signer le document distinct `sovereign.repository-financial-admission.v1` après la publication. Conservez l’approbation, la politique, le dossier d’acceptation et le reçu dans l’espace protégé. L’examen fondateur lie ces documents au manifeste de publication et aux vérifications des environnements de chaque validateur. Lancez le contrôle de la Genèse avec les valeurs obtenues indépendamment de `--repository-release-id`, `--repository-manifest-sha256` et `--publication-pin`. Le vérificateur natif exige OpenSSL 3.5 ou ultérieur et libsodium.
+
+### Diffusion avec signature native
+
 Le flux manuel publie `sovereign-v1.0.0` à partir d’une révision exacte et qualifiée de `main`. Le dossier public associe les logiciels, le manifeste, le dossier d’acceptation et les validations canoniques. Le quorum de publication postquantique signe la révision, l’arbre Git, les empreintes des documents et la période d’autorisation. Obtenez le vérificateur et l’empreinte de la politique par un canal indépendant de la diffusion.
 
 Le dossier `sovereign.production-software-acceptance.v1` exige des engagements d’examen indépendants du logiciel. Ils couvrent l’autorité permanente du Fondateur, les mécanismes de garde, la protection du capital, la succession et la préparation de la Genèse. Le quorum de publication les lie à la révision exacte. Les mesures des validateurs et les autorisations liées à la chaîne effective sont signées dans le dossier de fondation pendant la séance protégée.
 
-Préparez l’inventaire avec `manifest` et consignez les validations GitHub avec `capture-qualification`. Chaque signataire reconstruit la demande avec `prepare` dans son environnement protégé et vérifie les octets avant de signer. Gardez la demande et les fragments de signature hors du dossier public. `assemble` vérifie les signatures distinctes et produit l’approbation pendant sa période de validité.
+Pour une préparation manuelle, créez l’inventaire avec `manifest` et consignez les validations GitHub avec `capture-qualification`. Pour le candidat produit par le flux, conservez les fichiers existants. Chaque signataire reconstruit la demande avec `prepare` dans son environnement protégé et vérifie les octets avant de signer. Gardez la demande et les fragments de signature hors du dossier public. `assemble` vérifie les signatures distinctes et produit l’approbation pendant sa période de validité.
 
 L’exploitant inscrit l’environnement `sovereign-production-publication` et l’origine HTTPS de préparation. Le premier flux vérifie l’archive publique autorisée et transmet l’identifiant et l’empreinte de l’artefact Actions au flux de publication. Déclenchez les deux flux sur la même révision de `release/sovereign-v1.0.0`. En cas d’interruption, réutilisez l’identifiant du brouillon et le même dossier. Le flux vérifie l’immuabilité et l’inventaire publié. L’adoption constitutionnelle, l’activation financière et la mise en service exigent leurs propres décisions authentifiées.

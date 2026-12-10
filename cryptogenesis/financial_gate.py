@@ -1,7 +1,7 @@
 """Verify separately authorized launch or restart authority for a financial genesis."""
 
 from dataclasses import dataclass
-from hashlib import sha384, sha3_384
+from hashlib import sha256, sha384, sha3_384
 from hmac import compare_digest
 from pathlib import Path
 import re
@@ -26,6 +26,7 @@ FOUNDING_DOMAIN = b"CRYPTOGENESIS/authority-approved-founding-activation/v2\x00"
 ADOPTION_DOMAIN = b"CRYPTOGENESIS/founder-constitution-adoption/v2\x00"
 FOUNDER_DOMAIN = b"CRYPTOGENESIS/founder-financial-activation/v1\x00"
 SOFTWARE_ACCEPTANCE = "sovereign.production-software-acceptance.v1"
+REPOSITORY_SOFTWARE_MANIFEST = "sovereign.repository-software-distribution.v1"
 FOUNDING_FILES = {
     "release_manifest": "release-manifest.json",
     "constitution": "monetary-constitution.md",
@@ -35,6 +36,11 @@ FOUNDING_FILES = {
 FOUNDING_RUNTIME_FILES = {
     "opening_runtimes": "opening-operator-runtime-approvals.json",
     "continuing_runtimes": "operator-runtime-approvals.json",
+}
+FOUNDING_REPOSITORY_FILES = {
+    "repository_admission": "repository-financial-admission.json",
+    "repository_admission_policy": "publication-policy.json",
+    "repository_release_readback": "repository-release-readback.json",
 }
 _SHA = re.compile(r"[0-9a-f]{40}")
 _DIGEST = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
@@ -119,6 +125,15 @@ def package_commitments(directory, *, continuity=False):
     files = FOUNDING_FILES | pre_genesis_continuity.FILES if continuity else FOUNDING_FILES
     acceptance = read_bounded(directory / files["acceptance_record"], MAX_BYTES)
     commitments["acceptance_record"] = document_commitment(acceptance)
+    manifest = read_bounded(directory / files["release_manifest"], MAX_BYTES)
+    commitments["release_manifest"] = document_commitment(manifest)
+    try:
+        release = loads(manifest)
+    except ValueError:
+        release = None
+    repository_release = type(release) is dict and release.get("schema") == REPOSITORY_SOFTWARE_MANIFEST
+    if repository_release and not continuity:
+        raise LedgerError("repository software requires the chartered founding admission profile")
     if continuity:
         try:
             record = loads(acceptance)
@@ -127,10 +142,41 @@ def package_commitments(directory, *, continuity=False):
             record = None
         if type(record) is dict and record.get("schema") == SOFTWARE_ACCEPTANCE:
             files = files | FOUNDING_RUNTIME_FILES
+        elif repository_release:
+            raise LedgerError("repository software requires independent software acceptance with runtime commitments")
+        if repository_release:
+            files = files | FOUNDING_REPOSITORY_FILES
     for key, filename in files.items():
-        if key != "acceptance_record":
+        if key not in commitments:
             commitments[key] = document_commitment(read_bounded(directory / filename, MAX_BYTES))
     return commitments
+
+
+def _verify_repository_admission(ledger, directory, release_sha, founding_issued_at, at_unix, external_keys, commitments):
+    from . import history
+    from qualification import repository_financial_admission as repository
+
+    def read(name):
+        value = read_bounded(Path(directory) / (FOUNDING_FILES | FOUNDING_REPOSITORY_FILES)[name], MAX_BYTES)
+        if document_commitment(value) != commitments[name]:
+            raise LedgerError("repository admission files differ from the signed founding commitments")
+        return value
+
+    readback = loads(read("repository_release_readback"))
+    approval = loads(read("repository_admission"))
+    policy = loads(read("repository_admission_policy"))
+    if (readback["source"] != release_sha
+            or readback["manifest_sha256"] != sha256(read("release_manifest")).hexdigest()):
+        raise LedgerError("native repository admission differs from the signed founding manifest")
+    issued, expires = repository.verify(readback, read("acceptance_record"), policy, approval["statement"]["policy_pin"],
+                                        approval, at_unix=at_unix, backend=ledger.crypto)
+    _integer(founding_issued_at, issued, label="the founding approval cannot predate the repository admission")
+    keys = {key for signer in policy["signers"].values() for key in signer.values()}
+    if keys & external_keys:
+        raise LedgerError("repository admission requires keys independent of founding approvals and witnesses")
+    history._check_capability_review_roles(ledger.genesis, keys)
+    history._check_no_role_overlap(ledger.state, keys)
+    return keys, expires
 
 
 def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, other_keys=(), compute_review=None,
@@ -243,6 +289,7 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
             or statement["release"] != release_sha or statement["topology_sha256"] != topology_sha256):
         raise LedgerError("activation does not cover the exact chain, source and operator topology")
     expected = {"security", "operators", "hardware", "recovery", "economics"}
+    repository_expiry = None
     if founding:
         expected.add("legal")
         if permanent:
@@ -260,6 +307,11 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
         commitments = _object(statement["founding_package"], set(retained), "founding package commitments")
         if commitments != retained:
             raise LedgerError("founding package differs from the signed commitments")
+        if "repository_admission" in retained:
+            admission_keys, repository_expiry = _verify_repository_admission(
+                ledger, founding_package, release_sha, statement["issued_at"], at_unix, all_keys, commitments,
+            )
+            all_keys.update(admission_keys)
     commerce = "commerce_admission" in ledger.genesis
     if commerce:
         expected.add("commerce")
@@ -286,6 +338,8 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
         raise LedgerError("unexpected commerce review for this activation profile")
     issued = _integer(statement["issued_at"], label="authorization issuance")
     expires = _integer(statement["valid_until"], issued + 1, label="authorization expiration")
+    if repository_expiry is not None:
+        expires = min(expires, repository_expiry)
     now = _integer(at_unix, label="activation verification time")
     if not issued <= now < expires:
         raise LedgerError("the financial activation authorization is unavailable or expired")

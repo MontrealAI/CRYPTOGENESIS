@@ -8,7 +8,8 @@ from cryptogenesis import wallet
 from cryptogenesis.codec import canonical
 from qualification.native_account_expansion import REVIEWED
 from qualification.stellar_state_wave_source import (
-    EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, WALLET_HANDOFF_CODEC, verify_source,
+    EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, REPOSITORY_ADMISSION_READER_FILES, WALLET_HANDOFF_CODEC,
+    verify_source,
 )
 from qualification.stellar_state_waves import Waves
 
@@ -50,11 +51,17 @@ class StateWaveSource(TestCase):
         _, extra_files = profile
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in NAMES + extra_files + (WALLET_HANDOFF_CODEC,):
+            for name in NAMES + extra_files + (WALLET_HANDOFF_CODEC,) + REPOSITORY_ADMISSION_READER_FILES:
                 path = root / name
                 path.parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, path)
             verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            detached = root / "qualification/repository_financial_admission.py"
+            detached_bytes = detached.read_bytes()
+            detached.unlink()
+            with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
+                verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            detached.write_bytes(detached_bytes)
             # A change outside the original writer's source list still fails
             # exact enrollment when it affects a newly introduced runtime.
             with (root / extra_files[-1]).open("ab") as stream:

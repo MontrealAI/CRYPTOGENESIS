@@ -1,14 +1,15 @@
 """Prepare and verify the signed inventory for the SOV founding release."""
 
 from argparse import ArgumentParser
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import os
 from pathlib import Path
 import re
 import stat
+from tempfile import TemporaryDirectory
 from time import time
 
-from cryptogenesis import financial_gate
+from cryptogenesis import financial_gate, history
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.ledger import LedgerError
 from cryptogenesis.monetary_activity import financial_admission_inputs
@@ -16,7 +17,7 @@ from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet import read_json
 from cryptogenesis.wallet_storage import regular_fd
 
-from . import production_release
+from . import production_release, repository_distribution, repository_financial_admission
 from .founding_monetary_rehearsal import VerifyOnlyCrypto
 from .unified_rules import StandardNativeLedger
 
@@ -65,7 +66,7 @@ def manifest(ledger, source, assets):
     return result
 
 
-def verify(ledger, source, assets, admission, *, now, publication_policy_pin=None):
+def verify(ledger, source, assets, admission, *, now, publication_policy_pin=None, repository_release_id=None):
     """Bind the published software to the separate authenticated SOV founding decision."""
     approval = read_json(admission / "activation-approval.json")
     policy, scope = financial_admission_inputs(ledger, admission, (), now)
@@ -78,7 +79,40 @@ def verify(ledger, source, assets, admission, *, now, publication_policy_pin=Non
     if commitment != approval["statement"]["founding_package"]["release_manifest"]:
         raise LedgerError("the release manifest changed after approval verification")
     inventory = loads(approved)
-    if type(inventory) is dict and inventory.get("schema") == production_release.MANIFEST:
+    schema = inventory.get("schema") if type(inventory) is dict else None
+    if schema == repository_distribution.SCHEMA:
+        if publication_policy_pin is None or repository_release_id is None:
+            raise LedgerError("repository software requires its independently retained release ID and native admission policy")
+        published_manifest = assets / repository_distribution.MANIFEST
+        manifest_sha256 = sha256(approved).hexdigest()
+        if read_bounded(published_manifest, MAX_BYTES) != approved:
+            raise LedgerError("repository manifest differs from the signed founding release")
+        repository_distribution.verify_directory(assets, source, inventory["tree"], manifest_sha256)
+        with TemporaryDirectory() as temporary:
+            receipt = repository_distribution.fetch_published(source, inventory["tree"], manifest_sha256,
+                                                               repository_release_id, Path(temporary) / "release")
+        directory = scope["founding_package"]
+        def read_approved(name):
+            filename = (financial_gate.FOUNDING_FILES | financial_gate.FOUNDING_REPOSITORY_FILES)[name]
+            raw = read_bounded(directory / filename, MAX_BYTES)
+            if financial_gate.document_commitment(raw) != approval["statement"]["founding_package"][name]:
+                raise LedgerError("native admission file differs from the signed founding record")
+            return raw
+
+        if loads(read_approved("repository_release_readback")) != receipt:
+            raise LedgerError("public repository readback differs from the signed founding record")
+        native_policy = loads(read_approved("repository_admission_policy"))
+        native_approval = loads(read_approved("repository_admission"))
+        accepted = read_approved("acceptance_record")
+        repository_financial_admission.verify(receipt, accepted, native_policy, publication_policy_pin,
+                                              native_approval, at_unix=now, backend=ledger.crypto)
+        keys = {key for signer in native_policy["signers"].values() for key in signer.values()}
+        history._check_capability_review_roles(ledger.genesis, keys)
+        history._check_no_role_overlap(ledger.state, keys)
+        if read_bounded(published_manifest, MAX_BYTES) != approved:
+            raise LedgerError("repository manifest changed during verification")
+        tag, count = production_release.TAG, len(inventory["files"])
+    elif schema == production_release.MANIFEST:
         if publication_policy_pin is None:
             raise LedgerError("the production delivery needs an independently retained publication policy pin")
         published_manifest = assets / "release-manifest.json"
@@ -109,6 +143,7 @@ def main(argv=None):
     audited = commands.add_parser("verify", parents=[shared], help="write a keyless publication readback")
     audited.add_argument("--admission", type=Path, required=True)
     audited.add_argument("--publication-policy-pin", help="independently retained production publication policy pin")
+    audited.add_argument("--repository-release-id", type=int, help="independently retained immutable release ID")
     args = parser.parse_args(argv)
     try:
         ledger = StandardNativeLedger(read_json(args.genesis), VerifyOnlyCrypto())
@@ -118,7 +153,8 @@ def main(argv=None):
             result = manifest(ledger, args.source, args.assets)
         else:
             result = verify(ledger, args.source, args.assets, args.admission, now=int(time()),
-                            publication_policy_pin=args.publication_policy_pin)
+                            publication_policy_pin=args.publication_policy_pin,
+                            repository_release_id=args.repository_release_id)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.exit(2, f"{exc}\n")
     print(canonical(result).decode("utf-8"))
