@@ -68,6 +68,12 @@ FOUNDER_READER_FILES = WIDE_READER_FILES + (
     "cryptogenesis/founder_authority.py", "cryptogenesis/sov_constitution.py",
     "cryptogenesis/financial_gate.py", "cryptogenesis/custody.py",
 )
+FEDERATION_READER_FILES = WIDE_READER_FILES + (
+    "cryptogenesis/governance.py", "qualification/round_transcript.py", "qualification/sustained_peer.py",
+    "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py", "cryptogenesis/wallet.py",
+    "qualification/live_peer.py", "qualification/native_history.py", "qualification/versioned_seals.py",
+    "cryptogenesis/native_federation.py",
+)
 EXTENDED_READER_PROFILES = {
     "b2cff3c99cd535af8fe8381fe4a37447a49a34635504477573bd7399bf4fb550": (
         {
@@ -185,6 +191,28 @@ EXTENDED_READER_PROFILES = {
         {"77e83405dea682f85e8b9a725f27a06960a71446f5049e72171d6728757d7a62"},  # Certified founding boundary
         WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
                              "qualification/sustained_peer.py"),
+    ),
+    "eaed2ededf64fbd40b55566e1ec53639d6e50ce3c031c1f7090036398f85719d": (
+        {"97c96e93e4ae7c745e1590963c8a58aef2538af3901788db02f3a71a7bf0bfa7"},  # Expanded TEST roster, explicit round envelopes and durable replay
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py", "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py",
+                             "cryptogenesis/wallet.py", "qualification/live_peer.py", "qualification/native_history.py",
+                             "qualification/versioned_seals.py"),
+    ),
+    "1c94c4517f8e3340a9c34a2f26bf75432eafedd4d2d718abb7776cb016c9cd64": (
+        {"1b1296e82179a4f59926e72f9f0deb17bae39947ef25b7fc3036cd2dc8930395"},
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py", "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py",
+                             "cryptogenesis/wallet.py", "qualification/live_peer.py", "qualification/native_history.py",
+                             "qualification/versioned_seals.py"),
+    ),
+    "e640c8401dcb5475990f7a0df20a6496a91ff17343732ad7b924080ccaf69f30": (
+        {"ea4390d635335e835969957e83e6d46a7abd9b0ea3d55ae58abea082de6e425e"},
+        FEDERATION_READER_FILES,
+    ),
+    "af6828192d0235dc1f85fa22beffc6d08a9c2d3376c20e3ae8eb4b6af1550cd1": (
+        {"6f38d9bf6ca50c42e4326edec0285d23f0a23c6b0267b12ff53f78fabc1d6a60"},
+        FEDERATION_READER_FILES,
     ),
 }
 

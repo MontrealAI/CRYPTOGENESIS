@@ -5,14 +5,38 @@ from contextlib import closing
 from pathlib import Path
 import sqlite3
 
-from .codec import canonical
-from .ledger import LedgerError, _identifier, _object
+from .codec import MAX_BYTES, canonical, loads
+from .ledger import COMPONENT_TEST_PROFILE, LedgerError, _identifier, _object
+from .research_storage import read_bounded
 from .wallet import read_json
+from qualification import proof_components
 from qualification.native_history import restore, seal_reader
 from qualification.testnet_history_ops import checkpoint_pin, native
 
 
 EVIDENCE_ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError, sqlite3.Error)
+
+
+def component_reader(seals, chain_id):
+    """Give the existing native replay reader the exact reconstructed seal."""
+    def read(height):
+        folder = seals / f"{height:08d}"
+        if folder.is_symlink() or (folder / "parts").is_symlink():
+            raise LedgerError("component history requires local regular storage")
+        raw = read_bounded(folder / "manifest.json", MAX_BYTES + 1)
+        if not raw.endswith(b"\n"):
+            raise LedgerError("component manifest lacks its record delimiter")
+        manifest = _object(loads(raw[:-1]), label="component manifest")
+        scope = _object(manifest.get("anchor"), label="component manifest scope")
+        if scope.get("chain_id") != chain_id or scope.get("height") != height:
+            raise LedgerError("component history differs from its independently retained position")
+        record = _object(proof_components.load(folder, "seal", scope), {"source", "seal"}, "component seal")
+        seal = _object(record["seal"], label="native finality seal")
+        if seal.get("anchor") != scope:
+            raise LedgerError("component manifest and native proof have different scopes")
+        return seal
+
+    return read
 
 
 def verify(evidence, checkpoint, role, *, destination=None):
@@ -29,7 +53,10 @@ def verify(evidence, checkpoint, role, *, destination=None):
     if (asset.get("symbol", "TEST") != "TEST"
             or "financial_authority" in genesis):
         raise LedgerError("validator status supports valueless native TEST evidence only")
-    source = seal_reader(seals)
+    if genesis.get("validator_capacity") == COMPONENT_TEST_PROFILE and (seals / "00000001").is_dir():
+        source = component_reader(seals, pin["chain_id"])
+    else:
+        source = seal_reader(seals)
     signed_blocks = 0
     last_signed = None
 

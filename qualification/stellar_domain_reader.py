@@ -56,6 +56,10 @@ OBSERVED_RECEIPT_JOURNEY_PROFILE = "b23d6018eb32c062aba81b814bbceaeac4b429318291
 OBSERVED_RECEIPT_WALLET_PROFILE = "71f5502b04a4a27736a3d9c53cc3cc69f92352a7cf9de95864258a1d4264696a"
 OBSERVED_RECEIPT_REPLAY_CLOSURE = "8fa163f028fdd73f18dd478e39ddb97a8d7190e1c9ca044c18450a271067d83f"
 REPLAY_FILE_PROFILES = {
+    "33c4212a3df9a9afd36b89d31c9d6af5aac0be05f3a7205e514c10755d3a47be",  # Federation custody readback
+    "e646bd87f4fec67b93f133475a6f53ac2718ba377dbb21caf04452cf4662d9be",  # Fixed native TEST federation
+    "f4b5ee1953cca1e5d56c8d383631f2a0738445084e50797bb7879bd8dd9418ac",  # Expanded TEST roster reader
+    "cf6b927de66ffdc5fff6914e869e1c2c73c8e3680468294c04704b0e1b381d71",  # Component TEST roster reader
     HISTORICAL_FILES,
     RECEIPT_JOURNEY_PROFILE,
     OBSERVED_RECEIPT_JOURNEY_PROFILE,
@@ -201,6 +205,11 @@ FOUNDER_DEPLOYMENT_WALLET_PROFILE = "a4d5b51c726eecdc84c4585b9b13105d7f62d58a0a0
 WALLET_JOURNEY_LIFETIME_PROFILE = "50cfc81fae3e5e27a090049c7903752ef7a5c36badd31141d7169a12a077159a"
 DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE = "e52f8bd83529ca8d2cdabdc5815abb2d9bbd14ca1aec48a9d332e32876e395bd"
 DYNASTY_SEPARATE_PAYOUT_PROFILE = "d671ced3e966645105eb1d76c76973740a8036fd2f37e783a06adf6acd91e1c0"
+EXPANDED_TEST_WALLET_PROFILE = "47f59cf0cb9e8674b83fb58116e56c9cf5ffa3a5c42c783fa16ce64f94d6b8dd"
+COMPONENT_TEST_WALLET_PROFILE = "a77728c4e2e7879e365b06ae6f6479c5cf361390f69e0024a9604575a85386b1"
+FEDERATION_TEST_WALLET_PROFILE = "b8e809f50184774471736cf5905f554c1fd7ebf82c4b7dc911cd5388405e8f69"
+FEDERATION_CUSTODY_WALLET_PROFILE = "6220c14e39ad033385fe2a0b9c004f77a2a1dee261d88a5058623dd568d073ef"
+FEDERATION_WALLET_PROFILES = (FEDERATION_TEST_WALLET_PROFILE, FEDERATION_CUSTODY_WALLET_PROFILE)
 WIDE_WALLET_REPLAY_PROFILES = {
     RECEIPT_WALLET_PROFILE: {RECEIPT_REPLAY_CLOSURE},
     OBSERVED_RECEIPT_WALLET_PROFILE: {
@@ -216,6 +225,10 @@ WIDE_WALLET_REPLAY_PROFILES = {
     WALLET_JOURNEY_LIFETIME_PROFILE: set(),
     DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE: set(),
     DYNASTY_SEPARATE_PAYOUT_PROFILE: set(),
+    EXPANDED_TEST_WALLET_PROFILE: set(),
+    COMPONENT_TEST_WALLET_PROFILE: set(),
+    FEDERATION_TEST_WALLET_PROFILE: set(),
+    FEDERATION_CUSTODY_WALLET_PROFILE: set(),
     WIDE_WALLET_PROFILE: {
         WIDE_WALLET_CLOSURE,
         "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05",  # Independent mirror route
@@ -260,6 +273,12 @@ REPOSITORY_ADMISSION_REPLAY_FILES = (
     "qualification/testnet_prerelease.py",
 )
 REPOSITORY_ADMISSION_REPLAY_CLOSURE = "14d8f8ab0e99bea53e0dbb683b2e2c602305ffc845e41df55131a6f68cd33a1a"
+EXPANDED_TEST_REPLAY_EXTRA_FILES = (
+    "cryptogenesis/codec.py", "cryptogenesis/governance.py", "cryptogenesis/peer_tls.py",
+    "qualification/live_peer.py", "qualification/round_transcript.py", "qualification/sustained_peer.py",
+    "qualification/versioned_seals.py",
+)
+FEDERATION_REPLAY_EXTRA_FILES = ("cryptogenesis/native_federation.py",)
 BROWSER_WALLET_REPLAY_CLOSURES = {
     DYNASTY_WALLET_PROFILE: {"67f09649bebe4ac89104a5660a2a1862ab970f69e47bead3a86633a4b1fd0771"},
     DYNASTY_HANDOFF_WALLET_PROFILE: {"d7b4c56907a7a9dfe6753f5332c589b1aec717de5a6bef7075331b263e28825b"},
@@ -283,6 +302,10 @@ BROWSER_WALLET_REPLAY_CLOSURES = {
         "0b503b6bd21e201936d1030eb9fd88d4a109fa6ed2ebd700c8684dc3d526455c",
         "8b1d7d71e2d18a0feb1fb9ddc0d2e06350f6b43f74890798a750db9a97ea5aad",  # Founder-designated contingency recovery
     },
+    EXPANDED_TEST_WALLET_PROFILE: "84613b6e5042db6f66769fed15f579570f226c531fdc2fa1ef9907b106f92756",
+    COMPONENT_TEST_WALLET_PROFILE: "a8a4e5a48e26125dc24d8f231a0e9488211518929d571a732926965112907a05",
+    FEDERATION_TEST_WALLET_PROFILE: "44bb40cb4746a516d20cd72fd8849f36324a72fc121f2f670062146533366097",
+    FEDERATION_CUSTODY_WALLET_PROFILE: "099c43d24c80abe188156ed89c55521c6400429c27407b508db93c643ec419b8",
     "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78":
         {"9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90"},
     "17f98e107805bcbc4ecd6a4264dfd3f98b6b882aee3e0e8773e273d05fa2a377":
@@ -482,6 +505,15 @@ def verify_source_files(source, recorded, installed_root):
                 submission_source = installed_root / BROWSER_SUBMISSION_SOURCE
                 check(submission_source.is_file(), "installed browser submission source is missing")
                 installed[BROWSER_SUBMISSION_SOURCE] = sha256(submission_source.read_bytes()).hexdigest()
+                if wallet_profile in (EXPANDED_TEST_WALLET_PROFILE, COMPONENT_TEST_WALLET_PROFILE,
+                                      *FEDERATION_WALLET_PROFILES):
+                    extended = EXPANDED_TEST_REPLAY_EXTRA_FILES
+                    if wallet_profile in FEDERATION_WALLET_PROFILES:
+                        extended += FEDERATION_REPLAY_EXTRA_FILES
+                    for name in extended:
+                        path = installed_root / name
+                        check(path.is_file(), "installed expanded TEST replay dependency is missing")
+                        installed[name] = sha256(path.read_bytes()).hexdigest()
                 approved = sha256(canonical(installed)).hexdigest() in browser_closures
                 if not approved and wallet_profile == DYNASTY_SEPARATE_PAYOUT_PROFILE:
                     admission_source = installed_root / BROWSER_ACCESS_SOURCE

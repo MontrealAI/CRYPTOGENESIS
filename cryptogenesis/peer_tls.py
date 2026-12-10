@@ -19,7 +19,7 @@ from types import MappingProxyType
 
 from . import peer_wire
 from .codec import MAX_BYTES, loads
-from .ledger import _identifier
+from .ledger import EXPANDED_TEST_ROUND_BYTES, _identifier
 from .research_storage import read_bounded
 
 
@@ -169,9 +169,12 @@ class PeerClient:
         finally:
             connection.finish()
 
-    def fetch(self, endpoint, path):
+    def fetch(self, endpoint, path, *, round_budget=MAX_BYTES):
         if type(path) is not str or len(path) > 100 or not READ_PATH.fullmatch(path):
             raise ValueError("invalid peer read path")
+        if round_budget not in (MAX_BYTES, EXPANDED_TEST_ROUND_BYTES):
+            raise ValueError("unknown round frame budget")
+        maximum = (round_budget if path == "/round-sync" or path.startswith("/certified/") else MAX_BYTES)
         connection = _Connection(endpoint, self.context)
         try:
             connection.request("GET", path, headers={"Accept": "application/json"})
@@ -183,10 +186,10 @@ class PeerClient:
                 if len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,8}", lengths[0]):
                     return None
                 size = int(lengths[0])
-                if not 1 <= size <= MAX_BYTES:
+                if not 1 <= size <= maximum:
                     return None
                 data = response.read(size)
-                return loads(data) if len(data) == size else None
+                return loads(data, max_bytes=maximum) if len(data) == size else None
         except (OSError, HTTPException, ValueError):
             return None
         finally:

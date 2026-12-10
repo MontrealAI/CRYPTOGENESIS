@@ -29,6 +29,11 @@ NATIVE_ROUND_PROFILES = (NATIVE_ROUND_PROFILE, SUSTAINED_ROUND_PROFILE)
 VALIDATOR_REPLACEMENT_PROFILE = "fixed-cardinality-replacement-v1"
 EXPANDABLE_VALIDATOR_PROFILE = "valueless-bounded-validator-expansion-v1"
 EXPANDABLE_VALIDATOR_LIMIT = 13
+EXPANDED_TEST_PROFILE = "valueless-bounded-validator-expansion-v2"
+EXPANDED_TEST_LIMIT = 25
+EXPANDED_TEST_ROUND_BYTES = 3 * 1024 * 1024
+COMPONENT_TEST_PROFILE = "valueless-component-validator-expansion-v3"
+COMPONENT_TEST_LIMIT = 49
 FEE_SPONSORSHIP = "cosigned-transfer-v1"
 QUORUM = 3
 VALIDATORS = 4
@@ -49,12 +54,14 @@ _GOVERNOR_CHANGES = {"rotate_governor", "replace_governor"}
 _GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve", "replace_validator"} | _GOVERNOR_CHANGES
 _GOVERNANCE.update({"treasury_disbursement", "budget_disbursement"})
 _GOVERNANCE.update({"set_validator_payee", "advance_profile", "admit_capability"})
-_GOVERNANCE.add("add_validator")
+_GOVERNANCE.update(("add_validator", "retire_validator"))
 _GOVERNANCE.update(("commission_contribution", "grow_commission_pages", "commission_instrument", "cancel_instrument"))
 _PAYMENTS = {"transfer", "sponsor_account"}
 FOUNDER_DECISION = "founder_decision"
 _CAPACITY_BATCH = "sponsor_accounts"
-_KINDS = _PAYMENTS | {FOUNDER_DECISION, _CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
+FEDERATION_KINDS = frozenset({"domain_reserve", "domain_claim", "domain_cancel", "domain_settle", "domain_refund"})
+FEDERATION_BODY_BYTES = 320 * 1024
+_KINDS = _PAYMENTS | {FOUNDER_DECISION, _CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE | FEDERATION_KINDS
 
 
 class LedgerError(ValueError):
@@ -240,6 +247,8 @@ class Ledger:
         _wire(genesis)
         _object(genesis, label="genesis")
         fields = {"protocol", "name", "accounts", "validators"}
+        if "test_federation" in genesis:
+            fields.add("test_federation")
         if "retirement_rule" in genesis:
             fields.add("retirement_rule")
             if genesis["retirement_rule"] != SURVIVORS_RULE:
@@ -291,7 +300,7 @@ class Ledger:
                 raise LedgerError("native rounds require the standard PQ-only profile, separate governors and membership")
         if "validator_capacity" in genesis:
             fields.add("validator_capacity")
-            if (genesis["validator_capacity"] != EXPANDABLE_VALIDATOR_PROFILE
+            if (genesis["validator_capacity"] not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
                     or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
                     or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
                     or {"financial_authority", "validator_economics", "evolution_registry"}.intersection(genesis)):
@@ -393,7 +402,13 @@ class Ledger:
             raise LedgerError("fee collector must be an existing genesis account")
         if not 1 <= len(accounts) <= MAX_ACCOUNTS:
             raise LedgerError("invalid genesis account count")
-        if len(validators) not in (VALIDATORS, 7):
+        if genesis.get("validator_capacity") == COMPONENT_TEST_PROFILE:
+            if not VALIDATORS <= len(validators) <= COMPONENT_TEST_LIMIT:
+                raise LedgerError("component TEST genesis requires four to 49 validators")
+        elif genesis.get("validator_capacity") == EXPANDED_TEST_PROFILE:
+            if not VALIDATORS <= len(validators) <= EXPANDED_TEST_LIMIT:
+                raise LedgerError("expanded TEST genesis requires four to 25 validators")
+        elif len(validators) not in (VALIDATORS, 7):
             raise LedgerError("genesis requires four or seven validators")
         retired = ["elliptic-curve"] if pq_only else []
         admitted = self._LAUNCH_PROFILES[profile] if pq_only else DEFAULT_ALGORITHMS
@@ -487,7 +502,12 @@ class Ledger:
         self._account_page_cache = []
         self._proposal_execution = None
         self._height = 0
-        self._chain_id = digest("genesis", genesis)
+        if "test_federation" in genesis:
+            from . import native_federation
+
+            self._chain_id = native_federation.configure(genesis, state, total)
+        else:
+            self._chain_id = digest("genesis", genesis)
         self._tip = self._chain_id
         self._supply = total
 
@@ -623,10 +643,29 @@ class Ledger:
 
     @property
     def expandable_validator_roster(self) -> bool:
-        return self._genesis.get("validator_capacity") == EXPANDABLE_VALIDATOR_PROFILE
+        return self.validator_roster_limit is not None
+
+    @property
+    def validator_roster_limit(self) -> int | None:
+        capacity = self._genesis.get("validator_capacity")
+        if capacity == COMPONENT_TEST_PROFILE:
+            return COMPONENT_TEST_LIMIT
+        if capacity == EXPANDED_TEST_PROFILE:
+            return EXPANDED_TEST_LIMIT
+        if capacity == EXPANDABLE_VALIDATOR_PROFILE:
+            return EXPANDABLE_VALIDATOR_LIMIT
+        return None
+
+    @property
+    def round_envelope_budget(self) -> int:
+        if self._genesis.get("validator_capacity") == EXPANDED_TEST_PROFILE:
+            return EXPANDED_TEST_ROUND_BYTES
+        return MAX_BYTES
 
     @property
     def block_body_budget(self) -> int:
+        if "test_federation" in self._genesis:
+            return FEDERATION_BODY_BYTES
         if self.expandable_validator_roster:
             return MAX_NATIVE_BATCH_BYTES
         return MAX_BLOCK_BODY_BYTES
@@ -861,6 +900,7 @@ class Ledger:
         """Build an unsigned body from the current head; signing is external."""
         if type(kind) is not str or kind not in _KINDS:
             raise LedgerError("unknown transaction kind")
+        self._check_federation_kind(kind)
         _identifier(actor, "actor")
         _integer(valid_for, 1, 100_000, "validity window")
         if kind in _GOVERNANCE:
@@ -989,7 +1029,8 @@ class Ledger:
             self._check_payee(state, seat, payload["payee"])
             return None, state["accounts"][payload["payee"]]["policy"]
         if kind == "add_validator":
-            if not self.expandable_validator_roster or len(state["validators"]) >= EXPANDABLE_VALIDATOR_LIMIT:
+            limit = self.validator_roster_limit
+            if limit is None or len(state["validators"]) >= limit:
                 raise LedgerError("validator expansion is unavailable at this head")
             _object(payload, {"incoming", "policy", "parent"}, "validator admission payload")
             if payload["parent"] != self.tip:
@@ -1003,6 +1044,16 @@ class Ledger:
             self._policy(new, retired, expected_version=1, admitted=PQ_ONLY_ALGORITHMS)
             self._ensure_distinct_keys(state, new)
             return None, new
+        if kind == "retire_validator":
+            if (self._genesis.get("validator_capacity") not in (EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
+                    or len(state["validators"]) <= VALIDATORS):
+                raise LedgerError("validator contraction is unavailable at this head")
+            _object(payload, {"outgoing", "parent"}, "validator retirement payload")
+            if payload["parent"] != self.tip:
+                raise LedgerError("validator retirement requires its exact certified parent")
+            if _identifier(payload["outgoing"], "outgoing validator") not in state["validators"]:
+                raise LedgerError("outgoing validator is not in the active set")
+            return None, None
         if kind == "replace_validator":
             if "validator_membership" not in self._genesis:
                 raise LedgerError("validator replacement is unavailable under this genesis")
@@ -1183,6 +1234,13 @@ class Ledger:
             raise LedgerError("insufficient balance")
         return recipient, amount, fee, new_policy
 
+    def _check_federation_kind(self, kind):
+        if "test_federation" in self._genesis:
+            if kind not in FEDERATION_KINDS and kind not in {"transfer", "compute"}:
+                raise LedgerError("the fixed TEST federation only admits payments, Compute and domain transitions")
+        elif kind in FEDERATION_KINDS:
+            raise LedgerError("domain transitions require a TEST federation genesis")
+
     def _apply(self, state: dict, item: dict, height: int) -> None:
         _object(item, {"body", "signatures", "proof", "approvals"}, "transaction envelope")
         body = _object(item["body"], _TX_FIELDS, "transaction body")
@@ -1192,6 +1250,7 @@ class Ledger:
         kind = body["kind"]
         if type(kind) is not str or kind not in _KINDS:
             raise LedgerError("unknown transaction kind")
+        self._check_federation_kind(kind)
         actor = _identifier(body["actor"], "actor")
         nonce = _integer(body["nonce"], 0, MAX_INT - 1, "nonce")
         version = _integer(body["policy_version"], 0, MAX_INT - 1, "policy version")
@@ -1308,6 +1367,14 @@ class Ledger:
             elif kind == "add_validator":
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
                 state["validators"][payload["incoming"]] = deepcopy(replacement)
+            elif kind == "retire_validator":
+                if item["proof"]:
+                    raise LedgerError("validator retirement takes no possession proof")
+                outgoing = payload["outgoing"]
+                old = state["validators"].pop(outgoing)
+                state["retired_validators"] = sorted([*state["retired_validators"], outgoing])
+                revoked = {digest("revoked-validator-key", key) for key in old["keys"].values()}
+                state["revoked_validator_keys"] = sorted(revoked.union(state["revoked_validator_keys"]))
             else:
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
                 if kind == "replace_validator":
@@ -1363,7 +1430,11 @@ class Ledger:
         if custodial:
             from . import monetary_constitution
             previous_credentials = monetary_constitution.public_credentials(account)
-        if kind == "fund_contributions":
+        if kind in FEDERATION_KINDS:
+            from . import native_federation
+
+            native_federation.apply(self, state, item)
+        elif kind == "fund_contributions":
             from . import contribution_pool
             contribution_pool.fund(self, state, item, height)
         elif kind == "refund_sponsored_work":
@@ -1450,6 +1521,11 @@ class Ledger:
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
                                          and item["body"].get("kind") in ("advance_profile", "admit_capability", _CAPACITY_BATCH) for item in transactions):
             raise LedgerError("profile or batch admission must be certified in its own block")
+        if len(transactions) > 1 and "test_federation" in self._genesis and any(
+                type(item) is dict and type(item.get("body")) is dict
+                and type(item["body"].get("kind")) is str and item["body"]["kind"] in FEDERATION_KINDS
+                for item in transactions):
+            raise LedgerError("each domain transition requires its own certified block")
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
                                          and item["body"].get("kind") in ("attest_monetary_time", "commission_contribution", "reward_contribution",
                                                                           "commission_instrument", "cancel_instrument")
@@ -1469,7 +1545,7 @@ class Ledger:
             raise LedgerError("chartered Founder decisions must be certified in their own block")
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") in ("replace_validator", "add_validator",
-                                                                          "set_validator_payee")
+                                                                          "retire_validator", "set_validator_payee")
                                          for item in transactions):
             raise LedgerError("validator roster and payee changes require their own block")
         if len(transactions) > 1 and "founder_authority" in self._genesis:
@@ -1540,7 +1616,12 @@ class Ledger:
             from sovereign_compute import native
 
             supply += native.locked_supply(candidate)
-        if supply != self._supply:
+        expected_supply = self._supply
+        if "test_federation" in candidate:
+            from . import native_federation
+
+            expected_supply = native_federation.local_supply(self._genesis, candidate)
+        if supply != expected_supply:
             raise LedgerError("supply invariant violated")
         if self._genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE:
             _wire(candidate)

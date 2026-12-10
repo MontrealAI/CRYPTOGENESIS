@@ -8,7 +8,7 @@ import secrets
 import stat
 import tempfile
 
-from .codec import canonical, loads
+from .codec import MAX_BYTES, canonical, loads
 from .crypto import SUPPORTED_ALGORITHMS, DEFAULT_ALGORITHMS, KeyPair, OpenSSLCrypto
 from .wallet_storage import regular_fd, sync_directory
 
@@ -17,7 +17,7 @@ class WalletError(ValueError):
     pass
 
 
-def write_json(path: Path, data: object, *, replace: bool = False) -> None:
+def write_json(path: Path, data: object, *, replace: bool = False, max_bytes: int = MAX_BYTES) -> None:
     """Durably write mode-0600 JSON; initial writes never overwrite an existing file."""
     path = Path(path)
     if path.is_symlink():
@@ -26,7 +26,7 @@ def write_json(path: Path, data: object, *, replace: bool = False) -> None:
     fd, temporary = tempfile.mkstemp(prefix=".cryptogenesis-", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as stream:
-            stream.write(canonical(data) + b"\n")
+            stream.write(canonical(data, max_bytes=max_bytes) + b"\n")
             stream.flush()
             os.fsync(stream.fileno())
         if os.name == "nt":
@@ -43,7 +43,7 @@ def write_json(path: Path, data: object, *, replace: bool = False) -> None:
             os.unlink(temporary)
 
 
-def _read_regular(path: Path, *, private: bool = False) -> object:
+def _read_regular(path: Path, *, private: bool = False, max_bytes: int = MAX_BYTES) -> object:
     path = Path(path)
     # O_NONBLOCK allows a FIFO to be rejected before a blocking read. fstat
     # checks the opened object, avoiding a stat/open type or mode race.
@@ -59,17 +59,17 @@ def _read_regular(path: Path, *, private: bool = False) -> object:
             raise WalletError("wallet must be a private file with mode 0600")
         with os.fdopen(descriptor, "rb") as stream:
             descriptor = None
-            data = stream.read(8 * 1024 * 1024 + 1)
+            data = stream.read(max_bytes + 1)
     finally:
         if descriptor is not None:
             os.close(descriptor)
-    if len(data) > 8 * 1024 * 1024:
+    if len(data) > max_bytes:
         raise WalletError("input exceeds the local file size limit")
-    return loads(data)
+    return loads(data, max_bytes=max_bytes)
 
 
-def read_json(path: Path) -> object:
-    return _read_regular(path)
+def read_json(path: Path, *, max_bytes: int = MAX_BYTES) -> object:
+    return _read_regular(path, max_bytes=max_bytes)
 
 
 def new_keys(crypto: OpenSSLCrypto, algorithms=DEFAULT_ALGORITHMS) -> dict[str, KeyPair]:

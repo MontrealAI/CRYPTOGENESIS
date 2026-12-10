@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import (
-    EXPANDABLE_VALIDATOR_LIMIT, Ledger, LedgerError, PQ_ONLY_ALGORITHMS, PQ_ONLY_LAUNCH_PROFILE,
+    Ledger, LedgerError, PQ_ONLY_ALGORITHMS, PQ_ONLY_LAUNCH_PROFILE,
     _integer, _object, block_id, block_message, envelope, make_genesis, make_policy, tx_message,
 )
 from cryptogenesis.wallet import new_keys, read_json, sign_message, write_json
@@ -38,8 +38,8 @@ class _Rules:
         self.ledger = ledger
         self.state = {name: deepcopy(ledger._state[name]) for name in
                       ("validators", "retired_families", "epoch", "admitted_reserves") if name in ledger._state}
-        supported = (range(4, EXPANDABLE_VALIDATOR_LIMIT + 1)
-                     if ledger.expandable_validator_roster else (4, 7))
+        limit = ledger.validator_roster_limit
+        supported = range(4, limit + 1) if limit is not None else (4, 7)
         if (self.ledger.validator_count != validator_count or validator_count not in supported
                 or self.ledger.genesis.get("launch_profile") != self.profile
                 or type(proposals) is not list or len(proposals) not in proposal_counts):
