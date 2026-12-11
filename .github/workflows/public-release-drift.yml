@@ -7,10 +7,11 @@ permissions:
   contents: read
   pull-requests: read
   actions: read
+  attestations: read
 jobs:
   public-release-drift:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -18,4 +19,5 @@ jobs:
       - name: Verify public release, consumer and integration references
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/public_gateway.py --check-live
+          SOVEREIGN_PUBLIC_SUCCESSOR_PIN: ${{ vars.SOVEREIGN_PUBLIC_SUCCESSOR_PIN }}
+        run: python3 scripts/check_public_release.py

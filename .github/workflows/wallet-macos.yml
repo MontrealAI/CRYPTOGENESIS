@@ -14,54 +14,14 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 25
     env:
+      EXPECTED_ARCH: arm64
       EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ env.EXPECTED_HEAD }}
           persist-credentials: false
-      - name: Build the exact-head wallet bundle twice
-        run: |
-          set -eu
-          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          mkdir -p qualification-output
-          git rev-parse HEAD > qualification-output/commit.txt
-          brew install openssl@3 libsodium python@3.13
-          brew list --versions openssl@3 libsodium python@3.13 > qualification-output/runtime.txt
-          openssl_prefix="$(brew --prefix openssl@3)"
-          printf '%s\n' "$openssl_prefix/bin" >> "$GITHUB_PATH"
-          printf 'CRYPTOGENESIS_LIBSODIUM=%s/lib/libsodium.dylib\n' "$(brew --prefix libsodium)" >> "$GITHUB_ENV"
-          "$(brew --prefix python@3.13)/bin/python3.13" -m venv "$RUNNER_TEMP/wallet-python"
-          printf '%s\n' "$RUNNER_TEMP/wallet-python/bin" >> "$GITHUB_PATH"
-          . "$RUNNER_TEMP/wallet-python/bin/activate"
-          python -m pip install setuptools==84.2.1 playwright==1.62.0
-          python -m playwright install chromium
-          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
-          python -m pip wheel --no-deps --no-build-isolation -w "$RUNNER_TEMP/wallet-wheel" .
-          for destination in qualification-output "$RUNNER_TEMP/wallet-second"; do
-            python -m qualification.wallet_package --macos --wheel "$RUNNER_TEMP/wallet-wheel"/*.whl \
-              --source "$EXPECTED_HEAD" --epoch "$SOURCE_DATE_EPOCH" --output "$destination"
-          done
-          cmp qualification-output/*-macos.zip "$RUNNER_TEMP/wallet-second"/*-macos.zip
-          ditto -x -k qualification-output/*-macos.zip "$RUNNER_TEMP/wallet-install"
-          plutil -lint "$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app/Contents/Info.plist"
-      - name: Exercise the installed desktop bundle against native mTLS validators
-        run: |
-          set -eu
-          launcher="$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet"
-          "$launcher" --help
-          python -m unittest -v tests.test_wallet_final tests.test_wallet_portability
-          python -m qualification.wallet_journey --wallet-launcher "$launcher" --output qualification-output/journey
-      - name: Recover from words on clean macOS installations
-        run: |
-          set -eu
-          library="$(brew --prefix openssl@3)/lib/libcrypto.3.dylib"
-          ditto -x -k "$RUNNER_TEMP/wallet-second"/*-macos.zip "$RUNNER_TEMP/wallet-second-install"
-          SOV_KEY_TEST_LIBCRYPTO="$library" python -m unittest -v tests.test_sovereign_key_recovery
-          python -m qualification.sovereign_key_recovery.journey --wheel "$RUNNER_TEMP/wallet-wheel"/*.whl \
-            --wallet-launchers "$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet" \
-              "$RUNNER_TEMP/wallet-second-install/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet" \
-            --libcrypto "$library" --source "$EXPECTED_HEAD" --output qualification-output/key-one-journey.json
+      - uses: ./.github/actions/qualify-macos-wallet
       - name: Retain the unsigned bundle and public evidence
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4

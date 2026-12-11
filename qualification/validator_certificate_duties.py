@@ -4,7 +4,9 @@ from argparse import ArgumentParser
 from base64 import b64decode
 from dataclasses import dataclass
 from hashlib import sha256
+import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import time
 
 from cryptogenesis import codec, history, native_committee_handoff as committee, wallet
@@ -20,6 +22,7 @@ from .unified_rules import StandardNativeLedger
 RECEIPT = "sovereign.validator-certificate-duties.v1"
 FORMATS = ("native", "node-store", "component")
 CHECKPOINT_FIELDS = {"chain_id", "height", "block_id", "state_root"}
+TRANSCRIPT_DOMAIN = b"SOVEREIGN/validator-certificate-duties/v1\x00"
 
 
 def _require(condition, reason):
@@ -129,7 +132,7 @@ def read_archive(directory, seal_format):
 
 
 def replay(genesis, read_seal, terminal, *, first=None, witness=None, requested=(), active_roster=None,
-           minimum_eligible=0, credential_rotation=None, backend=None):
+           minimum_eligible=0, credential_rotation=None, backend=None, transcript_stream=None):
     """Return deterministic proof summary and only the requested individual duty records."""
     terminal = checkpoint(terminal)
     first = checkpoint(first, minimum_height=0) if first is not None else None
@@ -144,7 +147,14 @@ def replay(genesis, read_seal, terminal, *, first=None, witness=None, requested=
     if keys:
         history._observes_history(keys)(parent, None)
 
-    transcript = sha256(b"SOVEREIGN/validator-certificate-duties/v1\x00")
+    transcript = sha256(TRANSCRIPT_DOMAIN)
+
+    def record_transcript(value):
+        row = codec.canonical(value) + b"\n"
+        transcript.update(row)
+        if transcript_stream is not None:
+            transcript_stream.write(row)
+
     certified_roles, rotated_with_duty = set(), set()
     duties, rotations = {}, []
     duty_count = 0
@@ -153,7 +163,7 @@ def replay(genesis, read_seal, terminal, *, first=None, witness=None, requested=
         seal = read_seal(parent, height)
         advanced = verify_certified(parent, seal, witness_keys=keys)
         for duty in _duties(parent, seal, advanced.tip):
-            transcript.update(codec.canonical(duty) + b"\n")
+            record_transcript(duty)
             role = duty["validator"]
             certified_roles.add(role)
             if duty["committee_epoch"] is not None:
@@ -163,7 +173,7 @@ def replay(genesis, read_seal, terminal, *, first=None, witness=None, requested=
             duty_count += 1
         rotation = _rotation(parent, advanced, seal["native_block"])
         if rotation is not None:
-            transcript.update(codec.canonical(rotation) + b"\n")
+            record_transcript(rotation)
             rotations.append(rotation)
         if first is not None and height == first["height"]:
             _require(_head(advanced) == first, "replayed history differs from the retained first checkpoint")
@@ -196,6 +206,16 @@ def replay(genesis, read_seal, terminal, *, first=None, witness=None, requested=
             "independent_acceptance_verified": False, "production_authorized": False}, duties
 
 
+def replay_to_transcript(output, genesis, read_seal, terminal, **options):
+    """Export canonical duty and handoff rows only after the entire history verifies."""
+    with TemporaryDirectory(dir=output.parent, prefix=".pending-certificate-transcript-") as directory:
+        staged = Path(directory) / "duties.jsonl"
+        with staged.open("xb") as stream:
+            result = replay(genesis, read_seal, terminal, transcript_stream=stream, **options)
+        os.link(staged, output)
+    return result
+
+
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -206,6 +226,8 @@ def main(argv=None):
     parser.add_argument("--witness-policy-sha256")
     parser.add_argument("--witness-bundle", type=Path)
     parser.add_argument("--at-unix", type=int)
+    parser.add_argument("--certificate-transcript", type=Path,
+                        help="create a new JSONL file with every authenticated duty and committee handoff")
     args = parser.parse_args(argv)
     parts = (args.witness_policy, args.witness_policy_sha256, args.witness_bundle)
     if any(parts) and not all(parts) or args.at_unix is not None and not all(parts):
@@ -214,8 +236,13 @@ def main(argv=None):
         genesis, fetch = read_archive(args.archive, args.seal_format)
         witness = WitnessFiles(parts[0], parts[2], parts[1],
                                int(time()) if args.at_unix is None else args.at_unix) if all(parts) else None
-        result, _ = replay(genesis, fetch, wallet.read_json(args.checkpoint), witness=witness,
-                           first=wallet.read_json(args.first_checkpoint) if args.first_checkpoint else None)
+        terminal = wallet.read_json(args.checkpoint)
+        first = wallet.read_json(args.first_checkpoint) if args.first_checkpoint else None
+        if args.certificate_transcript is None:
+            result, _ = replay(genesis, fetch, terminal, witness=witness, first=first)
+        else:
+            result, _ = replay_to_transcript(args.certificate_transcript, genesis, fetch, terminal,
+                                             witness=witness, first=first)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(2, f"{error}\n")
     print(codec.canonical(result).decode("ascii"))

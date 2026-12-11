@@ -473,12 +473,13 @@ class FoundingGenesisReadbackTests(TestCase):
                                f"Name: cryptogenesis-omega\nVersion: {identity.package_version}\n")
             # This fixture starts after software qualification. Only its synthetic
             # successor artifact stands in for the independently reviewed evidence.
-            def check_fixture(directory, candidate, candidate_tree):
+            def check_fixture(directory, candidate, candidate_tree, selected_identity):
                 self.assertEqual((candidate, candidate_tree), (source, tree))
+                self.assertEqual(selected_identity, identity)
                 self.assertEqual((directory / profile.EVIDENCE).read_bytes(), profile.EVIDENCE.encode("ascii"))
                 return identity.manifest_identity(source, tree)
 
-            check = self.enterContext(patch.object(profile, "check_successor_evidence", side_effect=check_fixture))
+            check = self.enterContext(patch.object(profile, "_successor_evidence", side_effect=check_fixture))
         wallet.write_json(software / profile.RUNS, qualification_records())
         wallet.write_json(software / profile.MANIFEST, profile.build_manifest(software, source, tree, identity=identity))
         digest = sha256((software / profile.MANIFEST).read_bytes()).hexdigest()
@@ -489,7 +490,8 @@ class FoundingGenesisReadbackTests(TestCase):
         self.enterContext(patch.object(profile, "verify_attestation"))
         verified = profile.verify_directory(software, source, tree, digest, identity=identity)
         if identity != LEGACY_IDENTITY:
-            check.assert_called_once_with(software, source, tree)
+            self.assertEqual(check.call_count, 2)
+            check.assert_called_with(software, source, tree, identity)
         published = {**verified, "id": 42, "published_at": "1970-01-01T00:02:00Z",
                      "immutable_release_verified": True}
         acceptance = codec.canonical({**identity.document(source, tree), "schema": production_release.SOFTWARE_ACCEPTANCE,

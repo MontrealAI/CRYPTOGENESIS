@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from cryptogenesis import codec, dynamic_sov_roster, history, ledger, wallet
@@ -25,12 +27,14 @@ class NativeDutyEvidenceTests(TestCase):
         cls.chain = fixture.chain
         cls.seals = cls.roster.seals
         cls.handoff_heads = []
+        cls.handoff_committees = []
         cls.epoch_roles = {}
         # The second reviewed draw repeats the complete five-member roster.
         # It is real certified finality, but must not count as a membership change.
         for epoch, size in enumerate((5, 5, 4), start=1):
             cls.rotate(epoch, size)
             cls.handoff_heads.append(native._head(cls.chain))
+            cls.handoff_committees.append(deepcopy(native._committee(cls.chain)))
             body = cls.chain.transaction("transfer", "founder", {"to": "payee-0", "amount": 23})
             block = cls.roster.certify(ledger.envelope(body, signatures=cls.roster.sign("founder", ledger.tx_message(body))))
             cls.epoch_roles[epoch] = cls.chain.height, sorted(block["certificate"])[0]
@@ -70,6 +74,12 @@ class NativeDutyEvidenceTests(TestCase):
         self.assertTrue(row["incoming_handoff_approvers"])
         self.assertEqual(row["block_id"], self.handoff_heads[0]["block_id"])
         self.assertFalse(self.receipt["live_instances_verified"])
+        roster = self.handoff_committees[0]
+        verified, _ = self.replay(first=self.handoff_heads[0], active_roster={
+            "height": self.handoff_heads[0]["height"], "epoch": roster["selection_epoch"],
+            "registry_root": roster["registry"]["root"],
+        }, minimum_eligible=roster["registry"]["count"])
+        self.assertEqual(self.receipt, verified)
         ended_on_handoff, _ = self.replay(terminal=self.handoff_heads[-1])
         self.assertEqual([1], ended_on_handoff["changed_selection_epochs_with_certified_duty"])
 
@@ -107,6 +117,34 @@ class NativeDutyEvidenceTests(TestCase):
 
         with self.assertRaises(ValueError):
             self.replay(read_seal=misordered)
+
+    def test_transcript_exports_exact_rows_only_after_the_terminal_checkpoint_verifies(self):
+        def read_seal(_, height):
+            return codec.loads(self.seals[height - 1])
+
+        def export(output, checkpoint):
+            return native.replay_to_transcript(output, self.roster.genesis, read_seal, checkpoint,
+                                               backend=self.roster.fixture.crypto)
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "duties.jsonl"
+            receipt, _ = export(output, self.current)
+            transcript = output.read_bytes()
+            self.assertEqual(receipt["certificate_duties_sha256"],
+                             sha256(b"SOVEREIGN/validator-certificate-duties/v1\x00" + transcript).hexdigest())
+            rows = [codec.loads(line) for line in transcript.splitlines()]
+            self.assertEqual(receipt["authenticated_role_block_duties"], sum("validator" in row for row in rows))
+            self.assertEqual(receipt["certified_committee_handoffs"], [row for row in rows if "to_epoch" in row])
+
+            with self.assertRaises(FileExistsError):
+                export(output, self.current)
+            self.assertEqual(transcript, output.read_bytes())
+
+            wrong = {**self.current, "state_root": self.handoff_heads[0]["state_root"]}
+            with self.assertRaisesRegex(ValueError, "retained terminal checkpoint"):
+                export(root / "unverified.jsonl", wrong)
+            self.assertEqual([output], list(root.iterdir()))
 
     def test_pinned_policy_requires_a_separately_signed_matching_checkpoint(self):
         backend = self.roster.fixture.crypto

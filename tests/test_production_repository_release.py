@@ -162,19 +162,35 @@ class RepositoryPublisherTests(TestCase):
         self.branch_policy = [{"type": "branch", "name": self.identity.branch}]
         return self.identity
 
+    def quorum_inputs(self):
+        quorum = publisher.repository_release_quorum
+        self.enterContext(patch.object(quorum, "expected", return_value={"fixture": True}))
+        self.enterContext(patch.object(quorum, "read_approved", return_value=b"fixture quorum"))
+        self.enterContext(patch.object(quorum, "verify", return_value=((20, 30), {"fixture": True})))
+        self.enterContext(patch.object(publisher.legacy, "time", return_value=25))
+        return {"quorum_url": "https://staging.example/quorum.json", "quorum_sha256": "d" * 64,
+                "quorum_receipt": self.directory / "quorum.json"}
+
     def test_successor_routes_through_exact_same_protected_publisher(self):
         identity = self.select_fixture_successor()
         with patch.object(publisher.profile, "recheck_successor") as recheck:
-            self.assertEqual(publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity), {"id": 19})
-            self.assertEqual(recheck.call_args_list, [call(self.directory, SOURCE, TREE)] * 2)
+            self.assertEqual(publisher.publish(self.directory, SOURCE, DIGEST, 19,
+                                               identity=identity, **self.quorum_inputs()), {"id": 19})
+            self.assertEqual(recheck.call_args_list, [call(self.directory, SOURCE, TREE, identity=identity)] * 2)
         self.verify.assert_called_once_with(self.directory, SOURCE, TREE, DIGEST, identity=identity)
         self.source.assert_called_with(identity.tag, SOURCE)
+
+    def test_successor_without_quorum_is_refused_before_transfer(self):
+        identity = self.select_fixture_successor()
+        with self.assertRaisesRegex(ValueError, "enrolled release quorum"):
+            publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity)
+        self.transport.assert_not_called()
 
     def test_successor_missing_supplemental_evidence_prevents_transfer(self):
         identity = self.select_fixture_successor()
         with patch.object(publisher.profile, "recheck_successor", side_effect=ValueError("missing supplemental run")):
             with self.assertRaisesRegex(ValueError, "missing supplemental run"):
-                publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity)
+                publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity, **self.quorum_inputs())
         self.transport.assert_not_called()
 
     def test_successor_supplemental_drift_prevents_final_promotion(self):
@@ -182,8 +198,8 @@ class RepositoryPublisherTests(TestCase):
         with patch.object(publisher.profile, "recheck_successor",
                           side_effect=[None, ValueError("supplemental run changed")]) as recheck:
             with self.assertRaisesRegex(ValueError, "supplemental run changed"):
-                publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity)
-            self.assertEqual(recheck.call_args_list, [call(self.directory, SOURCE, TREE)] * 2)
+                publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity, **self.quorum_inputs())
+            self.assertEqual(recheck.call_args_list, [call(self.directory, SOURCE, TREE, identity=identity)] * 2)
         self.transport.assert_called_once()
 
     def test_wrong_branch_wildcard_tag_rule_and_admin_bypass_are_refused(self):

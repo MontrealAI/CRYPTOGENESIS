@@ -1,10 +1,14 @@
 """Verify source, attempt and artifact binding for successor-only qualification."""
 
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from cryptogenesis import codec
 from qualification import successor_qualification as gate
+from qualification.repository_release_identity import RepositoryReleaseIdentity
 
 
 BASE = "c4b9bc20eb512938558f92bdaea3064f256c12fe"
@@ -299,7 +303,8 @@ def capacity_files():
         "certificate_duties_sha256": "3" * 64, "live_instances_verified": False,
         "physical_independence_verified": False, "independent_acceptance_verified": False, "production_authorized": False,
     }
-    return {"source-tree.txt": f"{SOURCE} {TREE}\n".encode(),
+    return {"installed-wheel.sha256": (("e" * 64) + "  cryptogenesis_omega-1.1.0-py3-none-any.whl\n").encode(),
+            "source-tree.txt": f"{SOURCE} {TREE}\n".encode(),
             "operator-cutover.json": codec.canonical(cutover),
             "certificate-participation.json": codec.canonical(participation),
             "runtime-committee-report.json": codec.canonical(rotation),
@@ -437,3 +442,44 @@ class SupplementalRuntimeTests(TestCase):
         })
         with self.assertRaises(ValueError):
             gate._signer(files, SOURCE, TREE)
+
+
+class CanonicalExtrasTests(TestCase):
+    def setUp(self):
+        self.directory = Path(self.enterContext(TemporaryDirectory()))
+        self.ids = {gate.PROSPECTIVE: 333, gate.CANONICAL_SPEC: 444, gate.CAPACITY_KEY: 111,
+                    gate.SIGNER_KEY: 222, gate.INTEL_KEY: 555}
+        self.core = {"origins": {"head": HEAD, "workflows": {
+            kind: {"run": {"id": example(kind)[0]["id"]}} for kind in PRODUCERS}},
+            "receipts": {"frozen": {"comparison.json": codec.canonical(comparison()).hex()},
+                         "capacity": {name: data.hex() for name, data in capacity_files().items()}}}
+        self.enterContext(patch.object(gate.D, "api", return_value={
+            "sha": MERGE, "tree": {"sha": TREE}, "parents": [{"sha": BASE}, {"sha": HEAD}]}))
+        self.run = self.enterContext(patch.object(gate, "successful_run", return_value={"id": 444}))
+        canonical = comparison()
+        canonical["prospective_merge"]["commit"] = SOURCE
+        self.archive = self.enterContext(patch.object(gate, "_run_receipt", return_value=(
+            {"comparison.json": (canonical, "a" * 64)}, [{"id": 700}])))
+        self.intel = self.enterContext(patch.object(gate, "intel_install", return_value={"run": {"id": 555}}))
+
+    def qualify(self, **changes):
+        options = {"identity": RepositoryReleaseIdentity("sovereign-v1.1.0"),
+                   "wheel_sha256": "e" * 64, "macos_sha256": "b" * 64, "selected": self.ids}
+        return gate.canonical_extras(self.directory, SOURCE, TREE, self.core, **(options | changes))
+
+    def test_both_trees_and_the_exact_installed_wheel_are_bound(self):
+        record = self.qualify()
+        self.assertEqual(record["runs"], self.ids)
+        self.assertEqual(record["canonical_frozen"]["comparison"]["prospective_merge"]["commit"], SOURCE)
+        self.assertEqual(record["installed_wheel_sha256"], "e" * 64)
+        self.run.assert_called_once_with(444, gate.SPEC, SOURCE, "main", "workflow_dispatch",
+                                         ("exact-prospective-merge",))
+        self.assertEqual(self.intel.call_args.args[3:4], (555,))
+        with self.assertRaisesRegex(ValueError, "did not exercise the published wheel"):
+            self.qualify(wheel_sha256="f" * 64)
+
+    def test_missing_or_superseded_core_inputs_fail_before_extra_rehearsals(self):
+        for wrong in ({}, self.ids | {gate.PROSPECTIVE: 1000}, dict.fromkeys(self.ids, 333)):
+            with self.subTest(selected=wrong), self.assertRaisesRegex(ValueError, "IDs differ"):
+                self.qualify(selected=wrong)
+        self.intel.assert_not_called()

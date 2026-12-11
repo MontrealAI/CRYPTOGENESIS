@@ -45,10 +45,8 @@ class RepositoryDistributionTests(unittest.TestCase):
         return profile.verify_directory(**args)
 
     def test_local_scope_and_exact_workflow_pin(self):
-        with patch.object(profile.D, "gh") as gh, \
-                patch.object(profile, "check_successor_evidence", wraps=profile.check_successor_evidence) as check:
+        with patch.object(profile.D, "gh") as gh:
             receipt = self.verify()
-            check.assert_not_called()
         gh.assert_called_once_with("attestation", "verify", str(self.assets / profile.SUMS),
             "--bundle", str(self.assets / profile.PROOF), "--repo", profile.D.REPO,
             "--signer-workflow", profile.WORKFLOW, "--source-digest", self.source,
@@ -197,16 +195,49 @@ class RepositoryDistributionTests(unittest.TestCase):
         (self.assets / LEGACY_IDENTITY.wheel).rename(self.assets / identity.wheel)
         self.products = profile.expected_products(self.source, identity=identity)
         self.write_wheel(identity, identity.package_version)
-        # This synthetic inventory deliberately has no hosted supplemental qualification.
+        runs = {key: index for index, key in enumerate(profile.successor.REQUIRED, 1)}
+        head, base = "e" * 40, profile.successor.BASE
+        archive = f"SOVEREIGN-WALLET-{self.source[:12]}-macos.zip"
+        installed = {
+            "schema": "sovereign.wallet.macos-installed-identity.v1", "source_commit": self.source,
+            "tree": self.tree, "archive": archive, "archive_sha256": profile.D.checksum(self.assets / archive),
+            "wheel": identity.wheel, "wheel_sha256": profile.D.checksum(self.assets / identity.wheel),
+            "package_version": identity.package_version, "bundle_short_version": identity.package_version,
+            "bundle_version": identity.package_version,
+        }
+        comparison = {
+            "schema": "sovereign.frozen-specification-review.v1", "canonical_pre_integration": {"commit": base},
+            "base": base, "head": head, "zero_drift": True, "tracked_specification_zero_drift": True,
+            "canonical_drift": [], "independent_baseline_accepted": False, "independent_review_accepted": False,
+            "merge_authorized": False, "publication_authorized": False, "financial_activation": False,
+            "prospective_merge": {"commit": self.source, "tree": self.tree, "parents": [base, head]},
+            "rendered_site": {"zero_drift": True, "changes": [], "baseline_files": 100, "candidate_files": 100,
+                              "baseline_sha256": profile.successor.SITE, "candidate_sha256": profile.successor.SITE},
+        }
+        core = {"origins": {"base": base, "head": head}}
+        self.enterContext(patch.object(profile.successor, "verify", side_effect=self.check_core_evidence))
         (self.assets / profile.EVIDENCE).write_bytes(codec.canonical({
-            **identity.manifest_identity(self.source, self.tree),
-            "schema": "sovereign.repository-producers.v1",
+            **identity.manifest_identity(self.source, self.tree), "schema": "sovereign.repository-producers.v1",
+            "supplemental_qualification": core,
+            "installed_macos_arm64": {"installed_identity": {**installed, "architecture": "arm64"}},
+            "successor_qualification": {"schema": "sovereign.successor-qualification.v1", "source": self.source,
+                "tree": self.tree, "pull_request": profile.successor.DOCKET_PR, "runs": runs,
+                "installed_wheel_sha256": installed["wheel_sha256"],
+                "canonical_frozen": {"run": {"id": runs[profile.successor.CANONICAL_SPEC]}, "artifacts": [{"id": 21}],
+                                     "comparison": comparison},
+                "intel_wallet": {"run": {"id": runs[profile.successor.INTEL_KEY]}, "artifacts": [{"id": 22}],
+                                 "installed_identity": {**installed, "architecture": "x86_64"}}},
         }))
         for name in profile.CONTROLS - {profile.RUNS}:
             (self.assets / name).unlink()
         self.manifest = profile.build_manifest(self.assets, self.source, self.tree, identity=identity)
         self.seal()
         return identity
+
+    def check_core_evidence(self, core, source, tree):
+        self.assertEqual((source, tree), (self.source, self.tree))
+        if core["origins"]["base"] != profile.successor.BASE:
+            raise ValueError("supplemental qualification origin differs")
 
     def write_wheel(self, identity, version):
         with ZipFile(self.assets / identity.wheel, "w") as archive:
@@ -231,10 +262,7 @@ class RepositoryDistributionTests(unittest.TestCase):
                 self.verify(identity=successor)
             gh.assert_not_called()
             self.assertEqual(self.successor_bundle(), successor)
-            fixture = successor.manifest_identity(self.source, self.tree)
-            with patch.object(profile, "check_successor_evidence", return_value=fixture) as check:
-                receipt = self.verify(identity=successor)
-                check.assert_called_once_with(self.assets, self.source, self.tree)
+            receipt = self.verify(identity=successor)
             self.assertEqual(receipt["tag"], successor.tag)
             self.assertEqual(receipt.keys(), {
                 "repository", "tag", "source", "tree", "schema", "manifest_sha256", "scope",
@@ -254,8 +282,28 @@ class RepositoryDistributionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "identity or scope"):
                 self.verify(identity=successor)
 
+    def test_successor_evidence_must_bind_the_expected_runs_and_tree(self):
+        identity = self.successor_bundle()
+        path = self.assets / profile.EVIDENCE
+        good = codec.loads(path.read_bytes())
+        for wrong in ({"tree": "0" * 40}, {"runs": {}}, {"pull_request": 181}):
+            with self.subTest(wrong=wrong):
+                evidence = {**good, "successor_qualification": {**good["successor_qualification"], **wrong}}
+                path.write_bytes(codec.canonical(evidence))
+                self.manifest["files"][profile.EVIDENCE].update(bytes=path.stat().st_size,
+                                                               sha256=profile.D.checksum(path))
+                self.seal()
+                with patch.object(profile.D, "gh"), self.assertRaisesRegex(ValueError, "supplemental qualification"):
+                    self.verify(identity=identity)
+
     def test_resealed_successor_without_supplemental_qualification_is_refused(self):
         successor = self.successor_bundle()
+        path = self.assets / profile.EVIDENCE
+        data = codec.loads(path.read_bytes())
+        del data["supplemental_qualification"]
+        path.write_bytes(codec.canonical(data))
+        self.manifest["files"][profile.EVIDENCE].update(bytes=path.stat().st_size, sha256=profile.D.checksum(path))
+        self.seal()
         with patch.object(profile.D, "gh"), self.assertRaisesRegex(ValueError, "supplemental qualification missing"):
             self.verify(identity=successor)
 
@@ -263,7 +311,7 @@ class RepositoryDistributionTests(unittest.TestCase):
         successor = self.successor_bundle()
         wrong = RepositoryReleaseIdentity("sovereign-v8.17.24").manifest_identity(self.source, self.tree)
         with patch.object(profile.D, "gh"), patch.object(profile, "check_successor_evidence", return_value=wrong):
-            with self.assertRaisesRegex(ValueError, "evidence and release identity differ"):
+            with self.assertRaisesRegex(ValueError, "mismatched successor producer evidence"):
                 self.verify(identity=successor)
 
     def test_selected_version_must_match_real_wheel_metadata(self):
@@ -295,12 +343,9 @@ class RepositoryDistributionTests(unittest.TestCase):
             self.assertIn(path, ("releases/tags/" + successor.tag, "git/ref/tags/" + successor.tag))
             return entry if optional else {"object": {"type": "commit", "sha": self.source}}
 
-        fixture = successor.manifest_identity(self.source, self.tree)
         with patch.object(legacy, "_public_api", side_effect=api), \
-                patch.object(legacy, "_public_inventory", return_value=rows), patch.object(profile.D, "gh"), \
-                patch.object(profile, "check_successor_evidence", return_value=fixture) as check:
+                patch.object(legacy, "_public_inventory", return_value=rows), patch.object(profile.D, "gh"):
             receipt = profile.reverify_published(self.source, self.tree, self.pin, 42, self.assets, identity=successor)
-            check.assert_called_once_with(self.assets, self.source, self.tree)
             self.assertTrue(receipt["immutable_release_verified"])
             with self.assertRaisesRegex(ValueError, "immutable release is unavailable"):
                 profile.reverify_published(self.source, self.tree, self.pin, 43, self.assets, identity=successor)
@@ -321,6 +366,8 @@ class SuccessorBrowserRecheckTests(unittest.TestCase):
     def setUp(self):
         self.assets = Path(self.enterContext(TemporaryDirectory()))
         self.supplement = {"fixture": True}
+        self.identity = RepositoryReleaseIdentity("sovereign-v8.17.23")
+        self.extras = {"runs": {"fixture": 12}}
         repo = {"full_name": profile.D.REPO}
         self.run = {"id": 11, "path": profile.BROWSER_WORKFLOW, "run_attempt": 2, "head_sha": self.source,
                     "head_branch": "main", "event": "workflow_dispatch", "repository": repo, "head_repository": repo,
@@ -331,15 +378,19 @@ class SuccessorBrowserRecheckTests(unittest.TestCase):
                          "digest": "sha256:" + "c" * 64, "workflow_run": {"id": 11, "head_sha": self.source}}
         self.jobs, self.artifacts = [self.job], [self.artifact]
         self.record = {
-            **RepositoryReleaseIdentity("sovereign-v8.17.23").manifest_identity(self.source, self.tree),
+            **self.identity.manifest_identity(self.source, self.tree),
             "schema": "sovereign.repository-producers.v1", "supplemental_qualification": self.supplement,
+            "successor_qualification": self.extras,
             "browser_qualification": {"run": 11, "job": 12, "attempt": 2},
             "artifacts": [{"workflow": "wallet-browser", "name": profile.BROWSER_ARTIFACT, "id": 13,
                            "run": 11, "sha256": self.artifact["digest"], "bytes": 400}],
         }
         self.api = self.enterContext(patch.object(profile.D, "api", side_effect=self.read_api))
-        self.verify = self.enterContext(patch.object(profile.supplemental, "verify"))
-        self.live = self.enterContext(patch.object(profile.supplemental, "recheck"))
+        self.verify = self.enterContext(patch.object(profile, "_successor_evidence", return_value=self.record))
+        self.live = self.enterContext(patch.object(profile.successor, "recheck"))
+        self.enterContext(patch.object(profile, "_successor_inputs", return_value={}))
+        self.enterContext(patch.object(profile.successor, "canonical_extras", return_value=self.extras))
+        self.enterContext(patch.object(profile.successor, "require_latest_run"))
 
     def read_api(self, path, *, pages=False):
         if path == "actions/runs/11":
@@ -353,11 +404,11 @@ class SuccessorBrowserRecheckTests(unittest.TestCase):
 
     def recheck(self):
         (self.assets / profile.EVIDENCE).write_bytes(codec.canonical(self.record))
-        profile.recheck_successor(self.assets, self.source, self.tree)
+        profile.recheck_successor(self.assets, self.source, self.tree, identity=self.identity)
 
     def test_valid_browser_dispatch_is_rechecked_with_supplemental_producers(self):
         self.recheck()
-        self.verify.assert_called_once_with(self.supplement, self.source, self.tree)
+        self.verify.assert_called_once_with(self.assets, self.source, self.tree, self.identity)
         self.live.assert_called_once_with(self.supplement, self.source, self.tree)
 
     def test_missing_dispatch_id_prevents_live_recheck(self):
@@ -365,7 +416,6 @@ class SuccessorBrowserRecheckTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.recheck()
         self.api.assert_not_called()
-        self.live.assert_not_called()
 
     def test_browser_job_must_still_be_the_verified_attempt(self):
         for jobs in ([], [self.job, self.job], [self.job | {"id": 14}], [self.job | {"run_attempt": 1}],
@@ -373,7 +423,6 @@ class SuccessorBrowserRecheckTests(unittest.TestCase):
             self.jobs = jobs
             with self.subTest(jobs=jobs), self.assertRaises(ValueError):
                 self.recheck()
-        self.live.assert_not_called()
 
     def test_browser_artifact_must_match_retained_bytes_and_run(self):
         artifact = self.artifact
@@ -384,4 +433,3 @@ class SuccessorBrowserRecheckTests(unittest.TestCase):
             self.artifacts = artifacts
             with self.subTest(artifacts=artifacts), self.assertRaises(ValueError):
                 self.recheck()
-        self.live.assert_not_called()

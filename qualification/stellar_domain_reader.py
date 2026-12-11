@@ -82,7 +82,11 @@ TRANSCENDENCE_INTAKE_DOMAIN_CLOSURE = "e26761a1e26fed0bcb7146d885bf2e8d5b2f95835
 # imports the new qualification module and requires the larger closure.
 SUCCESSOR_DISTRIBUTION_SHA256 = "9ad3ed4bb1eb504582b2a1576b94a158aee2dde81cbe79d825574cbaaa851b05"
 SUCCESSOR_QUALIFICATION_REPLAY_FILES = ("qualification/successor_qualification.py",)
-SUCCESSOR_QUALIFICATION_DOMAIN_CLOSURE = "987856e0f6490067f00ec2841e30381903c870899ffee4147031763e8b17aee4"
+SUCCESSOR_QUALIFICATION_DOMAIN_CLOSURE = "c9bf827c1bfc5a540e6b5e6ffff8a8a4544814cc6fed00c066a47949e4f94583"
+SUCCESSOR_DUTY_DOMAIN_CLOSURE = "987856e0f6490067f00ec2841e30381903c870899ffee4147031763e8b17aee4"
+RECONCILED_DISTRIBUTION_SHA256 = "ed01dfe0a6e4e6efe80e3cd2a5165038c5e48dac1bbad30b65cf9995fcbe3f67"
+RECONCILED_DOMAIN_CLOSURE = "e52d5fede88357ba0a659b73aaebfac18cfe5e20a9e00f1d80a5c2cf9ec20996"
+PREVIOUS_RECONCILED_DOMAIN_CLOSURE = "4e035b4d14d876c62f20ed06e5f32181d18974eac578ffdb4009fe131b5d3ada"
 REPLAY_FILE_PROFILES = {
     TRANSCENDENCE_DOMAIN_PROFILE,
     TRANSCENDENCE_DELIVERY_DOMAIN_PROFILE,
@@ -581,13 +585,16 @@ def verify_source_files(source, recorded, installed_root):
                       else "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                 installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
             if (wallet_profile == TRANSCENDENCE_INTAKE_WALLET_PROFILE
-                    and installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256):
+                    and installed["qualification/repository_distribution.py"] in
+                    {SUCCESSOR_DISTRIBUTION_SHA256, RECONCILED_DISTRIBUTION_SHA256}):
                 for name in SUCCESSOR_QUALIFICATION_REPLAY_FILES:
                     path = installed_root / name
                     check(path.is_file(),
                           "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                     installed[name] = sha256(path.read_bytes()).hexdigest()
-                expected_closures = {SUCCESSOR_QUALIFICATION_DOMAIN_CLOSURE}
+                expected_closures = ({SUCCESSOR_QUALIFICATION_DOMAIN_CLOSURE, SUCCESSOR_DUTY_DOMAIN_CLOSURE}
+                                     if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
+                                     else {RECONCILED_DOMAIN_CLOSURE, PREVIOUS_RECONCILED_DOMAIN_CLOSURE})
             approved = sha256(canonical(installed)).hexdigest() in expected_closures
             browser_closures = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
             if not approved and browser_closures is not None:

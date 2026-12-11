@@ -116,7 +116,11 @@ TRANSCENDENCE_INTAKE_STATE_CLOSURE = "3124ebda4bb12f94994d872a363beaff7c9ff305f2
 # imports the new qualification module and requires the larger closure.
 SUCCESSOR_DISTRIBUTION_SHA256 = "9ad3ed4bb1eb504582b2a1576b94a158aee2dde81cbe79d825574cbaaa851b05"
 SUCCESSOR_QUALIFICATION_READER_FILES = ("qualification/successor_qualification.py",)
-SUCCESSOR_QUALIFICATION_STATE_CLOSURE = "4bba83d60a6e0b0d965799dbcb3f094285612dc4052cb13c389a705d7f7d5d56"
+SUCCESSOR_QUALIFICATION_STATE_CLOSURE = "d3c1c5257bbbb12931cce93c2f80e6c302300978f97076729d403f75cd2227e8"
+SUCCESSOR_DUTY_STATE_CLOSURE = "4bba83d60a6e0b0d965799dbcb3f094285612dc4052cb13c389a705d7f7d5d56"
+RECONCILED_DISTRIBUTION_SHA256 = "ed01dfe0a6e4e6efe80e3cd2a5165038c5e48dac1bbad30b65cf9995fcbe3f67"
+RECONCILED_STATE_CLOSURE = "a968596863453b1942a7267739ec986348f900b4416aad439ef803c5e724049b"
+PREVIOUS_RECONCILED_STATE_CLOSURE = "ae8dc4bd0f74ede9bb5e2989e2c8da51337d7c694c00c20e9a0ecdd2a9283773"
 TRANSCENDENCE_RUNTIME_STATE_FILES = TRANSCENDENCE_MANAGED_STATE_FILES + (
     "qualification/committee_test_transport.py", "qualification/component_operator.py",
     "qualification/remote_component_consensus.py",
@@ -303,13 +307,16 @@ def verify_source(source, recorded, names, installed_root):
                 raise ValueError("installed state reader dependency closure differs from the enrolled replay profile")
             installed[name] = sha256(path.read_bytes()).hexdigest()
         if (reviewed == TRANSCENDENCE_INTAKE_STATE_PROFILE
-                and installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256):
+                and installed["qualification/repository_distribution.py"] in
+                    {SUCCESSOR_DISTRIBUTION_SHA256, RECONCILED_DISTRIBUTION_SHA256}):
             for name in SUCCESSOR_QUALIFICATION_READER_FILES:
                 path = installed_root / name
                 if not path.is_file():
                     raise ValueError("installed state reader dependency closure differs from the enrolled replay profile")
                 installed[name] = sha256(path.read_bytes()).hexdigest()
-            expected = {SUCCESSOR_QUALIFICATION_STATE_CLOSURE}
+            expected = ({SUCCESSOR_QUALIFICATION_STATE_CLOSURE, SUCCESSOR_DUTY_STATE_CLOSURE}
+                                     if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
+                                     else {RECONCILED_STATE_CLOSURE, PREVIOUS_RECONCILED_STATE_CLOSURE})
         closure = sha256(canonical(installed)).hexdigest()
         if reviewed == WALLET_HANDOFF_BASE and closure == WALLET_HANDOFF_EXTENDED:
             codec = installed_root / WALLET_HANDOFF_CODEC
