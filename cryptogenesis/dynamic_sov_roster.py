@@ -17,11 +17,12 @@ from .ledger import (
 
 REVIEW_POLICY = "validator_roster_review"
 REVIEWERS = "validator_roster_reviewers"
+TEST_REVIEW_SCHEMA = "sovereign.valueless-committee-review.v1"
 LEGACY_OPERATIONS = {"add_validator", "retire_validator", "replace_validator", "rotate_validator", "set_validator_payee"}
 REVIEW_SCOPE = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 TOPOLOGY_SCOPE = re.compile(r"[0-9a-f]{64}")
-PROOF_PURPOSES = {"handoff", "review", "possession", "payee"}
-PROOF_FIELDS = {"parent"} | PROOF_PURPOSES
+PROOF_FIELDS = {"parent", "handoff", "review", "possession", "payee"}
+PROOF_PURPOSES = (PROOF_FIELDS - {"parent"}) | {"prior_possession"}
 _CHANGE_FIELDS = {
     "add": {"kind", "operator", "policy", "payee"},
     "retire": {"kind", "operator"},
@@ -31,6 +32,7 @@ _CHANGE_FIELDS = {
     **dynamic_roster_policy.OPERATIONS,
     **committee_handoff.OPERATIONS,
     **managed_registry.OPERATIONS,
+    managed_registry.ROTATE_TEST_KEYS: managed_registry.TEST_ROTATION_FIELDS,
 }
 
 
@@ -46,6 +48,7 @@ class Plan:
     funding_schedule: dict | None
     committee: dict | None
     registry_reservations: dict | None
+    prior_possession_policy: dict | None = None
 
 
 def check_profile(genesis):
@@ -55,6 +58,26 @@ def check_profile(genesis):
             or not {"financial_authority", "validator_economics", REVIEW_POLICY} <= set(genesis)
             or type(founder) is not dict or founder.get("schema") != founder_continuity.SCHEMA):
         raise LedgerError("dynamic SOV roster requires the separate chartered financial profile and review policy")
+
+
+def committee_test_fields(genesis):
+    required = {REVIEW_POLICY, dynamic_roster_policy.FIELD, committee_handoff.FIELD}
+    if (genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
+            or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
+            or not required | {"validator_economics", "governors", "native_fees"} <= genesis.keys()
+            or {"financial_authority", "founder_authority", "evolution_registry", roster_funding.FIELD}.intersection(genesis)):
+        raise LedgerError("TEST committee rotation requires a separate governed valueless genesis")
+    enrollment = _object(genesis[committee_handoff.FIELD], label="valueless managed committee enrollment")
+    if enrollment.get("schema") != managed_registry.SCHEMA:
+        raise LedgerError("TEST committee rotation requires the managed registry")
+    return required
+
+
+def configure_committee_test(ledger, genesis, state, seen_keys, admitted):
+    policy = _object(genesis[REVIEW_POLICY], {"schema", "authorities"}, "TEST roster review")
+    if policy["schema"] != TEST_REVIEW_SCHEMA:
+        raise LedgerError("TEST committee requires the valueless roster review schema")
+    _configure(ledger, genesis, state, policy, seen_keys, admitted)
 
 
 def configure(ledger, genesis, state, seen_keys, admitted):
@@ -71,6 +94,10 @@ def configure(ledger, genesis, state, seen_keys, admitted):
     if terms["allocation_accounts"] != founder["allocation_accounts"]:
         raise LedgerError("dynamic roster monetary terms differ from constitutional allocations")
     sov_constitution.verify_terms(genesis, terms, terms["document"])
+    _configure(ledger, genesis, state, policy, seen_keys, admitted)
+
+
+def _configure(ledger, genesis, state, policy, seen_keys, admitted):
     reviewers = _object(policy["authorities"], label="independent roster reviewers")
     if len(reviewers) not in (4, 7):
         raise LedgerError("dynamic roster reviews require four or seven pre-enrolled financial authorities")
@@ -127,7 +154,9 @@ def _check_entrant(state, name):
 def plan(ledger, state, payload):
     """Validate the declared action and exact budget against the resulting roster."""
     current = state.get(dynamic_roster_policy.FIELD)
-    fields = {"change", "budget", "review_evidence", "topology_sha256"}
+    fields = {"change", "review_evidence", "topology_sha256"}
+    if ledger.dynamic_sov_roster:
+        fields.add("budget")
     if current is not None:
         fields.add(dynamic_roster_policy.OPERATORS)
     _object(payload, fields, "dynamic roster intent")
@@ -147,13 +176,19 @@ def plan(ledger, state, payload):
     height = ledger.height + 1
     next_committee = None
     registry_reservations = None
+    prior_possession = None
     removed, revoked, possession, payee = None, set(), None, None
     validators = state["validators"].copy()
     payees = state["validator_payees"].copy()
     if committee is not None:
         current = dynamic_roster_policy.effective(current, height)
         state = {**state, dynamic_roster_policy.FIELD: current}
-    if kind in managed_registry.OPERATIONS:
+    if kind == managed_registry.ROTATE_TEST_KEYS:
+        registry, registry_reservations, prior_possession, revoked = managed_registry.rotate_test_keys(
+            ledger, state, committee, change)
+        possession = validators[change["role"]] = change["signing_policy"]
+        next_committee = {**committee, "registry": registry}
+    elif kind in managed_registry.OPERATIONS:
         edit = managed_registry.prepare(ledger, state, committee, change)
         next_committee = {**committee, "registry": edit.registry}
         registry_reservations = edit.reservations
@@ -213,9 +248,9 @@ def plan(ledger, state, payload):
                                           height=height) if current is not None else None)
     if committee is not None:
         committee_handoff.check_governed_size(committee if next_committee is None else next_committee, governed)
-    payments = sov_constitution.verified_roster_payments(
+    payments = (sov_constitution.verified_roster_payments(
         ledger._genesis, ledger.chain_id, state, payees, payload["budget"], height=height,
-    )
+    ) if ledger.dynamic_sov_roster else ())
     if payments and committee is not None:
         if kind != committee_handoff.ROTATE:
             raise LedgerError("a certified committee rotation is required to allocate roster reserve support")
@@ -229,7 +264,7 @@ def plan(ledger, state, payload):
             fee=ledger._genesis["native_fees"]["transfer"],
         )
     return Plan(validators, payees, removed, revoked, possession, payee, governed, funding, next_committee,
-                registry_reservations)
+                registry_reservations, prior_possession)
 
 
 def _budget_commitment(payload):
@@ -238,17 +273,23 @@ def _budget_commitment(payload):
 
 def message(ledger, body, purpose):
     """Return the purpose-specific signing bytes for the exact certified head."""
-    if (not ledger.dynamic_sov_roster or body.get("kind") != SOV_DYNAMIC_ROSTER_OPERATION
+    if (not ledger.governed_roster or body.get("kind") != SOV_DYNAMIC_ROSTER_OPERATION
             or body.get("chain_id") != ledger.chain_id or body.get("policy_version") != ledger._state["epoch"]
             or purpose not in PROOF_PURPOSES):
         raise LedgerError("roster proof requires the enrolled chain, epoch and purpose")
+    if purpose == "prior_possession" and (not ledger.committee_test or
+            body["payload"]["change"]["kind"] != managed_registry.ROTATE_TEST_KEYS):
+        raise LedgerError("predecessor key possession is reserved for active TEST key rotation")
     return (b"SOVEREIGN/dynamic-native-roster/v1/" + purpose.encode("ascii") + b"\x00"
             + canonical({"parent": ledger.tip, "epoch": ledger._state["epoch"], "transaction": body}))
 
 
 def proof_fields(body):
-    if body["payload"]["change"]["kind"] == committee_handoff.COMMIT:
+    kind = body["payload"]["change"]["kind"]
+    if kind == committee_handoff.COMMIT:
         return PROOF_FIELDS | {committee_handoff.ENTROPY}
+    if kind == managed_registry.ROTATE_TEST_KEYS:
+        return PROOF_FIELDS | {"prior_possession"}
     return PROOF_FIELDS
 
 
@@ -275,6 +316,9 @@ def apply(ledger, state, item, planned):
         ledger._authorize(reviewers[name], signatures, review_bytes, retired, exclude_retired=True)
     if kind == committee_handoff.COMMIT:
         committee_handoff.verify_entropy(ledger, state, body, proof[committee_handoff.ENTROPY])
+    if kind == managed_registry.ROTATE_TEST_KEYS:
+        ledger._authorize(planned.prior_possession_policy, proof["prior_possession"],
+                          message(ledger, body, "prior_possession"), retired, all_keys=True)
     if kind == committee_handoff.ROTATE:
         entrants = planned.validators.keys() - state["validators"].keys()
         _object(proof["possession"], entrants - proof["handoff"].keys(), "remaining incoming committee key proofs")
@@ -308,11 +352,11 @@ def apply(ledger, state, item, planned):
         state[committee_handoff.FIELD] = planned.committee
     if planned.registry_reservations is not None:
         state[managed_registry.FIELD] = planned.registry_reservations
-    if committee_handoff.FIELD in state and kind != committee_handoff.ROTATE:
+    if committee_handoff.FIELD in state and kind not in (committee_handoff.ROTATE, managed_registry.ROTATE_TEST_KEYS):
         return
     state["validator_roster_scope"] = {
         "epoch": state["epoch"] + 1,
-        "budget": _budget_commitment(body["payload"]),
+        "budget": _budget_commitment(body["payload"]) if ledger.dynamic_sov_roster else None,
         "review_evidence": body["payload"]["review_evidence"],
         "topology_sha256": body["payload"]["topology_sha256"],
     }

@@ -7,29 +7,47 @@ from .ledger import LedgerError
 
 FIELD = "validator_roster_budget_continuity"
 PROFILE = "sovereign.sov-roster-budget-continuity.v1"
+CUMULATIVE_PROFILE = "sovereign.sov-roster-budget-continuity.v2"
 PAYMENT_FIELD = "roster_liability"
 
 
 def configure(genesis):
-    if genesis[FIELD] != PROFILE:
+    profile = genesis[FIELD]
+    if profile not in (PROFILE, CUMULATIVE_PROFILE):
         raise LedgerError("unsupported native roster budget continuity profile")
-    return {"reserve": genesis["founder_authority"]["allocation_accounts"]["network-security"], "outstanding": {},
-            "settled_count": 0, "settled_commitment": None}
+    record = {"reserve": genesis["founder_authority"]["allocation_accounts"]["network-security"], "outstanding": {},
+              "settled_count": 0, "settled_commitment": None}
+    if profile == CUMULATIVE_PROFILE:
+        record["profile"] = profile
+    return record
+
+
+def committed_payments(record, height):
+    """Project unpaid claims at their due height or earliest next settlement."""
+    if record.get("profile") != CUMULATIVE_PROFILE:
+        return []
+    return [(max(item["due_height"], height + 1), item["recipient"], item["amount"], item["fee"])
+            for item in record["outstanding"].values()]
 
 
 def propose(record, payments, *, chain_id, height, mandate, budget, fee):
     """Book one reviewed reserve schedule while retaining all unpaid commitments."""
-    if record["outstanding"]:
+    cumulative = record.get("profile") == CUMULATIVE_PROFILE
+    if record["outstanding"] and not cumulative:
         raise LedgerError("the earlier native roster funding commitments are still outstanding")
     scope = {"chain_id": chain_id, "approved_height": height, "reserve": record["reserve"],
              "mandate": mandate, "budget": budget, "fee": fee}
-    outstanding = {}
+    outstanding = record["outstanding"].copy()
+    reserved = {(item["due_height"], item["recipient"]) for item in outstanding.values()}
     for due, recipient, amount in payments:
+        if cumulative and (due, recipient) in reserved:
+            raise LedgerError("native roster funding already reserves that recipient and due height")
         entry = {**scope, "recipient": recipient, "amount": amount, "due_height": due}
         identity = digest("native-roster-liability-v1", entry)
         if identity in outstanding:
             raise LedgerError("duplicate native roster funding commitment")
         outstanding[identity] = entry
+        reserved.add((due, recipient))
     return outstanding
 
 

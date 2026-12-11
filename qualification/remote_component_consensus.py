@@ -7,13 +7,14 @@ from pathlib import Path
 import socket
 
 from cryptogenesis.codec import MAX_BYTES, canonical
-from cryptogenesis.ledger import LedgerError
+from cryptogenesis.ledger import COMMITTEE_TEST_PROFILE, LedgerError
 from cryptogenesis.peer_tls import PeerTLSServer
 from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet import write_json
 
 from . import component_transport as transport
 from . import proof_components as components
+from .committee_test_transport import CommitteeTestTransport, permanently_exited
 from .component_consensus import ComponentCrypto, ComponentNetwork, ComponentNode
 from .live_admission_campaign import LiveNetwork
 from .peer_tls_fixture import OBSERVER
@@ -46,12 +47,17 @@ class RemoteComponentNode(ComponentNode):
         self.adaptive_poll = adaptive_poll
         self.idle_poll = idle_poll
         self.poll_views = {}
-        super().__init__(identity, root, genesis, crypto, server, endpoints, **options)
+        self.committee_transport = (CommitteeTestTransport(endpoints, server.allowed_clients)
+                                    if genesis.get("validator_capacity") == COMMITTEE_TEST_PROFILE else None)
+        super().__init__(identity, root, genesis, crypto, server, endpoints,
+                         committee_transport=self.committee_transport, **options)
         try:
             self.public_progress = transport.PageCache(self.node / "public-progress")
             self.download_cache = transport.PageCache(self.node / "proof-downloads")
             server.component_read = self._serve_component
             server.component_poll = self.coalesced_poll
+            if self.committee_transport is not None:
+                server.allowed_clients = self.committee_transport.allowed_at(self.ledger)
         except BaseException:
             self.close()
             raise
@@ -96,6 +102,14 @@ class RemoteComponentNode(ComponentNode):
         self.inbound = transport.ComponentPull(client, self.download_cache)
         self.remote_endpoints = endpoints
 
+    def _install(self, seal, source, *, durable=False, advanced=None):
+        if self.committee_transport is not None:
+            for item in seal["native_block"]["body"]["transactions"]:
+                self.committee_transport.check_intent(self.ledger, item)
+        super()._install(seal, source, durable=durable, advanced=advanced)
+        if self.committee_transport is not None:
+            self.server.allowed_clients = self.committee_transport.allowed_at(self.ledger)
+
     def _after_install(self):
         self.progress_wire = None
         super()._after_install()
@@ -109,7 +123,10 @@ class RemoteComponentNode(ComponentNode):
         # Only reuse views within one pass. Certificate installation and voting
         # still use the existing native verifier and durable journals.
         try:
-            super().poll()
+            if permanently_exited(self.ledger, self.identity):
+                self._admit_local()
+            else:
+                super().poll()
         finally:
             self.poll_views.clear()
 
@@ -127,7 +144,8 @@ class RemoteComponentNode(ComponentNode):
         if reference != self._inbound_context:
             self.inbound.seen.clear()
             self._inbound_context = reference
-        endpoints = tuple(self.remote_endpoints[name] for name in identities)
+        endpoints = tuple(self.remote_endpoints[name] for name in identities
+                          if not permanently_exited(self.ledger, name))
         visited, position = discovery_window(endpoints, self.discovery_offsets.get(path, self.initial_discovery_offset))
         self.discovery_offsets[path] = position
         if path == "/transfer-intake":

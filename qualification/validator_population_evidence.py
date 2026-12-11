@@ -1,8 +1,8 @@
 """Check the bindings and measured bounds of a validator population submission.
 
-This reader consumes records selected by digest. The independent reviewers
-still authenticate certificate participation, physical deployments, control
-relationships, measurements, funding, and any protected commissioning.
+This reader consumes records selected by digest. An explicit native archive
+can authenticate certificate duties. Physical deployment, live processes,
+measurements, funding, and commissioning retain their independent reviews.
 """
 
 from argparse import ArgumentParser
@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import stat
+from time import time
 
 from cryptogenesis import codec
 from cryptogenesis.ledger import PQ_ONLY_ALGORITHMS, _identifier, _integer, _object
@@ -23,6 +24,7 @@ from .repository_release_identity import RepositoryReleaseIdentity
 PLAN = "sovereign.validator-population-plan.v2"
 RESULT = "sovereign.validator-population-observations.v2"
 READBACK = "sovereign.validator-population-readback.v2"
+CERTIFIED_READBACK = "sovereign.validator-population-certificate-readback.v1"
 MINIMUM_ACTIVE = 10_000
 OBSERVATION_BYTES = 4096
 COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
@@ -217,7 +219,7 @@ def _result(report, plan, plan_sha256, scope, window, limits):
     return throughput, retired
 
 
-def _population(path, report, scope, window, limits, retired):
+def _population(path, report, scope, window, limits, retired, *, certified_targets=None):
     commit = _hex(report["observations_sha256"], 64, "active observation stream")
     digest = sha256()
     active_roster = codec.canonical(report["active_roster"])
@@ -268,6 +270,10 @@ def _population(path, report, scope, window, limits, retired):
             validators.add(validator)
             instances.add(instance)
             keys.update(family_keys)
+            if certified_targets is not None:
+                target = item["participation_height"], validator
+                certified_targets[target] = {name: item[name] for name in
+                                             ("credentials", "committee", "committee_epoch", "participation_sha256")}
             require(len(validators) <= report["enrolled_validators"], "observed roles exceed the declared enrollment")
 
     require(digest.hexdigest() == commit, "active observation stream differs from its retained digest")
@@ -288,13 +294,32 @@ def _population(path, report, scope, window, limits, retired):
             **{f"reported_{name}_count": len(values) for name, values in groups.items()}}
 
 
-def verify(plan_file, plan_sha256, report_file, report_sha256, observations):
+def _bind_certificate_duties(receipt, authenticated, targets, report, minimum_epochs):
+    require(receipt["certificate_duties_sha256"] == report["evidence"]["certificate_participation"],
+            "native certificate duties differ from the independently retained transcript digest")
+    require(targets.keys() == authenticated.keys(), "an observation is missing its authenticated certificate duty")
+    epochs = set()
+    for location, observation in targets.items():
+        duty = authenticated[location]
+        require(all(duty[name] == observation[name] for name in ("credentials", "committee", "committee_epoch")),
+                "observed role credentials or committee differ from the authenticated parent assignment")
+        require(sha256(codec.canonical(duty)).hexdigest() == observation["participation_sha256"],
+                "observed role does not bind the exact native certificate duty")
+        epochs.add(duty["committee_epoch"])
+    reached = sorted(epochs.intersection(receipt["changed_selection_epochs_with_certified_duty"]))
+    require(len(reached) >= minimum_epochs,
+            "certificate duties do not include the planned genuine committee changes and successor finality")
+    return reached
+
+
+def verify(plan_file, plan_sha256, report_file, report_sha256, observations, *, certificates=None):
     plan = _pinned(plan_file, plan_sha256, "prequalification plan")
     report = _pinned(report_file, report_sha256, "qualification observations")
     scope, window, limits = _plan(plan)
     throughput, retired = _result(report, plan, plan_sha256, scope, window, limits)
-    active = _population(observations, report, scope, window, limits, retired)
-    return {"schema": READBACK, "scope": scope, "plan_sha256": plan_sha256,
+    targets = {} if certificates is not None else None
+    active = _population(observations, report, scope, window, limits, retired, certified_targets=targets)
+    result = {"schema": READBACK, "scope": scope, "plan_sha256": plan_sha256,
             "report_sha256": report_sha256, "observation_counts": active, "measured_settlement_milli_tps": throughput,
             "reported_registered_identities": report["registered_identities"],
             "reported_enrolled_validators": report["enrolled_validators"], "checkpoint": report["current"],
@@ -303,6 +328,26 @@ def verify(plan_file, plan_sha256, report_file, report_sha256, observations):
             "certificate_participation_verified": False, "physical_independence_verified": False,
             "lifecycle_observations_verified": False, "independent_acceptance_verified": False,
             "production_authorized": False}
+    if certificates is not None:
+        from . import validator_certificate_duties as native
+
+        archive, seal_format, policy, bundle, at_unix = certificates
+        genesis, fetch = native.read_archive(archive, seal_format)
+        symbol = "TEST" if scope["network"] == "TEST" else "SOV"
+        require(genesis.get("native_asset", {}).get("symbol") == symbol,
+                "retained certificate chain is for a different network asset")
+        witness = native.WitnessFiles(policy, bundle, plan["observer_policy_sha256"], at_unix)
+        receipt, duties = native.replay(genesis, fetch, report["current"], first=report["first"], witness=witness,
+                                        requested=targets, active_roster=report["active_roster"],
+                                        minimum_eligible=report["enrolled_validators"],
+                                        credential_rotation=report["lifecycle_observations"]["credential_rotation"])
+        epochs = _bind_certificate_duties(receipt, duties, targets, report, limits["minimum_committee_epochs"])
+        result.update(schema=CERTIFIED_READBACK, certificate_participation_verified=True,
+                      certificate_checkpoint_witness_verified=receipt["checkpoint_witness_signatures_verified"],
+                      certificate_duties_sha256=receipt["certificate_duties_sha256"],
+                      verified_changed_selection_epochs=epochs, live_instances_verified=False,
+                      producer_source_provenance_verified=False)
+    return result
 
 
 def main():
@@ -312,9 +357,20 @@ def main():
     parser.add_argument("observations", type=Path)
     parser.add_argument("--plan-sha256", required=True)
     parser.add_argument("--report-sha256", required=True)
+    parser.add_argument("--native-archive", type=Path)
+    parser.add_argument("--seal-format", choices=("native", "node-store", "component"), default="native")
+    parser.add_argument("--witness-policy", type=Path)
+    parser.add_argument("--witness-bundle", type=Path)
+    parser.add_argument("--witness-at-unix", type=int)
     args = parser.parse_args()
+    parts = (args.native_archive, args.witness_policy, args.witness_bundle)
+    if any(parts) and not all(parts) or args.witness_at_unix is not None and not all(parts):
+        parser.error("certified readback requires a native archive, witness policy and witness bundle")
+    certificates = (parts[0], args.seal_format, parts[1], parts[2],
+                    int(time()) if args.witness_at_unix is None else args.witness_at_unix) if all(parts) else None
     try:
-        result = verify(args.plan, args.plan_sha256, args.report, args.report_sha256, args.observations)
+        result = verify(args.plan, args.plan_sha256, args.report, args.report_sha256, args.observations,
+                        certificates=certificates)
     except (KeyError, OSError, ValueError) as error:
         parser.exit(2, f"{error}\n")
     print(codec.canonical(result).decode("ascii"))

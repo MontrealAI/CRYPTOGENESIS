@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from base64 import b64encode
+from contextlib import closing, contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -20,6 +21,7 @@ from cryptogenesis.history import _commitment
 from cryptogenesis.history_renewal import retained_checkpoint
 from cryptogenesis.ledger import SUSTAINED_ROUND_PROFILE, LedgerError, _identifier, _integer, _object, block_id
 from cryptogenesis.wallet import _read_regular, read_json, write_json
+from cryptogenesis.wallet_storage import AlreadyLocked, private_lock
 
 from .chained_peer import verify_phases
 from .distributed_peer import PACEMAKER_DOMAIN, leader, signed_message, verify_timeout
@@ -151,6 +153,7 @@ class SignerJournal:
         self.db = (sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True, isolation_level=None)
                    if read_only else sqlite3.connect(path, isolation_level=None))
         self.chain, self.validator, self.algorithm, self.public = chain, validator, algorithm, public
+        self.root = root
         self.hold_binding = {"chain_id": chain, "validator": validator, "algorithm": algorithm,
                              "public_key_sha256": sha256(public.encode("ascii")).hexdigest()}
         try:
@@ -178,6 +181,15 @@ class SignerJournal:
 
     def __exit__(self, *_):
         self.db.close()
+
+    @contextmanager
+    def exclusive_broker(self):
+        """Keep one serving process on this private journal while allowing administrative holds."""
+        try:
+            with private_lock(self.root / ".device-broker.lock"):
+                yield
+        except AlreadyLocked as error:
+            raise LedgerError("a device broker already owns this signer journal") from error
 
     def hold_record(self):
         """Return the first durable hold for this enrolled key, if present."""
@@ -214,25 +226,86 @@ class SignerJournal:
                 if retained["reason"] != reason:
                     raise LedgerError("this device already retains a different incident hold")
                 return retained
-            last = self.db.execute("SELECT height,parent FROM votes ORDER BY height DESC LIMIT 1").fetchone()
+            last = self._last_vote()
             record = {"schema": HOLD, "binding": self.hold_binding, "reason": reason, "local_time": int(time()),
                       "last_vote": {"height": last[0], "parent": last[1]} if last else None}
             self.db.execute("CREATE TABLE device_hold (slot INTEGER PRIMARY KEY CHECK (slot=0), record BLOB NOT NULL)")
             self.db.execute("INSERT INTO device_hold VALUES (0,?)", (canonical(record),))
         return record
 
-    def sign(self, ledger, wire, evidence, sign):
+    def require_seat(self, ledger):
         state = ledger.state
-        if (ledger.chain_id != self.chain or state["validators"].get(self.validator, {}).get("keys", {}).get(
+        if (ledger.chain_id != self.chain or self.algorithm not in ledger.active_algorithms
+                or state["validators"].get(self.validator, {}).get("keys", {}).get(
                 self.algorithm) != self.public):
             raise LedgerError("device has no active signing seat at this certified parent")
+
+    def _certified_head(self):
+        if not self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='certified_head'").fetchone():
+            return None
+        row = self.db.execute("SELECT height,tip FROM certified_head WHERE slot=0").fetchone()
+        if row is None:
+            raise LedgerError("the device certified head is missing")
+        _integer(row[0], label="device certified head height")
+        _commitment(row[1], "device certified head tip")
+        return row
+
+    def _last_vote(self):
+        return self.db.execute("SELECT height,parent FROM votes ORDER BY height DESC LIMIT 1").fetchone()
+
+    def _required_parents(self):
+        retained = self._certified_head()
+        latest = self._last_vote()
+        return ([retained] if retained else []) + ([(latest[0] - 1, latest[1])] if latest else [])
+
+    def _check_parents(self, native, target):
+        pending = {}
+        for height, tip in self._required_parents():
+            if height > target:
+                raise LedgerError("device history is below its durable certified head or vote parent")
+            if height <= native.ledger.height:
+                if native.tip_at(height) != tip:
+                    raise LedgerError("device history does not extend its durable certified head or vote parent")
+            elif pending.setdefault(height, tip) != tip:
+                raise LedgerError("device journal retains conflicting certified parents")
+        return pending
+
+    def observe_certified_head(self, native, height, tip, *, checkpoint):
+        """Persist the authenticated head before checking the device's current signing eligibility."""
+        if native.ledger.chain_id != self.chain:
+            raise LedgerError("device history belongs to another chain")
+        height = _integer(height, label="device observed height")
+        _object(checkpoint, label="authenticated device witness checkpoint")
+        _integer(checkpoint.get("height"), 1, height, "device witness height")
+        pending = self._check_parents(native, height)
+
+        def check(block):
+            body = block["body"]
+            if body["height"] in pending and block_id(body) != pending[body["height"]]:
+                raise LedgerError("device history does not extend its durable certified head or vote parent")
+
+        ledger, _ = native.advance(height, tip, checkpoint=checkpoint, apply=check if pending else None)
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            self._check_parents(native, height)
+            if self._certified_head() != (height, tip):
+                self.db.execute("""CREATE TABLE IF NOT EXISTS certified_head (
+                    slot INTEGER PRIMARY KEY CHECK (slot=0), height INTEGER NOT NULL, tip TEXT NOT NULL)""")
+                self.db.execute("INSERT OR REPLACE INTO certified_head VALUES (0,?,?)", (height, tip))
+        return ledger
+
+    def sign(self, ledger, wire, evidence, sign):
+        self.require_seat(ledger)
         kind, number, candidate, proof, _ = _statement(ledger, self.validator, wire, evidence)
         height, parent = ledger.height + 1, ledger.tip
         commitment = sha256(wire).hexdigest()
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             self.require_available()
-            latest = self.db.execute("SELECT height,parent FROM votes ORDER BY height DESC LIMIT 1").fetchone()
+            observed = self._certified_head()
+            if observed is not None and observed != (ledger.height, parent):
+                raise LedgerError("device signing request differs from its durable certified head")
+            latest = self._last_vote()
             if latest and (latest[0] > height or (latest[0] == height and latest[1] != parent)):
                 raise LedgerError("device refuses a rollback or conflicting certified parent")
             saved = self.db.execute("SELECT digest,signature FROM votes WHERE height=? AND round=? AND kind=?",
@@ -324,28 +397,31 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         genesis = read_json(args.genesis)
-        native = NativeHistory(genesis, args.chain_id, seal_reader(args.seals))
-        public = read_json(args.public_key)
-        if not native.ledger.crypto.validate_public_key(args.algorithm, public):
-            raise LedgerError("enrolled device public key does not match its algorithm")
-        device = ProviderDevice(native.ledger.crypto, args.module, args.module_sha256, args.key_uri)
-        with SignerJournal(args.journal, args.chain_id, args.validator, args.algorithm, public,
-                           initialize=args.initialize_new_device) as guard:
-            guard.require_available()
-            def current():
-                retained = retained_checkpoint(args.trust_state)
-                head = read_json(args.head)
-                ledger, _ = native.advance(head["height"], head["tip"], checkpoint=retained)
-                return ledger
-            current()
-            with UnixStreamServer(str(args.socket), DeviceHandler) as server:
-                args.socket.chmod(0o660)
-                server.client_uid = _integer(args.client_uid, 0, 2**31 - 1, "native peer UID")
-                server.guard, server.current, server.sign_device = guard, current, device
-                try:
-                    server.serve_forever()
-                finally:
-                    args.socket.unlink(missing_ok=True)
+        with closing(NativeHistory(genesis, args.chain_id, seal_reader(args.seals), retain_blocks=False)) as native:
+            public = read_json(args.public_key)
+            if not native.ledger.crypto.validate_public_key(args.algorithm, public):
+                raise LedgerError("enrolled device public key does not match its algorithm")
+            device = ProviderDevice(native.ledger.crypto, args.module, args.module_sha256, args.key_uri)
+            with SignerJournal(args.journal, args.chain_id, args.validator, args.algorithm, public,
+                               initialize=args.initialize_new_device) as guard, guard.exclusive_broker():
+                guard.require_available()
+
+                def current():
+                    retained = retained_checkpoint(args.trust_state)
+                    head = read_json(args.head)
+                    ledger = guard.observe_certified_head(native, head["height"], head["tip"], checkpoint=retained)
+                    guard.require_seat(ledger)
+                    return ledger
+
+                current()
+                with UnixStreamServer(str(args.socket), DeviceHandler) as server:
+                    args.socket.chmod(0o660)
+                    server.client_uid = _integer(args.client_uid, 0, 2**31 - 1, "native peer UID")
+                    server.guard, server.current, server.sign_device = guard, current, device
+                    try:
+                        server.serve_forever()
+                    finally:
+                        args.socket.unlink(missing_ok=True)
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as error:
         parser.exit(2, f"{error}\n")
 

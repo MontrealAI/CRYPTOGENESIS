@@ -12,17 +12,25 @@ on:
       - 'cryptogenesis/state_pages.py'
       - 'cryptogenesis/validator_registry*.py'
       - 'qualification/checkpoint_sync.py'
+      - 'qualification/committee_rotation_campaign.py'
+      - 'qualification/committee_test_transport.py'
       - 'qualification/component_campaign.py'
       - 'qualification/component_operator.py'
+      - 'qualification/device_broker.py'
+      - 'qualification/diagnostic_transfer.py'
       - 'qualification/dynamic_roster_handoff.py'
       - 'qualification/guardian_genesis.py'
+      - 'qualification/validator_certificate_duties.py'
       - 'qualification/validator_population_evidence.py'
       - 'scripts/review_sov_roster_economics.py'
       - 'tests/test_committee_witness_independence.py'
+      - 'tests/test_device_signer_continuity.py'
+      - 'tests/test_diagnostic_transfer.py'
       - 'tests/test_dynamic_checkpoint_sync.py'
       - 'tests/test_dynamic_roster_handoff.py'
       - 'tests/test_native_committee_handoff.py'
       - 'tests/test_sov_roster_economics.py'
+      - 'tests/test_validator_certificate_duties.py'
       - 'tests/test_validator_population_evidence.py'
       - 'tests/test_validator_registry*.py'
 permissions:
@@ -57,7 +65,8 @@ jobs:
           python -B -m unittest -v tests.test_native_committee_handoff tests.test_validator_registry \
             tests.test_validator_registry_governance \
             tests.test_dynamic_roster_handoff tests.test_committee_witness_independence tests.test_dynamic_checkpoint_sync \
-            tests.test_validator_population_evidence tests.test_sov_roster_economics \
+            tests.test_validator_population_evidence tests.test_validator_certificate_duties tests.test_sov_roster_economics \
+            tests.test_device_signer_continuity tests.test_diagnostic_transfer \
             tests.test_component_transport tests.test_guardian_service 2>&1 | tee native-capacity-evidence/regressions.log
       - name: Rehearse offline departure on installed TEST peers
         shell: bash
@@ -90,6 +99,38 @@ jobs:
             cp "$run/seals/$height/manifest.json" "$public/seals/$height/"
             cp "$run/seals/$height/parts/"*.bin "$public/seals/$height/parts/"
           done
+      - name: Rehearse live committee changes with the installed TEST runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          engine="$RUNNER_TEMP/native-capacity-wheel-env/bin/python"
+          library=$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')
+          test -f "$library"
+          rehearsal="$RUNNER_TEMP/rotating-committee"
+          "$engine" -I -m qualification.committee_rotation_campaign "$rehearsal" --libcrypto "$library" \
+            > native-capacity-evidence/runtime-committee-report.json
+          public=native-capacity-evidence/rotating-replay
+          mkdir -p "$public"
+          for name in genesis observed-refusals recovery-witness-policy recovery-witness-checkpoint \
+            recovery-prior-witness-checkpoint recovery-prior-anchor; do
+            cp "$rehearsal/$name.json" "$public/"
+          done
+          for seal in "$rehearsal/seals/"*; do
+            destination="$public/seals/$(basename "$seal")"
+            mkdir -p "$destination/parts"
+            cp "$seal/manifest.json" "$destination/"
+            cp "$seal/parts/"*.bin "$destination/parts/"
+          done
+          "$engine" -I -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))["checkpoint"]))' \
+            native-capacity-evidence/runtime-committee-report.json > "$public/terminal-checkpoint.json"
+          "$engine" -I -c 'import json, sys; a=json.load(open(sys.argv[1])); print(json.dumps({k: a[k] for k in ("chain_id", "height", "block_id", "state_root")}))' \
+            "$public/recovery-prior-anchor.json" > "$public/first-checkpoint.json"
+          witness_sha=$(sha256sum "$public/recovery-witness-policy.json" | cut -d ' ' -f1)
+          "$engine" -I -m qualification.validator_certificate_duties "$public" --seal-format component \
+            --checkpoint "$public/terminal-checkpoint.json" --first-checkpoint "$public/first-checkpoint.json" \
+            --witness-policy "$public/recovery-witness-policy.json" --witness-policy-sha256 "$witness_sha" \
+            --witness-bundle "$public/recovery-witness-checkpoint.json" \
+            > native-capacity-evidence/runtime-committee-duties.json
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:

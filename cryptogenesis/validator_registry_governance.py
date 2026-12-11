@@ -13,7 +13,9 @@ SCHEMA = "sovereign.native-committee-handoff.v3"
 FIELD = VALIDATOR_RESERVATIONS
 REGISTER = "register_eligible_validator"
 EXIT = "exit_eligible_validator"
+ROTATE_TEST_KEYS = "rotate_active_test_validator_keys"
 _UPDATE_FIELDS = {"kind", "role", "prior_registry", "proof", "signing_policy"}
+TEST_ROTATION_FIELDS = _UPDATE_FIELDS
 OPERATIONS = {
     REGISTER: _UPDATE_FIELDS | {"operator", "operator_evidence", "payee"},
     EXIT: _UPDATE_FIELDS,
@@ -93,9 +95,9 @@ def protect_keys(state, proposed, validator):
 
 def verify_role_separation(state):
     rows = state[FIELD]
-    protected = state[founder_authority.FIELD]
+    protected = state.get(founder_authority.FIELD, {})
     continuity = protected.get(founder_continuity.FIELD, {}).get("designations", {})
-    founder_roles = (protected["identity"], *protected["former_holders"],
+    founder_roles = (protected.get("identity"), *protected.get("former_holders", ()),
                      protected.get("contingency", {}).get("identity"),
                      *(plan["identity"] for plan in continuity.values()))
     if (any(role in rows for role in founder_roles)
@@ -159,7 +161,8 @@ def prepare(ledger, state, enrollment, change):
     if role in state["validators"]:
         raise LedgerError("registry edits are limited to inactive validator roles")
     policy = change["signing_policy"]
-    ledger._policy(policy, state["retired_families"], expected_version=1, admitted=PQ_ONLY_ALGORITHMS)
+    version = None if ledger.committee_test and change["kind"] == EXIT else 1
+    ledger._policy(policy, state["retired_families"], expected_version=version, admitted=PQ_ONLY_ALGORITHMS)
     existing = rows.get(role)
     if change["kind"] == REGISTER:
         if (existing is not None or role == "governance" or founder_authority.protects_identity(state, role)
@@ -196,3 +199,36 @@ def prepare(ledger, state, enrollment, change):
         if change["proof"]["member"]["signing_policy"] != signing_policy_commitment(role, policy):
             raise LedgerError("eligible exit must use the exact registered signing policy")
     return Edit(registry, {**rows, role: row}, policy, state["accounts"][payee]["policy"])
+
+
+def rotate_test_keys(ledger, state, enrollment, change):
+    """Replace one active TEST key pair without changing its identity or transport."""
+    from .native_committee_handoff import signing_policy_commitment
+
+    if not ledger.committee_test or enrollment is None or enrollment["schema"] != SCHEMA:
+        raise LedgerError("active key rotation requires the separate managed TEST committee profile")
+    if enrollment["pending_entropy"] is not None or change["prior_registry"] != enrollment["registry"]:
+        raise LedgerError("active key rotation requires the current registry outside a pending draw")
+    role = _identifier(change["role"], "active validator role")
+    old = state["validators"].get(role)
+    if old is None:
+        raise LedgerError("active key rotation requires a currently voting role")
+    policy = change["signing_policy"]
+    ledger._policy(policy, state["retired_families"], expected_version=old["version"] + 1, admitted=PQ_ONLY_ALGORITHMS)
+    ledger._ensure_distinct_keys(state, policy, validator=role)
+    revoked = set(old["keys"].values())
+    if revoked.intersection(policy["keys"].values()):
+        raise LedgerError("active TEST key rotation must replace both certified credentials")
+    rows = state[FIELD]
+    previous = rows[role]
+    prior = _object(change["proof"], {"ordinal", "member", "path"}, "active key rotation predecessor")
+    member = _object(prior["member"], label="active key rotation predecessor member")
+    if member.get("signing_policy") != signing_policy_commitment(role, old):
+        raise LedgerError("active key rotation differs from the enrolled signing policy")
+    record = {**member, "signing_policy": signing_policy_commitment(role, policy)}
+    try:
+        registry = validator_registry.update_commitment(enrollment["registry"], prior, role=role,
+                                                        previous=previous["member"], record=record)
+    except ValueError as error:
+        raise LedgerError(str(error)) from None
+    return registry, {**rows, role: _reserved_row(record, policy, previous["payee"])}, old, revoked

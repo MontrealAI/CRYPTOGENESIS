@@ -133,6 +133,67 @@ class RosterEconomicsReviewTests(TestCase):
             self.audit(funding=reviewed | {"assessment": ref("unreviewed change")}, funding_pin=original)
 
 
+    def test_dated_external_funding_draw_cannot_be_reused_across_certified_budgets(self):
+        chain = self.roster.chain
+        first = state_head(chain)
+        first_budget = chain.state["validator_roster_scope"]["budget"]
+
+        def ref(name):
+            return codec.digest("disposable-financing-lineage", name)
+
+        source = ref("reserve")
+        terms = {"currency": "CAD", "capacity_minor": 100, "available_from": "2026-12-10",
+                 "available_through": "2026-12-16", "evidence": ref("dated balance")}
+
+        def position(name, due, amount):
+            return {"payer": ref(name), "currency": "CAD", "due_on": due, "due_minor": amount,
+                    "authorized_minor": amount, "evidence": ref(name + " obligation"), "draws": {source: amount}}
+
+        def funding(checkpoint, budget, rows):
+            return {"schema": review.FUNDING, "checkpoint": checkpoint, "budget": budget,
+                    "assessment": ref("fixture external assessment"), "funding_sources": {source: terms}, "funding": rows}
+
+        def bound(document):
+            return {"document": document, "commitment": codec.digest(review.FUNDING, document)}
+
+        old_claim = position("prior operator", "2026-12-12", 60)
+        prior = funding(first, first_budget, [old_claim])
+        survivors = chain.state["validators"].keys() - {"validator-3"}
+        scope = self.roster.scope({"kind": "retire", "operator": "validator-3"}, survivors)
+        self.roster.change(scope)
+        final = state_head(chain)
+        new_claim = position("current operator", "2026-12-15", 40)
+        current = funding(final, chain.state["validator_roster_scope"]["budget"], [old_claim, new_claim])
+
+        def audit(earlier, later):
+            lineage = {"schema": review.FUNDING_LINEAGE, "checkpoint": final,
+                       "reviews": [bound(earlier), bound(later)]}
+            return self.audit(budget=scope["budget"], funding_lineage=lineage,
+                              funding_lineage_pin=codec.digest(review.FUNDING_LINEAGE, lineage))
+
+        report = audit(prior, current)
+        exposure = report["external_funding"]
+        self.assertEqual("cumulative-declared-positions-reconciled", exposure["status"])
+        self.assertEqual((2, 1, 2), (exposure["positions"], exposure["sources"], exposure["certified_reviews"]))
+        self.assertFalse(report["external_liquidity_verified"])
+        self.assertFalse(report["financial_authority"])
+
+        excess = current | {"funding": [position("current operator", "2026-12-15", 41)]}
+        standalone = review.review_funding(excess, bound(excess)["commitment"], final, current["budget"])
+        self.assertEqual("declared-positions-reconciled", standalone["status"])
+        with self.assertRaisesRegex(ValueError, "combined funding draws exceed"):
+            audit(prior, excess)
+        with self.assertRaisesRegex(ValueError, "retained funding source cannot change"):
+            audit(prior, current | {"funding_sources": {source: terms | {"capacity_minor": 101}}})
+        with self.assertRaisesRegex(ValueError, "retained dated funding position cannot be replaced"):
+            audit(prior, current | {"funding": [position("prior operator", "2026-12-12", 59), new_claim]})
+        with self.assertRaisesRegex(ValueError, "checkpoint differs from the certified state"):
+            audit(prior | {"checkpoint": first | {"state_root": ref("altered root")}}, current)
+        with self.assertRaisesRegex(ValueError, "retained commitment, checkpoint or roster budget"):
+            audit(prior | {"budget": ref("unapproved earlier scope")}, current)
+        self.assertEqual(final, state_head(chain))
+
+
 class CommitteeRosterFundingTests(TestCase):
     @classmethod
     def setUpClass(cls):
@@ -247,5 +308,99 @@ class CommitteeRosterFundingTests(TestCase):
                                 retain_blocks=False)
         self.addCleanup(history.close)
         observer, _ = history.advance(chain.height, chain.tip, checkpoint=funded_checkpoint)
+        self.assertEqual(state_head(chain), state_head(observer))
+        self.assertEqual(OPENING_ATOMS, sum(account["balance"] for account in observer.state["accounts"].values()))
+
+    def test_cumulative_profile_funds_successive_rotations_and_pays_parked_operator(self):
+        self.roster.genesis[roster_funding.FIELD] = roster_funding.CUMULATIVE_PROFILE
+        self.committee.enroll(bounded=True)
+        self.chain = chain = self.committee.chain
+        roster = self.roster
+        opening_balance = chain.state["accounts"]["network-security"]["balance"]
+        grow = self.draw(1, 5)
+        seats = grow["change"]["members"]
+        roster.reserve_support(grow, next(iter(seats)), due=12, amount=3)
+        for row in grow["budget"]["transition"][0]["operators"].values():
+            row.update(routine_cost_atoms="3", reserve_cap_atoms="3")
+        grow_body = roster.approved_request(grow)["transaction"]
+        roster.certify(self.rotation_envelope(grow_body))
+        first_checkpoint = state_head(chain)
+        original = chain.state[roster_funding.FIELD]["outstanding"]
+        self.assertEqual((5, 60), (len(original), sum(item["amount"] + item["fee"] for item in original.values())))
+
+        roster.certify(roster.reserve_transfer(9))
+        contract = self.draw(2, 4)
+        survivors = contract["change"]["members"]
+        active = next(iter(survivors))
+        parked, = seats.keys() - survivors.keys()
+        parked_payee = seats[parked]["payee"]
+        accrued_balance = chain.state["accounts"][parked_payee]["balance"]
+        duplicate = roster.reserve_support(deepcopy(contract), active, due=12, amount=3)
+        with self.assertRaisesRegex(ledger.LedgerError, "already reserves that recipient and due height"):
+            roster.request(duplicate)
+
+        excessive = roster.reserve_support(deepcopy(contract), active, due=14, amount=4)
+        invalid_body = chain.transaction(ledger.SOV_DYNAMIC_ROSTER_OPERATION, "governance", excessive)
+        roster.authorize(invalid_body)
+        before = state_head(chain)
+        with self.assertRaisesRegex(ledger.LedgerError, "payment and fee exceed the signed spending ceiling"):
+            chain.prepare_block([self.rotation_envelope(invalid_body)])
+        self.assertEqual(before, state_head(chain))
+
+        roster.reserve_support(contract, active, due=14, amount=3)
+        next_body = roster.approved_request(contract)["transaction"]
+        roster.certify(self.rotation_envelope(next_body))
+        self.assertEqual((4, 3), (chain.validator_count, chain.quorum))
+        self.assertNotIn(parked, chain.state["validator_payees"])
+        self.assertEqual(accrued_balance, chain.state["accounts"][parked_payee]["balance"])
+        cumulative = chain.state[roster_funding.FIELD]["outstanding"]
+        revised_claim, = cumulative.keys() - original.keys()
+        self.assertEqual(original, {key: cumulative[key] for key in original})
+        self.assertEqual(72, sum(item["amount"] + item["fee"] for item in cumulative.values()))
+        reserve = chain.state["founder_authority"][reserve_mandates.FIELD]["network-security"]
+        self.assertEqual((18, 72), (reserve["spent_atoms"], reserve["terms"]["total_atoms"] - reserve["spent_atoms"]))
+
+        archive = Path(self.enterContext(TemporaryDirectory()))
+        (archive / "seals").mkdir()
+        wallet.write_json(archive / "genesis.json", roster.genesis)
+        for height, raw in enumerate(roster.seals, 1):
+            (archive / "seals" / f"{height:08d}.json").write_bytes(raw)
+        scenarios = {"schema": stress.SCENARIOS, "admin_groups": None, "payee_groups": None, "cases": {}}
+        audit = review.verify(archive, state_head(chain), contract["budget"], scenarios)
+        accounting = audit["native_reserve"]
+        self.assertEqual((5, "72", {"scheduled": 6}), (accounting["earlier_budget_obligations"],
+                                                      accounting["outstanding_gross_atoms"], accounting["outstanding_status"]))
+        zero_fees = audit["cases"]["zero-fee-demand"]
+        self.assertTrue(zero_fees["transition"][0]["native_coverage"])
+        self.assertFalse(zero_fees["steady_state"]["native_coverage"])
+        self.assertFalse(audit["external_liquidity_verified"])
+
+        accrued_claim, = (identity for identity, item in original.items() if item["recipient"] == parked_payee)
+        parked_payment = roster.reserve_transfer(3, payee=parked_payee, liability=accrued_claim)
+        before = state_head(chain)
+        with self.assertRaisesRegex(ledger.LedgerError, "native roster liability is not yet due"):
+            chain.prepare_block([parked_payment])
+        with self.assertRaisesRegex(ledger.LedgerError, "mandate capacity committed"):
+            chain.prepare_block([roster.reserve_transfer(1)])
+        self.assertEqual(before, state_head(chain))
+        while chain.height + 1 < 12:
+            transfer = chain.transaction("transfer", "founder", {"to": "payee-3", "amount": 1})
+            roster.certify(ledger.envelope(transfer, signatures=roster.sign("founder", ledger.tx_message(transfer))))
+        roster.certify(parked_payment)
+        self.assertEqual(accrued_balance + 3, chain.state["accounts"][parked_payee]["balance"])
+        with self.assertRaisesRegex(ledger.LedgerError, "does not name an outstanding native roster liability"):
+            chain.prepare_block([roster.reserve_transfer(3, payee=parked_payee, liability=accrued_claim)])
+        for identity, item in sorted(chain.state[roster_funding.FIELD]["outstanding"].items(),
+                                     key=lambda row: row[1]["due_height"]):
+            roster.certify(roster.reserve_transfer(item["amount"], payee=item["recipient"], liability=identity))
+        self.assertNotIn(revised_claim, chain.state[roster_funding.FIELD]["outstanding"])
+        self.assertEqual(({}, 6), (chain.state[roster_funding.FIELD]["outstanding"],
+                                   chain.state[roster_funding.FIELD]["settled_count"]))
+        self.assertEqual(opening_balance - 90, chain.state["accounts"]["network-security"]["balance"])
+
+        history = NativeHistory(roster.genesis, chain.chain_id,
+                                lambda height: codec.loads(roster.seals[height - 1]), retain_blocks=False)
+        self.addCleanup(history.close)
+        observer, _ = history.advance(chain.height, chain.tip, checkpoint=first_checkpoint)
         self.assertEqual(state_head(chain), state_head(observer))
         self.assertEqual(OPENING_ATOMS, sum(account["balance"] for account in observer.state["accounts"].values()))

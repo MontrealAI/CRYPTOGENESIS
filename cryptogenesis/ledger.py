@@ -37,6 +37,7 @@ EXPANDED_TEST_LIMIT = 25
 EXPANDED_TEST_ROUND_BYTES = 3 * 1024 * 1024
 COMPONENT_TEST_PROFILE = "valueless-component-validator-expansion-v3"
 COMPONENT_TEST_LIMIT = 49
+COMMITTEE_TEST_PROFILE = "valueless-native-committee-rotation-v1"
 SOV_DYNAMIC_ROSTER_PROFILE = "sovereign-dynamic-native-roster-v1"
 SOV_DYNAMIC_ROSTER_LIMIT = 13
 SOV_DYNAMIC_ROSTER_OPERATION = "reconfigure_validators"
@@ -330,6 +331,10 @@ class Ledger:
                 fields.add(dynamic_sov_roster.REVIEW_POLICY)
                 roster_fields = (dynamic_roster_policy.FIELD, roster_funding.FIELD, native_committee_handoff.FIELD)
                 fields.update(field for field in roster_fields if field in genesis)
+            elif capacity == COMMITTEE_TEST_PROFILE:
+                from .dynamic_sov_roster import committee_test_fields
+
+                fields.update(committee_test_fields(genesis))
             elif (capacity not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
                     or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
                     or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
@@ -529,6 +534,10 @@ class Ledger:
             founder_authority.configure(self, genesis, state, seen_keys, admitted)
         if genesis.get("validator_capacity") == SOV_DYNAMIC_ROSTER_PROFILE:
             dynamic_sov_roster.configure(self, genesis, state, seen_keys, admitted)
+        elif genesis.get("validator_capacity") == COMMITTEE_TEST_PROFILE:
+            from .dynamic_sov_roster import configure_committee_test
+
+            configure_committee_test(self, genesis, state, seen_keys, admitted)
         self._genesis = deepcopy(genesis)
         self._state = state
         self._account_page_cache = []
@@ -682,9 +691,17 @@ class Ledger:
         return self._genesis.get("validator_capacity") == SOV_DYNAMIC_ROSTER_PROFILE
 
     @property
+    def committee_test(self) -> bool:
+        return self._genesis.get("validator_capacity") == COMMITTEE_TEST_PROFILE
+
+    @property
+    def governed_roster(self) -> bool:
+        return self.dynamic_sov_roster or self.committee_test
+
+    @property
     def validator_roster_limit(self) -> int | None:
         capacity = self._genesis.get("validator_capacity")
-        if capacity == SOV_DYNAMIC_ROSTER_PROFILE:
+        if capacity in (SOV_DYNAMIC_ROSTER_PROFILE, COMMITTEE_TEST_PROFILE):
             return SOV_DYNAMIC_ROSTER_LIMIT
         if capacity == COMPONENT_TEST_PROFILE:
             return COMPONENT_TEST_LIMIT
@@ -704,7 +721,7 @@ class Ledger:
     def block_body_budget(self) -> int:
         if "test_federation" in self._genesis:
             return FEDERATION_BODY_BYTES
-        if self.dynamic_sov_roster:
+        if self.governed_roster:
             return SOV_DYNAMIC_ROSTER_BODY_BYTES
         if self.expandable_validator_roster:
             return MAX_NATIVE_BATCH_BYTES
@@ -869,7 +886,7 @@ class Ledger:
         if "founder_authority" in state:
             from .founder_authority import protect_role_keys
             protect_role_keys(state, proposed)
-        if self.dynamic_sov_roster:
+        if self.governed_roster:
             from . import native_committee_handoff
             from .dynamic_sov_roster import REVIEWERS
 
@@ -1005,13 +1022,13 @@ class Ledger:
 
     def _governance_policy(self, state: dict, kind: str, payload: dict) -> tuple[list[str] | None, dict | Plan | None]:
         retired = state["retired_families"]
-        if self.dynamic_sov_roster:
+        if self.governed_roster:
             from . import dynamic_sov_roster
 
             if kind == SOV_DYNAMIC_ROSTER_OPERATION:
                 return None, dynamic_sov_roster.plan(self, state, payload)
             if kind in dynamic_sov_roster.LEGACY_OPERATIONS:
-                raise LedgerError("this SOV roster requires the independently reviewed transition")
+                raise LedgerError("this roster requires the independently reviewed transition")
         elif kind == SOV_DYNAMIC_ROSTER_OPERATION:
             raise LedgerError("the dynamic SOV roster profile is not enrolled")
         if kind in ("commission_instrument", "cancel_instrument"):
@@ -1227,6 +1244,8 @@ class Ledger:
                                 payee_consent_policy=replacement.payee_policy,
                                 next_validators=replacement.validators,
                                 independent_reviewers=self._state[REVIEWERS])
+            if replacement.prior_possession_policy is not None:
+                requirements["prior_possession_policy"] = replacement.prior_possession_policy
             if body["payload"]["change"]["kind"] == native_committee_handoff.COMMIT:
                 requirements["entropy_reviewers"] = self._state[native_committee_handoff.FIELD][
                     native_committee_handoff.REVIEWERS
@@ -1705,7 +1724,7 @@ class Ledger:
                 monetary_treasury.enforce(name, balance, candidate, body, spending=name == source)
         if block_time is not None:
             candidate["certified_time"] = block_time
-        if self.dynamic_sov_roster:
+        if self.governed_roster:
             from .dynamic_sov_roster import verify_review_identities
 
             verify_review_identities(candidate)

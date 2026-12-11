@@ -34,9 +34,9 @@ def live_intents(ledger, proposal, *, standard, governed, certified_readback=Fal
         raise LedgerError("live finality requires one or more authenticated intents")
     ledger.validate_native_batch(transactions)
     kinds = STANDARD_LIVE_KINDS if standard else LIVE_MIGRATION_KINDS if governed else {"transfer"}
-    # Replay can authenticate a completed native seal for the separate profile.
-    # The live intake and proposal routes keep their ordinary allowlists.
-    if certified_readback and standard and ledger.dynamic_sov_roster:
+    # Dynamic financial rosters remain readback-only. The explicitly enrolled
+    # TEST committee uses live intake with pinned component transport.
+    if standard and (ledger.committee_test or certified_readback and ledger.dynamic_sov_roster):
         kinds = kinds | {SOV_DYNAMIC_ROSTER_OPERATION}
     for item in transactions:
         body = _object(_object(item, label="live envelope").get("body"), label="live intent body")

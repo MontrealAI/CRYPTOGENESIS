@@ -6,7 +6,7 @@ from hashlib import sha384
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
-from cryptogenesis.ledger import COMPONENT_TEST_PROFILE, LedgerError
+from cryptogenesis.ledger import COMMITTEE_TEST_PROFILE, COMPONENT_TEST_PROFILE, LedgerError
 from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet import write_json
 
@@ -70,7 +70,7 @@ class ComponentNode(LiveNode):
     stream_progress = True
 
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, memory_library, **options):
-        if genesis.get("validator_capacity") != COMPONENT_TEST_PROFILE:
+        if genesis.get("validator_capacity") not in (COMPONENT_TEST_PROFILE, COMMITTEE_TEST_PROFILE):
             raise LedgerError("component peers require the authorized TEST component profile")
         self._previous_progress = None
         self._previous_intake = None

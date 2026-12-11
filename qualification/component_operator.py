@@ -13,7 +13,7 @@ import stat
 from cryptogenesis import history
 from cryptogenesis.codec import canonical
 from cryptogenesis.genesis_ceremony import verify_native_consents
-from cryptogenesis.ledger import COMPONENT_TEST_PROFILE, LedgerError, _identifier
+from cryptogenesis.ledger import COMMITTEE_TEST_PROFILE, COMPONENT_TEST_PROFILE, LedgerError, _identifier
 from cryptogenesis.node import Store
 from cryptogenesis.peer_tls import Credentials, PeerClient, PeerTLSServer, certificate_pin
 from cryptogenesis.research_storage import read_bounded, sha256
@@ -21,6 +21,7 @@ from cryptogenesis.wallet import read_json, write_json
 from cryptogenesis.wallet_storage import private_lock
 
 from . import proof_components as components
+from .committee_test_transport import permanently_exited
 from .component_topology import read_component_topology
 from .component_transport import ComponentHandler, ComponentPull, MANIFEST_TYPE, PageCache, tag_for
 from .consensus_scale_ramp import checkpoint
@@ -33,6 +34,18 @@ from .unified_rules import StandardNativeLedger
 
 
 HEAD_PATH = "/guardian-head"
+
+
+class ReconstructionUnavailable(LedgerError):
+    """The enrolled providers could not supply the requested certified prefix."""
+
+
+class ReconstructionConflict(LedgerError):
+    """The verified prefix disagrees with a separately retained checkpoint."""
+
+
+class ReconstructionDestination(LedgerError):
+    """A recovery destination is already in use."""
 
 
 class OperatorHandler(ComponentHandler):
@@ -65,7 +78,7 @@ class ObservedComponentNode(RemoteComponentNode):
 
 
 def test_genesis(genesis, expected_chain):
-    if (genesis.get("validator_capacity") != COMPONENT_TEST_PROFILE
+    if (genesis.get("validator_capacity") not in (COMPONENT_TEST_PROFILE, COMMITTEE_TEST_PROFILE)
             or genesis.get("native_asset", {}).get("symbol") != "TEST"
             or "financial_authority" in genesis or "evolution_registry" in genesis):
         raise LedgerError("the component operator requires the isolated valueless TEST profile")
@@ -118,8 +131,18 @@ def operate(args, initial, topology):
         peer = ObservedComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
                                    memory_library=library, fetch=None, governed=True)
         resources.callback(peer.close)
+        retirement = getattr(args, "retirement_proof", None)
+        if retirement is not None and not permanently_exited(peer.ledger, identity):
+            if not initial.committee_test or peer.active:
+                raise LedgerError("offline retirement proof requires a parked TEST committee identity")
+            record = components.load(retirement, "seal", components.anchor(peer.ledger))
+            seal = record["seal"]
+            advanced = verify_certified(peer.ledger, seal)
+            if not permanently_exited(advanced, identity):
+                raise LedgerError("offline retirement proof does not retire this TEST committee identity")
+            peer._install(seal, "peer-sync", advanced=advanced)
         peer.fence_retired_clients()
-        if identity in peer.ledger._state["retired_validators"]:
+        if identity in peer.ledger._state["retired_validators"] or permanently_exited(peer.ledger, identity):
             raise LedgerError("the retained certified retirement holds this TEST operator")
         peer.enable_framed(server, PeerClient(credentials), topology.endpoints)
         for number in (signal.SIGINT, signal.SIGTERM):
@@ -165,16 +188,24 @@ def _reconstruct_prefix(output, initial, topology, credentials, trusted, witness
                 used.add(role)
                 break
             else:
-                raise LedgerError(f"independent reconstruction lacks a valid native certificate at height {height}")
+                raise ReconstructionUnavailable(
+                    f"independent reconstruction lacks a valid native certificate at height {height}")
             if previous is not None and height == previous["height"] and checkpoint(parent) != previous:
-                raise LedgerError("native history does not contain the independently retained earlier checkpoint")
+                raise ReconstructionConflict("native history does not contain the independently retained earlier checkpoint")
         if checkpoint(store.ledger) != checkpoint(parent) or checkpoint(parent) != trusted:
-            raise LedgerError("independent reconstruction differs from the trusted checkpoint")
+            raise ReconstructionConflict("independent reconstruction differs from the trusted checkpoint")
     return reader.metrics, sorted(used)
 
 
 def reconstruct(args, initial, topology):
-    credentials = Credentials(args.ca, args.certificate, args.tls_key)
+    ca_pem = None
+    ca_pin = getattr(args, "ca_sha256", None)
+    if ca_pin is not None:
+        raw = read_bounded(args.ca, 1024 * 1024)
+        if sha256(raw) != ca_pin:
+            raise LedgerError("the recovery CA differs from its independently retained pin")
+        ca_pem = raw.decode("ascii")
+    credentials = Credentials(args.ca, args.certificate, args.tls_key, ca_pem=ca_pem)
     if certificate_pin(args.certificate) not in topology.observer_pins:
         raise LedgerError("keyless reconstruction requires a separately pinned observer transport leaf")
     checkpoint_record = read_json(args.checkpoint)
@@ -203,7 +234,7 @@ def reconstruct(args, initial, topology):
     result = {"checkpoint": trusted, "native_signer": False}
     with private_lock(args.output.parent / f".{args.output.name}.reconstruction.lock"):
         if args.output.exists() or args.output.is_symlink():
-            raise LedgerError("keyless reconstruction needs a fresh output destination")
+            raise ReconstructionDestination("keyless reconstruction needs a fresh output destination")
         with assemble_directory(args.output) as temporary:
             metrics, providers = _reconstruct_prefix(temporary, initial, topology, credentials, trusted, witness_keys,
                                                      previous)
@@ -213,7 +244,7 @@ def reconstruct(args, initial, topology):
                                            at_unix=int(time()))
                 result.update(witness_anchor=anchor, previous_witness_anchor=prior, manifest_providers=providers)
             write_json(temporary / "reconstruction.json", result)
-    print(canonical(result).decode("ascii"))
+    return result
 
 
 def main():
@@ -234,7 +265,9 @@ def main():
     operator.add_argument("--listen", required=True)
     operator.add_argument("--libcrypto", type=Path, required=True)
     operator.add_argument("--libcrypto-sha256", required=True)
+    operator.add_argument("--retirement-proof", type=Path)
     observer.add_argument("--checkpoint", type=Path, required=True)
+    observer.add_argument("--ca-sha256", help="independently retained recovery CA fingerprint")
     observer.add_argument("--witness-policy", type=Path, help="authenticate the checkpoint as a signed witness bundle")
     observer.add_argument("--witness-pin", help="independently retained policy commitment")
     observer.add_argument("--previous-checkpoint", type=Path, help="independently retained earlier witness anchor")
@@ -243,8 +276,10 @@ def main():
     args = parser.parse_args()
     initial = test_genesis(read_json(args.genesis), args.chain_id)
     topology = read_component_topology(args.topology, args.topology_sha256, args.chain_id)
-    action = operate if args.action == "run" else reconstruct
-    action(args, initial, topology)
+    if args.action == "run":
+        operate(args, initial, topology)
+    else:
+        print(canonical(reconstruct(args, initial, topology)).decode("ascii"))
 
 
 if __name__ == "__main__":

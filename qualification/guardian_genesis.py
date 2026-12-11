@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 from cryptogenesis import genesis_ceremony, governance, guardian_service, guardian_test, ledger, wallet
 from cryptogenesis import history as witness_history
+from cryptogenesis.guardian_recovery import SCHEMA as RECOVERY_SCHEMA
 from cryptogenesis.codec import digest as commitment
 from cryptogenesis.peer_tls import PeerClient, certificate_pin
 from cryptogenesis.validator_status import verify
@@ -87,8 +88,10 @@ def witnessed_targets(output, private, crypto, earlier, terminal):
     return policy_path, pin, previous, current, different_state
 
 
-def run(output, library, *, graphical=None, supervised=False, retirement_cutover=False, departing_role_offline=False):
+def run(output, library, *, graphical=None, supervised=False, retirement_cutover=False, departing_role_offline=False,
+        quorum_loss=False):
     require(not departing_role_offline or retirement_cutover, "the offline departure requires the retirement cutover")
+    require(not quorum_loss or departing_role_offline, "the retirement pause requires the departing role already offline")
     source, tree = source_identity()
     output.mkdir(mode=0o700)
     role = "guardian-01"
@@ -119,6 +122,7 @@ def run(output, library, *, graphical=None, supervised=False, retirement_cutover
                 for name in names]
     history = []
     cutover = None
+    pause_receipt = None
 
     with TemporaryDirectory(prefix="guardian-test-", dir=output.parent) as disposable, ExitStack() as stack:
         private = Path(disposable)
@@ -269,8 +273,9 @@ def run(output, library, *, graphical=None, supervised=False, retirement_cutover
             if desktop:
                 desktop.connect(profile)
 
-            def certify(envelope, names):
-                require(submit(state / peer_roles[0], envelope, standard=True)["accepted"], "native offer rejected")
+            def certify(envelope, names, *, submitted=False):
+                if not submitted:
+                    require(submit(state / peer_roles[0], envelope, standard=True)["accepted"], "native offer rejected")
                 height = observer.chain.height + 1
                 if retirement_cutover:
                     for name in names:
@@ -382,7 +387,37 @@ def run(output, library, *, graphical=None, supervised=False, retirement_cutover
             request = governance.prepare_request(observer.chain, "retire_validator",
                                                  {"parent": observer.chain.tip, "outgoing": role}, valid_for=1)
             retirement = request["transaction"]
-            retired = certify(ledger.envelope(retirement, approvals=approvals(retirement)), peer_roles)
+            envelope = ledger.envelope(retirement, approvals=approvals(retirement))
+            if quorum_loss:
+                returning = peer_roles[-1]
+                stop(returning)
+                held = checkpoint(observer.chain)
+                voting = len(peer_roles) - 1
+                quorum = observer.chain.quorum
+                require(voting < quorum, "the test did not drop below the certified quorum")
+                require(submit(state / peer_roles[0], envelope, standard=True)["accepted"],
+                        "native intake did not retain the staged retirement during quorum loss")
+                pause_started = monotonic()
+                samples = 0
+                while monotonic() - pause_started < 5:
+                    heads = [head(observer.client, name) for name in peer_roles[:-1]]
+                    require(all(report and (report["height"], report["tip"]) == (held["height"], held["tip"])
+                                for report in heads), "a remaining authenticated peer advanced or failed during the pause")
+                    observer.refresh()
+                    require(checkpoint(observer.chain) == held, "certified state advanced below quorum")
+                    samples += 1
+                    sleep(.2)
+                pause_ms = int((monotonic() - pause_started) * 1000)
+                start(returning)
+                resumed_at = monotonic()
+            retired = certify(envelope, peer_roles, submitted=quorum_loss)
+            if quorum_loss:
+                pause_receipt = {
+                    "retained_checkpoint": held, "resumed_checkpoint": checkpoint(observer.chain),
+                    "pause_ms": pause_ms, "resume_ms_after_peer_start": int((monotonic() - resumed_at) * 1000),
+                    "active_processes_during_pause": voting, "certified_quorum": quorum, "authenticated_samples": samples,
+                    "identical_queued_retirement_certified_after_restart": True,
+                }
             require(retired["status"] == "retired", "retirement did not clear active participation")
             if desktop:
                 desktop.observe("retired")
@@ -427,6 +462,7 @@ def run(output, library, *, graphical=None, supervised=False, retirement_cutover
                 command = [sys.executable, *flags, "-m", "qualification.component_operator", "reconstruct",
                            "--genesis", str(genesis_file), "--chain-id", chain.chain_id, "--topology", str(topology),
                            "--topology-sha256", digest(topology), "--ca", str(observer_cred.ca),
+                           "--ca-sha256", digest(observer_cred.ca),
                            "--certificate", str(observer_cred.certificate), "--tls-key", str(observer_cred.key),
                            "--minimum-height", str(retirement_checkpoint["height"]),
                            "--witness-policy", str(policy), "--output", str(restored_network)]
@@ -440,11 +476,32 @@ def run(output, library, *, graphical=None, supervised=False, retirement_cutover
                     require(result.returncode != 0 and reason in result.stderr and not restored_network.exists(),
                             "a rejected keyless recovery left a partial result or failed for the wrong reason")
 
-                retains_no_partial_result(reconstruct(current, commitment("guardian-wrong-pin", witness_pin), check=False),
-                                          b"independently trusted digest")
+                if desktop:
+                    recovery_profile = private / "recovery-profile.json"
+                    wallet.write_json(recovery_profile, {
+                        "schema": RECOVERY_SCHEMA, "chain_id": chain.chain_id, "genesis": str(genesis_file),
+                        "topology": str(topology), "topology_sha256": digest(topology), "ca": str(observer_cred.ca),
+                        "ca_sha256": digest(observer_cred.ca), "observer_certificate": str(observer_cred.certificate),
+                        "observer_tls_key": str(observer_cred.key), "witness_policy": str(policy),
+                    })
+                    profile_pin = digest(recovery_profile)
+
+                def refused_recovery(target, pin, state, reason, *, prior=previous):
+                    if desktop:
+                        desktop.recover(recovery_profile, profile_pin, pin, target, prior, restored_network, state)
+                        require(not restored_network.exists(), "blocked graphical recovery published an output")
+                    else:
+                        retains_no_partial_result(reconstruct(target, pin, prior=prior, check=False), reason)
+
+                if desktop:
+                    desktop.recover(recovery_profile, "0" * 64, witness_pin, current, previous, restored_network,
+                                    "recovery_profile_blocked")
+                    require(not restored_network.exists(), "wrong network profile pin published an output")
+                refused_recovery(current, commitment("guardian-wrong-pin", witness_pin), "recovery_witness_blocked",
+                                 b"independently trusted digest")
                 for name in peer_roles:
                     stop(name)
-                retains_no_partial_result(reconstruct(current, witness_pin, check=False), b"lacks a valid native certificate")
+                refused_recovery(current, witness_pin, "recovery_unavailable", b"lacks a valid native certificate")
                 backup = peer_roles[1]
                 start(backup)
                 wait_for(lambda: (head(observer.client, backup) or {}).get("tip") == terminal_checkpoint["tip"],
@@ -452,11 +509,20 @@ def run(output, library, *, graphical=None, supervised=False, retirement_cutover
                 earlier = wallet.read_json(previous)
                 altered_prior = private / "incorrect-retained-anchor.json"
                 wallet.write_json(altered_prior, {**earlier, "state_root": commitment("guardian-prior", earlier["state_root"])})
-                retains_no_partial_result(reconstruct(current, witness_pin, prior=altered_prior, check=False),
-                                          b"does not contain the independently retained earlier checkpoint")
-                retains_no_partial_result(reconstruct(wrong_state, witness_pin, check=False),
-                                          b"differs from the trusted checkpoint")
-                reconstruct(current, witness_pin)
+                refused_recovery(current, witness_pin, "recovery_witness_blocked",
+                                 b"does not contain the independently retained earlier checkpoint", prior=altered_prior)
+                refused_recovery(wrong_state, witness_pin, "recovery_witness_blocked",
+                                 b"differs from the trusted checkpoint")
+                if desktop:
+                    desktop.recover(recovery_profile, profile_pin, witness_pin, current, previous, restored_network,
+                                    "recovery_done")
+                    original = (restored_network / "reconstruction.json").read_bytes()
+                    desktop.recover(recovery_profile, profile_pin, witness_pin, current, previous, restored_network,
+                                    "recovery_destination_blocked")
+                    require((restored_network / "reconstruction.json").read_bytes() == original,
+                            "a repeated recovery replaced the stored receipt")
+                else:
+                    reconstruct(current, witness_pin)
                 reconstruction = wallet.read_json(restored_network / "reconstruction.json")
                 require(reconstruction["checkpoint"] == terminal_checkpoint and reconstruction["native_signer"] is False
                         and reconstruction["manifest_providers"] == [backup]
@@ -501,8 +567,12 @@ def run(output, library, *, graphical=None, supervised=False, retirement_cutover
               "user_service_observations": service_observations}
     if desktop:
         result.update(graphical_language=desktop.language, graphical_observations=desktop.observations)
+        if retirement_cutover:
+            result["graphical_recovery"] = desktop.recoveries
     if cutover is not None:
         result["retirement_cutover"] = cutover
+    if pause_receipt is not None:
+        result["quorum_loss"] = pause_receipt
     wallet.write_json(output / "receipt.json", result)
     return result
 
@@ -518,9 +588,12 @@ def main():
                         help="continue after certified retirement and independently reconstruct the TEST checkpoint")
     parser.add_argument("--departing-role-offline", action="store_true",
                         help="exercise the retirement cutover with the departing TEST role already stopped")
+    parser.add_argument("--quorum-loss", action="store_true",
+                        help="stage the same retirement below quorum before restoring another TEST peer")
     args = parser.parse_args()
     print(json.dumps(run(args.output, args.libcrypto, graphical=args.gui, supervised=args.user_service,
-                         retirement_cutover=args.retirement_cutover, departing_role_offline=args.departing_role_offline),
+                         retirement_cutover=args.retirement_cutover, departing_role_offline=args.departing_role_offline,
+                         quorum_loss=args.quorum_loss),
                      sort_keys=True), flush=True)
 
 

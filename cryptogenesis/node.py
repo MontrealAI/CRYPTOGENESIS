@@ -16,7 +16,7 @@ import stat
 import threading
 from urllib.parse import urlsplit
 
-from . import certified_time, evm_storage
+from . import certified_time, evm_storage, state_pages
 from .codec import canonical, loads
 from .crypto import SUPPORTED_ALGORITHMS, OpenSSLCrypto
 from .ledger import Ledger, _identifier, block_id, block_message
@@ -162,10 +162,11 @@ class Store:
                     raise NodeError("persisted vote lock does not extend the stored chain")
                 self._read_vote_lock(self.ledger, height, identifier, data)
             if keys is not None or wallet_resolver is not None:
-                if not self._retired():
-                    self._check_signing_keys()
-                else:
+                parked = self.ledger.committee_test and self.validator not in self.ledger._state["validators"]
+                if self._retired() or parked:
                     self.keys = None
+                else:
+                    self._check_signing_keys()
         except Exception:
             self.close()
             raise
@@ -203,6 +204,8 @@ class Store:
         if not self.membership or self.validator is None:
             return False
         current = self.ledger._state if state is None else state
+        if self.ledger.committee_test:
+            return current[state_pages.VALIDATOR_RESERVATIONS].get(self.validator, {}).get("exited", False)
         return self.validator in current["retired_validators"]
 
     def install_member(self, validator, archive, expected_tip, keys, *, blocks=None):

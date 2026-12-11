@@ -5,7 +5,7 @@ from unittest.mock import patch
 import tkinter as tk
 from tkinter import ttk
 
-from cryptogenesis.guardian_test_gui import GuardianPanel, TEXT
+from cryptogenesis.guardian_test_gui import GuardianPanel, TEXT, add_menu
 
 
 class DesktopCampaign:
@@ -18,10 +18,12 @@ class DesktopCampaign:
         self.root.withdraw()
         self.join = GuardianPanel(self.root, TEXT[language], "join")
         self.live = None
+        self.recovery = None
         self.observations = []
+        self.recoveries = []
 
     def close(self):
-        for panel in (self.live, self.join):
+        for panel in (self.recovery, self.live, self.join):
             if panel is not None:
                 panel.close()
         self.root.destroy()
@@ -34,10 +36,12 @@ class DesktopCampaign:
         button.invoke()
 
     def finished(self, panel, message):
+        prefix = panel.text[message].split("{", 1)[0]
+
         def done():
             self.root.update()
             text = panel.status.get()
-            return text if not panel.busy and text.startswith(panel.text[message]) else None
+            return text if not panel.busy and text.startswith(prefix) else None
         return self.wait_for(done, f"{self.language} GUI {message}", seconds=65)
 
     def create(self, evidence, pin, role, parent):
@@ -79,3 +83,35 @@ class DesktopCampaign:
         import json
         self.invoke(self.live, "details")
         assert json.loads(self.root.clipboard_get()) == self.live.latest
+
+    def recover(self, profile, profile_pin, witness_pin, current, previous, output, expected):
+        if self.recovery is None:
+            add_menu(self.root, self.language)
+            menu = self.root.nametowidget(self.root.cget("menu"))
+            operations = self.root.nametowidget(menu.entrycget(0, "menu"))
+
+            def open_recovery(root, text, mode):
+                self.recovery = GuardianPanel(root, text, mode)
+
+            with patch("cryptogenesis.guardian_test_gui.GuardianPanel", side_effect=open_recovery):
+                for index in range(operations.index("end") + 1):
+                    if operations.entrycget(index, "label") == TEXT[self.language]["recovery"]:
+                        operations.invoke(index)
+                        break
+        panel = self.recovery
+        for key, value in {
+            "recovery_profile": profile, "recovery_profile_pin": profile_pin, "recovery_witness_pin": witness_pin,
+            "recovery_current": current, "recovery_previous": previous, "recovery_output": output,
+        }.items():
+            panel.fields[key].set(str(value))
+        self.invoke(panel, "recovery_start")
+        self.finished(panel, expected)
+        if expected == "recovery_done":
+            import json
+            self.invoke(panel, "details")
+            assert json.loads(self.root.clipboard_get()) == panel.latest
+            assert panel.latest["native_signer"] is False
+        else:
+            assert panel.latest is None
+        self.recoveries.append({"status": expected, "localized_label_matched": True,
+                                "height": panel.latest["checkpoint"]["height"] if panel.latest else None})

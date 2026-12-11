@@ -113,7 +113,7 @@ def verified_roster_payments(genesis, chain_id, state, next_payees, document, *,
 
     Each positive operator cap projects one transfer of that principal on its interval's payment height.
     """
-    from . import founder_authority, reserve_mandates
+    from . import founder_authority, reserve_mandates, roster_funding
 
     _object(document, {"schema", "chain_id", "evidence", "transition", "steady_state", "reserve_mandate"},
             "post-transition SOV security budget")
@@ -157,9 +157,11 @@ def verified_roster_payments(genesis, chain_id, state, next_payees, document, *,
         raise LedgerError("reserve support requires the current Network Security mandate")
     initial_spend = mandate["spent_atoms"]
     fee = genesis["native_fees"]["transfer"]
-    for payment_height, payee, amount in payments:
+    schedule = roster_funding.committed_payments(state.get(roster_funding.FIELD, {}), height)
+    schedule.extend((payment_height, payee, amount, fee) for payment_height, payee, amount in payments)
+    for payment_height, payee, amount, payment_fee in schedule:
         body = {"kind": "transfer", "actor": reserve, "payload": {
-            "to": payee, "amount": amount, "fee": fee, reserve_mandates.PAYMENT_FIELD: reference,
+            "to": payee, "amount": amount, "fee": payment_fee, reserve_mandates.PAYMENT_FIELD: reference,
         }}
         effect = founder_authority._effect(body, reserve_profile=True)
         if authority["suspended"] or founder_authority._effect_id(effect) in authority["vetoes"]:

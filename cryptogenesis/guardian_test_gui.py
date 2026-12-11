@@ -9,6 +9,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from . import guardian_service
+from .guardian_recovery import RecoveryBlocked, recover as recover_state
 from .guardian_test import LiveObserver, approve_enrollment, create_identity, host_readiness
 from .validator_status import EVIDENCE_ERRORS
 
@@ -29,6 +30,20 @@ TEXT = {
         "service_active": "The native service is running.", "service_inactive": "The native service is not running.",
         "service_metrics": "Role {role} · PID {pid} · Memory {memory}",
         "service_enabled": "Automatic startup is enabled for this user session.",
+        "recovery": "Recover witnessed TEST history…", "recovery_title": "Recover witnessed TEST history",
+        "recovery_scope": "Restore public state with your enrolled observer credential. Use the network and witness fingerprints received separately.",
+        "recovery_profile": "Approved recovery profile", "recovery_profile_pin": "Network profile SHA-256",
+        "recovery_witness_pin": "Witness policy fingerprint", "recovery_current": "Current signed checkpoint",
+        "recovery_previous": "Earlier retained checkpoint", "recovery_output": "New recovery folder",
+        "recovery_start": "Verify and recover", "recovery_working": "Authenticating the witness and replaying TEST certificates…",
+        "recovery_incomplete": "Select the checkpoints and destination, then enter both independently received fingerprints.",
+        "recovery_profile_blocked": "Recovery blocked. Check the approved TEST network profile and its SHA-256 with your operator.",
+        "recovery_witness_blocked": "Recovery blocked. Ask the independent witness to confirm the policy fingerprint and both checkpoints.",
+        "recovery_destination_blocked": "Recovery blocked. Choose a fresh folder name inside your private local storage.",
+        "recovery_unavailable": "Recovery paused. Ask your operator to restore an enrolled proof provider, then retry in the same folder.",
+        "recovery_setup_blocked": "Recovery blocked. Ask your operator to check the enrolled observer credential and selected files.",
+        "recovery_platform": "Use the approved Unix observer device for this TEST recovery.",
+        "recovery_done": "Verified TEST public state through height {height}. The recovery receipt is saved in {folder}.",
         "watch": "Connect to TEST", "browse": "Browse…", "profile": "Operator-provided live profile",
         "load": "Verifying network identity and reading native certificates…", "failed": "Check the selected files or contact your TEST operator.",
         "assigned": "Assigned and reachable. Awaiting a current certified co-signature.",
@@ -67,6 +82,20 @@ TEXT = {
         "service_active": "Le service natif est en cours d’exécution.", "service_inactive": "Le service natif est à l’arrêt.",
         "service_metrics": "Rôle {role} · PID {pid} · Mémoire {memory}",
         "service_enabled": "Le démarrage automatique est activé pour cette session.",
+        "recovery": "Restaurer l’historique TEST attesté…", "recovery_title": "Restaurer l’historique TEST attesté",
+        "recovery_scope": "Restaurez l’état public avec votre identité d’observation inscrite. Utilisez les empreintes du réseau et des témoins reçues séparément.",
+        "recovery_profile": "Profil de restauration approuvé", "recovery_profile_pin": "SHA-256 du profil réseau",
+        "recovery_witness_pin": "Empreinte de la politique des témoins", "recovery_current": "Point de contrôle signé actuel",
+        "recovery_previous": "Point de contrôle antérieur conservé", "recovery_output": "Nouveau dossier de restauration",
+        "recovery_start": "Vérifier et restaurer", "recovery_working": "Authentification des témoins et vérification des certificats TEST…",
+        "recovery_incomplete": "Sélectionnez les points de contrôle et le dossier, puis saisissez les deux empreintes reçues séparément.",
+        "recovery_profile_blocked": "Restauration bloquée. Vérifiez auprès de votre exploitant le profil réseau TEST approuvé et son SHA-256.",
+        "recovery_witness_blocked": "Restauration bloquée. Demandez au témoin indépendant de confirmer l’empreinte de la politique et les deux points de contrôle.",
+        "recovery_destination_blocked": "Restauration bloquée. Choisissez un nouveau nom de dossier dans votre espace local privé.",
+        "recovery_unavailable": "Restauration suspendue. Demandez à l’exploitant de rétablir un fournisseur de preuves inscrit, puis réessayez dans le même dossier.",
+        "recovery_setup_blocked": "Restauration bloquée. Demandez à l’exploitant de vérifier l’identité d’observation inscrite et les fichiers sélectionnés.",
+        "recovery_platform": "Utilisez l’appareil Unix d’observation approuvé pour cette restauration TEST.",
+        "recovery_done": "État public TEST vérifié jusqu’à la hauteur {height}. Le reçu de restauration est enregistré dans {folder}.",
         "watch": "Se connecter au réseau TEST", "browse": "Parcourir…", "profile": "Profil fourni par l’exploitant",
         "load": "Vérification de l’identité du réseau et des certificats natifs…",
         "failed": "Vérifiez les fichiers choisis ou contactez votre exploitant TEST.",
@@ -99,7 +128,7 @@ class GuardianPanel:
         self.text = text
         self.window = tk.Toplevel(root)
         self.window.title(text[f"{mode}_title"])
-        self.window.minsize(580, 350)
+        self.window.minsize(*((640, 500) if mode == "recovery" else (580, 350)))
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.frame = ttk.Frame(self.window, padding=20)
         self.frame.pack(fill="both", expand=True)
@@ -127,6 +156,14 @@ class GuardianPanel:
             self.button("service_install", lambda: self.manage_service("install"))
             self.button("service_restart", lambda: self.manage_service("restart"))
             self.button("service_stop", lambda: self.manage_service("stop"))
+        elif mode == "recovery":
+            self.add_label(text["recovery_scope"])
+            for name, kind in (("recovery_profile", "file"), ("recovery_profile_pin", None),
+                               ("recovery_witness_pin", None), ("recovery_current", "file"),
+                               ("recovery_previous", "file"), ("recovery_output", "save")):
+                self.field(name, kind)
+            self.button("recovery_start", self.recover)
+            self.button("details", self.copy)
         else:
             self.add_label(text["explain"])
             for name, kind in (("evidence", "dir"), ("checkpoint", "file"), ("storage", "dir"), ("role", None)):
@@ -171,13 +208,13 @@ class GuardianPanel:
         self.controls.append(button)
         self.row += 1
 
-    def run(self, work, done):
+    def run(self, work, done, *, failed=None, loading="load"):
         if self.busy:
             return
         self.busy = True
         for widget in self.controls:
             widget.state(["disabled"])
-        self.status.set(self.text["load"])
+        self.status.set(self.text[loading])
 
         def perform():
             try:
@@ -196,17 +233,39 @@ class GuardianPanel:
                 widget.state(["!disabled"])
             if error is None:
                 done(value)
+            elif failed is not None:
+                failed(error)
             else:
                 self.status.set(self.text["failed"] + "\n" + str(error))
         Thread(target=perform).start()
         self.window.after(80, finish)
 
-    def inputs(self, *names):
+    def inputs(self, *names, incomplete="failed"):
         values = [self.fields[name].get().strip() for name in names]
         if not all(values):
-            self.status.set(self.text["failed"])
+            self.status.set(self.text[incomplete])
             return None
-        return [Path(value) if name not in ("role", "pin") else value for name, value in zip(names, values, strict=True)]
+        text_fields = ("role", "pin", "recovery_profile_pin", "recovery_witness_pin")
+        return [value if name in text_fields else Path(value) for name, value in zip(names, values, strict=True)]
+
+    def recover(self):
+        if self.busy:
+            return
+        self.latest = None
+        args = self.inputs("recovery_profile", "recovery_profile_pin", "recovery_witness_pin",
+                           "recovery_current", "recovery_previous", "recovery_output", incomplete="recovery_incomplete")
+        if args is None:
+            return
+
+        def complete(receipt):
+            self.latest = receipt
+            self.status.set(self.text["recovery_done"].format(height=receipt["checkpoint"]["height"], folder=args[-1]))
+
+        def blocked(error):
+            state = error.state if isinstance(error, RecoveryBlocked) else "recovery_setup_blocked"
+            self.status.set(self.text[state])
+
+        self.run(lambda: recover_state(*args), complete, failed=blocked, loading="recovery_working")
 
     def manage_service(self, action):
         args = self.inputs("service_profile", "pin")
@@ -318,5 +377,6 @@ def add_menu(root, language):
     modes.add_command(label=text["join"], command=lambda: GuardianPanel(root, text, "join"))
     modes.add_command(label=text["live"], command=lambda: GuardianPanel(root, text, "live"))
     modes.add_command(label=text["service"], command=lambda: GuardianPanel(root, text, "service"))
+    modes.add_command(label=text["recovery"], command=lambda: GuardianPanel(root, text, "recovery"))
     menu.add_cascade(label=text["menu"], menu=modes)
     root.configure(menu=menu)

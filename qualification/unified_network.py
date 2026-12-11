@@ -202,8 +202,9 @@ class _Node:
                         block_id(self.store.block(height)["body"]) != tip):
                     raise LedgerError("existing native store does not reach the exact trusted roster checkpoint")
             persisted = self.store.ledger._state
+            parked_signer = self.ledger.committee_test and self.store._pinned_validator == identity
             if (identity in genesis["validators"] or identity in persisted["validators"]
-                    or identity in persisted["retired_validators"]):
+                    or identity in persisted["retired_validators"] or parked_signer):
                 self._activate()
             directory = self.node / "seals"
             for height, position in enumerate(self._retained_heights(directory), start=self.base_height + 1):

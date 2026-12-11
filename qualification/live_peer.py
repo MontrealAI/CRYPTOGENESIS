@@ -409,12 +409,15 @@ def main(argv=None):
     local.add_argument("--role-directory", required=True, type=Path)
     local.add_argument("--governed-migration", action="store_true", help="submit a preauthorized migration intent")
     local.add_argument("--standard", action="store_true", help="submit to a standard-only native peer")
+    local.add_argument("--test-committee", action="store_true", help="submit to a pinned valueless committee peer")
     local.add_argument("envelope", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "submit":
             print(json.dumps(submit_file(args.role_directory, args.envelope,
-                                         governed=args.governed_migration, standard=args.standard), sort_keys=True))
+                                         governed=args.governed_migration,
+                                         standard=args.standard or args.test_committee,
+                                         committee_test=args.test_committee), sort_keys=True))
         elif args.describe_deployment_runtime:
             from .deployment_runtime import describe
 
