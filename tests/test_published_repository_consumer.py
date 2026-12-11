@@ -118,6 +118,8 @@ class PublishedRepositoryConsumerTests(unittest.TestCase):
             archive.writestr(successor.dist_info + "/METADATA",
                              f"Name: cryptogenesis-omega\nVersion: {successor.package_version}\n")
         self.manifest.update(successor.manifest_identity(self.source, self.tree))
+        (self.assets / consumer.RUNS).write_bytes(codec.canonical(qualification_records(successor=True)))
+        self.manifest["qualification_sha256"] = self.hash(consumer.RUNS)
         self.manifest["files"][successor.wheel] = {"product": "validator", "bytes": wheel.stat().st_size,
                                                   "sha256": self.hash(successor.wheel)}
         self.seal()

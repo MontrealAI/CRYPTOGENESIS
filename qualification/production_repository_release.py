@@ -132,7 +132,8 @@ def publish(directory, approved_source, manifest_sha256, selected_id=None, *, id
 
     def recheck_source():
         current, current_tree = _source(approved_source, identity=identity)
-        D.checked(current == source and current_tree == tree and D.gate(source) == runs,
+        D.checked(current == source and current_tree == tree
+                  and D.gate(source, successor=not identity.legacy) == runs,
                   "repository software source or canonical qualification changed")
         D.checked(_environment(identity) == environment, "the enrolled publication environment changed")
         _approval(source, manifest_sha256, environment, identity=identity)

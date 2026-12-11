@@ -230,6 +230,7 @@ class RepositoryDistributionTests(unittest.TestCase):
         }))
         for name in profile.CONTROLS - {profile.RUNS}:
             (self.assets / name).unlink()
+        (self.assets / profile.RUNS).write_bytes(codec.canonical(qualification_records(successor=True)))
         self.manifest = profile.build_manifest(self.assets, self.source, self.tree, identity=identity)
         self.seal()
         return identity
