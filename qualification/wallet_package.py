@@ -10,7 +10,10 @@ import plistlib
 import re
 from stat import S_IFREG
 import tarfile
+from tomllib import loads as toml_loads
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
+
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 
 
 LAUNCH = b'''from pathlib import Path
@@ -72,15 +75,29 @@ def build(root, wheel, revision, epoch, output):
     return _checksum(artifact)
 
 
+def _wallet_package_version(root, wheel):
+    project = toml_loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    version = project.get("version")
+    if project.get("name") != "cryptogenesis-omega" or type(version) is not str:
+        raise ValueError("invalid source wallet package identity")
+    identity = (LEGACY_IDENTITY if version == LEGACY_IDENTITY.package_version
+                else RepositoryReleaseIdentity("sovereign-v" + version))
+    if identity.package_version != version:
+        raise ValueError("source wallet package version differs from the selected release identity")
+    identity.verify_wheel(wheel)
+    return version
+
+
 def build_macos(root, wheel, revision, epoch, output):
     """Build a Finder-installable desktop bundle with external, local runtime dependencies."""
     _identity(revision, epoch)
+    version = _wallet_package_version(root, wheel)
     bundle = "SOVEREIGN Wallet.app/Contents/"
     plist = {"CFBundleIdentifier": "org.montrealai.SovereignWallet",
              "CFBundleName": "SOVEREIGN Ω Wallet", "CFBundleDisplayName": "SOVEREIGN Ω Wallet",
              "CFBundleExecutable": "sovereign-wallet", "CFBundleInfoDictionaryVersion": "6.0",
-             "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.1.0",
-             "CFBundleVersion": "0.1.0", "SovereignSourceCommit": revision,
+             "CFBundlePackageType": "APPL", "CFBundleShortVersionString": version,
+             "CFBundleVersion": version, "SovereignSourceCommit": revision,
              "LSMinimumSystemVersion": "14.0"}
     entries = {bundle + "Info.plist": (plistlib.dumps(plist), 0o644),
                bundle + "MacOS/sovereign-wallet": ((root / "deploy/wallet-macos-launcher.sh").read_bytes(), 0o755),
