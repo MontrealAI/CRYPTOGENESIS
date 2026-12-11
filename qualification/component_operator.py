@@ -129,7 +129,8 @@ def operate(args, initial, topology):
         resources.callback(server.server_close)
         server.wire, server.sealed = b"[]", {}
         peer = ObservedComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
-                                   memory_library=library, fetch=None, governed=True)
+                                     memory_library=library, fetch=None, governed=True,
+                                     coalesced_poll=initial.committee_test)
         resources.callback(peer.close)
         retirement = getattr(args, "retirement_proof", None)
         if retirement is not None and not permanently_exited(peer.ledger, identity):

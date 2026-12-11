@@ -2,6 +2,7 @@
 
 from base64 import b64encode
 from contextlib import ExitStack
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from socket import socket
@@ -20,7 +21,9 @@ from qualification.component_topology import read_component_topology
 from qualification.component_transport import (POLL_HEADER, ComponentHandler, ComponentPull, PageCache,
                                                decode_poll, encode_poll)
 from qualification.peer_tls_fixture import OBSERVER, UNLISTED, lab_transport
-from qualification.remote_component_consensus import DISCOVERY_PER_POLL, RemoteComponentNetwork, discovery_window
+from qualification.remote_component_consensus import (
+    DISCOVERY_PER_POLL, RemoteComponentNetwork, RemoteComponentNode, discovery_window,
+)
 
 
 class ComponentTransportTests(TestCase):
@@ -128,10 +131,27 @@ class ComponentTransportTests(TestCase):
             self.assertEqual(view_reader.metrics["requests"], 1)
             self.assertEqual(view_reader.queue(endpoint, view_reader.view_reading(endpoint, "/transfer-intake", view)), [])
             self.assertEqual(view_reader.poll_view(endpoint, scope["height"]), {path: canonical(packet.manifest)})
-            self.assertEqual(unlisted.poll_view(endpoint, scope["height"]), {})
-            self.assertEqual(view_reader.poll_view(replace(endpoint, pin="0" * 64), scope["height"]), {})
+            self.assertIsNone(unlisted.poll_view(endpoint, scope["height"]))
+            self.assertIsNone(view_reader.poll_view(replace(endpoint, pin="0" * 64), scope["height"]))
             primary.component_poll = False
-            self.assertEqual(view_reader.poll_view(endpoint, scope["height"]), {})
+            self.assertIsNone(view_reader.poll_view(endpoint, scope["height"]))
+
+            with ThreadPoolExecutor(max_workers=2) as requests, patch.object(proofs, "anchor", return_value=scope):
+                mixed = SimpleNamespace(inbound=ComponentPull(legitimate, PageCache(root / "mixed")),
+                                        ledger=SimpleNamespace(_state={}), peer=None, active=True,
+                                        remote_endpoints=fixture.endpoints, _inbound_context=None,
+                                        discovery_offsets={}, initial_discovery_offset=0, coalesced_poll=True,
+                                        poll_views={}, requests=requests)
+                fetch = RemoteComponentNode._fetch_peers
+                self.assertEqual(list(fetch(mixed, ("primary", "replica"), "/transfer-intake")), [[], []])
+                self.assertEqual(mixed.inbound.metrics["bundled_polls"], 2)
+                self.assertEqual(mixed.inbound.metrics["requests"], 3)
+                self.assertEqual(list(fetch(mixed, ("primary", "replica"), "/transfer-intake")), [])
+                self.assertEqual(mixed.inbound.metrics["bundled_polls"], 2)
+                self.assertEqual(mixed.inbound.metrics["requests"], 4)
+                mixed.active = False
+                self.assertEqual(list(fetch(mixed, ("primary", "replica"), "/transfer-intake")), [])
+                self.assertEqual(mixed.inbound.metrics["bundled_polls"], 2)
 
             observer_packet = proofs.prepare({"seal": values}, "seal", scope)
             self.assertEqual(observer_packet.pages, packet.pages)

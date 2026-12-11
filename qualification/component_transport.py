@@ -247,12 +247,12 @@ class ComponentPull:
                 if (tag := self.seen.get((endpoint, path))) is not None]
         raw, _ = self.read(endpoint, f"/proof-poll/{height}", POLL_LIMIT, PAGE_TYPE, poll_tags=tags)
         if raw is None:
-            return {}
+            return None
         try:
             return decode_poll(raw, height)
         except LedgerError:
             self.count(rejected=1)
-            return {}
+            return None
 
     def view_reading(self, endpoint, path, view):
         raw = view.get(path)

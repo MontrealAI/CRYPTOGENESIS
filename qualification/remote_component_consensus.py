@@ -155,14 +155,20 @@ class RemoteComponentNode(ComponentNode):
             discover = partial(self.inbound.discovery, scope=scope, kind=kind)
         alternates = dict(zip(endpoints, endpoints[1:] + endpoints[:1]))
         for group in batched(visited, DISCOVERY_PARALLELISM):
-            if self.coalesced_poll:
+            # A follower needs only a certificate. Active peers can reuse a
+            # single authenticated exchange for seals, intake and progress.
+            if self.coalesced_poll and self.active:
                 missing = [endpoint for endpoint in group if endpoint not in self.poll_views]
                 load_view = partial(self.inbound.poll_view, height=scope["height"])
                 for endpoint, view in zip(missing, self.requests.map(load_view, missing), strict=True):
                     self.poll_views[endpoint] = view
                 seal_path, queue_path, progress_path = transport.poll_routes(scope["height"])
                 route = queue_path if path == "/transfer-intake" else progress_path if path == PROGRESS else seal_path
-                readings = (self.inbound.view_reading(endpoint, route, self.poll_views[endpoint]) for endpoint in group)
+                legacy = [endpoint for endpoint in group if self.poll_views[endpoint] is None]
+                fallback = dict(zip(legacy, self.requests.map(discover, legacy), strict=True))
+                readings = (fallback[endpoint] if endpoint in fallback
+                            else self.inbound.view_reading(endpoint, route, self.poll_views[endpoint])
+                            for endpoint in group)
             else:
                 readings = self.requests.map(discover, group)
             # Discover up to four small manifests simultaneously. Reconstruct
