@@ -52,15 +52,27 @@ def job_offers():
     evidence = codec.digest("rotating-federation-live", "TEST work evidence")
     verdict = codec.digest("rotating-federation-live", evidence)
     job = {"job": "federation-control"}
+    agreement = {**job, "spec": codec.digest("rotating-federation-job", job)}
     return (
-        ("job_commission", "alice", {**job, "spec": codec.digest("rotating-federation-job", job),
-                                    "worker": "bob", "reviewer": campaign.payee("seat-0"),
+        ("job_commission", "alice", {**agreement, "worker": "bob", "reviewer": campaign.payee("seat-0"),
                                     "arbiter": campaign.payee("seat-1"), "amount": 15, "expires": 250}),
-        ("job_submit", "bob", {**job, "evidence": evidence}),
-        ("job_review", campaign.payee("seat-0"), {**job, "evidence": evidence, "verdict": verdict, "approve": True}),
-        ("job_accept", "alice", {**job, "evidence": evidence, "verdict": verdict}),
+        ("job_submit", "bob", {**agreement, "evidence": evidence}),
+        ("job_review", campaign.payee("seat-0"),
+         {**agreement, "evidence": evidence, "verdict": verdict, "approve": True}),
+        ("job_accept", "alice", {**agreement, "evidence": evidence, "verdict": verdict}),
         ("job_settle", "bob", job),
     )
+
+
+def compute_genesis(genesis):
+    configured = deepcopy(genesis)
+    configured["native_compute"] = {"profile": compute.PROFILE, "base_fee": 1, "fuel_price": 1}
+    accounts = configured["accounts"]
+    for role in ("bob", campaign.payee("seat-0")):
+        # The worker and reviewer pay their own Compute fees in the TEST fixture.
+        accounts["alice"]["balance"] -= 50
+        accounts[role]["balance"] += 50
+    return configured
 
 
 def exercise(peers, fixtures, archive, registry, crypto):
@@ -248,10 +260,7 @@ def run(archive, library):
         seats = [tuple(f"seat-{n}" for n in range(count)) for count in (8, 5)]
         transports = [lab_transport(private / f"transport-{slot}", reserve(roles)) for slot, roles in enumerate(seats)]
         fixtures = [campaign.fixture(crypto, transport, seats=roles) for transport, roles in zip(transports, seats)]
-        raw = [deepcopy(fixture[0]) for fixture in fixtures]
-        for genesis in raw:
-            genesis["native_compute"] = {"profile": compute.PROFILE, "base_fee": 1, "fuel_price": 1}
-        registry, geneses = federation.partition(raw, rotating=True)
+        registry, geneses = federation.partition([compute_genesis(fixture[0]) for fixture in fixtures], rotating=True)
         peers = []
         for slot, (genesis, roles, transport, fixture) in enumerate(zip(geneses, seats, transports, fixtures)):
             output = archive / f"domain-{slot}"

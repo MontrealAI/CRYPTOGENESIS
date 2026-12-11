@@ -248,7 +248,8 @@ class Peers:
     def collect(self, item, label, *, already_submitted=None):
         beginning = monotonic() if already_submitted is None else already_submitted
         if already_submitted is None:
-            require(self.submit(item)["accepted"], f"live intake refused {label}")
+            response = self.submit(item)
+            require(response["accepted"], f"live intake refused {label}: {response.get('reason', 'no diagnostic')}")
         parent = self.chain
         scope = proof_components.anchor(parent)
         height = scope["height"]
