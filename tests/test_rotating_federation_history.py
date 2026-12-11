@@ -136,8 +136,8 @@ class RotatingFederationHistoryTests(TestCase):
         history.append(0, reserved)
         for slot, block in events[before:]:
             history.append(slot, block)
-        catchup_ms = (process_time_ns() - catchup_started) / 1_000_000
-        catchup_wall_ms = (monotonic_ns() - catchup_wall_started) / 1_000_000
+        catchup_cpu_us = (process_time_ns() - catchup_started) // 1_000
+        catchup_wall_us = (monotonic_ns() - catchup_wall_started) // 1_000
         for field, value in [("source", 1), ("epoch", reserve_ref["epoch"] + 1),
                              ("chain_id", chains[1].chain_id), ("action", "wrong")]:
             with self.subTest(field=field), self.assertRaises(ledger.LedgerError):
@@ -145,10 +145,10 @@ class RotatingFederationHistoryTests(TestCase):
                 chains[1].prepare_block([payment(1, "domain_claim", altered)])
         lookup_started = process_time_ns()
         self.assertEqual(history.resolve(chains[1], reserve_ref, "domain_reserve"), (0, original["body"]))
-        lookup_us = (process_time_ns() - lookup_started) / 1_000
+        lookup_us = (process_time_ns() - lookup_started) // 1_000
         claim_started = process_time_ns()
         accepted = commit(1, payment(1, "domain_claim", claim))
-        claim_ms = (process_time_ns() - claim_started) / 1_000_000
+        claim_us = (process_time_ns() - claim_started) // 1_000
         with self.assertRaisesRegex(ledger.LedgerError, "already has a certified decision"):
             chains[1].prepare_block([payment(1, "domain_claim", claim)])
         commit(0, payment(0, "domain_settle", {"entitlement": entitlement,
@@ -166,8 +166,8 @@ class RotatingFederationHistoryTests(TestCase):
         self.assertEqual([terminal[slot]["checkpoint"] for slot in range(2)], [c.tip for c in chains])
         print(codec.canonical({"rotating_TEST_fixture": "keyless, in-process native block verification",
                                "receipt_bytes": len(codec.canonical(reserve_ref)),
-                               "source_catchup_cpu_ms": round(catchup_ms, 3),
-                               "source_catchup_wall_ms": round(catchup_wall_ms, 3),
-                               "receipt_lookup_cpu_us": round(lookup_us, 3),
-                               "claim_and_index_cpu_ms": round(claim_ms, 3),
+                               "source_catchup_cpu_us": catchup_cpu_us,
+                               "source_catchup_wall_us": catchup_wall_us,
+                               "receipt_lookup_cpu_us": lookup_us,
+                               "claim_and_index_cpu_us": claim_us,
                                "pool_sizes_before_retirement": [6, 7], "settled": 1}).decode("ascii"))
