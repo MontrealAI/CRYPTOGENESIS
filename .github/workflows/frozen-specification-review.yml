@@ -1,0 +1,35 @@
+name: Frozen specification review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  exact-prospective-merge:
+    if: github.event.pull_request.number == 185
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MERGE: ${{ github.sha }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Inspect the prospective merge against both retained documentation snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$MERGE"
+          git fetch --no-tags --depth=1 origin c4b9bc20eb512938558f92bdaea3064f256c12fe f6c79bd38550122237c141825bae89f77d2e5c03
+          mkdir -p "$RUNNER_TEMP/frozen-specification-review"
+          python3 -m unittest discover -s tests -p test_frozen_specification.py -v
+          python3 scripts/check_frozen_specification.py --candidate "$MERGE" --base "$BASE" --head "$HEAD_SHA" > "$RUNNER_TEMP/frozen-specification-review/comparison.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: frozen-specification-review
+          path: ${{ runner.temp }}/frozen-specification-review/
+          if-no-files-found: error
