@@ -10,12 +10,29 @@ runs:
         test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
         mkdir -p qualification-output
         git rev-parse HEAD > qualification-output/commit.txt
-        brew install openssl@3 libsodium python@3.13
-        brew list --versions openssl@3 libsodium python@3.13 > qualification-output/runtime.txt
+        brew install openssl@3 libsodium
+        brew list --versions openssl@3 libsodium > qualification-output/runtime.txt
+        # Use a Python location supported by the Finder launcher. Intel runners
+        # can already have the framework distribution linked in /usr/local/bin.
+        wallet_python="$(brew --prefix)/opt/python@3.13/bin/python3.13"
+        framework_python=/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13
+        if [ ! -x "$wallet_python" ]; then
+          if [ -x "$framework_python" ]; then
+            wallet_python="$framework_python"
+          else
+            brew install python@3.13
+          fi
+        fi
+        "$wallet_python" -I -c '
+        import platform, sys
+        print(sys.executable, platform.python_version(), platform.machine())
+        if sys.version_info[:2] != (3, 13) or platform.machine() != sys.argv[1]:
+            sys.exit("Expected Python 3.13 for " + sys.argv[1])
+        ' "$EXPECTED_ARCH" >> qualification-output/runtime.txt
         openssl_prefix="$(brew --prefix openssl@3)"
         printf '%s\n' "$openssl_prefix/bin" >> "$GITHUB_PATH"
         printf 'CRYPTOGENESIS_LIBSODIUM=%s/lib/libsodium.dylib\n' "$(brew --prefix libsodium)" >> "$GITHUB_ENV"
-        "$(brew --prefix python@3.13)/bin/python3.13" -m venv "$RUNNER_TEMP/wallet-python"
+        "$wallet_python" -m venv "$RUNNER_TEMP/wallet-python"
         printf '%s\n' "$RUNNER_TEMP/wallet-python/bin" >> "$GITHUB_PATH"
         . "$RUNNER_TEMP/wallet-python/bin/activate"
         python -m pip install setuptools==84.2.1 playwright==1.62.0
