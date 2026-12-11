@@ -46,7 +46,6 @@ jobs:
       checks: read
       pull-requests: read
       contents: read
-      pull-requests: read
     outputs:
       artifact_id: ${{ steps.retain.outputs.artifact-id }}
       manifest_sha256: ${{ steps.assemble.outputs.manifest_sha256 }}
@@ -126,7 +125,6 @@ jobs:
       checks: read
       pull-requests: read
       contents: write
-      pull-requests: read
     outputs:
       release_id: ${{ steps.publish.outputs.release_id }}
     steps:
