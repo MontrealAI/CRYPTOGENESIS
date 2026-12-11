@@ -1,0 +1,77 @@
+name: Docket 184 small multi-cluster TEST
+on:
+  push:
+    branches: [research/docket-184-multi-cluster]
+
+permissions:
+  contents: read
+
+env:
+  LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+
+jobs:
+  operate:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 10
+    outputs:
+      pin: ${{ steps.campaign.outputs.pin }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Certify local work and recover cross-cluster TEST settlement
+        id: campaign
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          awk '/^wasmtime==/' qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt > "$RUNNER_TEMP/requirements.txt"
+          python -m pip install --require-hashes --no-deps -r "$RUNNER_TEMP/requirements.txt"
+          python -B -m unittest tests.test_native_federation tests.test_federation_partition_window
+          python -B -m qualification.parallel_settlement run cluster-public \
+            --domains 2 --audit-partition --libcrypto "$LIBCRYPTO"
+          python -c 'import json; r = json.load(open("cluster-public/report.json")); assert r["aggregate_pss_samples"] > 0; print("pin=" + r["public_pin"])' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: docket-184-small-cluster-public
+          path: cluster-public/
+          if-no-files-found: warn
+          retention-days: 7
+
+  verify:
+    needs: operate
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 10
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: docket-184-small-cluster-public
+          path: cluster-public
+      - name: Verify the common duty window and supply conservation keylessly
+        env:
+          RETAINED_PIN: ${{ needs.operate.outputs.pin }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          awk '/^wasmtime==/' qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt > "$RUNNER_TEMP/requirements.txt"
+          python -m pip install --require-hashes --no-deps -r "$RUNNER_TEMP/requirements.txt"
+          python -B -m qualification.parallel_settlement replay cluster-public \
+            --domains 2 --public-pin "$RETAINED_PIN" --libcrypto "$LIBCRYPTO"
+          cat cluster-public/keyless-replay.json
+          python -c 'import json; assert json.load(open("cluster-public/keyless-replay.json"))["partition_window"]["all_rostered_performed"]'
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: docket-184-small-cluster-keyless-replay
+          path: cluster-public/keyless-replay.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -3,17 +3,18 @@
 from argparse import ArgumentParser
 from contextlib import ExitStack
 from dataclasses import replace
+from os import getpid
 from pathlib import Path
 from resource import RUSAGE_CHILDREN, RUSAGE_SELF, getrusage
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from time import monotonic, sleep
+from time import monotonic, sleep, time_ns
 
 from cryptogenesis import native_federation as federation, wallet
 from cryptogenesis.codec import digest
 
-from . import proof_components as proofs
+from . import federation_partition_window, proof_components as proofs
 from .component_campaign import loopback_bytes, resource_cost
 from .component_transport import ComponentPull, PAGE_TYPE, PageCache
 from .consensus_scale_ramp import checkpoint, source_identity
@@ -41,6 +42,18 @@ def stop(process):
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait()
+
+
+def live_pss_kib(pids):
+    total = 0
+    for pid in pids:
+        try:
+            lines = (Path("/proc") / str(pid) / "smaps_rollup").read_text().splitlines()
+            pss = next(int(line.split()[1]) for line in lines if line.startswith("Pss:"))
+        except (OSError, StopIteration):
+            return None
+        total += pss
+    return total
 
 
 def stats(seals):
@@ -77,11 +90,13 @@ def stats(seals):
 
 
 def run(output, provider, count, rounds, *, restart=False, pause_provider=False, poll_ms=320,
-        isolate_links=False, local_jobs=None, link_impairment=None):
+        isolate_links=False, local_jobs=None, link_impairment=None, audit_partition=False):
     require(1 <= rounds <= 100 and 40 <= poll_ms <= 1000, "invalid relay workload")
     require(2 <= count <= SUPPLY // (rounds * 100), "insufficient TEST allocations")
     require(local_jobs is None or (type(local_jobs) is int and 1 <= local_jobs <= rounds),
             "invalid fixed local job count")
+    require(not audit_partition or isolate_links and not pause_provider,
+            "common-window measurement requires isolated links and live local validators")
     source, tree = source_identity()
     output = output.resolve()
     output.mkdir(mode=0o700)
@@ -163,6 +178,7 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
             pause_started = monotonic()
             former_pid = network.stop(role, graceful=True)
         active = monotonic()
+        window_start = time_ns()
         for slot in range(count):
             processes.append(start_worker(slot, "initial"))
         interrupted = None
@@ -177,11 +193,29 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
             victim.wait()
             interrupted = {"process_status": victim.returncode, "pending_was_retained": pending.is_file()}
             processes[0] = start_worker(0, "restart")
+        peak_pss = 0
+        memory_samples = 0
+        next_sample = 0.0
+
+        def sample_memory():
+            nonlocal peak_pss, memory_samples, next_sample
+            now = monotonic()
+            if not audit_partition or now < next_sample:
+                return
+            next_sample = now + 0.5
+            relay_pids = {process.pid for process in processes if process.poll() is None}
+            sample = live_pss_kib({getpid(), *roles, *relay_pids})
+            if sample is not None:
+                peak_pss = max(peak_pss, sample)
+                memory_samples += 1
+
         isolation = None
+        observation = None
         if isolate_links:
             paths = [folder / "isolation-cut.json" for folder in folders]
             cutoff = monotonic() + 160
             while not all(path.is_file() for path in paths):
+                sample_memory()
                 require(monotonic() < cutoff and all(process.poll() is None for process in processes),
                         "a domain could not settle its local workload with the cross-domain relay closed")
                 sleep(0.05)
@@ -199,6 +233,9 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
             cuts["isolated"] = {"checkpoints": checkpoints, "conservation": conserved}
             # Use the existing process/mTLS lanes after the application link is restored.
             opened = monotonic()
+            if audit_partition:
+                observation = federation_partition_window.measure(
+                    folders, cuts["isolated"], window_start, time_ns())
             wallet.write_json(link_gate, {"isolated_domain_count": len(rows)})
             isolation = {"duration_ms": round(1000 * (opened - active)), "domains": rows}
         if pause_provider:
@@ -213,6 +250,12 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
             require(network.members[role].pid != former_pid, "native provider did not restart in a fresh process")
             paused = {"domain": 1, "role": role, "certified_during_outage_height": 3,
                       "certifying_roles": sorted(votes), "elapsed_ms": round(1000 * (monotonic() - pause_started))}
+        if audit_partition:
+            deadline = monotonic() + 255
+            while any(process.poll() is None for process in processes):
+                require(monotonic() < deadline, "TEST relays exceeded the recovery deadline")
+                sample_memory()
+                sleep(0.05)
         for index, process in enumerate(processes):
             code = process.wait(timeout=255)
             require(code == 0, f"operator {index} exited with {code}; see its retained log")
@@ -242,22 +285,30 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
                 certificate = wallet.read_json(manifest)["value"]["seal"]["native_block"]["certificate"]
                 witnessed_roles.update((slot, member) for member in certificate)
     pin = {"registry": registry, "cuts": cuts}
+    if observation is not None:
+        pin["partition_window"] = observation
     end = loopback_bytes()
     report = {"source": source, "tree": tree, "hosts": 1, "administrative_domains": 1,
               "concurrent_role_processes": len(roles), "native_application_signers": len(witnessed_roles),
-              "funding_origins": count, "concurrent_relay_processes": count, "rounds_per_origin": rounds,
+              "funding_origins": count, "monetary_origins": 1,
+              "concurrent_relay_processes": count, "rounds_per_origin": rounds,
               "funded_jobs_settled": sum(jobs_per_domain), "native_blocks": blocks,
               "settled_transfers": rounds * count, "certified_refunds": count,
               "public_pin": digest("test-federation-checkpoints-v1", pin), "workload_wall_ms": round(1000 * (finished - active)),
               "system_wall_ms": round(1000 * (monotonic() - started)), "adopted_idle_poll_ms": poll_ms,
               "children_cpu_ms": resource_cost(getrusage(RUSAGE_CHILDREN)) - resource_cost(start_cpu),
               "driver_cpu_ms": resource_cost(getrusage(RUSAGE_SELF)) - resource_cost(driver_cpu),
+              "peak_driver_rss_kib": getrusage(RUSAGE_SELF).ru_maxrss,
+              "largest_child_peak_rss_kib": getrusage(RUSAGE_CHILDREN).ru_maxrss,
               "loopback_rx_bytes": None if rx is None or end is None else end - rx,
               "operators": reports, "interrupted_operator": interrupted, "paused_native_provider": paused,
               "isolated_links": isolation, "latency": timings,
               "controls": {"wrong_leaf_refused": True}, **pin}
     if link_impairment is not None:
         report["link_impairment"] = link_impairment
+    if audit_partition:
+        report["peak_sampled_aggregate_pss_kib"] = peak_pss if memory_samples else None
+        report["aggregate_pss_samples"] = memory_samples
     wallet.write_json(output / "public-pins.json", pin)
     wallet.write_json(output / "report.json", report)
     print({key: report[key] for key in ("native_blocks", "funded_jobs_settled", "settled_transfers",

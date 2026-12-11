@@ -17,7 +17,7 @@ from cryptogenesis.codec import canonical, digest
 from cryptogenesis.node import Store
 from sovereign_compute import batch_campaign as jobs, native
 
-from . import proof_components as proofs
+from . import federation_partition_window, proof_components as proofs
 from .component_campaign import loopback_bytes, resource_cost
 from .component_consensus import ComponentCrypto
 from .consensus_scale_ramp import checkpoint, source_identity
@@ -277,6 +277,8 @@ def replay(output, provider, expected):
     pin = wallet.read_json(output / "public-pins.json")
     require(digest("test-federation-checkpoints-v1", pin) == expected, "public pin differs from the retained input")
     registry, cuts = pin["registry"], pin["cuts"]
+    window = (federation_partition_window.PartitionWindow(pin["partition_window"], cuts["isolated"], registry["domains"])
+              if "partition_window" in pin else None)
     points = []
     keys = set()
     for slot, terminal in enumerate(cuts["terminal"]["checkpoints"]):
@@ -294,7 +296,10 @@ def replay(output, provider, expected):
                 for height in range(1, terminal["height"] + 1):
                     prepared = proofs.load(public / "seals" / f"{height:08}", "seal", proofs.anchor(chain))
                     seal = prepared["seal"]
-                    chain = verify_certified(chain, seal)
+                    advanced = verify_certified(chain, seal)
+                    if window is not None:
+                        window.observe(slot, chain, seal, advanced.tip)
+                    chain = advanced
                     store.commit(seal["native_block"])
                     if height in by_height:
                         snapshots[height] = chain
@@ -315,8 +320,11 @@ def replay(output, provider, expected):
         inconsistent_cut = str(error)
     else:
         raise ledger.LedgerError("reconciliation accepted a destination claim without its source history")
-    return {"keyless": True, "public_pin": expected, "registry": registry, "cuts": observations,
-            "inconsistent_cut_refusal": inconsistent_cut}
+    result = {"keyless": True, "public_pin": expected, "registry": registry, "cuts": observations,
+              "inconsistent_cut_refusal": inconsistent_cut}
+    if window is not None:
+        result["partition_window"] = window.report()
+    return result
 
 
 def main():

@@ -100,13 +100,16 @@ def main():
     parser.add_argument("--cross-transfers-per-domain", type=int, default=1)
     parser.add_argument("--proof-delay-ms", type=int, default=0)
     parser.add_argument("--drop-every-proof-read", type=int, default=0)
+    parser.add_argument("--audit-partition", action="store_true",
+                        help="retain a common isolation window for keyless validator duty replay")
     terms = parser.parse_args()
     impaired = terms.proof_delay_ms or terms.drop_every_proof_read
     if not (1 <= terms.cross_transfers_per_domain <= 100 and 0 <= terms.proof_delay_ms <= 500
             and 0 <= terms.drop_every_proof_read <= 100 and terms.drop_every_proof_read != 1):
         parser.error("cross transfers must be 1–100, delay 0–500 ms, and loss interval 0 or 2–100")
-    if (terms.mode == "replay" or terms.domains == 1) and (impaired or terms.cross_transfers_per_domain != 1):
-        parser.error("cross-domain proof impairment and traffic settings require a multi-domain run")
+    cross_domain_options = impaired or terms.cross_transfers_per_domain != 1 or terms.audit_partition
+    if (terms.mode == "replay" or terms.domains == 1) and cross_domain_options:
+        parser.error("cross-domain workload and observation options require a multi-domain run")
     provider = terms.libcrypto.resolve(strict=True)
     if terms.mode == "replay":
         result = replay(terms.destination, provider, terms.domains, terms.public_pin)
@@ -117,7 +120,7 @@ def main():
         impairment = {"delay_ms": terms.proof_delay_ms, "drop_every": terms.drop_every_proof_read} if impaired else None
         federation_relay_campaign.run(terms.destination, provider, terms.domains, terms.cross_transfers_per_domain,
                                       restart=True, poll_ms=320, isolate_links=True,
-                                      local_jobs=1, link_impairment=impairment)
+                                      local_jobs=1, link_impairment=impairment, audit_partition=terms.audit_partition)
 
 
 if __name__ == "__main__":
