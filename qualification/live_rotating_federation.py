@@ -22,7 +22,7 @@ from .federation_history_feed import FederationHistoryFeed
 from .guardian_genesis import reserve, witnessed_targets
 from .peer_tls_fixture import lab_transport
 from .unified_rules import StandardNativeLedger
-from .validation_transcendence import require
+from .validation_transcendence import elapsed_ms, require
 
 
 def signed(peer, kind, payload, actor="alice"):
@@ -177,7 +177,7 @@ def exercise(peers, fixtures, archive, registry, crypto):
         [{"to": 1, "recipient": "alice", "amount": 3}]))
     post_block = finalize(0, post_offer, "certify reserve with incoming committee", linked=False)
     require(set(post_block["certificate"]).issubset(incoming), "wrong post-handoff certifiers")
-    disconnected_s = monotonic() - started
+    disconnected_ms = elapsed_ms(started)
     duties = []
     for slot, (peer, start) in enumerate(zip(peers, window_starts)):
         blocks = peer.receipts[start:]
@@ -191,7 +191,7 @@ def exercise(peers, fixtures, archive, registry, crypto):
         keep(journal, slot, block)
     for peer in peers:
         peer.wait(lambda: have_feed(peer, positions[peer.feed]), "verified foreign catch-up")
-    catchup_s = monotonic() - reconnect
+    catchup_ms = elapsed_ms(reconnect)
     new_ref = federation.receipt(a.chain, post_block)
     traces = []
     for item, reference in [(offer, old_ref), (post_offer, new_ref)]:
@@ -200,7 +200,7 @@ def exercise(peers, fixtures, archive, registry, crypto):
         lookup_started = process_time_ns()
         require(index.history.resolve(b.chain, reference, "domain_reserve") == (0, item["body"]),
                 "cached lookup disagrees with certified action")
-        lookup_us = (process_time_ns() - lookup_started) / 1000
+        lookup_us = (process_time_ns() - lookup_started) // 1000
         forged = {**claim, "receipt": {**reference, "epoch": reference["epoch"] + 1}}
         require(not b.submit(signed(b, "domain_claim", forged))["accepted"], "live receiver accepted wrong epoch")
         received = finalize(1, signed(b, "domain_claim", claim), "claim after reconnect")
@@ -224,12 +224,12 @@ def exercise(peers, fixtures, archive, registry, crypto):
     a.stop(sorted(incoming)[0])
     recovery_began = monotonic()
     a.recover(witnesses, final)
-    recovery_s = monotonic() - recovery_began
+    recovery_ms = elapsed_ms(recovery_began)
     role = sorted(incoming)[0]
     restart = monotonic()
     a.start(role)
     a.wait(lambda: a.status(role).get("tip") == final["tip"], "cold validator restart")
-    restart_s = monotonic() - restart
+    restart_ms = elapsed_ms(restart)
     replay_started = monotonic()
     copy = StandardNativeLedger(peers[0].chain.genesis)
     rebuilt = FederationHistoryFeed(journals[0], copy, receipt_budget=1024)
@@ -239,10 +239,10 @@ def exercise(peers, fixtures, archive, registry, crypto):
               for peer in peers]
     require([chain.state for chain in chains] == [peer.chain.state for peer in peers]
             and federation.reconcile(chains, registry) == reconciled, "terminal ownership or supply replay differs")
-    return {"overlapping_closed_link_seconds": disconnected_s, "verified_feed_catchup_seconds": catchup_s,
-            "reconnect_to_recovery_start_seconds": recovery_began - reconnect,
-            "recovery_one_provider_offline_seconds": recovery_s, "validator_restart_seconds": restart_s,
-            "terminal_keyless_replay_seconds": monotonic() - replay_started, "joined_pools": [p.summary["count"] for p in populations],
+    return {"overlapping_closed_link_ms": disconnected_ms, "verified_feed_catchup_ms": catchup_ms,
+            "reconnect_to_recovery_start_ms": round((recovery_began - reconnect) * 1000),
+            "recovery_one_provider_offline_ms": recovery_ms, "validator_restart_ms": restart_ms,
+            "terminal_keyless_replay_ms": elapsed_ms(replay_started), "joined_pools": [p.summary["count"] for p in populations],
             "retired": retire, "handoff_height": boundary["body"]["height"], "outgoing": sorted(outgoing),
             "incoming": sorted(incoming), "transfers": traces, "reconciled": reconciled,
             "feed_events": positions[journals[0]], "closed_link_funded_jobs_settled": 2, "closed_link_duties": duties,
@@ -273,8 +273,9 @@ def run(archive, library):
     own = getrusage(RUSAGE_SELF)
     require(source_identity() == (source, tree), "live qualification source changed")
     report.update(source=source, tree=tree, scope="valueless TEST under one host and administrator",
-                  peak_child_rss_kib=usage.ru_maxrss, total_cpu_seconds=usage.ru_utime + usage.ru_stime
-                  + own.ru_utime + own.ru_stime, loopback_rx_bytes=int(loopback.read_text()) - received,
+                  peak_child_rss_kib=usage.ru_maxrss,
+                  total_cpu_ms=round((usage.ru_utime + usage.ru_stime + own.ru_utime + own.ru_stime) * 1000),
+                  loopback_rx_bytes=int(loopback.read_text()) - received,
                   domains=[{"blocks": peer.receipts, "transport": peer.observer.metrics}
                                                          for peer in peers])
     wallet.write_json(archive / "report.json", report)
