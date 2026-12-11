@@ -14,6 +14,7 @@ from sovereign_compute import batch_campaign as jobs
 from . import proof_components as proofs
 from .component_consensus import ComponentCrypto
 from .component_transport import ComponentPull, IncompleteProof, PageCache
+from .consensus_scale_ramp import checkpoint
 from .live_admission import submit
 from .unified_network import verify_certified
 from .unified_rules import StandardNativeLedger
@@ -23,10 +24,33 @@ DECLINE = "sponsor-1"
 POLL = 0.10
 
 
+class ImpairedProofReader(ComponentPull):
+    """Apply repeatable delay and lost responses to foreign TEST proof reads."""
+
+    def __init__(self, client, cache, delay_ms, drop_every):
+        super().__init__(client, cache)
+        if (type(delay_ms) is not int or not 0 <= delay_ms <= 500
+                or type(drop_every) is not int or drop_every == 1 or not 0 <= drop_every <= 100):
+            raise LedgerError("invalid TEST proof-link impairment")
+        self.delay_ms = delay_ms
+        self.drop_every = drop_every
+        self.attempts = 0
+        self.dropped = 0
+
+    def read(self, *args, **kwargs):
+        self.attempts += 1
+        if self.delay_ms:
+            sleep(self.delay_ms / 1000)
+        if self.drop_every and self.attempts % self.drop_every == 0:
+            self.dropped += 1
+            return None, None
+        return super().read(*args, **kwargs)
+
+
 class VerifiedFeed:
     """A public, append-only cursor. Missing pages never advance it."""
 
-    def __init__(self, config, provider, root, archive):
+    def __init__(self, config, provider, root, archive, *, impairment=None):
         self.archive = directory(archive)
         genesis = wallet.read_json(Path(config["genesis"]))
         self.chain = StandardNativeLedger(genesis, ComponentCrypto(provider))
@@ -36,7 +60,10 @@ class VerifiedFeed:
         if not self.endpoints:
             raise LedgerError("receipt feed requires a pinned provider")
         credentials = Credentials(**{name: Path(path) for name, path in config["credentials"].items()})
-        self.reader = ComponentPull(PeerClient(credentials), PageCache(root))
+        client = PeerClient(credentials)
+        cache = PageCache(root)
+        self.reader = (ComponentPull(client, cache) if impairment is None
+                       else ImpairedProofReader(client, cache, **impairment))
         self.cursor = 0
         self.incomplete = 0
         self.invalid = 0
@@ -98,7 +125,8 @@ class ReceiptRelay:
         self.remote = {}
         for item in config["remote"]:
             slot = item["slot"]
-            feed = VerifiedFeed(item, provider, root / f"cache-{slot}", root / "foreign" / str(slot))
+            feed = VerifiedFeed(item, provider, root / f"cache-{slot}", root / "foreign" / str(slot),
+                                impairment=config.get("link_impairment"))
             if (slot in self.remote or slot == self.slot or federation.slot(feed.chain) != slot
                     or feed.chain.genesis[federation.FIELD]["registry"] != self.local.chain.genesis[federation.FIELD]["registry"]):
                 raise LedgerError("receipt feed differs from the pinned federation routing")
@@ -115,6 +143,8 @@ class ReceiptRelay:
         self.pending = root / "pending.json"
         self.resumed = self.pending.is_file()
         self.deadline = monotonic() + config["budget_s"]
+        self.repeat_delivery = config.get("link_gate") is not None
+        self.duplicate_receipt_checks = 0
 
     def execute(self, kind, actor, payload):
         if self.pending.exists():
@@ -165,6 +195,18 @@ class ReceiptRelay:
             return False
         seal, _ = observation
         block = seal["native_block"]
+        applied = self.apply_receipt(source, block)
+        if self.repeat_delivery and applied:
+            before = checkpoint(self.local.chain)
+            if self.apply_receipt(source, block) or checkpoint(self.local.chain) != before:
+                raise LedgerError("duplicate authenticated delivery moved certified state")
+            self.duplicate_receipt_checks += 1
+        # Retain the remote cursor only after related local effects are durable.
+        source.retain(observation)
+        return True
+
+    def apply_receipt(self, source, block):
+        applied = False
         rows = block["body"]["transactions"]
         if len(rows) == 1:
             body = rows[0]["body"]
@@ -178,6 +220,7 @@ class ReceiptRelay:
                         action = "domain_cancel" if actor in self.decline_accounts else "domain_claim"
                         self.execute(action, actor, {"entitlement": identity, "output": index,
                                                      "receipt": federation.receipt(source.chain, block)})
+                        applied = True
             elif kind in ("domain_claim", "domain_cancel"):
                 identity = body["payload"]["entitlement"]
                 obligation = state["outgoing"].get(identity)
@@ -185,10 +228,42 @@ class ReceiptRelay:
                     action = "domain_refund" if kind == "domain_cancel" else "domain_settle"
                     self.execute(action, obligation["owner"], {"entitlement": identity,
                                                                 "receipt": federation.receipt(source.chain, block)})
-        # Retain the remote cursor only after related local effects are durable.
-        # A restart may redeliver a proof, which is filtered by the certified state.
-        source.retain(observation)
-        return True
+                    applied = True
+        return applied
+
+    def retain_isolation_cut(self):
+        cut = self.local.archive.parent / "isolation-cut.json"
+        if cut.exists():
+            return
+        # A crash after certification and before recording the cut reuses the
+        # local certified payment instead of creating a second payment.
+        transfers = [manifest.parent.name for manifest in self.local.archive.glob("*/manifest.json")
+                     if any(item["body"]["kind"] == "transfer" for item in
+                            wallet.read_json(manifest)["value"]["seal"]["native_block"]["body"]["transactions"])]
+        if not transfers:
+            self.execute("transfer", SPONSOR, {"to": "worker-0", "amount": 1})
+            transfers = [f"{self.local.chain.height:08d}"]
+        if len(transfers) != 1:
+            raise LedgerError("isolated TEST payment must be certified exactly once")
+        chain = self.local.chain
+        state = chain._state[federation.FIELD]
+        pending = {key: row for key, row in state["outgoing"].items() if row["status"] == "reserved"}
+        if not pending or state["incoming"] or any(feed.reader.metrics["requests"] for feed in self.remote.values()):
+            raise LedgerError("isolation cut requires backed outbound work and no remote delivery")
+        owner = next(iter(pending.values()))["owner"]
+        body = chain.transaction("domain_refund", owner, {"entitlement": next(iter(pending)), "receipt": {}})
+        ticket = envelope(body, wallet.sign_message(chain.crypto, self.wallets[owner], tx_message(body)))
+        try:
+            chain.prepare_block([ticket])
+        except (ValueError, TypeError, KeyError) as error:
+            refusal = str(error)
+        else:
+            raise LedgerError("a disconnected domain allowed refund without authenticated destination proof")
+        wallet.write_json(cut, {"checkpoint": checkpoint(chain), "partitioned": True,
+                                "local_payment_height": int(transfers[0]),
+                                "jobs_settled": sum(job["status"] == "settled" for job in chain._state["compute"]["jobs"].values()),
+                                "pending_entitlements": sorted(pending), "remote_receipts": len(state["incoming"]),
+                                "unproven_refund_refused": refusal})
 
 
 def benchmark(relay, config):
@@ -200,22 +275,36 @@ def benchmark(relay, config):
         relay.complete()
     began = monotonic()
     phases = dict(zip((None, "open", "submitted", "approved", "accepted"), jobs.PHASES, strict=True))
+    gate = Path(config["link_gate"]) if config.get("link_gate") is not None else None
     while monotonic() < relay.deadline:
         advanced = False
-        for feed in relay.remote.values():
-            advanced |= relay.route(feed)
+        linked = gate is None or gate.is_file()
+        if linked:
+            for feed in relay.remote.values():
+                advanced |= relay.route(feed)
         state = relay.local.chain._state
         custody = state[federation.FIELD]
         out_count = len(custody["outgoing"])
         done_jobs = sum(job["status"] == "settled" for job in state["compute"]["jobs"].values())
+        if not linked and out_count and done_jobs == jobs_count:
+            relay.retain_isolation_cut()
+            sleep(POLL)
+            continue
         if (out_count == rounds + 1 and len(custody["incoming"]) == rounds + 1 and done_jobs == jobs_count
                 and all(row["status"] != "reserved" for row in custody["outgoing"].values())):
-            return {"height": relay.local.chain.height, "jobs": done_jobs, "resumed_pending": relay.resumed,
+            report = {"height": relay.local.chain.height, "jobs": done_jobs, "resumed_pending": relay.resumed,
+                    "duplicate_receipt_checks": relay.duplicate_receipt_checks,
                     "elapsed_ms": round(1000 * (monotonic() - began)),
                     "local_tls": relay.local.reader.metrics,
                     "foreign_tls": {str(slot): feed.reader.metrics for slot, feed in relay.remote.items()},
                     "incomplete_proof_reads": relay.local.incomplete + sum(feed.incomplete for feed in relay.remote.values()),
                     "invalid_proof_reads": relay.local.invalid + sum(feed.invalid for feed in relay.remote.values())}
+            if config.get("link_impairment") is not None:
+                report["foreign_proof_reads"] = {
+                    str(slot): {"attempts": feed.reader.attempts, "dropped": feed.reader.dropped}
+                    for slot, feed in relay.remote.items()
+                }
+            return report
         if (out_count <= rounds and sum(row["status"] == "reserved" for row in custody["outgoing"].values()) < 2
                 and (done_jobs >= min(out_count, jobs_count) or out_count == 0)):
             actor = DECLINE if out_count == rounds else SPONSOR

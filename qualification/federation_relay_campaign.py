@@ -76,9 +76,12 @@ def stats(seals):
                     "commission_through_job_settlement": latency(commissioned, settled)}
 
 
-def run(output, provider, count, rounds, *, restart=False, pause_provider=False, poll_ms=320):
+def run(output, provider, count, rounds, *, restart=False, pause_provider=False, poll_ms=320,
+        isolate_links=False, local_jobs=None, link_impairment=None):
     require(1 <= rounds <= 100 and 40 <= poll_ms <= 1000, "invalid relay workload")
     require(2 <= count <= SUPPLY // (rounds * 100), "insufficient TEST allocations")
+    require(local_jobs is None or (type(local_jobs) is int and 1 <= local_jobs <= rounds),
+            "invalid fixed local job count")
     source, tree = source_identity()
     output = output.resolve()
     output.mkdir(mode=0o700)
@@ -86,15 +89,17 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
     for index, (_, _, _, genesis) in enumerate(material_set):
         allocation = SUPPLY // count + int(index < SUPPLY % count)
         accounts = genesis["accounts"]
+        job_budget = 10 * (rounds if local_jobs is None else local_jobs)
         for actor in ("worker-0", "reviewer-0"):
-            accounts[actor]["balance"] = 10 * rounds
-        accounts[SPONSOR]["balance"] = allocation - 20 * rounds
+            accounts[actor]["balance"] = job_budget
+        accounts[SPONSOR]["balance"] = allocation - 2 * job_budget
     registry, geneses = federation.partition([fixture[-1] for fixture in material_set])
     cuts, folders, networks, configs, jobs_per_domain = {}, [], [], [], []
     started, rx = monotonic(), loopback_bytes()
     start_cpu, driver_cpu = getrusage(RUSAGE_CHILDREN), getrusage(RUSAGE_SELF)
     with TemporaryDirectory(prefix="relay-operators-", dir=output.parent) as temp, ExitStack() as stack:
         scratch = Path(temp)
+        link_gate = scratch / "authenticated-links-open"
         for slot, (genesis, material_row) in enumerate(zip(geneses, material_set, strict=True)):
             crypto, seats, wallets, _ = material_row
             folder = output / f"domain-{slot:04}"
@@ -114,7 +119,7 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
             folders.append(folder)
             networks.append(network)
             configs.append((operator, keys, feed_config(network, genesis_path), str(network.root / seats[0])))
-            jobs_per_domain.append(max(1, rounds - slot % 2))
+            jobs_per_domain.append(max(1, rounds - slot % 2) if local_jobs is None else local_jobs)
         initial_chains = [network.ledger for network in networks]
         cuts["genesis"] = {"checkpoints": [checkpoint(chain) for chain in initial_chains],
                            "conservation": federation.reconcile(initial_chains, registry)}
@@ -133,11 +138,16 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
         for slot, (operator, keys, local, intake) in enumerate(configs):
             predecessor, successor = (slot - 1) % count, (slot + 1) % count
             peers = sorted({predecessor, successor})
-            wallet.write_json(operator / "configuration.json", {"local": local,
+            configuration = {"local": local,
                 "remote": [{**configs[other][2], "slot": other} for other in peers],
                 "accept_from": [predecessor], "decline_accounts": [DECLINE], "wallets": keys,
                 "intake": intake, "public": str(folders[slot]), "rounds": rounds,
-                "target": successor, "budget_s": 240, "jobs": jobs_per_domain[slot]})
+                "target": successor, "budget_s": 240, "jobs": jobs_per_domain[slot]}
+            if isolate_links:
+                configuration["link_gate"] = str(link_gate)
+            if link_impairment is not None:
+                configuration["link_impairment"] = link_impairment
+            wallet.write_json(operator / "configuration.json", configuration)
         endpoint = next(iter(networks[0].transport.endpoints.values()))
         wrong_endpoint = replace(endpoint, pin="0" * 64)
         rejected = ComponentPull(networks[0].transport.client(OBSERVER), PageCache(scratch / "negative-cache"))
@@ -167,6 +177,30 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
             victim.wait()
             interrupted = {"process_status": victim.returncode, "pending_was_retained": pending.is_file()}
             processes[0] = start_worker(0, "restart")
+        isolation = None
+        if isolate_links:
+            paths = [folder / "isolation-cut.json" for folder in folders]
+            cutoff = monotonic() + 160
+            while not all(path.is_file() for path in paths):
+                require(monotonic() < cutoff and all(process.poll() is None for process in processes),
+                        "a domain could not settle its local workload with the cross-domain relay closed")
+                sleep(0.05)
+            rows = [wallet.read_json(path) for path in paths]
+            snapshots = [VerifiedFeed(config, provider, scratch / f"isolation-cache-{slot}",
+                                      folders[slot] / "seals").chain
+                         for slot, (_, _, config, _) in enumerate(configs)]
+            checkpoints = [checkpoint(chain) for chain in snapshots]
+            require(checkpoints == [row["checkpoint"] for row in rows]
+                    and [row["jobs_settled"] for row in rows] == jobs_per_domain,
+                    "local isolation windows or proof verification disagree")
+            conserved = federation.reconcile(snapshots, registry)
+            require(conserved["in_transit"] > 0 and conserved["application_escrow"] == 0,
+                    "partition cut did not retain backed cross-domain work")
+            cuts["isolated"] = {"checkpoints": checkpoints, "conservation": conserved}
+            # Use the existing process/mTLS lanes after the application link is restored.
+            opened = monotonic()
+            wallet.write_json(link_gate, {"isolated_domain_count": len(rows)})
+            isolation = {"duration_ms": round(1000 * (opened - active)), "domains": rows}
         if pause_provider:
             witnessed = folders[1] / "seals" / "00000003" / "manifest.json"
             until = monotonic() + 60
@@ -183,10 +217,15 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
             code = process.wait(timeout=255)
             require(code == 0, f"operator {index} exited with {code}; see its retained log")
         finished = monotonic()
+        if isolation is not None:
+            isolation["drain_to_terminal_ms"] = round(1000 * (finished - opened))
         reports = [wallet.read_json(operator / "state" / "result.json") for operator, *_ in configs]
         if restart:
             require(interrupted["pending_was_retained"] and reports[0]["resumed_pending"],
                     "operator did not resume the retained pending intent")
+        if isolation is not None:
+            require(all(report["duplicate_receipt_checks"] for report in reports),
+                    "a domain did not verify duplicate authenticated delivery")
         require(all(peer.is_alive() for network in networks for peer in network.members.values()),
                 "a native validator did not remain live")
         chains = [VerifiedFeed(config, provider, scratch / f"audit-cache-{slot}", folders[slot] / "seals").chain
@@ -214,8 +253,11 @@ def run(output, provider, count, rounds, *, restart=False, pause_provider=False,
               "children_cpu_ms": resource_cost(getrusage(RUSAGE_CHILDREN)) - resource_cost(start_cpu),
               "driver_cpu_ms": resource_cost(getrusage(RUSAGE_SELF)) - resource_cost(driver_cpu),
               "loopback_rx_bytes": None if rx is None or end is None else end - rx,
-              "operators": reports, "interrupted_operator": interrupted, "paused_native_provider": paused, "latency": timings,
+              "operators": reports, "interrupted_operator": interrupted, "paused_native_provider": paused,
+              "isolated_links": isolation, "latency": timings,
               "controls": {"wrong_leaf_refused": True}, **pin}
+    if link_impairment is not None:
+        report["link_impairment"] = link_impairment
     wallet.write_json(output / "public-pins.json", pin)
     wallet.write_json(output / "report.json", report)
     print({key: report[key] for key in ("native_blocks", "funded_jobs_settled", "settled_transfers",
@@ -231,9 +273,12 @@ def main():
     parser.add_argument("--idle-poll-ms", type=int, default=320)
     parser.add_argument("--restart", action="store_true")
     parser.add_argument("--pause-provider", action="store_true")
+    parser.add_argument("--isolate-links", action="store_true",
+                        help="hold cross-domain proof relay until each domain settles its local TEST work")
     args = parser.parse_args()
     run(args.output, args.libcrypto.resolve(strict=True), args.domains, args.rounds,
-        restart=args.restart, pause_provider=args.pause_provider, poll_ms=args.idle_poll_ms)
+        restart=args.restart, pause_provider=args.pause_provider, poll_ms=args.idle_poll_ms,
+        isolate_links=args.isolate_links)
 
 
 if __name__ == "__main__":
