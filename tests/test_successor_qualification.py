@@ -213,7 +213,52 @@ def commitment(digit):
 
 
 def checkpoint(height):
-    return {"chain_id": commitment("a"), "height": height, "state_root": commitment("b"), "tip": commitment("c")}
+    return {"chain_id": commitment("a"), "height": height,
+            "state_root": codec.digest("fixture-state", height), "tip": codec.digest("fixture-tip", height)}
+
+
+def seats(numbers):
+    return ["seat-" + number for number in numbers]
+
+
+def rotation_blocks():
+    # Each list records the actual signers in that phase. Some prevoters
+    # did not sign the application certificate, but still performed a duty.
+    committees = [seats("0123"), seats("01256"), seats("0356")]
+    phases = [
+        ("register eligibility", "012", "012", "012"),
+        ("register eligibility", "013", "012", "012"),
+        ("register eligibility", "012", "012", "012"),
+        ("commit entropy", "012", "012", "012"),
+        ("rotate committee", "012", "012", "012"),
+        ("resume quorum and settle the queued transfer", "0156", "0125", "0125"),
+        ("commit entropy", "0125", "0125", "0125"),
+        ("rotate committee with a queued payment", "0256", "0125", "0125"),
+        ("settle the same payment after cutover", "035", "035", "035"),
+        ("retire inactive role", "035", "035", "035"),
+        ("rotate an active validator's dual-family keys", "035", "035", "035"),
+        ("settle using the new two-family validator policy", "056", "056", "056"),
+    ]
+    blocks = []
+    epoch = 0
+    for height, (operation, prevote, precommit, application) in enumerate(phases, 1):
+        outgoing = committees[epoch]
+        if height in (5, 8):
+            epoch += 1
+        blocks.append({
+            "height": height, "operation": operation, "checkpoint": checkpoint(height), "election_epoch": epoch,
+            "eligible": min(4 + height, 7) if height < 10 else 6,
+            "outgoing": outgoing, "resulting": committees[epoch],
+            "prevote_signers": seats(prevote), "precommit_signers": seats(precommit),
+            "application_signers": seats(application), "proof_wire_bytes": 300000, "submission_to_retention_ms": 10,
+        })
+    return blocks
+
+
+def duty_checkpoint(height):
+    pin = checkpoint(height)
+    pin["block_id"] = pin.pop("tip")
+    return pin
 
 
 def capacity_files():
@@ -227,17 +272,30 @@ def capacity_files():
                                "survivor_restart_retained_revocation": True},
     }
     participation = {"checkpoint": checkpoint(4), "keyless": True, "escrow": 0, "seats": 4}
+    blocks = rotation_blocks()
     rotation = {
         "source": SOURCE, "tree": TREE, "checkpoint": checkpoint(12), "hosts": 1, "administrators": 1,
         "peer_instances": 7, "keyless_replay": True, "retired_tls_leaf_fenced": True, "retired_restart_refused": True,
-        "prior_keys_refused_post_rotation": True,
+        "prior_keys_refused_post_rotation": True, "blocks": blocks,
+        "permanently_exited": "seat-1", "rotated_active_role": "seat-0",
     }
-    terminal = checkpoint(12)
-    terminal["block_id"] = terminal.pop("tip")
+    signers = [set(row["prevote_signers"] + row["precommit_signers"] + row["application_signers"]) for row in blocks]
+    handoffs = [
+        {"height": 5, "parent": checkpoint(4)["tip"], "block_id": checkpoint(5)["tip"],
+         "from_epoch": 0, "to_epoch": 1, "changed_membership": True,
+         "joined_roles": seats("56"), "departing_roles": seats("3"),
+         "outgoing_certifiers": seats("012"), "incoming_handoff_approvers": seats("0125")},
+        {"height": 8, "parent": checkpoint(7)["tip"], "block_id": checkpoint(8)["tip"],
+         "from_epoch": 1, "to_epoch": 2, "changed_membership": True,
+         "joined_roles": seats("3"), "departing_roles": seats("12"),
+         "outgoing_certifiers": seats("0125"), "incoming_handoff_approvers": seats("035")},
+    ]
     duties = {
-        "schema": "sovereign.validator-certificate-duties.v1", "terminal_checkpoint": terminal,
-        "checkpoint_witness_signatures_verified": True, "distinct_certified_roles": 7,
-        "changed_selection_epochs_with_certified_duty": [1, 2], "authenticated_role_block_duties": 12,
+        "schema": "sovereign.validator-certificate-duties.v1", "terminal_checkpoint": duty_checkpoint(12),
+        "first_checkpoint": duty_checkpoint(3), "certified_committee_handoffs": handoffs,
+        "checkpoint_witness_signatures_verified": True, "distinct_certified_roles": len(set.union(*signers)),
+        "changed_selection_epochs_with_certified_duty": [1, 2],
+        "authenticated_role_block_duties": sum(map(len, signers)),
         "certificate_duties_sha256": "3" * 64, "live_instances_verified": False,
         "physical_independence_verified": False, "independent_acceptance_verified": False, "production_authorized": False,
     }
@@ -269,6 +327,49 @@ class SupplementalRuntimeTests(TestCase):
         gate._capacity(capacity_files(), SOURCE, TREE)
         gate._signer(signer_files(), SOURCE, TREE)
 
+    def test_enrollment_does_not_require_all_seven_peers_to_have_certified(self):
+        files = capacity_files()
+        runtime = codec.loads(files["runtime-committee-report.json"])
+        duties = codec.loads(files["runtime-committee-duties.json"])
+        self.assertEqual(runtime["peer_instances"], 7)
+        self.assertEqual(duties["distinct_certified_roles"], 6)
+        self.assertEqual(duties["authenticated_role_block_duties"], 42)
+        gate._capacity(files, SOURCE, TREE)
+
+    def test_block_sequence_and_individual_phase_quorums_must_match_the_outgoing_committee(self):
+        path = "runtime-committee-report.json"
+        files = capacity_files()
+        for case, change in (
+            ("misordered blocks", lambda rows: rows.reverse()),
+            ("duplicate signer", lambda rows: rows[0]["application_signers"].append("seat-2")),
+            ("signer from a later committee", lambda rows: rows[1].update(prevote_signers=seats("015"))),
+            ("missing prevote quorum", lambda rows: rows[0]["prevote_signers"].pop()),
+            ("missing precommit quorum", lambda rows: rows[5]["precommit_signers"].pop()),
+            ("missing application quorum", lambda rows: rows[8]["application_signers"].pop()),
+        ):
+            runtime = codec.loads(files[path])
+            change(runtime["blocks"])
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                gate._capacity(files | {path: codec.canonical(runtime)}, SOURCE, TREE)
+
+    def test_handoff_must_bind_the_same_parent_committee_and_new_members(self):
+        path = "runtime-committee-duties.json"
+        files = capacity_files()
+        for index, change in (
+            (0, {"parent": checkpoint(3)["tip"]}),
+            (1, {"block_id": checkpoint(9)["tip"]}),
+            (0, {"to_epoch": 2}),
+            (1, {"departing_roles": seats("2")}),
+            (0, {"joined_roles": seats("45")}),
+            (1, {"outgoing_certifiers": seats("0156")}),
+            (0, {"incoming_handoff_approvers": seats("012")}),
+            (1, {"incoming_handoff_approvers": seats("015")}),
+        ):
+            duties = codec.loads(files[path])
+            duties["certified_committee_handoffs"][index].update(change)
+            with self.subTest(index=index, change=change), self.assertRaises(ValueError):
+                gate._capacity(files | {path: codec.canonical(duties)}, SOURCE, TREE)
+
     def test_capacity_receipts_must_agree_and_limit_their_claims(self):
         for name, key, value in (
             ("operator-cutover", "tree", HEAD),
@@ -279,8 +380,10 @@ class SupplementalRuntimeTests(TestCase):
             ("certificate-participation", "escrow", False),
             ("runtime-committee-report", "source", HEAD),
             ("runtime-committee-report", "prior_keys_refused_post_rotation", False),
-            ("runtime-committee-duties", "distinct_certified_roles", 6),
+            ("runtime-committee-duties", "distinct_certified_roles", 7),
+            ("runtime-committee-duties", "authenticated_role_block_duties", 41),
             ("runtime-committee-duties", "changed_selection_epochs_with_certified_duty", [1]),
+            ("runtime-committee-duties", "first_checkpoint", checkpoint(2)),
             ("runtime-committee-duties", "checkpoint_witness_signatures_verified", False),
             ("runtime-committee-duties", "physical_independence_verified", True),
             ("runtime-committee-duties", "production_authorized", True),

@@ -110,6 +110,59 @@ def _checkpoint(record):
                     for key in ("chain_id", "state_root", "tip")))
 
 
+def _quorum(roles, roster):
+    return (type(roles) is list and roles == sorted(set(roles)) and set(roles) <= roster
+            and len(roles) >= 2 * len(roster) // 3 + 1)
+
+
+def _committee_duties(runtime, duties):
+    """Count a certified role once per block, even if it signed three phases.
+
+    A running peer may never be selected, or may miss a phase. Compare the
+    actual signer union with the separate replay of retained certificates.
+    """
+    blocks = runtime["blocks"]
+    changes = duties["certified_committee_handoffs"]
+    CHECK(runtime["peer_instances"] == 7 and len(blocks) == 12 and len(changes) == 2,
+          "incomplete installed committee rehearsal")
+    population = {f"seat-{n}" for n in range(7)}
+    roster = {f"seat-{n}" for n in range(4)}
+    observed, tips = set(), set()
+    count, epoch = 0, 0
+    for height, block in enumerate(blocks, 1):
+        point = block["checkpoint"]
+        CHECK(block["height"] == height and _checkpoint(point) and point["height"] == height
+              and point["chain_id"] == runtime["checkpoint"]["chain_id"] and point["tip"] not in tips
+              and block["outgoing"] == sorted(roster), "committee block order or parent roster differs")
+        tips.add(point["tip"])
+        phases = [block[key] for key in ("application_signers", "precommit_signers", "prevote_signers")]
+        CHECK(all(_quorum(phase, roster) for phase in phases), "invalid outgoing certificate phase")
+        participants = set().union(*phases)
+        observed.update(participants)
+        count += len(participants)
+        if height in (5, 8):
+            next_roster = set(block["resulting"])
+            change = changes[epoch]
+            CHECK(next_roster <= population and len(next_roster) == (5 if height == 5 else 4)
+                  and change["changed_membership"] is True and change["height"] == height
+                  and change["from_epoch"] == epoch and change["to_epoch"] == epoch + 1
+                  and change["block_id"] == point["tip"] and change["parent"] == blocks[height - 2]["checkpoint"]["tip"]
+                  and change["joined_roles"] == sorted(next_roster - roster)
+                  and change["departing_roles"] == sorted(roster - next_roster)
+                  and change["outgoing_certifiers"] == block["application_signers"]
+                  and _quorum(change["incoming_handoff_approvers"], next_roster),
+                  "recorded committee handoff differs from the installed rotation")
+            roster, epoch = next_roster, epoch + 1
+        CHECK(block["election_epoch"] == epoch and block["resulting"] == sorted(roster),
+              "unexpected committee epoch or resulting roles")
+    first = dict(blocks[2]["checkpoint"])
+    first["block_id"] = first.pop("tip")
+    CHECK(duties["first_checkpoint"] == first and blocks[-1]["checkpoint"] == runtime["checkpoint"]
+          and duties["distinct_certified_roles"] == len(observed)
+          and duties["authenticated_role_block_duties"] == count,
+          "certificate participation differs from the installed phase signers")
+
+
 def _capacity(files, source, tree):
     CHECK(files["source-tree.txt"] == f"{source} {tree}\n".encode(), "installed capacity source differs")
     cut = codec.loads(files["operator-cutover.json"])
@@ -134,13 +187,12 @@ def _capacity(files, source, tree):
     checkpoint["block_id"] = checkpoint.pop("tip")
     CHECK(duties["schema"] == "sovereign.validator-certificate-duties.v1"
           and duties["terminal_checkpoint"] == checkpoint and duties["checkpoint_witness_signatures_verified"] is True
-          and duties["distinct_certified_roles"] == runtime["peer_instances"] == 7
           and duties["changed_selection_epochs_with_certified_duty"] == [1, 2]
-          and _positive(duties["authenticated_role_block_duties"]) and duties["authenticated_role_block_duties"] >= 7
           and _hex(duties["certificate_duties_sha256"], 64)
           and _flags(duties, False, "live_instances_verified", "physical_independence_verified",
                      "independent_acceptance_verified", "production_authorized"),
           "committee duties or local TEST evidence scope differs")
+    _committee_duties(runtime, duties)
 
 
 def _signer(files, source, tree):

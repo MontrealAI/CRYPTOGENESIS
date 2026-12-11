@@ -116,7 +116,7 @@ TRANSCENDENCE_INTAKE_STATE_CLOSURE = "3124ebda4bb12f94994d872a363beaff7c9ff305f2
 # imports the new qualification module and requires the larger closure.
 SUCCESSOR_DISTRIBUTION_SHA256 = "9ad3ed4bb1eb504582b2a1576b94a158aee2dde81cbe79d825574cbaaa851b05"
 SUCCESSOR_QUALIFICATION_READER_FILES = ("qualification/successor_qualification.py",)
-SUCCESSOR_QUALIFICATION_STATE_CLOSURE = "d3c1c5257bbbb12931cce93c2f80e6c302300978f97076729d403f75cd2227e8"
+SUCCESSOR_QUALIFICATION_STATE_CLOSURE = "4bba83d60a6e0b0d965799dbcb3f094285612dc4052cb13c389a705d7f7d5d56"
 TRANSCENDENCE_RUNTIME_STATE_FILES = TRANSCENDENCE_MANAGED_STATE_FILES + (
     "qualification/committee_test_transport.py", "qualification/component_operator.py",
     "qualification/remote_component_consensus.py",
