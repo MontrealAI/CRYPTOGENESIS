@@ -1,0 +1,59 @@
+name: Frozen specification review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      expected_source:
+        description: Exact reviewed canonical main merge commit
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  exact-prospective-merge:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.number == 185 &&
+        github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+        github.sha == inputs.expected_source))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MERGE: ${{ github.sha }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      FROZEN_SOURCE: c4b9bc20eb512938558f92bdaea3064f256c12fe
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Inspect the prospective merge against both retained documentation snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$MERGE"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            read -r BASE HEAD_SHA EXTRA <<< "$(git show -s --format=%P HEAD)"
+            test -n "$BASE" && test -n "$HEAD_SHA" && test -z "$EXTRA"
+          fi
+          history_pin=$(git show "$MERGE:docs/worldwide/source-checkpoint.json" | python3 -c 'import json, sys; print(json.load(sys.stdin)["source_commit"])')
+          [[ "$history_pin" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$FROZEN_SOURCE" f6c79bd38550122237c141825bae89f77d2e5c03 \
+            "$history_pin" 055de3aea48d240a2f9cda152abfc3b7a31acbed 491a388868f0f48c90899f6fe6c48d954e8394de
+          python3 -m unittest discover -s tests -p test_frozen_specification.py -v
+          mkdir frozen-specification-evidence
+          git worktree add --detach "$RUNNER_TEMP/frozen-specification-base" "$FROZEN_SOURCE"
+          python3 "$RUNNER_TEMP/frozen-specification-base/scripts/stage_public_explorer.py" --output "$RUNNER_TEMP/baseline-site"
+          python3 scripts/stage_public_explorer.py --output "$RUNNER_TEMP/candidate-site"
+          python3 scripts/check_frozen_specification.py --candidate "$MERGE" --base "$BASE" --head "$HEAD_SHA" \
+            --before "$RUNNER_TEMP/baseline-site" --after "$RUNNER_TEMP/candidate-site" > frozen-specification-evidence/comparison.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' && 'frozen-specification-review' || format('frozen-specification-review-attempt-{0}', github.run_attempt) }}
+          path: frozen-specification-evidence/
+          if-no-files-found: error

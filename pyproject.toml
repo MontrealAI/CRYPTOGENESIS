@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cryptogenesis-omega"
-version = "0.1.0"
+version = "1.1.0"
 description = "Experimental cryptographic resilience ledger, migration laboratory, and evidence workflow"
 readme = "README.md"
 requires-python = ">=3.12"

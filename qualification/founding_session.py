@@ -18,6 +18,7 @@ from cryptogenesis.wallet_storage import private_directory, sync_directory
 from . import commissioning_handoff, financial_continuity, founding_control, founding_genesis_readback, production_release
 from . import repository_distribution, repository_financial_admission
 from .deployment_runtime import approvals as runtime_approvals
+from .repository_release_identity import LEGACY_IDENTITY
 
 
 CONSENTS = ("founder_consent", "personal_consent")
@@ -97,7 +98,7 @@ class FoundingSession:
 
     def __init__(self, workspace, pins, stage, stage_run, *, admission=None, observation=None, opening_consents=None,
                  founding_review=None, clock=time, publication=None,
-                 published_verifier=production_release.verify_published):
+                 published_verifier=production_release.verify_published, repository_scope=None):
         self.root = private_directory(workspace, "the Genesis workspace must be owned by its operator", create=False)
         self.pins = pins
         self.stage = stage
@@ -106,6 +107,12 @@ class FoundingSession:
         self.check_publication = published_verifier
         self.release_first = publication is not None
         self.repository_release = self.release_first and publication.get("schema") == repository_distribution.RECEIPT
+        self.repository_scope = repository_scope
+        self.release_identity = LEGACY_IDENTITY
+        if repository_scope is not None:
+            if not self.repository_release:
+                raise ValueError("a successor case requires an authenticated repository release")
+            self.release_identity = repository_financial_admission.verify_release_scope(repository_scope, publication)
         if self.release_first and publication.get("schema") not in (None, repository_distribution.RECEIPT):
             raise ValueError("unrecognized immutable software readback profile")
         if (stage_run is None) != self.release_first:
@@ -126,7 +133,7 @@ class FoundingSession:
         genesis = self.candidate["genesis"]
         self.chain, self.readback = founding_genesis_readback.review_candidate(
             genesis, self.proposal, self.review, pins["genesis_review"], self.topology,
-            test_genesis=self.test_genesis,
+            test_genesis=self.test_genesis, repository_release=repository_scope,
         )
         if self.readback["reviewed_source"] != pins["source"]:
             raise ValueError("the independently reviewed Genesis and staged software use different sources")
@@ -139,7 +146,8 @@ class FoundingSession:
         self.manifest_hash = sha256(read_bounded(self.manifest_path, codec.MAX_BYTES)).hexdigest()
         self.manifest = read(self.manifest_path)
         if self.repository_release:
-            repository_distribution.verify_directory(stage, pins["source"], pins["tree"], self.manifest_hash)
+            repository_distribution.verify_directory(stage, pins["source"], pins["tree"], self.manifest_hash,
+                                                     identity=self.release_identity)
             package = self.admission / "founding-package"
             self.acceptance_path = package / financial_gate.FOUNDING_FILES["acceptance_record"]
             self.publication_policy = read(package / "publication-policy.json")
@@ -152,7 +160,7 @@ class FoundingSession:
             self.window = production_release.verify(stage, pins["source"], pins["tree"], pins["publication_policy"],
                                                     software_only=self.release_first)
         if self.release_first:
-            expected_publication = {"source": pins["source"], "tree": pins["tree"], "tag": production_release.TAG,
+            expected_publication = {"source": pins["source"], "tree": pins["tree"], "tag": self.release_identity.tag,
                                     "manifest_sha256": self.manifest_hash}
             if any(publication.get(name) != value for name, value in expected_publication.items()):
                 raise ValueError("the immutable release differs from the enrolled founding software")
@@ -164,6 +172,8 @@ class FoundingSession:
         for mode in ("opening", "current"):
             enrolled = read(self.observation / (mode + "-witness-policy.json"))
             witness_keys.update(history.validate_policy(enrolled, pins[mode + "_witness"], self.chain.crypto))
+            if not self.release_identity.legacy:
+                history.require_dual_family_witnesses(enrolled)
             if enrolled["chain_id"] != self.chain.chain_id or (mode == "opening" and enrolled["minimum_height"] != 1):
                 raise ValueError("the production witness policy does not cover the enrolled chain and opening block")
         history._check_capability_review_roles(self.chain.genesis, witness_keys)
@@ -184,6 +194,8 @@ class FoundingSession:
             self.binding["opening_consents"] = codec.digest("genesis-opening-consents", self.opening_consents)
         if self.repository_release:
             self.binding["repository_admission"] = codec.digest("genesis-repository-admission", self.repository_admission)
+        if repository_scope is not None:
+            self.binding["repository_release"] = repository_scope
         bound = self.journal / "binding.json"
         if (bound.exists() or bound.is_symlink()) and read(bound) != self.binding:
             raise ValueError("the retained ceremony is bound to a different authorized package")
@@ -193,6 +205,7 @@ class FoundingSession:
         return repository_financial_admission.verify(
             publication, read_bounded(self.acceptance_path, codec.MAX_BYTES), self.publication_policy,
             self.pins["publication_policy"], self.repository_admission, at_unix=at_unix, backend=self.chain.crypto,
+            identity=self.release_identity,
         )
 
     def _runtime_approvals(self, commitments=None):
@@ -206,6 +219,8 @@ class FoundingSession:
     def _preflight(self, at_unix):
         policy, scope = financial_admission_inputs(self.chain, self.admission, self.external_keys, at_unix)
         scope["other_keys"] = self.witness_keys if self.repository_release else self.external_keys
+        if self.repository_scope is not None:
+            scope.update(repository_release=self.repository_scope, repository_policy_pin=self.pins["publication_policy"])
         recorded = self.founding_review if self.founding_review is not None else read(self.admission / "founding-review.json")
         statement = recorded["statement"]
         if not statement["issued_at"] <= at_unix < statement["valid_until"]:
@@ -274,7 +289,7 @@ class FoundingSession:
             raise ValueError("the retained seal differs from the authenticated opening consents")
         return founding_genesis_readback.verify(
             genesis, consents, self.proposal, self.review, self.pins["genesis_review"], self.topology,
-            test_genesis=self.test_genesis,
+            test_genesis=self.test_genesis, repository_release=self.repository_scope,
         )
 
     def _request(self, step, recorded, scope):
@@ -322,14 +337,15 @@ class FoundingSession:
                          bundle)
         checkpoint, _ = financial_continuity.authenticate_opening(
             self.chain, first_witness, approval, block_id(first["native_block"]["body"]), at_unix=observed_at,
+            require_dual_family=not self.release_identity.legacy,
         )
         if published_at > observed_at:
             raise ValueError("the immutable release postdates the authenticated opening witness")
         financial_continuity.check_opening_state(checkpoint, first)
-        return first, checkpoint["issued_at"]
+        return first, checkpoint["issued_at"], first_witness
 
-    def _assemble_commissioning(self, outbox, policy, scope, approval, first):
-        statement = financial_continuity.prepare(self.chain, first, policy, approval, **scope)
+    def _assemble_commissioning(self, outbox, policy, scope, approval, first, first_witness):
+        statement = financial_continuity.prepare(self.chain, first, policy, approval, first_witness=first_witness, **scope)
         retain(outbox / "commissioning-signing-request.json", commissioning_handoff.signing_request(statement))
         inbox = self.observation / "commissioning-signatures"
         if not (inbox.exists() or inbox.is_symlink()):
@@ -492,7 +508,7 @@ class FoundingSession:
                     retain(outbox / "validator-initialization.json", self._validator_initialization(review))
                     if opened is not None:
                         assembled = self._assemble_commissioning(
-                            outbox, policy, scope | {"at_unix": observed_at}, approval, opened[0],
+                            outbox, policy, scope | {"at_unix": observed_at}, approval, opened[0], opened[2],
                         )
                         if assembled is not None:
                             retain(receipt, assembled)
@@ -506,6 +522,8 @@ class FoundingSession:
             inputs = financial_continuity.witnessed_inputs(
                 self.chain, self.admission, self.observation, at_unix=now, opening_witness_pin=self.pins["opening_witness"],
                 witness_pin=self.pins["current_witness"], previous_checkpoint=previous,
+                repository_release=self.repository_scope, repository_policy_pin=self.pins["publication_policy"]
+                if self.repository_scope is not None else None,
             )
             if codec.canonical(inputs["approval"]) != codec.canonical(approval):
                 raise ValueError("the commissioned approval differs from the retained ceremony decisions")

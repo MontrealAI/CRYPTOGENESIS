@@ -212,5 +212,8 @@ def launch(lang=None):
         root = tk.Tk()
     except tk.TclError as error:
         raise RuntimeError("Open the validator console from a graphical desktop, or use its evidence flags.") from error
+    from .guardian_test_gui import add_menu
+
     ValidatorWindow(root, lang)
+    add_menu(root, lang)
     root.mainloop()

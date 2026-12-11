@@ -9,7 +9,7 @@ import re
 from . import pre_genesis_continuity
 from . import sov_constitution
 from .codec import MAX_BYTES, canonical, digest, loads
-from .ledger import LedgerError, _identifier, _integer, _object
+from .ledger import SOV_DYNAMIC_ROSTER_PROFILE, LedgerError, _identifier, _integer, _object
 from .research_storage import read_bounded
 
 
@@ -152,7 +152,8 @@ def package_commitments(directory, *, continuity=False):
     return commitments
 
 
-def _verify_repository_admission(ledger, directory, release_sha, founding_issued_at, at_unix, external_keys, commitments):
+def _verify_repository_admission(ledger, directory, release_sha, founding_issued_at, at_unix, external_keys, commitments,
+                                 *, repository_release=None, repository_policy_pin=None):
     from . import history
     from qualification import repository_financial_admission as repository
 
@@ -165,11 +166,24 @@ def _verify_repository_admission(ledger, directory, release_sha, founding_issued
     readback = loads(read("repository_release_readback"))
     approval = loads(read("repository_admission"))
     policy = loads(read("repository_admission_policy"))
+    manifest = read("release_manifest")
     if (readback["source"] != release_sha
-            or readback["manifest_sha256"] != sha256(read("release_manifest")).hexdigest()):
+            or readback["manifest_sha256"] != sha256(manifest).hexdigest()):
         raise LedgerError("native repository admission differs from the signed founding manifest")
-    issued, expires = repository.verify(readback, read("acceptance_record"), policy, approval["statement"]["policy_pin"],
-                                        approval, at_unix=at_unix, backend=ledger.crypto)
+    identity = (repository.LEGACY_IDENTITY if repository_release is None
+                else repository.verify_release_scope(repository_release, readback))
+    if identity != repository.LEGACY_IDENTITY:
+        if repository_policy_pin is None:
+            raise LedgerError("successor admission requires the independently retained native policy commitment")
+        exact = identity.manifest_identity(release_sha, repository_release["tree"])
+        inventory = _object(loads(manifest), exact.keys() | {"schema", "financial_activation", "qualification_sha256",
+                                                            "files"}, "successor repository manifest")
+        if (inventory["schema"] != REPOSITORY_SOFTWARE_MANIFEST or inventory["financial_activation"] is not False
+                or any(inventory[key] != value for key, value in exact.items())):
+            raise LedgerError("successor manifest differs from the independently retained release identity")
+    policy_pin = approval["statement"]["policy_pin"] if repository_policy_pin is None else repository_policy_pin
+    issued, expires = repository.verify(readback, read("acceptance_record"), policy, policy_pin,
+                                        approval, at_unix=at_unix, backend=ledger.crypto, identity=identity)
     _integer(founding_issued_at, issued, label="the founding approval cannot predate the repository admission")
     keys = {key for signer in policy["signers"].values() for key in signer.values()}
     if keys & external_keys:
@@ -180,10 +194,11 @@ def _verify_repository_admission(ledger, directory, release_sha, founding_issued
 
 
 def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, other_keys=(), compute_review=None,
-           commerce_review=None, founding_package=None):
+           commerce_review=None, founding_package=None, repository_release=None, repository_policy_pin=None):
     return _verify(ledger, policy, approval, release_sha=release_sha, topology_sha256=topology_sha256,
                    at_unix=at_unix, other_keys=other_keys, compute_review=compute_review,
-                   commerce_review=commerce_review, founding_package=founding_package, inspection=False)
+                   commerce_review=commerce_review, founding_package=founding_package, inspection=False,
+                   repository_release=repository_release, repository_policy_pin=repository_policy_pin)
 
 
 def verify_new_launch(ledger, policy, approval, *, continuity_pin=None, **scope):
@@ -212,11 +227,17 @@ def inspect_founding(ledger, policy, review, **scope):
 
 
 def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, inspection, other_keys=(),
-            compute_review=None, commerce_review=None, founding_package=None):
-    pinned = ledger.genesis.get("financial_authority")
+            compute_review=None, commerce_review=None, founding_package=None,
+            repository_release=None, repository_policy_pin=None):
+    genesis = ledger.genesis
+    if genesis.get("validator_capacity") == SOV_DYNAMIC_ROSTER_PROFILE:
+        raise LedgerError("dynamic SOV startup requires a separate qualified enrollment, runtime and budget admission")
+    pinned = genesis.get("financial_authority")
     _object(policy, label="financial activation policy")
     founding = policy.get("schema") in FOUNDING_POLICIES
     dynasty = policy.get("schema") == DYNASTY_POLICY
+    if repository_release is not None and not dynasty:
+        raise LedgerError("the selected immutable release requires the chartered repository admission")
     permanent = dynasty or policy.get("schema") == FOUNDER_AUTHORITY_POLICY
     constitutional = permanent or policy.get("schema") == CONSTITUTIONAL_POLICY
     enrolled = ledger.genesis.get("founder_authority")
@@ -307,9 +328,12 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
         commitments = _object(statement["founding_package"], set(retained), "founding package commitments")
         if commitments != retained:
             raise LedgerError("founding package differs from the signed commitments")
+        if repository_release is not None and not FOUNDING_REPOSITORY_FILES.keys() <= retained.keys():
+            raise LedgerError("the selected immutable release has no signed repository admission")
         if "repository_admission" in retained:
             admission_keys, repository_expiry = _verify_repository_admission(
                 ledger, founding_package, release_sha, statement["issued_at"], at_unix, all_keys, commitments,
+                repository_release=repository_release, repository_policy_pin=repository_policy_pin,
             )
             all_keys.update(admission_keys)
     commerce = "commerce_admission" in ledger.genesis

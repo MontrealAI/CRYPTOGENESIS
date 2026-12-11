@@ -147,9 +147,13 @@ def verify_fixture(root, item):
             "reserve_certificate_heights": reserve_blocks, "reserve_retirement_approval_heights": reserve_approvals}
 
 
-def verify_pack(root=DEFAULT_FIXTURES, names=None):
+def verify_pack(root=DEFAULT_FIXTURES, names=None, *, manifest_sha256=None):
     root = Path(root)
-    manifest = loads(_read(root / "manifest.json", MAX_REPORT))
+    raw = _read(root / "manifest.json", MAX_REPORT)
+    if manifest_sha256 is not None:
+        _require(sha256(raw).hexdigest() == manifest_sha256,
+                 "historical fixture manifest differs from its independently retained SHA-256")
+    manifest = loads(raw)
     _require(manifest["schema"] == SCHEMA and manifest["sources"] == SOURCES,
              "unknown historical fixture manifest")
     expected = {f"{release}-{scenario}": release for release, scenarios in SCENARIOS.items() for scenario in scenarios}

@@ -9,7 +9,7 @@ from cryptogenesis.codec import canonical
 from qualification.native_account_expansion import REVIEWED
 from qualification.stellar_state_wave_source import (
     EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, REPOSITORY_ADMISSION_READER_FILES, WALLET_HANDOFF_CODEC,
-    verify_source,
+    SUCCESSOR_QUALIFICATION_READER_FILES, verify_source,
 )
 from qualification.stellar_state_waves import Waves
 
@@ -51,11 +51,29 @@ class StateWaveSource(TestCase):
         _, extra_files = profile
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in NAMES + extra_files + (WALLET_HANDOFF_CODEC,) + REPOSITORY_ADMISSION_READER_FILES:
+            for name in (NAMES + extra_files + (WALLET_HANDOFF_CODEC,) + REPOSITORY_ADMISSION_READER_FILES
+                         + SUCCESSOR_QUALIFICATION_READER_FILES):
                 path = root / name
                 path.parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, path)
             verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            for name in ("qualification/versioned_seals.py",
+                         "qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_READER_FILES):
+                with self.subTest(input=name):
+                    member = root / name
+                    original = member.read_bytes()
+                    member.unlink()
+                    with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
+                        verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+                    member.write_bytes(original + b"\n")
+                    with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
+                        verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+                    member.write_bytes(original)
+            network = root / "qualification/unified_network.py"
+            network.write_bytes(network.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "installed state reader source"):
+                verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            copyfile(ROOT / "qualification/unified_network.py", network)
             journey = root / "qualification/wallet_journey.py"
             original_journey = journey.read_bytes()
             journey.write_bytes(original_journey + b"\n")

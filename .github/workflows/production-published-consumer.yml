@@ -6,6 +6,7 @@ on:
       git_tree: {type: string, required: true}
       manifest_sha256: {type: string, required: true}
       release_id: {type: string, required: true}
+      release_tag: {type: string, default: sovereign-v1.0.0}
   workflow_dispatch:
     inputs:
       source_commit:
@@ -24,6 +25,11 @@ on:
         description: Independently retained immutable GitHub release ID
         type: string
         required: true
+      release_tag:
+        description: Independently retained numeric release tag
+        type: string
+        required: false
+        default: sovereign-v1.0.0
       verifier_commit:
         description: Exact commit of a follow-up workflow on the verification branch
         type: string
@@ -40,10 +46,10 @@ jobs:
   consume:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      (github.ref == 'refs/heads/release/sovereign-v1.0.0' ||
-       github.ref == 'refs/heads/verification/sovereign-v1.0.0') &&
+      (github.ref == format('refs/heads/release/{0}', inputs.release_tag) ||
+       github.ref == format('refs/heads/verification/{0}', inputs.release_tag)) &&
       (github.sha == inputs.source_commit ||
-       (github.ref == 'refs/heads/verification/sovereign-v1.0.0' &&
+       (github.ref == format('refs/heads/verification/{0}', inputs.release_tag) &&
         github.event_name == 'workflow_dispatch' && github.sha == inputs.verifier_commit))
     strategy:
       fail-fast: false
@@ -67,25 +73,31 @@ jobs:
           EXPECTED_TREE: ${{ inputs.git_tree }}
           MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
           RELEASE_ID: ${{ inputs.release_id }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
           TARGET: ${{ matrix.target }}
         shell: bash
         run: |
           set -euo pipefail
+          case "$GITHUB_REF" in
+            "refs/heads/release/$RELEASE_TAG"|"refs/heads/verification/$RELEASE_TAG") ;;
+            *) exit 1 ;;
+          esac
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
           python -m qualification.published_repository_consumer fetch --work consumer \
             --source "$EXPECTED_SOURCE" --tree "$EXPECTED_TREE" \
-            --manifest-sha256 "$MANIFEST_SHA256" --release-id "$RELEASE_ID" --target "$TARGET"
+            --manifest-sha256 "$MANIFEST_SHA256" --release-id "$RELEASE_ID" --release-tag "$RELEASE_TAG" --target "$TARGET"
           readback="$(python -I -c 'import hashlib; from pathlib import Path; print(hashlib.sha256(Path("consumer/public-fetch.json").read_bytes()).hexdigest())')"
           printf 'sha256=%s\n' "$readback" >> "$GITHUB_OUTPUT"
       - name: Install and exercise the downloaded Linux, wheel and browser packages
         if: runner.os == 'Linux'
         env:
           READBACK_SHA256: ${{ steps.fetch.outputs.sha256 }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm --shm-size=1g -e READBACK_SHA256 \
+          docker run --rm --shm-size=1g -e READBACK_SHA256 -e RELEASE_TAG \
             -v "$PWD:/verifier:ro" -v "$PWD/consumer:/consumer" \
             -v "$PWD/consumer/assets:/consumer/assets:ro" -w /verifier \
             python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 \
@@ -93,7 +105,7 @@ jobs:
               wallet_crypto="$(ldd "$(command -v openssl)" | awk "\$1 == \"libcrypto.so.3\" && \$2 == \"=>\" {print \$3}")"
               test -f "$wallet_crypto"
               python -B -m qualification.published_repository_consumer exercise --work /consumer \
-                --readback-sha256 "$READBACK_SHA256" --browser-libcrypto "$wallet_crypto"'
+                --readback-sha256 "$READBACK_SHA256" --release-tag "$RELEASE_TAG" --browser-libcrypto "$wallet_crypto"'
       - name: Install the documented macOS runtime prerequisites
         if: runner.os == 'macOS'
         shell: bash
@@ -108,8 +120,11 @@ jobs:
         if: runner.os != 'Linux'
         env:
           READBACK_SHA256: ${{ steps.fetch.outputs.sha256 }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         shell: bash
-        run: python -m qualification.published_repository_consumer exercise --work consumer --readback-sha256 "$READBACK_SHA256"
+        run: >-
+          python -m qualification.published_repository_consumer exercise --work consumer
+          --readback-sha256 "$READBACK_SHA256" --release-tag "$RELEASE_TAG"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always() && steps.fetch.outcome == 'success'
         with:

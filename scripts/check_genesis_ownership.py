@@ -113,10 +113,11 @@ def check_shared_funding(funding, sources):
 
 
 def verify(genesis, proposal, review, expected_review, topology, record, expected_ownership_review,
-           *, test_genesis=None):
+           *, test_genesis=None, repository_release=None):
     """Verify exact account bindings and declared funding coverage without using private keys."""
     _, native = founding_genesis_readback.review_candidate(
         genesis, proposal, review, expected_review, topology, test_genesis=test_genesis,
+        repository_release=repository_release,
     )
     ledger._object(record, label='private Genesis ownership review')
     schema = record.get('schema')
@@ -168,15 +169,19 @@ def main(argv=None):
     parser.add_argument('record', type=Path, help='protected independent ownership and funding review')
     parser.add_argument('--expected-review', required=True, help='independently retained native review commitment')
     parser.add_argument('--expected-ownership-review', required=True, help='independently retained private review commitment')
+    parser.add_argument('--repository-release', type=Path, help='independently retained immutable successor release scope')
     args = parser.parse_args(argv)
     root = args.candidate_directory
     try:
         review = wallet.read_json(root / 'genesis-review.json')
         test_genesis = wallet.read_json(root / 'test-genesis.json') if 'test_chain_id' in review else None
         candidate = wallet.read_json(root / 'candidate.json')
+        repository_release = wallet.read_json(args.repository_release) if args.repository_release is not None else None
+        if args.repository_release is not None and repository_release is None:
+            raise ValueError('the independently retained repository release must be an object')
         result = verify(candidate['genesis'], wallet.read_json(root / 'proposal.json'), review,
                         args.expected_review, root / 'topology.json', wallet.read_json(args.record),
-                        args.expected_ownership_review, test_genesis=test_genesis)
+                        args.expected_ownership_review, test_genesis=test_genesis, repository_release=repository_release)
     except (OSError, TypeError, ValueError, KeyError, AttributeError, OverflowError):
         parser.exit(2, 'Genesis ownership and funding review did not verify. Inspect protected inputs locally.\n')
     print(codec.canonical(result).decode())

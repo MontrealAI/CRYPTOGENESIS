@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
+from itertools import chain
 import os
 from pathlib import Path
 from secrets import token_hex
@@ -12,7 +13,9 @@ from time import monotonic, sleep
 from cryptogenesis import certified_time
 from cryptogenesis.codec import MAX_BYTES, canonical, digest, loads
 from cryptogenesis.ledger import (
-    MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS, LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
+    COMMITTEE_TEST_PROFILE, FEDERATION_BODY_BYTES, FEDERATION_KINDS, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
+    LedgerError, NATIVE_ROUND_PROFILES, SOV_DYNAMIC_ROSTER_BODY_BYTES, SOV_DYNAMIC_ROSTER_OPERATION,
+    SUSTAINED_ROUND_PROFILE,
     _integer, _object, block_id,
 )
 from cryptogenesis.submission import nonce_occupant
@@ -35,7 +38,7 @@ SUBMISSION_RECEIPT = "intake-receipt.json"
 SUBMISSION_WAIT = 12
 
 
-def _wire_intent(item, *, governed, standard=False):
+def _wire_intent(item, *, governed, standard=False, committee_test=False):
     _object(item, {"body", "signatures", "proof", "approvals"}, "live intent envelope")
     kind = _object(item["body"], label="live intent body").get("kind")
     committee_transfer = standard and kind == "transfer" and bool(item["approvals"])
@@ -45,7 +48,8 @@ def _wire_intent(item, *, governed, standard=False):
         if (not sponsored and item["proof"] != {}) or (item["approvals"] != {} and not committee_transfer):
             raise LedgerError("live transfers cannot include possession or governance approvals")
     elif standard:
-        if type(kind) is not str or kind not in STANDARD_LIVE_KINDS:
+        if (type(kind) is not str or kind not in STANDARD_LIVE_KINDS
+                and not (committee_test and kind == SOV_DYNAMIC_ROSTER_OPERATION)):
             raise LedgerError("intent is outside standard live admission")
     elif not governed:
         raise LedgerError("ordinary intake accepts owner-signed transfers only")
@@ -57,6 +61,10 @@ def _wire_intent(item, *, governed, standard=False):
     transfer_limit = MAX_MIGRATION_BYTES if committee_transfer else MAX_TRANSFER_BYTES
     maximum = {"transfer": transfer_limit, "sponsor_accounts": MAX_NATIVE_BATCH_BYTES}
     limit = maximum.get(kind, MAX_MIGRATION_BYTES)
+    if standard and kind in FEDERATION_KINDS:
+        limit = FEDERATION_BODY_BYTES
+    if standard and committee_test and kind == SOV_DYNAMIC_ROSTER_OPERATION:
+        limit = SOV_DYNAMIC_ROSTER_BODY_BYTES
     if standard and kind == "admit_capability":
         from cryptogenesis import validator_compensation
 
@@ -71,11 +79,12 @@ def _wire_intent(item, *, governed, standard=False):
 class TransferQueue:
     """A small, chain-bound journal of already authorized current-nonce transfers."""
 
-    def __init__(self, path, ledger, *, governed=False):
+    def __init__(self, path, ledger, *, governed=False, validate_intent=None):
         self.path = Path(path)
         self.chain_id = ledger.chain_id
         self.governed = governed
         self.standard = isinstance(ledger, StandardNativeLedger)
+        self.validate_intent = validate_intent
         self.limit = MAX_TRANSACTIONS if self.standard and ledger.live_batch_limit > 1 else MAX_PENDING
         if self.path.is_symlink():
             raise LedgerError("transfer journal cannot be a symbolic link")
@@ -102,13 +111,16 @@ class TransferQueue:
     def admit(self, ledger, item):
         if ledger.chain_id != self.chain_id:
             raise LedgerError("transfer journal belongs to another chain")
-        raw = _wire_intent(item, governed=self.governed, standard=self.standard)
+        raw = _wire_intent(item, governed=self.governed, standard=self.standard,
+                           committee_test=self.standard and ledger.committee_test)
         identity = digest("unified-live-transfer-v1", item)
         if self.db.execute("SELECT 1 FROM pending WHERE id=?", (identity,)).fetchone():
             return {"accepted": True, "duplicate": True, "id": identity}
         body = item["body"]
         # This runs the ledger's real current policy, signatures, balance, and nonce checks.
         certified_time.preview_at_head(ledger, [item])
+        if self.validate_intent is not None:
+            self.validate_intent(ledger, item)
         try:
             with self.db:
                 self.db.execute("BEGIN IMMEDIATE")
@@ -148,11 +160,14 @@ class TransferQueue:
             for identity, actor, nonce, raw in rows:
                 try:
                     item = loads(raw)
-                    _wire_intent(item, governed=self.governed, standard=self.standard)
+                    _wire_intent(item, governed=self.governed, standard=self.standard,
+                                 committee_test=self.standard and ledger.committee_test)
                     if (digest("unified-live-transfer-v1", item) != identity
                             or item["body"].get("actor") != actor or item["body"].get("nonce") != nonce):
                         raise LedgerError("stored transfer commitment differs from its bytes")
                     certified_time.preview_at_head(ledger, [item])
+                    if self.validate_intent is not None:
+                        self.validate_intent(ledger, item)
                 except ValueError:
                     self.db.execute("DELETE FROM pending WHERE id=?", (identity,))
 
@@ -169,11 +184,11 @@ def _private_directory(directory):
         os.close(descriptor)
 
 
-def submit(directory, item, *, governed=False, standard=False):
+def submit(directory, item, *, governed=False, standard=False, committee_test=False):
     """Submit an already signed envelope to this operator's local durable mailbox."""
     import fcntl
 
-    _wire_intent(item, governed=governed, standard=standard)
+    _wire_intent(item, governed=governed, standard=standard, committee_test=committee_test)
     directory = Path(directory)
     pending, replied = directory / SUBMISSION_REQUEST, directory / SUBMISSION_RECEIPT
     ticket = token_hex(16)
@@ -202,18 +217,19 @@ def submit(directory, item, *, governed=False, standard=False):
     raise TimeoutError("the live intake receipt is pending; retain the submitted envelope")
 
 
-def submit_file(directory, path, *, governed=False, standard=False):
-    return submit(directory, read_json(path), governed=governed, standard=standard)
+def submit_file(directory, path, *, governed=False, standard=False, committee_test=False):
+    return submit(directory, read_json(path), governed=governed, standard=standard, committee_test=committee_test)
 
 
 class LiveRoutes(Routes):
     """Learn authorized bodies without changing the certified-parent round anchor."""
 
-    def __init__(self, ledger, *, governed=False, outages=()):
+    def __init__(self, ledger, *, governed=False, outages=(), validate_intent=None):
         empty = certified_time.preview_at_head(ledger, [])
         super().__init__(ledger, [empty], outages=outages, prepared_timeouts=governed)
         self.governed = governed
         self.standard = isinstance(ledger, StandardNativeLedger)
+        self.validate_intent = validate_intent
         self.ordinary = self.routes[block_id(empty)]
         self.routes.clear()
         self.proposals = ()
@@ -226,7 +242,10 @@ class LiveRoutes(Routes):
     def _intent(self, proposal):
         transactions = live_intents(self.ledger, proposal, standard=self.standard, governed=self.governed)
         for transaction in transactions:
-            _wire_intent(transaction, governed=self.governed, standard=self.standard)
+            _wire_intent(transaction, governed=self.governed, standard=self.standard,
+                         committee_test=self.standard and self.ledger.committee_test)
+            if self.validate_intent is not None:
+                self.validate_intent(self.ledger, transaction)
         return transactions[0]["body"]
 
     def add(self, proposal):
@@ -329,6 +348,10 @@ class LivePeer(Peer):
     def choose_proposal(self):
         ledger = self.rules.ledger
         pending = self.queue.pending()
+        if isinstance(ledger, StandardNativeLedger) and ledger.committee_test:
+            # A motion expires at its parent. Ordinary current-nonce transfers
+            # remain admissible after a certified committee cutover.
+            pending.sort(key=lambda item: item["body"]["kind"] != SOV_DYNAMIC_ROSTER_OPERATION)
         compute = ledger.compute_batch_policy
         if compute and pending and pending[0]["body"]["kind"] == "compute":
             from sovereign_compute.native import batchable, declared_fuel
@@ -398,12 +421,15 @@ class LiveNode(_Node):
 
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch, governed=False, outages=(),
                  durable_floors=(), external_signing=False, certified_base=None, checkpoint_witnesses=(),
-                 activation=None):
+                 activation=None, committee_transport=None):
         standard = genesis.get("round_protocol") in NATIVE_ROUND_PROFILES
         self.sustained = genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE
         self.governed = governed or standard
         self.wire_enrolled = "networking" in genesis.get("evolution_registry", {}).get("active", {})
         self.outages = frozenset(outages)
+        if (genesis.get("validator_capacity") == COMMITTEE_TEST_PROFILE) != (committee_transport is not None):
+            raise LedgerError("live TEST committee rotation requires its pinned component transport")
+        self.validate_intent = None if committee_transport is None else committee_transport.check_intent
         self.queue = self.requests = None
         super().__init__(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
                          durable_floors=durable_floors, external_signing=external_signing,
@@ -415,7 +441,8 @@ class LiveNode(_Node):
             self.requests = ThreadPoolExecutor(max_workers=7, thread_name_prefix="live-peer-read")
             with _private_directory(self.node):
                 pass
-            self.queue = TransferQueue(self.node / "pending.sqlite3", self.ledger, governed=self.governed)
+            self.queue = TransferQueue(self.node / "pending.sqlite3", self.ledger, governed=self.governed,
+                                       validate_intent=self.validate_intent)
             self.publish_queue()
         except BaseException:
             self.close()
@@ -462,11 +489,11 @@ class LiveNode(_Node):
             raise LedgerError("live round journal cannot be a symbolic link")
         self.db = sqlite3.connect(rounds_path, isolation_level=None)
         rounds_path.chmod(0o600)
-        rules = LiveRoutes(self.ledger, governed=self.governed, outages=self.outages)
+        rules = LiveRoutes(self.ledger, governed=self.governed, outages=self.outages, validate_intent=self.validate_intent)
         peer_type = LivePeer
         if self.sustained:
             from .sustained_peer import SustainedPeer
-            peer_type = SustainedPeer
+            peer_type = getattr(self, "sustained_peer_type", SustainedPeer)
         self.peer = peer_type(self.identity, self.store, self.db, rules, self.server, self.queue, self._install_local)
 
     def _after_install(self):
@@ -527,13 +554,15 @@ class LiveNode(_Node):
             return self.requests.map(lambda name: self.framed_fetch(name, path, pin), identities)
         return self.requests.map(lambda name: self.fetch(name, path), identities)
 
+    def _certificate_neighbors(self):
+        return tuple(name for name in sorted(self.endpoints) if name != self.identity)
+
     def poll(self):
         self._admit_local()
         if self.identity in self.ledger._state["retired_validators"]:
             return
         height = self.ledger.height + 1
-        neighbors = tuple(name for name in sorted(self.endpoints) if name != self.identity)
-        for seal in self._fetch_peers(neighbors, f"/certified/{height}"):
+        for seal in self._fetch_peers(self._certificate_neighbors(), f"/certified/{height}"):
             if seal is None:
                 continue
             try:
@@ -572,8 +601,10 @@ class LiveNode(_Node):
                 return
         frames = []
         if self.sustained:
-            frames = [frame for frame in self._fetch_peers(remote_peers, "/round-sync") if type(frame) is dict]
-            announcements = [frame.get("announcement") for frame in frames]
+            frames = (frame for frame in self._fetch_peers(remote_peers, "/round-sync") if type(frame) is dict)
+            if not getattr(self, "stream_progress", False):
+                frames = list(frames)
+                announcements = [frame.get("announcement") for frame in frames]
         else:
             for updates in self._fetch_peers(remote_peers, "/live-proposals"):
                 if type(updates) is list and len(updates) <= ROUND_LIMIT + 1:
@@ -582,7 +613,14 @@ class LiveNode(_Node):
         if self.peer is None:
             rounds_path = self.node / f"round-{height}.sqlite3"
             if not self.queue.pending() and not rounds_path.exists() and not self._signed_activity(announcements):
-                return
+                if not self.sustained or not getattr(self, "stream_progress", False):
+                    return
+                for frame in frames:
+                    if self._signed_activity([frame.get("announcement")]):
+                        frames = chain((frame,), frames)
+                        break
+                else:
+                    return
             self._start_round(rounds_path)
         peer = self.peer
         if self.sustained:

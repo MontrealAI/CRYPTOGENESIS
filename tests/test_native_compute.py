@@ -61,6 +61,22 @@ class NativeComputeTests(unittest.TestCase):
         with self.assertRaises(ledger.LedgerError):
             StandardNativeLedger(financial, self.crypto)
 
+    def test_installed_campaign_refuses_an_unpinned_pack_before_creating_state(self):
+        from sovereign_compute import native_campaign
+
+        original = Path(__file__).parent / "fixtures" / "historical" / "manifest.json"
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            output = root / "campaign"
+            pack = root / "archives"
+            pack.mkdir()
+            with self.assertRaisesRegex(ValueError, "complete frozen historical fixture directory"):
+                native_campaign.run(output, historical_pack=pack)
+            (pack / "manifest.json").write_bytes(original.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "differs from its independently retained SHA-256"):
+                native_campaign.run(output, historical_pack=pack)
+            self.assertFalse(output.exists())
+
     def test_wallet_reads_certified_job_and_never_auto_signs(self):
         with TemporaryDirectory() as temporary:
             from types import SimpleNamespace

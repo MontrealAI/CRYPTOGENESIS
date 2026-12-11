@@ -102,3 +102,54 @@ class ProtectedRecognitionReview(TestCase):
         self.policy["reserve_role"] = "founder"
         with self.assertRaisesRegex(ValueError, "Ecosystem reserve mandate"):
             self.verify()
+
+    def extend(self):
+        pins = self.pins()
+        previous = deepcopy(self.schedule)
+        self.schedule["issued_at"] += 1
+        return previous, pins["schedule_pin"]
+
+    def continuity(self, previous, previous_pin):
+        return recognition.verify_continuity(self.policy, previous, self.schedule, previous_pin=previous_pin,
+                                             now=30, **self.pins())
+
+    def test_successor_preserves_entitlements_and_reconciles_one_time(self):
+        previous, pin = self.extend()
+        self.claim["settlement"] = ref("certified settlement")
+        self.second(settlement=None)
+        result = self.continuity(previous, pin)
+        self.assertEqual(result["retained_entitlements"], 1)
+        self.assertEqual(result["added_entitlements"], 1)
+        self.assertEqual(result["newly_reconciled_entitlements"], 1)
+        self.assertEqual(result["previous_schedule"], pin)
+        self.assertFalse(result["settlement_authorized"])
+        self.assertFalse(result["certified_settlement_verified"])
+
+    def test_successor_cannot_remove_or_rewrite_prior_entitlements(self):
+        previous, pin = self.extend()
+        self.claim["amount_atoms"] -= 1
+        with self.assertRaisesRegex(ValueError, "changes a retained entitlement"):
+            self.continuity(previous, pin)
+        self.claim["amount_atoms"] += 1
+        self.schedule["claims"].clear()
+        with self.assertRaisesRegex(ValueError, "omits a retained entitlement"):
+            self.continuity(previous, pin)
+
+    def test_successor_cannot_reopen_or_substitute_a_settled_entitlement(self):
+        self.claim["settlement"] = ref("original settlement")
+        previous, pin = self.extend()
+        for changed in (None, ref("other settlement")):
+            with self.subTest(changed=changed):
+                self.claim["settlement"] = changed
+                with self.assertRaisesRegex(ValueError, "changes a retained settlement"):
+                    self.continuity(previous, pin)
+
+    def test_successor_requires_an_exact_earlier_pinned_record(self):
+        previous, pin = self.extend()
+        self.schedule["issued_at"] = previous["issued_at"]
+        with self.assertRaisesRegex(ValueError, "follow its retained predecessor"):
+            self.continuity(previous, pin)
+        self.schedule["issued_at"] += 1
+        previous["claims"][self.award]["amount_atoms"] -= 1
+        with self.assertRaisesRegex(ValueError, "independently retained commitment"):
+            self.continuity(previous, pin)

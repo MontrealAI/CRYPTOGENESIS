@@ -89,6 +89,56 @@ class MissionTree(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fully evaluated"):
             self.next_step(identity, 0)
 
+    def test_delegated_jobs_settle_or_refund_and_replay(self):
+        from cryptogenesis import sdk
+        from sovereign_compute import native_sdk
+
+        opening_supply = sdk.native_supply(self.net.ledger)["total"]
+        identity = self.enroll()
+        offers = [request["quote"]["offer"] for request in self.requests]
+        for index in range(len(offers)):
+            self.refresh(identity)
+            stock.include(self.net, self.keys, self.next_step(identity, index))
+            self.update()
+        self.assertEqual(self.refresh(identity)["status"], "complete")
+        funded = self.net.ledger.state["compute"]["jobs"]
+        for offer in offers:
+            job = funded[offer["job"]]
+            self.assertEqual((job["status"], job["escrow"], job["sponsor"], job["worker"], job["spec"]),
+                             ("open", offer["amount"], stock.BUYER, offer["provider"], offer["spec"]))
+        self.assertEqual(sdk.native_supply(self.net.ledger)["total"], opening_supply)
+
+        # All signers and work inputs belong to the existing disposable TEST fixture.
+        first, second = offers
+        rows, output = stock.sample_work()
+        evidence = digest("mission-test-stock-reconciliation", {"rows": rows, "output": output})
+        stock.settle(self.net, self.keys, first["job"], first["provider"], stock.BUYER, first["spec"], evidence)
+        self.update()
+        stock.include(self.net, self.keys, native_sdk.proposal(self.net.ledger, second["provider"],
+                      "job_cancel", {"job": second["job"]}))
+        self.update()
+
+        # Cold public-history replay against a separately retained fixture pin.
+        # Common-control test roles are not independent production acceptance.
+        pin = stock.pins(self.net.ledger)
+        seals = [*self.base_seals, *self.net.seals]
+        cold = NativeHistory(self.genesis, self.base.chain_id, lambda height: seals[height - 1], retain_blocks=False)
+        self.addCleanup(cold.close)
+        cold.advance(pin["height"], pin["tip"])
+        self.assertEqual(stock.pins(cold.ledger), pin)
+        self.assertEqual(sdk.native_supply(cold.ledger)["total"], opening_supply)
+        resolved = cold.ledger.state["compute"]["jobs"]
+        self.assertEqual((resolved[first["job"]]["status"], resolved[first["job"]]["escrow"],
+                          resolved[first["job"]]["evidence"]), ("settled", 0, evidence))
+        self.assertEqual((resolved[second["job"]]["status"], resolved[second["job"]]["escrow"],
+                          resolved[second["job"]]["reason"]), ("refunded", 0, "worker-cancelled"))
+        self.assertEqual(self.refresh(identity)["status"], "complete")
+        # A fresh observer can read the already certified procurement without reopening it.
+        with agent.Journal(self.directory / "plans", self.base.chain_id) as reopened:
+            for node in (self.sub, *self.leaves, self.sub, self.root):
+                status = missions.observe(reopened, cold, identity, node)
+            self.assertEqual((status["status"], status["uses"]), ("complete", 2))
+
     def test_reservations_scope_and_repeated_grant_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "oversubscribed"):
             self.enroll({**self.root, "budget": 120})

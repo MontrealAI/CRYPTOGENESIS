@@ -47,17 +47,63 @@ HISTORICAL
   )
   "$interpreter" -I -m zipfile -e "$evidence/proofs.zip" "$output/run/committed"
   "$interpreter" -I -m qualification.stellar_state_wave_proofs verify "$output/run/committed" \
-    --pins "$evidence/proof-pins.json" --libcrypto "$crypto" > "$output/receipts/original-49152-selective.json"
-  cmp "$output/receipts/original-49152-selective.json" "$evidence/selective-readback.json"
+    --pins "$evidence/proof-pins.json" --libcrypto "$crypto" > "$output/run/original-49152-selective.json"
+  cmp "$output/run/original-49152-selective.json" "$evidence/selective-readback.json"
+  mv "$output/run/original-49152-selective.json" "$output/receipts/"
 
   domain="$checkout/docs/evidence/stellar-domain-escrow"
+  historical_source=ae5d545bee21252937edf42cbe92ed00aa8cbf03
   (cd "$domain" && sha256sum -c manifest.sha256)
   "$interpreter" -I -m zipfile -e "$domain/history.zip" "$output/run/committed-domain"
+  replay_status=0
   "$interpreter" -I -m qualification.stellar_domain_campaign verify "$output/run/committed-domain" \
-    --source ae5d545bee21252937edf42cbe92ed00aa8cbf03 --head "$domain/head.json" \
+    --source "$historical_source" --head "$domain/head.json" \
     --authority-pin "$domain/authority-pin.json" --trace-pin "$domain/trace-pin.json" --libcrypto "$crypto" \
-    > "$output/receipts/original-domain.json"
-  "$interpreter" -I - "$output/receipts/original-domain.json" "$domain/cold-readback.json" <<'PY'
+    > "$output/run/original-domain.json" 2> "$output/run/original-domain.stderr" || replay_status=$?
+  if (( replay_status != 0 )); then
+    cat "$output/run/original-domain.stderr" >&2 || :
+    "$interpreter" -I - "$output" "$domain" "$historical_source" "$replay_status" <<'PY' || echo 'Could not retain the domain replay refusal.' >&2
+from hashlib import file_digest
+import json
+from pathlib import Path
+import sys
+
+output, domain = map(Path, sys.argv[1:3])
+receipts = output / "receipts"
+profile_path = receipts / "installed-source-profile.json"
+profile = json.loads(profile_path.read_bytes())
+with (output / "run" / "original-domain.stderr").open("rb") as stderr:
+    diagnostic = stderr.read(4096).decode("utf-8", errors="replace").strip()
+public_refusals = {
+    "archived producer dependencies differ from the enrolled historical Git tree",
+    "installed dependencies differ from the enrolled historical replay profiles",
+    "installed wallet and native inspection dependencies differ from the enrolled replay profiles",
+}
+
+def digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+record = {
+    "source": profile["commit"],
+    "tree": profile["tree"],
+    "historical_producer": sys.argv[3],
+    "installed_source_receipt_sha256": digest(profile_path),
+    "historical_inputs_sha256": {
+        name: digest(domain / name)
+        for name in ("history.zip", "head.json", "authority-pin.json", "trace-pin.json")
+    },
+    "exit_status": int(sys.argv[4]),
+    "result": "refused",
+    "diagnostic": diagnostic if diagnostic in public_refusals else "retained domain replay returned an error",
+}
+(receipts / "original-domain-refusal.json").write_text(
+    json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+)
+PY
+    exit "$replay_status"
+  fi
+  "$interpreter" -I - "$output/run/original-domain.json" "$domain/cold-readback.json" <<'PY'
 import json
 from pathlib import Path
 import sys
@@ -66,6 +112,7 @@ observed, expected = (json.loads(Path(path).read_bytes()) for path in sys.argv[1
 if min(observed.pop("cold_elapsed_ns"), expected.pop("cold_elapsed_ns")) <= 0 or observed != expected:
     raise ValueError("historical domain readback differs from the fixed receipt")
 PY
+  mv "$output/run/original-domain.json" "$output/receipts/"
   for test_module in test_stellar_domain_escrow test_stellar_state_wave_source test_frontier_capture test_ordinary_job_archive; do
     "$interpreter" -I -m unittest discover -s "$checkout/tests" -p "$test_module.py" -v \
       > "$output/receipts/$test_module.log" 2>&1 || { cat "$output/receipts/$test_module.log" >&2; exit 1; }

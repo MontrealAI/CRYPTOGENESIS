@@ -39,6 +39,22 @@ def declared_paths(text, name, *, class_name=None):
     return names
 
 
+def _committed_blob(backend, entry, path):
+    mode, kind, object_id = entry
+    if mode not in (b"100644", b"100755") or kind != b"blob":
+        raise ValueError(f"the selected Git path is not a regular file: {path}")
+    backend.stdin.write(object_id + b"\n")
+    backend.stdin.flush()
+    header = backend.stdout.readline().split()
+    if len(header) != 3 or header[:2] != [object_id, b"blob"] or not header[2].isdigit():
+        raise ValueError(f"Git did not return the selected blob for {path}")
+    size = int(header[2])
+    data = backend.stdout.read(size)
+    if len(data) != size or backend.stdout.read(1) != b"\n":
+        raise ValueError(f"Git returned incomplete source bytes for {path}")
+    return data
+
+
 def profile(repository, commit, *, reader=False, state_writer=False, wheel=None, installed_root=None):
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("select an exact 40-character Git commit")
@@ -60,20 +76,27 @@ def profile(repository, commit, *, reader=False, state_writer=False, wheel=None,
         files = {name: hashlib.sha256(git("show", commit + ":" + name)).hexdigest() for name in names}
     else:
         packages = ("cryptogenesis/", "qualification/", "sovereign_compute/")
-        python_paths = {
-            name.decode() for name in git("ls-tree", "-rz", "--name-only", commit, "--", *packages).split(b"\0")
-            if name.endswith(b".py")
-        } - SOURCE_ONLY_RECOVERY_FILES
+        entries = {}
+        for line in git("ls-tree", "-rz", commit, "--", *packages).split(b"\0")[:-1]:
+            metadata, name = line.split(b"\t", 1)
+            entries[name.decode("utf-8")] = metadata.split()
+        python_paths = {name for name in entries if name.endswith(".py")} - SOURCE_ONLY_RECOVERY_FILES
         files = {}
         with ZipFile(wheel) as package:
             paths = [p for p in package.namelist() if p.startswith(packages) and not p.endswith("/")]
             if len(set(paths)) != len(paths) or {p for p in paths if p.endswith(".py")} != python_paths:
                 raise ValueError("wheel Python inventory differs from the committed module inventory")
-            for name in sorted(paths):
-                expected = git("show", commit + ":" + name)
-                if package.read(name) != expected or (installed_root / name).read_bytes() != expected:
-                    raise ValueError(f"wheel or installed bytes differ from the selected Git blob for {name}")
-                files[name] = hashlib.sha256(expected).hexdigest()
+            if not set(paths) <= entries.keys():
+                raise ValueError("wheel contains paths outside the committed source")
+            with subprocess.Popen(["git", "-C", str(repository), "cat-file", "--batch"],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE) as backend:
+                for name in sorted(paths):
+                    expected = _committed_blob(backend, entries[name], name)
+                    if package.read(name) != expected or (installed_root / name).read_bytes() != expected:
+                        raise ValueError(f"wheel or installed bytes differ from the selected Git blob for {name}")
+                    files[name] = hashlib.sha256(expected).hexdigest()
+            if backend.returncode != 0:
+                raise ValueError("Git could not finish the installed source verification")
     encoded = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("ascii")
     return {
         "commit": commit,

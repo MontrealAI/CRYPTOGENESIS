@@ -5,9 +5,11 @@ from subprocess import CalledProcessError
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from cryptogenesis import codec
 from qualification import published_repository_consumer as consumer
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 from tests.production_qualification_fixture import qualification_records
 
 
@@ -107,3 +109,22 @@ class PublishedRepositoryConsumerTests(unittest.TestCase):
         with patch.object(consumer.D, "gh", side_effect=mutate):
             with self.assertRaisesRegex(ValueError, "changed during"):
                 self.verify()
+
+    def test_portable_consumer_verifies_the_selected_successor_attestation(self):
+        successor = RepositoryReleaseIdentity("sovereign-v8.17.23")
+        self.products[successor.wheel] = "validator"
+        wheel = self.assets / successor.wheel
+        with ZipFile(wheel, "w") as archive:
+            archive.writestr(successor.dist_info + "/METADATA",
+                             f"Name: cryptogenesis-omega\nVersion: {successor.package_version}\n")
+        self.manifest.update(successor.manifest_identity(self.source, self.tree))
+        self.manifest["files"][successor.wheel] = {"product": "validator", "bytes": wheel.stat().st_size,
+                                                  "sha256": self.hash(successor.wheel)}
+        self.seal()
+        with patch.object(consumer.D, "gh") as gh:
+            with self.assertRaisesRegex(ValueError, "software-only manifest identity"):
+                self.verify(identity=LEGACY_IDENTITY)
+            gh.assert_not_called()
+            receipt = self.verify(identity=successor)
+            self.assertEqual(receipt["tag"], successor.tag)
+            self.assertIn("refs/heads/" + successor.branch, gh.call_args.args)

@@ -8,6 +8,7 @@ from unittest.mock import patch
 from cryptogenesis import codec
 from qualification import production_release as legacy, published_repository_consumer as consumer
 from qualification import repository_distribution as distribution
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 
 
 class PublishedRepositoryConsumerTests(TestCase):
@@ -30,8 +31,9 @@ class PublishedRepositoryConsumerTests(TestCase):
                   "manifest_sha256": self.manifest_sha256, "attestation_verified": True,
                   "immutable_release_verified": True, "financial_admission": False, "financial_activation": False}
 
-        def fetch(source, tree, pin, identifier, assets):
+        def fetch(source, tree, pin, identifier, assets, *, identity):
             self.assertEqual((source, tree, pin, identifier), (self.source, self.tree, self.manifest_sha256, 42))
+            self.assertEqual(identity, LEGACY_IDENTITY)
             assets.mkdir()
             for name in self.names:
                 (assets / name).write_bytes(name.encode())
@@ -98,3 +100,17 @@ class PublishedRepositoryConsumerTests(TestCase):
         with self.assertRaisesRegex(ValueError, "payload changed after verification"):
             self.download(tamper=True)
         self.assertFalse((self.work / "public-fetch.json").exists())
+
+    def test_download_and_install_refuse_a_substituted_tag(self):
+        successor = RepositoryReleaseIdentity("sovereign-v8.17.23")
+        with self.assertRaisesRegex(ValueError, "independently selected software release"):
+            self.download(tag=successor.tag)
+        self.assertFalse((self.work / "public-fetch.json").exists())
+
+    def test_repeated_readback_needs_the_same_independent_tag(self):
+        pin = self.download()
+        with patch.object(consumer, "install") as install:
+            successor = RepositoryReleaseIdentity("sovereign-v8.17.23")
+            with self.assertRaisesRegex(ValueError, "authenticated immutable"):
+                consumer.exercise(self.work, pin, identity=successor)
+        install.assert_not_called()

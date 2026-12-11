@@ -52,13 +52,13 @@ def _validate(value: Any, depth: int = 0, budget: list[int] | None = None) -> No
     raise CodecError("unsupported JSON value type")
 
 
-def canonical(value: Any) -> bytes:
+def canonical(value: Any, *, max_bytes: int = MAX_BYTES) -> bytes:
     """Encode the v1 profile with sorted keys and no insignificant whitespace."""
     _validate(value)
     encoded = json.dumps(
         value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
     ).encode("ascii")
-    if len(encoded) > MAX_BYTES:
+    if len(encoded) > max_bytes:
         raise CodecError("encoded JSON exceeds protocol byte limit")
     return encoded
 
@@ -76,15 +76,15 @@ def _not_number(_: str) -> Any:
     raise CodecError("floating point and non-finite values are forbidden")
 
 
-def loads(data: bytes | str) -> Any:
+def loads(data: bytes | str, *, max_bytes: int = MAX_BYTES) -> Any:
     """Decode untrusted JSON while rejecting duplicates and numeric ambiguity."""
     if type(data) not in (bytes, str):
         raise CodecError("JSON input must be bytes or text")
-    if len(data) > MAX_BYTES:
+    if len(data) > max_bytes:
         raise CodecError("JSON input exceeds protocol byte limit")
     try:
         text = data.decode("utf-8", errors="strict") if type(data) is bytes else data
-        if len(text.encode("utf-8", errors="strict")) > MAX_BYTES:
+        if len(text.encode("utf-8", errors="strict")) > max_bytes:
             raise CodecError("JSON input exceeds protocol byte limit")
         value = json.loads(
             text, object_pairs_hook=_pairs, parse_float=_not_number,

@@ -549,5 +549,102 @@ class ConstitutionalFoundingTests(unittest.TestCase):
                 self.check(self.chain, self.sign(self.chain, bad))
 
 
+class RosterBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.chain_id = codec.digest("roster-budget", "candidate")
+        self.payees = {"seat-a": "payee-a", "seat-b": "payee-b"}
+        self.genesis = {
+            "validators": {"former-seat": {}},
+            "validator_economics": {"share_bps": 2_500},
+            "native_fees": {"transfer": 10},
+            "founder_authority": {"allocation_accounts": {"network-security": "security"}},
+        }
+        self.state = {"accounts": {"security": {"balance": 100}, **{payee: {} for payee in self.payees.values()}}}
+        mandate = reserve_mandates._record("network-security", "security", {
+            "purpose": codec.digest("roster-budget", "support"), "recipients": list(self.payees.values()),
+            "total_atoms": 60, "per_payment_atoms": 20, "from_height": 11, "through_height": 20,
+        }, self.state, version=2, first_height=1)
+        mandate["spent_atoms"] = 10
+        self.state["founder_authority"] = {"reserve_mandates": {"security": mandate}, "suspended": False, "vetoes": {}}
+        self.mandate = mandate
+        self.budget = {
+            "schema": sov_constitution.ROSTER_BUDGET, "chain_id": self.chain_id,
+            "evidence": {name: codec.digest("roster-budget", name) for name in sov_constitution.EVIDENCE},
+            "reserve_mandate": None, "transition": [], "steady_state": {
+                "interval": "steady", "gross_fee_floor_atoms": "64",
+                "operators": {seat: {"routine_cost_atoms": "6", "recovery_cost_atoms": "2", "reserve_cap_atoms": "0"}
+                              for seat in self.payees},
+            },
+        }
+
+    def verify(self, document):
+        sov_constitution.verify_roster_budget(self.genesis, self.chain_id, self.state, self.payees, document, height=10)
+
+    def with_support(self):
+        budget = deepcopy(self.budget)
+        budget["reserve_mandate"] = self.mandate["id"]
+        budget["transition"] = [{
+            "interval": "support", "gross_fee_floor_atoms": "0", "payment_height": 12,
+            "operators": {seat: {"routine_cost_atoms": "8", "recovery_cost_atoms": "2", "reserve_cap_atoms": "10"}
+                          for seat in self.payees},
+        }]
+        return budget
+
+    def test_fee_only_coverage_uses_the_exact_new_roster(self):
+        self.verify(self.budget)
+        wrong_chain = {**self.budget, "chain_id": "different"}
+        with self.assertRaisesRegex(ValueError, "pinned SOV chain"):
+            self.verify(wrong_chain)
+        self.budget["steady_state"]["gross_fee_floor_atoms"] = "63"
+        with self.assertRaisesRegex(ValueError, "uncovered validator operating cost"):
+            self.verify(self.budget)
+        self.budget["steady_state"]["operators"]["former-seat"] = self.budget["steady_state"]["operators"].pop("seat-a")
+        with self.assertRaisesRegex(ValueError, "validator budget roster"):
+            self.verify(self.budget)
+
+    def test_support_covers_principal_and_native_fees_without_spending(self):
+        budget = self.with_support()
+        original = deepcopy(self.state)
+        self.verify(budget)
+        self.assertEqual(self.state, original)
+        budget["transition"][0]["operators"]["seat-a"]["reserve_cap_atoms"] = "11"
+        with self.assertRaisesRegex(ValueError, "payment and fee exceed"):
+            self.verify(budget)
+        budget = self.with_support()
+        budget["transition"].append({**budget["transition"][0], "interval": "later", "payment_height": 13})
+        with self.assertRaisesRegex(ValueError, "payment and fee exceed"):
+            self.verify(budget)
+        self.state["accounts"]["security"]["balance"] = 39
+        with self.assertRaisesRegex(ValueError, "current Network Security balance"):
+            self.verify(self.with_support())
+
+    def test_support_needs_the_current_mandate_window_and_eligible_payee(self):
+        budget = self.with_support()
+        budget["reserve_mandate"] = None
+        with self.assertRaisesRegex(ValueError, "current Network Security mandate"):
+            self.verify(budget)
+        budget = self.with_support()
+        budget["transition"][0]["payment_height"] = 10
+        with self.assertRaisesRegex(ValueError, "support payment height"):
+            self.verify(budget)
+        budget["transition"][0]["payment_height"] = 21
+        with self.assertRaisesRegex(ValueError, "outside its certified window"):
+            self.verify(budget)
+        self.payees["seat-b"] = "other-payee"
+        with self.assertRaisesRegex(ValueError, "outside the signed reserve mandate"):
+            self.verify(self.with_support())
+
+    def test_support_respects_suspension_and_certified_payment_veto(self):
+        authority = self.state["founder_authority"]
+        authority["suspended"] = True
+        with self.assertRaisesRegex(ValueError, "active Founder veto or suspension"):
+            self.verify(self.with_support())
+        authority["suspended"] = False
+        veto = codec.digest("founder-institutional-effect-v1", {"category": "payment", "payee": "payee-b"})
+        authority["vetoes"][veto] = codec.digest("roster-budget", "payment veto")
+        with self.assertRaisesRegex(ValueError, "active Founder veto or suspension"):
+            self.verify(self.with_support())
+
+
 if __name__ == "__main__":
     unittest.main()

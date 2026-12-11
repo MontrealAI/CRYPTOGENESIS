@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from unittest import TestCase
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from cryptogenesis import (
     archive, browser_access, codec, financial_gate, founder_continuity, genesis_ceremony, history, history_renewal,
@@ -23,6 +24,7 @@ from qualification import founding_genesis_readback as readback
 from qualification import deployment_runtime, founding_bootstrap, founding_session, founding_web, genesis_release_ops
 from qualification import repository_distribution, repository_financial_admission
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
 from scripts import check_genesis_ownership
@@ -456,24 +458,43 @@ class FoundingGenesisReadbackTests(TestCase):
     def test_repository_software_requires_detached_native_admission_and_replays_after_commissioning(self):
         self._exercise_genesis_on_demand(release_first=True, repository_profile=True)
 
-    def _repository_fixture(self, software, source, tree, crypto):
+    def test_separately_versioned_repository_software_requires_exact_case_and_witnessed_commissioning(self):
+        self._exercise_genesis_on_demand(release_first=True, repository_profile=True,
+                                        release_identity=RepositoryReleaseIdentity("sovereign-v9.8.7"))
+
+    def _repository_fixture(self, software, source, tree, crypto, identity):
         profile = repository_distribution
         software.mkdir()
-        for name in profile.expected_products(source):
+        for name in profile.expected_products(source, identity=identity):
             (software / name).write_bytes(name.encode("ascii"))
+        if identity != LEGACY_IDENTITY:
+            with ZipFile(software / identity.wheel, "w") as wheel:
+                wheel.writestr(identity.dist_info + "/METADATA",
+                               f"Name: cryptogenesis-omega\nVersion: {identity.package_version}\n")
+            # This fixture starts after software qualification. Only its synthetic
+            # successor artifact stands in for the independently reviewed evidence.
+            def check_fixture(directory, candidate, candidate_tree, selected_identity):
+                self.assertEqual((candidate, candidate_tree), (source, tree))
+                self.assertEqual(selected_identity, identity)
+                self.assertEqual((directory / profile.EVIDENCE).read_bytes(), profile.EVIDENCE.encode("ascii"))
+                return identity.manifest_identity(source, tree)
+
+            check = self.enterContext(patch.object(profile, "_successor_evidence", side_effect=check_fixture))
         wallet.write_json(software / profile.RUNS, qualification_records())
-        wallet.write_json(software / profile.MANIFEST, profile.build_manifest(software, source, tree))
+        wallet.write_json(software / profile.MANIFEST, profile.build_manifest(software, source, tree, identity=identity))
         digest = sha256((software / profile.MANIFEST).read_bytes()).hexdigest()
         profile.write_checksums(software, {
             path.name: sha256(path.read_bytes()).hexdigest() for path in software.iterdir()
         })
         (software / profile.PROOF).write_bytes(b"isolated fixture, GitHub attestation transport mocked")
         self.enterContext(patch.object(profile, "verify_attestation"))
-        verified = profile.verify_directory(software, source, tree, digest)
+        verified = profile.verify_directory(software, source, tree, digest, identity=identity)
+        if identity != LEGACY_IDENTITY:
+            self.assertEqual(check.call_count, 2)
+            check.assert_called_with(software, source, tree, identity)
         published = {**verified, "id": 42, "published_at": "1970-01-01T00:02:00Z",
                      "immutable_release_verified": True}
-        identity = production_release._identity(source, tree)
-        acceptance = codec.canonical({**identity, "schema": production_release.SOFTWARE_ACCEPTANCE,
+        acceptance = codec.canonical({**identity.document(source, tree), "schema": production_release.SOFTWARE_ACCEPTANCE,
                                       "evidence": {name: codec.digest("repository-fixture", name)
                                                    for name in production_release.SOFTWARE_REVIEW_EVIDENCE}}) + b"\n"
         signers = {f"repository-{index}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for index in range(3)}
@@ -482,14 +503,14 @@ class FoundingGenesisReadbackTests(TestCase):
         }}
         pin = production_release.policy_pin(policy)
         statement = repository_financial_admission.prepare(
-            published, acceptance, policy_pin=pin, issued_at=130, valid_until=195,
+            published, acceptance, policy_pin=pin, issued_at=130, valid_until=195, identity=identity,
         )
         signed = {"statement": statement, "signatures": {name: wallet.sign_message(
             crypto, bundle, repository_financial_admission.signing_message(statement)) for name, bundle in signers.items()
         }}
         return pin, published, acceptance, policy, signed
 
-    def _exercise_genesis_on_demand(self, *, release_first, repository_profile=False):
+    def _exercise_genesis_on_demand(self, *, release_first, repository_profile=False, release_identity=LEGACY_IDENTITY):
         crypto = OpenSSLCrypto()
         root = Path(self.enterContext(TemporaryDirectory()))
         work = root / "ceremony"
@@ -502,14 +523,22 @@ class FoundingGenesisReadbackTests(TestCase):
         published = None
         publication_pin = None
         repository_release = None
+        repository_scope = None
+        trusted_repository = {}
         if repository_profile:
             software = root / "published"
             publication_pin, published, acceptance, publication_policy, signed = self._repository_fixture(
-                software, source, tree, crypto,
+                software, source, tree, crypto, release_identity,
             )
             repository_release = published["id"], published["manifest_sha256"]
-            def fetch_repository(approved_source, approved_tree, pin, identifier, destination):
+            if release_identity != LEGACY_IDENTITY:
+                repository_scope = repository_financial_admission.release_scope(release_identity, source, tree,
+                                                                                *repository_release)
+                trusted_repository = {"repository_release": repository_scope, "repository_policy_pin": publication_pin}
+
+            def fetch_repository(approved_source, approved_tree, pin, identifier, destination, *, identity=LEGACY_IDENTITY):
                 self.assertEqual((approved_source, approved_tree, identifier, pin), (source, tree, *repository_release))
+                self.assertEqual(identity, release_identity)
                 copytree(software, destination)
                 return published
             self.enterContext(patch.object(repository_distribution, "fetch_published", side_effect=fetch_repository))
@@ -529,11 +558,11 @@ class FoundingGenesisReadbackTests(TestCase):
             copytree(remote[pins["staged_artifact_id"]], destination)
             return pins["staged_artifact_id"] + 30
 
-        def start():
+        def start(*, identity=release_identity):
             return founding_bootstrap.FoundingBootstrap(
                 work, source, tree, staging, clock=lambda: now, fetch_stage=fetch, published_verifier=lambda *args: published,
                 publication_pin=publication_pin if release_first else None, fetch_release=fetch_release,
-                repository_release=repository_release,
+                repository_release=repository_release, release_identity=identity,
             )
 
         bootstrap = start()
@@ -547,6 +576,12 @@ class FoundingGenesisReadbackTests(TestCase):
             app.receipt({"step": "founder_activation", "evidence": "{}"})
         opened = app.initiate({})
         self.assertEqual(opened["milestone"], "enrolling")
+        if repository_scope is not None:
+            marker = wallet.read_json(work / "ceremony.json")
+            self.assertEqual(marker["repository_release"], repository_scope)
+            self.assertEqual(marker["publication_policy"], publication_pin)
+            with self.assertRaisesRegex(ValueError, "different engine or immutable release"):
+                start(identity=LEGACY_IDENTITY).state()
         self.assertEqual(founding_web.GenesisApplication(start()).initiate({}), opened)
         self.assertFalse((work / "genesis-package").exists())
         request = (work / "enrollment-request.json").read_bytes()
@@ -639,7 +674,7 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(bootstrap.state()["milestone"], "awaiting_review")
         if release_first:
             self.assertFalse((package / "review-attempts").exists())
-            wheel = production_release.delivery.WHEEL if repository_profile else "validator.whl"
+            wheel = release_identity.wheel if repository_profile else "validator.whl"
             roles = {name: {"wheel": wheel, "interpreter_sha256": "c" * 64, "configuration_sha256": "d" * 64}
                      for name in chain.genesis["validators"]}
             for filename in financial_gate.FOUNDING_RUNTIME_FILES.values():
@@ -666,7 +701,7 @@ class FoundingGenesisReadbackTests(TestCase):
             with self.assertRaisesRegex(ValueError, "cannot predate the repository admission"):
                 financial_gate._verify_repository_admission(
                     chain, attempt / "founding-package", source, signed["statement"]["issued_at"] - 1, now, (),
-                    statement["founding_package"],
+                    statement["founding_package"], **trusted_repository,
                 )
         self.assertEqual(financial_gate.message(statement), b64decode(request["transcript_base64"]))
         founding_pin = codec.digest("financial-activation", statement)
@@ -683,6 +718,22 @@ class FoundingGenesisReadbackTests(TestCase):
         quorum = {name: wallet.sign_message(crypto, self.authority_keys[name], financial_gate.message(statement))
                   for name in list(self.authority_keys)[:3]}
         wallet.write_json(intake / "founding-review.json", {"statement": statement, "approvals": quorum}, replace=True)
+
+        if repository_scope is not None:
+            alternate, alternate_keys = history_renewal._fixture_policy(
+                chain.chain_id, 1, ("ed25519", "ml-dsa-65"), crypto,
+            )
+            alternate_pin = history.policy_digest(alternate)
+            for mode in ("opening", "current"):
+                with self.subTest(witness=mode):
+                    policy_file = observation / (mode + "-witness-policy.json")
+                    wallet.write_json(policy_file, alternate, replace=True)
+                    wallet.write_json(intake / "genesis-pins.json", {**pins, mode + "_witness": alternate_pin}, replace=True)
+                    with self.assertRaisesRegex(ValueError, "both post-quantum witness families"):
+                        start().state()
+                    self.assertFalse((package / "decisions" / "binding.json").exists())
+                    wallet.write_json(policy_file, witness_policy, replace=True)
+                    wallet.write_json(intake / "genesis-pins.json", pins, replace=True)
 
         active = start()
         self.assertEqual(active.state()["step"], "founder_consent")
@@ -706,6 +757,25 @@ class FoundingGenesisReadbackTests(TestCase):
         self.assertEqual(active.submit("founder_consent", constitutional)["step"], "personal_consent")
         self.assertEqual(active.submit("personal_consent", personal)["step"], "sealed_review")
         state = active.submit("sealed_review", {"review": review_pin})
+        if repository_scope is not None:
+            request_path = root / "protected-signing-request.json"
+            request_path.write_text(state["request"], encoding="ascii")
+            protected_inputs = (
+                wallet.read_json(package / "sealed" / "genesis.json"), wallet.read_json(package / "sealed" / "consents.json"),
+                wallet.read_json(package / "proposal.json"), wallet.read_json(package / "genesis-review.json"),
+                review_pin, package / "topology.json", test,
+            )
+            with patch.object(founding_control, "time", return_value=now):
+                verified = founding_control.verify_signing_request(
+                    *protected_inputs, admission=attempt, decision=state["step"], request=request_path,
+                    **trusted_repository,
+                )
+                self.assertEqual(verified["genesis_readback"]["repository_release"], repository_scope)
+                with self.assertRaisesRegex(ValueError, "differs from the exact immutable release"):
+                    founding_control.verify_signing_request(
+                        *protected_inputs, admission=attempt, decision=state["step"], request=request_path,
+                        repository_release=repository_scope, repository_policy_pin=codec.digest("fixture", "other policy"),
+                    )
         for step in founding_session.DECISIONS:
             self.assertEqual(state["step"], step)
             request = codec.loads(state["request"])
@@ -745,14 +815,14 @@ class FoundingGenesisReadbackTests(TestCase):
                     manifest_file, source, commitment,
                 )
             deployment = financial_continuity.verify_deployment_manifest(
-                manifest_file, source, commitment, repository_admitted=True,
+                manifest_file, source, commitment, repository_admitted=True, repository_release=repository_scope,
             )
-            self.assertEqual(deployment["files"][production_release.delivery.WHEEL]["product"], "validator")
+            self.assertEqual(deployment["files"][release_identity.wheel]["product"], "validator")
             distribution = founding_publication.verify(
                 chain, source, software, attempt, now=now, publication_policy_pin=publication_pin,
-                repository_release_id=repository_release[0],
+                repository_release_id=repository_release[0], repository_release=repository_scope,
             )
-            self.assertEqual(distribution["tag"], production_release.TAG)
+            self.assertEqual(distribution["tag"], release_identity.tag)
         validator = wallet.read_json(package / "handoff" / "validator-initialization.json")
         self.assertEqual(set(validator["opening_runtimes"]), set(chain.genesis["validators"]))
         if repository_profile:
@@ -813,6 +883,53 @@ class FoundingGenesisReadbackTests(TestCase):
         commissioned = start().state()
         self.assertEqual(commissioned["milestone"], "commissioned")
         self.assertEqual(commissioned["observation"]["first_block"], statement["first_block"])
+        if repository_profile:
+            wrong_scope = repository_financial_admission.release_scope(
+                LEGACY_IDENTITY if not release_identity.legacy else RepositoryReleaseIdentity("sovereign-v9.8.7"),
+                source, tree, *repository_release,
+            )
+            observation_scope = {"at_unix": now, "opening_witness_pin": witness_pin, "witness_pin": witness_pin}
+            wrong = financial_continuity.witnessed_inputs(
+                chain, attempt, observation, **observation_scope,
+                repository_release=wrong_scope, repository_policy_pin=publication_pin,
+            )
+            with self.assertRaisesRegex(ValueError, "independently retained immutable release"):
+                financial_continuity.observe(chain, **wrong)
+            if repository_scope is not None:
+                unpinned = financial_continuity.witnessed_inputs(
+                    chain, attempt, observation, **observation_scope, repository_release=repository_scope,
+                )
+                with self.assertRaisesRegex(ValueError, "independently retained native policy commitment"):
+                    financial_continuity.observe(chain, **unpinned)
+                enrolled = financial_continuity.witnessed_inputs(chain, attempt, observation, **observation_scope,
+                                                                  **trusted_repository)
+
+                def checkpoint_using_alternate(issued, expires):
+                    claims = history.create_statement(history_file, alternate, alternate_pin,
+                                                      expected_tip=statement["first_block"], issued_at=issued,
+                                                      valid_until=expires, backend=crypto)
+                    return history.assemble([history._sign(name, alternate_keys[name], claims, alternate, crypto)
+                                             for name in list(alternate_keys)[:alternate["witness_threshold"]]])
+
+                opening = checkpoint_using_alternate(statement["observed_at"], 230)
+                alternate_opening = alternate, alternate_pin, opening
+                history.authenticate(alternate, alternate_pin, opening, at_unix=statement["observed_at"], backend=crypto)
+                with self.assertRaisesRegex(ValueError, "both post-quantum witness families"):
+                    financial_continuity.observe(chain, **(enrolled | {"first_witness": alternate_opening}))
+                with self.assertRaisesRegex(ValueError, "both post-quantum witness families"):
+                    financial_continuity.observe(chain, **(enrolled | {
+                        "witness_policy": alternate, "witness_pin": alternate_pin,
+                        "checkpoint_bundle": checkpoint_using_alternate(236, 284),
+                    }))
+                scope = {field: enrolled[field] for field in ("release_sha", "topology_sha256", "founding_package")}
+                scope.update(trusted_repository, at_unix=statement["observed_at"])
+                inputs = StandardNativeLedger(candidate["genesis"], crypto), first, enrolled["policy"], enrolled["approval"]
+                with self.assertRaisesRegex(ValueError, "independent dual-family opening witness"):
+                    financial_continuity.prepare(*inputs, **scope)
+                with self.assertRaisesRegex(ValueError, "both post-quantum witness families"):
+                    financial_continuity.prepare(*inputs, first_witness=alternate_opening, **scope)
+                self.assertEqual(financial_continuity.prepare(*inputs, first_witness=enrolled["first_witness"], **scope),
+                                 statement)
         public_review = wallet.read_json(package / "handoff" / "public-opening-review.json")
         self.assertEqual(public_review["first_block"], statement["first_block"])
         self.assertEqual(public_review["release"], published)

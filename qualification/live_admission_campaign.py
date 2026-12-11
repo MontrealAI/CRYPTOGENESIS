@@ -26,11 +26,11 @@ SCHEMA = "cryptogenesis.unified-live-admission.v1"
 
 
 def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready, stopped, transport,
-                  governed=False, outages=(), peer_type=LiveNode):
+                  governed=False, outages=(), peer_type=LiveNode, handler=_Handler):
     """Start a disposable independent operator process with the selected read transport."""
     with _node_crypto(root / identity, specs) as crypto:
         if transport is None:
-            server = _Server(reservation.getsockname(), _Handler, bind_and_activate=False)
+            server = _Server(reservation.getsockname(), handler, bind_and_activate=False)
             server.socket.close()
             server.socket = reservation
             server.server_activate()
@@ -38,11 +38,11 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
             def fetch(peer, path):
                 return get_peer_value(endpoints[peer], path)
         else:
-            server = transport.server(reservation, _Handler)
+            server = transport.server(reservation, handler)
             client = transport.client()
 
             def fetch(peer, path):
-                return client.fetch(transport.endpoints[peer], path)
+                return client.fetch(transport.endpoints[peer], path, round_budget=peer_budget)
         server.wire, server.sealed = b"[]", {}
         thread = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": 0.05})
         thread.start()
@@ -52,10 +52,12 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
                             governed=governed, outages=outages)
             if transport is not None:
                 peer.enable_framed(server, client, transport.endpoints)
+            peer_budget = peer.ledger.round_envelope_budget
+            wait_interval = getattr(peer, "wait_interval", None)
             ready.value = 1
             while not stopped.value:
                 peer.poll()
-                sleep(0.04)
+                sleep(0.04 if wait_interval is None else wait_interval())
         finally:
             with suppress(OSError):
                 server.shutdown()
@@ -68,6 +70,7 @@ class LiveNetwork(Network):
     """Control lifecycle and collect public observations while peers select blocks."""
 
     peer_type = LiveNode
+    handler = _Handler
 
     def __init__(self, root, ledger, wallets, *, tls=False, governed=False):
         super().__init__(root, ledger, wallets)
@@ -88,7 +91,7 @@ class LiveNetwork(Network):
     def fetch(self, identity, path):
         if self.transport is None:
             return get_peer_value(self.endpoints[identity], path)
-        return self.client.fetch(self.transport.endpoints[identity], path)
+        return self.client.fetch(self.transport.endpoints[identity], path, round_budget=self.ledger.round_envelope_budget)
 
     def transport_for(self, identity):
         return self.transport.role(identity) if self.transport else None
@@ -103,7 +106,8 @@ class LiveNetwork(Network):
             process = self.context.Process(
                 target=run_live_peer, name=identity,
                 args=(identity, self.sockets[identity], self.endpoints, self.root, self.genesis,
-                      self.specs, flag, self.stopped, transport, self.governed, self.outages, self.peer_type),
+                      self.specs, flag, self.stopped, transport, self.governed, self.outages, self.peer_type,
+                      self.handler),
             )
             process.start()
             self.members[identity] = process

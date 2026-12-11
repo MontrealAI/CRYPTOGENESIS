@@ -320,6 +320,24 @@ jobs:
             dist/CRYPTOGENESIS-SOVEREIGN-*.bom.json
             dist/SOVEREIGN-WALLET-*.tar.gz
           if-no-files-found: error
+      - name: Isolate the exact successor binaries for draft review
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 185 && github.event.pull_request.head.repo.full_name == github.repository
+        run: cp qualification-output/commit.txt qualification-output/installed-wallet-keys.json dist/
+      - name: Retain the exact successor review binaries
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 185 && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-successor-review-software-attempt-${{ github.run_attempt }}
+          path: |
+            dist/commit.txt
+            dist/installed-wallet-keys.json
+            dist/sovereign-validator
+            dist/*.whl
+            dist/CRYPTOGENESIS-SOVEREIGN-*.tar.gz
+            dist/CRYPTOGENESIS-SOVEREIGN-*.runtime-lock.json
+            dist/CRYPTOGENESIS-SOVEREIGN-*.bom.json
+            dist/SOVEREIGN-WALLET-*.tar.gz
+          if-no-files-found: error
       - name: Preserve public evidence only
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5

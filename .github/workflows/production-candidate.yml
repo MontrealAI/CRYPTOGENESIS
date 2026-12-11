@@ -4,14 +4,30 @@ on:
     paths:
       - '.github/workflows/production-candidate.yml'
       - 'qualification/production_candidate.py'
+      - 'qualification/successor_candidate.py'
+      - 'qualification/repository_distribution.py'
+      - 'qualification/repository_release_identity.py'
+      - 'qualification/successor_qualification.py'
       - 'qualification/testnet_prerelease.py'
       - 'tests/test_production_release.py'
+      - 'tests/test_successor_candidate_review.py'
+      - 'tests/test_successor_qualification.py'
+      - 'tests/test_successor_provenance.py'
   workflow_dispatch:
     inputs:
       source:
         description: Qualified source commit in canonical main history
         type: string
         required: true
+      release_tag:
+        description: Numeric release tag (successors require the exact main dispatch commit)
+        type: string
+        required: false
+        default: sovereign-v1.0.0
+      browser_run_id:
+        description: Successful same-commit main browser dispatch ID (required for successors, omit for v1.0.0)
+        type: string
+        required: false
 permissions: {}
 jobs:
   assemble:
@@ -21,27 +37,78 @@ jobs:
        (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || 'sovereign-v1.0.0' }}
+      CHECKOUT_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
     permissions:
       contents: read
       actions: read
       checks: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ env.CHECKOUT_SOURCE }}
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 -m unittest -v tests.test_production_release.ProductionCandidateTests
+      - name: Check legacy compatibility and successor review
+        run: |
+          python3 -B -m unittest -v tests.test_production_release.ProductionCandidateTests \
+            tests.test_successor_candidate_review tests.test_successor_qualification tests.test_successor_provenance
       - name: Assemble and measure exact qualified software
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ inputs.source || github.event.pull_request.base.sha }}
-        run: python3 -m qualification.production_candidate --source "$SOURCE" --output "$RUNNER_TEMP/review-candidate"
+          BROWSER_RUN_ID: ${{ inputs.browser_run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CHECKOUT_SOURCE"
+          [[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          args=(--source "$SOURCE" --release-tag "$RELEASE_TAG")
+          if [[ "$RELEASE_TAG" == sovereign-v1.0.0 ]]; then
+            test -z "$BROWSER_RUN_ID"
+          else
+            test "$GITHUB_EVENT_NAME" = workflow_dispatch
+            test "$SOURCE" = "$GITHUB_SHA"
+            [[ "$BROWSER_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+            args+=(--browser-run-id "$BROWSER_RUN_ID")
+          fi
+          python3 -m qualification.production_candidate "${args[@]}" --output "$RUNNER_TEMP/review-candidate"
       - name: Retain the unsigned review candidate
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: sovereign-v1.0.0-review-candidate
+          name: ${{ env.RELEASE_TAG }}-review-candidate
           path: ${{ runner.temp }}/review-candidate
+          if-no-files-found: error
+          compression-level: 0
+
+  successor-inventory:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event_name == 'pull_request' && github.event.pull_request.number == 185 &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assemble the unsigned inventory for the exact prospective release tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.pull_request.head.sha }}
+        run: python3 -m qualification.successor_candidate --source "$SOURCE" --output "$RUNNER_TEMP/successor-review"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-successor-review-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/successor-review/
           if-no-files-found: error
           compression-level: 0

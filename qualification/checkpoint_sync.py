@@ -7,9 +7,11 @@ from pathlib import Path
 import sqlite3
 import time
 
-from cryptogenesis import history, profile_progression, state_pages, wallet
+from cryptogenesis import dynamic_sov_roster, history, profile_progression, state_pages, wallet
 from cryptogenesis.codec import MAX_INT, canonical, loads
-from cryptogenesis.ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id
+from cryptogenesis.ledger import (
+    LedgerError, SOV_DYNAMIC_ROSTER_PROFILE, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id,
+)
 from cryptogenesis.wallet_sdk import Gateway
 from cryptogenesis.wallet_storage import private_directory
 
@@ -139,7 +141,13 @@ def _validate_state(ledger, state, height):
     frontier_institution.validate_snapshot(ledger.genesis, state)
     if "capital_reinvestment" in ledger.genesis and state.get("capital_reinvestment") != {}:
         raise LedgerError("capital reinvestment marker differs from its genesis enrollment")
-    if supply != ledger._supply:
+    if "test_federation" in state:
+        from cryptogenesis.native_federation import reconciled_local_supply
+
+        if (state["validators"] != ledger.genesis["validators"] or state["epoch"] != 0
+                or supply != reconciled_local_supply(ledger, state)):
+            raise LedgerError("snapshot differs from the fixed federation roster, epoch or locally circulating supply")
+    elif supply != ledger._supply:
         raise LedgerError("snapshot changes the genesis supply")
 
 
@@ -182,7 +190,17 @@ class Follower:
     """Replay an authenticated suffix. A checkpoint never creates a signing identity."""
 
     def __init__(self, directory, genesis, chain_id, policy, policy_pin, *, minimum_height=0, read_snapshot=False,
-                 backend=None):
+                 backend=None, certified_checkpoint=None):
+        if certified_checkpoint is not None:
+            if genesis.get("validator_capacity") != SOV_DYNAMIC_ROSTER_PROFILE:
+                raise LedgerError("certified Genesis replay requires the dynamic native SOV roster profile")
+            dynamic_sov_roster.check_profile(genesis)
+            _object(certified_checkpoint, HEAD_FIELDS | {"schema", "policy_digest", "policy_version", "issued_at"},
+                    "independently retained current checkpoint")
+            if (certified_checkpoint["schema"], certified_checkpoint["chain_id"],
+                    certified_checkpoint["policy_digest"]) != (history.ANCHOR, chain_id, policy_pin):
+                raise LedgerError("independently retained checkpoint differs from the pinned chain or witness policy")
+            certified_checkpoint = loads(canonical(certified_checkpoint))
         try:
             self.root = private_directory(directory, "native follower requires a private operator-owned directory")
         except ValueError as error:
@@ -195,6 +213,7 @@ class Follower:
         self.minimum_height = minimum_height
         self.read_snapshot = read_snapshot
         self.backend = backend
+        self.certified_checkpoint = certified_checkpoint
         try:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA synchronous=FULL")
@@ -204,7 +223,10 @@ class Follower:
                 CREATE TABLE IF NOT EXISTS seals (height INTEGER PRIMARY KEY, content BLOB NOT NULL);
                 CREATE TABLE IF NOT EXISTS archive (height INTEGER PRIMARY KEY, id TEXT NOT NULL, content BLOB NOT NULL);
             """)
-            binding = canonical({"chain_id": chain_id, "witness_policy": policy_pin})
+            trust = {"chain_id": chain_id, "witness_policy": policy_pin}
+            if certified_checkpoint is not None:
+                trust["certified_checkpoint"] = certified_checkpoint
+            binding = canonical(trust)
             self.db.execute("INSERT OR IGNORE INTO settings VALUES ('binding',?)", (binding,))
             if self.db.execute("SELECT content FROM settings WHERE name='binding'").fetchone()[0] != binding:
                 raise LedgerError("follower trust configuration differs from the retained chain")
@@ -241,6 +263,18 @@ class Follower:
         saved = self.db.execute("SELECT content FROM settings WHERE name='base'").fetchone()
         self.witness_keys = set()
         self.valid_until = 0
+        if saved and self.certified_checkpoint is not None:
+            document = _object(loads(saved[0]), {"bundle"}, "retained certified Genesis checkpoint")
+            rows = self.db.execute("SELECT height,content FROM seals ORDER BY height")
+            try:
+                self.ledger, self.witness_keys = self._replay_prefix(
+                    document["bundle"], ((height, loads(raw)) for height, raw in rows))
+            finally:
+                rows.close()
+            self._base_record = saved
+            self.base_height, self.base_tip = 0, self.chain_id
+            self.valid_until = document["bundle"]["statement"]["valid_until"]
+            return
         if saved:
             document = loads(saved[0])
             self.valid_until = document["bundle"]["statement"]["valid_until"]
@@ -268,6 +302,8 @@ class Follower:
                 raise LedgerError("renewed checkpoint uses another chain or witness set")
         reached = anchor is None or self._at_anchor(self.ledger, anchor)
         for height, raw in self.db.execute("SELECT height,content FROM seals ORDER BY height"):
+            if self.certified_checkpoint is not None:
+                raise LedgerError("retained seals lack the certified Genesis witness checkpoint")
             if height != self.ledger.height + 1:
                 raise LedgerError("retained seal sequence has a gap")
             self.ledger = self._verify(self.ledger, loads(raw))
@@ -361,7 +397,56 @@ class Follower:
     def _verify(self, parent, seal):
         return verify_certified(parent, seal, witness_keys=self.witness_keys)
 
+    def _replay_prefix(self, bundle, seals):
+        ledger = StandardNativeLedger(self.genesis, self.backend if self.backend is not None else StandardCrypto())
+        now = int(time.time())
+        anchor, keys = history.authenticate(self.policy, self.policy_pin, bundle, at_unix=now,
+                                            minimum_height=self.minimum_height, backend=ledger.crypto)
+        if ledger.chain_id != self.chain_id or canonical(anchor) != canonical(self.certified_checkpoint):
+            raise LedgerError("witness bundle differs from the independently retained current checkpoint")
+        history.require_dual_family_witnesses(self.policy)
+        history._observes_history(keys)(ledger, None)
+        reached = False
+        for height, seal in seals:
+            if height != ledger.height + 1:
+                raise LedgerError("retained seal sequence has a gap")
+            ledger = verify_certified(ledger, seal, witness_keys=keys)
+            if height == anchor["height"]:
+                if not self._at_anchor(ledger, anchor):
+                    raise LedgerError("certified Genesis prefix differs from the witnessed head")
+                reached = True
+        if not reached:
+            raise LedgerError("certified Genesis prefix does not reach the witnessed head")
+        history.validate_statement(bundle["statement"], self.policy, self.policy_pin,
+                                   at_unix=int(time.time()), minimum_height=self.minimum_height)
+        return ledger, keys
+
+    def bootstrap_certified(self, bundle, fetch):
+        """Atomically retain the full certified prefix for an explicitly pinned dynamic SOV checkpoint."""
+        if self.certified_checkpoint is None:
+            raise LedgerError("certified Genesis bootstrap requires an independently retained current checkpoint")
+        with self._write():
+            self._reload()
+            record = canonical({"bundle": bundle})
+            if self._base_record is not None:
+                if self._base_record != (record,):
+                    raise LedgerError("certified Genesis checkpoint already retained with a different bundle")
+                return
+
+            def download():
+                for height in range(1, self.certified_checkpoint["height"] + 1):
+                    seal = fetch(height)
+                    yield height, seal
+                    self.db.execute("INSERT INTO seals VALUES (?,?)", (height, canonical(seal)))
+
+            ledger, witness_keys = self._replay_prefix(bundle, download())
+            self.db.execute("INSERT INTO settings VALUES ('base',?)", (record,))
+        self.ledger, self.witness_keys, self._base_record = ledger, witness_keys, (record,)
+        self.valid_until = bundle["statement"]["valid_until"]
+
     def bootstrap(self, bundle, manifest, fetch, *, at_unix=None):
+        if self.certified_checkpoint is not None:
+            raise LedgerError("certified Genesis replay cannot import state pages")
         now = int(time.time()) if at_unix is None else at_unix
         with self._write():
             self._reload()
@@ -400,6 +485,8 @@ class Follower:
 
     def renew(self, bundle, *, at_unix=None):
         """Refresh witness validity at the exact head, preserving verified transaction history."""
+        if self.certified_checkpoint is not None:
+            raise LedgerError("replay a newly retained current checkpoint in a separate follower directory")
         now = int(time.time()) if at_unix is None else at_unix
         with self._write():
             self._reload()
@@ -428,7 +515,11 @@ class Follower:
             durable = record[0] if record[0] is not None else self.base_height
             if durable != self.ledger.height:
                 raise LedgerError("follower advanced in another process; reopen before applying")
+            if self.certified_checkpoint is not None and int(time.time()) >= self.valid_until:
+                raise LedgerError("certified Genesis replay needs a current witnessed checkpoint")
             advanced = self._verify(self.ledger, seal)
+            if self.certified_checkpoint is not None and int(time.time()) >= self.valid_until:
+                raise LedgerError("certified Genesis witness expired while verifying the suffix")
             self.db.execute("INSERT INTO seals VALUES (?,?)", (advanced.height, canonical(seal)))
         self.ledger = advanced
         return state_head(advanced)
@@ -449,6 +540,8 @@ def main(argv=None):
     follower.add_argument("--minimum-height", type=int, default=0)
     follower.add_argument("--snapshot", type=Path)
     follower.add_argument("--bundle", type=Path)
+    follower.add_argument("--certified-genesis", type=Path, metavar="INDEPENDENT_CHECKPOINT",
+                          help="replay and retain a certified dynamic SOV prefix for this current independent anchor")
     follower.add_argument("--seals", type=Path)
     follower.add_argument("--through", type=int)
     follower.add_argument("--https-origin")
@@ -463,14 +556,30 @@ def main(argv=None):
             verifier.advance(args.height, args.tip)
             print(canonical(publish(verifier.ledger, args.output)["head"]).decode())
             return
-        if (args.snapshot is None) != (args.bundle is None) or (
+        certified_checkpoint = None
+        if args.certified_genesis is not None:
+            if args.snapshot is not None or args.https_origin is not None:
+                parser.error("certified Genesis replay requires locally retained evidence and no state snapshot")
+            if args.bundle is not None and args.seals is None:
+                parser.error("certified Genesis bootstrap needs the complete local seal directory")
+            if args.seals is not None and args.bundle is None and args.through is None:
+                parser.error("provide the current witness bundle or a suffix with its terminal height")
+            certified_checkpoint = _object(wallet.read_json(args.certified_genesis),
+                                           label="independently retained current checkpoint")
+        elif (args.snapshot is None) != (args.bundle is None) or (
                 args.seals is not None and args.through is None):
             parser.error("provide a snapshot with its witness bundle and a suffix with its terminal height")
         if args.https_origin and (args.snapshot or args.seals):
             parser.error("choose an explicit HTTPS source or locally retained evidence")
         remote = Gateway(args.https_origin) if args.https_origin else None
         with Follower(args.storage, genesis, args.chain_id, wallet.read_json(args.witness_policy),
-                      args.witness_pin, minimum_height=args.minimum_height) as client:
+                      args.witness_pin, minimum_height=args.minimum_height,
+                      certified_checkpoint=certified_checkpoint) as client:
+            if certified_checkpoint is not None:
+                if args.bundle is not None:
+                    client.bootstrap_certified(wallet.read_json(args.bundle), seal_reader(args.seals))
+                if not client.witness_keys:
+                    parser.error("certified Genesis bootstrap needs both the witness bundle and the complete seals")
             if args.snapshot is not None:
                 client.bootstrap(wallet.read_json(args.bundle), wallet.read_json(args.snapshot / "manifest.json"),
                                  lambda digest: wallet.read_json(args.snapshot / "pages" / page_name(digest)))

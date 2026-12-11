@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from cryptogenesis import financial_gate, founder_authority, history as witnesses
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
-from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object, block_id
 from cryptogenesis.research_storage import read_bounded, sha256
 from cryptogenesis.wallet import read_json
 
@@ -46,10 +46,27 @@ def _first_block_time(seal, approval, observed_at):
         raise LedgerError("the certified first block is outside the observed founding window")
 
 
-def prepare(initial, seal, policy, approval, **scope):
+def _requires_dual_family_witnesses(repository_release):
+    if repository_release is None:
+        return False
+    from .repository_financial_admission import verify_release_scope
+
+    return not verify_release_scope(repository_release).legacy
+
+
+def prepare(initial, seal, policy, approval, *, first_witness=None, **scope):
     """Prepare the public commissioning statement before the founding authorization expires."""
     if initial.height != 0:
         raise LedgerError("commissioning starts at the exact genesis")
+    if _requires_dual_family_witnesses(scope.get("repository_release")):
+        if first_witness is None:
+            raise LedgerError("successor commissioning requires the independent dual-family opening witness")
+        opening, witness_keys = authenticate_opening(
+            initial, first_witness, approval, block_id(seal["native_block"]["body"]),
+            at_unix=scope["at_unix"], require_dual_family=True,
+        )
+        check_opening_state(opening, seal)
+        scope["other_keys"] = set(scope.get("other_keys", ())) | witness_keys
     authorized = financial_gate.verify(initial, policy, approval, **scope)
     if authorized.founding_decisions is None:
         raise LedgerError("commissioning requires authenticated SOV founding decisions")
@@ -59,11 +76,13 @@ def prepare(initial, seal, policy, approval, **scope):
             "first_block": certified.tip, "observed_at": scope["at_unix"]}
 
 
-def authenticate_opening(initial, first_witness, approval, block_id, *, at_unix):
+def authenticate_opening(initial, first_witness, approval, block_id, *, at_unix, require_dual_family=False):
     policy, pin, bundle = first_witness
     checkpoint, keys = witnesses.authenticate(
         policy, pin, bundle, at_unix=at_unix, minimum_height=1, backend=initial.crypto,
     )
+    if require_dual_family:
+        witnesses.require_dual_family_witnesses(policy)
     subject = checkpoint["chain_id"], checkpoint["height"], checkpoint["block_id"]
     if subject != (initial.chain_id, 1, block_id) or checkpoint["issued_at"] < approval["statement"]["issued_at"]:
         raise LedgerError("the independent opening witness must cover the first certificate within approval")
@@ -95,13 +114,15 @@ def verify_authority_signatures(initial, policy, statement, signatures, *, allow
 
 
 def witnessed_inputs(initial, admission, observation, *, at_unix, opening_witness_pin, witness_pin,
-                     minimum_height=1, previous_checkpoint=None):
+                     minimum_height=1, previous_checkpoint=None, repository_release=None, repository_policy_pin=None):
     """Load the public founding and checkpoint inputs for a keyless review."""
     from cryptogenesis.monetary_activity import financial_admission_inputs
 
     receipt = read_json(observation / "commissioning-receipt.json")
     observed_at = observation_time(receipt, at_unix)
     policy, scope = financial_admission_inputs(initial, admission, (), observed_at)
+    if repository_release is not None:
+        scope.update(repository_release=repository_release, repository_policy_pin=repository_policy_pin)
     first_witness = (
         read_json(observation / "opening-witness-policy.json"),
         opening_witness_pin,
@@ -126,18 +147,25 @@ def witnessed_inputs(initial, admission, observation, *, at_unix, opening_witnes
 def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha, topology_sha256,
                   at_unix, checkpoint_bundle, witness_policy, witness_pin, minimum_height=1,
                   protected_keys=(), transport_keys=(), compute_review=None, commerce_review=None,
-                  founding_package=None, first_witness=None, previous_checkpoint=None):
+                  founding_package=None, first_witness=None, previous_checkpoint=None,
+                  repository_release=None, repository_policy_pin=None):
     observed_at = observation_time(receipt, at_unix)
+    dual_family = _requires_dual_family_witnesses(repository_release)
+    if dual_family and first_witness is None:
+        raise LedgerError("successor commissioning requires the independent dual-family opening witness")
     checkpoint, witness_keys = witnesses.authenticate(
         witness_policy, witness_pin, checkpoint_bundle, at_unix=at_unix,
         minimum_height=max(1, minimum_height), previous=previous_checkpoint, backend=initial.crypto,
     )
+    if dual_family:
+        witnesses.require_dual_family_witnesses(witness_policy)
     if checkpoint["chain_id"] != initial.chain_id:
         raise LedgerError("continuing startup requires a current authenticated checkpoint for the same genesis")
     first_checkpoint = None
     if first_witness is not None:
         first_checkpoint, first_keys = authenticate_opening(
             initial, first_witness, approval, receipt["statement"]["first_block"], at_unix=observed_at,
+            require_dual_family=dual_family,
         )
         if checkpoint["issued_at"] < first_checkpoint["issued_at"]:
             raise LedgerError("the current checkpoint predates the authenticated opening witness")
@@ -150,6 +178,7 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
         initial, policy, approval, release_sha=release_sha, topology_sha256=topology_sha256,
         at_unix=observed_at, other_keys=set(protected_keys) | set(witness_keys), compute_review=compute_review,
         commerce_review=commerce_review, founding_package=founding_package,
+        repository_release=repository_release, repository_policy_pin=repository_policy_pin,
     )
     statement = receipt["statement"]
     if (authorized.founding_decisions is None or statement["chain_id"] != initial.chain_id
@@ -184,7 +213,7 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
 
 
 def verify_deployment_manifest(path, release, manifest_commitment, *, digest_manifest=sha256,
-                               repository_admitted=False):
+                               repository_admitted=False, repository_release=None):
     """Bind the exact controlled release inventory to the selected source."""
     from .production_release import MANIFEST, PRODUCTS, REQUIRED_PRODUCTS, delivery
 
@@ -193,13 +222,30 @@ def verify_deployment_manifest(path, release, manifest_commitment, *, digest_man
         raise LedgerError("release manifest differs from the authorized deployment")
     fields = {"schema", "repository", "tag", "source", "tree", "files"}
     entry = _object(loads(manifest), label="production deployment manifest")
+    if repository_release is not None and not (
+        repository_admitted and entry.get("schema") == financial_gate.REPOSITORY_SOFTWARE_MANIFEST
+    ):
+        raise LedgerError("the selected immutable release requires its authenticated repository inventory")
     if entry.get("schema") == financial_gate.REPOSITORY_SOFTWARE_MANIFEST and repository_admitted:
-        from . import production_release, repository_distribution
-        _object(entry, fields | {"financial_activation", "qualification_sha256"}, "repository deployment manifest")
-        if entry["tag"] != production_release.TAG or entry["financial_activation"] is not False:
+        from . import repository_distribution, repository_financial_admission as repository
+
+        identity = repository.LEGACY_IDENTITY
+        tree = entry.get("tree")
+        if repository_release is not None:
+            identity = repository.verify_release_scope(repository_release)
+            tree = repository_release["tree"]
+            if release != repository_release["source"] or sha256(manifest) != repository_release["manifest_sha256"]:
+                raise LedgerError("deployment inventory differs from the independently retained immutable release")
+        exact = identity.manifest_identity(release, tree)
+        _object(entry, fields | exact.keys() | {"financial_activation", "qualification_sha256"},
+                "repository deployment manifest")
+        if any(entry[key] != value for key, value in exact.items()):
+            raise LedgerError("repository runtime inventory differs from its authorized release identity")
+        if entry["financial_activation"] is not False:
             raise LedgerError("repository deployment cannot confer financial authority")
-        products = repository_distribution.expected_products(release)
-        if {name: value.get("product") for name, value in entry["files"].items()} != products:
+        products = repository_distribution.expected_products(release, identity=identity)
+        files = _object(entry["files"], label="repository runtime inventory")
+        if {name: value.get("product") for name, value in files.items()} != products:
             raise LedgerError("repository runtime inventory differs from its founding approval")
     else:
         _object(entry, fields, "production deployment manifest")
@@ -219,7 +265,7 @@ def verify_deployment_manifest(path, release, manifest_commitment, *, digest_man
 
 
 def verify_founding_runtime(authorized, approval, identity, manifest_path, launch, *, opening=False,
-                            founding_package=None):
+                            founding_package=None, repository_release=None):
     """Check the exact founding distribution before attaching the validator signer."""
     from .deployment_runtime import verify as verify_runtime
 
@@ -230,7 +276,7 @@ def verify_founding_runtime(authorized, approval, identity, manifest_path, launc
                                           digest_manifest=financial_gate.document_commitment,
                                           repository_admitted=(
                                               financial_gate.FOUNDING_REPOSITORY_FILES.keys() <= commitments.keys()
-                                          ))
+                                          ), repository_release=repository_release)
     verify_runtime(manifest_path, manifest, identity, launch, opening=opening,
                    founding_package=founding_package, commitments=commitments)
 
@@ -252,7 +298,8 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, runtime_r
             raise LedgerError("a runtime successor requires a witnessed certified operational deployment")
         if chartered:
             verify_founding_runtime(authorized, approval, identity, deployment_manifest, deployment_launch,
-                                    founding_package=scope.get("founding_package"))
+                                    founding_package=scope.get("founding_package"),
+                                    repository_release=scope.get("repository_release"))
     else:
         if opening is None or deployment_manifest is None:
             raise LedgerError("operational deployment requires the opening witness and exact release manifest")

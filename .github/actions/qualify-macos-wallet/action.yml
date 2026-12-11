@@ -1,0 +1,92 @@
+name: Qualify the macOS wallet
+description: Exercise the installed wallet, version identity and recovery on the selected macOS architecture
+runs:
+  using: composite
+  steps:
+    - name: Build the exact-head wallet bundle twice
+      shell: bash
+      run: |
+        set -eu
+        test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+        mkdir -p qualification-output
+        git rev-parse HEAD > qualification-output/commit.txt
+        openssl_prefix="$(brew --prefix openssl@3)"
+        sodium_prefix="$(brew --prefix libsodium)"
+        # Intel runners can already provide both libraries. Probe the exact
+        # local provider before asking Homebrew to compile a different build.
+        if [ "$EXPECTED_ARCH" = x86_64 ] && \
+           [ -r "$openssl_prefix/lib/libcrypto.3.dylib" ] && \
+           [ -r "$sodium_prefix/lib/libsodium.dylib" ] && \
+           algorithms="$("$openssl_prefix/bin/openssl" list -signature-algorithms)" && \
+           grep -Fq 'ML-DSA-65' <<< "$algorithms" && \
+           grep -Fq 'SLH-DSA-SHA2-128f' <<< "$algorithms"; then
+          "$openssl_prefix/bin/openssl" version
+        else
+          brew install openssl@3 libsodium
+        fi
+        brew list --versions openssl@3 libsodium > qualification-output/runtime.txt
+        # Use a Python location supported by the Finder launcher. Intel runners
+        # can already have the framework distribution linked in /usr/local/bin.
+        wallet_python="$(brew --prefix)/opt/python@3.13/bin/python3.13"
+        framework_python=/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13
+        if [ ! -x "$wallet_python" ]; then
+          if [ -x "$framework_python" ]; then
+            wallet_python="$framework_python"
+          else
+            brew install python@3.13
+          fi
+        fi
+        "$wallet_python" -I -c '
+        import platform, sys
+        print(sys.executable, platform.python_version(), platform.machine())
+        if sys.version_info[:2] != (3, 13) or platform.machine() != sys.argv[1]:
+            sys.exit("Expected Python 3.13 for " + sys.argv[1])
+        ' "$EXPECTED_ARCH" >> qualification-output/runtime.txt
+        printf '%s\n' "$openssl_prefix/bin" >> "$GITHUB_PATH"
+        printf 'CRYPTOGENESIS_LIBSODIUM=%s/lib/libsodium.dylib\n' "$sodium_prefix" >> "$GITHUB_ENV"
+        "$wallet_python" -m venv "$RUNNER_TEMP/wallet-python"
+        printf '%s\n' "$RUNNER_TEMP/wallet-python/bin" >> "$GITHUB_PATH"
+        . "$RUNNER_TEMP/wallet-python/bin/activate"
+        python -m pip install setuptools==84.2.1 playwright==1.62.0
+        python -m playwright install chromium
+        export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+        python -m pip wheel --no-deps --no-build-isolation -w "$RUNNER_TEMP/wallet-wheel" .
+        for destination in qualification-output "$RUNNER_TEMP/wallet-second"; do
+          python -m qualification.wallet_package --macos --wheel "$RUNNER_TEMP/wallet-wheel"/*.whl \
+            --source "$EXPECTED_HEAD" --epoch "$SOURCE_DATE_EPOCH" --output "$destination"
+        done
+        cmp qualification-output/*-macos.zip "$RUNNER_TEMP/wallet-second"/*-macos.zip
+        ditto -x -k qualification-output/*-macos.zip "$RUNNER_TEMP/wallet-install"
+        plutil -lint "$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app/Contents/Info.plist"
+        python -m qualification.installed_macos_wallet --wheel "$RUNNER_TEMP/wallet-wheel"/*.whl \
+          --archive qualification-output/*-macos.zip \
+          --bundle "$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app" \
+          --source "$EXPECTED_HEAD" --tree "$(git rev-parse 'HEAD^{tree}')" --architecture "$EXPECTED_ARCH" \
+          > qualification-output/installed-identity.json
+    - name: Exercise the installed desktop bundle against native mTLS validators
+      shell: bash
+      run: |
+        set -eu
+        launcher="$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet"
+        "$launcher" --help
+        python -m unittest -v tests.test_wallet_final tests.test_wallet_portability
+        python -m qualification.wallet_journey --wallet-launcher "$launcher" --output qualification-output/journey
+    - name: Recover from words on clean macOS installations
+      shell: bash
+      run: |
+        set -eu
+        library="$(brew --prefix openssl@3)/lib/libcrypto.3.dylib"
+        chromium="$(python - <<'PY'
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as engine:
+            print(engine.chromium.executable_path)
+        PY
+        )"
+        ditto -x -k "$RUNNER_TEMP/wallet-second"/*-macos.zip "$RUNNER_TEMP/wallet-second-install"
+        SOV_KEY_TEST_LIBCRYPTO="$library" python -m unittest -v tests.test_sovereign_key_recovery
+        python -m qualification.sovereign_key_recovery.journey --wheel "$RUNNER_TEMP/wallet-wheel"/*.whl \
+          --wallet-launchers "$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet" \
+            "$RUNNER_TEMP/wallet-second-install/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet" \
+          --libcrypto "$library" --chromium "$chromium" --source "$EXPECTED_HEAD" \
+          --output qualification-output/key-one-journey.json

@@ -5,7 +5,10 @@ import re
 
 from . import founder_continuity, reserve_mandates
 from .codec import canonical, digest
-from .ledger import MAX_TRANSACTIONS, LedgerError, _TX_FIELDS, _identifier, _integer, _object, tx_message
+from .ledger import (
+    MAX_TRANSACTIONS, SOV_DYNAMIC_ROSTER_OPERATION, LedgerError,
+    _TX_FIELDS, _identifier, _integer, _object, tx_message,
+)
 from .sov_constitution import ALLOCATION_BPS, DECIMALS, OPENING_ATOMS
 
 FIELD = "founder_authority"
@@ -20,7 +23,7 @@ SPENDING = frozenset({"transfer", "sponsor_account"})
 # can receive a Founder permit or execute under this constitution.
 GOVERNED_ACTIONS = frozenset({
     "retire_family", "rotate_validator", "replace_validator",
-    "rotate_governor", "replace_governor", "set_validator_payee",
+    "rotate_governor", "replace_governor", "set_validator_payee", SOV_DYNAMIC_ROSTER_OPERATION,
 })
 SUCCESSOR_FIELDS = frozenset({"predecessor", "release", "topology_sha256", "release_manifest_sha256"})
 COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
@@ -110,7 +113,7 @@ def _successor_effect(action):
     return effect
 
 
-def _effect(body, *, reserve_profile=False):
+def _effect(body, *, reserve_profile=False, committee=None):
     kind, actor, payload = body["kind"], body["actor"], body["payload"]
     if kind in SPENDING:
         # The same economic payment keeps its veto across institutional source
@@ -124,7 +127,20 @@ def _effect(body, *, reserve_profile=False):
     if kind in CUSTODY:
         return {"category": "custody", "kind": kind, "account": actor,
                 "keys": payload.get("policy", {}).get("keys") if type(payload.get("policy")) is dict else None}
-    policy = payload.copy()
+    # Changing a dossier, budget or topology pin does not lift a veto on
+    # the same roster action. A permit still binds every exact body field.
+    policy = (_object(payload.get("change"), label="founder-reviewed roster change").copy()
+              if kind == SOV_DYNAMIC_ROSTER_OPERATION else payload.copy())
+    if kind == SOV_DYNAMIC_ROSTER_OPERATION and policy.get("kind") == "stage_policy":
+        policy.pop("effective_height", None)
+        policy.pop("effective_epoch", None)
+    if kind == SOV_DYNAMIC_ROSTER_OPERATION and committee is not None:
+        from .validator_registry_governance import OPERATIONS, SCHEMA as MANAGED_REGISTRY
+
+        operation = policy.get("kind")
+        if committee["schema"] == MANAGED_REGISTRY and type(operation) is str and operation in OPERATIONS:
+            # Certification refreshes the registry proof, while the veto follows the role.
+            policy = {"kind": operation, "role": _identifier(policy.get("role"), "eligible validator role")}
     if type(policy.get("policy")) is dict:
         policy["policy"] = {key: value for key, value in policy["policy"].items() if key != "version"}
     policy.pop("parent", None)
@@ -141,10 +157,13 @@ def _action(ledger, genesis, governance, authority, action):
     kind = _identifier(body["kind"], "reviewed transaction kind")
     actor = _identifier(body["actor"], "reviewed actor")
     _object(body["payload"], label="reviewed payload")
+    if kind == SOV_DYNAMIC_ROSTER_OPERATION and not ledger.dynamic_sov_roster:
+        raise LedgerError("the dynamic SOV roster profile is not enrolled")
     if not (kind in GOVERNED_ACTIONS and kind in governance and actor == "governance"
             or kind in SPENDING | CUSTODY and actor in authority["institutional_accounts"]):
         raise LedgerError("founder review requires a supported discretionary action")
-    return (_effect(body, reserve_profile=reserve_mandates.FIELD in authority),
+    return (_effect(body, reserve_profile=reserve_mandates.FIELD in authority,
+                    committee=genesis.get("validator_committee_handoff")),
             digest("founder-exact-native-intent-v1", body))
 
 
@@ -465,7 +484,8 @@ def consume(ledger, state, item, height, *, governed, institutional):
     if not governed and kind not in SPENDING | CUSTODY:
         raise LedgerError("institutional account action has no founder-controlled execution path")
     authority = state[FIELD]
-    effect = _effect(body, reserve_profile=reserve_mandates.FIELD in authority)
+    effect = _effect(body, reserve_profile=reserve_mandates.FIELD in authority,
+                     committee=state.get("validator_committee_handoff"))
     mandate = authority.get(reserve_mandates.FIELD, {}).get(actor)
     if mandate is not None and kind in SPENDING:
         if authority["suspended"] or _effect_id(effect) in authority["vetoes"]:

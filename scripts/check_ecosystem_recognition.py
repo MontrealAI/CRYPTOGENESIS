@@ -105,6 +105,38 @@ def verify(policy, schedule, *, policy_pin, schedule_pin, now, request=None):
     return result
 
 
+def verify_continuity(policy, previous, schedule, *, policy_pin, previous_pin, schedule_pin, now, request=None):
+    """Check a same-policy schedule extension without certifying settlement or changing rights."""
+    result = verify(policy, schedule, policy_pin=policy_pin, schedule_pin=schedule_pin,
+                    now=now, request=request)
+    _object(previous, label="independently retained predecessor schedule")
+    # Historical validity is checked at the predecessor's recorded issuance,
+    # not treated as evidence that it is still current or was actually approved.
+    verify(policy, previous, policy_pin=policy_pin, schedule_pin=previous_pin,
+           now=previous.get("issued_at"))
+    if previous["issued_at"] >= schedule["issued_at"]:
+        raise ValueError("the successor schedule must follow its retained predecessor")
+    claims = schedule["claims"]
+    prior = previous["claims"]
+    newly_reconciled = 0
+    for entitlement, old in prior.items():
+        new = claims.get(entitlement)
+        if new is None:
+            raise ValueError("the successor schedule omits a retained entitlement")
+        if any(new[field] != old[field] for field in old if field != "settlement"):
+            raise ValueError("the successor schedule changes a retained entitlement")
+        if old["settlement"] is not None and new["settlement"] != old["settlement"]:
+            raise ValueError("the successor schedule changes a retained settlement")
+        if old["settlement"] is None and new["settlement"] is not None:
+            newly_reconciled += 1
+    result.update(previous_schedule=previous_pin, retained_entitlements=len(prior),
+                  added_entitlements=len(claims) - len(prior),
+                  newly_reconciled_entitlements=newly_reconciled,
+                  continuity_scope="same-policy-schedule-extension",
+                  certified_settlement_verified=False)
+    return result
+
+
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("policy", type=Path)
@@ -112,11 +144,20 @@ def main(argv=None):
     parser.add_argument("--policy-pin", required=True)
     parser.add_argument("--schedule-pin", required=True)
     parser.add_argument("--request", type=Path)
+    parser.add_argument("--previous-schedule", type=Path)
+    parser.add_argument("--previous-schedule-pin")
     args = parser.parse_args(argv)
+    if (args.previous_schedule is None) != (args.previous_schedule_pin is None):
+        parser.error("provide both the previous schedule and its independently retained commitment")
     try:
-        result = verify(wallet.read_json(args.policy), wallet.read_json(args.schedule), policy_pin=args.policy_pin,
-                        schedule_pin=args.schedule_pin, now=int(time()),
-                        request=wallet.read_json(args.request) if args.request else None)
+        policy, schedule = wallet.read_json(args.policy), wallet.read_json(args.schedule)
+        options = {"policy_pin": args.policy_pin, "schedule_pin": args.schedule_pin, "now": int(time()),
+                   "request": wallet.read_json(args.request) if args.request else None}
+        if args.previous_schedule is not None:
+            result = verify_continuity(policy, wallet.read_json(args.previous_schedule), schedule,
+                                       previous_pin=args.previous_schedule_pin, **options)
+        else:
+            result = verify(policy, schedule, **options)
     except (OSError, TypeError, ValueError, KeyError, AttributeError, OverflowError):
         parser.exit(2, "Recognition review did not verify. Inspect the protected records locally.\n")
     print(codec.canonical(result).decode())

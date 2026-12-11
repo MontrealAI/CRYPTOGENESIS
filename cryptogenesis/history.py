@@ -176,6 +176,16 @@ def verify_approvals(policy, approvals, message, backend):
                 raise HistoryError("checkpoint witness signature verification failed")
 
 
+def require_dual_family_witnesses(policy):
+    """Enforce the dynamic SOV witness requirement after authenticating the policy."""
+    from .ledger import PQ_ONLY_ALGORITHMS
+
+    algorithms = set(PQ_ONLY_ALGORITHMS)
+    if any(entry["threshold"] != len(algorithms) or set(entry["keys"]) != algorithms
+           for entry in policy["witnesses"].values()):
+        raise HistoryError("dynamic native SOV readback requires both post-quantum witness families")
+
+
 def _check_capability_review_roles(genesis, witness_keys):
     reviewers = genesis.get("evolution_registry", {}).get("reviewers", {})
     if any(key in witness_keys for policy in reviewers.values() for key in policy["keys"].values()):
@@ -185,6 +195,9 @@ def _check_capability_review_roles(genesis, witness_keys):
 def _check_no_role_overlap(state, witness_keys):
     policies = list(state["validators"].values())
     policies.extend(state.get("governors", {}).values())
+    policies.extend(state.get("validator_roster_reviewers", {}).values())
+    committee = state.get("validator_committee_handoff", {})
+    policies.extend(committee.get("entropy_reviewers", {}).values())
     authority = state.get("founder_authority")
     if authority is not None:
         from .founder_continuity import policies as continuity_policies
@@ -206,6 +219,11 @@ def _check_no_role_overlap(state, witness_keys):
                 policies.append(account["recovery"])
     if any(witness_keys.intersection(policy["keys"].values()) for policy in policies):
         raise HistoryError("a checkpoint witness key is reused by a ledger role")
+    reservations = state.get("validator_registry_reservations", {})
+    if reservations:
+        fingerprints = {codec.digest("revoked-validator-key", key) for key in witness_keys}
+        if any(fingerprints.intersection(row["key_fingerprints"]) for row in reservations.values()):
+            raise HistoryError("a checkpoint witness key is reserved by the validator registry")
 
 
 def _observes_history(witness_keys, *anchors):

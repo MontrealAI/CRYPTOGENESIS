@@ -14,6 +14,7 @@ from cryptogenesis.wallet_app import WalletHandler, WalletServer
 from cryptogenesis.wallet_storage import private_directory, private_lock
 
 from . import founding_bootstrap, founding_session as session
+from .repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 
 
 ASSETS = {
@@ -73,13 +74,14 @@ class GenesisServer(WalletServer):
 
 
 def launch(workspace, pins_path, *, port, open_window, source=None, tree=None, publication_pin=None,
-           repository_release=None):
+           repository_release=None, release_identity=LEGACY_IDENTITY):
     workspace = private_directory(workspace, "the Genesis workspace must be private", create=pins_path is None)
     with private_lock(workspace / "control.lock"), TemporaryDirectory(dir=workspace) as temporary:
         if pins_path is None:
             ceremony = founding_bootstrap.FoundingBootstrap(workspace, source, tree, Path(temporary),
                                                            publication_pin=publication_pin,
-                                                           repository_release=repository_release)
+                                                           repository_release=repository_release,
+                                                           release_identity=release_identity)
         else:
             pins = session.enrollment(pins_path)
             stage = Path(temporary) / "stage"
@@ -99,6 +101,7 @@ def main(argv=None):
     parser.add_argument("--source", help="exact reviewed engine source for a new ceremony")
     parser.add_argument("--tree", help="exact reviewed engine Git tree for a new ceremony")
     parser.add_argument("--publication-pin", help="independently trusted software publication policy commitment")
+    parser.add_argument("--release-tag", help="independently retained immutable repository release tag")
     parser.add_argument("--repository-release-id", type=int, help="independently retained immutable GitHub release ID")
     parser.add_argument("--repository-manifest-sha256", help="independently retained repository software manifest digest")
     parser.add_argument("--port", type=int, default=0, help="private loopback port selected by the operator")
@@ -107,16 +110,18 @@ def main(argv=None):
     if args.pins is None and not (args.source and args.tree):
         parser.error("a new ceremony requires the enrolled --source and --tree")
     repository_release = (args.repository_release_id, args.repository_manifest_sha256)
-    if any(value is not None for value in repository_release) and (
+    if (args.release_tag is not None or any(value is not None for value in repository_release)) and (
         not all(repository_release) or not args.publication_pin or args.pins is not None
     ):
         parser.error("repository software requires the exact release ID, manifest digest and independent policy pin")
     if args.pins is not None and (args.source or args.tree or args.publication_pin):
         parser.error("select either an existing --pins package or a new --source and --tree ceremony")
     try:
+        identity = LEGACY_IDENTITY if args.release_tag is None else RepositoryReleaseIdentity(args.release_tag)
         launch(args.workspace, args.pins, port=args.port, open_window=args.open, source=args.source, tree=args.tree,
                publication_pin=args.publication_pin,
-               repository_release=repository_release if args.repository_release_id is not None else None)
+               repository_release=repository_release if args.repository_release_id is not None else None,
+               release_identity=identity)
     except KeyboardInterrupt:
         return
     except (ValueError, OSError, KeyError, TypeError, RuntimeError, SubprocessError) as error:

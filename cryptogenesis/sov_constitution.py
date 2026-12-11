@@ -1,5 +1,6 @@
 """Enforce the monetary and validator security evidence for the SOV founding authority."""
 
+from copy import deepcopy
 from hmac import compare_digest
 import re
 
@@ -9,6 +10,7 @@ from .ledger import LedgerError, _identifier, _integer, _object
 TERMS = "sovereign.sov-monetary-constitution.v1"
 BUDGET = "sovereign.sov-validator-security-budget.v1"
 BUDGET_FILE = "validator-security-budget.json"
+ROSTER_BUDGET = "sovereign.sov-validator-roster-budget.v2"
 OPENING_ATOMS = 10**18
 DECIMALS = 9
 ALLOCATION_BPS = (("frontier-reserve", 5_000), ("network-security", 2_000), ("ecosystem", 1_500),
@@ -69,10 +71,8 @@ def _interval(document, validators, share_bps, *, fee_only):
     return name, approved_draw
 
 
-def verify_budget(genesis, chain_id, document, reserve_atoms):
-    """Check finite transition support and fee-only coverage against the actual genesis policy."""
-    _object(document, {"schema", "chain_id", "evidence", "transition", "steady_state"}, "SOV security budget")
-    if document["schema"] != BUDGET or document["chain_id"] != chain_id:
+def _budget_evidence(document, chain_id, schema):
+    if document["schema"] != schema or document["chain_id"] != chain_id:
         raise LedgerError("validator security budget differs from the pinned SOV chain")
     refs = _object(document["evidence"], EVIDENCE, "reviewed validator budget evidence")
     if any(type(value) is not str or not _COMMITMENT.fullmatch(value) for value in refs.values()):
@@ -81,6 +81,13 @@ def verify_budget(genesis, chain_id, document, reserve_atoms):
     intervals = document["transition"]
     if type(intervals) is not list:
         raise LedgerError("validator security budget needs ordered transition intervals")
+    return intervals
+
+
+def verify_budget(genesis, chain_id, document, reserve_atoms):
+    """Check finite transition support and fee-only coverage against the actual genesis policy."""
+    _object(document, {"schema", "chain_id", "evidence", "transition", "steady_state"}, "SOV security budget")
+    intervals = _budget_evidence(document, chain_id, BUDGET)
     validators = set(genesis["validators"])
     share = genesis["validator_economics"]["share_bps"]
     steady, _ = _interval(document["steady_state"], validators, share, fee_only=True)
@@ -94,3 +101,72 @@ def verify_budget(genesis, chain_id, document, reserve_atoms):
             raise LedgerError("transition funding exceeds the finite opening network security reserve")
         names.add(name)
         remaining -= draw
+
+
+def verify_roster_budget(genesis, chain_id, state, next_payees, document, *, height):
+    """Check a next-roster budget without authorizing payment."""
+    verified_roster_payments(genesis, chain_id, state, next_payees, document, height=height)
+
+
+def verified_roster_payments(genesis, chain_id, state, next_payees, document, *, height):
+    """Return the payment schedule after validating its fee-inclusive coverage.
+
+    Each positive operator cap projects one transfer of that principal on its interval's payment height.
+    """
+    from . import founder_authority, reserve_mandates, roster_funding
+
+    _object(document, {"schema", "chain_id", "evidence", "transition", "steady_state", "reserve_mandate"},
+            "post-transition SOV security budget")
+    intervals = _budget_evidence(document, chain_id, ROSTER_BUDGET)
+    share = genesis["validator_economics"]["share_bps"]
+    validators = set(next_payees)
+    if not validators:
+        raise LedgerError("a next-roster budget needs active validators")
+    steady, _ = _interval(document["steady_state"], validators, share, fee_only=True)
+    names = {steady}
+    payments = []
+    latest_payment = _integer(height, 1, label="certified roster transition height")
+    for interval in intervals:
+        _object(interval, {"interval", "gross_fee_floor_atoms", "operators", "payment_height"},
+                "post-transition validator budget interval")
+        budget = {key: interval[key] for key in ("interval", "gross_fee_floor_atoms", "operators")}
+        name, draw = _interval(budget, validators, share, fee_only=False)
+        if name in names:
+            raise LedgerError("validator budget interval names must be distinct")
+        names.add(name)
+        if draw:
+            latest_payment = _integer(interval["payment_height"], latest_payment + 1,
+                                      label="reserve support payment height")
+            for seat, row in interval["operators"].items():
+                amount = _atoms(row["reserve_cap_atoms"])
+                if amount:
+                    payments.append((latest_payment, next_payees[seat], amount))
+        elif interval["payment_height"] is not None:
+            raise LedgerError("a fee-only transition interval cannot schedule a reserve payment")
+
+    reference = document["reserve_mandate"]
+    if not payments:
+        if reference is not None:
+            raise LedgerError("a fee-only roster budget cannot commit a reserve mandate")
+        return payments
+    authority = state.get(founder_authority.FIELD, {})
+    bindings = genesis.get(founder_authority.FIELD, {}).get("allocation_accounts", {})
+    reserve = bindings.get("network-security")
+    mandate = deepcopy(authority.get(reserve_mandates.FIELD, {}).get(reserve))
+    if mandate is None or reference != mandate["id"]:
+        raise LedgerError("reserve support requires the current Network Security mandate")
+    initial_spend = mandate["spent_atoms"]
+    fee = genesis["native_fees"]["transfer"]
+    schedule = roster_funding.committed_payments(state.get(roster_funding.FIELD, {}), height)
+    schedule.extend((payment_height, payee, amount, fee) for payment_height, payee, amount in payments)
+    for payment_height, payee, amount, payment_fee in schedule:
+        body = {"kind": "transfer", "actor": reserve, "payload": {
+            "to": payee, "amount": amount, "fee": payment_fee, reserve_mandates.PAYMENT_FIELD: reference,
+        }}
+        effect = founder_authority._effect(body, reserve_profile=True)
+        if authority["suspended"] or founder_authority._effect_id(effect) in authority["vetoes"]:
+            raise LedgerError("reserve support requires a recipient without an active Founder veto or suspension")
+        reserve_mandates.charge(mandate, body, payment_height)
+    if mandate["spent_atoms"] - initial_spend > state["accounts"][reserve]["balance"]:
+        raise LedgerError("reserve support exceeds the current Network Security balance")
+    return payments

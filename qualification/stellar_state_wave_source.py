@@ -68,7 +68,101 @@ FOUNDER_READER_FILES = WIDE_READER_FILES + (
     "cryptogenesis/founder_authority.py", "cryptogenesis/sov_constitution.py",
     "cryptogenesis/financial_gate.py", "cryptogenesis/custody.py",
 )
+FEDERATION_READER_FILES = WIDE_READER_FILES + (
+    "cryptogenesis/governance.py", "qualification/round_transcript.py", "qualification/sustained_peer.py",
+    "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py", "cryptogenesis/wallet.py",
+    "qualification/live_peer.py", "qualification/native_history.py", "qualification/versioned_seals.py",
+    "cryptogenesis/native_federation.py",
+)
+TRANSCENDENCE_STATE_PROFILE = "4d3c9268c2d7e038c6fb632eafc22a07e8c5c814d81a25574e39e6b2a6fb0594"
+TRANSCENDENCE_STATE_CLOSURE = "0f692e0c774bead25a82572517ecdda808b90564305e048e914d59aa9a107fde"
+TRANSCENDENCE_STATE_READER_FILES = FOUNDER_READER_FILES + (
+    "qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
+    "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py",
+    "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py", "cryptogenesis/sdk.py", "cryptogenesis/wallet.py",
+    "qualification/compact_native_certificate.py", "qualification/component_consensus.py",
+    "qualification/component_topology.py", "qualification/component_transport.py", "qualification/live_peer.py",
+    "qualification/peer_tls_fixture.py", "qualification/proof_components.py", "qualification/versioned_seals.py",
+    "cryptogenesis/native_federation.py", "cryptogenesis/browser_access.py", "cryptogenesis/submission.py",
+    "cryptogenesis/dynamic_sov_roster.py",
+) + REPOSITORY_ADMISSION_READER_FILES
+TRANSCENDENCE_DELIVERY_STATE_PROFILE = "4ffa9daf014d6c7d9aafd4a32f240ac91c1ee9dc4c54639b8533e92bd3a38fa6"
+TRANSCENDENCE_DELIVERY_STATE_CLOSURE = "432315e5d0f9204b4ae7ef21fb7146cda72f26f423d38ac723846a76787d1d54"
+TRANSCENDENCE_DELIVERY_STATE_FILES = TRANSCENDENCE_STATE_READER_FILES + (
+    "cryptogenesis/dynamic_roster_policy.py",
+    "cryptogenesis/monetary_activity.py",
+    "qualification/repository_release_identity.py",
+)
+TRANSCENDENCE_CONTINUITY_STATE_PROFILE = "444d5d94db34da5a3a94b89002d0ec1337bb2c773b14d7cb82b61d82adcd08ea"
+TRANSCENDENCE_CONTINUITY_STATE_CLOSURE = "5e714ec3a328742e6f0eb148f1d6b1ecc9e907f190e27cd3c5e640528c19052f"
+TRANSCENDENCE_CONTINUITY_STATE_FILES = TRANSCENDENCE_DELIVERY_STATE_FILES + (
+    "cryptogenesis/roster_funding.py", "qualification/native_signer.py",
+)
+TRANSCENDENCE_COMMITTEE_STATE_PROFILE = "07a1cc09373ab21b8ce9e27d7a17e729657f05920464e8e1291b99d593354893"
+TRANSCENDENCE_COMMITTEE_STATE_CLOSURE = "ed54d1e9b767207d868b8dbe1d3b11dddb3ca3c053886cad08317ddf1d2abc10"
+TRANSCENDENCE_COMMITTEE_STATE_FILES = TRANSCENDENCE_CONTINUITY_STATE_FILES + (
+    "cryptogenesis/native_committee_handoff.py", "cryptogenesis/validator_registry.py",
+)
+TRANSCENDENCE_MANAGED_STATE_PROFILE = "dbf87e9855ce68bf77d249b811b63227ec5a67bb827071ea472515815c6306f5"
+TRANSCENDENCE_MANAGED_STATE_CLOSURE = "6ed4ec06b372c213fe5d77f3d2566e29a5bf39a1e9d745506fdc4552a756b1b8"
+TRANSCENDENCE_MANAGED_STATE_FILES = TRANSCENDENCE_COMMITTEE_STATE_FILES + (
+    "cryptogenesis/validator_registry_governance.py",
+)
+TRANSCENDENCE_RUNTIME_STATE_PROFILE = "482f2dbd10584beb22a07ac4b22b32700c100d974c315b8e84719894cc99c401"
+TRANSCENDENCE_RUNTIME_STATE_CLOSURE = "8c39b318c7c7e5bc462c9553be0ab7dbece8bd52f01c026241c640177b7b3224"
+TRANSCENDENCE_INTAKE_STATE_PROFILE = "085f0c71e2ecc376e6c59fb7ecbe2187546725485ff34f339633e58e0347353c"
+TRANSCENDENCE_INTAKE_STATE_CLOSURE = "3124ebda4bb12f94994d872a363beaff7c9ff305f24529f773d3b018c94b2d9d"
+# The producer and intake selectors are unchanged. Only this distribution
+# imports the new qualification module and requires the larger closure.
+SUCCESSOR_DISTRIBUTION_SHA256 = "9ad3ed4bb1eb504582b2a1576b94a158aee2dde81cbe79d825574cbaaa851b05"
+SUCCESSOR_QUALIFICATION_READER_FILES = ("qualification/successor_qualification.py",)
+SUCCESSOR_QUALIFICATION_STATE_CLOSURE = "d3c1c5257bbbb12931cce93c2f80e6c302300978f97076729d403f75cd2227e8"
+SUCCESSOR_DUTY_STATE_CLOSURE = "4bba83d60a6e0b0d965799dbcb3f094285612dc4052cb13c389a705d7f7d5d56"
+RECONCILED_DISTRIBUTION_SHA256 = "ed01dfe0a6e4e6efe80e3cd2a5165038c5e48dac1bbad30b65cf9995fcbe3f67"
+RECONCILED_STATE_CLOSURE = "a968596863453b1942a7267739ec986348f900b4416aad439ef803c5e724049b"
+PREVIOUS_RECONCILED_STATE_CLOSURE = "ae8dc4bd0f74ede9bb5e2989e2c8da51337d7c694c00c20e9a0ecdd2a9283773"
+TRANSCENDENCE_RUNTIME_STATE_FILES = TRANSCENDENCE_MANAGED_STATE_FILES + (
+    "qualification/committee_test_transport.py", "qualification/component_operator.py",
+    "qualification/remote_component_consensus.py",
+)
+# Expanded TEST recovery reads retained JSON with the unchanged storage adapter.
+# Its 17-file selector leads only to the full 88-file inventory.
+EXPANDED_RECOVERY_STATE_PROFILE = "20b82d0fe06127eaa6a9d5771bc04a0e9d2b036e01c0726b3f0d817857910fc5"
+EXPANDED_RECOVERY_STATE_CLOSURE = "595eaf56b4f900ed50f9e0aea18a215b40c664b45c3bd0733760536b5bb5a98d"
+SUCCESSOR_RECEIPT_STATE_CLOSURE = "7352af752de76306d0796745a46e9b250e23cc028193706c664c3f7c21c45233"
+COALESCED_DISCOVERY_STATE_CLOSURE = "13d42d625960fbe28133fe9ff9bbdc947384a101339c59bd6c513b42fbe20589"
+CERTIFIED_RECOVERY_STATE_PROFILE = "83f29ba4f36ee977b4f1e72e9215324772e31e396ebb0e0b461bcf8007385224"
+CERTIFIED_RECOVERY_STATE_CLOSURE = "7029ee3957036084e6937edc299426d1bfd3b19af161770984ef3acf9ad28e4a"
+PROOF_INVENTORY_STATE_CLOSURE = "cdeb03d14a9d4930e8878b2bc4cc2380cc4c34675c6cf530bbe5ea8190af518e"
+ADDRESS_RETRY_STATE_CLOSURE = "4f7d4297cf96a3cd524232282bc622f83af4c25dcc08645ba9bef2be95def333"
 EXTENDED_READER_PROFILES = {
+    CERTIFIED_RECOVERY_STATE_PROFILE: (
+        {CERTIFIED_RECOVERY_STATE_CLOSURE, PROOF_INVENTORY_STATE_CLOSURE, ADDRESS_RETRY_STATE_CLOSURE},
+        TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES,
+    ),
+    EXPANDED_RECOVERY_STATE_PROFILE: (
+        {EXPANDED_RECOVERY_STATE_CLOSURE, SUCCESSOR_RECEIPT_STATE_CLOSURE, COALESCED_DISCOVERY_STATE_CLOSURE},
+        TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES,
+    ),
+    TRANSCENDENCE_STATE_PROFILE: ({TRANSCENDENCE_STATE_CLOSURE}, TRANSCENDENCE_STATE_READER_FILES),
+    TRANSCENDENCE_DELIVERY_STATE_PROFILE: (
+        {TRANSCENDENCE_DELIVERY_STATE_CLOSURE}, TRANSCENDENCE_DELIVERY_STATE_FILES,
+    ),
+    TRANSCENDENCE_CONTINUITY_STATE_PROFILE: (
+        {TRANSCENDENCE_CONTINUITY_STATE_CLOSURE}, TRANSCENDENCE_CONTINUITY_STATE_FILES,
+    ),
+    TRANSCENDENCE_COMMITTEE_STATE_PROFILE: (
+        {TRANSCENDENCE_COMMITTEE_STATE_CLOSURE}, TRANSCENDENCE_COMMITTEE_STATE_FILES,
+    ),
+    TRANSCENDENCE_MANAGED_STATE_PROFILE: (
+        {TRANSCENDENCE_MANAGED_STATE_CLOSURE}, TRANSCENDENCE_MANAGED_STATE_FILES,
+    ),
+    TRANSCENDENCE_RUNTIME_STATE_PROFILE: (
+        {TRANSCENDENCE_RUNTIME_STATE_CLOSURE}, TRANSCENDENCE_RUNTIME_STATE_FILES,
+    ),
+    TRANSCENDENCE_INTAKE_STATE_PROFILE: (
+        {TRANSCENDENCE_INTAKE_STATE_CLOSURE}, TRANSCENDENCE_RUNTIME_STATE_FILES,
+    ),
     "b2cff3c99cd535af8fe8381fe4a37447a49a34635504477573bd7399bf4fb550": (
         {
             "cf33b3bd8d363002ae8cceba284429ad43a801bd7a5fe23a9024cee45b69f0a4",  # Permanent Founder Authority
@@ -186,6 +280,28 @@ EXTENDED_READER_PROFILES = {
         WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
                              "qualification/sustained_peer.py"),
     ),
+    "eaed2ededf64fbd40b55566e1ec53639d6e50ce3c031c1f7090036398f85719d": (
+        {"97c96e93e4ae7c745e1590963c8a58aef2538af3901788db02f3a71a7bf0bfa7"},  # Expanded TEST roster, explicit round envelopes and durable replay
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py", "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py",
+                             "cryptogenesis/wallet.py", "qualification/live_peer.py", "qualification/native_history.py",
+                             "qualification/versioned_seals.py"),
+    ),
+    "1c94c4517f8e3340a9c34a2f26bf75432eafedd4d2d718abb7776cb016c9cd64": (
+        {"1b1296e82179a4f59926e72f9f0deb17bae39947ef25b7fc3036cd2dc8930395"},
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py", "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py",
+                             "cryptogenesis/wallet.py", "qualification/live_peer.py", "qualification/native_history.py",
+                             "qualification/versioned_seals.py"),
+    ),
+    "e640c8401dcb5475990f7a0df20a6496a91ff17343732ad7b924080ccaf69f30": (
+        {"ea4390d635335e835969957e83e6d46a7abd9b0ea3d55ae58abea082de6e425e"},
+        FEDERATION_READER_FILES,
+    ),
+    "af6828192d0235dc1f85fa22beffc6d08a9c2d3376c20e3ae8eb4b6af1550cd1": (
+        {"6f38d9bf6ca50c42e4326edec0285d23f0a23c6b0267b12ff53f78fabc1d6a60"},
+        FEDERATION_READER_FILES,
+    ),
 }
 
 
@@ -204,7 +320,21 @@ def verify_source(source, recorded, names, installed_root):
         if WALLET_HANDOFF_CODEC in extras and not (installed_root / WALLET_HANDOFF_CODEC).is_file():
             raise ValueError("installed state reader wallet handoff codec is missing")
         for name in extras:
-            installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
+            path = installed_root / name
+            if not path.is_file():
+                raise ValueError("installed state reader dependency closure differs from the enrolled replay profile")
+            installed[name] = sha256(path.read_bytes()).hexdigest()
+        if (reviewed == TRANSCENDENCE_INTAKE_STATE_PROFILE
+                and installed["qualification/repository_distribution.py"] in
+                    {SUCCESSOR_DISTRIBUTION_SHA256, RECONCILED_DISTRIBUTION_SHA256}):
+            for name in SUCCESSOR_QUALIFICATION_READER_FILES:
+                path = installed_root / name
+                if not path.is_file():
+                    raise ValueError("installed state reader dependency closure differs from the enrolled replay profile")
+                installed[name] = sha256(path.read_bytes()).hexdigest()
+            expected = ({SUCCESSOR_QUALIFICATION_STATE_CLOSURE, SUCCESSOR_DUTY_STATE_CLOSURE}
+                                     if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
+                                     else {RECONCILED_STATE_CLOSURE, PREVIOUS_RECONCILED_STATE_CLOSURE})
         closure = sha256(canonical(installed)).hexdigest()
         if reviewed == WALLET_HANDOFF_BASE and closure == WALLET_HANDOFF_EXTENDED:
             codec = installed_root / WALLET_HANDOFF_CODEC

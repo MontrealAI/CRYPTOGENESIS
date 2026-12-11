@@ -13,10 +13,13 @@ from threading import Thread
 import time
 
 from cryptogenesis import archive
-from cryptogenesis.codec import canonical
+from cryptogenesis.codec import MAX_BYTES, canonical
 from cryptogenesis.crypto import KeyPair, OpenSSLCrypto
 from cryptogenesis.financial_gate import AuthorizedActivation
-from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id
+from cryptogenesis.ledger import (
+    COMMITTEE_TEST_PROFILE, EXPANDED_TEST_ROUND_BYTES, LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
+    _identifier, _integer, _object, block_id,
+)
 from cryptogenesis.wallet import _read_regular, load_wallet, read_json, save_wallet, write_json
 
 from . import versioned_seals
@@ -33,6 +36,15 @@ ROUND_WAIT = 7.0
 INTERRUPTED = 81
 GOVERNED_SEAL_FORMAT = "cryptogenesis.governed-live-seal.v1"
 SUSTAINED_SEAL_FORMAT = "cryptogenesis.governed-live-seal.v2"
+
+
+def read_retained_seal(root, height, *, max_bytes=MAX_BYTES):
+    if max_bytes == EXPANDED_TEST_ROUND_BYTES:
+        # The expanded TEST genesis cannot activate the pinned storage adapter.
+        return read_json(root / f"{height:08d}.json", max_bytes=max_bytes), False
+    if max_bytes != MAX_BYTES:
+        raise LedgerError("unsupported certified history envelope")
+    return versioned_seals.read(root, height)
 
 
 def verify_certified(ledger, seal, *, witness_keys=()):
@@ -60,7 +72,7 @@ def verify_certified(ledger, seal, *, witness_keys=()):
     if prepared:
         if type(candidates) is not list or len(candidates) != 1:
             raise LedgerError("governed live finality requires the sole certified candidate")
-        live_intents(ledger, candidates[0], standard=standard, governed=True)
+        live_intents(ledger, candidates[0], standard=standard, governed=True, certified_readback=True)
     routes = Routes(ledger, candidates, prepared_timeouts=prepared)
     observations = seal.get("lock_observations")
     if type(observations) is not list or len(observations) not in (0, 2):
@@ -190,15 +202,16 @@ class _Node:
                         block_id(self.store.block(height)["body"]) != tip):
                     raise LedgerError("existing native store does not reach the exact trusted roster checkpoint")
             persisted = self.store.ledger._state
+            parked_signer = (genesis.get("validator_capacity") == COMMITTEE_TEST_PROFILE
+                             and self.store._pinned_validator == identity)
             if (identity in genesis["validators"] or identity in persisted["validators"]
-                    or identity in persisted["retired_validators"]):
+                    or identity in persisted["retired_validators"] or parked_signer):
                 self._activate()
             directory = self.node / "seals"
-            retained = [int(entry.stem) for entry in directory.glob("*.json")]
-            for height, position in enumerate(sorted(retained + versioned_seals.heights(directory)), start=self.base_height + 1):
+            for height, position in enumerate(self._retained_heights(directory), start=self.base_height + 1):
                 if position != height:
                     raise LedgerError("unified sealed history is not a contiguous prefix")
-                record, _ = versioned_seals.read(directory, height, expected_compressed=self._compact_storage())
+                record = self._read_recovery(directory, height)
                 self._install(record["seal"], record["source"], durable=True)
             if self.store.ledger.height > self.ledger.height:
                 raise LedgerError("persisted unified native state lacks its matching round certificates")
@@ -241,7 +254,28 @@ class _Node:
         return uses(self.ledger._state, "storage", STORAGE_V2)
 
     def _read_retained(self, height):
-        return versioned_seals.read(self.node / "seals", height)[0]
+        return read_retained_seal(self.node / "seals", height, max_bytes=self.ledger.round_envelope_budget)[0]
+
+    def _retained_heights(self, directory):
+        retained = [int(entry.stem) for entry in directory.glob("*.json")]
+        return sorted(retained + versioned_seals.heights(directory))
+
+    def _read_recovery(self, directory, height):
+        compact = self._compact_storage()
+        budget = self.ledger.round_envelope_budget
+        if not compact and budget == EXPANDED_TEST_ROUND_BYTES:
+            # The expanded TEST profile admits JSON only. Do not let a duplicate
+            # indexed height pass by taking the larger JSON read path.
+            if height in versioned_seals.heights(directory):
+                raise LedgerError("certified record conflicts with its storage era")
+            return read_retained_seal(directory, height, max_bytes=budget)[0]
+        return versioned_seals.read(directory, height, expected_compressed=compact)[0]
+
+    def _persist_seal(self, height, record):
+        if self._compact_storage():
+            versioned_seals.write(self.node / "seals", height, record)
+        else:
+            write_json(self._seal_path(height), record, max_bytes=self.ledger.round_envelope_budget)
 
     def _seal_path(self, height):
         return self.node / "seals" / f"{height:08d}.json"
@@ -256,7 +290,7 @@ class _Node:
         if not self.base_height < height <= self.ledger.height:
             return None
         try:
-            return canonical(self._read_retained(height)["seal"])
+            return canonical(self._read_retained(height)["seal"], max_bytes=self.ledger.round_envelope_budget)
         except (ValueError, OSError, KeyError, TypeError, sqlite3.DatabaseError):
             return None
 
@@ -290,10 +324,7 @@ class _Node:
         native = seal["native_block"]
         if not durable:
             record = {"source": source, "seal": seal}
-            if self._compact_storage():
-                versioned_seals.write(self.node / "seals", height, record)
-            else:
-                write_json(self._seal_path(height), record)
+            self._persist_seal(height, record)
             if self.plan and self.plan["scenario"] == {"interrupt": self.identity}:
                 write_json(self.node / "interrupted.json", {
                     "height": height, "tip": advanced.tip, "store_height": self.store.ledger.height,
@@ -325,7 +356,7 @@ class _Node:
         if self.disk_history:
             self.sources.pop(str(height - 128), None)
         else:
-            self.server.sealed[f"/certified/{height}"] = canonical(seal)
+            self.server.sealed[f"/certified/{height}"] = canonical(seal, max_bytes=self.ledger.round_envelope_budget)
         if not durable:
             self._report()
 

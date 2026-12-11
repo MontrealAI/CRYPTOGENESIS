@@ -191,13 +191,13 @@ def artifact_attempts(runs):
     return attempts
 
 
-def layout(sha, attempts, *, tag=TAG):
+def layout(sha, attempts, *, tag=TAG, wheel=WHEEL):
     short = sha[:12]
     source = "CRYPTOGENESIS-SOVEREIGN-" + short
     wallet = "SOVEREIGN-WALLET-" + short
     macos = f"sovereign-wallet-macos-public-attempt-{attempts['wallet-macos']}"
     windows = f"sovereign-wallet-windows-x64-public-attempt-{attempts['wallet-windows']}"
-    software = {name: name for name in (WHEEL, source + ".tar.gz", source + ".bom.json",
+    software = {name: name for name in (wheel, source + ".tar.gz", source + ".bom.json",
                                          source + ".runtime-lock.json", wallet + ".tar.gz")}
     software["sovereign-validator"] = "sovereign-validator-linux-amd64"
     if tag == GENESIS_OMEGA_TAG:

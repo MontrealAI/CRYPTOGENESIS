@@ -1,0 +1,56 @@
+{
+  "ending_roster": 4,
+  "engineering_scope": "valueless-local-round-seal-replay",
+  "epoch": 4,
+  "height": 10,
+  "largest_roster": 5,
+  "opening_roster": 4,
+  "operator_independence_verified": false,
+  "replayed_state_root": "2132cfcf57ab6ec98a22a28f70cc7fd3c10929addb60814f37b1d9ea9952e76762a7d8e73ba75dd220bd5321208c059a:ced296dc31ab1204878fb59d7e99b793671cf5d420c178d547088b5ea6e15ba93c5fcbe65204f01b951ec0de200120d6",
+  "replayed_tip": "66144b9a5b0845653505a56d6397db26fca1e59b5c8abb3f39e8ce84df096d0494369a83a1d66e7aa36bf3e83e281bab:859d12a56b69a130b8a71a3880600d71419dde46b9364802aaf9f6deb357346d23a87ba90e3283aadaca23e6e3e6d35e",
+  "roster_transitions": [
+    {
+      "change": "add",
+      "height": 2,
+      "native_block_bytes": 414692,
+      "next_handoff_signers": 4,
+      "old_certificate_signers": 3,
+      "review_fixture_signers": 3,
+      "round_seal_bytes": 939961
+    },
+    {
+      "change": "retire",
+      "height": 5,
+      "native_block_bytes": 357334,
+      "next_handoff_signers": 3,
+      "old_certificate_signers": 4,
+      "review_fixture_signers": 3,
+      "round_seal_bytes": 852491
+    },
+    {
+      "change": "replace",
+      "height": 7,
+      "native_block_bytes": 387378,
+      "next_handoff_signers": 3,
+      "old_certificate_signers": 3,
+      "review_fixture_signers": 3,
+      "round_seal_bytes": 885329
+    },
+    {
+      "change": "rotate",
+      "height": 9,
+      "native_block_bytes": 360093,
+      "next_handoff_signers": 3,
+      "old_certificate_signers": 3,
+      "review_fixture_signers": 3,
+      "round_seal_bytes": 830753
+    }
+  ],
+  "schema": "sovereign.dynamic-sov-roster.local-test.v1",
+  "source": "1d75920ae9b34e16318cbb185a6f7ba412e83921",
+  "startup_admitted": false,
+  "supply_atoms": "1000000000000000000",
+  "total_round_seal_bytes": 5692101,
+  "tree": "b8efa449e3771bd23c9c58345527c2a5f7ea2ed5",
+  "wall_seconds_including_signing_and_replay": 10.92
+}

@@ -4,7 +4,10 @@ from types import MappingProxyType
 from copy import deepcopy
 
 from cryptogenesis.codec import MAX_INT, canonical, digest
-from cryptogenesis.ledger import FOUNDER_DECISION, Ledger, LedgerError, NATIVE_ROUND_PROFILES, PQ_ONLY_ALGORITHMS, SUSTAINED_ROUND_PROFILE, _object, block_message
+from cryptogenesis.ledger import (
+    FEDERATION_KINDS, FOUNDER_DECISION, Ledger, LedgerError, NATIVE_ROUND_PROFILES, PQ_ONLY_ALGORITHMS,
+    SOV_DYNAMIC_ROSTER_OPERATION, SUSTAINED_ROUND_PROFILE, _object, block_message,
+)
 from cryptogenesis.node import NodeError, Store
 
 from .prepared_pq import SUITES
@@ -21,16 +24,20 @@ LIVE_MIGRATION_KINDS = frozenset({
 STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
     "commission_instrument", "cancel_instrument", "grow_commission_pages", "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "commission_contribution", "reward_contribution", "budget_disbursement", "treasury_disbursement",
     "admit_capability", "advance_profile", "compute", "sponsor_account", "sponsor_accounts", "rotate_governor", "replace_governor", "set_validator_payee",
-    "add_validator", FOUNDER_DECISION,
-}
+    "add_validator", "retire_validator", FOUNDER_DECISION,
+} | FEDERATION_KINDS
 
 
-def live_intents(ledger, proposal, *, standard, governed):
+def live_intents(ledger, proposal, *, standard, governed, certified_readback=False):
     transactions = _object(proposal, label="live proposal").get("transactions")
     if type(transactions) is not list or not transactions:
         raise LedgerError("live finality requires one or more authenticated intents")
     ledger.validate_native_batch(transactions)
     kinds = STANDARD_LIVE_KINDS if standard else LIVE_MIGRATION_KINDS if governed else {"transfer"}
+    # Dynamic financial rosters remain readback-only. The explicitly enrolled
+    # TEST committee uses live intake with pinned component transport.
+    if standard and (ledger.committee_test or certified_readback and ledger.dynamic_sov_roster):
+        kinds = kinds | {SOV_DYNAMIC_ROSTER_OPERATION}
     for item in transactions:
         body = _object(_object(item, label="live envelope").get("body"), label="live intent body")
         if type(body.get("kind")) is not str or body["kind"] not in kinds:
@@ -167,6 +174,7 @@ class UnifiedStore(Store):
     """Reuse the normal durable vote and archive transactions with experimental keys."""
 
     _ledger_type = UnifiedLedger
+    outages = frozenset()
 
     def _check_signing_keys(self):
         state = self.ledger._state
@@ -177,11 +185,15 @@ class UnifiedStore(Store):
             self.keys = self.wallet_resolver(deepcopy(policy), list(state["retired_families"]))
             self.signing_policy_version = policy["version"]
 
-    def _sign_vote(self, body, policy, retired):
+    def _finality_route(self, policy, retired):
         pair = self.ledger.authorization_suites(retired)
         if (len(pair) != 2 or any(suite not in self.keys or suite in self.outages
                                   or self.keys[suite].public_key != policy["keys"].get(suite) for suite in pair)):
             raise NodeError("unified native finality route is unavailable")
+        return pair
+
+    def _sign_vote(self, body, policy, retired):
+        pair = self._finality_route(policy, retired)
         message = self.ledger.finality_message(body)
         return {suite: self.crypto.sign(self.keys[suite], message) for suite in pair}
 
@@ -200,6 +212,6 @@ class StandardNativeStore(UnifiedStore):
         crypto = self.ledger._state.get("evolution_registry", {}).get("active", {}).get(COMPONENT, {})
         if crypto.get("implementation") == PREHASHED:
             raise NodeError("the reviewed financial device has no prehashed finality qualification")
+        pair = self._finality_route(policy, retired)
         message = block_message(body)
-        return {suite: self.keys[suite].sign(self.crypto, message, evidence=decision)
-                for suite in self.ledger.authorization_suites(retired)}
+        return {suite: self.keys[suite].sign(self.crypto, message, evidence=decision) for suite in pair}

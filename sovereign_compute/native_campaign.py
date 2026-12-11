@@ -8,6 +8,7 @@ from time import monotonic
 
 from cryptogenesis import archive, historical_compat, history, history_renewal, ledger, submission, wallet
 from cryptogenesis.codec import canonical, digest
+from cryptogenesis.research_storage import read_bounded
 from qualification.checkpoint_sync import Follower, page_name, publish
 from qualification.distributed_peer import leader
 from qualification.live_admission import submit
@@ -23,6 +24,7 @@ from .runtime import compile_contract
 
 JOB = "native-history-reconstruction-01"
 AS_OF = 1_800_000_000
+HISTORICAL_MANIFEST_SHA256 = "6f22d05cdcfdf519db2ccaa6fe85e1cfd7ee7bbec86df9610dcd6581e0dd6af7"
 SPECIFICATION = {"schema": "sovereign.native-defensive-job.v1", "id": JOB,
                  "source": historical_compat.SOURCES,
                  "requirements": ["Replay every frozen original archive", "Verify every certified block",
@@ -62,40 +64,42 @@ def _snapshot(current, seals, directory):
     return pin
 
 
-def _reconstruct(output):
-    observed = historical_compat.verify_pack()
-    wallet.write_json(output / "defensive-artifact.json", observed)
-    return observed
-
-
-def _verify_defensive(output, artifact):
+def _verify_defensive(output, artifact, source):
     """Evaluate exact retained origin, full source replay and a corrupted-source control."""
-    if artifact != historical_compat.verify_pack() or artifact["origin"] != SPECIFICATION["source"]:
+    replayed = historical_compat.verify_pack(source, manifest_sha256=HISTORICAL_MANIFEST_SHA256)
+    if artifact != replayed or artifact["origin"] != SPECIFICATION["source"]:
         raise AssertionError("source reconstruction differs from the frozen acceptance specification")
     with TemporaryDirectory() as scratch:
         root = Path(scratch)
-        source = historical_compat.DEFAULT_FIXTURES
-        entries = wallet.read_json(source / "manifest.json")["archives"]
-        for path in source.iterdir():
-            if path.is_file():
-                (root / path.name).write_bytes(path.read_bytes())
-        altered = root / entries[0]["archive"]
-        raw = bytearray(altered.read_bytes())
+        fixture = artifact["fixtures"][0]["fixture"]
+        archive_name = fixture + ".jsonl.gz"
+        for name in ("manifest.json", fixture + ".origin.json"):
+            (root / name).write_bytes(read_bounded(source / name, historical_compat.MAX_REPORT))
+        raw = bytearray(read_bounded(source / archive_name, historical_compat.MAX_GZIP))
         raw[len(raw) // 2] ^= 1
-        altered.write_bytes(raw)
+        (root / archive_name).write_bytes(raw)
         try:
-            historical_compat.verify_pack(root, [entries[0]["name"]])
+            historical_compat.verify_pack(root, [fixture], manifest_sha256=HISTORICAL_MANIFEST_SHA256)
         except ValueError as error:
+            if str(error) != "stored gzip differs from the pinned historical fixture":
+                raise
             adverse = str(error)
         else:
             raise AssertionError("the archive verifier accepted corrupted source bytes")
     report = {"scope": "same-operator technical replay", "inspected_archives": artifact["archive_count"],
-              "certified_blocks": artifact["certified_blocks"], "substitution_refused": adverse}
+              "certified_blocks": artifact["certified_blocks"], "substitution_refused": adverse,
+              "manifest_sha256": HISTORICAL_MANIFEST_SHA256}
     wallet.write_json(output / "technical-verdict.json", report)
     return report
 
 
-def run(output, *, isolated=False, strict=False):
+def run(output, *, isolated=False, strict=False, historical_pack=historical_compat.DEFAULT_FIXTURES):
+    started = monotonic()
+    historical_pack = Path(historical_pack)
+    try:
+        artifact = historical_compat.verify_pack(historical_pack, manifest_sha256=HISTORICAL_MANIFEST_SHA256)
+    except FileNotFoundError as error:
+        raise ValueError("supply the complete frozen historical fixture directory with --historical-pack") from error
     output.mkdir(mode=0o700)
     seals_dir = output / "seals"
     seals_dir.mkdir()
@@ -132,7 +136,6 @@ def run(output, *, isolated=False, strict=False):
     spec = digest("sovereign-native-job-spec-v1", SPECIFICATION)
     measurements = []
     adverse = []
-    started = monotonic()
 
     with TemporaryDirectory() as scratch, LiveNetwork(Path(scratch) / "peers", initial,
             {name: keys[name] for name in validators}, tls=True, governed=True) as peers:
@@ -229,8 +232,8 @@ def run(output, *, isolated=False, strict=False):
         commission = {"job": JOB, "worker": "agent", "reviewer": "reviewer", "arbiter": "arbiter",
                       "spec": spec, "amount": 83, "expires": 100}
         send("member", "job_commission", commission)
-        artifact = _reconstruct(output)
-        verdict = _verify_defensive(output, artifact)
+        wallet.write_json(output / "defensive-artifact.json", artifact)
+        verdict = _verify_defensive(output, artifact, historical_pack)
         work = {"job": JOB, "spec": spec, "evidence": digest("sovereign-defensive-artifact-v1", artifact)}
         send("agent", "job_submit", work)
         send("agent", "job_submit", work, expected="refused")
@@ -318,13 +321,17 @@ def main():
     parser.add_argument("action", choices=("run", "replay"))
     parser.add_argument("directory", type=Path)
     parser.add_argument("--pins", type=Path, help="separately retained report with exact chain, tip, root and witness pin")
+    parser.add_argument("--historical-pack", type=Path, help="original public GENESIS/REGENESIS fixture directory for run")
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument("--isolated", action="store_true", help="exercise the Linux v3 profile")
     profile.add_argument("--strict", action="store_true", help="exercise the valueless Linux v4 profile")
     args = parser.parse_args()
     if args.action == "run":
-        result = run(args.directory, isolated=args.isolated, strict=args.strict)
+        result = run(args.directory, isolated=args.isolated, strict=args.strict,
+                     historical_pack=args.historical_pack or historical_compat.DEFAULT_FIXTURES)
     else:
+        if args.historical_pack is not None:
+            parser.error("--historical-pack applies to run")
         result = replay(args.directory, wallet.read_json(args.pins or args.directory / "report.json"))
     print(canonical(result).decode("ascii"))
 

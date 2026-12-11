@@ -14,6 +14,7 @@ from cryptogenesis import codec
 from qualification import production_release as release
 from qualification import testnet_prerelease as delivery
 from qualification.production_preparation import assemble_directory
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 
 
 VERIFIER_MODULE = "qualification/production_release.py"
@@ -31,7 +32,7 @@ def _source_tree(source):
     return delivery.git("rev-parse", source + "^{tree}")
 
 
-def _products(source, runs):
+def _products(source, runs, *, identity=LEGACY_IDENTITY, review=False):
     prefix = "CRYPTOGENESIS-SOVEREIGN-" + source[:12]
     wallet = "SOVEREIGN-WALLET-" + source[:12]
     products = {
@@ -39,33 +40,52 @@ def _products(source, runs):
         prefix + ".bom.json": "provenance",
         prefix + ".runtime-lock.json": "provenance",
         "sovereign-validator-linux-amd64": "validator",
-        delivery.WHEEL: "validator",
+        identity.wheel: "validator",
         wallet + ".tar.gz": "wallet",
         wallet + "-macos.zip": "wallet",
         wallet + "-windows-x64.zip": "wallet",
     }
-    layout = delivery.layout(source, delivery.artifact_attempts(runs))
-    plan = {
-        "qualification": {"sovereign-qualified-software": layout["qualification"]["sovereign-qualified-software"]},
-        "wallet-macos": layout["wallet-macos"],
-        "wallet-windows": layout["wallet-windows"],
-    }
+    software_artifact = "sovereign-qualified-software"
+    if review:
+        software_artifact = f"sovereign-successor-review-software-attempt-{runs['qualification']['attempt']}"
+    files = {name: name for name in products
+             if not name.endswith(("-macos.zip", "-windows-x64.zip", "validator-linux-amd64"))}
+    files["sovereign-validator"] = "sovereign-validator-linux-amd64"
+    plan = {"qualification": {software_artifact: (files, "commit.txt")}}
+    for platform, archive in (("macos", "macos"), ("windows", "windows-x64")):
+        workflow = "wallet-" + platform
+        jobs = runs[workflow]["jobs"]
+        delivery.checked(len(jobs) == 1 and jobs[0]["name"] == delivery.JOBS[workflow][0],
+                         f"wrong software producer job for {workflow}")
+        attempt = delivery.positive_id(jobs[0]["attempt"])
+        name = wallet + "-" + archive + ".zip"
+        plan[workflow] = {f"sovereign-wallet-{archive}-public-attempt-{attempt}": ({name: name}, "commit.txt")}
     names = {name for choices in plan.values() for selection, _ in choices.values() for name in selection.values()}
     delivery.checked(names == products.keys(), "canonical producer layout differs from the software inventory")
     return products, plan
 
 
-def _verifier(directory, source, tree, *, repository_profile=False):
-    wheel = directory / delivery.WHEEL
+def _verified_module(package, source, module, label):
+    expected = subprocess.check_output(["git", "show", source + ":" + module])
+    entries = [item for item in package.infolist() if item.filename == module]
+    delivery.checked(len(entries) == 1 and entries[0].file_size == len(expected)
+                     and package.read(entries[0]) == expected,
+                     f"wheel {label} differs from the selected source")
+    return expected
+
+
+def _verifier(directory, source, tree, *, repository_profile=False, identity=LEGACY_IDENTITY):
+    wheel = directory / identity.wheel
     module = "qualification/repository_distribution.py" if repository_profile else VERIFIER_MODULE
     with ZipFile(wheel) as package:
-        implementation = package.read(module)
-    expected = subprocess.check_output(["git", "show", source + ":" + module])
-    delivery.checked(implementation == expected, "wheel verifier differs from the selected source")
+        implementation = _verified_module(package, source, module, "verifier")
+        if not identity.legacy:
+            _verified_module(package, source, "qualification/repository_release_identity.py", "release identity")
+            _verified_module(package, source, "qualification/successor_qualification.py", "successor qualification")
     name = f"SOVEREIGN-GENESIS-VERIFIER-{source[:12]}.zip"
-    identity = {
+    verifier_identity = {
         "schema": "sovereign.software-verifier.v1",
-        **release._identity(source, tree),
+        **identity.manifest_identity(source, tree),
         "wheel": {"name": wheel.name, "sha256": delivery.checksum(wheel)},
         "verifier_sha256": sha256(implementation).hexdigest(),
     }
@@ -100,11 +120,14 @@ def _verifier(directory, source, tree, *, repository_profile=False):
             "Exécutez python -m qualification.repository_distribution --help pour les options de vérification.\n"
             "Le vérificateur natif distinct pour la Genèse exige aussi OpenSSL 3.5+ et libsodium.\n"
         )
+        if not identity.legacy:
+            docs += f"Verify against the independently retained release tag using --release-tag {identity.tag}.\n"
+            french += f"Vérifiez l’étiquette de version retenue séparément avec --release-tag {identity.tag}.\n"
     with ZipFile(directory / name, "x") as bundle:
         for entry, content in (
             ("README.en.txt", docs.encode("utf-8")),
             ("README.fr.txt", french.encode("utf-8")),
-            ("identity.json", codec.canonical(identity) + b"\n"),
+            ("identity.json", codec.canonical(verifier_identity) + b"\n"),
             (wheel.name, wheel.read_bytes()),
         ):
             item = ZipInfo(entry)
@@ -128,13 +151,83 @@ def _verify_source(directory, source):
                      "source runtime lock or SBOM differs from the selected Git commit")
 
 
-def assemble(source, output):
-    """Write an unsigned manifest, producer evidence and candidate software to a fresh directory."""
+def _assembly_checkout():
+    """Identify the assembly program separately from the canonical software it measures."""
+    root = Path(__file__).resolve().parents[1]
+    info = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%H %T", "HEAD"],
+                          capture_output=True, check=True, text=True)
+    source, tree = info.stdout.split()
+    LEGACY_IDENTITY.document(source, tree)
+    changed = subprocess.run(["git", "-C", str(root), "diff", "--quiet", "HEAD", "--"],
+                             check=False).returncode
+    delivery.checked(changed in (0, 1), "cannot determine the assembly checkout state")
+    return {"source": source, "tree": tree, "tracked_changes": bool(changed),
+            "production_candidate_sha256": delivery.checksum(Path(__file__))}
+
+
+def _successor_review(source, tree, output, identity, browser_run_id, checkout):
+    """Use the protected publisher's unsigned inventory code without invoking publication."""
+    from qualification import repository_distribution as distribution
+    from cryptogenesis.research_storage import read_bounded
+
+    delivery.checked((checkout["source"], checkout["tree"]) == (source, tree)
+                     and not checkout["tracked_changes"],
+                     "successor review requires a clean assembly checkout of the selected source and tree")
+    run = delivery.positive_id(browser_run_id)
+    with assemble_directory(output) as candidate:
+        payload = candidate / "software"
+        digest = distribution.assemble(payload, source, tree, run, identity=identity)
+        products = distribution.expected_products(source, identity=identity)
+        controls = {distribution.RUNS, distribution.MANIFEST, distribution.SUMS}
+        raw = {name: read_bounded(payload / name, codec.MAX_BYTES) for name in controls}
+        manifest = codec.loads(raw[distribution.MANIFEST])
+        producers = codec.loads(read_bounded(payload / distribution.EVIDENCE, codec.MAX_BYTES))
+        fields = identity.manifest_identity(source, tree)
+        qualification = sha256(raw[distribution.RUNS]).hexdigest()
+        delivery.checked(sha256(raw[distribution.MANIFEST]).hexdigest() == digest
+                         and manifest["schema"] == distribution.SCHEMA
+                         and manifest["financial_activation"] is False
+                         and manifest["qualification_sha256"] == qualification
+                         and producers["schema"] == "sovereign.repository-producers.v1"
+                         and producers["browser_qualification"]["run"] == run
+                         and all(record.get(key) == value for record in (manifest, producers)
+                                 for key, value in fields.items()),
+                         "successor review identity or producer evidence differs")
+        files = manifest["files"]
+        delivery.checked({name: row["product"] for name, row in files.items()} == products,
+                         "successor review products differ")
+        release._verify_assets(payload, files, controls)
+        identity.verify_wheel(payload / identity.wheel)
+        hashes = {name: asset["sha256"] for name, asset in files.items()}
+        hashes.update({name: sha256(data).hexdigest() for name, data in raw.items() if name != distribution.SUMS})
+        expected = "".join(f"{hashes[name]}  {name}\n" for name in sorted(hashes))
+        delivery.checked(raw[distribution.SUMS] == expected.encode("ascii"), "candidate checksums differ")
+        release._check_controls_unchanged(payload, raw)
+        delivery.checked(_assembly_checkout() == checkout, "assembly checkout changed during review")
+        delivery.write_json(candidate / "products.json", products)
+        delivery.write_json(candidate / "candidate-receipt.json", {
+            **fields, "schema": "sovereign.repository-software-candidate.v2",
+            "classification": "unsigned-software-candidate",
+            "assembly_checkout": checkout, "wheel": identity.wheel,
+            "browser_qualification": producers["browser_qualification"],
+            "manifest": distribution.MANIFEST, "manifest_sha256": digest,
+            "qualification_sha256": qualification, "checksums_sha256": sha256(raw[distribution.SUMS]).hexdigest(),
+            "unsigned_file_count": len(files) + len(controls), "artifacts": producers["artifacts"],
+            "attestation_verified": False, "publication_authorized": False, "financial_activation": False,
+        })
+
+
+def assemble(source, output, *, identity=LEGACY_IDENTITY, browser_run_id=None):
+    """Write an unsigned review bundle. A legacy control may be assembled from a newer checkout."""
     tree = _source_tree(source)
+    delivery.checked(not output.exists() and not output.is_symlink(), "choose a fresh review output directory")
+    checkout = _assembly_checkout()
+    if not identity.legacy:
+        return _successor_review(source, tree, output, identity, browser_run_id, checkout)
+    delivery.checked(browser_run_id is None, "legacy native compatibility review excludes browser inputs")
     runs = delivery.gate(source)
     release._check_qualification_records(runs)
     products, plan = _products(source, runs)
-    delivery.checked(not output.exists() and not output.is_symlink(), "choose a fresh review output directory")
     with assemble_directory(output) as candidate:
         payload = candidate / "software"
         payload.mkdir()
@@ -148,7 +241,7 @@ def assemble(source, output):
         delivery.checked(delivery.gate(source) == runs, "canonical qualification changed during assembly")
         delivery.write_json(candidate / "products.json", products)
         delivery.write_json(candidate / "candidate-receipt.json", {
-            **release._identity(source, tree),
+            **release._identity(source, tree), "assembly_checkout": checkout,
             "schema": "sovereign.repository-software-candidate.v1",
             "classification": "unsigned-software-candidate",
             "manifest_sha256": delivery.checksum(payload / "release-manifest.json"),
@@ -157,12 +250,17 @@ def assemble(source, output):
         })
 
 
-def main():
+def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True)
     parser.add_argument("--output", required=True, type=Path)
-    options = parser.parse_args()
-    assemble(options.source, options.output)
+    parser.add_argument("--release-tag", type=RepositoryReleaseIdentity, default=LEGACY_IDENTITY,
+                        help="selected numeric software tag, defaulting to the legacy compatibility control")
+    parser.add_argument("--browser-run-id", type=int, help="exact canonical main browser dispatch for a successor")
+    options = parser.parse_args(argv)
+    if options.release_tag.legacy != (options.browser_run_id is None):
+        parser.error("provide --browser-run-id only for a successor release, where it is mandatory")
+    assemble(options.source, options.output, identity=options.release_tag, browser_run_id=options.browser_run_id)
 
 
 if __name__ == "__main__":
