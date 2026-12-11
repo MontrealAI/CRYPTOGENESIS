@@ -254,6 +254,47 @@ function renderRecord(state) {
     [w.height, observation?.checkpoint_height], [w.certifiedState, observation?.checkpoint_state]]);
 }
 
+// Navigation only. All authority continues to come from the verified founding session.
+const acts = {
+  en: ['Arrival', 'Initiation', 'Sovereign identity', 'Monetary origin', 'Dynasty',
+       'Constitution', 'Founding authorization', 'Manifestation', 'First block', 'Public opening'],
+  fr: ['Arrivée', 'Lancement', 'Identité souveraine', 'Origine monétaire', 'Dynastie',
+       'Constitution', 'Autorisation de fondation', 'Manifestation', 'Premier bloc', 'Ouverture publique'],
+};
+
+function ceremonyStage(snapshot, error) {
+  if (!snapshot || error) return null;
+  switch (snapshot.milestone) {
+    case 'uninitialized': return snapshot.publication ? 2 : 1;
+    case 'enrolling': return 3;
+    case 'awaiting_review':
+    case 'awaiting_release':
+    case 'awaiting_stage': return 4;
+    case 'ready':
+      return ({founder_consent: 3, personal_consent: 3, sealed_review: 4,
+        continuity_adoption: 5, constitution_adoption: 6, founder_activation: 7})[snapshot.step] || null;
+    case 'awaiting_publication': return 8;
+    case 'awaiting_commissioning': return 9;
+    case 'commissioned': return snapshot.observation ? 10 : null;
+    default: return null;
+  }
+}
+
+function actRows(snapshot, error, lang) {
+  const stage = ceremonyStage(snapshot, error);
+  if (!stage) return [];
+  const fr = lang === 'fr';
+  const label = fr ? 'Acte' : 'Act';
+  const opening = snapshot.browser_access;
+  const rows = [[label + ' ' + stage + ' / 10', acts[lang][stage - 1]]];
+  if (stage === 10) {
+    rows.push([fr ? 'Accès du navigateur' : 'Browser access',
+      opening?.profile && !opening.held ? copy[lang].browserReady :
+        (opening?.request && !opening.held ? copy[lang].browserPending : copy[lang].browserHeld)]);
+  }
+  return rows;
+}
+
 function render() {
   const w = words();
   document.documentElement.lang = locale();
@@ -269,6 +310,7 @@ function render() {
   byId('lifecycle').hidden = !record;
   const released = Boolean(record?.publication);
   pairs(byId('lifecycle'), [
+    ...actRows(record, fault, language),
     [w.softwareRelease, released ? w.go : w.pending],
     [w.initiation, state === 'uninitialized' ? (released ? w.go : w.pending) : w.started],
     [w.genesisComplete, record?.observation ? w.go : w.pending],

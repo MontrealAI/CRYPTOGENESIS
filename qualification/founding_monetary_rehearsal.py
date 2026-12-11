@@ -66,7 +66,8 @@ def authenticate_runtime(release):
                 raise ValueError("The ceremony or ledger verifier did not load from the authenticated wheel")
 
 
-def rehearse(proposal, output):
+def certify_test_allocations(proposal, output):
+    """Produce fresh TEST certificates without attributing them to a historical wheel."""
     ceiling, allocations = exact_allocations(proposal)
     output.mkdir(mode=0o700)
     crypto = OpenSSLCrypto()
@@ -128,13 +129,19 @@ def rehearse(proposal, output):
     result = {
         "schema": "sovereign.founding-allocations-test-rehearsal.v1",
         "scope": "Disposable TEST ceremony. No financial authority or live network.",
-        "source": RC13_SOURCE, "wheel_sha256": RC13_WHEEL, "proposal": codec.digest(PROFILE, proposal),
+        "proposal": codec.digest(PROFILE, proposal),
         "opening_supply_atoms": str(ceiling), "allocated_atoms": {k: str(v) for k, v in allocations.items()},
         "decimals": proposal["decimals"], "asset": "TEST",
         "test_chain_id": pin, "qualified_roles": sealed["approved_roles"],
         "certified_height": 1, "certified_tip": tip, "keyless": True,
         "symbol_substitution_refused": True,
     }
+    return result
+
+
+def rehearse(proposal, output):
+    result = certify_test_allocations(proposal, output)
+    result.update(source=RC13_SOURCE, wheel_sha256=RC13_WHEEL)
     wallet.write_json(output / "receipt.json", result)
     print(json.dumps(result, indent=2, sort_keys=True))
 
