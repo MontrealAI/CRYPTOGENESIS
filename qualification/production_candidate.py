@@ -32,7 +32,7 @@ def _source_tree(source):
     return delivery.git("rev-parse", source + "^{tree}")
 
 
-def _products(source, runs, *, identity=LEGACY_IDENTITY):
+def _products(source, runs, *, identity=LEGACY_IDENTITY, review=False):
     prefix = "CRYPTOGENESIS-SOVEREIGN-" + source[:12]
     wallet = "SOVEREIGN-WALLET-" + source[:12]
     products = {
@@ -45,12 +45,21 @@ def _products(source, runs, *, identity=LEGACY_IDENTITY):
         wallet + "-macos.zip": "wallet",
         wallet + "-windows-x64.zip": "wallet",
     }
-    layout = delivery.layout(source, delivery.artifact_attempts(runs), wheel=identity.wheel)
-    plan = {
-        "qualification": {"sovereign-qualified-software": layout["qualification"]["sovereign-qualified-software"]},
-        "wallet-macos": layout["wallet-macos"],
-        "wallet-windows": layout["wallet-windows"],
-    }
+    software_artifact = "sovereign-qualified-software"
+    if review:
+        software_artifact = f"sovereign-successor-review-software-attempt-{runs['qualification']['attempt']}"
+    files = {name: name for name in products
+             if not name.endswith(("-macos.zip", "-windows-x64.zip", "validator-linux-amd64"))}
+    files["sovereign-validator"] = "sovereign-validator-linux-amd64"
+    plan = {"qualification": {software_artifact: (files, "commit.txt")}}
+    for platform, archive in (("macos", "macos"), ("windows", "windows-x64")):
+        workflow = "wallet-" + platform
+        jobs = runs[workflow]["jobs"]
+        delivery.checked(len(jobs) == 1 and jobs[0]["name"] == delivery.JOBS[workflow][0],
+                         f"wrong software producer job for {workflow}")
+        attempt = delivery.positive_id(jobs[0]["attempt"])
+        name = wallet + "-" + archive + ".zip"
+        plan[workflow] = {f"sovereign-wallet-{archive}-public-attempt-{attempt}": ({name: name}, "commit.txt")}
     names = {name for choices in plan.values() for selection, _ in choices.values() for name in selection.values()}
     delivery.checked(names == products.keys(), "canonical producer layout differs from the software inventory")
     return products, plan

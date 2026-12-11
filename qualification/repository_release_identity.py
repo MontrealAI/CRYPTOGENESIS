@@ -76,7 +76,12 @@ class RepositoryReleaseIdentity:
             metadata = [entry for entry in archive.infolist() if entry.filename.endswith(".dist-info/METADATA")]
             if len(metadata) != 1 or metadata[0].filename != name or not 0 < metadata[0].file_size <= 1_048_576:
                 raise ValueError("software wheel metadata differs from the selected release version")
-            data = BytesParser().parsebytes(archive.read(metadata[0]), headersonly=True)
+            self.verify_metadata(archive.read(metadata[0]))
+
+    def verify_metadata(self, raw):
+        if not 0 < len(raw) <= 1_048_576:
+            raise ValueError("invalid software wheel metadata size")
+        data = BytesParser().parsebytes(raw, headersonly=True)
         if data.get_all("Name") != ["cryptogenesis-omega"] or data.get_all("Version") != [self.package_version]:
             raise ValueError("software wheel package identity differs from the selected release version")
 

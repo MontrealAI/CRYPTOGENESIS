@@ -1,15 +1,18 @@
 """Assemble and verify repository-attested software without financial admission."""
 from argparse import ArgumentParser
 from datetime import datetime
-from hashlib import sha256
+from hashlib import file_digest, sha256
+import json
 from pathlib import Path
 import re
+from tarfile import open as open_tar
 from tempfile import TemporaryDirectory
 from tomllib import loads as toml_loads
+from zipfile import ZipFile
 
 from cryptogenesis import codec, financial_gate
 from cryptogenesis.research_storage import read_bounded
-from qualification import production_release as legacy
+from qualification import production_release as legacy, successor_qualification as successor
 from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 
 D = legacy.delivery
@@ -24,6 +27,7 @@ CONTROLS = frozenset({MANIFEST, RUNS, SUMS, PROOF})
 WORKFLOW = D.REPO + "/.github/workflows/production-repository-release.yml"
 BROWSER_WORKFLOW = ".github/workflows/wallet-browser.yml"
 BROWSER_ARTIFACT = "browser-wallet-qualification"
+ARM_IDENTITY = "installed-macos-arm64.json"
 
 
 def expected_products(source, *, identity=LEGACY_IDENTITY):
@@ -53,6 +57,84 @@ def _qualification(raw):
     return runs
 
 
+def _successor_inputs(directory, source, identity):
+    macos_zip = f"SOVEREIGN-WALLET-{source[:12]}-macos.zip"
+    return {"identity": identity, "wheel_sha256": D.checksum(directory / identity.wheel),
+            "macos_sha256": D.checksum(directory / macos_zip)}
+
+
+def _successor_evidence(directory, source, tree, identity):
+    evidence = codec.loads(read_bounded(directory / EVIDENCE, codec.MAX_BYTES))
+    identity_fields = identity.manifest_identity(source, tree)
+    D.checked(type(evidence) is dict and evidence.get("schema") == "sovereign.repository-producers.v1"
+              and all(evidence.get(key) == value for key, value in identity_fields.items()),
+              "missing or mismatched successor producer evidence")
+    supplement = evidence.get("successor_qualification")
+    D.checked(type(supplement) is dict and supplement.get("schema") == "sovereign.successor-qualification.v1"
+              and supplement.get("source") == source and supplement.get("tree") == tree
+              and supplement.get("pull_request") == successor.DOCKET_PR
+              and type(supplement.get("runs")) is dict and supplement["runs"].keys() == set(successor.REQUIRED)
+              and type(supplement.get("receipts")) is dict and supplement["receipts"].keys() == set(successor.REQUIRED)
+              and all(type(run) is int and run > 0 for run in supplement["runs"].values())
+              and len(set(supplement["runs"].values())) == len(successor.REQUIRED)
+              and all(type(receipt) is dict and type(receipt.get("run")) is dict
+                      and receipt["run"].get("id") == supplement["runs"][key]
+                      and type(receipt.get("artifacts")) is list and receipt["artifacts"]
+                      for key, receipt in supplement["receipts"].items()),
+              "missing or mismatched successor supplemental qualification")
+    return evidence
+
+
+def recheck_successor(directory, source, tree, *, identity):
+    if identity.legacy:
+        return
+    evidence = _successor_evidence(directory, source, tree, identity)
+    retained = evidence["successor_qualification"]
+    supplements = successor.qualify(directory, source, tree, retained["runs"],
+                                  **_successor_inputs(directory, source, identity))
+    D.checked(supplements == retained, "live successor receipts changed since assembly")
+    browser = evidence["browser_qualification"]
+    D.checked(_browser_plan(source, browser["run"], require_latest=True)[2] == browser,
+              "live successor browser qualification changed since assembly")
+
+
+def _verify_successor_desktop(directory, source, tree, identity):
+    wheel = directory / identity.wheel
+    identity.verify_wheel(wheel)
+    prefix = f"SOVEREIGN-WALLET-{source[:12]}"
+    with open_tar(directory / (prefix + ".tar.gz"), mode="r:gz") as archive:
+        members = archive.getnames()
+        D.checked(len(members) == len(set(members)), "duplicate Linux wallet package member")
+        install = archive.getmember("SOVEREIGN-WALLET/install.json")
+        embedded = archive.getmember("SOVEREIGN-WALLET/" + wheel.name)
+        D.checked(install.isfile() and 0 < install.size <= codec.MAX_BYTES and embedded.isfile()
+                  and embedded.size == wheel.stat().st_size, "invalid Linux wallet distribution inventory")
+        with archive.extractfile(install) as document, archive.extractfile(embedded) as binary:
+            manifest = json.load(document)
+            D.checked((manifest["source_commit"], manifest["wheel"], manifest["wheel_sha256"])
+                      == (source, wheel.name, D.checksum(wheel))
+                      and file_digest(binary, "sha256").hexdigest() == manifest["wheel_sha256"],
+                      "Linux wallet package differs from the exact release wheel")
+    with ZipFile(directory / (prefix + "-windows-x64.zip")) as archive:
+        members = archive.namelist()
+        D.checked(len(members) == len(set(members)), "duplicate Windows wallet package member")
+        manifest = archive.getinfo("SOVEREIGN-WALLET/install.json")
+        metadata = [entry for entry in archive.infolist() if entry.filename.endswith(".dist-info/METADATA")]
+        D.checked(0 < manifest.file_size <= codec.MAX_BYTES and len(metadata) == 1
+                  and metadata[0].filename == f"SOVEREIGN-WALLET/wallet/{identity.dist_info}/METADATA"
+                  and 0 < metadata[0].file_size <= 1_048_576, "invalid Windows wallet embedded package identity")
+        record = json.loads(archive.read(manifest))
+        D.checked(record["source_commit"] == source, "Windows wallet package belongs to another source")
+        identity.verify_metadata(archive.read(metadata[0]))
+    receipt = directory / ARM_IDENTITY
+    raw = read_bounded(receipt, codec.MAX_BYTES)
+    installed = codec.loads(raw)
+    successor.check_macos_identity(installed, source, tree, "arm64", identity,
+                                   D.checksum(directory / (prefix + "-macos.zip")))
+    receipt.unlink()
+    return {"sha256": sha256(raw).hexdigest(), "installed_identity": installed}
+
+
 def build_manifest(directory, source, tree, *, identity=LEGACY_IDENTITY):
     """Create an unsigned candidate manifest, not an acceptance record."""
     manifest_identity = identity.manifest_identity(source, tree)
@@ -63,6 +145,7 @@ def build_manifest(directory, source, tree, *, identity=LEGACY_IDENTITY):
     legacy._check_inventory(directory, products.keys(), {RUNS})
     if not identity.legacy:
         identity.verify_wheel(directory / identity.wheel)
+        _successor_evidence(directory, source, tree, identity)
     files = {name: legacy._asset_record(directory / name, product) for name, product in products.items()}
     legacy._check_inventory(directory, files.keys(), {RUNS})
     legacy._check_controls_unchanged(directory, {RUNS: runs_raw})
@@ -70,15 +153,17 @@ def build_manifest(directory, source, tree, *, identity=LEGACY_IDENTITY):
             "qualification_sha256": sha256(runs_raw).hexdigest(), "files": files}
 
 
-def _browser_plan(source, run_id):
+def _browser_plan(source, run_id, *, review=False, require_latest=False):
     identifier = D.positive_id(run_id)
     run = D.api(f"actions/runs/{identifier}")
+    branch, event = (successor.BRANCH, "pull_request") if review else ("main", "workflow_dispatch")
     D.checked(run["id"] == identifier and run["path"] == BROWSER_WORKFLOW
-              and run["head_sha"] == source and run["head_branch"] == "main"
-              and run["event"] == "workflow_dispatch"
+              and (run["head_sha"], run["head_branch"], run["event"]) == (source, branch, event)
               and run["repository"]["full_name"] == D.REPO == run["head_repository"]["full_name"]
               and (run["status"], run["conclusion"]) == ("completed", "success"),
               "browser qualification must be the completed canonical-source main dispatch")
+    if require_latest:
+        successor.require_latest_run(identifier, "wallet-browser", source, branch, event)
     attempt = D.positive_id(run["run_attempt"])
     pages = D.api(f"actions/runs/{identifier}/attempts/{attempt}/jobs?per_page=100", pages=True)
     jobs = [job for page in pages for job in page["jobs"]]
@@ -125,7 +210,7 @@ def write_checksums(directory, digests):
         target.write(checksums)
 
 
-def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTITY):
+def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTITY, successor_runs=None):
     """Build the unsigned distribution and retain its exact browser and native origins."""
     from qualification import production_candidate as candidate
     from qualification.production_preparation import assemble_directory
@@ -135,10 +220,16 @@ def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTIT
         project = toml_loads(D.git("show", source + ":pyproject.toml"))["project"]
         D.checked((project["name"], project["version"]) == ("cryptogenesis-omega", identity.package_version),
                   "selected release version differs from the qualified source package")
+        D.checked(successor_runs is not None, "provide exact successor supplemental qualification runs")
     D.checked(not directory.exists() and not directory.is_symlink(), "choose a fresh output directory")
     runs = D.gate(source)
     native_products, plan = candidate._products(source, runs, identity=identity)
-    browser_plan, browser_products, browser_qualification = _browser_plan(source, browser_run_id)
+    browser_plan, browser_products, browser_qualification = _browser_plan(
+        source, browser_run_id, require_latest=not identity.legacy
+    )
+    if not identity.legacy:
+        for selection, _ in plan["wallet-macos"].values():
+            selection["installed-identity.json"] = ARM_IDENTITY
     with assemble_directory(directory) as output:
         artifacts = D.collect_artifacts(source, runs, output, plan)
         artifacts += D.collect_artifacts(source, {"wallet-browser": {"id": browser_run_id}}, output,
@@ -149,10 +240,15 @@ def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTIT
         D.checked(set(native_products) | {verifier, EVIDENCE, *browser_products}
                   == expected_products(source, identity=identity).keys(),
                   "assembled products differ from the declared inventory")
-        (output / EVIDENCE).write_bytes(codec.canonical({
+        evidence = {
             **identity.manifest_identity(source, tree), "schema": "sovereign.repository-producers.v1",
             "artifacts": artifacts, "browser_qualification": browser_qualification, "browser_test_journeys": browsers,
-        }) + b"\n")
+        }
+        if not identity.legacy:
+            evidence["installed_macos_arm64"] = _verify_successor_desktop(output, source, tree, identity)
+            evidence["successor_qualification"] = successor.qualify(
+                output, source, tree, successor_runs, **_successor_inputs(output, source, identity))
+        (output / EVIDENCE).write_bytes(codec.canonical(evidence) + b"\n")
         (output / RUNS).write_bytes(codec.canonical(runs) + b"\n")
         manifest = build_manifest(output, source, tree, identity=identity)
         (output / MANIFEST).write_bytes(codec.canonical(manifest) + b"\n")
@@ -160,7 +256,7 @@ def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTIT
         digests.update({name: D.checksum(output / name) for name in (MANIFEST, RUNS)})
         write_checksums(output, digests)
         D.checked(D.gate(source) == runs, "canonical qualification changed during assembly")
-        D.checked(_browser_plan(source, browser_run_id)[2] == browser_qualification,
+        D.checked(_browser_plan(source, browser_run_id, require_latest=not identity.legacy)[2] == browser_qualification,
                   "canonical browser qualification changed during assembly")
     return D.checksum(directory / MANIFEST)
 
@@ -205,6 +301,7 @@ def verify_directory(directory, source, tree, manifest_sha256, *, identity=LEGAC
     legacy._verify_assets(directory, files, CONTROLS)
     if not identity.legacy:
         identity.verify_wheel(directory / identity.wheel)
+        _successor_evidence(directory, source, tree, identity)
     return {**identity.document(source, tree), "schema": RECEIPT, "manifest_sha256": manifest_sha256,
             "asset_count": len(files) + len(CONTROLS), "scope": "software-distribution-only",
             "attestation_verified": True, "immutable_release_verified": False,

@@ -195,6 +195,13 @@ class RepositoryDistributionTests(unittest.TestCase):
         (self.assets / LEGACY_IDENTITY.wheel).rename(self.assets / identity.wheel)
         self.products = profile.expected_products(self.source, identity=identity)
         self.write_wheel(identity, identity.package_version)
+        runs = {key: index for index, key in enumerate(profile.successor.REQUIRED, 1)}
+        (self.assets / profile.EVIDENCE).write_bytes(codec.canonical({
+            **identity.manifest_identity(self.source, self.tree), "schema": "sovereign.repository-producers.v1",
+            "successor_qualification": {"schema": "sovereign.successor-qualification.v1", "source": self.source,
+                "tree": self.tree, "pull_request": profile.successor.DOCKET_PR, "runs": runs,
+                "receipts": {key: {"run": {"id": number}, "artifacts": [{"id": number}]} for key, number in runs.items()}},
+        }))
         for name in profile.CONTROLS - {profile.RUNS}:
             (self.assets / name).unlink()
         self.manifest = profile.build_manifest(self.assets, self.source, self.tree, identity=identity)
@@ -243,6 +250,20 @@ class RepositoryDistributionTests(unittest.TestCase):
             self.seal()
             with self.assertRaisesRegex(ValueError, "identity or scope"):
                 self.verify(identity=successor)
+
+    def test_successor_evidence_must_bind_the_expected_runs_and_tree(self):
+        identity = self.successor_bundle()
+        path = self.assets / profile.EVIDENCE
+        good = codec.loads(path.read_bytes())
+        for wrong in ({"tree": "0" * 40}, {"runs": {}}, {"receipts": {}}, {"pull_request": 181}):
+            with self.subTest(wrong=wrong):
+                evidence = {**good, "successor_qualification": {**good["successor_qualification"], **wrong}}
+                path.write_bytes(codec.canonical(evidence))
+                self.manifest["files"][profile.EVIDENCE].update(bytes=path.stat().st_size,
+                                                               sha256=profile.D.checksum(path))
+                self.seal()
+                with patch.object(profile.D, "gh"), self.assertRaisesRegex(ValueError, "supplemental qualification"):
+                    self.verify(identity=identity)
 
     def test_selected_version_must_match_real_wheel_metadata(self):
         successor = self.successor_bundle()

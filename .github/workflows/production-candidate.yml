@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/production-candidate.yml'
       - 'qualification/production_candidate.py'
+      - 'qualification/successor_candidate.py'
+      - 'qualification/successor_qualification.py'
       - 'qualification/testnet_prerelease.py'
       - 'tests/test_production_release.py'
   workflow_dispatch:
@@ -43,5 +45,34 @@ jobs:
         with:
           name: sovereign-v1.0.0-review-candidate
           path: ${{ runner.temp }}/review-candidate
+          if-no-files-found: error
+          compression-level: 0
+
+  successor-inventory:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event_name == 'pull_request' && github.event.pull_request.number == 185 &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assemble the unsigned inventory for the exact prospective release tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.pull_request.head.sha }}
+        run: python3 -m qualification.successor_candidate --source "$SOURCE" --output "$RUNNER_TEMP/successor-review"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-successor-review-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/successor-review/
           if-no-files-found: error
           compression-level: 0

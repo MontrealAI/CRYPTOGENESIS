@@ -3,8 +3,10 @@ from pathlib import Path
 import plistlib
 from tempfile import TemporaryDirectory
 import unittest
-from zipfile import ZipFile
+from unittest.mock import patch
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
+from qualification.installed_macos_wallet import verify
 from qualification.wallet_package import WALLET_GUIDES, build_macos
 
 
@@ -37,13 +39,14 @@ class WalletPackageIdentityTests(unittest.TestCase):
     def package(self, wheel, output="out"):
         return build_macos(self.root, wheel, "a" * 40, 1, self.root / output)
 
-    def assert_bundle_version(self, version):
+    def assert_bundle_version(self, version, compression):
         self.source(version)
         wheel = self.wheel(version)
         first = self.package(wheel, "first")
         second = self.package(wheel, "second")
         self.assertEqual(first.read_bytes(), second.read_bytes())
         with ZipFile(first) as archive:
+            self.assertEqual({entry.compress_type for entry in archive.infolist()}, {compression})
             prefix = "SOVEREIGN Wallet.app/Contents/"
             plist = plistlib.loads(archive.read(prefix + "Info.plist"))
             self.assertEqual(plist["CFBundleShortVersionString"], version)
@@ -53,10 +56,36 @@ class WalletPackageIdentityTests(unittest.TestCase):
                 prefix + f"Resources/runtime/cryptogenesis_omega-{version}.dist-info/METADATA"))
 
     def test_legacy_bundle_identity_and_reproducibility(self):
-        self.assert_bundle_version("0.1.0")
+        self.assert_bundle_version("0.1.0", ZIP_DEFLATED)
 
     def test_successor_bundle_identity_and_reproducibility(self):
-        self.assert_bundle_version("1.1.0")
+        self.assert_bundle_version("1.1.0", ZIP_STORED)
+
+    @patch("qualification.installed_macos_wallet.machine", return_value="x86_64")
+    @patch("qualification.installed_macos_wallet.system", return_value="Darwin")
+    def test_installed_successor_identity_and_refusal(self, operating_system, _architecture):
+        self.source("1.1.0")
+        wheel = self.wheel("1.1.0")
+        archive = self.package(wheel)
+        with ZipFile(archive) as bundle:
+            bundle.extractall(self.root)
+        installed = self.root / "SOVEREIGN Wallet.app"
+        receipts = {"source": "a" * 40, "tree": "b" * 40, "architecture": "x86_64"}
+        receipt = verify(self.root, wheel, archive, installed, **receipts)
+        self.assertEqual(receipt["tree"], receipts["tree"])
+        self.assertEqual(receipt["package_version"], "1.1.0")
+        self.assertEqual(receipt["bundle_version"], receipt["package_version"])
+        with self.assertRaisesRegex(ValueError, "different architecture"):
+            verify(self.root, wheel, archive, installed, **dict(receipts, architecture="arm64"))
+        with self.assertRaisesRegex(ValueError, "source differs"):
+            verify(self.root, wheel, archive, installed, **dict(receipts, source="c" * 40))
+        metadata = installed / "Contents/Resources/runtime/cryptogenesis_omega-1.1.0.dist-info/METADATA"
+        metadata.write_text("Name: cryptogenesis-omega\nVersion: 0.1.0\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "metadata differs"):
+            verify(self.root, wheel, archive, installed, **receipts)
+        operating_system.return_value = "Linux"
+        with self.assertRaisesRegex(ValueError, "requires a macOS host"):
+            verify(self.root, wheel, archive, installed, **receipts)
 
     def test_wrong_filename_refused(self):
         self.source("1.1.0")

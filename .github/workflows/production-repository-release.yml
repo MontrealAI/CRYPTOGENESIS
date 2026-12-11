@@ -16,8 +16,20 @@ on:
         description: Successful browser qualification run for that same canonical main commit
         type: string
         required: true
+      successor_runs:
+        description: Exact successor run IDs as JSON (prospective_specification, canonical_specification, native_capacity, signer_availability, intel_wallet)
+        type: string
+        required: false
       release_id:
         description: Resume the same release by its recorded numeric ID
+        type: string
+        required: false
+      quorum_url:
+        description: Detached successor software quorum JSON at the enrolled staging origin
+        type: string
+        required: false
+      quorum_sha256:
+        description: Independently retained SHA-256 of the successor quorum JSON
         type: string
         required: false
 permissions: {}
@@ -33,6 +45,7 @@ jobs:
       actions: read
       checks: read
       contents: read
+      pull-requests: read
     outputs:
       artifact_id: ${{ steps.retain.outputs.artifact-id }}
       manifest_sha256: ${{ steps.assemble.outputs.manifest_sha256 }}
@@ -41,6 +54,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - name: Assemble exact qualified software
         id: assemble
@@ -49,9 +63,12 @@ jobs:
           APPROVED_SOURCE: ${{ inputs.approved_source }}
           BROWSER_RUN_ID: ${{ inputs.browser_run_id }}
           RELEASE_TAG: ${{ inputs.release_tag }}
+          SUCCESSOR_RUNS: ${{ inputs.successor_runs }}
         run: |
+          args=()
+          if [[ -n "$SUCCESSOR_RUNS" ]]; then args+=(--successor-runs "$SUCCESSOR_RUNS"); fi
           python3 -m qualification.production_repository_release assemble "$RUNNER_TEMP/delivery" \
-            --approved-source "$APPROVED_SOURCE" --browser-run-id "$BROWSER_RUN_ID" --release-tag "$RELEASE_TAG"
+            --approved-source "$APPROVED_SOURCE" --browser-run-id "$BROWSER_RUN_ID" --release-tag "$RELEASE_TAG" "${args[@]}"
           printf 'git_tree=%s\n' "$(git rev-parse HEAD^{tree})" >> "$GITHUB_OUTPUT"
       - name: Retain the exact software candidate
         id: retain
@@ -100,18 +117,22 @@ jobs:
       group: sovereign-production-v1.0.0
       cancel-in-progress: false
     runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 45
     permissions:
       actions: read
       attestations: read
       checks: read
       contents: write
+      pull-requests: read
     outputs:
       release_id: ${{ steps.publish.outputs.release_id }}
     steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates openssl libsodium23 git gh
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
@@ -125,25 +146,41 @@ jobs:
           merge-multiple: true
       - name: Verify and publish the authorized immutable software
         id: publish
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           IMMUTABILITY_READ_TOKEN: ${{ secrets.IMMUTABILITY_READ_TOKEN }}
           SOVEREIGN_REPOSITORY_SOFTWARE_SOURCE: ${{ vars.SOVEREIGN_REPOSITORY_SOFTWARE_SOURCE }}
           SOVEREIGN_REPOSITORY_SOFTWARE_MANIFEST_SHA256: ${{ vars.SOVEREIGN_REPOSITORY_SOFTWARE_MANIFEST_SHA256 }}
           SOVEREIGN_REPOSITORY_SOFTWARE_TAG: ${{ vars.SOVEREIGN_REPOSITORY_SOFTWARE_TAG }}
+          SOVEREIGN_PUBLIC_STAGING_ORIGIN: ${{ vars.SOVEREIGN_PUBLIC_STAGING_ORIGIN }}
+          SOVEREIGN_PUBLICATION_POLICY_PIN: ${{ vars.SOVEREIGN_PUBLICATION_POLICY_PIN }}
           APPROVED_SOURCE: ${{ inputs.approved_source }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           MANIFEST_SHA256: ${{ needs.assemble.outputs.manifest_sha256 }}
           RESUME_RELEASE_ID: ${{ inputs.release_id }}
+          QUORUM_URL: ${{ inputs.quorum_url }}
+          QUORUM_SHA256: ${{ inputs.quorum_sha256 }}
         run: |
           set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test ! -e "$RUNNER_TEMP/delivery/SHA256SUMS.sigstore.json"
           cp -- "$RUNNER_TEMP/proof/SHA256SUMS.sigstore.json" "$RUNNER_TEMP/delivery/"
           args=()
           if [[ -n "$RESUME_RELEASE_ID" ]]; then args+=(--release-id "$RESUME_RELEASE_ID"); fi
+          if [[ "$RELEASE_TAG" != sovereign-v1.0.0 || -n "$QUORUM_URL$QUORUM_SHA256" ]]; then
+            args+=(--quorum-url "$QUORUM_URL" --quorum-sha256 "$QUORUM_SHA256"
+              --quorum-receipt "$RUNNER_TEMP/repository-release-quorum.json")
+          fi
           python3 -m qualification.production_repository_release publish "$RUNNER_TEMP/delivery" \
             --approved-source "$APPROVED_SOURCE" --manifest-sha256 "$MANIFEST_SHA256" \
             --release-tag "$RELEASE_TAG" "${args[@]}"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always() && inputs.release_tag != 'sovereign-v1.0.0'
+        with:
+          name: repository-release-quorum-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/repository-release-quorum.json
+          if-no-files-found: ignore
   verify-public:
     needs: [assemble, publish]
     permissions:

@@ -18,7 +18,7 @@ _SHA256 = re.compile(r"[a-f0-9]{64}")
 _GIT = re.compile(r"[a-f0-9]{40}")
 
 
-def _download(url, origin, digest, target):
+def _download(url, origin, digest, target, *, max_bytes=None):
     checked = release.delivery.checked
     enrolled = _mirror(origin)
     approved = urlsplit(enrolled)
@@ -32,8 +32,11 @@ def _download(url, origin, digest, target):
     checked(type(digest) is str and _SHA256.fullmatch(digest), "provide the approved staging archive SHA-256")
     actual = sha256()
     remaining = disk_usage(target.parent).free
+    received = 0
     with _response(url, {approved.netloc}) as response, target.open("xb") as output:
         for chunk in iter(lambda: response.read(1024 * 1024), b""):
+            received += len(chunk)
+            checked(max_bytes is None or received <= max_bytes, "staging download exceeds its size limit")
             remaining -= len(chunk)
             checked(remaining > 0, "insufficient disk space for the staging download")
             actual.update(chunk)
