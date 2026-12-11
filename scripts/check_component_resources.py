@@ -16,7 +16,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def measure(folder):
+def measure(folder, cpu_source):
     report = read(folder / "native" / "report.json")
     profile = read(folder / "profile-summary.json")
     genesis = read(folder / "native" / "genesis.json")
@@ -36,6 +36,12 @@ def measure(folder):
     for values in report["peer_last_reported_transport"].values():
         peer_metrics.update(values)
     disk = profile.get("sampled_disk_io_bytes_lower_bound")
+    if cpu_source == "campaign":
+        elapsed_s = report["wall_ms"] / 1000
+        cpu_s = (report["children_cpu_ms"] + report["observer_cpu_ms"]) / 1000
+    else:
+        elapsed_s = profile["elapsed_s"]
+        cpu_s = profile["child_cpu_seconds"]
     return {
         "source": report["source"], "tree": report["tree"], "chain_id": report["checkpoint"]["chain_id"],
         "transport": report["transport"], "polling": report.get("polling"),
@@ -47,8 +53,8 @@ def measure(folder):
         "p95_offer_to_retention_ms": sorted(latencies)[ceil(.95 * len(latencies)) - 1],
         "resume_to_review_upper_bound_ms": max(0, latencies[3] - report["quorum_halt_ms"]),
         "terminal_escrow": terminal["escrow"], "terminal_job_status": terminal["job_status"],
-        "elapsed_s": profile["elapsed_s"], "cpu_s": profile["child_cpu_seconds"],
-        "average_cores": profile["child_cpu_seconds"] / profile["elapsed_s"],
+        "elapsed_s": elapsed_s, "cpu_s": cpu_s, "average_cores": cpu_s / elapsed_s,
+        "outer_profile_cpu_s": profile["child_cpu_seconds"],
         "peak_pss_kib": profile["peak_sampled_process_pss_kib"], "sampled_disk_io_bytes_lower_bound": disk,
         "bytes_retained_by_peers": sum(report["unique_local_file_bytes"].values()),
         "local_network_bytes": profile["loopback_delta"]["rx_bytes"],
@@ -81,6 +87,8 @@ def main():
     ap.add_argument("plan", type=Path)
     ap.add_argument("candidate", type=Path)
     ap.add_argument("--reference", type=Path)
+    ap.add_argument("--cpu-source", choices=("profile", "campaign"), default="profile",
+                    help="use the outer process profile or the campaign's start/end CPU counters")
     ap.add_argument("--improve", choices=COMPARISON_METRICS, help="require an improvement on this matched metric")
     ap.add_argument("--minimum-improvement-pct", type=float, default=0)
     args = ap.parse_args()
@@ -88,11 +96,12 @@ def main():
         ap.error("--improve requires --reference")
     if not 0 <= args.minimum_improvement_pct <= 100:
         ap.error("minimum improvement must be between zero and 100 percent")
-    result = measure(args.candidate)
+    result = measure(args.candidate, args.cpu_source)
     checks = limits(result, read(args.plan))
-    out = {"scope": "single-executor bounded TEST resource regression", "metrics": result, "limits": checks}
+    out = {"scope": "single-executor bounded TEST resource regression", "cpu_source": args.cpu_source,
+           "metrics": result, "limits": checks}
     if args.reference:
-        ref = measure(args.reference)
+        ref = measure(args.reference, args.cpu_source)
         for field in ("provider", "hosts", "administrators", "peer_processes", "transport", "workload",
                       "available_below_quorum", "required_quorum"):
             if ref[field] != result[field]:

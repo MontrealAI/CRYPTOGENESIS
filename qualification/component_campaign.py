@@ -115,7 +115,9 @@ def _read_peer_seals(output, parent, advanced, scope, primary_roles):
             "additional_certifying_roles": sorted(additional), "additional_certifying_role_count": len(additional)}
 
 
-def run(output, count, memory_library, *, remote=False, node_volume=None, initial_online=None, peer_seal_height=None):
+def run(output, count, memory_library, *, remote=False, node_volume=None, initial_online=None, peer_seal_height=None,
+        inventory_poll=False):
+    require(not inventory_poll or remote, "authenticated proof inventories require the TLS workload")
     require(peer_seal_height is None or type(peer_seal_height) is int and peer_seal_height in CAMPAIGN_HEIGHTS,
             "peer seals require one certified campaign height")
     source, tree = source_identity()
@@ -146,7 +148,8 @@ def run(output, count, memory_library, *, remote=False, node_volume=None, initia
     peak = len(starting)
 
     network = RemoteComponentNetwork if remote else ComponentNetwork
-    transport_options = {"coalesced_poll": True, "adaptive_poll": True, "idle_poll": IDLE_POLL} if remote else {}
+    transport_options = {"coalesced_poll": True, "adaptive_poll": True, "idle_poll": IDLE_POLL,
+                         "inventory_poll": inventory_poll} if remote else {}
     with TemporaryDirectory(prefix="component-peers-", dir=node_volume or output.parent) as tmp, network(
             Path(tmp), initial, {name: keys[name] for name in seats}, memory_library=memory_library,
             governed=True, **transport_options) as net:
@@ -284,7 +287,7 @@ def run(output, count, memory_library, *, remote=False, node_volume=None, initia
                 disk[name] = sum(files.values())
             measurements = {"observer_transport": net.observer.metrics, "peer_last_reported_transport": metrics,
                             "peer_last_reported_runtime_cpu": runtime_cpu, "unique_local_file_bytes": disk,
-                            "polling": {"coalesced": True, "idle_ms": round(IDLE_POLL * 1000),
+                            "polling": {"coalesced": True, "inventory": inventory_poll, "idle_ms": round(IDLE_POLL * 1000),
                                         "round_ms": round(ROUND_POLL * 1000)}}
 
     elapsed, child = elapsed_ms(started), getrusage(RUSAGE_CHILDREN)
@@ -377,6 +380,8 @@ def main():
     capture.add_argument("--seats", type=int, choices=range(7, ledger.COMPONENT_TEST_LIMIT + 1), default=49)
     capture.add_argument("--libcrypto", type=Path, required=True)
     capture.add_argument("--transport", choices=("filesystem", "tls"), default="filesystem")
+    capture.add_argument("--inventory-poll", action="store_true",
+                         help="exercise opt-in authenticated proof inventory announcements")
     capture.add_argument("--node-volume", type=Path)
     capture.add_argument("--initial-online", type=int, help="start the remainder individually during certified recovery")
     capture.add_argument("--peer-seal-height", type=int, choices=CAMPAIGN_HEIGHTS,
@@ -391,7 +396,7 @@ def main():
                       help="verify the retained peer-held seals at this height with signer participation")
     args = parser.parse_args()
     answer = (run(args.output, args.seats, args.libcrypto, remote=args.transport == "tls",
-                  node_volume=args.node_volume, initial_online=args.initial_online,
+                  node_volume=args.node_volume, initial_online=args.initial_online, inventory_poll=args.inventory_poll,
                   peer_seal_height=args.peer_seal_height) if args.action == "run"
               else replay(args.output, wallet.read_json(args.trusted_checkpoint), args.restore,
                           signer_participation=args.signer_participation, peer_seal_height=args.peer_seal_height))

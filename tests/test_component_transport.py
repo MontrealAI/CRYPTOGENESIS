@@ -19,7 +19,7 @@ from cryptogenesis.research_storage import sha256
 from qualification import proof_components as proofs
 from qualification.component_topology import read_component_topology
 from qualification.component_transport import (POLL_HEADER, ComponentHandler, ComponentPull, PageCache,
-                                               decode_poll, encode_poll)
+                                               decode_inventory, decode_poll, encode_inventory, encode_poll, tag_for)
 from qualification.peer_tls_fixture import OBSERVER, UNLISTED, lab_transport
 from qualification.remote_component_consensus import (
     DISCOVERY_PER_POLL, RemoteComponentNetwork, RemoteComponentNode, discovery_window,
@@ -27,6 +27,14 @@ from qualification.remote_component_consensus import (
 
 
 class ComponentTransportTests(TestCase):
+    def test_inventory_carries_only_the_three_bounded_content_identities(self):
+        raw = encode_inventory((b"seal", b"", b"progress"))
+        self.assertEqual(decode_inventory(raw, 9),
+                         {"/proof-seal/9": tag_for(b"seal"), "/proof-progress": tag_for(b"progress")})
+        for invalid in (raw[:-1], raw + b"!", b"\x00" + raw[1:], b"\xff" + raw[1:]):
+            with self.subTest(invalid=invalid), self.assertRaises(LedgerError):
+                decode_inventory(invalid, 9)
+
     def test_idle_backoff_keeps_active_and_catching_up_peers_responsive(self):
         peer = SimpleNamespace(adaptive_poll=True, peer=None, advanced_in_poll=False, idle_poll=0.64)
         interval = RemoteComponentNode.wait_interval
@@ -47,7 +55,7 @@ class ComponentTransportTests(TestCase):
                                ledger=SimpleNamespace(_state={}), peer=None, active=False,
                                _proof_scope=lambda: {"height": 5}, remote_endpoints=routes,
                                _inbound_context=None, discovery_offsets={}, initial_discovery_offset=2,
-                               coalesced_poll=False, requests=SimpleNamespace(map=map))
+                               coalesced_poll=False, inventory_poll=False, requests=SimpleNamespace(map=map))
         peer.committee_transport = None
         peer._discovery_roles = lambda identities, route: RemoteComponentNode._discovery_roles(peer, identities, route)
         visits = []
@@ -144,6 +152,7 @@ class ComponentTransportTests(TestCase):
 
                 server.component_read = read
                 server.component_poll = True
+                server.component_inventory = True
                 worker = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": .05})
                 worker.start()
                 resources.callback(worker.join, 3)
@@ -180,6 +189,16 @@ class ComponentTransportTests(TestCase):
             self.assertEqual(view_reader.metrics["requests"], 1)
             self.assertEqual(view_reader.queue(endpoint, view_reader.view_reading(endpoint, "/transfer-intake", view)), [])
             self.assertEqual(view_reader.poll_view(endpoint, scope["height"]), {path: canonical(packet.manifest)})
+            inbox = ComponentPull(legitimate, PageCache(root / "inventory-cache"))
+            view = inbox.inventory(endpoint, scope["height"])
+            self.assertEqual(view, {path: tag_for(canonical(packet.manifest)), "/transfer-intake": tag_for(b"[]")})
+            self.assertIsNone(unlisted.inventory(endpoint, scope["height"]))
+            self.assertEqual(inbox.read_announced(endpoint, "/transfer-intake", tag_for(b"[0]")), (None, None))
+            read = inbox.read_announced(endpoint, "/transfer-intake", view["/transfer-intake"])
+            self.assertEqual(inbox.queue(endpoint, read), [])
+            inbox.remember_announced("/transfer-intake", read[1])
+            self.assertEqual(inbox.read_announced(replica, "/transfer-intake", read[1]), (None, None))
+            self.assertEqual(inbox.metrics["inventory_duplicates"], 1)
             self.assertIsNone(unlisted.poll_view(endpoint, scope["height"]))
             self.assertIsNone(view_reader.poll_view(replace(endpoint, pin="0" * 64), scope["height"]))
             primary.component_poll = False
@@ -191,7 +210,7 @@ class ComponentTransportTests(TestCase):
                                         _proof_scope=lambda: scope,
                                         remote_endpoints=fixture.endpoints, _inbound_context=None,
                                         discovery_offsets={}, initial_discovery_offset=0, coalesced_poll=True,
-                                        poll_views={}, requests=requests, committee_transport=None)
+                                        poll_views={}, requests=requests, committee_transport=None, inventory_poll=False)
                 mixed._discovery_roles = lambda identities, route: RemoteComponentNode._discovery_roles(
                     mixed, identities, route)
                 fetch = RemoteComponentNode._fetch_peers

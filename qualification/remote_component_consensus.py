@@ -39,7 +39,7 @@ def discovery_window(endpoints, cursor, limit=DISCOVERY_PER_POLL):
 
 class RemoteComponentNode(ComponentNode):
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, coalesced_poll=False,
-                 adaptive_poll=False, idle_poll=0.16, **options):
+                 adaptive_poll=False, idle_poll=0.16, inventory_poll=False, **options):
         if not isinstance(server, PeerTLSServer) or "financial_authority" in genesis:
             raise LedgerError("remote proof peers require pinned TLS and a valueless TEST chain")
         if not ROUND_POLL <= idle_poll <= 1.0:
@@ -49,6 +49,8 @@ class RemoteComponentNode(ComponentNode):
         self.discovery_offsets = {}
         self.initial_discovery_offset = int.from_bytes(sha256(identity.encode("ascii")).digest()[:4], "big")
         self.coalesced_poll = coalesced_poll
+        self.inventory_poll = inventory_poll
+        self.inventory_views = {}
         self.adaptive_poll = adaptive_poll
         self.idle_poll = idle_poll
         self.advanced_in_poll = False
@@ -64,6 +66,7 @@ class RemoteComponentNode(ComponentNode):
             self.download_cache = transport.PageCache(self.node / "proof-downloads")
             server.component_read = self._serve_component
             server.component_poll = self.coalesced_poll
+            server.component_inventory = self.inventory_poll
             if self.committee_transport is not None:
                 server.allowed_clients = self.committee_transport.allowed_at(self.ledger)
         except BaseException:
@@ -172,6 +175,7 @@ class RemoteComponentNode(ComponentNode):
                 super().poll()
         finally:
             self.poll_views.clear()
+            self.inventory_views.clear()
             self.advanced_in_poll = self.ledger.height != height
 
     def wait_interval(self):
@@ -189,6 +193,8 @@ class RemoteComponentNode(ComponentNode):
                      bool(peer and peer.finality), len(peer.proposals) if peer else 0)
         if reference != self._inbound_context:
             self.inbound.seen.clear()
+            if self.inventory_poll:
+                self.inbound.seen_inventory_content.clear()
             self._inbound_context = reference
         route = "/certified" if path.startswith("/certified/") else path
         window = self._discovery_roles(identities, route)
@@ -201,26 +207,37 @@ class RemoteComponentNode(ComponentNode):
             discover = partial(self.inbound.discovery, scope=scope, kind=kind)
         alternates = dict(zip(visited, visited[1:] + visited[:1])) if len(visited) > 1 else {}
         for group in batched(visited, DISCOVERY_PARALLELISM):
+            seal_path, queue_path, progress_path = transport.poll_routes(scope["height"])
+            route = queue_path if path == "/transfer-intake" else progress_path if path == PROGRESS else seal_path
+            regular = group
+            if self.inventory_poll:
+                missing = [endpoint for endpoint in group if endpoint not in self.inventory_views]
+                load = partial(self.inbound.inventory, height=scope["height"])
+                for endpoint, view in zip(missing, self.requests.map(load, missing), strict=True):
+                    self.inventory_views[endpoint] = view
+                regular = tuple(endpoint for endpoint in group if self.inventory_views[endpoint] is None)
             # A follower needs only a certificate. Active peers can reuse a
             # single authenticated exchange for seals, intake and progress.
             if self.coalesced_poll and self.active:
-                missing = [endpoint for endpoint in group if endpoint not in self.poll_views]
+                missing = [endpoint for endpoint in regular if endpoint not in self.poll_views]
                 load_view = partial(self.inbound.poll_view, height=scope["height"])
                 for endpoint, view in zip(missing, self.requests.map(load_view, missing), strict=True):
                     self.poll_views[endpoint] = view
-                seal_path, queue_path, progress_path = transport.poll_routes(scope["height"])
-                route = queue_path if path == "/transfer-intake" else progress_path if path == PROGRESS else seal_path
-                legacy = [endpoint for endpoint in group if self.poll_views[endpoint] is None]
+                legacy = [endpoint for endpoint in regular if self.poll_views[endpoint] is None]
                 fallback = dict(zip(legacy, self.requests.map(discover, legacy), strict=True))
                 readings = (fallback[endpoint] if endpoint in fallback
                             else self.inbound.view_reading(endpoint, route, self.poll_views[endpoint])
-                            for endpoint in group)
+                            for endpoint in regular)
             else:
-                readings = self.requests.map(discover, group)
+                readings = self.requests.map(discover, regular)
+            regular_readings = dict(zip(regular, readings, strict=True))
             # Discover up to four small manifests simultaneously. Reconstruct
             # and pass at most one complete native packet to the verifier.
-            for endpoint, reading in zip(group, readings, strict=True):
+            for endpoint in group:
                 try:
+                    announced = self.inventory_poll and endpoint not in regular_readings
+                    reading = (self.inbound.read_announced(endpoint, route, self.inventory_views[endpoint].get(route))
+                               if announced else regular_readings[endpoint])
                     if path == "/transfer-intake":
                         value = self.inbound.queue(endpoint, reading)
                     elif path == PROGRESS:
@@ -232,6 +249,8 @@ class RemoteComponentNode(ComponentNode):
                 except (OSError, ValueError, TypeError, KeyError):
                     continue
                 if value is not None:
+                    if announced and path in ("/transfer-intake", PROGRESS):
+                        self.inbound.remember_announced(route, reading[1])
                     yield value
 
 
@@ -241,12 +260,13 @@ class RemoteComponentNetwork(ComponentNetwork):
     handler = transport.ComponentHandler
 
     def __init__(self, root, ledger, wallets, *, memory_library, coalesced_poll=False,
-                 adaptive_poll=False, idle_poll=0.16, **options):
+                 adaptive_poll=False, idle_poll=0.16, inventory_poll=False, **options):
         LiveNetwork.__init__(self, root, ledger, wallets, tls=True, **options)
         for reservation in self.sockets.values():
             reservation.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.peer_type = partial(RemoteComponentNode, memory_library=memory_library,
-                                 coalesced_poll=coalesced_poll, adaptive_poll=adaptive_poll, idle_poll=idle_poll)
+                                 coalesced_poll=coalesced_poll, adaptive_poll=adaptive_poll, idle_poll=idle_poll,
+                                 inventory_poll=inventory_poll)
         self.ledger = type(ledger)(self.genesis, ComponentCrypto(memory_library))
         self.observer = transport.ComponentPull(self.transport.client(OBSERVER),
                                                 transport.PageCache(Path(root) / "observer-downloads"))

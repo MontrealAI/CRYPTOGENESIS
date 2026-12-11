@@ -131,7 +131,8 @@ def operate(args, initial, topology):
         server.wire, server.sealed = b"[]", {}
         peer = ObservedComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
                                      memory_library=library, fetch=None, governed=True,
-                                     coalesced_poll=True, adaptive_poll=True, idle_poll=IDLE_POLL)
+                                     coalesced_poll=True, adaptive_poll=True, idle_poll=IDLE_POLL,
+                                     inventory_poll=getattr(args, "inventory_poll", False))
         resources.callback(peer.close)
         retirement = getattr(args, "retirement_proof", None)
         if retirement is not None and not permanently_exited(peer.ledger, identity):
@@ -272,6 +273,8 @@ def main():
     operator.add_argument("--libcrypto", type=Path, required=True)
     operator.add_argument("--libcrypto-sha256", required=True)
     operator.add_argument("--retirement-proof", type=Path)
+    operator.add_argument("--inventory-poll", action="store_true",
+                          help="enable experimental authenticated TEST inventory announcements")
     observer.add_argument("--checkpoint", type=Path, required=True)
     observer.add_argument("--ca-sha256", help="independently retained recovery CA fingerprint")
     observer.add_argument("--witness-policy", type=Path, help="authenticate the checkpoint as a signed witness bundle")

@@ -23,6 +23,7 @@ PROGRESS_PATH = "/proof-progress"
 SEAL_PATH = re.compile(r"/proof-seal/([0-9]{1,19})\Z")
 PAGE_PATH = re.compile(r"/proof-page/([0-9a-f]{64})\Z")
 POLL_PATH = re.compile(r"/proof-poll/([1-9][0-9]{0,18})\Z")
+INVENTORY_PATH = re.compile(r"/proof-inventory/([1-9][0-9]{0,18})\Z")
 TAG = re.compile(r'"[0-9a-f]{64}"\Z')
 PAGE_TYPE = "application/octet-stream"
 MANIFEST_TYPE = "application/json"
@@ -30,6 +31,7 @@ CACHE_PAGES = 2 * proofs.MAX_PARTS
 POLL_HEADER = Struct("!III")
 POLL_LIMIT = POLL_HEADER.size + 3 * MAX_BYTES
 POLL_TAGS = ("X-Sovereign-Seal-Tag", "X-Sovereign-Intake-Tag", "X-Sovereign-Progress-Tag")
+INVENTORY = Struct("!B32s32s32s")
 
 
 class IncompleteProof(LedgerError):
@@ -66,6 +68,24 @@ def decode_poll(raw, height):
     return result
 
 
+def encode_inventory(parts):
+    """Advertise a bounded set of content identities without carrying the proofs."""
+    fields = tuple(bytes.fromhex(sha256(part)) if part else bytes(32) for part in parts)
+    present = sum(1 << index for index, part in enumerate(parts) if part)
+    return INVENTORY.pack(present, *fields)
+
+
+def decode_inventory(raw, height):
+    if len(raw) != INVENTORY.size:
+        raise LedgerError("component inventory has an invalid size")
+    present, *digests = INVENTORY.unpack(raw)
+    if present & ~0b111 or any(digest != bytes(32) for index, digest in enumerate(digests)
+                              if not present & (1 << index)):
+        raise LedgerError("component inventory has invalid presence flags")
+    return {path: '"' + digest.hex() + '"' for index, (path, digest) in
+            enumerate(zip(poll_routes(height), digests, strict=True)) if present & (1 << index)}
+
+
 class ComponentConnection(_Connection):
     """Interrupt an expired socket without clearing an in-flight SSL object."""
 
@@ -96,18 +116,22 @@ class ComponentConnection(_Connection):
 class ComponentHandler(_Handler):
     def do_GET(self):
         poll = POLL_PATH.fullmatch(self.path)
+        inventory = INVENTORY_PATH.fullmatch(self.path)
         page = PAGE_PATH.fullmatch(self.path)
         seal = SEAL_PATH.fullmatch(self.path)
-        if not (poll or page or seal or self.path in (PROGRESS_PATH, "/transfer-intake")):
+        if not (poll or inventory or page or seal or self.path in (PROGRESS_PATH, "/transfer-intake")):
             return super().do_GET()
         reader = getattr(self.server, "component_read", None)
         try:
-            if poll:
-                if reader is None or not getattr(self.server, "component_poll", False):
+            if poll or inventory:
+                feature = "component_poll" if poll else "component_inventory"
+                if reader is None or not getattr(self.server, feature, False):
                     return self._reply(404)
-                seal_path, intake, progress = poll_routes(poll[1])
+                seal_path, intake, progress = poll_routes((poll or inventory)[1])
                 parts = (reader(seal_path, None, SEAL_PATH.fullmatch(seal_path)),
                          reader(intake, None, None), reader(progress, None, None))
+                if inventory:
+                    return self._reply(200, encode_inventory(parts), PAGE_TYPE)
                 retained = []
                 for name, part in zip(POLL_TAGS, parts, strict=True):
                     known = self.headers.get_all(name)
@@ -123,6 +147,9 @@ class ComponentHandler(_Handler):
         if body is None:
             return self._reply(404)
         tag = None if page else tag_for(body)
+        match = self.headers.get_all("If-Match")
+        if match is not None and match != [tag]:
+            return self._reply(412)
         if tag is not None and self.headers.get_all("If-None-Match") == [tag]:
             return self._reply(304, tag=tag)
         self._reply(200, body, PAGE_TYPE if page else MANIFEST_TYPE, tag)
@@ -190,21 +217,24 @@ class ComponentPull:
         self.context = client.context
         self.cache = cache
         self.seen = {}
+        self.seen_inventory_content = OrderedDict()
         self.lock = Lock()
         self.metrics = dict(requests=0, bodies=0, body_bytes=0, unchanged=0, rejected=0, cache_hits=0,
-                            bundled_polls=0)
+                            bundled_polls=0, inventory_reads=0, inventory_duplicates=0)
 
     def count(self, **values):
         with self.lock:
             for name, value in values.items():
                 self.metrics[name] += value
 
-    def read(self, endpoint, path, limit, media, expected_tag=None, *, poll_tags=()):
+    def read(self, endpoint, path, limit, media, expected_tag=None, *, poll_tags=(), inventory_tag=None):
         connection = ComponentConnection(endpoint, self.context)
         headers = {"Accept": media}
         headers.update(poll_tags)
         if expected_tag is not None:
             headers["If-None-Match"] = expected_tag
+        if inventory_tag is not None:
+            headers["If-Match"] = inventory_tag
         self.count(requests=1)
         try:
             connection.request("GET", path, headers=headers)
@@ -227,7 +257,8 @@ class ComponentPull:
                 body = response.read(length)
                 self.count(body_bytes=len(body), bodies=1)
                 if len(body) != length or (media == MANIFEST_TYPE and
-                        (len(tags) != 1 or not TAG.fullmatch(tags[0]) or tags[0] != tag_for(body))):
+                        (len(tags) != 1 or not TAG.fullmatch(tags[0]) or tags[0] != tag_for(body)
+                         or inventory_tag is not None and tags[0] != inventory_tag)):
                     self.count(rejected=1)
                     return None, None
                 return body, tags[0] if tags else None
@@ -239,6 +270,30 @@ class ComponentPull:
     def intake(self, endpoint):
         key = endpoint, "/transfer-intake"
         return self.read(endpoint, key[1], MAX_BYTES, MANIFEST_TYPE, self.seen.get(key))
+
+    def inventory(self, endpoint, height):
+        self.count(inventory_reads=1)
+        raw, _ = self.read(endpoint, f"/proof-inventory/{height}", INVENTORY.size, PAGE_TYPE)
+        if raw is None:
+            return None
+        try:
+            return decode_inventory(raw, height)
+        except LedgerError:
+            self.count(rejected=1)
+            return None
+
+    def read_announced(self, endpoint, route, tag):
+        if tag is None:
+            return None, None
+        if (route, tag) in self.seen_inventory_content:
+            self.count(inventory_duplicates=1)
+            return None, None
+        return self.read(endpoint, route, MAX_BYTES, MANIFEST_TYPE, inventory_tag=tag)
+
+    def remember_announced(self, route, tag):
+        self.seen_inventory_content[route, tag] = True
+        if len(self.seen_inventory_content) > 256:
+            self.seen_inventory_content.popitem(last=False)
 
     def poll_view(self, endpoint, height):
         self.count(bundled_polls=1)
