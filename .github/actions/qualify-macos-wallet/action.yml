@@ -10,7 +10,20 @@ runs:
         test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
         mkdir -p qualification-output
         git rev-parse HEAD > qualification-output/commit.txt
-        brew install openssl@3 libsodium
+        openssl_prefix="$(brew --prefix openssl@3)"
+        sodium_prefix="$(brew --prefix libsodium)"
+        # Intel runners can already provide both libraries. Probe the exact
+        # local provider before asking Homebrew to compile a different build.
+        if [ "$EXPECTED_ARCH" = x86_64 ] && \
+           [ -r "$openssl_prefix/lib/libcrypto.3.dylib" ] && \
+           [ -r "$sodium_prefix/lib/libsodium.dylib" ] && \
+           algorithms="$("$openssl_prefix/bin/openssl" list -signature-algorithms)" && \
+           grep -Fq 'ML-DSA-65' <<< "$algorithms" && \
+           grep -Fq 'SLH-DSA-SHA2-128f' <<< "$algorithms"; then
+          "$openssl_prefix/bin/openssl" version
+        else
+          brew install openssl@3 libsodium
+        fi
         brew list --versions openssl@3 libsodium > qualification-output/runtime.txt
         # Use a Python location supported by the Finder launcher. Intel runners
         # can already have the framework distribution linked in /usr/local/bin.
@@ -29,9 +42,8 @@ runs:
         if sys.version_info[:2] != (3, 13) or platform.machine() != sys.argv[1]:
             sys.exit("Expected Python 3.13 for " + sys.argv[1])
         ' "$EXPECTED_ARCH" >> qualification-output/runtime.txt
-        openssl_prefix="$(brew --prefix openssl@3)"
         printf '%s\n' "$openssl_prefix/bin" >> "$GITHUB_PATH"
-        printf 'CRYPTOGENESIS_LIBSODIUM=%s/lib/libsodium.dylib\n' "$(brew --prefix libsodium)" >> "$GITHUB_ENV"
+        printf 'CRYPTOGENESIS_LIBSODIUM=%s/lib/libsodium.dylib\n' "$sodium_prefix" >> "$GITHUB_ENV"
         "$wallet_python" -m venv "$RUNNER_TEMP/wallet-python"
         printf '%s\n' "$RUNNER_TEMP/wallet-python/bin" >> "$GITHUB_PATH"
         . "$RUNNER_TEMP/wallet-python/bin/activate"
