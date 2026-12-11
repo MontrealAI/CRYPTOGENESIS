@@ -181,8 +181,7 @@ class ComponentNode(LiveNode):
         prepared = components.prepare(record, "seal", self._proof_scope())
         reservation = getattr(self, "public_proof_reservation", None)
         if reservation is not None:
-            reservation.reserve(prepared)
-            components.publish(target, prepared, public_pool=self._certified_pool())
+            reservation.publish(target, prepared)
             return
         retry = target.exists()
         if self._retained_seal_bytes is None or retry:

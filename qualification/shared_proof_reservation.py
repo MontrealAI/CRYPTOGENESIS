@@ -9,6 +9,27 @@ from cryptogenesis.ledger import LedgerError
 from cryptogenesis.research_storage import sha256
 from cryptogenesis.wallet_storage import sync_directory
 
+from . import proof_components as pages
+
+
+def pair_layout(prepared):
+    """Keep each public signature pair once, including across distinct threshold subsets."""
+    pairs, indexes = {}, {}
+    for identity, page in prepared.pages.items():
+        if (not 0 < len(page) <= pages.PAGE_BYTES or len(page) % pages.PAIR_BYTES
+                or sha256(page) != identity):
+            raise LedgerError("invalid native proof page for shared retention")
+        keys = []
+        for offset in range(0, len(page), pages.PAIR_BYTES):
+            pair = page[offset:offset + pages.PAIR_BYTES]
+            key = sha256(pair)
+            pairs[key] = pair
+            keys.append(bytes.fromhex(key))
+        # One-pair pages are already stored in their original format.
+        if len(keys) > 1:
+            indexes[identity] = b"".join(keys)
+    return pairs, indexes
+
 
 class SharedProofReservation:
     """Deduplicate public content reservations across independent local stores."""
@@ -30,6 +51,7 @@ class SharedProofReservation:
         sync_directory(directory)
 
     def __init__(self, directory, capacity):
+        self.directory = directory
         path = directory / self.filename
         if path.is_symlink():
             raise LedgerError("shared TEST proof reservation cannot be a symbolic link")
@@ -54,7 +76,16 @@ class SharedProofReservation:
         return {identity: size for identity, size in content.items() if identity not in rows}
 
     def reserve(self, prepared):
-        content = {identity: len(raw) for identity, raw in prepared.pages.items()}
+        self._reserve(prepared, {identity: len(raw) for identity, raw in prepared.pages.items()})
+
+    def publish(self, target, prepared):
+        pairs, indexes = pair_layout(prepared)
+        content = {key: len(raw) for key, raw in pairs.items()}
+        content.update({"page-index/" + sha256(index): len(index) for index in indexes.values()})
+        self._reserve(prepared, content)
+        pages._publish(target, prepared, pairs, indexes, public_pool=self.directory)
+
+    def _reserve(self, prepared, content):
         manifest = canonical(prepared.manifest) + b"\n"
         content["manifest/" + sha256(manifest)] = len(manifest)
         if not self._missing(content):

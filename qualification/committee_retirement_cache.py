@@ -140,8 +140,7 @@ class PublicCursor:
                 # This is exactly the durable-first phase of normal seal installation.
                 # Never write native metadata, private vote locks or signer credentials.
                 prepared = pages.prepare({"source": "peer-sync", "seal": seal}, "seal", scope)
-                reservation.reserve(prepared)
-                pages.publish(target, prepared, public_pool=pool)
+                reservation.publish(target, prepared)
                 if pages.load(target, "seal", scope)["seal"] != seal:
                     raise LedgerError("offline exit readback disagrees")
         raise LedgerError("the retained certified retirement holds this TEST operator")

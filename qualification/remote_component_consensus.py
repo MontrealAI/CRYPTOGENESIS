@@ -124,10 +124,9 @@ class RemoteComponentNode(ComponentNode):
             raw = read_bounded(self.node / "seals" / f"{height:08d}" / "manifest.json", MAX_BYTES + 1)
             return raw[:-1] if raw.endswith(b"\n") else None
         if page is not None:
-            name = page[1] + ".bin"
             for folder in (self._certified_pool(), self.public_progress.root):
                 try:
-                    return read_bounded(folder / name, components.PAGE_BYTES)
+                    return components.read_page(folder, page[1], components.PAGE_BYTES)
                 except FileNotFoundError:
                     continue
             return None

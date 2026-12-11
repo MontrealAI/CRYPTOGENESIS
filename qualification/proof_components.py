@@ -186,9 +186,39 @@ def reconstruct(raw, read_component, kind, expected_anchor, *, prefetch=None):
     return document
 
 
+def read_page(folder, identity, limit):
+    """Read legacy full pages or reassemble a local page from its public signature pairs."""
+    if not PART_ID.fullmatch(identity):
+        raise LedgerError("invalid native proof component identity")
+    try:
+        return read_bounded(folder / (identity + ".bin"), limit)
+    except FileNotFoundError:
+        pass
+    # This local index never changes the wire manifest. Even a compromised
+    # index cannot select a path or change an accepted byte of the page.
+    index = read_bounded(folder / (identity + ".pairs"), 32 * PAGE_PAIRS)
+    if len(index) < 64 or len(index) % 32 or len(index) // 32 * PAIR_BYTES > limit:
+        raise LedgerError("invalid local native proof page index")
+    pieces = []
+    for offset in range(0, len(index), 32):
+        key = index[offset:offset + 32].hex()
+        pair = read_bounded(folder / (key + ".bin"), PAIR_BYTES)
+        if len(pair) != PAIR_BYTES or sha256(pair) != key:
+            raise LedgerError("corrupt stored native proof signature pair")
+        pieces.append(pair)
+    page = b"".join(pieces)
+    if sha256(page) != identity:
+        raise LedgerError("stored signature order differs from native proof page")
+    return page
+
+
 def publish(directory, prepared, *, replace=False, public_pool=None):
+    _publish(directory, prepared, prepared.pages, {}, replace=replace, public_pool=public_pool)
+
+
+def _publish(directory, prepared, blobs, indexes, *, replace=False, public_pool=None):
     parts = ensure_directory(directory / "parts")
-    for identity, page in prepared.pages.items():
+    for identity, page in blobs.items():
         existing = parts / (identity + ".bin")
         if existing.is_file() and read_bounded(existing, len(page)) == page:
             continue
@@ -205,6 +235,26 @@ def publish(directory, prepared, *, replace=False, public_pool=None):
             except FileExistsError:
                 if read_bounded(existing, len(page)) != page:
                     raise LedgerError("stored native component differs from the authenticated bytes")
+    for identity, index in indexes.items():
+        # Link every immutable pair into the local archive before exposing its
+        # ordered page index. Local replay never depends on the shared pool.
+        shared = public_pool / (identity + ".pairs")
+        if not shared.is_file():
+            folder = public_pool / "page-indexes"
+            key = retain_bytes(folder, index)
+            try:
+                os.link(folder / (key + ".bin"), shared)
+            except FileExistsError:
+                pass
+            sync_directory(public_pool)
+        if read_bounded(shared, len(index)) != index:
+            raise LedgerError("conflicting shared native proof page index")
+        existing = parts / shared.name
+        try:
+            os.link(shared, existing)
+        except FileExistsError:
+            if read_bounded(existing, len(index)) != index:
+                raise LedgerError("stored native proof page index differs")
     if public_pool is not None:
         sync_directory(parts)
     manifest = directory / "manifest.json"
@@ -234,5 +284,5 @@ def load(directory, kind, expected_anchor):
     if not raw.endswith(b"\n"):
         raise LedgerError("durable native proof manifest lacks its record delimiter")
     return reconstruct(raw[:-1],
-                       lambda key, limit: read_bounded(directory / "parts" / (key + ".bin"), limit),
+                       lambda key, limit: read_page(directory / "parts", key, limit),
                        kind, expected_anchor)
