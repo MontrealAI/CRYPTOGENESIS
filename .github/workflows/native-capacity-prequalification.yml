@@ -20,6 +20,8 @@ on:
       - 'qualification/diagnostic_transfer.py'
       - 'qualification/dynamic_roster_handoff.py'
       - 'qualification/guardian_genesis.py'
+      - 'qualification/live_admission.py'
+      - 'qualification/unified_network.py'
       - 'qualification/validator_certificate_duties.py'
       - 'qualification/validator_population_evidence.py'
       - 'scripts/review_sov_roster_economics.py'
@@ -28,6 +30,7 @@ on:
       - 'tests/test_diagnostic_transfer.py'
       - 'tests/test_dynamic_checkpoint_sync.py'
       - 'tests/test_dynamic_roster_handoff.py'
+      - 'tests/test_live_admission.py'
       - 'tests/test_native_committee_handoff.py'
       - 'tests/test_sov_roster_economics.py'
       - 'tests/test_validator_certificate_duties.py'
@@ -66,7 +69,7 @@ jobs:
             tests.test_validator_registry_governance \
             tests.test_dynamic_roster_handoff tests.test_committee_witness_independence tests.test_dynamic_checkpoint_sync \
             tests.test_validator_population_evidence tests.test_validator_certificate_duties tests.test_sov_roster_economics \
-            tests.test_device_signer_continuity tests.test_diagnostic_transfer \
+            tests.test_device_signer_continuity tests.test_diagnostic_transfer tests.test_live_admission \
             tests.test_component_transport tests.test_guardian_service 2>&1 | tee native-capacity-evidence/regressions.log
       - name: Rehearse offline departure on installed TEST peers
         shell: bash

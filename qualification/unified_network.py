@@ -17,7 +17,7 @@ from cryptogenesis.codec import MAX_BYTES, canonical
 from cryptogenesis.crypto import KeyPair, OpenSSLCrypto
 from cryptogenesis.financial_gate import AuthorizedActivation
 from cryptogenesis.ledger import (
-    EXPANDED_TEST_ROUND_BYTES, LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
+    COMMITTEE_TEST_PROFILE, EXPANDED_TEST_ROUND_BYTES, LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
     _identifier, _integer, _object, block_id,
 )
 from cryptogenesis.wallet import _read_regular, load_wallet, read_json, save_wallet, write_json
@@ -202,7 +202,8 @@ class _Node:
                         block_id(self.store.block(height)["body"]) != tip):
                     raise LedgerError("existing native store does not reach the exact trusted roster checkpoint")
             persisted = self.store.ledger._state
-            parked_signer = self.ledger.committee_test and self.store._pinned_validator == identity
+            parked_signer = (genesis.get("validator_capacity") == COMMITTEE_TEST_PROFILE
+                             and self.store._pinned_validator == identity)
             if (identity in genesis["validators"] or identity in persisted["validators"]
                     or identity in persisted["retired_validators"] or parked_signer):
                 self._activate()

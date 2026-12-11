@@ -111,7 +111,8 @@ class TransferQueue:
     def admit(self, ledger, item):
         if ledger.chain_id != self.chain_id:
             raise LedgerError("transfer journal belongs to another chain")
-        raw = _wire_intent(item, governed=self.governed, standard=self.standard, committee_test=ledger.committee_test)
+        raw = _wire_intent(item, governed=self.governed, standard=self.standard,
+                           committee_test=self.standard and ledger.committee_test)
         identity = digest("unified-live-transfer-v1", item)
         if self.db.execute("SELECT 1 FROM pending WHERE id=?", (identity,)).fetchone():
             return {"accepted": True, "duplicate": True, "id": identity}
@@ -159,7 +160,8 @@ class TransferQueue:
             for identity, actor, nonce, raw in rows:
                 try:
                     item = loads(raw)
-                    _wire_intent(item, governed=self.governed, standard=self.standard, committee_test=ledger.committee_test)
+                    _wire_intent(item, governed=self.governed, standard=self.standard,
+                                 committee_test=self.standard and ledger.committee_test)
                     if (digest("unified-live-transfer-v1", item) != identity
                             or item["body"].get("actor") != actor or item["body"].get("nonce") != nonce):
                         raise LedgerError("stored transfer commitment differs from its bytes")
@@ -241,7 +243,7 @@ class LiveRoutes(Routes):
         transactions = live_intents(self.ledger, proposal, standard=self.standard, governed=self.governed)
         for transaction in transactions:
             _wire_intent(transaction, governed=self.governed, standard=self.standard,
-                         committee_test=self.ledger.committee_test)
+                         committee_test=self.standard and self.ledger.committee_test)
             if self.validate_intent is not None:
                 self.validate_intent(self.ledger, transaction)
         return transactions[0]["body"]
@@ -346,7 +348,7 @@ class LivePeer(Peer):
     def choose_proposal(self):
         ledger = self.rules.ledger
         pending = self.queue.pending()
-        if ledger.committee_test:
+        if isinstance(ledger, StandardNativeLedger) and ledger.committee_test:
             # A motion expires at its parent. Ordinary current-nonce transfers
             # remain admissible after a certified committee cutover.
             pending.sort(key=lambda item: item["body"]["kind"] != SOV_DYNAMIC_ROSTER_OPERATION)
