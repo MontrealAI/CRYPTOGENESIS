@@ -5,6 +5,10 @@ retained SHA-256. Each slot supplies its opening, isolated and terminal cuts.
 The optional policy file digest authenticates a signed terminal witness bundle.
 Use --require-witnesses to require a current signed checkpoint in every domain.
 
+Use --duty-window for deduplicated, replay-bound duty and roster counts.
+For signed boundary checks add --window-witnesses DIR --window-sha256 PIN
+as documented in qualification.rotating_window.
+
 For the historical one-host control, extract public artifact 16564999362 and run
 python -m qualification.rotating_site_replay PUBLIC_DIRECTORY
     --cuts tests/fixtures/rotating-site-cuts-48868247153.json
@@ -24,7 +28,7 @@ from cryptogenesis.ledger import SOV_DYNAMIC_ROSTER_OPERATION, _integer, _object
 from cryptogenesis.research_storage import HEX, read_bounded, sha256
 from cryptogenesis.rotating_federation_history import RotatingFederationHistory
 
-from . import validator_certificate_duties as duties
+from . import rotating_window, validator_certificate_duties as duties
 from .unified_network import StandardCrypto, verify_certified
 from .unified_rules import StandardNativeLedger
 from .validation_transcendence import require
@@ -91,7 +95,7 @@ class DomainAudit:
         self.assigned, self.performed, self.included = set(), set(), set()
         self.handoffs, self.reservations = [], {}
 
-    def observe(self, parent, advanced, seal, phase):
+    def observe(self, parent, advanced, seal, phase, window=None):
         block = seal["native_block"]
         for transaction in block["body"]["transactions"]:
             intent = transaction["body"]
@@ -109,8 +113,12 @@ class DomainAudit:
                 elif kind.startswith("domain_"):
                     raise ValueError("a remote decision or closure was certified inside the isolated window")
         if phase == "isolated":
+            if window is not None:
+                window.schedule(parent)
             self.assigned.update(parent._state["validators"])
             for duty in duties._duties(parent, seal, advanced.tip):
+                if window is not None:
+                    window.duty(duty)
                 self.performed.add(duty["validator"])
                 if "application_certificate" in duty["proof_sha256"]:
                     self.included.add(duty["validator"])
@@ -130,8 +138,12 @@ class DomainAudit:
                 "window_funded_jobs": self.jobs, "settled_window_reservations": len(settled)}
 
 
-def verify(root, cuts, *, at_unix):
+def verify(root, cuts, *, at_unix, audit_window=False, witnesses=None):
     chains, readers, index, keys = initialize(root, cuts, at_unix)
+    window = rotating_window.DutyWindow() if audit_window or witnesses is not None else None
+    signed = None
+    if witnesses is not None:
+        signed = rotating_window.boundaries(root, cuts, *witnesses, at_unix, chains[0].crypto)
     audits = [DomainAudit() for _ in chains]
     balances = {}
     position = 0
@@ -152,10 +164,12 @@ def verify(root, cuts, *, at_unix):
                     "causal history differs from the authenticated round seal")
             advanced = verify_certified(parent, seal, witness_keys=keys)
             index.append(slot, seal["native_block"])
-            audits[slot].observe(parent, advanced, seal, phase)
+            audits[slot].observe(parent, advanced, seal, phase, window)
             chains[slot] = advanced
         for slot, chain in enumerate(chains):
             require(duties._head(chain) == cuts[slot][phase], f"domain {slot} differs from the {phase} checkpoint")
+        if window is not None:
+            window.cut(phase, chains)
         balances[phase] = federation.reconcile(chains, index.registry)
     isolated, final = balances["isolated"], balances["terminal"]
     require(isolated["in_transit"] > 0 and isolated["entitlements"]["pending"] > 0
@@ -166,11 +180,15 @@ def verify(root, cuts, *, at_unix):
     domains = [audit.report(chain) for audit, chain in zip(audits, chains, strict=True)]
     require(any(row["joins"] and row["retirements"] and row["disjoint_handoffs_spanned_by_settlement"]
                 for row in domains), "missing governed lifecycle and settled transfer spanning a disjoint handoff")
-    return {"scope": "keyless TEST replay over pinned cuts", "events": position, "domains": domains,
-            "balances": balances, "signed_terminal_slots": [i for i, row in enumerate(cuts)
-                                                            if row["witness_policy_sha256"] is not None],
-            "physical_independence_verified": False, "live_concurrency_verified": False,
-            "custody_verified": False, "production_authorized": False}
+    result = {"scope": "keyless TEST replay over pinned cuts", "events": position, "domains": domains,
+              "balances": balances, "signed_terminal_slots": [i for i, row in enumerate(cuts)
+                                                              if row["witness_policy_sha256"] is not None],
+              "physical_independence_verified": False, "live_concurrency_verified": False,
+              "custody_verified": False, "production_authorized": False}
+    if window is not None:
+        result["duty_window"] = window.report()
+        result["signed_observations"] = signed
+    return result
 
 
 def main():
@@ -181,11 +199,17 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--archive-at-unix", type=int, help="historical verification at a retained observation time")
     mode.add_argument("--require-witnesses", action="store_true", help="require current signatures on every terminal")
+    parser.add_argument("--duty-window", action="store_true", help="count unique duties and continuous eligibility")
+    parser.add_argument("--window-witnesses", type=Path, help="separate public bundles for all three cuts per site")
+    parser.add_argument("--window-sha256", help="independently retained SHA-256 of observations.json")
     args = parser.parse_args()
+    if (args.window_witnesses is None) != (args.window_sha256 is None):
+        parser.error("both window witness directory and independent observations digest are required")
+    witnesses = (args.window_witnesses, args.window_sha256) if args.window_witnesses is not None else None
     try:
-        cuts = read_cuts(args.cuts, args.cuts_sha256, require_witnesses=args.require_witnesses)
+        cuts = read_cuts(args.cuts, args.cuts_sha256, require_witnesses=args.require_witnesses or witnesses is not None)
         at_unix = int(time()) if args.archive_at_unix is None else args.archive_at_unix
-        result = verify(args.archive, cuts, at_unix=at_unix)
+        result = verify(args.archive, cuts, at_unix=at_unix, audit_window=args.duty_window, witnesses=witnesses)
         result.update(cuts_sha256=args.cuts_sha256, historical_at_unix=args.archive_at_unix,
                       witness_checked_at_unix=at_unix if result["signed_terminal_slots"] else None)
         print(codec.canonical(result).decode("ascii"))
