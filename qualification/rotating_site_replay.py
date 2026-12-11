@@ -40,7 +40,7 @@ def read_cuts(path, pin, *, require_witnesses):
     rows = plan["domains"]
     require(plan["schema"] == "sovereign.rotating-test-site-cuts.v1" and type(rows) is list and len(rows) >= 2,
             "expected ordered rotating TEST domain checkpoints")
-    for row in rows:
+    for slot, row in enumerate(rows):
         _object(row, {*CUTS, "witness_policy_sha256"}, "TEST domain cuts")
         for phase in CUTS:
             row[phase] = duties.checkpoint(row[phase], minimum_height=0 if phase == "opening" else 1)
@@ -49,7 +49,8 @@ def read_cuts(path, pin, *, require_witnesses):
                 "domain cuts are out of order")
         policy = row["witness_policy_sha256"]
         if policy is not None or require_witnesses:
-            require(type(policy) is str and HEX.fullmatch(policy), "missing or invalid witness policy file pin")
+            require(type(policy) is str and HEX.fullmatch(policy),
+                    f"domain {slot} lacks a valid witness policy file pin")
     return rows
 
 
