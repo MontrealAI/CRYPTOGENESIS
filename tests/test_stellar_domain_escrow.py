@@ -23,7 +23,7 @@ from qualification.stellar_domain_reader import (
     EXPANDED_TEST_REPLAY_EXTRA_FILES,
     FEDERATION_REPLAY_EXTRA_FILES,
     TRANSCENDENCE_REPLAY_EXTRA_FILES,
-    TRANSCENDENCE_CONTINUITY_FILES, TRANSCENDENCE_DELIVERY_FILES,
+    TRANSCENDENCE_COMMITTEE_FILES, TRANSCENDENCE_CONTINUITY_FILES, TRANSCENDENCE_DELIVERY_FILES,
     DIRECT_TIMED_REPLAY_EXTRA_FILES, READER_EXTRA_FILES, RESOURCE_REPLAY_EXTRA_FILES, TEMPORAL_REPLAY_EXTRA_FILES,
     DESKTOP_WALLET_EXTRA_FILES, PAYMENT_WALLET_EXTRA_FILES, WALLET_HANDOFF_CODEC, WIDE_WALLET_EXTRA_FILES,
     verify, verify_source_files,
@@ -165,7 +165,7 @@ class PublicDomainEvidence(TestCase):
                          + DYNASTY_REPLAY_EXTRA_FILES + REPOSITORY_ADMISSION_REPLAY_FILES
                          + EXPANDED_TEST_REPLAY_EXTRA_FILES + FEDERATION_REPLAY_EXTRA_FILES
                          + TRANSCENDENCE_REPLAY_EXTRA_FILES + TRANSCENDENCE_DELIVERY_FILES
-                         + TRANSCENDENCE_CONTINUITY_FILES)
+                         + TRANSCENDENCE_CONTINUITY_FILES + TRANSCENDENCE_COMMITTEE_FILES)
             for name in (closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                          + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES
                          + successor):
@@ -175,7 +175,7 @@ class PublicDomainEvidence(TestCase):
             verify_source_files(PRODUCER, historical, root)
             verify_source_files(SUCCESSOR, current, root)
             for name in ("qualification/wallet_journey.py", "cryptogenesis/wallet_app.py",
-                         *TRANSCENDENCE_CONTINUITY_FILES):
+                         *TRANSCENDENCE_CONTINUITY_FILES, *TRANSCENDENCE_COMMITTEE_FILES):
                 with self.subTest(input=name):
                     member = root / name
                     original = member.read_bytes()

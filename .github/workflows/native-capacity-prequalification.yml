@@ -1,0 +1,73 @@
+name: Native capacity prequalification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-capacity-prequalification.yml'
+      - 'cryptogenesis/ledger.py'
+      - 'cryptogenesis/dynamic_*.py'
+      - 'cryptogenesis/native_committee_handoff.py'
+      - 'cryptogenesis/validator_registry.py'
+      - 'qualification/component_operator.py'
+      - 'qualification/guardian_genesis.py'
+      - 'qualification/validator_population_evidence.py'
+      - 'scripts/review_sov_roster_economics.py'
+      - 'tests/test_native_committee_handoff.py'
+      - 'tests/test_sov_roster_economics.py'
+      - 'tests/test_validator_population_evidence.py'
+      - 'tests/test_validator_registry.py'
+permissions:
+  contents: read
+jobs:
+  qualify-local:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.pull_request.number == 185 &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 15
+    env:
+      EXACT_SOURCE: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXACT_SOURCE }}
+          persist-credentials: false
+      - name: Exercise valueless committee, registry and funding controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          awk '/^wasmtime==/' qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt > "$RUNNER_TEMP/native-capacity-requirements.txt"
+          python -m pip install --require-hashes --no-deps -r "$RUNNER_TEMP/native-capacity-requirements.txt"
+          mkdir native-capacity-evidence
+          git show -s --format='%H %T' HEAD > native-capacity-evidence/source-tree.txt
+          python -B -m unittest -v tests.test_native_committee_handoff tests.test_validator_registry \
+            tests.test_validator_population_evidence tests.test_sov_roster_economics \
+            tests.test_component_transport tests.test_guardian_service 2>&1 | tee native-capacity-evidence/regressions.log
+      - name: Rehearse offline departure on installed TEST peers
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_epoch=$(git log -1 --format=%ct)
+          package_dir="$RUNNER_TEMP/native-capacity-wheel"
+          python -m venv "$RUNNER_TEMP/native-capacity-wheel-env"
+          engine="$RUNNER_TEMP/native-capacity-wheel-env/bin/python"
+          SOURCE_DATE_EPOCH="$source_epoch" "$engine" -I -m pip wheel --no-deps --wheel-dir "$package_dir" "$GITHUB_WORKSPACE"
+          "$engine" -I -m pip install --require-hashes --no-deps -r "$RUNNER_TEMP/native-capacity-requirements.txt"
+          "$engine" -I -m pip install --no-deps "$package_dir/"*.whl
+          sha256sum "$package_dir/"*.whl > native-capacity-evidence/installed-wheel.sha256
+          library=$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')
+          test -f "$library"
+          "$engine" -I -m qualification.guardian_genesis "$RUNNER_TEMP/guardian-capacity-cutover" --libcrypto "$library" \
+            --retirement-cutover --departing-role-offline > "$GITHUB_WORKSPACE/native-capacity-evidence/operator-cutover.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: native-capacity-prequalification-attempt-${{ github.run_attempt }}
+          path: native-capacity-evidence/
+          if-no-files-found: error
+          retention-days: 14

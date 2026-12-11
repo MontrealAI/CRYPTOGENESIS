@@ -4,7 +4,9 @@ from copy import deepcopy
 from dataclasses import dataclass
 import re
 
-from . import dynamic_roster_policy, financial_gate, founder_authority, founder_continuity, roster_funding, sov_constitution
+from . import dynamic_roster_policy, financial_gate, founder_authority, founder_continuity
+from . import native_committee_handoff as committee_handoff
+from . import roster_funding, sov_constitution
 from .codec import canonical, digest
 from .ledger import (
     LedgerError, PQ_ONLY_ALGORITHMS, SOV_DYNAMIC_ROSTER_LIMIT, SOV_DYNAMIC_ROSTER_OPERATION,
@@ -26,6 +28,7 @@ _CHANGE_FIELDS = {
     "rotate": {"kind", "operator", "policy"},
     "set_payee": {"kind", "operator", "payee"},
     **dynamic_roster_policy.OPERATIONS,
+    **committee_handoff.OPERATIONS,
 }
 
 
@@ -39,6 +42,7 @@ class Plan:
     payee_policy: dict | None
     governed_policy: dict | None
     funding_schedule: dict | None
+    committee: dict | None
 
 
 def check_profile(genesis):
@@ -75,17 +79,20 @@ def configure(ledger, genesis, state, seen_keys, admitted):
         _check_pq_pair(entry)
         ledger._unique_genesis_keys(entry, seen_keys)
     state[REVIEWERS] = deepcopy(reviewers)
-    verify_review_identities(state)
     if dynamic_roster_policy.FIELD in genesis:
         state[dynamic_roster_policy.FIELD] = dynamic_roster_policy.configure(
             genesis[dynamic_roster_policy.FIELD], state["validators"],
         )
     if roster_funding.FIELD in genesis:
         state[roster_funding.FIELD] = roster_funding.configure(genesis)
+    if committee_handoff.FIELD in genesis:
+        state[committee_handoff.FIELD] = committee_handoff.configure(ledger, genesis, state, seen_keys, admitted)
+    verify_review_identities(state)
 
 
 def verify_review_identities(state):
-    for name in state[REVIEWERS]:
+    entropy = state.get(committee_handoff.FIELD, {}).get(committee_handoff.REVIEWERS, {})
+    for name in (*state[REVIEWERS], *entropy):
         if (name == "governance" or founder_authority.protects_identity(state, name)
                 or any(name in state[group] for group in
                        ("accounts", "validators", "governors", "retired_validators", "retired_governors"))):
@@ -126,19 +133,45 @@ def plan(ledger, state, payload):
     kind = change.get("kind")
     if type(kind) is not str or kind not in _CHANGE_FIELDS:
         raise LedgerError("unsupported dynamic roster operation")
-    _object(change, _CHANGE_FIELDS[kind], "roster change")
-    if kind in dynamic_roster_policy.OPERATIONS:
+    committee = state.get(committee_handoff.FIELD)
+    change_fields = _CHANGE_FIELDS[kind]
+    if (kind == committee_handoff.COMMIT and committee is not None
+            and committee["schema"] == committee_handoff.BOUNDED_SCHEMA):
+        change_fields = change_fields | committee_handoff.SIZING_FIELDS
+    _object(change, change_fields, "roster change")
+    height = ledger.height + 1
+    next_committee = None
+    validators = state["validators"].copy()
+    payees = state["validator_payees"].copy()
+    if committee is not None:
+        current = dynamic_roster_policy.effective(current, height)
+        state = {**state, dynamic_roster_policy.FIELD: current}
+    if kind in committee_handoff.OPERATIONS:
+        if committee is None:
+            raise LedgerError("native committee handoff is not enrolled")
+        if kind == committee_handoff.COMMIT:
+            next_committee = committee_handoff.prepare_entropy(ledger, state, change)
+        else:
+            validators, payees, next_committee = committee_handoff.selection(
+                ledger, state, change, payload[dynamic_roster_policy.OPERATORS],
+            )
+    elif kind in dynamic_roster_policy.OPERATIONS:
         if current is None:
             raise LedgerError("governed roster policy is not enrolled")
+        if committee is not None and committee["pending_entropy"] is not None:
+            raise LedgerError("governed roster policy cannot change during a certified committee draw")
     else:
+        if committee is not None:
+            raise LedgerError("this committee profile requires a certified registry selection for roster changes")
         name = _identifier(change["operator"], "validator")
         old = state["validators"].get(name)
         if kind == "add":
             _check_entrant(state, name)
         elif old is None:
             raise LedgerError("roster change operator must be an active validator")
-    validators = state["validators"].copy()
-    payees = state["validator_payees"].copy()
+    if (committee is not None and kind != committee_handoff.ROTATE
+            and payload[dynamic_roster_policy.OPERATORS] != current[dynamic_roster_policy.OPERATORS]):
+        raise LedgerError("committee operator evidence changes require a certified selection")
     removed, revoked, possession, payee = None, set(), None, None
 
     if kind in ("replace", "retire"):
@@ -166,12 +199,18 @@ def plan(ledger, state, payload):
 
     if not VALIDATORS <= len(validators) <= SOV_DYNAMIC_ROSTER_LIMIT:
         raise LedgerError("dynamic SOV roster is outside its native quorum bounds")
-    height = ledger.height + 1
     governed = (dynamic_roster_policy.plan(current, change, validators, payload[dynamic_roster_policy.OPERATORS],
                                           height=height) if current is not None else None)
+    if committee is not None:
+        committee_handoff.check_governed_size(committee, governed)
     payments = sov_constitution.verified_roster_payments(
         ledger._genesis, ledger.chain_id, state, payees, payload["budget"], height=height,
     )
+    if payments and committee is not None:
+        if kind != committee_handoff.ROTATE:
+            raise LedgerError("a certified committee rotation is required to allocate roster reserve support")
+        if roster_funding.FIELD not in state:
+            raise LedgerError("committee reserve support requires enrolled liability continuity")
     funding = None
     if payments and roster_funding.FIELD in state:
         funding = roster_funding.propose(
@@ -179,7 +218,7 @@ def plan(ledger, state, payload):
             mandate=payload["budget"]["reserve_mandate"], budget=_budget_commitment(payload),
             fee=ledger._genesis["native_fees"]["transfer"],
         )
-    return Plan(validators, payees, removed, revoked, possession, payee, governed, funding)
+    return Plan(validators, payees, removed, revoked, possession, payee, governed, funding, next_committee)
 
 
 def _budget_commitment(payload):
@@ -196,10 +235,17 @@ def message(ledger, body, purpose):
             + canonical({"parent": ledger.tip, "epoch": ledger._state["epoch"], "transaction": body}))
 
 
+def proof_fields(body):
+    if body["payload"]["change"]["kind"] == committee_handoff.COMMIT:
+        return PROOF_FIELDS | {committee_handoff.ENTROPY}
+    return PROOF_FIELDS
+
+
 def apply(ledger, state, item, planned):
     """Authorize the next roster and exact economics before publishing the new epoch."""
     body, proof = item["body"], item["proof"]
-    _object(proof, PROOF_FIELDS, "dynamic roster proof")
+    _object(proof, proof_fields(body), "dynamic roster proof")
+    kind = body["payload"]["change"]["kind"]
     if proof["parent"] != ledger.tip:
         raise LedgerError("dynamic roster requires the current certified parent")
     retired = state["retired_families"]
@@ -212,12 +258,26 @@ def apply(ledger, state, item, planned):
     review_bytes = message(ledger, body, "review")
     for name, signatures in proof["review"].items():
         ledger._authorize(reviewers[name], signatures, review_bytes, retired, exclude_retired=True)
-    for purpose, policy in (("possession", planned.possession_policy), ("payee", planned.payee_policy)):
-        if policy is None:
-            if proof[purpose] != {}:
-                raise LedgerError(f"unexpected dynamic roster {purpose} authorization")
-        else:
-            ledger._authorize(policy, proof[purpose], message(ledger, body, purpose), retired, all_keys=True)
+    if kind == committee_handoff.COMMIT:
+        committee_handoff.verify_entropy(ledger, state, body, proof[committee_handoff.ENTROPY])
+    if kind == committee_handoff.ROTATE:
+        entrants = planned.validators.keys() - state["validators"].keys()
+        _object(proof["possession"], entrants - proof["handoff"].keys(), "remaining incoming committee key proofs")
+        _object(proof["payee"], entrants, "incoming committee payee consents")
+        possession_bytes = message(ledger, body, "possession")
+        payee_bytes = message(ledger, body, "payee")
+        for name, signatures in proof["possession"].items():
+            ledger._authorize(planned.validators[name], signatures, possession_bytes, retired, all_keys=True)
+        for name, signatures in proof["payee"].items():
+            policy = state["accounts"][planned.payees[name]]["policy"]
+            ledger._authorize(policy, signatures, payee_bytes, retired, all_keys=True)
+    else:
+        for purpose, policy in (("possession", planned.possession_policy), ("payee", planned.payee_policy)):
+            if policy is None:
+                if proof[purpose] != {}:
+                    raise LedgerError(f"unexpected dynamic roster {purpose} authorization")
+            else:
+                ledger._authorize(policy, proof[purpose], message(ledger, body, purpose), retired, all_keys=True)
     if planned.removed is not None:
         state["retired_validators"] = sorted([*state["retired_validators"], planned.removed])
     revoked = {digest("revoked-validator-key", key) for key in planned.revoked_keys}
@@ -229,6 +289,10 @@ def apply(ledger, state, item, planned):
         state[dynamic_roster_policy.FIELD] = planned.governed_policy
     if planned.funding_schedule is not None:
         state[roster_funding.FIELD]["outstanding"] = planned.funding_schedule
+    if planned.committee is not None:
+        state[committee_handoff.FIELD] = planned.committee
+    if committee_handoff.FIELD in state and kind != committee_handoff.ROTATE:
+        return
     state["validator_roster_scope"] = {
         "epoch": state["epoch"] + 1,
         "budget": _budget_commitment(body["payload"]),

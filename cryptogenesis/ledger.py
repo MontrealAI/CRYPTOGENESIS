@@ -142,7 +142,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  validator_capacity: str | None = None, founder_authority: dict | None = None,
                  validator_roster_review: dict | None = None,
                  validator_roster_policy: dict | None = None,
-                 validator_roster_budget_continuity: str | None = None) -> dict:
+                 validator_roster_budget_continuity: str | None = None,
+                 validator_committee_handoff: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -162,6 +163,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["validator_roster_policy"] = validator_roster_policy
     if validator_roster_budget_continuity is not None:
         genesis["validator_roster_budget_continuity"] = validator_roster_budget_continuity
+    if validator_committee_handoff is not None:
+        genesis["validator_committee_handoff"] = validator_committee_handoff
     if pq_only:
         genesis["launch_profile"] = PQ_ONLY_LAUNCH_PROFILE
     if native_asset is not None:
@@ -321,11 +324,12 @@ class Ledger:
             fields.add("validator_capacity")
             capacity = genesis["validator_capacity"]
             if capacity == SOV_DYNAMIC_ROSTER_PROFILE:
-                from . import dynamic_roster_policy, dynamic_sov_roster, roster_funding
+                from . import dynamic_roster_policy, dynamic_sov_roster, native_committee_handoff, roster_funding
 
                 dynamic_sov_roster.check_profile(genesis)
                 fields.add(dynamic_sov_roster.REVIEW_POLICY)
-                fields.update(field for field in (dynamic_roster_policy.FIELD, roster_funding.FIELD) if field in genesis)
+                roster_fields = (dynamic_roster_policy.FIELD, roster_funding.FIELD, native_committee_handoff.FIELD)
+                fields.update(field for field in roster_fields if field in genesis)
             elif (capacity not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
                     or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
                     or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
@@ -866,10 +870,14 @@ class Ledger:
             from .founder_authority import protect_role_keys
             protect_role_keys(state, proposed)
         if self.dynamic_sov_roster:
+            from . import native_committee_handoff
             from .dynamic_sov_roster import REVIEWERS
 
             if any(proposed.intersection(current["keys"].values()) for current in state[REVIEWERS].values()):
                 raise LedgerError("key is reserved for independent roster review")
+            entropy = state.get(native_committee_handoff.FIELD, {}).get(native_committee_handoff.REVIEWERS, {})
+            if any(proposed.intersection(current["keys"].values()) for current in entropy.values()):
+                raise LedgerError("key is reserved for independent committee entropy review")
         if "monetary_constitution" in self._genesis:
             from .monetary_constitution import check_credentials
             check_credentials(state, proposed, account)
@@ -1206,12 +1214,17 @@ class Ledger:
         if "governors" in self._state:
             requirements["approval_role"] = "governor"
         if kind == SOV_DYNAMIC_ROSTER_OPERATION:
+            from . import native_committee_handoff
             from .dynamic_sov_roster import REVIEWERS
 
             requirements.update(possession_policy=replacement.possession_policy,
                                 payee_consent_policy=replacement.payee_policy,
                                 next_validators=replacement.validators,
                                 independent_reviewers=self._state[REVIEWERS])
+            if body["payload"]["change"]["kind"] == native_committee_handoff.COMMIT:
+                requirements["entropy_reviewers"] = self._state[native_committee_handoff.FIELD][
+                    native_committee_handoff.REVIEWERS
+                ]
         return deepcopy(requirements)
 
     def _fee_sponsor(self, state, actor, sponsorship, fee):

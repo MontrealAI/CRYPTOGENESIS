@@ -16,7 +16,7 @@ OPERATIONS = {
     STAGE: {"kind", "policy", "effective_height", "effective_epoch"},
     CANCEL: {"kind", "version", "effective_epoch"},
 }
-MEMBERSHIP_CHANGES = {"add", "retire", "replace"}
+MEMBERSHIP_CHANGES = {"add", "retire", "replace", "rotate_committee"}
 _COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 _EVIDENCE = {"eligibility", "custody", "fault_domain", "transport"}
 _RULES = {

@@ -132,9 +132,9 @@ def combine_fragments(ledger: Ledger, request: dict, approved_request: str, frag
             raise ValueError("invalid governance signature or request receipt")
         bundle[algorithm] = signature
     if body["kind"] == SOV_DYNAMIC_ROSTER_OPERATION:
-        from .dynamic_sov_roster import PROOF_FIELDS
+        from .dynamic_sov_roster import proof_fields
 
-        _object(roster_proof, PROOF_FIELDS, "separately signed dynamic roster proof")
+        _object(roster_proof, proof_fields(body), "separately signed dynamic roster proof")
         proof = roster_proof
     elif roster_proof is not None:
         raise ValueError("unexpected dynamic roster proof for this governance operation")

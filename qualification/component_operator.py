@@ -43,6 +43,16 @@ class OperatorHandler(ComponentHandler):
 
 
 class ObservedComponentNode(RemoteComponentNode):
+    def fence_retired_clients(self):
+        retired = self.ledger._state["retired_validators"]
+        leaves = {pin for identity in retired if identity in self.endpoints
+                  for pin in self.endpoints[identity].pins()}
+        self.server.allowed_clients = self.server.allowed_clients.difference(leaves)
+
+    def _after_install(self):
+        self.fence_retired_clients()
+        super()._after_install()
+
     def poll(self):
         super().poll()
         self.server.guardian_head = canonical({
@@ -105,6 +115,9 @@ def operate(args, initial, topology):
         peer = ObservedComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
                                    memory_library=library, fetch=None, governed=True)
         resources.callback(peer.close)
+        peer.fence_retired_clients()
+        if identity in peer.ledger._state["retired_validators"]:
+            raise LedgerError("the retained certified retirement holds this TEST operator")
         peer.enable_framed(server, PeerClient(credentials), topology.endpoints)
         for number in (signal.SIGINT, signal.SIGTERM):
             previous = signal.signal(number, stop)

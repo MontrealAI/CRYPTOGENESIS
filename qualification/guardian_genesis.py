@@ -15,9 +15,10 @@ from unittest.mock import patch
 
 from cryptogenesis import genesis_ceremony, governance, guardian_service, guardian_test, ledger, wallet
 from cryptogenesis.codec import digest as commitment
-from cryptogenesis.peer_tls import certificate_pin
+from cryptogenesis.peer_tls import PeerClient, certificate_pin
 from cryptogenesis.validator_status import verify
 from . import proof_components
+from .component_operator import HEAD_PATH
 from .component_topology import FORMAT
 from .consensus_scale_ramp import checkpoint, source_identity
 from .live_admission import submit
@@ -52,7 +53,8 @@ def reserve(names):
         return ports
 
 
-def run(output, library, *, graphical=None, supervised=False):
+def run(output, library, *, graphical=None, supervised=False, retirement_cutover=False, departing_role_offline=False):
+    require(not departing_role_offline or retirement_cutover, "the offline departure requires the retirement cutover")
     source, tree = source_identity()
     output.mkdir(mode=0o700)
     role = "guardian-01"
@@ -82,6 +84,7 @@ def run(output, library, *, graphical=None, supervised=False):
                 for kind, names in (("owner", owners), ("validator", peer_roles), ("governor", governors))
                 for name in names]
     history = []
+    cutover = None
 
     with TemporaryDirectory(prefix="guardian-test-", dir=output.parent) as disposable, ExitStack() as stack:
         private = Path(disposable)
@@ -154,6 +157,9 @@ def run(output, library, *, graphical=None, supervised=False):
         })
         service_pin = digest(service_profile)
         service = guardian_service.checked(service_profile, service_pin)[0]
+        flags = ["-I"] if sys.flags.isolated else []
+        guardian_command = [sys.executable, *flags, "-m", "cryptogenesis.guardian_service", "run",
+                            str(service_profile), service_pin]
         rendered = private / service.name
         rendered.write_bytes(service.config())
         analyzer = Path("/usr/bin/systemd-analyze")
@@ -188,7 +194,6 @@ def run(output, library, *, graphical=None, supervised=False):
                 stack.callback(stop, name)
                 return observed
             credentials = transport.credentials[name]
-            flags = ["-I"] if sys.flags.isolated else []
             cmd = [sys.executable, *flags, "-m", "qualification.component_operator", "run",
                    "--genesis", str(genesis_file), "--genesis-possession", str(possession),
                    "--chain-id", chain.chain_id, "--topology", str(topology), "--topology-sha256", digest(topology),
@@ -196,8 +201,7 @@ def run(output, library, *, graphical=None, supervised=False):
                    "--tls-key", str(credentials.key), "--listen", "127.0.0.1", "--state", str(state),
                    "--identity", name, "--libcrypto", str(library), "--libcrypto-sha256", library_pin]
             if name == role:
-                cmd = [sys.executable, *flags, "-m", "cryptogenesis.guardian_service", "run",
-                       str(service_profile), service_pin]
+                cmd = guardian_command
             with (output / f"{name}.log").open("ab") as log:
                 peers[name] = subprocess.Popen(cmd, stdout=log, stderr=log)
             stack.callback(stop, name)
@@ -234,6 +238,9 @@ def run(output, library, *, graphical=None, supervised=False):
             def certify(envelope, names):
                 require(submit(state / peer_roles[0], envelope, standard=True)["accepted"], "native offer rejected")
                 height = observer.chain.height + 1
+                if retirement_cutover:
+                    for name in names:
+                        wait_for(lambda: status(name, height), f"{name} durably retained height {height}")
                 wait_for(lambda: (value if (value := observer.refresh())["height"] == height else None),
                          f"native certificate {height}")
                 for name in names:
@@ -272,6 +279,9 @@ def run(output, library, *, graphical=None, supervised=False):
                         "public proof is detached from the reviewed admission")
             admission = request["transaction"]
             assigned = certify(ledger.envelope(admission, approvals=approvals(admission), proof=proof), [*peer_roles, role])
+            if retirement_cutover:
+                assigned = wait_for(lambda: (value if (value := observer.refresh())["status"] == "assigned" else None),
+                                    "the admitted role reaches matching authenticated live heads")
             require(assigned["status"] == "assigned", "certification did not assign the role")
             if desktop:
                 desktop.observe("assigned")
@@ -279,8 +289,14 @@ def run(output, library, *, graphical=None, supervised=False):
             body = observer.chain.transaction("transfer", "alice", {"to": "bob", "amount": 19})
             payment = ledger.envelope(body, wallet.sign_message(crypto, keys["alice"], ledger.tx_message(body)))
             active = certify(payment, [*peer_roles[:3], role])
-            require(active["status"] == "validating" and active["last_observed_cosignature_height"] == 2,
-                    "live observation did not verify the assigned role's current co-signature")
+            if retirement_cutover:
+                payment_seal = proof_components.load(output / "seals" / "00000002", "seal",
+                                                     proof_components.anchor(history[-2]))["seal"]
+                require(role in payment_seal["native_block"]["certificate"],
+                        "the native payment certificate does not include the admitted operator")
+            else:
+                require(active["status"] == "validating" and active["last_observed_cosignature_height"] == 2,
+                        "live observation did not verify the assigned role's current co-signature")
             if desktop:
                 desktop.observe("validating")
             stopped = stop(role)
@@ -317,6 +333,17 @@ def run(output, library, *, graphical=None, supervised=False):
                 require(status(role, 2)["tip"] == observer.chain.tip, "automatic restart lost certified state")
             start(peer_roles[3])
             wait_for(lambda: status(peer_roles[3], 2), "returning peer catch-up")
+            if retirement_cutover:
+                entrant_client = PeerClient(service_leaf)
+
+                def head(client, name):
+                    return client.fetch(transport.endpoints[name], HEAD_PATH)
+
+                for name in peer_roles:
+                    wait_for(lambda: (head(entrant_client, name) or {}).get("height") == 2,
+                             f"{name} authenticates the admitted entrant before retirement")
+                if departing_role_offline:
+                    stop(role)
             # Retirement is certified by governors and the existing native quorum.
             request = governance.prepare_request(observer.chain, "retire_validator",
                                                  {"parent": observer.chain.tip, "outgoing": role}, valid_for=1)
@@ -326,13 +353,72 @@ def run(output, library, *, graphical=None, supervised=False):
             if desktop:
                 desktop.observe("retired")
                 desktop.verify_copy()
+            if retirement_cutover:
+                retirement_checkpoint = checkpoint(observer.chain)
+                for name in peer_roles:
+                    wait_for(lambda: (head(observer.client, name) or {}).get("tip") == retirement_checkpoint["tip"],
+                             f"the enrolled observer reaches {name} at the certified retirement")
+                    require(head(entrant_client, name) is None,
+                            "the same previously authenticated leaf still reaches a surviving operator")
+                if not departing_role_offline:
+                    stop(role)
+                retained_retirement = state / role / "seals" / "00000003"
+                received_before_stop = (retained_retirement / "manifest.json").is_file()
+                if departing_role_offline:
+                    require(not received_before_stop, "the offline retiring role should require the public proof handoff")
+                if not received_before_stop:
+                    # The previously authorized leaf may already be refused. Deliver
+                    # the exact public retirement certificate through the local handoff.
+                    parent = proof_components.anchor(history[-2])
+                    certified = proof_components.load(output / "seals" / "00000003", "seal", parent)
+                    proof_components.publish(retained_retirement, proof_components.prepare(certified, "seal", parent))
+                refused = subprocess.run(guardian_command, capture_output=True, timeout=15)
+                require(refused.returncode != 0 and b"retained certified retirement holds" in refused.stderr,
+                        "a retired TEST operator reopened its retained state")
+                survivor = peer_roles[0]
+                stop(survivor)
+                start(survivor)
+                wait_for(lambda: (head(observer.client, survivor) or {}).get("tip") == retirement_checkpoint["tip"],
+                         "survivor restores the retirement checkpoint over pinned transport")
+                require(head(entrant_client, survivor) is None,
+                        "the restarted survivor lost the certified leaf fence")
+                remaining = observer.chain.transaction("transfer", "alice", {"to": "bob", "amount": 7})
+                payment = ledger.envelope(remaining, wallet.sign_message(crypto, keys["alice"], ledger.tx_message(remaining)))
+                certify(payment, peer_roles)
+                pending_pin = private / "observer-retained-terminal.json"
+                wallet.write_json(pending_pin, checkpoint(observer.chain))
+                restored_network = output / "network-reconstruction"
+                command = [sys.executable, *flags, "-m", "qualification.component_operator", "reconstruct",
+                           "--genesis", str(genesis_file), "--chain-id", chain.chain_id, "--topology", str(topology),
+                           "--topology-sha256", digest(topology), "--ca", str(observer_cred.ca),
+                           "--certificate", str(observer_cred.certificate), "--tls-key", str(observer_cred.key),
+                           "--checkpoint", str(pending_pin), "--output", str(restored_network)]
+                subprocess.run(command, check=True, timeout=60, capture_output=True)
+                reconstruction = wallet.read_json(restored_network / "reconstruction.json")
+                require(reconstruction["checkpoint"] == checkpoint(observer.chain)
+                        and reconstruction["native_signer"] is False,
+                        "separate transport reconstruction differs from the retained terminal checkpoint")
+                require(not list(restored_network.rglob("wallet-*.json")), "public reconstruction exported a signer")
+                final_seal = proof_components.load(output / "seals" / "00000004", "seal",
+                                                   proof_components.anchor(history[-2]))["seal"]
+                signers = sorted(final_seal["native_block"]["certificate"])
+                require(role not in signers and set(signers) <= set(peer_roles) and len(signers) == observer.chain.quorum,
+                        "post-retirement settlement differs from the remaining certified roster")
+                cutover = {"retirement_checkpoint": retirement_checkpoint, "transport_revocations": len(peer_roles),
+                           "retired_startup_refused": True, "survivor_restart_retained_revocation": True,
+                           "departing_role_offline_at_certification": departing_role_offline,
+                           "retiring_role_received_certificate_before_stop": received_before_stop,
+                           "pre_retirement_live_state": active["status"], "pre_retirement_cosignature_verified": True,
+                           "post_retirement_payment_test": 7, "post_retirement_certifiers": signers,
+                           "keyless_transport_reconstruction": reconstruction}
             terminal = checkpoint(observer.chain)
     terminal_pin = output / "terminal-checkpoint.json"
     wallet.write_json(terminal_pin, terminal)
     restored = verify(output, terminal_pin, role, destination=output.parent / (output.name + "-restored"))
     require(restored["public_state_restored"] and restored["roster_status"] == "retired", "keyless restore failed")
     balances = {name: record["balance"] for name, record in history[-1].state["accounts"].items()}
-    require(balances == {"alice": 981, "bob": 19}, "TEST balances were not conserved")
+    expected = {"alice": 974, "bob": 26} if retirement_cutover else {"alice": 981, "bob": 19}
+    require(balances == expected, "TEST balances were not conserved")
     require(source_identity() == (source, tree), "qualification source changed")
     result = {"source": source, "tree": tree, "scope": "Five loopback processes, one host, one administrator",
               "observations": [initial, assigned, active, degraded, retired], "provider_sha256": library_pin,
@@ -346,6 +432,8 @@ def run(output, library, *, graphical=None, supervised=False):
               "user_service_observations": service_observations}
     if desktop:
         result.update(graphical_language=desktop.language, graphical_observations=desktop.observations)
+    if cutover is not None:
+        result["retirement_cutover"] = cutover
     wallet.write_json(output / "receipt.json", result)
     return result
 
@@ -357,8 +445,13 @@ def main():
     parser.add_argument("--gui", choices=("en", "fr"), help="exercise the graphical controls on the active display")
     parser.add_argument("--user-service", action="store_true",
                         help="use and exercise a native user manager on a disposable system")
+    parser.add_argument("--retirement-cutover", action="store_true",
+                        help="continue after certified retirement and independently reconstruct the TEST checkpoint")
+    parser.add_argument("--departing-role-offline", action="store_true",
+                        help="exercise the retirement cutover with the departing TEST role already stopped")
     args = parser.parse_args()
-    print(json.dumps(run(args.output, args.libcrypto, graphical=args.gui, supervised=args.user_service),
+    print(json.dumps(run(args.output, args.libcrypto, graphical=args.gui, supervised=args.user_service,
+                         retirement_cutover=args.retirement_cutover, departing_role_offline=args.departing_role_offline),
                      sort_keys=True), flush=True)
 
 
