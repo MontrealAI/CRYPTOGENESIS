@@ -3,6 +3,8 @@
 import json
 from math import ceil
 from pathlib import Path
+from window_checks import check_schedule
+from stack_cost import split
 import sys
 
 
@@ -24,7 +26,11 @@ def oom_kills(path):
 
 stage, required = Path(sys.argv[1]), int(sys.argv[2])
 public = stage / "native"
-limits = read(stage.parent / "stage-plan.json")["limits"]
+declaration = read(stage.parent / "stage-plan.json")
+limits = declaration["limits"]
+epochs = int(sys.argv[3]) if len(sys.argv) > 3 else {7: 12, 100: 160}.get(required)
+if required in (7, 100) and epochs != {7: 12, 100: 160}[required]:
+    raise ValueError("declared stage epoch count changed")
 profile = read(stage / "profile-summary.json")
 report = read(public / "report.json") if (public / "report.json").is_file() else None
 audit = read(public / "keyless-duty-audit.json") if (public / "keyless-duty-audit.json").is_file() else None
@@ -57,8 +63,9 @@ checks = {"completed": profile["return_code"] == 0 and report is not None,
               all(height in full_positions for height in range(window["start_after_height"] + 1, window["end_height"] + 1))),
           "all_scheduled_and_performed": bool(reconciled and len(window["scheduled"]) == len(window["performed"]) == required),
           "cpu": metrics["mean_cpu_cores"] <= limits["max_average_cpu_cores"],
-          "memory": metrics["peak_pss_kib"] <= limits["peak_pss_kib"],
-          "disk": not profile["workspace_disk_floor_hit"],
+          "memory": 0 < metrics["peak_pss_kib"] <= limits["peak_pss_kib"],
+          "disk": not profile["workspace_disk_floor_hit"] and
+                  metrics["workspace_free_bytes_minimum_sampled"] >= limits["minimum_workspace_free_bytes"],
           "no_kernel_oom": metrics["kernel_oom_kills"] == limits["kernel_oom_kills"],
           "retention": bool(durations and max(durations) <= limits["max_offer_to_retention_ms"]),
           "cold_recovery": metrics["cold_recovery_ms"] is not None and metrics["cold_recovery_ms"] <= limits["max_cold_proof_recovery_ms"]}
@@ -89,6 +96,37 @@ expected_refusals = {
 checks["durable_retirement"] = all(
     refusals.get(label, {}).get("exit_code") == 1 and reason in refusals[label].get("diagnostic", "")
     for label, reason in expected_refusals.items())
+forecast = public / "rotation-preflight.json"
+forecast = read(forecast) if forecast.is_file() else None
+retention = public / "public-retention.json"
+retention = read(retention) if retention.is_file() else None
+checks["full_preflight_window"] = bool(report and forecast and window and audit and
+    check_schedule(forecast, window, audit, rows, required, epochs))
+if retention and "reserved_bytes" in retention:
+    metrics["shared_pool_bytes"] = retention["reserved_bytes"]
+    metrics["same_subsets_legacy_bytes"] = retention["legacy_layout_bytes_for_same_manifests"]
+    metrics["bytes_per_checkpoint"] = retention["reserved_bytes"] / len(retention["checkpoints"])
+    metrics["bytes_per_duty_rotation"] = (
+        sum(row[2] for row in retention["rotations"] if row[0] > 3) / max(1, len(retention["rotations"]) - 2))
+checks["retained_public_bytes"] = bool(report and retention and retention.get("campaign_body_completed") is True
+    and retention["chain_id"] == report["checkpoint"]["chain_id"] and retention["tip"] == report["checkpoint"]["tip"]
+    and retention["capacity_bytes"] == declaration["runtime"]["public_proof_reservation_bytes"]
+    and 0 < retention["reserved_bytes"] <= retention["capacity_bytes"]
+    and retention["reserved_bytes"] < retention["legacy_layout_bytes_for_same_manifests"])
+checks["rotation_and_fencing"] = bool(report and audit and window and report["retired_tls_leaf_fenced"]
+    and report["prior_keys_refused_post_rotation"] and report["retirement_retained_paid_reward"] > 0
+    and audit["exit_events"] == [[window["end_height"] + 1, report["permanently_exited"]]]
+    and audit["key_events"] == [[window["end_height"] + 2, report["rotated_active_role"]]]
+    and audit["successor_signed"] == {report["rotated_active_role"]: True}
+    and all(refusals.get(label, {}).get("accepted") is False for label in (
+        "retired TLS leaf", "replacement credentials as prior possession", "formerly certified credentials after cutover")))
+if report and window:
+    try:
+        with (stage / "profile-samples.jsonl").open() as samples:
+            metrics["duty_resource_cost"] = split(map(json.loads, samples), rows, window)
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        metrics["unavailable_cost"] = str(error)
+checks["resource_split"] = "duty_resource_cost" in metrics
 if required >= 100:
     checks["disjoint_handoff"] = bool(handoff and handoff["disjoint"])
 print(json.dumps({"scope": "one site, group and administration, development stage only", "gate_pass": all(checks.values()),

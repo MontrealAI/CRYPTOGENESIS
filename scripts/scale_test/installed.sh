@@ -10,6 +10,8 @@ scripts="$GITHUB_WORKSPACE/scripts/scale_test"
 trial="$RUNNER_TEMP/scale/$1"
 operators=$2
 epochs=$3
+extra=("${@:4}")
+if (( operators >= 100 )); then extra+=(--require-disjoint); fi
 public="$GITHUB_WORKSPACE/scale-public/$1"
 mkdir -p "$public"
 test ! -e "$trial"
@@ -32,7 +34,7 @@ status=0
 "$engine" "$scripts/profile_memory.py" "$trial" "$engine" qualification.committee_rotation_campaign \
     "$trial/native" --libcrypto "$library" --operators "$operators" --paged-contacts "$operators" \
     --incremental-payees --bounded-follower-sync --share-runtime-code --share-public-proofs \
-    --duty-epochs "$epochs" --shared-public-proof-reservation 335544320 || status=$?
+    --duty-epochs "$epochs" "${extra[@]}" --shared-public-proof-reservation 335544320 || status=$?
 awk '/oom_kill/{print}' /proc/vmstat > "$trial/kernel-end.txt"
 df -B1 "$trial" > "$public/workspace-end.txt"
 cp "$trial"/kernel-*.txt "$trial"/profile-summary.json "$public/"
@@ -44,7 +46,7 @@ else
 fi
 if [[ -d "$trial/native/seals" ]]; then
     "$engine" -I "$scripts/audit_duties.py" "$trial/native" > "$trial/native/keyless-duty-audit.json"
-    "$engine" "$scripts/check_stage.py" "$trial" "$operators" > "$trial/native/verified-local-stage.json"
+    "$engine" "$scripts/check_stage.py" "$trial" "$operators" "$epochs" > "$trial/native/verified-local-stage.json"
     "$engine" - "$trial/native/verified-local-stage.json" <<'PY'
 import json
 import sys

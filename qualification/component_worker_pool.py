@@ -1,5 +1,6 @@
 """Fork separate TEST operators from a pristine, preloaded interpreter over anonymous pipes."""
 
+import ctypes
 import json
 import gc
 import os
@@ -32,6 +33,16 @@ def child(arguments, log, denial_cursor=None):
     os._exit(0)
 
 
+def fence_on_parent_exit(launcher):
+    """End a disposable Linux TEST worker if its keyless launcher disappears."""
+    # Install this immediately after fork. Recheck the original parent PID
+    # because a launcher failure between fork and prctl would miss the signal.
+    pr_set_pdeathsig = 1
+    if (ctypes.CDLL(None).prctl(pr_set_pdeathsig, signal.SIGKILL, 0, 0, 0) != 0
+            or os.getppid() != launcher):
+        os._exit(1)
+
+
 def serve():
     children = {}
     cursor = None
@@ -54,8 +65,10 @@ def serve():
                 if request["height"] % 16 == 0:
                     gc.collect()
             elif operation == "start":
+                launcher = os.getpid()
                 pid = os.fork()
                 if pid == 0:
+                    fence_on_parent_exit(launcher)
                     child(request["arguments"], request["log"], cursor)
                 children[pid] = None
                 value = pid

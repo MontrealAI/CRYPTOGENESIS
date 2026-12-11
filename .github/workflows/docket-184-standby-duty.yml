@@ -33,6 +33,7 @@ jobs:
           mkdir -p scale-public
           git show -s --format='%H %T' HEAD | tee scale-public/source-tree.txt
           python -B -m unittest tests.test_component_transport tests.test_component_directory tests.test_proof_components tests.test_shared_test_proof_layout
+          python -B -m unittest tests.test_committee_campaign_sizing tests.test_ethereum_stack_cost tests.test_public_retention_profile tests.test_rotation_preflight tests.test_scale_window_checks tests.test_scale_stack_cost
           python -m venv "$RUNNER_TEMP/scale-env"
           engine="$RUNNER_TEMP/scale-env/bin/python"
           SOURCE_DATE_EPOCH=1797021921 "$engine" -I -m pip wheel --no-deps -w scale-public .
@@ -59,7 +60,7 @@ jobs:
                       raise ValueError(f"installed file does not match source: {name}")
                   rows.append((name, sha256(content).hexdigest()))
           identity = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
-          if identity != "e36620876381e3aa966b35f2a5f72671ab35b4c247a76568b9506772f2da95e8":
+          if identity != "3eb3f308e1a40e42dee1315dce4260ef83291dca16f0736d539832d0df6a5dc0":
               raise ValueError("installed application differs from the measured proof storage candidate")
           Path("scale-public/installed-files.json").write_text(json.dumps(rows))
           PY

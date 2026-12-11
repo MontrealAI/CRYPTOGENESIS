@@ -109,7 +109,7 @@ with (destination / "stdout.json").open("w") as output, (destination / "stderr.l
     proc = subprocess.Popen([engine, "-I", "-m", module, *arguments], stdout=output, stderr=errors)
     group = memory_group(proc.pid)
     while proc.poll() is None:
-        sample = {"elapsed_s": round(time.monotonic() - start, 3), "processes": list(tree(proc.pid)),
+        sample = {"observed_at_ms": time.time_ns() // 1_000_000, "elapsed_s": round(time.monotonic() - start, 3), "processes": list(tree(proc.pid)),
                   "loopback": network(), "workspace_free_bytes": free_disk(),
                   "memory_pressure": memory_pressure(group)}
         json.dump(sample, samples, sort_keys=True)

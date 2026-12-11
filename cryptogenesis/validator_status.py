@@ -6,9 +6,10 @@ from pathlib import Path
 import sqlite3
 
 from .codec import MAX_BYTES, canonical, loads
-from .ledger import COMPONENT_TEST_PROFILE, LedgerError, _identifier, _object
+from .ledger import COMMITTEE_TEST_PROFILE, COMPONENT_TEST_PROFILE, LedgerError, _identifier, _object
 from .research_storage import read_bounded
 from .wallet import read_json
+from .validator_registry_governance import FIELD as REGISTRY
 from qualification import proof_components
 from qualification.native_history import restore, seal_reader
 from qualification.testnet_history_ops import checkpoint_pin, native
@@ -39,6 +40,18 @@ def component_reader(seals, chain_id):
     return read
 
 
+def checkpoint_role(state, role):
+    """A verified roster can establish assignment, never signer health or live authority."""
+    row = state.get(REGISTRY, {}).get(role)
+    if role in state.get("retired_validators", ()) or (row is not None and row["exited"]):
+        return "retired", False, "permanent_exit", "keep_signer_stopped"
+    if role in state["validators"]:
+        return "assigned", True, "certified_committee", "check_sync_and_exclusive_custody"
+    if row is not None:
+        return "standby", True, "outside_current_committee", "stay_synced_wait_for_rotation"
+    return "absent", False, "no_certified_enrollment", "verify_role_and_enrollment"
+
+
 def verify(evidence, checkpoint, role, *, destination=None):
     """Read public evidence against a checkpoint retained through a separate channel."""
     role = _identifier(role, "validator role")
@@ -53,7 +66,8 @@ def verify(evidence, checkpoint, role, *, destination=None):
     if (asset.get("symbol", "TEST") != "TEST"
             or "financial_authority" in genesis):
         raise LedgerError("validator status supports valueless native TEST evidence only")
-    if genesis.get("validator_capacity") == COMPONENT_TEST_PROFILE and (seals / "00000001").is_dir():
+    if (genesis.get("validator_capacity") in (COMPONENT_TEST_PROFILE, COMMITTEE_TEST_PROFILE)
+            and (seals / "00000001").is_dir()):
         source = component_reader(seals, pin["chain_id"])
     else:
         source = seal_reader(seals)
@@ -75,12 +89,7 @@ def verify(evidence, checkpoint, role, *, destination=None):
         state_root = ledger.state_commitment()
         if "state_root" in checkpoint_document and state_root != checkpoint_document["state_root"]:
             raise LedgerError("replayed state differs from the retained state commitment")
-        if role in state["validators"]:
-            roster_status = "assigned"
-        elif role in state.get("retired_validators", ()):
-            roster_status = "retired"
-        else:
-            roster_status = "absent"
+        roster_status, eligible, reason, next_action = checkpoint_role(state, role)
 
     if destination is not None:
         destination = Path(destination)
@@ -95,6 +104,9 @@ def verify(evidence, checkpoint, role, *, destination=None):
         "role": role,
         "checkpoint": {**pin, "state_root": state_root},
         "roster_status": roster_status,
+        "eligible_at_checkpoint": eligible,
+        "duty_at_checkpoint": "assigned" if roster_status == "assigned" else "none",
+        "reason": reason, "next_action": next_action,
         "roster_size": ledger.validator_count,
         "quorum": ledger.quorum,
         "blocks_cosigned": signed_blocks,
