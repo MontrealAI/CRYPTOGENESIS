@@ -10,10 +10,11 @@ import socket
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from time import monotonic, sleep
+from time import monotonic, sleep, time
 from unittest.mock import patch
 
 from cryptogenesis import genesis_ceremony, governance, guardian_service, guardian_test, ledger, wallet
+from cryptogenesis import history as witness_history
 from cryptogenesis.codec import digest as commitment
 from cryptogenesis.peer_tls import PeerClient, certificate_pin
 from cryptogenesis.validator_status import verify
@@ -51,6 +52,39 @@ def reserve(names):
             sock.bind(("127.0.0.1", 0))
             ports[name] = sock.getsockname()[1]
         return ports
+
+
+def witnessed_targets(output, private, crypto, earlier, terminal):
+    keys = {f"recovery-witness-{index}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+            for index in range(1, 3)}
+    policy = {"schema": witness_history.POLICY, "chain_id": terminal["chain_id"], "version": 1,
+              "witness_threshold": 2, "minimum_height": earlier["height"], "maximum_age_seconds": 180,
+              "witnesses": {name: {"threshold": 2, "keys": {family: key.public_key for family, key in pairs.items()}}
+                            for name, pairs in keys.items()}}
+    pin = witness_history.policy_digest(policy)
+    issued = int(time())
+
+    def sign(target, path):
+        statement = {"schema": witness_history.STATEMENT, "policy_digest": pin, "policy_version": 1,
+                     "chain_id": target["chain_id"], "height": target["height"], "block_id": target["tip"],
+                     "state_root": target["state_root"], "issued_at": issued, "valid_until": issued + 180}
+        message = witness_history.checkpoint_message(statement)
+        witness = {"schema": witness_history.BUNDLE, "statement": statement,
+                   "approvals": {name: wallet.sign_message(crypto, pairs, message) for name, pairs in keys.items()}}
+        wallet.write_json(path, witness)
+        return witness
+
+    policy_path = output / "recovery-witness-policy.json"
+    previous = output / "recovery-prior-anchor.json"
+    current = output / "recovery-witness-checkpoint.json"
+    different_state = private / "different-signed-state.json"
+    wallet.write_json(policy_path, policy)
+    prior_bundle = sign(earlier, output / "recovery-prior-witness-checkpoint.json")
+    anchor, _ = witness_history.authenticate(policy, pin, prior_bundle, at_unix=issued, backend=crypto)
+    wallet.write_json(previous, anchor)
+    sign(terminal, current)
+    sign({**terminal, "state_root": commitment("guardian-test-different-root", terminal["state_root"])}, different_state)
+    return policy_path, pin, previous, current, different_state
 
 
 def run(output, library, *, graphical=None, supervised=False, retirement_cutover=False, departing_role_offline=False):
@@ -385,18 +419,49 @@ def run(output, library, *, graphical=None, supervised=False, retirement_cutover
                 remaining = observer.chain.transaction("transfer", "alice", {"to": "bob", "amount": 7})
                 payment = ledger.envelope(remaining, wallet.sign_message(crypto, keys["alice"], ledger.tx_message(remaining)))
                 certify(payment, peer_roles)
-                pending_pin = private / "observer-retained-terminal.json"
-                wallet.write_json(pending_pin, checkpoint(observer.chain))
+                terminal_checkpoint = checkpoint(observer.chain)
+                policy, witness_pin, previous, current, wrong_state = witnessed_targets(
+                    output, private, crypto, retirement_checkpoint, terminal_checkpoint,
+                )
                 restored_network = output / "network-reconstruction"
                 command = [sys.executable, *flags, "-m", "qualification.component_operator", "reconstruct",
                            "--genesis", str(genesis_file), "--chain-id", chain.chain_id, "--topology", str(topology),
                            "--topology-sha256", digest(topology), "--ca", str(observer_cred.ca),
                            "--certificate", str(observer_cred.certificate), "--tls-key", str(observer_cred.key),
-                           "--checkpoint", str(pending_pin), "--output", str(restored_network)]
-                subprocess.run(command, check=True, timeout=60, capture_output=True)
+                           "--minimum-height", str(retirement_checkpoint["height"]),
+                           "--witness-policy", str(policy), "--output", str(restored_network)]
+
+                def reconstruct(checkpoint_path, pin, *, prior=previous, check=True):
+                    return subprocess.run([*command, "--checkpoint", str(checkpoint_path), "--witness-pin", pin,
+                                           "--previous-checkpoint", str(prior)],
+                                          check=check, timeout=60, capture_output=True)
+
+                def retains_no_partial_result(result, reason):
+                    require(result.returncode != 0 and reason in result.stderr and not restored_network.exists(),
+                            "a rejected keyless recovery left a partial result or failed for the wrong reason")
+
+                retains_no_partial_result(reconstruct(current, commitment("guardian-wrong-pin", witness_pin), check=False),
+                                          b"independently trusted digest")
+                for name in peer_roles:
+                    stop(name)
+                retains_no_partial_result(reconstruct(current, witness_pin, check=False), b"lacks a valid native certificate")
+                backup = peer_roles[1]
+                start(backup)
+                wait_for(lambda: (head(observer.client, backup) or {}).get("tip") == terminal_checkpoint["tip"],
+                         "the surviving proof provider serves the retained terminal history")
+                earlier = wallet.read_json(previous)
+                altered_prior = private / "incorrect-retained-anchor.json"
+                wallet.write_json(altered_prior, {**earlier, "state_root": commitment("guardian-prior", earlier["state_root"])})
+                retains_no_partial_result(reconstruct(current, witness_pin, prior=altered_prior, check=False),
+                                          b"does not contain the independently retained earlier checkpoint")
+                retains_no_partial_result(reconstruct(wrong_state, witness_pin, check=False),
+                                          b"differs from the trusted checkpoint")
+                reconstruct(current, witness_pin)
                 reconstruction = wallet.read_json(restored_network / "reconstruction.json")
-                require(reconstruction["checkpoint"] == checkpoint(observer.chain)
-                        and reconstruction["native_signer"] is False,
+                require(reconstruction["checkpoint"] == terminal_checkpoint and reconstruction["native_signer"] is False
+                        and reconstruction["manifest_providers"] == [backup]
+                        and reconstruction["witness_anchor"]["policy_digest"] == witness_pin
+                        and reconstruction["previous_witness_anchor"]["block_id"] == retirement_checkpoint["tip"],
                         "separate transport reconstruction differs from the retained terminal checkpoint")
                 require(not list(restored_network.rglob("wallet-*.json")), "public reconstruction exported a signer")
                 final_seal = proof_components.load(output / "seals" / "00000004", "seal",
@@ -409,6 +474,10 @@ def run(output, library, *, graphical=None, supervised=False, retirement_cutover
                            "departing_role_offline_at_certification": departing_role_offline,
                            "retiring_role_received_certificate_before_stop": received_before_stop,
                            "pre_retirement_live_state": active["status"], "pre_retirement_cosignature_verified": True,
+                           "witness_scope": "two disposable dual-family identities in the same administrator's TEST trial",
+                           "reconstruction_refusals_left_no_partial_state": ["wrong witness pin", "provider outage",
+                                                                            "inconsistent retained prior state root",
+                                                                            "signed inconsistent state root"],
                            "post_retirement_payment_test": 7, "post_retirement_certifiers": signers,
                            "keyless_transport_reconstruction": reconstruction}
             terminal = checkpoint(observer.chain)

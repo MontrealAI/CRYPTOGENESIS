@@ -10,6 +10,7 @@ from time import time
 import os
 import stat
 
+from cryptogenesis import history
 from cryptogenesis.codec import canonical
 from cryptogenesis.genesis_ceremony import verify_native_consents
 from cryptogenesis.ledger import COMPONENT_TEST_PROFILE, LedgerError, _identifier
@@ -17,12 +18,14 @@ from cryptogenesis.node import Store
 from cryptogenesis.peer_tls import Credentials, PeerClient, PeerTLSServer, certificate_pin
 from cryptogenesis.research_storage import read_bounded, sha256
 from cryptogenesis.wallet import read_json, write_json
+from cryptogenesis.wallet_storage import private_lock
 
 from . import proof_components as components
 from .component_topology import read_component_topology
 from .component_transport import ComponentHandler, ComponentPull, MANIFEST_TYPE, PageCache, tag_for
 from .consensus_scale_ramp import checkpoint
 from .live_peer import _listener
+from .production_preparation import assemble_directory
 from .remote_component_consensus import RemoteComponentNode
 from .service_supervision import poll_operator
 from .unified_network import verify_certified
@@ -131,43 +134,85 @@ def operate(args, initial, topology):
             worker.join(timeout=3)
 
 
-def reconstruct(args, initial, topology):
-    credentials = Credentials(args.ca, args.certificate, args.tls_key)
-    if certificate_pin(args.certificate) not in topology.observer_pins:
-        raise LedgerError("keyless reconstruction requires a separately pinned observer transport leaf")
-    trusted = read_json(args.checkpoint)
-    if (type(trusted) is not dict or trusted.get("chain_id") != initial.chain_id
-            or type(trusted.get("height")) is not int or trusted["height"] < 1):
-        raise LedgerError("keyless reconstruction requires a retained certified checkpoint")
-    args.output.mkdir(mode=0o700)
-    write_json(args.output / "genesis.json", initial.genesis)
-    reader = ComponentPull(PeerClient(credentials), PageCache(args.output / "downloaded-pages"))
-    endpoints = tuple(topology.endpoints.values())
+def _checkpoint_from_witness(anchor):
+    return {"chain_id": anchor["chain_id"], "height": anchor["height"],
+            "tip": anchor["block_id"], "state_root": anchor["state_root"]}
+
+
+def _reconstruct_prefix(output, initial, topology, credentials, trusted, witness_keys, previous):
+    write_json(output / "genesis.json", initial.genesis)
+    reader = ComponentPull(PeerClient(credentials), PageCache(output / "downloaded-pages"))
+    providers = tuple(topology.endpoints.items())
+    used = set()
     parent = initial
-    with closing(Store(args.output / "native", initial.genesis)) as store:
+    with closing(Store(output / "native", initial.genesis)) as store:
         for height in range(1, trusted["height"] + 1):
             scope = components.anchor(parent)
-            for index, endpoint in enumerate(endpoints):
+            for index, (role, endpoint) in enumerate(providers):
                 try:
-                    alternate = endpoints[(index + 1) % len(endpoints)] if len(endpoints) > 1 else None
+                    alternate = providers[(index + 1) % len(providers)][1] if len(providers) > 1 else None
                     record = reader.packet(endpoint, scope, "seal", alternate=alternate)
                     if record is None:
                         continue
                     seal = record["seal"]
-                    advanced = verify_certified(parent, seal)
+                    advanced = verify_certified(parent, seal, witness_keys=witness_keys)
                 except (OSError, ValueError, KeyError, TypeError):
                     continue
                 prepared = components.prepare({"source": "peer-sync", "seal": seal}, "seal", scope)
-                components.publish(args.output / "seals" / f"{height:08d}", prepared)
+                components.publish(output / "seals" / f"{height:08d}", prepared)
                 store.commit(seal["native_block"])
                 parent = advanced
+                used.add(role)
                 break
             else:
                 raise LedgerError(f"independent reconstruction lacks a valid native certificate at height {height}")
+            if previous is not None and height == previous["height"] and checkpoint(parent) != previous:
+                raise LedgerError("native history does not contain the independently retained earlier checkpoint")
         if checkpoint(store.ledger) != checkpoint(parent) or checkpoint(parent) != trusted:
             raise LedgerError("independent reconstruction differs from the trusted checkpoint")
-    result = {"checkpoint": trusted, "transport": reader.metrics, "native_signer": False}
-    write_json(args.output / "reconstruction.json", result)
+    return reader.metrics, sorted(used)
+
+
+def reconstruct(args, initial, topology):
+    credentials = Credentials(args.ca, args.certificate, args.tls_key)
+    if certificate_pin(args.certificate) not in topology.observer_pins:
+        raise LedgerError("keyless reconstruction requires a separately pinned observer transport leaf")
+    checkpoint_record = read_json(args.checkpoint)
+    policy_path = getattr(args, "witness_policy", None)
+    witness_pin = getattr(args, "witness_pin", None)
+    previous_path = getattr(args, "previous_checkpoint", None)
+    minimum = history._integer(getattr(args, "minimum_height", 1), 1, "retained checkpoint floor")
+    if bool(policy_path) != bool(witness_pin) or previous_path is not None and policy_path is None:
+        raise LedgerError("signed recovery requires an independent witness policy and pin")
+    witness_keys, anchor, previous = (), None, None
+    if policy_path is not None:
+        policy = read_json(policy_path)
+        prior = read_json(previous_path) if previous_path is not None else None
+        anchor, witness_keys = history.authenticate(
+            policy, witness_pin, checkpoint_record, minimum_height=minimum, previous=prior, at_unix=int(time()),
+        )
+        history.require_dual_family_witnesses(policy)
+        history._observes_history(witness_keys)(initial, None)
+        trusted = _checkpoint_from_witness(anchor)
+        previous = _checkpoint_from_witness(prior) if prior is not None else None
+    else:
+        trusted = checkpoint_record
+    if (type(trusted) is not dict or trusted.get("chain_id") != initial.chain_id
+            or type(trusted.get("height")) is not int or trusted["height"] < minimum):
+        raise LedgerError("keyless reconstruction requires a retained certified checkpoint for this chain and floor")
+    result = {"checkpoint": trusted, "native_signer": False}
+    with private_lock(args.output.parent / f".{args.output.name}.reconstruction.lock"):
+        if args.output.exists() or args.output.is_symlink():
+            raise LedgerError("keyless reconstruction needs a fresh output destination")
+        with assemble_directory(args.output) as temporary:
+            metrics, providers = _reconstruct_prefix(temporary, initial, topology, credentials, trusted, witness_keys,
+                                                     previous)
+            result["transport"] = metrics
+            if anchor is not None:
+                history.validate_statement(checkpoint_record["statement"], policy, witness_pin, minimum_height=minimum,
+                                           at_unix=int(time()))
+                result.update(witness_anchor=anchor, previous_witness_anchor=prior, manifest_providers=providers)
+            write_json(temporary / "reconstruction.json", result)
     print(canonical(result).decode("ascii"))
 
 
@@ -190,6 +235,10 @@ def main():
     operator.add_argument("--libcrypto", type=Path, required=True)
     operator.add_argument("--libcrypto-sha256", required=True)
     observer.add_argument("--checkpoint", type=Path, required=True)
+    observer.add_argument("--witness-policy", type=Path, help="authenticate the checkpoint as a signed witness bundle")
+    observer.add_argument("--witness-pin", help="independently retained policy commitment")
+    observer.add_argument("--previous-checkpoint", type=Path, help="independently retained earlier witness anchor")
+    observer.add_argument("--minimum-height", type=int, default=1)
     observer.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     initial = test_genesis(read_json(args.genesis), args.chain_id)

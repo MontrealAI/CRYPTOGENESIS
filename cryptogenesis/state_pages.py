@@ -20,6 +20,8 @@ EVM_SECTIONS = (*COMPUTE_SECTIONS, ("evm", 1, 16))
 WIDE_SECTION = ("wide_economy", 4, 1024)
 WIDE_RECORD_RESERVE = 2048
 PAGE_SIZE = 16
+VALIDATOR_RESERVATIONS = "validator_registry_reservations"
+VALIDATOR_RESERVATION_COUNT = "validator_reservation_count"
 # The three existing schemas and their encodings remain byte-identical.
 TERMINAL_SCHEMAS = {POOLED_COMPUTE_SCHEMA: "cryptogenesis.paged-state.terminal.v1",
                     EVM_COMPUTE_SCHEMA: "cryptogenesis.paged-state.prague-terminal.v1",
@@ -121,6 +123,8 @@ def _other_contents(state):
                     yield [[address, header(records[address])]]
             else:
                 yield from batches(state["compute"][name], size)
+    if VALIDATOR_RESERVATIONS in state:
+        yield from batches(state[VALIDATOR_RESERVATIONS])
 
 
 def _compute_sections(compute):
@@ -166,8 +170,11 @@ def _index(state, account_digests):
     pages = list(account_digests)
     pages.extend(page_digest(page) for page in _other_contents(state))
     manifest = {"schema": SCHEMA, "count": len(state["accounts"]),
-                "metadata": {key: value for key, value in state.items() if key not in {"accounts", "compute"}},
+                "metadata": {key: value for key, value in state.items()
+                             if key not in {"accounts", "compute", VALIDATOR_RESERVATIONS}},
                 "pages": pages}
+    if VALIDATOR_RESERVATIONS in state:
+        manifest[VALIDATOR_RESERVATION_COUNT] = len(state[VALIDATOR_RESERVATIONS])
     reserve = state.get("omega_reserve", {})
     if "active_pages" in reserve:
         from .active_commissions import SIZE
@@ -276,13 +283,17 @@ def layout(manifest):
         fields.add("account_tree")
         _commitment(manifest.get("account_tree"), "native account tree commitment")
     reserve = metadata.get("omega_reserve") if type(metadata) is dict else None
+    committee = metadata.get("validator_committee_handoff", {}) if type(metadata) is dict else {}
+    if type(committee) is dict and committee.get("schema") == "sovereign.native-committee-handoff.v3":
+        fields.add(VALIDATOR_RESERVATION_COUNT)
     active_pages = type(reserve) is dict and "active_pages" in reserve
     if active_pages:
         fields.add("commission_count")
     if (set(manifest) != fields or type(manifest["count"]) is not int
             or not 1 <= manifest["count"] <= (MAX_ACCOUNTS if reservation is None else reservation)
             or type(manifest["metadata"]) is not dict
-            or {"accounts", "compute"} & manifest["metadata"].keys() or type(manifest["pages"]) is not list):
+            or {"accounts", "compute", VALIDATOR_RESERVATIONS} & manifest["metadata"].keys()
+            or type(manifest["pages"]) is not list):
         raise ValueError("invalid authenticated state page index")
     counts = [("accounts", PAGE_SIZE, manifest["count"] if reservation is None else 0)]
     if active_pages:
@@ -317,6 +328,11 @@ def layout(manifest):
             if schema == SLOT_EVM_COMPUTE_SCHEMA and words is None:
                 raise ValueError("missing authenticated EVM storage count")
             _usage(sections, manifest["compute_storage"], manifest.get("retired_job_bytes", 0), evm_words=words)
+    if VALIDATOR_RESERVATION_COUNT in manifest:
+        count = manifest[VALIDATOR_RESERVATION_COUNT]
+        if type(count) is not int or count < 1:
+            raise ValueError("invalid managed validator reservation count")
+        counts.append((VALIDATOR_RESERVATIONS, PAGE_SIZE, count))
     if len(manifest["pages"]) != sum((count + size - 1) // size for _, size, count in counts):
         raise ValueError("page count differs from the authenticated section sizes")
     return counts
@@ -331,7 +347,8 @@ def restore(manifest, fetch):
     else:
         accounts = _restore_section(commitments, counts[0][1], counts[0][2], fetch)
     state = {"accounts": accounts, **deepcopy(manifest["metadata"])}
-    remaining = iter(counts[1:])
+    has_validator_reservations = VALIDATOR_RESERVATION_COUNT in manifest
+    remaining = iter(counts[1:-1] if has_validator_reservations else counts[1:])
     if "commission_count" in manifest:
         _, size, count = next(remaining)
         rows = _restore_section(commitments, size, count, fetch)
@@ -354,6 +371,12 @@ def restore(manifest, fetch):
         from sovereign_compute import ordinary_job_archive
         state["compute"]["retired_job_bytes"] = manifest["retired_job_bytes"]
         ordinary_job_archive.validate(state["compute"])
+    if has_validator_reservations:
+        from .validator_registry_governance import verify_reservations
+
+        field, size, count = counts[-1]
+        state[field] = _restore_section(commitments, size, count, fetch)
+        verify_reservations(state, state["validator_committee_handoff"])
     return state
 
 

@@ -5,8 +5,8 @@ from contextlib import closing
 from pathlib import Path
 from time import time
 
-from cryptogenesis import history
-from cryptogenesis.codec import canonical
+from cryptogenesis import dynamic_roster_policy, history, native_committee_handoff, validator_registry_governance
+from cryptogenesis.codec import canonical, digest
 from cryptogenesis.ledger import LedgerError, SOV_DYNAMIC_ROSTER_OPERATION
 from cryptogenesis.peer_tls import read_topology
 from cryptogenesis.wallet import read_json
@@ -15,7 +15,19 @@ from .native_history import NativeHistory, seal_reader
 from .unified_network import StandardCrypto, verify_certified
 
 
-CUTOVER_ACTIONS = {"add", "retire", "replace", "rotate", "set_payee"}
+CUTOVER_ACTIONS = {"add", "retire", "replace", "rotate", "set_payee", native_committee_handoff.ROTATE}
+
+
+def _check_committee_leaves(topology, state):
+    evidence = state[dynamic_roster_policy.FIELD][dynamic_roster_policy.OPERATORS]
+    for role, endpoint in topology.endpoints.items():
+        if evidence[role]["transport"] != digest("native-committee-transport-leaf-v1", endpoint.pin):
+            raise LedgerError("committee topology leaf differs from the certified operator transport commitment")
+    reservations = state.get(validator_registry_governance.FIELD, {})
+    if reservations:
+        usable = {digest("native-committee-transport-leaf-v1", pin) for pin in topology.allowed_clients()}
+        if any(row["exited"] and row["transport"] in usable for row in reservations.values()):
+            raise LedgerError("committee topology reuses a permanently exited transport credential")
 
 
 def verify(genesis, read_seal, witness_policy, witness_pin, bundle, predecessor, predecessor_pin, successor,
@@ -61,7 +73,11 @@ def verify(genesis, read_seal, witness_policy, witness_pin, bundle, predecessor,
             or not prior.observer_pins or not current.observer_pins):
         raise LedgerError("the pinned peer and observer topologies must match the certified rosters")
 
-    retired = old_roles.keys() - new_roles.keys()
+    rotation = change == native_committee_handoff.ROTATE
+    if rotation:
+        _check_committee_leaves(prior, old)
+        _check_committee_leaves(current, new)
+    departed = old_roles.keys() - new_roles.keys()
     rotated = {role for role in old_roles.keys() & new_roles.keys() if old_roles[role] != new_roles[role]}
     allowlist = set(current.allowed_clients())
     if set(prior.observer_pins) & (allowlist - set(current.observer_pins)):
@@ -72,7 +88,7 @@ def verify(genesis, read_seal, witness_policy, witness_pin, bundle, predecessor,
         )
         if (set(endpoint.pins()) - retained_leaves) & allowlist:
             raise LedgerError("active transport reuses a retired or rotated certificate leaf")
-    return {
+    report = {
         "schema": "sovereign.dynamic-roster-handoff.v1",
         "checkpoint": anchor,
         "parent": parent.tip,
@@ -84,10 +100,14 @@ def verify(genesis, read_seal, witness_policy, witness_pin, bundle, predecessor,
         "new_quorum": advanced.quorum,
         "roles": sorted(new_roles),
         "joined": sorted(new_roles.keys() - old_roles.keys()),
-        "retired": sorted(retired),
+        "retired": [] if rotation else sorted(departed),
         "rotated": sorted(rotated),
         "voting_authorized": False,
     }
+    if rotation:
+        report["departed_committee"] = sorted(departed)
+        report["selection_epoch"] = new[native_committee_handoff.FIELD]["selection_epoch"]
+    return report
 
 
 def main(argv=None):

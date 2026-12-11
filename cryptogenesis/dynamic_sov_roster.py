@@ -7,6 +7,7 @@ import re
 from . import dynamic_roster_policy, financial_gate, founder_authority, founder_continuity
 from . import native_committee_handoff as committee_handoff
 from . import roster_funding, sov_constitution
+from . import validator_registry_governance as managed_registry
 from .codec import canonical, digest
 from .ledger import (
     LedgerError, PQ_ONLY_ALGORITHMS, SOV_DYNAMIC_ROSTER_LIMIT, SOV_DYNAMIC_ROSTER_OPERATION,
@@ -29,6 +30,7 @@ _CHANGE_FIELDS = {
     "set_payee": {"kind", "operator", "payee"},
     **dynamic_roster_policy.OPERATIONS,
     **committee_handoff.OPERATIONS,
+    **managed_registry.OPERATIONS,
 }
 
 
@@ -43,6 +45,7 @@ class Plan:
     governed_policy: dict | None
     funding_schedule: dict | None
     committee: dict | None
+    registry_reservations: dict | None
 
 
 def check_profile(genesis):
@@ -97,6 +100,8 @@ def verify_review_identities(state):
                 or any(name in state[group] for group in
                        ("accounts", "validators", "governors", "retired_validators", "retired_governors"))):
             raise LedgerError("roster reviewers require identities independent from native operators and custody")
+    if managed_registry.FIELD in state:
+        managed_registry.verify_role_separation(state)
 
 
 def _check_pq_pair(policy):
@@ -136,17 +141,24 @@ def plan(ledger, state, payload):
     committee = state.get(committee_handoff.FIELD)
     change_fields = _CHANGE_FIELDS[kind]
     if (kind == committee_handoff.COMMIT and committee is not None
-            and committee["schema"] == committee_handoff.BOUNDED_SCHEMA):
+            and committee["schema"] in committee_handoff.SIZED_SCHEMAS):
         change_fields = change_fields | committee_handoff.SIZING_FIELDS
     _object(change, change_fields, "roster change")
     height = ledger.height + 1
     next_committee = None
+    registry_reservations = None
+    removed, revoked, possession, payee = None, set(), None, None
     validators = state["validators"].copy()
     payees = state["validator_payees"].copy()
     if committee is not None:
         current = dynamic_roster_policy.effective(current, height)
         state = {**state, dynamic_roster_policy.FIELD: current}
-    if kind in committee_handoff.OPERATIONS:
+    if kind in managed_registry.OPERATIONS:
+        edit = managed_registry.prepare(ledger, state, committee, change)
+        next_committee = {**committee, "registry": edit.registry}
+        registry_reservations = edit.reservations
+        possession, payee = edit.possession_policy, edit.payee_policy
+    elif kind in committee_handoff.OPERATIONS:
         if committee is None:
             raise LedgerError("native committee handoff is not enrolled")
         if kind == committee_handoff.COMMIT:
@@ -172,8 +184,6 @@ def plan(ledger, state, payload):
     if (committee is not None and kind != committee_handoff.ROTATE
             and payload[dynamic_roster_policy.OPERATORS] != current[dynamic_roster_policy.OPERATORS]):
         raise LedgerError("committee operator evidence changes require a certified selection")
-    removed, revoked, possession, payee = None, set(), None, None
-
     if kind in ("replace", "retire"):
         removed = name
         revoked = set(validators.pop(name)["keys"].values())
@@ -202,7 +212,7 @@ def plan(ledger, state, payload):
     governed = (dynamic_roster_policy.plan(current, change, validators, payload[dynamic_roster_policy.OPERATORS],
                                           height=height) if current is not None else None)
     if committee is not None:
-        committee_handoff.check_governed_size(committee, governed)
+        committee_handoff.check_governed_size(committee if next_committee is None else next_committee, governed)
     payments = sov_constitution.verified_roster_payments(
         ledger._genesis, ledger.chain_id, state, payees, payload["budget"], height=height,
     )
@@ -218,7 +228,8 @@ def plan(ledger, state, payload):
             mandate=payload["budget"]["reserve_mandate"], budget=_budget_commitment(payload),
             fee=ledger._genesis["native_fees"]["transfer"],
         )
-    return Plan(validators, payees, removed, revoked, possession, payee, governed, funding, next_committee)
+    return Plan(validators, payees, removed, revoked, possession, payee, governed, funding, next_committee,
+                registry_reservations)
 
 
 def _budget_commitment(payload):
@@ -249,8 +260,12 @@ def apply(ledger, state, item, planned):
     if proof["parent"] != ledger.tip:
         raise LedgerError("dynamic roster requires the current certified parent")
     retired = state["retired_families"]
-    ledger._quorum({"validators": planned.validators, "retired_families": retired},
-                   proof["handoff"], message(ledger, body, "handoff"), retirement=retired)
+    if kind in managed_registry.OPERATIONS:
+        if proof["handoff"] != {}:
+            raise LedgerError("registry edits use current finality without a committee handoff")
+    else:
+        ledger._quorum({"validators": planned.validators, "retired_families": retired},
+                       proof["handoff"], message(ledger, body, "handoff"), retirement=retired)
     reviewers = state[REVIEWERS]
     _object(proof["review"], label="dynamic roster review signatures")
     if len(proof["review"]) != 2 * len(reviewers) // 3 + 1 or set(proof["review"]) - set(reviewers):
@@ -291,6 +306,8 @@ def apply(ledger, state, item, planned):
         state[roster_funding.FIELD]["outstanding"] = planned.funding_schedule
     if planned.committee is not None:
         state[committee_handoff.FIELD] = planned.committee
+    if planned.registry_reservations is not None:
+        state[managed_registry.FIELD] = planned.registry_reservations
     if committee_handoff.FIELD in state and kind != committee_handoff.ROTATE:
         return
     state["validator_roster_scope"] = {

@@ -20,17 +20,20 @@ from cryptogenesis.research_storage import read_bounded
 from .repository_release_identity import RepositoryReleaseIdentity
 
 
-PLAN = "sovereign.validator-population-plan.v1"
-RESULT = "sovereign.validator-population-observations.v1"
+PLAN = "sovereign.validator-population-plan.v2"
+RESULT = "sovereign.validator-population-observations.v2"
+READBACK = "sovereign.validator-population-readback.v2"
 MINIMUM_ACTIVE = 10_000
 OBSERVATION_BYTES = 4096
 COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 METRIC_LIMITS = {"p95_finality_ms", "p99_finality_ms", "recovery_ms", "p95_catch_up_ms",
                  "maximum_certificate_bytes", "maximum_node_storage_bytes",
                  "p95_peer_bandwidth_bytes_per_second", "p95_signer_cpu_millis_per_second"}
+RESILIENCE_EVENTS = {"partition", "provider_loss", "resumption", "credential_rotation"}
 INDEPENDENT_INPUTS = {"registry", "certificate_participation", "physical_operator_independence",
                       "witnessed_checkpoints", "keyless_history_replay", "same_chain_lifecycle",
-                      "independent_lifecycle_rehearsal", "measurements", "funding", "commissioning"}
+                      "independent_lifecycle_rehearsal", "measurements", "funding", "commissioning",
+                      *RESILIENCE_EVENTS}
 
 
 def require(condition, reason):
@@ -56,9 +59,13 @@ def _pinned(path, pin, label):
 
 
 def _plan(plan):
-    _object(plan, {"schema", "scope", "window", "limits", "funding_review_sha256", "observer_policy_sha256"},
-            "population plan")
-    require(plan["schema"] == PLAN, "unsupported population plan")
+    require(type(plan) is dict and plan.get("schema") == PLAN, "unsupported population plan")
+    _object(plan, {"schema", "scope", "window", "limits", "funding_review_sha256", "observer_policy_sha256",
+                   "lifecycle_targets"}, "population plan")
+    targets = _object(plan["lifecycle_targets"], {"fault_domain", "provider_group", "validator"},
+                      "predeclared lifecycle targets")
+    for name, target in targets.items():
+        _identifier(target, f"lifecycle {name}")
     scope = _object(plan["scope"], {"campaign", "network", "source", "tree", "chain_id", "execution_profile", "release"},
                     "plan scope")
     _identifier(scope["campaign"], "qualification campaign")
@@ -110,12 +117,58 @@ def _checkpoint(record, chain_id):
     return record["height"]
 
 
+def _credential_keys(record):
+    credentials = _object(record, set(PQ_ONLY_ALGORITHMS), "dual-family signer fingerprints")
+    keys = {_hex(value, 64, "signer credential") for value in credentials.values()}
+    require(len(keys) == len(PQ_ONLY_ALGORITHMS), "dual-family signer credentials must be distinct")
+    return keys
+
+
+def _resilience(report, plan, window, low, high):
+    observations = _object(report["lifecycle_observations"], RESILIENCE_EVENTS, "distinct lifecycle observations")
+    fields = {
+        "partition": {"fault_domain"},
+        "provider_loss": {"provider_group"},
+        "resumption": {"partition_sha256", "provider_loss_sha256"},
+        "credential_rotation": {"validator", "previous_credentials", "current_credentials"},
+    }
+    for name, extra in fields.items():
+        event = _object(observations[name], {"observed_at_ms", "height"} | extra, f"observed {name}")
+        _integer(event["observed_at_ms"], window["campaign_start_ms"], window["campaign_end_ms"],
+                 label=f"{name} observation time")
+        _integer(event["height"], low, high, label=f"{name} observation height")
+    targets = plan["lifecycle_targets"]
+    for name, target in (("partition", "fault_domain"), ("provider_loss", "provider_group"),
+                         ("credential_rotation", "validator")):
+        require(observations[name][target] == targets[target], f"{name} differs from its predeclared target")
+
+    digests = report["evidence"]
+    separate = {digests[name] for name in RESILIENCE_EVENTS}
+    require(len(separate) == len(RESILIENCE_EVENTS)
+            and not separate & {digests[name] for name in INDEPENDENT_INPUTS - RESILIENCE_EVENTS},
+            "partition, provider loss, resumption and credential rotation require distinct retained receipts")
+    resumed = observations["resumption"]
+    require(resumed["height"] == report["lifecycle"]["resumed_at"], "resumption differs from the lifecycle checkpoint")
+    for name in ("partition", "provider_loss"):
+        event = observations[name]
+        require(resumed[name + "_sha256"] == digests[name], f"resumption differs from the retained {name} receipt")
+        require(resumed["observed_at_ms"] > event["observed_at_ms"] and resumed["height"] > event["height"],
+                f"resumption does not follow the observed {name}")
+    rotation = observations["credential_rotation"]
+    require(rotation["height"] <= report["active_roster"]["height"]
+            and rotation["observed_at_ms"] <= window["active_from_ms"],
+            "credential rotation did not precede the common active observation")
+    retired = _credential_keys(rotation["previous_credentials"]) - _credential_keys(rotation["current_credentials"])
+    require(bool(retired), "credential rotation did not retire a signer credential")
+    return retired
+
+
 def _result(report, plan, plan_sha256, scope, window, limits):
+    require(type(report) is dict and report.get("schema") == RESULT, "unsupported population observations")
     _object(report, {"schema", "scope", "plan_sha256", "recorded_at_ms", "observations_sha256", "observer_policy_sha256",
-                     "first", "current", "active_roster", "lifecycle", "metrics", "evidence",
+                     "first", "current", "active_roster", "lifecycle", "lifecycle_observations", "metrics", "evidence",
                      "registered_identities", "enrolled_validators"}, "population observations")
-    require(report["schema"] == RESULT and codec.canonical(report["scope"]) == codec.canonical(scope)
-            and report["plan_sha256"] == plan_sha256,
+    require(codec.canonical(report["scope"]) == codec.canonical(scope) and report["plan_sha256"] == plan_sha256,
             "observations do not match the independently selected plan, source, and chain")
     _integer(report["recorded_at_ms"], window["campaign_end_ms"], label="observation completion time")
     require(report["observer_policy_sha256"] == plan["observer_policy_sha256"],
@@ -149,6 +202,7 @@ def _result(report, plan, plan_sha256, scope, window, limits):
         require(evidence["commissioning"] is None, "a valueless result cannot present a commissioning receipt")
     else:
         _hex(evidence["commissioning"], 64, "independent production commissioning receipt")
+    retired = _resilience(report, plan, window, low, high)
 
     observed = _object(report["metrics"], {"certified_settlements", *METRIC_LIMITS}, "measured bounds")
     for field in sorted(METRIC_LIMITS):
@@ -160,15 +214,17 @@ def _result(report, plan, plan_sha256, scope, window, limits):
     _integer(throughput, limits["minimum_settlement_milli_tps"], label="measured settlement throughput")
     _integer(report["enrolled_validators"], limits["active_validators"], label="enrolled validator count")
     _integer(report["registered_identities"], report["enrolled_validators"], label="registered identity count")
-    return throughput
+    return throughput, retired
 
 
-def _population(path, report, scope, window, limits):
+def _population(path, report, scope, window, limits, retired):
     commit = _hex(report["observations_sha256"], 64, "active observation stream")
     digest = sha256()
     active_roster = codec.canonical(report["active_roster"])
     validators, instances, keys = set(), set(), set()
-    groups = {field: set() for field in ("site", "operator", "administrator")}
+    groups = {field: set() for field in ("site", "fault_domain", "provider_group", "operator", "administrator")}
+    hosts = {}
+    rotation = report["lifecycle_observations"]["credential_rotation"]
     committees = Counter()
     flags = os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0)
     with os.fdopen(os.open(path, flags), "rb") as stream:
@@ -177,7 +233,7 @@ def _population(path, report, scope, window, limits):
             require(len(row) <= OBSERVATION_BYTES and row.endswith(b"\n"), "unbounded or incomplete observation")
             digest.update(row)
             item = _object(codec.loads(row), {"validator", "instance_sha256", "credentials", "chain_id",
-                            "site", "operator", "administrator", "committee", "roster", "first_ms", "last_ms",
+                            "host_sha256", *groups, "committee", "roster", "first_ms", "last_ms",
                             "committee_epoch", "participation_height", "max_gap_ms", "participation_sha256"},
                            "active observation")
             require(item["chain_id"] == scope["chain_id"], "active observation belongs to a different chain")
@@ -185,14 +241,20 @@ def _population(path, report, scope, window, limits):
                     "active observation belongs to a different roster or epoch")
             validator = _identifier(item["validator"], "validator identity")
             instance = _hex(item["instance_sha256"], 64, "validator process identity")
+            host = _hex(item["host_sha256"], 64, "reported host identity")
+            placement = tuple(item[field] for field in ("site", "fault_domain", "provider_group"))
+            require(hosts.setdefault(host, placement) == placement,
+                    "one reported host has conflicting site, fault-domain or provider placements")
             _hex(item["participation_sha256"], 64, "observed certificate participation")
             _integer(item["participation_height"], report["active_roster"]["height"], report["current"]["height"],
                      "certificate participation height")
-            credentials = _object(item["credentials"], set(PQ_ONLY_ALGORITHMS), "dual-family signer fingerprints")
-            family_keys = {_hex(value, 64, "signer credential") for value in credentials.values()}
-            require(validator not in validators and instance not in instances
-                    and len(family_keys) == len(PQ_ONLY_ALGORITHMS) and not keys & family_keys,
+            family_keys = _credential_keys(item["credentials"])
+            require(validator not in validators and instance not in instances and not keys & family_keys,
                     "duplicate validator, live instance or signing credential")
+            require(not retired & family_keys, "a retired signer credential appears in active observations")
+            if validator == rotation["validator"]:
+                require(item["credentials"] == rotation["current_credentials"],
+                        "the active validator has a different post-rotation credential pair")
             _integer(item["first_ms"], window["campaign_start_ms"], window["active_from_ms"], "active observation start")
             _integer(item["last_ms"], window["active_through_ms"], window["campaign_end_ms"], "active observation end")
             _integer(item["max_gap_ms"], 0, window["max_gap_ms"], "active observation gap")
@@ -213,9 +275,14 @@ def _population(path, report, scope, window, limits):
     require(len(groups["site"]) >= limits["sites"] and len(groups["operator"]) >= limits["operator_groups"]
             and len(groups["administrator"]) >= limits["administrative_domains"],
             "observations lack the planned site, operator or administrative coverage")
+    resilience = report["lifecycle_observations"]
+    require(resilience["partition"]["fault_domain"] in groups["fault_domain"]
+            and resilience["provider_loss"]["provider_group"] in groups["provider_group"]
+            and rotation["validator"] in validators, "active observations omit a planned lifecycle target")
     epochs = {epoch for epoch, _ in committees}
     require(len(epochs) >= limits["minimum_committee_epochs"], "observations do not cover the planned rotations")
     return {"instances": len(instances), "reported_committee_count": len(committees),
+            "reported_host_count": len(hosts),
             "reported_committee_epoch_count": len(epochs),
             "largest_reported_committee": max(committees.values()),
             **{f"reported_{name}_count": len(values) for name, values in groups.items()}}
@@ -225,15 +292,17 @@ def verify(plan_file, plan_sha256, report_file, report_sha256, observations):
     plan = _pinned(plan_file, plan_sha256, "prequalification plan")
     report = _pinned(report_file, report_sha256, "qualification observations")
     scope, window, limits = _plan(plan)
-    throughput = _result(report, plan, plan_sha256, scope, window, limits)
-    active = _population(observations, report, scope, window, limits)
-    return {"schema": "sovereign.validator-population-readback.v1", "scope": scope, "plan_sha256": plan_sha256,
+    throughput, retired = _result(report, plan, plan_sha256, scope, window, limits)
+    active = _population(observations, report, scope, window, limits, retired)
+    return {"schema": READBACK, "scope": scope, "plan_sha256": plan_sha256,
             "report_sha256": report_sha256, "observation_counts": active, "measured_settlement_milli_tps": throughput,
             "reported_registered_identities": report["registered_identities"],
             "reported_enrolled_validators": report["enrolled_validators"], "checkpoint": report["current"],
             "reported_operating_metrics": report["metrics"],
+            "reported_lifecycle_receipts": {name: report["evidence"][name] for name in sorted(RESILIENCE_EVENTS)},
             "certificate_participation_verified": False, "physical_independence_verified": False,
-            "independent_acceptance_verified": False, "production_authorized": False}
+            "lifecycle_observations_verified": False, "independent_acceptance_verified": False,
+            "production_authorized": False}
 
 
 def main():

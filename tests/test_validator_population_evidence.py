@@ -34,6 +34,7 @@ class PopulationEvidenceTests(TestCase):
                        **{metric: 10_000_000 for metric in population.METRIC_LIMITS},
                        "p95_finality_ms": 100, "p99_finality_ms": 200, "recovery_ms": 8000},
             "funding_review_sha256": "c" * 64, "observer_policy_sha256": "d" * 64,
+            "lifecycle_targets": {"fault_domain": "zone-0", "provider_group": "provider-1", "validator": "validator-0"},
         }
         self.report = {
             "schema": population.RESULT, "scope": dict(self.plan["scope"]), "recorded_at_ms": 3001,
@@ -49,14 +50,29 @@ class PopulationEvidenceTests(TestCase):
             "registered_identities": 15000, "enrolled_validators": 11000,
         }
         self.report["evidence"].update(funding=self.plan["funding_review_sha256"], commissioning=None)
+        evidence = self.report["evidence"]
+        self.report["lifecycle_observations"] = {
+            "partition": {"observed_at_ms": 1020, "height": 5, "fault_domain": "zone-0"},
+            "provider_loss": {"observed_at_ms": 1030, "height": 6, "provider_group": "provider-1"},
+            "resumption": {"observed_at_ms": 1080, "height": 8, "partition_sha256": evidence["partition"],
+                           "provider_loss_sha256": evidence["provider_loss"]},
+            "credential_rotation": {
+                "observed_at_ms": 1100, "height": 9, "validator": "validator-0",
+                "previous_credentials": {name: fingerprint(name + "-previous", 0)
+                                         for name in population.PQ_ONLY_ALGORITHMS},
+                "current_credentials": {name: fingerprint(name, 0) for name in population.PQ_ONLY_ALGORITHMS},
+            },
+        }
 
     def row(self, idx):
-        group = str(idx % 2)
+        host = idx % 8
         return {
             "validator": f"validator-{idx}", "instance_sha256": fingerprint("instance", idx),
             "chain_id": self.plan["scope"]["chain_id"],
             "credentials": {name: fingerprint(name, idx) for name in population.PQ_ONLY_ALGORITHMS},
-            "site": "site-" + group, "operator": "operator-" + group, "administrator": "admin-" + group,
+            "host_sha256": fingerprint("host", host), "site": f"site-{host % 3}",
+            "fault_domain": f"zone-{host % 4}", "provider_group": f"provider-{host % 2}",
+            "operator": f"operator-{idx % 7}", "administrator": f"admin-{idx % 5}",
             "committee": f"committee-{idx // 100}", "first_ms": 1150, "last_ms": 2300,
             "committee_epoch": idx // 100 % 2 + 1, "participation_height": 9 + idx // 100 % 2,
             "roster": dict(self.report["active_roster"]),
@@ -81,14 +97,19 @@ class PopulationEvidenceTests(TestCase):
     def test_stream_scales_to_ten_thousand_distinct_rows_without_granting_acceptance(self):
         result = population.verify(*self.receipts(self.row(idx) for idx in range(10000)))
         self.assertEqual(result["observation_counts"], {
-            "instances": 10000, "reported_operator_count": 2, "reported_site_count": 2,
-            "reported_administrator_count": 2, "reported_committee_count": 100,
+            "instances": 10000, "reported_host_count": 8, "reported_site_count": 3,
+            "reported_fault_domain_count": 4, "reported_provider_group_count": 2,
+            "reported_operator_count": 7, "reported_administrator_count": 5, "reported_committee_count": 100,
             "largest_reported_committee": 100, "reported_committee_epoch_count": 2,
         })
+        self.assertEqual(result["schema"], population.READBACK)
+        self.assertEqual(result["reported_lifecycle_receipts"],
+                         {name: self.report["evidence"][name] for name in population.RESILIENCE_EVENTS})
         self.assertEqual(result["reported_registered_identities"], 15000)
         self.assertEqual(result["reported_enrolled_validators"], 11000)
         for name in ("production_authorized", "physical_independence_verified",
-                     "certificate_participation_verified", "independent_acceptance_verified"):
+                     "certificate_participation_verified", "lifecycle_observations_verified",
+                     "independent_acceptance_verified"):
             self.assertFalse(result[name])
 
     def test_existing_forty_nine_role_scope_cannot_satisfy_the_floor(self):
@@ -177,3 +198,61 @@ class PopulationEvidenceTests(TestCase):
         self.plan["limits"]["minimum_committee_epochs"] = 3
         with self.assertRaisesRegex(ValueError, "do not cover the planned rotations"):
             population.verify(*self.receipts(self.row(idx) for idx in range(10000)))
+
+    def test_v1_records_are_not_reinterpreted_as_v2_lifecycle_evidence(self):
+        self.plan["schema"] = "sovereign.validator-population-plan.v1"
+        with self.assertRaisesRegex(ValueError, "unsupported population plan"):
+            population.verify(*self.receipts([]))
+        self.plan["schema"] = population.PLAN
+        self.report["schema"] = "sovereign.validator-population-observations.v1"
+        with self.assertRaisesRegex(ValueError, "unsupported population observations"):
+            population.verify(*self.receipts([]))
+
+    def test_repeated_host_is_counted_once_and_cannot_change_physical_placement(self):
+        first = self.row(0)
+        for attribute, value in (("site", "other-site"), ("fault_domain", "another-zone"),
+                                 ("provider_group", "other-provider")):
+            with self.subTest(attribute=attribute):
+                second = {**self.row(8), attribute: value}
+                with self.assertRaisesRegex(ValueError, "one reported host has conflicting"):
+                    population.verify(*self.receipts([first, second]))
+
+    def test_partition_provider_and_resumption_observations_bind_distinct_receipts(self):
+        evidence = self.report["evidence"]
+        observations = self.report["lifecycle_observations"]
+        partition = evidence["partition"]
+        for duplicate in (evidence["provider_loss"], evidence["same_chain_lifecycle"]):
+            evidence["partition"] = duplicate
+            with self.assertRaisesRegex(ValueError, "require distinct retained receipts"):
+                population.verify(*self.receipts([]))
+        evidence["partition"] = partition
+        observations["resumption"]["partition_sha256"] = evidence["provider_loss"]
+        with self.assertRaisesRegex(ValueError, "resumption differs from the retained partition receipt"):
+            population.verify(*self.receipts([]))
+        observations["resumption"]["partition_sha256"] = partition
+        observations["resumption"]["observed_at_ms"] = observations["provider_loss"]["observed_at_ms"]
+        with self.assertRaisesRegex(ValueError, "does not follow the observed provider_loss"):
+            population.verify(*self.receipts([]))
+
+    def test_reports_cannot_substitute_a_planned_outage_target(self):
+        for event, field in (("partition", "fault_domain"), ("provider_loss", "provider_group")):
+            with self.subTest(event=event):
+                observation = self.report["lifecycle_observations"][event]
+                original = observation[field]
+                observation[field] = "different-target"
+                with self.assertRaisesRegex(ValueError, "differs from its predeclared target"):
+                    population.verify(*self.receipts([]))
+                observation[field] = original
+
+    def test_credential_rotation_must_match_active_keys_and_exclude_retired_fingerprints(self):
+        rotation = self.report["lifecycle_observations"]["credential_rotation"]
+        first = self.row(0)
+        old = rotation["previous_credentials"]
+        with self.assertRaisesRegex(ValueError, "retired signer credential"):
+            population.verify(*self.receipts([{**first, "credentials": old}]))
+        different = {**first, "credentials": self.row(1)["credentials"]}
+        with self.assertRaisesRegex(ValueError, "different post-rotation credential pair"):
+            population.verify(*self.receipts([different]))
+        rotation["previous_credentials"] = rotation["current_credentials"]
+        with self.assertRaisesRegex(ValueError, "did not retire a signer credential"):
+            population.verify(*self.receipts([first]))

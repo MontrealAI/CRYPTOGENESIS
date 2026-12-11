@@ -878,6 +878,10 @@ class Ledger:
             entropy = state.get(native_committee_handoff.FIELD, {}).get(native_committee_handoff.REVIEWERS, {})
             if any(proposed.intersection(current["keys"].values()) for current in entropy.values()):
                 raise LedgerError("key is reserved for independent committee entropy review")
+            if state_pages.VALIDATOR_RESERVATIONS in state:
+                from .validator_registry_governance import protect_keys
+
+                protect_keys(state, proposed, validator)
         if "monetary_constitution" in self._genesis:
             from .monetary_constitution import check_credentials
             check_credentials(state, proposed, account)
@@ -1066,7 +1070,8 @@ class Ledger:
                 incoming = _identifier(payload["incoming"], "incoming governor")
                 if (incoming == "governance" or incoming in state["governors"] or incoming in state["validators"]
                         or incoming in state["accounts"] or incoming in state["retired_governors"]
-                        or incoming in state.get("retired_validators", ())):
+                        or incoming in state.get("retired_validators", ())
+                        or incoming in state.get(state_pages.VALIDATOR_RESERVATIONS, {})):
                     raise LedgerError("incoming governor requires a fresh independent identity")
                 if "omega_reserve" in self._genesis:
                     from .omega_reserve import check_successor
@@ -1151,23 +1156,24 @@ class Ledger:
         self._ensure_distinct_keys(state, new, validator=validator)
         return None, new
 
-    def _check_payee(self, state, seat, payee):
+    def _check_payee(self, state, seat, payee, *, genesis=None):
+        genesis = self._genesis if genesis is None else genesis
         name = _identifier(payee, "validator payee")
-        if name == self._genesis.get("omega_reserve", {}).get("account"):
+        if name == genesis.get("omega_reserve", {}).get("account"):
             raise LedgerError("reserve cannot receive validator compensation")
-        if "monetary_constitution" in self._genesis:
+        if "monetary_constitution" in genesis:
             from .monetary_constitution import allocated_roles
-            if name in allocated_roles(self._genesis):
+            if name in allocated_roles(genesis):
                 raise LedgerError("allocated custody cannot receive validator compensation")
-        if name == self._genesis.get("omega_treasury", {}).get("account"):
+        if name == genesis.get("omega_treasury", {}).get("account"):
             raise LedgerError("treasury cannot be designated as a validator payee")
-        founder = self._genesis.get("founder_authority")
+        founder = genesis.get("founder_authority")
         if founder is not None:
             from .founder_continuity import SCHEMA as CHARTERED_FOUNDER
 
             if founder["schema"] == CHARTERED_FOUNDER and name in founder["allocation_accounts"].values():
                 raise LedgerError("constitutional allocation accounts cannot receive validator compensation")
-        if (name not in state["accounts"] or name == self._genesis["native_fees"]["collector"]
+        if (name not in state["accounts"] or name == genesis["native_fees"]["collector"]
                 or any(other != seat and value == name for other, value in state["validator_payees"].items())
                 or not self._account_ready(state["accounts"][name], set(state["retired_families"]))):
             raise LedgerError("governed payout needs an existing, distinct and spendable account")
@@ -1268,7 +1274,8 @@ class Ledger:
                     raise LedgerError("account identity is reserved for constitutional founder authority")
             if (recipient == "governance" or recipient in state["accounts"] or recipient in state["validators"]
                     or recipient in state.get("retired_validators", ()) or recipient in state.get("governors", {})
-                    or recipient in state.get("retired_governors", ()) or len(state["accounts"]) >= self.account_capacity):
+                    or recipient in state.get("retired_governors", ())
+                    or recipient in state.get(state_pages.VALIDATOR_RESERVATIONS, {}) or len(state["accounts"]) >= self.account_capacity):
                 raise LedgerError("sponsored registration requires a fresh account within capacity")
             new_policy = payload["policy"]
             self._policy(new_policy, retired, expected_version=1, admitted=self._admitted_algorithms(state))

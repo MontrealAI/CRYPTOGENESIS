@@ -4,6 +4,7 @@ from copy import deepcopy
 import re
 
 from . import dynamic_roster_policy, founder_authority
+from . import validator_registry_governance as managed_registry
 from .codec import canonical, digest
 from .ledger import (
     LedgerError, PQ_ONLY_ALGORITHMS, SOV_DYNAMIC_ROSTER_LIMIT, SOV_DYNAMIC_ROSTER_OPERATION,
@@ -15,6 +16,7 @@ FIELD = "validator_committee_handoff"
 REVIEWERS = "entropy_reviewers"
 SCHEMA = "sovereign.native-committee-handoff.v1"
 BOUNDED_SCHEMA = "sovereign.native-committee-handoff.v2"
+SIZED_SCHEMAS = (BOUNDED_SCHEMA, managed_registry.SCHEMA)
 COMMIT = "commit_committee_entropy"
 ROTATE = "rotate_committee"
 OPERATIONS = {
@@ -34,14 +36,18 @@ def configure(ledger, genesis, state, seen_keys, admitted):
         raise LedgerError("committee handoff requires the governed native roster policy")
     enrollment = _object(genesis[FIELD], label="committee handoff enrollment")
     schema = enrollment.get("schema")
-    if schema not in (SCHEMA, BOUNDED_SCHEMA):
+    if schema not in (SCHEMA, *SIZED_SCHEMAS):
         raise LedgerError("unknown native committee handoff enrollment")
-    size_field = "maximum_committee_size" if schema == BOUNDED_SCHEMA else "committee_size"
-    _object(enrollment, {"schema", "registry", size_field, "minimum_domains", REVIEWERS}, "committee handoff enrollment")
+    size_field = "maximum_committee_size" if schema in SIZED_SCHEMAS else "committee_size"
+    fields = {"schema", "registry", size_field, "minimum_domains", REVIEWERS}
+    if schema == managed_registry.SCHEMA:
+        fields.add("founding_operators")
+    _object(enrollment, fields, "committee handoff enrollment")
     size = _integer(enrollment[size_field], VALIDATORS, SOV_DYNAMIC_ROSTER_LIMIT, size_field)
     _integer(enrollment["minimum_domains"], 1, size, "committee domain minimum")
     registry = _object(enrollment["registry"], {"count", "root"}, "authenticated registry summary")
-    _integer(registry["count"], size, label="authenticated registry size")
+    _integer(registry["count"], VALIDATORS if schema == managed_registry.SCHEMA else size,
+             label="authenticated registry size")
     if (type(registry["root"]) is not str or not _PIN.fullmatch(registry["root"]) or registry["root"] == EMPTY):
         raise LedgerError("committee handoff requires an independently reviewed registry root")
     reviewers = _object(enrollment[REVIEWERS], label="independent committee entropy reviewers")
@@ -57,6 +63,8 @@ def configure(ledger, genesis, state, seen_keys, admitted):
             raise LedgerError("committee entropy review requires both native post-quantum families")
         ledger._unique_genesis_keys(policy, seen_keys)
     check_governed_size(enrollment, state[dynamic_roster_policy.FIELD])
+    if schema == managed_registry.SCHEMA:
+        state[managed_registry.FIELD] = managed_registry.bootstrap(ledger, genesis, enrollment, state)
     return {**deepcopy(enrollment), "policy": digest("native-committee-handoff-policy-v1", enrollment),
             "selection_epoch": 0, "pending_entropy": None, "latest_election": None}
 
@@ -65,6 +73,8 @@ def _governed_size_range(record, policy):
     size = record.get("committee_size")
     enrolled_minimum = record["minimum_domains"] if size is None else size
     enrolled_maximum = record["maximum_committee_size"] if size is None else size
+    if record["schema"] == managed_registry.SCHEMA:
+        enrolled_maximum = min(enrolled_maximum, record["registry"]["count"])
     return max(enrolled_minimum, policy["minimum_active"]), min(enrolled_maximum, policy["maximum_active"])
 
 
@@ -125,13 +135,15 @@ def prepare_entropy(ledger, state, change):
         "selection_epoch": epoch, "parent": ledger.tip, "seed": change["seed"],
         "policy": digest("native-committee-selection-policy-v1", [record["policy"], governed["active"]]),
     }
-    if record["schema"] == BOUNDED_SCHEMA:
+    if record["schema"] in SIZED_SCHEMAS:
         minimum, maximum = _governed_size_range(record, governed["active"])
         _integer(change["committee_size"], minimum, maximum, "approved next committee size")
         evidence = change["sizing_evidence"]
         if type(evidence) is not str or not _PIN.fullmatch(evidence):
             raise LedgerError("committee sizing requires independently reviewed operating evidence")
         pending.update(committee_size=change["committee_size"], sizing_evidence=evidence)
+    if record["schema"] == managed_registry.SCHEMA:
+        pending["registry"] = record["registry"].copy()
     return {**record, "pending_entropy": pending}
 
 
@@ -149,6 +161,8 @@ def selection(ledger, state, change, operators):
     policy = digest("native-committee-selection-policy-v1", [record["policy"], governed])
     if seed["selection_epoch"] != epoch or seed["policy"] != policy:
         raise LedgerError("certified selection entropy differs from the governing policy and epoch")
+    if record["schema"] == managed_registry.SCHEMA and seed["registry"] != record["registry"]:
+        raise LedgerError("certified selection entropy names a different eligible registry")
     try:
         records = verify_committee(
             record["registry"], change["proofs"], size=seed.get("committee_size", record.get("committee_size")),
@@ -163,6 +177,7 @@ def selection(ledger, state, change, operators):
     _object(operators, names, "selected committee operator evidence")
     validators, payees, keys = {}, {}, set()
     for entry in records:
+        managed_registry.check_selected(state, entry)
         role = entry["role"]
         evidence = _object(operators[role], {"eligibility", "custody", "fault_domain", "transport"},
                            "selected committee operator review")

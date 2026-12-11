@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from contextlib import closing
 from hashlib import sha256
+from itertools import islice
 from json import JSONEncoder
 from pathlib import Path
 from resource import RUSAGE_CHILDREN, RUSAGE_SELF, getrusage
@@ -16,6 +17,7 @@ from sovereign_compute import batch_campaign as jobs, native
 
 from . import proof_components as components
 from .component_consensus import ComponentCrypto, ComponentNetwork
+from .component_transport import IncompleteProof
 from .consensus_domain_lab import intent, state
 from .consensus_scale_ramp import checkpoint, source_identity
 from .distributed_peer import leader
@@ -27,6 +29,8 @@ from .validation_transcendence import elapsed_ms, require
 
 
 LEGACY = JSONEncoder(sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+PEER_SEAL_LIMIT = 8
+CAMPAIGN_HEIGHTS = range(1, 9)
 
 
 def resource_cost(t):
@@ -46,7 +50,74 @@ def loopback_bytes():
     return None
 
 
-def run(output, count, memory_library, *, remote=False, node_volume=None, initial_online=None):
+def _phase_roles(seal):
+    return {"prevote": sorted(seal["prevotes"]["signatures"]),
+            "precommit": sorted(seal["precommits"]["signatures"]),
+            "application_certificate": sorted(seal["native_block"]["certificate"])}
+
+
+def _peer_seal_directory(output, height):
+    return output / "peer-seals" / f"{height:08}"
+
+
+def _same_certificate_state(parent, advanced, seal):
+    require(checkpoint(verify_certified(parent, seal)) == checkpoint(advanced),
+            "peer-held seal differs from the selected certified block or state")
+
+
+def _collect_peer_seals(output, net, parent, active, *, remote):
+    scope = components.anchor(parent)
+    height = scope["height"]
+    destination = _peer_seal_directory(output, height)
+    destination.mkdir(mode=0o700, parents=True)
+    # The primary collector already read the first peer. Sample other endpoints
+    # before any peer is stopped, retaining at most eight bounded seals.
+    sampled = list(reversed(active[1:]))[:PEER_SEAL_LIMIT]
+    retained, wire_bytes = [], 0
+    for role in sampled:
+        try:
+            if remote:
+                record = net.observer.packet(net.transport.endpoints[role], scope, "seal")
+            else:
+                record = components.load(net.root / role / "seals" / f"{height:08}", "seal", scope)
+        except (FileNotFoundError, IncompleteProof):
+            continue
+        if record is None:
+            continue
+        seal = record["seal"]
+        _same_certificate_state(parent, net.ledger, seal)
+        prepared = components.prepare({"seal": seal, "source": "peer-sync"}, "seal", scope)
+        components.publish(destination / role, prepared)
+        retained.append(role)
+        wire_bytes += prepared.wire_bytes
+    return {"checkpoint": checkpoint(net.ledger), "sampled_peer_labels": sampled,
+            "retained_peer_labels": retained, "proof_bytes": wire_bytes}
+
+
+def _read_peer_seals(output, parent, advanced, scope, primary_roles):
+    root = _peer_seal_directory(output, scope["height"])
+    require(root.is_dir() and root.resolve() == output.resolve() / "peer-seals" / root.name,
+            "missing or redirected peer seal archive")
+    entries = list(islice(root.iterdir(), PEER_SEAL_LIMIT + 1))
+    require(len(entries) <= PEER_SEAL_LIMIT, "too many peer seals at the selected height")
+    receipts, roles = [], set(primary_roles)
+    for entry in sorted(entries):
+        ledger._identifier(entry.name, "peer seal label")
+        require(entry.is_dir() and not entry.is_symlink(), "invalid peer seal archive directory")
+        seal = components.load(entry, "seal", scope)["seal"]
+        _same_certificate_state(parent, advanced, seal)
+        phases = _phase_roles(seal)
+        roles.update(role for phase in phases.values() for role in phase)
+        receipts.append({"archive_label": entry.name, "round": seal["precommits"]["round"], "phases": phases})
+    additional = roles - primary_roles
+    return {"checkpoint": checkpoint(advanced), "verified_peer_seals": receipts,
+            "combined_certifying_roles": sorted(roles), "combined_certifying_role_count": len(roles),
+            "additional_certifying_roles": sorted(additional), "additional_certifying_role_count": len(additional)}
+
+
+def run(output, count, memory_library, *, remote=False, node_volume=None, initial_online=None, peer_seal_height=None):
+    require(peer_seal_height is None or type(peer_seal_height) is int and peer_seal_height in CAMPAIGN_HEIGHTS,
+            "peer seals require one certified campaign height")
     source, tree = source_identity()
     memory_library = Path(memory_library).resolve(strict=True)
     crypto, _, keys, genesis = jobs.material(ComponentCrypto(memory_library))
@@ -66,7 +137,7 @@ def run(output, count, memory_library, *, remote=False, node_volume=None, initia
     wallet.write_json(output / "genesis.json", genesis)
     started, begin_cpu = monotonic(), getrusage(RUSAGE_CHILDREN)
     begin_self, begin_network = getrusage(RUSAGE_SELF), loopback_bytes()
-    rows = []
+    rows, peer_seal_collection = [], None
     supply = state(initial)["accounts"]
     quorum = 2 * count // 3 + 1
     online_count = count if initial_online is None else initial_online
@@ -104,6 +175,7 @@ def run(output, count, memory_library, *, remote=False, node_volume=None, initia
             return now
 
         def certify(envelope, phase, active, *, offered=None):
+            nonlocal peer_seal_collection
             parent = net.ledger
             height = parent.height + 1
             when = offer(envelope) if offered is None else offered
@@ -139,6 +211,8 @@ def run(output, count, memory_library, *, remote=False, node_volume=None, initia
             rows.append(row)
             wallet.write_json(output / "checkpoint-progress.json", checkpoint(net.ledger), replace=True)
             print(canonical(row).decode(), flush=True)
+            if height == peer_seal_height:
+                peer_seal_collection = _collect_peer_seals(output, net, parent, active, remote=remote)
             return seal
 
         certify(govern("add_validator", {"incoming": entrant, "policy": policy(entrant)}, possession=entrant),
@@ -228,15 +302,26 @@ def run(output, count, memory_library, *, remote=False, node_volume=None, initia
                       else end_network - begin_network)
     else:
         report["volatile_test_volume"] = True
+    if peer_seal_collection is not None:
+        report["peer_seal_collection"] = peer_seal_collection
     wallet.write_json(output / "report.json", report)
     return report
 
 
-def replay(output, pin, destination):
+def replay(output, pin, destination, *, signer_participation=False, peer_seal_height=None):
     genesis = wallet.read_json(output / "genesis.json")
     parent = StandardNativeLedger(genesis)
     require(parent.chain_id == pin["chain_id"], "wrong retained chain")
+    if signer_participation:
+        require(genesis.get("validator_capacity") == ledger.COMPONENT_TEST_PROFILE,
+                "signer participation requires a native component TEST archive")
+    if peer_seal_height is not None:
+        require(signer_participation and type(peer_seal_height) is int
+                and peer_seal_height in CAMPAIGN_HEIGHTS and peer_seal_height <= pin["height"],
+                "peer seal readback requires signer participation within the pinned history")
+    pin_bytes = canonical(pin)
     measurements = []
+    participation, certifying_roles = [], set()
     with closing(Store(destination, genesis)) as store:
         for height in range(1, pin["height"] + 1):
             scope = components.anchor(parent)
@@ -244,15 +329,39 @@ def replay(output, pin, destination):
             started = perf_counter_ns()
             seal = components.load(path, "seal", scope)["seal"]
             reconstructed = perf_counter_ns()
-            parent = verify_certified(parent, seal)
+            advanced = verify_certified(parent, seal)
             verified = perf_counter_ns()
             store.commit(seal["native_block"])
             measurements.append({"height": height, "reconstruction_ns": reconstructed - started,
                                  "native_verification_ns": verified - reconstructed})
-        require(checkpoint(parent) == pin == checkpoint(store.ledger) and store._pinned_validator is None,
+            if signer_participation:
+                phases = _phase_roles(seal)
+                roles = set().union(*phases.values())
+                certifying_roles.update(roles)
+                row = {
+                    "height": height, "epoch": scope["epoch"], "round": seal["precommits"]["round"],
+                    "parent": scope["parent"], "block_id": advanced.tip, "parent_roster": scope["roster"],
+                    "roster_size": parent.validator_count, "quorum": parent.quorum, "phases": phases,
+                    "distinct_certifying_role_count": len(roles),
+                }
+                if height == peer_seal_height:
+                    row["peer_seals"] = _read_peer_seals(output, parent, advanced, scope, roles)
+                participation.append(row)
+            parent = advanced
+        require(canonical(checkpoint(parent)) == pin_bytes == canonical(checkpoint(store.ledger))
+                and store._pinned_validator is None,
                 "keyless reconstructed state differs from retained checkpoint")
-        return {"keyless": True, "checkpoint": pin, "measurements": measurements,
-                "seats": parent.validator_count, **state(parent)}
+        result = {"keyless": True, "checkpoint": pin, "measurements": measurements,
+                  "seats": parent.validator_count, **state(parent)}
+        if signer_participation:
+            result["signer_participation"] = {
+                "schema": "sovereign.test-component-certifier-participation.v1",
+                "blocks": participation, "distinct_certifying_roles": sorted(certifying_roles),
+                "distinct_certifying_role_count": len(certifying_roles),
+                "live_instance_count": None, "physical_site_count": None,
+                "administrative_domain_count": None, "production_authorized": False,
+            }
+        return result
 
 
 def main():
@@ -265,14 +374,22 @@ def main():
     capture.add_argument("--transport", choices=("filesystem", "tls"), default="filesystem")
     capture.add_argument("--node-volume", type=Path)
     capture.add_argument("--initial-online", type=int, help="start the remainder individually during certified recovery")
+    capture.add_argument("--peer-seal-height", type=int, choices=CAMPAIGN_HEIGHTS,
+                         help="retain bounded peer-held copies at one confirmed height")
     read = commands.add_parser("replay")
     read.add_argument("output", type=Path)
     read.add_argument("--trusted-checkpoint", required=True, type=Path)
     read.add_argument("--restore", required=True, type=Path)
+    read.add_argument("--signer-participation", action="store_true",
+                      help="report verified certificate roles by phase from the retained TEST archive")
+    read.add_argument("--peer-seal-height", type=int, choices=CAMPAIGN_HEIGHTS,
+                      help="verify the retained peer-held seals at this height with signer participation")
     args = parser.parse_args()
     answer = (run(args.output, args.seats, args.libcrypto, remote=args.transport == "tls",
-                  node_volume=args.node_volume, initial_online=args.initial_online) if args.action == "run"
-              else replay(args.output, wallet.read_json(args.trusted_checkpoint), args.restore))
+                  node_volume=args.node_volume, initial_online=args.initial_online,
+                  peer_seal_height=args.peer_seal_height) if args.action == "run"
+              else replay(args.output, wallet.read_json(args.trusted_checkpoint), args.restore,
+                          signer_participation=args.signer_participation, peer_seal_height=args.peer_seal_height))
     print(canonical(answer).decode("ascii"))
 
 
