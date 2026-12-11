@@ -178,7 +178,8 @@ class PublicDomainEvidence(TestCase):
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
             verify_source_files(PRODUCER, historical, root)
             verify_source_files(SUCCESSOR, current, root)
-            for name in ("qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES):
+            for name in ("qualification/versioned_seals.py",
+                         "qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES):
                 with self.subTest(missing=name):
                     member = root / name
                     member.unlink()
@@ -186,7 +187,8 @@ class PublicDomainEvidence(TestCase):
                         verify_source_files(PRODUCER, historical, root)
                     copyfile(ROOT / name, member)
             for name in ("qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
-                         "qualification/wallet_journey.py", "cryptogenesis/wallet_app.py",
+                         "qualification/unified_network.py", "qualification/wallet_journey.py",
+                         "cryptogenesis/wallet_app.py",
                          *TRANSCENDENCE_CONTINUITY_FILES, *TRANSCENDENCE_COMMITTEE_FILES,
                          *TRANSCENDENCE_MANAGED_FILES, *TRANSCENDENCE_RUNTIME_FILES):
                 with self.subTest(input=name):

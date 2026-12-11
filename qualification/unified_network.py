@@ -261,7 +261,15 @@ class _Node:
         return sorted(retained + versioned_seals.heights(directory))
 
     def _read_recovery(self, directory, height):
-        return versioned_seals.read(directory, height, expected_compressed=self._compact_storage())[0]
+        compact = self._compact_storage()
+        budget = self.ledger.round_envelope_budget
+        if not compact and budget == EXPANDED_TEST_ROUND_BYTES:
+            # The expanded TEST profile admits JSON only. Do not let a duplicate
+            # indexed height pass by taking the larger JSON read path.
+            if height in versioned_seals.heights(directory):
+                raise LedgerError("certified record conflicts with its storage era")
+            return read_retained_seal(directory, height, max_bytes=budget)[0]
+        return versioned_seals.read(directory, height, expected_compressed=compact)[0]
 
     def _persist_seal(self, height, record):
         if self._compact_storage():

@@ -57,7 +57,8 @@ class StateWaveSource(TestCase):
                 path.parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, path)
             verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
-            for name in ("qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_READER_FILES):
+            for name in ("qualification/versioned_seals.py",
+                         "qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_READER_FILES):
                 with self.subTest(input=name):
                     member = root / name
                     original = member.read_bytes()
@@ -68,6 +69,11 @@ class StateWaveSource(TestCase):
                     with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
                         verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
                     member.write_bytes(original)
+            network = root / "qualification/unified_network.py"
+            network.write_bytes(network.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "installed state reader source"):
+                verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            copyfile(ROOT / "qualification/unified_network.py", network)
             journey = root / "qualification/wallet_journey.py"
             original_journey = journey.read_bytes()
             journey.write_bytes(original_journey + b"\n")
