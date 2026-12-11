@@ -53,19 +53,25 @@ jobs:
             test "$EXACT_SOURCE" = "$REVIEWED_SOURCE"
           fi
           python -B -m unittest -q tests.test_signer_availability
-          digest="$(python -B -m qualification.signer_availability run "$RUNNER_TEMP/public-availability")"
+          digest="$(python -B -m qualification.signer_availability run test-signer-availability-public)"
           [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path("test-signer-availability-public")
+          paths = list(root.rglob("*"))
+          assert not any(path.is_symlink() for path in paths)
+          assert {path.relative_to(root).as_posix() for path in paths} == {
+              "genesis.json", "report.json", "seals", "seals/00000001.json", "seals/00000002.json",
+          }
+          PY
           printf 'report_sha256=%s\n' "$digest" >> "$GITHUB_OUTPUT"
       - name: Upload only TEST certificates and timing evidence
         id: bundle
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: test-signer-availability-attempt-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/public-availability/genesis.json
-            ${{ runner.temp }}/public-availability/report.json
-            ${{ runner.temp }}/public-availability/seals/00000001.json
-            ${{ runner.temp }}/public-availability/seals/00000002.json
+          path: test-signer-availability-public/
           if-no-files-found: error
           retention-days: 14
   replay:
@@ -82,7 +88,7 @@ jobs:
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           artifact-ids: ${{ needs.observe.outputs.bundle }}
-          path: ${{ runner.temp }}/public-availability
+          path: test-signer-availability-public/
           merge-multiple: true
       - name: Reconstruct the pinned TEST checkpoint in a fresh keyless store
         env:
@@ -92,12 +98,12 @@ jobs:
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
-          python -B -m qualification.signer_availability replay "$RUNNER_TEMP/public-availability" \
+          python -B -m qualification.signer_availability replay test-signer-availability-public \
             --report-sha256 "$REPORT_SHA256" --restore "$RUNNER_TEMP/keyless-availability" \
-            > "$RUNNER_TEMP/test-signer-availability-replay.json"
+            > test-signer-availability-replay.json
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: test-signer-availability-keyless-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/test-signer-availability-replay.json
+          path: test-signer-availability-replay.json
           if-no-files-found: error
           retention-days: 14
