@@ -71,6 +71,7 @@ const fr = {
   sessionRequired:"Ouvrez le lien de session affiché par l’application locale.",
   historyFailed:"L’historique attesté est indisponible.",failure:"Opération refusée. Vérifiez les données et l’état du réseau.",
   verifyBusy:"Le portefeuille est occupé. Réessayez de vérifier la transaction dans un instant.",
+  addressBusy:"Le portefeuille est occupé. Réessayez de générer l’adresse dans un instant.",
   accountRequired:"Sélectionnez un compte dans la vue d’ensemble.",copied:"Identifiant copié.",
   equalPass:"Les phrases secrètes doivent correspondre.",vaultCreated:"Coffre créé sur cet appareil.",
   vaultRestored:"Sauvegarde vérifiée et coffre restauré.",cardActive:"Fiche reliée au compte vérifié.",
@@ -204,6 +205,7 @@ Object.assign(en, {
   sessionRequired:"Open the session link printed by the local wallet application.",
   historyFailed:"Witnessed history is unavailable.",failure:"The wallet refused this operation. Check the inputs and network state.",
   verifyBusy:"The wallet is busy. Try verifying the transaction again in a moment.",
+  addressBusy:"The wallet is busy. Try generating the address again in a moment.",
   accountRequired:"Choose an account in Overview first.",copied:"Account ID copied.",equalPass:"Passphrases must match.",
   vaultCreated:"Vault created on this device.",vaultRestored:"Backup verified and vault restored.",cardActive:"Card bound to the verified account.",
   cardPending:"Share this card with an existing account to request sponsorship.",verified:"Certified inclusion verified",
@@ -387,11 +389,12 @@ async function request(action, fields, retryIfCurrent) {
     "Content-Type":"application/json","Authorization":"Bearer " + token
   }, body:typeof fields === "string" ? fields : JSON.stringify(fields)});
   const data = await response.json();
-  // Only this read-only operation may retry, once, inside the same queue slot.
-  // A busy response means the local server never admitted the lookup.
-  if (action === "verify" && response.status === 503 && data.error === "wallet is processing another operation") {
+  // The server refuses a busy request before admission. Only these read-only
+  // lookups may retry once inside the same queue slot while still current.
+  const readOnlyLookup = action === "verify" || action === "address";
+  if (readOnlyLookup && response.status === 503 && data.error === "wallet is processing another operation") {
     if (retryIfCurrent?.()) return request(action, fields);
-    throw new Error(translate("verifyBusy"));
+    throw new Error(translate(action === "address" ? "addressBusy" : "verifyBusy"));
   }
   if (!response.ok) throw new Error(language === "fr" ? translate("failure") : data.error);
   return data;
@@ -1281,10 +1284,11 @@ get("address-account").addEventListener("input", clearReceiveAddress);
 register("address-form", async input => {
   clearReceiveAddress();
   const account = input.get("account"), chain = latest?.chain_id, generation = receiveGeneration;
-  if (!latest?.verified || !chain) throw new Error(translate("accountRequired"));
-  const result = await rpc("address", {account});
-  if (generation !== receiveGeneration || !latest?.verified || latest.chain_id !== chain || account !== get("address-account").value ||
-      result.account !== account || result.address !== "sovereign:v1:" + chain + ":" + account) {
+  const current = () => location.hash === "#receive" && receiveGeneration === generation &&
+                        latest?.verified && latest.chain_id === chain && get("address-account").value === account;
+  if (!chain || !current()) throw new Error(translate("accountRequired"));
+  const result = await rpc("address", {account}, current);
+  if (!result || !current() || result.account !== account || result.address !== "sovereign:v1:" + chain + ":" + account) {
     throw new Error(translate("accountRequired"));
   }
   const alias = /^0x[0-9a-fA-F]{40}$/.test(result.evm_address || "") ? result.evm_address : "";

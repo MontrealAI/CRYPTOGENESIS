@@ -270,19 +270,20 @@ def sync(page):
     return click_request(page, "sync", "#sync-network")
 
 
-VERIFY_BUSY = {"error": "wallet is processing another operation"}
+WALLET_BUSY = {"error": "wallet is processing another operation"}
 
 
-def verify_lookup(page, button, identity, chain, block, *, inject_busy=False):
+def read_lookup(page, action, button, payload, *, inject_busy=False):
     """Observe one user click. Only the wallet may retry a refused read."""
     from playwright.sync_api import expect
 
-    pattern = "**/api/verify"
+    route_path = "/api/" + action
+    pattern = "**" + route_path
     attempts = []
     intercepted = 0
 
     def observe(response):
-        if response.url.endswith("/api/verify"):
+        if response.url.endswith(route_path):
             attempts.append(response)
 
     def refuse_first(route):
@@ -291,7 +292,7 @@ def verify_lookup(page, button, identity, chain, block, *, inject_busy=False):
         nonlocal intercepted
         intercepted += 1
         if intercepted == 1:
-            route.fulfill(status=503, json=VERIFY_BUSY)
+            route.fulfill(status=503, json=WALLET_BUSY)
         else:
             route.continue_()
 
@@ -301,7 +302,7 @@ def verify_lookup(page, button, identity, chain, block, *, inject_busy=False):
     try:
         with page.expect_response(pattern, timeout=90_000):
             button.click(timeout=90_000)
-        # Both wallet handlers re-enable the control after the lookup ends.
+        # The wallet re-enables the control after the lookup ends.
         # Inspect response bodies only after the browser has finished them.
         expect(button).to_be_enabled(timeout=90_000)
     finally:
@@ -314,11 +315,28 @@ def verify_lookup(page, button, identity, chain, block, *, inject_busy=False):
     if inject_busy:
         assert intercepted == len(attempts) == 2, (intercepted, statuses)
     if len(attempts) == 2:
-        assert attempts[0].status == 503 and attempts[0].json() == VERIFY_BUSY
-    assert all(item.request.post_data_json == {"id": identity, "chain_id": chain} for item in attempts)
+        assert attempts[0].status == 503 and attempts[0].json() == WALLET_BUSY
+    assert all(item.request.post_data_json == payload for item in attempts)
     response = attempts[-1]
     assert response.ok, (response.status, response.body()[:250])
-    certificate = response.json()["certificate"]
+    return response.json()
+
+
+def receiving_address(page, account, *, inject_busy=False):
+    from playwright.sync_api import expect
+
+    page.locator("#address-account").fill(account)
+    button = page.locator('#address-form button[type="submit"]')
+    result = read_lookup(page, "address", button, {"account": account}, inject_busy=inject_busy)
+    expect(page.locator("#address-result")).to_be_visible(timeout=30_000)
+    return result["address"]
+
+
+def verify_lookup(page, button, identity, chain, block, *, inject_busy=False):
+    from playwright.sync_api import expect
+
+    result = read_lookup(page, "verify", button, {"id": identity, "chain_id": chain}, inject_busy=inject_busy)
+    certificate = result["certificate"]
     assert (certificate["id"], certificate["block_id"]) == (identity, block)
     assert certificate["chain_id"] == chain and certificate["state"] == "verified"
     result = page.locator("#verify-result")
@@ -343,7 +361,7 @@ def check_receipt_refusals(page, identity, chain):
     result = page.locator("#verify-result")
     expect(result).to_be_visible()
     lookup = {"id": identity, "chain_id": chain}
-    for error, limit in ((VERIFY_BUSY, 2), ({"error": "other failure"}, 1)):
+    for error, limit in ((WALLET_BUSY, 2), ({"error": "other failure"}, 1)):
         requests = []
 
         def refuse(route):
@@ -551,8 +569,7 @@ def exercise(page, fixture, store, root, output):
     expect(page.locator("#balance")).to_have_text("9,007,199,254,740,993", timeout=30_000)
     page.screenshot(path=output / "wallet-desktop.png", full_page=True)
     go(page, "receive")
-    page.locator("#address-account").fill("recipient")
-    verified_address = click_request(page, "address", '#address-form button[type="submit"]')["address"]
+    verified_address = receiving_address(page, "recipient")
     qr_image = root / "address.png"
     save_download(page, "#save-qr", qr_image)
     page.screenshot(path=output / "wallet-receive.png", full_page=True)
@@ -705,9 +722,8 @@ def main(argv=None):
                     expect(mobile.locator("#navigation a:visible")).to_have_count(6)
                     expect(mobile.locator("#work-nav")).to_be_hidden()
                     go(mobile, "receive")
-                    mobile.locator("#address-account").fill("recipient")
-                    mobile_address = click_request(mobile, "address", '#address-form button[type="submit"]')
-                    assert mobile_address["address"].endswith(":recipient")
+                    mobile_address = receiving_address(mobile, "recipient", inject_busy=True)
+                    assert mobile_address.endswith(":recipient")
                     receipt = fixture.wait_receipt(result["transferred"])
                     with mobile.expect_response("**/api/activity", timeout=90_000) as activity:
                         go(mobile, "activity")
