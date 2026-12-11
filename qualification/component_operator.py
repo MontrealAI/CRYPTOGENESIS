@@ -122,7 +122,7 @@ def operator_inputs(args, initial, topology):
     return identity, role, credentials, library, address
 
 
-def operate(args, initial, topology):
+def operate(args, initial, topology, *, denial_cursor=None):
     paged = isinstance(topology.endpoints, PagedEndpoints)
     if paged and not initial.committee_test:
         raise LedgerError("paged contacts require the rotating committee TEST profile")
@@ -160,6 +160,12 @@ def operate(args, initial, topology):
                 raise LedgerError("a physical proof reservation requires the shared committee TEST archive")
             reservation = SharedProofReservation(shared_pool, capacity)
             resources.callback(reservation.close)
+        if denial_cursor is not None and denial_cursor.matches_exit(identity, role, args.retirement_proof):
+            # Only an already authenticated, keyless TEST worker can supply this
+            # in-memory cursor. A cursor may refuse startup but never enable it.
+            denial_cursor.hold(initial, identity, role, args.libcrypto_sha256, topology,
+                               args.retirement_proof, shared_pool, reservation)
+            raise LedgerError("a retirement-only TEST worker cannot enter service")
         peer = ObservedComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
                                      memory_library=library, fetch=None, governed=True,
                                      coalesced_poll=True, adaptive_poll=True, idle_poll=IDLE_POLL,
@@ -301,7 +307,7 @@ def reconstruct(args, initial, topology):
     return result
 
 
-def main():
+def main(*, denial_cursor=None):
     parser = ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     operator, observer = (commands.add_parser(mode) for mode in ("run", "reconstruct"))
@@ -345,7 +351,7 @@ def main():
     initial = test_genesis(read_json(args.genesis), args.chain_id)
     topology = read_component_topology(args.topology, args.topology_sha256, args.chain_id)
     if args.action == "run":
-        operate(args, initial, topology)
+        operate(args, initial, topology, denial_cursor=denial_cursor)
     else:
         print(canonical(reconstruct(args, initial, topology)).decode("ascii"))
 

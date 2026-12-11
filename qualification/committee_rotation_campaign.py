@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from secrets import token_hex
 from sqlite3 import OperationalError, connect
-from subprocess import PIPE, Popen, TimeoutExpired, run as run_command
+from subprocess import CompletedProcess, PIPE, Popen, TimeoutExpired, run as run_command
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep, time_ns
@@ -269,6 +269,9 @@ class Peers:
         self.batch_pages = batch_pages
         self.bounded_follower_sync = bounded_follower_sync
         self.operator_context = operator_context
+        self.track_public_prefix = bool(operator_context and shared_public_proofs and capture_duties
+                                        and public_proof_reservation)
+        self.retirement_commands = []
         self.capture_duties = capture_duties
         self.duty_window = None
         self.duty_scheduled, self.duty_performed, self.duty_included = set(), set(), set()
@@ -430,6 +433,12 @@ class Peers:
                 f"different tips after {label}")
         prepared = proof_components.prepare({"source": "peer-sync", "seal": seal}, "seal", scope)
         proof_components.publish(self.archive / "seals" / f"{height:08}", prepared)
+        if self.track_public_prefix:
+            copies = [self.state / role / "seals" / f"{height:08d}" for role in self.peers]
+            observed = self.operator_context.request(
+                "observe", archive=str(self.archive), provider=str(self.library),
+                chain_id=advanced.chain_id, height=height, public_seals=[str(path) for path in copies])
+            require(observed == advanced.tip, "independent keyless TEST prefix differs at collection")
         retention_ms = elapsed_ms(beginning)
         self.runtime_samples.write(codec.canonical({
             "observed_at_ms": time_ns() // 1_000_000, "height": height, "tip": advanced.tip,
@@ -470,6 +479,26 @@ class Peers:
     def record_refusal(self, label, reason):
         self.refusals[label] = reason
         wallet.write_json(self.archive / "observed-refusals.json", self.refusals, replace=True)
+
+    def retirement_attempt(self, role, proof, use_cursor):
+        command = self.command(role, retirement_proof=proof)
+        if not use_cursor:
+            return run_command(command, capture_output=True, timeout=20)
+        log = self.private / f"offline-refusal-{len(self.retirement_commands)}.log"
+        arguments = command[command.index("qualification.component_operator") + 1:]
+        started = monotonic()
+        worker = SharedOperator(self.operator_context, arguments, log)
+        try:
+            code = worker.wait(timeout=max(0, 20 - (monotonic() - started)))
+        except TimeoutExpired:
+            worker.kill()
+            worker.wait(timeout=5)
+            raise
+        elapsed = monotonic() - started
+        self.retirement_commands.append({"pid": worker.pid, "elapsed_us": int(elapsed * 1_000_000), "exit_code": code})
+        wallet.write_json(self.archive / "retirement-commands.json", self.retirement_commands, replace=True)
+        require(elapsed <= 20, "whole offline retirement command exceeded twenty seconds")
+        return CompletedProcess(command, code, stderr=log.read_bytes())
 
     def require_refusal(self, label, result, expected):
         diagnostic = result.stderr.decode("utf-8", errors="replace").splitlines()
@@ -605,6 +634,8 @@ def exercise(peers, policies, evidence, records, registry, duty_epochs):
     peers.wait(lambda: peers.status(retired).get("tip") == peers.chain.tip, "parked identity restarts read-only")
     require(peers.status(retired)["active"] is False, "restart restored a parked node's voting authority")
     peers.stop(retired)
+    use_cursor = peers.track_public_prefix
+    peers.track_public_prefix = False  # Freeze the independently verified parent before its exit.
     peers.collect(envelope(peers.chain, change, active, evidence, peers.keys, peers.tls), "retire inactive role")
     registry = registry.retire(retired, member_commitment(records[retired]))
     require(registry.summary == peers.chain._state[election.FIELD]["registry"], "exit leaves a different enrolled root")
@@ -616,14 +647,17 @@ def exercise(peers, policies, evidence, records, registry, duty_epochs):
     # A parked offline peer cannot fetch its own exit with the fenced leaf.
     # Deliver the publicly certified cutover into its existing durable store.
     unrelated = peers.archive / "seals" / f"{initial_checkpoint['height']:08}"
-    unchanged = run_command(peers.command(retired, retirement_proof=unrelated),
-                            capture_output=True, timeout=20)
+    unchanged = peers.retirement_attempt(retired, unrelated, use_cursor)
     peers.require_refusal("unrelated offline retirement proof", unchanged, "different profile, role, or certified parent")
-    applied = run_command(peers.command(retired, retirement_proof=peers.retained_proof()),
-                          capture_output=True, timeout=20)
+    applied = peers.retirement_attempt(retired, peers.retained_proof(), use_cursor)
     peers.require_refusal("offline retirement imported", applied, "certified retirement")
-    attempt = run_command(peers.command(retired), capture_output=True, timeout=20)
+    attempt = peers.retirement_attempt(retired, None, use_cursor)
     peers.require_refusal("restart after durable retirement", attempt, "certified retirement")
+    if use_cursor:
+        # Independently replay the complete private store in an ordinary fresh
+        # interpreter, with the same startup deadline as other cold peers.
+        ordinary = run_command(peers.command(retired), capture_output=True, timeout=100)
+        peers.require_refusal("full cold replay after OFFLINE exit", ordinary, "certified retirement")
     role = active[0]
     original = peers.keys[role]
     replacement = wallet.new_keys(peers.chain.crypto, ledger.PQ_ONLY_ALGORITHMS)

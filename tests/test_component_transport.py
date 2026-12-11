@@ -388,3 +388,41 @@ class ComponentTransportTests(TestCase):
                 read_topology(path, sha256(raw), chain)
             with self.assertRaisesRegex(ValueError, "independent SHA-256"):
                 read_component_topology(path, "0" * 64, chain)
+
+
+class RetainedPublicPrefixTests(TestCase):
+    def test_refuses_invented_carrier_and_wrong_height(self):
+        from qualification.committee_retirement_cache import PublicCursor, seal_commitment
+
+        cursor = PublicCursor.__new__(PublicCursor)
+        cursor.chain = SimpleNamespace(height=7)
+        with self.assertRaisesRegex(LedgerError, "next contiguous"):
+            cursor.advance(9)
+        with self.assertRaisesRegex(LedgerError, "carrier"):
+            seal_commitment({}, {"source": "purported", "seal": {}})
+        with self.assertRaisesRegex(LedgerError, "noncontiguous"):
+            cursor.match_public_archive(Path("."), [])
+
+    def test_active_or_missing_local_exit_uses_normal_startup(self):
+        from qualification.committee_retirement_cache import PublicCursor
+
+        cursor = PublicCursor.__new__(PublicCursor)
+        cursor.chain = SimpleNamespace(height=7, _state={"validators": {"active": {}}})
+        with TemporaryDirectory() as root:
+            self.assertFalse(cursor.matches_exit("active", Path(root), None))
+            with patch("qualification.committee_retirement_cache.permanently_exited", return_value=False):
+                self.assertFalse(cursor.matches_exit("standby", Path(root), None))
+
+    def test_ordinary_restart_cannot_accept_an_unverified_exit(self):
+        from qualification.committee_retirement_cache import PublicCursor
+
+        cursor = PublicCursor.__new__(PublicCursor)
+        cursor.chain = SimpleNamespace(height=7, _state={"validators": {}})
+        with TemporaryDirectory() as root:
+            folder = Path(root) / "seals" / "00000008"
+            folder.mkdir(parents=True)
+            (folder / "manifest.json").write_bytes(b"{}\n")
+            with (patch("qualification.committee_retirement_cache.permanently_exited", return_value=False),
+                  patch("qualification.committee_retirement_cache.pages.anchor", return_value={})):
+                with self.assertRaises(ValueError):
+                    cursor.matches_exit("parked", Path(root), None)

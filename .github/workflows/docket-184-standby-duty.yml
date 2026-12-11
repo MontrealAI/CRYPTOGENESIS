@@ -59,13 +59,13 @@ jobs:
                       raise ValueError(f"installed file does not match source: {name}")
                   rows.append((name, sha256(content).hexdigest()))
           identity = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
-          if identity != "8db797948ae39c1a0eebfbd9d59b03e293f11cfc2b0a0e5c13c127196f30eed1":
-              raise ValueError("installed application differs from the measured reader-release candidate")
+          if identity != "c249616df3a6d4161c8aef82999c03d602898f75e69c967b552c7e4e530c5ded":
+              raise ValueError("installed application differs from the measured retirement verification candidate")
           Path("scale-public/installed-files.json").write_text(json.dumps(rows))
           PY
       - name: Require a smoke for any changed archive bytes
         run: |
-          if ! grep -q '^a25854e80995e62e9302b1921e23a852f6598996c82e08eb032888ec5f8786bf ' scale-public/installed-wheel.sha256; then
+          if ! grep -q '^10f16e6280bb26675e47740a24c40fbfcd5a41ac6d4c0f64ffb4bc5e2c34e229 ' scale-public/installed-wheel.sha256; then
             bash scripts/scale_test/installed.sh smoke 7 12
           fi
       - name: Run 100 installed operators through the declared duty window

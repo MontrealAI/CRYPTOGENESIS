@@ -72,6 +72,23 @@ terminal = read(reconciled_path)["terminal"] if reconciled_path.is_file() else N
 if terminal:
     terminal["tip"] = terminal.pop("block_id")
 checks["terminal_reconciliation"] = bool(report and terminal == report["checkpoint"])
+commands = public / "retirement-commands.json"
+commands = read(commands) if commands.is_file() else []
+refusals = public / "observed-refusals.json"
+refusals = read(refusals) if refusals.is_file() else {}
+checks["offline_commands"] = (len(commands) == len({item["pid"] for item in commands}) == 3 and
+    all(item["exit_code"] == 1 and type(item["elapsed_us"]) is int
+        and 0 < item["elapsed_us"] <= limits["max_retirement_command_us"] for item in commands))
+metrics["retirement_commands_us"] = [item["elapsed_us"] for item in commands]
+expected_refusals = {
+    "unrelated offline retirement proof": "different profile, role, or certified parent",
+    "offline retirement imported": "certified retirement",
+    "restart after durable retirement": "certified retirement",
+    "full cold replay after OFFLINE exit": "certified retirement",
+}
+checks["durable_retirement"] = all(
+    refusals.get(label, {}).get("exit_code") == 1 and reason in refusals[label].get("diagnostic", "")
+    for label, reason in expected_refusals.items())
 if required >= 100:
     checks["disjoint_handoff"] = bool(handoff and handoff["disjoint"])
 print(json.dumps({"scope": "one site, group and administration, development stage only", "gate_pass": all(checks.values()),

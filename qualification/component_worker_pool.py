@@ -9,10 +9,11 @@ import sys
 import traceback
 
 from .component_operator import main as operator_main
+from .committee_retirement_cache import PublicCursor
 
 
-def child(arguments, log):
-    # Each child inherits only imported public code. The driver never runs a
+def child(arguments, log, denial_cursor=None):
+    # Children inherit public code and immutable public proofs. The driver never runs a
     # wallet in this process or transmits key material over the parent pipe.
     with Path(log).open("ab") as output, open(os.devnull, "rb") as null:
         os.dup2(null.fileno(), 0)
@@ -21,7 +22,7 @@ def child(arguments, log):
     sys.argv = ["qualification.component_operator", *arguments]
     gc.enable()
     try:
-        operator_main()
+        operator_main(denial_cursor=denial_cursor)
     except BaseException:
         traceback.print_exc()
         sys.stderr.flush()
@@ -33,6 +34,7 @@ def child(arguments, log):
 
 def serve():
     children = {}
+    cursor = None
 
     def collect(pid):
         if children[pid] is None:
@@ -45,10 +47,16 @@ def serve():
         for line in sys.stdin:
             request = json.loads(line)
             operation = request["operation"]
-            if operation == "start":
+            if operation == "observe":
+                if cursor is None:
+                    cursor = PublicCursor(request["archive"], request["provider"], request["chain_id"])
+                value = cursor.advance(request["height"], request["public_seals"])
+                if request["height"] % 16 == 0:
+                    gc.collect()
+            elif operation == "start":
                 pid = os.fork()
                 if pid == 0:
-                    child(request["arguments"], request["log"])
+                    child(request["arguments"], request["log"], cursor)
                 children[pid] = None
                 value = pid
             elif operation == "poll":

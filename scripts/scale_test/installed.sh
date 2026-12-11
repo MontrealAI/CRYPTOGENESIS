@@ -3,6 +3,9 @@
 set -euo pipefail
 engine="$RUNNER_TEMP/scale-env/bin/python"
 library=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
+# Use exactly the same pinned native EVP provider in keyless reconstruction.
+echo "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab  $library" | sha256sum --check -
+export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$library"
 scripts="$GITHUB_WORKSPACE/scripts/scale_test"
 trial="$RUNNER_TEMP/scale/$1"
 operators=$2
