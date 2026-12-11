@@ -11,13 +11,14 @@ from qualification import successor_qualification as gate
 from qualification.repository_release_identity import RepositoryReleaseIdentity
 
 
-BASE = "c4b9bc20eb512938558f92bdaea3064f256c12fe"
+FROZEN_SOURCE = "c4b9bc20eb512938558f92bdaea3064f256c12fe"
+BASE = "26253db1e6ec0281b60bffbdd6e66d3dcb3f92f2"
 HEAD = "a" * 40
 SOURCE = "b" * 40
 TREE = "c" * 40
 MERGE = "d" * 40
 REPO = "MontrealAI/CRYPTOGENESIS"
-BRANCH = "integration/genesis-transcendence-184"
+BRANCH = "repair/docket-184-stellar-roster"
 SITE = "2a7e17441fa905f6eb1e3b9ff6e438e6a8c75ecd5e9ff529a7bac3e2ea7aef02"
 
 # Keep the test inventory separate from the implementation. Attempt 2 exercises
@@ -56,7 +57,7 @@ def example(kind):
 def comparison():
     return {
         "schema": "sovereign.frozen-specification-review.v1",
-        "canonical_pre_integration": {"commit": BASE},
+        "canonical_pre_integration": {"commit": FROZEN_SOURCE},
         "prospective_merge": {"commit": MERGE, "tree": TREE, "parents": [BASE, HEAD]},
         "base": BASE, "head": HEAD, "zero_drift": True, "tracked_specification_zero_drift": True,
         "canonical_drift": [], "post_freeze_zero_drift": False,
@@ -173,6 +174,17 @@ class SuccessorRunTests(TestCase):
 class SuccessorFreezeTests(TestCase):
     def test_canonical_comparison_is_distinct_from_the_earlier_preview(self):
         gate.check_frozen(comparison(), BASE, HEAD, TREE)
+        changed = comparison() | {"canonical_pre_integration": {"commit": BASE}}
+        with self.assertRaises(ValueError):
+            gate.check_frozen(changed, BASE, HEAD, TREE)
+
+    def test_historical_comparison_requires_the_original_head_and_tree(self):
+        old = comparison() | {"base": FROZEN_SOURCE, "head": gate.ANCHOR_HEAD, "prospective_merge": {
+            "commit": MERGE, "tree": gate.ANCHOR_TREE, "parents": [FROZEN_SOURCE, gate.ANCHOR_HEAD]}}
+        gate.check_frozen(old, FROZEN_SOURCE, gate.ANCHOR_HEAD, gate.ANCHOR_TREE)
+        old["prospective_merge"]["tree"] = TREE
+        with self.assertRaises(ValueError):
+            gate.check_frozen(old, FROZEN_SOURCE, gate.ANCHOR_HEAD, TREE)
 
     def test_frozen_identity_must_match_actual_tree_and_ordered_parents(self):
         review = comparison()

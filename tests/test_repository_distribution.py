@@ -206,7 +206,8 @@ class RepositoryDistributionTests(unittest.TestCase):
             "bundle_version": identity.package_version,
         }
         comparison = {
-            "schema": "sovereign.frozen-specification-review.v1", "canonical_pre_integration": {"commit": base},
+            "schema": "sovereign.frozen-specification-review.v1",
+            "canonical_pre_integration": {"commit": profile.successor.FROZEN_SOURCE},
             "base": base, "head": head, "zero_drift": True, "tracked_specification_zero_drift": True,
             "canonical_drift": [], "independent_baseline_accepted": False, "independent_review_accepted": False,
             "merge_authorized": False, "publication_authorized": False, "financial_activation": False,
@@ -230,6 +231,7 @@ class RepositoryDistributionTests(unittest.TestCase):
         }))
         for name in profile.CONTROLS - {profile.RUNS}:
             (self.assets / name).unlink()
+        (self.assets / profile.RUNS).write_bytes(codec.canonical(qualification_records(successor=True)))
         self.manifest = profile.build_manifest(self.assets, self.source, self.tree, identity=identity)
         self.seal()
         return identity

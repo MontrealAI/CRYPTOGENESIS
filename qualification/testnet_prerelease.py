@@ -23,7 +23,7 @@ from qualification.published_rc_download import (
     OPERATOR_KIT, TAG, WALLET_RECEIPT,
     SUCCESSOR_TAG, predecessor_capture, verify_operator_kit, verify_wallet_receipt,
 )
-from qualification.testnet_release_roster import JOBS, SKIPPABLE_MAIN_JOBS
+from qualification.testnet_release_roster import CANDIDATE_READER_JOB, JOBS, SKIPPABLE_MAIN_JOBS, main_job_passes
 
 REPO = "MontrealAI/CRYPTOGENESIS"
 WORKFLOWS = tuple(JOBS)
@@ -123,7 +123,14 @@ def canonical_release_source(tag, approved_source):
     return sha
 
 
-def gate(sha):
+def main_jobs(workflow, *, successor):
+    jobs = JOBS[workflow]
+    if successor and workflow == "stellar-state-waves":
+        return (*jobs, CANDIDATE_READER_JOB)
+    return jobs
+
+
+def gate(sha, *, successor=False):
     # Commit checks name original run IDs even when the workflow listing's
     # head_sha search index has not yet indexed a successful main push.
     prefix = f"https://github.com/{REPO}/actions/runs/"
@@ -155,13 +162,12 @@ def gate(sha):
         rid = run["id"]
         pages = api(f"actions/runs/{rid}/jobs?filter=latest&per_page=100", pages=True)
         jobs = [job for page in pages for job in page["jobs"]]
-        checked(sorted(job["name"] for job in jobs) == sorted(JOBS[name]) and
+        checked(sorted(job["name"] for job in jobs) == sorted(main_jobs(name, successor=successor)) and
                 len({job["id"] for job in jobs}) == len(jobs), f"qualification job roster differs: {name}")
-        skippable = SKIPPABLE_MAIN_JOBS.get(name, ())
         checked(all(job["head_sha"] == sha and job["run_id"] == rid and
                     job["html_url"] == f"{prefix}{rid}/job/{job['id']}" and
-                    job["status"] == "completed" and (job["conclusion"] == "success" or
-                    job["name"] in skippable and job["conclusion"] == "skipped") for job in jobs),
+                    job["status"] == "completed" and main_job_passes(
+                        name, job["name"], job["conclusion"], successor=successor) for job in jobs),
                 f"wrong source or unsuccessful required job: {name}")
         runs[name] = {"id": rid, "attempt": run["run_attempt"], "url": run["html_url"],
                       "jobs": sorted([{"id": j["id"], "name": j["name"], "url": j["html_url"],

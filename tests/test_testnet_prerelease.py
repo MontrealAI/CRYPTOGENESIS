@@ -161,6 +161,24 @@ class TestnetPrerelease(unittest.TestCase):
         ):
             self.assertEqual([job["conclusion"] for job in release.gate(self.sha)[workflow]["jobs"]],
                              ["success", "skipped"])
+            with self.assertRaisesRegex(ValueError, "job roster differs"):
+                release.gate(self.sha, successor=True)
+            candidate_review = {**jobs[1], "id": 3, "name": "candidate-reader-source-review",
+                                "html_url": f"{url}/job/3"}
+            jobs.append(candidate_review)
+            self.assertEqual([job["conclusion"] for job in release.gate(self.sha, successor=True)[workflow]["jobs"]],
+                             ["success", "skipped", "skipped"])
+            with self.assertRaisesRegex(ValueError, "job roster differs"):
+                release.gate(self.sha)
+            for job, conclusions in ((jobs[0], ("skipped", "failure", "cancelled")),
+                                     (jobs[1], ("success", "failure")), (candidate_review, ("failure",))):
+                for verdict in conclusions:
+                    with patch.dict(job, conclusion=verdict), self.assertRaisesRegex(ValueError, "unsuccessful"):
+                        release.gate(self.sha, successor=True)
+            candidate_review["conclusion"] = "success"
+            with self.assertRaisesRegex(ValueError, "unsuccessful required job"):
+                release.gate(self.sha, successor=True)
+            jobs.pop()
             jobs[0]["conclusion"] = "skipped"
             with self.assertRaisesRegex(ValueError, "unsuccessful required job"):
                 release.gate(self.sha)

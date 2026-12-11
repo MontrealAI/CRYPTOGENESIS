@@ -52,7 +52,8 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 # CPython 3.12, pinned Prague qualification runtime
-    timeout-minutes: 30
+    # The full suite can take 29 minutes before either mandatory SSH ceremony starts.
+    timeout-minutes: 45
     steps:
       - name: Install system cryptography and Git
         run: |
@@ -321,10 +322,18 @@ jobs:
             dist/SOVEREIGN-WALLET-*.tar.gz
           if-no-files-found: error
       - name: Isolate the exact successor binaries for draft review
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 185 && github.event.pull_request.head.repo.full_name == github.repository
+        if: >-
+          github.event_name == 'pull_request' && github.event.pull_request.number == 187 &&
+          github.event.pull_request.head.ref == 'repair/docket-184-stellar-roster' &&
+          github.event.pull_request.base.sha == '26253db1e6ec0281b60bffbdd6e66d3dcb3f92f2' &&
+          github.event.pull_request.head.repo.full_name == github.repository
         run: cp qualification-output/commit.txt qualification-output/installed-wallet-keys.json dist/
       - name: Retain the exact successor review binaries
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 185 && github.event.pull_request.head.repo.full_name == github.repository
+        if: >-
+          github.event_name == 'pull_request' && github.event.pull_request.number == 187 &&
+          github.event.pull_request.head.ref == 'repair/docket-184-stellar-roster' &&
+          github.event.pull_request.base.sha == '26253db1e6ec0281b60bffbdd6e66d3dcb3f92f2' &&
+          github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: sovereign-successor-review-software-attempt-${{ github.run_attempt }}

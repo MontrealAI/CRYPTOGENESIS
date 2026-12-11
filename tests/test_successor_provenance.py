@@ -20,9 +20,15 @@ class SuccessorProvenanceTests(TestCase):
     def setUp(self):
         self.pull = {"merged": True, "merge_commit_sha": SOURCE,
                      "head": {"sha": HEAD, "ref": BRANCH, "repo": {"full_name": REPO}},
-                     "base": {"ref": "main", "repo": {"full_name": REPO}}}
+                     "base": {"ref": "main", "sha": BASE, "repo": {"full_name": REPO}}}
         self.commit = {"sha": SOURCE, "tree": {"sha": TREE}, "parents": [{"sha": BASE}, {"sha": HEAD}]}
-        self.pages = {"pulls/185": self.pull, f"git/commits/{SOURCE}": self.commit}
+        anchor = {"merged": True, "merge_commit_sha": BASE,
+                  "head": {"sha": gate.ANCHOR_HEAD, "ref": gate.ANCHOR_BRANCH, "repo": {"full_name": REPO}},
+                  "base": {"ref": "main", "sha": gate.FROZEN_SOURCE, "repo": {"full_name": REPO}}}
+        self.pages = {"pulls/185": anchor, "pulls/187": self.pull, f"git/commits/{SOURCE}": self.commit,
+                      f"git/commits/{HEAD}": {"sha": HEAD, "tree": {"sha": TREE}},
+                      f"git/commits/{BASE}": {"sha": BASE, "tree": {"sha": gate.ANCHOR_TREE},
+                                             "parents": [{"sha": gate.FROZEN_SOURCE}, {"sha": gate.ANCHOR_HEAD}]}}
         self.blobs, self.runs = {}, {}
         capacity, signer = capacity_files(), signer_files()
         for kind, (slug, _, _) in PRODUCERS.items():
@@ -88,6 +94,11 @@ class SuccessorProvenanceTests(TestCase):
 
     def test_unmerged_stale_or_different_integration_refused(self):
         for target, fields in (
+            (self.pages["pulls/185"], {"merge_commit_sha": SOURCE}),
+            (self.pages["pulls/185"]["head"], {"sha": HEAD}),
+            (self.pages[f"git/commits/{BASE}"], {"tree": {"sha": TREE}}),
+            (self.pages[f"git/commits/{HEAD}"], {"tree": {"sha": gate.ANCHOR_TREE}}),
+            (self.pull["base"], {"sha": gate.FROZEN_SOURCE}),
             (self.pull, {"merged": False}), (self.pull, {"merge_commit_sha": HEAD}),
             (self.pull["head"], {"ref": "other"}), (self.pull["base"], {"ref": "other"}),
             (self.commit, {"tree": {"sha": BASE}}), (self.commit, {"parents": [{"sha": HEAD}]}),
@@ -96,6 +107,14 @@ class SuccessorProvenanceTests(TestCase):
             with patch.dict(target, fields), self.assertRaises(ValueError):
                 gate.collect(SOURCE, TREE)
         self.transport.assert_not_called()
+
+    def test_signed_followup_must_retain_both_ordered_parent_sets(self):
+        record = gate.collect(SOURCE, TREE)
+        for changed in ({"parents": [HEAD, BASE]}, {"pull_request": 185},
+                        {"anchor": record["origins"]["anchor"] | {"parents": [HEAD, BASE]}},
+                        {"anchor": record["origins"]["anchor"] | {"tree": TREE}}):
+            with self.subTest(changed=changed), patch.dict(record["origins"], changed), self.assertRaises(ValueError):
+                gate.verify(record, SOURCE, TREE)
 
     def test_latest_pending_dispatch_does_not_fall_back_to_old_success(self):
         older = self.runs["capacity"]

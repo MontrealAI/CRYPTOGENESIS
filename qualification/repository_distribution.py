@@ -45,11 +45,11 @@ def expected_products(source, *, identity=LEGACY_IDENTITY):
     }
 
 
-def _qualification(raw):
+def _qualification(raw, *, identity=LEGACY_IDENTITY):
     runs = codec.loads(raw)
     D.checked(type(runs) is dict and runs.keys() == D.JOBS.keys(),
               "repository distribution requires the complete canonical job roster")
-    legacy._check_qualification_records(runs)
+    legacy._check_qualification_records(runs, successor=not identity.legacy)
     D.checked(len({row["id"] for row in runs.values()}) == len(runs),
               "duplicate canonical run identity")
     jobs = [job["id"] for row in runs.values() for job in row["jobs"]]
@@ -82,7 +82,7 @@ def _successor_evidence(directory, source, tree, identity):
     supplement = evidence.get("successor_qualification")
     D.checked(type(supplement) is dict and supplement.get("schema") == "sovereign.successor-qualification.v1"
               and (supplement["source"], supplement["tree"], supplement["pull_request"])
-              == (source, tree, successor.DOCKET_PR)
+              == (source, tree, 185 if source == successor.BASE else successor.DOCKET_PR)
               and type(supplement.get("runs")) is dict and supplement["runs"].keys() == set(successor.REQUIRED)
               and all(type(run) is int and run > 0 for run in supplement["runs"].values())
               and len(set(supplement["runs"].values())) == len(successor.REQUIRED),
@@ -170,7 +170,7 @@ def build_manifest(directory, source, tree, *, identity=LEGACY_IDENTITY):
     products = expected_products(source, identity=identity)
     D.checked(directory.is_dir() and not directory.is_symlink(), "invalid software directory")
     runs_raw = read_bounded(directory / RUNS, codec.MAX_BYTES)
-    _qualification(runs_raw)
+    _qualification(runs_raw, identity=identity)
     legacy._check_inventory(directory, products.keys(), {RUNS})
     if not identity.legacy:
         identity.verify_wheel(directory / identity.wheel)
@@ -251,7 +251,7 @@ def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTIT
                   "selected release version differs from the qualified source package")
 
     D.checked(not directory.exists() and not directory.is_symlink(), "choose a fresh output directory")
-    runs = D.gate(source)
+    runs = D.gate(source, successor=not identity.legacy)
     native_products, plan = candidate._products(source, runs, identity=identity)
     browser_plan, browser_products, browser_qualification = _browser_plan(
         source, browser_run_id, require_latest=not identity.legacy
@@ -288,7 +288,8 @@ def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTIT
         write_checksums(output, digests)
         if not identity.legacy:
             recheck_successor(output, source, tree, identity=identity)
-        D.checked(D.gate(source) == runs, "canonical qualification changed during assembly")
+        D.checked(D.gate(source, successor=not identity.legacy) == runs,
+                  "canonical qualification changed during assembly")
         D.checked(_browser_plan(source, browser_run_id, require_latest=not identity.legacy)[2] == browser_qualification,
                   "canonical browser qualification changed during assembly")
     return D.checksum(directory / MANIFEST)
@@ -319,7 +320,7 @@ def verify_directory(directory, source, tree, manifest_sha256, *, identity=LEGAC
         "invalid repository-only software identity or scope")
     D.checked(manifest["qualification_sha256"] == sha256(raw[RUNS]).hexdigest(),
               "canonical qualification digest differs")
-    _qualification(raw[RUNS])
+    _qualification(raw[RUNS], identity=identity)
     files = manifest["files"]
     D.checked(type(files) is dict and files.keys() == products.keys()
               and all(type(files[name]) is dict and files[name].get("product") == product

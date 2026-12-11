@@ -122,3 +122,14 @@ SKIPPABLE_MAIN_JOBS = {
     "sovereign-explorer": {"deploy"},
     "stellar-state-waves": {"optional-full-native-history"},
 }
+
+
+CANDIDATE_READER_JOB = "candidate-reader-source-review"
+
+
+def main_job_passes(workflow, job, conclusion, *, successor):
+    if successor and workflow == "stellar-state-waves" and job in (
+            CANDIDATE_READER_JOB, "optional-full-native-history"):
+        # Main records both the PR-only reader and the manual-only history as skipped.
+        return conclusion == "skipped"
+    return conclusion == "success" or conclusion == "skipped" and job in SKIPPABLE_MAIN_JOBS.get(workflow, ())

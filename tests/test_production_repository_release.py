@@ -106,7 +106,7 @@ class RepositoryPublisherTests(TestCase):
             self.assertEqual(publisher.publish(self.directory, SOURCE, DIGEST, 19), {"id": 19})
             recheck.assert_not_called()
         self.verify.assert_called_once_with(self.directory, SOURCE, TREE, DIGEST, identity=LEGACY_IDENTITY)
-        self.assertEqual(self.gate.call_count, 2)
+        self.assertEqual(self.gate.call_args_list, [call(SOURCE, successor=False)] * 2)
 
     def test_wrong_dispatch_workflow_ref_blocks_all_repository_reads(self):
         publisher.os.environ["GITHUB_WORKFLOW_REF"] = publisher.WORKFLOW_REF.replace("production-", "testnet-")
@@ -179,6 +179,7 @@ class RepositoryPublisherTests(TestCase):
             self.assertEqual(recheck.call_args_list, [call(self.directory, SOURCE, TREE, identity=identity)] * 2)
         self.verify.assert_called_once_with(self.directory, SOURCE, TREE, DIGEST, identity=identity)
         self.source.assert_called_with(identity.tag, SOURCE)
+        self.assertEqual(self.gate.call_args_list, [call(SOURCE, successor=True)] * 2)
 
     def test_successor_without_quorum_is_refused_before_transfer(self):
         identity = self.select_fixture_successor()

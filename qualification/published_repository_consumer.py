@@ -94,7 +94,7 @@ def verify_portable(directory, source, tree, pin, release_id, rows, *, products,
     D.checked(manifest["qualification_sha256"] == sha256(raw[RUNS]).hexdigest(), "qualification digest differs")
     runs = legacy.codec.loads(raw[RUNS])
     D.checked(type(runs) is dict and runs.keys() == D.JOBS.keys(), "incomplete canonical job roster")
-    legacy._check_qualification_records(runs)
+    legacy._check_qualification_records(runs, successor=not identity.legacy)
     D.checked(len({row["id"] for row in runs.values()}) == len(runs), "duplicate canonical run")
     jobs = [job["id"] for row in runs.values() for job in row["jobs"]]
     D.checked(len(set(jobs)) == len(jobs), "duplicate canonical job")

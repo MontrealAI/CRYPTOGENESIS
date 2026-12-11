@@ -480,7 +480,7 @@ class FoundingGenesisReadbackTests(TestCase):
                 return identity.manifest_identity(source, tree)
 
             check = self.enterContext(patch.object(profile, "_successor_evidence", side_effect=check_fixture))
-        wallet.write_json(software / profile.RUNS, qualification_records())
+        wallet.write_json(software / profile.RUNS, qualification_records(successor=not identity.legacy))
         wallet.write_json(software / profile.MANIFEST, profile.build_manifest(software, source, tree, identity=identity))
         digest = sha256((software / profile.MANIFEST).read_bytes()).hexdigest()
         profile.write_checksums(software, {

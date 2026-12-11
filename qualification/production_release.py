@@ -120,7 +120,7 @@ def _identity(source, tree):
     return {"repository": delivery.REPO, "tag": TAG, "source": source, "tree": tree}
 
 
-def _check_qualification_records(runs):
+def _check_qualification_records(runs, *, successor=False):
     prefix = f"https://github.com/{delivery.REPO}/actions/runs/"
     for name, record in runs.items():
         _object(record, {"id", "attempt", "url", "jobs"}, "canonical main run record")
@@ -136,12 +136,12 @@ def _check_qualification_records(runs):
             conclusion = job["conclusion"]
             delivery.checked(type(job["name"]) is str and job_id not in job_ids
                              and job["url"] == f"{url}/job/{job_id}" and delivery.positive_id(job["attempt"]) <= attempt
-                             and (conclusion == "success" or
-                                  conclusion == "skipped" and job["name"] in delivery.SKIPPABLE_MAIN_JOBS.get(name, ())),
+                             and delivery.main_job_passes(name, job["name"], conclusion, successor=successor),
                              "wrong or unsuccessful required canonical main job")
             job_names.append(job["name"])
             job_ids.add(job_id)
-        delivery.checked(sorted(job_names) == sorted(delivery.JOBS[name]), "incomplete canonical main job roster")
+        delivery.checked(sorted(job_names) == sorted(delivery.main_jobs(name, successor=successor)),
+                         "incomplete canonical main job roster")
 
 
 def _read_controls(directory, identity, expected_runs=None, *, signed, software_only=False):
