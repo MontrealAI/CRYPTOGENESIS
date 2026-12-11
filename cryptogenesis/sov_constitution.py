@@ -104,7 +104,12 @@ def verify_budget(genesis, chain_id, document, reserve_atoms):
 
 
 def verify_roster_budget(genesis, chain_id, state, next_payees, document, *, height):
-    """Check a next-roster budget and its fee-inclusive support schedule without authorizing payment.
+    """Check a next-roster budget without authorizing payment."""
+    verified_roster_payments(genesis, chain_id, state, next_payees, document, height=height)
+
+
+def verified_roster_payments(genesis, chain_id, state, next_payees, document, *, height):
+    """Return the payment schedule after validating its fee-inclusive coverage.
 
     Each positive operator cap projects one transfer of that principal on its interval's payment height.
     """
@@ -143,7 +148,7 @@ def verify_roster_budget(genesis, chain_id, state, next_payees, document, *, hei
     if not payments:
         if reference is not None:
             raise LedgerError("a fee-only roster budget cannot commit a reserve mandate")
-        return
+        return payments
     authority = state.get(founder_authority.FIELD, {})
     bindings = genesis.get(founder_authority.FIELD, {}).get("allocation_accounts", {})
     reserve = bindings.get("network-security")
@@ -162,3 +167,4 @@ def verify_roster_budget(genesis, chain_id, state, next_payees, document, *, hei
         reserve_mandates.charge(mandate, body, payment_height)
     if mandate["spent_atoms"] - initial_spend > state["accounts"][reserve]["balance"]:
         raise LedgerError("reserve support exceeds the current Network Security balance")
+    return payments

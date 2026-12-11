@@ -4,7 +4,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 import re
 
-from . import dynamic_roster_policy, financial_gate, founder_authority, founder_continuity, sov_constitution
+from . import dynamic_roster_policy, financial_gate, founder_authority, founder_continuity, roster_funding, sov_constitution
 from .codec import canonical, digest
 from .ledger import (
     LedgerError, PQ_ONLY_ALGORITHMS, SOV_DYNAMIC_ROSTER_LIMIT, SOV_DYNAMIC_ROSTER_OPERATION,
@@ -38,6 +38,7 @@ class Plan:
     possession_policy: dict | None
     payee_policy: dict | None
     governed_policy: dict | None
+    funding_schedule: dict | None
 
 
 def check_profile(genesis):
@@ -79,6 +80,8 @@ def configure(ledger, genesis, state, seen_keys, admitted):
         state[dynamic_roster_policy.FIELD] = dynamic_roster_policy.configure(
             genesis[dynamic_roster_policy.FIELD], state["validators"],
         )
+    if roster_funding.FIELD in genesis:
+        state[roster_funding.FIELD] = roster_funding.configure(genesis)
 
 
 def verify_review_identities(state):
@@ -166,8 +169,21 @@ def plan(ledger, state, payload):
     height = ledger.height + 1
     governed = (dynamic_roster_policy.plan(current, change, validators, payload[dynamic_roster_policy.OPERATORS],
                                           height=height) if current is not None else None)
-    sov_constitution.verify_roster_budget(ledger._genesis, ledger.chain_id, state, payees, payload["budget"], height=height)
-    return Plan(validators, payees, removed, revoked, possession, payee, governed)
+    payments = sov_constitution.verified_roster_payments(
+        ledger._genesis, ledger.chain_id, state, payees, payload["budget"], height=height,
+    )
+    funding = None
+    if payments and roster_funding.FIELD in state:
+        funding = roster_funding.propose(
+            state[roster_funding.FIELD], payments, chain_id=ledger.chain_id, height=height,
+            mandate=payload["budget"]["reserve_mandate"], budget=_budget_commitment(payload),
+            fee=ledger._genesis["native_fees"]["transfer"],
+        )
+    return Plan(validators, payees, removed, revoked, possession, payee, governed, funding)
+
+
+def _budget_commitment(payload):
+    return digest("dynamic-sov-roster-budget-v2", payload["budget"])
 
 
 def message(ledger, body, purpose):
@@ -211,9 +227,11 @@ def apply(ledger, state, item, planned):
     state["reward_cursor"] %= len(planned.payees)
     if planned.governed_policy is not None:
         state[dynamic_roster_policy.FIELD] = planned.governed_policy
+    if planned.funding_schedule is not None:
+        state[roster_funding.FIELD]["outstanding"] = planned.funding_schedule
     state["validator_roster_scope"] = {
         "epoch": state["epoch"] + 1,
-        "budget": digest("dynamic-sov-roster-budget-v2", body["payload"]["budget"]),
+        "budget": _budget_commitment(body["payload"]),
         "review_evidence": body["payload"]["review_evidence"],
         "topology_sha256": body["payload"]["topology_sha256"],
     }

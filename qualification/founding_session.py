@@ -172,6 +172,8 @@ class FoundingSession:
         for mode in ("opening", "current"):
             enrolled = read(self.observation / (mode + "-witness-policy.json"))
             witness_keys.update(history.validate_policy(enrolled, pins[mode + "_witness"], self.chain.crypto))
+            if not self.release_identity.legacy:
+                history.require_dual_family_witnesses(enrolled)
             if enrolled["chain_id"] != self.chain.chain_id or (mode == "opening" and enrolled["minimum_height"] != 1):
                 raise ValueError("the production witness policy does not cover the enrolled chain and opening block")
         history._check_capability_review_roles(self.chain.genesis, witness_keys)
@@ -335,14 +337,15 @@ class FoundingSession:
                          bundle)
         checkpoint, _ = financial_continuity.authenticate_opening(
             self.chain, first_witness, approval, block_id(first["native_block"]["body"]), at_unix=observed_at,
+            require_dual_family=not self.release_identity.legacy,
         )
         if published_at > observed_at:
             raise ValueError("the immutable release postdates the authenticated opening witness")
         financial_continuity.check_opening_state(checkpoint, first)
-        return first, checkpoint["issued_at"]
+        return first, checkpoint["issued_at"], first_witness
 
-    def _assemble_commissioning(self, outbox, policy, scope, approval, first):
-        statement = financial_continuity.prepare(self.chain, first, policy, approval, **scope)
+    def _assemble_commissioning(self, outbox, policy, scope, approval, first, first_witness):
+        statement = financial_continuity.prepare(self.chain, first, policy, approval, first_witness=first_witness, **scope)
         retain(outbox / "commissioning-signing-request.json", commissioning_handoff.signing_request(statement))
         inbox = self.observation / "commissioning-signatures"
         if not (inbox.exists() or inbox.is_symlink()):
@@ -505,7 +508,7 @@ class FoundingSession:
                     retain(outbox / "validator-initialization.json", self._validator_initialization(review))
                     if opened is not None:
                         assembled = self._assemble_commissioning(
-                            outbox, policy, scope | {"at_unix": observed_at}, approval, opened[0],
+                            outbox, policy, scope | {"at_unix": observed_at}, approval, opened[0], opened[2],
                         )
                         if assembled is not None:
                             retain(receipt, assembled)

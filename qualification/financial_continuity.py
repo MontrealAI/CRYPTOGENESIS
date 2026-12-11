@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from cryptogenesis import financial_gate, founder_authority, history as witnesses
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
-from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object, block_id
 from cryptogenesis.research_storage import read_bounded, sha256
 from cryptogenesis.wallet import read_json
 
@@ -46,10 +46,27 @@ def _first_block_time(seal, approval, observed_at):
         raise LedgerError("the certified first block is outside the observed founding window")
 
 
-def prepare(initial, seal, policy, approval, **scope):
+def _requires_dual_family_witnesses(repository_release):
+    if repository_release is None:
+        return False
+    from .repository_financial_admission import verify_release_scope
+
+    return not verify_release_scope(repository_release).legacy
+
+
+def prepare(initial, seal, policy, approval, *, first_witness=None, **scope):
     """Prepare the public commissioning statement before the founding authorization expires."""
     if initial.height != 0:
         raise LedgerError("commissioning starts at the exact genesis")
+    if _requires_dual_family_witnesses(scope.get("repository_release")):
+        if first_witness is None:
+            raise LedgerError("successor commissioning requires the independent dual-family opening witness")
+        opening, witness_keys = authenticate_opening(
+            initial, first_witness, approval, block_id(seal["native_block"]["body"]),
+            at_unix=scope["at_unix"], require_dual_family=True,
+        )
+        check_opening_state(opening, seal)
+        scope["other_keys"] = set(scope.get("other_keys", ())) | witness_keys
     authorized = financial_gate.verify(initial, policy, approval, **scope)
     if authorized.founding_decisions is None:
         raise LedgerError("commissioning requires authenticated SOV founding decisions")
@@ -59,11 +76,13 @@ def prepare(initial, seal, policy, approval, **scope):
             "first_block": certified.tip, "observed_at": scope["at_unix"]}
 
 
-def authenticate_opening(initial, first_witness, approval, block_id, *, at_unix):
+def authenticate_opening(initial, first_witness, approval, block_id, *, at_unix, require_dual_family=False):
     policy, pin, bundle = first_witness
     checkpoint, keys = witnesses.authenticate(
         policy, pin, bundle, at_unix=at_unix, minimum_height=1, backend=initial.crypto,
     )
+    if require_dual_family:
+        witnesses.require_dual_family_witnesses(policy)
     subject = checkpoint["chain_id"], checkpoint["height"], checkpoint["block_id"]
     if subject != (initial.chain_id, 1, block_id) or checkpoint["issued_at"] < approval["statement"]["issued_at"]:
         raise LedgerError("the independent opening witness must cover the first certificate within approval")
@@ -131,16 +150,22 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
                   founding_package=None, first_witness=None, previous_checkpoint=None,
                   repository_release=None, repository_policy_pin=None):
     observed_at = observation_time(receipt, at_unix)
+    dual_family = _requires_dual_family_witnesses(repository_release)
+    if dual_family and first_witness is None:
+        raise LedgerError("successor commissioning requires the independent dual-family opening witness")
     checkpoint, witness_keys = witnesses.authenticate(
         witness_policy, witness_pin, checkpoint_bundle, at_unix=at_unix,
         minimum_height=max(1, minimum_height), previous=previous_checkpoint, backend=initial.crypto,
     )
+    if dual_family:
+        witnesses.require_dual_family_witnesses(witness_policy)
     if checkpoint["chain_id"] != initial.chain_id:
         raise LedgerError("continuing startup requires a current authenticated checkpoint for the same genesis")
     first_checkpoint = None
     if first_witness is not None:
         first_checkpoint, first_keys = authenticate_opening(
             initial, first_witness, approval, receipt["statement"]["first_block"], at_unix=observed_at,
+            require_dual_family=dual_family,
         )
         if checkpoint["issued_at"] < first_checkpoint["issued_at"]:
             raise LedgerError("the current checkpoint predates the authenticated opening witness")

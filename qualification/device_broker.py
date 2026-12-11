@@ -9,15 +9,17 @@ import re
 import socket
 from socketserver import BaseRequestHandler
 import sqlite3
+import stat
 from struct import pack, unpack
 from tempfile import TemporaryDirectory
-from time import monotonic
+from time import monotonic, time
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import MAX_MESSAGE_BYTES
+from cryptogenesis.history import _commitment
 from cryptogenesis.history_renewal import retained_checkpoint
 from cryptogenesis.ledger import SUSTAINED_ROUND_PROFILE, LedgerError, _identifier, _integer, _object, block_id
-from cryptogenesis.wallet import read_json, write_json
+from cryptogenesis.wallet import _read_regular, read_json, write_json
 
 from .chained_peer import verify_phases
 from .distributed_peer import PACEMAKER_DOMAIN, leader, signed_message, verify_timeout
@@ -31,6 +33,8 @@ FINALITY = b"CRYPTOGENESIS/finality/v1\x00"
 REQUEST = {"schema", "request", "algorithm", "public_key", "message_length", "evidence_length"}
 CONTEXT = {"candidate", "announcement", "prevotes", "timeout"}
 HEX = re.compile(r"[0-9a-f]{64}")
+HOLD = "sovereign.device-signing-hold.v1"
+HOLD_REASONS = ("operator-hold", "device-unavailable", "suspected-compromise")
 
 
 def _statement(ledger, validator, wire, evidence):
@@ -116,11 +120,16 @@ def _statement(ledger, validator, wire, evidence):
 class SignerJournal:
     """A disk-bound signer position independent of the node's vote database."""
 
-    def __init__(self, directory, chain, validator, algorithm, public, *, initialize=False):
+    def __init__(self, directory, chain, validator, algorithm, public, *, initialize=False, read_only=False):
+        if initialize and read_only:
+            raise LedgerError("device journal readback cannot initialize signing state")
+        if type(public) is not str or not public.isascii():
+            raise LedgerError("device journal requires its enrolled public key")
         root = Path(directory)
         if initialize:
             root.mkdir(mode=0o700, parents=True, exist_ok=True)
-        if root.is_symlink() or root.stat().st_uid != os.geteuid() or root.stat().st_mode & 0o077:
+        info = root.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
             raise LedgerError("device journal requires a private directory owned by the device service")
         binding = {"chain_id": chain, "validator": _identifier(validator, "device validator"),
                    "algorithm": algorithm, "public": public}
@@ -133,13 +142,21 @@ class SignerJournal:
             write_json(marker, binding)
             descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
             os.close(descriptor)
-        if not path.is_file() or path.is_symlink() or read_json(marker) != binding:
+        if not path.exists() and not path.is_symlink():
             raise LedgerError("device signer continuity journal is missing or bound to another key")
-        self.db = sqlite3.connect(path, isolation_level=None)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077
+                or _read_regular(marker, private=True) != binding):
+            raise LedgerError("device signer continuity journal is missing or bound to another key")
+        self.db = (sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True, isolation_level=None)
+                   if read_only else sqlite3.connect(path, isolation_level=None))
         self.chain, self.validator, self.algorithm, self.public = chain, validator, algorithm, public
+        self.hold_binding = {"chain_id": chain, "validator": validator, "algorithm": algorithm,
+                             "public_key_sha256": sha256(public.encode("ascii")).hexdigest()}
         try:
-            self.db.execute("PRAGMA journal_mode=WAL")
-            self.db.execute("PRAGMA synchronous=FULL")
+            if not read_only:
+                self.db.execute("PRAGMA journal_mode=WAL")
+                self.db.execute("PRAGMA synchronous=FULL")
             if initialize:
                 self.db.executescript("""
                     CREATE TABLE enrollment (slot INTEGER PRIMARY KEY, binding BLOB NOT NULL);
@@ -162,6 +179,48 @@ class SignerJournal:
     def __exit__(self, *_):
         self.db.close()
 
+    def hold_record(self):
+        """Return the first durable hold for this enrolled key, if present."""
+        if not self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='device_hold'").fetchone():
+            return None
+        row = self.db.execute("SELECT record FROM device_hold WHERE slot=0").fetchone()
+        if row is None:
+            raise LedgerError("the device hold record is missing")
+        record = _object(loads(row[0]), {"schema", "binding", "reason", "local_time", "last_vote"},
+                         "retained device hold")
+        if (record["schema"] != HOLD or record["binding"] != self.hold_binding
+                or record["reason"] not in HOLD_REASONS or canonical(record) != row[0]):
+            raise LedgerError("the retained hold differs from the enrolled device")
+        _integer(record["local_time"], label="device hold local time")
+        previous = record["last_vote"]
+        if previous is not None:
+            _object(previous, {"height", "parent"}, "device hold last vote")
+            _integer(previous["height"], 1, label="device hold last vote height")
+            _commitment(previous["parent"], "device hold last vote parent")
+        return record
+
+    def require_available(self):
+        if self.hold_record() is not None:
+            raise LedgerError("local device signing is held pending authorized recovery")
+
+    def hold(self, reason):
+        """Latch a one-way local hold under the same durable lock as a vote."""
+        if reason not in HOLD_REASONS:
+            raise LedgerError("choose a supported local security incident reason")
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            retained = self.hold_record()
+            if retained is not None:
+                if retained["reason"] != reason:
+                    raise LedgerError("this device already retains a different incident hold")
+                return retained
+            last = self.db.execute("SELECT height,parent FROM votes ORDER BY height DESC LIMIT 1").fetchone()
+            record = {"schema": HOLD, "binding": self.hold_binding, "reason": reason, "local_time": int(time()),
+                      "last_vote": {"height": last[0], "parent": last[1]} if last else None}
+            self.db.execute("CREATE TABLE device_hold (slot INTEGER PRIMARY KEY CHECK (slot=0), record BLOB NOT NULL)")
+            self.db.execute("INSERT INTO device_hold VALUES (0,?)", (canonical(record),))
+        return record
+
     def sign(self, ledger, wire, evidence, sign):
         state = ledger.state
         if (ledger.chain_id != self.chain or state["validators"].get(self.validator, {}).get("keys", {}).get(
@@ -172,6 +231,7 @@ class SignerJournal:
         commitment = sha256(wire).hexdigest()
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
+            self.require_available()
             latest = self.db.execute("SELECT height,parent FROM votes ORDER BY height DESC LIMIT 1").fetchone()
             if latest and (latest[0] > height or (latest[0] == height and latest[1] != parent)):
                 raise LedgerError("device refuses a rollback or conflicting certified parent")
@@ -271,6 +331,7 @@ def main(argv=None):
         device = ProviderDevice(native.ledger.crypto, args.module, args.module_sha256, args.key_uri)
         with SignerJournal(args.journal, args.chain_id, args.validator, args.algorithm, public,
                            initialize=args.initialize_new_device) as guard:
+            guard.require_available()
             def current():
                 retained = retained_checkpoint(args.trust_state)
                 head = read_json(args.head)

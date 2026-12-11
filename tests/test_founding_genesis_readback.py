@@ -707,6 +707,22 @@ class FoundingGenesisReadbackTests(TestCase):
                   for name in list(self.authority_keys)[:3]}
         wallet.write_json(intake / "founding-review.json", {"statement": statement, "approvals": quorum}, replace=True)
 
+        if repository_scope is not None:
+            alternate, alternate_keys = history_renewal._fixture_policy(
+                chain.chain_id, 1, ("ed25519", "ml-dsa-65"), crypto,
+            )
+            alternate_pin = history.policy_digest(alternate)
+            for mode in ("opening", "current"):
+                with self.subTest(witness=mode):
+                    policy_file = observation / (mode + "-witness-policy.json")
+                    wallet.write_json(policy_file, alternate, replace=True)
+                    wallet.write_json(intake / "genesis-pins.json", {**pins, mode + "_witness": alternate_pin}, replace=True)
+                    with self.assertRaisesRegex(ValueError, "both post-quantum witness families"):
+                        start().state()
+                    self.assertFalse((package / "decisions" / "binding.json").exists())
+                    wallet.write_json(policy_file, witness_policy, replace=True)
+                    wallet.write_json(intake / "genesis-pins.json", pins, replace=True)
+
         active = start()
         self.assertEqual(active.state()["step"], "founder_consent")
         constitutional = genesis_ceremony.approve(candidate, chain.chain_id, "founder", founder["identity"], self.founder_keys)
@@ -873,6 +889,35 @@ class FoundingGenesisReadbackTests(TestCase):
                 )
                 with self.assertRaisesRegex(ValueError, "independently retained native policy commitment"):
                     financial_continuity.observe(chain, **unpinned)
+                enrolled = financial_continuity.witnessed_inputs(chain, attempt, observation, **observation_scope,
+                                                                  **trusted_repository)
+
+                def checkpoint_using_alternate(issued, expires):
+                    claims = history.create_statement(history_file, alternate, alternate_pin,
+                                                      expected_tip=statement["first_block"], issued_at=issued,
+                                                      valid_until=expires, backend=crypto)
+                    return history.assemble([history._sign(name, alternate_keys[name], claims, alternate, crypto)
+                                             for name in list(alternate_keys)[:alternate["witness_threshold"]]])
+
+                opening = checkpoint_using_alternate(statement["observed_at"], 230)
+                alternate_opening = alternate, alternate_pin, opening
+                history.authenticate(alternate, alternate_pin, opening, at_unix=statement["observed_at"], backend=crypto)
+                with self.assertRaisesRegex(ValueError, "both post-quantum witness families"):
+                    financial_continuity.observe(chain, **(enrolled | {"first_witness": alternate_opening}))
+                with self.assertRaisesRegex(ValueError, "both post-quantum witness families"):
+                    financial_continuity.observe(chain, **(enrolled | {
+                        "witness_policy": alternate, "witness_pin": alternate_pin,
+                        "checkpoint_bundle": checkpoint_using_alternate(236, 284),
+                    }))
+                scope = {field: enrolled[field] for field in ("release_sha", "topology_sha256", "founding_package")}
+                scope.update(trusted_repository, at_unix=statement["observed_at"])
+                inputs = StandardNativeLedger(candidate["genesis"], crypto), first, enrolled["policy"], enrolled["approval"]
+                with self.assertRaisesRegex(ValueError, "independent dual-family opening witness"):
+                    financial_continuity.prepare(*inputs, **scope)
+                with self.assertRaisesRegex(ValueError, "both post-quantum witness families"):
+                    financial_continuity.prepare(*inputs, first_witness=alternate_opening, **scope)
+                self.assertEqual(financial_continuity.prepare(*inputs, first_witness=enrolled["first_witness"], **scope),
+                                 statement)
         public_review = wallet.read_json(package / "handoff" / "public-opening-review.json")
         self.assertEqual(public_review["first_block"], statement["first_block"])
         self.assertEqual(public_review["release"], published)

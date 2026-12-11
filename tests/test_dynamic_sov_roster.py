@@ -4,7 +4,7 @@ from copy import deepcopy
 import unittest
 
 from cryptogenesis import codec, dynamic_roster_policy, dynamic_sov_roster, financial_gate, founder_authority
-from cryptogenesis import governance, ledger, wallet
+from cryptogenesis import governance, ledger, reserve_mandates, roster_funding, wallet
 from cryptogenesis.sov_constitution import EVIDENCE, OPENING_ATOMS, ROSTER_BUDGET
 from qualification.distributed_peer import leader, signed_message
 from qualification.live_admission import _wire_intent
@@ -149,6 +149,129 @@ class DynamicSovRosterTests(unittest.TestCase):
         change = {"kind": dynamic_roster_policy.STAGE, "policy": policy, "effective_height": height,
                   "effective_epoch": state[dynamic_roster_policy.FIELD]["policy_epoch"] + 1}
         return self.scope(change, state["validators"])
+
+    def funded_profile(self, *, through=25, opt_in=True):
+        if opt_in:
+            self.genesis[roster_funding.FIELD] = roster_funding.PROFILE
+        mandate = self.genesis["founder_authority"]["reserve_mandates"]["network-security"]
+        mandate.update(recipients=["alternate-payee", "new-payee", "payee-3"], total_atoms=45,
+                       per_payment_atoms=45, through_height=through)
+        self.chain = StandardNativeLedger(self.genesis, self.fixture.crypto)
+
+    def reserve_support(self, payload, operator, *, due, amount):
+        budget = payload["budget"]
+        mandate = self.chain.state["founder_authority"]["reserve_mandates"]["network-security"]
+        budget["reserve_mandate"] = mandate["id"]
+        operators = {name: {"routine_cost_atoms": "0", "recovery_cost_atoms": "0", "reserve_cap_atoms": "0"}
+                     for name in budget["steady_state"]["operators"]}
+        operators[operator] = {"routine_cost_atoms": str(amount), "recovery_cost_atoms": "0",
+                               "reserve_cap_atoms": str(amount)}
+        budget["transition"] = [{"interval": "support", "gross_fee_floor_atoms": "0", "payment_height": due,
+                                 "operators": operators}]
+        return payload
+
+    def reserve_transfer(self, amount, *, payee="payee-3", liability=None):
+        payload = {"to": payee, "amount": amount}
+        if liability is not None:
+            payload[roster_funding.PAYMENT_FIELD] = liability
+        body = self.chain.transaction("transfer", "network-security", payload)
+        message = ledger.tx_message(body)
+        return ledger.envelope(body, signatures=self.sign("network-security", message), approvals={
+            name: self.sign(name, message) for name in list(self.chain.state["governors"])[:3]
+        })
+
+    def founder_control(self, decision):
+        founder = self.fixture.founder_policy["identity"]
+        body = self.chain.transaction(founder_authority.KIND, founder, decision)
+        return self.certify(ledger.envelope(body, signatures=self.sign(founder, founder_authority.message(body))))
+
+    def test_outstanding_roster_support_survives_retirement_and_blocks_overlap(self):
+        self.funded_profile()
+        opening = self.chain.state["accounts"]["network-security"]["balance"]
+        self.change(self.reserve_support(self.add_scope(), "validator-3", due=5, amount=12),
+                    incoming="entrant", payee="new-payee")
+        current = self.chain.state
+        liability, commitment = next(iter(current[roster_funding.FIELD]["outstanding"].items()))
+        self.assertEqual(current["validator_roster_scope"]["budget"], commitment["budget"])
+        self.assertEqual(opening, current["accounts"]["network-security"]["balance"])
+        self.assertEqual((12, 9, 5, "payee-3"),
+                         (commitment["amount"], commitment["fee"], commitment["due_height"], commitment["recipient"]))
+
+        retirement = {"kind": "retire", "operator": "validator-3"}
+        survivors = [name for name in current["validators"] if name != "validator-3"]
+        overlap = self.reserve_support(self.scope(retirement, survivors), "entrant", due=8, amount=18)
+        with self.assertRaisesRegex(ledger.LedgerError, "earlier native roster funding commitments are still outstanding"):
+            self.request(overlap)
+        with self.assertRaisesRegex(ledger.LedgerError, "mandate capacity committed"):
+            self.chain.prepare_block([self.reserve_transfer(17)])
+        with self.assertRaisesRegex(ledger.LedgerError, "liability is not yet due"):
+            self.chain.prepare_block([self.reserve_transfer(12, liability=liability)])
+        self.assertEqual(current, self.chain.state)
+
+        self.change(self.scope(retirement, survivors))
+        self.assertEqual({liability: commitment}, self.chain.state[roster_funding.FIELD]["outstanding"])
+        self.assertNotIn("validator-3", self.chain.state["validator_payees"])
+        with self.assertRaisesRegex(ledger.LedgerError, "differs from the exact native roster liability"):
+            self.chain.prepare_block([self.reserve_transfer(11, liability=liability)])
+        incomplete = self.reserve_transfer(12, liability=liability)
+        del incomplete["signatures"][ledger.PQ_ONLY_ALGORITHMS[0]]
+        with self.assertRaisesRegex(ledger.LedgerError, "insufficient distinct active signature families"):
+            self.chain.prepare_block([incomplete])
+        self.certify(self.reserve_transfer(12, liability=liability))
+        state = self.chain.state
+        self.assertEqual(({}, 1), (state[roster_funding.FIELD]["outstanding"], state[roster_funding.FIELD]["settled_count"]))
+        self.assertIsNotNone(state[roster_funding.FIELD]["settled_commitment"])
+        self.assertEqual(opening - 21, state["accounts"]["network-security"]["balance"])
+        self.assertEqual(12, state["accounts"]["payee-3"]["balance"])
+        with self.assertRaisesRegex(ledger.LedgerError, "does not name an outstanding native roster liability"):
+            self.chain.prepare_block([self.reserve_transfer(12, liability=liability)])
+
+        replacement = {"kind": "replace", "operator": "validator-2", "incoming": "successor",
+                       "policy": self.policy("successor"), "payee": "alternate-payee"}
+        next_roster = ["successor" if name == "validator-2" else name for name in survivors]
+        self.change(self.reserve_support(self.scope(replacement, next_roster), "successor", due=8, amount=4),
+                    incoming="successor", payee="alternate-payee")
+        self.assertEqual(1, len(self.chain.state[roster_funding.FIELD]["outstanding"]))
+        observer = NativeHistory(self.genesis, self.chain.chain_id, lambda height: codec.loads(self.seals[height - 1]),
+                                 retain_blocks=False, backend=self.fixture.crypto)
+        self.addCleanup(observer.close)
+        rebuilt, _ = observer.advance(self.chain.height, self.chain.tip)
+        self.assertEqual(self.chain.state_commitment(), rebuilt.state_commitment())
+
+    def test_overdue_support_retains_its_exact_identity_after_mandate_refresh(self):
+        self.funded_profile(through=3)
+        self.change(self.reserve_support(self.add_scope(), "validator-3", due=3, amount=12),
+                    incoming="entrant", payee="new-payee")
+        liability, original = next(iter(self.chain.state[roster_funding.FIELD]["outstanding"].items()))
+        payment = self.chain.transaction("transfer", "founder", {"to": "payee-0", "amount": 17})
+        self.certify(ledger.envelope(payment, signatures=self.sign("founder", ledger.tx_message(payment))))
+        with self.assertRaisesRegex(ledger.LedgerError, "outside its certified window"):
+            self.chain.prepare_block([self.reserve_transfer(12, liability=liability)])
+
+        old_mandate = self.chain.state["founder_authority"]["reserve_mandates"]["network-security"]
+        terms = {**old_mandate["terms"], "from_height": 5, "through_height": 24}
+        self.founder_control({"decision": reserve_mandates.SET, "role": "network-security",
+                              "predecessor": old_mandate["id"], "expected_spent_atoms": 0, "terms": terms})
+        fresh = self.chain.state["founder_authority"]["reserve_mandates"]["network-security"]
+        self.assertNotEqual(fresh["id"], original["mandate"])
+        self.assertEqual({liability: original}, self.chain.state[roster_funding.FIELD]["outstanding"])
+        attempted = self.reserve_transfer(12, liability=liability)["body"]
+        self.authorize(attempted, decision="veto")
+        with self.assertRaisesRegex(ledger.LedgerError, "active.*veto|veto or institutional suspension"):
+            self.chain.prepare_block([self.reserve_transfer(12, liability=liability)])
+        self.founder_control({"decision": "withdraw_veto",
+                              "effect": founder_authority._effect_id(founder_authority._effect(attempted,
+                                                                                             reserve_profile=True))})
+        self.certify(self.reserve_transfer(12, liability=liability))
+        self.assertEqual({}, self.chain.state[roster_funding.FIELD]["outstanding"])
+
+    def test_legacy_dynamic_funding_retains_its_existing_payload_and_state_shape(self):
+        self.funded_profile(opt_in=False)
+        self.change(self.reserve_support(self.add_scope(), "validator-3", due=5, amount=12),
+                    incoming="entrant", payee="new-payee")
+        self.assertNotIn(roster_funding.FIELD, self.chain.state)
+        with self.assertRaisesRegex(ledger.LedgerError, "transfer payload has missing or unexpected fields"):
+            self.chain.prepare_block([self.reserve_transfer(12, liability=codec.digest("legacy-control", "missing"))])
 
     def test_governed_policy_activates_at_certified_height_and_preserves_replay(self):
         initial = self.governed_profile(maximum=5)

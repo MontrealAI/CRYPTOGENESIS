@@ -141,7 +141,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  evolution_registry: dict | None = None, certified_time: dict | None = None,
                  validator_capacity: str | None = None, founder_authority: dict | None = None,
                  validator_roster_review: dict | None = None,
-                 validator_roster_policy: dict | None = None) -> dict:
+                 validator_roster_policy: dict | None = None,
+                 validator_roster_budget_continuity: str | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -159,6 +160,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["validator_roster_review"] = validator_roster_review
     if validator_roster_policy is not None:
         genesis["validator_roster_policy"] = validator_roster_policy
+    if validator_roster_budget_continuity is not None:
+        genesis["validator_roster_budget_continuity"] = validator_roster_budget_continuity
     if pq_only:
         genesis["launch_profile"] = PQ_ONLY_LAUNCH_PROFILE
     if native_asset is not None:
@@ -318,12 +321,11 @@ class Ledger:
             fields.add("validator_capacity")
             capacity = genesis["validator_capacity"]
             if capacity == SOV_DYNAMIC_ROSTER_PROFILE:
-                from . import dynamic_roster_policy, dynamic_sov_roster
+                from . import dynamic_roster_policy, dynamic_sov_roster, roster_funding
 
                 dynamic_sov_roster.check_profile(genesis)
                 fields.add(dynamic_sov_roster.REVIEW_POLICY)
-                if dynamic_roster_policy.FIELD in genesis:
-                    fields.add(dynamic_roster_policy.FIELD)
+                fields.update(field for field in (dynamic_roster_policy.FIELD, roster_funding.FIELD) if field in genesis)
             elif (capacity not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
                     or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
                     or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
@@ -1266,7 +1268,15 @@ class Ledger:
                 fields.add("fee_sponsor")
             if actor in state.get("founder_authority", {}).get("reserve_mandates", {}):
                 fields.add("reserve_mandate")
+            funding = state.get("validator_roster_budget_continuity")
+            settles_roster = funding is not None and actor == funding["reserve"] and "roster_liability" in payload
+            if settles_roster:
+                from . import roster_funding
+
+                fields.add(roster_funding.PAYMENT_FIELD)
             _object(payload, fields, "transfer payload")
+            if settles_roster:
+                roster_funding.check_target(funding, payload, self.height + 1)
             recipient = _identifier(payload["to"], "recipient")
             if recipient not in state["accounts"]:
                 raise LedgerError("invalid recipient or transfer proof")
@@ -1662,6 +1672,10 @@ class Ledger:
 
                 omega_reserve.check_balance(self._genesis, candidate)
             body = item["body"]
+            if "validator_roster_budget_continuity" in candidate:
+                from . import roster_funding
+
+                roster_funding.account_for_transfer(candidate, body, height)
             if any(candidate["accounts"][name]["balance"] < balance and body["actor"] != name
                    for name, balance in protected_balances.items()):
                 raise LedgerError("institutional capital cannot be debited through an indirect execution path")

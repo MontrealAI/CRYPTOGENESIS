@@ -1,0 +1,103 @@
+name: TEST signer availability and keyless recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cryptogenesis/crypto.py'
+      - 'cryptogenesis/ledger.py'
+      - 'cryptogenesis/node.py'
+      - 'qualification/consensus_scale_ramp.py'
+      - 'qualification/live_admission*.py'
+      - 'qualification/native_history.py'
+      - 'qualification/peer_tls_fixture.py'
+      - 'qualification/signer_availability.py'
+      - 'qualification/unified_network.py'
+      - 'tests/test_signer_availability.py'
+      - '.github/workflows/test-signer-availability.yml'
+  workflow_dispatch:
+    inputs:
+      expected_source:
+        description: Independently retained exact commit of the TEST experiment
+        type: string
+        required: true
+permissions:
+  contents: read
+env:
+  EXACT_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+  REVIEWED_SOURCE: ${{ inputs.expected_source }}
+jobs:
+  observe:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 10
+    outputs:
+      bundle: ${{ steps.bundle.outputs.artifact-id }}
+      report_sha256: ${{ steps.test.outputs.report_sha256 }}
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXACT_SOURCE }}
+          persist-credentials: false
+      - name: Measure normal, below-quorum and restored TEST operation
+        id: test
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          if [[ "$GITHUB_EVENT_NAME" = workflow_dispatch ]]; then
+            test "$EXACT_SOURCE" = "$REVIEWED_SOURCE"
+          fi
+          python -B -m unittest -q tests.test_signer_availability
+          digest="$(python -B -m qualification.signer_availability run "$RUNNER_TEMP/public-availability")"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          printf 'report_sha256=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+      - name: Upload only TEST certificates and timing evidence
+        id: bundle
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: test-signer-availability-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/public-availability/genesis.json
+            ${{ runner.temp }}/public-availability/report.json
+            ${{ runner.temp }}/public-availability/seals/00000001.json
+            ${{ runner.temp }}/public-availability/seals/00000002.json
+          if-no-files-found: error
+          retention-days: 14
+  replay:
+    needs: observe
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 7
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXACT_SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.observe.outputs.bundle }}
+          path: ${{ runner.temp }}/public-availability
+          merge-multiple: true
+      - name: Reconstruct the pinned TEST checkpoint in a fresh keyless store
+        env:
+          REPORT_SHA256: ${{ needs.observe.outputs.report_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          python -B -m qualification.signer_availability replay "$RUNNER_TEMP/public-availability" \
+            --report-sha256 "$REPORT_SHA256" --restore "$RUNNER_TEMP/keyless-availability" \
+            > "$RUNNER_TEMP/test-signer-availability-replay.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: test-signer-availability-keyless-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-signer-availability-replay.json
+          if-no-files-found: error
+          retention-days: 14

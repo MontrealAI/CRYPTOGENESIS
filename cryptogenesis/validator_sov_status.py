@@ -6,9 +6,11 @@ from time import time
 
 from . import history as witnesses
 from .ledger import (
-    LedgerError, SOV_DYNAMIC_ROSTER_OPERATION, SOV_DYNAMIC_ROSTER_PROFILE, _identifier, block_id,
+    LedgerError, PQ_ONLY_ALGORITHMS, SOV_DYNAMIC_ROSTER_OPERATION, SOV_DYNAMIC_ROSTER_PROFILE,
+    _identifier, block_id,
 )
 from .wallet import read_json
+from qualification.cryptographic_continuity_status import assess
 from qualification.native_history import NativeHistory, restore, seal_reader
 from qualification.unified_network import StandardCrypto
 
@@ -90,6 +92,7 @@ def verify(evidence, chain_id, witness_pin, role, *, action="join", previous=Non
         roster_status = ("assigned" if role in state["validators"] else
                          "retired" if role in state["retired_validators"] else "absent")
 
+    scenarios = {algorithm: assess(current, (algorithm,)) for algorithm in PQ_ONLY_ALGORITHMS}
     if destination is not None:
         with closing(NativeHistory(genesis, chain_id, source, retain_blocks=False,
                                    backend=backend, witness_keys=witness_keys)) as recovery:
@@ -107,6 +110,11 @@ def verify(evidence, chain_id, witness_pin, role, *, action="join", previous=Non
         "verified_at": verified_at,
         "roster_status": roster_status, "roster_size": current.validator_count, "quorum": current.quorum,
         "transition": selected, "last_cosigned_height": last_cosigned,
+        "signature_continuity": {
+            "scope": "modeled-family-loss-at-witnessed-checkpoint",
+            "scenarios": scenarios,
+            "owner_backup_verified": False, "operator_pause_verified": False, "qualified_recovery_verified": False,
+        },
         "public_state_restored": destination is not None, "physical_signer_verified": False,
         "live_transport_verified": False, "production_voting_authorized": False,
     }

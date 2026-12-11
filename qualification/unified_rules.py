@@ -174,6 +174,7 @@ class UnifiedStore(Store):
     """Reuse the normal durable vote and archive transactions with experimental keys."""
 
     _ledger_type = UnifiedLedger
+    outages = frozenset()
 
     def _check_signing_keys(self):
         state = self.ledger._state
@@ -184,11 +185,15 @@ class UnifiedStore(Store):
             self.keys = self.wallet_resolver(deepcopy(policy), list(state["retired_families"]))
             self.signing_policy_version = policy["version"]
 
-    def _sign_vote(self, body, policy, retired):
+    def _finality_route(self, policy, retired):
         pair = self.ledger.authorization_suites(retired)
         if (len(pair) != 2 or any(suite not in self.keys or suite in self.outages
                                   or self.keys[suite].public_key != policy["keys"].get(suite) for suite in pair)):
             raise NodeError("unified native finality route is unavailable")
+        return pair
+
+    def _sign_vote(self, body, policy, retired):
+        pair = self._finality_route(policy, retired)
         message = self.ledger.finality_message(body)
         return {suite: self.crypto.sign(self.keys[suite], message) for suite in pair}
 
@@ -207,6 +212,6 @@ class StandardNativeStore(UnifiedStore):
         crypto = self.ledger._state.get("evolution_registry", {}).get("active", {}).get(COMPONENT, {})
         if crypto.get("implementation") == PREHASHED:
             raise NodeError("the reviewed financial device has no prehashed finality qualification")
+        pair = self._finality_route(policy, retired)
         message = block_message(body)
-        return {suite: self.keys[suite].sign(self.crypto, message, evidence=decision)
-                for suite in self.ledger.authorization_suites(retired)}
+        return {suite: self.keys[suite].sign(self.crypto, message, evidence=decision) for suite in pair}

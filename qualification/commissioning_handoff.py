@@ -39,6 +39,11 @@ def _scope(args, ledger, observed_at):
         release = read_json(args.repository_release)
         repository_financial_admission.verify_release_scope(release)
         scope.update(repository_release=release, repository_policy_pin=args.publication_policy_pin)
+    opening = (args.opening_witness_policy, args.opening_witness_pin, args.opening_checkpoint)
+    if any(value is not None for value in opening):
+        if any(value is None for value in opening):
+            raise LedgerError("opening witness requires the policy, independent pin and signed checkpoint")
+        scope["first_witness"] = read_json(opening[0]), opening[1], read_json(opening[2])
     return scope
 
 
@@ -75,6 +80,9 @@ def main(argv=None):
     shared.add_argument("--repository-release", type=Path, help="independently retained immutable successor release scope")
     shared.add_argument("--publication-policy-pin", help="separately retained native admission policy commitment")
     shared.add_argument("--first-seal", type=Path, required=True)
+    shared.add_argument("--opening-witness-policy", type=Path, help="separately enrolled opening witness policy")
+    shared.add_argument("--opening-witness-pin", help="independently retained opening witness policy commitment")
+    shared.add_argument("--opening-checkpoint", type=Path, help="signed witness of the first certified block")
     shared.add_argument("--compute-review", type=Path)
     shared.add_argument("--commerce-review", type=Path)
     shared.add_argument("--output", type=Path, required=True)

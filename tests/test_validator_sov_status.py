@@ -72,6 +72,16 @@ class ValidatorSovStatusTests(unittest.TestCase):
         self.assertFalse(joined["production_voting_authorized"])
         self.assertFalse(joined["physical_signer_verified"])
         self.assertFalse(joined["live_transport_verified"])
+        continuity = joined["signature_continuity"]
+        self.assertEqual(continuity["scope"], "modeled-family-loss-at-witnessed-checkpoint")
+        self.assertFalse(continuity["owner_backup_verified"])
+        self.assertFalse(continuity["operator_pause_verified"])
+        self.assertFalse(continuity["qualified_recovery_verified"])
+        self.assertEqual(set(continuity["scenarios"]), set(ledger.PQ_ONLY_ALGORITHMS))
+        for scenario in continuity["scenarios"].values():
+            self.assertEqual((scenario["eligible_validators"], scenario["validator_quorum"]), (0, 4))
+            self.assertEqual((scenario["eligible_governors"], scenario["governor_quorum"]), (0, 3))
+            self.assertTrue(scenario["safe_halt_required"])
         self.assertEqual(self.attest("unenrolled")["status"], "pending")
 
         def remaining(departing):

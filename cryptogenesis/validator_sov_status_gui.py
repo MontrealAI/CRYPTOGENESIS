@@ -36,6 +36,14 @@ COPY = {
         "historical_vote": "Most recent co-signature in the verified history was at height {height}.",
         "restored": "Public state recovered to a new observer folder. Signer custody and vote journals stay separate.",
         "copied": "Public verification details copied.",
+        "continuity": "Review signature continuity",
+        "continuity_checkpoint": "Family-loss scenarios at witnessed height {height}",
+        "family_loss": "With {algorithm} unavailable, {validators} validator policies meet their thresholds and the quorum requires {validator_quorum}. {governors} governor policies meet their thresholds and their quorum requires {governor_quorum}.",
+        "modeled_halt": "This scenario requires a safe halt.",
+        "modeled_thresholds": "Both quorum thresholds remain available in this model.",
+        "owner_proof": "Check owner backup access in the verified local wallet. The certified account policy and any recovery execution need their own verification.",
+        "operator_pause": "Confirm a signer pause and actual chain progress separately with the enrolled operators and independent witness.",
+        "recovery_evidence": "Qualified recovery requires its own exact-profile evidence. This review establishes the modeled policy thresholds.",
     },
     "fr": {
         "subtitle": "Inscription et retrait d’un validateur",
@@ -61,6 +69,14 @@ COPY = {
         "historical_vote": "La dernière cosignature vérifiée remonte à la hauteur {height}.",
         "restored": "L’état public a été restauré dans un nouveau dossier d’observation. Les éléments de garde et les journaux de vote demeurent séparés.",
         "copied": "Détails publics de vérification copiés.",
+        "continuity": "Vérifier la continuité des signatures",
+        "continuity_checkpoint": "Scénarios de perte d’une famille à la hauteur attestée {height}",
+        "family_loss": "Si {algorithm} devient indisponible, {validators} politiques de validateurs satisfont à leur seuil et le quorum en exige {validator_quorum}. {governors} politiques de gouvernance satisfont à leur seuil et le quorum en exige {governor_quorum}.",
+        "modeled_halt": "Ce scénario exige un arrêt sûr.",
+        "modeled_thresholds": "Les seuils des deux quorums restent accessibles dans ce modèle.",
+        "owner_proof": "Vérifiez l’accès à la sauvegarde dans le portefeuille local authentifié. La politique certifiée du compte et toute opération de récupération exigent leurs propres vérifications.",
+        "operator_pause": "Confirmez séparément la suspension de la signature et la progression réelle de la chaîne auprès des opérateurs inscrits et du témoin indépendant.",
+        "recovery_evidence": "La récupération qualifiée exige ses propres preuves sur le profil exact. Ici, la vérification établit les seuils du modèle.",
     },
 }
 
@@ -80,6 +96,19 @@ def describe(text, report):
     if report["public_state_restored"]:
         lines.append(text["restored"])
     return "\n".join(lines)
+
+
+def describe_continuity(text, report):
+    lines = [text["continuity_checkpoint"].format(height=report["checkpoint"]["height"])]
+    for algorithm, scenario in report["signature_continuity"]["scenarios"].items():
+        summary = text["family_loss"].format(
+            algorithm=algorithm, validators=scenario["eligible_validators"], validator_quorum=scenario["validator_quorum"],
+            governors=scenario["eligible_governors"], governor_quorum=scenario["governor_quorum"],
+        )
+        outcome = text["modeled_halt"] if scenario["safe_halt_required"] else text["modeled_thresholds"]
+        lines.append(f"{summary} {outcome}")
+    lines.extend(text[key] for key in ("owner_proof", "operator_pause", "recovery_evidence"))
+    return "\n\n".join(lines)
 
 
 class ValidatorReview:
@@ -134,8 +163,10 @@ class ValidatorReview:
         full_label(11, text=text["hold"].format(ready=text["ready"], active=text["active"]))
         self.copy_button = ttk.Button(frame, text=text["copy"], command=self.copy_details)
         self.copy_button.grid(row=12, columnspan=3, sticky="w", pady=4)
+        self.continuity_button = ttk.Button(frame, text=text["continuity"], command=self.show_continuity)
+        self.continuity_button.grid(row=13, columnspan=3, sticky="w", pady=4)
         self.error_button = ttk.Button(frame, text=text["details"], command=self.show_error)
-        self.error_button.grid(row=13, columnspan=3, sticky="w", pady=4)
+        self.error_button.grid(row=14, columnspan=3, sticky="w", pady=4)
         self.update()
 
     def browse(self):
@@ -155,6 +186,7 @@ class ValidatorReview:
         for button in self.actions:
             button.configure(state="normal" if complete and not self.busy else "disabled")
         self.copy_button.configure(state="normal" if self.report else "disabled")
+        self.continuity_button.configure(state="normal" if self.report else "disabled")
         self.error_button.configure(state="normal" if self.error else "disabled")
 
     def reset(self, *_):
@@ -208,6 +240,9 @@ class ValidatorReview:
 
     def show_error(self):
         messagebox.showerror(DISPLAY_TITLE, self.error, parent=self.root)
+
+    def show_continuity(self):
+        messagebox.showinfo(DISPLAY_TITLE, describe_continuity(self.text, self.report), parent=self.root)
 
 
 def launch(lang=None):
