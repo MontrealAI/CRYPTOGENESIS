@@ -7,6 +7,11 @@ on:
         description: Exact qualified canonical release branch commit
         type: string
         required: true
+      release_tag:
+        description: Independently approved numeric release tag for the exact enrolled branch
+        type: string
+        required: false
+        default: sovereign-v1.0.0
       browser_run_id:
         description: Successful browser qualification run for that same canonical main commit
         type: string
@@ -20,7 +25,7 @@ jobs:
   assemble:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.ref == 'refs/heads/release/sovereign-v1.0.0' &&
+      github.ref == format('refs/heads/release/{0}', inputs.release_tag) &&
       github.sha == inputs.approved_source
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -43,9 +48,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APPROVED_SOURCE: ${{ inputs.approved_source }}
           BROWSER_RUN_ID: ${{ inputs.browser_run_id }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           python3 -m qualification.production_repository_release assemble "$RUNNER_TEMP/delivery" \
-            --approved-source "$APPROVED_SOURCE" --browser-run-id "$BROWSER_RUN_ID"
+            --approved-source "$APPROVED_SOURCE" --browser-run-id "$BROWSER_RUN_ID" --release-tag "$RELEASE_TAG"
           printf 'git_tree=%s\n' "$(git rev-parse HEAD^{tree})" >> "$GITHUB_OUTPUT"
       - name: Retain the exact software candidate
         id: retain
@@ -124,7 +130,9 @@ jobs:
           IMMUTABILITY_READ_TOKEN: ${{ secrets.IMMUTABILITY_READ_TOKEN }}
           SOVEREIGN_REPOSITORY_SOFTWARE_SOURCE: ${{ vars.SOVEREIGN_REPOSITORY_SOFTWARE_SOURCE }}
           SOVEREIGN_REPOSITORY_SOFTWARE_MANIFEST_SHA256: ${{ vars.SOVEREIGN_REPOSITORY_SOFTWARE_MANIFEST_SHA256 }}
+          SOVEREIGN_REPOSITORY_SOFTWARE_TAG: ${{ vars.SOVEREIGN_REPOSITORY_SOFTWARE_TAG }}
           APPROVED_SOURCE: ${{ inputs.approved_source }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
           MANIFEST_SHA256: ${{ needs.assemble.outputs.manifest_sha256 }}
           RESUME_RELEASE_ID: ${{ inputs.release_id }}
         run: |
@@ -134,7 +142,8 @@ jobs:
           args=()
           if [[ -n "$RESUME_RELEASE_ID" ]]; then args+=(--release-id "$RESUME_RELEASE_ID"); fi
           python3 -m qualification.production_repository_release publish "$RUNNER_TEMP/delivery" \
-            --approved-source "$APPROVED_SOURCE" --manifest-sha256 "$MANIFEST_SHA256" "${args[@]}"
+            --approved-source "$APPROVED_SOURCE" --manifest-sha256 "$MANIFEST_SHA256" \
+            --release-tag "$RELEASE_TAG" "${args[@]}"
   verify-public:
     needs: [assemble, publish]
     permissions:
@@ -146,3 +155,4 @@ jobs:
       git_tree: ${{ needs.assemble.outputs.git_tree }}
       manifest_sha256: ${{ needs.assemble.outputs.manifest_sha256 }}
       release_id: ${{ needs.publish.outputs.release_id }}
+      release_tag: ${{ inputs.release_tag }}

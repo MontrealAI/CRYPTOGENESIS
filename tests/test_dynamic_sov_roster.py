@@ -3,7 +3,8 @@
 from copy import deepcopy
 import unittest
 
-from cryptogenesis import codec, dynamic_sov_roster, financial_gate, founder_authority, governance, ledger, wallet
+from cryptogenesis import codec, dynamic_roster_policy, dynamic_sov_roster, financial_gate, founder_authority
+from cryptogenesis import governance, ledger, wallet
 from cryptogenesis.sov_constitution import EVIDENCE, OPENING_ATOMS, ROSTER_BUDGET
 from qualification.distributed_peer import leader, signed_message
 from qualification.live_admission import _wire_intent
@@ -74,8 +75,11 @@ class DynamicSovRosterTests(unittest.TestCase):
                   "transition": [], "steady_state": {
                       "interval": "steady", "gross_fee_floor_atoms": "10000", "operators": operators,
                   }}
-        return {"change": change, "topology_sha256": "a" * 64,
-                "review_evidence": codec.digest("roster-fixture", change), "budget": budget}
+        payload = {"change": change, "topology_sha256": "a" * 64,
+                   "review_evidence": codec.digest("roster-fixture", change), "budget": budget}
+        if dynamic_roster_policy.FIELD in self.genesis:
+            payload[dynamic_roster_policy.OPERATORS] = self.operator_evidence(roster)
+        return payload
 
     def add_scope(self):
         change = {"kind": "add", "operator": "entrant", "payee": "new-payee", "policy": self.policy("entrant")}
@@ -97,7 +101,7 @@ class DynamicSovRosterTests(unittest.TestCase):
         next_roles = list(requirements["next_validators"])
         quorum = 2 * len(next_roles) // 3 + 1
         change = body["payload"]["change"]
-        candidate = change.get("incoming", change["operator"])
+        candidate = change.get("incoming", change.get("operator"))
         signer = {candidate: incoming} if incoming else {}
 
         def signed(name, purpose):
@@ -124,6 +128,97 @@ class DynamicSovRosterTests(unittest.TestCase):
     def change(self, payload, incoming=None, payee=None):
         body = self.approved_request(payload)["transaction"]
         return self.certify(self.envelope(body, self.proofs(body, incoming, payee)))
+
+    @staticmethod
+    def operator_evidence(roster):
+        return {name: {label: codec.digest("reviewed-operator-fixture", [name, label]) for label in
+                       ("eligibility", "custody", "fault_domain", "transport")} for name in roster}
+
+    def governed_profile(self, *, maximum, gap=0):
+        policy = {"schema": dynamic_roster_policy.SCHEMA, "version": 1, "minimum_active": 4,
+                  "maximum_active": maximum, "minimum_fault_domains": 4, "minimum_membership_block_gap": gap,
+                  "eligibility_rules": codec.digest("roster-policy-fixture", "reviewed operator criteria")}
+        self.genesis[dynamic_roster_policy.FIELD] = {
+            "policy": policy, dynamic_roster_policy.OPERATORS: self.operator_evidence(self.fixture.validators),
+        }
+        self.chain = StandardNativeLedger(self.genesis, self.fixture.crypto)
+        return policy
+
+    def scheduled_policy(self, policy, *, height):
+        state = self.chain.state
+        change = {"kind": dynamic_roster_policy.STAGE, "policy": policy, "effective_height": height,
+                  "effective_epoch": state[dynamic_roster_policy.FIELD]["policy_epoch"] + 1}
+        return self.scope(change, state["validators"])
+
+    def test_governed_policy_activates_at_certified_height_and_preserves_replay(self):
+        initial = self.governed_profile(maximum=5)
+        chain_id = self.chain.chain_id
+        self.change(self.add_scope(), incoming="entrant", payee="new-payee")
+        self.assertEqual(5, self.chain.validator_count)
+        narrow = {**initial, "version": 2, "maximum_active": 4}
+        with self.assertRaisesRegex(ledger.LedgerError, "outside the governed seat bounds"):
+            self.request(self.scheduled_policy(narrow, height=self.chain.height + 3))
+
+        retiring = "validator-3"
+        survivors = [name for name in self.chain.state["validators"] if name != retiring]
+        self.change(self.scope({"kind": "retire", "operator": retiring}, survivors))
+        self.assertEqual(4, self.chain.validator_count)
+        activation = self.chain.height + 3
+        self.change(self.scheduled_policy(narrow, height=activation))
+        record = self.chain.state[dynamic_roster_policy.FIELD]
+        self.assertEqual(1, record["active"]["version"])
+        self.assertEqual(activation, record["pending"]["effective_height"])
+        self.assertEqual(0, record["policy_epoch"])
+
+        add = {"kind": "add", "operator": "successor", "payee": "alternate-payee", "policy": self.policy("successor")}
+        with self.assertRaisesRegex(ledger.LedgerError, "outside the governed seat bounds"):
+            self.request(self.scope(add, [*survivors, "successor"]))
+        self.assertEqual(1, self.chain.state[dynamic_roster_policy.FIELD]["active"]["version"])
+        payment = self.chain.transaction("transfer", "founder", {"to": "payee-0", "amount": 27})
+        self.certify(ledger.envelope(payment, signatures=self.sign("founder", ledger.tx_message(payment))))
+        record = self.chain.state[dynamic_roster_policy.FIELD]
+        self.assertEqual((2, 1, activation), (record["active"]["version"], record["policy_epoch"], record["activated_height"]))
+        self.assertIsNone(record["pending"])
+        self.assertEqual(chain_id, self.chain.chain_id)
+        self.assertEqual(OPENING_ATOMS, sum(row["balance"] for row in self.chain.state["accounts"].values()))
+        observer = NativeHistory(self.genesis, chain_id, lambda height: codec.loads(self.seals[height - 1]),
+                                 retain_blocks=False, backend=self.fixture.crypto)
+        self.addCleanup(observer.close)
+        rebuilt, _ = observer.advance(self.chain.height, self.chain.tip)
+        self.assertEqual(self.chain.state_commitment(), rebuilt.state_commitment())
+
+    def test_governed_pace_and_operator_review_apply_to_proposed_result(self):
+        self.governed_profile(maximum=5, gap=6)
+        payload = self.add_scope()
+        evidence = payload[dynamic_roster_policy.OPERATORS]
+        reserved = evidence["entrant"].copy()
+        del evidence["entrant"]["custody"]
+        with self.assertRaisesRegex(ledger.LedgerError, "reviewed operator eligibility"):
+            self.request(payload)
+        evidence["entrant"] = {**reserved, "fault_domain": evidence["validator-0"]["fault_domain"]}
+        with self.assertRaisesRegex(ledger.LedgerError, "fault budget"):
+            self.request(payload)
+        self.change(self.add_scope(), incoming="entrant", payee="new-payee")
+        before = self.chain.state_commitment()
+        survivors = [name for name in self.chain.state["validators"] if name != "validator-3"]
+        with self.assertRaisesRegex(ledger.LedgerError, "earlier than the certified policy allows"):
+            self.request(self.scope({"kind": "retire", "operator": "validator-3"}, survivors))
+        self.assertEqual(before, self.chain.state_commitment())
+
+    def test_pending_bounds_can_be_cancelled_through_the_same_quorums(self):
+        initial = self.governed_profile(maximum=6)
+        candidate = {**initial, "version": 2, "maximum_active": 4}
+        self.change(self.scheduled_policy(candidate, height=8))
+        with self.assertRaisesRegex(ledger.LedgerError, "outside the governed seat bounds"):
+            self.request(self.add_scope())
+        roster = self.chain.state["validators"]
+        wrong = {"kind": dynamic_roster_policy.CANCEL, "version": 2, "effective_epoch": 2}
+        with self.assertRaisesRegex(ledger.LedgerError, "does not name the current staged roster policy"):
+            self.request(self.scope(wrong, roster))
+        self.change(self.scope({**wrong, "effective_epoch": 1}, roster))
+        self.assertIsNone(self.chain.state[dynamic_roster_policy.FIELD]["pending"])
+        self.change(self.add_scope(), incoming="entrant", payee="new-payee")
+        self.assertEqual(5, self.chain.validator_count)
 
     def test_add_retire_replace_rotate_keep_one_chain_and_replay(self):
         initial_chain_id = self.chain.chain_id

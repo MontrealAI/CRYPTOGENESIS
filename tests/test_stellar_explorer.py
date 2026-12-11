@@ -119,6 +119,43 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn(release_url.encode(), self.files[home])
         self.assertTrue(self.files['genesis/Founding_Overview.pdf'].startswith(b'%PDF-'))
 
+    def test_successor_preview_title_stays_separate_from_software_receipts(self):
+        gateway = publication.public_gateway
+        state, release, atlas = gateway.load(ROOT, publication.read_file)
+        successor = state['genesis_successor']
+        title = 'SOVEREIGN Ω vΩ.∞ — GENESIS TRANSCENDENCE ∞'
+        registry = loads(self.files['ecosystem/public-state.json'])
+        self.assertEqual(registry['genesis_successor'], successor)
+        self.assertEqual(successor, {'title': title, 'status': 'qualification-pending', 'docket': 184, 'review': 185})
+        self.assertEqual(registry['founding_software']['title'], 'SOVEREIGN Ω v1.0.0 — GENESIS ∞')
+        self.assertEqual(registry['founding_software']['release_id'], 476059085)
+        self.assertEqual(len(registry['founding_software']['assets']), 16)
+        notes = (ROOT / 'CHANGELOG.md').read_text().split(f'## {title}', 1)[1].split('\n## ', 1)[0]
+        self.assertIn('**English.**', notes)
+        self.assertIn('**Français.**', notes)
+        self.assertNotIn('/releases/', notes)
+        for lang, routes in gateway.ROUTES.items():
+            guide = gateway.SUCCESSOR_GUIDES[lang]
+            paths = (gateway.COPY[lang]['home'], 'docs.html' if lang == 'en' else 'docs-fr.html',
+                     *('ecosystem/' + routes[key] for key in ('atlas', 'downloads', 'status', 'sov_info')))
+            for path in paths:
+                page = self.files[path].decode()
+                self.assertEqual(page.count('id="genesis-successor"'), 1)
+                section = page.split('id="genesis-successor"', 1)[1].split('</section>', 1)[0]
+                self.assertIn(f'{title}</h2>', section)
+                self.assertIn(gateway.COPY[lang]['successor_preview'], section)
+                self.assertIn(f'/blob/main/{guide}', section)
+                self.assertIn('/issues/184', section)
+                self.assertIn('/pull/185', section)
+                self.assertNotIn('/releases/', section)
+                self.assertNotIn('sovereign-v1.0.0', section)
+            self.assertNotIn('prepare-genesis-macos', (ROOT / guide).read_text())
+        for change in ({'status': 'published'}, {'tag': 'sovereign-v1.0.0'},
+                       {'title': registry['founding_software']['title']}, {'docket': 184.0}):
+            with patch.dict(successor, change):
+                with self.assertRaisesRegex(ValueError, 'exact pending identity'):
+                    gateway.validate(state, release, atlas)
+
     def test_stable_release_primary_navigation_and_inventory(self):
         gateway = publication.public_gateway
         software = loads(self.files['ecosystem/public-state.json'])['founding_software']

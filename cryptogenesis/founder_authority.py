@@ -131,6 +131,9 @@ def _effect(body, *, reserve_profile=False):
     # the same roster action. A permit still binds every exact body field.
     policy = (_object(payload.get("change"), label="founder-reviewed roster change").copy()
               if kind == SOV_DYNAMIC_ROSTER_OPERATION else payload.copy())
+    if kind == SOV_DYNAMIC_ROSTER_OPERATION and policy.get("kind") == "stage_policy":
+        policy.pop("effective_height", None)
+        policy.pop("effective_epoch", None)
     if type(policy.get("policy")) is dict:
         policy["policy"] = {key: value for key, value in policy["policy"].items() if key != "version"}
     policy.pop("parent", None)

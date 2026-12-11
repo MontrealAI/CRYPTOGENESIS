@@ -14,6 +14,7 @@ from cryptogenesis import codec
 from qualification import production_release as release
 from qualification import testnet_prerelease as delivery
 from qualification.production_preparation import assemble_directory
+from qualification.repository_release_identity import LEGACY_IDENTITY
 
 
 VERIFIER_MODULE = "qualification/production_release.py"
@@ -31,7 +32,7 @@ def _source_tree(source):
     return delivery.git("rev-parse", source + "^{tree}")
 
 
-def _products(source, runs):
+def _products(source, runs, *, identity=LEGACY_IDENTITY):
     prefix = "CRYPTOGENESIS-SOVEREIGN-" + source[:12]
     wallet = "SOVEREIGN-WALLET-" + source[:12]
     products = {
@@ -39,12 +40,12 @@ def _products(source, runs):
         prefix + ".bom.json": "provenance",
         prefix + ".runtime-lock.json": "provenance",
         "sovereign-validator-linux-amd64": "validator",
-        delivery.WHEEL: "validator",
+        identity.wheel: "validator",
         wallet + ".tar.gz": "wallet",
         wallet + "-macos.zip": "wallet",
         wallet + "-windows-x64.zip": "wallet",
     }
-    layout = delivery.layout(source, delivery.artifact_attempts(runs))
+    layout = delivery.layout(source, delivery.artifact_attempts(runs), wheel=identity.wheel)
     plan = {
         "qualification": {"sovereign-qualified-software": layout["qualification"]["sovereign-qualified-software"]},
         "wallet-macos": layout["wallet-macos"],
@@ -55,17 +56,22 @@ def _products(source, runs):
     return products, plan
 
 
-def _verifier(directory, source, tree, *, repository_profile=False):
-    wheel = directory / delivery.WHEEL
+def _verifier(directory, source, tree, *, repository_profile=False, identity=LEGACY_IDENTITY):
+    wheel = directory / identity.wheel
     module = "qualification/repository_distribution.py" if repository_profile else VERIFIER_MODULE
     with ZipFile(wheel) as package:
         implementation = package.read(module)
+        if not identity.legacy:
+            version_module = "qualification/repository_release_identity.py"
+            expected_identity = subprocess.check_output(["git", "show", source + ":" + version_module])
+            delivery.checked(package.read(version_module) == expected_identity,
+                             "wheel release identity differs from the selected source")
     expected = subprocess.check_output(["git", "show", source + ":" + module])
     delivery.checked(implementation == expected, "wheel verifier differs from the selected source")
     name = f"SOVEREIGN-GENESIS-VERIFIER-{source[:12]}.zip"
-    identity = {
+    verifier_identity = {
         "schema": "sovereign.software-verifier.v1",
-        **release._identity(source, tree),
+        **identity.manifest_identity(source, tree),
         "wheel": {"name": wheel.name, "sha256": delivery.checksum(wheel)},
         "verifier_sha256": sha256(implementation).hexdigest(),
     }
@@ -100,11 +106,14 @@ def _verifier(directory, source, tree, *, repository_profile=False):
             "Exécutez python -m qualification.repository_distribution --help pour les options de vérification.\n"
             "Le vérificateur natif distinct pour la Genèse exige aussi OpenSSL 3.5+ et libsodium.\n"
         )
+        if not identity.legacy:
+            docs += f"Verify against the independently retained release tag using --release-tag {identity.tag}.\n"
+            french += f"Vérifiez l’étiquette de version retenue séparément avec --release-tag {identity.tag}.\n"
     with ZipFile(directory / name, "x") as bundle:
         for entry, content in (
             ("README.en.txt", docs.encode("utf-8")),
             ("README.fr.txt", french.encode("utf-8")),
-            ("identity.json", codec.canonical(identity) + b"\n"),
+            ("identity.json", codec.canonical(verifier_identity) + b"\n"),
             (wheel.name, wheel.read_bytes()),
         ):
             item = ZipInfo(entry)

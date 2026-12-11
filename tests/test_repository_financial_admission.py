@@ -10,6 +10,7 @@ from cryptogenesis.ledger import PQ_ONLY_ALGORITHMS
 from qualification import production_release as native
 from qualification import repository_distribution as distribution
 from qualification import repository_financial_admission as admission
+from qualification.repository_release_identity import RepositoryReleaseIdentity
 
 
 class RepositoryAdmissionTests(unittest.TestCase):
@@ -33,7 +34,7 @@ class RepositoryAdmissionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.crypto = OpenSSLCrypto()
-        keys = {f"authority-{idx}": wallet.new_keys(cls.crypto, PQ_ONLY_ALGORITHMS) for idx in range(4)}
+        keys = cls.keys = {f"authority-{idx}": wallet.new_keys(cls.crypto, PQ_ONLY_ALGORITHMS) for idx in range(4)}
         cls.policy = {
             "schema": native.POLICY, "threshold": 3,
             "signers": {name: {suite: key.public_key for suite, key in pair.items()} for name, pair in keys.items()},
@@ -83,6 +84,28 @@ class RepositoryAdmissionTests(unittest.TestCase):
                        {"manifest_sha256": "f" * 64}, {"published_at": "2026-12-09T00:00:01Z"}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.verify(readback={**self.readback, **change})
+
+    def test_successor_identity_requires_its_own_exact_native_admission(self):
+        fixture = RepositoryReleaseIdentity("sovereign-v9.8.7")
+        self.assertEqual(self.verify(), (self.issued_at, self.expires_at))
+        with self.assertRaisesRegex(ValueError, "independently verified immutable"):
+            self.verify(identity=fixture)
+        readback = {**self.readback, "tag": fixture.tag, "id": 43, "manifest_sha256": "f" * 64}
+        acceptance = codec.canonical({**self.acceptance, "tag": fixture.tag})
+        with self.assertRaisesRegex(ValueError, "exact independent software acceptance"):
+            self.verify(readback=readback, identity=fixture)
+        with self.assertRaisesRegex(ValueError, "differs from the exact immutable release"):
+            self.verify(readback=readback, acceptance_bytes=acceptance, identity=fixture)
+        signed = admission.prepare(readback, acceptance, policy_pin=self.pin, issued_at=self.issued_at,
+                                   valid_until=self.expires_at, identity=fixture)
+        proof = {"statement": signed, "signatures": {
+            name: wallet.sign_message(self.crypto, self.keys[name], admission.signing_message(signed))
+            for name in tuple(self.keys)[:3]
+        }}
+        self.assertEqual(self.verify(readback=readback, acceptance_bytes=acceptance, identity=fixture, approval=proof),
+                         (self.issued_at, self.expires_at))
+        with self.assertRaisesRegex(ValueError, "independently verified immutable"):
+            self.verify(readback=readback, acceptance_bytes=acceptance, approval=proof)
 
     def test_acceptance_schema_commitments_and_exact_bytes(self):
         approval = {**self.acceptance, "schema": native.ACCEPTANCE}

@@ -24,6 +24,7 @@ from cryptogenesis.research_storage import read_bounded
 from cryptogenesis.wallet_storage import regular_fd
 from cryptogenesis.wallet_update import _response
 from qualification import testnet_prerelease as delivery
+from qualification.repository_release_identity import LEGACY_IDENTITY
 
 
 TAG = "sovereign-v1.0.0"
@@ -354,17 +355,21 @@ def _receive(artifact_id, digest, source, output):
     return run_id
 
 
-def _official_release(source, api):
-    entry = api("releases/tags/" + TAG, optional=True)
+def _official_release(source, api, *, identity=LEGACY_IDENTITY):
+    entry = api("releases/tags/" + identity.tag, optional=True)
     if entry is None or entry.get("draft") is True:
         return None
     delivery.positive_id(entry["id"])
-    target = api("git/ref/tags/" + TAG)["object"]
-    delivery.checked(entry.get("tag_name") == TAG and entry.get("target_commitish") == source
-                     and entry.get("name") == TITLE and entry.get("draft") is False
+    target = api("git/ref/tags/" + identity.tag)["object"]
+    delivery.checked(entry.get("tag_name") == identity.tag and entry.get("target_commitish") == source
+                     and entry.get("name") == identity.title and entry.get("draft") is False
                      and entry.get("prerelease") is False and entry.get("immutable") is True
                      and (target.get("type"), target.get("sha")) == ("commit", source),
                      "official immutable release differs from the independently enrolled source")
+    if not identity.legacy:
+        notes = entry.get("body")
+        delivery.checked(type(notes) is str and notes.startswith(f"**{identity.title}**\n\n"),
+                         "official successor release notes lack the approved title")
     return entry
 
 
@@ -437,9 +442,9 @@ def _public_inventory(identifier):
     raise ValueError("official release inventory exceeds 1,000 assets")
 
 
-def _download_public_asset(path, asset):
+def _download_public_asset(path, asset, *, identity=LEGACY_IDENTITY):
     size = _integer(asset["size"], 1, delivery.MAX_ASSET, "published asset size")
-    url = f"https://github.com/{delivery.REPO}/releases/download/{TAG}/{path.name}"
+    url = f"https://github.com/{delivery.REPO}/releases/download/{identity.tag}/{path.name}"
     hosts = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
     remaining = size
     digest = sha256()

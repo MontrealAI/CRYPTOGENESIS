@@ -120,11 +120,13 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           python -m pip install pip==26.2.2 setuptools==84.2.1 wheel==0.48.0
+          version=$(python -c 'import tomllib; print(tomllib.loads(open("pyproject.toml").read())["project"]["version"])')
+          wheel="cryptogenesis_omega-$version-py3-none-any.whl"
           python -m pip wheel --no-deps --no-build-isolation --wheel-dir first .
           python -m pip wheel --no-deps --no-build-isolation --wheel-dir second .
-          cmp first/cryptogenesis_omega-0.1.0-py3-none-any.whl second/cryptogenesis_omega-0.1.0-py3-none-any.whl
+          cmp "first/$wheel" "second/$wheel"
           cd first
-          sha256sum *.whl > SHA256SUMS
+          sha256sum "$wheel" > SHA256SUMS
           git rev-parse HEAD > source.txt
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:

@@ -1,4 +1,4 @@
-"""Verify native TEST validator participation and recover public state without signing."""
+"""Verify native validator evidence and recover public state without signing."""
 
 from argparse import ArgumentParser
 from contextlib import closing
@@ -108,11 +108,46 @@ def verify(evidence, checkpoint, role, *, destination=None):
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lang", choices=("en", "fr"), help="graphical interface language")
+    parser.add_argument("--dynamic-sov", action="store_true", help="open the separate witnessed dynamic SOV observer")
     parser.add_argument("--evidence", type=Path, help="public folder containing genesis.json and seals/")
     parser.add_argument("--checkpoint", type=Path, help="checkpoint JSON obtained through a separate trusted channel")
     parser.add_argument("--role", help="enrolled validator role to inspect")
     parser.add_argument("--restore", type=Path, help="new directory for a keyless public-state restore")
+    parser.add_argument("--chain-id", help="independently retained chain ID for the dynamic SOV observer")
+    parser.add_argument("--witness-pin", help="independently retained dynamic SOV witness policy commitment")
+    parser.add_argument("--previous", type=Path, help="previously verified checkpoint anchor for dynamic SOV")
+    parser.add_argument("--action", choices=("join", "retire", "replace", "recover"),
+                        help="dynamic SOV evidence to inspect")
     args = parser.parse_args(argv)
+    dynamic_inputs = (args.chain_id, args.witness_pin, args.previous, args.action)
+    if args.dynamic_sov:
+        if args.checkpoint is not None:
+            parser.error("dynamic SOV uses a signed current checkpoint and an independent witness pin")
+        if any(value is not None for value in (*dynamic_inputs, args.evidence, args.role, args.restore)):
+            if not all((args.evidence, args.chain_id, args.witness_pin, args.role)):
+                parser.error("dynamic SOV requires --evidence, --chain-id, --witness-pin and --role together")
+            from .validator_sov_status import verify as verify_dynamic_sov
+
+            try:
+                previous = read_json(args.previous) if args.previous is not None else None
+                if args.previous is not None and previous is None:
+                    raise LedgerError("a previously verified checkpoint object is required")
+                report = verify_dynamic_sov(args.evidence, args.chain_id, args.witness_pin, args.role,
+                    action=args.action or ("recover" if args.restore else "join"),
+                    previous=previous, destination=args.restore)
+            except EVIDENCE_ERRORS as error:
+                parser.exit(2, f"{error}\n")
+            print(canonical(report).decode())
+            return
+        try:
+            from .validator_sov_status_gui import launch
+
+            launch(args.lang)
+        except (ImportError, RuntimeError) as error:
+            parser.exit(2, f"{error}\n")
+        return
+    if any(value is not None for value in dynamic_inputs):
+        parser.error("--chain-id, --witness-pin, --previous and --action require --dynamic-sov")
     if any(value is not None for value in (args.evidence, args.checkpoint, args.role, args.restore)):
         if not all((args.evidence, args.checkpoint, args.role)):
             parser.error("--evidence, --checkpoint and --role are required together")

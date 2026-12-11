@@ -1,5 +1,11 @@
 # Release notes · Notes de version
 
+## SOVEREIGN Ω vΩ.∞ — GENESIS TRANSCENDENCE ∞
+
+**English.** The successor is in qualification for the native SOV launch. The draft tracks governed validator growth, historical replay, and qualification of the operator tools and wallets. The final release identity and authenticated public downloads are pending. [Successor guide](docs/GENESIS-TRANSCENDENCE-EN.md) · [Engineering docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) · [Draft integration](https://github.com/MontrealAI/CRYPTOGENESIS/pull/185)
+
+**Français.** La prochaine version est en qualification pour le lancement du SOV natif. La version candidate réunit les travaux sur l’élargissement gouverné du réseau de validateurs, le rejeu historique ainsi que la qualification des outils d’exploitation et des portefeuilles. L’identité définitive de la version et les téléchargements publics authentifiés sont en attente. [Guide de la prochaine version](docs/GENESIS-TRANSCENDENCE-FR.md) · [Dossier technique](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) · [Intégration en cours](https://github.com/MontrealAI/CRYPTOGENESIS/pull/185)
+
 ## GENESIS ∞ Public Edition · Édition publique
 
 Dated 9 December 2026, Montréal. The bilingual founding library includes a browser reader, six individual volumes, two complete PDFs and editable manuscripts. The original archive preserves the edition’s qualification and publication evidence. [English library](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/library.html#edition)

@@ -21,9 +21,11 @@ from cryptogenesis.wallet_storage import private_directory
 from . import founding_genesis_readback, founding_monetary_rehearsal, founding_session, production_release
 from . import repository_distribution, repository_financial_admission
 from .production_preparation import SoftwarePreparation, assemble_directory
+from .repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 
 
 BOOTSTRAP = "sovereign.genesis-bootstrap.v1"
+REPOSITORY_BOOTSTRAP = "sovereign.genesis-bootstrap.v2"
 ENROLLMENT = "sovereign.genesis-enrollment.v1"
 ENROLLMENT_REQUEST = "sovereign.genesis-enrollment-request.v1"
 REVIEW_REQUEST = "sovereign.genesis-financial-review-request.v1"
@@ -124,9 +126,13 @@ def _make_genesis(output, opening, ceremony, instruments):
         "test_chain_id": ledger.Ledger(test).chain_id, "allocation_accounts": bindings,
         "proposal": codec.digest(founding_monetary_rehearsal.PROFILE, monetary),
     }
-    review_pin = codec.digest(founding_genesis_readback.REVIEW, review)
+    repository_release = ceremony.get("repository_release")
+    if repository_release is not None:
+        review.update(schema=founding_genesis_readback.REPOSITORY_REVIEW, repository_release=repository_release)
+    review_pin = codec.digest(review["schema"], review)
     chain, receipt = founding_genesis_readback.review_candidate(
         candidate["genesis"], monetary, review, review_pin, topology_path, test_genesis=test,
+        repository_release=repository_release,
     )
     # This digest is a proposal for independent reviewers. It is never installed as a trusted pin.
     opening_requests = []
@@ -195,7 +201,7 @@ class FoundingBootstrap:
 
     def __init__(self, workspace, source, tree, staging, *, clock=time, fetch_stage=founding_session.fetch_stage,
                  published_verifier=production_release.verify_published, publication_pin=None,
-                 fetch_release=production_release.fetch_published, repository_release=None):
+                 fetch_release=production_release.fetch_published, repository_release=None, release_identity=LEGACY_IDENTITY):
         if any(type(value) is not str or not re.fullmatch(r"[a-f0-9]{40}", value) for value in (source, tree)):
             raise ValueError("the operator must configure the exact engine source and Git tree")
         self.root = private_directory(workspace, "the Genesis ceremony workspace must be private", create=False)
@@ -213,20 +219,33 @@ class FoundingBootstrap:
         if publication_pin is not None:
             history._commitment(publication_pin, "independently trusted production publication policy")
         self.publication_pin = publication_pin
+        self.release_identity = release_identity
+        self.repository_scope = None
+        if release_identity != LEGACY_IDENTITY and repository_release is None:
+            raise ValueError("a successor ceremony requires an independently pinned immutable repository release")
         if repository_release is not None:
             release_id, manifest_sha256 = repository_release
-            production_release.delivery.positive_id(release_id)
-            if publication_pin is None or not re.fullmatch(r"[a-f0-9]{64}", manifest_sha256):
+            if publication_pin is None:
                 raise ValueError("repository software requires an independently pinned manifest and admission policy")
+            exact = repository_financial_admission.release_scope(release_identity, source, tree, release_id, manifest_sha256)
+            if release_identity != LEGACY_IDENTITY:
+                self.repository_scope = exact
         self.repository_release = repository_release
         self.fetch_release = fetch_release
         self.released = None
         self.next_release_readback = 0
 
     def begin(self):
-        if not self.marker.exists():
-            wallet.write_json(self.marker, {"schema": BOOTSTRAP, "id": uuid4().hex, **self.identity})
+        if not self.marker.exists() and not self.marker.is_symlink():
+            wallet.write_json(self.marker, self._case_marker(uuid4().hex))
         return self.state()
+
+    def _case_marker(self, case_id):
+        marker = {"schema": BOOTSTRAP, "id": case_id, **self.identity}
+        if self.repository_scope is not None:
+            marker.update(schema=REPOSITORY_BOOTSTRAP, repository_release=self.repository_scope,
+                          publication_policy=self.publication_pin)
+        return marker
 
     def _status(self, milestone, ceremony=None, receipt=None):
         state = {"milestone": milestone, **self.identity, "ceremony": ceremony, "draft": receipt}
@@ -240,6 +259,8 @@ class FoundingBootstrap:
     def _draft(self, ceremony):
         enrollment = {"schema": ENROLLMENT_REQUEST, "response_schema": ENROLLMENT, "ceremony": ceremony["id"],
                       "proposal": proposal(), **self.identity}
+        if self.repository_scope is not None:
+            enrollment["repository_release"] = self.repository_scope
         private_directory(self.inbox, "the Genesis intake must belong to its operator")
         founding_session.retain(self.root / "enrollment-request.json", enrollment)
         path = self.inbox / "enrollment.json"
@@ -251,7 +272,10 @@ class FoundingBootstrap:
             with assemble_directory(self.draft) as output:
                 _make_genesis(output, _enrollment(path, ceremony), ceremony, instruments)
         private_directory(self.draft, "the retained draft package must be private", create=False)
-        return founding_session.read(self.draft / "genesis-readback.json")
+        readback = founding_session.read(self.draft / "genesis-readback.json")
+        if readback.get("repository_release") != self.repository_scope:
+            raise ValueError("the retained draft belongs to another immutable release")
+        return readback
 
     def _prepare_software(self):
         self.software.prepare()
@@ -276,8 +300,9 @@ class FoundingBootstrap:
                 publication = self.fetch_release(self.identity["source"], self.identity["tree"], pin, directory)
             else:
                 release_id, manifest_sha256 = self.repository_release
+                selected = {"identity": self.release_identity} if self.repository_scope is not None else {}
                 publication = repository_distribution.fetch_published(
-                    self.identity["source"], self.identity["tree"], manifest_sha256, release_id, directory,
+                    self.identity["source"], self.identity["tree"], manifest_sha256, release_id, directory, **selected,
                 )
         except (OSError, SubprocessError):
             publication = None
@@ -287,6 +312,8 @@ class FoundingBootstrap:
         if publication is None:
             self.next_release_readback = now + 60
             return None
+        if self.repository_scope is not None:
+            repository_financial_admission.verify_release_scope(self.repository_scope, publication)
         if datetime.fromisoformat(publication["published_at"].replace("Z", "+00:00")).timestamp() > self.clock():
             raise ValueError("the immutable release publication time is in the future on this workstation")
         self.released = pin, directory, publication
@@ -331,7 +358,7 @@ class FoundingBootstrap:
             repository_financial_admission.verify(
                 self.released[2], accepted_raw, codec.loads(detached["publication-policy.json"]),
                 pins["publication_policy"], codec.loads(detached[repository_financial_admission.APPROVAL_FILE]),
-                at_unix=int(self.clock()),
+                at_unix=int(self.clock()), identity=self.release_identity,
             )
             readback_name = financial_gate.FOUNDING_REPOSITORY_FILES["repository_release_readback"]
             detached[readback_name] = codec.canonical(self.released[2]) + b"\n"
@@ -452,7 +479,7 @@ class FoundingBootstrap:
             self.draft, pins, stage, run, admission=attempt, observation=self.inbox / "observation",
             opening_consents=consent_records,
             founding_review=recorded, clock=self.clock, published_verifier=self.published_verifier,
-            publication=publication,
+            publication=publication, repository_scope=self.repository_scope,
         )
         snapshot = active.state()
         founding_session.retain(attempt / "opening-consents.json", consent_records)
@@ -480,14 +507,16 @@ class FoundingBootstrap:
         return snapshot
 
     def state(self):
+        marker = None
+        if self.marker.exists() or self.marker.is_symlink():
+            marker = founding_session.read(self.marker)
+            if (marker != self._case_marker(marker["id"])
+                    or not re.fullmatch(r"[a-f0-9]{32}", marker["id"])):
+                raise ValueError("the ceremony was started for a different engine or immutable release")
         if self.publication_pin is not None and self.released is None:
             self._released_software(self.publication_pin)
-        if not self.marker.exists() and not self.marker.is_symlink():
+        if marker is None:
             return self._status("uninitialized")
-        marker = founding_session.read(self.marker)
-        if (marker != {"schema": BOOTSTRAP, "id": marker["id"], **self.identity}
-                or not re.fullmatch(r"[a-f0-9]{32}", marker["id"])):
-            raise ValueError("the ceremony was started for a different engine")
         receipt = self._draft(marker)
         if receipt is None:
             return self._status("enrolling", marker["id"])
@@ -515,8 +544,10 @@ class FoundingBootstrap:
             return self.state()
 
 
-def require_repository_admission_profile():
+def require_repository_admission_profile(*, identity=LEGACY_IDENTITY):
     """Return the publication profile supported by the separate native admission."""
+    if not isinstance(identity, RepositoryReleaseIdentity):
+        raise ValueError("the repository admission must use an exact release identity")
     if repository_financial_admission.APPROVAL_FILE != financial_gate.FOUNDING_REPOSITORY_FILES["repository_admission"]:
         raise ValueError("repository admission is outside the reviewed founding package")
     return repository_distribution.SCHEMA

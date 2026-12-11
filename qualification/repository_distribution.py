@@ -5,10 +5,12 @@ from hashlib import sha256
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
+from tomllib import loads as toml_loads
 
 from cryptogenesis import codec, financial_gate
 from cryptogenesis.research_storage import read_bounded
 from qualification import production_release as legacy
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 
 D = legacy.delivery
 SCHEMA = financial_gate.REPOSITORY_SOFTWARE_MANIFEST
@@ -24,15 +26,15 @@ BROWSER_WORKFLOW = ".github/workflows/wallet-browser.yml"
 BROWSER_ARTIFACT = "browser-wallet-qualification"
 
 
-def expected_products(source):
-    legacy._identity(source, "0" * 40)
+def expected_products(source, *, identity=LEGACY_IDENTITY):
+    identity.document(source, "0" * 40)
     prefix = source[:12]
     core = "CRYPTOGENESIS-SOVEREIGN-" + prefix
     wallet = "SOVEREIGN-WALLET-" + prefix
     return {
         core + ".tar.gz": "source", core + ".runtime-lock.json": "provenance",
         core + ".bom.json": "provenance", "sovereign-validator-linux-amd64": "validator",
-        D.WHEEL: "validator", wallet + ".tar.gz": "wallet",
+        identity.wheel: "validator", wallet + ".tar.gz": "wallet",
         f"SOVEREIGN-GENESIS-VERIFIER-{prefix}.zip": "verifier", EVIDENCE: "provenance",
         wallet + "-macos.zip": "wallet", wallet + "-windows-x64.zip": "wallet",
         wallet + "-browser.html": "wallet", wallet + "-browser-relay.html": "wallet",
@@ -51,18 +53,20 @@ def _qualification(raw):
     return runs
 
 
-def build_manifest(directory, source, tree):
+def build_manifest(directory, source, tree, *, identity=LEGACY_IDENTITY):
     """Create an unsigned candidate manifest, not an acceptance record."""
-    identity = legacy._identity(source, tree)
-    products = expected_products(source)
+    manifest_identity = identity.manifest_identity(source, tree)
+    products = expected_products(source, identity=identity)
     D.checked(directory.is_dir() and not directory.is_symlink(), "invalid software directory")
     runs_raw = read_bounded(directory / RUNS, codec.MAX_BYTES)
     _qualification(runs_raw)
     legacy._check_inventory(directory, products.keys(), {RUNS})
+    if not identity.legacy:
+        identity.verify_wheel(directory / identity.wheel)
     files = {name: legacy._asset_record(directory / name, product) for name, product in products.items()}
     legacy._check_inventory(directory, files.keys(), {RUNS})
     legacy._check_controls_unchanged(directory, {RUNS: runs_raw})
-    return {**identity, "schema": SCHEMA, "financial_activation": False,
+    return {**manifest_identity, "schema": SCHEMA, "financial_activation": False,
             "qualification_sha256": sha256(runs_raw).hexdigest(), "files": files}
 
 
@@ -121,31 +125,36 @@ def write_checksums(directory, digests):
         target.write(checksums)
 
 
-def assemble(directory, source, tree, browser_run_id):
+def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTITY):
     """Build the unsigned distribution and retain its exact browser and native origins."""
     from qualification import production_candidate as candidate
     from qualification.production_preparation import assemble_directory
 
     D.checked(candidate._source_tree(source) == tree, "canonical source tree differs")
+    if not identity.legacy:
+        project = toml_loads(D.git("show", source + ":pyproject.toml"))["project"]
+        D.checked((project["name"], project["version"]) == ("cryptogenesis-omega", identity.package_version),
+                  "selected release version differs from the qualified source package")
     D.checked(not directory.exists() and not directory.is_symlink(), "choose a fresh output directory")
     runs = D.gate(source)
-    native_products, plan = candidate._products(source, runs)
+    native_products, plan = candidate._products(source, runs, identity=identity)
     browser_plan, browser_products, browser_qualification = _browser_plan(source, browser_run_id)
     with assemble_directory(directory) as output:
         artifacts = D.collect_artifacts(source, runs, output, plan)
         artifacts += D.collect_artifacts(source, {"wallet-browser": {"id": browser_run_id}}, output,
                                          {"wallet-browser": browser_plan})
         candidate._verify_source(output, source)
-        verifier = candidate._verifier(output, source, tree, repository_profile=True)
+        verifier = candidate._verifier(output, source, tree, repository_profile=True, identity=identity)
         browsers = _browser_evidence(output, source, browser_products)
-        D.checked(set(native_products) | {verifier, EVIDENCE, *browser_products} == expected_products(source).keys(),
+        D.checked(set(native_products) | {verifier, EVIDENCE, *browser_products}
+                  == expected_products(source, identity=identity).keys(),
                   "assembled products differ from the declared inventory")
         (output / EVIDENCE).write_bytes(codec.canonical({
-            **legacy._identity(source, tree), "schema": "sovereign.repository-producers.v1",
+            **identity.manifest_identity(source, tree), "schema": "sovereign.repository-producers.v1",
             "artifacts": artifacts, "browser_qualification": browser_qualification, "browser_test_journeys": browsers,
         }) + b"\n")
         (output / RUNS).write_bytes(codec.canonical(runs) + b"\n")
-        manifest = build_manifest(output, source, tree)
+        manifest = build_manifest(output, source, tree, identity=identity)
         (output / MANIFEST).write_bytes(codec.canonical(manifest) + b"\n")
         digests = {name: entry["sha256"] for name, entry in manifest["files"].items()}
         digests.update({name: D.checksum(output / name) for name in (MANIFEST, RUNS)})
@@ -156,28 +165,28 @@ def assemble(directory, source, tree, browser_run_id):
     return D.checksum(directory / MANIFEST)
 
 
-def verify_attestation(directory, source, proof):
+def verify_attestation(directory, source, proof, *, identity=LEGACY_IDENTITY):
     D.checked(proof.is_file() and not proof.is_symlink(), "required software attestation is missing")
     D.gh("attestation", "verify", str(directory / SUMS), "--bundle", str(proof),
          "--repo", D.REPO, "--signer-workflow", WORKFLOW, "--source-digest", source,
-         "--source-ref", "refs/heads/release/" + legacy.TAG, "--deny-self-hosted-runners", timeout=120)
+         "--source-ref", "refs/heads/" + identity.branch, "--deny-self-hosted-runners", timeout=120)
 
 
-def verify_directory(directory, source, tree, manifest_sha256):
+def verify_directory(directory, source, tree, manifest_sha256, *, identity=LEGACY_IDENTITY):
     """Authenticate bytes only against a separately retained manifest pin."""
-    identity = legacy._identity(source, tree)
+    manifest_identity = identity.manifest_identity(source, tree)
     D.checked(type(manifest_sha256) is str and re.fullmatch(r"[0-9a-f]{64}", manifest_sha256),
               "provide an independently retained repository manifest digest")
     D.checked(directory.is_dir() and not directory.is_symlink(), "invalid software directory")
-    products = expected_products(source)
+    products = expected_products(source, identity=identity)
     legacy._check_inventory(directory, products.keys(), CONTROLS)
     raw = {name: read_bounded(directory / name, codec.MAX_BYTES) for name in CONTROLS}
     D.checked(sha256(raw[MANIFEST]).hexdigest() == manifest_sha256, "repository manifest pin differs")
     manifest = codec.loads(raw[MANIFEST])
-    D.checked(type(manifest) is dict and set(manifest) == identity.keys() | {
+    D.checked(type(manifest) is dict and set(manifest) == manifest_identity.keys() | {
         "schema", "financial_activation", "qualification_sha256", "files"}
         and manifest["schema"] == SCHEMA and manifest["financial_activation"] is False
-        and all(manifest[key] == value for key, value in identity.items()),
+        and all(manifest[key] == value for key, value in manifest_identity.items()),
         "invalid repository-only software identity or scope")
     D.checked(manifest["qualification_sha256"] == sha256(raw[RUNS]).hexdigest(),
               "canonical qualification digest differs")
@@ -191,10 +200,12 @@ def verify_directory(directory, source, tree, manifest_sha256):
     digests.update({name: sha256(raw[name]).hexdigest() for name in (MANIFEST, RUNS)})
     expected = "".join(f"{digests[name]}  {name}\n" for name in sorted(digests)).encode("ascii")
     D.checked(raw[SUMS] == expected, "repository checksum manifest differs")
-    verify_attestation(directory, source, directory / PROOF)
+    verify_attestation(directory, source, directory / PROOF, identity=identity)
     legacy._check_controls_unchanged(directory, raw)
     legacy._verify_assets(directory, files, CONTROLS)
-    return {**identity, "schema": RECEIPT, "manifest_sha256": manifest_sha256,
+    if not identity.legacy:
+        identity.verify_wheel(directory / identity.wheel)
+    return {**identity.document(source, tree), "schema": RECEIPT, "manifest_sha256": manifest_sha256,
             "asset_count": len(files) + len(CONTROLS), "scope": "software-distribution-only",
             "attestation_verified": True, "immutable_release_verified": False,
             "financial_admission": False, "financial_activation": False}
@@ -210,25 +221,25 @@ def _inventory_identity(inventory):
             for name, row in inventory.items()}
 
 
-def _published_inventory(source, release_id):
+def _published_inventory(source, release_id, *, identity):
     D.positive_id(release_id)
-    entry = legacy._official_release(source, legacy._public_api)
+    entry = legacy._official_release(source, legacy._public_api, identity=identity)
     D.checked(entry is not None and entry["id"] == release_id, "expected immutable release is unavailable")
     timestamp = datetime.fromisoformat(entry["published_at"].replace("Z", "+00:00"))
     D.checked(timestamp.tzinfo is not None, "missing authenticated publication timezone")
     inventory = legacy._public_inventory(release_id)
-    D.checked(inventory.keys() == expected_products(source).keys() | CONTROLS,
+    D.checked(inventory.keys() == expected_products(source, identity=identity).keys() | CONTROLS,
               "public repository distribution inventory differs")
     return entry, inventory
 
 
-def _verify_published_bytes(directory, source, tree, manifest_sha256, entry, inventory):
-    receipt = verify_directory(directory, source, tree, manifest_sha256)
+def _verify_published_bytes(directory, source, tree, manifest_sha256, entry, inventory, *, identity):
+    receipt = verify_directory(directory, source, tree, manifest_sha256, identity=identity)
     D.checked(all((directory / name).stat().st_size == row["size"]
                   and D.digest_value(directory / name) == row["digest"] for name, row in inventory.items()),
               "public byte inventory changed")
     release_id = entry["id"]
-    latest = legacy._official_release(source, legacy._public_api)
+    latest = legacy._official_release(source, legacy._public_api, identity=identity)
     D.checked(latest is not None and _release_identity(latest) == _release_identity(entry)
               and _inventory_identity(legacy._public_inventory(release_id)) == _inventory_identity(inventory),
               "public release changed during readback")
@@ -236,27 +247,27 @@ def _verify_published_bytes(directory, source, tree, manifest_sha256, entry, inv
             "immutable_release_verified": True}
 
 
-def fetch_published(source, tree, manifest_sha256, release_id, destination):
+def fetch_published(source, tree, manifest_sha256, release_id, destination, *, identity=LEGACY_IDENTITY):
     """Download and check a public immutable release; perform no writes to GitHub."""
-    legacy._identity(source, tree)
+    identity.document(source, tree)
     destination = Path(destination)
     D.checked(not destination.exists() and not destination.is_symlink(), "choose a fresh output directory")
-    entry, inventory = _published_inventory(source, release_id)
+    entry, inventory = _published_inventory(source, release_id, identity=identity)
     with TemporaryDirectory(dir=destination.parent) as tmp:
         directory = Path(tmp) / "delivery"
         directory.mkdir(mode=0o700)
         for name, asset in sorted(inventory.items()):
-            legacy._download_public_asset(directory / name, asset)
-        receipt = _verify_published_bytes(directory, source, tree, manifest_sha256, entry, inventory)
+            legacy._download_public_asset(directory / name, asset, identity=identity)
+        receipt = _verify_published_bytes(directory, source, tree, manifest_sha256, entry, inventory, identity=identity)
         directory.rename(destination)
     return receipt
 
 
-def reverify_published(source, tree, manifest_sha256, release_id, directory):
+def reverify_published(source, tree, manifest_sha256, release_id, directory, *, identity=LEGACY_IDENTITY):
     """Check retained files against the live immutable release without downloading asset payloads."""
-    legacy._identity(source, tree)
-    entry, inventory = _published_inventory(source, release_id)
-    return _verify_published_bytes(Path(directory), source, tree, manifest_sha256, entry, inventory)
+    identity.document(source, tree)
+    entry, inventory = _published_inventory(source, release_id, identity=identity)
+    return _verify_published_bytes(Path(directory), source, tree, manifest_sha256, entry, inventory, identity=identity)
 
 
 def main():
@@ -268,15 +279,18 @@ def main():
         command.add_argument("--source", required=True)
         command.add_argument("--tree", required=True)
         command.add_argument("--manifest-sha256", required=True)
+        command.add_argument("--release-tag", type=RepositoryReleaseIdentity, default=LEGACY_IDENTITY)
         if operation in ("fetch", "reverify"):
             command.add_argument("--release-id", required=True, type=int)
     args = parser.parse_args()
     if args.operation == "fetch":
-        receipt = fetch_published(args.source, args.tree, args.manifest_sha256, args.release_id, args.directory)
+        receipt = fetch_published(args.source, args.tree, args.manifest_sha256, args.release_id, args.directory,
+                                  identity=args.release_tag)
     elif args.operation == "reverify":
-        receipt = reverify_published(args.source, args.tree, args.manifest_sha256, args.release_id, args.directory)
+        receipt = reverify_published(args.source, args.tree, args.manifest_sha256, args.release_id, args.directory,
+                                      identity=args.release_tag)
     else:
-        receipt = verify_directory(args.directory, args.source, args.tree, args.manifest_sha256)
+        receipt = verify_directory(args.directory, args.source, args.tree, args.manifest_sha256, identity=args.release_tag)
     print(codec.canonical(receipt).decode("utf-8"))
 
 

@@ -1,0 +1,49 @@
+{
+  "historical_console_refused_by_successor_gate": true,
+  "linux_cryptographic_probe": {
+    "doctor": {
+      "algorithms": [
+        {
+          "algorithm": "ed25519",
+          "family": "elliptic-curve",
+          "ok": true,
+          "public_key_bytes": 44,
+          "signature_bytes": 64
+        },
+        {
+          "algorithm": "ml-dsa-65",
+          "family": "lattice",
+          "ok": true,
+          "public_key_bytes": 1974,
+          "signature_bytes": 3309
+        },
+        {
+          "algorithm": "slh-dsa-sha2-128f",
+          "family": "hash-based",
+          "ok": true,
+          "public_key_bytes": 50,
+          "signature_bytes": 17088
+        }
+      ],
+      "ok": true,
+      "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)"
+    },
+    "libsodium": "1.0.18",
+    "successor_console": false
+  },
+  "publisher_verified": {
+    "asset_count": 16,
+    "attestation_verified": true,
+    "financial_activation": false,
+    "financial_admission": false,
+    "immutable_release_verified": false,
+    "manifest_sha256": "86bfe76d71b0ac5cbede1b738de5f16015a8ab2d8e35203192923ef41fba1e51",
+    "repository": "MontrealAI/CRYPTOGENESIS",
+    "schema": "sovereign.repository-software-readback.v1",
+    "scope": "software-distribution-only",
+    "source": "9ace5995a423c160bb2f865d4da60416dd1628dc",
+    "tag": "sovereign-v1.0.0",
+    "tree": "547200bd59a9a94bc8dc9c20e7cccfc497dce5ce"
+  },
+  "scope": "Historical release only. Local Debian runtime with actual released v1 verifier."
+}

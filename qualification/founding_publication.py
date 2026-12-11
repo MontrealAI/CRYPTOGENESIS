@@ -19,6 +19,7 @@ from cryptogenesis.wallet_storage import regular_fd
 
 from . import production_release, repository_distribution, repository_financial_admission
 from .founding_monetary_rehearsal import VerifyOnlyCrypto
+from .repository_release_identity import LEGACY_IDENTITY
 from .unified_rules import StandardNativeLedger
 
 
@@ -66,11 +67,22 @@ def manifest(ledger, source, assets):
     return result
 
 
-def verify(ledger, source, assets, admission, *, now, publication_policy_pin=None, repository_release_id=None):
+def verify(ledger, source, assets, admission, *, now, publication_policy_pin=None, repository_release_id=None,
+           repository_release=None):
     """Bind the published software to the separate authenticated SOV founding decision."""
+    identity = LEGACY_IDENTITY
+    selected = {}
+    if repository_release is not None:
+        identity = repository_financial_admission.verify_release_scope(repository_release)
+        if repository_release_id is not None and repository_release["id"] != repository_release_id:
+            raise LedgerError("repository release ID differs from the independently retained immutable release")
+        repository_release_id = repository_release["id"]
+        selected = {"identity": identity}
     approval = read_json(admission / "activation-approval.json")
     policy, scope = financial_admission_inputs(ledger, admission, (), now)
-    authorization = financial_gate.verify(ledger, policy, approval, at_unix=now, **scope)
+    authorization = financial_gate.verify(ledger, policy, approval, at_unix=now, **scope,
+                                          repository_release=repository_release,
+                                          repository_policy_pin=publication_policy_pin)
     if authorization.founding_decisions is None or authorization.release_sha != source:
         raise LedgerError("the founding decisions must cover the exact publication source")
     path = scope["founding_package"] / financial_gate.FOUNDING_FILES["release_manifest"]
@@ -87,10 +99,12 @@ def verify(ledger, source, assets, admission, *, now, publication_policy_pin=Non
         manifest_sha256 = sha256(approved).hexdigest()
         if read_bounded(published_manifest, MAX_BYTES) != approved:
             raise LedgerError("repository manifest differs from the signed founding release")
-        repository_distribution.verify_directory(assets, source, inventory["tree"], manifest_sha256)
+        repository_distribution.verify_directory(assets, source, inventory["tree"], manifest_sha256, **selected)
         with TemporaryDirectory() as temporary:
             receipt = repository_distribution.fetch_published(source, inventory["tree"], manifest_sha256,
-                                                               repository_release_id, Path(temporary) / "release")
+                                                               repository_release_id, Path(temporary) / "release", **selected)
+        if repository_release is not None:
+            repository_financial_admission.verify_release_scope(repository_release, receipt)
         directory = scope["founding_package"]
         def read_approved(name):
             filename = (financial_gate.FOUNDING_FILES | financial_gate.FOUNDING_REPOSITORY_FILES)[name]
@@ -105,13 +119,13 @@ def verify(ledger, source, assets, admission, *, now, publication_policy_pin=Non
         native_approval = loads(read_approved("repository_admission"))
         accepted = read_approved("acceptance_record")
         repository_financial_admission.verify(receipt, accepted, native_policy, publication_policy_pin,
-                                              native_approval, at_unix=now, backend=ledger.crypto)
+                                              native_approval, at_unix=now, backend=ledger.crypto, identity=identity)
         keys = {key for signer in native_policy["signers"].values() for key in signer.values()}
         history._check_capability_review_roles(ledger.genesis, keys)
         history._check_no_role_overlap(ledger.state, keys)
         if read_bounded(published_manifest, MAX_BYTES) != approved:
             raise LedgerError("repository manifest changed during verification")
-        tag, count = production_release.TAG, len(inventory["files"])
+        tag, count = identity.tag, len(inventory["files"])
     elif schema == production_release.MANIFEST:
         if publication_policy_pin is None:
             raise LedgerError("the production delivery needs an independently retained publication policy pin")
@@ -144,6 +158,7 @@ def main(argv=None):
     audited.add_argument("--admission", type=Path, required=True)
     audited.add_argument("--publication-policy-pin", help="independently retained production publication policy pin")
     audited.add_argument("--repository-release-id", type=int, help="independently retained immutable release ID")
+    audited.add_argument("--repository-release", type=Path, help="independently retained immutable successor release scope")
     args = parser.parse_args(argv)
     try:
         ledger = StandardNativeLedger(read_json(args.genesis), VerifyOnlyCrypto())
@@ -152,9 +167,12 @@ def main(argv=None):
         if args.command == "prepare":
             result = manifest(ledger, args.source, args.assets)
         else:
+            repository_release = read_json(args.repository_release) if args.repository_release is not None else None
+            if args.repository_release is not None and repository_release is None:
+                raise LedgerError("the independently retained repository release must be an object")
             result = verify(ledger, args.source, args.assets, args.admission, now=int(time()),
                             publication_policy_pin=args.publication_policy_pin,
-                            repository_release_id=args.repository_release_id)
+                            repository_release_id=args.repository_release_id, repository_release=repository_release)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.exit(2, f"{exc}\n")
     print(canonical(result).decode("utf-8"))

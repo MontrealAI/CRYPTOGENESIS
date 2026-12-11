@@ -140,7 +140,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  capital_reinvestment: str | None = None, monetary_constitution: dict | None = None, omega_reserve: dict | None = None,
                  evolution_registry: dict | None = None, certified_time: dict | None = None,
                  validator_capacity: str | None = None, founder_authority: dict | None = None,
-                 validator_roster_review: dict | None = None) -> dict:
+                 validator_roster_review: dict | None = None,
+                 validator_roster_policy: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -156,6 +157,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["validator_capacity"] = validator_capacity
     if validator_roster_review is not None:
         genesis["validator_roster_review"] = validator_roster_review
+    if validator_roster_policy is not None:
+        genesis["validator_roster_policy"] = validator_roster_policy
     if pq_only:
         genesis["launch_profile"] = PQ_ONLY_LAUNCH_PROFILE
     if native_asset is not None:
@@ -315,10 +318,12 @@ class Ledger:
             fields.add("validator_capacity")
             capacity = genesis["validator_capacity"]
             if capacity == SOV_DYNAMIC_ROSTER_PROFILE:
-                from . import dynamic_sov_roster
+                from . import dynamic_roster_policy, dynamic_sov_roster
 
                 dynamic_sov_roster.check_profile(genesis)
                 fields.add(dynamic_sov_roster.REVIEW_POLICY)
+                if dynamic_roster_policy.FIELD in genesis:
+                    fields.add(dynamic_roster_policy.FIELD)
             elif (capacity not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
                     or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
                     or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
@@ -1622,6 +1627,12 @@ class Ledger:
             candidate["accounts"] = self._state["accounts"].copy()
         else:
             candidate = deepcopy(self._state)
+        if "validator_roster_policy" in candidate:
+            from . import dynamic_roster_policy
+
+            candidate[dynamic_roster_policy.FIELD] = dynamic_roster_policy.effective(
+                candidate[dynamic_roster_policy.FIELD], height,
+            )
         civil = "monetary_constitution" in self._genesis
         if civil:
             from . import monetary_constitution

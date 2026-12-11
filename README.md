@@ -4,7 +4,9 @@
 
 **A Sovereign Economy for All Forms of Intelligence.**
 
-[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is the official release for **SOV, the native currency of SOVEREIGN Ω**. It includes the blockchain, validator software and wallets. You can sign on your own device and independently verify settlement.
+[**SOVEREIGN Ω vΩ.∞ — GENESIS TRANSCENDENCE ∞**](docs/GENESIS-TRANSCENDENCE-EN.md) is in qualification to launch SOV, the native currency of SOVEREIGN Ω. Software publication and the protected opening are pending. [Engineering docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) · [Draft integration](https://github.com/MontrealAI/CRYPTOGENESIS/pull/185)
+
+[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) is the immutable historical software edition. It includes the blockchain, validator software and wallets. You can sign on your own device and independently verify settlement.
 
 **[Network status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis)** · Public SOV payments will be available after financial Genesis and the authorized opening of the network.
 
@@ -24,7 +26,7 @@ Our mission is to build a sovereign economy whose productive capabilities grow w
 
 [Build provenance](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771) · [Historical TEST edition RC.14 (38 assets)](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)
 
-**GENESIS CONTROL Ω** coordinates the protected founding ceremony. The Founder signs constitutional adoption and financial activation separately. Independent witnesses verify the first SOV block and a current checkpoint before the network opens to the public. [Software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Protected Genesis session](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
+The historical GENESIS ∞ guides document the original publication and protected session. The successor will use its own authenticated workstation and ceremony handoff. [Original software publication](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md) · [Original protected session](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
 
 [Network and release status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html) · [Ecosystem atlas](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/index.html) · [Founding library](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/library.html)
 

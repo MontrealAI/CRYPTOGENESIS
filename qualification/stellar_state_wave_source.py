@@ -86,8 +86,18 @@ TRANSCENDENCE_STATE_READER_FILES = FOUNDER_READER_FILES + (
     "cryptogenesis/native_federation.py", "cryptogenesis/browser_access.py", "cryptogenesis/submission.py",
     "cryptogenesis/dynamic_sov_roster.py",
 ) + REPOSITORY_ADMISSION_READER_FILES
+TRANSCENDENCE_DELIVERY_STATE_PROFILE = "4ffa9daf014d6c7d9aafd4a32f240ac91c1ee9dc4c54639b8533e92bd3a38fa6"
+TRANSCENDENCE_DELIVERY_STATE_CLOSURE = "432315e5d0f9204b4ae7ef21fb7146cda72f26f423d38ac723846a76787d1d54"
+TRANSCENDENCE_DELIVERY_STATE_FILES = TRANSCENDENCE_STATE_READER_FILES + (
+    "cryptogenesis/dynamic_roster_policy.py",
+    "cryptogenesis/monetary_activity.py",
+    "qualification/repository_release_identity.py",
+)
 EXTENDED_READER_PROFILES = {
     TRANSCENDENCE_STATE_PROFILE: ({TRANSCENDENCE_STATE_CLOSURE}, TRANSCENDENCE_STATE_READER_FILES),
+    TRANSCENDENCE_DELIVERY_STATE_PROFILE: (
+        {TRANSCENDENCE_DELIVERY_STATE_CLOSURE}, TRANSCENDENCE_DELIVERY_STATE_FILES,
+    ),
     "b2cff3c99cd535af8fe8381fe4a37447a49a34635504477573bd7399bf4fb550": (
         {
             "cf33b3bd8d363002ae8cceba284429ad43a801bd7a5fe23a9024cee45b69f0a4",  # Permanent Founder Authority

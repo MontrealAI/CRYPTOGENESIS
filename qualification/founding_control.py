@@ -200,17 +200,18 @@ td,thead th:last-child{font-size:clamp(.78rem,3.25vw,.95rem)}}
 
 
 def _certified_observation(chain, admission, directory, opening_witness_pin, witness_pin, now, minimum_height,
-                           previous_checkpoint):
+                           previous_checkpoint, **repository_scope):
     inputs = financial_continuity.witnessed_inputs(
         chain, admission, directory, at_unix=now, opening_witness_pin=opening_witness_pin, witness_pin=witness_pin,
         minimum_height=minimum_height, previous_checkpoint=previous_checkpoint,
+        **repository_scope,
     )
     return financial_continuity.observe(chain, **inputs)
 
 
 def review_package(genesis, consents, proposal, review, expected_review, topology_path, test_genesis, *,
                    admission=None, at_unix=None, observation=None, opening_witness_pin=None, witness_pin=None,
-                   minimum_height=1, previous_checkpoint=None):
+                   minimum_height=1, previous_checkpoint=None, repository_release=None, repository_policy_pin=None):
     if type(test_genesis) is not dict:
         raise ValueError("Founding Control requires the independently pinned TEST genesis")
     if observation is not None and (admission is None or not opening_witness_pin or not witness_pin):
@@ -219,6 +220,7 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
         raise ValueError("Checkpoint pins require certified observation evidence")
     readback = founding_genesis_readback.verify(
         genesis, consents, proposal, review, expected_review, topology_path, test_genesis=test_genesis,
+        repository_release=repository_release,
     )
     evidence = codec.digest(readback["schema"], readback)
     verified = {"software", "validators", "constitution", "genesis"}
@@ -236,12 +238,13 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
         "financial_authorization": {"available": False, "checked": False},
     }
     if admission is not None:
+        repository_scope = {"repository_release": repository_release, "repository_policy_pin": repository_policy_pin}
         chain = StandardNativeLedger(genesis, VerifyOnlyCrypto())
         now = int(time()) if at_unix is None else at_unix
         observed = None
         if observation is not None:
             observed = _certified_observation(chain, admission, observation, opening_witness_pin, witness_pin, now,
-                                             minimum_height, previous_checkpoint)
+                                             minimum_height, previous_checkpoint, **repository_scope)
             package["certified_observation"] = {
                 "checkpoint": observed["checkpoint_anchor"], "checkpoint_valid_until": observed["checkpoint_valid_until"],
                 "first_block": observed["first_block"], "observed_at": observed["commissioned_at"], "verified_at": now,
@@ -249,7 +252,7 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
                 "opening_witness_pin": observed["opening_witness_pin"],
             }
         observed_at = observed["commissioned_at"] if observed else now
-        readiness = financial_admission(chain, admission, (), observed_at, founding_review=True)
+        readiness = financial_admission(chain, admission, (), observed_at, founding_review=True, **repository_scope)
         if (readiness.chain_id, readiness.release_sha, readiness.topology_sha256) != (
                 readback["chain_id"], readback["reviewed_source"], readback["topology_sha256"]):
             raise ValueError("Authority review differs from the pinned founding readback")
@@ -265,7 +268,7 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
             package["dimensions"][dimension] = {"state": "QUALIFYING", "evidence": list(labels)}
         activation_file = admission / "activation-approval.json"
         if observed or activation_file.exists() or activation_file.is_symlink():
-            granted = financial_admission(chain, admission, (), observed_at)
+            granted = financial_admission(chain, admission, (), observed_at, **repository_scope)
             if granted.approval_id != readiness.review_id or granted.founding_decisions is None:
                 raise ValueError("Founder decisions differ from the authenticated authority review")
             if observed and granted.approval_id != observed["approval_id"]:
@@ -498,13 +501,13 @@ def _retained_text(admission, authority_review, field):
 
 
 def verify_signing_request(genesis, consents, proposal, review, expected_review, topology_path, test_genesis, *,
-                           admission, decision, request):
+                           admission, decision, request, repository_release=None, repository_policy_pin=None):
     """Reconstruct the selected unsigned decision from independently authenticated inputs."""
     if admission is None or decision not in SIGNING_FILES:
         raise ValueError("Signing preflight requires an authenticated admission and a selected founder decision")
     package = review_package(
         genesis, consents, proposal, review, expected_review, topology_path, test_genesis,
-        admission=admission,
+        admission=admission, repository_release=repository_release, repository_policy_pin=repository_policy_pin,
     )
     expected = package.get("founder_signing_requests", {}).get(decision)
     if expected is None:
@@ -559,6 +562,8 @@ def main(argv=None):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--expected-review", required=True)
     parser.add_argument("--admission", type=Path, help="optional authenticated financial review directory")
+    parser.add_argument("--repository-release", type=Path, help="independently retained immutable successor release scope")
+    parser.add_argument("--publication-policy-pin", help="separately retained native admission policy commitment")
     operation = parser.add_mutually_exclusive_group(required=True)
     operation.add_argument("--output", type=Path, help="directory for the exported bilingual review")
     operation.add_argument("--verify-signing-request", type=Path, help="reconstruct and check a downloaded founder request")
@@ -579,6 +584,10 @@ def main(argv=None):
     elif args.decision is not None:
         parser.error("--decision requires --verify-signing-request")
     try:
+        repository_release = wallet.read_json(args.repository_release) if args.repository_release is not None else None
+        if args.repository_release is not None and repository_release is None:
+            raise ValueError("the independently retained repository release must be an object")
+        repository_scope = {"repository_release": repository_release, "repository_policy_pin": args.publication_policy_pin}
         founding_inputs = (
             wallet.read_json(args.genesis), wallet.read_json(args.consents), wallet.read_json(args.proposal),
             wallet.read_json(args.review), args.expected_review, args.topology, wallet.read_json(args.test_genesis),
@@ -586,6 +595,7 @@ def main(argv=None):
         if args.verify_signing_request is not None:
             verified = verify_signing_request(
                 *founding_inputs, admission=args.admission, decision=args.decision, request=args.verify_signing_request,
+                **repository_scope,
             )
             print(json.dumps(verified, sort_keys=True))
             return
@@ -595,6 +605,7 @@ def main(argv=None):
             opening_witness_pin=args.opening_witness_pin,
             minimum_height=args.minimum_height,
             previous_checkpoint=wallet.read_json(args.previous_checkpoint) if args.previous_checkpoint else None,
+            **repository_scope,
         )
         write_review(args.output, package, admission=args.admission)
     except (OSError, ValueError, TypeError, KeyError) as error:

@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from cryptogenesis import codec
 from qualification import production_repository_release as publisher
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity, SUCCESSOR_TITLE
 
 
 SOURCE = "a" * 40
@@ -42,16 +43,24 @@ class RepositoryPublisherTests(TestCase):
         self.reviewer = 3
         self.review_environment = 13
         self.prevent_self_review = True
+        self.identity = LEGACY_IDENTITY
+        self.branch_policy = []
+        self.admin_bypass = False
 
     def _api(self, endpoint, **kwargs):
         if endpoint == f"environments/{publisher.ENVIRONMENT}":
-            return {"name": publisher.ENVIRONMENT, "id": 13, "protection_rules": [
+            return {"name": publisher.ENVIRONMENT, "id": 13, "can_admins_bypass": self.admin_bypass,
+                    "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True},
+                    "protection_rules": [
                 {"type": "required_reviewers", "prevent_self_review": self.prevent_self_review,
                  "reviewers": [{"type": "User", "reviewer": {"id": 3}}]},
             ]}
+        if endpoint == f"environments/{publisher.ENVIRONMENT}/deployment-branch-policies?per_page=100":
+            self.assertTrue(kwargs["pages"])
+            return [{"branch_policies": self.branch_policy}]
         if endpoint == "actions/runs/31":
             repository = {"full_name": publisher.D.REPO}
-            return {"id": 31, "event": "workflow_dispatch", "head_sha": SOURCE, "head_branch": publisher.BRANCH,
+            return {"id": 31, "event": "workflow_dispatch", "head_sha": SOURCE, "head_branch": self.identity.branch,
                     "path": ".github/workflows/production-repository-release.yml",
                     "repository": repository, "head_repository": repository,
                     "actor": {"id": self.actor}, "triggering_actor": {"id": 2}}
@@ -61,19 +70,22 @@ class RepositoryPublisherTests(TestCase):
         raise AssertionError((endpoint, kwargs))
 
     def _transport(self, files, source, selected_id, **options):
-        self.assertEqual(set(files), publisher.profile.expected_products(SOURCE).keys() | publisher.profile.CONTROLS)
+        self.assertEqual(set(files), publisher.profile.expected_products(SOURCE, identity=self.identity).keys()
+                         | publisher.profile.CONTROLS)
         self.assertEqual(source, SOURCE)
         self.assertEqual(selected_id, 19)
-        self.assertEqual(options["tag"], publisher.legacy.TAG)
-        self.assertEqual(options["title"], publisher.legacy.TITLE)
+        self.assertEqual(options["tag"], self.identity.tag)
+        self.assertEqual(options["title"], self.identity.title)
         self.assertFalse(options["prerelease"])
         self.assertEqual(options["recheck_source"](), SOURCE)
         self.assertIn(DIGEST, options["notes"])
         self.assertIn(TREE, options["notes"])
+        if not self.identity.legacy:
+            self.assertTrue(options["notes"].startswith(f"**{SUCCESSOR_TITLE}**\n\n"))
         with patch.object(publisher.profile, "verify_attestation") as verify:
             prior = self.directory / "retained-proof.json"
             options["verify_attestation"](prior)
-            verify.assert_called_once_with(self.directory, SOURCE, prior)
+            verify.assert_called_once_with(self.directory, SOURCE, prior, identity=self.identity)
         return {"id": 19}
 
     def test_assembly_uses_exact_browser_run_and_auditable_manifest_digest(self):
@@ -82,7 +94,7 @@ class RepositoryPublisherTests(TestCase):
             publisher.D, "checksum", return_value=DIGEST,
         ) as checksum:
             self.assertEqual(publisher.assemble(candidate, SOURCE, 91), DIGEST)
-            assemble.assert_called_once_with(candidate, SOURCE, TREE, 91)
+            assemble.assert_called_once_with(candidate, SOURCE, TREE, 91, identity=LEGACY_IDENTITY)
             checksum.assert_called_once_with(candidate / publisher.profile.MANIFEST)
             with self.assertRaisesRegex(ValueError, "positive integer"):
                 publisher.assemble(candidate, SOURCE, 0)
@@ -91,7 +103,7 @@ class RepositoryPublisherTests(TestCase):
 
     def test_reuses_exact_inventory_transport_and_rechecks_before_promotion(self):
         self.assertEqual(publisher.publish(self.directory, SOURCE, DIGEST, 19), {"id": 19})
-        self.verify.assert_called_once_with(self.directory, SOURCE, TREE, DIGEST)
+        self.verify.assert_called_once_with(self.directory, SOURCE, TREE, DIGEST, identity=LEGACY_IDENTITY)
         self.assertEqual(self.gate.call_count, 2)
 
     def test_wrong_dispatch_workflow_ref_blocks_all_repository_reads(self):
@@ -139,4 +151,41 @@ class RepositoryPublisherTests(TestCase):
         self.gate.return_value = {"qualification": {"id": 6}}
         with self.assertRaisesRegex(ValueError, "canonical qualification changed"):
             publisher.publish(self.directory, SOURCE, DIGEST)
+        self.transport.assert_not_called()
+
+    def select_fixture_successor(self):
+        self.identity = RepositoryReleaseIdentity("sovereign-v8.17.23")
+        publisher.os.environ["GITHUB_WORKFLOW_REF"] = publisher.profile.WORKFLOW + "@refs/heads/" + self.identity.branch
+        publisher.os.environ["SOVEREIGN_REPOSITORY_SOFTWARE_TAG"] = self.identity.tag
+        self.branch_policy = [{"type": "branch", "name": self.identity.branch}]
+        return self.identity
+
+    def test_successor_routes_through_exact_same_protected_publisher(self):
+        identity = self.select_fixture_successor()
+        self.assertEqual(publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity), {"id": 19})
+        self.verify.assert_called_once_with(self.directory, SOURCE, TREE, DIGEST, identity=identity)
+        self.source.assert_called_with(identity.tag, SOURCE)
+
+    def test_wrong_branch_wildcard_tag_rule_and_admin_bypass_are_refused(self):
+        identity = self.select_fixture_successor()
+        for wrong in [{"type": "branch", "name": "release/*"}, {"type": "tag", "name": identity.branch},
+                      {"type": "branch", "name": LEGACY_IDENTITY.branch}]:
+            with self.subTest(wrong=wrong):
+                self.branch_policy = [wrong]
+                with self.assertRaisesRegex(ValueError, "exact protected environment enrollment"):
+                    publisher.publish(self.directory, SOURCE, DIGEST, identity=identity)
+        self.branch_policy = [{"type": "branch", "name": identity.branch}]
+        self.admin_bypass = True
+        with self.assertRaisesRegex(ValueError, "protected environment with exact branch enrollment"):
+            publisher.publish(self.directory, SOURCE, DIGEST, identity=identity)
+        self.transport.assert_not_called()
+
+    def test_cross_version_dispatch_and_protected_tag_pin_are_refused(self):
+        identity = self.select_fixture_successor()
+        with patch.dict(publisher.os.environ, {"GITHUB_WORKFLOW_REF": publisher.WORKFLOW_REF}):
+            with self.assertRaisesRegex(ValueError, "canonical repository software publisher"):
+                publisher.publish(self.directory, SOURCE, DIGEST, identity=identity)
+        with patch.dict(publisher.os.environ, {"SOVEREIGN_REPOSITORY_SOFTWARE_TAG": LEGACY_IDENTITY.tag}):
+            with self.assertRaisesRegex(ValueError, "exact repository software tag"):
+                publisher.publish(self.directory, SOURCE, DIGEST, identity=identity)
         self.transport.assert_not_called()

@@ -4,7 +4,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 import re
 
-from . import financial_gate, founder_authority, founder_continuity, sov_constitution
+from . import dynamic_roster_policy, financial_gate, founder_authority, founder_continuity, sov_constitution
 from .codec import canonical, digest
 from .ledger import (
     LedgerError, PQ_ONLY_ALGORITHMS, SOV_DYNAMIC_ROSTER_LIMIT, SOV_DYNAMIC_ROSTER_OPERATION,
@@ -25,6 +25,7 @@ _CHANGE_FIELDS = {
     "replace": {"kind", "operator", "incoming", "policy", "payee"},
     "rotate": {"kind", "operator", "policy"},
     "set_payee": {"kind", "operator", "payee"},
+    **dynamic_roster_policy.OPERATIONS,
 }
 
 
@@ -36,6 +37,7 @@ class Plan:
     revoked_keys: set[str]
     possession_policy: dict | None
     payee_policy: dict | None
+    governed_policy: dict | None
 
 
 def check_profile(genesis):
@@ -73,6 +75,10 @@ def configure(ledger, genesis, state, seen_keys, admitted):
         ledger._unique_genesis_keys(entry, seen_keys)
     state[REVIEWERS] = deepcopy(reviewers)
     verify_review_identities(state)
+    if dynamic_roster_policy.FIELD in genesis:
+        state[dynamic_roster_policy.FIELD] = dynamic_roster_policy.configure(
+            genesis[dynamic_roster_policy.FIELD], state["validators"],
+        )
 
 
 def verify_review_identities(state):
@@ -105,7 +111,11 @@ def _check_entrant(state, name):
 
 def plan(ledger, state, payload):
     """Validate the declared action and exact budget against the resulting roster."""
-    _object(payload, {"change", "budget", "review_evidence", "topology_sha256"}, "dynamic roster intent")
+    current = state.get(dynamic_roster_policy.FIELD)
+    fields = {"change", "budget", "review_evidence", "topology_sha256"}
+    if current is not None:
+        fields.add(dynamic_roster_policy.OPERATORS)
+    _object(payload, fields, "dynamic roster intent")
     if (type(payload["review_evidence"]) is not str or not REVIEW_SCOPE.fullmatch(payload["review_evidence"])
             or type(payload["topology_sha256"]) is not str or not TOPOLOGY_SCOPE.fullmatch(payload["topology_sha256"])):
         raise LedgerError("dynamic roster requires exact independent review and transport commitments")
@@ -114,12 +124,16 @@ def plan(ledger, state, payload):
     if type(kind) is not str or kind not in _CHANGE_FIELDS:
         raise LedgerError("unsupported dynamic roster operation")
     _object(change, _CHANGE_FIELDS[kind], "roster change")
-    name = _identifier(change["operator"], "validator")
-    old = state["validators"].get(name)
-    if kind == "add":
-        _check_entrant(state, name)
-    elif old is None:
-        raise LedgerError("roster change operator must be an active validator")
+    if kind in dynamic_roster_policy.OPERATIONS:
+        if current is None:
+            raise LedgerError("governed roster policy is not enrolled")
+    else:
+        name = _identifier(change["operator"], "validator")
+        old = state["validators"].get(name)
+        if kind == "add":
+            _check_entrant(state, name)
+        elif old is None:
+            raise LedgerError("roster change operator must be an active validator")
     validators = state["validators"].copy()
     payees = state["validator_payees"].copy()
     removed, revoked, possession, payee = None, set(), None, None
@@ -149,9 +163,11 @@ def plan(ledger, state, payload):
 
     if not VALIDATORS <= len(validators) <= SOV_DYNAMIC_ROSTER_LIMIT:
         raise LedgerError("dynamic SOV roster is outside its native quorum bounds")
-    sov_constitution.verify_roster_budget(ledger._genesis, ledger.chain_id, state, payees,
-                                          payload["budget"], height=ledger.height + 1)
-    return Plan(validators, payees, removed, revoked, possession, payee)
+    height = ledger.height + 1
+    governed = (dynamic_roster_policy.plan(current, change, validators, payload[dynamic_roster_policy.OPERATORS],
+                                          height=height) if current is not None else None)
+    sov_constitution.verify_roster_budget(ledger._genesis, ledger.chain_id, state, payees, payload["budget"], height=height)
+    return Plan(validators, payees, removed, revoked, possession, payee, governed)
 
 
 def message(ledger, body, purpose):
@@ -193,6 +209,8 @@ def apply(ledger, state, item, planned):
     state["validators"] = planned.validators
     state["validator_payees"] = planned.payees
     state["reward_cursor"] %= len(planned.payees)
+    if planned.governed_policy is not None:
+        state[dynamic_roster_policy.FIELD] = planned.governed_policy
     state["validator_roster_scope"] = {
         "epoch": state["epoch"] + 1,
         "budget": digest("dynamic-sov-roster-budget-v2", body["payload"]["budget"]),

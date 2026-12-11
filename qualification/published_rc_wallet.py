@@ -16,7 +16,7 @@ def run(*command, cwd, env, capture=False):
     return result.stdout if capture else None
 
 
-def install(assets, fresh, source):
+def install(assets, fresh, source, *, wheel_name="cryptogenesis_omega-0.1.0-py3-none-any.whl"):
     system = platform.system()
     fresh.mkdir()
     env = os.environ.copy()
@@ -28,7 +28,7 @@ def install(assets, fresh, source):
     command(sys.executable, "-I", "-m", "venv", fresh / "client")
     py = fresh / "client" / ("Scripts/python.exe" if system == "Windows" else "bin/python")
     command(py, "-I", "-m", "pip", "--disable-pip-version-check", "install", "--no-index", "--no-deps",
-            assets / "cryptogenesis_omega-0.1.0-py3-none-any.whl")
+            assets / wheel_name)
     pkg = Path(command(py, "-I", "-c", "import cryptogenesis;print(cryptogenesis.__file__)", capture=True).decode().strip())
     if not pkg.resolve().is_relative_to((fresh / "client").resolve()):
         raise ValueError("the wheel was not imported from the fresh virtual environment")

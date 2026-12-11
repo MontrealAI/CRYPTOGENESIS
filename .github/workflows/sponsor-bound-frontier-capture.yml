@@ -70,12 +70,14 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SOURCE"
           python -m pip install -r sovereign_compute/prague-requirements.txt setuptools==84.2.1
           python -m pip check
+          version=$(python -c 'import tomllib; print(tomllib.loads(open("pyproject.toml").read())["project"]["version"])')
+          wheel="$RUNNER_TEMP/wheel/cryptogenesis_omega-$version-py3-none-any.whl"
           SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$RUNNER_TEMP/wheel" .
           url=https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.5/frontier-capture.zip
           curl --fail --location --retry 2 --max-time 180 --max-filesize 30000000 --output "$RUNNER_TEMP/frontier-capture.zip" "$url"
           python -m qualification.sponsor_capture_release verify "$RUNNER_TEMP/sponsor-capture" \
             --source "$SOURCE" --head "$RUNNER_TEMP/checkpoint/sponsor-bound-frontier-head.json" \
-            --wheel "$RUNNER_TEMP/wheel/cryptogenesis_omega-0.1.0-py3-none-any.whl" \
+            --wheel "$wheel" \
             --rc5-archive "$RUNNER_TEMP/frontier-capture.zip" --work "$RUNNER_TEMP/replay" \
             --receipt "$RUNNER_TEMP/sponsor-and-archive-receipt.json"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4

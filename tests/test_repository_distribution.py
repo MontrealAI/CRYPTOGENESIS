@@ -5,10 +5,13 @@ from subprocess import CalledProcessError
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from cryptogenesis import codec
 from qualification import production_release as legacy
+from qualification import production_candidate as candidate
 from qualification import repository_distribution as profile
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity, SUCCESSOR_TITLE
 from tests.production_qualification_fixture import qualification_records
 
 
@@ -116,7 +119,8 @@ class RepositoryDistributionTests(unittest.TestCase):
     def test_fresh_public_readback_and_no_promotion_of_changed_bytes(self):
         entry, inventory = self.public_inventory()
         later_inventory = {name: {**row, "download_count": 1} for name, row in inventory.items()}
-        def download(path, asset):
+        def download(path, asset, *, identity):
+            self.assertEqual(identity, LEGACY_IDENTITY)
             path.write_bytes((self.assets / path.name).read_bytes())
         dest = self.root / "published"
         with patch.object(legacy, "_official_release", return_value=entry), \
@@ -140,7 +144,8 @@ class RepositoryDistributionTests(unittest.TestCase):
         original = {path.name: path.read_bytes() for path in self.assets.iterdir()}
         destination = self.root / "fresh"
 
-        def download(path, asset):
+        def download(path, asset, *, identity):
+            self.assertEqual(identity, LEGACY_IDENTITY)
             path.write_bytes(original[path.name])
 
         with patch.object(legacy, "_official_release", return_value=entry), \
@@ -184,3 +189,101 @@ class RepositoryDistributionTests(unittest.TestCase):
         with patch.object(legacy, "_official_release", return_value=None):
             with self.assertRaisesRegex(ValueError, "unavailable"):
                 profile.reverify_published(*arguments)
+
+    def successor_bundle(self):
+        identity = RepositoryReleaseIdentity("sovereign-v8.17.23")
+        (self.assets / LEGACY_IDENTITY.wheel).rename(self.assets / identity.wheel)
+        self.products = profile.expected_products(self.source, identity=identity)
+        self.write_wheel(identity, identity.package_version)
+        for name in profile.CONTROLS - {profile.RUNS}:
+            (self.assets / name).unlink()
+        self.manifest = profile.build_manifest(self.assets, self.source, self.tree, identity=identity)
+        self.seal()
+        return identity
+
+    def write_wheel(self, identity, version):
+        with ZipFile(self.assets / identity.wheel, "w") as archive:
+            archive.writestr(identity.dist_info + "/METADATA",
+                             f"Name: cryptogenesis-omega\nVersion: {version}\n")
+
+    def test_canonical_numeric_release_identity_preserves_the_legacy_mapping(self):
+        for invalid in ("sovereign-v0.99.99", "sovereign-v1.00.1", "sovereign-v1.0.1-rc.1",
+                        "SOVEREIGN-v1.0.1", "sovereign-v1.0.1/foreign", "sovereign-vΩ.∞"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                RepositoryReleaseIdentity(invalid)
+        self.assertEqual(RepositoryReleaseIdentity("sovereign-v1.0.10").package_version, "1.0.10")
+        self.assertEqual(LEGACY_IDENTITY.wheel, profile.D.WHEEL)
+        self.assertEqual(LEGACY_IDENTITY.title, legacy.TITLE)
+        self.assertEqual(LEGACY_IDENTITY.manifest_identity(self.source, self.tree),
+                         legacy._identity(self.source, self.tree))
+
+    def test_manifest_and_attestation_bind_exact_successor_tag_and_package(self):
+        with patch.object(profile.D, "gh") as gh:
+            successor = RepositoryReleaseIdentity("sovereign-v8.17.23")
+            with self.assertRaisesRegex(ValueError, "unexpected, missing"):
+                self.verify(identity=successor)
+            gh.assert_not_called()
+            self.assertEqual(self.successor_bundle(), successor)
+            receipt = self.verify(identity=successor)
+            self.assertEqual(receipt["tag"], successor.tag)
+            self.assertEqual(receipt.keys(), {
+                "repository", "tag", "source", "tree", "schema", "manifest_sha256", "scope",
+                "asset_count", "attestation_verified", "immutable_release_verified",
+                "financial_admission", "financial_activation",
+            })
+            self.assertEqual(bytes.fromhex(self.manifest["title_utf8"]).decode("utf-8"), SUCCESSOR_TITLE)
+            self.assertEqual(self.manifest["package_version"], successor.package_version)
+            self.assertIn("refs/heads/" + successor.branch, gh.call_args.args)
+            gh.reset_mock()
+            for wrong in (LEGACY_IDENTITY, RepositoryReleaseIdentity("sovereign-v8.17.24")):
+                with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "unexpected, missing"):
+                    self.verify(identity=wrong)
+            gh.assert_not_called()
+            self.manifest["title_utf8"] = legacy.TITLE.encode("utf-8").hex()
+            self.seal()
+            with self.assertRaisesRegex(ValueError, "identity or scope"):
+                self.verify(identity=successor)
+
+    def test_selected_version_must_match_real_wheel_metadata(self):
+        successor = self.successor_bundle()
+        self.write_wheel(successor, LEGACY_IDENTITY.package_version)
+        name = successor.wheel
+        wheel = self.assets / name
+        self.manifest["files"][name].update(bytes=wheel.stat().st_size, sha256=profile.D.checksum(wheel))
+        self.seal()
+        with patch.object(profile.D, "gh"), self.assertRaisesRegex(ValueError, "wheel package identity"):
+            self.verify(identity=successor)
+
+    def test_successor_assembly_refuses_the_unversioned_source_before_artifact_collection(self):
+        successor = RepositoryReleaseIdentity("sovereign-v8.17.23")
+        project = '[project]\nname = "cryptogenesis-omega"\nversion = "0.1.0"\n'
+        with patch.object(candidate, "_source_tree", return_value=self.tree), \
+                patch.object(profile.D, "git", return_value=project) as git, patch.object(profile.D, "gate") as gate:
+            with self.assertRaisesRegex(ValueError, "qualified source package"):
+                profile.assemble(self.root / "successor", self.source, self.tree, 19, identity=successor)
+            git.assert_called_once_with("show", self.source + ":pyproject.toml")
+            gate.assert_not_called()
+
+    def test_immutable_lookup_binds_tag_title_source_and_independent_release_id(self):
+        successor = self.successor_bundle()
+        entry, rows = self.public_inventory()
+        entry.update(tag_name=successor.tag, name=successor.title, body=f"**{successor.title}**\n\nSoftware only")
+
+        def api(path, *, optional=False):
+            self.assertIn(path, ("releases/tags/" + successor.tag, "git/ref/tags/" + successor.tag))
+            return entry if optional else {"object": {"type": "commit", "sha": self.source}}
+
+        with patch.object(legacy, "_public_api", side_effect=api), \
+                patch.object(legacy, "_public_inventory", return_value=rows), patch.object(profile.D, "gh"):
+            receipt = profile.reverify_published(self.source, self.tree, self.pin, 42, self.assets, identity=successor)
+            self.assertTrue(receipt["immutable_release_verified"])
+            with self.assertRaisesRegex(ValueError, "immutable release is unavailable"):
+                profile.reverify_published(self.source, self.tree, self.pin, 43, self.assets, identity=successor)
+            original = entry.copy()
+            for wrong in ({"tag_name": LEGACY_IDENTITY.tag}, {"name": LEGACY_IDENTITY.title},
+                          {"target_commitish": "f" * 40}, {"body": "A different release"}):
+                with self.subTest(wrong=wrong):
+                    entry.update(wrong)
+                    with self.assertRaisesRegex(ValueError, "official"):
+                        profile.reverify_published(self.source, self.tree, self.pin, 42, self.assets, identity=successor)
+                    entry.update(original)

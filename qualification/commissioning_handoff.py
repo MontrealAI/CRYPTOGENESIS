@@ -25,7 +25,7 @@ def _scope(args, ledger, observed_at):
         commerce_admission.verify(ledger, read_json(args.commerce_review), core_review=compute, **review_scope)
         if args.commerce_review else None
     )
-    return {
+    scope = {
         "release_sha": args.release_sha,
         "topology_sha256": args.topology_sha256,
         "at_unix": observed_at,
@@ -33,6 +33,13 @@ def _scope(args, ledger, observed_at):
         "commerce_review": commerce,
         "founding_package": args.founding_package,
     }
+    if args.repository_release is not None:
+        from . import repository_financial_admission
+
+        release = read_json(args.repository_release)
+        repository_financial_admission.verify_release_scope(release)
+        scope.update(repository_release=release, repository_policy_pin=args.publication_policy_pin)
+    return scope
 
 
 def signing_request(statement):
@@ -65,6 +72,8 @@ def main(argv=None):
     shared.add_argument("--policy", type=Path, required=True)
     shared.add_argument("--approval", type=Path, required=True)
     shared.add_argument("--founding-package", type=Path, required=True)
+    shared.add_argument("--repository-release", type=Path, help="independently retained immutable successor release scope")
+    shared.add_argument("--publication-policy-pin", help="separately retained native admission policy commitment")
     shared.add_argument("--first-seal", type=Path, required=True)
     shared.add_argument("--compute-review", type=Path)
     shared.add_argument("--commerce-review", type=Path)
