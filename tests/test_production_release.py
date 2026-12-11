@@ -9,7 +9,7 @@ from shutil import copytree
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from cryptogenesis import codec, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
@@ -34,7 +34,8 @@ class ProductionCandidateTests(unittest.TestCase):
                     for name in selection.values():
                         if name == production.delivery.WHEEL:
                             with ZipFile(directory / name, "x") as package:
-                                package.writestr(candidate.VERIFIER_MODULE, verifier)
+                                # The mocked canonical producer must return the same wheel bytes on both reads.
+                                package.writestr(ZipInfo(candidate.VERIFIER_MODULE), verifier)
                         else:
                             (directory / name).write_bytes(name.encode("ascii"))
             return []
