@@ -31,7 +31,7 @@ jobs:
           python -m pip install --require-hashes --no-deps -r "$RUNNER_TEMP/requirements.txt"
           python -B -m unittest tests.test_native_federation tests.test_federation_partition_window
           python -B -m qualification.parallel_settlement run cluster-public \
-            --domains 2 --audit-partition --libcrypto "$LIBCRYPTO"
+            --domains 4 --audit-partition --libcrypto "$LIBCRYPTO"
           python -c 'import json; r = json.load(open("cluster-public/report.json")); assert r["aggregate_pss_samples"] > 0; print("pin=" + r["public_pin"])' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
@@ -65,7 +65,7 @@ jobs:
           awk '/^wasmtime==/' qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt > "$RUNNER_TEMP/requirements.txt"
           python -m pip install --require-hashes --no-deps -r "$RUNNER_TEMP/requirements.txt"
           python -B -m qualification.parallel_settlement replay cluster-public \
-            --domains 2 --public-pin "$RETAINED_PIN" --libcrypto "$LIBCRYPTO"
+            --domains 4 --public-pin "$RETAINED_PIN" --libcrypto "$LIBCRYPTO"
           cat cluster-public/keyless-replay.json
           python -c 'import json; assert json.load(open("cluster-public/keyless-replay.json"))["partition_window"]["all_rostered_performed"]'
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
