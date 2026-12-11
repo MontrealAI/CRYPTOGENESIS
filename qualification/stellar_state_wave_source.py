@@ -112,6 +112,11 @@ TRANSCENDENCE_RUNTIME_STATE_PROFILE = "482f2dbd10584beb22a07ac4b22b32700c100d974
 TRANSCENDENCE_RUNTIME_STATE_CLOSURE = "8c39b318c7c7e5bc462c9553be0ab7dbece8bd52f01c026241c640177b7b3224"
 TRANSCENDENCE_INTAKE_STATE_PROFILE = "085f0c71e2ecc376e6c59fb7ecbe2187546725485ff34f339633e58e0347353c"
 TRANSCENDENCE_INTAKE_STATE_CLOSURE = "3124ebda4bb12f94994d872a363beaff7c9ff305f24529f773d3b018c94b2d9d"
+# The producer and intake selectors are unchanged. Only this distribution
+# imports the new qualification module and requires the larger closure.
+SUCCESSOR_DISTRIBUTION_SHA256 = "9ad3ed4bb1eb504582b2a1576b94a158aee2dde81cbe79d825574cbaaa851b05"
+SUCCESSOR_QUALIFICATION_READER_FILES = ("qualification/successor_qualification.py",)
+SUCCESSOR_QUALIFICATION_STATE_CLOSURE = "d3c1c5257bbbb12931cce93c2f80e6c302300978f97076729d403f75cd2227e8"
 TRANSCENDENCE_RUNTIME_STATE_FILES = TRANSCENDENCE_MANAGED_STATE_FILES + (
     "qualification/committee_test_transport.py", "qualification/component_operator.py",
     "qualification/remote_component_consensus.py",
@@ -297,6 +302,14 @@ def verify_source(source, recorded, names, installed_root):
             if not path.is_file():
                 raise ValueError("installed state reader dependency closure differs from the enrolled replay profile")
             installed[name] = sha256(path.read_bytes()).hexdigest()
+        if (reviewed == TRANSCENDENCE_INTAKE_STATE_PROFILE
+                and installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256):
+            for name in SUCCESSOR_QUALIFICATION_READER_FILES:
+                path = installed_root / name
+                if not path.is_file():
+                    raise ValueError("installed state reader dependency closure differs from the enrolled replay profile")
+                installed[name] = sha256(path.read_bytes()).hexdigest()
+            expected = {SUCCESSOR_QUALIFICATION_STATE_CLOSURE}
         closure = sha256(canonical(installed)).hexdigest()
         if reviewed == WALLET_HANDOFF_BASE and closure == WALLET_HANDOFF_EXTENDED:
             codec = installed_root / WALLET_HANDOFF_CODEC

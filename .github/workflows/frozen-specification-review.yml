@@ -38,6 +38,6 @@ jobs:
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:
-          name: frozen-specification-review
+          name: ${{ github.run_attempt == '1' && 'frozen-specification-review' || format('frozen-specification-review-attempt-{0}', github.run_attempt) }}
           path: frozen-specification-evidence/
           if-no-files-found: error

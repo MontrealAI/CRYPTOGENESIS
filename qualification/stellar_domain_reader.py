@@ -78,6 +78,11 @@ TRANSCENDENCE_RUNTIME_DOMAIN_CLOSURE = "f45722781679c5690f0e9685720ccd3a172b5a0d
 TRANSCENDENCE_INTAKE_DOMAIN_PROFILE = "c8febf5d628a7489e788cfced97e5d4ff461481f139f2cfafc36b7a734082724"
 TRANSCENDENCE_INTAKE_WALLET_PROFILE = "e37126360b2d7053b29f85fedf9b5fcf4f1fe4cd56a9adb9016ee92563ee38ea"
 TRANSCENDENCE_INTAKE_DOMAIN_CLOSURE = "e26761a1e26fed0bcb7146d885bf2e8d5b2f9583584b23890f9b3d3c30fc7f70"
+# The producer and intake selectors are unchanged. Only this distribution
+# imports the new qualification module and requires the larger closure.
+SUCCESSOR_DISTRIBUTION_SHA256 = "9ad3ed4bb1eb504582b2a1576b94a158aee2dde81cbe79d825574cbaaa851b05"
+SUCCESSOR_QUALIFICATION_REPLAY_FILES = ("qualification/successor_qualification.py",)
+SUCCESSOR_QUALIFICATION_DOMAIN_CLOSURE = "c9bf827c1bfc5a540e6b5e6ffff8a8a4544814cc6fed00c066a47949e4f94583"
 REPLAY_FILE_PROFILES = {
     TRANSCENDENCE_DOMAIN_PROFILE,
     TRANSCENDENCE_DELIVERY_DOMAIN_PROFILE,
@@ -575,6 +580,14 @@ def verify_source_files(source, recorded, installed_root):
                       else "installed validator compensation source is missing" if name == COMPENSATION_SOURCE
                       else "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                 installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
+            if (wallet_profile == TRANSCENDENCE_INTAKE_WALLET_PROFILE
+                    and installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256):
+                for name in SUCCESSOR_QUALIFICATION_REPLAY_FILES:
+                    path = installed_root / name
+                    check(path.is_file(),
+                          "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                    installed[name] = sha256(path.read_bytes()).hexdigest()
+                expected_closures = {SUCCESSOR_QUALIFICATION_DOMAIN_CLOSURE}
             approved = sha256(canonical(installed)).hexdigest() in expected_closures
             browser_closures = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
             if not approved and browser_closures is not None:

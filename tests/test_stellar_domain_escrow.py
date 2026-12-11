@@ -17,6 +17,7 @@ from qualification.stellar_domain_reader import (
     AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES,
     BROWSER_ACCESS_SOURCE,
     REPOSITORY_ADMISSION_REPLAY_FILES,
+    SUCCESSOR_QUALIFICATION_REPLAY_FILES,
     BROWSER_SUBMISSION_SOURCE,
     COMPENSATION_SOURCE,
     DYNASTY_REPLAY_EXTRA_FILES,
@@ -167,7 +168,8 @@ class PublicDomainEvidence(TestCase):
                          + EXPANDED_TEST_REPLAY_EXTRA_FILES + FEDERATION_REPLAY_EXTRA_FILES
                          + TRANSCENDENCE_REPLAY_EXTRA_FILES + TRANSCENDENCE_DELIVERY_FILES
                          + TRANSCENDENCE_CONTINUITY_FILES + TRANSCENDENCE_COMMITTEE_FILES
-                         + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES)
+                         + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
+                         + SUCCESSOR_QUALIFICATION_REPLAY_FILES)
             for name in (closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                          + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES
                          + successor):
@@ -176,7 +178,15 @@ class PublicDomainEvidence(TestCase):
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
             verify_source_files(PRODUCER, historical, root)
             verify_source_files(SUCCESSOR, current, root)
-            for name in ("qualification/wallet_journey.py", "cryptogenesis/wallet_app.py",
+            for name in ("qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES):
+                with self.subTest(missing=name):
+                    member = root / name
+                    member.unlink()
+                    with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                        verify_source_files(PRODUCER, historical, root)
+                    copyfile(ROOT / name, member)
+            for name in ("qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
+                         "qualification/wallet_journey.py", "cryptogenesis/wallet_app.py",
                          *TRANSCENDENCE_CONTINUITY_FILES, *TRANSCENDENCE_COMMITTEE_FILES,
                          *TRANSCENDENCE_MANAGED_FILES, *TRANSCENDENCE_RUNTIME_FILES):
                 with self.subTest(input=name):

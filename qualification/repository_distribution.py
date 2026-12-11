@@ -10,6 +10,7 @@ from tomllib import loads as toml_loads
 from cryptogenesis import codec, financial_gate
 from cryptogenesis.research_storage import read_bounded
 from qualification import production_release as legacy
+from qualification import successor_qualification as supplemental
 from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 
 D = legacy.delivery
@@ -125,6 +126,34 @@ def write_checksums(directory, digests):
         target.write(checksums)
 
 
+def check_successor_evidence(directory, source, tree):
+    """Verify the publisher-retained evidence even when GitHub is offline."""
+    record = codec.loads(read_bounded(directory / EVIDENCE, codec.MAX_BYTES))
+    D.checked(type(record) is dict and record.get("schema") == "sovereign.repository-producers.v1"
+              and record.get("source") == source and record.get("tree") == tree
+              and record.get("repository") == D.REPO and "supplemental_qualification" in record,
+              "successor producer identity or supplemental qualification missing")
+    supplemental.verify(record["supplemental_qualification"], source, tree)
+    return record
+
+
+def recheck_successor(directory, source, tree):
+    """Refuse a changed or expired qualification before advancing publication."""
+    record = check_successor_evidence(directory, source, tree)
+    browser = record["browser_qualification"]
+    run = D.positive_id(browser["run"])
+    D.checked(_browser_plan(source, run)[2] == browser, "canonical browser dispatch changed")
+    pages = D.api(f"actions/runs/{run}/artifacts?per_page=100", pages=True)
+    live = [a for page in pages for a in page["artifacts"] if a["name"] == BROWSER_ARTIFACT and not a["expired"]]
+    retained = [a for a in record["artifacts"] if a["workflow"] == "wallet-browser"]
+    D.checked(len(live) == len(retained) == 1 and live[0]["workflow_run"]["id"] == run
+              and live[0]["workflow_run"]["head_sha"] == source
+              and retained[0] == {"workflow": "wallet-browser", "name": BROWSER_ARTIFACT,
+                                  "id": live[0]["id"], "run": run, "sha256": live[0]["digest"],
+                                  "bytes": live[0]["size_in_bytes"]}, "canonical browser artifact changed")
+    supplemental.recheck(record["supplemental_qualification"], source, tree)
+
+
 def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTITY):
     """Build the unsigned distribution and retain its exact browser and native origins."""
     from qualification import production_candidate as candidate
@@ -137,6 +166,7 @@ def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTIT
                   "selected release version differs from the qualified source package")
     D.checked(not directory.exists() and not directory.is_symlink(), "choose a fresh output directory")
     runs = D.gate(source)
+    extra = {} if identity.legacy else {"supplemental_qualification": supplemental.collect(source, tree)}
     native_products, plan = candidate._products(source, runs, identity=identity)
     browser_plan, browser_products, browser_qualification = _browser_plan(source, browser_run_id)
     with assemble_directory(directory) as output:
@@ -151,7 +181,7 @@ def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTIT
                   "assembled products differ from the declared inventory")
         (output / EVIDENCE).write_bytes(codec.canonical({
             **identity.manifest_identity(source, tree), "schema": "sovereign.repository-producers.v1",
-            "artifacts": artifacts, "browser_qualification": browser_qualification, "browser_test_journeys": browsers,
+            **extra, "artifacts": artifacts, "browser_qualification": browser_qualification, "browser_test_journeys": browsers,
         }) + b"\n")
         (output / RUNS).write_bytes(codec.canonical(runs) + b"\n")
         manifest = build_manifest(output, source, tree, identity=identity)
@@ -160,8 +190,11 @@ def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTIT
         digests.update({name: D.checksum(output / name) for name in (MANIFEST, RUNS)})
         write_checksums(output, digests)
         D.checked(D.gate(source) == runs, "canonical qualification changed during assembly")
-        D.checked(_browser_plan(source, browser_run_id)[2] == browser_qualification,
-                  "canonical browser qualification changed during assembly")
+        if identity.legacy:
+            D.checked(_browser_plan(source, browser_run_id)[2] == browser_qualification,
+                      "canonical browser qualification changed during assembly")
+        else:
+            recheck_successor(output, source, tree)
     return D.checksum(directory / MANIFEST)
 
 
@@ -205,6 +238,9 @@ def verify_directory(directory, source, tree, manifest_sha256, *, identity=LEGAC
     legacy._verify_assets(directory, files, CONTROLS)
     if not identity.legacy:
         identity.verify_wheel(directory / identity.wheel)
+        producers = check_successor_evidence(directory, source, tree)
+        D.checked(all(producers.get(key) == value for key, value in manifest_identity.items()),
+                  "successor evidence and release identity differ")
     return {**identity.document(source, tree), "schema": RECEIPT, "manifest_sha256": manifest_sha256,
             "asset_count": len(files) + len(CONTROLS), "scope": "software-distribution-only",
             "attestation_verified": True, "immutable_release_verified": False,

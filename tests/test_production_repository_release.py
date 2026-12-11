@@ -3,7 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from cryptogenesis import codec
 from qualification import production_repository_release as publisher
@@ -102,7 +102,9 @@ class RepositoryPublisherTests(TestCase):
         self.transport.assert_not_called()
 
     def test_reuses_exact_inventory_transport_and_rechecks_before_promotion(self):
-        self.assertEqual(publisher.publish(self.directory, SOURCE, DIGEST, 19), {"id": 19})
+        with patch.object(publisher.profile, "recheck_successor", wraps=publisher.profile.recheck_successor) as recheck:
+            self.assertEqual(publisher.publish(self.directory, SOURCE, DIGEST, 19), {"id": 19})
+            recheck.assert_not_called()
         self.verify.assert_called_once_with(self.directory, SOURCE, TREE, DIGEST, identity=LEGACY_IDENTITY)
         self.assertEqual(self.gate.call_count, 2)
 
@@ -162,9 +164,27 @@ class RepositoryPublisherTests(TestCase):
 
     def test_successor_routes_through_exact_same_protected_publisher(self):
         identity = self.select_fixture_successor()
-        self.assertEqual(publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity), {"id": 19})
+        with patch.object(publisher.profile, "recheck_successor") as recheck:
+            self.assertEqual(publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity), {"id": 19})
+            self.assertEqual(recheck.call_args_list, [call(self.directory, SOURCE, TREE)] * 2)
         self.verify.assert_called_once_with(self.directory, SOURCE, TREE, DIGEST, identity=identity)
         self.source.assert_called_with(identity.tag, SOURCE)
+
+    def test_successor_missing_supplemental_evidence_prevents_transfer(self):
+        identity = self.select_fixture_successor()
+        with patch.object(publisher.profile, "recheck_successor", side_effect=ValueError("missing supplemental run")):
+            with self.assertRaisesRegex(ValueError, "missing supplemental run"):
+                publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity)
+        self.transport.assert_not_called()
+
+    def test_successor_supplemental_drift_prevents_final_promotion(self):
+        identity = self.select_fixture_successor()
+        with patch.object(publisher.profile, "recheck_successor",
+                          side_effect=[None, ValueError("supplemental run changed")]) as recheck:
+            with self.assertRaisesRegex(ValueError, "supplemental run changed"):
+                publisher.publish(self.directory, SOURCE, DIGEST, 19, identity=identity)
+            self.assertEqual(recheck.call_args_list, [call(self.directory, SOURCE, TREE)] * 2)
+        self.transport.assert_called_once()
 
     def test_wrong_branch_wildcard_tag_rule_and_admin_bypass_are_refused(self):
         identity = self.select_fixture_successor()

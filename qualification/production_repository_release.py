@@ -114,6 +114,8 @@ def publish(directory, approved_source, manifest_sha256, selected_id=None, *, id
         current, current_tree = _source(approved_source, identity=identity)
         D.checked(current == source and current_tree == tree and D.gate(source) == runs,
                   "repository software source or canonical qualification changed")
+        if not identity.legacy:
+            profile.recheck_successor(directory, source, tree)
         D.checked(_environment(identity) == environment, "the enrolled publication environment changed")
         _approval(source, manifest_sha256, environment, identity=identity)
         return current
