@@ -30,8 +30,12 @@ class SuccessorCandidateReviewTests(TestCase):
         self.enterContext(patch.object(candidate, "_verify_source"))
         self.gate = self.enterContext(patch.object(candidate.delivery, "gate", return_value=qualification_records()))
         self.supplement = {"source": self.source, "tree": self.tree, "fixture": True}
-        self.supplemental = self.enterContext(patch.object(distribution.supplemental, "collect",
+        self.supplemental = self.enterContext(patch.object(distribution.successor, "collect",
                                                            return_value=self.supplement))
+        self.enterContext(patch.object(distribution, "_verify_successor_desktop", side_effect=self.verify_desktop))
+        self.enterContext(patch.object(distribution, "_successor_evidence"))
+        self.enterContext(patch.object(distribution.successor, "canonical_extras", return_value={"fixture": True}))
+        self.enterContext(patch.object(distribution.successor, "require_latest_run"))
         self.recheck = self.enterContext(patch.object(distribution, "recheck_successor",
                                                        side_effect=self.check_retained))
         self.enterContext(patch.object(candidate.delivery, "api", side_effect=self.browser_api))
@@ -45,10 +49,16 @@ class SuccessorCandidateReviewTests(TestCase):
         self.enterContext(patch.object(candidate.delivery, "git", side_effect=self.project))
         self.enterContext(patch.object(candidate.subprocess, "check_output", side_effect=self.git_bytes))
 
-    def check_retained(self, directory, source, tree):
+    def check_retained(self, directory, source, tree, *, identity=None):
         self.assertEqual((source, tree), (self.source, self.tree))
         producers = codec.loads((directory / distribution.EVIDENCE).read_bytes())
         self.assertEqual(producers["supplemental_qualification"], self.supplement)
+
+    def verify_desktop(self, directory, source, tree, identity):
+        self.assertEqual((source, tree, identity), (self.source, self.tree, self.identity))
+        identity.verify_wheel(directory / identity.wheel)
+        (directory / distribution.ARM_IDENTITY).unlink()
+        return {"fixture": True}
 
     def project(self, *args):
         self.assertEqual(args, ("show", self.source + ":pyproject.toml"))

@@ -8,9 +8,11 @@ from hashlib import sha256
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
+from urllib.parse import urlencode
 from zipfile import BadZipFile, ZipFile
 
 from cryptogenesis import codec
+from cryptogenesis.research_storage import read_bounded
 from qualification import testnet_prerelease as D
 
 BASE = "c4b9bc20eb512938558f92bdaea3064f256c12fe"
@@ -23,6 +25,22 @@ PRODUCERS = {
     "signer": ("test-signer-availability", ("observe", "replay")),
 }
 CHECK = D.checked
+DOCKET_PR = 185
+FROZEN_SOURCE = BASE
+MAX_RECEIPT = codec.MAX_BYTES
+PREFIX = f"https://github.com/{D.REPO}/actions/runs/"
+DIGEST = re.compile(r"[0-9a-f]{64}")
+GIT_SHA = re.compile(r"[0-9a-f]{40}")
+SPEC = "frozen-specification-review"
+INTEL = "wallet-macos-intel"
+PROSPECTIVE = "prospective_specification"
+CANONICAL_SPEC = "canonical_specification"
+CAPACITY_KEY = "native_capacity"
+SIGNER_KEY = "signer_availability"
+INTEL_KEY = "intel_wallet"
+REQUIRED = (PROSPECTIVE, CANONICAL_SPEC, CAPACITY_KEY, SIGNER_KEY, INTEL_KEY)
+
+
 
 
 def _positive(value):
@@ -41,7 +59,7 @@ def _files(kind, attempt):
     if kind == "signer":
         return {slug + suffix: ("report.json",),
                 slug + "-keyless" + suffix: ("test-signer-availability-replay.json",)}
-    return {slug + suffix: ("source-tree.txt", "operator-cutover.json", "certificate-participation.json",
+    return {slug + suffix: ("source-tree.txt", "installed-wheel.sha256", "operator-cutover.json", "certificate-participation.json",
                             "runtime-committee-report.json", "runtime-committee-duties.json")}
 
 
@@ -287,3 +305,133 @@ def recheck(record, source, tree):
     verify(record, source, tree)
     CHECK(record["origins"] == _origins(source, tree),
           "supplemental qualification changed since the selected assembly")
+
+
+def require_latest_run(identifier, workflow, source, branch, event):
+    query = urlencode({"head_sha": source, "branch": branch, "event": event, "per_page": 100})
+    pages = D.api(f"actions/workflows/{workflow}.yml/runs?{query}", pages=True)
+    candidates = [
+        row for page in pages for row in page["workflow_runs"]
+        if (row["path"], row["head_sha"], row["head_branch"], row["event"])
+        == (f".github/workflows/{workflow}.yml", source, branch, event)
+        and all(row[field]["full_name"] == D.REPO for field in ("repository", "head_repository"))
+    ]
+    D.checked(candidates and max(D.positive_id(row["id"]) for row in candidates) == identifier,
+              f"missing or superseded successor run: {workflow}")
+
+
+def successful_run(identifier, workflow, source, branch, event, jobs):
+    """Read successful jobs from the exact run, selecting its current attempt."""
+    identifier = D.positive_id(identifier)
+    run = D.api(f"actions/runs/{identifier}")
+    D.checked((run["id"], run["path"], run["head_sha"], run["head_branch"], run["event"],
+               run["html_url"], run["status"], run["conclusion"])
+              == (identifier, f".github/workflows/{workflow}.yml", source, branch, event,
+                  PREFIX + str(identifier), "completed", "success")
+              and all(run[field]["full_name"] == D.REPO for field in ("repository", "head_repository")),
+              f"wrong source, branch, repository or unsuccessful successor run: {workflow}")
+    require_latest_run(identifier, workflow, source, branch, event)
+    attempt = D.positive_id(run["run_attempt"])
+    pages = D.api(f"actions/runs/{identifier}/jobs?filter=latest&per_page=100", pages=True)
+    available = [job for page in pages for job in page["jobs"]]
+    selected = [job for job in available if job["name"] in jobs]
+    D.checked(sorted(job["name"] for job in selected) == sorted(jobs)
+              and len({job["id"] for job in selected}) == len(selected)
+              and all((job["head_sha"], job["run_id"], job["run_attempt"], job["status"], job["conclusion"],
+                       job["html_url"])
+                      == (source, identifier, attempt, "completed", "success",
+                          f"{PREFIX}{identifier}/job/{D.positive_id(job['id'])}") for job in selected),
+              f"missing, stale or unsuccessful successor jobs: {workflow}")
+    return {"id": identifier, "attempt": attempt, "url": run["html_url"],
+            "jobs": sorted([{"id": job["id"], "name": job["name"], "url": job["html_url"],
+                             "attempt": attempt, "conclusion": "success"} for job in selected],
+                           key=lambda job: job["name"])}
+
+
+def _run_receipt(directory, source, run, workflow, artifacts):
+    export = directory / str(run["id"])
+    export.mkdir()
+    plan = {f"{name}-attempt-{run['attempt']}": (selection, None) for name, selection in artifacts.items()}
+    records = D.collect_artifacts(source, {workflow: run}, export, {workflow: plan})
+    documents = {}
+    for selection in artifacts.values():
+        for name in selection.values():
+            raw = read_bounded(export / name, MAX_RECEIPT)
+            documents[name] = (json.loads(raw) if name.endswith(".json") else raw.decode("ascii"),
+                               sha256(raw).hexdigest())
+    return documents, records
+
+
+
+def check_macos_identity(report, source, tree, architecture, identity, package_sha256):
+    D.checked(report["schema"] == "sovereign.wallet.macos-installed-identity.v1"
+              and (report["source_commit"], report["tree"], report["architecture"], report["archive_sha256"])
+              == (source, tree, architecture, package_sha256)
+              and all(report[field] == identity.package_version
+                      for field in ("package_version", "bundle_short_version", "bundle_version"))
+              and report["archive"] == f"SOVEREIGN-WALLET-{source[:12]}-macos.zip"
+              and report["wheel"] == identity.wheel and DIGEST.fullmatch(report["wheel_sha256"]),
+              f"{architecture} macOS install is not the exact-version distribution bundle")
+
+
+def intel_install(directory, source, tree, identifier, identity, package_sha256, *, review=False):
+    branch, event = (BRANCH, "pull_request") if review else ("main", "push")
+    run = successful_run(identifier, INTEL, source, branch, event, ("macos-wallet",))
+    files, artifacts = _run_receipt(directory, source, run, INTEL, {
+        "sovereign-wallet-macos-intel-public": {"installed-identity.json": "installed-identity.json"},
+    })
+    report, digest = files["installed-identity.json"]
+    check_macos_identity(report, source, tree, "x86_64", identity, package_sha256)
+    return {"run": run, "artifacts": artifacts, "receipt_sha256": digest, "installed_identity": report}
+
+def canonical_extras(directory, source, tree, incorporated, *, identity, wheel_sha256, macos_sha256,
+                     selected=None):
+    """Bind the original replay evidence to the delivered wheel and additional platform receipts."""
+    origins = incorporated["origins"]
+    head = origins["head"]
+    old_frozen = codec.loads(bytes.fromhex(incorporated["receipts"]["frozen"]["comparison.json"]))
+    commit_sha = old_frozen["prospective_merge"]["commit"]
+    reviewed = D.api(f"git/commits/{commit_sha}")
+    CHECK(reviewed["sha"] == commit_sha and reviewed["tree"]["sha"] == tree
+          and [parent["sha"] for parent in reviewed["parents"]] == [BASE, head],
+          "the prospective comparison does not resolve to the canonical merge tree")
+    artifacts = origins["workflows"]
+    core_ids = {PROSPECTIVE: artifacts["frozen"]["run"]["id"], CAPACITY_KEY: artifacts["capacity"]["run"]["id"],
+                SIGNER_KEY: artifacts["signer"]["run"]["id"]}
+    if selected is not None:
+        CHECK(type(selected) is dict and selected.keys() == set(REQUIRED)
+              and all(_positive(run) for run in selected.values()) and len(set(selected.values())) == len(REQUIRED)
+              and all(selected[key] == run for key, run in core_ids.items()),
+              "selected successor IDs differ from the current canonical evidence")
+    selectors = {
+        CANONICAL_SPEC: (SPEC, "workflow_dispatch"),
+        INTEL_KEY: (INTEL, "push"),
+    }
+    current = {}
+    for name, (workflow, event) in selectors.items():
+        if selected is not None:
+            current[name] = selected[name]
+        else:
+            query = urlencode({"head_sha": source, "branch": "main", "event": event, "per_page": 100})
+            runs = [row["id"] for row in _rows(f"actions/workflows/{workflow}.yml/runs?{query}", "workflow_runs")
+                    if (row["head_sha"], row["head_branch"], row["event"]) == (source, "main", event)]
+            CHECK(runs and all(map(_positive, runs)), f"missing exact successor run: {workflow}")
+            current[name] = max(runs)
+    with TemporaryDirectory(dir=directory) as temporary:
+        folder = Path(temporary)
+        run = successful_run(current[CANONICAL_SPEC], SPEC, source, "main", "workflow_dispatch",
+                             ("exact-prospective-merge",))
+        # The original first-attempt name remains available for prospective historical checks.
+        files, retained = _run_receipt(folder, source, run, SPEC, {SPEC: {"comparison.json": "comparison.json"}})
+        canonical, digest = files["comparison.json"]
+        check_frozen(canonical, BASE, head, tree)
+        CHECK(canonical["prospective_merge"]["commit"] == source,
+              "the independent frozen comparison was not produced from the canonical commit")
+        intel = intel_install(folder, source, tree, current[INTEL_KEY], identity, macos_sha256)
+    install = bytes.fromhex(incorporated["receipts"]["capacity"]["installed-wheel.sha256"]).decode("ascii").split()
+    CHECK(len(install) == 2 and install[0] == wheel_sha256 and Path(install[1]).name == identity.wheel,
+          "installed native capacity fixture did not exercise the published wheel")
+    return {"schema": "sovereign.successor-qualification.v1", "source": source, "tree": tree,
+            "pull_request": DOCKET_PR, "runs": {**core_ids, **current},
+            "canonical_frozen": {"run": run, "artifacts": retained, "sha256": digest, "comparison": canonical},
+            "intel_wallet": intel, "installed_wheel_sha256": wheel_sha256}

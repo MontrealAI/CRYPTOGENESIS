@@ -1,6 +1,7 @@
 """Publish the attested software-only profile through the protected repository workflow."""
 
 from argparse import ArgumentParser
+import json
 import os
 from pathlib import Path
 import re
@@ -9,6 +10,7 @@ from cryptogenesis import codec
 from cryptogenesis.research_storage import read_bounded
 
 from . import founding_bootstrap, production_release as legacy, repository_distribution as profile
+from . import repository_release_quorum
 from .repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
 
 
@@ -78,11 +80,14 @@ def _approval(source, manifest_sha256, environment, *, identity):
               "this run lacks an independent enrolled publication approval")
 
 
-def assemble(directory, approved_source, browser_run_id, *, identity=LEGACY_IDENTITY):
+def assemble(directory, approved_source, browser_run_id, *, identity=LEGACY_IDENTITY, successor_runs=None):
     source, tree = _source(approved_source, identity=identity)
     _admission_profile(identity)
     _environment(identity)
-    profile.assemble(directory, source, tree, D.positive_id(browser_run_id), identity=identity)
+    options = {"identity": identity}
+    if successor_runs is not None:
+        options["successor_runs"] = successor_runs
+    profile.assemble(directory, source, tree, D.positive_id(browser_run_id), **options)
     return D.checksum(directory / profile.MANIFEST)
 
 
@@ -102,22 +107,41 @@ def _notes(source, tree, digest, *, identity):
     )
 
 
-def publish(directory, approved_source, manifest_sha256, selected_id=None, *, identity=LEGACY_IDENTITY):
+def publish(directory, approved_source, manifest_sha256, selected_id=None, *, identity=LEGACY_IDENTITY,
+            quorum_url="", quorum_sha256="", quorum_receipt=None):
     source, tree = _source(approved_source, identity=identity)
     _admission_profile(identity)
     environment = _environment(identity)
     _approval(source, manifest_sha256, environment, identity=identity)
     profile.verify_directory(directory, source, tree, manifest_sha256, identity=identity)
     runs = codec.loads(read_bounded(directory / profile.RUNS, codec.MAX_BYTES))
+    if identity.legacy:
+        D.checked(not (quorum_url or quorum_sha256 or quorum_receipt), "successor quorum inputs require a successor")
+    else:
+        D.checked(quorum_url and quorum_sha256 and quorum_receipt is not None,
+                  "successor publication requires its enrolled release quorum evidence")
+        statement = repository_release_quorum.expected(directory, source, tree, manifest_sha256, identity=identity)
+        raw = repository_release_quorum.read_approved(
+            quorum_url, os.environ.get("SOVEREIGN_PUBLIC_STAGING_ORIGIN", ""), quorum_sha256
+        )
+        window, receipt = repository_release_quorum.verify(
+            raw, statement, os.environ.get("SOVEREIGN_PUBLICATION_POLICY_PIN", "")
+        )
+        with quorum_receipt.open("xb") as output:
+            output.write(codec.canonical(receipt) + b"\n")
 
     def recheck_source():
         current, current_tree = _source(approved_source, identity=identity)
         D.checked(current == source and current_tree == tree and D.gate(source) == runs,
                   "repository software source or canonical qualification changed")
-        if not identity.legacy:
-            profile.recheck_successor(directory, source, tree)
         D.checked(_environment(identity) == environment, "the enrolled publication environment changed")
         _approval(source, manifest_sha256, environment, identity=identity)
+        if not identity.legacy:
+            profile.recheck_successor(directory, source, tree, identity=identity)
+            D.checked(repository_release_quorum.expected(
+                directory, source, tree, manifest_sha256, identity=identity
+            ) == statement, "release quorum does not cover the current manifest and checksums")
+            legacy._require_current(window)
         return current
 
     recheck_source()
@@ -145,19 +169,25 @@ def main():
         command.add_argument("--release-tag", type=RepositoryReleaseIdentity, default=LEGACY_IDENTITY)
         if name == "assemble":
             command.add_argument("--browser-run-id", required=True, type=int)
+            command.add_argument("--successor-runs", type=json.loads, default=None)
         else:
             command.add_argument("--manifest-sha256", required=True)
             command.add_argument("--release-id", type=int, required=name == "readback")
+        if name == "publish":
+            command.add_argument("--quorum-url", default="")
+            command.add_argument("--quorum-sha256", default="")
+            command.add_argument("--quorum-receipt", type=Path)
     options = parser.parse_args()
     if options.operation == "assemble":
         digest = assemble(options.directory, options.approved_source, options.browser_run_id,
-                          identity=options.release_tag)
+                          identity=options.release_tag, successor_runs=options.successor_runs)
         _output("manifest_sha256", digest)
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as stream:
             stream.write(f"Software candidate manifest SHA-256: `{digest}`\n")
     elif options.operation == "publish":
         entry = publish(options.directory, options.approved_source, options.manifest_sha256, options.release_id,
-                        identity=options.release_tag)
+                        identity=options.release_tag, quorum_url=options.quorum_url,
+                        quorum_sha256=options.quorum_sha256, quorum_receipt=options.quorum_receipt)
         _output("release_id", D.positive_id(entry["id"]))
     else:
         source, tree = _source(options.approved_source, identity=options.release_tag)
