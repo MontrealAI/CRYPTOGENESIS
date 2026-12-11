@@ -1,0 +1,39 @@
+name: Docket 184 rotating TEST receipt verification
+on:
+  push:
+    branches: [research/docket-184-rotating-federation]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 10
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify rotating authority and the fixed-profile control
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          awk '/^wasmtime==/' qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt > "$RUNNER_TEMP/requirements.txt"
+          python -m pip install --require-hashes --no-deps -r "$RUNNER_TEMP/requirements.txt"
+          git show -s --format='%H %T' HEAD > "$RUNNER_TEMP/rotating-source.txt"
+          python -B -m unittest -v tests.test_native_federation tests.test_rotating_federation_history \
+            | tee "$RUNNER_TEMP/rotating-receipt.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: docket-184-rotating-receipt-verification
+          path: |
+            ${{ runner.temp }}/rotating-source.txt
+            ${{ runner.temp }}/rotating-receipt.json
+          if-no-files-found: warn
+          retention-days: 7
