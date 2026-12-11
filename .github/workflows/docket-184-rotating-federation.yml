@@ -25,15 +25,15 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           awk '/^wasmtime==/' qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt > "$RUNNER_TEMP/requirements.txt"
           python -m pip install --require-hashes --no-deps -r "$RUNNER_TEMP/requirements.txt"
-          git show -s --format='%H %T' HEAD > "$RUNNER_TEMP/rotating-source.txt"
+          mkdir -p rotating-public
+          git show -s --format='%H %T' HEAD > rotating-public/source-tree.txt
           python -B -m unittest -v tests.test_native_federation tests.test_rotating_federation_history \
-            | tee "$RUNNER_TEMP/rotating-receipt.json"
+            | tee rotating-public/receipt.json
+          python -c 'import json; from pathlib import Path; r = json.loads(Path("rotating-public/receipt.json").read_text()); assert r["settled"] == 1'
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:
           name: docket-184-rotating-receipt-verification
-          path: |
-            ${{ runner.temp }}/rotating-source.txt
-            ${{ runner.temp }}/rotating-receipt.json
+          path: rotating-public/
           if-no-files-found: warn
           retention-days: 7
