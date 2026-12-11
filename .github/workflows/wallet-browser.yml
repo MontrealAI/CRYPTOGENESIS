@@ -2,6 +2,10 @@ name: SOVEREIGN Wallet browser and offline qualification
 on:
   pull_request:
     paths:
+      - 'qualification/successor_candidate.py'
+      - 'qualification/successor_qualification.py'
+      - 'qualification/repository_distribution.py'
+      - '.github/workflows/production-candidate.yml'
       - 'wallet-adapters/browser/**'
       - 'cryptogenesis/archive.py'
       - 'cryptogenesis/browser_access.py'

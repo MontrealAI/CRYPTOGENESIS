@@ -16,8 +16,12 @@ from cryptogenesis import codec
 from cryptogenesis.research_storage import read_bounded
 from qualification import testnet_prerelease as D
 
-BASE = "c4b9bc20eb512938558f92bdaea3064f256c12fe"
-BRANCH = "integration/genesis-transcendence-184"
+FROZEN_SOURCE = "c4b9bc20eb512938558f92bdaea3064f256c12fe"
+BASE = "26253db1e6ec0281b60bffbdd6e66d3dcb3f92f2"
+ANCHOR_HEAD = "3d0500c7e3311baf2bac35511b7069d710800d79"
+ANCHOR_TREE = "3d3a4c1bd628bfba76b6b77f495966803b3f9419"
+ANCHOR_BRANCH = "integration/genesis-transcendence-184"
+BRANCH = "repair/docket-184-stellar-roster"
 SITE = "2a7e17441fa905f6eb1e3b9ff6e438e6a8c75ecd5e9ff529a7bac3e2ea7aef02"
 SCHEMA = "sovereign.genesis-transcendence-qualification.v1"
 PRODUCERS = {
@@ -26,8 +30,7 @@ PRODUCERS = {
     "signer": ("test-signer-availability", ("observe", "replay")),
 }
 CHECK = D.checked
-DOCKET_PR = 185
-FROZEN_SOURCE = BASE
+DOCKET_PR = 187
 MAX_RECEIPT = codec.MAX_BYTES
 PREFIX = f"https://github.com/{D.REPO}/actions/runs/"
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -78,7 +81,9 @@ def check_run(kind, run, jobs, artifacts, source):
     try:
         slug, required = PRODUCERS[kind]
         rid, attempt = run["id"], run["run_attempt"]
-        branch, event = ("main", "workflow_dispatch") if kind != "frozen" else (BRANCH, "pull_request")
+        branch, event = ("main", "workflow_dispatch")
+        if kind == "frozen":
+            branch, event = (ANCHOR_BRANCH if source == ANCHOR_HEAD else BRANCH), "pull_request"
         CHECK(_hex(source) and _success(run) and _positive(attempt)
               and run["path"] == f".github/workflows/{slug}.yml"
               and run["repository"]["full_name"] == D.REPO == run["head_repository"]["full_name"]
@@ -110,7 +115,9 @@ def check_frozen(review, base, head, tree):
         merge, site = review["prospective_merge"], review["rendered_site"]
         CHECK(review["schema"] == "sovereign.frozen-specification-review.v1"
               and _hex(head) and _hex(tree) and _hex(merge["commit"])
-              and review["canonical_pre_integration"]["commit"] == review["base"] == base == BASE
+              and review["canonical_pre_integration"]["commit"] == FROZEN_SOURCE
+              and review["base"] == base
+              and (base == BASE or (base, head, tree) == (FROZEN_SOURCE, ANCHOR_HEAD, ANCHOR_TREE))
               and review["head"] == head and merge["parents"] == [base, head] and merge["tree"] == tree
               and _flags(review, True, "zero_drift", "tracked_specification_zero_drift")
               and review["canonical_drift"] == [] and site["zero_drift"] is True and site["changes"] == []
@@ -273,19 +280,43 @@ def _producer(kind, source):
             "artifacts": sorted(artifacts, key=lambda a: a["name"])}
 
 
+def _anchor():
+    return {"pull_request": 185, "source": BASE, "tree": ANCHOR_TREE, "parents": [FROZEN_SOURCE, ANCHOR_HEAD]}
+
+
+def check_anchor():
+    """Require the exact integrated #185 tree before reviewing or promoting #187."""
+    anchor = _anchor()
+    pull = D.api("pulls/185")
+    commit = D.api(f"git/commits/{BASE}")
+    CHECK(pull["merged"] is True and pull["merge_commit_sha"] == commit["sha"] == BASE
+          and pull["head"]["sha"] == ANCHOR_HEAD and pull["head"]["ref"] == ANCHOR_BRANCH
+          and pull["base"]["ref"] == "main" and pull["base"]["sha"] == FROZEN_SOURCE
+          and all(pull[key]["repo"]["full_name"] == D.REPO for key in ("base", "head"))
+          and commit["tree"]["sha"] == ANCHOR_TREE
+          and [parent["sha"] for parent in commit["parents"]] == anchor["parents"],
+          "PR 185 integration anchor changed")
+    return anchor
+
+
 def _origins(source, tree):
     CHECK(_hex(source) and _hex(tree), "exact successor source and tree required")
-    pr = D.api("pulls/185")
+    anchor = check_anchor()
+    pr = D.api(f"pulls/{DOCKET_PR}")
     head = pr["head"]["sha"]
-    CHECK(pr["merged"] is True and pr["merge_commit_sha"] == source and _hex(head)
+    CHECK(pr["merged"] is True and pr["merge_commit_sha"] == source and _hex(head) and pr["base"]["sha"] == BASE
+          and len({BASE, head, source, ANCHOR_HEAD}) == 4
           and pr["head"]["ref"] == BRANCH and pr["base"]["ref"] == "main"
           and pr["head"]["repo"]["full_name"] == pr["base"]["repo"]["full_name"] == D.REPO,
-          "the selected source must be the canonical integration of PR 185")
+          "the selected source must be the canonical integration of PR 187 on PR 185")
     commit = D.api(f"git/commits/{source}")
-    CHECK(commit["sha"] == source and commit["tree"]["sha"] == tree
+    reviewed = D.api(f"git/commits/{head}")
+    CHECK(commit["sha"] == source and reviewed["sha"] == head
+          and commit["tree"]["sha"] == reviewed["tree"]["sha"] == tree
           and [parent["sha"] for parent in commit["parents"]] == [BASE, head],
           "canonical integration parents or tree differ from the frozen comparison")
-    return {"head": head, "base": BASE, "source": source, "tree": tree,
+    return {"head": head, "base": BASE, "source": source, "tree": tree, "anchor": anchor,
+            "pull_request": DOCKET_PR, "parents": [BASE, head],
             "workflows": {key: _producer(key, head if key == "frozen" else source) for key in PRODUCERS}}
 
 
@@ -310,8 +341,15 @@ def verify(record, source, tree):
     try:
         origins = record["origins"]
         head = origins["head"]
+        if source == BASE:
+            CHECK((origins["base"], head, tree) == (FROZEN_SOURCE, ANCHOR_HEAD, ANCHOR_TREE),
+                  "historical PR 185 identity differs")
+        else:
+            CHECK(origins["pull_request"] == DOCKET_PR and origins["anchor"] == _anchor()
+                  and origins["base"] == BASE and origins["parents"] == [BASE, head]
+                  and len({BASE, head, source, ANCHOR_HEAD}) == 4, "successor integration lineage differs")
         CHECK(record["schema"] == SCHEMA and record["financial_activation"] is False
-              and origins["base"] == BASE and origins["source"] == source and origins["tree"] == tree
+              and origins["source"] == source and origins["tree"] == tree
               and _hex(source) and _hex(tree) and _hex(head)
               and origins["workflows"].keys() == record["receipts"].keys() == PRODUCERS.keys(),
               "supplemental qualification identity differs")
@@ -328,7 +366,7 @@ def verify(record, source, tree):
             CHECK(raw.keys() == {f for names in expected.values() for f in names}, "receipt inventory differs")
             files = {name: bytes.fromhex(value) for name, value in raw.items()}
             if kind == "frozen":
-                check_frozen(codec.loads(files["comparison.json"]), BASE, head, tree)
+                check_frozen(codec.loads(files["comparison.json"]), origins["base"], head, tree)
             elif kind == "capacity":
                 _capacity(files, source, tree)
             else:

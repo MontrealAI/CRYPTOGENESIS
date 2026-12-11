@@ -65,7 +65,11 @@ jobs:
           if-no-files-found: error
 
   candidate-reader-source-review:
-    if: github.event_name == 'pull_request' && github.event.pull_request.number == 185
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.number == 187 &&
+      github.event.pull_request.head.ref == 'repair/docket-184-stellar-roster' &&
+      github.event.pull_request.base.sha == '26253db1e6ec0281b60bffbdd6e66d3dcb3f92f2' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:

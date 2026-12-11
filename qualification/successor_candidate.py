@@ -24,8 +24,10 @@ INVENTORY = "successor-review-inventory.json"
 
 
 def _prospective_tree(source):
+    evidence.check_anchor()
     pull = D.api(f"pulls/{evidence.DOCKET_PR}")
     D.checked(pull["state"] == "open" and pull["head"]["sha"] == source
+              and pull["base"]["sha"] == evidence.BASE and source not in (evidence.BASE, evidence.ANCHOR_HEAD)
               and pull["head"]["ref"] == evidence.BRANCH and pull["base"]["ref"] == "main"
               and all(pull[field]["repo"]["full_name"] == D.REPO for field in ("head", "base"))
               and evidence.GIT_SHA.fullmatch(pull["merge_commit_sha"] or ""),

@@ -170,6 +170,11 @@ class TestnetPrerelease(unittest.TestCase):
                              ["success", "skipped", "skipped"])
             with self.assertRaisesRegex(ValueError, "job roster differs"):
                 release.gate(self.sha)
+            for job, conclusions in ((jobs[0], ("skipped", "failure", "cancelled")),
+                                     (jobs[1], ("success", "failure")), (candidate_review, ("failure",))):
+                for verdict in conclusions:
+                    with patch.dict(job, conclusion=verdict), self.assertRaisesRegex(ValueError, "unsuccessful"):
+                        release.gate(self.sha, successor=True)
             candidate_review["conclusion"] = "success"
             with self.assertRaisesRegex(ValueError, "unsuccessful required job"):
                 release.gate(self.sha, successor=True)

@@ -128,8 +128,8 @@ CANDIDATE_READER_JOB = "candidate-reader-source-review"
 
 
 def main_job_passes(workflow, job, conclusion, *, successor):
-    if successor and workflow == "stellar-state-waves" and job == CANDIDATE_READER_JOB:
-        # This job is required on the candidate PR. GitHub lists it on main,
-        # with a skipped conclusion because there is no pull request context.
+    if successor and workflow == "stellar-state-waves" and job in (
+            CANDIDATE_READER_JOB, "optional-full-native-history"):
+        # Main records both the PR-only reader and the manual-only history as skipped.
         return conclusion == "skipped"
     return conclusion == "success" or conclusion == "skipped" and job in SKIPPABLE_MAIN_JOBS.get(workflow, ())

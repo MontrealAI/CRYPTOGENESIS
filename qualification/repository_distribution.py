@@ -82,7 +82,7 @@ def _successor_evidence(directory, source, tree, identity):
     supplement = evidence.get("successor_qualification")
     D.checked(type(supplement) is dict and supplement.get("schema") == "sovereign.successor-qualification.v1"
               and (supplement["source"], supplement["tree"], supplement["pull_request"])
-              == (source, tree, successor.DOCKET_PR)
+              == (source, tree, 185 if source == successor.BASE else successor.DOCKET_PR)
               and type(supplement.get("runs")) is dict and supplement["runs"].keys() == set(successor.REQUIRED)
               and all(type(run) is int and run > 0 for run in supplement["runs"].values())
               and len(set(supplement["runs"].values())) == len(successor.REQUIRED),

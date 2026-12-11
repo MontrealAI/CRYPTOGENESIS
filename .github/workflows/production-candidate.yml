@@ -57,6 +57,7 @@ jobs:
           python3 -B -m unittest -v tests.test_production_release.ProductionCandidateTests \
             tests.test_successor_candidate_review tests.test_successor_qualification tests.test_successor_provenance
       - name: Assemble and measure exact qualified software
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number != 187
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ inputs.source || github.event.pull_request.base.sha }}
@@ -77,6 +78,7 @@ jobs:
           fi
           python3 -m qualification.production_candidate "${args[@]}" --output "$RUNNER_TEMP/review-candidate"
       - name: Retain the unsigned review candidate
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number != 187
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: ${{ env.RELEASE_TAG }}-review-candidate
@@ -87,7 +89,9 @@ jobs:
   successor-inventory:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.event_name == 'pull_request' && github.event.pull_request.number == 185 &&
+      github.event_name == 'pull_request' && github.event.pull_request.number == 187 &&
+      github.event.pull_request.head.ref == 'repair/docket-184-stellar-roster' &&
+      github.event.pull_request.base.sha == '26253db1e6ec0281b60bffbdd6e66d3dcb3f92f2' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 55

@@ -126,7 +126,7 @@ TRANSCENDENCE_RUNTIME_STATE_FILES = TRANSCENDENCE_MANAGED_STATE_FILES + (
     "qualification/remote_component_consensus.py",
 )
 # Expanded TEST recovery reads retained JSON with the unchanged storage adapter.
-# Its 17-file selector leads only to the full 88-file inventory.
+# Its 17-file selector identifies a family of fully pinned inventories.
 EXPANDED_RECOVERY_STATE_PROFILE = "20b82d0fe06127eaa6a9d5771bc04a0e9d2b036e01c0726b3f0d817857910fc5"
 EXPANDED_RECOVERY_STATE_CLOSURE = "595eaf56b4f900ed50f9e0aea18a215b40c664b45c3bd0733760536b5bb5a98d"
 SUCCESSOR_RECEIPT_STATE_CLOSURE = "7352af752de76306d0796745a46e9b250e23cc028193706c664c3f7c21c45233"
@@ -135,6 +135,8 @@ CERTIFIED_RECOVERY_STATE_PROFILE = "83f29ba4f36ee977b4f1e72e9215324772e31e396ebb
 CERTIFIED_RECOVERY_STATE_CLOSURE = "7029ee3957036084e6937edc299426d1bfd3b19af161770984ef3acf9ad28e4a"
 PROOF_INVENTORY_STATE_CLOSURE = "cdeb03d14a9d4930e8878b2bc4cc2380cc4c34675c6cf530bbe5ea8190af518e"
 ADDRESS_RETRY_STATE_CLOSURE = "4f7d4297cf96a3cd524232282bc622f83af4c25dcc08645ba9bef2be95def333"
+SUCCESSOR_ROSTER_READER_FILES = ("qualification/testnet_release_roster.py",)
+SUCCESSOR_ROSTER_STATE_CLOSURE = "2c2397abb741ff467457d48be6af2af4fc9d4400a67ce8412f897ae16795b52d"
 EXTENDED_READER_PROFILES = {
     CERTIFIED_RECOVERY_STATE_PROFILE: (
         {CERTIFIED_RECOVERY_STATE_CLOSURE, PROOF_INVENTORY_STATE_CLOSURE, ADDRESS_RETRY_STATE_CLOSURE},
@@ -336,6 +338,15 @@ def verify_source(source, recorded, names, installed_root):
                                      if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
                                      else {RECONCILED_STATE_CLOSURE, PREVIOUS_RECONCILED_STATE_CLOSURE})
         closure = sha256(canonical(installed)).hexdigest()
+        if reviewed == CERTIFIED_RECOVERY_STATE_PROFILE and closure not in expected:
+            # The successor's prerelease gate requires the complete job roster.
+            for name in SUCCESSOR_ROSTER_READER_FILES:
+                path = installed_root / name
+                if not path.is_file():
+                    raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
+                installed[name] = sha256(path.read_bytes()).hexdigest()
+            closure = sha256(canonical(installed)).hexdigest()
+            expected = {SUCCESSOR_ROSTER_STATE_CLOSURE}
         if reviewed == WALLET_HANDOFF_BASE and closure == WALLET_HANDOFF_EXTENDED:
             codec = installed_root / WALLET_HANDOFF_CODEC
             if not codec.is_file():

@@ -28,7 +28,8 @@ class SuccessorCandidateReviewTests(TestCase):
                                                            return_value=self.checkout))
         self.enterContext(patch.object(candidate, "_source_tree", return_value=self.tree))
         self.enterContext(patch.object(candidate, "_verify_source"))
-        self.gate = self.enterContext(patch.object(candidate.delivery, "gate", return_value=qualification_records()))
+        self.gate = self.enterContext(patch.object(candidate.delivery, "gate",
+                                                   return_value=qualification_records(successor=True)))
         self.supplement = {"source": self.source, "tree": self.tree, "fixture": True}
         self.supplemental = self.enterContext(patch.object(distribution.successor, "collect",
                                                            return_value=self.supplement))

@@ -88,7 +88,7 @@ RECONCILED_DISTRIBUTION_SHA256 = "ed01dfe0a6e4e6efe80e3cd2a5165038c5e48dac1bbad3
 RECONCILED_DOMAIN_CLOSURE = "e52d5fede88357ba0a659b73aaebfac18cfe5e20a9e00f1d80a5c2cf9ec20996"
 PREVIOUS_RECONCILED_DOMAIN_CLOSURE = "4e035b4d14d876c62f20ed06e5f32181d18974eac578ffdb4009fe131b5d3ada"
 # Expanded TEST recovery reads retained JSON with the unchanged storage adapter.
-# The 15- and 23-file selectors lead only to the full 99-file inventory.
+# The selectors identify the reader family. Each version must match its full inventory.
 EXPANDED_RECOVERY_DOMAIN_PROFILE = "c456786a829ffbd84f2c1a21fd31a42acc13b6630a5519ab1ee54cb7c7746836"
 EXPANDED_RECOVERY_WALLET_PROFILE = "2e2c05d76498c9717cd8c3d28dfcdb88b90c7302da14eb43c097e3a450da958d"
 EXPANDED_RECOVERY_DOMAIN_CLOSURE = "d09bf7c78e53c51190a26486894f9bbdfd468b45053934cc5fb4c906e00a2c23"
@@ -99,6 +99,8 @@ PROOF_INVENTORY_DOMAIN_CLOSURE = "8d86376fe62fb4c92afd06d4f615171f2d576b7432ada4
 ADDRESS_RETRY_DOMAIN_PROFILE = "651252d2b0a86045bba5397c29d4bd33c3f9dcd54bfe9b71d2d5116483196035"
 ADDRESS_RETRY_WALLET_PROFILE = "4160eebfeca5e07a2cb8a8e1692a02a476215f9919282a36963bb06f8c59c4ce"
 ADDRESS_RETRY_DOMAIN_CLOSURE = "a2c8cba7f276e68226c1cfa484f68080e7df351884b3b1dd8dc691b710a3e69f"
+SUCCESSOR_ROSTER_REPLAY_FILES = ("qualification/testnet_release_roster.py",)
+SUCCESSOR_ROSTER_DOMAIN_CLOSURE = "25684a822962d1cf6d368485f4b25e12f608c7c280f4915aff4b0e3de7c476a2"
 REPLAY_FILE_PROFILES = {
     ADDRESS_RETRY_DOMAIN_PROFILE,
     EXPANDED_RECOVERY_DOMAIN_PROFILE,
@@ -624,6 +626,15 @@ def verify_source_files(source, recorded, installed_root):
                                      if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
                                      else {RECONCILED_DOMAIN_CLOSURE, PREVIOUS_RECONCILED_DOMAIN_CLOSURE})
             approved = sha256(canonical(installed)).hexdigest() in expected_closures
+            if not approved and wallet_profile == ADDRESS_RETRY_WALLET_PROFILE:
+                # The successor's prerelease gate imports the job conclusion rules.
+                # Its 99-file prefix alone is never an enrolled inventory.
+                for name in SUCCESSOR_ROSTER_REPLAY_FILES:
+                    path = installed_root / name
+                    check(path.is_file(),
+                          "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                    installed[name] = sha256(path.read_bytes()).hexdigest()
+                approved = sha256(canonical(installed)).hexdigest() == SUCCESSOR_ROSTER_DOMAIN_CLOSURE
             browser_closures = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
             if not approved and browser_closures is not None:
                 submission_source = installed_root / BROWSER_SUBMISSION_SOURCE
