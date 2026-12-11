@@ -421,7 +421,7 @@ class LiveNode(_Node):
 
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch, governed=False, outages=(),
                  durable_floors=(), external_signing=False, certified_base=None, checkpoint_witnesses=(),
-                 activation=None, committee_transport=None):
+                 activation=None, committee_transport=None, federation_history=None):
         standard = genesis.get("round_protocol") in NATIVE_ROUND_PROFILES
         self.sustained = genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE
         self.governed = governed or standard
@@ -433,7 +433,8 @@ class LiveNode(_Node):
         self.queue = self.requests = None
         super().__init__(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
                          durable_floors=durable_floors, external_signing=external_signing,
-                         certified_base=certified_base, checkpoint_witnesses=checkpoint_witnesses, activation=activation)
+                         certified_base=certified_base, checkpoint_witnesses=checkpoint_witnesses, activation=activation,
+                         federation_history=federation_history)
         try:
             if self.outages and (standard or not governed or self.outages - {*SUITES, REPLACEMENT}):
                 raise LedgerError("a local disabled suite must be supported in governed valueless mode")

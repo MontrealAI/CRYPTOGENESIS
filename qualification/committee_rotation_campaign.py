@@ -37,24 +37,28 @@ FOUNDING = SEATS[:4]
 GOVERNORS = tuple(f"governor-{i}" for i in range(4))
 REVIEWERS = tuple(f"reviewer-{i}" for i in range(4))
 ENTROPY = tuple(f"entropy-{i}" for i in range(4))
-PAYEES = {name: f"payee-{name}" for name in SEATS}
-OWNERS = ("alice", "bob", "fees", *PAYEES.values())
+def payee(role):
+    return f"payee-{role}"
 
 
-def fixture(crypto, transport):
+PAYEES = {role: payee(role) for role in SEATS}
+
+
+def fixture(crypto, transport, *, seats=SEATS):
+    owners = ("alice", "bob", "fees", *(payee(role) for role in seats))
     keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
-            for name in (*SEATS, *GOVERNORS, *REVIEWERS, *ENTROPY, *OWNERS)}
+            for name in (*seats, *GOVERNORS, *REVIEWERS, *ENTROPY, *owners)}
     policies = {name: ledger.make_policy(pair.values()) for name, pair in keys.items()}
     evidence = {
         name: {field: codec.digest(f"committee-rehearsal-{field}", name)
                for field in ("eligibility", "custody", "fault_domain")}
-        for name in SEATS
+        for name in seats
     }
-    for name in SEATS:
+    for name in seats:
         evidence[name]["transport"] = leaf_commitment(transport.endpoints[name].pin)
-    operators = {name: codec.digest("committee-rehearsal-operator", name) for name in SEATS}
+    operators = {name: codec.digest("committee-rehearsal-operator", name) for name in seats}
     records = {name: registry_governance.member_record(name, policies[name], operators[name],
-                                                        evidence[name], PAYEES[name]) for name in SEATS}
+                                                        evidence[name], payee(name)) for name in seats}
     registry = ValidatorRegistry()
     for role in FOUNDING:
         registry = registry.add(records[role])
@@ -64,7 +68,7 @@ def fixture(crypto, transport):
         "eligibility_rules": codec.digest("committee-rehearsal", "disposable operators"),
     }
     genesis = ledger.make_genesis(
-        {name: {"balance": SUPPLY if name == "alice" else 0, "policy": policies[name]} for name in OWNERS},
+        {name: {"balance": SUPPLY if name == "alice" else 0, "policy": policies[name]} for name in owners},
         {name: policies[name] for name in FOUNDING}, name="Isolated rotating committee native TEST",
         pq_only=True, native_asset={"symbol": "TEST", "decimals": 0}, validator_replacement=True,
         native_fees={"transfer": 60, "registration": 0, "collector": "fees"},
@@ -100,7 +104,7 @@ def envelope(chain, change, selected, evidence, keys, transport, *, prior_keys=N
     if kind in registry_governance.OPERATIONS:
         role = change["role"]
         proof["possession"] = signing(role, dynamic_sov_roster.message(chain, body, "possession"))
-        proof["payee"] = signing(PAYEES[role], dynamic_sov_roster.message(chain, body, "payee"))
+        proof["payee"] = signing(payee(role), dynamic_sov_roster.message(chain, body, "payee"))
     else:
         proof["handoff"] = {role: signing(role, dynamic_sov_roster.message(chain, body, "handoff"))
                             for role in handoff}
@@ -111,7 +115,7 @@ def envelope(chain, change, selected, evidence, keys, transport, *, prior_keys=N
         incoming = set(members) - chain._state["validators"].keys()
         proof["possession"] = {role: signing(role, dynamic_sov_roster.message(chain, body, "possession"))
                               for role in sorted(incoming.difference(handoff))}
-        proof["payee"] = {role: signing(PAYEES[role], dynamic_sov_roster.message(chain, body, "payee"))
+        proof["payee"] = {role: signing(payee(role), dynamic_sov_roster.message(chain, body, "payee"))
                          for role in sorted(incoming)}
     elif kind == registry_governance.ROTATE_TEST_KEYS:
         proof["possession"] = signing(change["role"], dynamic_sov_roster.message(chain, body, "possession"))
@@ -120,9 +124,11 @@ def envelope(chain, change, selected, evidence, keys, transport, *, prior_keys=N
     return ledger.envelope(body, proof=proof, approvals=approvals)
 
 
-def readback(archive, expected):
+def readback(archive, expected, *, federation_history=None):
     """Replay standalone public proof components without an operator store or signer."""
     chain = StandardNativeLedger(wallet.read_json(archive / "genesis.json"))
+    if federation_history is not None:
+        federation_history.bind(chain)
     require(chain.committee_test and chain.chain_id == expected["chain_id"], "unexpected TEST proof history")
     for height in range(1, expected["height"] + 1):
         parent = proof_components.anchor(chain)
@@ -133,9 +139,10 @@ def readback(archive, expected):
 
 
 class Peers:
-    def __init__(self, archive, private, chain, keys, transport, library, stack):
+    def __init__(self, archive, private, chain, keys, transport, library, stack, *, seats=SEATS, feed=None):
         self.chain, self.keys, self.transport = chain, keys, transport
         self.archive, self.private, self.stack = archive, private, stack
+        self.feed = feed
         self.state = private / "operators"
         self.peers = {}
         self.receipts = []
@@ -159,7 +166,7 @@ class Peers:
             "approvals": [genesis_ceremony.approve(candidate, chain.chain_id, kind, role, keys[role])
                           for kind, role in sorted(genesis_ceremony.consent_roles(chain))],
         })
-        for role in SEATS:
+        for role in seats:
             wallet.save_wallet(self.state / role / "wallet-1.json", keys[role])
 
     def _common_command(self, mode, role, options):
@@ -167,6 +174,8 @@ class Peers:
         common = {"genesis": self.archive / "genesis.json", "chain-id": self.chain.chain_id,
                   "topology": self.topology, "topology-sha256": sha256(self.topology.read_bytes()),
                   "ca": credentials.ca, "certificate": credentials.certificate, "tls-key": credentials.key}
+        if self.feed is not None:
+            common["federation-feed"] = self.feed
         command = [sys.executable, *(["-I"] if sys.flags.isolated else []), "-m", "qualification.component_operator", mode]
         for key, value in (common | options).items():
             command.extend((f"--{key}", str(value)))
@@ -255,7 +264,8 @@ class Peers:
                 f"different tips after {label}")
         prepared = proof_components.prepare({"source": "peer-sync", "seal": seal}, "seal", scope)
         proof_components.publish(self.archive / "seals" / f"{height:08}", prepared)
-        require(sum(row["balance"] for row in advanced._state["accounts"].values()) == SUPPLY, "TEST supply changed")
+        if self.feed is None:
+            require(sum(row["balance"] for row in advanced._state["accounts"].values()) == SUPPLY, "TEST supply changed")
         self.chain = advanced
         self.receipts.append({
             "height": height, "operation": label, "submission_to_retention_ms": elapsed_ms(beginning),

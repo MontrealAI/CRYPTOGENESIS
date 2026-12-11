@@ -158,7 +158,8 @@ def peer_packets(fetch, identity):
 
 class _Node:
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch=None, durable_floors=(),
-                 external_signing=False, certified_base=None, checkpoint_witnesses=(), activation=None):
+                 external_signing=False, certified_base=None, checkpoint_witnesses=(), activation=None,
+                 federation_history=None):
         self.identity = identity
         self.root = root
         self.node = root / identity
@@ -178,6 +179,10 @@ class _Node:
         self.ledger_type = StandardNativeLedger if standard else UnifiedLedger
         self.store_type = StandardNativeStore if standard else UnifiedStore
         self.ledger = self.ledger_type(genesis, crypto) if certified_base is None else certified_base.fork()
+        self.store_options = {} if certified_base is None else {"certified_base": certified_base}
+        if federation_history is not None:
+            federation_history.bind(self.ledger)
+            self.store_options["federation_history"] = federation_history
         if "financial_authority" in genesis and (
                 not isinstance(activation, AuthorizedActivation) or activation.chain_id != self.ledger.chain_id
                 or not external_signing):
@@ -188,8 +193,7 @@ class _Node:
             raise LedgerError("financial commerce peer startup requires the separate reviewed application profile")
         self.base_height = self.ledger.height
         self.store_path = self.node / "native"
-        store_options = {} if certified_base is None else {"certified_base": certified_base}
-        self.store = self.store_type(self.store_path, genesis, crypto=crypto, **store_options)
+        self.store = self.store_type(self.store_path, genesis, crypto=crypto, **self.store_options)
         self.seals = []
         self.sources = {}
         self.peer = self.db = None
@@ -245,9 +249,8 @@ class _Node:
 
     def _activate(self):
         self.store.close()
-        store_options = {} if self.certified_base is None else {"certified_base": self.certified_base}
         self.store = self.store_type(self.store_path, self.ledger.genesis, crypto=self.crypto,
-                                     validator=self.identity, wallet_resolver=self._wallet, **store_options)
+                                     validator=self.identity, wallet_resolver=self._wallet, **self.store_options)
 
     def _compact_storage(self):
         from cryptogenesis.evolution_transitions import STORAGE_V2, uses

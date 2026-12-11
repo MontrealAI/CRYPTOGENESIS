@@ -11,7 +11,7 @@ from time import time
 import os
 import stat
 
-from cryptogenesis import history
+from cryptogenesis import history, native_federation as federation
 from cryptogenesis.codec import canonical
 from cryptogenesis.genesis_ceremony import verify_native_consents
 from cryptogenesis.ledger import COMMITTEE_TEST_PROFILE, COMPONENT_TEST_PROFILE, LedgerError, _identifier
@@ -23,15 +23,17 @@ from cryptogenesis.wallet_storage import private_lock
 
 from . import proof_components as components
 from .committee_test_transport import permanently_exited
+from .component_consensus import ComponentCrypto
 from .component_topology import read_component_topology
 from .component_transport import ComponentHandler, ComponentPull, MANIFEST_TYPE, PageCache, tag_for
 from .consensus_scale_ramp import checkpoint
+from .federation_history_feed import FederationHistoryFeed
 from .live_peer import _listener
 from .production_preparation import assemble_directory
 from .remote_component_consensus import IDLE_POLL, RemoteComponentNode
 from .service_supervision import poll_operator
 from .unified_network import verify_certified
-from .unified_rules import StandardNativeLedger
+from .unified_rules import StandardNativeLedger, StandardNativeStore
 
 
 HEAD_PATH = "/guardian-head"
@@ -60,6 +62,11 @@ class OperatorHandler(ComponentHandler):
 
 
 class ObservedComponentNode(RemoteComponentNode):
+    def __init__(self, *args, federation_feed=None, **options):
+        self.federation_feed = federation_feed
+        super().__init__(*args, federation_history=None if federation_feed is None else federation_feed.history,
+                         **options)
+
     def fence_retired_clients(self):
         retired = self.ledger._state["retired_validators"]
         leaves = {pin for identity in retired if identity in self.endpoints
@@ -71,11 +78,16 @@ class ObservedComponentNode(RemoteComponentNode):
         super()._after_install()
 
     def poll(self):
+        if self.federation_feed is not None:
+            self.federation_feed.refresh()
         super().poll()
-        self.server.guardian_head = canonical({
+        head = {
             "chain_id": self.ledger.chain_id, "role": self.identity, "height": self.ledger.height,
             "tip": self.ledger.tip, "voting": self.active, "observed_unix": int(time()),
-        })
+        }
+        if self.federation_feed is not None:
+            head.update(federation_events=self.federation_feed.position, federation_hold=self.federation_feed.blocked)
+        self.server.guardian_head = canonical(head)
 
 
 def test_genesis(genesis, expected_chain):
@@ -116,8 +128,22 @@ def operator_inputs(args, initial, topology):
     return identity, role, credentials, library, address
 
 
+def load_federation_feed(args, initial):
+    directory = getattr(args, "federation_feed", None)
+    if federation.rotating(initial.genesis) != (directory is not None):
+        raise LedgerError("the public history feed is required only for rotating native TEST federation")
+    if directory is not None:
+        feed = FederationHistoryFeed(directory, initial, receipt_budget=args.federation_receipt_budget)
+        feed.catch_up()
+        return feed
+    return None
+
+
 def operate(args, initial, topology):
     identity, role, credentials, library, address = operator_inputs(args, initial, topology)
+    if federation.rotating(initial.genesis):
+        initial = StandardNativeLedger(initial.genesis, ComponentCrypto(library))
+    feed = load_federation_feed(args, initial)
     listener = _listener(address, topology.endpoints[identity].port)
     stopping = Event()
 
@@ -132,6 +158,7 @@ def operate(args, initial, topology):
         peer = ObservedComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
                                      memory_library=library, fetch=None, governed=True,
                                      coalesced_poll=True, adaptive_poll=True, idle_poll=IDLE_POLL,
+                                     federation_feed=feed,
                                      inventory_poll=getattr(args, "inventory_poll", False))
         resources.callback(peer.close)
         retirement = getattr(args, "retirement_proof", None)
@@ -165,12 +192,14 @@ def _checkpoint_from_witness(anchor):
             "tip": anchor["block_id"], "state_root": anchor["state_root"]}
 
 
-def _reconstruct_prefix(output, initial, topology, credentials, trusted, witness_keys, previous):
+def _reconstruct_prefix(output, initial, topology, credentials, trusted, witness_keys, previous, feed=None):
     write_json(output / "genesis.json", initial.genesis)
     reader = ComponentPull(PeerClient(credentials), PageCache(output / "downloaded-pages"))
     used = set()
     parent = initial
-    with closing(Store(output / "native", initial.genesis)) as store:
+    store = (Store(output / "native", initial.genesis) if feed is None
+             else StandardNativeStore(output / "native", initial.genesis, federation_history=feed.history))
+    with closing(store):
         for height in range(1, trusted["height"] + 1):
             scope = components.anchor(parent)
             preferred = {name: topology.endpoints[name] for name in parent._state["validators"]
@@ -205,6 +234,7 @@ def _reconstruct_prefix(output, initial, topology, credentials, trusted, witness
 
 
 def reconstruct(args, initial, topology):
+    feed = load_federation_feed(args, initial)
     ca_pem = None
     ca_pin = getattr(args, "ca_sha256", None)
     if ca_pin is not None:
@@ -244,7 +274,7 @@ def reconstruct(args, initial, topology):
             raise ReconstructionDestination("keyless reconstruction needs a fresh output destination")
         with assemble_directory(args.output) as temporary:
             metrics, providers = _reconstruct_prefix(temporary, initial, topology, credentials, trusted, witness_keys,
-                                                     previous)
+                                                     previous, feed)
             result["transport"] = metrics
             if anchor is not None:
                 history.validate_statement(checkpoint_record["statement"], policy, witness_pin, minimum_height=minimum,
@@ -266,6 +296,8 @@ def main():
         command.add_argument("--ca", type=Path, required=True)
         command.add_argument("--certificate", type=Path, required=True)
         command.add_argument("--tls-key", type=Path, required=True)
+        command.add_argument("--federation-feed", type=Path, help="local relay of public certified TEST history")
+        command.add_argument("--federation-receipt-budget", type=int, default=1024)
     operator.add_argument("--genesis-possession", type=Path, required=True)
     operator.add_argument("--identity", required=True)
     operator.add_argument("--state", type=Path, required=True)
