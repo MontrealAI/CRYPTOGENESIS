@@ -16,7 +16,8 @@ const words = {
     payment: "Submit a signed {asset} payment", signedFile: "Signed transaction file", submit: "Send to gateway",
     verifiedProfile: "The {asset} network profile matches your commitment.", proofSaved: "Witnessed proofs verified and downloaded.",
     error_gateway: "Use an HTTPS gateway origin without credentials, a path or a query.",
-    error_settlement_pending: "No recent witnessed proof is available. Try again after the payment is certified.",
+    error_settlement_pending: "No recent witnessed proof is available. If the payment is pending, try again after " +
+      "certification. For an older payment, verify its transaction ID in an authenticated native archive.",
     error_relay: "The selected gateway did not accept the request.", reported: "The gateway reported acceptance. Check a certified receipt for settlement.",
   },
   fr: { ...fr, title: "Relais public", gatewayTitle: "Choisir une passerelle HTTPS", gateway: "Adresse de la passerelle",
@@ -29,7 +30,8 @@ const words = {
     payment: "Soumettre un paiement {asset} signé", signedFile: "Fichier de transaction signé", submit: "Envoyer à la passerelle",
     verifiedProfile: "Le profil du réseau {asset} correspond à votre empreinte.", proofSaved: "Les preuves attestées ont été vérifiées et téléchargées.",
     error_gateway: "Utilisez une origine HTTPS sans identifiants, chemin ni paramètres.",
-    error_settlement_pending: "Aucune preuve récente n’est disponible. Réessayez après la certification du paiement.",
+    error_settlement_pending: "Aucune preuve récente attestée n’est disponible. Si le paiement est en attente, " +
+      "réessayez après sa certification. Pour un paiement plus ancien, vérifiez son identifiant dans une archive native authentifiée.",
     error_relay: "La passerelle choisie a refusé la requête.", reported: "La passerelle signale une acceptation. Vérifiez un reçu certifié pour confirmer le règlement.",
   },
 };

@@ -9,7 +9,7 @@ import re
 from . import pre_genesis_continuity
 from . import sov_constitution
 from .codec import MAX_BYTES, canonical, digest, loads
-from .ledger import LedgerError, _identifier, _integer, _object
+from .ledger import SOV_DYNAMIC_ROSTER_PROFILE, LedgerError, _identifier, _integer, _object
 from .research_storage import read_bounded
 
 
@@ -213,7 +213,10 @@ def inspect_founding(ledger, policy, review, **scope):
 
 def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, inspection, other_keys=(),
             compute_review=None, commerce_review=None, founding_package=None):
-    pinned = ledger.genesis.get("financial_authority")
+    genesis = ledger.genesis
+    if genesis.get("validator_capacity") == SOV_DYNAMIC_ROSTER_PROFILE:
+        raise LedgerError("dynamic SOV startup requires a separate qualified enrollment, runtime and budget admission")
+    pinned = genesis.get("financial_authority")
     _object(policy, label="financial activation policy")
     founding = policy.get("schema") in FOUNDING_POLICIES
     dynasty = policy.get("schema") == DYNASTY_POLICY

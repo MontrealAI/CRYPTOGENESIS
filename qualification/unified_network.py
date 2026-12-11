@@ -72,7 +72,7 @@ def verify_certified(ledger, seal, *, witness_keys=()):
     if prepared:
         if type(candidates) is not list or len(candidates) != 1:
             raise LedgerError("governed live finality requires the sole certified candidate")
-        live_intents(ledger, candidates[0], standard=standard, governed=True)
+        live_intents(ledger, candidates[0], standard=standard, governed=True, certified_readback=True)
     routes = Routes(ledger, candidates, prepared_timeouts=prepared)
     observations = seal.get("lock_observations")
     if type(observations) is not list or len(observations) not in (0, 2):

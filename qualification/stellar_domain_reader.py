@@ -55,7 +55,13 @@ RECEIPT_REPLAY_CLOSURE = "2ef49a5b979f27f23dacb771a138ef13b46a85c1dab8caf4f44c31
 OBSERVED_RECEIPT_JOURNEY_PROFILE = "b23d6018eb32c062aba81b814bbceaeac4b4293182916081b46a77ae7e349cb7"
 OBSERVED_RECEIPT_WALLET_PROFILE = "71f5502b04a4a27736a3d9c53cc3cc69f92352a7cf9de95864258a1d4264696a"
 OBSERVED_RECEIPT_REPLAY_CLOSURE = "8fa163f028fdd73f18dd478e39ddb97a8d7190e1c9ca044c18450a271067d83f"
+# The integration keeps both the chartered browser and expanded TEST code paths.
+# Its selector requires the combined installed closure, never either parent's closure.
+TRANSCENDENCE_DOMAIN_PROFILE = "f1b97b1cf373677d6a668eb3cb4f8328e8377984518c2871852e777996b3f9da"
+TRANSCENDENCE_WALLET_PROFILE = "7b3b45e88d2718f456ec5003bb8a8cc98c6bed811e43915887f64f8642fc23b0"
+TRANSCENDENCE_DOMAIN_CLOSURE = "65407d76a72fa4c21b670998b628a70e73d05508cee6eadbedc187010bbbd15a"
 REPLAY_FILE_PROFILES = {
+    TRANSCENDENCE_DOMAIN_PROFILE,
     "33c4212a3df9a9afd36b89d31c9d6af5aac0be05f3a7205e514c10755d3a47be",  # Federation custody readback
     "e646bd87f4fec67b93f133475a6f53ac2718ba377dbb21caf04452cf4662d9be",  # Fixed native TEST federation
     "f4b5ee1953cca1e5d56c8d383631f2a0738445084e50797bb7879bd8dd9418ac",  # Expanded TEST roster reader
@@ -211,6 +217,7 @@ FEDERATION_TEST_WALLET_PROFILE = "b8e809f50184774471736cf5905f554c1fd7ebf82c4b7d
 FEDERATION_CUSTODY_WALLET_PROFILE = "6220c14e39ad033385fe2a0b9c004f77a2a1dee261d88a5058623dd568d073ef"
 FEDERATION_WALLET_PROFILES = (FEDERATION_TEST_WALLET_PROFILE, FEDERATION_CUSTODY_WALLET_PROFILE)
 WIDE_WALLET_REPLAY_PROFILES = {
+    TRANSCENDENCE_WALLET_PROFILE: {TRANSCENDENCE_DOMAIN_CLOSURE},
     RECEIPT_WALLET_PROFILE: {RECEIPT_REPLAY_CLOSURE},
     OBSERVED_RECEIPT_WALLET_PROFILE: {
         OBSERVED_RECEIPT_REPLAY_CLOSURE,
@@ -279,6 +286,17 @@ EXPANDED_TEST_REPLAY_EXTRA_FILES = (
     "qualification/versioned_seals.py",
 )
 FEDERATION_REPLAY_EXTRA_FILES = ("cryptogenesis/native_federation.py",)
+TRANSCENDENCE_REPLAY_EXTRA_FILES = (
+    EXPANDED_TEST_REPLAY_EXTRA_FILES + FEDERATION_REPLAY_EXTRA_FILES + (
+        "cryptogenesis/dynamic_sov_roster.py",
+        "qualification/compact_native_certificate.py",
+        "qualification/component_consensus.py",
+        "qualification/component_topology.py",
+        "qualification/component_transport.py",
+        "qualification/peer_tls_fixture.py",
+        "qualification/proof_components.py",
+    )
+)
 BROWSER_WALLET_REPLAY_CLOSURES = {
     DYNASTY_WALLET_PROFILE: {"67f09649bebe4ac89104a5660a2a1862ab970f69e47bead3a86633a4b1fd0771"},
     DYNASTY_HANDOFF_WALLET_PROFILE: {"d7b4c56907a7a9dfe6753f5332c589b1aec717de5a6bef7075331b263e28825b"},
@@ -489,10 +507,13 @@ def verify_source_files(source, recorded, installed_root):
             elif wallet_profile in (DYNASTY_WALLET_PROFILE, DYNASTY_HANDOFF_WALLET_PROFILE,
                                     DYNASTY_HANDOFF_WALLET_JOURNEY_PROFILE, DYNASTY_SEPARATE_PAYOUT_PROFILE):
                 extras += DYNASTY_REPLAY_EXTRA_FILES
-            elif wallet_profile in (RECEIPT_WALLET_PROFILE, OBSERVED_RECEIPT_WALLET_PROFILE):
+            elif wallet_profile in (RECEIPT_WALLET_PROFILE, OBSERVED_RECEIPT_WALLET_PROFILE,
+                                    TRANSCENDENCE_WALLET_PROFILE):
                 # Never admit a shorter browser or pre-admission inventory for this reader.
                 extras += (DYNASTY_REPLAY_EXTRA_FILES + (BROWSER_SUBMISSION_SOURCE, BROWSER_ACCESS_SOURCE)
                            + REPOSITORY_ADMISSION_REPLAY_FILES)
+                if wallet_profile == TRANSCENDENCE_WALLET_PROFILE:
+                    extras += TRANSCENDENCE_REPLAY_EXTRA_FILES
             for name in extras:
                 check((installed_root / name).is_file(),
                       "installed wallet handoff codec is missing" if name == WALLET_HANDOFF_CODEC

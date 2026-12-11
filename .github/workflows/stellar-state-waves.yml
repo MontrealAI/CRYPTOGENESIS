@@ -31,17 +31,28 @@ jobs:
           ref: ${{ env.SOURCE }}
           persist-credentials: false
       - name: Verify the original state and domain capsules, installed wallet inspection and fresh state waves
+        id: verify
         shell: bash
         run: |
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           bash scripts/stellar_state_wave_ci.sh "$GITHUB_WORKSPACE" "$SOURCE" "$RUNNER_TEMP/stellar-small" small
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        if: always()
         with:
           name: stellar-state-committed-and-fresh-receipts
           path: ${{ runner.temp }}/stellar-small/receipts/
           if-no-files-found: error
+      - name: Retain verified history receipts and public refusal evidence
+        if: ${{ failure() && steps.verify.outcome == 'failure' }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-state-historical-refusal-evidence-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stellar-small/receipts/installed-source-profile.json
+            ${{ runner.temp }}/stellar-small/receipts/original-49152-selective.json
+            ${{ runner.temp }}/stellar-small/receipts/original-domain.json
+            ${{ runner.temp }}/stellar-small/receipts/original-domain-refusal.json
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: stellar-state-fresh-small-head

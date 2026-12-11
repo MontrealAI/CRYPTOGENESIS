@@ -4,8 +4,10 @@ from types import MappingProxyType
 from copy import deepcopy
 
 from cryptogenesis.codec import MAX_INT, canonical, digest
-from cryptogenesis.ledger import (FEDERATION_KINDS, FOUNDER_DECISION, Ledger, LedgerError, NATIVE_ROUND_PROFILES, PQ_ONLY_ALGORITHMS,
-                                 SUSTAINED_ROUND_PROFILE, _object, block_message)
+from cryptogenesis.ledger import (
+    FEDERATION_KINDS, FOUNDER_DECISION, Ledger, LedgerError, NATIVE_ROUND_PROFILES, PQ_ONLY_ALGORITHMS,
+    SOV_DYNAMIC_ROSTER_OPERATION, SUSTAINED_ROUND_PROFILE, _object, block_message,
+)
 from cryptogenesis.node import NodeError, Store
 
 from .prepared_pq import SUITES
@@ -26,12 +28,16 @@ STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
 } | FEDERATION_KINDS
 
 
-def live_intents(ledger, proposal, *, standard, governed):
+def live_intents(ledger, proposal, *, standard, governed, certified_readback=False):
     transactions = _object(proposal, label="live proposal").get("transactions")
     if type(transactions) is not list or not transactions:
         raise LedgerError("live finality requires one or more authenticated intents")
     ledger.validate_native_batch(transactions)
     kinds = STANDARD_LIVE_KINDS if standard else LIVE_MIGRATION_KINDS if governed else {"transfer"}
+    # Replay can authenticate a completed native seal for the separate profile.
+    # The live intake and proposal routes keep their ordinary allowlists.
+    if certified_readback and standard and ledger.dynamic_sov_roster:
+        kinds = kinds | {SOV_DYNAMIC_ROSTER_OPERATION}
     for item in transactions:
         body = _object(_object(item, label="live envelope").get("body"), label="live intent body")
         if type(body.get("kind")) is not str or body["kind"] not in kinds:

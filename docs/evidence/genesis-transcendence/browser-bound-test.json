@@ -1,0 +1,46 @@
+{
+  "aged_out_archive_verification": {
+    "archive_sha256": "34aea672035a703203c209f6768976aa26c12812436385badcab554f0bb01f78",
+    "browser_proof_unavailable": true,
+    "included_block": "d5a2a27e848a881f24f9dc509d10675a78fd3a63bd3677cb6498743842efe1a1a485b81ddc6e73e050048f2c112832ff:304dad09c4d9d31146e5e9ffc4397a861c8e2ac4cc0e9af699ef0005d70c8ee67b8e7b06f1aea6e60d4f2ecd04da466e",
+    "witnessed_tip": "bfb3977285684f018652d20e0f57ca8c44e51d55e386c3438c8aa257246a91f2d70e92e20dfabeaf24f3d50604cf0d6c:5355778a9491afcf87f13e1f600f1c1cb2786c1cb469a2f2aa0318778617ff70c375b10add0a326852bc6358aa4c14b9"
+  },
+  "altered_settlement_refused": true,
+  "balance": 60,
+  "bundled_network_profile": true,
+  "certified_payment": {
+    "admitted_height": 2,
+    "id": "5de3570de30f35175d567534041776abe7dab6d0a8496de70bb2fd17f10b39ac",
+    "included_block": "d5a2a27e848a881f24f9dc509d10675a78fd3a63bd3677cb6498743842efe1a1a485b81ddc6e73e050048f2c112832ff:304dad09c4d9d31146e5e9ffc4397a861c8e2ac4cc0e9af699ef0005d70c8ee67b8e7b06f1aea6e60d4f2ecd04da466e",
+    "included_height": 3,
+    "state": "certified"
+  },
+  "delayed_proof_checkpoint_height": 4,
+  "engine": "chromium",
+  "enrollment_policy": "ab7394729d211af339b24fd65e0c2a6f45ae305c794c084b953eea649da357b5451f4aa7cc94f619cee1d893b50f5c0f:446242938594f4ca42d1bc98d247a918552ee919272b5bcb4d5ca71533aab76c5a32a6103e51c51e24c83e6db4adef36",
+  "enrollment_transport": "loopback HTTP with browser HTTPS route",
+  "height": 15,
+  "independent_browser_settlement": true,
+  "invalid_enrollment_grant_refused": true,
+  "languages": [
+    "en-CA",
+    "fr-CA"
+  ],
+  "local_signer_http_requests": 0,
+  "public_enrollment_retry": true,
+  "queued_submission_distinguished_from_settlement": true,
+  "recipient_verified_without_signing_keys": true,
+  "recovered_before_enrollment": true,
+  "registration": {
+    "admitted_height": 1,
+    "id": "bb750389fd6137d9a18892cd3643eda519f2a53ba5b3cdb60fea52ec900b5559",
+    "included_block": "06d6e6b2a74f0978d7ace427db34f24e2008a86b35876e787a245f62d70369339dcf1e5f5ab617d01fb1bfb0ded069ea:70623b2c38ab33f829200e55b2b0452739bdc9e7b0f2e072d93edffbf814d5e1e99ba1eb25c547e97b80843b88df0b5f",
+    "included_height": 2,
+    "state": "certified"
+  },
+  "relay_sha256": "a820b6b721759559feeb59dd3ad5f46eb9fd796ff5eaaf72f3aef2a8dfaee04a",
+  "source": "eae3550357196b4b1b2b4373a2058aa155c070ee",
+  "test_chain": "64d0a4563626cd2c89de1a4e9c79d697d7591a8f1b9f674469a01d03e344e02d28caca09066858e472540a84fcb22763:2d9af0c11cb05e80ebf8c8b50dc9a5846d3aed9136e2b3475c2c184a06b8cb9240603f2fe13b717f50691869364eed3b",
+  "tip": "bfb3977285684f018652d20e0f57ca8c44e51d55e386c3438c8aa257246a91f2d70e92e20dfabeaf24f3d50604cf0d6c:5355778a9491afcf87f13e1f600f1c1cb2786c1cb469a2f2aa0318778617ff70c375b10add0a326852bc6358aa4c14b9",
+  "wallet_sha256": "c42ba2abd9052e6da82827e81206d2cb168ba347940697e79af987535fe61e19"
+}

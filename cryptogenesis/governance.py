@@ -11,14 +11,14 @@ from .certified_time import preview_at_head
 from .codec import canonical, digest
 from .crypto import SUPPORTED_ALGORITHMS
 from .custody import _anchor, _commitment, _object, _pinned_arguments, load_pinned_history
-from .ledger import Ledger, envelope, proof_message, tx_message
+from .ledger import SOV_DYNAMIC_ROSTER_OPERATION, Ledger, envelope, proof_message, tx_message
 from .wallet import load_wallet, read_json, write_json
 
 REQUEST_SCHEMA = "cryptogenesis.offline-governance.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-governance-fragment.v1"
 OPERATIONS = ("commission_instrument", "cancel_instrument", "grow_commission_pages", "budget_disbursement", "commission_contribution", "treasury_disbursement", "retire_family", "admit_reserve", "rotate_validator", "replace_validator",
               "rotate_governor", "replace_governor", "set_validator_payee", "advance_profile", "admit_capability",
-              "add_validator", "retire_validator")
+              "add_validator", "retire_validator", SOV_DYNAMIC_ROSTER_OPERATION)
 _POSSESSION = {"admit_capability": "component", "advance_profile": "stage", "rotate_validator": "validator", "replace_validator": "incoming",
                "rotate_governor": "governor", "replace_governor": "incoming", "set_validator_payee": "payee",
                "add_validator": "incoming"}
@@ -109,7 +109,8 @@ def sign_request(ledger: Ledger, request: dict, approved_request: str, wallet: P
     return fragment
 
 
-def combine_fragments(ledger: Ledger, request: dict, approved_request: str, fragments: list[dict]) -> dict:
+def combine_fragments(ledger: Ledger, request: dict, approved_request: str, fragments: list[dict], *,
+                      roster_proof: dict | None = None) -> dict:
     _commitment(approved_request, "approved request")
     _, body, requirements = _resolve(ledger, request, approved_request)
     maximum = (len(requirements["validators"]) + 1) * len(ledger.active_algorithms)
@@ -130,6 +131,13 @@ def combine_fragments(ledger: Ledger, request: dict, approved_request: str, frag
                 or not ledger.crypto.verify(algorithm, public_key, fragment["receipt"], _receipt_message(fragment))):
             raise ValueError("invalid governance signature or request receipt")
         bundle[algorithm] = signature
+    if body["kind"] == SOV_DYNAMIC_ROSTER_OPERATION:
+        from .dynamic_sov_roster import PROOF_FIELDS
+
+        _object(roster_proof, PROOF_FIELDS, "separately signed dynamic roster proof")
+        proof = roster_proof
+    elif roster_proof is not None:
+        raise ValueError("unexpected dynamic roster proof for this governance operation")
     transaction = envelope(body, proof=proof, approvals=approvals)
     preview_at_head(ledger, [transaction])
     return transaction
@@ -158,6 +166,7 @@ def _parse(argv):
             sub.add_argument("--purpose", choices=PURPOSES, default="approve")
         if name == "combine":
             sub.add_argument("--fragment", type=Path, required=True, action="append")
+            sub.add_argument("--roster-proof", type=Path, help="separately signed exact-parent roster proof")
     return parser.parse_args(argv)
 
 
@@ -181,8 +190,9 @@ def main(argv=None) -> int:
             else:
                 if len(args.fragment) > (chain.validator_count + 1) * len(chain.active_algorithms):
                     raise ValueError("too many approval fragments")
+                proof = read_json(args.roster_proof) if args.roster_proof is not None else None
                 transaction = combine_fragments(chain, request, args.approved_request,
-                                                [read_json(path) for path in args.fragment])
+                                                [read_json(path) for path in args.fragment], roster_proof=proof)
                 write_json(args.output, transaction)
                 result = {"request_id": args.approved_request, "output": str(args.output)}
     except (ValueError, OSError) as exc:

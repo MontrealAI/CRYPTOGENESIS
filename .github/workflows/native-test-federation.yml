@@ -1,12 +1,15 @@
 name: Native TEST federation and keyless conservation
 on:
   pull_request:
-    branches: [integration/validator-component-evidence-test]
+    branches: [main, integration/validator-component-evidence-test]
     paths:
-      - 'cryptogenesis/ledger.py'
-      - 'cryptogenesis/native_federation.py'
+      - 'cryptogenesis/**'
       - 'qualification/**'
+      - 'sovereign_compute/**'
+      - 'tests/test_component_transport.py'
+      - 'tests/test_ledger.py'
       - 'tests/test_native_federation.py'
+      - 'tests/test_proof_components.py'
       - '.github/workflows/native-test-federation.yml'
   workflow_dispatch:
 permissions:

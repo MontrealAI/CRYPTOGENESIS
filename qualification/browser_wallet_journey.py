@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from contextlib import ExitStack
 from copy import deepcopy
 from hashlib import sha256
+from itertools import islice
 from pathlib import Path
 import re
 from subprocess import run
@@ -113,7 +114,15 @@ def _exercise(root, fixture, args, resources):
         signed = history.assemble([history._sign(name, keys, statement, policy, fixture.crypto)
                                   for name, keys in list(witnesses.items())[:policy["witness_threshold"]]])
         wallet.write_json(bundle_file, signed, replace=bundle_file.exists())
-        return signed
+        return path, signed
+
+    def advance_to(height):
+        while fixture.ledger.height < height:
+            next_height = fixture.ledger.height + 1
+            payment = fixture.payment("sponsor", "recipient", 1)
+            queued = fixture.pool.submit(payment, fixture.ledger)
+            assert queued["state"] == "queued"
+            assert fixture.wait_receipt(queued["id"])["included_height"] == next_height
 
     bundle()
     issuer = wallet.new_keys(fixture.crypto, ledger.PQ_ONLY_ALGORITHMS)
@@ -167,9 +176,10 @@ def _exercise(root, fixture, args, resources):
         browser = getattr(playwright, args.engine).launch(executable_path=str(args.chromium) if args.chromium else None)
         english = browser.new_context(locale="en-CA", offline=args.engine != "webkit")
         french = browser.new_context(locale="fr-CA", offline=args.engine != "webkit")
+        observer = browser.new_context(locale="en-CA", offline=args.engine != "webkit")
         public = browser.new_context(locale="en-CA")
         seen = []
-        for context in (english, french):
+        for context in (english, french, observer):
             if args.engine == "webkit":
                 # Playwright's WebKit offline flag stops file navigation as well.
                 context.route(re.compile(r"^https?://"), lambda route: route.abort("internetdisconnected"))
@@ -305,15 +315,30 @@ def _exercise(root, fixture, args, resources):
         identity = submission.transaction_id(item)
         _input(transport, "#envelope", item)
         transport.locator("#payment button").click()
+        fixture.deliver.clear()
         transport.locator("#submit").click()
         expect(transport.locator("#receipt-id")).to_have_text(identity)
+        expect(transport.locator("#status")).to_have_text(
+            "The gateway reported acceptance. Check a certified receipt for settlement.")
+        assert fixture.pool.receipt(identity)["state"] == "queued"
+        pending_or_aged_out = (
+            "No recent witnessed proof is available. If the payment is pending, try again after "
+            "certification. For an older payment, verify its transaction ID in an authenticated native archive."
+        )
+        transport.locator("#settlement button").click()
+        expect(transport.locator("#status")).to_have_text(pending_or_aged_out)
+        fixture.deliver.set()
         certified = fixture.wait_receipt(identity)
         assert fixture.ledger.state["accounts"][account]["balance"] == 60
+        advance_to(certified["included_height"] + 1)
         bundle()
         expect(transport.locator("#settlement-id")).to_have_value(identity)
         proof = _download(transport, "#settlement button")
         expect(transport.locator("#status")).to_have_text("Witnessed transaction inclusion verified.")
+        assert len(proof["blocks"]) == 2
         assert proof["blocks"][-1]["height"] == certified["included_height"]
+        recent_anchor, _ = history.authenticate(policy, pin, proof["checkpoint"],
+            at_unix=int(time()), backend=fixture.crypto)
         tampered = deepcopy(proof)
         tampered["blocks"][-1]["transactions"][0]["body"]["payload"]["amount"] = 32
         _input(recovered, "#settlement-file", tampered)
@@ -322,19 +347,49 @@ def _exercise(root, fixture, args, resources):
         _input(recovered, "#settlement-file", proof)
         recovered.locator("#settlement button").click()
         expect(recovered.locator("#wallet-status")).to_have_text("Inclusion de la transaction attestée et vérifiée.")
+
+        recipient = observer.new_page()
+        recipient.goto(local_html.as_uri())
+        if not args.bind_profile:
+            _profile(recipient, profile, "#profile-pin")
+        expect(recipient.locator("#create")).to_be_visible()
+        recipient.locator("#settlement-id").fill(identity)
+        _input(recipient, "#settlement-file", proof)
+        recipient.locator("#settlement button").click()
+        expect(recipient.locator("#wallet-status")).to_have_text("Witnessed transaction inclusion verified.")
+
+        advance_to(certified["included_height"] + submission.MAX_SETTLEMENT_BLOCKS)
+        replay, archived_witness = bundle()
+        transport.locator("#settlement button").click()
+        expect(transport.locator("#status")).to_have_text(pending_or_aged_out)
+        transport.locator("#language").select_option("fr")
+        transport.locator("#settlement button").click()
+        expect(transport.locator("#status")).to_have_text(
+            "Aucune preuve récente attestée n’est disponible. Si le paiement est en attente, réessayez après sa "
+            "certification. Pour un paiement plus ancien, vérifiez son identifiant dans une archive native authentifiée.")
         assert all(scheme in {"file", "blob", "data"} for scheme in seen)
         browser.close()
 
-    replay = root / "independent-replay.jsonl"
-    archive.write_archive(replay, fixture.ledger.genesis, [s["native_block"] for s in fixture.peers.seals])
-    verified = archive.verify_archive(replay, expected_chain_id=fixture.ledger.chain_id,
-                                     expected_tip=fixture.ledger.tip, crypto=fixture.crypto)
-    assert verified.height == certified["included_height"] and verified.state["accounts"][account]["balance"] == 60
+    verified, anchor = history.verify_history(replay, policy, pin, archived_witness,
+        at_unix=int(time()), previous=recent_anchor, backend=fixture.crypto)
+    assert verified.height == certified["included_height"] + submission.MAX_SETTLEMENT_BLOCKS
+    assert verified.state["accounts"][account]["balance"] == 60
+    # The already verified archive starts with its header and has one block per following line.
+    with replay.open("rb") as stream:
+        archived_block = loads(next(islice(stream, certified["included_height"], None)))
+    assert ledger.block_id(archived_block["body"]) == certified["included_block"]
+    assert item in archived_block["body"]["transactions"]
     return {"test_chain": verified.chain_id, "height": verified.height, "tip": verified.tip,
             "registration": registration, "certified_payment": certified, "balance": 60,
             "enrollment_policy": enrollment_pin, "recovered_before_enrollment": True,
             "public_enrollment_retry": True, "invalid_enrollment_grant_refused": True,
             "independent_browser_settlement": True, "altered_settlement_refused": True,
+            "queued_submission_distinguished_from_settlement": True,
+            "recipient_verified_without_signing_keys": True,
+            "delayed_proof_checkpoint_height": proof["checkpoint"]["statement"]["height"],
+            "aged_out_archive_verification": {"browser_proof_unavailable": True,
+                "included_block": certified["included_block"], "witnessed_tip": anchor["block_id"],
+                "archive_sha256": sha256(replay.read_bytes()).hexdigest()},
             "enrollment_transport": "loopback HTTP with browser HTTPS route",
             "local_signer_http_requests": 0, "languages": ["en-CA", "fr-CA"], "engine": args.engine,
             "bundled_network_profile": args.bind_profile,

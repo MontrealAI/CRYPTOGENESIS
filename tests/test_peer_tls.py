@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from cryptogenesis.codec import canonical
-from cryptogenesis.peer_tls import Endpoint, read_topology
+from cryptogenesis.peer_tls import Endpoint, _deadline, read_topology
 from qualification.distributed_peer import _Handler, get_peer_value
 from qualification.peer_tls_fixture import OBSERVER, lab_transport, transport_checks
 
@@ -93,6 +93,25 @@ class PeerTLSTests(unittest.TestCase):
             document["peers"]["other"] = {**entry, "port": 446}
             with self.assertRaisesRegex(ValueError, "distinct leaves"):
                 read_topology(path, write(), chain)
+
+    def test_deadline_shuts_down_transport_before_protocol_cleanup(self):
+        class ManagedSocket(socket.socket):
+            protocol_cleared = False
+
+            def shutdown(self, how):
+                self.protocol_cleared = True
+                super().shutdown(how)
+
+        first, second = socket.socketpair()
+        with first, second, ManagedSocket(fileno=first.detach()) as connection:
+            with patch("cryptogenesis.peer_tls.Timer") as timer:
+                _deadline(connection, 1.0)
+                delay, interrupt = timer.call_args.args
+                self.assertEqual(delay, 1.0)
+                interrupt()
+            self.assertFalse(connection.protocol_cleared)
+            second.settimeout(1.0)
+            self.assertEqual(second.recv(1), b"")
 
     def test_deadline_covers_the_complete_response(self):
         class DelayedResponse(_Handler):

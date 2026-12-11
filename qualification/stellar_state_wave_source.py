@@ -74,7 +74,20 @@ FEDERATION_READER_FILES = WIDE_READER_FILES + (
     "qualification/live_peer.py", "qualification/native_history.py", "qualification/versioned_seals.py",
     "cryptogenesis/native_federation.py",
 )
+TRANSCENDENCE_STATE_PROFILE = "4d3c9268c2d7e038c6fb632eafc22a07e8c5c814d81a25574e39e6b2a6fb0594"
+TRANSCENDENCE_STATE_CLOSURE = "0f692e0c774bead25a82572517ecdda808b90564305e048e914d59aa9a107fde"
+TRANSCENDENCE_STATE_READER_FILES = FOUNDER_READER_FILES + (
+    "qualification/native_history.py", "cryptogenesis/reserve_mandates.py",
+    "cryptogenesis/founder_continuity.py", "cryptogenesis/pre_genesis_continuity.py",
+    "cryptogenesis/codec.py", "cryptogenesis/peer_tls.py", "cryptogenesis/sdk.py", "cryptogenesis/wallet.py",
+    "qualification/compact_native_certificate.py", "qualification/component_consensus.py",
+    "qualification/component_topology.py", "qualification/component_transport.py", "qualification/live_peer.py",
+    "qualification/peer_tls_fixture.py", "qualification/proof_components.py", "qualification/versioned_seals.py",
+    "cryptogenesis/native_federation.py", "cryptogenesis/browser_access.py", "cryptogenesis/submission.py",
+    "cryptogenesis/dynamic_sov_roster.py",
+) + REPOSITORY_ADMISSION_READER_FILES
 EXTENDED_READER_PROFILES = {
+    TRANSCENDENCE_STATE_PROFILE: ({TRANSCENDENCE_STATE_CLOSURE}, TRANSCENDENCE_STATE_READER_FILES),
     "b2cff3c99cd535af8fe8381fe4a37447a49a34635504477573bd7399bf4fb550": (
         {
             "cf33b3bd8d363002ae8cceba284429ad43a801bd7a5fe23a9024cee45b69f0a4",  # Permanent Founder Authority
@@ -232,7 +245,10 @@ def verify_source(source, recorded, names, installed_root):
         if WALLET_HANDOFF_CODEC in extras and not (installed_root / WALLET_HANDOFF_CODEC).is_file():
             raise ValueError("installed state reader wallet handoff codec is missing")
         for name in extras:
-            installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
+            path = installed_root / name
+            if not path.is_file():
+                raise ValueError("installed state reader dependency closure differs from the enrolled replay profile")
+            installed[name] = sha256(path.read_bytes()).hexdigest()
         closure = sha256(canonical(installed)).hexdigest()
         if reviewed == WALLET_HANDOFF_BASE and closure == WALLET_HANDOFF_EXTENDED:
             codec = installed_root / WALLET_HANDOFF_CODEC

@@ -11,11 +11,14 @@ from dataclasses import dataclass
 import re
 from collections.abc import Iterable, Mapping
 from types import MappingProxyType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from . import native_accounts, state_pages
 from .codec import CodecError, MAX_BYTES, MAX_INT, canonical, digest
 from .crypto import DEFAULT_ALGORITHMS, SUPPORTED_ALGORITHMS, KeyPair, OpenSSLCrypto
+
+if TYPE_CHECKING:
+    from .dynamic_sov_roster import Plan
 
 PROTOCOL = 1
 SURVIVORS_RULE = "survivors-v1"
@@ -34,6 +37,13 @@ EXPANDED_TEST_LIMIT = 25
 EXPANDED_TEST_ROUND_BYTES = 3 * 1024 * 1024
 COMPONENT_TEST_PROFILE = "valueless-component-validator-expansion-v3"
 COMPONENT_TEST_LIMIT = 49
+SOV_DYNAMIC_ROSTER_PROFILE = "sovereign-dynamic-native-roster-v1"
+SOV_DYNAMIC_ROSTER_LIMIT = 13
+SOV_DYNAMIC_ROSTER_OPERATION = "reconfigure_validators"
+# The new profile's block carries the next-roster quorum, independent review,
+# incumbent governor approvals, and incoming and payout possession proofs.
+# Its native transport remains held until the complete round path is qualified.
+SOV_DYNAMIC_ROSTER_BODY_BYTES = MAX_BYTES // 3
 FEE_SPONSORSHIP = "cosigned-transfer-v1"
 QUORUM = 3
 VALIDATORS = 4
@@ -54,7 +64,7 @@ _GOVERNOR_CHANGES = {"rotate_governor", "replace_governor"}
 _GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve", "replace_validator"} | _GOVERNOR_CHANGES
 _GOVERNANCE.update({"treasury_disbursement", "budget_disbursement"})
 _GOVERNANCE.update({"set_validator_payee", "advance_profile", "admit_capability"})
-_GOVERNANCE.update(("add_validator", "retire_validator"))
+_GOVERNANCE.update(("add_validator", "retire_validator", SOV_DYNAMIC_ROSTER_OPERATION))
 _GOVERNANCE.update(("commission_contribution", "grow_commission_pages", "commission_instrument", "cancel_instrument"))
 _PAYMENTS = {"transfer", "sponsor_account"}
 FOUNDER_DECISION = "founder_decision"
@@ -129,7 +139,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  active_commission_pages: dict | None = None, economic_delegation: str | None = None,
                  capital_reinvestment: str | None = None, monetary_constitution: dict | None = None, omega_reserve: dict | None = None,
                  evolution_registry: dict | None = None, certified_time: dict | None = None,
-                 validator_capacity: str | None = None, founder_authority: dict | None = None) -> dict:
+                 validator_capacity: str | None = None, founder_authority: dict | None = None,
+                 validator_roster_review: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -143,6 +154,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["validator_membership"] = VALIDATOR_REPLACEMENT_PROFILE
     if validator_capacity is not None:
         genesis["validator_capacity"] = validator_capacity
+    if validator_roster_review is not None:
+        genesis["validator_roster_review"] = validator_roster_review
     if pq_only:
         genesis["launch_profile"] = PQ_ONLY_LAUNCH_PROFILE
     if native_asset is not None:
@@ -300,7 +313,13 @@ class Ledger:
                 raise LedgerError("native rounds require the standard PQ-only profile, separate governors and membership")
         if "validator_capacity" in genesis:
             fields.add("validator_capacity")
-            if (genesis["validator_capacity"] not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
+            capacity = genesis["validator_capacity"]
+            if capacity == SOV_DYNAMIC_ROSTER_PROFILE:
+                from . import dynamic_sov_roster
+
+                dynamic_sov_roster.check_profile(genesis)
+                fields.add(dynamic_sov_roster.REVIEW_POLICY)
+            elif (capacity not in (EXPANDABLE_VALIDATOR_PROFILE, EXPANDED_TEST_PROFILE, COMPONENT_TEST_PROFILE)
                     or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
                     or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
                     or {"financial_authority", "validator_economics", "evolution_registry"}.intersection(genesis)):
@@ -497,6 +516,8 @@ class Ledger:
         if "founder_authority" in genesis:
             from . import founder_authority
             founder_authority.configure(self, genesis, state, seen_keys, admitted)
+        if genesis.get("validator_capacity") == SOV_DYNAMIC_ROSTER_PROFILE:
+            dynamic_sov_roster.configure(self, genesis, state, seen_keys, admitted)
         self._genesis = deepcopy(genesis)
         self._state = state
         self._account_page_cache = []
@@ -646,8 +667,14 @@ class Ledger:
         return self.validator_roster_limit is not None
 
     @property
+    def dynamic_sov_roster(self) -> bool:
+        return self._genesis.get("validator_capacity") == SOV_DYNAMIC_ROSTER_PROFILE
+
+    @property
     def validator_roster_limit(self) -> int | None:
         capacity = self._genesis.get("validator_capacity")
+        if capacity == SOV_DYNAMIC_ROSTER_PROFILE:
+            return SOV_DYNAMIC_ROSTER_LIMIT
         if capacity == COMPONENT_TEST_PROFILE:
             return COMPONENT_TEST_LIMIT
         if capacity == EXPANDED_TEST_PROFILE:
@@ -666,6 +693,8 @@ class Ledger:
     def block_body_budget(self) -> int:
         if "test_federation" in self._genesis:
             return FEDERATION_BODY_BYTES
+        if self.dynamic_sov_roster:
+            return SOV_DYNAMIC_ROSTER_BODY_BYTES
         if self.expandable_validator_roster:
             return MAX_NATIVE_BATCH_BYTES
         return MAX_BLOCK_BODY_BYTES
@@ -829,6 +858,11 @@ class Ledger:
         if "founder_authority" in state:
             from .founder_authority import protect_role_keys
             protect_role_keys(state, proposed)
+        if self.dynamic_sov_roster:
+            from .dynamic_sov_roster import REVIEWERS
+
+            if any(proposed.intersection(current["keys"].values()) for current in state[REVIEWERS].values()):
+                raise LedgerError("key is reserved for independent roster review")
         if "monetary_constitution" in self._genesis:
             from .monetary_constitution import check_credentials
             check_credentials(state, proposed, account)
@@ -950,8 +984,17 @@ class Ledger:
                          "nonce": nonce, "policy_version": version, "valid_until": self.height + valid_for,
                          "payload": payload})
 
-    def _governance_policy(self, state: dict, kind: str, payload: dict) -> tuple[list[str] | None, dict | None]:
+    def _governance_policy(self, state: dict, kind: str, payload: dict) -> tuple[list[str] | None, dict | Plan | None]:
         retired = state["retired_families"]
+        if self.dynamic_sov_roster:
+            from . import dynamic_sov_roster
+
+            if kind == SOV_DYNAMIC_ROSTER_OPERATION:
+                return None, dynamic_sov_roster.plan(self, state, payload)
+            if kind in dynamic_sov_roster.LEGACY_OPERATIONS:
+                raise LedgerError("this SOV roster requires the independently reviewed transition")
+        elif kind == SOV_DYNAMIC_ROSTER_OPERATION:
+            raise LedgerError("the dynamic SOV roster profile is not enrolled")
         if kind in ("commission_instrument", "cancel_instrument"):
             from . import frontier_institution
             return None, frontier_institution.requirements(self, state, kind, payload)
@@ -1155,6 +1198,13 @@ class Ledger:
         }
         if "governors" in self._state:
             requirements["approval_role"] = "governor"
+        if kind == SOV_DYNAMIC_ROSTER_OPERATION:
+            from .dynamic_sov_roster import REVIEWERS
+
+            requirements.update(possession_policy=replacement.possession_policy,
+                                payee_consent_policy=replacement.payee_policy,
+                                next_validators=replacement.validators,
+                                independent_reviewers=self._state[REVIEWERS])
         return deepcopy(requirements)
 
     def _fee_sponsor(self, state, actor, sponsorship, fee):
@@ -1293,7 +1343,11 @@ class Ledger:
                 raise LedgerError("stale governance nonce or epoch")
             exclusions, replacement = self._governance_policy(state, kind, payload)
             self._quorum(state, item["approvals"], message, retirement=exclusions, governance=True)
-            if kind in ("commission_instrument", "cancel_instrument"):
+            if kind == SOV_DYNAMIC_ROSTER_OPERATION:
+                from . import dynamic_sov_roster
+
+                dynamic_sov_roster.apply(self, state, item, replacement)
+            elif kind in ("commission_instrument", "cancel_instrument"):
                 from . import frontier_institution
                 if replacement is not None:
                     self._authorize(replacement, item["proof"], proof_message(body), retired)
@@ -1545,7 +1599,8 @@ class Ledger:
             raise LedgerError("chartered Founder decisions must be certified in their own block")
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") in ("replace_validator", "add_validator",
-                                                                          "retire_validator", "set_validator_payee")
+                                                                          "retire_validator", "set_validator_payee",
+                                                                          SOV_DYNAMIC_ROSTER_OPERATION)
                                          for item in transactions):
             raise LedgerError("validator roster and payee changes require their own block")
         if len(transactions) > 1 and "founder_authority" in self._genesis:
@@ -1605,6 +1660,10 @@ class Ledger:
                 monetary_treasury.enforce(name, balance, candidate, body, spending=name == source)
         if block_time is not None:
             candidate["certified_time"] = block_time
+        if self.dynamic_sov_roster:
+            from .dynamic_sov_roster import verify_review_identities
+
+            verify_review_identities(candidate)
         accounts = candidate["accounts"]
         if isinstance(accounts, native_accounts.Draft):
             accounts = candidate["accounts"] = accounts.freeze()

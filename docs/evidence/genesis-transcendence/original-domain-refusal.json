@@ -1,0 +1,15 @@
+{
+  "diagnostic": "installed dependencies differ from the enrolled historical replay profiles",
+  "exit_status": 2,
+  "historical_inputs_sha256": {
+    "authority-pin.json": "313446d35d55645a4b84c61d5e4a8b92fc6bc6103b03824933dd0b1e7c32be3b",
+    "head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+    "history.zip": "a4de531a9ce7d2fd83cc98abd0ff7e9dd6c5b00109a9e394dd5ccd0b26f77610",
+    "trace-pin.json": "09939077230535f361caa810b24248ce73141719cb22e9abc1ea93c698e3d2c7"
+  },
+  "historical_producer": "ae5d545bee21252937edf42cbe92ed00aa8cbf03",
+  "installed_source_receipt_sha256": "05869b66b22850cb0e48ff9a8eccc9ad64291a96a2ed4d9424a6eac0c6e32d0f",
+  "result": "refused",
+  "source": "f32b92f1be3c5b754f9f633ddb4e1c0ff74a34fd",
+  "tree": "df4cd0cad6bffd69fbe607f61fdac595660680b5"
+}

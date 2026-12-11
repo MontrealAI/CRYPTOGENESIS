@@ -1,10 +1,13 @@
 name: Native TEST autonomous receipt relay
 on:
   pull_request:
-    branches: [integration/validator-component-evidence-test, research/native-test-monetary-federation]
+    branches: [main, integration/validator-component-evidence-test, research/native-test-monetary-federation]
     paths:
-      - 'qualification/federation_receipt_relay.py'
-      - 'qualification/federation_relay_campaign.py'
+      - 'cryptogenesis/**'
+      - 'qualification/**'
+      - 'sovereign_compute/**'
+      - 'tests/test_component_transport.py'
+      - 'tests/test_native_federation.py'
       - '.github/workflows/native-federation-relay.yml'
   workflow_dispatch:
 permissions:

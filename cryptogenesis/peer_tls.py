@@ -10,7 +10,7 @@ from ipaddress import ip_address
 import os
 from pathlib import Path
 import re
-from socket import SHUT_RDWR
+from socket import SHUT_RDWR, socket
 import ssl
 import stat
 from threading import BoundedSemaphore, Timer
@@ -113,7 +113,8 @@ def _deadline(connection, remaining):
 
     def interrupt():
         with suppress(OSError):
-            connection.shutdown(SHUT_RDWR)
+            # Interrupt I/O without clearing the TLS object from the timer thread.
+            socket.shutdown(connection, SHUT_RDWR)
 
     timer = Timer(remaining, interrupt)
     timer.daemon = True
