@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from contextlib import ExitStack
 from pathlib import Path
+from secrets import token_hex
 from subprocess import Popen, TimeoutExpired, run as run_command
 import sys
 from tempfile import TemporaryDirectory
@@ -304,7 +305,7 @@ def exercise(peers, policies, evidence, records, registry):
     for selection_epoch, size in ((1, 5), (2, 4)):
         outgoing = tuple(sorted(peers.chain._state["validators"]))
         change = {"kind": election.COMMIT, "selection_epoch": selection_epoch,
-                  "seed": f"{selection_epoch:064x}", "committee_size": size,
+                  "seed": token_hex(32), "committee_size": size,
                   "sizing_evidence": codec.digest("committee-rehearsal-size", size)}
         peers.collect(envelope(peers.chain, change, outgoing, evidence, peers.keys, peers.tls), "commit entropy")
         chosen = peers.chain._state[election.FIELD]["pending_entropy"]
@@ -444,6 +445,7 @@ def run(archive, library):
               "retired_tls_leaf_fenced": True, "retired_restart_refused": True,
               "rotated_active_role": rotated, "prior_keys_refused_post_rotation": True,
               "keyless_replay": True, "witness_keys": "separate disposable TEST roles under the same administration",
+              "entropy_scope": "local OS randomness approved by disposable TEST roles under common administration",
               "test_supply": SUPPLY, "elapsed_ms": elapsed, "blocks": peers.receipts}
     wallet.write_json(archive / "report.json", record)
     return record

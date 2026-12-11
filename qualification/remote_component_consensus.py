@@ -28,12 +28,12 @@ ROUND_POLL = 0.04
 IDLE_POLL = 0.64
 
 
-def discovery_window(endpoints, cursor):
+def discovery_window(endpoints, cursor, limit=DISCOVERY_PER_POLL):
     """Visit every endpoint while keeping one poll's fan-out bounded."""
     if not endpoints:
         return (), cursor
     cursor %= len(endpoints)
-    count = min(len(endpoints), DISCOVERY_PER_POLL)
+    count = min(len(endpoints), limit)
     return tuple(endpoints[(cursor + index) % len(endpoints)] for index in range(count)), cursor + count
 
 
@@ -143,6 +143,24 @@ class RemoteComponentNode(ComponentNode):
     def _certificate_neighbors(self):
         return self.certificate_neighbors
 
+    def _discovery_roles(self, identities, route):
+        limit = DISCOVERY_PER_POLL
+        preferred = ()
+        if route == "/certified" and self.committee_transport is not None:
+            # The parent committee has the strongest chance of holding the next
+            # seal. Keep part of each window for replicas outside that committee.
+            roster = tuple(name for name in sorted(self.ledger._state["validators"])
+                           if name != self.identity and name in self.remote_endpoints)
+            key = "/certified/committee"
+            preferred, position = discovery_window(
+                roster, self.discovery_offsets.get(key, self.initial_discovery_offset), DISCOVERY_PARALLELISM)
+            self.discovery_offsets[key] = position
+            limit -= len(preferred)
+        peers, position = discovery_window(
+            identities, self.discovery_offsets.get(route, self.initial_discovery_offset), limit)
+        self.discovery_offsets[route] = position
+        return tuple(dict.fromkeys((*preferred, *peers)))
+
     def poll(self):
         # Only reuse views within one pass. Certificate installation and voting
         # still use the existing native verifier and durable journals.
@@ -173,8 +191,7 @@ class RemoteComponentNode(ComponentNode):
             self.inbound.seen.clear()
             self._inbound_context = reference
         route = "/certified" if path.startswith("/certified/") else path
-        window, position = discovery_window(identities, self.discovery_offsets.get(route, self.initial_discovery_offset))
-        self.discovery_offsets[route] = position
+        window = self._discovery_roles(identities, route)
         visited = tuple(self.remote_endpoints[name] for name in window
                         if not permanently_exited(self.ledger, name))
         if path == "/transfer-intake":

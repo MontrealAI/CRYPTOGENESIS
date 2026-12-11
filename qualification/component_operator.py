@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from contextlib import ExitStack, closing
 from ipaddress import ip_address
+from itertools import chain, pairwise
 from pathlib import Path
 import signal
 from threading import Event, Thread
@@ -166,16 +167,20 @@ def _checkpoint_from_witness(anchor):
 def _reconstruct_prefix(output, initial, topology, credentials, trusted, witness_keys, previous):
     write_json(output / "genesis.json", initial.genesis)
     reader = ComponentPull(PeerClient(credentials), PageCache(output / "downloaded-pages"))
-    providers = tuple(topology.endpoints.items())
     used = set()
     parent = initial
     with closing(Store(output / "native", initial.genesis)) as store:
         for height in range(1, trusted["height"] + 1):
             scope = components.anchor(parent)
-            for index, (role, endpoint) in enumerate(providers):
+            preferred = {name: topology.endpoints[name] for name in parent._state["validators"]
+                         if name in topology.endpoints}
+            providers = chain(preferred.items(), ((name, endpoint) for name, endpoint in topology.endpoints.items()
+                                                 if name not in preferred))
+            first = next(providers)
+            for (role, endpoint), (alternate_role, alternate) in pairwise(chain((first,), providers, (first,))):
                 try:
-                    alternate = providers[(index + 1) % len(providers)][1] if len(providers) > 1 else None
-                    record = reader.packet(endpoint, scope, "seal", alternate=alternate)
+                    record = reader.packet(endpoint, scope, "seal",
+                                           alternate=alternate if alternate_role != role else None)
                     if record is None:
                         continue
                     seal = record["seal"]

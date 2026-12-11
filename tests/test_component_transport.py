@@ -48,6 +48,8 @@ class ComponentTransportTests(TestCase):
                                _proof_scope=lambda: {"height": 5}, remote_endpoints=routes,
                                _inbound_context=None, discovery_offsets={}, initial_discovery_offset=2,
                                coalesced_poll=False, requests=SimpleNamespace(map=map))
+        peer.committee_transport = None
+        peer._discovery_roles = lambda identities, route: RemoteComponentNode._discovery_roles(peer, identities, route)
         visits = []
 
         def read_batch(reader, group):
@@ -60,6 +62,19 @@ class ComponentTransportTests(TestCase):
             self.assertEqual(list(RemoteComponentNode._fetch_peers(peer, tuple(routes), f"/certified/{height}")), [])
         self.assertEqual(visits, list(range(2, 2 + 2 * DISCOVERY_PER_POLL)))
         self.assertEqual(set(peer.discovery_offsets), {"/certified"})
+
+    def test_certificate_discovery_prioritizes_committee_and_continues_to_replicas(self):
+        endpoints = {f"v{number:02}": number for number in range(100)}
+        roster = {f"v{number:02}": {} for number in range(90, 96)}
+        peer = SimpleNamespace(committee_transport=object(), ledger=SimpleNamespace(_state={"validators": roster}),
+                               identity="v90", remote_endpoints=endpoints, discovery_offsets={},
+                               initial_discovery_offset=0)
+        discover = RemoteComponentNode._discovery_roles
+        first = discover(peer, tuple(endpoints), "/certified")
+        second = discover(peer, tuple(endpoints), "/certified")
+        self.assertEqual(first, ("v91", "v92", "v93", "v94", "v00", "v01", "v02", "v03"))
+        self.assertIn("v95", second)
+        self.assertEqual(second[-4:], ("v04", "v05", "v06", "v07"))
 
     def test_poll_frame_must_cover_exactly_three_bounded_parts(self):
         expected = {"/proof-seal/9": b"seal", "/proof-progress": b"progress"}
@@ -176,7 +191,9 @@ class ComponentTransportTests(TestCase):
                                         _proof_scope=lambda: scope,
                                         remote_endpoints=fixture.endpoints, _inbound_context=None,
                                         discovery_offsets={}, initial_discovery_offset=0, coalesced_poll=True,
-                                        poll_views={}, requests=requests)
+                                        poll_views={}, requests=requests, committee_transport=None)
+                mixed._discovery_roles = lambda identities, route: RemoteComponentNode._discovery_roles(
+                    mixed, identities, route)
                 fetch = RemoteComponentNode._fetch_peers
                 self.assertEqual(list(fetch(mixed, ("primary", "replica"), "/transfer-intake")), [[], []])
                 self.assertEqual(mixed.inbound.metrics["bundled_polls"], 2)
