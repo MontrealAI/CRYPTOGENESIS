@@ -5,6 +5,7 @@ must qualify the actual main commit. None of these grants operator authority.
 """
 
 from hashlib import sha256
+import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory

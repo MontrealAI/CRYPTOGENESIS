@@ -62,7 +62,7 @@ class SuccessorProvenanceTests(TestCase):
         self.assertEqual(pages, isinstance(self.pages[path], list))
         return deepcopy(self.pages[path])
 
-    def download(self, command, url, *, stdout, timeout):
+    def download(self, command, url, *, stdout, timeout=180):
         self.assertEqual(command, "api")
         self.assertGreater(timeout, 0)
         stdout.write(self.blobs[url])
@@ -115,6 +115,18 @@ class SuccessorProvenanceTests(TestCase):
             with self.subTest(url=key), patch.dict(self.blobs, {key: raw[:-1] + bytes([raw[-1] ^ 1])}):
                 with self.assertRaisesRegex(ValueError, "SHA-256"):
                     gate.collect(SOURCE, TREE)
+
+    def test_read_json_receipt_from_retained_actions_archive(self):
+        run = self.runs["frozen"]
+        name = "comparison.json"
+        raw = codec.canonical(comparison())
+        with TemporaryDirectory() as tmp:
+            files, artifacts = gate._run_receipt(
+                Path(tmp), HEAD, {"id": run["id"], "attempt": run["run_attempt"]},
+                gate.SPEC, {gate.SPEC: {name: name}},
+            )
+        self.assertEqual(files, {name: (comparison(), sha256(raw).hexdigest())})
+        self.assertEqual(artifacts[0]["name"], f"{gate.SPEC}-attempt-{run['run_attempt']}")
 
     def test_retained_receipts_and_artifact_provenance_are_rechecked(self):
         record = gate.collect(SOURCE, TREE)
