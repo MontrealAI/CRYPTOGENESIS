@@ -4,6 +4,7 @@ on:
     branches: [research/docket-184-rotating-federation]
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -30,6 +31,19 @@ jobs:
           python -B -m unittest -v tests.test_native_federation tests.test_rotating_federation_history \
             | tee rotating-public/receipt.json
           python -c 'import json; from pathlib import Path; r = json.loads(Path("rotating-public/receipt.json").read_text()); assert r["settled"] == 1'
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48861891964
+          name: docket-184-small-cluster-public
+          path: fixed-profile-control
+      - name: Replay the original live two-pool legacy receipts
+        env:
+          LEGACY_PIN: 2cc1afbc718734ebf55897e7202bb60ab304abcb64be32564c03d9c0a826be3463e035af10b5f7052534b7e6aab10678:1f140ee3f1fd7f68081b5b06778b16bc9344ef9e33824e2f683ff8f8fc4b301a034b0840db17e746b3a71cee9fec1216
+        run: |
+          python -B -m qualification.parallel_settlement replay fixed-profile-control \
+            --domains 2 --public-pin "$LEGACY_PIN" --libcrypto /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+          cp fixed-profile-control/keyless-replay.json rotating-public/legacy-control-replay.json
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:
