@@ -554,13 +554,15 @@ class LiveNode(_Node):
             return self.requests.map(lambda name: self.framed_fetch(name, path, pin), identities)
         return self.requests.map(lambda name: self.fetch(name, path), identities)
 
+    def _certificate_neighbors(self):
+        return tuple(name for name in sorted(self.endpoints) if name != self.identity)
+
     def poll(self):
         self._admit_local()
         if self.identity in self.ledger._state["retired_validators"]:
             return
         height = self.ledger.height + 1
-        neighbors = tuple(name for name in sorted(self.endpoints) if name != self.identity)
-        for seal in self._fetch_peers(neighbors, f"/certified/{height}"):
+        for seal in self._fetch_peers(self._certificate_neighbors(), f"/certified/{height}"):
             if seal is None:
                 continue
             try:

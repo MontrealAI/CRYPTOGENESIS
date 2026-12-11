@@ -3,6 +3,7 @@
 from collections import OrderedDict
 from functools import partial
 from hashlib import sha384
+from time import thread_time_ns
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
@@ -24,8 +25,12 @@ class ComponentCrypto(OpenSSLCrypto):
     def __init__(self, memory_library):
         super().__init__(memory_library=str(memory_library))
         self._verified = OrderedDict()
+        self.verification_calls = 0
+        self.verification_cache_hits = 0
+        self.verification_backend_cpu_ns = 0
 
     def verify(self, algorithm, public_key, signature, message):
+        self.verification_calls += 1
         digest = sha384(b"CRYPTOGENESIS/component-verification-memo/v1\x00")
         for value in (algorithm, public_key, signature, message):
             raw = value.encode("utf-8") if type(value) is str else value
@@ -33,11 +38,18 @@ class ComponentCrypto(OpenSSLCrypto):
             digest.update(raw)
         key = digest.digest()
         if key not in self._verified:
-            if not super().verify(algorithm, public_key, signature, message):
+            started = thread_time_ns()
+            try:
+                verified = super().verify(algorithm, public_key, signature, message)
+            finally:
+                self.verification_backend_cpu_ns += thread_time_ns() - started
+            if not verified:
                 return False
             self._verified[key] = True
             if len(self._verified) > MAX_VERIFICATION_ENTRIES:
                 self._verified.popitem(last=False)
+        else:
+            self.verification_cache_hits += 1
         self._verified.move_to_end(key)
         return True
 
@@ -134,12 +146,15 @@ class ComponentNode(LiveNode):
     def _certified_pool(self):
         return self.root / "public-component-pool"
 
-    def _fetch_peers(self, identities, path):
-        current = self.peer
+    def _proof_scope(self):
         if self._scope_ledger is not self.ledger:
             self._scope = components.anchor(self.ledger)
             self._scope_ledger = self.ledger
-        scope = self._scope
+        return self._scope
+
+    def _fetch_peers(self, identities, path):
+        current = self.peer
+        scope = self._proof_scope()
         context = (scope["height"], current.number if current else None,
                    bool(current and current.finality), len(current.proposals) if current else 0)
         if context != self._inbound_context:

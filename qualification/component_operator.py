@@ -27,7 +27,7 @@ from .component_transport import ComponentHandler, ComponentPull, MANIFEST_TYPE,
 from .consensus_scale_ramp import checkpoint
 from .live_peer import _listener
 from .production_preparation import assemble_directory
-from .remote_component_consensus import RemoteComponentNode
+from .remote_component_consensus import IDLE_POLL, RemoteComponentNode
 from .service_supervision import poll_operator
 from .unified_network import verify_certified
 from .unified_rules import StandardNativeLedger
@@ -130,7 +130,7 @@ def operate(args, initial, topology):
         server.wire, server.sealed = b"[]", {}
         peer = ObservedComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
                                      memory_library=library, fetch=None, governed=True,
-                                     coalesced_poll=initial.committee_test)
+                                     coalesced_poll=True, adaptive_poll=True, idle_poll=IDLE_POLL)
         resources.callback(peer.close)
         retirement = getattr(args, "retirement_proof", None)
         if retirement is not None and not permanently_exited(peer.ledger, identity):
@@ -152,7 +152,7 @@ def operate(args, initial, topology):
         worker = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": .05})
         worker.start()
         try:
-            poll_operator(peer, stopping)
+            poll_operator(peer, stopping, wait_interval=peer.wait_interval)
         finally:
             server.shutdown()
             worker.join(timeout=3)

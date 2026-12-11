@@ -75,6 +75,17 @@ class UbuntuOperatorTests(unittest.TestCase):
                              [call(b"READY=1", "\0notify"), call(b"WATCHDOG=1", "\0notify"),
                               call(b"WATCHDOG=1", "\0notify")])
 
+    def test_adaptive_discovery_respects_the_watchdog_interval(self):
+        from qualification import service_supervision as supervision
+
+        env = {"NOTIFY_SOCKET": "@notify", "WATCHDOG_PID": str(os.getpid()), "WATCHDOG_USEC": "400000"}
+        stopping = Mock()
+        stopping.wait.side_effect = (False, False, True)
+        stopping.is_set.return_value = False
+        with patch.dict(os.environ, env), patch.object(supervision.socket, "socket"):
+            supervision.poll_operator(Mock(), stopping, wait_interval=lambda: 0.64)
+        self.assertEqual(stopping.wait.call_args_list, [call(0.04), call(0.2), call(0.2)])
+
     def test_public_files_are_idempotent_and_preserve_conflicting_content(self):
         ops = self.installer
         with TemporaryDirectory() as root:

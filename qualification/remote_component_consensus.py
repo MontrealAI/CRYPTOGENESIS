@@ -5,6 +5,7 @@ from hashlib import sha256
 from itertools import batched
 from pathlib import Path
 import socket
+from time import thread_time_ns
 
 from cryptogenesis.codec import MAX_BYTES, canonical
 from cryptogenesis.ledger import COMMITTEE_TEST_PROFILE, LedgerError
@@ -23,6 +24,8 @@ from .sustained_peer import PROGRESS
 
 DISCOVERY_PARALLELISM = 4
 DISCOVERY_PER_POLL = 2 * DISCOVERY_PARALLELISM
+ROUND_POLL = 0.04
+IDLE_POLL = 0.64
 
 
 def discovery_window(endpoints, cursor):
@@ -39,6 +42,8 @@ class RemoteComponentNode(ComponentNode):
                  adaptive_poll=False, idle_poll=0.16, **options):
         if not isinstance(server, PeerTLSServer) or "financial_authority" in genesis:
             raise LedgerError("remote proof peers require pinned TLS and a valueless TEST chain")
+        if not ROUND_POLL <= idle_poll <= 1.0:
+            raise LedgerError("remote TEST idle discovery interval must be 40 to 1000 ms")
         self.inbound = None
         self.progress_wire = None
         self.discovery_offsets = {}
@@ -46,6 +51,9 @@ class RemoteComponentNode(ComponentNode):
         self.coalesced_poll = coalesced_poll
         self.adaptive_poll = adaptive_poll
         self.idle_poll = idle_poll
+        self.advanced_in_poll = False
+        self.certificate_neighbors = tuple(name for name in sorted(endpoints) if name != identity)
+        self.seal_persist_cpu_ns = 0
         self.poll_views = {}
         self.committee_transport = (CommitteeTestTransport(endpoints, server.allowed_clients)
                                     if genesis.get("validator_capacity") == COMMITTEE_TEST_PROFILE else None)
@@ -118,10 +126,27 @@ class RemoteComponentNode(ComponentNode):
         super()._report()
         if self.inbound is not None:
             write_json(self.node / "proof-metrics.json", self.inbound.metrics, replace=True)
+            write_json(self.node / "runtime-cpu.json", {
+                "verification_calls": self.crypto.verification_calls,
+                "verification_cache_hits": self.crypto.verification_cache_hits,
+                "verification_backend_cpu_ns": self.crypto.verification_backend_cpu_ns,
+                "seal_persist_cpu_ns": self.seal_persist_cpu_ns,
+            }, replace=True)
+
+    def _persist_seal(self, height, record):
+        started = thread_time_ns()
+        try:
+            super()._persist_seal(height, record)
+        finally:
+            self.seal_persist_cpu_ns += thread_time_ns() - started
+
+    def _certificate_neighbors(self):
+        return self.certificate_neighbors
 
     def poll(self):
         # Only reuse views within one pass. Certificate installation and voting
         # still use the existing native verifier and durable journals.
+        height = self.ledger.height
         try:
             if permanently_exited(self.ledger, self.identity):
                 self._admit_local()
@@ -129,31 +154,35 @@ class RemoteComponentNode(ComponentNode):
                 super().poll()
         finally:
             self.poll_views.clear()
+            self.advanced_in_poll = self.ledger.height != height
 
     def wait_interval(self):
-        # Only idle discovery can back off. Active rounds keep their cadence.
-        return self.idle_poll if self.adaptive_poll and self.peer is None else 0.04
+        # Keep draining certified history and processing active rounds before backing off.
+        if self.adaptive_poll and self.peer is None and not self.advanced_in_poll:
+            return self.idle_poll
+        return ROUND_POLL
 
     def _fetch_peers(self, identities, path):
         if self.inbound is None:
             raise LedgerError("remote component reads must be admitted over pinned TLS")
-        scope = components.anchor(self.ledger)
+        scope = self._proof_scope()
         peer = self.peer
         reference = (scope["height"], peer.number if peer else None,
                      bool(peer and peer.finality), len(peer.proposals) if peer else 0)
         if reference != self._inbound_context:
             self.inbound.seen.clear()
             self._inbound_context = reference
-        endpoints = tuple(self.remote_endpoints[name] for name in identities
-                          if not permanently_exited(self.ledger, name))
-        visited, position = discovery_window(endpoints, self.discovery_offsets.get(path, self.initial_discovery_offset))
-        self.discovery_offsets[path] = position
+        route = "/certified" if path.startswith("/certified/") else path
+        window, position = discovery_window(identities, self.discovery_offsets.get(route, self.initial_discovery_offset))
+        self.discovery_offsets[route] = position
+        visited = tuple(self.remote_endpoints[name] for name in window
+                        if not permanently_exited(self.ledger, name))
         if path == "/transfer-intake":
             discover = self.inbound.intake
         else:
             kind = "progress" if path == PROGRESS else "seal"
             discover = partial(self.inbound.discovery, scope=scope, kind=kind)
-        alternates = dict(zip(endpoints, endpoints[1:] + endpoints[:1]))
+        alternates = dict(zip(visited, visited[1:] + visited[:1])) if len(visited) > 1 else {}
         for group in batched(visited, DISCOVERY_PARALLELISM):
             # A follower needs only a certificate. Active peers can reuse a
             # single authenticated exchange for seals, intake and progress.
@@ -180,7 +209,7 @@ class RemoteComponentNode(ComponentNode):
                     elif path == PROGRESS:
                         value = self.inbound.packet(endpoint, scope, "progress", reading=reading)
                     else:
-                        alternate = alternates[endpoint] if len(endpoints) > 1 else None
+                        alternate = alternates.get(endpoint)
                         record = self.inbound.packet(endpoint, scope, "seal", alternate=alternate, reading=reading)
                         value = None if record is None else record["seal"]
                 except (OSError, ValueError, TypeError, KeyError):

@@ -27,6 +27,40 @@ from qualification.remote_component_consensus import (
 
 
 class ComponentTransportTests(TestCase):
+    def test_idle_backoff_keeps_active_and_catching_up_peers_responsive(self):
+        peer = SimpleNamespace(adaptive_poll=True, peer=None, advanced_in_poll=False, idle_poll=0.64)
+        interval = RemoteComponentNode.wait_interval
+        self.assertEqual(interval(peer), 0.64)
+        peer.advanced_in_poll = True
+        self.assertEqual(interval(peer), 0.04)
+        peer.advanced_in_poll = False
+        peer.peer = object()
+        self.assertEqual(interval(peer), 0.04)
+        peer.peer = None
+        peer.adaptive_poll = False
+        self.assertEqual(interval(peer), 0.04)
+
+    def test_certificate_discovery_visits_a_bounded_window_and_reuses_its_cursor(self):
+        routes = {f"v{number}": number for number in range(100)}
+        peer = SimpleNamespace(inbound=SimpleNamespace(seen={}, discovery=lambda *args, **kwargs: (None, None),
+                                                       packet=lambda *args, **kwargs: None),
+                               ledger=SimpleNamespace(_state={}), peer=None, active=False,
+                               _proof_scope=lambda: {"height": 5}, remote_endpoints=routes,
+                               _inbound_context=None, discovery_offsets={}, initial_discovery_offset=2,
+                               coalesced_poll=False, requests=SimpleNamespace(map=map))
+        visits = []
+
+        def read_batch(reader, group):
+            visits.extend(group)
+            return map(reader, group)
+
+        peer.requests.map = read_batch
+        for height in (5, 6):
+            peer._proof_scope = lambda: {"height": height}
+            self.assertEqual(list(RemoteComponentNode._fetch_peers(peer, tuple(routes), f"/certified/{height}")), [])
+        self.assertEqual(visits, list(range(2, 2 + 2 * DISCOVERY_PER_POLL)))
+        self.assertEqual(set(peer.discovery_offsets), {"/certified"})
+
     def test_poll_frame_must_cover_exactly_three_bounded_parts(self):
         expected = {"/proof-seal/9": b"seal", "/proof-progress": b"progress"}
         raw = encode_poll((b"seal", b"", b"progress"))
@@ -139,6 +173,7 @@ class ComponentTransportTests(TestCase):
             with ThreadPoolExecutor(max_workers=2) as requests, patch.object(proofs, "anchor", return_value=scope):
                 mixed = SimpleNamespace(inbound=ComponentPull(legitimate, PageCache(root / "mixed")),
                                         ledger=SimpleNamespace(_state={}), peer=None, active=True,
+                                        _proof_scope=lambda: scope,
                                         remote_endpoints=fixture.endpoints, _inbound_context=None,
                                         discovery_offsets={}, initial_discovery_offset=0, coalesced_poll=True,
                                         poll_views={}, requests=requests)

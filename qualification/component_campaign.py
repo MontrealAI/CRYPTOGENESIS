@@ -22,7 +22,7 @@ from .consensus_domain_lab import intent, state
 from .consensus_scale_ramp import checkpoint, source_identity
 from .distributed_peer import leader
 from .live_admission import submit
-from .remote_component_consensus import RemoteComponentNetwork
+from .remote_component_consensus import IDLE_POLL, ROUND_POLL, RemoteComponentNetwork
 from .unified_network import verify_certified
 from .unified_rules import StandardNativeLedger
 from .validation_transcendence import elapsed_ms, require
@@ -146,9 +146,10 @@ def run(output, count, memory_library, *, remote=False, node_volume=None, initia
     peak = len(starting)
 
     network = RemoteComponentNetwork if remote else ComponentNetwork
+    transport_options = {"coalesced_poll": True, "adaptive_poll": True, "idle_poll": IDLE_POLL} if remote else {}
     with TemporaryDirectory(prefix="component-peers-", dir=node_volume or output.parent) as tmp, network(
             Path(tmp), initial, {name: keys[name] for name in seats}, memory_library=memory_library,
-            governed=True) as net:
+            governed=True, **transport_options) as net:
         net.start(starting)
         require(len({p.pid for p in net.members.values()}) == online_count, "expected separate native processes")
 
@@ -274,13 +275,17 @@ def run(output, count, memory_library, *, remote=False, node_volume=None, initia
         if remote:
             metrics = {name: wallet.read_json(net.root / name / "proof-metrics.json") for name in seats
                        if (net.root / name / "proof-metrics.json").is_file()}
+            runtime_cpu = {name: wallet.read_json(net.root / name / "runtime-cpu.json") for name in seats
+                           if (net.root / name / "runtime-cpu.json").is_file()}
             disk = {}
             for name in seats:
                 files = {(f.stat().st_dev, f.stat().st_ino): f.stat().st_size
                          for f in (net.root / name).rglob("*") if f.is_file()}
                 disk[name] = sum(files.values())
             measurements = {"observer_transport": net.observer.metrics, "peer_last_reported_transport": metrics,
-                            "unique_local_file_bytes": disk}
+                            "peer_last_reported_runtime_cpu": runtime_cpu, "unique_local_file_bytes": disk,
+                            "polling": {"coalesced": True, "idle_ms": round(IDLE_POLL * 1000),
+                                        "round_ms": round(ROUND_POLL * 1000)}}
 
     elapsed, child = elapsed_ms(started), getrusage(RUSAGE_CHILDREN)
     require(source_identity() == (source, tree), "component qualification source changed")
