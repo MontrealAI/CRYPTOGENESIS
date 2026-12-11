@@ -1,11 +1,15 @@
 """Opt-in native TEST consensus using mutually authenticated proof reads."""
 
+from concurrent.futures import ThreadPoolExecutor
+from ctypes import CDLL, c_int, c_size_t
 from functools import partial
+from gc import collect
 from hashlib import sha256
 from itertools import batched
 from pathlib import Path
 import socket
-from time import thread_time_ns
+import sys
+from time import monotonic, thread_time_ns
 
 from cryptogenesis.codec import MAX_BYTES, canonical
 from cryptogenesis.ledger import COMMITTEE_TEST_PROFILE, LedgerError
@@ -16,6 +20,7 @@ from cryptogenesis.wallet import write_json
 from . import component_transport as transport
 from . import proof_components as components
 from .committee_test_transport import CommitteeTestTransport, permanently_exited
+from .component_directory import PagedEndpoints
 from .component_consensus import ComponentCrypto, ComponentNetwork, ComponentNode
 from .live_admission_campaign import LiveNetwork
 from .peer_tls_fixture import OBSERVER
@@ -24,6 +29,7 @@ from .sustained_peer import PROGRESS
 
 DISCOVERY_PARALLELISM = 4
 DISCOVERY_PER_POLL = 2 * DISCOVERY_PARALLELISM
+PAGED_FALLBACK_INTERVAL = 1.0
 ROUND_POLL = 0.04
 IDLE_POLL = 0.64
 
@@ -37,9 +43,20 @@ def discovery_window(endpoints, cursor, limit=DISCOVERY_PER_POLL):
     return tuple(endpoints[(cursor + index) % len(endpoints)] for index in range(count)), cursor + count
 
 
+def release_parked_heap():
+    collect()
+    if sys.platform == "linux":
+        trim = getattr(CDLL(None), "malloc_trim", None)
+        if trim is not None:
+            trim.argtypes, trim.restype = [c_size_t], c_int
+            trim(0)
+
+
 class RemoteComponentNode(ComponentNode):
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, coalesced_poll=False,
-                 adaptive_poll=False, idle_poll=0.16, inventory_poll=False, **options):
+                 adaptive_poll=False, idle_poll=0.16, inventory_poll=False, batch_pages=False,
+                 bounded_follower_sync=False, shared_certified_pool=None, shared_page_cache=None,
+                 public_proof_reservation=None, **options):
         if not isinstance(server, PeerTLSServer) or "financial_authority" in genesis:
             raise LedgerError("remote proof peers require pinned TLS and a valueless TEST chain")
         if not ROUND_POLL <= idle_poll <= 1.0:
@@ -47,15 +64,23 @@ class RemoteComponentNode(ComponentNode):
         self.inbound = None
         self.progress_wire = None
         self.discovery_offsets = {}
+        self.next_paged_fallback = 0.0
+        self.previous_intake_peers = ()
         self.initial_discovery_offset = int.from_bytes(sha256(identity.encode("ascii")).digest()[:4], "big")
         self.coalesced_poll = coalesced_poll
         self.inventory_poll = inventory_poll
+        self.batch_pages = batch_pages
+        self.bounded_follower_sync = bounded_follower_sync
+        self.shared_certified_pool = shared_certified_pool
+        self.public_proof_reservation = public_proof_reservation
         self.inventory_views = {}
         self.adaptive_poll = adaptive_poll
         self.idle_poll = idle_poll
         self.advanced_in_poll = False
-        self.certificate_neighbors = tuple(name for name in sorted(endpoints) if name != identity)
+        self.certificate_neighbors = (endpoints if isinstance(endpoints, PagedEndpoints)
+                                      else tuple(name for name in sorted(endpoints) if name != identity))
         self.seal_persist_cpu_ns = 0
+        self.poll_cpu_ns = {"idle_probe": 0, "round_or_certificate": 0}
         self.poll_views = {}
         self.committee_transport = (CommitteeTestTransport(endpoints, server.allowed_clients)
                                     if genesis.get("validator_capacity") == COMMITTEE_TEST_PROFILE else None)
@@ -64,6 +89,7 @@ class RemoteComponentNode(ComponentNode):
         try:
             self.public_progress = transport.PageCache(self.node / "public-progress")
             self.download_cache = transport.PageCache(self.node / "proof-downloads")
+            self.shared_page_cache = (None if shared_page_cache is None else transport.SharedPageCache(shared_page_cache))
             server.component_read = self._serve_component
             server.component_poll = self.coalesced_poll
             server.component_inventory = self.inventory_poll
@@ -74,7 +100,7 @@ class RemoteComponentNode(ComponentNode):
             raise
 
     def _certified_pool(self):
-        return self.node / "public-component-pool"
+        return self.shared_certified_pool or self.node / "public-component-pool"
 
     def _publish_progress(self, frame, anchor):
         if frame == self._previous_progress:
@@ -110,20 +136,39 @@ class RemoteComponentNode(ComponentNode):
     def enable_framed(self, server, client, endpoints):
         if self.wire_enrolled:
             raise LedgerError("remote TEST proof transport has no admitted wire-evolution registry")
-        self.inbound = transport.ComponentPull(client, self.download_cache)
+        self.inbound = transport.ComponentPull(client, self.download_cache, batch_pages=self.batch_pages,
+                                               seal_cache=self.shared_page_cache)
         self.remote_endpoints = endpoints
 
     def _install(self, seal, source, *, durable=False, advanced=None):
+        previous = self.ledger._state["validators"].keys()
         if self.committee_transport is not None:
             for item in seal["native_block"]["body"]["transactions"]:
                 self.committee_transport.check_intent(self.ledger, item)
         super()._install(seal, source, durable=durable, advanced=advanced)
         if self.committee_transport is not None:
+            current = self.ledger._state["validators"].keys()
+            if current != previous:
+                self.previous_intake_peers = tuple(sorted(previous - current))
             self.server.allowed_clients = self.committee_transport.allowed_at(self.ledger)
 
     def _after_install(self):
         self.progress_wire = None
         super()._after_install()
+        if self.shared_page_cache is not None and self.committee_transport is not None and not self.active:
+            # A parked peer advertises the new certified seal. Its previous
+            # round's progress pages are disposable and its journals are not.
+            self.public_progress.clear()
+            self.download_cache.clear()
+            self.store.keys = None
+            self.store.signing_policy_version = None
+            stored, certified = self.store.ledger, self.ledger
+            if (type(stored) is type(certified) and stored.chain_id == certified.chain_id
+                    and stored.height == certified.height and stored.tip == certified.tip):
+                # Installation already verified both copies against the same
+                # native block. The next Store.commit forks before mutation.
+                # The private database, vote locks and process lock stay open.
+                self.store.ledger = certified
 
     def _report(self):
         super()._report()
@@ -134,6 +179,9 @@ class RemoteComponentNode(ComponentNode):
                 "verification_cache_hits": self.crypto.verification_cache_hits,
                 "verification_backend_cpu_ns": self.crypto.verification_backend_cpu_ns,
                 "seal_persist_cpu_ns": self.seal_persist_cpu_ns,
+                "poll_thread_idle_probe_cpu_ns": self.poll_cpu_ns["idle_probe"],
+                "poll_thread_round_or_certificate_cpu_ns": self.poll_cpu_ns["round_or_certificate"],
+                "shared_certified_page_reads": 0 if self.shared_page_cache is None else self.shared_page_cache.shared_hits,
             }, replace=True)
 
     def _persist_seal(self, height, record):
@@ -147,7 +195,11 @@ class RemoteComponentNode(ComponentNode):
         return self.certificate_neighbors
 
     def _discovery_roles(self, identities, route):
-        limit = DISCOVERY_PER_POLL
+        follower = (getattr(self, "bounded_follower_sync", False) and route == "/certified"
+                    and isinstance(identities, PagedEndpoints) and not self.active)
+        # A standby samples one current signer and fills its remaining window
+        # from replicas. Assigned voters keep their original discovery cadence.
+        limit = 3 if follower else DISCOVERY_PER_POLL
         preferred = ()
         if route == "/certified" and self.committee_transport is not None:
             # The parent committee has the strongest chance of holding the next
@@ -156,11 +208,29 @@ class RemoteComponentNode(ComponentNode):
                            if name != self.identity and name in self.remote_endpoints)
             key = "/certified/committee"
             preferred, position = discovery_window(
-                roster, self.discovery_offsets.get(key, self.initial_discovery_offset), DISCOVERY_PARALLELISM)
+                roster, self.discovery_offsets.get(key, self.initial_discovery_offset), 1 if follower else DISCOVERY_PARALLELISM)
             self.discovery_offsets[key] = position
             limit -= len(preferred)
-        peers, position = discovery_window(
-            identities, self.discovery_offsets.get(route, self.initial_discovery_offset), limit)
+        if route == "/transfer-intake" and getattr(self, "previous_intake_peers", ()):
+            # A signed pending payment may still be queued at a departing
+            # operator. Only intake uses the previous roster, never voting.
+            previous = tuple(name for name in self.previous_intake_peers if name != self.identity)
+            key = "/transfer-intake/previous-committee"
+            preferred, position = discovery_window(previous, self.discovery_offsets.get(key, 0), DISCOVERY_PARALLELISM)
+            self.discovery_offsets[key] = position
+            limit -= len(preferred)
+        cursor = self.discovery_offsets.get(route, self.initial_discovery_offset)
+        if isinstance(identities, PagedEndpoints):
+            # Keep consulting the certified committee on every poll. The
+            # wider directory gets its own cadence even during active rounds.
+            now = monotonic()
+            if preferred and now < self.next_paged_fallback:
+                return preferred
+            self.next_paged_fallback = now + PAGED_FALLBACK_INTERVAL
+            names, position = identities.window(cursor, limit)
+            peers = tuple(name for name in names if name != self.identity)
+        else:
+            peers, position = discovery_window(identities, cursor, limit)
         self.discovery_offsets[route] = position
         return tuple(dict.fromkeys((*preferred, *peers)))
 
@@ -168,6 +238,9 @@ class RemoteComponentNode(ComponentNode):
         # Only reuse views within one pass. Certificate installation and voting
         # still use the existing native verifier and durable journals.
         height = self.ledger.height
+        was_active = self.active
+        round_open = self.peer is not None
+        started = thread_time_ns()
         try:
             if permanently_exited(self.ledger, self.identity):
                 self._admit_local()
@@ -177,10 +250,23 @@ class RemoteComponentNode(ComponentNode):
             self.poll_views.clear()
             self.inventory_views.clear()
             self.advanced_in_poll = self.ledger.height != height
+            if (self.advanced_in_poll and was_active and not self.active
+                    and self.committee_transport is not None and self.shared_page_cache is not None):
+                # Release the previous certified state and the old read workers
+                # only after the poll frame, proofs and request iterators unwind.
+                self._scope_ledger = self._scope = None
+                self.requests.shutdown(wait=True)
+                self.requests = ThreadPoolExecutor(max_workers=DISCOVERY_PARALLELISM,
+                                                   thread_name_prefix="live-peer-read")
+                release_parked_heap()
+            mode = "round_or_certificate" if round_open or self.peer is not None or self.advanced_in_poll else "idle_probe"
+            self.poll_cpu_ns[mode] += thread_time_ns() - started
 
     def wait_interval(self):
         # Keep draining certified history and processing active rounds before backing off.
         if self.adaptive_poll and self.peer is None and not self.advanced_in_poll:
+            if getattr(self, "bounded_follower_sync", False) and not self.active:
+                return self.idle_poll + (self.initial_discovery_offset % 16) * ROUND_POLL
             return self.idle_poll
         return ROUND_POLL
 
@@ -260,16 +346,17 @@ class RemoteComponentNetwork(ComponentNetwork):
     handler = transport.ComponentHandler
 
     def __init__(self, root, ledger, wallets, *, memory_library, coalesced_poll=False,
-                 adaptive_poll=False, idle_poll=0.16, inventory_poll=False, **options):
+                 adaptive_poll=False, idle_poll=0.16, inventory_poll=False, batch_pages=False, **options):
         LiveNetwork.__init__(self, root, ledger, wallets, tls=True, **options)
         for reservation in self.sockets.values():
             reservation.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.peer_type = partial(RemoteComponentNode, memory_library=memory_library,
                                  coalesced_poll=coalesced_poll, adaptive_poll=adaptive_poll, idle_poll=idle_poll,
-                                 inventory_poll=inventory_poll)
+                                 inventory_poll=inventory_poll, batch_pages=batch_pages)
         self.ledger = type(ledger)(self.genesis, ComponentCrypto(memory_library))
         self.observer = transport.ComponentPull(self.transport.client(OBSERVER),
-                                                transport.PageCache(Path(root) / "observer-downloads"))
+                                                transport.PageCache(Path(root) / "observer-downloads"),
+                                                batch_pages=batch_pages)
         self.observer_incomplete_proofs = 0
 
     def stop(self, identity, *, graceful=False):

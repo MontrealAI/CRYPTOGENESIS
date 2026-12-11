@@ -10,6 +10,7 @@ from threading import Event, Thread
 from time import time
 import os
 import stat
+import sys
 
 from cryptogenesis import history
 from cryptogenesis.codec import canonical
@@ -23,12 +24,14 @@ from cryptogenesis.wallet_storage import private_lock
 
 from . import proof_components as components
 from .committee_test_transport import permanently_exited
+from .component_directory import PagedEndpoints
 from .component_topology import read_component_topology
 from .component_transport import ComponentHandler, ComponentPull, MANIFEST_TYPE, PageCache, tag_for
 from .consensus_scale_ramp import checkpoint
 from .live_peer import _listener
 from .production_preparation import assemble_directory
 from .remote_component_consensus import IDLE_POLL, RemoteComponentNode
+from .shared_proof_reservation import SharedProofReservation
 from .service_supervision import poll_operator
 from .unified_network import verify_certified
 from .unified_rules import StandardNativeLedger
@@ -61,6 +64,9 @@ class OperatorHandler(ComponentHandler):
 
 class ObservedComponentNode(RemoteComponentNode):
     def fence_retired_clients(self):
+        if isinstance(self.endpoints, PagedEndpoints):
+            # The committee transport already checks retirement per authenticated connection.
+            return
         retired = self.ledger._state["retired_validators"]
         leaves = {pin for identity in retired if identity in self.endpoints
                   for pin in self.endpoints[identity].pins()}
@@ -117,6 +123,9 @@ def operator_inputs(args, initial, topology):
 
 
 def operate(args, initial, topology):
+    paged = isinstance(topology.endpoints, PagedEndpoints)
+    if paged and not initial.committee_test:
+        raise LedgerError("paged contacts require the rotating committee TEST profile")
     identity, role, credentials, library, address = operator_inputs(args, initial, topology)
     listener = _listener(address, topology.endpoints[identity].port)
     stopping = Event()
@@ -126,13 +135,39 @@ def operate(args, initial, topology):
 
     with ExitStack() as resources:
         reservation = resources.enter_context(listener)
-        server = PeerTLSServer(reservation, OperatorHandler, credentials, topology.allowed_clients())
+        # Replace the initial single pin with the certified directory fence
+        # before the listener thread starts accepting traffic.
+        pins = topology.endpoints[identity].pins() if paged else topology.allowed_clients()
+        server = PeerTLSServer(reservation, OperatorHandler, credentials, pins)
         resources.callback(server.server_close)
         server.wire, server.sealed = b"[]", {}
+        shared_pool = getattr(args, "shared_public_proof_pool", None)
+        shared_cache = getattr(args, "shared_public_page_cache", None)
+        for path in {shared_pool, shared_cache} - {None}:
+            metadata = path.lstat()
+            if (not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.geteuid()
+                    or metadata.st_mode & 0o077 or metadata.st_dev != role.stat().st_dev):
+                raise LedgerError("shared public TEST proofs require a private local directory on the same device")
+        if shared_cache is not None:
+            if sys.platform != "linux":
+                raise LedgerError("the shared public TEST page cache requires Linux")
+            if shared_pool is not None and shared_cache.resolve() == shared_pool.resolve():
+                raise LedgerError("refetchable proof cache must be separate from durable certified pages")
+        capacity = getattr(args, "shared_public_proof_reservation", None)
+        reservation = None
+        if capacity is not None:
+            if shared_pool is None or not initial.committee_test:
+                raise LedgerError("a physical proof reservation requires the shared committee TEST archive")
+            reservation = SharedProofReservation(shared_pool, capacity)
+            resources.callback(reservation.close)
         peer = ObservedComponentNode(identity, role.parent, initial.genesis, None, server, topology.endpoints,
                                      memory_library=library, fetch=None, governed=True,
                                      coalesced_poll=True, adaptive_poll=True, idle_poll=IDLE_POLL,
-                                     inventory_poll=getattr(args, "inventory_poll", False))
+                                     inventory_poll=getattr(args, "inventory_poll", False),
+                                     batch_pages=getattr(args, "batch_pages", False),
+                                     bounded_follower_sync=getattr(args, "bounded_follower_sync", False),
+                                     shared_certified_pool=shared_pool, shared_page_cache=shared_cache,
+                                     public_proof_reservation=reservation)
         resources.callback(peer.close)
         retirement = getattr(args, "retirement_proof", None)
         if retirement is not None and not permanently_exited(peer.ledger, identity):
@@ -165,7 +200,7 @@ def _checkpoint_from_witness(anchor):
             "tip": anchor["block_id"], "state_root": anchor["state_root"]}
 
 
-def _reconstruct_prefix(output, initial, topology, credentials, trusted, witness_keys, previous):
+def _reconstruct_prefix(output, initial, topology, credentials, trusted, witness_keys, previous, relay_roles=()):
     write_json(output / "genesis.json", initial.genesis)
     reader = ComponentPull(PeerClient(credentials), PageCache(output / "downloaded-pages"))
     used = set()
@@ -175,9 +210,18 @@ def _reconstruct_prefix(output, initial, topology, credentials, trusted, witness
             scope = components.anchor(parent)
             preferred = {name: topology.endpoints[name] for name in parent._state["validators"]
                          if name in topology.endpoints}
-            providers = chain(preferred.items(), ((name, endpoint) for name, endpoint in topology.endpoints.items()
-                                                 if name not in preferred))
-            first = next(providers)
+            preferred.update((name, topology.endpoints[name]) for name in relay_roles)
+            if isinstance(topology.endpoints, PagedEndpoints):
+                offset = int(scope["parent"][:8], 16)
+                names, _ = topology.endpoints.window(offset, 16)
+                fallbacks = ((role, topology.endpoints[role]) for role in names if role not in preferred)
+            else:
+                fallbacks = ((name, endpoint) for name, endpoint in topology.endpoints.items()
+                             if name not in preferred)
+            providers = chain(preferred.items(), fallbacks)
+            first = next(providers, None)
+            if first is None:
+                raise ReconstructionUnavailable("no pinned provider for the requested certified prefix")
             for (role, endpoint), (alternate_role, alternate) in pairwise(chain((first,), providers, (first,))):
                 try:
                     record = reader.packet(endpoint, scope, "seal",
@@ -215,6 +259,9 @@ def reconstruct(args, initial, topology):
     credentials = Credentials(args.ca, args.certificate, args.tls_key, ca_pem=ca_pem)
     if certificate_pin(args.certificate) not in topology.observer_pins:
         raise LedgerError("keyless reconstruction requires a separately pinned observer transport leaf")
+    relay_roles = tuple(dict.fromkeys(getattr(args, "provider_role", ())))
+    if len(relay_roles) > 32 or any(role not in topology.endpoints for role in relay_roles):
+        raise LedgerError("keyless reconstruction requires bounded pinned provider roles")
     checkpoint_record = read_json(args.checkpoint)
     policy_path = getattr(args, "witness_policy", None)
     witness_pin = getattr(args, "witness_pin", None)
@@ -244,7 +291,7 @@ def reconstruct(args, initial, topology):
             raise ReconstructionDestination("keyless reconstruction needs a fresh output destination")
         with assemble_directory(args.output) as temporary:
             metrics, providers = _reconstruct_prefix(temporary, initial, topology, credentials, trusted, witness_keys,
-                                                     previous)
+                                                     previous, relay_roles)
             result["transport"] = metrics
             if anchor is not None:
                 history.validate_statement(checkpoint_record["statement"], policy, witness_pin, minimum_height=minimum,
@@ -275,12 +322,24 @@ def main():
     operator.add_argument("--retirement-proof", type=Path)
     operator.add_argument("--inventory-poll", action="store_true",
                           help="enable experimental authenticated TEST inventory announcements")
+    operator.add_argument("--batch-pages", action="store_true",
+                          help="fetch missing authenticated TEST proof pages in bounded groups")
+    operator.add_argument("--bounded-follower-sync", action="store_true",
+                          help="stagger and bound certificate polling for standby TEST processes")
+    operator.add_argument("--shared-public-proof-pool", type=Path,
+                          help="reuse only verified public TEST component bytes from this local directory")
+    operator.add_argument("--shared-public-page-cache", type=Path,
+                          help="use a bounded local cache of refetchable public TEST proof pages")
+    operator.add_argument("--shared-public-proof-reservation", type=int,
+                          help="match the existing shared certified TEST archive capacity in bytes")
     observer.add_argument("--checkpoint", type=Path, required=True)
     observer.add_argument("--ca-sha256", help="independently retained recovery CA fingerprint")
     observer.add_argument("--witness-policy", type=Path, help="authenticate the checkpoint as a signed witness bundle")
     observer.add_argument("--witness-pin", help="independently retained policy commitment")
     observer.add_argument("--previous-checkpoint", type=Path, help="independently retained earlier witness anchor")
     observer.add_argument("--minimum-height", type=int, default=1)
+    observer.add_argument("--provider-role", action="append", default=[],
+                          help="prefer an independently pinned archive replica during recovery")
     observer.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     initial = test_genesis(read_json(args.genesis), args.chain_id)

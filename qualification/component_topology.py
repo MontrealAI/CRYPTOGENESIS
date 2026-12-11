@@ -6,6 +6,7 @@ from cryptogenesis.codec import loads
 from cryptogenesis.ledger import COMPONENT_TEST_LIMIT, _identifier
 from cryptogenesis.peer_tls import CHAIN_ID, Endpoint, Topology, _address, _pinned
 from cryptogenesis.research_storage import read_bounded, sha256
+from .component_directory import FORMAT as PAGED_FORMAT, PagedEndpoints
 
 
 FORMAT = "cryptogenesis.component-test-topology.v1"
@@ -16,6 +17,9 @@ def read_component_topology(path, expected_sha256, chain_id):
     if not _pinned(expected_sha256) or sha256(raw) != expected_sha256:
         raise ValueError("component topology differs from its independent SHA-256 pin")
     value = loads(raw)
+    if type(value) is dict and value.get("format") == PAGED_FORMAT:
+        endpoints = PagedEndpoints(path.parent / "pages", value, chain_id)
+        return Topology(endpoints, endpoints.observer_pins)
     if (type(value) is not dict or value.keys() != {"format", "chain_id", "peers", "observer_pins"}
             or value["format"] != FORMAT or type(chain_id) is not str or not CHAIN_ID.fullmatch(chain_id)
             or value["chain_id"] != chain_id):

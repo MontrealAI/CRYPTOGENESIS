@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from socket import socket
+import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 from types import SimpleNamespace
@@ -17,8 +18,10 @@ from cryptogenesis.ledger import LedgerError
 from cryptogenesis.peer_tls import read_topology
 from cryptogenesis.research_storage import sha256
 from qualification import proof_components as proofs
+from qualification.component_consensus import ComponentNode
+from qualification.committee_rotation_campaign import verify_selection
 from qualification.component_topology import read_component_topology
-from qualification.component_transport import (POLL_HEADER, ComponentHandler, ComponentPull, PageCache,
+from qualification.component_transport import (POLL_HEADER, ComponentHandler, ComponentPull, PageCache, SharedPageCache,
                                                decode_inventory, decode_poll, encode_inventory, encode_poll, tag_for)
 from qualification.peer_tls_fixture import OBSERVER, UNLISTED, lab_transport
 from qualification.remote_component_consensus import (
@@ -27,6 +30,44 @@ from qualification.remote_component_consensus import (
 
 
 class ComponentTransportTests(TestCase):
+    def test_certified_same_roster_draw_preserves_cutover_requirements(self):
+        old = {"a", "b", "c", "d", "e"}
+        selected = {"a", "b", "c", "d"}
+        self.assertTrue(verify_selection(2, 2, old, selected, selected))
+        self.assertFalse(verify_selection(6, 6, old, old, old))
+        for args in ((2, 2, old, old, old), (6, 5, old, old, old), (6, 6, old, old, selected)):
+            with self.assertRaises(LedgerError):
+                verify_selection(*args)
+
+    def test_only_retiring_voter_releases_read_pool_after_poll(self):
+        node = object.__new__(RemoteComponentNode)
+        node.identity = "seat-1"
+        node.ledger = SimpleNamespace(_state={"validators": {"seat-1": {}}}, height=8)
+        node.peer = None
+        node._scope_ledger = node._scope = node.shared_page_cache = node.committee_transport = object()
+        node.inventory_views, node.poll_views = {}, {}
+        node.poll_cpu_ns = {"idle_probe": 0, "round_or_certificate": 0}
+        node.requests = old = ThreadPoolExecutor(max_workers=7)
+        self.addCleanup(old.shutdown)
+
+        def cutover():
+            node.ledger._state["validators"] = {"seat-2": {}}
+            node.ledger.height += 1
+
+        with patch.object(ComponentNode, "poll", side_effect=cutover), patch(
+                "qualification.remote_component_consensus.release_parked_heap") as release:
+            node.poll()
+            current = node.requests
+            self.addCleanup(current.shutdown)
+            self.assertIsNot(old, current)
+            self.assertIsNone(node._scope_ledger)
+            with self.assertRaises(RuntimeError):
+                old.submit(int)
+            self.assertEqual(current.submit(int, "2").result(), 2)
+            node.poll()
+            self.assertIs(current, node.requests)
+            release.assert_called_once()
+
     def test_inventory_carries_only_the_three_bounded_content_identities(self):
         raw = encode_inventory((b"seal", b"", b"progress"))
         self.assertEqual(decode_inventory(raw, 9),
@@ -113,6 +154,51 @@ class ComponentTransportTests(TestCase):
         self.assertEqual(discovery_window((), cursor), ((), cursor))
         self.assertEqual(set(discovery_window(endpoints[:3], cursor)[0]), {0, 1, 2})
 
+    def test_handoff_fetches_departing_intake_without_using_it_for_votes(self):
+        active = tuple(f"active-{index}" for index in range(4))
+        previous = tuple(f"prior-{index}" for index in range(6))
+        node = SimpleNamespace(identity="observer", active=True, discovery_offsets={}, initial_discovery_offset=0,
+                               previous_intake_peers=previous)
+        discover = lambda route: RemoteComponentNode._discovery_roles(node, active, route)
+        first, second = discover("/transfer-intake"), discover("/transfer-intake")
+        self.assertEqual(len(first), 8)
+        self.assertEqual(len(second), 8)
+        self.assertEqual(set(first + second), set(active + previous))
+        self.assertEqual(discover("/round-sync"), active)
+
+    def test_parked_peer_drops_only_disposable_progress_after_a_certified_cut(self):
+        with TemporaryDirectory() as folder:
+            base = Path(folder)
+            node = object.__new__(RemoteComponentNode)
+            node.identity, node.committee_transport = "seat-1", object()
+            node.ledger = SimpleNamespace(_state={"validators": {"seat-1": {}}},
+                                          chain_id="test-origin", height=17, tip="certified-tip")
+            signer_ledger = SimpleNamespace(chain_id="test-origin", height=17, tip="certified-tip")
+            native_lock = object()
+            node.store = SimpleNamespace(keys=object(), ledger=signer_ledger, signing_policy_version=1, _lock=native_lock)
+            node.public_progress = PageCache(base / "published-progress")
+            node.download_cache = PageCache(base / "downloaded-progress")
+            node.shared_page_cache = PageCache(base / "shared-certified")
+            page = b"independently scoped public proof page"
+            identity = sha256(page)
+            for cache in (node.public_progress, node.download_cache, node.shared_page_cache):
+                cache.store(identity, page)
+            journal = base / "operator-journal"
+            journal.write_bytes(b"owned signer state")
+            with patch.object(ComponentNode, "_after_install"):
+                node._after_install()
+                self.assertEqual(node.public_progress.read(identity, len(page)), page)
+                self.assertIs(node.store.ledger, signer_ledger)
+                node.ledger._state["validators"] = {"seat-2": {}}
+                node._after_install()
+            self.assertIsNone(node.public_progress.read(identity, len(page)))
+            self.assertIsNone(node.download_cache.read(identity, len(page)))
+            self.assertEqual(node.shared_page_cache.read(identity, len(page)), page)
+            self.assertEqual(journal.read_bytes(), b"owned signer state")
+            self.assertIs(node.store.ledger, node.ledger)
+            self.assertIsNone(node.store.keys)
+            self.assertIs(node.store._lock, native_lock)
+
     def test_restart_fallback_and_authentication(self):
         scope = {"chain_id": "exact-test", "height": 9, "parent": "p", "epoch": 0, "roster": "r"}
         values = {"votes": [
@@ -175,6 +261,21 @@ class ComponentTransportTests(TestCase):
             self.assertEqual(resumed.packet(endpoint, scope, "seal", alternate=replica), values)
             self.assertEqual(resumed.metrics["requests"], 3)
             self.assertEqual(resumed.metrics["cache_hits"], 1)
+            batched = ComponentPull(legitimate, PageCache(root / "batch-cache"), batch_pages=True)
+            self.assertEqual(batched.packet(replica, scope, "seal"), values)
+            self.assertEqual(batched.metrics["requests"], 2)
+            self.assertEqual(batched.metrics["page_batch_reads"], 1)
+            self.assertEqual(batched.metrics["pages_from_batches"], 2)
+            damaged = ComponentPull(legitimate, PageCache(root / "batch-fallback"), batch_pages=True)
+            self.assertEqual(damaged.packet(endpoint, scope, "seal", alternate=replica), values)
+            self.assertEqual(damaged.metrics["pages_from_batches"], 0)
+            self.assertEqual(damaged.cache.read(missing, len(packet.pages[missing])), packet.pages[missing])
+            old_replica = ComponentPull(legitimate, PageCache(root / "old-replica"), batch_pages=True)
+            read = old_replica.read
+            with patch.object(old_replica, "read", side_effect=lambda target, path, *args, **kwargs:
+                              (None, None) if path.startswith("/proof-pages/") else read(target, path, *args, **kwargs)):
+                self.assertEqual(old_replica.packet(replica, scope, "seal"), values)
+            self.assertEqual(old_replica.metrics["pages_from_batches"], 0)
             with self.assertRaisesRegex(LedgerError, "different profile"):
                 resumed.packet(endpoint, {**scope, "chain_id": "other"}, "seal")
             unlisted = ComponentPull(fixture.client(UNLISTED), PageCache(root / "unlisted"))
@@ -239,8 +340,32 @@ class ComponentTransportTests(TestCase):
                 with self.assertRaisesRegex(LedgerError, "different profile"):
                     RemoteComponentNetwork.fetch(network, "primary", "/certified/9")
 
+            shared = root / "shared"
+            if sys.platform == "linux":
+                proof_cache = SharedPageCache(shared)
+                original = packet.pages[first]
+                cold_reading = resumed.discovery(endpoint, scope, "seal")
+                self.assertIsNotNone(cold_reading[0])
+                self.assertNotEqual(proof_cache.slot(first), proof_cache.slot(missing))
+                proof_cache.store(first, original)
+                proof_cache.slot(first).write_bytes(b"\x00" * len(original))
+                self.assertIsNone(proof_cache.read(first, len(original)))
+                self.assertFalse(proof_cache.slot(missing).exists())
+
             primary.shutdown()
             primary.server_close()
+            if sys.platform == "linux":
+                restarted = ComponentPull(legitimate, PageCache(root / "cold-private"),
+                                          seal_cache=SharedPageCache(shared), batch_pages=True)
+                with self.assertRaisesRegex(LedgerError, "incomplete"):
+                    restarted.packet(endpoint, scope, "seal", reading=cold_reading)
+                self.assertEqual(restarted.packet(endpoint, scope, "seal", reading=cold_reading,
+                                                  alternate=replica), {"seal": values})
+                self.assertEqual(restarted.seal_cache.read(first, len(original)), original)
+                self.assertFalse(tuple(restarted.cache.root.glob("*.bin")))
+                with self.assertRaisesRegex(LedgerError, "different profile"):
+                    restarted.packet(endpoint, {**scope, "chain_id": "other"}, "seal", reading=cold_reading,
+                                     alternate=replica)
             packet = proofs.prepare(values, "seal", scope)
             repeated = ComponentPull(legitimate, PageCache(cache))
             self.assertEqual(repeated.packet(replica, scope, "seal"), values)

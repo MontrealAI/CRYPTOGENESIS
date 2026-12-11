@@ -1,0 +1,81 @@
+name: Docket 184 installed rotating TEST duty and memory
+on:
+  push:
+    branches: [research/docket-184-standby-duty]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docket-184-standby-duty
+  cancel-in-progress: false
+
+jobs:
+  installed:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Bind installed TEST code to the measured seven-seat candidate
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p scale-public
+          git show -s --format='%H %T' HEAD | tee scale-public/source-tree.txt
+          python -B -m unittest tests.test_component_transport tests.test_component_directory tests.test_proof_components
+          python -m venv "$RUNNER_TEMP/scale-env"
+          engine="$RUNNER_TEMP/scale-env/bin/python"
+          SOURCE_DATE_EPOCH=1797021921 "$engine" -I -m pip wheel --no-deps -w scale-public .
+          sha256sum scale-public/*.whl | tee scale-public/installed-wheel.sha256
+          sha256sum /usr/lib/x86_64-linux-gnu/libcrypto.so.3 > scale-public/provider.sha256
+          "$engine" -I -m pip install --no-deps --no-index scale-public/*.whl
+          "$engine" -I - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          from sysconfig import get_path
+          from zipfile import ZipFile
+
+          # All application files must match the seven-seat install. Also check
+          # installed bytes so a stale import cannot qualify a different wheel.
+          root = Path(get_path("purelib"))
+          with ZipFile(next(Path("scale-public").glob("*.whl"))) as wheel:
+              rows = []
+              for name in sorted(wheel.namelist()):
+                  if ".dist-info/" in name:
+                      continue
+                  content = wheel.read(name)
+                  if content != (root / name).read_bytes() or content != Path(name).read_bytes():
+                      raise ValueError(f"installed file does not match source: {name}")
+                  rows.append((name, sha256(content).hexdigest()))
+          identity = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
+          if identity != "8db797948ae39c1a0eebfbd9d59b03e293f11cfc2b0a0e5c13c127196f30eed1":
+              raise ValueError("installed application differs from the measured reader-release candidate")
+          Path("scale-public/installed-files.json").write_text(json.dumps(rows))
+          PY
+      - name: Require a smoke for any changed archive bytes
+        run: |
+          if ! grep -q '^a25854e80995e62e9302b1921e23a852f6598996c82e08eb032888ec5f8786bf ' scale-public/installed-wheel.sha256; then
+            bash scripts/scale_test/installed.sh smoke 7 12
+          fi
+      - name: Run 100 installed operators through the declared duty window
+        run: bash scripts/scale_test/installed.sh first-100 100 160
+      - name: Repeat 100 only after complete qualification of the first run
+        run: bash scripts/scale_test/installed.sh repeat-100 100 160
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: docket-184-standby-duty-public-${{ github.run_attempt }}
+          path: scale-public/
+          if-no-files-found: warn
+          retention-days: 7

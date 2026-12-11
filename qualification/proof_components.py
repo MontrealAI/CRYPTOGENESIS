@@ -11,6 +11,7 @@ from cryptogenesis.crypto import ALGORITHMS
 from cryptogenesis.ledger import PQ_ONLY_ALGORITHMS, LedgerError, _integer, _object
 from cryptogenesis.research_storage import directory as ensure_directory, read_bounded, retain_bytes, sha256
 from cryptogenesis.wallet import write_json
+from cryptogenesis.wallet_storage import sync_directory
 
 
 FORMAT = "sovereign.test-round-components.v1"
@@ -144,9 +145,11 @@ def parse_manifest(raw, kind, expected_anchor):
     return value, total
 
 
-def reconstruct(raw, read_component, kind, expected_anchor):
+def reconstruct(raw, read_component, kind, expected_anchor, *, prefetch=None):
     """Restore the original packet. Its native signatures still require verification."""
     manifest, total = parse_manifest(raw, kind, expected_anchor)
+    if prefetch is not None:
+        read_component = prefetch(manifest["parts"], read_component)
     values = []
     for part in manifest["parts"]:
         data = read_component(part["id"], part["pairs"] * PAIR_BYTES)
@@ -190,7 +193,11 @@ def publish(directory, prepared, *, replace=False, public_pool=None):
         if existing.is_file() and read_bounded(existing, len(page)) == page:
             continue
         pool = parts if public_pool is None else public_pool
-        if retain_bytes(pool, page) != identity:
+        shared = pool / existing.name
+        if public_pool is not None and shared.is_file():
+            if read_bounded(shared, len(page)) != page:
+                raise LedgerError("shared public proof differs from the authenticated bytes")
+        elif retain_bytes(pool, page) != identity:
             raise LedgerError("native proof component retention mismatch")
         if public_pool is not None:
             try:
@@ -199,12 +206,27 @@ def publish(directory, prepared, *, replace=False, public_pool=None):
                 if read_bounded(existing, len(page)) != page:
                     raise LedgerError("stored native component differs from the authenticated bytes")
     if public_pool is not None:
-        descriptor = os.open(parts, os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
-    write_json(directory / "manifest.json", prepared.manifest, replace=replace)
+        sync_directory(parts)
+    manifest = directory / "manifest.json"
+    if public_pool is None or replace:
+        write_json(manifest, prepared.manifest, replace=replace)
+        return
+    # This is itself an immutable public proof record. The node's durable
+    # hard link is separate from the refetchable lookup cache.
+    raw = canonical(prepared.manifest) + b"\n"
+    manifests = public_pool / "manifests"
+    identity = sha256(raw)
+    content = manifests / (identity + ".bin")
+    if not content.is_file():
+        retain_bytes(manifests, raw)
+    if read_bounded(content, len(raw)) != raw:
+        raise LedgerError("shared native proof manifest differs from the authenticated bytes")
+    try:
+        os.link(content, manifest)
+    except FileExistsError:
+        if read_bounded(manifest, len(raw)) != raw:
+            raise LedgerError("stored native proof manifest differs from the authenticated bytes")
+    sync_directory(directory)
 
 
 def load(directory, kind, expected_anchor):

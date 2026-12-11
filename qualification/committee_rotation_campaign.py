@@ -1,13 +1,15 @@
 """Exercise native rotating TEST committees using the installed mTLS operator."""
 
 from argparse import ArgumentParser
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
+import json
 from pathlib import Path
 from secrets import token_hex
-from subprocess import Popen, TimeoutExpired, run as run_command
+from sqlite3 import OperationalError, connect
+from subprocess import PIPE, Popen, TimeoutExpired, run as run_command
 import sys
 from tempfile import TemporaryDirectory
-from time import monotonic, sleep
+from time import monotonic, sleep, time_ns
 
 from cryptogenesis import codec, dynamic_roster_policy, dynamic_sov_roster, genesis_ceremony, ledger, wallet
 from cryptogenesis import native_committee_handoff as election, validator_registry_governance as registry_governance
@@ -19,66 +21,114 @@ from . import proof_components
 from .committee_test_transport import CommitteeTestTransport, leaf_commitment
 from .component_consensus import ComponentCrypto
 from .component_operator import HEAD_PATH
+from .component_directory import FORMAT as PAGED_FORMAT, write_contact_directory
 from .component_topology import FORMAT
-from .component_transport import ComponentPull, MANIFEST_TYPE, PageCache
+from .component_transport import ComponentPull, MANIFEST_TYPE, PageCache, SHARED_CACHE_SLOTS, SharedPageCache
 from .consensus_scale_ramp import checkpoint, source_identity
 from .distributed_peer import leader
 from .guardian_genesis import reserve, witnessed_targets
 from .live_admission import submit
 from .peer_tls_fixture import OBSERVER, lab_transport
+from .shared_proof_reservation import SharedProofReservation
 from .unified_network import verify_certified
 from .unified_rules import StandardNativeLedger
 from .validation_transcendence import elapsed_ms, require
 
 
 SUPPLY = 1000
-SEATS = tuple(f"seat-{i}" for i in range(7))
-FOUNDING = SEATS[:4]
 GOVERNORS = tuple(f"governor-{i}" for i in range(4))
 REVIEWERS = tuple(f"reviewer-{i}" for i in range(4))
 ENTROPY = tuple(f"entropy-{i}" for i in range(4))
-PAYEES = {name: f"payee-{name}" for name in SEATS}
-OWNERS = ("alice", "bob", "fees", *PAYEES.values())
 
 
-def fixture(crypto, transport):
+class OperatorPool:
+    def __init__(self):
+        self.server = Popen([sys.executable, "-I", "-m", "qualification.component_worker_pool"],
+                            stdin=PIPE, stdout=PIPE, text=True)
+
+    def request(self, operation, **fields):
+        self.server.stdin.write(json.dumps({"operation": operation, **fields}) + "\n")
+        self.server.stdin.flush()
+        line = self.server.stdout.readline()
+        if not line:
+            raise LedgerError("the private TEST worker launcher stopped")
+        return json.loads(line)
+
+    def close(self):
+        self.server.stdin.close()
+        self.server.wait(timeout=20)
+        self.server.stdout.close()
+
+
+class SharedOperator:
+    def __init__(self, pool, arguments, log):
+        self.pool = pool
+        self.pid = pool.request("start", arguments=arguments, log=str(log))
+
+    def poll(self):
+        return self.pool.request("poll", pid=self.pid)
+
+    def terminate(self):
+        self.pool.request("signal", pid=self.pid, graceful=True)
+
+    def kill(self):
+        self.pool.request("signal", pid=self.pid, graceful=False)
+
+    def wait(self, timeout=None):
+        deadline = monotonic() + timeout if timeout is not None else float("inf")
+        while monotonic() < deadline:
+            status = self.poll()
+            if status is not None:
+                return status
+            sleep(0.02)
+        raise TimeoutExpired("independent native TEST operator", timeout)
+
+
+def payee(role):
+    return f"payee-{role}"
+
+
+def fixture(crypto, transport, founding, *, incremental_payees=False):
+    roles = tuple(transport.endpoints)
+    owners = ("alice", "bob", "fees", *(payee(role) for role in roles))
     keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
-            for name in (*SEATS, *GOVERNORS, *REVIEWERS, *ENTROPY, *OWNERS)}
+            for name in (*roles, *GOVERNORS, *REVIEWERS, *ENTROPY, *owners)}
     policies = {name: ledger.make_policy(pair.values()) for name, pair in keys.items()}
     evidence = {
         name: {field: codec.digest(f"committee-rehearsal-{field}", name)
                for field in ("eligibility", "custody", "fault_domain")}
-        for name in SEATS
+        for name in roles
     }
-    for name in SEATS:
+    for name in roles:
         evidence[name]["transport"] = leaf_commitment(transport.endpoints[name].pin)
-    operators = {name: codec.digest("committee-rehearsal-operator", name) for name in SEATS}
+    operators = {name: codec.digest("committee-rehearsal-operator", name) for name in roles}
     records = {name: registry_governance.member_record(name, policies[name], operators[name],
-                                                        evidence[name], PAYEES[name]) for name in SEATS}
+                                                        evidence[name], payee(name)) for name in roles}
     registry = ValidatorRegistry()
-    for role in FOUNDING:
+    for role in founding:
         registry = registry.add(records[role])
     roster_policy = {
         "schema": dynamic_roster_policy.SCHEMA, "version": 1, "minimum_active": 4, "maximum_active": 5,
         "minimum_fault_domains": 4, "minimum_membership_block_gap": 2,
         "eligibility_rules": codec.digest("committee-rehearsal", "disposable operators"),
     }
+    genesis_owners = ("alice", "bob", "fees", *(payee(role) for role in founding)) if incremental_payees else owners
     genesis = ledger.make_genesis(
-        {name: {"balance": SUPPLY if name == "alice" else 0, "policy": policies[name]} for name in OWNERS},
-        {name: policies[name] for name in FOUNDING}, name="Isolated rotating committee native TEST",
+        {name: {"balance": SUPPLY if name == "alice" else 0, "policy": policies[name]} for name in genesis_owners},
+        {name: policies[name] for name in founding}, name="Isolated rotating committee native TEST",
         pq_only=True, native_asset={"symbol": "TEST", "decimals": 0}, validator_replacement=True,
         native_fees={"transfer": 60, "registration": 0, "collector": "fees"},
         governors={name: policies[name] for name in GOVERNORS}, native_rounds=True, sustained_rounds=True,
-        validator_economics={"share_bps": 10000, "payees": {name: PAYEES[name] for name in FOUNDING}},
+        validator_economics={"share_bps": 10000, "payees": {name: payee(name) for name in founding}},
         validator_capacity=ledger.COMMITTEE_TEST_PROFILE,
         validator_roster_review={"schema": dynamic_sov_roster.TEST_REVIEW_SCHEMA,
                                  "authorities": {name: policies[name] for name in REVIEWERS}},
         validator_roster_policy={"policy": roster_policy,
-                                 dynamic_roster_policy.OPERATORS: {role: evidence[role] for role in FOUNDING}},
+                                 dynamic_roster_policy.OPERATORS: {role: evidence[role] for role in founding}},
         validator_committee_handoff={
             "schema": registry_governance.SCHEMA, "registry": registry.summary, "maximum_committee_size": 5,
             "minimum_domains": 4, election.REVIEWERS: {name: policies[name] for name in ENTROPY},
-            "founding_operators": {name: operators[name] for name in FOUNDING},
+            "founding_operators": {name: operators[name] for name in founding},
         },
     )
     return genesis, keys, policies, evidence, records, registry
@@ -100,7 +150,7 @@ def envelope(chain, change, selected, evidence, keys, transport, *, prior_keys=N
     if kind in registry_governance.OPERATIONS:
         role = change["role"]
         proof["possession"] = signing(role, dynamic_sov_roster.message(chain, body, "possession"))
-        proof["payee"] = signing(PAYEES[role], dynamic_sov_roster.message(chain, body, "payee"))
+        proof["payee"] = signing(payee(role), dynamic_sov_roster.message(chain, body, "payee"))
     else:
         proof["handoff"] = {role: signing(role, dynamic_sov_roster.message(chain, body, "handoff"))
                             for role in handoff}
@@ -111,7 +161,7 @@ def envelope(chain, change, selected, evidence, keys, transport, *, prior_keys=N
         incoming = set(members) - chain._state["validators"].keys()
         proof["possession"] = {role: signing(role, dynamic_sov_roster.message(chain, body, "possession"))
                               for role in sorted(incoming.difference(handoff))}
-        proof["payee"] = {role: signing(PAYEES[role], dynamic_sov_roster.message(chain, body, "payee"))
+        proof["payee"] = {role: signing(payee(role), dynamic_sov_roster.message(chain, body, "payee"))
                          for role in sorted(incoming)}
     elif kind == registry_governance.ROTATE_TEST_KEYS:
         proof["possession"] = signing(change["role"], dynamic_sov_roster.message(chain, body, "possession"))
@@ -132,26 +182,134 @@ def readback(archive, expected):
     return chain
 
 
+def retain_duties(archive, operators, parent, seal):
+    """Export only authenticated application packets from the assigned signers' journals."""
+    block = seal["native_block"]
+    height = parent.height + 1
+    proposal = ledger.block_id(block["body"])
+    scheduled = sorted(parent.state["validators"])
+    performed, unreadable = {}, []
+    for role in scheduled:
+        journal = operators / role / f"round-{height}.sqlite3"
+        if not journal.is_file():
+            continue
+        try:
+            with closing(connect(journal.absolute().as_uri() + "?mode=ro", uri=True, timeout=1)) as database:
+                row = database.execute("SELECT record FROM peer_outbox WHERE name = ?", ("application/None",)).fetchone()
+        except OperationalError:
+            unreadable.append(role)
+            continue
+        if row is None:
+            continue
+        packet = codec.loads(row[0])
+        if (packet["validator"], packet["kind"], packet["proposal"]) == (role, "application", proposal):
+            parent.validate_vote(block["body"], {"validator": role, "block_id": proposal,
+                                                 "signatures": packet["signatures"]})
+            performed[role] = packet["signatures"]
+    included = sorted(block["certificate"])
+    verified = set(included) | performed.keys()
+    wallet.write_json(archive / "duties" / f"{height:08d}.json", {
+        "height": height, "parent": parent.tip, "proposal": proposal, "scheduled": scheduled,
+        "performed_outbox": performed, "included": included, "outbox_unreadable": unreadable,
+        "without_matching_application_duty": sorted(set(scheduled) - verified),
+    })
+    return scheduled, verified, included
+
+
+def recover_with_cold_cache(peers, parked):
+    parent = peers.chain
+    provider = min(parent._state["validators"])
+    peers.stop(parked)
+    history = peers.state / parked
+    journal = max(history.glob("round-*.sqlite3"), key=lambda path: int(path.stem.split("-")[1]))
+    journal_pin = sha256(journal.read_bytes())
+    certificate = history / "seals" / f"{parent.height:08d}" / "manifest.json"
+    certificate_pin = sha256(certificate.read_bytes())
+    first = peers.collect(peers.transfer(11), "settle funded TEST work while a prior signer is offline")
+    second_parent = peers.chain
+    second = peers.collect(peers.transfer(7), "settle a second payment for cold proof replay")
+    peers.stop(provider)
+    cache = SharedPageCache(peers.proof_cache)
+    for path in cache.root.glob("*.bin"):
+        path.unlink()
+    def pages(chain, seal):
+        return proof_components.prepare({"source": "peer-sync", "seal": seal}, "seal",
+                                        proof_components.anchor(chain)).pages
+
+    missing = pages(parent, first)
+    damaged = pages(second_parent, second)
+    identity, raw = next((key, value) for key, value in damaged.items()
+                         if all(cache.slot(key) != cache.slot(other) for other in missing))
+    cache.slot(identity).write_bytes(b"\0" * len(raw))
+    require(cache.read(identity, len(raw)) is None, "corrupt shared proof page passed validation")
+    require(all(not cache.slot(key).exists() for key in missing), "cold fault did not remove the first seal's proof pages")
+    start = monotonic()
+    peers.start(parked)
+    peers.wait(lambda: peers.status(parked).get("tip") == peers.chain.tip, "cold proof recovery with eligible alternate")
+    recovery_ms = elapsed_ms(start)
+    require(sha256(journal.read_bytes()) == journal_pin and sha256(certificate.read_bytes()) == certificate_pin,
+            "cold proof fallback changed the retained signer journal or certified history")
+    wallet.write_json(peers.archive / "cold-proof-recovery.json", {
+        "returning_role": parked, "unavailable_provider": provider, "retained_journal_sha256": journal_pin,
+        "retained_certificate_sha256": certificate_pin, "checkpoint": checkpoint(peers.chain),
+        "recovery_ms": recovery_ms, "corrupt_proof_refused": True, "refetched_seals": 2,
+    })
+    peers.start(provider)
+    peers.wait(lambda: peers.status(provider).get("tip") == peers.chain.tip, "restore proof provider")
+
+
 class Peers:
-    def __init__(self, archive, private, chain, keys, transport, library, stack):
+    def __init__(self, archive, private, chain, keys, transport, library, stack, paged_contacts, batch_pages,
+                 bounded_follower_sync=False, operator_context=None, shared_public_proofs=False,
+                 capture_duties=False, public_proof_reservation=None):
         self.chain, self.keys, self.transport = chain, keys, transport
         self.archive, self.private, self.stack = archive, private, stack
+        self.roles = tuple(transport.endpoints)
+        self.founding = tuple(chain._state["validators"])
+        self.batch_pages = batch_pages
+        self.bounded_follower_sync = bounded_follower_sync
+        self.operator_context = operator_context
+        self.capture_duties = capture_duties
+        self.duty_window = None
+        self.duty_scheduled, self.duty_performed, self.duty_included = set(), set(), set()
+        self.public_pool = None
+        self.proof_cache = None
+        self.public_proof_reservation = public_proof_reservation
+        if shared_public_proofs:
+            self.public_pool = private / "certified-public-pages"
+            self.public_pool.mkdir(mode=0o700)
+            if public_proof_reservation is not None:
+                SharedProofReservation.create(self.public_pool, public_proof_reservation)
+            self.proof_cache = private / "refetchable-public-pages"
+            self.proof_cache.mkdir(mode=0o700)
         self.state = private / "operators"
         self.peers = {}
         self.receipts = []
         self.refusals = {}
+        self.runtime_samples = stack.enter_context((archive / "local-runtime-samples.jsonl").open("ab"))
         self.tls = CommitteeTestTransport(transport.endpoints, transport.allowed_clients)
-        self.observer = ComponentPull(transport.client(OBSERVER), PageCache(private / "observer-pages"))
+        cache = SharedPageCache(self.proof_cache) if self.proof_cache is not None else None
+        self.observer = ComponentPull(transport.client(OBSERVER), PageCache(private / "observer-pages"),
+                                      batch_pages=batch_pages, seal_cache=cache)
         self.library, self.library_sha256 = library, sha256(library.read_bytes())
         self.topology = private / "topology.json"
-        wallet.write_json(self.topology, {
-            "format": FORMAT, "chain_id": chain.chain_id,
-            "peers": {role: {field: getattr(endpoint, field) for field in ("address", "port", "name", "pin")}
-                      for role, endpoint in transport.endpoints.items()},
-            "observer_pins": sorted(self.tls.observers),
-        })
+        endpoints = {role: {field: getattr(endpoint, field) for field in ("address", "port", "name", "pin")}
+                     for role, endpoint in transport.endpoints.items()}
+        if paged_contacts is None:
+            wallet.write_json(self.topology, {
+                "format": FORMAT, "chain_id": chain.chain_id, "peers": endpoints,
+                "observer_pins": sorted(self.tls.observers),
+            })
+        else:
+            for index in range(paged_contacts - len(endpoints)):
+                role = f"offline-contact-{index}"
+                endpoints[role] = {"address": "127.0.0.2", "port": 10000 + index, "name": "offline.test",
+                                   "pin": sha256(role.encode("ascii"))}
+            public = archive / "contacts"
+            write_contact_directory(public, chain.chain_id, endpoints.items(), self.tls.observers)
+            self.topology = public / "topology.json"
         self.bundle = archive / "genesis-possession.json"
-        ports = {role: transport.endpoints[role].port for role in FOUNDING}
+        ports = {role: transport.endpoints[role].port for role in self.founding}
         candidate = {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": chain.genesis,
                      "chain_id": chain.chain_id, "ports": ports}
         wallet.write_json(self.bundle, {
@@ -159,7 +317,7 @@ class Peers:
             "approvals": [genesis_ceremony.approve(candidate, chain.chain_id, kind, role, keys[role])
                           for kind, role in sorted(genesis_ceremony.consent_roles(chain))],
         })
-        for role in SEATS:
+        for role in self.roles:
             wallet.save_wallet(self.state / role / "wallet-1.json", keys[role])
 
     def _common_command(self, mode, role, options):
@@ -178,7 +336,17 @@ class Peers:
                    "libcrypto": self.library, "libcrypto-sha256": self.library_sha256}
         if retirement_proof is not None:
             options["retirement-proof"] = retirement_proof
-        return self._common_command("run", role, options)
+        command = self._common_command("run", role, options)
+        if self.batch_pages:
+            command.append("--batch-pages")
+        if self.bounded_follower_sync:
+            command.append("--bounded-follower-sync")
+        if self.public_pool is not None:
+            command.extend(("--shared-public-proof-pool", str(self.public_pool)))
+            command.extend(("--shared-public-page-cache", str(self.proof_cache)))
+        if self.public_proof_reservation is not None:
+            command.extend(("--shared-public-proof-reservation", str(self.public_proof_reservation)))
+        return command
 
     def recover(self, witness, checkpoint_pin):
         policy, pin, prior, terminal, _ = witness
@@ -196,8 +364,14 @@ class Peers:
         wallet.write_json(self.archive / "keyless-reconstruction.json", receipt)
 
     def start(self, role):
-        with (self.private / f"{role}.log").open("ab") as log:
-            worker = Popen(self.command(role), stdout=log, stderr=log)
+        path = self.private / f"{role}.log"
+        command = self.command(role)
+        if self.operator_context is not None:
+            arguments = command[command.index("qualification.component_operator") + 1:]
+            worker = SharedOperator(self.operator_context, arguments, path)
+        else:
+            with path.open("ab") as log:
+                worker = Popen(command, stdout=log, stderr=log)
         self.peers[role] = worker
         self.stack.callback(self.stop, role)
 
@@ -222,9 +396,10 @@ class Peers:
         now = monotonic()
         while monotonic() - now < 100:
             for role, worker in self.peers.items():
-                if worker.poll() is not None:
+                exit_code = worker.poll()
+                if exit_code is not None:
                     diagnostic = (self.private / f"{role}.log").read_text().splitlines()[-1:]
-                    raise LedgerError(f"{role} exited at {reason}: {diagnostic}")
+                    raise LedgerError(f"{role} exited with {exit_code} at {reason}: {diagnostic}")
             result = predicate()
             if result:
                 return result
@@ -250,15 +425,32 @@ class Peers:
         seal = record["seal"]
         advanced = verify_certified(parent, seal)
         require(seal["native_block"]["body"]["transactions"] == [item], f"wrong certified {label} intent")
-        statuses = [self.status(peer) for peer in self.peers]
-        require(all(row["height"] > height or row["tip"] == advanced.tip for row in statuses),
+        statuses = {name: self.status(name) for name in self.peers}
+        require(all(row["height"] > height or row["tip"] == advanced.tip for row in statuses.values()),
                 f"different tips after {label}")
         prepared = proof_components.prepare({"source": "peer-sync", "seal": seal}, "seal", scope)
         proof_components.publish(self.archive / "seals" / f"{height:08}", prepared)
+        retention_ms = elapsed_ms(beginning)
+        self.runtime_samples.write(codec.canonical({
+            "observed_at_ms": time_ns() // 1_000_000, "height": height, "tip": advanced.tip,
+            "operation": label, "submission_to_retention_ms": retention_ms,
+            "runtimes": {name: {key: row[key] for key in ("pid", "height", "tip", "active")}
+                         for name, row in statuses.items()},
+        }) + b"\n")
+        self.runtime_samples.flush()
+        if self.duty_window is not None:
+            scheduled, performed, included = retain_duties(self.archive, self.state, parent, seal)
+            self.duty_scheduled.update(scheduled)
+            self.duty_performed.update(performed)
+            self.duty_included.update(included)
+            self.duty_window["end_height"] = height
+            self.duty_window["common_synchronized"] = sorted(set(self.duty_window["common_synchronized"]) & {
+                name for name, row in statuses.items() if row["height"] == height and row["tip"] == advanced.tip
+            })
         require(sum(row["balance"] for row in advanced._state["accounts"].values()) == SUPPLY, "TEST supply changed")
         self.chain = advanced
         self.receipts.append({
-            "height": height, "operation": label, "submission_to_retention_ms": elapsed_ms(beginning),
+            "height": height, "operation": label, "submission_to_retention_ms": retention_ms,
             "election_epoch": advanced._state[election.FIELD]["selection_epoch"],
             "eligible": advanced._state[election.FIELD]["registry"]["count"],
             "outgoing": sorted(active), "resulting": sorted(advanced._state["validators"]),
@@ -286,23 +478,45 @@ class Peers:
         require(result.returncode == 1 and expected in reason, f"{label}: {reason}")
 
 
-def exercise(peers, policies, evidence, records, registry):
-    for role in SEATS:
+def verify_selection(epoch, certified_epoch, outgoing, selected, observed):
+    require(epoch == certified_epoch and set(observed) == set(selected),
+            "installed operator state did not realize the selected committee")
+    changed = set(outgoing) != set(selected)
+    # The first two fault exercises explicitly require cutovers. Later
+    # certified draws can repeat the same roster, especially in a small pool.
+    require(epoch > 2 or changed, "fault rotation requires a changed committee")
+    return changed
+
+
+def exercise(peers, policies, evidence, records, registry, duty_epochs):
+    for role in peers.roles:
         peers.start(role)
-    peers.wait(lambda: all(peers.status(role) for role in SEATS), "clean operator startup")
-    require({role for role in SEATS if peers.status(role)["active"]} == set(FOUNDING),
+    peers.wait(lambda: all(peers.status(role) for role in peers.roles), "clean operator startup")
+    require({role for role in peers.roles if peers.status(role)["active"]} == set(peers.founding),
             "unregistered operator was active")
-    for role in SEATS[len(FOUNDING):]:
+    for role in peers.roles[len(peers.founding):]:
+        recipient = payee(role)
+        if recipient not in peers.chain.state["accounts"]:
+            body = peers.chain.transaction("sponsor_account", "alice", {"account": recipient, "amount": 0,
+                                                                        "policy": ledger.make_policy(peers.keys[recipient].values())})
+            account = ledger.envelope(body, wallet.sign_message(peers.chain.crypto, peers.keys["alice"], ledger.tx_message(body)),
+                                      proof=wallet.sign_message(peers.chain.crypto, peers.keys[recipient], ledger.proof_message(body)))
+            peers.collect(account, "certify eligible operator payout account")
         change = {"kind": registry_governance.REGISTER, "role": role, "prior_registry": registry.summary,
                   "proof": registry.prove_role(role), "signing_policy": policies[role], "operator": records[role]["operator"],
-                  "operator_evidence": evidence[role], "payee": PAYEES[role]}
-        peers.collect(envelope(peers.chain, change, FOUNDING, evidence, peers.keys, peers.tls), "register eligibility")
+                  "operator_evidence": evidence[role], "payee": payee(role)}
+        peers.collect(envelope(peers.chain, change, peers.founding, evidence, peers.keys, peers.tls), "register eligibility")
         registry = registry.add(records[role])
         require(not peers.status(role)["active"], "eligibility conferred immediate voting")
 
     initial_checkpoint = checkpoint(peers.chain)
     retired = None
-    for selection_epoch, size in ((1, 5), (2, 4)):
+    for selection_epoch in range(1, duty_epochs + 1):
+        if peers.capture_duties and selection_epoch == 3:
+            peers.duty_window = {"start_after_height": peers.chain.height, "end_height": peers.chain.height,
+                                 "start_utc_ms": time_ns() // 1_000_000, "selection_epoch_limit": duty_epochs,
+                                 "common_synchronized": sorted(peers.peers)}
+        size = 4 if selection_epoch == 2 else 5
         outgoing = tuple(sorted(peers.chain._state["validators"]))
         change = {"kind": election.COMMIT, "selection_epoch": selection_epoch,
                   "seed": token_hex(32), "committee_size": size,
@@ -314,11 +528,9 @@ def exercise(peers, policies, evidence, records, registry):
         proofs = [registry.prove(rank) for rank in ranks]
         selected = tuple(proof["member"]["role"] for proof in proofs)
         candidate = {"kind": election.ROTATE, "selection_epoch": selection_epoch, "proofs": proofs,
-                     "members": {role: {"policy": policies[role], "payee": PAYEES[role]} for role in selected}}
+                     "members": {role: {"policy": policies[role], "payee": payee(role)} for role in selected}}
         item = envelope(peers.chain, candidate, selected, evidence, peers.keys, peers.tls)
-        if selection_epoch == 1:
-            peers.collect(item, "rotate committee")
-        else:
+        if selection_epoch == 2:
             upcoming_leader = leader(outgoing, 0, peers.chain.height + 1)
             stopped = sorted(set(outgoing) - {upcoming_leader})[:2]
             for role in stopped:
@@ -327,11 +539,19 @@ def exercise(peers, policies, evidence, records, registry):
             require(peers.submit(item, role=upcoming_leader)["accepted"], "handoff motion was refused")
             pending, payment_started = peers.transfer(17), monotonic()
             require(peers.submit(pending, role=upcoming_leader)["accepted"], "pending transfer was refused")
+            wallet.write_json(peers.archive / "handoff-intake.json", {
+                "source_role": upcoming_leader, "old_committee": sorted(outgoing), "new_committee": sorted(selected),
+                "source_role_remains_assigned": upcoming_leader in selected,
+                "signed_test_offer": pending,
+            })
             for role in stopped:
                 peers.start(role)
             peers.collect(item, "rotate committee with a queued payment", already_submitted=motion_started)
-        require({role for role in SEATS if peers.status(role)["active"]} == set(selected) and set(selected) != set(outgoing),
-                "installed operator state did not realize the selected committee")
+        else:
+            peers.collect(item, "rotate committee")
+        observed = {role for role in peers.roles if peers.status(role)["active"]}
+        peers.receipts[-1]["committee_changed"] = verify_selection(
+            selection_epoch, peers.chain._state[election.FIELD]["selection_epoch"], outgoing, selected, observed)
         replay = peers.submit(item)
         require(not replay["accepted"], "old committee motion was accepted again")
         peers.record_refusal(f"committee motion replay at selection {selection_epoch}", replay)
@@ -349,16 +569,34 @@ def exercise(peers, policies, evidence, records, registry):
             for role in stopped:
                 peers.start(role)
             peers.collect(transfer, "resume quorum and settle the queued transfer", already_submitted=initial)
-        else:
+        elif selection_epoch == 2:
             peers.collect(pending, "settle the same payment after cutover", already_submitted=payment_started)
             retired = min(set(outgoing) - set(selected))
+            if peers.capture_duties and peers.proof_cache is not None:
+                recover_with_cold_cache(peers, retired)
+        if peers.duty_window is not None:
+            peers.duty_summary = peers.duty_window | {
+                "end_utc_ms": time_ns() // 1_000_000, "last_selection_epoch": selection_epoch,
+                "scheduled": sorted(peers.duty_scheduled), "performed": sorted(peers.duty_performed),
+                "certificate_included": sorted(peers.duty_included),
+                "without_verified_duty": sorted(set(peers.roles) - peers.duty_performed),
+            }
+            wallet.write_json(peers.archive / "duty-coverage.json", peers.duty_summary, replace=True)
+            if peers.duty_performed == set(peers.roles):
+                break
+
+    if peers.capture_duties:
+        peers.duty_window = None
+        # The selected committee may have readmitted the original paid retiree.
+        retired = min(role for role in peers.roles if role not in peers.chain.state["validators"]
+                      and peers.chain.state["accounts"][payee(role)]["balance"] > 0)
 
     active = tuple(sorted(peers.chain._state["validators"]))
     tls_client = ComponentPull(peers.transport.client(retired), peers.observer.cache)
     probe = peers.transport.endpoints[active[0]]
     require(tls_client.read(probe, HEAD_PATH, 4096, MANIFEST_TYPE)[0] is not None,
             "unfenced parked role lacks authenticated read access")
-    prior_balance = peers.chain._state["accounts"][PAYEES[retired]]["balance"]
+    prior_balance = peers.chain._state["accounts"][payee(retired)]["balance"]
     require(prior_balance > 0, "the departing operator has no paid rewards to reconcile")
     change = {"kind": registry_governance.EXIT, "role": retired, "prior_registry": registry.summary,
               "proof": registry.prove_role(retired), "signing_policy": policies[retired]}
@@ -370,14 +608,15 @@ def exercise(peers, policies, evidence, records, registry):
     peers.collect(envelope(peers.chain, change, active, evidence, peers.keys, peers.tls), "retire inactive role")
     registry = registry.retire(retired, member_commitment(records[retired]))
     require(registry.summary == peers.chain._state[election.FIELD]["registry"], "exit leaves a different enrolled root")
-    require(peers.chain._state["accounts"][PAYEES[retired]]["balance"] == prior_balance,
+    require(peers.chain._state["accounts"][payee(retired)]["balance"] == prior_balance,
             "retirement changed the parked operator's earned balance")
     require(tls_client.read(probe, HEAD_PATH, 4096, MANIFEST_TYPE)[0] is None,
             "active peer accepted a permanently retired TLS leaf")
     peers.record_refusal("retired TLS leaf", {"accepted": False, "certified_height": peers.chain.height})
     # A parked offline peer cannot fetch its own exit with the fenced leaf.
     # Deliver the publicly certified cutover into its existing durable store.
-    unchanged = run_command(peers.command(retired, retirement_proof=peers.archive / "seals" / "00000009"),
+    unrelated = peers.archive / "seals" / f"{initial_checkpoint['height']:08}"
+    unchanged = run_command(peers.command(retired, retirement_proof=unrelated),
                             capture_output=True, timeout=20)
     peers.require_refusal("unrelated offline retirement proof", unchanged, "different profile, role, or certified parent")
     applied = run_command(peers.command(retired, retirement_proof=peers.retained_proof()),
@@ -419,20 +658,44 @@ def exercise(peers, policies, evidence, records, registry):
     return retired, role, prior_balance, initial_checkpoint
 
 
-def run(archive, library):
+def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False, incremental_payees=False,
+        bounded_follower_sync=False, share_runtime_code=False, shared_public_proofs=False, duty_epochs=None,
+        public_proof_reservation=None):
+    require(type(operators) is int and operators >= 7, "the local campaign needs at least seven operators")
+    require(duty_epochs is None or duty_epochs >= 3, "the duty window must follow both fault rotations")
+    require(public_proof_reservation is None or shared_public_proofs,
+            "a physical proof reservation requires the shared TEST archive")
+    roles = tuple(f"seat-{i}" for i in range(operators))
+    # Disposable fixture only. The certified network remains governed.
+    founding = roles[:4]
+    if paged_contacts is None and operators > ledger.COMPONENT_TEST_LIMIT:
+        paged_contacts = operators
+    if paged_contacts is not None:
+        require(operators <= paged_contacts <= operators + 55000, "local contact fixture exceeds loopback port range")
     source, tree = source_identity()
     library = library.resolve(strict=True)
     archive.mkdir(mode=0o700)
     started = monotonic()
     with TemporaryDirectory(prefix="committee-test-", dir=archive.parent) as directory, ExitStack() as stack:
+        context = None
+        if share_runtime_code:
+            if sys.platform != "linux":
+                raise ValueError("the isolated TEST fork-server trial requires Linux")
+            # Reap the server after its children so Linux resource accounting
+            # includes their measured CPU in the campaign parent's usage.
+            context = OperatorPool()
+            stack.callback(context.close)
         private = Path(directory)
-        transport = lab_transport(private / "transport", reserve(SEATS))
+        transport = lab_transport(private / "transport", reserve(roles))
         crypto = ComponentCrypto(library)
-        genesis, keys, policies, evidence, records, registry = fixture(crypto, transport)
+        genesis, keys, policies, evidence, records, registry = fixture(
+            crypto, transport, founding, incremental_payees=incremental_payees)
         chain = StandardNativeLedger(genesis, crypto)
         wallet.write_json(archive / "genesis.json", genesis)
-        peers = Peers(archive, private, chain, keys, transport, library, stack)
-        retired, rotated, retained_reward, initial = exercise(peers, policies, evidence, records, registry)
+        peers = Peers(archive, private, chain, keys, transport, library, stack, paged_contacts, batch_pages,
+                      bounded_follower_sync, context, shared_public_proofs, duty_epochs is not None,
+                      public_proof_reservation)
+        retired, rotated, retained_reward, initial = exercise(peers, policies, evidence, records, registry, duty_epochs or 2)
         final = checkpoint(peers.chain)
         witness = witnessed_targets(archive, private, crypto, initial, final)
         peers.recover(witness, final)
@@ -440,7 +703,19 @@ def run(archive, library):
         elapsed = elapsed_ms(started)
     require(source_identity() == (source, tree), "live qualification source changed")
     record = {"source": source, "tree": tree, "scope": "valueless local TEST on one host and administrator",
-              "peer_instances": len(SEATS), "hosts": 1, "administrators": 1, "checkpoint": final,
+              "peer_instances": operators, "hosts": 1, "administrators": 1, "checkpoint": final,
+              "batch_pages": batch_pages, "incremental_payees": incremental_payees,
+              "bounded_follower_sync": bounded_follower_sync,
+              "shared_runtime_code": share_runtime_code,
+              "shared_public_proofs": shared_public_proofs,
+              "shared_refetchable_proof_cache_slots": SHARED_CACHE_SLOTS if shared_public_proofs else None,
+              "shared_certified_proof_reservation_bytes": public_proof_reservation,
+              "duty_coverage": getattr(peers, "duty_summary", None),
+              "distinct_certified_application_signers": len({role for block in peers.receipts
+                                                            for role in block["application_signers"]}),
+              "contact_directory_format": PAGED_FORMAT if paged_contacts is not None else FORMAT,
+              "contact_directory_sha256": sha256(peers.topology.read_bytes()) if paged_contacts is not None else None,
+              "contact_records": operators if paged_contacts is None else paged_contacts,
               "permanently_exited": retired, "retirement_retained_paid_reward": retained_reward,
               "retired_tls_leaf_fenced": True, "retired_restart_refused": True,
               "rotated_active_role": rotated, "prior_keys_refused_post_rotation": True,
@@ -455,8 +730,30 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--libcrypto", required=True, type=Path)
+    parser.add_argument("--operators", type=int, default=7,
+                        help="start this many distinct real TEST operator processes on the local executor")
+    parser.add_argument("--paged-contacts", type=int,
+                        help="include offline contacts to exercise bounded topology reads (no extra validators)")
+    parser.add_argument("--batch-pages", action="store_true", help="group missing proof-page reads")
+    parser.add_argument("--incremental-payees", action="store_true",
+                        help="certify nonfounding TEST payee accounts after Genesis using native sponsorship")
+    parser.add_argument("--bounded-follower-sync", action="store_true",
+                        help="stagger and bound certificate polling for standby TEST processes")
+    parser.add_argument("--share-runtime-code", action="store_true",
+                        help="preload public code in a keyless Linux fork server for separate TEST operators")
+    parser.add_argument("--share-public-proofs", action="store_true",
+                        help="deduplicate immutable certified public proof pages on the local disk")
+    parser.add_argument("--duty-epochs", type=int,
+                        help="declare the final selection epoch allowed for post-recovery duty coverage")
+    parser.add_argument("--shared-public-proof-reservation", type=int,
+                        help="bound the total unique durable public proof bytes on this TEST host")
     args = parser.parse_args()
-    print(codec.canonical(run(args.output, args.libcrypto)).decode("ascii"))
+    result = run(args.output, args.libcrypto, operators=args.operators, paged_contacts=args.paged_contacts,
+                 batch_pages=args.batch_pages, incremental_payees=args.incremental_payees,
+                 bounded_follower_sync=args.bounded_follower_sync, share_runtime_code=args.share_runtime_code,
+                 shared_public_proofs=args.share_public_proofs, duty_epochs=args.duty_epochs,
+                 public_proof_reservation=args.shared_public_proof_reservation)
+    print(codec.canonical(result).decode("ascii"))
 
 
 if __name__ == "__main__":

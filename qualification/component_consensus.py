@@ -8,13 +8,15 @@ from time import thread_time_ns
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import COMMITTEE_TEST_PROFILE, COMPONENT_TEST_PROFILE, LedgerError
-from cryptogenesis.research_storage import read_bounded
+from cryptogenesis.node import NodeError
+from cryptogenesis.research_storage import read_bounded, sha256
 from cryptogenesis.wallet import write_json
 
 from . import proof_components as components
 from .live_admission import LiveNode
 from .live_admission_campaign import LiveNetwork
 from .sustained_peer import PROGRESS, SustainedPeer
+from .unified_rules import StandardNativeStore
 
 
 MAX_CERTIFIED_BYTES = 128 * 1024 * 1024
@@ -77,6 +79,42 @@ class ComponentRoundPeer(SustainedPeer):
         self.server.publish_progress(value, self.rules.anchor)
 
 
+class ComponentBlockStore(StandardNativeStore):
+    """Index public TEST blocks already retained as durable, locally verified round seals."""
+
+    reference = "@sovereign-component-block/v1:"
+
+    def _retained_native(self, height):
+        folder = self.directory.parent / "seals" / f"{height:08d}"
+        try:
+            raw = read_bounded(folder / "manifest.json", MAX_BYTES + 1)
+            scope = loads(raw)["anchor"]
+            if scope["height"] != height or scope["chain_id"] != self.ledger.chain_id:
+                raise NodeError("stored TEST block reference has a different certified position")
+            return components.load(folder, "seal", scope)["seal"]["native_block"]
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise NodeError("cannot read the durable certified TEST block reference") from error
+
+    def _encode_stored_block(self, block):
+        raw = canonical(block)
+        if canonical(self._retained_native(block["body"]["height"])) != raw:
+            raise NodeError("native TEST block does not match its durably retained seal")
+        return self.reference + sha256(raw)
+
+    def _decode_stored_block(self, height, data):
+        if not data.startswith(self.reference):
+            return super()._decode_stored_block(height, data)
+        block = self._retained_native(height)
+        if self.reference + sha256(canonical(block)) != data:
+            raise NodeError("durable TEST block reference differs from the certified archive")
+        return block
+
+    def _matches_stored_block(self, height, data, block):
+        if not data.startswith(self.reference):
+            return super()._matches_stored_block(height, data, block)
+        return canonical(self._decode_stored_block(height, data)) == canonical(block)
+
+
 class ComponentNode(LiveNode):
     sustained_peer_type = ComponentRoundPeer
     stream_progress = True
@@ -90,6 +128,9 @@ class ComponentNode(LiveNode):
         self._inbound_context = None
         self._scope_ledger = None
         self._scope = None
+        self._retained_seal_bytes = None
+        if genesis.get("validator_capacity") == COMMITTEE_TEST_PROFILE and getattr(self, "shared_certified_pool", None):
+            self.standard_store_type = ComponentBlockStore
         server.publish_progress = self._publish_progress
         super().__init__(identity, root, genesis, ComponentCrypto(memory_library), server, endpoints, **options)
 
@@ -136,12 +177,25 @@ class ComponentNode(LiveNode):
 
     def _persist_seal(self, height, record):
         directory = self.node / "seals"
-        prepared = components.prepare(record, "seal", components.anchor(self.ledger))
-        retained = sum(path.stat().st_size for path in directory.rglob("*") if path.is_file())
-        if retained + prepared.wire_bytes > MAX_CERTIFIED_BYTES:
+        target = directory / f"{height:08}"
+        prepared = components.prepare(record, "seal", self._proof_scope())
+        reservation = getattr(self, "public_proof_reservation", None)
+        if reservation is not None:
+            reservation.reserve(prepared)
+            components.publish(target, prepared, public_pool=self._certified_pool())
+            return
+        retry = target.exists()
+        if self._retained_seal_bytes is None or retry:
+            self._retained_seal_bytes = sum(path.stat().st_size for path in directory.rglob("*") if path.is_file())
+        retained = self._retained_seal_bytes
+        size = prepared.wire_bytes + 1  # Durable manifests have a newline delimiter.
+        if retained + size > MAX_CERTIFIED_BYTES:
             raise LedgerError("certified TEST storage reservation exhausted")
-        components.publish(directory / f"{height:08}", prepared,
-                           public_pool=self._certified_pool())
+        # A torn publish can leave parts behind. Recount on the next attempt.
+        self._retained_seal_bytes = None
+        components.publish(target, prepared, public_pool=self._certified_pool())
+        if not retry:
+            self._retained_seal_bytes = retained + size
 
     def _certified_pool(self):
         return self.root / "public-component-pool"

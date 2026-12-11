@@ -157,6 +157,8 @@ def peer_packets(fetch, identity):
 
 
 class _Node:
+    standard_store_type = StandardNativeStore
+
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch=None, durable_floors=(),
                  external_signing=False, certified_base=None, checkpoint_witnesses=(), activation=None):
         self.identity = identity
@@ -176,7 +178,7 @@ class _Node:
         self.certified_base = certified_base
         self.checkpoint_witnesses = checkpoint_witnesses
         self.ledger_type = StandardNativeLedger if standard else UnifiedLedger
-        self.store_type = StandardNativeStore if standard else UnifiedStore
+        self.store_type = self.standard_store_type if standard else UnifiedStore
         self.ledger = self.ledger_type(genesis, crypto) if certified_base is None else certified_base.fork()
         if "financial_authority" in genesis and (
                 not isinstance(activation, AuthorizedActivation) or activation.chain_id != self.ledger.chain_id

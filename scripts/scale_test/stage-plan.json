@@ -1,0 +1,19 @@
+{
+  "asset": "TEST",
+  "scope": "Single public standard runner, one host and administrative domain",
+  "measurement": "Two fault rotations and cold recovery precede the common duty window. Start at epoch 3 and continue until full certified duty coverage or the declared limit of 12 epochs for seven roles, 160 for 100. Require exact signed queued 17 TEST at handoff plus one, disjoint second handoff for 100, safe hold at quorum shortfall, independent certificate and keyless state replay, and zero unobserved scheduled duties. Repeat 100 on the same install only after all gates pass.",
+  "limits": {
+    "kernel_oom_kills": 0,
+    "max_average_cpu_cores": 6.3,
+    "max_cold_proof_recovery_ms": 30000,
+    "max_offer_to_retention_ms": 100000,
+    "minimum_workspace_free_bytes": 268435456,
+    "peak_pss_kib": 4194304,
+    "progress_under_quorum_shortfall": 0
+  },
+  "runtime": {
+    "malloc_arena_max": 2,
+    "public_proof_reservation_bytes": 335544320,
+    "refetchable_cache_slots": 512
+  }
+}

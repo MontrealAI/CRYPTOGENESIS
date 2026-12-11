@@ -1,0 +1,76 @@
+"""Fork separate TEST operators from a pristine, preloaded interpreter over anonymous pipes."""
+
+import json
+import gc
+import os
+from pathlib import Path
+import signal
+import sys
+import traceback
+
+from .component_operator import main as operator_main
+
+
+def child(arguments, log):
+    # Each child inherits only imported public code. The driver never runs a
+    # wallet in this process or transmits key material over the parent pipe.
+    with Path(log).open("ab") as output, open(os.devnull, "rb") as null:
+        os.dup2(null.fileno(), 0)
+        os.dup2(output.fileno(), 1)
+        os.dup2(output.fileno(), 2)
+    sys.argv = ["qualification.component_operator", *arguments]
+    gc.enable()
+    try:
+        operator_main()
+    except BaseException:
+        traceback.print_exc()
+        sys.stderr.flush()
+        os._exit(1)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
+
+
+def serve():
+    children = {}
+
+    def collect(pid):
+        if children[pid] is None:
+            seen, status = os.waitpid(pid, os.WNOHANG)
+            if seen:
+                children[pid] = os.waitstatus_to_exitcode(status)
+        return children[pid]
+
+    try:
+        for line in sys.stdin:
+            request = json.loads(line)
+            operation = request["operation"]
+            if operation == "start":
+                pid = os.fork()
+                if pid == 0:
+                    child(request["arguments"], request["log"])
+                children[pid] = None
+                value = pid
+            elif operation == "poll":
+                value = collect(request["pid"])
+            elif operation == "signal":
+                pid = request["pid"]
+                if collect(pid) is None:
+                    os.kill(pid, signal.SIGTERM if request["graceful"] else signal.SIGKILL)
+                value = None
+            else:
+                raise ValueError("unsupported local TEST worker command")
+            print(json.dumps(value), flush=True)
+    finally:
+        for pid in children:
+            if collect(pid) is None:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+
+
+if __name__ == "__main__":
+    # Workers should collect their own objects without dirtying the arena of
+    # unchanged imports inherited from this keyless, single-threaded parent.
+    gc.disable()
+    gc.freeze()
+    serve()

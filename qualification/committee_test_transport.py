@@ -7,6 +7,8 @@ from cryptogenesis.codec import canonical, digest
 from cryptogenesis.ledger import LedgerError, SOV_DYNAMIC_ROSTER_OPERATION
 from cryptogenesis.peer_tls import Endpoint
 
+from .component_directory import PagedEndpoints
+
 
 def leaf_commitment(pin):
     return digest("native-committee-transport-leaf-v1", pin)
@@ -16,6 +18,10 @@ class CommitteeTestTransport:
     """Validate candidate endpoints and fence permanently exited TEST identities."""
 
     def __init__(self, endpoints, allowed_clients):
+        if isinstance(endpoints, PagedEndpoints):
+            self.endpoints = endpoints
+            self.observers = frozenset(endpoints.observer_pins)
+            return
         self.endpoints = dict(endpoints)
         if (not self.endpoints or any(not isinstance(endpoint, Endpoint) or len(endpoint.pins()) != 1
                                       for endpoint in self.endpoints.values())):
@@ -62,6 +68,10 @@ class CommitteeTestTransport:
 
     def allowed_at(self, ledger):
         rows = ledger._state[validator_registry_governance.FIELD]
+        if isinstance(self.endpoints, PagedEndpoints):
+            for role in ledger._state["validators"]:
+                self._check_leaf(role, rows[role]["transport"])
+            return _PagedClientFence(self.endpoints, self.observers, rows, ledger._state["retired_validators"])
         exited = set()
         for role, row in rows.items():
             if row["exited"]:
@@ -72,6 +82,30 @@ class CommitteeTestTransport:
             else:
                 self._check_leaf(role, row["transport"])
         return self.allowed_clients - exited
+
+
+class _PagedClientFence:
+    """Authorize a pinned transport read against the current certified state."""
+
+    def __init__(self, endpoints, observers, reservations, retired):
+        self.endpoints = endpoints
+        self.observers = observers
+        self.reservations = reservations
+        self.retired = retired
+
+    def __contains__(self, pin):
+        if pin in self.observers:
+            return True
+        try:
+            role = self.endpoints.role_for_pin(pin)
+        except (KeyError, OSError, ValueError):
+            return False
+        if role in self.retired:
+            return False
+        row = self.reservations.get(role)
+        # A pre-enrolled transport can catch up. Only the native ledger
+        # grants a role the authority to produce consensus votes.
+        return row is None or not row["exited"] and row["transport"] == leaf_commitment(pin)
 
 
 def permanently_exited(ledger, role):

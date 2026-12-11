@@ -147,7 +147,7 @@ class Store:
                 # before any validator-key rotation or family retirement.
                 if height in votes:
                     self._read_vote_lock(self.ledger, height, *votes.pop(height))
-                block = loads(data)
+                block = self._decode_stored_block(height, data)
                 self.ledger.commit(block)
                 if self.ledger.height != height or self.ledger.tip != identifier:
                     raise NodeError("stored block index or commitment was altered")
@@ -178,6 +178,15 @@ class Store:
         if self._lock is not None:
             self._lock.close()
             self._lock = None
+
+    def _encode_stored_block(self, block):
+        return canonical(block).decode()
+
+    def _decode_stored_block(self, _height, data):
+        return loads(data)
+
+    def _matches_stored_block(self, _height, data, block):
+        return data == canonical(block).decode()
 
     def status(self):
         with self.mutex:
@@ -229,7 +238,7 @@ class Store:
             def save(ledger, block):
                 if block is not None:
                     self.db.execute("INSERT INTO blocks VALUES (?, ?, ?)",
-                                    (ledger.height, ledger.tip, canonical(block).decode()))
+                                    (ledger.height, ledger.tip, self._encode_stored_block(block)))
 
             self.db.execute("BEGIN IMMEDIATE")
             try:
@@ -262,7 +271,8 @@ class Store:
             raise NodeError("checkpoint-backed peers expose a certified suffix")
         with self.mutex:
             return {"format": "cryptogenesis.ledger.v1", "genesis": self.ledger.genesis,
-                    "blocks": [loads(row[0]) for row in self.db.execute("SELECT data FROM blocks ORDER BY height")]}
+                    "blocks": [self._decode_stored_block(*row) for row in self.db.execute(
+                        "SELECT height, data FROM blocks ORDER BY height")]}
 
     def _read_vote_lock(self, ledger, height, identifier, data):
         try:
@@ -301,7 +311,7 @@ class Store:
             row = self.db.execute("SELECT data FROM blocks WHERE height=?", (height,)).fetchone()
             if row is None:
                 raise NodeError("block not available")
-            return loads(row[0])
+            return self._decode_stored_block(height, row[0])
 
     def pending_vote(self, context):
         """Return the next durable signed lock without changing signer state."""
@@ -361,7 +371,6 @@ class Store:
         with self.mutex:
             if self._retired():
                 raise NodeError("retired validators serve their historical archive read-only")
-            encoded = canonical(block).decode()
             if type(block) is not dict or type(block.get("body")) is not dict:
                 raise NodeError("invalid block envelope")
             height = block["body"].get("height")
@@ -369,14 +378,14 @@ class Store:
                 raise NodeError("invalid block height")
             existing = self.db.execute("SELECT data FROM blocks WHERE height=?", (height,)).fetchone()
             if existing:
-                if existing[0] != encoded:
+                if not self._matches_stored_block(height, existing[0], block):
                     raise NodeError("different data already committed at this height")
                 return {"height": height, "block_id": block_id(block["body"]), "already_committed": True}
             staged = self.ledger.fork()
             receipt = staged.commit(block)
             self.db.execute("BEGIN IMMEDIATE")
             try:
-                self.db.execute("INSERT INTO blocks VALUES (?, ?, ?)", (height, staged.tip, encoded))
+                self.db.execute("INSERT INTO blocks VALUES (?, ?, ?)", (height, staged.tip, self._encode_stored_block(block)))
                 self.db.execute("COMMIT")
             except Exception:
                 self.db.execute("ROLLBACK")

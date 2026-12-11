@@ -3,7 +3,9 @@
 from collections import OrderedDict
 from contextlib import suppress
 from http.client import HTTPConnection, HTTPException, HTTPResponse
+from itertools import batched
 import re
+from os import replace
 from socket import SHUT_RDWR, socket
 from ssl import SSLError
 from struct import Struct
@@ -14,6 +16,7 @@ from cryptogenesis.codec import MAX_BYTES, loads
 from cryptogenesis.ledger import LedgerError
 from cryptogenesis.peer_tls import CONNECTION_BUDGET, _Connection, _remote_pin
 from cryptogenesis.research_storage import directory, read_bounded, retain_bytes, sha256
+from cryptogenesis.wallet_storage import AlreadyLocked, private_lock
 
 from . import proof_components as proofs
 from .distributed_peer import _Handler
@@ -22,12 +25,16 @@ from .distributed_peer import _Handler
 PROGRESS_PATH = "/proof-progress"
 SEAL_PATH = re.compile(r"/proof-seal/([0-9]{1,19})\Z")
 PAGE_PATH = re.compile(r"/proof-page/([0-9a-f]{64})\Z")
+PAGE_BATCH_PATH = re.compile(r"/proof-pages/([0-9a-f]{64}(?:,[0-9a-f]{64}){1,7})\Z")
+PAGE_BATCH_SIZE = 8
+PAGE_LENGTH = Struct("!I")
 POLL_PATH = re.compile(r"/proof-poll/([1-9][0-9]{0,18})\Z")
 INVENTORY_PATH = re.compile(r"/proof-inventory/([1-9][0-9]{0,18})\Z")
 TAG = re.compile(r'"[0-9a-f]{64}"\Z')
 PAGE_TYPE = "application/octet-stream"
 MANIFEST_TYPE = "application/json"
 CACHE_PAGES = 2 * proofs.MAX_PARTS
+SHARED_CACHE_SLOTS = 512
 POLL_HEADER = Struct("!III")
 POLL_LIMIT = POLL_HEADER.size + 3 * MAX_BYTES
 POLL_TAGS = ("X-Sovereign-Seal-Tag", "X-Sovereign-Intake-Tag", "X-Sovereign-Progress-Tag")
@@ -118,11 +125,24 @@ class ComponentHandler(_Handler):
         poll = POLL_PATH.fullmatch(self.path)
         inventory = INVENTORY_PATH.fullmatch(self.path)
         page = PAGE_PATH.fullmatch(self.path)
+        page_batch = PAGE_BATCH_PATH.fullmatch(self.path)
         seal = SEAL_PATH.fullmatch(self.path)
-        if not (poll or inventory or page or seal or self.path in (PROGRESS_PATH, "/transfer-intake")):
+        if not (poll or inventory or page or page_batch or seal or self.path in (PROGRESS_PATH, "/transfer-intake")):
             return super().do_GET()
         reader = getattr(self.server, "component_read", None)
         try:
+            if page_batch:
+                identities = page_batch[1].split(",")
+                if reader is None or len(set(identities)) != len(identities):
+                    return self._reply(404)
+                parts = []
+                for identity in identities:
+                    path = "/proof-page/" + identity
+                    body = reader(path, PAGE_PATH.fullmatch(path), None) or b""
+                    if len(body) > proofs.PAGE_BYTES:
+                        return self._reply(404)
+                    parts.extend((PAGE_LENGTH.pack(len(body)), body))
+                return self._reply(200, b"".join(parts), PAGE_TYPE)
             if poll or inventory:
                 feature = "component_poll" if poll else "component_inventory"
                 if reader is None or not getattr(self.server, feature, False):
@@ -170,8 +190,10 @@ class ComponentHandler(_Handler):
 class PageCache:
     """Bounded, restartable storage for verified public page bytes."""
 
-    def __init__(self, root, *, capacity=CACHE_PAGES):
+    def __init__(self, root, *, capacity=CACHE_PAGES, shared_certified=None):
         self.root = directory(root)
+        self.shared_certified = shared_certified
+        self.shared_hits = 0
         self.capacity = capacity
         self.entries = OrderedDict()
         # Committed pages survive process restart. Orphan temporary files do
@@ -188,19 +210,29 @@ class PageCache:
             _, victim = self.entries.popitem(last=False)
             victim.unlink(missing_ok=True)
 
+    def clear(self):
+        self._trim(0)
+
     def read(self, identity, size):
         path = self.entries.get(identity)
-        if path is None:
-            return None
-        try:
-            raw = read_bounded(path, size)
-            if len(raw) == size and sha256(raw) == identity:
-                self.entries.move_to_end(identity)
-                return raw
-        except (OSError, ValueError):
-            pass
-        self.entries.pop(identity)
-        path.unlink(missing_ok=True)
+        if path is not None:
+            try:
+                raw = read_bounded(path, size)
+                if len(raw) == size and sha256(raw) == identity:
+                    self.entries.move_to_end(identity)
+                    return raw
+            except (OSError, ValueError):
+                pass
+            self.entries.pop(identity)
+            path.unlink(missing_ok=True)
+        if self.shared_certified is not None and proofs.PART_ID.fullmatch(identity):
+            try:
+                raw = read_bounded(self.shared_certified / (identity + ".bin"), size)
+                if len(raw) == size and sha256(raw) == identity:
+                    self.shared_hits += 1
+                    return raw
+            except (OSError, ValueError):
+                pass
         return None
 
     def store(self, identity, raw):
@@ -212,15 +244,56 @@ class PageCache:
             self.entries[identity] = self.root / (identity + ".bin")
 
 
+class SharedPageCache:
+    """An optional cache of public, independently authenticated bytes, never a durable store."""
+
+    def __init__(self, root):
+        self.root = directory(root)
+        self.shared_hits = 0
+
+    def slot(self, identity):
+        if not proofs.PART_ID.fullmatch(identity):
+            raise LedgerError("invalid shared TEST proof page identity")
+        return self.root / f"{int(identity[:4], 16) % SHARED_CACHE_SLOTS:03x}.bin"
+
+    def read(self, identity, size):
+        if not 0 < size <= proofs.PAGE_BYTES:
+            return None
+        with suppress(OSError, ValueError):
+            raw = read_bounded(self.slot(identity), size)
+            if len(raw) == size and sha256(raw) == identity:
+                self.shared_hits += 1
+                return raw
+        return None
+
+    def store(self, identity, raw):
+        if not 0 < len(raw) <= proofs.PAGE_BYTES or sha256(raw) != identity:
+            raise LedgerError("remote native proof page failed its content identity")
+        if self.read(identity, len(raw)) is not None:
+            return
+        # Readers can continue across a replacement or eviction. Cache I/O
+        # errors must not prevent directly verifying a peer's supplied bytes.
+        with suppress(OSError, AlreadyLocked), private_lock(self.root / "writer.lock"):
+            if self.read(identity, len(raw)) is None:
+                staging = self.root / "writer.tmp"
+                staging.unlink(missing_ok=True)
+                with staging.open("xb") as output:
+                    output.write(raw)
+                replace(staging, self.slot(identity))
+
+
 class ComponentPull:
-    def __init__(self, client, cache):
+    def __init__(self, client, cache, *, batch_pages=False, seal_cache=None):
         self.context = client.context
         self.cache = cache
+        self.seal_cache = cache if seal_cache is None else seal_cache
+        self.batch_pages = batch_pages
         self.seen = {}
         self.seen_inventory_content = OrderedDict()
         self.lock = Lock()
         self.metrics = dict(requests=0, bodies=0, body_bytes=0, unchanged=0, rejected=0, cache_hits=0,
-                            bundled_polls=0, inventory_reads=0, inventory_duplicates=0)
+                            bundled_polls=0, inventory_reads=0, inventory_duplicates=0,
+                            page_batch_reads=0, pages_from_batches=0)
 
     def count(self, **values):
         with self.lock:
@@ -330,24 +403,76 @@ class ComponentPull:
         key = endpoint, path
         return self.read(endpoint, path, MAX_BYTES, MANIFEST_TYPE, self.seen.get(key))
 
+    def read_page_batch(self, endpoint, expected):
+        path = "/proof-pages/" + ",".join(expected)
+        limit = len(expected) * PAGE_LENGTH.size + sum(expected.values())
+        self.count(page_batch_reads=1)
+        raw, _ = self.read(endpoint, path, limit, PAGE_TYPE)
+        if raw is None:
+            return {}
+        verified, offset = {}, 0
+        for identity, size in expected.items():
+            if offset + PAGE_LENGTH.size > len(raw):
+                return {}
+            length, = PAGE_LENGTH.unpack_from(raw, offset)
+            offset += PAGE_LENGTH.size
+            if length not in (0, size) or offset + length > len(raw):
+                return {}
+            if length:
+                content = raw[offset:offset + length]
+                if sha256(content) != identity:
+                    return {}
+                verified[identity] = content
+                offset += length
+        if offset != len(raw):
+            return {}
+        self.count(pages_from_batches=len(verified))
+        return verified
+
+    def prefetch_pages(self, endpoint, parts, fallback, cache):
+        available, missing = {}, {}
+        for part in parts:
+            identity, size = part["id"], part["pairs"] * proofs.PAIR_BYTES
+            page = cache.read(identity, size)
+            if page is None:
+                missing[identity] = size
+            else:
+                self.count(cache_hits=1)
+                available[identity] = page
+        for group in batched(missing, PAGE_BATCH_SIZE):
+            if len(group) < 2:
+                break
+            downloaded = self.read_page_batch(endpoint, {identity: missing[identity] for identity in group})
+            for identity, page in downloaded.items():
+                cache.store(identity, page)
+            available.update(downloaded)
+
+        def read(identity, size):
+            return available[identity] if identity in available else fallback(identity, size)
+
+        return read
+
     def packet(self, endpoint, scope, kind, *, alternate=None, reading=None):
         raw, tag = self.discovery(endpoint, scope, kind) if reading is None else reading
         if raw is None:
             return None
+        cache = self.seal_cache if kind == "seal" else self.cache
 
         def page(identity, size):
-            retained = self.cache.read(identity, size)
+            retained = cache.read(identity, size)
             if retained is not None:
                 self.count(cache_hits=1)
                 return retained
             for source in (endpoint, alternate) if alternate is not None else (endpoint,):
                 content, _ = self.read(source, f"/proof-page/{identity}", size, PAGE_TYPE)
                 if content is not None and len(content) == size and sha256(content) == identity:
-                    self.cache.store(identity, content)
+                    cache.store(identity, content)
                     return content
             raise IncompleteProof("remote native proof is incomplete")
 
-        value = proofs.reconstruct(raw, page, kind, scope)
+        value = proofs.reconstruct(raw, page, kind, scope,
+                                   prefetch=(lambda parts, fallback: self.prefetch_pages(endpoint, parts, fallback, cache))
+                                   if self.batch_pages else None)
         if kind == "progress":
             self.seen[endpoint, PROGRESS_PATH] = tag
         return value
