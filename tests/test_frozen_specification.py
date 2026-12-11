@@ -37,20 +37,44 @@ class FrozenSpecificationTests(TestCase):
         self.git("commit", "-qm", "fixture")
         return self.git("rev-parse", "HEAD")
 
-    def check(self, head):
+    def check(self, head, **rendered):
         tree = self.git("rev-parse", head + "^{tree}")
         merge = self.git("commit-tree", tree, "-p", self.original, "-p", head, "-m", "fixture merge")
         return guard.review(self.root, candidate=merge, base=self.original, head=head,
-                            canonical=self.original, frozen=self.frozen)
+                            canonical=self.original, frozen=self.frozen, **rendered)
 
     def test_product_change_does_not_rewrite_specification(self):
         self.put("cryptogenesis/implementation.py", "# actual new product\n")
         report = self.check(self.commit())
         self.assertTrue(report["post_freeze_zero_drift"])
+        self.assertFalse(report["tracked_specification_zero_drift"])
         self.assertEqual([x["path"] for x in report["pre_freeze_differences_requiring_disposition"]], ["README.md"])
         self.assertFalse(report["independent_baseline_accepted"])
         self.assertFalse(report["merge_authorized"])
         self.assertFalse(report["publication_authorized"])
+
+    def test_canonical_restore_requires_actual_equal_rendered_output(self):
+        self.put("README.md", "Original commitment\n")
+        head = self.commit()
+        self.assertFalse(self.check(head)["zero_drift"])
+        self.put("baseline-site/index.html", "same output")
+        self.put("candidate-site/index.html", "same output")
+        rendered = {"before": self.root / "baseline-site", "after": self.root / "candidate-site"}
+        report = self.check(head, **rendered)
+        self.assertTrue(report["zero_drift"])
+        self.assertEqual(report["canonical_drift"], [])
+        self.put("candidate-site/index.html", "a changed commitment")
+        report = self.check(head, **rendered)
+        self.assertTrue(report["tracked_specification_zero_drift"])
+        self.assertFalse(report["zero_drift"])
+        self.assertEqual(report["rendered_site"]["changes"][0]["path"], "index.html")
+
+    def test_undisposed_evidence_addition_is_drift(self):
+        self.put("README.md", "Original commitment\n")
+        self.put("docs/evidence/unreviewed.json", "{}")
+        report = self.check(self.commit())
+        self.assertFalse(report["tracked_specification_zero_drift"])
+        self.assertEqual([entry["path"] for entry in report["canonical_drift"]], ["docs/evidence/unreviewed.json"])
 
     def test_add_delete_rename_and_generator_changes_are_detected(self):
         self.put("README.fr.md", "Changed")

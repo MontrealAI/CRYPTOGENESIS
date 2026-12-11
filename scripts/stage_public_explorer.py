@@ -403,13 +403,12 @@ def expected(root=ROOT):
             marker = '<aside class="vision-status"'
             check(page.count(marker) == 1, 'expected one historical release panel')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')
-            successor = public_gateway.successor_preview(state, lang)
             archive_start = (f'<details class="gateway-history"><summary>{words["historical_test"]}</summary>'
                              f'<p>{public_gateway.link(current, f"RC.14 · TEST")} · '
                              f'{public_gateway.link("ecosystem/" + routes["status"] + "#test", words["more"])}</p>{boundary_notice}')
             start = page.index(marker)
             end = page.index('</aside>', start) + len('</aside>')
-            page = page[:start] + successor + stable + archive_start + page[start:end] + '</details>' + page[end:]
+            page = page[:start] + stable + archive_start + page[start:end] + '</details>' + page[end:]
             # The closing download promotes the current release. RC.13 installation guides remain pinned.
             previous = 'Download RC.13' if lang == 'en' else 'Télécharger la RC.13'
             old_download = f'<a class="button primary" href="{old_release}">{previous}</a>'
@@ -480,12 +479,11 @@ def expected(root=ROOT):
             directory = '<div class="wrap directory">'
             check(page.count(directory) == 1, 'expected one documentation directory')
             stable = public_gateway.founding_download_section(state, lang, prefix='ecosystem/')
-            successor = public_gateway.successor_preview(state, lang)
             stable += f'<p class="edition-entry">{edition_link}</p>'
             title = 'Find a guide' if lang == 'en' else 'Trouver un guide'
             archive_title = 'Reference guides and TEST examples' if lang == 'en' else 'Guides de référence et exemples TEST'
             page = page.replace(title, archive_title)
-            page = page.replace(directory, '<div class="wrap">' + successor + stable + '</div>' + directory, 1)
+            page = page.replace(directory, '<div class="wrap">' + stable + '</div>' + directory, 1)
         elif stable_published and name in ('worldwide.html', 'worldwide-fr.html'):
             page = deployment_center(page, lang, links, state['founding_software'])
         if stable_published and name in (lab['home'], 'docs.html', 'docs-fr.html'):

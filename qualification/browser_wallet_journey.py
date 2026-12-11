@@ -321,10 +321,7 @@ def _exercise(root, fixture, args, resources):
         expect(transport.locator("#status")).to_have_text(
             "The gateway reported acceptance. Check a certified receipt for settlement.")
         assert fixture.pool.receipt(identity)["state"] == "queued"
-        pending_or_aged_out = (
-            "No recent witnessed proof is available. If the payment is pending, try again after "
-            "certification. For an older payment, verify its transaction ID in an authenticated native archive."
-        )
+        pending_or_aged_out = "No recent witnessed proof is available. Try again after the payment is certified."
         transport.locator("#settlement button").click()
         expect(transport.locator("#status")).to_have_text(pending_or_aged_out)
         fixture.deliver.set()
@@ -365,8 +362,7 @@ def _exercise(root, fixture, args, resources):
         transport.locator("#language").select_option("fr")
         transport.locator("#settlement button").click()
         expect(transport.locator("#status")).to_have_text(
-            "Aucune preuve récente attestée n’est disponible. Si le paiement est en attente, réessayez après sa "
-            "certification. Pour un paiement plus ancien, vérifiez son identifiant dans une archive native authentifiée.")
+            "Aucune preuve récente n’est disponible. Réessayez après la certification du paiement.")
         assert all(scheme in {"file", "blob", "data"} for scheme in seen)
         browser.close()
 

@@ -19,9 +19,8 @@ REPO = 'https://github.com/MontrealAI/CRYPTOGENESIS'
 SITE = 'https://montrealai.github.io/CRYPTOGENESIS/'
 API = 'https://api.github.com/repos/MontrealAI/CRYPTOGENESIS'
 CONSUMER_ARCHIVES = 'docs/evidence/sovereign-v1.0.0-consumers/'
-SUCCESSOR_GUIDES = {'en': 'docs/GENESIS-TRANSCENDENCE-EN.md', 'fr': 'docs/GENESIS-TRANSCENDENCE-FR.md'}
 INPUTS = ('docs/public-state.json', 'docs/public-ecosystem.json', 'docs/public-gateway.css', 'scripts/public_gateway.py',
-          CONSUMER_ARCHIVES, public_edition.DIRECTORY, 'scripts/public_edition.py', *SUCCESSOR_GUIDES.values())
+          CONSUMER_ARCHIVES, public_edition.DIRECTORY, 'scripts/public_edition.py')
 ROUTES = {
     'en': {'downloads': 'downloads.html', 'status': 'status.html', 'atlas': 'index.html', 'library': 'library.html',
            'sov_info': 'sov.html'},
@@ -30,12 +29,6 @@ ROUTES = {
 }
 READBACK = 'docs/evidence/rc14-public-download-verification.json'
 CONSUMER_TARGETS = ('linux-amd64', 'macos-arm64', 'macos-x64', 'windows-x64')
-SUCCESSOR_PREVIEW = {
-    'title': 'SOVEREIGN Ω vΩ.∞ — GENESIS TRANSCENDENCE ∞',
-    'status': 'qualification-pending',
-    'docket': 184,
-    'review': 185,
-}
 FILES = ({'public-state.json', 'gateway.css', 'rc14-download-readback.json'}
          | {f'consumer-{target}.zip' for target in CONSUMER_TARGETS}
          | {name for routes in ROUTES.values() for name in routes.values()}
@@ -59,8 +52,6 @@ COPY = {
         'downloads_intro': 'Choose a wallet for native SOV and verify your download before opening it.',
         'participation': 'Participation and installation guide', 'historical_test': 'Historical TEST editions',
         'status_intro': 'Check the release, the steps for opening the SOV network and the results of earlier TEST exercises.',
-        'successor_preview': 'In qualification for native SOV. Software publication and the protected opening are pending.',
-        'successor_guide': 'Successor guide', 'successor_docket': 'Engineering docket', 'successor_review': 'Draft integration',
         'sov_info': 'SOV and network participation',
         'sov_info_intro': 'See what SOV does, what is available today and what to verify before making a payment.',
         'atlas_intro': 'Explore the tools, research and institutions behind the sovereign economy. Each entry identifies its demonstrated scope and links to evidence.',
@@ -93,8 +84,6 @@ COPY = {
         'downloads_intro': 'Choisissez un portefeuille pour le SOV natif et authentifiez le fichier avant de l’ouvrir.',
         'participation': 'Guide de participation et d’installation', 'historical_test': 'Éditions TEST historiques',
         'status_intro': 'Consultez la version publiée, les étapes de l’ouverture du réseau SOV et les résultats des essais TEST.',
-        'successor_preview': 'En qualification pour le SOV natif. La publication du logiciel et l’ouverture protégée sont en attente.',
-        'successor_guide': 'Guide de la prochaine version', 'successor_docket': 'Dossier technique', 'successor_review': 'Intégration en cours',
         'sov_info': 'Le SOV et la participation au réseau',
         'sov_info_intro': 'Découvrez à quoi sert le SOV, ce qui est accessible aujourd’hui et les vérifications à faire avant tout paiement.',
         'atlas_intro': 'Explorez les outils, les travaux de recherche et les institutions de l’économie souveraine. Chaque fiche précise la portée démontrée et donne accès aux preuves.',
@@ -128,11 +117,6 @@ def load(root, read_file):
     atlas = json.loads(read_file(root, INPUTS[1]))
     release = json.loads(read_file(root, 'docs/genesis-premier/release.json'))
     validate(state, release, atlas)
-    successor = state.get('genesis_successor')
-    if successor is not None:
-        for path in SUCCESSOR_GUIDES.values():
-            require(read_file(root, path).decode().startswith(f'# {successor["title"]}\n'),
-                    f'successor guide title differs in {path}')
     for path in ('README.md', 'README.fr.md'):
         copy = read_file(root, path).decode()
         require(release['release_url'] in copy and str(release['asset_count']) in copy,
@@ -155,15 +139,8 @@ def bilingual(mapping):
     return set(mapping) == set(ROUTES) and all(isinstance(word, str) and word.strip() for word in mapping.values())
 
 
-def validate_successor_preview(record):
-    require(record == SUCCESSOR_PREVIEW and type(record['docket']) is int and type(record['review']) is int,
-            'successor preview requires its exact pending identity and no publication fields')
-
-
 def validate(state, release, atlas):
     require(state['schema'] == 'sovereign.public-state.v1', 'unsupported public state schema')
-    if 'genesis_successor' in state:
-        validate_successor_preview(state['genesis_successor'])
     date.fromisoformat(state['observed_on'])
     require(re.fullmatch(r'[0-9a-f]{40}', state['observed_main']), 'invalid observed main source')
     require(release['immutable'] is True and release['prerelease'] is True
@@ -481,20 +458,6 @@ def participation_guide(lang, fragment=''):
     return f'{REPO}/blob/main/docs/GENESIS-PARTICIPATION-{lang.upper()}.md{fragment}'
 
 
-def successor_preview(state, lang):
-    record = state.get('genesis_successor')
-    if record is None:
-        return ''
-    validate_successor_preview(record)
-    words = COPY[lang]
-    guide = link(f'{REPO}/blob/main/{SUCCESSOR_GUIDES[lang]}', words['successor_guide'])
-    docket = link(f'{REPO}/issues/{record["docket"]}', words['successor_docket'])
-    review = link(f'{REPO}/pull/{record["review"]}', words['successor_review'])
-    return ('<section class="stable-release" aria-labelledby="genesis-successor">'
-            f'<h2 id="genesis-successor">{escape(record["title"])}</h2><p>{words["successor_preview"]}</p>'
-            f'<p>{guide} · {docket} · {review}</p></section>')
-
-
 def publication_guide(lang, revision='main'):
     section = ('repository-attested-software-distribution' if lang == 'en'
                else 'diffusion-avec-attestation-du-d%C3%A9p%C3%B4t')
@@ -690,7 +653,7 @@ def render_status(state, release, lang):
                    'Comment l’équipe fondatrice lance la Genèse')
     receipts = link(ROUTES[lang]['downloads'] + '#platform-results',
                     'Wallet test results' if lang == 'en' else 'Résultats des essais du portefeuille')
-    return successor_preview(state, lang) + founding_download_section(state, lang) + f'''<section aria-labelledby="genesis"><h2 id="genesis">{words['founding']}</h2>
+    return founding_download_section(state, lang) + f'''<section aria-labelledby="genesis"><h2 id="genesis">{words['founding']}</h2>
 <p><strong>{words['sov_access']}</strong> {receipts}</p><dl class="gateway-grid">{states}</dl>
 <p>{link(ROUTES[lang]['sov_info'], words['sov_info'])}</p>
 <p>{founder} · {link(publication_guide(lang), words['operations'])}</p></section>{history}
@@ -787,12 +750,11 @@ def publish(state, release, atlas, css, edition, edition_files):
              'public-state.json': (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()}
     for lang, routes in ROUTES.items():
         stable = founding_download_section(state, lang)
-        successor = successor_preview(state, lang)
         words = COPY[lang]
         edition_link = link(routes['library'] + '#edition', edition['title'][lang])
-        bodies = {'downloads': successor + founding_download_section(state, lang, full=True) + f'<p>{edition_link}</p>',
-                  'status': render_status(state, release, lang), 'sov_info': successor + render_sov(lang),
-                  'atlas': successor + stable + f'<p>{edition_link}</p>' + render_cards(atlas['capabilities'], lang, True),
+        bodies = {'downloads': founding_download_section(state, lang, full=True) + f'<p>{edition_link}</p>',
+                  'status': render_status(state, release, lang), 'sov_info': render_sov(lang),
+                  'atlas': stable + f'<p>{edition_link}</p>' + render_cards(atlas['capabilities'], lang, True),
                   'library': public_edition.catalogue(edition, edition_files, lang, routes, words, link)
                              + stable + render_cards(atlas['library'], lang, False)}
         for kind, name in routes.items():

@@ -4,9 +4,7 @@
 
 **Une économie souveraine pour toutes les formes d’intelligence.**
 
-[**SOVEREIGN Ω vΩ.∞ — GENESIS TRANSCENDENCE ∞**](docs/GENESIS-TRANSCENDENCE-FR.md) est en qualification pour le lancement du SOV, la monnaie native de SOVEREIGN Ω. La publication du logiciel et l’ouverture protégée sont en attente. [Dossier technique](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) · [Intégration en cours](https://github.com/MontrealAI/CRYPTOGENESIS/pull/185)
-
-[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est l’édition logicielle historique immuable. Elle comprend la chaîne de blocs, le logiciel de validation et les portefeuilles. Vous pouvez signer sur votre appareil et vérifier vous-même le règlement.
+[**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est la version officielle qui prend en charge le **SOV, la monnaie native de SOVEREIGN Ω**. Elle comprend la chaîne de blocs, le logiciel de validation et les portefeuilles. Vous pouvez signer sur votre appareil et vérifier vous-même le règlement.
 
 **[État du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)** · Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.
 
@@ -26,7 +24,7 @@ Notre mission est de bâtir une économie souveraine dont les capacités product
 
 [Provenance de la compilation](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/78995771) · [Édition TEST historique RC.14 (38 fichiers)](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.14)
 
-Les guides historiques de GENESIS ∞ documentent la publication et la séance protégée d’origine. La prochaine version aura sa propre procédure authentifiée pour le poste de travail et la cérémonie. [Publication logicielle d’origine](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#publication-de-la-version-fondatrice) · [Séance protégée d’origine](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
+**GENESIS CONTROL Ω** coordonne la cérémonie de fondation protégée. Le Fondateur signe séparément l’adoption de la Constitution et l’activation financière. Des témoins indépendants vérifient le premier bloc SOV et un point de contrôle récent avant l’ouverture du réseau au public. [Publication du logiciel](docs/SOVEREIGN-PRODUCTION-PUBLICATION.md#publication-de-la-version-fondatrice) · [Séance de la Genèse](docs/FOUNDING-QUALIFICATION.md#genesis-control-%CF%89-protected-session)
 
 [État du réseau et versions](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html) · [Atlas de l’écosystème](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/fr.html) · [Bibliothèque fondatrice](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/bibliotheque.html)
 

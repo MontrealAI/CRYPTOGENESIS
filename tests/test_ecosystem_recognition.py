@@ -116,7 +116,7 @@ class ProtectedRecognitionReview(TestCase):
     def test_successor_preserves_entitlements_and_reconciles_one_time(self):
         previous, pin = self.extend()
         self.claim["settlement"] = ref("certified settlement")
-        self.second()
+        self.second(settlement=None)
         result = self.continuity(previous, pin)
         self.assertEqual(result["retained_entitlements"], 1)
         self.assertEqual(result["added_entitlements"], 1)
