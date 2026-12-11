@@ -52,7 +52,8 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 # CPython 3.12, pinned Prague qualification runtime
-    timeout-minutes: 30
+    # The full suite can take 29 minutes before either mandatory SSH ceremony starts.
+    timeout-minutes: 45
     steps:
       - name: Install system cryptography and Git
         run: |
