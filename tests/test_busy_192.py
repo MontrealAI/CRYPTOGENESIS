@@ -140,3 +140,70 @@ class BusyChecks(TestCase):
         for records, heights,ids in (([pkt,pkt],[600,600],None),([pkt],[599],None),([pkt],[600],["x"])):
             with self.assertRaises(ValueError):
                 report.check_heights(records,heights,ids)
+
+
+class AdverseArchiveChecks(TestCase):
+    """Rebind the packet after mutations so the semantic checks have to reject it."""
+
+    @classmethod
+    def setUpClass(cls):
+        from zipfile import ZipFile
+        cls.path = Path(__file__).resolve().parents[1] / "scripts/scale_test/receipts/busy192-sweep.zip"
+        with ZipFile(cls.path) as z:
+            cls.packet = {k.split("/")[1]: z.read(k) for k in z.namelist() if k.startswith("2x96/")}
+
+    def change(self, name, path, value):
+        packet = self.packet.copy()
+        record = target = report.read(packet[name])
+        for k in path[:-1]:
+            target = target[k]
+        target[path[-1]] = value
+        packet[name] = report.b.encode(record)
+        receipt = report.read(packet["receipt.json"])
+        receipt["evidence_sha256"] = report.b.pin({
+            k: report.sha256(v).hexdigest() for k, v in packet.items() if k != "receipt.json"
+        })
+        packet["receipt.json"] = report.b.encode(receipt)
+        with self.assertRaises(ValueError):
+            report.audit(2, 96, packet)
+
+    def test_unbound_or_wrong_external_hash(self):
+        with self.assertRaises(ValueError):
+            report.check(self.path, "0"*64)
+        packet = self.packet.copy()
+        packet["w001.json"] = self.packet["w002.json"]
+        with self.assertRaisesRegex(ValueError, "unbound receipt"):
+            report.audit(2, 96, packet)
+
+    def test_unmatched_plan(self):
+        for key, value in (("wheel", "0"*64), ("seeds", ["D"]), ("supply", 1), ("smoke", True),
+                           ("scope", "live"), ("measured_core", 44), ("steps", [[16]])):
+            with self.subTest(key=key):
+                self.change("plan.json", [key], value)
+
+    def test_missing_or_duplicated_duties(self):
+        for key in ("performed", "duties", "start", "end", "included"):
+            with self.subTest(key=key):
+                self.change("opening.json", ["duties", 0, key], 0)
+        seen = report.read(self.packet["opening.json"])["duties"][1]["vote_digest"]
+        self.change("opening.json", ["duties", 0, "vote_digest"], seen)
+        self.change("opening.json", ["duplicates", 0], [])
+
+    def test_missing_refund_or_early_claim(self):
+        self.change("opening.json", ["isolated", "in_transit"], 0)
+        self.change("opening.json", ["opened", "entitlements", "refunded"], 0)
+        self.change("w001.json", ["totals", "entitlements", "settled"], 0)
+
+    def test_unsupported_credit_and_incomplete_recovery(self):
+        for path, value in ((["qualification"], True), (["operators"], 192), (["live_credit"], 192),
+                            (["recovered", "totals", "spendable"], 0), (["recovered", "checkpoints", 0, "height"], 1),
+                            (["exits", 0, "tip"], "0"*96 + ":" + "0"*96), (["exits", 1, "role"], "p0-s1"),
+                            (["cpu_ns"], 1), (["disk_bytes"], 1), (["blocks"], 1)):
+            with self.subTest(path=path):
+                self.change("receipt.json", path, value)
+
+    def test_late_work_or_checkpoint_removed(self):
+        self.change("w001.json", ["late"], -1)
+        self.change("w001.json", ["events", -1, "end"], 0)
+        self.change("w002.json", ["checkpoints", 0, "chain_id"], "0"*96 + ":" + "0"*96)
+        self.change("w002.json", ["checkpoints", 1, "height"], 1)
