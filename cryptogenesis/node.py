@@ -46,7 +46,7 @@ class Store:
     _ledger_type = Ledger
 
     def __init__(self, directory: Path, genesis: dict, *, validator: str | None = None,
-                 keys=None, crypto=None, wallet_resolver=None, certified_base=None):
+                 keys=None, crypto=None, wallet_resolver=None, certified_base=None, federation_history=None):
         self.directory = Path(directory)
         if self.directory.is_symlink():
             raise NodeError("node directory must not be a symbolic link")
@@ -64,6 +64,8 @@ class Store:
                     or certified_base.chain_id != self.ledger.chain_id or not certified_base.height):
                 raise NodeError("invalid independently verified native checkpoint")
             self.ledger = certified_base.fork()
+        if federation_history is not None:
+            federation_history.bind(self.ledger)
         self.base_height = self.ledger.height
         if self._ledger_type is Ledger and validator is not None and "round_protocol" in genesis:
             raise NodeError("this genesis requires a native round peer for validator signing")

@@ -1,0 +1,232 @@
+"""Run a single admitted TEST slot or independently check a completed stage.
+
+Use the installed interpreter, from the exact reviewed checkout. The admission
+digest comes through the existing authenticated channel, never from the
+untrusted input folder. See --help. No provisioning, dispatch or remote login.
+"""
+from argparse import ArgumentParser
+from dataclasses import asdict
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from time import time_ns
+
+from qualification import federation_pool, federation_window
+from qualification.consensus_scale_ramp import source_identity
+from qualification.federation_schedule import LADDER, Profile
+from qualification.validation_transcendence import require
+
+if __package__:
+    from . import federation_capacity as cap
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import federation_capacity as cap
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def pinned(path, digest):
+    data = path.read_bytes()
+    require(sha256(data).hexdigest() == digest, "public file differs from the independent pin")
+    return json.loads(data)
+
+
+def verified_trial(row):
+    """Full duration and terminal checks apply even to a nominally green workflow."""
+    audit, window = row["duty_audit"], row["duty_window"]
+    h = audit["handoff"]["height"]
+    require(audit["handoff"]["disjoint"] is True and h == 197
+            and audit["queued_17_test"] == [h + 1] and window["start_after_height"] == 200
+            and window["end_height"] == 516 and audit["observed_heights"] == list(range(201, 517))
+            and audit["counts"]["scheduled_duties"] == audit["counts"]["performed_duties"] == 1578
+            and audit["checkpoint"]["height"] == 519, "short or incomplete 100-validator trial")
+    return cap.fingerprint(row)
+
+
+def prerequisites(profile, pilot, prior, trials, hosts, authenticated):
+    require(profile.members == 100 and profile.epochs == 160, "wrong ladder window")
+    require(pilot["network"] == "TEST" and pilot["site_attestations_verified"] is True
+            and pilot["restored_checkpoint"] and pilot["replay"]["signed_observations"]
+            and authenticated["independent_pilot_accepted"] is True
+            and authenticated["pilot"] == cap.fingerprint(pilot), "independent rotating pilot required")
+    rank = LADDER.index(profile.pools)
+    if rank:
+        previous = LADDER[rank-1]
+        require(prior["stage_pass"] is True and prior["network"] == "TEST"
+                and prior["production_authorized"] is False and prior["profile"]["pools"] == previous
+                and prior["profile"]["members"] == 100 and prior["profile"]["epochs"] == 160
+                and prior["distinct_performers"] == previous * 100
+                and len(prior["pools"]) == previous and all(p["performers"] == 100 for p in prior["pools"])
+                and cap.fingerprint(prior) == authenticated["previous"], "prior federation milestone required")
+    else:
+        require(prior is None, "the first federation stage has no predecessor")
+    require(len(trials) == 2 and len(set(authenticated["trials"])) == 2
+            and {verified_trial(r) for r in trials} == set(authenticated["trials"]),
+            "two separate authenticated 100 trials required")
+    disposition = cap.evaluate(profile.pools, hosts, trials, verified_hosts=authenticated["hosts"],
+                               verified_trials=authenticated["trials"])
+    require(disposition["capacity_pass"], str(disposition["reasons"]))
+    return disposition
+
+
+def admit(folder, digest):
+    plan = pinned(folder / "admission.json", digest)
+    require(plan["network"] == "TEST" and plan["incremental_spend_cents"] == 0
+            and plan["existing_authorized"] is True and plan["exclusive_custody_confirmed"] is True
+            and plan["same_installed_build_verified"] is True
+            and re.fullmatch("[a-z0-9][a-z0-9-]{7,95}", plan["run_id"]), "invalid TEST enrollment")
+    require((plan["source"], plan["tree"]) == source_identity(), "checkout differs from authenticated build")
+    profile = Profile(**plan["profile"])
+    require(asdict(profile) == plan["profile"], "incomplete profile")
+    pilot = read(folder / "pilot.json")
+    trials = [read(folder / name) for name in ("first-100.json", "repeat-100.json")]
+    prior = read(folder / "previous.json") if profile.pools > 2 else None
+    hosts = read(folder / "hosts.json")
+    checked = prerequisites(profile, pilot, prior, trials, hosts, plan["verified"])
+    return plan, profile, checked
+
+
+def counters():
+    result = {}
+    for line in Path("/proc/net/dev").read_text().splitlines():
+        name, sep, fields = line.partition(":")
+        if sep:
+            columns = fields.split()
+            result[name.strip()] = (int(columns[0]), int(columns[8]))
+    return result
+
+
+def start(directory, args, plan, profile, checked):
+    slot = args.slot
+    allocation = next(h for h in checked["hosts"] if slot in h["pool_ids"])
+    require(args.host_id == allocation["host_id"] and args.transport.is_dir()
+            and plan["valid_from_ms"] <= time_ns()//1_000_000 < plan["expires_ms"], "wrong host or window")
+    require(sys.flags.isolated and sys.platform == "linux", "use the isolated installed Linux interpreter")
+    require(sha256(args.libcrypto.read_bytes()).hexdigest() == plan["provider_sha256"], "wrong provider")
+    import sysconfig
+    from zipfile import ZipFile
+    require(sha256(args.wheel.read_bytes()).hexdigest() == plan["wheel_sha256"], "unapproved TEST wheel")
+    with ZipFile(args.wheel) as wheel:
+        for name in wheel.namelist():
+            if ".dist-info/" not in name and not name.endswith("/"):
+                require(Path(name).read_bytes() == wheel.read(name) == (Path(sysconfig.get_path("purelib")) / name).read_bytes(),
+                        "installed application does not match the checkout")
+    require(not directory.resolve().is_relative_to(args.transport.resolve())
+            and not args.transport.resolve().is_relative_to(directory.resolve()), "separate custody and public transport")
+    if args.action == "worker":
+        exchange = federation_pool.Exchange(args.transport, plan["run_id"], slot, profile, plan["expires_ms"])
+        federation_pool.run(directory, args.libcrypto, profile, slot, exchange, cap.PROOF_BYTES)
+        return
+    directory.mkdir(mode=0o700, parents=True, exist_ok=False)
+    disk = os.statvfs(directory)
+    mem = int(next(l.split()[1] for l in Path("/proc/meminfo").read_text().splitlines() if l.startswith("MemAvailable:")))
+    require(disk.f_bavail * disk.f_frsize >= allocation["required"]["workspace_bytes"]
+            and mem >= allocation["required"]["pss_kib"]
+            and len(os.sched_getaffinity(0))*1000 >= allocation["required"]["cpu_millicores"],
+            "physical host no longer fits its assigned envelope")
+    env = dict(os.environ, MALLOC_ARENA_MAX="2", CRYPTOGENESIS_BUNDLED_LIBCRYPTO=str(args.libcrypto),
+               SOV_TEST_DISK_FREE_FLOOR_BYTES=str(allocation["required"]["free_floor_bytes"]))
+    def kernel():
+        return int(next(l.split()[1] for l in Path("/proc/vmstat").read_text().splitlines() if l.startswith("oom_kill ")))
+    oom, before = kernel(), counters()
+    try:
+        subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("profile_memory.py")), str(directory),
+                        sys.executable, "federation-stage", str(directory / "native"), *sys.argv[3:]],
+                       env=env, check=True)
+    finally:
+        after = counters()
+        require(after.keys() == before.keys(), "interfaces changed")
+        delta = {k: [a-b for a,b in zip(after[k], before[k])] for k in before}
+        (directory / "host-observation.json").write_text(json.dumps({
+            "host_id": args.host_id, "kernel_oom_kills": kernel()-oom,
+            "host_rx_tx_bytes_by_interface": delta, "admission_sha256": args.pin}, sort_keys=True))
+
+
+def resources(stage, row, pin):
+    limit = cap.LIMITS
+    m, obs = read(stage / "profile-summary.json"), read(stage / "host-observation.json")
+    p = read(stage / "native" / "public-retention.json")
+    cpu = m["child_cpu_seconds"] / m["elapsed_s"]
+    calls = obs["host_rx_tx_bytes_by_interface"]
+    require(obs["admission_sha256"] == pin and obs["kernel_oom_kills"] == 0 and m["return_code"] == 0
+            and 0 < cpu <= limit["max_average_cpu_cores"] and 0 < m["peak_sampled_process_pss_kib"] <= limit["peak_pss_kib"]
+            and m["workspace_disk_floor_hit"] is False and m["workspace_free_bytes_minimum_sampled"] >= limit["minimum_workspace_free_bytes"]
+            and 0 < row["keyless_recovery_ms"] <= limit["max_cold_proof_recovery_ms"]
+            and row["max_offer_to_retention_ms"] <= limit["max_offer_to_retention_ms"]
+            and m["sampled_disk_io_bytes_lower_bound"]["write_bytes"] >= 0
+            and calls and all(len(pair) == 2 and min(pair) >= 0 for pair in calls.values())
+            and p["campaign_body_completed"] is True and p["tip"] == row["terminal"]["tip"]
+            and p["chain_id"] == row["terminal"]["chain_id"] and p["capacity_bytes"] == cap.PROOF_BYTES
+            and len(p["checkpoints"]) == row["terminal"]["height"]
+            and 0 < p["reserved_bytes"] == sum(r[3] for r in p["checkpoints"]) <= cap.PROOF_BYTES,
+            "resource, recovery, reservation or terminal failure")
+    return {**obs, **m, "mean_cpu_cores": cpu, "retained_public_bytes": p["reserved_bytes"],
+            "proof_bytes_per_checkpoint": p["reserved_bytes"]/len(p["checkpoints"]),
+            "rotation_growth_bytes": p["rotations"]}
+
+
+def verify(directory, args, plan, profile, checked):
+    # The separate witness retains the receipt index and clock uncertainty
+    # after the exercise, independently from all untrusted site folders.
+    evidence = pinned(directory / "capture.json", args.capture_pin)
+    require(evidence["admission_sha256"] == args.pin and evidence["link_loss_observed"] is True
+            and evidence["exclusive_custody_confirmed"] is True and len(evidence["pools"]) == profile.pools,
+            "missing independent capture")
+    stages, reports, pins = [], [], []
+    for slot, capture in enumerate(evidence["pools"]):
+        stage = directory / f"pool-{slot}"
+        files = capture["sha256"]
+        for name in ("host-observation.json", "profile-summary.json", "native/federation.json",
+                     "native/rotation-preflight.json", "native/local-runtime-samples.jsonl", "native/duty-coverage.json",
+                     "native/public-retention.json", "native/observed-refusals.json", "native/keyless-reconstruction.json"):
+            require(sha256((stage/name).read_bytes()).hexdigest() == files[name], "capture digest mismatch")
+        report = read(stage / "native" / "federation.json")
+        require(report["slot"] == slot and all(report[k] == plan[k] for k in ("source","tree","run_id","profile"))
+                and plan["valid_from_ms"] <= report["link_down_ms"] < report["link_up_ms"] < plan["expires_ms"],
+                "wrong window or mixed rehearsal")
+        pins.append(files["native/recovery-witness-policy.json"])
+        reports.append(report)
+        stages.append(stage)
+    output = federation_window.reconcile_all([s/"native" for s in stages], reports, profile,
+                                             evidence["clock_uncertainty_ms"], pins)
+    for row, stage in zip(output["pools"], stages, strict=True):
+        row["metrics"] = resources(stage, row, args.pin)
+        require(any(h["host_id"] == row["metrics"]["host_id"] and row["slot"] in h["pool_ids"]
+                    for h in checked["hosts"]), "unallocated host")
+    return {**output, "network":"TEST", "stage_pass": True, "profile": asdict(profile), "source": plan["source"],
+            "tree": plan["tree"], "run_id": plan["run_id"], "capture_sha256": args.capture_pin,
+            "production_authorized":False, "val_b_credit":False}
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("check", "start", "worker", "verify"))
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--admission", type=Path, required=True)
+    parser.add_argument("--pin", required=True, help="independently retained SHA-256 of the current admission")
+    parser.add_argument("--transport", type=Path)
+    parser.add_argument("--slot", type=int)
+    parser.add_argument("--host-id")
+    parser.add_argument("--libcrypto", type=Path)
+    parser.add_argument("--wheel", type=Path)
+    parser.add_argument("--capture-pin", help="independently retained SHA-256 for keyless verification")
+    args = parser.parse_args()
+    plan, profile, checked = admit(args.admission, args.pin)
+    if args.action == "check":
+        print(json.dumps(checked, sort_keys=True))
+    elif args.action == "verify":
+        print(json.dumps(verify(args.directory, args, plan, profile, checked), sort_keys=True))
+    else:
+        require(None not in (args.slot, args.transport, args.host_id, args.libcrypto, args.wheel),
+                "missing installed site arguments")
+        start(args.directory, args, plan, profile, checked)
+
+
+if __name__ == "__main__":
+    main()

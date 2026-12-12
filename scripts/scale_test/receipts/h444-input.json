@@ -1,0 +1,58 @@
+{
+  "archive_member": "first-100/native/verified-local-stage.json",
+  "artifact_sha256": "512b40518106c5c1bd81f4b3eb47687c96bb377edf2ff4d68548528d5f0b826d",
+  "artifact_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48885630624/artifacts/16579454611",
+  "certified_prefix": 444,
+  "checks": {
+    "all_scheduled_and_performed": false,
+    "cold_recovery": true,
+    "common_synchronized": true,
+    "complete_application_votes": true,
+    "completed": false,
+    "cpu": true,
+    "disjoint_handoff": true,
+    "disk": true,
+    "durable_retirement": false,
+    "exact_queued_payment": true,
+    "keyless_replay": false,
+    "memory": true,
+    "no_kernel_oom": true,
+    "offline_commands": false,
+    "proof_faults": true,
+    "retention": true,
+    "terminal_reconciliation": false
+  },
+  "distinct_performers": 99,
+  "duty_counts": {
+    "certificate_included_duties": 974,
+    "performed_duties": 1218,
+    "scheduled_duties": 1218,
+    "without_matching_application_duty": 0
+  },
+  "gate_pass": false,
+  "last_selection_epoch": 124,
+  "member_sha256": "bceebb52f4d6b234451225bf2f8001a80d027528fd64a05935d8318f5d827cc7",
+  "metrics": {
+    "cold_recovery_ms": 14185,
+    "cpu_seconds": 12715.837,
+    "disk_io_bytes_lower_bound": {
+      "read_bytes": 262144,
+      "write_bytes": 40628232192
+    },
+    "kernel_oom_kills": 0,
+    "loopback_bytes": 23137196088,
+    "mean_cpu_cores": 3.256649055710772,
+    "p95_offer_to_retention_ms": 25539,
+    "p99_offer_to_retention_ms": 33974,
+    "peak_pss_kib": 3323924,
+    "peak_workspace_growth_bytes": 5173862400,
+    "retirement_commands_us": [],
+    "workspace_free_bytes_minimum_sampled": 88780300288
+  },
+  "missing": [
+    "seat-73"
+  ],
+  "scope": "Historical incomplete 100-operator TEST trial. Peak workspace growth used as an observed planning floor only.",
+  "source_commit": "9abe3461be278fe1512e897c1799fa0de65293d7",
+  "source_tree": "443e8e0606ebf8053a199f0376d24f170d8247d9"
+}

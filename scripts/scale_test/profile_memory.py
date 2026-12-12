@@ -106,7 +106,9 @@ disk_floor = int(os.environ.get("SOV_TEST_DISK_FREE_FLOOR_BYTES", "0"))
 disk_floor_hit = False
 with (destination / "stdout.json").open("w") as output, (destination / "stderr.log").open("w") as errors, (
         destination / "profile-samples.jsonl").open("w", buffering=1) as samples:
-    proc = subprocess.Popen([engine, "-I", "-m", module, *arguments], stdout=output, stderr=errors)
+    entry = ([str(Path(__file__).with_name("federation_stage.py").resolve()), "worker"]
+             if module == "federation-stage" else ["-m", module])
+    proc = subprocess.Popen([engine, "-I", *entry, *arguments], stdout=output, stderr=errors)
     group = memory_group(proc.pid)
     while proc.poll() is None:
         sample = {"observed_at_ms": time.time_ns() // 1_000_000, "elapsed_s": round(time.monotonic() - start, 3), "processes": list(tree(proc.pid)),

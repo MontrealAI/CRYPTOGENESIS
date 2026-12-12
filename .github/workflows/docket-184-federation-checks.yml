@@ -1,0 +1,54 @@
+name: Docket 184 TEST federation guard and native settlement tests
+on:
+  push:
+    branches: [research/docket-184-federation-ladder]
+    paths: ['.github/workflows/docket-184-federation-checks.yml', 'qualification/**', 'scripts/scale_test/**', 'tests/**', 'cryptogenesis/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docket-184-test-verification
+  cancel-in-progress: false
+
+jobs:
+  installed:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check installed TEST integration and refusals, no operator campaigns
+        env:
+          CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p proofs
+          git show -s --format='%H %T' HEAD | tee proofs/source-tree.txt
+          echo "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab  $CRYPTOGENESIS_BUNDLED_LIBCRYPTO" | sha256sum --check -
+          python -m venv "$RUNNER_TEMP/env"
+          engine="$RUNNER_TEMP/env/bin/python"
+          SOURCE_DATE_EPOCH=1797021921 "$engine" -I -m pip wheel --no-deps -w "$RUNNER_TEMP" .
+          sha256sum "$RUNNER_TEMP"/*.whl | tee proofs/wheel.sha256
+          "$engine" -I -m pip install --no-deps --no-index "$RUNNER_TEMP"/*.whl
+          "$engine" -I scripts/scale_test/federation_stage.py --help
+          "$engine" -I -m qualification.federation_schedule --help
+          "$engine" -I -m qualification.rotating_pilot --help
+          "$engine" -B -m unittest -v tests.test_federation_ladder tests.test_federation_capacity tests.test_rotating_pilot tests.test_rotating_federation_history tests.test_rotating_window tests.test_committee_campaign_sizing tests.test_rotation_preflight tests.test_component_transport tests.test_component_directory tests.test_proof_components tests.test_shared_test_proof_layout tests.test_public_retention_profile tests.test_scale_window_checks tests.test_scale_stack_cost 2>&1 | tee proofs/tests.log
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: federation-guards-${{ github.run_attempt }}
+          path: proofs/
+          if-no-files-found: warn
+          retention-days: 7

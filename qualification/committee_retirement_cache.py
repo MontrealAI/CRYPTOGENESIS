@@ -41,10 +41,18 @@ class PublicCursor:
                 or not self.chain.committee_test or self.chain.chain_id != identity):
             raise LedgerError("a pinned rotating TEST genesis is required")
         self.verified = []
+        self.feed = None
+        if "test_federation" in self.chain.genesis:
+            from .federation_history_feed import FederationHistoryFeed
+            self.feed = FederationHistoryFeed(self.archive / "verified-feed", self.chain, receipt_budget=1024)
 
     def advance(self, height, other_public_seals=()):
         if height != self.chain.height + 1:
             raise LedgerError("public cursor requires the next contiguous height")
+        if self.feed is not None:
+            self.feed.catch_up()
+            if self.feed.blocked:
+                raise LedgerError("federation cursor cannot use unverified TEST history")
         scope = pages.anchor(self.chain)
         record = pages.load(self.archive / "seals" / f"{height:08d}", "seal", scope)
         advanced = verify_certified(self.chain, record["seal"])

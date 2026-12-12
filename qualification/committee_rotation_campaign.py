@@ -201,9 +201,11 @@ def envelope(chain, change, selected, evidence, keys, transport, *, prior_keys=N
     return ledger.envelope(body, proof=proof, approvals=approvals)
 
 
-def readback(archive, expected):
+def readback(archive, expected, *, federation_history=None):
     """Replay standalone public proof components without an operator store or signer."""
     chain = StandardNativeLedger(wallet.read_json(archive / "genesis.json"))
+    if federation_history is not None:
+        federation_history.bind(chain)
     require(chain.committee_test and chain.chain_id == expected["chain_id"], "unexpected TEST proof history")
     for height in range(1, expected["height"] + 1):
         parent = proof_components.anchor(chain)
@@ -292,7 +294,8 @@ def recover_with_cold_cache(peers, parked, plan):
 class Peers:
     def __init__(self, archive, private, chain, keys, transport, library, stack, paged_contacts, batch_pages,
                  bounded_follower_sync=False, operator_context=None, shared_public_proofs=False,
-                 capture_duties=False, public_proof_reservation=None):
+                 capture_duties=False, public_proof_reservation=None, *, feed=None):
+        self.feed = feed
         self.chain, self.keys, self.transport = chain, keys, transport
         self.archive, self.private, self.stack = archive, private, stack
         self.roles = tuple(transport.endpoints)
@@ -360,6 +363,8 @@ class Peers:
         common = {"genesis": self.archive / "genesis.json", "chain-id": self.chain.chain_id,
                   "topology": self.topology, "topology-sha256": sha256(self.topology.read_bytes()),
                   "ca": credentials.ca, "certificate": credentials.certificate, "tls-key": credentials.key}
+        if self.feed is not None:
+            common["federation-feed"] = self.feed
         command = [sys.executable, *(["-I"] if sys.flags.isolated else []), "-m", "qualification.component_operator", mode]
         for key, value in (common | options).items():
             command.extend((f"--{key}", str(value)))
@@ -494,7 +499,11 @@ class Peers:
             self.duty_window["common_synchronized"] = sorted(set(self.duty_window["common_synchronized"]) & {
                 name for name, row in statuses.items() if row["height"] == height and row["tip"] == advanced.tip
             })
-        require(sum(row["balance"] for row in advanced._state["accounts"].values()) == SUPPLY, "TEST supply changed")
+        expected = SUPPLY
+        if self.feed is not None:
+            from cryptogenesis.native_federation import reconciled_local_supply
+            expected = reconciled_local_supply(advanced, advanced._state)
+        require(sum(row["balance"] for row in advanced._state["accounts"].values()) == expected, "TEST supply changed")
         self.chain = advanced
         self.receipts.append({
             "height": height, "operation": label, "submission_to_retention_ms": retention_ms,
