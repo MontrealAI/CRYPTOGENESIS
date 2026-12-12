@@ -1,0 +1,12 @@
+{
+  "affinity_cpu_count": 5,
+  "disk_stop_bytes": 10737418240,
+  "dispatch": "HOLD: owner SSD/workspace approval, no competing activity, common resource reservation, exact build and runtime preflight still required",
+  "free_bytes": 31801421824,
+  "local_checks_pass": false,
+  "os_id": "debian",
+  "reasons": [
+    "not Ubuntu",
+    "less than 50 GiB free"
+  ]
+}
