@@ -151,7 +151,10 @@ def controls(stage, report, commands):
                 profile.write_bytes(summary)
             for command in commands:
                 result = subprocess.run(command, capture_output=True, timeout=30)
-                assert result.returncode != 0 and b"ValueError" in result.stderr, (label, result.stderr[-500:])
+                # JSONDecodeError subclasses ValueError, but a subprocess
+                # prints its concrete exception name for incomplete input.
+                refusal = b"json.decoder.JSONDecodeError:" if label == "truncated" else b"ValueError:"
+                assert result.returncode != 0 and refusal in result.stderr.splitlines()[-1], (label, result.stderr[-500:])
     finally:
         path.write_bytes(original)
         profile.write_bytes(summary)
