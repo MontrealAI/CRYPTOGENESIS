@@ -1,0 +1,607 @@
+{
+  "control_source": "899b23b4a9f27cc98acc2fa4974c42ec26de43e6",
+  "decision": "HOLD",
+  "files": {
+    "control.json": "8fa2db9df7445a24f9554e6543120c6f05986601e3589558a7f021edce8fc949",
+    "decode-0-outcome.json": "dc857c6469169d259132a0f101758ea052ff4bdd2627832dfe659e15c14ce0d3",
+    "decode-1-outcome.json": "7516344fb63a1447017b2ae8bdd227a696864aa1edc013104a6f492cd48a3b44",
+    "forecast.json": "414a3b36a1ebe62604d6a840bcd39a5df2d55a1aad7378e030df20dd542f46b5",
+    "relay-request-0.json": "4a78deadb76ee6ba2b299243761c5f916b45f5724492cec5ece9ced17cd9b63d",
+    "relay-request-1.json": "fe4dbd660103c58b9ebe55b89e6f1de95a996b1817f5ea56b67c3b75aa992041",
+    "request-0.json": "b3e89781032446cc3b5dc3f95929bf8126a7b06729a596019a3b739bbb94c419",
+    "request-1.json": "b0283835735bc5259bffacabfcde7eb54002d3163efda22db0f8ea0fa28ce976",
+    "split-0-outcome.json": "3da733b034135c0dc1c7737e47c18be2a70e45e59d6dd8bc9e04a74cc99e55f0",
+    "split-1-outcome.json": "fe9a3d22f571bad68435433ed6568eacd3814e60ea8695390473791e29cb3624"
+  },
+  "installed_payloads": 922,
+  "interruptions": [
+    "Additional test run terminated by signal 9 and repeated in full",
+    "Relay slot 1 first attempt terminated by signal 9 before receipt, same archive retained and replayed",
+    "8 x 49 C interrupted after five completed pool duty reports. No credit for that attempt."
+  ],
+  "live_credit": 0,
+  "network": "TEST",
+  "operators_started": 0,
+  "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "reader_source": "fa8b2d73ed58f34e8f20778ceb39a243d843b87b",
+  "reader_tree": "1228fbf8c565ce91a92557126c08e2e813306fe5",
+  "relay_source": "8dab7d5cfadc922d1fe7a7ebd4f7611bfeac4124",
+  "scope": "Offline isolated readers on memory-backed scratch. No physical link, provider or independent witness credit. Nominal comparisons only. Concurrent work varied.",
+  "source_date_epoch": 1797021921,
+  "stage_pass": false,
+  "variants": [
+    {
+      "case": "reference",
+      "description": "serial full fixture, slot 0 only",
+      "feed_records": 834,
+      "reader_sha256": "ed2927d924cdc3904478b24d1828c6abde288d5edc8fc958bd922dab481912fb",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 58112061197,
+          "finished_ms": 1797085971113,
+          "memo_hits": 0,
+          "native_signer": false,
+          "outcome_sha256": "3da733b034135c0dc1c7737e47c18be2a70e45e59d6dd8bc9e04a74cc99e55f0",
+          "phases_ns": {
+            "backup_access": 42265,
+            "catch_up": 240631114,
+            "durable_readback": 62090346,
+            "feed_verification": 28977156118,
+            "proof_verification": 24956656155,
+            "restore": 2609287346,
+            "store_open": 17703432,
+            "transfer": 1248494421
+          },
+          "process_cpu_ns": 58095113420,
+          "reference": true,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797085913001,
+          "verification_calls": 0,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    },
+    {
+      "case": "memo",
+      "description": "bounded memo of repeated signatures, discarded",
+      "feed_records": 834,
+      "reader_sha256": "ed2927d924cdc3904478b24d1828c6abde288d5edc8fc958bd922dab481912fb",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 63820706329,
+          "finished_ms": 1797086035139,
+          "memo_hits": 112,
+          "native_signer": false,
+          "outcome_sha256": "3da733b034135c0dc1c7737e47c18be2a70e45e59d6dd8bc9e04a74cc99e55f0",
+          "phases_ns": {
+            "backup_access": 41262,
+            "catch_up": 201307324,
+            "durable_readback": 35403658,
+            "feed_verification": 33402770722,
+            "proof_verification": 26799597229,
+            "restore": 2903893201,
+            "store_open": 10645070,
+            "transfer": 467047863
+          },
+          "process_cpu_ns": 63741206744,
+          "reference": false,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797085971319,
+          "verification_calls": 46714,
+          "version": "signed-test-cold-49-v1"
+        },
+        {
+          "complete": true,
+          "elapsed_ns": 65217576456,
+          "finished_ms": 1797086100554,
+          "memo_hits": 136,
+          "native_signer": false,
+          "outcome_sha256": "fe9a3d22f571bad68435433ed6568eacd3814e60ea8695390473791e29cb3624",
+          "phases_ns": {
+            "backup_access": 45338,
+            "catch_up": 217492791,
+            "durable_readback": 34990411,
+            "feed_verification": 33804613971,
+            "proof_verification": 27187112730,
+            "restore": 2714882439,
+            "store_open": 10636589,
+            "transfer": 1247802187
+          },
+          "process_cpu_ns": 65076533586,
+          "reference": false,
+          "slot": 1,
+          "stage_pass": false,
+          "start_ms": 1797086035336,
+          "verification_calls": 46728,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    },
+    {
+      "case": "parallel",
+      "description": "concurrent seals and causal feed",
+      "feed_records": 834,
+      "reader_sha256": "882cf1ad83f7d6cd87cf6f3a9d57dd08899858e555ba13dc7212195ce86dcfd9",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 33358350127,
+          "feed_ns": 28958709055,
+          "feed_worker_cpu_ns": 28927084270,
+          "finished_ms": 1797086110152,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "3da733b034135c0dc1c7737e47c18be2a70e45e59d6dd8bc9e04a74cc99e55f0",
+          "phases_ns": {
+            "backup_access": 62634,
+            "catch_up": 246679808,
+            "durable_readback": 63566983,
+            "proof_verification": 29221542615,
+            "restore": 2638257480,
+            "store_open": 9793572,
+            "transfer": 1178447035
+          },
+          "process_cpu_ns": 29111764710,
+          "reference": false,
+          "seals_ns": 24957198809,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797086076794,
+          "version": "signed-test-cold-49-v1"
+        },
+        {
+          "complete": true,
+          "elapsed_ns": 33859918570,
+          "feed_ns": 28621285000,
+          "feed_worker_cpu_ns": 28598018801,
+          "finished_ms": 1797086144222,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "fe9a3d22f571bad68435433ed6568eacd3814e60ea8695390473791e29cb3624",
+          "phases_ns": {
+            "backup_access": 57076,
+            "catch_up": 231171031,
+            "durable_readback": 65470996,
+            "proof_verification": 28829809452,
+            "restore": 3333820155,
+            "store_open": 11182532,
+            "transfer": 1388407328
+          },
+          "process_cpu_ns": 29491851066,
+          "reference": false,
+          "seals_ns": 24509021419,
+          "slot": 1,
+          "stage_pass": false,
+          "start_ms": 1797086110362,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    },
+    {
+      "case": "split",
+      "description": "concurrent seals and two joined fixture substreams",
+      "feed_records": 834,
+      "reader_sha256": "4221d934a72713cab0f9dc50db894d3e6d33bbc2d56a22298a7edfb5a31cb215",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 31377742060,
+          "feed_ns": 16918667091,
+          "feed_worker_cpu_ns": 31850657566,
+          "finished_ms": 1797086231343,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "3da733b034135c0dc1c7737e47c18be2a70e45e59d6dd8bc9e04a74cc99e55f0",
+          "phases_ns": {
+            "backup_access": 55233,
+            "catch_up": 223033341,
+            "durable_readback": 61240063,
+            "proof_verification": 26394363565,
+            "restore": 3035637626,
+            "store_open": 44704761,
+            "transfer": 1618707471
+          },
+          "process_cpu_ns": 31297028747,
+          "reference": false,
+          "seals_ns": 26308704789,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797086199966,
+          "version": "signed-test-cold-49-v1"
+        },
+        {
+          "complete": true,
+          "elapsed_ns": 31134862835,
+          "feed_ns": 17388325004,
+          "feed_worker_cpu_ns": 32934993012,
+          "finished_ms": 1797086262693,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "fe9a3d22f571bad68435433ed6568eacd3814e60ea8695390473791e29cb3624",
+          "phases_ns": {
+            "backup_access": 55183,
+            "catch_up": 229249633,
+            "durable_readback": 64774340,
+            "proof_verification": 26520462232,
+            "restore": 3837824860,
+            "store_open": 10060760,
+            "transfer": 472435827
+          },
+          "process_cpu_ns": 31079764469,
+          "reference": false,
+          "seals_ns": 26416059817,
+          "slot": 1,
+          "stage_pass": false,
+          "start_ms": 1797086231558,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    },
+    {
+      "case": "quorum",
+      "description": "per-quorum threads, discarded",
+      "feed_records": 834,
+      "reader_sha256": "7bc761bd6026b86d951e9a67af4ad6856b01e7e7f48f3f4cccfa09d162fbccb7",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 38060693315,
+          "feed_ns": 18654125597,
+          "feed_worker_cpu_ns": 32140235653,
+          "finished_ms": 1797086343652,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "3da733b034135c0dc1c7737e47c18be2a70e45e59d6dd8bc9e04a74cc99e55f0",
+          "phases_ns": {
+            "backup_access": 50316,
+            "catch_up": 302782236,
+            "durable_readback": 61657345,
+            "proof_verification": 32483293543,
+            "restore": 3699830617,
+            "store_open": 20788817,
+            "transfer": 1492290441
+          },
+          "process_cpu_ns": 33422080624,
+          "reference": false,
+          "seals_ns": 32384688240,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797086305592,
+          "version": "signed-test-cold-49-v1"
+        },
+        {
+          "complete": true,
+          "elapsed_ns": 45186265445,
+          "feed_ns": 24720650895,
+          "feed_worker_cpu_ns": 32482562706,
+          "finished_ms": 1797086389081,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "fe9a3d22f571bad68435433ed6568eacd3814e60ea8695390473791e29cb3624",
+          "phases_ns": {
+            "backup_access": 59138,
+            "catch_up": 246664677,
+            "durable_readback": 73072953,
+            "proof_verification": 40313949906,
+            "restore": 3149851635,
+            "store_open": 9888036,
+            "transfer": 1392779100
+          },
+          "process_cpu_ns": 32504141332,
+          "reference": false,
+          "seals_ns": 40201866471,
+          "slot": 1,
+          "stage_pass": false,
+          "start_ms": 1797086343894,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    },
+    {
+      "case": "zip",
+      "description": "concurrent decompression, discarded",
+      "feed_records": 834,
+      "reader_sha256": "78e9431f3881b77fee7fc28da5228b671e1660f44096d4e61ccd011657430467",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 31914273788,
+          "feed_ns": 23590154956,
+          "feed_worker_cpu_ns": 31620363307,
+          "finished_ms": 1797086533337,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "3da733b034135c0dc1c7737e47c18be2a70e45e59d6dd8bc9e04a74cc99e55f0",
+          "phases_ns": {
+            "backup_access": 67921,
+            "catch_up": 215531224,
+            "durable_readback": 62419494,
+            "proof_verification": 27540471720,
+            "restore": 2241127766,
+            "store_open": 9686094,
+            "transfer": 1844969569
+          },
+          "process_cpu_ns": 30165035322,
+          "reference": false,
+          "seals_ns": 27444750301,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797086501422,
+          "version": "signed-test-cold-49-v1"
+        },
+        {
+          "complete": true,
+          "elapsed_ns": 33109539561,
+          "feed_ns": 20629788400,
+          "feed_worker_cpu_ns": 34651414905,
+          "finished_ms": 1797086566678,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "fe9a3d22f571bad68435433ed6568eacd3814e60ea8695390473791e29cb3624",
+          "phases_ns": {
+            "backup_access": 53200,
+            "catch_up": 209128241,
+            "durable_readback": 61266622,
+            "proof_verification": 29995481597,
+            "restore": 1841479270,
+            "store_open": 9932094,
+            "transfer": 992198537
+          },
+          "process_cpu_ns": 31778413280,
+          "reference": false,
+          "seals_ns": 29910780704,
+          "slot": 1,
+          "stage_pass": false,
+          "start_ms": 1797086533569,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    },
+    {
+      "case": "relay",
+      "description": "live relay layout, serial seal decoding, slot 1 completed after interruption",
+      "feed_records": 509,
+      "reader_sha256": "50508170673d968b7299de999d44b71456aab282e42fd479b4f9f6eecc7c4a2e",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 30562546356,
+          "feed_ns": 17001568408,
+          "feed_worker_cpu_ns": 16858300776,
+          "finished_ms": 1797086742159,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "dc857c6469169d259132a0f101758ea052ff4bdd2627832dfe659e15c14ce0d3",
+          "phases_ns": {
+            "backup_access": 61492,
+            "catch_up": 220829850,
+            "durable_readback": 64693149,
+            "proof_verification": 27038058518,
+            "restore": 2694745249,
+            "store_open": 9306541,
+            "transfer": 534851557
+          },
+          "process_cpu_ns": 30311473482,
+          "reference": false,
+          "seals_ns": 26960480351,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797086711596,
+          "version": "signed-test-cold-49-v1"
+        },
+        {
+          "complete": true,
+          "elapsed_ns": 29764146193,
+          "feed_ns": 16151013451,
+          "feed_worker_cpu_ns": 16119347033,
+          "finished_ms": 1797086853461,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "7516344fb63a1447017b2ae8bdd227a696864aa1edc013104a6f492cd48a3b44",
+          "phases_ns": {
+            "backup_access": 49083,
+            "catch_up": 222592190,
+            "durable_readback": 66509709,
+            "proof_verification": 25126423798,
+            "restore": 2938375081,
+            "store_open": 12181928,
+            "transfer": 1398014404
+          },
+          "process_cpu_ns": 29669463218,
+          "reference": false,
+          "seals_ns": 25066185663,
+          "slot": 1,
+          "stage_pass": false,
+          "start_ms": 1797086823697,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    },
+    {
+      "case": "serial509",
+      "description": "live relay layout, same-byte sequential reference",
+      "feed_records": 509,
+      "reader_sha256": "428f06821210c322273bd270b437fcb04fc7350610660e2187e3ec90c04085b1",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 46215170876,
+          "feed_ns": 16628442453,
+          "feed_worker_cpu_ns": 0,
+          "finished_ms": 1797087064282,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "dc857c6469169d259132a0f101758ea052ff4bdd2627832dfe659e15c14ce0d3",
+          "phases_ns": {
+            "backup_access": 57478,
+            "catch_up": 230832082,
+            "durable_readback": 64951917,
+            "proof_verification": 42407045885,
+            "restore": 2801374469,
+            "store_open": 10408189,
+            "transfer": 700500856
+          },
+          "process_cpu_ns": 45872707751,
+          "reference": true,
+          "seals_ns": 25756871025,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797087018067,
+          "version": "signed-test-cold-49-v1"
+        },
+        {
+          "complete": true,
+          "elapsed_ns": 46446184012,
+          "feed_ns": 17672314520,
+          "feed_worker_cpu_ns": 0,
+          "finished_ms": 1797087111017,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "7516344fb63a1447017b2ae8bdd227a696864aa1edc013104a6f492cd48a3b44",
+          "phases_ns": {
+            "backup_access": 69606,
+            "catch_up": 214337557,
+            "durable_readback": 60060142,
+            "proof_verification": 44042053428,
+            "restore": 1653326944,
+            "store_open": 11120482,
+            "transfer": 465215853
+          },
+          "process_cpu_ns": 46253306652,
+          "reference": true,
+          "seals_ns": 26351373741,
+          "slot": 1,
+          "stage_pass": false,
+          "start_ms": 1797087064571,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    },
+    {
+      "case": "decode",
+      "description": "live relay layout, overlap decoding the next seal inside verification",
+      "feed_records": 509,
+      "reader_sha256": "428f06821210c322273bd270b437fcb04fc7350610660e2187e3ec90c04085b1",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 28143630269,
+          "feed_ns": 16340129899,
+          "feed_worker_cpu_ns": 16326759928,
+          "finished_ms": 1797086945648,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "dc857c6469169d259132a0f101758ea052ff4bdd2627832dfe659e15c14ce0d3",
+          "phases_ns": {
+            "backup_access": 82486,
+            "catch_up": 298063926,
+            "durable_readback": 64555128,
+            "proof_verification": 25636496160,
+            "restore": 1785724139,
+            "store_open": 9516066,
+            "transfer": 349192364
+          },
+          "process_cpu_ns": 28556660267,
+          "reference": false,
+          "seals_ns": 25584393989,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797086917505,
+          "version": "signed-test-cold-49-v1"
+        },
+        {
+          "complete": true,
+          "elapsed_ns": 29170953378,
+          "feed_ns": 16274356964,
+          "feed_worker_cpu_ns": 16259612274,
+          "finished_ms": 1797086975131,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "7516344fb63a1447017b2ae8bdd227a696864aa1edc013104a6f492cd48a3b44",
+          "phases_ns": {
+            "backup_access": 132193,
+            "catch_up": 231378100,
+            "durable_readback": 69608644,
+            "proof_verification": 25312420083,
+            "restore": 2346218529,
+            "store_open": 10788670,
+            "transfer": 1200407159
+          },
+          "process_cpu_ns": 29584684021,
+          "reference": false,
+          "seals_ns": 25258333393,
+          "slot": 1,
+          "stage_pass": false,
+          "start_ms": 1797086945960,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    },
+    {
+      "case": "repeat509",
+      "description": "same-byte confirmation after bounded decode overlap",
+      "feed_records": 509,
+      "reader_sha256": "428f06821210c322273bd270b437fcb04fc7350610660e2187e3ec90c04085b1",
+      "timings": [
+        {
+          "complete": true,
+          "elapsed_ns": 28948054896,
+          "feed_ns": 21775588205,
+          "feed_worker_cpu_ns": 17035952664,
+          "finished_ms": 1797087140232,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "dc857c6469169d259132a0f101758ea052ff4bdd2627832dfe659e15c14ce0d3",
+          "phases_ns": {
+            "backup_access": 48733,
+            "catch_up": 214389716,
+            "durable_readback": 64710215,
+            "proof_verification": 26425237874,
+            "restore": 1924841444,
+            "store_open": 11027843,
+            "transfer": 307799071
+          },
+          "process_cpu_ns": 28940062405,
+          "reference": false,
+          "seals_ns": 26341556359,
+          "slot": 0,
+          "stage_pass": false,
+          "start_ms": 1797087111284,
+          "version": "signed-test-cold-49-v1"
+        },
+        {
+          "complete": true,
+          "elapsed_ns": 28311479409,
+          "feed_ns": 17263300848,
+          "feed_worker_cpu_ns": 16847104791,
+          "finished_ms": 1797087168869,
+          "native_signer": false,
+          "offline_unavailable_copy": true,
+          "outcome_sha256": "7516344fb63a1447017b2ae8bdd227a696864aa1edc013104a6f492cd48a3b44",
+          "phases_ns": {
+            "backup_access": 59711,
+            "catch_up": 223834026,
+            "durable_readback": 63631421,
+            "proof_verification": 25893143792,
+            "restore": 1753955301,
+            "store_open": 10041322,
+            "transfer": 366813836
+          },
+          "process_cpu_ns": 28460953204,
+          "reference": false,
+          "seals_ns": 25811765042,
+          "slot": 1,
+          "stage_pass": false,
+          "start_ms": 1797087140558,
+          "version": "signed-test-cold-49-v1"
+        }
+      ]
+    }
+  ],
+  "wheel_control_and_full": "c09137962b68832db7b1df7fdb341433a07aa14a9cdca9826e9a9bd4a6cd1bc9",
+  "wheel_relay": "77a1eb37a5ef19c1432c32f27d74d294c878c4fe5f10590b6c567de12123c47b"
+}

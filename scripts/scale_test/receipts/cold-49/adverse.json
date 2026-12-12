@@ -1,0 +1,27 @@
+{
+  "scope": "Signed diagnostic, offline TEST only. The first 8 x 49 C stopped without a terminal result.",
+  "exit_code": 137,
+  "stage_pass": false,
+  "live_credit": 0,
+  "plan_matches_retry": true,
+  "log": [
+    "pin cfc822001412c4e6e15428019f1054f40b132d0c7c35152be00acd8291510e7f",
+    "plan 0 f6079d9924047483e58cb5dddeb48f231a8327aedbf0dc9c50547841628ae9b2",
+    "plan 1 48abfe96c25c3afe2c48bd6c9442c55fa3b624a406fcb8c54459d5194538344a",
+    "plan 2 935d9aa2278371a37d58d06f3de585283d48deb286b4256b7c21b4a3abcfc271",
+    "plan 3 356647a407ba50ba42009bfc390d5999c8b955f4b165a74fd4bfb9cbdcd17868",
+    "plan 4 5e103e0c1951dfb933a9eb5063fb8f59e4a27e289451a41786cb2ac7d3ca30f9",
+    "plan 5 23ee38c29e8a0f5fc46435f68eeb7f3721ddfdae21105b303588000cd4c1b5db",
+    "plan 6 33214601ca2056ed48952e77c35e92c7d5785edffd7fcf8993be256b5383cfde",
+    "plan 7 6f6f127fde21334c319df053ef89032393f7ab4ce2e570e59b3e02f6843a190c",
+    "duty 0 143 218 49",
+    "duty 1 143 218 49",
+    "duty 2 143 218 49",
+    "duty 3 143 218 49",
+    "duty 4 143 218 49"
+  ],
+  "log_sha256": "2e50d16ca634712da5ad1797e819d4d9f2706e89c306841ead61af5364bea7e4",
+  "suite_exit": 137,
+  "suite_stdout_sha256": "66b4528a12c8556af7d591889d9ac5f2e7fbbbdc191e0dae682ff13fc84d28fa",
+  "relay_slot1_interruption_exit": 137
+}
