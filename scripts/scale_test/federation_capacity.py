@@ -23,6 +23,8 @@ PROOF_BYTES = PLAN["runtime"]["public_proof_reservation_bytes"]
 H444_GROWTH = 5_173_862_400
 # 48896952666 / 16589056599, first-100. This is an adverse floor too.
 H482_GROWTH = 5_669_150_720
+# 48914196452 / 16595132191. Keep the higher observed peak even if a later run is smaller.
+H516_GROWTH = 6_272_081_920
 INSTALLED_MINIMUM = 4_294_967_296
 RESOURCES = ("cpu_millicores", "pss_kib", "workspace_bytes")
 CHECKS = frozenset("""
@@ -63,7 +65,7 @@ def requirements(pool_count, peak_workspace_growth_bytes=0):
     """Planning envelope only. No qualified trial or spare host is implied."""
     if _integer(pool_count) not in STAGES:
         raise ValueError("expected a federation stage of 2, 4, 8 or 10 pools of 100")
-    return _budget(pool_count, max(H444_GROWTH, H482_GROWTH, PROOF_BYTES, _integer(peak_workspace_growth_bytes)))
+    return _budget(pool_count, max(H444_GROWTH, H482_GROWTH, H516_GROWTH, PROOF_BYTES, _integer(peak_workspace_growth_bytes)))
 
 
 def _number(value):
@@ -91,6 +93,28 @@ def _split(metrics, window, operators):
             or sum(_integer(g["sampled_write_bytes"]) for g in groups) > _integer(io["write_bytes"])
             or sum(_number(g["sampled_cpu_seconds"]) for g in groups) > _number(metrics["cpu_seconds"]) + .001):
         raise ValueError("unreconciled operator and shared stack counters")
+
+
+def worker_publication(trace, height):
+    """Require both fresh observations and complete verification within one deadline."""
+    fields = ("pid", "worker_pid", "indexed_verified", "open_inclusive_ns", "bind_ns", "verification_ns",
+              "tip_observed_ns", "receipt_observed_ns", "receipt_write_ns", "receipt_read_ns",
+              "publication_observed_ns", "publication_read_ns")
+    if any(type(trace.get(k)) is not int or trace[k] <= 0 for k in fields):
+        return False
+    total = _integer(trace["start_to_visible_ms"], 1) * 1_000_000
+    opening = trace["native_open_ns"] + trace["proof_load_ns"] + trace["round_install_ns"]
+    return (total <= 100_000_000_000 and trace["pid"] == trace["worker_pid"]
+            and trace["indexed_verified"] == height and _integer(trace["wallet_calls"]) == 0
+            and trace["verification_ns"] <= trace["round_install_ns"]
+            and trace["bind_ns"] <= trace["native_open_ns"]
+            and opening == trace["open_inclusive_ns"] <= trace["tip_visible_ns"]
+            and trace["tip_visible_ns"] <= trace["tip_observed_ns"] <= total
+            and trace["tip_visible_ns"] + trace["receipt_write_ns"] <= trace["publication_observed_ns"] <= total
+            and trace["receipt_read_ns"] <= trace["receipt_observed_ns"] <= trace["publication_observed_ns"]
+            and trace["publication_read_ns"] <= trace["publication_observed_ns"]
+            and re.fullmatch("[a-f0-9]{64}", trace["unchanged_history_sha256"]) is not None
+            and trace["unchanged_history_sha256"] != "0" * 64)
 
 
 def restart_verified(trace, audit, window, *, fault=False):
@@ -160,6 +184,8 @@ def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint):
     if disjoint and (checks.get("parked_restart") is not True
                      or not restart_verified(receipt.get("parked_restart"), audit, window, fault=operators == 9)):
         raise ValueError("missing or stale parked restart")
+    if operators == 100 and not worker_publication(receipt["parked_restart"], window["end_height"]):
+        raise ValueError("missing or stale h516 worker publication")
     cpu = _number(metrics["mean_cpu_cores"])
     growth = _integer(metrics["peak_workspace_growth_bytes"], 1)
     retained = _integer(metrics["shared_pool_bytes"], 1)

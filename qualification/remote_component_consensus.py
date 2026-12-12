@@ -139,12 +139,18 @@ class RemoteComponentNode(ComponentNode):
                                                seal_cache=self.shared_page_cache)
         self.remote_endpoints = endpoints
 
-    def _install(self, seal, source, *, durable=False, advanced=None):
-        previous = self.ledger._state["validators"].keys()
+    def _before_committee_block(self, seal):
         if self.committee_transport is not None:
             for item in seal["native_block"]["body"]["transactions"]:
                 self.committee_transport.check_intent(self.ledger, item)
+        return self.ledger._state["validators"].keys()
+
+    def _install(self, seal, source, *, durable=False, advanced=None):
+        previous = self._before_committee_block(seal)
         super()._install(seal, source, durable=durable, advanced=advanced)
+        self._after_committee_block(previous)
+
+    def _after_committee_block(self, previous):
         if self.committee_transport is not None:
             current = self.ledger._state["validators"].keys()
             if current != previous:

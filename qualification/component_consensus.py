@@ -3,6 +3,7 @@
 from collections import OrderedDict
 from functools import partial
 from hashlib import sha384
+from os import getpid
 from time import monotonic_ns, thread_time_ns
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
@@ -12,7 +13,7 @@ from cryptogenesis.node import NodeError
 from cryptogenesis.research_storage import read_bounded, sha256
 from cryptogenesis.wallet import write_json
 
-from . import proof_components as components
+from . import proof_components as components, unified_network
 from .live_admission import LiveNode
 from .live_admission_campaign import LiveNetwork
 from .sustained_peer import PROGRESS, SustainedPeer
@@ -84,6 +85,20 @@ class ComponentBlockStore(StandardNativeStore):
 
     reference = "@sovereign-component-block/v1:"
 
+    def __init__(self, *args, replay_index=None, **kwargs):
+        self._replay_index = replay_index
+        try:
+            super().__init__(*args, **kwargs)
+        finally:
+            self._replay_index = None
+
+    def _replay_stored_block(self, height, data):
+        if self._replay_index is None:
+            return super()._replay_stored_block(height, data)
+        # Store.__init__ still owns the process lock, pre-height vote checks,
+        # enrollment anchor and the height/id check after each native commit.
+        self.ledger = self._replay_index(self.ledger, height, data)
+
     def indexed_match(self, height, native):
         # Called only during cold round replay, after the locked store has
         # already authenticated every indexed block and pre-height vote lock.
@@ -150,7 +165,8 @@ class ComponentNode(LiveNode):
             raise LedgerError("component peers require the authorized TEST component profile")
         self._replay_start = monotonic_ns()
         self.restart_cost = {"proof_load_ns": 0, "proof_count": 0, "round_install_ns": 0,
-                             "store_reused": False, "local_read_source": "durable seals"}
+                             "verification_ns": 0, "indexed_verified": 0, "store_reused": False, "wallet_calls": 0,
+                             "local_read_source": "durable seals"}
         self._previous_progress = None
         self._previous_intake = None
         self._seen = {}
@@ -163,11 +179,64 @@ class ComponentNode(LiveNode):
         server.publish_progress = self._publish_progress
         super().__init__(identity, root, genesis, ComponentCrypto(memory_library), server, endpoints, **options)
 
+    def _open_store(self, genesis, crypto):
+        # Only the initial compact, genesis-based TEST store can combine the
+        # two passes. Live joins, checkpoint stores and rebinds are unchanged.
+        if (self.store_type is not ComponentBlockStore or self.base_height or not self.disk_history
+                or not hasattr(self, "_before_committee_block")):
+            return super()._open_store(genesis, crypto)
+        store = ComponentBlockStore(self.store_path, genesis, crypto=crypto, replay_index=self._replay_index,
+                                    **self.store_options)
+        # The peer must never share mutable state with later store commits.
+        if store.ledger.height:
+            try:
+                self.ledger = store.ledger.fork()
+            except BaseException:
+                store.close()
+                raise
+        return store
+
+    def _replay_index(self, parent, height, data):
+        if parent.height + 1 != height or self.ledger.tip != parent.tip:
+            raise LedgerError("retained TEST seal has the wrong parent")
+        record = self._read_recovery(self.node / "seals", height)
+        start = monotonic_ns()
+        seal, source = record["seal"], record["source"]
+        native = seal["native_block"]
+        if source not in ("local-quorum", "peer-sync"):
+            raise LedgerError("unknown unified certificate source")
+        if data.startswith(ComponentBlockStore.reference):
+            if data != ComponentBlockStore.reference + sha256(canonical(native)):
+                raise NodeError("durable TEST block reference differs from the certified archive")
+        elif canonical(loads(data)) != canonical(native):
+            raise NodeError("stored native block differs from its certified seal")
+        previous = self._before_committee_block(seal)
+        # verify_certified validates round proofs and commits the native block
+        # on a fork of this exact pre-height state. No cached tip is trusted.
+        t = monotonic_ns()
+        self.ledger = unified_network.verify_certified(parent, seal, witness_keys=self.checkpoint_witnesses)
+        self.restart_cost["verification_ns"] += monotonic_ns() - t
+        self._after_committee_block(previous)
+        self.sources[str(height)] = source
+        self.sources.pop(str(height - 128), None)
+        self.restart_cost["round_install_ns"] += monotonic_ns() - start
+        self.restart_cost["indexed_verified"] = height
+        if height % 32 == 0:
+            write_json(self.node / "startup-progress.json",
+                       dict(self.restart_cost, pid=getpid(), elapsed_ns=monotonic_ns()-self._replay_start), replace=True)
+        return self.ledger
+
+    def _wallet(self, policy, retired):
+        self.restart_cost["wallet_calls"] += 1
+        return super()._wallet(policy, retired)
+
     def _activate(self):
         if (isinstance(self.store, ComponentBlockStore) and not hasattr(self, "initial_height")
                 and self.store._pinned_validator == self.identity
                 and self.store.ledger.height):
+            start = monotonic_ns()
             self.store.bind_existing(self.identity, self._wallet)
+            self.restart_cost["bind_ns"] = monotonic_ns() - start
             self.store.outages = self.outages
             self.restart_cost["store_reused"] = True
             return
@@ -190,9 +259,13 @@ class ComponentNode(LiveNode):
         if self.restart_cost.get("tip_visible_ns") is None and hasattr(self, "initial_height"):
             self.restart_cost["tip_visible_ns"] = monotonic_ns() - self._replay_start
             if self.restart_cost["store_reused"] and not self.active:
+                start = monotonic_ns()
                 write_json(self.node / "parked-startup.json",
-                           dict(self.restart_cost, height=self.ledger.height, tip=self.ledger.tip,
+                           dict(self.restart_cost, height=self.ledger.height, tip=self.ledger.tip, pid=getpid(),
                                 active=self.active, signing_keys_loaded=self.store.keys is not None), replace=True)
+                written = monotonic_ns() - start
+                write_json(self.node / "parked-published.json",
+                           dict(pid=getpid(), receipt_write_ns=written), replace=True)
 
     def _publish_progress(self, frame, anchor):
         if frame == self._previous_progress:
@@ -223,9 +296,15 @@ class ComponentNode(LiveNode):
         start = monotonic_ns()
         heights = sorted(int(path.name) for path in directory.iterdir()
                          if path.name.isdecimal() and (path / "manifest.json").is_file()) if directory.exists() else []
-        self.restart_cost.update(native_open_ns=start-self._replay_start, discovery_ns=monotonic_ns()-start,
+        count = self.restart_cost["indexed_verified"]
+        if count and heights[:count] != list(range(1, count + 1)):
+            raise LedgerError("indexed TEST history lacks contiguous durable seals")
+        # Report non-overlapping costs even though verification is inside open.
+        overhead = start - self._replay_start - self.restart_cost["proof_load_ns"] - self.restart_cost["round_install_ns"]
+        self.restart_cost.update(native_open_ns=overhead, discovery_ns=monotonic_ns()-start,
+                                 open_inclusive_ns=start-self._replay_start,
                                  discovered_height=heights[-1] if heights else 0)
-        return heights
+        return heights[count:]
 
     def _read_recovery(self, directory, height):
         start = monotonic_ns()

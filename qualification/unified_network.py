@@ -195,9 +195,9 @@ class _Node:
             raise LedgerError("financial commerce peer startup requires the separate reviewed application profile")
         self.base_height = self.ledger.height
         self.store_path = self.node / "native"
-        self.store = self.store_type(self.store_path, genesis, crypto=crypto, **self.store_options)
         self.seals = []
         self.sources = {}
+        self.store = self._open_store(genesis, crypto)
         self.peer = self.db = None
         self.plan = None
         try:
@@ -214,7 +214,8 @@ class _Node:
                     or identity in persisted["retired_validators"] or parked_signer):
                 self._activate()
             directory = self.node / "seals"
-            for height, position in enumerate(self._retained_heights(directory), start=self.base_height + 1):
+            retained = self._retained_heights(directory)
+            for height, position in enumerate(retained, start=self.ledger.height + 1):
                 if position != height:
                     raise LedgerError("unified sealed history is not a contiguous prefix")
                 record = self._read_recovery(directory, height)
@@ -228,6 +229,9 @@ class _Node:
         except BaseException:
             self.store.close()
             raise
+
+    def _open_store(self, genesis, crypto):
+        return self.store_type(self.store_path, genesis, crypto=crypto, **self.store_options)
 
     def _wallet(self, policy, _retired):
         if self.ledger_type is StandardNativeLedger:

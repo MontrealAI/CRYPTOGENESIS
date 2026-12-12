@@ -149,8 +149,7 @@ class Store:
                 # before any validator-key rotation or family retirement.
                 if height in votes:
                     self._read_vote_lock(self.ledger, height, *votes.pop(height))
-                block = self._decode_stored_block(height, data)
-                self.ledger.commit(block)
+                self._replay_stored_block(height, data)
                 if self.ledger.height != height or self.ledger.tip != identifier:
                     raise NodeError("stored block index or commitment was altered")
                 if bootstrap is not None and bootstrap["height"] == height:
@@ -180,6 +179,9 @@ class Store:
         if self._lock is not None:
             self._lock.close()
             self._lock = None
+
+    def _replay_stored_block(self, height, data):
+        self.ledger.commit(self._decode_stored_block(height, data))
 
     def _encode_stored_block(self, block):
         return canonical(block).decode()

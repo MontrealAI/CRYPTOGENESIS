@@ -1,7 +1,7 @@
 name: Docket 184 TEST receipt handoff
 on:
   push:
-    branches: [research/docket-184-federation-ladder, research/docket-184-verified-pair-01]
+    branches: [research/docket-184-federation-ladder, research/docket-184-verified-pair-02]
     paths: ['.github/workflows/docket-184-receipt-bridge.yml']
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
       github.run_attempt == 1 && (github.ref_name == 'research/docket-184-federation-ladder' || github.event.created)
     env:
       CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
-      PAIR: ${{ github.ref_name == 'research/docket-184-verified-pair-01' }}
+      PAIR: ${{ github.ref_name == 'research/docket-184-verified-pair-02' }}
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 350
@@ -38,11 +38,11 @@ jobs:
           python -I - <<'PY_STATUS'
           import json
           from urllib.request import urlopen
-          url = "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/48896952666"
+          url = "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/48914196452"
           with urlopen(url, timeout=30) as response:
               row = json.load(response)
-          if (row["status"] != "completed" or not row["conclusion"]
-                  or row["head_sha"] != "966b65b93b18a36d5a61b78c7f95ae11e3f05ad4"):
+          if (row["status"] != "completed" or row["conclusion"] != "failure" or row["run_attempt"] != 1
+                  or row["head_sha"] != "ffa141b8d4975f6018dbdb269e67626d00a81ab4"):
               raise SystemExit("predecessor not terminal")
           PY_STATUS
       - name: Bind source and installed TEST candidate
@@ -52,13 +52,14 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           mkdir -p scale-public
           git show -s --format='%H %T' HEAD | tee scale-public/source-tree.txt
-          python -B -m unittest tests.test_receipt_bridge tests.test_federation_capacity
+          python -B -m unittest tests.test_node_security tests.test_unified_round_policy tests.test_receipt_bridge tests.test_federation_capacity
           python -B -m unittest tests.test_component_transport tests.test_component_directory tests.test_proof_components tests.test_shared_test_proof_layout
           python -B -m unittest tests.test_committee_campaign_sizing tests.test_ethereum_stack_cost tests.test_public_retention_profile tests.test_rotation_preflight tests.test_scale_window_checks tests.test_scale_stack_cost
           python -m venv "$RUNNER_TEMP/scale-env"
           engine="$RUNNER_TEMP/scale-env/bin/python"
           SOURCE_DATE_EPOCH=1797021921 "$engine" -I -m pip wheel --no-deps -w scale-public .
           sha256sum scale-public/*.whl | tee scale-public/installed-wheel.sha256
+          echo "552db31e23664f4fd1fc76cae6e1d1f81696148691eab1c4fd23925edee8c0e5  $(echo scale-public/*.whl)" | sha256sum --check -
           sha256sum /usr/lib/x86_64-linux-gnu/libcrypto.so.3 > scale-public/provider.sha256
           "$engine" -I -m pip install --no-deps --no-index scale-public/*.whl
           "$engine" -I - <<'PY'
@@ -81,7 +82,7 @@ jobs:
                       raise ValueError(f"installed file does not match source: {name}")
                   rows.append((name, sha256(content).hexdigest()))
           identity = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
-          if identity != "c1e7ca99d14311f5d04bd084f4849d92a770aca0f207462bbc237c85aaa8d23b":
+          if identity != "c6bbd9819a2b4f2e0121d34fe84ed183fa2342a17b841d6667b7da12c27512c6":
               raise ValueError("installed application differs from the TEST handoff candidate")
           Path("scale-public/installed-files.json").write_text(json.dumps(rows))
           PY
@@ -100,19 +101,58 @@ jobs:
           bash scripts/scale_test/installed.sh smoke 7 12 --duty-committee-size 6
           bash scripts/scale_test/installed.sh first-100 100 160 --coverage-first
           python -B scripts/scale_test/verify_pair.py first-100
+          "$RUNNER_TEMP/scale-env/bin/python" -I scripts/scale_test/receipt_bridge.py scale-public/first-100 \
+            --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" \
+            | tee scale-public/first-100/receipt-bridge.json
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        id: preserved
         if: always()
         with:
           name: receipt-evidence-${{ github.run_id }}
           path: scale-public/
           if-no-files-found: error
           retention-days: 7
+      - name: Verify GitHub preserved the first evidence before permitting the repeat
+        if: success() && env.PAIR == 'true'
+        env:
+          ARCHIVE_ID: ${{ steps.preserved.outputs.artifact-id }}
+          ARCHIVE_DIGEST: ${{ steps.preserved.outputs.artifact-digest }}
+        run: |
+          python -I - <<'PY_PRESERVED'
+          import json, os, re, time
+          from urllib.request import urlopen
+          digest = os.environ["ARCHIVE_DIGEST"].removeprefix("sha256:")
+          if not re.fullmatch("[0-9a-f]{64}", digest):
+              raise ValueError("missing upload digest")
+          url = "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/" + os.environ["ARCHIVE_ID"]
+          for attempt in range(4):
+              try:
+                  with urlopen(url, timeout=20) as response:
+                      row = json.load(response)
+              except OSError:
+                  if attempt == 3:
+                      raise
+                  time.sleep(3)
+                  continue
+              if (row["digest"] == "sha256:" + digest and not row["expired"]
+                      and str(row["workflow_run"]["id"]) == os.environ["GITHUB_RUN_ID"]
+                      and row["workflow_run"]["head_sha"] == os.environ["GITHUB_SHA"]
+                      and row["name"] == "receipt-evidence-" + os.environ["GITHUB_RUN_ID"]):
+                  print("First verified archive", row["id"], row["digest"])
+                  break
+              time.sleep(3)
+          else:
+              raise ValueError("unverified first-pass archive")
+          PY_PRESERVED
       - name: Repeat only after all first-pass gates and evidence preservation
         if: success() && env.PAIR == 'true'
         run: |
           set -euo pipefail
           bash scripts/scale_test/installed.sh repeat-100 100 160 --coverage-first
           python -B scripts/scale_test/verify_pair.py repeat-100
+          "$RUNNER_TEMP/scale-env/bin/python" -I scripts/scale_test/receipt_bridge.py scale-public/repeat-100 \
+            --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" \
+            | tee scale-public/repeat-100/receipt-bridge.json
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always() && env.PAIR == 'true' && hashFiles('scale-public/repeat-100/stage-plan.json') != ''
         with:

@@ -9,7 +9,7 @@ from sqlite3 import OperationalError, connect
 from subprocess import CompletedProcess, PIPE, Popen, TimeoutExpired, run as run_command
 import sys
 from tempfile import TemporaryDirectory
-from time import monotonic, sleep, time_ns
+from time import monotonic, monotonic_ns, sleep, time_ns
 
 from cryptogenesis import codec, dynamic_roster_policy, dynamic_sov_roster, genesis_ceremony, ledger, wallet
 from cryptogenesis import native_committee_handoff as election, validator_registry_governance as registry_governance
@@ -692,10 +692,26 @@ def restart_parked(peers, retired, provider, *, provider_fault=False):
     peers.stop(retired)
     directory = peers.state / retired
     cost_path = directory / "parked-startup.json"
-    cost_path.unlink(missing_ok=True)
+    publication = directory / "parked-published.json"
+    progress = directory / "startup-progress.json"
+    for path in (cost_path, publication, progress, directory / "status.json"):
+        path.unlink(missing_ok=True)
+
     def journals():
-        return {f.name: sha256(f.read_bytes()) for f in directory.glob("round-*.sqlite3")}
-    before = journals()
+        return {f.name: sha256(f.read_bytes()) for f in directory.glob("round-*.sqlite3*")}
+
+    def history():
+        # Include the native votes/index and every retained manifest, not just the head.
+        rows = [(str(f.relative_to(directory)), sha256(f.read_bytes()))
+                for f in sorted((directory / "seals").glob("*/manifest.json"))]
+        with closing(connect((directory / "native/ledger.sqlite3").absolute().as_uri() + "?mode=ro",
+                             uri=True, timeout=1)) as db:
+            for table in ("blocks", "votes"):
+                for height, identifier, data in db.execute(f"SELECT height,id,data FROM {table} ORDER BY height"):
+                    rows.append((f"{table}/{height}", sha256(codec.canonical([identifier, data]))))
+        return sha256(json.dumps(rows, separators=(",", ":")).encode())
+
+    before, retained = journals(), history()
     head = directory / "seals" / f"{peers.chain.height:08}" / "manifest.json"
     manifest = sha256(head.read_bytes())
     if provider_fault:
@@ -707,21 +723,50 @@ def restart_parked(peers, retired, provider, *, provider_fault=False):
         key, size = page["id"], page["pairs"] * proof_components.PAIR_BYTES
         cache.slot(key).write_bytes(bytes(size))
         require(provider not in peers.peers and cache.read(key, size) is None, "accepted a stale cache page")
-    start = monotonic()
+    start = monotonic_ns()
     peers.start(retired)
-    peers.wait(lambda: peers.status(retired).get("tip") == peers.chain.tip and cost_path.exists(),
-               "parked identity restarts read-only")
-    visible = elapsed_ms(start)
-    cost = wallet.read_json(cost_path)
-    require(visible <= 100000 and cost["tip"] == peers.chain.tip and cost["height"] == peers.chain.height
-            and cost["active"] is False and cost["signing_keys_loaded"] is False and cost["store_reused"] is True
-            and cost["discovered_height"] == cost["proof_count"] == peers.chain.height
-            and peers.status(retired)["active"] is False, "incorrect parked identity, receipt or deadline")
+    pid = peers.peers[retired].pid
+    times, receipts = {}, {}
+
+    def ready():
+        # Observe each condition independently, including on the timeout path.
+        status = peers.status(retired)
+        if status.get("tip") == peers.chain.tip:
+            times.setdefault("tip_observed_ns", monotonic_ns() - start)
+        for name, path in (("receipt", cost_path), ("publication", publication)):
+            if name not in receipts and path.exists():
+                t = monotonic_ns()
+                receipts[name] = wallet.read_json(path)
+                times[name + "_read_ns"] = monotonic_ns() - t
+                times[name + "_observed_ns"] = monotonic_ns() - start
+                require(receipts[name]["pid"] == pid, "stale parked startup receipt")
+        return bool(status.get("tip") == peers.chain.tip and len(receipts) == 2)
+
+    try:
+        peers.wait(ready, "parked identity restarts read-only")
+        total_ns = monotonic_ns() - start
+        cost = receipts["receipt"]
+        status = peers.status(retired)
+        require(total_ns <= 100_000_000_000 and cost["tip"] == peers.chain.tip
+                and cost["height"] == peers.chain.height and cost["active"] is False
+                and cost["signing_keys_loaded"] is False and cost["wallet_calls"] == 0 and cost["store_reused"] is True
+                and cost["indexed_verified"] == cost["discovered_height"] == cost["proof_count"] == peers.chain.height
+                and status["active"] is False and status["tip"] == peers.chain.tip
+                and status["store_height"] == status["initial_height"] == status["height"] == peers.chain.height,
+                "incorrect parked identity, receipt or deadline")
+    except Exception:
+        wallet.write_json(peers.archive / "parked-failure.json", dict(
+            times, role=retired, pid=pid, elapsed_ns=monotonic_ns()-start,
+            tip_observed="tip_observed_ns" in times, receipt_observed="receipt" in receipts,
+            last_progress=wallet.read_json(progress) if progress.is_file() else None, receipts=receipts))
+        raise
     peers.stop(retired)
-    require(before and before == journals() and manifest == sha256(head.read_bytes()),
-            "parked restart changed a signer journal or certified manifest")
+    require(before and before == journals() and retained == history() and manifest == sha256(head.read_bytes()),
+            "parked restart changed a signer journal or certified history")
     wallet.write_json(peers.archive / "parked-restart.json", dict(
-        cost, role=retired, start_to_visible_ms=visible, unchanged_journals=len(before),
+        cost, **times, role=retired, start_to_visible_ms=(total_ns+999999)//1000000,
+        worker_pid=pid, receipt_write_ns=receipts["publication"]["receipt_write_ns"],
+        unchanged_journals=len(before), unchanged_history_sha256=retained,
         journal_set_sha256=sha256(codec.canonical(before)), retained_manifest_sha256=manifest,
         stale_cache_refused=provider_fault, unavailable_provider=provider if provider_fault else None))
     if provider_fault:

@@ -140,6 +140,10 @@ def check(stage, source, tree, diagnostic):
             and report["shared_refetchable_proof_cache_slots"] == cap.PLAN["runtime"]["refetchable_cache_slots"]
             and read(stage / "stage-plan.json") == cap.PLAN, "wrong install, plan, or window")
     verify(receipt)
+    if operators in (9, 100):
+        restart = read(public / "parked-restart.json")
+        require(restart == receipt["parked_restart"] and cap.worker_publication(restart, receipt["duty_window"]["end_height"]),
+                "incomplete parked worker evidence")
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         work = root / "stage"

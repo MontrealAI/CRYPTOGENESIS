@@ -9,7 +9,7 @@ def host(host_id, *pools):
     return {"host_id": host_id, "pool_ids": list(pools), "existing_authorized": True,
             "incremental_spend_cents": 0, "reserved": True, "available_cpu_millicores": len(pools) * 6300 + 300,
             "available_pss_kib": len(pools) * 4194304 + 3000,
-            "available_workspace_bytes": len(pools) * 5937586176 + 3000000,
+            "available_workspace_bytes": len(pools) * 6540517376 + 3000000,
             "support_reserve": {k: dict(cpu_millicores=100, pss_kib=1000, workspace_bytes=1000000)
                                 for k in ("relay", "witness", "archive")}}
 
@@ -25,6 +25,10 @@ def trial(tip, growth=5_000_000_000):
                  tip="last-draw", height=516, discovered_height=516, proof_count=516, start_to_visible_ms=56000,
                  tip_visible_ns=55000000000, native_open_ns=20000000000, discovery_ns=2500000, proof_load_ns=500000000,
                  round_install_ns=30000000000, journal_set_sha256="d"*64, retained_manifest_sha256="f"*64)
+    trace.update(pid=32, worker_pid=32, indexed_verified=516, wallet_calls=0, verification_ns=29000000000,
+                 open_inclusive_ns=50500000000, bind_ns=500000, tip_observed_ns=55100000000,
+                 receipt_observed_ns=55200000000, receipt_read_ns=4000, receipt_write_ns=1000000,
+                 publication_observed_ns=55300000000, publication_read_ns=3000, unchanged_history_sha256="a"*64)
     def costs(processes):
         return dict(processes=processes, pss_kib_at_combined_peak=100000,
                     sampled_cpu_seconds=10, sampled_write_bytes=2000)
@@ -63,6 +67,20 @@ def evaluate(hosts, trials=None, count=2):
 
 
 class CapacityTests(TestCase):
+    def test_parked_worker_must_publish_both_records_from_the_relaunched_process(self):
+        for key, bad in (("worker_pid", 33), ("indexed_verified", 515), ("wallet_calls", 1),
+                         ("tip_observed_ns", 100000000001), ("receipt_write_ns", 0), ("receipt_read_ns", None),
+                         ("verification_ns", 0), ("unchanged_history_sha256", "0"*64)):
+            for omit in (False, True):
+                row = trial("first")
+                trace = row["parked_restart"]
+                if omit:
+                    trace.pop(key)
+                else:
+                    trace[key] = bad
+                with self.subTest(key=key, omit=omit), self.assertRaises((TypeError, KeyError, ValueError)):
+                    capacity._trial(row)
+
     def test_only_named_federation_stages(self):
         for count in (2, 4, 8, 10):
             result = evaluate([host("a", *range(count))], count=count)
@@ -70,10 +88,10 @@ class CapacityTests(TestCase):
             budget = result["required"]
             self.assertEqual(budget["pools"], count)
             self.assertEqual(budget["operators"], count * 100)
-            self.assertEqual(budget["workspace_growth_bytes"], count * 5669150720)
+            self.assertEqual(budget["workspace_growth_bytes"], count * 6272081920)
             self.assertEqual(budget["proof_reservation_within_growth_bytes"], count * 335544320)
             self.assertEqual(budget["free_floor_bytes"], count * 268435456)
-            self.assertEqual(budget["workspace_bytes"], count * (5669150720 + 268435456) + 3000000)
+            self.assertEqual(budget["workspace_bytes"], count * (6272081920 + 268435456) + 3000000)
         for bad in (True, 1, 3, 6, 9, 100, 2.0, "4", -2):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 capacity.requirements(bad)
@@ -91,9 +109,9 @@ class CapacityTests(TestCase):
     def test_higher_peak_on_either_repeat_raises_workspace_reservation(self):
         for order in (0, 1):
             trials = [trial("first"), trial("second")]
-            trials[order]["metrics"]["peak_workspace_growth_bytes"] = 6_000_000_000
+            trials[order]["metrics"]["peak_workspace_growth_bytes"] = 7_000_000_000
             result = evaluate([host("a", 0, 1)], trials)
-            self.assertEqual(result["required"]["workspace_bytes"], 2 * (6000000000 + 268435456) + 3000000)
+            self.assertEqual(result["required"]["workspace_bytes"], 2 * (7000000000 + 268435456) + 3000000)
             self.assertFalse(result["capacity_pass"])
 
     def test_reject_unknown_or_overlapping_inventory(self):

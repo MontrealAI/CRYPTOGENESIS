@@ -1,0 +1,565 @@
+{
+  "after": {
+    "cpu_ns": 35105148778,
+    "durable_sha256": "ede4af8370b74cb7c7bb4fb2c03fba355fd491017f72cb453a8a015148b89f19",
+    "inclusive_calls_ns": {
+      "bind": [
+        1,
+        131387
+      ],
+      "load": [
+        516,
+        3065703338
+      ],
+      "open": [
+        1,
+        71592359678
+      ],
+      "status": [
+        1,
+        680503
+      ],
+      "verify": [
+        516,
+        65912063922
+      ],
+      "write": [
+        1,
+        89184
+      ]
+    },
+    "receipt": {
+      "active": false,
+      "bind_ns": 143596,
+      "discovered_height": 516,
+      "discovery_ns": 38709466,
+      "height": 516,
+      "indexed_verified": 516,
+      "local_read_source": "durable seals",
+      "native_open_ns": 201845044,
+      "open_inclusive_ns": 71624042627,
+      "pid": 218,
+      "proof_count": 516,
+      "proof_load_ns": 3159286965,
+      "round_install_ns": 68262910618,
+      "signing_keys_loaded": false,
+      "store_reused": true,
+      "tip": "debd3565dc1b59a1bbf67cdce96df411fad50a3fa280679fb3026c489b7d5e421d2c2afa4c5716f696d11e2d119a7db8:c250656145de18577d8ebee34bf9d8b1d090e20b83c189483b964a420f22bdad29f7fca2833c5f950a91b70d480dedc9",
+      "tip_visible_ns": 71663588940,
+      "verification_ns": 65916232001,
+      "wallet_calls": 0
+    },
+    "receipt_ms": 72048,
+    "receipt_read_ns": 302124,
+    "receipt_write_ns": 97737,
+    "state_root": "10907e19f429d7e49361c56f03bb754da85e193519fedc1c67ebea2dd4ce52b08446bb592da85e95f8eff874400ce7b6:b8dd2dfa694246eba6631c6a46c7ba3e981ec0bc1641e19c6e7ba751d0b153595e3eef9b2281e7bc24e8fcc5fb29e817",
+    "status_ms": 72046,
+    "unchanged_outboxes": 22,
+    "within_limit": true
+  },
+  "archive": {
+    "id": 16595132191,
+    "profile_sha256": "fa72ead614cb769dd2ec249c6c42abb5f713ab73b4571eff7517a9eac7ecb730",
+    "run": 48914196452,
+    "sha256": "723b92612e75ae913af5223a395518589ee9ddef9db8830cd420b640da587d79",
+    "source": "ffa141b8d4975f6018dbdb269e67626d00a81ab4 26e4fa9fc92adeff3b08ba0a684c237d989a88ff",
+    "stage_sha256": "65250fc89c450de168b8b613dbdf367403a9a879e2bd783d120fc848890cc8bc",
+    "verified_files": 921,
+    "wheel_sha256": "be267ace4d6908e9f65efa58f5dfccae37cfdbbd138ab9a74088f8e76ef741e8"
+  },
+  "archived_observation": "New worker 81.83 CPU seconds in a single thread by t+99.12s relative to the final h516 sample, writes stayed at 32768 bytes. The archive does not resolve the missing condition.",
+  "baseline_trace": [
+    [
+      "load",
+      32,
+      1247
+    ],
+    [
+      "load",
+      64,
+      2603
+    ],
+    [
+      "load",
+      96,
+      4082
+    ],
+    [
+      "load",
+      128,
+      5460
+    ],
+    [
+      "load",
+      160,
+      6898
+    ],
+    [
+      "load",
+      192,
+      8427
+    ],
+    [
+      "load",
+      224,
+      11516
+    ],
+    [
+      "load",
+      256,
+      14893
+    ],
+    [
+      "load",
+      288,
+      18463
+    ],
+    [
+      "load",
+      320,
+      21761
+    ],
+    [
+      "load",
+      352,
+      25218
+    ],
+    [
+      "load",
+      384,
+      28664
+    ],
+    [
+      "load",
+      416,
+      32019
+    ],
+    [
+      "load",
+      448,
+      35501
+    ],
+    [
+      "load",
+      480,
+      39068
+    ],
+    [
+      "load",
+      512,
+      42466
+    ],
+    [
+      "open",
+      1,
+      42989
+    ],
+    [
+      "bind",
+      1,
+      42989
+    ],
+    [
+      "load",
+      544,
+      45050
+    ],
+    [
+      "verify",
+      32,
+      45425
+    ],
+    [
+      "load",
+      576,
+      47410
+    ],
+    [
+      "verify",
+      64,
+      47812
+    ],
+    [
+      "load",
+      608,
+      49867
+    ],
+    [
+      "verify",
+      96,
+      50257
+    ],
+    [
+      "load",
+      640,
+      52269
+    ],
+    [
+      "verify",
+      128,
+      52671
+    ],
+    [
+      "load",
+      672,
+      54750
+    ],
+    [
+      "verify",
+      160,
+      55154
+    ],
+    [
+      "load",
+      704,
+      57431
+    ],
+    [
+      "verify",
+      192,
+      57877
+    ],
+    [
+      "load",
+      736,
+      61901
+    ],
+    [
+      "verify",
+      224,
+      62719
+    ],
+    [
+      "load",
+      768,
+      67217
+    ],
+    [
+      "verify",
+      256,
+      68078
+    ],
+    [
+      "load",
+      800,
+      72750
+    ],
+    [
+      "verify",
+      288,
+      73649
+    ],
+    [
+      "load",
+      832,
+      78246
+    ],
+    [
+      "verify",
+      320,
+      79111
+    ],
+    [
+      "load",
+      864,
+      83576
+    ],
+    [
+      "verify",
+      352,
+      84410
+    ],
+    [
+      "load",
+      896,
+      89015
+    ],
+    [
+      "verify",
+      384,
+      89867
+    ],
+    [
+      "load",
+      928,
+      94346
+    ],
+    [
+      "verify",
+      416,
+      95156
+    ],
+    [
+      "load",
+      960,
+      99589
+    ],
+    [
+      "verify",
+      448,
+      100499
+    ],
+    [
+      "load",
+      992,
+      105144
+    ],
+    [
+      "verify",
+      480,
+      106425
+    ],
+    [
+      "load",
+      1024,
+      113520
+    ],
+    [
+      "verify",
+      512,
+      114909
+    ],
+    [
+      "status",
+      1,
+      115940
+    ],
+    [
+      "write",
+      1,
+      115940
+    ]
+  ],
+  "before": {
+    "cpu_ns": 55158018276,
+    "durable_sha256": "ede4af8370b74cb7c7bb4fb2c03fba355fd491017f72cb453a8a015148b89f19",
+    "inclusive_calls_ns": {
+      "bind": [
+        1,
+        140341
+      ],
+      "load": [
+        1032,
+        6020534705
+      ],
+      "open": [
+        1,
+        42961599447
+      ],
+      "status": [
+        1,
+        317748
+      ],
+      "verify": [
+        516,
+        67251997542
+      ],
+      "write": [
+        1,
+        124347
+      ]
+    },
+    "receipt": {
+      "active": false,
+      "discovered_height": 516,
+      "discovery_ns": 9606252,
+      "height": 516,
+      "local_read_source": "durable seals",
+      "native_open_ns": 42988771357,
+      "proof_count": 516,
+      "proof_load_ns": 3503941660,
+      "round_install_ns": 68179857894,
+      "signing_keys_loaded": false,
+      "store_reused": true,
+      "tip": "debd3565dc1b59a1bbf67cdce96df411fad50a3fa280679fb3026c489b7d5e421d2c2afa4c5716f696d11e2d119a7db8:c250656145de18577d8ebee34bf9d8b1d090e20b83c189483b964a420f22bdad29f7fca2833c5f950a91b70d480dedc9",
+      "tip_visible_ns": 115939567781
+    },
+    "receipt_ms": 116241,
+    "receipt_read_ns": 130286,
+    "state_root": "10907e19f429d7e49361c56f03bb754da85e193519fedc1c67ebea2dd4ce52b08446bb592da85e95f8eff874400ce7b6:b8dd2dfa694246eba6631c6a46c7ba3e981ec0bc1641e19c6e7ba751d0b153595e3eef9b2281e7bc24e8fcc5fb29e817",
+    "status_ms": 116239,
+    "unchanged_outboxes": 22,
+    "within_limit": false
+  },
+  "diagnostic": "The baseline failed at 100 s. Continued passive observation of the isolated diagnostic only to record the late events. Integrated regression enforces 100 s. Timings within open and verification are inclusive. Baseline progress at 100 s lay between verified heights 416 and 448.",
+  "probe_sha256": "24cacb41b8168b4c718a977e650e7b8571a48f697e47a302ee118f65f2e302ce",
+  "repaired_trace": [
+    [
+      "load",
+      32,
+      2283
+    ],
+    [
+      "verify",
+      32,
+      2378
+    ],
+    [
+      "load",
+      64,
+      4860
+    ],
+    [
+      "verify",
+      64,
+      4955
+    ],
+    [
+      "load",
+      96,
+      7345
+    ],
+    [
+      "verify",
+      96,
+      7438
+    ],
+    [
+      "load",
+      128,
+      9960
+    ],
+    [
+      "verify",
+      128,
+      10069
+    ],
+    [
+      "load",
+      160,
+      12644
+    ],
+    [
+      "verify",
+      160,
+      12739
+    ],
+    [
+      "load",
+      192,
+      15162
+    ],
+    [
+      "verify",
+      192,
+      15256
+    ],
+    [
+      "load",
+      224,
+      19923
+    ],
+    [
+      "verify",
+      224,
+      20104
+    ],
+    [
+      "load",
+      256,
+      25412
+    ],
+    [
+      "verify",
+      256,
+      25596
+    ],
+    [
+      "load",
+      288,
+      30926
+    ],
+    [
+      "verify",
+      288,
+      31130
+    ],
+    [
+      "load",
+      320,
+      36431
+    ],
+    [
+      "verify",
+      320,
+      36606
+    ],
+    [
+      "load",
+      352,
+      41979
+    ],
+    [
+      "verify",
+      352,
+      42163
+    ],
+    [
+      "load",
+      384,
+      47598
+    ],
+    [
+      "verify",
+      384,
+      47772
+    ],
+    [
+      "load",
+      416,
+      53248
+    ],
+    [
+      "verify",
+      416,
+      53432
+    ],
+    [
+      "load",
+      448,
+      58967
+    ],
+    [
+      "verify",
+      448,
+      59143
+    ],
+    [
+      "load",
+      480,
+      64739
+    ],
+    [
+      "verify",
+      480,
+      64928
+    ],
+    [
+      "load",
+      512,
+      70739
+    ],
+    [
+      "verify",
+      512,
+      70934
+    ],
+    [
+      "open",
+      1,
+      71623
+    ],
+    [
+      "bind",
+      1,
+      71624
+    ],
+    [
+      "status",
+      1,
+      71664
+    ]
+  ],
+  "repaired_wheel_sha256": "552db31e23664f4fd1fc76cae6e1d1f81696148691eab1c4fd23925edee8c0e5",
+  "scope": "Installed TEST worker replay only. No qualifying credit. Linux CPU affinity, one equal-priority SHA384 competitor. Fresh compact public index and 22 disposable public outbox journals for the parked seat-1. No historical signing keys, private vote locks, TLS listener or network. A separate installed live mTLS exercise is required."
+}
