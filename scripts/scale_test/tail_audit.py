@@ -113,7 +113,7 @@ def partition(row,events):
             name=("owner_" if t<row["envelope_end"] else "voter_")+tag.split(".")[1].split("-")[0]
             priority=0
         elif kind in ("verify","memo"):
-            name=kind
+            name=kind+"_"+tag.split(".")[1].split("-")[0]
             priority=0
         elif kind in ("journal_sql","journal_commit"):
             name="journal"
@@ -140,6 +140,73 @@ def partition(row,events):
                 active.remove(item)
     require(not active and sum(counts.values())==stop-start,"elapsed decomposition mismatch")
     return dict(counts)
+
+
+def limiting_path(row, events):
+    """Measure elapsed gates, tracking the last arrival in each parallel phase.
+
+    The path follows the parent outside the split. At a barrier neither group
+    can advance before the later arrival. Follow the next limiting thread from
+    that arrival (including its release delay). The final join follows the
+    later voter exit. Never add time spent concurrently on the other thread.
+    """
+    begin, stop, parent = row["running"], row["seal"], row["thread"]
+    voter, waits = {}, defaultdict(list)
+    for tag, t, w, used, thread in events:
+        if tag == "voters":
+            require(thread not in voter, "reentrant voter")
+            voter[thread] = (t, t+w)
+        if tag == "barrier":
+            waits[thread].append((t, t+w))
+    require(bool(voter)==row["helper"], "helper drift")
+    segments = []
+    gates = []
+    if voter:
+        require(len(voter)==2 and set(waits)==set(voter) and parent in voter and
+                all(len(seq)==3 for seq in waits.values()), "missing voter synchronization")
+        start = min(t for t,end in voter.values())
+        segments.append((begin,start,parent))
+        for n in range(3):
+            arrival, last = max((waits[thread][n][0],thread) for thread in voter)
+            require(start <= arrival <= min(seq[n][1] for seq in waits.values()),"nonoverlapping barriers")
+            segments.append((start,arrival,last))
+            gates.append((arrival,last))
+            start = arrival
+        end, last = max((t,thread) for thread,(s,t) in voter.items())
+        require(start<=end<=stop, "unjoined voter")
+        segments.append((start,end,last))
+        gates.append((end,last))
+        segments.append((end,stop,parent))
+    else:
+        require(not waits, "spurious wait")
+        segments.append((begin,stop,parent))
+
+    # Clip leaf observations to the limiting thread, treating blocked barrier
+    # time before the other branch arrives as concurrent work on that branch.
+    counts = defaultdict(int)
+    for lo, hi, worker in segments:
+        clipped = []
+        release = 0
+        for tag,t,w,used,thread in events:
+            if worker!=thread or t>=hi or t+w<=lo:
+                continue
+            a,finish=max(lo,t),min(hi,t+w)
+            if tag=="barrier":
+                release+=finish-a
+            elif tag not in ("voters","derive_public"):
+                clipped.append((tag,a,finish-a,used,thread))
+        values=partition(dict(running=lo,seal=hi,envelope_end=row["envelope_end"]),clipped)
+        require(values.get("other",0)>=release,"barrier overlap")
+        values["other"]=values.get("other",0)-release
+        values["release"]=release
+        for k,v in values.items():
+            counts[k]+=v
+    require(sum(counts.values())==stop-begin and not counts.get("overlap"),"invalid limiting path")
+    result={"path_"+k:v for k,v in sorted(counts.items())}
+    for index,(instant,thread) in enumerate(gates):
+        result[f"join_{index}_ns"]=instant
+        result[f"join_{index}_thread"]=thread
+    return result
 
 
 def critical(work,label,rows):
@@ -180,6 +247,14 @@ def critical(work,label,rows):
                 "durable boundary missing")
         split=partition(r,timeline[(r["slot"],r["height"])])
         line.update({"elapsed_"+key:v for key,v in sorted(split.items())})
+        line.update(limiting_path(r,timeline[(r["slot"],r["height"])]))
+        metrics=audit.components(r,rows)
+        for key in ("same_pool_work","same_pool_proof","actor","collection","dispatch_other","held","handoff"):
+            line[key]=metrics[key]
+        require(line["dispatch"]==line["same_pool_work"]+line["same_pool_proof"]+line["dispatch_other"]
+                and line["queue"]==line["dispatch"]+line["prepare"]+line["permit"]
+                and line["grant"]+line["exclusive"]==line["seal"]
+                and line["seal"]+line["to_proof"]+line["to_readback"]==line["receipt"],"critical clock drift")
         yield line
     require(not by_id,"missing stage")
 
