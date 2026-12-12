@@ -183,11 +183,11 @@ def receipt(arm, history, offers, rows, paid):
         return dict(archive=ref,blocks=len(order),payouts=len(delivered),totals=totals)
 
 
-def raw_rows(root,profile,mode):
+def raw_rows(root,profile,mode,*,expected_wheel=NEW):
     offers,step,pin = workload(profile)
     plan = prior.read(root/"plan.json")
     require((plan["profile"],plan["mode"],plan["offers"],plan["step"],plan["registered"])==
-            (profile,mode,offers,step,pin) and plan["wheel"]==NEW and plan["cpus"]==[7,8] and
+            (profile,mode,offers,step,pin) and plan["wheel"]==expected_wheel and plan["cpus"]==[7,8] and
             plan["code"]["admission_run.py"]==RUNNER and plan["code"]["ready_jobs.py"]==QUEUE and
             plan["library"]==b.PROVIDER and plan["limits"]==base.LIMITS,"invalid plan")
     arm = prior.read(root/"result.json")
