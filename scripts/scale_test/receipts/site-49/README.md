@@ -4,6 +4,34 @@
 
 This supplemental reader and verifier run outside the failed validator site. They do not operate services, sign decisions, authorize a booking or confer live credit. Keep the installed [3346777 checkout](https://github.com/MontrealAI/CRYPTOGENESIS/commit/3346777e9098f6996fee3c616f2a1728adaec4e0) clean. Use this folder from its separately reviewed commit. Check the wheel and provider against [plan.json](plan.json) on every participant. Pin the helper files and plan independently in the existing intake. The 30-second limit applies separately to each measured attempt. The h420 one-provider checks remain mandatory.
 
+## Surviving receiver and replay coverage
+
+[Current supplement hashes and targeted checks](survivor-check.json) · [preserved historical supplement](https://github.com/MontrealAI/CRYPTOGENESIS/tree/c0535e9e9e57a749b85d424b2233586590d315b6/scripts/scale_test/receipts/site-49) · [four-obligation procedure](../obligations-49/README.md)
+
+The historical [status](status.json) records the earlier files. Use the revised reader and verifier together. The installed application, provider, [plan](plan.json), schedule and original cold reader remain pinned. The independent holder pins the new `site_reader.py` digest in each arm. Keep the original cold reader digest in the build record. No historical packet can serve as a live arm.
+
+**Before the physical trial**, Codex Site reconciles both authenticated C$0 reservations with the approved setup start and verification end. Both owners must cover the same interval through independent replay. Run the native admission check after the authorized physical samples. From the clean installed checkout, check the protected allocation without reading a backup or a live capture.
+
+```bash
+"$PY" -I -B "$SUPPLEMENT/verify_site.py" "$CAPTURE" "$ADMISSION" "$WHEEL" \
+  --pin "$ADMISSION_PIN" --reservations-only
+```
+
+A positive allocation check cannot book an outage. The authorized physical preflight and both witness policies still apply. Stop on any missing authority, inadequate net headroom, storage change, revived dependency on slot 0, early proof, loss of clock continuity or evidence access, or an overrun. Preserve the attempt and return control to the authorized site holders.
+
+**Use three separate locations.** Keep the arm and confirmation in a protected control directory outside slot 0. The receiver must read the exact remote backup through a separate read-only mount. Use a fresh, absent `$NEW_OUTPUT` on the intended persistent evidence volume outside the control directory. The installed storage guard rejects a restore inside the control directory. Do not make a local archive copy or use the control drop as the receiver. Keep the durable write, reopen and hash on this volume inside the original clock. Capture assembly may reference the original files afterward. A later copy cannot establish timely readback.
+
+**The independent holder** verifies access from the surviving side while the target is excluded from the route. Use the existing signed observations for both domains. Include `evidence_site_sha256` and `evidence_storage_sha256` in `surviving_route` before booking. This commits the live arm to the same route via the signed preflight. For each trial add `evidence_store` to the measured row in the signed observation (`preflight` or `live.recovery`). Keep the original operator file unedited.
+
+| Protected fields in `evidence_store` | Independent check |
+| --- | --- |
+| `site_sha256`, `storage_sha256` | Match both route commitments. The evidence must survive slot 0 and be separate from the read-only source. The admitted receiver may hold the evidence. |
+| `witness_sha256`, `outside_clock_sha256`, `attempt_sha256`, `receipt_sha256` | Match the accepted witness, outside clock, measured trial and exact raw verified receipt. |
+| `target_excluded`, `direct_durable_readback`, `keyless_access_verified` | Attest all three from the actual observation. Reopen the retained bytes without signer access. |
+| `observation_sha256`, `available_through_ms` | Retain the separate physical observation for this attempt and keep the bytes accessible through the agreed replay deadline. |
+
+Use [the full witness procedure](../obligations-49/README.md) for route approval, the h415 cut, arm, reconciliation and final verification. Only authenticated holders can establish the physical facts. Keep all private records in the original intake.
+
 ## Three separate observations
 
 | Event | Evidence | Decision |
@@ -16,7 +44,7 @@ This sequencing keeps the whole-site fault outside the synchronized 98-identity 
 
 ## Preconditions and custody
 
-1. **Host owners 0 and 1** authenticate the same exclusive TEST window through recovery at C$0, with no overlap with incumbent allocations or the 100-validator repeat. Verify each net allocation including CPU, PSS, disk, storage I/O, relay, backup and support. The provisional floor of 8,661,213,746 bytes excludes the new store and further overhead. Include concurrent retained site-cut and preflight files, verification scratch and free-space margin in the measured reservation.
+1. **Host owners 0 and 1** authenticate the same exclusive TEST window through recovery and replay at C$0, with no overlap with incumbent allocations or the 100-validator repeat. Verify each net allocation including CPU, PSS, disk, storage I/O, relay, backup and support. The provisional floor of 8,661,213,746 bytes excludes the new store and further overhead. Include concurrent retained site-cut and preflight files, verification scratch and free-space margin in the measured reservation.
 2. **Administrators, operators and custodians** attest the two separate administrations and groups, exclusive local signer, journal and storage custody, and a reversible outage limited to the approved TEST site. Keep private material and restoration of local signing services with their original custodians.
 3. **Backup and network holders** bind the surviving provider, route, two directed measurements, cold source reads, RTT series and storage evidence to the actual reservations. Use the original operator probes on both retained ZIPs. The surviving backup must be outside slot 0's failure domain and remotely accessible from the intended receiver over the measured intersite route. The receiver must have no copy. A source-local archive that disappears, or a local copy on the healthy receiver, cannot satisfy both conditions. The surviving storage service may be an existing independent allocation. Do not rent capacity.
 4. **Independent witness** accepts both domains, the outside clock, the verification window and recoverable bytes. Authenticate the approved receiver and the route from the surviving provider. Confirm cold caches at the source and receiver and intended durable media. Do not flush shared host caches. File checks alone cannot establish these facts.
@@ -41,10 +69,10 @@ Use an empty Bash array `ROUTE_ARGS=()` for `route-preflight`. For `site-loss`, 
 
 For each trial, assemble `arm.json`, `confirmation.json`, the unmodified contents of the new output and `signed.json` under `$CAPTURE/$TRIAL`. Keep credentials and private allocations out of public receipts. The two signatures use the existing domain policies, with the complete per-domain quorum in each case.
 
-* **Before starting workers**, the signed route packet binds the fixture manifest and `observed={decision,admission,preflight,approved_ms}` under event `route-preflight`. Preserve all fields from `operator-record.json` in `preflight`. Add the actual independent physical observations. Use the authenticated run fingerprint, ordered link records and host commitments in [the arithmetic checks](site_checks.cjs). A signed HOLD or incomplete record stops dispatch.
+* **Before starting workers**, the signed route packet binds the fixture manifest and `observed={decision,admission,preflight,approved_ms,surviving_route}` under event `route-preflight`. Preserve all fields from `operator-record.json` in `preflight`. Add the actual independent physical observations. Use the authenticated run fingerprint, ordered link records and host commitments in [the arithmetic checks](site_checks.cjs). A signed HOLD or incomplete record stops dispatch.
 * **During the live attempt**, use the existing closed duty barrier at h415. The authorized holder exports only the public inventory via `cold_rehearsal.pack` and checks the surviving offsite copy before signing the arm. The administrator controls the whole TEST site fault. The witness must independently observe complete unavailability and zero further affected finality. Preserve the actual settlement-link event and clock margins. Coordinate the existing return barrier so the healthy site can certify its local h416 retirement while the affected TEST site remains out of service. Only count h416 if native replay proves that exact governed operation and both submission and retention are strictly inside the outage. If that sequencing cannot be demonstrated, HOLD. No settlement proof may reach the affected site early.
 * **On return**, check that slot 0 resumes at the restored h415 tip with original local custody. Capture the h416 parent and both certificates, earliest availability of the required foreign proof, h417–420 decisions and duplicate refusals. Record the whole-site outage separately from the timed keyless recovery and the original provider and link outages.
-* **Independent verification** retains the native pinned capture and both received ZIPs. Run the original independent `replay` and signed `verify` process. The supplemental witness signs `{decision,preflight_sha256,live}` under `site-disposition` on the actual admitted manifest. Use the existing compact fingerprint for the earlier signed packet and both certificate objects. The verifier derives the final disposition fingerprint. Never insert a circular self-hash. The raw archive and installation digests remain distinct from compact JSON fingerprints.
+* **Independent verification** retains the native pinned capture and both received ZIPs. Run the original independent `replay` and signed `verify` process. The supplemental witness signs `{decision,preflight_sha256,live,funded_cut_sha256,obligation_replay_sha256}` under `site-disposition` on the actual admitted manifest. Use the existing compact fingerprint for the earlier signed packet and both certificate objects. The verifier derives the final disposition fingerprint. Never insert a circular self-hash. The raw archive and installation digests remain distinct from compact JSON fingerprints.
 
 Run the following checks with existing approved Python and Node installations. Before dispatch omit the capture pin. After independent replay add `--capture-pin "$CAPTURE_PIN"`.
 
@@ -54,6 +82,17 @@ Run the following checks with existing approved Python and Node installations. B
 
 Both checks require the original admission and independently signed evidence. The full check reconstructs the h415 store again, verifies the original native stage, and cross-checks actual duty windows, provider times, certificate identities, healthy work and resumption against the native files. Only the independent holder can issue a signed disposition. Keep 196 and 392 on HOLD until their own gates clear.
 
-## Reproduce the offline checks
+## Reproduce only the receiver and admission checks
+
+Set `SUPPLEMENT` to this reviewed directory and run from the clean original checkout with the approved provider and installed wheel. The tests use temporary files, artificial mount metadata and clocks, and stubbed restoration. The installed storage guard and receipt writes run directly. The two selected arm tests use disposable TEST approvals. These checks never read the retained fixture archives or measure actual recovery.
+
+```bash
+"$PY" -I -B -c 'import sys,unittest; sys.path.insert(0,sys.argv.pop(1)); unittest.main(module=None)' \
+  "$SUPPLEMENT/../../../../tests" -v test_survivor_route \
+  test_site_outage.SiteChecks.test_pinned_source_and_dual_approval \
+  test_site_outage.SiteChecks.test_one_family_missing
+```
+
+## Historical offline checks
 
 From the clean pinned checkout, use `"$PY" -I -B "$SUPPLEMENT/check_fixture.py" "$RETAINED_SLOT_0_ZIP" "$TEMP_PARENT"` to reproduce [fixture-check.json](fixture-check.json). It verifies the exact historical ZIP and selects only the isolated public prefix. No elapsed time or site credit is assigned. Use `node "$SUPPLEMENT/test_site_checks.cjs"` for synthetic timing and consistency checks. The publicly reproducible arithmetic is insufficient to authenticate an administrator or physical event. The original failed controls remain in [the preserved evidence](../cold-49/measurements.json).

@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from site_reader import cold, op, r, require, stage, wallet, PINS
+from site_reader import cold, op, r, replay_reservations, require, stage, wallet, PINS
 
 HERE = PINS.parent
 
@@ -23,6 +23,36 @@ def arithmetic(data):
     result = subprocess.run(["node", "-e", program], cwd=HERE, input=json.dumps(data),
                             capture_output=True, text=True, check=True, timeout=30)
     return json.loads(result.stdout)
+
+
+def evidence_access(obs, row, plan):
+    """Cross-check the independent holder's signed observation of the original output.
+
+    reader_record verifies the raw file, receipt hash, trigger, arm and both
+    signatures. No inferred topology from filesystem paths or device IDs.
+    """
+    a, route = obs["admission"], obs["surviving_route"]
+    failed = a["hosts"][0]
+    store = row["evidence_store"]
+    require(r.DIGEST(store["site_sha256"]) == route["evidence_site_sha256"] != failed["site"]
+            and r.DIGEST(store["storage_sha256"]) == route["evidence_storage_sha256"] != failed["storage"]
+            and store["storage_sha256"] != route["backup_storage_sha256"]
+            and store["witness_sha256"] == a["witness_sha256"]
+            and store["outside_clock_sha256"] == row["outside_clock_sha256"] == a["outside_clock_sha256"]
+            and store["attempt_sha256"] == row["attempt_sha256"]
+            and store["receipt_sha256"] == row["receipt_sha256"]
+            and store["target_excluded"] is True and store["direct_durable_readback"] is True
+            and store["keyless_access_verified"] is True
+            and r.cap._integer(store["available_through_ms"],1) >= plan["verification_until_ms"],
+            "unavailable evidence store, different attempt or delayed receipt")
+    observation = r.DIGEST(store["observation_sha256"])
+    require(observation not in {row["receipt_sha256"], route["backup_read_sha256"],
+                                route["clock_observation_sha256"], route["network_observation_sha256"]},
+            "reused evidence observation")
+    if row["trial"] == "site-loss":
+        require(observation != obs["preflight"]["evidence_store"]["observation_sha256"],
+                "reused preflight observation")
+    return observation
 
 
 def reader_record(folder, row, plan, manifest, trial):
@@ -120,6 +150,15 @@ def verify(args):
     plan, profile, checked = stage.admit(args.admission, args.pin)
     require((profile.pools,profile.members)==(2,49), "wrong TEST profile")
     op.verify_install(args.wheel, plan)
+    hosts = replay_reservations(args.admission, plan)
+    if getattr(args, "reservations_only", False):
+        rules = json.loads(PINS.read_bytes())
+        require(all(plan[k] == rules["build"][k] for k in ("source","tree","wheel_sha256","provider_sha256"))
+                and all(cold.digest(Path(k)) == v for k,v in rules["source_files"].items()),
+                "different receiver build")
+        require(not args.capture_pin, "reservations cannot verify a capture")
+        stage.site_preflight.fresh(plan,checked["slots"],op.now())
+        return dict(reservations_through_replay=len(hosts), launch_authorized=False, live_credit=0)
     before = wallet.read_json(args.directory/"route-preflight"/"signed.json")
     obs, manifest = before["observed"], before["manifest"]
     a = obs["admission"]
@@ -135,7 +174,6 @@ def verify(args):
             and a["links"] == sorted(plan["intersite"],key=lambda item:item["from_slot"])
             and all(a["build"][k] == plan[k] for k in ("source","tree","wheel_sha256","provider_sha256"))
             and "live" not in obs and obs["decision"] == "PASS", "wrong preflight or protected allocation")
-    hosts = stage.read(args.admission/"hosts.json")
     for i, redacted in enumerate(a["hosts"]):
         host = next(h for h in hosts if i in h["pool_ids"])
         require(all(redacted[k] == host[v] for k,v in (
@@ -149,7 +187,9 @@ def verify(args):
                 "host, allocation or custody differs from admission")
     r.attest(plan,manifest,"route-preflight",obs,before["approvals"])
     reader_record(args.directory/"route-preflight",obs["preflight"],plan,manifest,"route-preflight")
+    store = evidence_access(obs,obs["preflight"],plan)
     result = arithmetic(obs)
+    result.update(preflight_evidence_sha256=store, preflight_phases_ns=obs["preflight"]["phases_ns"])
     if not args.capture_pin:
         return dict(result, preflight_reconciled=True, launch_authorized=False)
     path = args.directory/"site-loss"
@@ -162,13 +202,22 @@ def verify(args):
             and live["capture_sha256"] == args.capture_pin and "signed_disposition_sha256" not in live,
             "wrong authority or witness HOLD")
     r.attest(plan,manifest,"site-disposition",values,packet["approvals"])
-    result = arithmetic(dict(obs,live=dict(live,signed_disposition_sha256=op.FP(packet))))
+    result.update(arithmetic(dict(obs,live=dict(live,signed_disposition_sha256=op.FP(packet)))))
     arm = reader_record(path,live["recovery"],plan,manifest,"site-loss")
     require(arm["route_preflight_sha256"] == op.FP(before) and arm["armed_ms"] == live["armed_ms"]
             and arm["admitted_schedule_sha256"] == op.FP(manifest), "different preflight or arm")
     native = stage.verify(args.directory,SimpleNamespace(action="verify",pin=args.pin,capture_pin=args.capture_pin),
                           plan,profile,checked)
     check_native(args.directory,native,live,manifest)
+    recovery = live["recovery"]
+    # The native window verifier derives "scheduled" from the union of
+    # actual committee assignments. Enrollment comes from the checked profile.
+    result.update(live_evidence_sha256=evidence_access(obs,recovery,plan),
+                  live_phases_ns=recovery["phases_ns"], archive_sha256=recovery["archive_sha256"],
+                  checkpoint=recovery["restored"], common_interval_ms=native["common_interval_ms"],
+                  enrolled=profile.members*profile.pools, synchronized=native["live"], assigned=native["scheduled"],
+                  duty_performing=native["distinct_performers"], certificate_included=native["included"],
+                  verified_duties=sum(p["duties"] for p in native["pools"]))
     return dict(result,native_and_site_reconciled=True,signed_disposition_sha256=op.FP(packet),
                 capture_sha256=args.capture_pin, launch_authorized=False)
 
@@ -179,4 +228,6 @@ if __name__ == "__main__":
         parser.add_argument(name,type=Path)
     parser.add_argument("--pin",required=True)
     parser.add_argument("--capture-pin")
+    parser.add_argument("--reservations-only", action="store_true",
+                        help="check the active admission through replay before any route trial")
     print(json.dumps(verify(parser.parse_args()),sort_keys=True))

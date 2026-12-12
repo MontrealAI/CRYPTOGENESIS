@@ -1,0 +1,136 @@
+{
+  "adverse": [
+    {
+      "consequence": "Fresh restore rejected before first byte because its parent was passed as the control directory.",
+      "scope": "synthetic receiver wiring before correction",
+      "source": "ca0a356d535194d8ea7b3cff5a48dbfef9aaa0d3",
+      "test": "test_disjoint_source_control_output_reaches_durable_readback (test_survivor_route.Receiver.test_disjoint_source_control_output_reaches_durable_readback)",
+      "trace": [
+        "op.storage(source, dest, args.output)",
+        "cryptogenesis.ledger.LedgerError: need separate read-only backup and fresh store",
+        "FAILED (errors=1)"
+      ]
+    },
+    {
+      "correction": "Use the complete build record from the preserved plan in the test fixture.",
+      "error": "KeyError: provider_sha256",
+      "scope": "initial synthetic test scaffold after caller correction"
+    }
+  ],
+  "authority": "Existing protected intake only. Codex Site coordinates both owners. Neither this file nor a test can authorize dispatch.",
+  "booking": false,
+  "decision": "HOLD",
+  "decision_origin": "engineering",
+  "dispatch": false,
+  "incremental_spend_cents": 0,
+  "inspected_sha256": {
+    "scripts/scale_test/receipts/obligations-49/obligations.py": "7901aa3ffa6daba95b166da1ee8e4fedaa6ed446e5b5fff66f5deda20b45d977",
+    "scripts/scale_test/receipts/obligations-49/witness_cut.py": "827a2366153ea2ca579de3cf2b0634158b02d2a02adfcd8ca108bc05466db284",
+    "scripts/scale_test/receipts/site-49/README.md": "472f97decd62e7f618cb5a869e1dd90e716de38b2733aea9e1021ff442de8b2a",
+    "scripts/scale_test/receipts/site-49/plan.json": "8f2ef14451de6c1dc1ed86d9166a68749342ea1663fae38e9c419d99085dfdec",
+    "scripts/scale_test/receipts/site-49/site_checks.cjs": "e8ba792c7d2f4f672113694efe68fcba9d5e48f15fbf58304e23572c2633887d",
+    "scripts/scale_test/receipts/site-49/site_reader.py": "bc3078320be30d98b6584c85f44108969838aed787d310597e8b77a766552d1d",
+    "scripts/scale_test/receipts/site-49/verify_site.py": "ac811ef2ce150e1ac7455a3a142f3a644118c7fb6d7efd602c30ca342d828086",
+    "tests/test_site_outage.py": "a0c3faf8c28b76f00d95538ebec2c569c406bf12cca482c433fe029685d033bd",
+    "tests/test_survivor_route.py": "119925c1271ba215a6f788a80e4dce65f85daeda02dba25c3d75db65f4867865"
+  },
+  "installation_scope": "Clean isolated development installation only. Both host installations remain unverified.",
+  "installed_build": {
+    "installed_payloads": 922,
+    "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+    "python": "3.12.16",
+    "reader_sha256": "428f06821210c322273bd270b437fcb04fc7350610660e2187e3ec90c04085b1",
+    "source": "3346777e9098f6996fee3c616f2a1728adaec4e0",
+    "source_date_epoch": 1797021921,
+    "tree": "af64f4207962dd93c559db556c912c62d2ffdaca",
+    "wheel_sha256": "98a93ed84e389b17539769982159ee1471dbb4da628a554c3085629aafcc0672"
+  },
+  "launch_authorized": false,
+  "live": {
+    "accepted_domains": 0,
+    "actual_headroom": null,
+    "archive_sha256": null,
+    "assigned": 0,
+    "backup_read_Bps": null,
+    "certificate_included": 0,
+    "checkpoint": null,
+    "directed_links": null,
+    "duty_performing": 0,
+    "duty_target": 3156,
+    "elapsed_ns": null,
+    "independent_replay": null,
+    "phases_ns": null,
+    "physical_preflight": null,
+    "scheduled": 0,
+    "signed_witness_disposition": null,
+    "site_outage_ms": null,
+    "synchronized": 0,
+    "verified_duties": 0,
+    "verified_reservations": 0
+  },
+  "live_credit": 0,
+  "network": "TEST",
+  "open_receipts": [
+    [
+      "Codex Site and owners of slots 0 and 1",
+      "Two authenticated C$0 noncompeting reservations from setup through replay with measured net CPU, PSS, disk, I/O, network and overhead."
+    ],
+    [
+      "Both site administrators, operators and local custodians",
+      "Independent authority, operation, outage scope, roster-bound exclusive signer and journal custody and unchanged return."
+    ],
+    [
+      "Storage, backup and network holders",
+      "Offsite keyless bytes, measured read rate and both link directions, cold receiver and evidence retention with target excluded."
+    ],
+    [
+      "Runtime and deployment authority",
+      "Exact host builds, rosters, duty window, workload, fault, abort, actual checkpoint and four pending outputs."
+    ],
+    [
+      "Independent witness administrator",
+      "Both domain acceptances, surviving clock and store observation, physical approval, keyless replay and signed disposition."
+    ]
+  ],
+  "preserved": {
+    "control_commit": "ca0a356d535194d8ea7b3cff5a48dbfef9aaa0d3",
+    "fixture_archive_opened": false,
+    "full_control_rerun": false,
+    "obligations_status_sha256": "5fdaa8bc14b921051e624bf1a50b72d291ab5bdef8ceb111e99ad5c0a4d368b9",
+    "previous_control_tests": 176,
+    "prior_reader_sha256": "bf13783efef8d440effe6cb549bc51922abc24ad461786ece2b6388b9639ab92",
+    "site_status_sha256": "fd6d0b5b642230b7092126e06fe3771b78007c66463fe6c68a022ec0ae5b6173",
+    "unique_control_blocks": 840
+  },
+  "promotion_authorized": false,
+  "targeted": {
+    "deadline_ns": 30000000000,
+    "measured_recovery_ns": null,
+    "passed": 21,
+    "scope": "Synthetic mount metadata, timestamps and restore. Original installed storage check, file operations and durable receipt readback. Two selected arm signature tests use disposable fixture approvals.",
+    "synthetic_one_ns_overrun_refused": true,
+    "tests": [
+      "test_both_stages (test_survivor_route.EvidenceStore.test_both_stages)",
+      "test_changed_or_inaccessible_store (test_survivor_route.EvidenceStore.test_changed_or_inaccessible_store)",
+      "test_even_consistently_named_failed_storage_refused (test_survivor_route.EvidenceStore.test_even_consistently_named_failed_storage_refused)",
+      "test_control_cannot_hold_output (test_survivor_route.Receiver.test_control_cannot_hold_output)",
+      "test_control_cannot_hold_source (test_survivor_route.Receiver.test_control_cannot_hold_source)",
+      "test_disjoint_source_control_output_reaches_durable_readback (test_survivor_route.Receiver.test_disjoint_source_control_output_reaches_durable_readback)",
+      "test_late_by_one_ns_preserves_receipt (test_survivor_route.Receiver.test_late_by_one_ns_preserves_receipt)",
+      "test_prepositioned_restore_refused (test_survivor_route.Receiver.test_prepositioned_restore_refused)",
+      "test_same_device_refused (test_survivor_route.Receiver.test_same_device_refused)",
+      "test_site_loss_uses_same_guard_and_receipt_boundary (test_survivor_route.Receiver.test_site_loss_uses_same_guard_and_receipt_boundary)",
+      "test_volatile_refused (test_survivor_route.Receiver.test_volatile_refused)",
+      "test_writable_refused (test_survivor_route.Receiver.test_writable_refused)",
+      "test_equality_at_replay_end (test_survivor_route.ReplayWindow.test_equality_at_replay_end)",
+      "test_missing_slot (test_survivor_route.ReplayWindow.test_missing_slot)",
+      "test_one_millisecond_short_on_second_site (test_survivor_route.ReplayWindow.test_one_millisecond_short_on_second_site)",
+      "test_read_only_check_never_requires_a_capture_or_issues_credit (test_survivor_route.ReplayWindow.test_read_only_check_never_requires_a_capture_or_issues_credit)",
+      "test_recovery_only_refused (test_survivor_route.ReplayWindow.test_recovery_only_refused)",
+      "test_setup_missed (test_survivor_route.ReplayWindow.test_setup_missed)",
+      "test_substituted_allocation (test_survivor_route.ReplayWindow.test_substituted_allocation)",
+      "test_pinned_source_and_dual_approval (test_site_outage.SiteChecks.test_pinned_source_and_dual_approval)",
+      "test_one_family_missing (test_site_outage.SiteChecks.test_one_family_missing)"
+    ]
+  }
+}

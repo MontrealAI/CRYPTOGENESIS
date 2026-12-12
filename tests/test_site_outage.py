@@ -38,6 +38,9 @@ class SiteChecks(TestCase):
         self.plan = dict(self.rules["build"], run_id="synthetic", valid_from_ms=1,
                          expires_ms=50000, clock_uncertainty_ms=2, verification_until_ms=60000,
                          witness_policies=[self.template,self.template], intersite=[self.route])
+        hosts = [dict(pool_ids=[i],reserved_from_ms=1,reserved_until_ms=60000) for i in (0,1)]
+        self.plan["verified"] = dict(hosts=[fp(h) for h in hosts])
+        wallet.write_json(self.path/"hosts.json",hosts)
         self.arm = dict(trial="route-preflight", slot=0, receiver_slot=1, offsite_copy_confirmed=True,
                         outside_failed_site=True, fresh_caches=True, prepositioned_bytes=0, remote_from_receiver=True,
                         verification_until_ms=60000, plan_sha256=reader.cold.digest(reader.PINS),

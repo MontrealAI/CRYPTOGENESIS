@@ -25,6 +25,21 @@ import rehearsal as r
 PINS = Path(__file__).with_name("plan.json")
 
 
+def replay_reservations(folder, plan):
+    """Recheck both authenticated allocations through the last agreed replay."""
+    hosts = stage.read(folder/"hosts.json")
+    cap = r.cap
+    deadline = cap._integer(plan["verification_until_ms"], 1)
+    require(len(hosts) == 2 and sorted(h["pool_ids"] for h in hosts) == [[0],[1]]
+            and sorted(op.FP(h) for h in hosts) == sorted(plan["verified"]["hosts"]),
+            "need both original host reservations")
+    for h in hosts:
+        require(cap._integer(h["reserved_from_ms"],1) <= plan["valid_from_ms"]
+                < plan["expires_ms"] <= deadline <= cap._integer(h["reserved_until_ms"],1),
+                "host reservation does not cover setup through replay")
+    return hosts
+
+
 def verify_arm(args, rules):
     plan, profile, checked = stage.admit(args.admission, args.admission_pin)
     require((profile.pools, profile.members) == (2, 49) and
@@ -32,6 +47,7 @@ def verify_arm(args, rules):
             "wrong approved TEST build")
     for name, expected in rules["source_files"].items():
         require(cold.digest(Path(name)) == expected, "harness differs from pinned checkout")
+    replay_reservations(args.admission, plan)
     op.verify_install(args.wheel, plan)
     stage.site_preflight.fresh(plan, checked["slots"], op.now())
     packet = stage.pinned(args.arm, args.arm_pin)
@@ -140,7 +156,10 @@ def measure(args, rules, target):
             and stamp < plan["expires_ms"] and trigger["attempt_sha256"] == arm["attempt_sha256"],
             "stale or mixed trigger")
     source, dest = args.backup, args.output/"restore"
-    op.storage(source, dest, args.output)
+    # The confirmation belongs to the independent control drop. The fresh
+    # receiver is deliberately outside it. Using args.output as the control
+    # root makes the installed guard reject every restore, including preflight.
+    op.storage(source, dest, args.confirmation.parent)
     space = os.statvfs(dest.parent)
     pin = arm["pin"]
     required = sum(r.cap._integer(pin[k],1) for k in ("archive_bytes","bytes"))
