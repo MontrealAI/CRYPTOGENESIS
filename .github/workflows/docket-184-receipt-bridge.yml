@@ -1,7 +1,7 @@
 name: Docket 184 TEST receipt handoff
 on:
   push:
-    branches: [research/docket-184-federation-ladder, research/docket-184-verified-pair-02]
+    branches: [research/docket-184-federation-ladder, research/docket-184-verified-pair-03]
     paths: ['.github/workflows/docket-184-receipt-bridge.yml']
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
       github.run_attempt == 1 && (github.ref_name == 'research/docket-184-federation-ladder' || github.event.created)
     env:
       CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
-      PAIR: ${{ github.ref_name == 'research/docket-184-verified-pair-02' }}
+      PAIR: ${{ github.ref_name == 'research/docket-184-verified-pair-03' }}
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 350
@@ -33,17 +33,17 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 2
-      - name: Verify the sole failed predecessor and installed h516 repair preflight
+      - name: Verify the failed h519 predecessor and retained restart preflight
         if: env.PAIR == 'true'
         run: |
           python -I - <<'PY_STATUS'
           import json
           from urllib.request import urlopen
-          url = "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/48914196452"
+          url = "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/48931289056"
           with urlopen(url, timeout=30) as response:
               row = json.load(response)
           if (row["status"] != "completed" or row["conclusion"] != "failure" or row["run_attempt"] != 1
-                  or row["head_sha"] != "ffa141b8d4975f6018dbdb269e67626d00a81ab4"):
+                  or row["head_sha"] != "aae3c8022bb89ebb8caec1b24627ce6357d5de32"):
               raise SystemExit("predecessor not terminal")
           for run in (48930864006, 48930864015):
               with urlopen(f"https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/{run}", timeout=30) as response:
@@ -58,20 +58,22 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           if [ "$PAIR" = "true" ]; then
-            test "$(git rev-parse HEAD^)" = "98a62eb611a578d39adb0bcb25a45b69a3105002"
-            git diff --exit-code HEAD^ HEAD -- cryptogenesis qualification scripts/scale_test/*.py scripts/scale_test/*.sh scripts/scale_test/stage-plan.json
+            test "$(git rev-parse HEAD^)" = "55134b17a7f3f1124892987478faca0b00fd20fc"
+            test "$(git rev-parse HEAD^^{tree})" = "dc6319ecca7395d361f9efdb88b8519cb8e39425"
+            git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/docket-184-receipt-bridge.yml' ':!scripts/scale_test/receipts/export-h519.json'
+            echo "a90fda95b6e1e31dc772fa05012e630f8e0a113628dc87e1848e3b6e107a9d20  scripts/scale_test/receipts/export-h519.json" | sha256sum --check -
             echo "f70d404dd058f0cb54f75342525762436cd16f144337eb17034be166b04b7a13  scripts/scale_test/receipts/parked-h516-recheck.json" | sha256sum --check -
           fi
           mkdir -p scale-public
           git show -s --format='%H %T' HEAD | tee scale-public/source-tree.txt
-          python -B -m unittest tests.test_node_security tests.test_unified_round_policy tests.test_receipt_bridge tests.test_federation_capacity
+          python -B -m unittest tests.test_committee_evidence tests.test_node_security tests.test_unified_round_policy tests.test_receipt_bridge tests.test_federation_capacity
           python -B -m unittest tests.test_component_transport tests.test_component_directory tests.test_proof_components tests.test_shared_test_proof_layout
           python -B -m unittest tests.test_committee_campaign_sizing tests.test_ethereum_stack_cost tests.test_public_retention_profile tests.test_rotation_preflight tests.test_scale_window_checks tests.test_scale_stack_cost
           python -m venv "$RUNNER_TEMP/scale-env"
           engine="$RUNNER_TEMP/scale-env/bin/python"
           SOURCE_DATE_EPOCH=1797021921 "$engine" -I -m pip wheel --no-deps -w scale-public .
           sha256sum scale-public/*.whl | tee scale-public/installed-wheel.sha256
-          echo "64fce22ed5fc4be8eb041fc545aebf0f77b3f7b8b46d0c19ff4cbd87a2adf4dd  $(echo scale-public/*.whl)" | sha256sum --check -
+          echo "182f19d5b15f765afdb592f1fc090fe43faa4d62647232ea90397b6bff14c1de  $(echo scale-public/*.whl)" | sha256sum --check -
           sha256sum /usr/lib/x86_64-linux-gnu/libcrypto.so.3 > scale-public/provider.sha256
           "$engine" -I -m pip install --no-deps --no-index scale-public/*.whl
           "$engine" -I - <<'PY'
@@ -94,7 +96,7 @@ jobs:
                       raise ValueError(f"installed file does not match source: {name}")
                   rows.append((name, sha256(content).hexdigest()))
           identity = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
-          if identity != "cda6780f99f0f50e352b8fd33f7f87e95716846d69e13f7107d09aa5d485b57e":
+          if identity != "48a44da3a5f3b95925dae80bae398d751e469bd620af36827f36bbf660cdd46d":
               raise ValueError("installed application differs from the TEST handoff candidate")
           Path("scale-public/installed-files.json").write_text(json.dumps(rows))
           PY
@@ -112,7 +114,7 @@ jobs:
           set -euo pipefail
           bash scripts/scale_test/installed.sh smoke 7 12 --duty-committee-size 6
           bash scripts/scale_test/installed.sh first-100 100 160 --coverage-first
-          python -B scripts/scale_test/verify_pair.py first-100
+          "$RUNNER_TEMP/scale-env/bin/python" -B scripts/scale_test/verify_pair.py first-100
           "$RUNNER_TEMP/scale-env/bin/python" -I scripts/scale_test/receipt_bridge.py scale-public/first-100 \
             --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" \
             | tee scale-public/first-100/receipt-bridge.json
@@ -156,12 +158,41 @@ jobs:
           else:
               raise ValueError("unverified first-pass archive")
           PY_PRESERVED
+      - name: Retrieve this run's entire first archive
+        if: success() && env.PAIR == 'true'
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: receipt-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/first-readback
+      - name: Compare all archived files and independently verify the downloaded trial
+        if: success() && env.PAIR == 'true'
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/first-readback"
+          engine="$RUNNER_TEMP/scale-env/bin/python"
+          diff -qr --no-dereference scale-public "$archive"
+          "$engine" -I scripts/scale_test/receipt_bridge.py "$archive/first-100" \
+            --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" > "$RUNNER_TEMP/first-recheck.json"
+          cmp "$archive/first-100/receipt-bridge.json" "$RUNNER_TEMP/first-recheck.json"
+          "$engine" -I - "$archive/first-100" <<'PY_FIRST'
+          from pathlib import Path
+          import json, sys
+          sys.path.insert(0, str(Path("scripts/scale_test").resolve()))
+          from federation_stage import verified_trial
+          stage = Path(sys.argv[1])
+          row = json.loads((stage / "native/verified-local-stage.json").read_bytes())
+          check = json.loads((stage / "receipt-bridge.json").read_bytes())
+          if (verified_trial(row) != check["fingerprint"] or check["qualifying_trials"] != 1
+                  or check["replayed"] != 519 or check["diagnostic"] or check["refused_mutations"] != 70):
+              raise SystemExit("incomplete archived first trial")
+          print("Verified downloaded first-100", check["fingerprint"])
+          PY_FIRST
       - name: Repeat only after all first-pass gates and evidence preservation
         if: success() && env.PAIR == 'true'
         run: |
           set -euo pipefail
           bash scripts/scale_test/installed.sh repeat-100 100 160 --coverage-first
-          python -B scripts/scale_test/verify_pair.py repeat-100
+          "$RUNNER_TEMP/scale-env/bin/python" -B scripts/scale_test/verify_pair.py repeat-100
           "$RUNNER_TEMP/scale-env/bin/python" -I scripts/scale_test/receipt_bridge.py scale-public/repeat-100 \
             --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" \
             | tee scale-public/repeat-100/receipt-bridge.json

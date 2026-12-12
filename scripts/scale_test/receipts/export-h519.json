@@ -1,0 +1,242 @@
+{
+  "additional_checks_log_sha256": "19ae122c47a329ce4057f19da848e8cf6fbc07d4eb1e5ae71fc1353160ad3817",
+  "admission_authorized": false,
+  "application_identity": "48a44da3a5f3b95925dae80bae398d751e469bd620af36827f36bbf660cdd46d",
+  "archive_interlock": {
+    "changed_file_refused": true,
+    "fixture_repeat_refused": true,
+    "missing_file_refused": true,
+    "original_h41_matches": true
+  },
+  "bridge_mutations_refused": 70,
+  "capacity_accepted_trials": 0,
+  "certified_replay": 519,
+  "checkpoint": {
+    "chain_id": "1d52570ff0c3b51e82a4077427d174f7b9def143f6905b80c6990c224cd117befb688eebc7c9e80bfabd8081f6ab5a83:06302d4c293160e18dacb44d5073a5e8a64ab9bcfaf32a665bafc99d9a43d60f370e660792adbf84a42c5e19b725e04b",
+    "height": 519,
+    "state_root": "4054c45bf2f0ac3176b7a3069a928f138e65f6fd7167844ab228673c9851f16351b880337a24b706a8c19a7d8c261ad3:c1a7f8de03d9b445f16f9cf602cdb75e1626ec7283f7b969fefea130d19c755d58eb57bec733331af7ccbe6730c2508f",
+    "tip": "c63972fc051f46fb2a8017dbff0103c85e82efb8eb85ce6aae5ecce31bf455ecd627bb6f64b4f79d7f70c3bdc0e7ba90:3b14755ca58b787a74901f2860bc8fbedb9fe942b5826b34b1caf666b30f7b37fcf88e5e8b675ec2436d65f9577bceb3"
+  },
+  "cli_refusals": [
+    "truncated_input",
+    "live_input",
+    "wrong_source",
+    "existing_destination"
+  ],
+  "codec_blob": "a4581bc7dbb4a2f4dd63da0ad1ecd1080094a599",
+  "commands": [
+    "python -I tests/offline_h519.py NINE/native WORK /usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+    "python -I tests/check_h519_export.py NINE/native WORK NEW-DIRECTORY /usr/lib/x86_64-linux-gnu/libcrypto.so.3"
+  ],
+  "duties": {
+    "certificate_included_duties": 1262,
+    "performed_duties": 1578,
+    "scheduled_duties": 1578,
+    "without_matching_application_duty": 0
+  },
+  "end_to_end": {
+    "stdout_sha256": "8e4508a4e8360387ce59c734efa6a66cf460ec406a42b327683b841fe3dc48b0",
+    "uninterrupted_exit": 0
+  },
+  "export_repair_commit": "932bf0217ab6beb594f9cd1fd546dc677545b6a1",
+  "failed_predecessor": {
+    "artifact": 16602408920,
+    "job": 150493919010,
+    "passes": 0,
+    "reconstructed": false,
+    "repeat_skipped": true,
+    "report_missing": true,
+    "run": 48931289056,
+    "sha256": "e248b4afe5114ebd0ff74ed6dc06736f4ffb244b3a54345c7e8719a6f72d012d",
+    "source": "aae3c8022bb89ebb8caec1b24627ce6357d5de32"
+  },
+  "first_harness_stop": {
+    "log_sha256": "ed70c45fef2052abbbb1721f24d2c65c92cf0e8b231b0f3ddaf1fb4794ffc593",
+    "reason": "Reader rejected truncation with JSONDecodeError. Initial harness matched literal ValueError. Corrected explicit exception assertion. No change to installed code."
+  },
+  "fixture_blocks_sha256": "b8c5cf2c3eaf278cae53ddf74188d815f82563d41e5ded6d3a0f4d601403fd3f",
+  "fixture_canonical_rows": 519,
+  "fixture_distinct_duty_roles": 100,
+  "fixture_distinct_included_roles": 97,
+  "fixture_header_items": 496,
+  "fixture_inputs": {
+    "genesis-possession.json": "7a4901d2f14f969466225d239f5c6949f01d8c62fb1f6a848b5e0a55c19b1c4d",
+    "genesis.json": "19333707cb275d404811739aaa2e0704c9f030725c87a8bf11c2b9af18a05941",
+    "handoff-intake.json": "cc6767fdb3b5246af433c6747191ff767dd238b01447263bb2d60a4ff6f21ee0",
+    "keyless-reconstruction.json": "50c82cc8c3de321b93a5c1f680361a76c6cc604b8abfe8b87e032fd795048e70",
+    "public-retention.json": "bfccd59de807903c2469b97935d10c437ea7e5affcbbf16d630dc39106001492",
+    "recovery-prior-anchor.json": "62ca254fec8d16d50b653bf75fcf9c1af1dd370221423f81c6307fda7d92c643",
+    "recovery-prior-witness-checkpoint.json": "716511bf501065d43b8e49d77e26cf9acf5695cb5b924804b5ee6fd51b2bc07e",
+    "recovery-witness-checkpoint.json": "894b615ff89752f08f0eff37e9536956b68df7fdee1e5d9f65b6cc0e1908562d",
+    "recovery-witness-policy.json": "53d3224c449679da14e19a2da5dd21004795c6552c3110eca4b5ecac602543eb",
+    "rotation-preflight.json": "98e612f804de908f8007b0190ee69837e138cb4690a785d61bcf7cb5fdf0d6a3"
+  },
+  "fixture_lifecycle_checkpoints": [
+    {
+      "chain_id": "1d52570ff0c3b51e82a4077427d174f7b9def143f6905b80c6990c224cd117befb688eebc7c9e80bfabd8081f6ab5a83:06302d4c293160e18dacb44d5073a5e8a64ab9bcfaf32a665bafc99d9a43d60f370e660792adbf84a42c5e19b725e04b",
+      "height": 197,
+      "state_root": "0df39f1d036daf0738e8909180397621685af5d408b49efd54287dbb236b4e4ae825d9ad84f61c00b0f362df67adec0a:41f0ebcd5ecf7fd52abea3dcd2aac62460d47112645397d96a4a079d4f489932444d8f68eb4145ae61d389043ca29f09",
+      "tip": "980dbc0a24b4c58f941b691c32b68a4496ac5502b222752189c4a5619084142e12aa8f62301a054d920dcfc3cedad2fd:272bc732a9102d558763d6e155538a233947ead75a390d575c171269ebaa93cf60d39ab9fc1590e9c369e004fd8d6181"
+    },
+    {
+      "chain_id": "1d52570ff0c3b51e82a4077427d174f7b9def143f6905b80c6990c224cd117befb688eebc7c9e80bfabd8081f6ab5a83:06302d4c293160e18dacb44d5073a5e8a64ab9bcfaf32a665bafc99d9a43d60f370e660792adbf84a42c5e19b725e04b",
+      "height": 198,
+      "state_root": "025b42087efbd99494846fe3e5d5b7f46c6e53c8ef4461cccf0911dafd25ad9b40eb181f2daa48247d38489be35e869d:27995e7e89fd494e27c78f68948c54a9411cc3d1ee9953dd5108f2bbe1341d99f68238b227610c215a47a6a6c05ad150",
+      "tip": "76fd824a0bf7e1abe28c8f6ec603d6d0d14cd45b080eb7ddbc90fb73362a1baf19f7404000af0afb4677716e90c56cc0:534a07da19b749cc1eb69c2bff5b7adc6344182fa772cb205fa4c4777659bfe329a2bc049b2729be0cb7092a010d53b0"
+    },
+    {
+      "chain_id": "1d52570ff0c3b51e82a4077427d174f7b9def143f6905b80c6990c224cd117befb688eebc7c9e80bfabd8081f6ab5a83:06302d4c293160e18dacb44d5073a5e8a64ab9bcfaf32a665bafc99d9a43d60f370e660792adbf84a42c5e19b725e04b",
+      "height": 516,
+      "state_root": "30b256863b724ef6fd10c7d2e176c2fbf446c4627db7d117f7670630f3b0f57d5f82bfb29093e1b332500810557e82c4:d72174517a7e125beb70f768776d2be486860a401e5623476ace0ca7d646180fff9c3bf9d0bff086ab5ad3e0dad19042",
+      "tip": "112157395e8380f205f84749e2f4c91e57044fe4dcfe565c923b0958c7e27376a29ce84b4801d0761130b233e145421e:47826dcce741361f9ad5df7cee170bc0ef69d955bc72b67c29f3301a48477ff1441977335ae05aed6fe583afa94c47e5"
+    },
+    {
+      "chain_id": "1d52570ff0c3b51e82a4077427d174f7b9def143f6905b80c6990c224cd117befb688eebc7c9e80bfabd8081f6ab5a83:06302d4c293160e18dacb44d5073a5e8a64ab9bcfaf32a665bafc99d9a43d60f370e660792adbf84a42c5e19b725e04b",
+      "height": 517,
+      "state_root": "9444d038a2efbda2b62344e215fb4050040ce51e069dc77715309745bd0c041e98bfb146dbd31fa526b73a71c902c020:d4cc0566ac204b3f9dfdaff7ba1696bae28d140899ccc20695d45410d8127b860bd1fca826c8919294ad78435af46403",
+      "tip": "42e45de4b79d8982680c24dde626dcdbcb798c0848073d2ddd23980444c69f8e9037f58ff0618a5ee5d11312434e65e3:fe5a201618428eddd883d4074a95fff9efa399c6da908ccc46bec53adc0eac14324a455ed85bd12fdc73852a583bd11d"
+    },
+    {
+      "chain_id": "1d52570ff0c3b51e82a4077427d174f7b9def143f6905b80c6990c224cd117befb688eebc7c9e80bfabd8081f6ab5a83:06302d4c293160e18dacb44d5073a5e8a64ab9bcfaf32a665bafc99d9a43d60f370e660792adbf84a42c5e19b725e04b",
+      "height": 518,
+      "state_root": "2be0e8792666ff39cb5736abc5e483e798fcd2de4aa89a68bd10471396817f17f123e550693e9f637159a32d80ad7613:62ef041aad75e054bb184232bd81ace52de1d0e89dc9e19dfff5af48f0cb0f3dfac0320b91b2bc5f22da9ab418377b44",
+      "tip": "25fdc731652c7eee60a5d63ff354f8833afd648561d06da1fb86ba0f4ad3384884f16d082098f672beef3f61e54a937d:056fdaa2ab1f59e9ee18d6dd4ceb8d745358f178511367ee72741a37b079b7ac0847f39c7b601914701d8d6cb44e36a6"
+    },
+    {
+      "chain_id": "1d52570ff0c3b51e82a4077427d174f7b9def143f6905b80c6990c224cd117befb688eebc7c9e80bfabd8081f6ab5a83:06302d4c293160e18dacb44d5073a5e8a64ab9bcfaf32a665bafc99d9a43d60f370e660792adbf84a42c5e19b725e04b",
+      "height": 519,
+      "state_root": "4054c45bf2f0ac3176b7a3069a928f138e65f6fd7167844ab228673c9851f16351b880337a24b706a8c19a7d8c261ad3:c1a7f8de03d9b445f16f9cf602cdb75e1626ec7283f7b969fefea130d19c755d58eb57bec733331af7ccbe6730c2508f",
+      "tip": "c63972fc051f46fb2a8017dbff0103c85e82efb8eb85ce6aae5ecce31bf455ecd627bb6f64b4f79d7f70c3bdc0e7ba90:3b14755ca58b787a74901f2860bc8fbedb9fe942b5826b34b1caf666b30f7b37fcf88e5e8b675ec2436d65f9577bceb3"
+    }
+  ],
+  "fixture_max_row_bytes": 1198,
+  "fixture_scope_review": {
+    "independently_rechecked": {
+      "fingerprint": "f6c8f75681e0917551f16c6d28167e8923ca4135e75e5726ae30744a71933e12",
+      "pair_refused": true,
+      "raw_output_digests": {
+        "certificate-duties.json": "503ff4e6f30d98bdf63cf3ddd81f5431ad1084b86888f9dfef73e00ccdb23cf6",
+        "certificate-transcript-recheck.jsonl": "2e57ddaaf3c459e65a782478048d7bf579bd4a38db51a1e5f1d4c7a9b07242e9",
+        "keyless-duty-audit.json": "85f74bc1d1cffc48fe6d51a5c12cc42b40258b4b5b54ac31a1731c4e8aaf2c23",
+        "reconciliation.json": "ffa4457a2ec82fe633d12e6f8a6e2542a13945421bd2f9fa707f082000db2488",
+        "verified-local-stage.json": "42cbd34de7f738ab06a7f59e76f9bbe29cc91f70b01d6681eb60c3919a45aa2e"
+      },
+      "refused_even_with_fingerprint": [
+        "offline",
+        "wrong",
+        "missing",
+        "changed_label_only"
+      ]
+    },
+    "issue_comment": 7650003970,
+    "offline_capacity_accepted_count": 0,
+    "offline_pair_interlock_refused": true,
+    "offline_verified_trial_refused": true,
+    "source": "55134b17a7f3f1124892987478faca0b00fd20fc",
+    "wrong_or_missing_scope_refused": true
+  },
+  "fixture_total_codec_items": 28367,
+  "installed_exit": 0,
+  "installed_files": 922,
+  "offline_negative_predecessor": {
+    "log_sha256": "411773d7d46bf8f0035a7f9ac0e840505c387950537c97d572a88d6f75b2d013",
+    "reason": "Initial offline generator used replacement consensus key one block early. Invalid signature rejected. Only the synthetic generator was corrected.",
+    "retained_through": 517
+  },
+  "original_shape_artifact": 16597689679,
+  "physical_operators": 0,
+  "prior_offline_run": {
+    "matched_split_readback": true,
+    "prior_wrapper_interrupted_during_temporary_copy": true,
+    "report_sha256": "e960696b52f94531e18e61395150232ec642ca6917b51ee6872eb728078f2beb",
+    "source": "0cb9a0fb4b8ca62bd579ab6e6413a8c7ebc203d2",
+    "stdout_sha256": "946dd00b150b1c25d6a5f491276e372881f976ce27f446bce97303f45328424b",
+    "uninterrupted_exit": 0
+  },
+  "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "public_shape_archive_sha256": "37cbf4636f3cb086c02df3b3a3bb6d5432abcc601db900540b44faff5e901000",
+  "public_shape_report_sha256": "1e23d13c9fe33429f958ade176fbd22da9fdb40bcd50103930f5ee67f3b7e7b6",
+  "purpose": "Offline TEST evidence export only. No live trial, reservation, independent operation, or Genesis credit.",
+  "qualifying_trials": 0,
+  "refused_by_both_readers": [
+    "truncated",
+    "missing_lf",
+    "oversize",
+    "duplicate_key",
+    "missing",
+    "reordered",
+    "duplicate",
+    "wrong_source",
+    "wrong_tree",
+    "wrong_chain",
+    "wrong_checkpoint",
+    "timing",
+    "malformed"
+  ],
+  "regression": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "1ca3ef3dc958179621bbcb7c2a787dbafc80879484134b0be79811cc43e61956",
+    "modules": [
+      "tests.test_committee_evidence",
+      "tests.test_node_security",
+      "tests.test_unified_round_policy",
+      "tests.test_receipt_bridge",
+      "tests.test_federation_capacity",
+      "tests.test_component_transport",
+      "tests.test_component_directory",
+      "tests.test_proof_components",
+      "tests.test_shared_test_proof_layout",
+      "tests.test_committee_campaign_sizing",
+      "tests.test_ethereum_stack_cost",
+      "tests.test_public_retention_profile",
+      "tests.test_rotation_preflight",
+      "tests.test_scale_window_checks",
+      "tests.test_scale_stack_cost",
+      "tests.test_federation_standby",
+      "tests.test_native_committee_handoff",
+      "tests.test_validator_registry",
+      "tests.test_federation_ladder",
+      "tests.test_federation_sites",
+      "tests.test_rotating_pilot",
+      "tests.test_rotating_federation_history",
+      "tests.test_rotating_window"
+    ],
+    "passed": 171
+  },
+  "replay_mutations_rejected": [
+    "first_block_state_root",
+    "first_block_proof_wire_bytes",
+    "first_block_eligible"
+  ],
+  "report_bytes": 605556,
+  "report_sha256": "58ae82782c8e400cd439c25f5a216dd2121494e11a6ba3a8e2c8a8be374d53ed",
+  "reproduction": "Clean checkout of source, isolated installed matching wheel, CRYPTOGENESIS_BUNDLED_LIBCRYPTO set to pinned provider, NINE from 16597689679. Fresh TEST identities yield different chain hashes. Equal outputs are required within each run.",
+  "retained_h41_unchanged_replay": {
+    "byte_comparisons": 6,
+    "height": 41,
+    "verified_duties": 98
+  },
+  "scope": "OFFLINE TEST export fixture only",
+  "simulated_fields": "processes, resources, faults, timings and lifecycle observations",
+  "source": "55134b17a7f3f1124892987478faca0b00fd20fc",
+  "source_date_epoch": 1797021921,
+  "stage_plan_sha256": "60bb051518af2d12a374e8defa3996743b8ae21640eaaec0ff6d631aa5f294a6",
+  "stdout_equal": true,
+  "structural_fingerprint": "f6c8f75681e0917551f16c6d28167e8923ca4135e75e5726ae30744a71933e12",
+  "test_assertion_correction_only": "0cb9a0fb4b8ca62bd579ab6e6413a8c7ebc203d2",
+  "test_report_bounds": {
+    "blocks": 4096,
+    "row_bytes": 65536,
+    "total_bytes_including_lf": 4194304
+  },
+  "tree": "dc6319ecca7395d361f9efdb88b8519cb8e39425",
+  "verified_checks": 22,
+  "verified_trial_refused": true,
+  "wheel_sha256": "182f19d5b15f765afdb592f1fc090fe43faa4d62647232ea90397b6bff14c1de",
+  "wire_limits_unchanged": {
+    "bytes": 2097152,
+    "items": 20000
+  },
+  "wire_structure_refused": true
+}
