@@ -126,9 +126,16 @@ def ended(snapshot):
     require(r["status"] == "completed" and r["conclusion"] in ("success","failure")
             and all(j["status"] == "completed" and j["conclusion"] for j in jobs.values()),
             "legacy controller not safely terminal")
+    require(set(jobs) == NAMES, "incomplete legacy job history")
+    return passed250(snapshot)
+
+
+def passed250(snapshot):
+    """Review the h819 result independently of downstream status. No cutover."""
+    jobs, artifacts = record(snapshot)
+    require("replay250" in jobs, "independent replay pending")
     successful(jobs["run250"], PRODUCE)
     successful(jobs["replay250"], REPLAY)
-    require(set(jobs) == NAMES, "incomplete legacy job history")
     require(all(not a["expired"] and a["size_in_bytes"] > 0 and
                 re.fullmatch(r"sha256:[a-f0-9]{64}", a["digest"])
                 for a in (artifacts[k] for k in (HOST_NAME,STAGE,VERIFIED))),
@@ -224,9 +231,9 @@ def verified_stage(z, plan, result, index_pin, subset_pin):
                 binding=result["binding"], receipt_sha256=result["receipt_sha256"])
 
 
-def boundary(snapshot, directory):
+def boundary(snapshot, directory, *, review_only=False):
     out = status(snapshot)
-    a = ended(snapshot)
+    a = passed250(snapshot) if review_only else ended(snapshot)
     plan = host_plan(directory/"host.zip", a[HOST_NAME])
     index, subsets, replay = log_pins((directory/"producer.log").read_text(encoding="utf-8-sig"),
                                      (directory/"replay.log").read_text(encoding="utf-8-sig"))
@@ -235,7 +242,7 @@ def boundary(snapshot, directory):
     zip_pin(path, a[STAGE])
     with ZipFile(path) as z:
         prior = verified_stage(z, plan, result, index, subsets)
-    return dict(out, boundary_clear=True, next_candidate=256, prior=prior,
+    return dict(out, boundary_clear=not review_only, next_candidate=None if review_only else 256, prior=prior,
                 plan_sha256=PLAN, inventory_sha256=index, subsets_sha256=subsets, verified_sha256=replay)
 
 

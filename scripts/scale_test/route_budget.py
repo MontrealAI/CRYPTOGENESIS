@@ -1,0 +1,159 @@
+"""Deadline and storage admission for a single measured TEST evidence route."""
+from datetime import datetime
+from hashlib import sha256
+import json
+from math import ceil, isfinite
+from pathlib import Path
+import re
+
+if __package__:
+    from . import exact_ladder as exact
+else:
+    import exact_ladder as exact
+
+require = exact.require
+HERE = Path(__file__).resolve().parent
+CONTROL = "8f17cf8c7408a142bc2bb3dbb6e27accbd40d4e4a2f8691721f22e1fd1590264"
+JOB_SECONDS = 359 * 60
+# Platform artifact count, reserving the plan, group index and adverse fallback.
+SLOTS = 500 - 3
+
+
+def control():
+    raw = (HERE/"group-control.json").read_bytes()
+    require(sha256(raw).hexdigest() == CONTROL, "grouped route control changed")
+    return json.loads(raw)
+
+
+def job_start(jobs, run, sha, name):
+    job, = [j for j in jobs if j["name"] == name]
+    require(name in ("produce","replay") and job["run_id"] == run and job["run_attempt"] == 1
+            and job["head_sha"] == sha and job["status"] == "in_progress"
+            and "ubuntu-24.04" in job["labels"] and job["started_at"].endswith("Z"),
+            "wrong measured job clock")
+    return int(datetime.fromisoformat(job["started_at"]).timestamp())
+
+
+def units(value):
+    require(type(value) is int and value > 0, "missing size or count")
+    return value
+
+
+def observed(seconds):
+    require(type(seconds) in (int,float) and isfinite(seconds) and seconds > 0,
+            "missing measured route interval")
+    return seconds
+
+
+def layout(previous_bytes, n, object_bytes):
+    # One target per measured service object. Reserve ZIP headers and catalog.
+    end = exact.geometry(exact.successor(n))["terminal"]
+    old = 819 if n == 250 else exact.geometry(n)["terminal"]
+    factor = end * exact.successor(n) / (old*n)
+    margin = 1 + exact.POLICY["capacity"]["projection_margin_percent"]/100
+    public = ceil(units(previous_bytes)*factor*margin)
+    part = units(object_bytes)//16
+    require(part >= 1024, "insufficient object room for a streaming catalog")
+    parts = ceil(public/part)
+    pages = ceil(parts/(part//65))
+    # At least 15 full parts per group after ZIP and manifest allowances.
+    # Charge each catalog and root as a full part even if tiny.
+    slots = ceil((parts+pages+1)/15)
+    require(slots <= SLOTS, f"need {slots} groups, only {SLOTS} slots on this route")
+    return dict(payload_bytes=object_bytes, part_bytes=part, slots=slots,
+                public_bytes=public, archive_bytes=public+65*parts+512*(parts+pages+1)+128*slots+1024,
+                factor=factor, margin=margin)
+
+
+def validate(record, previous):
+    require(record["previous"] == previous and record["control"] == CONTROL, "wrong measured predecessor")
+    t = record["timing"]
+    for field in ("producer_log_sha256","replay_log_sha256"):
+        require(re.fullmatch("[0-9a-f]{64}",record[field]),"missing source log pin")
+    groups = record["objects"]
+    require(len({units(a["id"]) for a in groups}) == len(groups) > 0 and
+            all(re.fullmatch("[0-9a-f]{64}",a["sha256"]) for a in groups)
+            and sum(units(a["bytes"]) for a in groups) == t["archive_bytes"], "missing route object")
+    if previous["n"] == 250:
+        require(groups == [dict(id=t["artifact_id"],bytes=t["archive_bytes"],sha256=t["archive_sha256"])]
+                and record["route_pin"] is None, "wrong 250 ZIP")
+    else:
+        require(re.fullmatch("[0-9a-f]{64}",record["route_pin"]), "missing group receipt")
+    return layout(record["unpacked_public_bytes"],previous["n"],max(o["bytes"] for o in groups))
+
+
+def estimate(record, previous, sample=None):
+    cfg = validate(record,previous)
+    t = record["timing"]
+    c = control()
+    m, f = cfg["margin"], cfg["factor"]
+    wire = cfg["archive_bytes"]
+    raw = cfg["public_bytes"]
+    slots = cfg["slots"]
+    # Treat previous combined action time as a conservative transfer observation.
+    # Add actual group action overhead. Local grouping is measured independently.
+    def scale(key, ratio):
+        return ceil(observed(t[key])*ratio)
+    def local(key, fallback):
+        if sample is not None:
+            return ceil(observed(sample[key])*raw/units(sample["bytes"]))
+        return ceil(observed(fallback)*1e-9*raw/c["stream"]["stream_bytes"])
+    pack = local("pack_s",c["package"]["packaging_ns"])
+    unpack = local("restore_s",c["unpack_and_verify_ns"])
+    grouped = previous["n"] != 250
+    upload_key = "upload_action_s" if grouped else "zip_and_upload_action_s"
+    download_key = "download_action_s" if grouped else "download_and_unpack_action_s"
+    upload = scale(upload_key,wire/t["archive_bytes"]) + ceil(slots*max(c["upload_steps_ns"])*1e-9)
+    download = scale(download_key,wire/t["archive_bytes"]) + ceil(slots*c["download_step_ns"]*1e-9)
+    seal = scale("inventory_seal_s",raw/record["unpacked_public_bytes"])
+    tail = scale("command_outside_profile_s",f*m)
+    # Extra object on the producer transports small route metadata.
+    p = dict(after_profile_s=tail,seal_s=seal,pack_s=pack,upload_s=upload,
+             cleanup_s=ceil(m*(observed(t["producer_tail_s"])+max(c["upload_steps_ns"])*1e-9)))
+    v = dict(setup_s=scale("verifier_setup_s",m),download_s=download,restore_s=unpack,
+             verify_s=scale("replay_and_verify_s",f*m),finish_s=scale("verifier_result_and_cleanup_s",m))
+    return dict(control=CONTROL,geometry=cfg,producer=p,verifier=v,
+                producer_reserve_s=sum(p.values()), verifier_job_s=sum(v.values()),
+                verifier_download_space=2*wire+raw, calibration=sample)
+
+
+def producer(host, projection, route, started):
+    now = host["sampled_at"]
+    require(0 < started <= now, "wrong job epoch")
+    remaining = started+JOB_SECONDS-now
+    stop = started+JOB_SECONDS-route["producer_reserve_s"]
+    # The new producer must also have an achievable clean-reader budget.
+    full = projection["staging_replay_bytes"]
+    needs = route["verifier_download_space"]
+    holds = {}
+    if needs > full:
+        holds["missing_group_staging_bytes"] = needs-full
+    if route["verifier_job_s"] > JOB_SECONDS:
+        holds["missing_replay_seconds"] = route["verifier_job_s"]-JOB_SECONDS
+    return dict(job_started_at=started, job_seconds_left=remaining, route=route,
+                stop_at=stop, route_deficits=holds)
+
+
+def verifier(host, route, started, space, pss, restored=False, *, actual=None, reference_cores=None):
+    # Use the fresh VM clock independently. After reconstruction charge only
+    # scratch and replay, never the already materialized bytes a second time.
+    rule = exact.POLICY["capacity"]
+    free = host["free_bytes"]*(100-rule["storage_headroom_percent"])//100
+    ram = host["available_kib"]*(100-rule["ram_headroom_percent"])//100
+    v = route["verifier"]
+    cpu = observed(host["effective_cores"])
+    cpu_ratio = max(1,observed(reference_cores or cpu)/cpu)
+    needed = ceil(v["verify_s"]*cpu_ratio)+v["finish_s"]
+    nominal = route["verifier_download_space"]
+    actual = nominal if actual is None else units(actual)
+    # Keep the full scratch component reserved independently of retained copies.
+    space = max(0,space-nominal)
+    if not restored:
+        space += actual
+        needed += ceil((v["download_s"]+v["restore_s"])*max(1,actual/nominal))
+    require(0 < started <= host["sampled_at"],"wrong clean job epoch")
+    remaining = started + JOB_SECONDS - host["sampled_at"]
+    deficits = dict(time_s=max(0,needed-remaining), bytes=max(0,space-free),
+                    ram_kib=max(0,pss-ram), busy=max(0,host["busy_fraction"]*100-rule["max_busy_percent"]))
+    return dict(host=host,remaining_s=remaining,needed_s=needed,space=space,pss_kib=pss,
+                deficits=deficits,hold=any(deficits.values()),restored=restored)

@@ -73,6 +73,7 @@ def assess(projection, host, seconds):
                     additional_inodes=max(0,3*n*projection["geometry"]["terminal"]+100*n-host["free_inodes"]),
                     additional_descriptors=max(0,n+100-host["fd_soft"]),
                     additional_tasks=0 if host["spare_tasks"] is None else max(0,4*n+50-host["spare_tasks"]))
+    deficits.update(host.get("route_deficits",{}))
     holds = [k for k,v in deficits.items() if v]
     if host["busy_fraction"]*100 > rule["max_busy_percent"]:
         holds.append("competing CPU load")

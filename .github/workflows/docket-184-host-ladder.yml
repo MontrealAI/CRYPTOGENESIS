@@ -23,13 +23,13 @@ jobs:
     timeout-minutes: 359
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
+      route: ${{ steps.pack.outputs.pin }}
       index: ${{ steps.seal.outputs.index }}
       subsets: ${{ steps.seal.outputs.subsets }}
     steps:
       - name: Install pinned TEST dependencies
         run: |
           set -euo pipefail
-          echo "SCALE_STOP_AT=$(( $(date +%s) + 335*60 ))" >> "$GITHUB_ENV"
           apt-get update -qq && apt-get install -y --no-install-recommends git openssl libsodium23
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -40,7 +40,31 @@ jobs:
         run: |
           bash scripts/scale_test/ladder_install.sh
           "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py inputs >> "$GITHUB_ENV"
+      - name: Retrieve grouped predecessor index
+        if: env.PRIOR != '250'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.PRIOR_RUN }}
+          name: stage-${{ env.PRIOR }}-${{ env.PRIOR_RUN }}
+          path: ${{ runner.temp }}/prior-index
+          digest-mismatch: error
+      - name: Retrieve every retained group for the predecessor
+        if: env.PRIOR != '250'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.PRIOR_RUN }}
+          pattern: 'test-group-*.zip'
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/prior-groups
+      - name: Verify and restore predecessor
+        if: env.PRIOR != '250'
+        run: '"$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/route_stage.py prior'
       - name: Retrieve predecessor inventory and public TEST bytes
+        if: env.PRIOR == '250'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           github-token: ${{ github.token }}
@@ -67,6 +91,7 @@ jobs:
           retention-days: 30
           if-no-files-found: error
       - name: One installed chain through paid retirement and final settlement
+        id: campaign
         run: |
           set -euo pipefail
           test -n "$PLAN_SHA256"
@@ -86,15 +111,31 @@ jobs:
           fi
           if [[ -e "$stage/native/rotation-preflight.json" ]]; then sha256sum "$stage/native/rotation-preflight.json"; fi
           if [[ -e "$stage/native/local-runtime-samples.jsonl" ]]; then wc -l "$stage/native/local-runtime-samples.jsonl"; fi
-      - name: Preserve every public proof and runtime sample even on failure
-        if: always() && hashFiles('scale-public/source-tree.txt') != ''
-        id: evidence
+      - name: Package complete sealed inventory including adverse results
+        if: always() && steps.seal.outputs.index != '' && steps.plan.outcome == 'success'
+        id: pack
+        env:
+          INDEX: ${{ steps.seal.outputs.index }}
+        run: '"$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/route_stage.py pack'
+      # BEGIN MEASURED GROUPS
+      # END MEASURED GROUPS
+      - name: Preserve grouped inventory and all pins
+        id: catalog
+        if: always() && steps.pack.outcome == 'success'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: stage-${{ env.N }}-${{ github.run_id }}
-          path: scale-public/
+          path: route.json
           if-no-files-found: error
           retention-days: 30
+      - name: Retain complete original public files on failure
+        if: failure() && (steps.pack.outcome != 'success' || steps.catalog.outcome != 'success' || steps.sent.outcome != 'success') && hashFiles('scale-public/source-tree.txt') != ''
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: adverse-${{ env.N }}-${{ github.run_id }}
+          path: scale-public/
+          retention-days: 30
+          if-no-files-found: error
           compression-level: 1
   replay:
     needs: produce
@@ -104,13 +145,13 @@ jobs:
     timeout-minutes: 359
     env:
       PLAN: ${{ needs.produce.outputs.plan }}
+      ROUTE_PIN: ${{ needs.produce.outputs.route }}
       INDEX: ${{ needs.produce.outputs.index }}
       SUBSETS: ${{ needs.produce.outputs.subsets }}
     steps:
       - name: Install pinned TEST dependencies
         run: |
           set -euo pipefail
-          echo "SCALE_STOP_AT=$(( $(date +%s) + 335*60 ))" >> "$GITHUB_ENV"
           apt-get update -qq && apt-get install -y --no-install-recommends git openssl libsodium23
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -121,11 +162,30 @@ jobs:
         run: |
           bash scripts/scale_test/ladder_install.sh
           "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py inputs >> "$GITHUB_ENV"
-      - name: Retrieve full stage on an independent clean VM without signer state
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+      - name: Retrieve pinned envelope before downloading stage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: host-${{ env.N }}-${{ env.PLAN }}
+          path: ${{ runner.temp }}/admission
+          digest-mismatch: error
+      - name: Retrieve pinned route receipt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: stage-${{ env.N }}-${{ github.run_id }}
-          path: downloaded
+          path: ${{ runner.temp }}/stage-index
+          digest-mismatch: error
+      - name: Confirm fresh replay VM and remaining deadline
+        run: '"$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/route_stage.py reader'
+      - name: Retrieve all groups on clean signer-free VM
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: 'test-group-*.zip'
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/groups
+      - name: Authenticate and reconstruct every file
+        run: '"$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/route_stage.py restore'
       - name: Verify all bytes and replay sealed TEST chain and every certificate subset
         run: |
           set -euo pipefail

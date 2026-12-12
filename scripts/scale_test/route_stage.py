@@ -1,0 +1,219 @@
+"""Measured transport for the single registered producer and its fresh TEST verifier."""
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic_ns
+from urllib.request import Request, urlopen
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+import artifact_groups as groups
+import exact_ladder as exact
+from exact_ladder import require
+import host_ladder as ladder
+import ladder_index
+import public_segments as stream
+import route_budget as budget
+import successor_capacity as prior
+
+RECORD = HERE/"exact-route.json"
+WORKFLOW = HERE.parents[1]/".github/workflows/docket-184-host-ladder.yml"
+OPEN = "      # BEGIN MEASURED GROUPS\n"
+CLOSE = "      # END MEASURED GROUPS\n"
+
+
+def workflow(source, slots):
+    """Generate a deterministic number of static actions before registration."""
+    require(1 <= slots <= budget.SLOTS, "insufficient platform slots")
+    before, rest = source.split(OPEN)
+    _, after = rest.split(CLOSE)
+    steps = []
+    for i in range(slots):
+        steps.append("""      - name: Preserve group %06d
+        id: group%d
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > %d
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-%06d.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+""" % (i,i,i,i))
+    # Keep a single raw fallback if any upload failed, including an adverse run.
+    outcomes = " ".join("${{ steps.group%d.outcome }}" % i for i in range(slots))
+    steps.append("""      - name: Confirm all group uploads
+        id: sent
+        if: always() && steps.pack.outcome == 'success'
+        env:
+          STEP_RESULTS: "%s"
+          GROUP_COUNT: ${{ steps.pack.outputs.count }}
+        run: |
+          python -IB - <<'PYTHON'
+          import os
+          count = int(os.environ["GROUP_COUNT"])
+          if not count or os.environ["STEP_RESULTS"].split()[:count] != ["success"] * count:
+              raise SystemExit("incomplete grouped delivery")
+          PYTHON
+""" % outcomes)
+    return before+OPEN+"".join(steps)+CLOSE+after
+
+
+def registered(req):
+    record = prior.read(RECORD)
+    route = budget.estimate(record,req["previous"])
+    src = WORKFLOW.read_text()
+    require(workflow(src,route["geometry"]["slots"]) == src, "mismatched grouped route")
+    return record
+
+
+def clock(role):
+    run = int(os.environ["GITHUB_RUN_ID"])
+    require(role == os.environ["GITHUB_JOB"] and os.environ["GITHUB_RUN_ATTEMPT"] == "1"
+            and os.environ["GITHUB_REPOSITORY"] == "MontrealAI/CRYPTOGENESIS", "wrong job")
+    # A public, read-only job clock. No operator credentials or signer material.
+    url = f"https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/{run}/attempts/1/jobs"
+    with urlopen(Request(url,headers={"User-Agent":"docket-184-test-clock"}),timeout=20) as f:
+        jobs = json.load(f)["jobs"]
+    return budget.job_start(jobs,run,os.environ["GITHUB_SHA"],role)
+
+
+def value(name, key, output):
+    with open(os.environ[name], "a") as out:
+        print(f"{key}={output}",file=out)
+
+
+def stamp(label):
+    print(f"route_event={label} ns={monotonic_ns()}",flush=True)
+
+
+def package(public, parts, bundles, pin, cfg):
+    start = monotonic_ns()
+    root = stream.pack(public,parts,pin,cfg["part_bytes"])
+    mid = monotonic_ns()
+    plan = groups.group(parts,bundles,pin,root,cfg["payload_bytes"],cfg["slots"])
+    end = monotonic_ns()
+    return dict(plan=plan,pin=groups.group_pin(plan),segment_ns=mid-start,
+                group_ns=end-mid,packaging_ns=end-start,stream=stream.check_parts(parts,pin,root))
+
+
+def restore(folder, parts, destination, receipt, index):
+    plan = receipt["plan"]
+    require(plan["inventory"] == index,"wrong grouped inventory")
+    start = monotonic_ns()
+    groups.unpack(folder,parts,plan,receipt["pin"])
+    mid = monotonic_ns()
+    result = stream.restore(parts,destination,index,plan["manifest"])
+    require(result == receipt["stream"] and ladder_index.index(destination,index) == index,
+            "restored inventory changed")
+    end = monotonic_ns()
+    return dict(group_readback_ns=mid-start,segment_restore_ns=end-mid,unpack_and_verify_ns=end-start)
+
+
+def sample_route(original, record):
+    """Read-only predecessor calibration in a temporary directory on the actual VM."""
+    inv = record["previous"]["inventory_pin"]
+    cfg = budget.validate(record,record["previous"])
+    size = sum(p.stat().st_size for p in original.rglob("*") if p.is_file())
+    require(size == record["unpacked_public_bytes"],"wrong predecessor footprint")
+    h = ladder.measure(original)
+    keep = exact.POLICY["capacity"]["storage_headroom_percent"]
+    require(h["free_bytes"]*(100-keep)//100 >= 2*cfg["archive_bytes"]+2*size and
+            h["busy_fraction"]*100 <= exact.POLICY["capacity"]["max_busy_percent"],
+            "insufficient noncompeting workspace for full transfer calibration")
+    with TemporaryDirectory(dir=original.parent) as tmp:
+        d = Path(tmp)
+        receipts = package(original,d/"parts",d/"groups",inv,cfg)
+        timing = restore(d/"groups",d/"restored-parts",d/"copy",receipts,inv)
+        return dict(bytes=size,pack_s=receipts["packaging_ns"]/1e9,
+                    restore_s=timing["unpack_and_verify_ns"]/1e9,group_index=receipts["pin"],
+                    grouped_bytes=sum(o["bytes"] for o in receipts["plan"]["groups"]))
+
+
+def host_plan(req, original, projection, host_dir):
+    record = registered(req)
+    m = projection["measurements"]
+    require(m["seconds"] == record["timing"]["profiled_elapsed_s"]
+            and m["metrics"]["peak_workspace_growth_bytes"] == record["peak_profiled_workspace_bytes"],
+            "unmatched predecessor trace")
+    start = clock("produce")
+    sample = sample_route(original,record)
+    route = budget.estimate(record,req["previous"],sample)
+    h = ladder.measure(host_dir)
+    h.update(budget.producer(h,projection,route,start))
+    h["route_record_sha256"] = ladder_index.digest(RECORD)
+    return h
+
+
+def check_reader(plan, root, restored):
+    h = ladder.measure(root)
+    p = plan["projection"]
+    route = plan["host"]["route"]
+    started = int(os.environ["READER_START"])
+    require(plan["host"]["run"] == h["run"] and plan["host"]["route_record_sha256"] == ladder_index.digest(RECORD)
+            and route == budget.estimate(registered(plan["request"]),plan["request"]["previous"],
+                                         route["calibration"]), "unregistered replay budget")
+    meta = prior.read(Path(os.environ["RUNNER_TEMP"])/"stage-index/route.json",os.environ["ROUTE_PIN"])
+    require(meta["plan"]["inventory"] == os.environ["INDEX"] and groups.group_pin(meta["plan"]) == meta["pin"],
+            "unbound actual group footprint")
+    actual = 2*sum(budget.units(g["bytes"]) for g in meta["plan"]["groups"]) + budget.units(meta["stream"]["stream_bytes"])
+    check = budget.verifier(h,route,started,p["staging_replay_bytes"],p["peak_pss_kib"],restored,
+                            actual=actual,reference_cores=plan["host"]["effective_cores"])
+    print("reader_check="+json.dumps(check,sort_keys=True))
+    require(not check["hold"], "inadequate fresh verifier resources")
+
+
+def execute(mode, req):
+    prev = req["previous"]
+    record = registered(req)
+    temp = Path(os.environ["RUNNER_TEMP"])
+    if mode == "prior":
+        root = temp/"prior"
+        meta = prior.read(temp/"prior-index/route.json",record["route_pin"])
+        require(meta["plan"]["groups"] and
+                [(g["bytes"],g["sha256"]) for g in meta["plan"]["groups"]] ==
+                [(o["bytes"],o["sha256"]) for o in record["objects"]], "wrong retained groups")
+        with TemporaryDirectory(dir=temp) as tmp:
+            print(restore(temp/"prior-groups",Path(tmp)/"parts",root,meta,prev["inventory_pin"]))
+    elif mode == "pack":
+        root = Path("scale-public")
+        plan = prior.read(root/"host.json",os.environ["PLAN_SHA256"])
+        cfg = plan["host"]["route"]["geometry"]
+        require(plan["request"] == req and cfg == budget.validate(record,prev), "wrong package plan")
+        meta = package(root,temp/"stage-parts",Path("bundles"),os.environ["INDEX"],cfg)
+        stream.write(Path("route.json"),stream.encoded(meta))
+        pin = ladder_index.digest(Path("route.json"))
+        print("route_pin="+pin)
+        print("packaging_ns="+str(meta["packaging_ns"]))
+        print("grouped_bytes="+str(sum(g["bytes"] for g in meta["plan"]["groups"])))
+        value("GITHUB_OUTPUT","pin",pin)
+        value("GITHUB_OUTPUT","count",len(meta["plan"]["groups"]))
+    elif mode == "reader":
+        root = temp/"admission"
+        plan = prior.read(root/"host.json",os.environ["PLAN"])
+        require(plan["request"] == req and plan["source"] == os.environ["GITHUB_SHA"],"wrong replay request")
+        exact.validate(plan,req["target"],plan["source"],plan["tree"])
+        os.environ["READER_START"] = str(clock("replay"))
+        check_reader(plan,root,False)
+        value("GITHUB_ENV","READER_START",os.environ["READER_START"])
+    elif mode == "restore":
+        meta = prior.read(temp/"stage-index/route.json",os.environ["ROUTE_PIN"])
+        print("route_restore="+json.dumps(restore(temp/"groups",temp/"parts",Path("downloaded"),
+                                                meta,os.environ["INDEX"]),sort_keys=True))
+    else:
+        raise ValueError("unknown route action")
+
+
+if __name__ == "__main__":
+    require(sys.flags.isolated and __debug__, "isolated route only")
+    import exact_controller
+    req = exact_controller.request()
+    if sys.argv[1] == "render":
+        # Output for review only. Never creates a commit, branch, job or lease.
+        cfg = budget.validate(prior.read(RECORD),req["previous"])
+        sys.stdout.write(workflow(WORKFLOW.read_text(),cfg["slots"]))
+    else:
+        stamp(sys.argv[1]+"-begin")
+        execute(sys.argv[1],req)
+        stamp(sys.argv[1]+"-end")

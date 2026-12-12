@@ -14,6 +14,7 @@ from exact_ladder import require
 import host_ladder
 import ladder_index
 import successor_capacity as previous
+import route_stage
 
 
 def request():
@@ -31,8 +32,7 @@ def preflight(req, original, verified, dest):
             "missing measured samples or aborted predecessor")
     sha, tree = subprocess.check_output(["git","show","-s","--format=%H %T","HEAD"],text=True).split()
     require(sha == os.environ["GITHUB_SHA"], "unregistered source")
-    host = host_ladder.measure(dest.parent)
-    host["stop_at"] = int(os.environ["SCALE_STOP_AT"])
+    host = route_stage.host_plan(req,original,projection,dest.parent)
     plan = exact.budget(req,projection,host,sha,tree)
     with dest.open("x") as stream:
         json.dump(plan,stream,sort_keys=True,indent=2,allow_nan=False)
@@ -68,6 +68,7 @@ def main():
     stage = exact.registration(req)
     n = stage["operators"]
     if args.mode == "inputs":
+        route_stage.registered(req)
         require(re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*", os.environ["GITHUB_REF_NAME"])
                 and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "wrong branch or attempt")
         for k,v in dict(N=n,EPOCHS=stage["epochs"],PRIOR=req["previous"]["n"],
@@ -83,7 +84,7 @@ def main():
         require(not plan["hold"],"HOLD "+", ".join(plan["hold"]))
         exact.validate(plan,n,plan["source"],plan["tree"])
         with open(os.environ["GITHUB_ENV"],"a") as out:
-            print(f"PLAN_SHA256={pin}",f"EXACT_N={n}",sep="\n",file=out)
+            print(f"PLAN_SHA256={pin}",f"EXACT_N={n}",f"SCALE_STOP_AT={plan['host']['stop_at']}",sep="\n",file=out)
     else:
         path = Path("downloaded/host.json")
         p = previous.read(path,os.environ["PLAN"])
@@ -91,12 +92,7 @@ def main():
         exact.validate(p,n,os.environ["GITHUB_SHA"],tree)
         require(p["request"] == req and p["host"]["run"] == int(os.environ["GITHUB_RUN_ID"]),
                 "wrong stage authorization or host")
-        h = host_ladder.measure(path.parent)
-        space = p["projection"]["staging_replay_bytes"]
-        print(json.dumps(dict(replay_host=h,staging_replay_bytes=space),sort_keys=True))
-        require(h["free_bytes"]-h["free_bytes"]*exact.POLICY["capacity"]["storage_headroom_percent"]//100
-                >= space and h["busy_fraction"]*100 <= exact.POLICY["capacity"]["max_busy_percent"],
-                "insufficient independent replay host")
+        route_stage.check_reader(p,path.parent,True)
 
 
 if __name__ == "__main__":

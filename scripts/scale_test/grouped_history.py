@@ -1,0 +1,126 @@
+"""Read retained successor groups from an authenticated completed run, never dispatch."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import sys
+import zipfile
+from tempfile import TemporaryDirectory
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import exact_ladder as exact
+from exact_ladder import require
+import legacy_cutover as lc
+import route_budget as budget
+import route_stage as stage
+from route_timing import at, events, span
+import successor_capacity as prior
+
+
+def grouped_objects(rows, artifacts, p, v):
+    objects = []
+    for item in rows:
+        name = item["name"]
+        a = artifacts[name]
+        pin = item["sha256"]
+        size, uid = item["bytes"], a["id"]
+        require(a["digest"] == "sha256:"+pin and a["size_in_bytes"] == size, "group metadata mismatch")
+        i = at(p,"SHA256 digest of uploaded artifact is "+pin)
+        at(p,f"Artifact artifact has been successfully uploaded! Final size is {size} bytes. Artifact ID is {uid}",start=i)
+        j = at(v,f"- {name} (ID: {uid}, Size: {size}, Expected Digest: sha256:{pin})")
+        at(v,"SHA256 digest of downloaded artifact is "+pin,start=j)
+        objects.append(dict(id=uid,bytes=size,sha256=pin))
+    return objects
+
+
+def durations(p, v, meta, objects, seconds):
+    # Pin boundaries to actual operations rather than source lines echoed by the shell.
+    command = at(p,'bash scripts/scale_test/installed.sh "stage-$N"')
+    start = at(p,"##[group]Run ",stop=command,last=True)
+    seal_cmd = at(p,'index="$(python -IB scripts/scale_test/ladder_index.py',start=command)
+    seal = at(p,"##[group]Run ",stop=seal_cmd,last=True)
+    pack = at(p,"route_event=pack-begin ",start=seal)
+    upload = at(p,"route_event=pack-end ",start=pack)
+    sent = at(p,"Artifact stage-",start=upload)
+    reader = at(v,"route_event=reader-end ")
+    restore = at(v,"route_event=restore-begin ",start=reader)
+    restored = at(v,"route_event=restore-end ",start=restore)
+    replay_done = at(v,"##[group]Run actions/upload-artifact@",start=restored)
+    unpack = json.loads(v[at(v,"route_restore=",start=restore,stop=restored)][1].split("=",1)[1])
+    return dict(archive_bytes=sum(o["bytes"] for o in objects),
+                producer_setup_to_campaign_s=span(p,at(p,"Current runner version:"),start),
+                profiled_elapsed_s=seconds, campaign_command_s=span(p,start,seal),
+                command_outside_profile_s=round(span(p,start,seal)-seconds,6),
+                inventory_seal_s=span(p,seal,pack), separate_zip_s=meta["packaging_ns"]/1e9,
+                upload_action_s=span(p,upload,sent), producer_tail_s=span(p,sent,len(p)-1),
+                verifier_setup_s=span(v,at(v,"Current runner version:"),reader),
+                download_action_s=span(v,reader,restore),separate_unpack_s=unpack["unpack_and_verify_ns"]/1e9,
+                replay_and_verify_s=span(v,restored,replay_done),
+                verifier_result_and_cleanup_s=span(v,replay_done,len(v)-1))
+
+
+def check(snapshot, folder, prev, branch):
+    run,n = prev["run"],prev["n"]
+    require(n >= 256 and re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*",branch)
+            and snapshot["run"]["id"] == run and snapshot["run"]["name"] == "Docket 184 exact single-host TEST stage"
+            and snapshot["run"]["status"] == "completed" and snapshot["run"]["conclusion"] == "success",
+            "no successful registered stage")
+    jobs = lc.unique(snapshot["jobs"],"name")
+    require(set(jobs) == {"produce","replay"} and jobs["produce"]["id"] != jobs["replay"]["id"],
+            "wrong clean job")
+    for key,j in jobs.items():
+        label = lc.CAMPAIGN if key == "produce" else lc.REPLAY[2]
+        require(j["run_id"] == run and j.get("run_attempt",1) == 1 and j["status"] == "completed"
+                and j["conclusion"] == "success" and {label,lc.BUILD} <= {s["name"] for s in j["steps"]}
+                and all(s["conclusion"] == "success" for s in j["steps"] if s["name"] in (label, lc.BUILD)),
+                "missing campaign or replay")
+    arts = lc.unique(snapshot["artifacts"],"name")
+    lc.unique(snapshot["artifacts"],"id")
+    for a in arts.values():
+        w = a["workflow_run"]
+        require(w["id"] == run and w["head_sha"] == prev["source"] and w["head_branch"] == branch
+                and w["repository_id"] == w["head_repository_id"] == 1478386594 and not a["expired"],
+                "wrong or missing original artifact")
+    raw = [(folder/name).read_bytes() for name in ("producer.log","replay.log")]
+    logs = [data.decode("utf-8-sig") for data in raw]
+    p,v = map(events,logs)
+    index,subsets,verified = lc.log_pins(*logs)
+    route = lc.log_pin(logs[0],r"(?:^|\s)route_pin=([0-9a-f]{64})\s*$")
+    host = f"host-{n}-{prev['host_pin']}"
+    catalog, result = f"stage-{n}-{run}", f"verified-{n}-{run}"
+    plan = lc.one(folder/"host.zip",arts[host],"host.json",prev["host_pin"])
+    exact.validate(plan,n,prev["source"],prev["tree"])
+    meta = lc.one(folder/"stage.zip",arts[catalog],"route.json",route)
+    verdict = lc.one(folder/"verified.zip",arts[result],"verified.json",verified)
+    require(index == prev["inventory_pin"] and verified == prev["verified_pin"]
+            and verdict["subsets"]["manifest_sha256"] == subsets, "different published pins")
+    rows = meta["plan"]["groups"]
+    require(set(arts) == {host,catalog,result} | {r["name"] for r in rows}, "wrong retained set")
+    objects = grouped_objects(rows,arts,p,v)
+    with TemporaryDirectory(dir=folder) as temp:
+        root = Path(temp)
+        stage.restore(folder/"groups",root/"parts",root/"public",meta,index)
+        path = root/"verified.json"
+        with zipfile.ZipFile(folder/"verified.zip") as z:
+            path.write_bytes(z.read("verified.json"))
+        m = prior.from_verified(root/"public",verified=path,**prev)["measurements"]
+    timing = durations(p,v,meta,objects,m["seconds"])
+    rec = dict(previous=prev,control=budget.CONTROL,objects=objects,route_pin=route,timing=timing,
+               unpacked_public_bytes=meta["stream"]["stream_bytes"],public_files=meta["stream"]["files"],
+               peak_profiled_workspace_bytes=m["metrics"]["peak_workspace_growth_bytes"],
+               producer_log_sha256=sha256(raw[0]).hexdigest(),replay_log_sha256=sha256(raw[1]).hexdigest(),
+               launch_authorized=False)
+    budget.estimate(rec,prev)
+    return rec
+
+
+if __name__ == "__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot",type=Path)
+    parser.add_argument("--evidence",type=Path,required=True)
+    parser.add_argument("--previous",type=Path,required=True)
+    parser.add_argument("--branch",required=True)
+    args = parser.parse_args()
+    print(json.dumps(check(prior.read(args.snapshot),args.evidence,prior.read(args.previous),args.branch),
+                     sort_keys=True,indent=2))
