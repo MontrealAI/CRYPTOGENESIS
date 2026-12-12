@@ -32,7 +32,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Refuse a successor during any active predecessor attempt
+          fetch-depth: 2
+      - name: Verify the sole failed predecessor and installed h516 repair preflight
         if: env.PAIR == 'true'
         run: |
           python -I - <<'PY_STATUS'
@@ -44,12 +45,23 @@ jobs:
           if (row["status"] != "completed" or row["conclusion"] != "failure" or row["run_attempt"] != 1
                   or row["head_sha"] != "ffa141b8d4975f6018dbdb269e67626d00a81ab4"):
               raise SystemExit("predecessor not terminal")
+          for run in (48930864006, 48930864015):
+              with urlopen(f"https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/{run}", timeout=30) as response:
+                  proof = json.load(response)
+              if (proof["status"] != "completed" or proof["conclusion"] != "success" or proof["run_attempt"] != 1
+                      or proof["head_sha"] != "98a62eb611a578d39adb0bcb25a45b69a3105002"):
+                  raise SystemExit("repair preflight is not verified")
           PY_STATUS
       - name: Bind source and installed TEST candidate
         run: |
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ "$PAIR" = "true" ]; then
+            test "$(git rev-parse HEAD^)" = "98a62eb611a578d39adb0bcb25a45b69a3105002"
+            git diff --exit-code HEAD^ HEAD -- cryptogenesis qualification scripts/scale_test/*.py scripts/scale_test/*.sh scripts/scale_test/stage-plan.json
+            echo "f70d404dd058f0cb54f75342525762436cd16f144337eb17034be166b04b7a13  scripts/scale_test/receipts/parked-h516-recheck.json" | sha256sum --check -
+          fi
           mkdir -p scale-public
           git show -s --format='%H %T' HEAD | tee scale-public/source-tree.txt
           python -B -m unittest tests.test_node_security tests.test_unified_round_policy tests.test_receipt_bridge tests.test_federation_capacity

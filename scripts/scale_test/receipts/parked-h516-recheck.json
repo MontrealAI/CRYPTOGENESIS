@@ -1,0 +1,58 @@
+{
+  "cpu_ns": 33761876889,
+  "durable_sha256": "ede4af8370b74cb7c7bb4fb2c03fba355fd491017f72cb453a8a015148b89f19",
+  "inclusive_calls_ns": {
+    "bind": [
+      1,
+      110076
+    ],
+    "load": [
+      516,
+      3066265841
+    ],
+    "open": [
+      1,
+      68759694205
+    ],
+    "status": [
+      1,
+      231800
+    ],
+    "verify": [
+      516,
+      63475962026
+    ],
+    "write": [
+      1,
+      113802
+    ]
+  },
+  "receipt": {
+    "active": false,
+    "bind_ns": 120251,
+    "discovered_height": 516,
+    "discovery_ns": 5964615,
+    "height": 516,
+    "indexed_verified": 516,
+    "local_read_source": "durable seals",
+    "native_open_ns": 182436341,
+    "open_inclusive_ns": 68797224844,
+    "pid": 242,
+    "proof_count": 516,
+    "proof_load_ns": 3136393628,
+    "round_install_ns": 65478394875,
+    "signing_keys_loaded": false,
+    "store_reused": true,
+    "tip": "debd3565dc1b59a1bbf67cdce96df411fad50a3fa280679fb3026c489b7d5e421d2c2afa4c5716f696d11e2d119a7db8:c250656145de18577d8ebee34bf9d8b1d090e20b83c189483b964a420f22bdad29f7fca2833c5f950a91b70d480dedc9",
+    "tip_visible_ns": 68811357547,
+    "verification_ns": 63479449979,
+    "wallet_calls": 0
+  },
+  "receipt_ms": 69105,
+  "receipt_read_ns": 403579,
+  "receipt_write_ns": 123536,
+  "state_root": "10907e19f429d7e49361c56f03bb754da85e193519fedc1c67ebea2dd4ce52b08446bb592da85e95f8eff874400ce7b6:b8dd2dfa694246eba6631c6a46c7ba3e981ec0bc1641e19c6e7ba751d0b153595e3eef9b2281e7bc24e8fcc5fb29e817",
+  "status_ms": 69093,
+  "unchanged_outboxes": 22,
+  "within_limit": true
+}
