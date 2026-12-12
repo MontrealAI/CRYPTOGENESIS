@@ -260,10 +260,25 @@ def window(plan, peers, relay):
     return dict(name=plan["name"], samples=samples, wall_ns=monotonic_ns()-start, cpu_ns=cpu()-start_cpu)
 
 
+def standalone(profile, slot, private, library):
+    """Single-chain qualification has its own coverage domain, never enroll a phantom second pool."""
+    require(profile.pools == 1 and slot == 0, "not a standalone diagnostic")
+    roles = profile.roles(slot)
+    tls = c.lab_transport(private / "transport", c.reserve(roles))
+    crypto = c.ComponentCrypto(library)
+    data = c.fixture(crypto, tls, roles[:profile.founders], incremental_payees=True,
+                     committee_size=profile.committee, eligibility_rules=c.election.SINGLE_POOL_COVERAGE)
+    return tls, crypto, data
+
+
 def run(root, lib, plan):
     spec = Screen(**plan["shape"])
     start, start_cpu = monotonic_ns(), cpu()
-    peers = [Control(root, lib, spec, i) for i in range(spec.pools)]
+    if spec.pools == 1:
+        with patch.object(schedule, "fixture", standalone):
+            peers = [Control(root, lib, spec, 0)]
+    else:
+        peers = [Control(root, lib, spec, i) for i in range(spec.pools)]
     require(schedule.unique_members(schedule.membership(p.roles, p.policies, p.records, p.evidence)
                                      for p in peers) == spec.pools*spec.members, "fixture identity collision")
     geneses = [p.raw for p in peers]
