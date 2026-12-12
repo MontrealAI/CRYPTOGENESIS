@@ -1,0 +1,258 @@
+{
+  "eth_sha256": {
+    "eth.json": "2d1d71424edc545637d32067cdfe1f37ce8a38a4556e53c3b44d0fa54378361d",
+    "proofs.json": "51cd94c4e37eacffefcc4d50ad6410010d452da5e65714e4da79f6ef5827a6a0",
+    "storage.json": "beec23a9e27ee9860f5e8986712a9e6b8cf92ec9b8f82554441ec0936ef13d1f"
+  },
+  "execution": {
+    "checkpoint_heights": [
+      64,
+      160,
+      192,
+      224,
+      256
+    ],
+    "deployments": 4,
+    "first_height": 64,
+    "headers": 193,
+    "last_height": 256,
+    "terminal_hash": "0xa4f3b398386dc3e61f0782432f30ac0d75c954277e3d76f1a1840f9b60201511",
+    "transactions_and_receipts": 168
+  },
+  "pairs": [
+    {
+      "actions_per_system": 41,
+      "arm": "baseline",
+      "completed_jobs": 1,
+      "escrow": 0,
+      "l1_fees_wei": 1295910009071370,
+      "native_fees_TEST": 82,
+      "native_sha256": {
+        "genesis.json": "7e227bb8fbe31342f13a0443fcbbc5f297f1f3ab6235c046ab7fa1751d49a17e",
+        "receipt.json": "1e0ef4c938138567dacb86e9c459dc0a0db877e9b0a075c24622695f5cc103e9",
+        "seals.jsonl": "395c2c11663733ecf1509d9cf727051dfc4cd77ea848c200969724d95b9ade55"
+      },
+      "payments": 32,
+      "principal_deltas": {
+        "alice": -338,
+        "arbiter": 0,
+        "bob": -295,
+        "carol": 432,
+        "dave": 201,
+        "reviewer": 0,
+        "sponsor": -20,
+        "worker": 20
+      },
+      "refunded": 1,
+      "schedule_sha256": "37e54621b44f0b2f0c5a213b8c973f36e3ac9e7bc0b41b8de849df9ecfbebbef",
+      "seed": "w1a9",
+      "warmup": 2
+    },
+    {
+      "actions_per_system": 41,
+      "arm": "baseline",
+      "completed_jobs": 1,
+      "escrow": 0,
+      "l1_fees_wei": 1296114009072798,
+      "native_fees_TEST": 82,
+      "native_sha256": {
+        "genesis.json": "6433ac235b003affef44d161ad690f3361d1e925308477a6f8e09ea91a29c143",
+        "receipt.json": "7d65a4c7bf7d0d684970b403ab6102860f68133994ee273327e15a4805958097",
+        "seals.jsonl": "7d52988b57dd38859b7f3ee992b0a5e9236e72dce0377495eacb1023705119f7"
+      },
+      "payments": 32,
+      "principal_deltas": {
+        "alice": -231,
+        "arbiter": 0,
+        "bob": -343,
+        "carol": 402,
+        "dave": 172,
+        "reviewer": 0,
+        "sponsor": -20,
+        "worker": 20
+      },
+      "refunded": 1,
+      "schedule_sha256": "240b89ea4acb78133a064e9d9c8541302cc74a6715dd475ac482e6f870ddcd4d",
+      "seed": "w1b7",
+      "warmup": 2
+    },
+    {
+      "actions_per_system": 41,
+      "arm": "baseline",
+      "completed_jobs": 1,
+      "escrow": 0,
+      "l1_fees_wei": 1296018009072126,
+      "native_fees_TEST": 82,
+      "native_sha256": {
+        "genesis.json": "1da88095df43d3b5acd88f0c8d9e9d6ed58b786d20b9f6a3717fef973aa7334b",
+        "receipt.json": "bf7c12547e1b414ca2c146e9ea7424f5d6532e8332dfde6957f514c4d9d0c2c0",
+        "seals.jsonl": "fdd9ede781c8e60546b23ac7e27b9436a4c9f437c4d51c525b1a49a120a492ed"
+      },
+      "payments": 32,
+      "principal_deltas": {
+        "alice": -339,
+        "arbiter": 0,
+        "bob": -322,
+        "carol": 473,
+        "dave": 188,
+        "reviewer": 0,
+        "sponsor": -20,
+        "worker": 20
+      },
+      "refunded": 1,
+      "schedule_sha256": "214013d6d1f1a608fda2b3b7ab66b674b13c7608cb2ba34f38f63895b37ccc57",
+      "seed": "w1c5",
+      "warmup": 2
+    },
+    {
+      "actions_per_system": 41,
+      "arm": "baseline",
+      "completed_jobs": 1,
+      "escrow": 0,
+      "l1_fees_wei": 1296090009072630,
+      "native_fees_TEST": 82,
+      "native_sha256": {
+        "genesis.json": "ea5ba488d86da1566636ed390cbaf10bac40e3997baecda9006187c82438591a",
+        "receipt.json": "bf791a1ffbd76e6218e70371800f1e074f2323a00540d8dbdfac49e090811cf7",
+        "seals.jsonl": "17e476595f835f6afda6d2b385c47eb10abdcf808ad7ae876f424ba6af289235"
+      },
+      "payments": 32,
+      "principal_deltas": {
+        "alice": -309,
+        "arbiter": 0,
+        "bob": -360,
+        "carol": 468,
+        "dave": 201,
+        "reviewer": 0,
+        "sponsor": -20,
+        "worker": 20
+      },
+      "refunded": 1,
+      "schedule_sha256": "a8668cb8203b9e339b7da91978afa6247cbfc2061aa2efe7740029744c47d2e1",
+      "seed": "w1d3",
+      "warmup": 2
+    },
+    {
+      "actions_per_system": 41,
+      "arm": "candidate",
+      "completed_jobs": 1,
+      "escrow": 0,
+      "l1_fees_wei": 1295910009071370,
+      "native_fees_TEST": 82,
+      "native_sha256": {
+        "genesis.json": "ab12cb615114f6d54870bbb6aa0dabbc113c9f4efc200fdd01f563241540db15",
+        "receipt.json": "db5b0c906f66f5f7d864905847faa91df18252463950a04dfbadda714590fe5f",
+        "seals.jsonl": "58b42c5a6b15a5a710acdb7e88ff7af863cc38cd69d9561108e9b05cede022b4"
+      },
+      "payments": 32,
+      "principal_deltas": {
+        "alice": -338,
+        "arbiter": 0,
+        "bob": -295,
+        "carol": 432,
+        "dave": 201,
+        "reviewer": 0,
+        "sponsor": -20,
+        "worker": 20
+      },
+      "refunded": 1,
+      "schedule_sha256": "37e54621b44f0b2f0c5a213b8c973f36e3ac9e7bc0b41b8de849df9ecfbebbef",
+      "seed": "w1a9",
+      "warmup": 2
+    },
+    {
+      "actions_per_system": 41,
+      "arm": "candidate",
+      "completed_jobs": 1,
+      "escrow": 0,
+      "l1_fees_wei": 1296114009072798,
+      "native_fees_TEST": 82,
+      "native_sha256": {
+        "genesis.json": "efd861257fa94e828e4a7a615371a57452d24f26b4ba9f29953c886f98a0bd9f",
+        "receipt.json": "452978e75e17393c35097924da3e97bb48f9d8c0f7ea93ce983d2dd9152272ca",
+        "seals.jsonl": "53b967d7993294aea9ca32f45fd5e02d7d6fc4e6a80e5fde4a505105797f50b6"
+      },
+      "payments": 32,
+      "principal_deltas": {
+        "alice": -231,
+        "arbiter": 0,
+        "bob": -343,
+        "carol": 402,
+        "dave": 172,
+        "reviewer": 0,
+        "sponsor": -20,
+        "worker": 20
+      },
+      "refunded": 1,
+      "schedule_sha256": "240b89ea4acb78133a064e9d9c8541302cc74a6715dd475ac482e6f870ddcd4d",
+      "seed": "w1b7",
+      "warmup": 2
+    },
+    {
+      "actions_per_system": 41,
+      "arm": "candidate",
+      "completed_jobs": 1,
+      "escrow": 0,
+      "l1_fees_wei": 1296018009072126,
+      "native_fees_TEST": 82,
+      "native_sha256": {
+        "genesis.json": "9f655650f7d4c6843c976d7d8b82faff1d2d7cf9982af989f96fad4e8c1cc689",
+        "receipt.json": "edf83769a7e01e93a55721647e6acf5c93279e9c6ab730c15f7ef7c33ccb6d8c",
+        "seals.jsonl": "c414dc41196c78887e7c2cd9a0055b3282f01dcb95f1712876fa9d48864625af"
+      },
+      "payments": 32,
+      "principal_deltas": {
+        "alice": -339,
+        "arbiter": 0,
+        "bob": -322,
+        "carol": 473,
+        "dave": 188,
+        "reviewer": 0,
+        "sponsor": -20,
+        "worker": 20
+      },
+      "refunded": 1,
+      "schedule_sha256": "214013d6d1f1a608fda2b3b7ab66b674b13c7608cb2ba34f38f63895b37ccc57",
+      "seed": "w1c5",
+      "warmup": 2
+    },
+    {
+      "actions_per_system": 41,
+      "arm": "candidate",
+      "completed_jobs": 1,
+      "escrow": 0,
+      "l1_fees_wei": 1296090009072630,
+      "native_fees_TEST": 82,
+      "native_sha256": {
+        "genesis.json": "d9f75e8392b6d7aeaf2ccdcd29b5562bed65a3736a85b3ee9828fbf31778b0c7",
+        "receipt.json": "5b866044413440a8139a8560117e39f9a3d0ad1302ba9802dde5707bd63086ca",
+        "seals.jsonl": "41262b7b21cff1be520f5511c7ef51a2800f97f0de81cdd9f2773e5ab06b1c78"
+      },
+      "payments": 32,
+      "principal_deltas": {
+        "alice": -309,
+        "arbiter": 0,
+        "bob": -360,
+        "carol": 468,
+        "dave": 201,
+        "reviewer": 0,
+        "sponsor": -20,
+        "worker": 20
+      },
+      "refunded": 1,
+      "schedule_sha256": "a8668cb8203b9e339b7da91978afa6247cbfc2061aa2efe7740029744c47d2e1",
+      "seed": "w1d3",
+      "warmup": 2
+    }
+  ],
+  "reported_wheels": {
+    "baseline": "ec447044f2d52266fec00bec36da96ec6883fe86e890be6014714f3a46559c1c",
+    "candidate": "631c9ba48fb34a0e30162525a3634aa2253ef16999d66dd6eebbd5458fbe70ef"
+  },
+  "scope": "Matched principal and obligations only. No timing, security or performance verdict.",
+  "transcript_sha256": "eab7e6310662aaad3657c17aed67cae4f5a6e489a2e57cd764c37b8fcb82931a",
+  "unpaired_by_arm": {
+    "baseline": [],
+    "candidate": []
+  }
+}

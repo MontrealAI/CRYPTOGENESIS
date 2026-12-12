@@ -1,0 +1,62 @@
+{
+  "arm": "baseline",
+  "cold_replay": {
+    "cpu_ms": 40,
+    "wall_ns": 78248270
+  },
+  "cpu_affinity": [
+    8
+  ],
+  "duplicate_refund_seal_rejected": true,
+  "format": "workload184-restart-v1",
+  "fund_through_verified_refund": {
+    "cpu_ms": 4570,
+    "wall_ns": 5322626898
+  },
+  "new_process": true,
+  "opening_unchanged": true,
+  "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+  "outcomes": [
+    {
+      "balances": {
+        "arbiter": 10000,
+        "collector": 10002,
+        "member": 9978,
+        "reviewer": 10000,
+        "worker": 10000
+      },
+      "escrow": 20,
+      "reason": null,
+      "state_root": "8c2e2bc95cd2aa1d531ec0d4d0e49fe0e6157ea7aa4cad5629918ac4a9aa86f18928a808334d20e0c9b144af4537c4fb:65f998605a8af864b51faa542dca459f667c100bd2a8d5567c56a5e8edab40feaa9f5b49bac5bc92ccf79c01a3b75bc6",
+      "status": "open",
+      "tip": "3767761fb4d41721e78922b6f9f52723c03a92e5281db309f594aaeb566208af2998e6b63995c80be45cbeabc194b852:4227497092f0422ffd0d3802081136f4265f2deb6522b0cf4327c3fbab7013d2037558b5fcd3f41e67a1b483ce4ae384"
+    },
+    {
+      "balances": {
+        "arbiter": 10000,
+        "collector": 10004,
+        "member": 9998,
+        "reviewer": 10000,
+        "worker": 9998
+      },
+      "escrow": 0,
+      "reason": "worker-cancelled",
+      "state_root": "bddd94a1b6c537c7dfa3e07a5ee8fe82b3597c5e833ec96d78725d8abad9040ba14dc822dc985a70e62b386eeacb503c:745ec191e02974aa7e5ff6939ddad4fdf08c55db836f2a272312eae851c3a7a749b671627dd0df5ba758959e47bbd919",
+      "status": "refunded",
+      "tip": "d1b1ac3074f122a5698fa10e920ea70132ea188b5adfc0756eb07fd41a9995fb8f05592af8700c428cadae038829e83a:36400e1a0cf52bd1189b7cb437fbfa4bd1ffc7806e1bbed3e35dddaf4970882dcf18169ccfcf19d6053e958d2aec14ab"
+    }
+  ],
+  "restart_through_readback": {
+    "cpu_ms": 470,
+    "wall_ns": 491648846
+  },
+  "restored_height": 1,
+  "role": "validator-1",
+  "sha256": {
+    "genesis.json": "508dae774c26ee3c5abeffe880ae6897fadee06085368eb6a8d6ea2355a0f727",
+    "h1.json": "9f988ed3197dfca7d0c112e9830fb214cd37c06ca8e41c5f6cc1e9cdc31b283c",
+    "h2.json": "3ed7190a03072103afb9c3ecac99ab296f16d88a7a4771488fb9eacdf1926b75"
+  },
+  "source": "bdd640985fe8170ce39f9f5bd38103a8ce79948b4a1102d576dfc6d51588022c",
+  "wheel": "ec447044f2d52266fec00bec36da96ec6883fe86e890be6014714f3a46559c1c"
+}

@@ -1,0 +1,341 @@
+{
+  "actual_TEST_CAD_revenue": 0,
+  "common_ownership": [
+    {
+      "blocked": 0.0,
+      "checked_ordinary_draws": {
+        "absent": 243,
+        "rejected": 0,
+        "selected": 13
+      },
+      "common_owner_records": 1,
+      "exactly_one": 0.052083333333333336,
+      "gross_multiple": 1.0,
+      "hidden_ownership_sensitivity_multiple": 1,
+      "pool": 96
+    },
+    {
+      "blocked": 0.0021929824561403508,
+      "checked_ordinary_draws": {
+        "absent": 227,
+        "rejected": 1,
+        "selected": 28
+      },
+      "common_owner_records": 2,
+      "exactly_one": 0.09978070175438597,
+      "gross_multiple": 1.9157894736842105,
+      "hidden_ownership_sensitivity_multiple": 2,
+      "pool": 96
+    },
+    {
+      "blocked": 0.012602499729075607,
+      "checked_ordinary_draws": {
+        "absent": 206,
+        "rejected": 2,
+        "selected": 48
+      },
+      "common_owner_records": 4,
+      "exactly_one": 0.18285138893906008,
+      "gross_multiple": 3.5107466676299532,
+      "hidden_ownership_sensitivity_multiple": 4,
+      "pool": 96
+    },
+    {
+      "blocked": 0.05387717675316877,
+      "checked_ordinary_draws": {
+        "absent": 158,
+        "rejected": 18,
+        "selected": 80
+      },
+      "common_owner_records": 8,
+      "exactly_one": 0.3052009107247843,
+      "gross_multiple": 5.859857485915858,
+      "hidden_ownership_sensitivity_multiple": 8,
+      "pool": 96
+    },
+    {
+      "blocked": 0.1927026318145338,
+      "checked_ordinary_draws": {
+        "absent": 105,
+        "rejected": 43,
+        "selected": 108
+      },
+      "common_owner_records": 16,
+      "exactly_one": 0.4139986503515211,
+      "gross_multiple": 7.948774086749205,
+      "hidden_ownership_sensitivity_multiple": 16,
+      "pool": 96
+    },
+    {
+      "blocked": 0.0,
+      "checked_ordinary_draws": {
+        "absent": 241,
+        "rejected": 0,
+        "selected": 15
+      },
+      "common_owner_records": 1,
+      "exactly_one": 0.078125,
+      "gross_multiple": 1.0,
+      "hidden_ownership_sensitivity_multiple": 1,
+      "pool": 64
+    },
+    {
+      "blocked": 0.00496031746031746,
+      "checked_ordinary_draws": {
+        "absent": 223,
+        "rejected": 1,
+        "selected": 32
+      },
+      "common_owner_records": 2,
+      "exactly_one": 0.1463293650793651,
+      "gross_multiple": 1.873015873015873,
+      "hidden_ownership_sensitivity_multiple": 2,
+      "pool": 64
+    },
+    {
+      "blocked": 0.027865389942333358,
+      "checked_ordinary_draws": {
+        "absent": 193,
+        "rejected": 3,
+        "selected": 60
+      },
+      "common_owner_records": 4,
+      "exactly_one": 0.2558248973835965,
+      "gross_multiple": 3.274558686510035,
+      "hidden_ownership_sensitivity_multiple": 4,
+      "pool": 64
+    },
+    {
+      "blocked": 0.11363035430988895,
+      "checked_ordinary_draws": {
+        "absent": 130,
+        "rejected": 24,
+        "selected": 102
+      },
+      "common_owner_records": 8,
+      "exactly_one": 0.3853781068217874,
+      "gross_multiple": 4.932839767318879,
+      "hidden_ownership_sensitivity_multiple": 8,
+      "pool": 64
+    },
+    {
+      "blocked": 0.367096018735363,
+      "checked_ordinary_draws": {
+        "absent": 44,
+        "rejected": 101,
+        "selected": 111
+      },
+      "common_owner_records": 16,
+      "exactly_one": 0.4083251492029916,
+      "gross_multiple": 5.226561909798293,
+      "hidden_ownership_sensitivity_multiple": 16,
+      "pool": 64
+    },
+    {
+      "blocked": 0.0,
+      "checked_ordinary_draws": {
+        "absent": 233,
+        "rejected": 0,
+        "selected": 23
+      },
+      "common_owner_records": 1,
+      "exactly_one": 0.10416666666666667,
+      "gross_multiple": 1.0,
+      "hidden_ownership_sensitivity_multiple": 1,
+      "pool": 48
+    },
+    {
+      "blocked": 0.008865248226950355,
+      "checked_ordinary_draws": {
+        "absent": 206,
+        "rejected": 0,
+        "selected": 50
+      },
+      "common_owner_records": 2,
+      "exactly_one": 0.19060283687943264,
+      "gross_multiple": 1.8297872340425532,
+      "hidden_ownership_sensitivity_multiple": 2,
+      "pool": 48
+    },
+    {
+      "blocked": 0.04864323157570151,
+      "checked_ordinary_draws": {
+        "absent": 160,
+        "rejected": 11,
+        "selected": 85
+      },
+      "common_owner_records": 4,
+      "exactly_one": 0.3171189228080995,
+      "gross_multiple": 3.044341658957755,
+      "hidden_ownership_sensitivity_multiple": 4,
+      "pool": 48
+    },
+    {
+      "blocked": 0.18873751389940105,
+      "checked_ordinary_draws": {
+        "absent": 101,
+        "rejected": 34,
+        "selected": 121
+      },
+      "common_owner_records": 8,
+      "exactly_one": 0.4269802558424205,
+      "gross_multiple": 4.099010456087237,
+      "hidden_ownership_sensitivity_multiple": 8,
+      "pool": 48
+    },
+    {
+      "blocked": 0.546379614834749,
+      "checked_ordinary_draws": {
+        "absent": 38,
+        "rejected": 130,
+        "selected": 88
+      },
+      "common_owner_records": 16,
+      "exactly_one": 0.33601510012240815,
+      "gross_multiple": 3.2257449611751183,
+      "hidden_ownership_sensitivity_multiple": 16,
+      "pool": 48
+    }
+  ],
+  "coverage_sensitivity": [
+    {
+      "coverage": 0,
+      "demand_fraction": 0,
+      "fee_fraction": 0,
+      "shortfall": 1
+    },
+    {
+      "coverage": 0.0,
+      "demand_fraction": 0,
+      "fee_fraction": 0.1,
+      "shortfall": 1.0
+    },
+    {
+      "coverage": 0.0,
+      "demand_fraction": 0,
+      "fee_fraction": 0.5,
+      "shortfall": 1.0
+    },
+    {
+      "coverage": 0,
+      "demand_fraction": 0,
+      "fee_fraction": 1,
+      "shortfall": 1
+    },
+    {
+      "coverage": 0,
+      "demand_fraction": 0,
+      "fee_fraction": 2,
+      "shortfall": 1
+    },
+    {
+      "coverage": 0.0,
+      "demand_fraction": 0.1,
+      "fee_fraction": 0,
+      "shortfall": 1.0
+    },
+    {
+      "coverage": 0.010000000000000002,
+      "demand_fraction": 0.1,
+      "fee_fraction": 0.1,
+      "shortfall": 0.99
+    },
+    {
+      "coverage": 0.05,
+      "demand_fraction": 0.1,
+      "fee_fraction": 0.5,
+      "shortfall": 0.95
+    },
+    {
+      "coverage": 0.1,
+      "demand_fraction": 0.1,
+      "fee_fraction": 1,
+      "shortfall": 0.9
+    },
+    {
+      "coverage": 0.2,
+      "demand_fraction": 0.1,
+      "fee_fraction": 2,
+      "shortfall": 0.8
+    },
+    {
+      "coverage": 0.0,
+      "demand_fraction": 0.5,
+      "fee_fraction": 0,
+      "shortfall": 1.0
+    },
+    {
+      "coverage": 0.05,
+      "demand_fraction": 0.5,
+      "fee_fraction": 0.1,
+      "shortfall": 0.95
+    },
+    {
+      "coverage": 0.25,
+      "demand_fraction": 0.5,
+      "fee_fraction": 0.5,
+      "shortfall": 0.75
+    },
+    {
+      "coverage": 0.5,
+      "demand_fraction": 0.5,
+      "fee_fraction": 1,
+      "shortfall": 0.5
+    },
+    {
+      "coverage": 1.0,
+      "demand_fraction": 0.5,
+      "fee_fraction": 2,
+      "shortfall": 0
+    },
+    {
+      "coverage": 0,
+      "demand_fraction": 1,
+      "fee_fraction": 0,
+      "shortfall": 1
+    },
+    {
+      "coverage": 0.1,
+      "demand_fraction": 1,
+      "fee_fraction": 0.1,
+      "shortfall": 0.9
+    },
+    {
+      "coverage": 0.5,
+      "demand_fraction": 1,
+      "fee_fraction": 0.5,
+      "shortfall": 0.5
+    },
+    {
+      "coverage": 1,
+      "demand_fraction": 1,
+      "fee_fraction": 1,
+      "shortfall": 0
+    },
+    {
+      "coverage": 2,
+      "demand_fraction": 1,
+      "fee_fraction": 2,
+      "shortfall": 0
+    }
+  ],
+  "scope": "One ordinary five-seat draw, no priorities, disjoint handoff or redraw. No deployment credit.",
+  "splitter": {
+    "five_job_actions": {
+      "per_active_seat_TEST": 3,
+      "total_TEST": 15
+    },
+    "no_fee_flows": {
+      "per_active_seat_TEST": 0,
+      "total_TEST": 0
+    },
+    "one_local_transfer": {
+      "per_active_seat_TEST": 12,
+      "total_TEST": 60
+    },
+    "one_unit_sensitivity": {
+      "per_active_seat_TEST": 20,
+      "total_TEST": 100
+    }
+  }
+}

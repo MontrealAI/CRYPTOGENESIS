@@ -1,0 +1,136 @@
+{
+  "independent": {
+    "errors": [],
+    "stages": {
+      "job-base": {
+        "eligible_costs": [],
+        "lowest_cost_pools": null,
+        "target": 0.1
+      },
+      "job-double": {
+        "eligible_costs": [],
+        "lowest_cost_pools": null,
+        "target": 0.2
+      },
+      "pay-base": {
+        "eligible_costs": [],
+        "lowest_cost_pools": null,
+        "target": 1
+      },
+      "pay-double": {
+        "eligible_costs": [],
+        "lowest_cost_pools": null,
+        "target": 2
+      }
+    }
+  },
+  "offline_history": [
+    {
+      "campaign_cpu_s_per_on_time": 6.886394371428571,
+      "cold_s": 13.797604,
+      "doubled_status": "not eligible",
+      "full_cad_per_job": null,
+      "full_cad_per_payment": null,
+      "independent": false,
+      "members": 96,
+      "mixed2_closed": [
+        3,
+        2,
+        3
+      ],
+      "observed_short_mixed_s": 1.0,
+      "peak_rss_kib": 52896.0,
+      "pools": 2,
+      "relay_bytes_per_drained": 275610.5,
+      "service_cpu_s_per_on_time": 0.582274125,
+      "sustained_job_s": null,
+      "sustained_payment_s": null,
+      "whole_campaign_cpu_s": 241.023803,
+      "workspace_bytes": 298207851.0
+    },
+    {
+      "campaign_cpu_s_per_on_time": 7.5493755,
+      "cold_s": 14.573588,
+      "doubled_status": "not eligible",
+      "full_cad_per_job": null,
+      "full_cad_per_payment": null,
+      "independent": false,
+      "members": 64,
+      "mixed2_closed": [
+        3,
+        2,
+        3
+      ],
+      "observed_short_mixed_s": 1.0,
+      "peak_rss_kib": 54448.0,
+      "pools": 3,
+      "relay_bytes_per_drained": 275608.125,
+      "service_cpu_s_per_on_time": 0.559834,
+      "sustained_job_s": null,
+      "sustained_payment_s": null,
+      "whole_campaign_cpu_s": 271.605935,
+      "workspace_bytes": 345243363.0
+    },
+    {
+      "campaign_cpu_s_per_on_time": 8.446384527777777,
+      "cold_s": 16.988067,
+      "doubled_status": "not eligible",
+      "full_cad_per_job": null,
+      "full_cad_per_payment": null,
+      "independent": false,
+      "members": 48,
+      "mixed2_closed": [
+        3,
+        2,
+        3
+      ],
+      "observed_short_mixed_s": 1.0,
+      "peak_rss_kib": 56244.0,
+      "pools": 4,
+      "relay_bytes_per_drained": 275604.5,
+      "service_cpu_s_per_on_time": 0.55425225,
+      "sustained_job_s": null,
+      "sustained_payment_s": null,
+      "whole_campaign_cpu_s": 304.069843,
+      "workspace_bytes": 392387528.0
+    }
+  ],
+  "schedule_pins": {
+    "2/job/base/1": "572f78dcb7bdaad20dc02027ec0c168d0495544f886fd7df06870fd0a8e9f6c3",
+    "2/job/base/2": "0dca93bf5108d91bcbdbc830529affdc3bee8d9c80535cb49afbafb67f23fd10",
+    "2/job/base/3": "e1e594b4379e50d556b364ae6ab4b507240788153cf096d906acbceeb732bec7",
+    "2/job/double/1": "2e10389dd2328a8ee06390d1b3ed92257226dc1c7b237d2e8aa70e3615777e50",
+    "2/job/double/2": "ad3228abc38dcd3a1ff5afb3a8a67e5e1fc66ec81a328bec8ffdb553ec6c9d7b",
+    "2/job/double/3": "83b55d264356b145f6e45455e45aaac3b271db31eabb6f5b0cc1d10ef4c6b973",
+    "2/pay/base/1": "d28427a6a309524fdf2b4599a5760707a7211cee83f98097eabb8c6190d4d4bb",
+    "2/pay/base/2": "d4d0835fbe409da737c8840ff5590752dc3a2f9a925b4f2862602f991482b070",
+    "2/pay/base/3": "48b08de1bf25cb7f261c3f272c86d79f81dc914b3d3d951d791f3fcecfb22378",
+    "2/pay/double/1": "cd528833cfed638c6e07751999c3c1c0ece106d91a191f9556f4a1f26ff939d8",
+    "2/pay/double/2": "dd06cf143c4c63e02752195d1bb45e41fe38d5e996379007ab463759b97f24a8",
+    "2/pay/double/3": "e3da99dff1f7d2605a5b0251b2369d75b8d38f6657965f7b829873ead1a7c363",
+    "3/job/base/1": "32f9215efc1a1d701ebaea606b50f46c62e27e2e561a2ab9656f54be922f11a3",
+    "3/job/base/2": "c459283027e3b0b7053d0916c75adbf4506f265b1dcfe813dc2dab313c838950",
+    "3/job/base/3": "3f9c1382b0e9ee2ce469bb89b070516db6e5be49e4dc0be3025d9e6fdd0b0fa9",
+    "3/job/double/1": "f6d798072fb1afe3fc16bcbcf12998ea0c18d0d4288df39eeda71fb4bb84e11c",
+    "3/job/double/2": "6cf5e67ecdd6bfba94bc14840fbe2fa13daa2202ac12abc0acbc14836a7bbcd6",
+    "3/job/double/3": "1eddc782bb2c6bd5dd741414168b2f7217b43da6136b693a2e9e0f1da32b1c12",
+    "3/pay/base/1": "67606ffa61a844082f48930adfad69f9a1ddbec65e45c87e33eab4428b29a995",
+    "3/pay/base/2": "1d561c932c2a22426de012abcac7eac94fb524d3594cda40141c4ccbbf6ec33f",
+    "3/pay/base/3": "8a591a8ee7cabb3804d8adfed14ea7198520251c1f714270ca87892c5f188474",
+    "3/pay/double/1": "be41b9d50964a89712d7806fdbe4f0e559e7510bf37d8933c7cc411c301c3e99",
+    "3/pay/double/2": "65ef5e4242213e076a72906d17cfbefca9b423dda1970664cc0899c3d5d54e64",
+    "3/pay/double/3": "db8f312a246a2b5555cd4db13b33c89b2fc725d63cb4cbab92c60d75c6598416",
+    "4/job/base/1": "bdf4d3fb92cfda8b91ec0ead138bb49fbaae1ca6eb1827002c998d197b64d52a",
+    "4/job/base/2": "4fb8f6290695596c94cf8b541e4d06d032b3adfe2d6840126320df9dbffd21cf",
+    "4/job/base/3": "2bf867f41a76953eec2455a89253a7edbd2a976e8faf930502ec4ff4a58de73c",
+    "4/job/double/1": "5a11ddfc098342caed0439c5a2b0e371a35c10a4b37ab61b13c264aa8b44db66",
+    "4/job/double/2": "7b03a0e29baf4be0ef896df0ebfc8fcd1357457564cdadc2c0dbe57c01a701e6",
+    "4/job/double/3": "ce7fd2ff3e5b1a54753acc2d846eb7998fab68ead5043f36b0723b7e4b96e491",
+    "4/pay/base/1": "dc019bcc8540b50e02d5b3f93fbe21ae2b05f45d412561b6eaf15e0237ef80c5",
+    "4/pay/base/2": "9898d8be5c3b8488b5cda061fbef9e7362c5e4cfe2c6801cce18237311a96189",
+    "4/pay/base/3": "548bf862d8046d812256a52de21debcc0f63d5090ec71ea78142e5c3b5c72066",
+    "4/pay/double/1": "7be3c39ae9bcd88ef274c5ae75f4075cbd03a4a56c44242a9eda54761b26263d",
+    "4/pay/double/2": "0e9e0867452765d281c7354083de66a5a60f7f5a8cfc1f07d3acd974ade940e9",
+    "4/pay/double/3": "30c07f388c7277372e97fb9b65d7622654bab1fcfa794ec120c8c2d713913fbc"
+  }
+}

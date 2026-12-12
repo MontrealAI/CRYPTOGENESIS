@@ -1,0 +1,34 @@
+{
+  "readback": "PASS",
+  "sha256": "3f3575889d5677669b6ccb2eb231585e32bba85eb46220c8c61d68c3f617f089",
+  "states": [
+    {
+      "balances": {
+        "arbiter": 10000,
+        "collector": 10002,
+        "member": 9978,
+        "reviewer": 10000,
+        "worker": 10000
+      },
+      "escrow": 20,
+      "reason": null,
+      "state_root": "8c2e2bc95cd2aa1d531ec0d4d0e49fe0e6157ea7aa4cad5629918ac4a9aa86f18928a808334d20e0c9b144af4537c4fb:65f998605a8af864b51faa542dca459f667c100bd2a8d5567c56a5e8edab40feaa9f5b49bac5bc92ccf79c01a3b75bc6",
+      "status": "open",
+      "tip": "3767761fb4d41721e78922b6f9f52723c03a92e5281db309f594aaeb566208af2998e6b63995c80be45cbeabc194b852:4227497092f0422ffd0d3802081136f4265f2deb6522b0cf4327c3fbab7013d2037558b5fcd3f41e67a1b483ce4ae384"
+    },
+    {
+      "balances": {
+        "arbiter": 10000,
+        "collector": 10004,
+        "member": 9998,
+        "reviewer": 10000,
+        "worker": 9998
+      },
+      "escrow": 0,
+      "reason": "worker-cancelled",
+      "state_root": "bddd94a1b6c537c7dfa3e07a5ee8fe82b3597c5e833ec96d78725d8abad9040ba14dc822dc985a70e62b386eeacb503c:745ec191e02974aa7e5ff6939ddad4fdf08c55db836f2a272312eae851c3a7a749b671627dd0df5ba758959e47bbd919",
+      "status": "refunded",
+      "tip": "d1b1ac3074f122a5698fa10e920ea70132ea188b5adfc0756eb07fd41a9995fb8f05592af8700c428cadae038829e83a:36400e1a0cf52bd1189b7cb437fbfa4bd1ffc7806e1bbed3e35dddaf4970882dcf18169ccfcf19d6053e958d2aec14ab"
+    }
+  ]
+}

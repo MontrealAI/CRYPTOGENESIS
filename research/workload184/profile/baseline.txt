@@ -1,0 +1,94 @@
+OpenSSL: OpenSSL 3.5.10 1 Dec 2026
+cycles 2 height 18 terminal tip 149dbd5980fedda5596dc3a83f8458790b878a77f188e7f8834d86c98d4c5983263bcafb50d0c42561d213ebbfdf446b:082ab9179dddaf57acc153afb813cc00f67ac01a754eeaa4bc2e275c30bf2788db798e6d29891219b40b7362dced4c75
+source SHA256 54aa9c818bfd2b3b5965a570cf71caf3f5fd532d2ff5ba52be5a735ffc186592
+         1138930 function calls (896864 primitive calls) in 5.230 seconds
+
+   Ordered by: internal time
+   List reduced from 385 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     1188    3.730    0.003    3.905    0.003 _evp.py:143(signature)
+121108/704    0.259    0.000    0.561    0.001 copy.py:118(deepcopy)
+     3168    0.192    0.000    0.233    0.000 _evp.py:85(_key)
+93328/1783    0.162    0.000    0.210    0.000 codec.py:24(_validate)
+     1759    0.089    0.000    0.089    0.000 encoder.py:205(iterencode)
+   246219    0.088    0.000    0.088    0.000 {method 'get' of 'dict' objects}
+17890/578    0.088    0.000    0.556    0.001 copy.py:217(_deepcopy_dict)
+   161745    0.053    0.000    0.053    0.000 {built-in method builtins.id}
+   101122    0.036    0.000    0.036    0.000 copy.py:172(_deepcopy_atomic)
+      751    0.033    0.000    0.033    0.000 {built-in method _hashlib.openssl_sha3_384}
+      396    0.032    0.000    0.038    0.000 _evp.py:99(_encode)
+81798/81795    0.030    0.000    0.030    0.000 {built-in method builtins.len}
+       15    0.026    0.002    0.026    0.002 {built-in method builtins.compile}
+    19986    0.023    0.000    0.037    0.000 copy.py:231(_keep_alive)
+    63326    0.022    0.000    0.022    0.000 {method 'isascii' of 'str' objects}
+      792    0.019    0.000    0.019    0.000 {built-in method binascii.a2b_base64}
+     9504    0.016    0.000    0.016    0.000 _evp.py:75(_owned)
+     1188    0.016    0.000    0.016    0.000 {built-in method binascii.b2a_base64}
+      751    0.015    0.000    0.015    0.000 {built-in method _hashlib.openssl_sha384}
+12672/6336    0.014    0.000    0.249    0.000 {built-in method builtins.next}
+     5702    0.013    0.000    0.013    0.000 {method 'encode' of 'str' objects}
+    30789    0.012    0.000    0.012    0.000 {method 'items' of 'dict' objects}
+     2376    0.012    0.000    0.014    0.000 __init__.py:49(create_string_buffer)
+      414    0.011    0.000    0.642    0.002 ledger.py:792(_authorize)
+    11382    0.011    0.000    0.017    0.000 codec.py:109(<genexpr>)
+     6336    0.010    0.000    0.013    0.000 contextlib.py:104(__init__)
+     6336    0.009    0.000    0.022    0.000 contextlib.py:299(helper)
+6336/3168    0.009    0.000    0.042    0.000 contextlib.py:141(__exit__)
+    20052    0.008    0.000    0.008    0.000 {method 'append' of 'list' objects}
+     1188    0.007    0.000    0.009    0.000 _evp.py:118(_controls)
+
+
+         1138930 function calls (896864 primitive calls) in 5.230 seconds
+
+   Ordered by: cumulative time
+   List reduced from 385 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       18    0.002    0.000    4.125    0.229 wallet_journey.py:50(include)
+     1188    0.005    0.000    3.917    0.003 crypto.py:331(_memory_signature)
+     1188    3.730    0.003    3.905    0.003 _evp.py:143(signature)
+      198    0.002    0.000    3.507    0.018 wallet.py:122(sign_message)
+      396    0.002    0.000    3.505    0.009 unified_network.py:114(sign)
+      396    0.005    0.000    3.502    0.009 crypto.py:391(sign)
+      180    0.001    0.000    3.209    0.018 wallet_journey.py:56(signed)
+       36    0.001    0.000    1.928    0.054 wallet_journey.py:71(votes)
+       36    0.001    0.000    1.196    0.033 unified_network.py:50(verify_certified)
+       36    0.001    0.000    0.835    0.023 chained_peer.py:29(verify_seal)
+      414    0.011    0.000    0.642    0.002 ledger.py:792(_authorize)
+      792    0.002    0.000    0.629    0.001 unified_network.py:119(verify)
+      792    0.004    0.000    0.627    0.001 crypto.py:419(verify)
+121108/704    0.259    0.000    0.561    0.001 copy.py:118(deepcopy)
+17890/578    0.088    0.000    0.556    0.001 copy.py:217(_deepcopy_dict)
+      108    0.001    0.000    0.519    0.005 ledger.py:819(_quorum)
+       36    0.001    0.000    0.410    0.011 chained_peer.py:49(verify_phases)
+       54    0.001    0.000    0.400    0.007 unified_rules.py:85(__init__)
+       72    0.001    0.000    0.343    0.005 unified_rules.py:163(verify)
+     1765    0.006    0.000    0.322    0.000 codec.py:55(canonical)
+      162    0.003    0.000    0.287    0.002 ledger.py:1778(_preview)
+12672/6336    0.014    0.000    0.249    0.000 {built-in method builtins.next}
+       54    0.001    0.000    0.244    0.005 round_transcript.py:37(_configure)
+       36    0.001    0.000    0.239    0.007 ledger.py:1856(commit)
+     3168    0.192    0.000    0.233    0.000 _evp.py:85(_key)
+       72    0.003    0.000    0.233    0.003 ledger.py:1626(_execute)
+      751    0.006    0.000    0.216    0.000 codec.py:101(digest)
+6336/3168    0.006    0.000    0.216    0.000 contextlib.py:132(__enter__)
+93328/1783    0.162    0.000    0.210    0.000 codec.py:24(_validate)
+      198    0.000    0.000    0.195    0.001 ledger.py:562(genesis)
+       36    0.001    0.000    0.182    0.005 ledger.py:1753(prepare_block)
+       36    0.001    0.000    0.168    0.005 ledger.py:751(fork)
+      396    0.001    0.000    0.147    0.000 crypto.py:385(_private_public_bytes)
+       54    0.000    0.000    0.146    0.003 ledger.py:1811(validate_proposal)
+      396    0.002    0.000    0.146    0.000 _evp.py:133(public_bytes)
+       18    0.000    0.000    0.129    0.007 live_admission.py:227(__init__)
+       54    0.002    0.000    0.113    0.002 ledger.py:1348(_apply)
+       72    0.000    0.000    0.112    0.002 ledger.py:1822(finality_retired_families)
+       72    0.000    0.000    0.110    0.002 ledger.py:587(_owned_state_commitment)
+     1765    0.006    0.000    0.107    0.000 __init__.py:183(dumps)
+     1765    0.006    0.000    0.097    0.000 encoder.py:183(encode)
+       18    0.000    0.000    0.090    0.005 live_admission.py:251(add)
+     1759    0.089    0.000    0.089    0.000 encoder.py:205(iterencode)
+   246219    0.088    0.000    0.088    0.000 {method 'get' of 'dict' objects}
+      288    0.000    0.000    0.083    0.000 ledger.py:245(block_id)
+
+

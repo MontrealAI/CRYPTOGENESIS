@@ -1,0 +1,131 @@
+{
+  "cpu_affinity": [
+    8
+  ],
+  "reader_sha256": "f1487c8bd49250827839db806de5ae76afd7649c9c4085fcadd30fbd32928500",
+  "scope": "public TEST observer replay on local retained history",
+  "trials": [
+    {
+      "case": "baseline-w1a9",
+      "interruption": {
+        "escrow": {},
+        "height": 20,
+        "state_root": "b057f2f45b25b4b4e2bd4a61480bf9bfc65d417aa8ddf8a14262c87342ed9ad6bdd768d4e81357223fc9b66c3bd6bbfd:15d5f75cc649abf13af5bce18b8f33f495a5ede540000ba78bdf6c0b6166ed519a8e58b604dba73a88608406137bf4de",
+        "tip": "9288d3ece1d9ae4eee2665de2a51ca42f6b1894887b2a922e93be080839fc07d45fa8b9b89fb6bc2b1fb200ce3c91ec3:87c8c5634b879e558a0fd294890dbab0d62e421b48075caa06913bee931816c8a618ba7951f5270a615ae6b9ce0eaadc"
+      },
+      "prefix_cpu_ns": 736887000,
+      "receipt_sha256": "1e0ef4c938138567dacb86e9c459dc0a0db877e9b0a075c24622695f5cc103e9",
+      "replayed_certificates": 41,
+      "restart_cpu_ns": 1185026000,
+      "restart_wall_ns": 1194127128,
+      "seed": "w1a9",
+      "signal": "SIGKILL",
+      "terminal_escrow": 0,
+      "terminal_tip": "f1fc609a9d8fb3fb61bb4fc12eb5ca26f39a54442df2a21b0726bd958309745fc7787d50fa28d76a410457ed314894d7:f82916dd76a7fbc1269954d7e7ff42b42c02a5f6ac9176708f9ac5304c2f2bf8837e5c8d50972003484645a58287c54d",
+      "within_256s": true
+    },
+    {
+      "case": "candidate-w1a9",
+      "interruption": {
+        "escrow": {},
+        "height": 20,
+        "state_root": "08578e34a79effa928ebce8841c02bdb90ee0b53a89a2034e14f5ecd26afef106e02935e5ef5bf1a71c40d966b5726bb:27aad6330ccd5037380fee4c3fa015c54cb74c4a4da600690f0c2359ee46841be4a4bd7ff35936da3675cbd325c2aeff",
+        "tip": "3506c7940d555dd996301d75e065b24d26b989456d0b9a5912381f0f1e0cb8404a31ff48fd551fedd974212ae82497a6:2bc2ed173c972bc0cfed3e8d3fb147ed20c07062599632b853bddf303b92992d31197867161d6c0d0ecd2bb17aa6eb28"
+      },
+      "prefix_cpu_ns": 646047000,
+      "receipt_sha256": "db5b0c906f66f5f7d864905847faa91df18252463950a04dfbadda714590fe5f",
+      "replayed_certificates": 41,
+      "restart_cpu_ns": 1240327000,
+      "restart_wall_ns": 2482604831,
+      "seed": "w1a9",
+      "signal": "SIGKILL",
+      "terminal_escrow": 0,
+      "terminal_tip": "63ee20dd23a3236eaf3aa211c51584443eda35f3cef860b435f542f6983305816c8f923c6da73c11d4ec57849a816452:86c5026d1f2c943fcb902e1ae2cbd51e525fd106e78a4db65757ca6987ac8fbb1633073a6814f73b7b9138c42cbe2e5e",
+      "within_256s": true
+    },
+    {
+      "case": "baseline-w1a9",
+      "interruption": {
+        "escrow": {
+          "w1a9-paid": 20
+        },
+        "height": 35,
+        "state_root": "85ba94997ec1060c0cf1ca1ead61dda737b1ae2192f736b4f59bcedaea446c4deaacec180f1c60986cce9841af8f7084:d3212f39e10a75d8cc18a6cbd06d9c7aec45e135fa3045fbd4a58dc14d3904cfb27606c1070d93f588c832bbe4ef1917",
+        "tip": "1f80a8b46cf93b49ff994e506e05bc348cc5dac196e52d2c7ad9df9f4ace9597fe39868875188a16f2d6e7762fccdc59:27c9346223f47f7da04d9ec9ddfea96c54d3d13d8adc04065daca8fb5eed1b945c55ae4e00d514e503a07b14ad4296d6"
+      },
+      "prefix_cpu_ns": 999001000,
+      "receipt_sha256": "1e0ef4c938138567dacb86e9c459dc0a0db877e9b0a075c24622695f5cc103e9",
+      "replayed_certificates": 41,
+      "restart_cpu_ns": 1032255000,
+      "restart_wall_ns": 1033789748,
+      "seed": "w1a9",
+      "signal": "SIGKILL",
+      "terminal_escrow": 0,
+      "terminal_tip": "f1fc609a9d8fb3fb61bb4fc12eb5ca26f39a54442df2a21b0726bd958309745fc7787d50fa28d76a410457ed314894d7:f82916dd76a7fbc1269954d7e7ff42b42c02a5f6ac9176708f9ac5304c2f2bf8837e5c8d50972003484645a58287c54d",
+      "within_256s": true
+    },
+    {
+      "case": "candidate-w1a9",
+      "interruption": {
+        "escrow": {
+          "w1a9-paid": 20
+        },
+        "height": 35,
+        "state_root": "705c7caf6183ed70410c52244e6f7bd478c3085784c6e9424d5ed313510746315a353129a7de65d34b4c2ca8e34ae4f0:72f887b21ad5b2ad0a53f959922922e97f05aa0f55a80f9de135bf0f8ae13bff98d18ee7a452f6de77dc92af2b9c2d0c",
+        "tip": "d7505bf50aed2afd03e9136ca64ee3cbd7538d505fccb16d7ca18e5380e27902a416ac133610a2be6f1e8ea4798a9cff:895c0d912970e162ae612bdf9b82240fe5b19470ef26c4b9b54052dc39b0cdd419f07cb1140c82adb6683894fcec9f32"
+      },
+      "prefix_cpu_ns": 958109000,
+      "receipt_sha256": "db5b0c906f66f5f7d864905847faa91df18252463950a04dfbadda714590fe5f",
+      "replayed_certificates": 41,
+      "restart_cpu_ns": 1133835000,
+      "restart_wall_ns": 1135390004,
+      "seed": "w1a9",
+      "signal": "SIGKILL",
+      "terminal_escrow": 0,
+      "terminal_tip": "63ee20dd23a3236eaf3aa211c51584443eda35f3cef860b435f542f6983305816c8f923c6da73c11d4ec57849a816452:86c5026d1f2c943fcb902e1ae2cbd51e525fd106e78a4db65757ca6987ac8fbb1633073a6814f73b7b9138c42cbe2e5e",
+      "within_256s": true
+    },
+    {
+      "case": "baseline-w1a9",
+      "interruption": {
+        "escrow": {
+          "w1a9-refund": 20
+        },
+        "height": 40,
+        "state_root": "df496e0ec685a977d36a8345470479ec7cfc709b458c8baf066eb8a34ad9a40eebed2c48dfe4cd002c1e100066c9a691:380a98e40a8bb78e094f1b69c3e13607e717df37c35631ad1e0de903a9200bef4b673f6cb682949ed3696054a3e5f629",
+        "tip": "20e9097548755c9793842b333979f157dcfcedf47b91522c931b6fefdfed3927ff43cce74fa6f42b8d91f87fced3bfad:74acff17d71d5aa3ac2de604f21857a1b6e7b0335b3bff31a2d12a5e81b74a348f9b51c67e2e0408a65ff097aa79cbcb"
+      },
+      "prefix_cpu_ns": 953422000,
+      "receipt_sha256": "1e0ef4c938138567dacb86e9c459dc0a0db877e9b0a075c24622695f5cc103e9",
+      "replayed_certificates": 41,
+      "restart_cpu_ns": 1141458000,
+      "restart_wall_ns": 1143073980,
+      "seed": "w1a9",
+      "signal": "SIGKILL",
+      "terminal_escrow": 0,
+      "terminal_tip": "f1fc609a9d8fb3fb61bb4fc12eb5ca26f39a54442df2a21b0726bd958309745fc7787d50fa28d76a410457ed314894d7:f82916dd76a7fbc1269954d7e7ff42b42c02a5f6ac9176708f9ac5304c2f2bf8837e5c8d50972003484645a58287c54d",
+      "within_256s": true
+    },
+    {
+      "case": "candidate-w1a9",
+      "interruption": {
+        "escrow": {
+          "w1a9-refund": 20
+        },
+        "height": 40,
+        "state_root": "2676974a095f62e0d273d83fbce9d3db09b8100031521469b67176ae5d2bbe68f1b503a6e7d92ead57714cf7c6f2e31f:403fa894014852a9f0a8a614eb3c099aaf8a2bede638035aff7f678c69e5d23e94a5d7405eafbf673779b8f09b6e8248",
+        "tip": "1f955675551761a3c05d668efc4693fbc6099177257f892c14b43a897b4ff7f39aa3cf4a4024b54fe98e5cc31d4722b6:303d220915e2e30cd8d68cd06c2bfa2389a211a80893bdc9fb1a46c96220292fc4289c9e94495e0b543f70a2b0a990bf"
+      },
+      "prefix_cpu_ns": 1018241000,
+      "receipt_sha256": "db5b0c906f66f5f7d864905847faa91df18252463950a04dfbadda714590fe5f",
+      "replayed_certificates": 41,
+      "restart_cpu_ns": 971441000,
+      "restart_wall_ns": 972002359,
+      "seed": "w1a9",
+      "signal": "SIGKILL",
+      "terminal_escrow": 0,
+      "terminal_tip": "63ee20dd23a3236eaf3aa211c51584443eda35f3cef860b435f542f6983305816c8f923c6da73c11d4ec57849a816452:86c5026d1f2c943fcb902e1ae2cbd51e525fd106e78a4db65757ca6987ac8fbb1633073a6814f73b7b9138c42cbe2e5e",
+      "within_256s": true
+    }
+  ]
+}

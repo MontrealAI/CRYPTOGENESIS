@@ -1,0 +1,78 @@
+{
+  "aggregate_worker_counters": {
+    "certified_logical_empty": 2373,
+    "certified_logical_fetch_ns": 6452803940,
+    "certified_logical_payload_bytes": 5963670,
+    "certified_logical_requests": 2391,
+    "combined_certificates": 18,
+    "combined_gets": 2391,
+    "combined_views": 2367,
+    "cpu_ns": 13331887079,
+    "ordinary_gets": 18,
+    "poll_count": 797,
+    "poll_ns": 13094222574,
+    "polls": 797,
+    "round-sync_logical_empty": 312,
+    "round-sync_logical_fetch_ns": 6860493,
+    "round-sync_logical_payload_bytes": 63455165,
+    "round-sync_logical_repeat_bytes": 6770074,
+    "round-sync_logical_requests": 2355,
+    "transfer-intake_logical_empty": 6,
+    "transfer-intake_logical_fetch_ns": 8163660,
+    "transfer-intake_logical_payload_bytes": 1400256,
+    "transfer-intake_logical_repeat_bytes": 4474,
+    "transfer-intake_logical_requests": 2355,
+    "unchanged_queues": 2289,
+    "wall_ns": 45681843794
+  },
+  "cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "format": "workload184-candidate-profile-v1",
+  "height": 9,
+  "scope": "Profiling only. Four TLS validator processes, one host, no independent site. Logical sizes reflect handed-off objects after unpacking. Actual GET counts use combined_gets + ordinary_gets, excluding the external collector.",
+  "source_sha256": "4487b3d7783186b2f88a3421fb1352f3210813470574e96e5ad040ccde0b0137",
+  "step_wall_ns": [
+    [
+      "transfer",
+      1292682577
+    ],
+    [
+      "transfer",
+      1195535182
+    ],
+    [
+      "job_commission",
+      1315129207
+    ],
+    [
+      "job_submit",
+      1233979112
+    ],
+    [
+      "job_review",
+      1232867645
+    ],
+    [
+      "job_accept",
+      1262355899
+    ],
+    [
+      "job_settle",
+      1246820721
+    ],
+    [
+      "job_commission",
+      1301369476
+    ],
+    [
+      "job_cancel",
+      1140155942
+    ]
+  ],
+  "tip": "d8e840000f504a4201534111ad4f1ead0d8b507f0c54f3f1cf060a49d95c7e015ce0758bda237f9277c181b175332691:814a1c67e94610af119948cbf0322cccef5ba571d53f5cc8dc4a9627eff16d830706be7e751ce62fd8d5f3c6869b7509",
+  "version": "OpenSSL 3.5.10 1 Dec 2026"
+}

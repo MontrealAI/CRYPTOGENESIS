@@ -1,0 +1,74 @@
+{
+  "aggregate_worker_counters": {
+    "certified_empty": 1581,
+    "certified_fetch_ns": 10466053651,
+    "certified_requests": 1581,
+    "cpu_ns": 22843685452,
+    "decision_frames": 106,
+    "decision_inline_proof_bytes": 20592466,
+    "decision_payload_bytes": 56421033,
+    "poll_count": 527,
+    "poll_ns": 52186881970,
+    "round-sync_empty": 343,
+    "round-sync_fetch_ns": 12821242173,
+    "round-sync_payload_bytes": 100130289,
+    "round-sync_repeat_bytes": 7294563,
+    "round-sync_requests": 1581,
+    "transfer-intake_empty": 5,
+    "transfer-intake_fetch_ns": 10698711414,
+    "transfer-intake_payload_bytes": 34590274,
+    "transfer-intake_repeat_bytes": 31576738,
+    "transfer-intake_requests": 1581,
+    "wall_ns": 74413686072
+  },
+  "cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "format": "workload184-live-profile-v1",
+  "height": 9,
+  "scope": "Profiling only. Four TLS validator processes, one host, no independent site. Response payload sizes are re-encoded application bytes, excluding TLS and headers.",
+  "source_sha256": "d9e65788ee8c7fe53f9d2a2d722e34098bb607e845c5fc0034301a4944021c56",
+  "step_wall_ns": [
+    [
+      "transfer",
+      1974988322
+    ],
+    [
+      "transfer",
+      1905944319
+    ],
+    [
+      "job_commission",
+      1966930812
+    ],
+    [
+      "job_submit",
+      2294914150
+    ],
+    [
+      "job_review",
+      2042475333
+    ],
+    [
+      "job_accept",
+      2160244181
+    ],
+    [
+      "job_settle",
+      1961203224
+    ],
+    [
+      "job_commission",
+      1902937899
+    ],
+    [
+      "job_cancel",
+      1850703832
+    ]
+  ],
+  "tip": "e6b89240e2551f235c51224901e293a19664654be84f1341f1563cebf5b0672cb6cbfd1a13da286e4320c33684c9d962:417da1efcfcd9f291a404576311c1477fcbbb4a39a4434920a3a947aa2a91ec87819cdf50441f4d6772e98e1635141cb",
+  "version": "OpenSSL 3.5.10 1 Dec 2026"
+}
