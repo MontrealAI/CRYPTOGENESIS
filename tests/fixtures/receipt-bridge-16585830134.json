@@ -1,0 +1,496 @@
+{
+  "scope": "one site, group and administration, development stage only",
+  "gate_pass": true,
+  "checks": {
+    "completed": true,
+    "keyless_replay": true,
+    "common_synchronized": true,
+    "all_scheduled_and_performed": true,
+    "cpu": true,
+    "memory": true,
+    "disk": true,
+    "no_kernel_oom": true,
+    "retention": true,
+    "cold_recovery": true,
+    "exact_queued_payment": true,
+    "proof_faults": true,
+    "complete_application_votes": true,
+    "terminal_reconciliation": true,
+    "offline_commands": true,
+    "durable_retirement": true,
+    "full_preflight_window": true,
+    "retained_public_bytes": true,
+    "rotation_and_fencing": true,
+    "resource_split": true
+  },
+  "metrics": {
+    "cpu_seconds": 260.275,
+    "mean_cpu_cores": 1.6335490268685944,
+    "peak_pss_kib": 382944,
+    "loopback_bytes": 1768283337,
+    "p95_offer_to_retention_ms": 5002,
+    "p99_offer_to_retention_ms": 5017,
+    "cold_recovery_ms": 994,
+    "disk_io_bytes_lower_bound": {
+      "read_bytes": 0,
+      "write_bytes": 3198832640
+    },
+    "peak_workspace_growth_bytes": 569298944,
+    "workspace_free_bytes_minimum_sampled": 93384679424,
+    "kernel_oom_kills": 0,
+    "retirement_commands_us": [
+      345441,
+      408572,
+      405848
+    ],
+    "shared_pool_bytes": 22214075,
+    "same_subsets_legacy_bytes": 30962782,
+    "bytes_per_checkpoint": 600380.4054054054,
+    "bytes_per_duty_rotation": 1463955.6666666667,
+    "duty_resource_cost": {
+      "scope": "TEST common duty samples only. Operator includes consensus, storage and signing.",
+      "samples": 158,
+      "first_ms": 1797033589800,
+      "last_ms": 1797033670422,
+      "peak_ms": 1797033670422,
+      "peak_sampled_pss_kib": 373355,
+      "loopback_rx_bytes": 1326304411,
+      "operators": {
+        "processes": 7,
+        "pss_kib_at_combined_peak": 272109,
+        "sampled_cpu_seconds": 161.64,
+        "sampled_write_bytes": 1072803840
+      },
+      "driver_and_launcher": {
+        "processes": 2,
+        "pss_kib_at_combined_peak": 101246,
+        "sampled_cpu_seconds": 4.99,
+        "sampled_write_bytes": 28852224
+      }
+    }
+  },
+  "certified_common_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34
+  ],
+  "keyless_prefix_replay_height": 37,
+  "duty_window": {
+    "certificate_included": [
+      "seat-0",
+      "seat-1",
+      "seat-2",
+      "seat-3",
+      "seat-4",
+      "seat-5",
+      "seat-6"
+    ],
+    "common_synchronized": [
+      "seat-0",
+      "seat-1",
+      "seat-2",
+      "seat-3",
+      "seat-4",
+      "seat-5",
+      "seat-6"
+    ],
+    "end_height": 34,
+    "end_utc_ms": 1797033670739,
+    "last_selection_epoch": 12,
+    "performed": [
+      "seat-0",
+      "seat-1",
+      "seat-2",
+      "seat-3",
+      "seat-4",
+      "seat-5",
+      "seat-6"
+    ],
+    "scheduled": [
+      "seat-0",
+      "seat-1",
+      "seat-2",
+      "seat-3",
+      "seat-4",
+      "seat-5",
+      "seat-6"
+    ],
+    "selection_epoch_limit": 12,
+    "start_after_height": 14,
+    "start_utc_ms": 1797033589455,
+    "without_verified_duty": []
+  },
+  "duty_audit": {
+    "scope": "keyless certificate replay and public application duty reconciliation",
+    "checkpoint": {
+      "chain_id": "f297e2004a0f8f5aaacb0416f9683656325e4f8c0524aa7c48a4378e3b7d7891ce584389578131cbec58858276cc2c43:c97b48bc77130d65f4319c9e4532d9ef46e2d65213330c023cc01157ea9bac101d3830e9754324ef60b5c57cbb8e427c",
+      "height": 37,
+      "tip": "ae1d7acb1d2279e9c67c086dd3292d6e61c9dcb9e5aa7bcb7b1e9a00849771fe65fb352ca410c7df6b3c4c0b76df0d43:bb130c29b5294adde428f36c7ea9f60f647532e985c6b28fbf70c0919205574069c5cc7369cc53490ee8af55a76863bd",
+      "state_root": "04ef705b1879a2796de2baa01f56de8cb9d7c0d1ac5c41204e3d163cd20895cdf60108296e98cd6a5e8402be93677dda:7d333c60a26eb0f75e32b718276bf01fe71be5925b13b38e691ad96ca8dc6f2d668532094f9b7b69b3ee937def6f2ba8"
+    },
+    "application_signers_in_certified_prefix": [
+      "seat-0",
+      "seat-1",
+      "seat-2",
+      "seat-3",
+      "seat-4",
+      "seat-5",
+      "seat-6"
+    ],
+    "observed_heights": [
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "verified_elections": [
+      {
+        "epoch": 1,
+        "height": 8,
+        "outgoing": [
+          "seat-0",
+          "seat-1",
+          "seat-2",
+          "seat-3"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-1",
+          "seat-3",
+          "seat-4",
+          "seat-6"
+        ],
+        "tip": "e537416679ebe284263b08839fae512220b4e9822748747074467133e2fa04ad22b4ecca661cead138c282f708847bc6:d345f6c9b98bd6f3f8c28efbcec20549c5e3e898341c620f2e27b0f9f09adc6fc3f923c2fe121f3ba63eabaf13532480"
+      },
+      {
+        "epoch": 2,
+        "height": 11,
+        "outgoing": [
+          "seat-0",
+          "seat-1",
+          "seat-3",
+          "seat-4",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-1",
+          "seat-4",
+          "seat-6"
+        ],
+        "tip": "3831a4367000e04435fe4d5f1e7f8702bbf5976db1f44835d75bd4150951882694ab328e5bb6e43c72ce4f0d803a01f9:28399123d4f28c98cfa2db872ded8445743986d7b1fc131b0c1c2eb6e5d76209a96098c16a7abd17bed1b09a1edd3a34"
+      },
+      {
+        "epoch": 3,
+        "height": 16,
+        "outgoing": [
+          "seat-0",
+          "seat-1",
+          "seat-4",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "tip": "a6ac7080b256c6abcb4d7108a5875eb80162fe0293f4547b833339b47a9609d01450d65e1af7cbebc13c1a3ca5157564:60b91586bba4e5226dfabeb27ebfb8dc349558d60b71c1fbc85763f695f504e6c31a75525b401a5b6bfdaa58ef775548"
+      },
+      {
+        "epoch": 4,
+        "height": 18,
+        "outgoing": [
+          "seat-0",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "tip": "3adb9202cf34aedcc64272d4ea5be6fc9f758dc99142fbd67d7e2ebd183cd94e908ec766725c184eb2e121435ee8c1ce:f0706e8f94052d0d2ca7bdeb8f95ed59f744db47cd70796ec0d454c0e4cc914351b71a56519afa773100d644eae6c4da"
+      },
+      {
+        "epoch": 5,
+        "height": 20,
+        "outgoing": [
+          "seat-0",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-1",
+          "seat-2",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "tip": "3822ed1c5eec5d9d896c49a3fc0244610692880d4cb938d7d7ffb3705c642e5800b57aa7347d576236218896e5981c8c:8cbfc2cdafb959c242b1d284bd50f36cd0bb5ce925a73dacd61ed2a0546679cc2b1baa276054942341c24cc833f43d58"
+      },
+      {
+        "epoch": 6,
+        "height": 22,
+        "outgoing": [
+          "seat-0",
+          "seat-1",
+          "seat-2",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-1",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "tip": "960d6703f36b32fdbb93ea435598ee7e41d5c1467ba8d3c46bda6870d4a64582c176bdad524335b3b49a6a66f02a6c8f:b82dad102ce1ecdd3483f2de51a913d672e0646d2ea4393eb7624d2c733d863e2cd255f2e5e1167e656e50f903475cb5"
+      },
+      {
+        "epoch": 7,
+        "height": 24,
+        "outgoing": [
+          "seat-1",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-1",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "tip": "261cbcff9167bab655664e5101c3e2466a163282e8f9b3fcbc142d2dfeb86c0e6714278a906edd81e5316b5cbfca31e4:9b4f778bef5d2302d8b9910c80d5c041da4e1287d48d92379ee083dab07fd772cd07b2fa139b311bd62e43e9b2a5e0c8"
+      },
+      {
+        "epoch": 8,
+        "height": 26,
+        "outgoing": [
+          "seat-0",
+          "seat-1",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-1",
+          "seat-2",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "tip": "ad3bea28ed40befb57d75777ff331c3c721d65951136e0d48f2220a1518dadcb67cf5c2613636ec4072da268e40a2711:d2d03d6ef8f3304e49d0785a8456fc0cbe7b0949ba6ae94fad69125a422b0bc8490ac32c835b9d7dc7f06df7379c4bfc"
+      },
+      {
+        "epoch": 9,
+        "height": 28,
+        "outgoing": [
+          "seat-0",
+          "seat-1",
+          "seat-2",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-1",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-6"
+        ],
+        "tip": "98117ece46969a481296288f4f7107874c7ed132784739d151b2ac597af2f2e268cf52c3b486df6a410769066045a9d0:27e6485ed9b140f917fe6b5117587d8e9a9a4295c37e7012fdf8b19edcacf6622096ff62f81e0d2645917ffff0645cc2"
+      },
+      {
+        "epoch": 10,
+        "height": 30,
+        "outgoing": [
+          "seat-0",
+          "seat-1",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-1",
+          "seat-2",
+          "seat-3",
+          "seat-5",
+          "seat-6"
+        ],
+        "tip": "702863550c62841c1f635c0b45f62692778b59ebb9a0a3778d8d1806133d78de181fcd0fb5dbca6cc6e6da1c3de4e9f4:b5773eb4da64740ad2bf740a0cad8bae1b165ec03d4658da5bd52332b2bd130aab4f79f3545be2191e4439946a79e97b"
+      },
+      {
+        "epoch": 11,
+        "height": 32,
+        "outgoing": [
+          "seat-0",
+          "seat-1",
+          "seat-2",
+          "seat-3",
+          "seat-5",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "tip": "df9efdfe7e9c12dd14ea8101a206de0863a69237fa9a3358bd5bc48eb1a0f166d7bf064fba06a23504a03e22a968fd72:5b6801b9e89af18d6821d912f02d0344ff419c84acc87b7b6bdd880b5186d7fcbdb8f42892e5b2c85ff7a31a6dde4616"
+      },
+      {
+        "epoch": 12,
+        "height": 34,
+        "outgoing": [
+          "seat-0",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "incoming": [
+          "seat-0",
+          "seat-2",
+          "seat-3",
+          "seat-4",
+          "seat-5",
+          "seat-6"
+        ],
+        "tip": "65d4ed5b599e581852a3b4d645c3e490eb145db980754cd8e15e63fe6f4ec2f674aecb30e42af76bd5aea37e9e6bd357:c7ddd59c34fc0dad124cd2a16d373842b38404be36cd0658c6f38bbb334a48f0e21892285db9c40143cda749f774bf3c"
+      }
+    ],
+    "exit_events": [
+      [
+        35,
+        "seat-1"
+      ]
+    ],
+    "key_events": [
+      [
+        36,
+        "seat-0"
+      ]
+    ],
+    "successor_signed": {
+      "seat-0": true
+    },
+    "certified_duty_heights": 20,
+    "counts": {
+      "scheduled_duties": 116,
+      "performed_duties": 116,
+      "certificate_included_duties": 96,
+      "without_matching_application_duty": 0
+    },
+    "handoff": {
+      "height": 11,
+      "disjoint": false
+    },
+    "queued_17_test": [
+      12
+    ],
+    "duty_identities": {
+      "scheduled": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-4",
+        "seat-5",
+        "seat-6"
+      ],
+      "performed": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-4",
+        "seat-5",
+        "seat-6"
+      ],
+      "certificate_included": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-4",
+        "seat-5",
+        "seat-6"
+      ]
+    }
+  }
+}

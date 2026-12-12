@@ -130,10 +130,17 @@ COVERAGE_RULE = digest("rotating-test-eligibility-v2", {
 })
 
 
+# The separate TEST commitment prevents reinterpretation of prior campaigns.
+SINGLE_POOL_COVERAGE = digest("single-pool-test-eligibility-v1", COVERAGE_RULE)
+
+
 def coverage_enabled(ledger, state):
-    from .native_federation import rotating
-    return (ledger.committee_test and rotating(ledger._genesis)
-            and state[dynamic_roster_policy.FIELD]["active"]["eligibility_rules"] == COVERAGE_RULE)
+    from . import native_federation
+    if not ledger.committee_test:
+        return False
+    rule = state[dynamic_roster_policy.FIELD]["active"]["eligibility_rules"]
+    return ((native_federation.rotating(ledger._genesis) and rule == COVERAGE_RULE)
+            or (native_federation.FIELD not in ledger._genesis and rule == SINGLE_POOL_COVERAGE))
 
 
 def outstanding(ledger, state, epoch):
@@ -152,8 +159,10 @@ def exclusions(ledger, state, epoch):
     from .native_federation import rotating
     from .validator_registry import outgoing_ordinals
 
-    if (epoch != 2 or not ledger.committee_test or not rotating(ledger._genesis)
-            or state[dynamic_roster_policy.FIELD]["active"]["eligibility_rules"] not in (STANDBY_RULE, COVERAGE_RULE)):
+    if epoch != 2 or not ledger.committee_test:
+        return ()
+    if not (coverage_enabled(ledger, state) or (rotating(ledger._genesis)
+            and state[dynamic_roster_policy.FIELD]["active"]["eligibility_rules"] == STANDBY_RULE)):
         return ()
     record = state[FIELD]
     if record["schema"] != managed_registry.SCHEMA:

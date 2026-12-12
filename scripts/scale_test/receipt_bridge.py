@@ -1,0 +1,185 @@
+"""Read-only handoff from an installed TEST export to the federation verifier.
+
+Run with the isolated, verified install. Authenticate the original archive,
+source/tree, wheel and provider externally first. This never signs, starts a
+validator, upgrades a legacy receipt, or authorizes a deployment.
+"""
+import argparse
+from copy import deepcopy
+import gzip
+from hashlib import file_digest
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+HERE = Path(__file__).resolve().parent
+if __package__:
+    from . import federation_capacity as cap
+else:
+    sys.path.insert(0, str(HERE))
+    import federation_capacity as cap
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return file_digest(f, "sha256").hexdigest()
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def retention(data, audit):
+    """Independently add the recorded inventories and match signed rotation boundaries."""
+    tip = audit["checkpoint"]
+    rows = data["checkpoints"]
+    require(data["campaign_body_completed"] is True and data["chain_id"] == tip["chain_id"]
+            and data["tip"] == tip["tip"] and len(rows) == tip["height"]
+            and data["capacity_bytes"] == cap.PROOF_BYTES, "incomplete retention trace")
+    total = legacy = 0
+    for h, row in enumerate(rows, 1):
+        require(len(row) == 5 and all(type(n) is int and n > 0 for n in row)
+                and h == row[0] and row[4] == total + row[3], "proof checkpoint mismatch")
+        total += row[3]
+        legacy += row[2]
+    draws = audit["verified_elections"]
+    rotations = [[b["epoch"], b["height"], rows[b["height"]-1][4] - rows[a["height"]-1][4]]
+                 for a, b in zip(draws, draws[1:])]
+    require(total == data["reserved_bytes"] <= cap.PROOF_BYTES and data["rotations"] == rotations
+            and legacy == data["legacy_layout_bytes_for_same_manifests"]
+            and 0 < data["saved_bytes"] == legacy - total
+            and data["remaining_bytes"] == cap.PROOF_BYTES - total, "unreconciled public proof bytes")
+
+
+def profile(samples, summary):
+    peak = last = 0
+    low = summary["workspace_free_bytes_start"]
+    counters = {}
+    with samples.open() as source:
+        for record in map(json.loads, source):
+            ts = record["observed_at_ms"]
+            require(type(ts) is int and ts > last, "missing or reversed wall clock")
+            last = ts
+            low = min(low, record["workspace_free_bytes"])
+            peak = max(peak, sum(p["pss_kib"] or 0 for p in record["processes"]))
+            for p in record["processes"]:
+                if p["disk_io"] is not None:
+                    counters[p["pid"], p["start_ticks"]] = p["disk_io"]
+    io = {key: sum(r[key] for r in counters.values()) for key in ("read_bytes", "write_bytes")}
+    require(0 < peak == summary["peak_sampled_process_pss_kib"] and low == summary["workspace_free_bytes_minimum_sampled"]
+            and summary["workspace_free_bytes_start"] - low == summary["peak_sampled_workspace_growth_bytes"]
+            and io == summary["sampled_disk_io_bytes_lower_bound"], "unreconciled resource trace")
+
+
+def refuse_mutations(receipt, verify):
+    """Exercise the consumer itself, even with re-serialized, apparently green inputs."""
+    fields = (
+        "checks.full_preflight_window", "checks.retained_public_bytes", "checks.rotation_and_fencing",
+        "checks.resource_split", "checks.durable_retirement", "checks.proof_faults",
+        "duty_window.last_selection_epoch", "duty_window.end_height", "duty_window.performed",
+        "duty_audit.observed_heights", "duty_audit.counts.performed_duties", "duty_audit.queued_17_test",
+        "duty_audit.key_events", "duty_audit.exit_events", "duty_audit.successor_signed",
+        "keyless_prefix_replay_height", "metrics.shared_pool_bytes", "metrics.same_subsets_legacy_bytes",
+        "metrics.bytes_per_checkpoint", "metrics.duty_resource_cost.first_ms", "metrics.duty_resource_cost.last_ms",
+        "metrics.duty_resource_cost.peak_ms", "metrics.duty_resource_cost.samples", "metrics.kernel_oom_kills",
+        "metrics.cold_recovery_ms", "metrics.peak_pss_kib", "metrics.mean_cpu_cores",
+        *(f"metrics.duty_resource_cost.{group}.{counter}" for group in ("driver_and_launcher", "operators")
+          for counter in ("processes", "sampled_cpu_seconds", "sampled_write_bytes", "pss_kib_at_combined_peak")),
+    )
+    for path in fields:
+        for remove in (False, True):
+            row = deepcopy(receipt)
+            names = path.split(".")
+            row_part = row
+            for name in names[:-1]:
+                row_part = row_part[name]
+            original = row_part.pop(names[-1])
+            if not remove:
+                row_part[names[-1]] = (False if original is True else [] if isinstance(original, (list, dict))
+                                       else -1)
+            try:
+                verify(row)
+            except (KeyError, TypeError, ValueError, IndexError, AttributeError):
+                continue
+            raise ValueError(f"accepted altered producer field {path} (removed={remove})")
+    return len(fields) * 2
+
+
+def replay(public, target):
+    """Fresh outputs only. Never replay into the preserved archive."""
+    generated = {"certificate-duties.json", "certificate-transcript-recheck.jsonl", "first-checkpoint.json",
+                 "terminal-checkpoint.json", "reconciliation.json", "keyless-duty-audit.json", "verified-local-stage.json"}
+    require(not any(f.is_symlink() for f in public.rglob("*")), "linked files in exported history")
+    shutil.copytree(public, target, ignore=lambda path, names: generated if Path(path) == public else set())
+    subprocess.run(["bash", HERE / "replay.sh", sys.executable, target], check=True)
+    audit_path = target / "keyless-duty-audit.json"
+    with audit_path.open("xb") as out:
+        subprocess.run([sys.executable, "-I", HERE / "audit_duties.py", target], check=True, stdout=out)
+    for name in sorted(generated - {"verified-local-stage.json"}):
+        require(digest(public / name) == digest(target / name), f"independent replay mismatch for {name}")
+    return read(audit_path)
+
+
+def check(stage, source, tree, diagnostic):
+    operators, epochs, verify = {7: (7, 12, cap.diagnostic_seven), 9: (9, 12, cap.diagnostic_nine),
+                                 None: (100, 160, cap._trial)}[diagnostic]
+    public = stage / "native"
+    receipt = read(public / "verified-local-stage.json")
+    report = read(public / "report.json")
+    require((report["source"], report["tree"]) == (source, tree) and report["peer_instances"] == operators
+            and report["duty_coverage"] == receipt["duty_window"] and report["retired_restart_refused"] is True
+            and report["shared_certified_proof_reservation_bytes"] == cap.PROOF_BYTES
+            and report["shared_refetchable_proof_cache_slots"] == cap.PLAN["runtime"]["refetchable_cache_slots"]
+            and read(stage / "stage-plan.json") == cap.PLAN, "wrong install, plan, or window")
+    verify(receipt)
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        work = root / "stage"
+        work.mkdir()
+        audit = replay(public, work / "native")
+        recovery = read(public / "keyless-reconstruction.json")
+        require(recovery["native_signer"] is False and recovery["checkpoint"] == audit["checkpoint"]
+                and read(public / "observed-refusals.json")["retired TLS leaf"]["certified_height"]
+                == audit["exit_events"][0][0], "recovery or credential fence mismatch")
+        retention(read(public / "public-retention.json"), audit)
+        shutil.copyfile(stage / "stage-plan.json", root / "stage-plan.json")
+        for name in ("profile-summary.json", "kernel-start.txt", "kernel-end.txt"):
+            shutil.copyfile(stage / name, work / name)
+        samples = work / "profile-samples.jsonl"
+        with gzip.open(stage / "profile-samples.jsonl.gz") as compressed, samples.open("xb") as dst:
+            shutil.copyfileobj(compressed, dst)
+        profile(samples, read(work / "profile-summary.json"))
+        rebuilt = json.loads(subprocess.check_output([sys.executable, HERE / "check_stage.py", work,
+                                                      str(operators), str(epochs)]))
+        require(cap.fingerprint(receipt) == cap.fingerprint(rebuilt), "producer differs from raw evidence")
+    if diagnostic:
+        try:
+            cap._trial(receipt)
+        except (KeyError, ValueError):
+            pass
+        else:
+            raise ValueError("small fixture gained admission")
+    return {"source": source, "tree": tree, "diagnostic": diagnostic is not None, "operators": operators, "epochs": epochs,
+            "qualifying_trials": 0 if diagnostic else 1, "admission_authorized": False,
+            "receipt_sha256": digest(public / "verified-local-stage.json"), "fingerprint": cap.fingerprint(receipt),
+            "refused_mutations": refuse_mutations(receipt, verify), "replayed": audit["checkpoint"]["height"],
+            "duties": audit["counts"], "metrics": receipt["metrics"]}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", type=Path)
+    parser.add_argument("--source", required=True)
+    parser.add_argument("--tree", required=True)
+    parser.add_argument("--diagnostic", type=int, choices=(7, 9))
+    args = parser.parse_args()
+    require(sys.flags.isolated and __debug__, "require isolated installed interpreter with assertions")
+    print(json.dumps(check(args.stage, args.source, args.tree, args.diagnostic), sort_keys=True, indent=2))

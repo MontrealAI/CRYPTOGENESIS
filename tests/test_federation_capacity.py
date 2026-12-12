@@ -7,23 +7,43 @@ from scripts.scale_test import federation_capacity as capacity
 
 def host(host_id, *pools):
     return {"host_id": host_id, "pool_ids": list(pools), "existing_authorized": True,
-            "incremental_spend_cents": 0, "available_cpu_millicores": len(pools) * 6300,
-            "available_pss_kib": len(pools) * 4194304, "available_workspace_bytes": len(pools) * 5442297856}
+            "incremental_spend_cents": 0, "reserved": True, "available_cpu_millicores": len(pools) * 6300 + 300,
+            "available_pss_kib": len(pools) * 4194304 + 3000,
+            "available_workspace_bytes": len(pools) * 5442297856 + 3000000,
+            "support_reserve": {k: dict(cpu_millicores=100, pss_kib=1000, workspace_bytes=1000000)
+                                for k in ("relay", "witness", "archive")}}
 
 
 def trial(tip, growth=5_000_000_000):
     voters = sorted(f"operator-{i}" for i in range(100))
+    committees = [voters[:4], voters[:5], voters[5:9]]
+    committees += [voters[i % 20 * 5:i % 20 * 5 + 5] for i in range(158)]
+    draws = [dict(epoch=i, height=h, outgoing=committees[i-1], incoming=committees[i])
+             for i, h in enumerate([194, 197, *range(202, 517, 2)], 1)]
+    def costs(processes):
+        return dict(processes=processes, pss_kib_at_combined_peak=100000,
+                    sampled_cpu_seconds=10, sampled_write_bytes=2000)
     return {"gate_pass": True, "checks": dict.fromkeys(capacity.CHECKS, True),
-            "keyless_prefix_replay_height": 519,
-            "metrics": {"mean_cpu_cores": 6.3, "peak_pss_kib": 4194304, "kernel_oom_kills": 0,
+            "keyless_prefix_replay_height": 519, "certified_common_positions": list(range(201,517)),
+            "metrics": {"mean_cpu_cores": 6.3, "cpu_seconds": 5000, "peak_pss_kib": 4194304, "kernel_oom_kills": 0,
                         "peak_workspace_growth_bytes": growth, "workspace_free_bytes_minimum_sampled": 268435456,
-                        "shared_pool_bytes": 335544320, "cold_recovery_ms": 30000,
-                        "retirement_commands_us": [20000000] * 3, "p99_offer_to_retention_ms": 100000,
-                        "duty_resource_cost": {"operators": {"processes": 100}, "samples": 200}},
+                        "shared_pool_bytes": 335544320, "cold_recovery_ms": 30000, "loopback_bytes": 50000,
+                        "same_subsets_legacy_bytes": 470000000, "bytes_per_checkpoint": 335544320/519,
+                        "bytes_per_duty_rotation": 1000000, "disk_io_bytes_lower_bound": dict(read_bytes=1,write_bytes=5000),
+                        "retirement_commands_us": [20000000] * 3, "p95_offer_to_retention_ms": 50000,
+                        "p99_offer_to_retention_ms": 100000,
+                        "duty_resource_cost": dict(operators=costs(100), driver_and_launcher=costs(2), samples=200,
+                                                   first_ms=1000, last_ms=101000, peak_ms=5000,
+                                                   loopback_rx_bytes=20000, peak_sampled_pss_kib=200000)},
             "duty_window": {"performed": voters, "common_synchronized": voters.copy(), "scheduled": voters.copy(),
-                            "last_selection_epoch": 160, "selection_epoch_limit": 160,
+                            "last_selection_epoch": 160, "selection_epoch_limit": 160, "without_verified_duty": [],
+                            "start_utc_ms": 900, "end_utc_ms": 101500, "certificate_included": voters.copy(),
                             "start_after_height": 200, "end_height": 516},
             "duty_audit": {"checkpoint": {"tip": tip, "height": 519}, "certified_duty_heights": 316,
+                           "duty_identities": {k: voters.copy() for k in ("performed", "scheduled", "certificate_included")},
+                           "verified_elections": draws, "handoff": dict(height=197, disjoint=True), "queued_17_test": [198],
+                           "observed_heights": list(range(201,517)), "exit_events": [[517, voters[0]]],
+                           "key_events": [[518, committees[-1][0]]], "successor_signed": {committees[-1][0]: True},
                            "counts": {"without_matching_application_duty": 0,
                                       "scheduled_duties": 1578, "performed_duties": 1578}}}
 
@@ -48,7 +68,7 @@ class CapacityTests(TestCase):
             self.assertEqual(budget["workspace_growth_bytes"], count * 5173862400)
             self.assertEqual(budget["proof_reservation_within_growth_bytes"], count * 335544320)
             self.assertEqual(budget["free_floor_bytes"], count * 268435456)
-            self.assertEqual(budget["workspace_bytes"], count * (5173862400 + 268435456))
+            self.assertEqual(budget["workspace_bytes"], count * (5173862400 + 268435456) + 3000000)
         for bad in (True, 1, 3, 6, 9, 100, 2.0, "4", -2):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 capacity.requirements(bad)
@@ -68,7 +88,7 @@ class CapacityTests(TestCase):
             trials = [trial("first"), trial("second")]
             trials[order]["metrics"]["peak_workspace_growth_bytes"] = 6_000_000_000
             result = evaluate([host("a", 0, 1)], trials)
-            self.assertEqual(result["required"]["workspace_bytes"], 2 * (6000000000 + 268435456))
+            self.assertEqual(result["required"]["workspace_bytes"], 2 * (6000000000 + 268435456) + 3000000)
             self.assertFalse(result["capacity_pass"])
 
     def test_reject_unknown_or_overlapping_inventory(self):
@@ -110,3 +130,53 @@ class CapacityTests(TestCase):
             candidate[section][key] = val
             with self.subTest(key=key):
                 self.assertFalse(evaluate(hosts, [trial("first"), candidate])["capacity_pass"])
+
+    def test_measured_pair_and_explicit_operating_reserves(self):
+        for first, second in ((2.1, 3.6501), (3.6501, 2.1)):
+            pair = [trial("a"), trial("b")]
+            for row, cpu in zip(pair, (first,second)):
+                row["metrics"]["mean_cpu_cores"] = cpu
+            hosts = [{**host(name, i), "available_cpu_millicores": 4000} for i,name in enumerate(("a", "b"))]
+            result = evaluate(hosts, pair)
+            self.assertTrue(result["capacity_pass"])
+            self.assertEqual(result["measured_pool_cpu_millicores"], 3651)
+            self.assertEqual(result["hosts"][0]["headroom"]["cpu_millicores"], 49)
+            pair[0]["metrics"]["duty_resource_cost"]["operators"]["sampled_cpu_seconds"] = 361
+            self.assertFalse(evaluate(hosts, pair)["capacity_pass"])
+            self.assertIsNone(evaluate(hosts, pair[:1])["measured_pool_cpu_millicores"])
+
+    def test_support_and_complete_reservation_are_required(self):
+        for key in ("relay", "witness", "archive"):
+            h = host("one", 0, 1)
+            del h["support_reserve"][key]
+            self.assertFalse(evaluate([h])["capacity_pass"])
+        self.assertFalse(evaluate([{**host("a", 0, 1), "reserved":False}])["capacity_pass"])
+        plan = dict(run_id="test-184", valid_from_ms=100, expires_ms=500, profile={"pools":2})
+        h = dict(run_id="test-184", pool_count=2, measured_at_ms=90, reserved_from_ms=100, reserved_until_ms=500)
+        capacity.reservation_window([h], plan)
+        for key, val in dict(run_id="wrong", pool_count=4, measured_at_ms=101, reserved_from_ms=101,
+                             reserved_until_ms=499).items():
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                capacity.reservation_window([{**h, key:val}], plan)
+
+    def test_green_but_inconsistent_receipts_never_admit(self):
+        from scripts.scale_test.receipt_bridge import refuse_mutations
+        self.assertEqual(refuse_mutations(trial("a"), capacity._trial), 70)
+        for path,val in [
+            ("duty_audit.counts.performed_duties", 1577), ("duty_audit.counts.scheduled_duties", 1577),
+            ("duty_audit.handoff.disjoint", False), ("duty_audit.queued_17_test", [198,199]),
+            ("duty_audit.observed_heights", list(range(200,516))),
+            ("duty_audit.key_events", [[517, "other"]]), ("duty_audit.exit_events", [[518,"other"]]),
+            ("metrics.duty_resource_cost.first_ms", 899), ("metrics.duty_resource_cost.peak_ms", 101001),
+            ("metrics.duty_resource_cost.driver_and_launcher.pss_kib_at_combined_peak", 99999),
+            ("metrics.duty_resource_cost.operators.processes", 99), ("metrics.shared_pool_bytes", 335544319),
+            ("metrics.same_subsets_legacy_bytes", 335544320), ("metrics.duty_resource_cost.last_ms", 101501),
+        ]:
+            candidate = trial("second")
+            row = candidate
+            *parts, key = path.split(".")
+            for part in parts:
+                row = row[part]
+            row[key] = val
+            with self.subTest(path=path):
+                self.assertFalse(evaluate([host("a",0,1)], [trial("first"),candidate])["capacity_pass"])

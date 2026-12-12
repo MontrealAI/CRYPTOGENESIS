@@ -8,7 +8,7 @@ independence, prior ladder stages, operation, or cross-site settlement.
 
 from hashlib import sha256
 import json
-from math import isfinite
+from math import ceil, isfinite
 from pathlib import Path
 import re
 
@@ -42,13 +42,13 @@ def _integer(value, minimum=0):
     return value
 
 
-def _budget(count, growth):
+def _budget(count, growth, cpu=None):
     # Peak filesystem growth already includes retained pool files. Neither the
     # content reservation nor cumulative physical writes are a second volume.
     floor = LIMITS["minimum_workspace_free_bytes"]
     return {
         "pools": count, "operators": count * 100,
-        "cpu_millicores": count * round(LIMITS["max_average_cpu_cores"] * 1000),
+        "cpu_millicores": count * (round(LIMITS["max_average_cpu_cores"] * 1000) if cpu is None else cpu),
         "pss_kib": count * LIMITS["peak_pss_kib"],
         "workspace_growth_bytes": count * growth,
         "proof_reservation_within_growth_bytes": count * PROOF_BYTES,
@@ -64,42 +64,111 @@ def requirements(pool_count, peak_workspace_growth_bytes=0):
     return _budget(pool_count, max(H444_GROWTH, PROOF_BYTES, _integer(peak_workspace_growth_bytes)))
 
 
-def _trial(receipt):
+def _number(value):
+    if type(value) not in (int, float) or not isfinite(value) or value < 0:
+        raise ValueError("invalid resource counter")
+    return value
+
+
+def _split(metrics, window, operators):
+    split = metrics["duty_resource_cost"]
+    first, peak, last = (_integer(split[k], 1) for k in ("first_ms", "peak_ms", "last_ms"))
+    if (not _integer(window["start_utc_ms"], 1) <= first <= peak <= last <= _integer(window["end_utc_ms"], 1)
+            or first == last or _integer(split["samples"], 2) > last - first + 1
+            or _integer(split["loopback_rx_bytes"]) > _integer(metrics["loopback_bytes"])
+            or _integer(split["operators"]["processes"]) != operators):
+        raise ValueError("missing or shifted simultaneous samples")
+    groups = [split[k] for k in ("operators", "driver_and_launcher")]
+    io = metrics["disk_io_bytes_lower_bound"]
+    _integer(io["read_bytes"])
+    for group in groups:
+        _integer(group["processes"], 1)
+    if (sum(_integer(g["pss_kib_at_combined_peak"], 1) for g in groups)
+            != _integer(split["peak_sampled_pss_kib"], 1)
+            or split["peak_sampled_pss_kib"] > metrics["peak_pss_kib"]
+            or sum(_integer(g["sampled_write_bytes"]) for g in groups) > _integer(io["write_bytes"])
+            or sum(_number(g["sampled_cpu_seconds"]) for g in groups) > _number(metrics["cpu_seconds"]) + .001):
+        raise ValueError("unreconciled operator and shared stack counters")
+
+
+def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint):
+    """Validate the producer's actual shape. Only _trial may supply admission."""
     checks = receipt["checks"]
-    if (receipt["gate_pass"] is not True or not CHECKS.issubset(checks)
+    required = CHECKS if disjoint else CHECKS - {"disjoint_handoff"}
+    if (receipt["gate_pass"] is not True or not required.issubset(checks)
             or not all(passed is True for passed in checks.values())):
         raise ValueError("incomplete trial")
     window, audit, metrics = receipt["duty_window"], receipt["duty_audit"], receipt["metrics"]
+    end = start + 2 * (epochs - 2)
+    heights = list(range(start + 1, end + 1))
     performers = window["performed"]
-    checkpoint = audit["checkpoint"]
-    start = _integer(window["start_after_height"])
-    end = _integer(window["end_height"])
-    duties = audit["counts"]
-    if (not isinstance(performers, list) or len(performers) != 100 or performers != sorted(set(performers))
+    checkpoint, duties = audit["checkpoint"], audit["counts"]
+    if (type(performers) is not list or len(performers) != operators or performers != sorted(set(performers))
             or any(type(x) is not str or not x for x in performers)
-            or window["common_synchronized"] != performers or window["scheduled"] != performers
-            or window["last_selection_epoch"] != 160 or window["selection_epoch_limit"] != 160
-            or end - start != 316 or audit["certified_duty_heights"] != 316
-            or duties["without_matching_application_duty"] != 0
-            or _integer(duties["scheduled_duties"], 100) != _integer(duties["performed_duties"])
-            or checkpoint["height"] != receipt["keyless_prefix_replay_height"] or checkpoint["height"] != end + 3
+            or window["without_verified_duty"] != []
+            or any(window[k] != performers for k in ("common_synchronized", "scheduled"))
+            or any(audit["duty_identities"][k] != window[k] for k in ("performed", "scheduled", "certificate_included"))
+            or _integer(window["last_selection_epoch"]) != epochs or _integer(window["selection_epoch_limit"]) != epochs
+            or _integer(window["start_after_height"]) != start or _integer(window["end_height"]) != end
+            or _integer(audit["certified_duty_heights"]) != len(heights) or audit["observed_heights"] != heights
+            or [h for h in receipt["certified_common_positions"] if start < h <= end] != heights
+            or _integer(duties["without_matching_application_duty"]) != 0
+            or _integer(duties["scheduled_duties"]) != votes or _integer(duties["performed_duties"]) != votes
+            or _integer(checkpoint["height"]) != end + 3 or _integer(receipt["keyless_prefix_replay_height"]) != end + 3
             or type(checkpoint["tip"]) is not str or not checkpoint["tip"]):
         raise ValueError("unexpected TEST trial scope")
-    cpu = metrics["mean_cpu_cores"]
+    draws = audit["verified_elections"]
+    if (len(draws) != epochs or [d["epoch"] for d in draws] != list(range(1, epochs + 1))
+            or [d["height"] for d in draws] != [start - 6, start - 3, *heights[1::2]]
+            or any(d["incoming"] != n["outgoing"] for d, n in zip(draws, draws[1:]))
+            or any(not roles or roles != sorted(set(roles)) or not set(roles).issubset(performers)
+                   for draw in draws for roles in (draw["incoming"], draw["outgoing"]))
+            or set().union(*(d["outgoing"] for d in draws[2:])) != set(performers)
+            or 2 * sum(len(d["outgoing"]) for d in draws[2:]) != votes
+            or audit["handoff"]["height"] != start - 3 or audit["queued_17_test"] != [start - 2]
+            or audit["handoff"]["disjoint"] is not set(draws[1]["incoming"]).isdisjoint(draws[1]["outgoing"])
+            or (disjoint and audit["handoff"]["disjoint"] is not True)):
+        raise ValueError("wrong election, handoff or settlement")
+    ((exit_height, retired),) = audit["exit_events"]
+    ((key_height, rotated),) = audit["key_events"]
+    if (retired not in performers or retired in draws[-1]["incoming"] or rotated not in draws[-1]["incoming"]
+            or exit_height != end + 1 or key_height != end + 2
+            or set(audit["successor_signed"]) != {rotated} or audit["successor_signed"][rotated] is not True):
+        raise ValueError("wrong terminal lifecycle")
+    cpu = _number(metrics["mean_cpu_cores"])
     growth = _integer(metrics["peak_workspace_growth_bytes"], 1)
-    if (type(cpu) not in (int, float) or not isfinite(cpu) or not 0 < cpu <= LIMITS["max_average_cpu_cores"]
+    retained = _integer(metrics["shared_pool_bytes"], 1)
+    if (not 0 < cpu <= LIMITS["max_average_cpu_cores"]
             or _integer(metrics["peak_pss_kib"], 1) > LIMITS["peak_pss_kib"]
             or _integer(metrics["kernel_oom_kills"]) != LIMITS["kernel_oom_kills"]
             or _integer(metrics["workspace_free_bytes_minimum_sampled"]) < LIMITS["minimum_workspace_free_bytes"]
-            or _integer(metrics["shared_pool_bytes"], 1) > min(growth, PROOF_BYTES)
-            or _integer(metrics["duty_resource_cost"]["operators"]["processes"]) != 100
-            or _integer(metrics["duty_resource_cost"]["samples"]) < 2
+            or retained > min(growth, PROOF_BYTES) or retained >= _integer(metrics["same_subsets_legacy_bytes"])
+            or _number(metrics["bytes_per_checkpoint"]) != retained / (end + 3)
+            or not 0 < _number(metrics["bytes_per_duty_rotation"]) <= retained
             or len(metrics["retirement_commands_us"]) != 3
             or any(_integer(t, 1) > LIMITS["max_retirement_command_us"] for t in metrics["retirement_commands_us"])
             or _integer(metrics["cold_recovery_ms"]) > LIMITS["max_cold_proof_recovery_ms"]
-            or _integer(metrics["p99_offer_to_retention_ms"]) > LIMITS["max_offer_to_retention_ms"]):
+            or not _integer(metrics["p95_offer_to_retention_ms"]) <= _integer(metrics["p99_offer_to_retention_ms"])
+            <= LIMITS["max_offer_to_retention_ms"]):
         raise ValueError("trial exceeded resource limits")
+    _split(metrics, window, operators)
     return checkpoint["tip"], growth
+
+
+def _trial(receipt):
+    return _validate_stage(receipt, 100, 160, 200, 1578, disjoint=True)
+
+
+def diagnostic_seven(receipt):
+    """Only for the 7/12/6 installed fixture. Grants no admission or trial credit."""
+    _validate_stage(receipt, 7, 12, 14, 116, disjoint=False)
+    return {"diagnostic": True, "qualifying_trials": 0}
+
+
+def diagnostic_nine(receipt):
+    """Smallest disjoint 5-to-4 handoff. Never enters the 100-pool ladder."""
+    _validate_stage(receipt, 9, 12, 18, 98, disjoint=True)
+    return {"diagnostic": True, "qualifying_trials": 0}
 
 
 def _host(envelope, pool_count):
@@ -111,20 +180,44 @@ def _host(envelope, pool_count):
             or type(pools) is not list or not pools or len(set(pools)) != len(pools)
             or any(_integer(i) >= pool_count for i in pools)):
         raise ValueError("invalid host or pool allocation")
-    return host_id, set(pools), {k: _integer(envelope["available_" + k]) for k in RESOURCES}
+    if envelope["reserved"] is not True:
+        raise ValueError("observation only")
+    support = envelope["support_reserve"]
+    if set(support) != {"relay", "witness", "archive"}:
+        raise ValueError("missing operating workload")
+    overhead = {k: sum(_integer(cost[k]) for cost in support.values()) for k in RESOURCES}
+    if min(overhead.values()) <= 0 or any(cost["cpu_millicores"] <= 0 or cost["pss_kib"] <= 0
+                                          for cost in support.values()):
+        raise ValueError("unbudgeted operating workload")
+    return host_id, set(pools), {k: _integer(envelope["available_" + k]) for k in RESOURCES}, overhead
+
+
+def reservation_window(hosts, plan):
+    """The externally pinned reservation must cover the entire declared run."""
+    start, end = (_integer(plan[k], 1) for k in ("valid_from_ms", "expires_ms"))
+    if start >= end:
+        raise ValueError("empty run window")
+    for host in hosts:
+        if (host["run_id"] != plan["run_id"] or host["pool_count"] != plan["profile"]["pools"]
+                or not _integer(host["measured_at_ms"], 1) <= start
+                or _integer(host["reserved_from_ms"], 1) > start or _integer(host["reserved_until_ms"], 1) < end):
+            raise ValueError("host measurement or allocation does not cover this run")
 
 
 def evaluate(pool_count, hosts, trials, *, verified_hosts, verified_trials):
     """Check non-overlapping net spare resources for this window, host by host.
 
     Host records contain host_id, pool_ids (zero-based), existing_authorized,
-    incremental_spend_cents and available_{cpu_millicores,pss_kib,workspace_bytes}.
+    incremental_spend_cents, reserved, support_reserve per relay/witness/archive
+    and available_{cpu_millicores,pss_kib,workspace_bytes} net of prior workloads.
+    The run-specific support reserve is deducted once per host here.
     External verification must ensure unique physical host and storage domains,
     subtract all existing commitments and bind current reservations to this stage.
     """
     required = requirements(pool_count)
     reasons, rows, tips, host_ids, allocated = [], [], set(), set(), set()
     growth = required["workspace_growth_bytes"] // pool_count
+    observed_cpu = []
     if type(trials) not in (list, tuple) or len(trials) != 2:
         reasons.append("two_complete_100_trials_required")
     else:
@@ -135,10 +228,17 @@ def evaluate(pool_count, hosts, trials, *, verified_hosts, verified_trials):
                 tip, measured = _trial(trial)
                 if tip in tips:
                     raise ValueError
+                m = trial["metrics"]
+                duty = m["duty_resource_cost"]
+                seconds = sum(duty[group]["sampled_cpu_seconds"] for group in ("driver_and_launcher", "operators"))
+                duty_cores = seconds * 1000 / (duty["last_ms"] - duty["first_ms"])
+                observed_cpu.append(ceil(1000 * max(m["mean_cpu_cores"], duty_cores)))
                 tips.add(tip)
                 growth = max(growth, measured)
-            except (KeyError, TypeError, ValueError, OverflowError, AttributeError):
+            except (KeyError, TypeError, ValueError, OverflowError, AttributeError, IndexError):
                 reasons.append("unverified_incomplete_or_duplicate_trial")
+    # No missing measurement may silently become a zero or a 6.3-core minimum.
+    cpu = max(observed_cpu) if len(tips) == 2 else None
     if type(hosts) not in (list, tuple) or not hosts:
         reasons.append("no_authenticated_allocations")
         hosts = []
@@ -146,23 +246,30 @@ def evaluate(pool_count, hosts, trials, *, verified_hosts, verified_trials):
         try:
             if not isinstance(verified_hosts, (list, tuple, set, frozenset)) or fingerprint(envelope) not in verified_hosts:
                 raise ValueError
-            host, pools, available = _host(envelope, pool_count)
+            host, pools, available, overhead = _host(envelope, pool_count)
             if host in host_ids or pools & allocated:
                 raise ValueError
-        except (KeyError, TypeError, ValueError, OverflowError):
+        except (KeyError, TypeError, ValueError, OverflowError, AttributeError):
             reasons.append("unverified_invalid_duplicate_or_paid_allocation")
             continue
         host_ids.add(host)
         allocated.update(pools)
-        needed = _budget(len(pools), growth)
+        needed = _budget(len(pools), growth, cpu)
+        for k in RESOURCES:
+            needed[k] += overhead[k]
         headroom = {k: available[k] - needed[k] for k in RESOURCES}
-        if min(headroom.values()) < 0:
+        if cpu is not None and min(headroom.values()) < 0:
             reasons.append("insufficient_host_capacity")
         rows.append({"host_id": host, "pool_ids": sorted(pools), "available": available,
-                     "required": needed, "headroom": headroom})
+                     "support_reserve": overhead, "required": needed,
+                     "headroom": headroom if cpu is not None else None})
     missing = sorted(set(range(pool_count)) - allocated)
     if missing:
         reasons.append("unallocated_pools")
-    return {"capacity_pass": not reasons, "reasons": sorted(set(reasons)), "required": _budget(pool_count, growth),
+    total = _budget(pool_count, growth, cpu)
+    for k in RESOURCES:
+        total[k] += sum(r["support_reserve"][k] for r in rows)
+    return {"capacity_pass": not reasons, "reasons": sorted(set(reasons)), "required": total,
+            "measured_pool_cpu_millicores": cpu, "planning_only": cpu is None,
             "hosts": rows, "unallocated_pool_ids": missing, "accepted_trial_count": len(tips),
             "scope": "TEST resource arithmetic only. Host pins and trial provenance require external verification."}

@@ -1,0 +1,167 @@
+{
+  "controls": [
+    {
+      "admission_authorized": false,
+      "diagnostic": true,
+      "duties": {
+        "certificate_included_duties": 96,
+        "performed_duties": 116,
+        "scheduled_duties": 116,
+        "without_matching_application_duty": 0
+      },
+      "epochs": 12,
+      "fingerprint": "fbd82a890595f6d3f63f455caad045848576e87151d520bb72e9a2f8d7f7dd6f",
+      "independently_reproduced_sha256": {
+        "certificate-transcript-recheck.jsonl": "1c77114682cd73f217519e984261e3913bbad7880cc0101f71436f9ab87de2da",
+        "keyless-duty-audit.json": "142c6295d44f106682b1cfaebddf64a6ab3854bc4a9931fca358d98e3d2092b7",
+        "reconciliation.json": "45d39922e413c5134ea1eda8dcc67a75802c41ff17f07573366474be8621ad14"
+      },
+      "installed_files": 921,
+      "metrics": {
+        "bytes_per_checkpoint": 611189.9189189189,
+        "bytes_per_duty_rotation": 1570345.5555555555,
+        "cold_recovery_ms": 1209,
+        "cpu_seconds": 263.161,
+        "disk_io_bytes_lower_bound": {
+          "read_bytes": 8192,
+          "write_bytes": 0
+        },
+        "duty_resource_cost": {
+          "driver_and_launcher": {
+            "processes": 2,
+            "pss_kib_at_combined_peak": 93800,
+            "sampled_cpu_seconds": 6.55,
+            "sampled_write_bytes": 0
+          },
+          "first_ms": 1797037730109,
+          "last_ms": 1797037805827,
+          "loopback_rx_bytes": 1397044809,
+          "operators": {
+            "processes": 7,
+            "pss_kib_at_combined_peak": 244251,
+            "sampled_cpu_seconds": 157.42,
+            "sampled_write_bytes": 0
+          },
+          "peak_ms": 1797037797679,
+          "peak_sampled_pss_kib": 338051,
+          "samples": 150,
+          "scope": "TEST common duty samples only. Operator includes consensus, storage and signing."
+        },
+        "kernel_oom_kills": 0,
+        "loopback_bytes": 1859288943,
+        "mean_cpu_cores": 1.6953300650015783,
+        "p95_offer_to_retention_ms": 4084,
+        "p99_offer_to_retention_ms": 4188,
+        "peak_pss_kib": 338051,
+        "peak_workspace_growth_bytes": 592125952,
+        "retirement_commands_us": [
+          447999,
+          507658,
+          485771
+        ],
+        "same_subsets_legacy_bytes": 32910186,
+        "shared_pool_bytes": 22614027,
+        "workspace_free_bytes_minimum_sampled": 4173787136
+      },
+      "operators": 7,
+      "origin": "local",
+      "qualifying_trials": 0,
+      "receipt_sha256": "519b2811db85469a8fe4bd220af39460c1317883bc8c601bc180858d70510321",
+      "refused_mutations": 70,
+      "replayed": 37,
+      "source": "1c8711495c7c2ac780341e6569cf83a6cadb3b05",
+      "tree": "a60864783ba7444bc4b4c6a54ba5c8a0ebd2290e",
+      "wheel_sha256": "28b13f388dee23720a0b1a7cb5e812dcdba7a1fef665ff3498a748db05e2c907"
+    },
+    {
+      "admission_authorized": false,
+      "archive_sha256": "28d5df3e366c553af68939b00a23990cdff155d41576d7a7753d4247981f4e03",
+      "artifact": 16585830134,
+      "diagnostic": true,
+      "duties": {
+        "certificate_included_duties": 96,
+        "performed_duties": 116,
+        "scheduled_duties": 116,
+        "without_matching_application_duty": 0
+      },
+      "epochs": 12,
+      "fingerprint": "dcb7c0eceebff3e69289b9a110a9061df8784d5cdd05b231df2654cba5f0bbc0",
+      "independently_reproduced_sha256": {
+        "certificate-transcript-recheck.jsonl": "cdff3a5041f95184e32fd0c2c564f2caabebefe86789d5336f3968034c5c2a66",
+        "keyless-duty-audit.json": "0f80aac4482cdd7217d3b7094664862281c78b3c2ffc60c4701f478bae8ff1f5",
+        "reconciliation.json": "f6f23441f1eb20965197080cda55fca461224506fd766ea2a353e5c4e2be7baa"
+      },
+      "installed_files": 912,
+      "metrics": {
+        "bytes_per_checkpoint": 600380.4054054054,
+        "bytes_per_duty_rotation": 1463955.6666666667,
+        "cold_recovery_ms": 994,
+        "cpu_seconds": 260.275,
+        "disk_io_bytes_lower_bound": {
+          "read_bytes": 0,
+          "write_bytes": 3198832640
+        },
+        "duty_resource_cost": {
+          "driver_and_launcher": {
+            "processes": 2,
+            "pss_kib_at_combined_peak": 101246,
+            "sampled_cpu_seconds": 4.99,
+            "sampled_write_bytes": 28852224
+          },
+          "first_ms": 1797033589800,
+          "last_ms": 1797033670422,
+          "loopback_rx_bytes": 1326304411,
+          "operators": {
+            "processes": 7,
+            "pss_kib_at_combined_peak": 272109,
+            "sampled_cpu_seconds": 161.64,
+            "sampled_write_bytes": 1072803840
+          },
+          "peak_ms": 1797033670422,
+          "peak_sampled_pss_kib": 373355,
+          "samples": 158,
+          "scope": "TEST common duty samples only. Operator includes consensus, storage and signing."
+        },
+        "kernel_oom_kills": 0,
+        "loopback_bytes": 1768283337,
+        "mean_cpu_cores": 1.6335490268685944,
+        "p95_offer_to_retention_ms": 5002,
+        "p99_offer_to_retention_ms": 5017,
+        "peak_pss_kib": 382944,
+        "peak_workspace_growth_bytes": 569298944,
+        "retirement_commands_us": [
+          345441,
+          408572,
+          405848
+        ],
+        "same_subsets_legacy_bytes": 30962782,
+        "shared_pool_bytes": 22214075,
+        "workspace_free_bytes_minimum_sampled": 93384679424
+      },
+      "operators": 7,
+      "origin": "hosted",
+      "qualifying_trials": 0,
+      "receipt_sha256": "e2aeb4938c0006d316c8e0c22ae10870e2e7e63768534bd4b2831a5e440e142f",
+      "refused_mutations": 70,
+      "replayed": 37,
+      "run": 48902177684,
+      "source": "9a7d394168462b6a954bb477f5177c75a160f60c",
+      "tree": "352363e7cb580d0f5d3bcfd125216b7d33105717",
+      "wheel_sha256": "9dcd9f5d54ac296957cf4ce51bdf2db0e8b60f994cd4c9ebd211ff6d080ea405"
+    }
+  ],
+  "legacy_control": {
+    "federation_accepted": false,
+    "gate_pass": true,
+    "input": "local diagnostic export",
+    "missing_checks": [
+      "full_preflight_window",
+      "resource_split",
+      "retained_public_bytes",
+      "rotation_and_fencing"
+    ],
+    "passed_checks": 16,
+    "source": "966b65b93b18a36d5a61b78c7f95ae11e3f05ad4"
+  },
+  "scope": "Installed TEST verifier handoff, same export replayed independently. Both seven-seat fixtures overlap at cutover. Neither is a 100-validator pass."
+}

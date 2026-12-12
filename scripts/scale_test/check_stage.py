@@ -127,7 +127,7 @@ if report and window:
     except (ValueError, KeyError, TypeError, OSError) as error:
         metrics["unavailable_cost"] = str(error)
 checks["resource_split"] = "duty_resource_cost" in metrics
-if required >= 100:
+if required >= 100 or (forecast and forecast["disjoint_required"]):
     checks["disjoint_handoff"] = bool(handoff and handoff["disjoint"])
 print(json.dumps({"scope": "one site, group and administration, development stage only", "gate_pass": all(checks.values()),
                   "checks": checks, "metrics": metrics, "certified_common_positions": full_positions,

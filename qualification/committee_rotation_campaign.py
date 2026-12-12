@@ -852,7 +852,7 @@ def exercise(peers, policies, evidence, records, registry, duty_epochs, committe
 def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False, incremental_payees=False,
         bounded_follower_sync=False, share_runtime_code=False, shared_public_proofs=False, duty_epochs=None,
         public_proof_reservation=None, founding_size=ledger.VALIDATORS, committee_size=5, disjoint=False,
-        duty_committee_size=None):
+        duty_committee_size=None, coverage_first=False):
     require(type(operators) is int and operators >= 7, "the local campaign needs at least seven operators")
     require(duty_epochs is None or duty_epochs >= 3, "the duty window must follow both fault rotations")
     require(public_proof_reservation is None or shared_public_proofs,
@@ -862,6 +862,8 @@ def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False
     require(type(founding_size) is int and type(committee_size) is int and
             ledger.VALIDATORS <= founding_size < committee_size <= min(operators - 1, ledger.SOV_DYNAMIC_ROSTER_LIMIT),
             "TEST committee sizes must fit the governed range and leave a standby")
+    require(not coverage_first or (disjoint and duty_epochs is not None),
+            "single-pool coverage rule requires the disjoint TEST profile and a declared duty window")
     require(not disjoint or founding_size + committee_size <= operators, "disjoint TEST cutover cannot fit")
     require(founding_size in (ledger.VALIDATORS, 7), "select a founding roster supported by the native profile")
     duty_size = configured_duty_size(operators, duty_committee_size, duty_epochs)
@@ -890,7 +892,8 @@ def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False
         crypto = ComponentCrypto(library)
         genesis, keys, policies, evidence, records, registry = fixture(
             crypto, transport, founding, incremental_payees=incremental_payees,
-            committee_size=max(committee_size, duty_size))
+            committee_size=max(committee_size, duty_size),
+            eligibility_rules=election.SINGLE_POOL_COVERAGE if coverage_first else None)
         chain = StandardNativeLedger(genesis, crypto)
         wallet.write_json(archive / "genesis.json", genesis)
         peers = Peers(archive, private, chain, keys, transport, library, stack, paged_contacts, batch_pages,
@@ -952,6 +955,8 @@ def main():
                         help="governed initial and second-cutover committee size")
     parser.add_argument("--committee-size", type=int, default=5, help="first fault draw and default duty size")
     parser.add_argument("--duty-committee-size", type=int, help="govern post-recovery committee size separately")
+    parser.add_argument("--coverage-first", action="store_true",
+                        help="enroll the disposable single-pool TEST standby and first-coverage policy")
     parser.add_argument("--require-disjoint", action="store_true", help="refuse overlap before operator startup")
     parser.add_argument("--duty-epochs", type=int,
                         help="declare the final selection epoch allowed for post-recovery duty coverage")
@@ -964,7 +969,7 @@ def main():
                  shared_public_proofs=args.share_public_proofs, duty_epochs=args.duty_epochs,
                  public_proof_reservation=args.shared_public_proof_reservation,
                  founding_size=args.founding_size, committee_size=args.committee_size, disjoint=args.require_disjoint,
-                 duty_committee_size=args.duty_committee_size)
+                 duty_committee_size=args.duty_committee_size, coverage_first=args.coverage_first)
     print(codec.canonical(result).decode("ascii"))
 
 

@@ -21,10 +21,11 @@ from qualification.federation_schedule import LADDER, Profile
 from qualification.validation_transcendence import require
 
 if __package__:
-    from . import federation_capacity as cap
+    from . import federation_capacity as cap, host_snapshot
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import federation_capacity as cap
+    import host_snapshot
 
 
 def read(path):
@@ -39,13 +40,10 @@ def pinned(path, digest):
 
 def verified_trial(row):
     """Full duration and terminal checks apply even to a nominally green workflow."""
-    audit, window = row["duty_audit"], row["duty_window"]
-    h = audit["handoff"]["height"]
-    require(audit["handoff"]["disjoint"] is True and h == 197
-            and audit["queued_17_test"] == [h + 1] and window["start_after_height"] == 200
-            and window["end_height"] == 516 and audit["observed_heights"] == list(range(201, 517))
-            and audit["counts"]["scheduled_duties"] == audit["counts"]["performed_duties"] == 1578
-            and audit["checkpoint"]["height"] == 519, "short or incomplete 100-validator trial")
+    try:
+        cap._trial(row)
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError, OverflowError):
+        require(False, "short or incomplete 100-validator trial")
     return cap.fingerprint(row)
 
 
@@ -96,6 +94,7 @@ def admit(folder, digest):
     prior = read(folder / "previous.json") if profile.pools > 2 else None
     hosts = read(folder / "hosts.json")
     checked = prerequisites(profile, pilot, prior, trials, hosts, plan["verified"])
+    cap.reservation_window(hosts, plan)
     return plan, profile, checked
 
 
@@ -132,11 +131,8 @@ def start(directory, args, plan, profile, checked):
         federation_pool.run(directory, args.libcrypto, profile, slot, exchange, cap.PROOF_BYTES)
         return
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
-    disk = os.statvfs(directory)
-    mem = int(next(l.split()[1] for l in Path("/proc/meminfo").read_text().splitlines() if l.startswith("MemAvailable:")))
-    require(disk.f_bavail * disk.f_frsize >= allocation["required"]["workspace_bytes"]
-            and mem >= allocation["required"]["pss_kib"]
-            and len(os.sched_getaffinity(0))*1000 >= allocation["required"]["cpu_millicores"],
+    current = host_snapshot.sample(directory)
+    require(all(current[k] >= allocation["required"][k] for k in cap.RESOURCES),
             "physical host no longer fits its assigned envelope")
     env = dict(os.environ, MALLOC_ARENA_MAX="2", CRYPTOGENESIS_BUNDLED_LIBCRYPTO=str(args.libcrypto),
                SOV_TEST_DISK_FREE_FLOOR_BYTES=str(allocation["required"]["free_floor_bytes"]))
