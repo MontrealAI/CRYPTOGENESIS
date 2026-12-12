@@ -8,6 +8,8 @@ from cryptogenesis import codec, wallet
 from qualification import proof_components as proofs
 from qualification.unified_network import verify_certified
 from qualification.unified_rules import StandardNativeLedger
+if __name__ == "__main__":
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
 from failed_subsets import FOLDER, readback, require
 
 

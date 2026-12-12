@@ -133,6 +133,7 @@ class NodeSecurityTests(unittest.TestCase):
     def test_group_or_world_accessible_node_directory_is_rejected(self):
         path = self.directory / "unsafe-node"
         path.mkdir(mode=0o755)
+        path.chmod(0o755)  # Exercise the intended permissions even under umask 077.
         with self.assertRaisesRegex(NodeError, "private"):
             Store(path, self.genesis, crypto=self.crypto)
 

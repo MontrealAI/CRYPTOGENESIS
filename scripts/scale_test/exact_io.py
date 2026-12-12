@@ -189,7 +189,9 @@ def producer(native, campaign):
              "--share-runtime-code","--bounded-follower-sync","--share-public-proofs")) and
              not {"--offline-export-fixture","--batch-pages","--paid-seven-v1"}.intersection(args),
              "wrong installed policy")
-    with (report_scope(stage), observe_finality(campaign), pin_first_draw(native, campaign, stage),
+    from first_join import pool_type
+    with (patch.object(campaign, "OperatorPool", pool_type(campaign)),
+          report_scope(stage), observe_finality(campaign), pin_first_draw(native, campaign, stage),
           local_records(native,n=n,epochs=stage["epochs"],terminal=stage["terminal"])):
         yield
 
