@@ -5,7 +5,6 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic_ns
-from urllib.request import Request, urlopen
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
@@ -74,14 +73,8 @@ def registered(req):
 
 
 def clock(role):
-    run = int(os.environ["GITHUB_RUN_ID"])
-    require(role == os.environ["GITHUB_JOB"] and os.environ["GITHUB_RUN_ATTEMPT"] == "1"
-            and os.environ["GITHUB_REPOSITORY"] == "MontrealAI/CRYPTOGENESIS", "wrong job")
-    # A public, read-only job clock. No operator credentials or signer material.
-    url = f"https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/{run}/attempts/1/jobs"
-    with urlopen(Request(url,headers={"User-Agent":"docket-184-test-clock"}),timeout=20) as f:
-        jobs = json.load(f)["jobs"]
-    return budget.job_start(jobs,run,os.environ["GITHUB_SHA"],role)
+    from attempt_clock import read_clock
+    return read_clock(role)
 
 
 def value(name, key, output):

@@ -94,7 +94,14 @@ jobs:
           run-id: ${{ env.PRIOR_RUN }}
           name: verified-${{ env.PRIOR }}-${{ env.PRIOR_RUN }}
           path: ${{ runner.temp }}/prior-replay
+      - name: Bind authoritative produce job start
+        id: jobclock
+        env:
+          TEST_CLOCK_GRANT: ${{ github.token }}
+        run: python -ISB scripts/scale_test/attempt_clock.py produce
       - name: Check predecessor and register this host with all public copies still present
+        env:
+          TEST_ATTEMPT_CLOCK: ${{ steps.jobclock.outputs.record }}
         id: plan
         run: |
           "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py plan
@@ -191,7 +198,14 @@ jobs:
           name: stage-${{ env.N }}-${{ github.run_id }}
           path: ${{ runner.temp }}/stage-index
           digest-mismatch: error
+      - name: Bind authoritative replay job start
+        id: jobclock
+        env:
+          TEST_CLOCK_GRANT: ${{ github.token }}
+        run: python -ISB scripts/scale_test/attempt_clock.py replay
       - name: Confirm fresh replay VM and remaining deadline
+        env:
+          TEST_ATTEMPT_CLOCK: ${{ steps.jobclock.outputs.record }}
         run: '"$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/route_stage.py reader'
       - name: Retrieve all groups on clean signer-free VM
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
