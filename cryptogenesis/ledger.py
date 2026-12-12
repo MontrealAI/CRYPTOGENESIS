@@ -272,6 +272,8 @@ class Ledger:
         fields = {"protocol", "name", "accounts", "validators"}
         if "test_federation" in genesis:
             fields.add("test_federation")
+            if "linked_test_jobs" in genesis:
+                fields.add("linked_test_jobs")
         if "retirement_rule" in genesis:
             fields.add("retirement_rule")
             if genesis["retirement_rule"] != SURVIVORS_RULE:

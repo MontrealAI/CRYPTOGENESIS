@@ -309,6 +309,39 @@ def _command(args):
     return out, result["roster_status"]
 
 
+def _steps(lang, action):
+    """Print the flags needed at each handoff, without handling any secret."""
+    fr = lang == "fr"
+    common = ("--evidence ARCHIVE --role ROLE --checkpoint POINT" if fr else
+              "--evidence ARCHIVE --role ROLE --checkpoint CHECKPOINT")
+    build = ("--wheel PAQUET --wheel-sha256 SHA256 --storage DOSSIER_PRIVE" if fr else
+             "--wheel WHEEL --wheel-sha256 SHA256 --storage PRIVATE_DIR")
+    fields = [] if action == "verify" else [common]
+    if action in ("verify", "join"):
+        fields.append(build)
+    if action == "recover":
+        fields.append("--destination NOUVEAU_DOSSIER" if fr else "--destination NEW_DIR")
+    return " ".join(["sovereign-test-operator", action, "--human", "--lang", lang, *fields])
+
+
+def _guide(lang):
+    fr = lang == "fr"
+    print("Vérifications automatiques. Inscription, service et sortie exigent une approbation. "
+          "Aucun service ne démarre ici. Remplacez les mots en majuscules par vos valeurs."
+          if fr else "Automatic checks only. Enrollment, service and exit require approval. "
+          "No service starts here. Replace the uppercase placeholders with your values.")
+    print("Installez avec --no-compile dans un environnement neuf. Utilisez un SHA-256 reçu séparément."
+          if fr else "Install with --no-compile in a new environment. Use a SHA-256 received separately.")
+    for step, name in enumerate(ACTIONS, 1):
+        print(f"{step}. {GUIDE[name][fr]}\n   {_steps(lang, name)}")
+    print("Pour chaque point signé, ajoutez --witness-policy POLITIQUE --witness-pin EMPREINTE. "
+          "Utilisez --previous POINT_ANTÉRIEUR pour vérifier la continuité. "
+          "Pour examiner une demande, ajoutez --request DEMANDE à join ou retire."
+          if fr else "For each signed checkpoint add --witness-policy POLICY --witness-pin PIN. "
+          "Use --previous PRIOR_CHECKPOINT to check continuity. "
+          "To inspect a request add --request REQUEST to join or retire.")
+
+
 def main(argv=None):
     parser = ArgumentParser(description=__doc__, formatter_class=RawDescriptionHelpFormatter)
     parser.add_argument("--lang", choices=("en", "fr"), default="en")
@@ -343,21 +376,22 @@ def main(argv=None):
     args = parser.parse_args(argv)
     language = int(args.lang == "fr")
     if args.action is None:
-        print(("Automatic checks only. Approval is required for enrollment, service and exit.",
-               "Vérifications automatiques. Inscription, service et sortie exigent une approbation.")[language])
-        for step, name in enumerate(ACTIONS, 1):
-            print(f"{step}. {name} — {GUIDE[name][language]}")
-        print("python -IB -m cryptogenesis.useful_operator verify --help")
+        _guide(args.lang)
         return 0
     started = monotonic_ns()
     try:
         out, next_step = _command(args)
     except (*validator_status.EVIDENCE_ERRORS, SubprocessError, IndexError) as error:
         recovery = GUIDE["hold"][language]
-        if args.action == "verify" or "wheel" in str(error):
+        if "private local directory" in str(error) or (
+                isinstance(error, FileNotFoundError) and args.action == "verify" and args.storage is not None
+                and error.filename == str(args.storage)):
+            recovery = ("Use a new folder owned only by you. Run mkdir -m 700 PRIVATE_DIR, then repeat verify.",
+                        "Créez un dossier privé avec mkdir -m 700 DOSSIER_PRIVE, puis relancez verify.")[language]
+        elif args.action == "verify" or "wheel" in str(error):
             recovery = ("Check the independent SHA-256. Use a clean --no-compile installation.",
                         "Vérifiez le SHA-256 indépendant. Utilisez une installation neuve avec --no-compile.")[language]
-            recovery += " python -IB -m cryptogenesis.useful_operator verify --help"
+            recovery += " " + _steps(args.lang, "verify")
         if args.human:
             print(f"HOLD · {error}\n{GUIDE[args.action][language]}\n{recovery}", file=sys.stderr)
             return 2
@@ -369,7 +403,10 @@ def main(argv=None):
                next_action=GUIDE[next_step][language], elapsed_ms=(monotonic_ns() - started) // 1_000_000)
     if args.human:
         status = out.get("roster_status")
-        print(f"TEST · {args.action} · {out['result']}")
+        result = out["result"]
+        if language:
+            result = {"PENDING": "EN ATTENTE", "VERIFIED": "VÉRIFIÉ"}[result]
+        print(f"TEST · {args.action} · {result}")
         if status is not None:
             print(f"{out['role']} · h{out['checkpoint']['height']} · {GUIDE[status][language]}")
             print(("Certificates signed", "Certificats signés")[language], out["cosigned"])
@@ -384,6 +421,15 @@ def main(argv=None):
             print(out["public_registration"])
         if next_step != status:
             print(out["next_action"])
+        if args.action == "verify":
+            print(_steps(args.lang, "join"))
+        elif next_step == "review":
+            print("Avec approbation indépendante uniquement, ajoutez les options suivantes." if language else
+                  "Only after independent approval, add the following options.")
+            print("--approve ID --proof " + ("NOUVEAU_FICHIER " if language else "NEW_FILE ") +
+                  _steps(args.lang, "verify").split(args.lang+" ", 1)[1])
+        elif next_step in ("join", "prepared"):
+            print(_steps(args.lang, "sync"))
     else:
         print(json.dumps(out, ensure_ascii=False, sort_keys=True))
     return 0

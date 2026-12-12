@@ -631,8 +631,13 @@ def apply(ledger, state, item, height, *, charge=True):
         elif (pool and state["compute"]["jobs"].get(job_name, {}).get("sponsor") == pool
                 and action not in ("job_cancel", "job_refund")):
             raise LedgerError("sponsored Job releases require the parent-bound contribution acceptance")
-        native_jobs.apply(state, actor, action, data, height,
-                          lambda recipient, value: _payment(ledger, state, recipient, value), sponsor_bound=sponsor_bound)
+        if "linked_test_jobs" in ledger._genesis:
+            from cryptogenesis import linked_federation
+            linked_federation.apply(ledger, state, body, height,
+                                    lambda recipient, value: _payment(ledger, state, recipient, value))
+        else:
+            native_jobs.apply(state, actor, action, data, height,
+                              lambda recipient, value: _payment(ledger, state, recipient, value), sponsor_bound=sponsor_bound)
     else:
         if enrolled and _identifier(data.get("grant")).startswith(economic_delegation.PREFIX):
             raise LedgerError("typed economic mandate IDs require holder-authorized economic instructions")
@@ -770,6 +775,7 @@ def validate_snapshot(ledger, state, height):
         ordinary_job_archive.validate(compute)
         records = {**compute[ordinary_job_archive.SECTION], **records}
     native_jobs.validate_snapshot(records, accounts, capital=omega_capital.FIELD in state,
+                                  linked="linked_test_jobs" in ledger._genesis,
                                   sponsor_bound=config.get(native_jobs.BOUND_FIELD) == native_jobs.BOUND_PROFILE,
                                   milestones=config["profile"] in ISOLATED_PROFILES or "frontier_institution" in state,
                                   usage_contracts=compute["contracts"] if omega_meter.enabled(config) else None)

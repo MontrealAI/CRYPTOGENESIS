@@ -218,7 +218,8 @@ def apply(state, actor, action, data, height, credit, *, sponsor_bound=False):
             raise LedgerError("Job escrow is not eligible for this resolution")
 
 
-def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None, capital=False, sponsor_bound=False):
+def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None, capital=False,
+                      sponsor_bound=False, linked=False):
     groups = {}
     for identity, job in jobs.items():
         job_identifier(identity)
@@ -242,6 +243,9 @@ def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None,
             fields.add("milestone")
         if usage_contracts is not None and "meter" in job:
             fields.add("meter")
+        routed = linked and "route" in job
+        if routed:
+            fields.add("route")
         _object(job, fields, "authenticated Job")
         if "milestone" in job:
             record = _object(job["milestone"], MILESTONE, "milestone placement")
@@ -252,7 +256,8 @@ def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None,
             groups.setdefault(plan_id, []).append((position, identity))
         principals = {_identifier(job[key]) for key in ("sponsor", "worker", "reviewer", "arbiter")}
         phase = _identifier(job["status"], "Job status")
-        if len(principals) != 4 or not principals.issubset(accounts) or phase not in STATUSES:
+        pending = routed and phase == "in_transit"
+        if len(principals) != 4 or not principals.issubset(accounts) or (phase not in STATUSES and not pending):
             raise LedgerError("invalid authenticated Job principals or phase")
         _pin(job["spec"], "acceptance specification")
         for name in ("evidence", "verdict", "challenge"):
@@ -260,7 +265,7 @@ def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None,
                 _pin(job[name], name)
         amount = _integer(job["amount"], 1, label="Job amount")
         _integer(job["expires"], 1, label="Job expiry")
-        if _integer(job["escrow"], label="Job escrow") != (0 if phase in {"settled", "refunded"} else amount):
+        if _integer(job["escrow"], label="Job escrow") != (0 if pending or phase in {"settled", "refunded"} else amount):
             raise LedgerError("Job escrow differs from its phase")
         valid_reasons = {"settled": {"accepted"}, "refunded": {"expired", "worker-cancelled"}}
         if "milestone" in job:
@@ -272,6 +277,10 @@ def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None,
                 raise LedgerError("native usage requires a certified milestone")
             omega_meter.validate_snapshot(job["meter"], job, usage_contracts)
             valid_reasons["refunded"].add("sponsor-cancelled-before-service")
+        if routed:
+            from cryptogenesis import linked_federation
+            linked_federation.validate_route(job)
+            valid_reasons["refunded"].add("remote-cancelled")
         if job["reason"] not in valid_reasons.get(phase, {None}):
             raise LedgerError("Job escrow resolution reason differs from its phase")
         if phase in {"approved", "rejected", "accepted", "settled"} and not job["verdict"]:

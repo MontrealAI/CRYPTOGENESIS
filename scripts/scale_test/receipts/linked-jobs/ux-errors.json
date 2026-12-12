@@ -1,0 +1,51 @@
+{
+  "wheel_sha256": "6d85c732e96d6a99ce87a939eb1bce85eeea6ef952a0261976f28acfdca5bdaa",
+  "automated": true,
+  "live_credit": false,
+  "human_participants": 0,
+  "human_qualification": "HOLD",
+  "baseline": true,
+  "generated_package_pyc": 146,
+  "events": [
+    {
+      "step": "isolated_before",
+      "elapsed_ns": 720767643,
+      "rc": 0,
+      "stdout_sha256": "8235c980d64ac1a3e1ce0f76ec1dfba4e752cfccc532a2dae56e5b55d8d61cb9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · verify · VERIFIED\nInstallation vérifiée. L’inscription exige une approbation. Aucun service démarré."
+    },
+    {
+      "step": "direct_verify",
+      "elapsed_ns": 541364085,
+      "rc": 2,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "d4b90a052a1c71aa235cf27da16a8030cd6fa2717c008f80db978c92e9b99d5e",
+      "display": "HOLD · install a fresh copy with --no-compile and run python -IB -m cryptogenesis.useful_operator\nVérifiez le paquet approuvé et les deux familles de signatures dans votre dossier privé (0700).\nVérifiez le SHA-256 indépendant. Utilisez une installation neuve avec --no-compile. python -IB -m cryptogenesis.useful_operator verify --help"
+    },
+    {
+      "step": "isolated_after",
+      "elapsed_ns": 194036632,
+      "rc": 2,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "140e0c9c577b612d373a7bf8fbaf891667969b73ab331a02193bfc83cdceb6d9",
+      "display": "HOLD · installed validator files differ from the approved wheel inventory\nVérifiez le paquet approuvé et les deux familles de signatures dans votre dossier privé (0700).\nVérifiez le SHA-256 indépendant. Utilisez une installation neuve avec --no-compile. python -IB -m cryptogenesis.useful_operator verify --help"
+    },
+    {
+      "step": "french_entry",
+      "elapsed_ns": 110471904,
+      "rc": 2,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "d177e2f55e590901393d9e79f8d8a38571057eafda030dbb9ca808b17158ecd0",
+      "display": "usage: sovereign-useful-test [-h] {walk,init,prepare,commit,status,verify} ...\nsovereign-useful-test: error: argument command: invalid choice: 'fr' (choose from walk, init, prepare, commit, status, verify)"
+    },
+    {
+      "step": "unrelated_existing_folder",
+      "elapsed_ns": 124572782,
+      "rc": 1,
+      "stdout_sha256": "a26f245b69ce056cb8b9104d692acbb8281514b38e19c7ba599ee627167fb432",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST sans valeur · Rôles locaux simulés · Ne partagez que la copie de public/.\nVous autorisez chaque rôle séparément. Le compte agent est inscrit ici. Seul un mandat de sponsor lui permet de déposer pour sponsor. Les propositions ne confèrent aucun droit de signature.\n{\"status\": \"failed\", \"message\": \"Échec. Vérifiez l’état et les conditions avant de réessayer avec le même identifiant.\", \"reason\": \"cannot open a regular local JSON file\"}"
+    }
+  ]
+}

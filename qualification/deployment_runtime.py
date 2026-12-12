@@ -22,6 +22,7 @@ APPROVALS = financial_gate.FOUNDING_RUNTIME_FILES["continuing_runtimes"]
 OPENING_APPROVALS = financial_gate.FOUNDING_RUNTIME_FILES["opening_runtimes"]
 SCHEMA = "sovereign.operator-runtime-approvals.v1"
 PACKAGES = ("cryptogenesis", "qualification", "sovereign_compute")
+TEST_LAUNCHER = "sovereign_test_launcher.py"
 _SHA256 = re.compile(r"[a-f0-9]{64}")
 _WHEEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,175}\.whl")
 
@@ -96,9 +97,17 @@ def verify_installation(wheel, root):
     try:
         with ZipFile(wheel) as archive:
             members = [entry for entry in archive.infolist()
-                       if not entry.is_dir() and entry.filename.partition("/")[0] in PACKAGES]
+                       if not entry.is_dir() and (entry.filename.partition("/")[0] in PACKAGES
+                                                  or entry.filename == TEST_LAUNCHER)]
             expected = {entry.filename for entry in members}
+            # Check the TEST console bootstrap with the same regular-file,
+            # length and digest rules. Older wheels do not ship a bootstrap.
             actual = set()
+            launcher = root / TEST_LAUNCHER
+            if launcher.is_symlink():
+                raise LedgerError("linked installed TEST launcher")
+            if launcher.exists():
+                actual.add(TEST_LAUNCHER)
             for package in PACKAGES:
                 package_root = root / package
                 if package_root.is_symlink() or not package_root.is_dir():

@@ -35,25 +35,32 @@ class Rehearsal(TestCase):
             pin = lambda s: fp([i, s])
             hosts.append(dict(host(f"host-{i}", i), pool_count=2, operators_per_pool=49, run_id="offline-test",
                 measured_at_ms=800, measurement_valid_until_ms=4000,
-                reserved_from_ms=900, reserved_until_ms=9000,
+                reserved_from_ms=900, reserved_until_ms=69000,
                 site_acceptance_sha256=pin("site"), exclusive_custody_sha256=pin("custody"),
                 operator_acceptance_sha256=pin("accepted"),
                 administrator_sha256=pin("admin"), operator_group_sha256=pin("group"),
                 journal_custody_sha256=pin("journals"), storage_allocation_sha256=pin("storage"),
                 exclusive_journals=True, exclusive_signers=True, net_relay_bps=3000,
-                available_workspace_bytes=7058329600 + 3000000,
-                measured_per_pool=dict(sample_sha256=pin("profile"), backup_bytes=1000000, whole_cpu_millicores=4000,
+                available_workspace_bytes=7058329600 + 1951000000,
+                measured_per_pool=dict(sample_sha256=pin("profile"), backup_bytes=500000000, whole_cpu_millicores=4000,
                     duty_cpu_millicores=4100, peak_pss_kib=3000000, workspace_growth_bytes=5900000000,
-                    relay_peak_bps=3000, restore_ms=800, campaign_ms=7000, reserve_recovery_ms=1000)))
+                    relay_peak_bps=3000, restore_ms=800, campaign_ms=7000, reserve_recovery_ms=61000)))
+            hosts[-1]["support_reserve"]["archive"]["workspace_bytes"] = 950000000
+            hosts[-1]["support_reserve"]["witness"]["workspace_bytes"] = 1000000000
         self.hosts = hosts
         self.plan = dict(network="TEST", profile=asdict(self.profile), contract=r.contract(self.profile),
             incremental_spend_cents=0, existing_authorized=True, run_id="offline-test",
             same_installed_build_verified=True, exclusive_custody_confirmed=True,
-            source="a"*40, tree="b"*40, valid_from_ms=1000, expires_ms=9000, clock_uncertainty_ms=2,
+            source="a"*40, tree="b"*40, valid_from_ms=1000, expires_ms=69000, clock_uncertainty_ms=2,
             wheel_sha256=fp("fixture-wheel"), provider_sha256=fp("fixture-provider"),
-            cold_protocol=r.live_contract(), verification_until_ms=12000,
+            cold_protocol=r.live_contract(), verification_until_ms=72000,
             intersite=[dict(from_slot=i, to_slot=1-i, reservations=list(map(fp,(hosts[i],hosts[1-i]))),
-                            verified_bytes=375, transfer_us=1000000, measured_at_ms=850,
+                            verified_bytes=r.op.retained(i)["archive_bytes"],
+                            archive_sha256=r.op.retained(i)["archive_sha256"],
+                            storage=[h["storage_allocation_sha256"] for h in (hosts[i], hosts[1-i])],
+                            intended_storage_verified=True, cold_read_verified=True, recovery_route=True,
+                            zip_budget_bytes=450000000, unpacked_budget_bytes=500000000, store_budget_bytes=50000000,
+                            source_read_us=500000, transfer_us=1000000, measured_at_ms=850,
                             physical_path_verified=True, rtt_us=[90,125,107], run_id="offline-test",
                             sample_sha256=fp(["sample",i])) for i in range(2)],
             witness_policies=[deepcopy(self.policy) for _ in range(2)],
@@ -77,7 +84,7 @@ class Rehearsal(TestCase):
         result = self.admit()
         self.assertEqual(len(result["slots"]), 2)
         self.assertEqual(result["required"][0], dict(cpu_millicores=6600, pss_kib=4197304,
-            workspace_bytes=7061329600, free_floor_bytes=268435456, relay_bps=3000, duration_ms=8000))
+            workspace_bytes=9009329600, free_floor_bytes=268435456, relay_bps=3000, duration_ms=68000))
         self.assertNotIn("stage_pass", result)
 
     def test_profile_ladder_is_only_a_rehearsal(self):
@@ -108,12 +115,12 @@ class Rehearsal(TestCase):
         for field, value in (("reserved", False), ("reserved_until_ms", 8999), ("reserved_from_ms", 1001),
                              ("incremental_spend_cents", 1), ("net_relay_bps", 2999),
                              ("measurement_valid_until_ms", 999), ("available_cpu_millicores", 6599),
-                             ("available_workspace_bytes", 7061329599), ("available_pss_kib", 4197303),
+                             ("available_workspace_bytes", 9009329599), ("available_pss_kib", 4197303),
                              ("exclusive_journals", False), ("exclusive_signers", False), ("operators_per_pool", 100)):
             with self.subTest(field=field), patch.dict(self.hosts[1], {field:value}):
                 with self.assertRaises(ValueError):
                     self.admit()
-        for field, value in (("campaign_ms", 7001), ("restore_ms", 1001), ("relay_peak_bps", 0),
+        for field, value in (("campaign_ms", 7001), ("restore_ms", 61001), ("reserve_recovery_ms", 29999), ("relay_peak_bps", 0),
                              ("peak_pss_kib", 4194305), ("whole_cpu_millicores", 6301),
                              ("duty_cpu_millicores", 6301), ("workspace_growth_bytes", r.GROWTH+1)):
             with self.subTest(field=field), patch.dict(self.hosts[1]["measured_per_pool"], {field:value}):
@@ -169,6 +176,19 @@ class Rehearsal(TestCase):
         def approve(kind, value):
             return [{name: wallet.sign_message(self.backend, pair, r.message(kind, manifest, i, value))
                      for name, pair in list(self.keys.items())[:2]} for i in range(2)]
+        target = dict(checkpoint=dict(height=420, tip="exact"), unavailable_role="role", slot=0)
+        observed = dict(target=target, receiver_ready=True, source_only=True, time_ms=1200,
+                        fresh_caches_verified=True, cache_observation_sha256=fp("cache"))
+        packet = dict(observed=observed, approvals=approve("cold-armed", observed))
+        r.check_arm(packet, target, self.plan, manifest, set(), 1204)
+        with self.assertRaises(ValueError):
+            r.check_arm(packet, target, self.plan, manifest, set(), 1203)
+        with self.assertRaises(ValueError):
+            r.check_arm(packet, dict(target, unavailable_role="other"), self.plan, manifest, set(), 1204)
+        with patch.dict(observed, fresh_caches_verified=False):
+            rejected = dict(observed=observed, approvals=approve("cold-armed", observed))
+            with self.assertRaises(ValueError):
+                r.check_arm(rejected, target, self.plan, manifest, set(), 1204)
         approvals = approve("accepted", 123)
         self.assertEqual(len(r.attest(self.plan, manifest, "accepted", 123, approvals)), 6)
         for a in (approvals[::-1], approvals[:1], [approvals[0], approvals[0]]):
@@ -212,11 +232,17 @@ class Rehearsal(TestCase):
         checked = self.admit()
         self.assertEqual(checked["hosts"][0]["headroom"], dict.fromkeys(r.cap.RESOURCES, 0))
         self.assertEqual([(row["measured_bps"], row["p50_rtt_us"], row["p95_rtt_us"])
-                          for row in checked["intersite"]], [(3000,107,125)]*2)
+                          for row in checked["intersite"]], [(r.op.retained(i)["archive_bytes"]*8,107,125) for i in (0,1)])
+        self.assertEqual(checked["intersite"][0]["source_read_Bps"], 743663184)
         a, b = self.plan["intersite"]
         for key, bad in (("from_slot",1), ("to_slot",0), ("reservations",b["reservations"]),
                          ("measured_at_ms",799), ("measured_at_ms",1001), ("run_id","other-test"),
                          ("physical_path_verified",False), ("rtt_us",[]), ("rtt_us",[True]),
+                         ("storage",b["storage"]), ("intended_storage_verified", False),
+                         ("source_read_us",0), ("cold_read_verified",False), ("archive_sha256",b["archive_sha256"]),
+                         ("transfer_us",30000000), ("recovery_route",False), ("zip_budget_bytes",370000000),
+                         ("store_budget_bytes",50000001), ("unpacked_budget_bytes",499999999),
+                         ("zip_budget_bytes",450000001),
                          ("verified_bytes",374), ("transfer_us",0), ("sample_sha256",b["sample_sha256"])):
             with self.subTest(key=key), patch.dict(a,{key:bad}), self.assertRaises(ValueError):
                 self.admit()
@@ -227,7 +253,7 @@ class Rehearsal(TestCase):
                 self.admit()
         with patch.dict(self.plan["verified"], domain_acceptances=[fp("domain0")]*2), self.assertRaises(ValueError):
             self.admit()
-        with patch.dict(self.hosts[0]["measured_per_pool"], backup_bytes=1000001), self.assertRaises(ValueError):
+        with patch.dict(self.hosts[0]["measured_per_pool"], backup_bytes=500000001), self.assertRaises(ValueError):
             self.admit()
         with patch.dict(self.plan, verification_until_ms=8999), self.assertRaises(ValueError):
             self.admit()
@@ -244,15 +270,22 @@ class Rehearsal(TestCase):
         request = r.cold_request(self.plan, manifest, 0, pin, start, terminal, "role", 1500)
         outcome = dict(request=request, native_signer=False, checkpoint=terminal, prefix=start, feed_records=509)
         phases = dict.fromkeys(r.cold.STEPS, 1_000_000_000)
-        phases["proof_verification"] += 23_000_000_000
+        phases["proof_verification"] += 22_990_000_000
         timing = dict(native_signer=False, complete=True, stage_pass=False, reference=False,
-                      start_ms=1504, finished_ms=31504, elapsed_ns=30_000_000_000, phases_ns=phases,
+                      start_ms=1504, finished_ms=31494, elapsed_ns=29_990_000_000, phases_ns=phases,
                       outcome_sha256=sha256(codec.canonical(outcome)+b"\n").hexdigest(),
                       version=r.cold.VERSION, offline_unavailable_copy=False, seals_ns=2,
                       feed_ns=3, process_cpu_ns=5, feed_worker_cpu_ns=4)
+        clock = dict(version=r.op.VERSION, start_ms=1500, finished_ms=31500, complete=True,
+                     elapsed_ns=30_000_000_000, dispatch_ns=4_000_000, other_ns=6_000_000,
+                     return_sha256=fp(dict(outcome=outcome, timing=timing)))
         witnessed = dict(provider_offline=True, fresh_isolated_process=True, remote_transfer=True,
-                         backup_available_until_ms=60000, outcome=outcome, timing=timing)
-        plan = dict(self.plan, expires_ms=50000, verification_until_ms=60000)
+                         operator=clock, prepositioned_bytes=0, cold_storage_verified=True,
+                         durable_readback_verified=True, route_sha256=request["route_sha256"], target_slot=1,
+                         checkpoint_verified=True, both_families_verified=True, intersite_payload_bytes=100,
+                         path_observation_sha256=fp("path"), backup_available_until_ms=72000,
+                         outcome=outcome, timing=timing)
+        plan = self.plan
         def approve():
             return [[(name, wallet.sign_message(self.backend, pair, r.message("cold-recovery", manifest, i, witnessed)))
                      for name, pair in list(self.keys.items())[:2]] for i in range(2)]
@@ -261,6 +294,8 @@ class Rehearsal(TestCase):
         def check(packet=None, members=()):
             return r.cold_evidence(packet or signed(),request,plan,manifest,set(members))
         self.assertEqual(check()["elapsed_ns"],30_000_000_000)
+        with patch.dict(clock, elapsed_ns=30_000_000_001, other_ns=6_000_001), self.assertRaises(ValueError):
+            check()
         packet = signed()
         packet["observed"]["timing"]["start_ms"] += 1
         with self.assertRaises(ValueError):
@@ -275,6 +310,12 @@ class Rehearsal(TestCase):
                           (timing,"complete",False), (timing,"offline_unavailable_copy",True),
                           (timing,"reference",True), (timing,"outcome_sha256",fp("other")),
                           (timing,"phases_ns",dict(total=30_000_000_000)),
+                          (clock,"return_sha256",fp("other")), (clock,"other_ns",5999999),
+                          (clock,"start_ms",1501), (clock,"complete",False), (clock,"finished_ms",31512),
+                          (witnessed,"intersite_payload_bytes",99), (witnessed,"route_sha256",fp("other")),
+                          (witnessed,"target_slot",0), (witnessed,"prepositioned_bytes",1),
+                          (witnessed,"both_families_verified",False), (witnessed,"checkpoint_verified",False),
+                          (witnessed,"cold_storage_verified",False), (witnessed,"durable_readback_verified",False),
                           (witnessed,"remote_transfer",False), (witnessed,"fresh_isolated_process",False),
                           (witnessed,"backup_available_until_ms",59000), (witnessed,"provider_offline",False)):
             with self.subTest(key=k), patch.dict(obj, {k:bad}), self.assertRaises(ValueError):

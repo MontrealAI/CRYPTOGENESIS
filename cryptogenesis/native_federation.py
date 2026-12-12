@@ -118,6 +118,12 @@ def configure(genesis, state, allocation):
     is_rotating = rotating(genesis)
     additional = {"validator_roster_review", "validator_roster_policy",
                   "validator_committee_handoff", "validator_economics"} if is_rotating else set()
+    if "linked_test_jobs" in genesis:
+        from . import linked_federation
+        if (not is_rotating or genesis["linked_test_jobs"] != linked_federation.PROFILE
+                or genesis.get("native_compute", {}).get("profile") not in (native.PROFILE, native.BATCH_PROFILE)):
+            raise LedgerError("linked Jobs require explicit rotating native Compute TEST enrollment")
+        additional.add("linked_test_jobs")
     capacity = COMMITTEE_TEST_PROFILE if is_rotating else COMPONENT_TEST_PROFILE
     if (set(genesis) - GENESIS_FIELDS - additional - {FIELD}
             or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
@@ -260,16 +266,24 @@ def apply(ledger, state, envelope):
         return
 
     if kind in ("domain_claim", "domain_cancel"):
-        _object(payload, {"entitlement", "output", "receipt"}, "destination transition")
+        linked = "linked_test_jobs" in ledger._genesis and "job" in payload
+        if not linked:
+            _object(payload, {"entitlement", "output", "receipt"}, "destination transition")
+        elif "entitlement" not in payload:
+            raise LedgerError("linked Job requires an entitlement")
         identity = commitment(payload["entitlement"], "entitlement")
         if identity in incoming:
             raise LedgerError("incoming entitlement already has a certified decision")
-        origin, reserve = _foreign(ledger, payload["receipt"], "domain_reserve")
-        values = _outputs(reserve)
-        index = _integer(payload["output"], 0, len(values) - 1, "certified output index")
-        record = _route(values[index], registry, origin, reserve["actor"])
-        if entitlement(reserve, index) != identity or record["destination"] != domain:
-            raise LedgerError("certified reservation belongs to a different entitlement or destination")
+        if linked:
+            from . import linked_federation
+            record = linked_federation.destination(ledger, payload)
+        else:
+            origin, reserve = _foreign(ledger, payload["receipt"], "domain_reserve")
+            values = _outputs(reserve)
+            index = _integer(payload["output"], 0, len(values) - 1, "certified output index")
+            record = _route(values[index], registry, origin, reserve["actor"])
+            if entitlement(reserve, index) != identity or record["destination"] != domain:
+                raise LedgerError("certified reservation belongs to a different entitlement or destination")
         recipient = record["recipient"]
         if actor != recipient and (kind == "domain_claim" or recipient in state["accounts"]):
             raise LedgerError("only the named recipient can decide an allocated entitlement")
@@ -288,8 +302,14 @@ def apply(ledger, state, envelope):
     refund = kind == "domain_refund"
     decision_kind = "domain_cancel" if refund else "domain_claim"
     _, decision = _foreign(ledger, payload["receipt"], decision_kind, record["destination"])
-    if _object(decision["payload"], {"entitlement", "output", "receipt"}, "certified domain decision")["entitlement"] != identity:
+    fields = {"entitlement", "output", "receipt"}
+    if "job" in record:
+        fields.update({"job", "funding"})
+    if _object(decision["payload"], fields, "certified domain decision")["entitlement"] != identity:
         raise LedgerError("remote decision references a different entitlement")
+    if "job" in record:
+        from . import linked_federation
+        linked_federation.close(state, identity, record, decision["payload"], refund)
     if refund:
         balance["balance"] += record["amount"]
         routes["circulating"] += record["amount"]
@@ -309,7 +329,12 @@ def reconciled_local_supply(chain, state):
     for direction, statuses in (("incoming", ("claimed", "cancelled")), ("outgoing", ("reserved", "settled", "refunded"))):
         for identity, record in _object(routes[direction], label=f"{direction} entitlements").items():
             commitment(identity, "entitlement")
-            _object(record, {"origin", "destination", "owner", "recipient", "amount", "status"}, "entitlement record")
+            fields = {"origin", "destination", "owner", "recipient", "amount", "status"}
+            if "linked_test_jobs" in chain._genesis and type(record) is dict and "job" in record:
+                fields.update({"job", "funding"})
+                _identifier(record["job"], "linked Job")
+                commitment(record.get("funding"), "linked Job funding")
+            _object(record, fields, "entitlement record")
             origin = _integer(record["origin"], 0, registry["domains"] - 1, "source domain")
             target = _integer(record["destination"], 0, registry["domains"] - 1, "destination domain")
             amount = _integer(record["amount"], 1, registry["supply"], "entitlement amount")
@@ -322,6 +347,9 @@ def reconciled_local_supply(chain, state):
                 circulation += amount
             elif direction == "outgoing" and status != "refunded":
                 circulation -= amount
+    if "linked_test_jobs" in chain._genesis:
+        from . import linked_federation
+        linked_federation.check_routes(chain, state)
     if circulation != local_supply(chain._genesis, state):
         raise LedgerError("local circulation differs from certified domain entitlements")
     return circulation
@@ -349,7 +377,8 @@ def reconcile(chains, registry):
         reconciled_local_supply(chain, chain._state)
         for identity, record in records["incoming"].items():
             origin = by_slot[record["origin"]]._state[FIELD]["outgoing"].get(identity)
-            if origin is None or any(origin[key] != record[key] for key in record if key != "status"):
+            if (origin is None or origin.keys() != record.keys()
+                    or any(origin[key] != record[key] for key in record if key != "status")):
                 raise LedgerError("destination decision lacks its matching certified source reservation")
         for identity, record in records["outgoing"].items():
             decision = by_slot[record["destination"]]._state[FIELD]["incoming"].get(identity)

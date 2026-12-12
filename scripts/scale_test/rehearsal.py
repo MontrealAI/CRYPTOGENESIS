@@ -19,8 +19,10 @@ from qualification.federation_schedule import Profile
 from qualification.validation_transcendence import require
 
 if __package__:
+    from . import operator_recovery as op
     from . import federation_capacity as cap, site_preflight as site, cold_rehearsal as cold
 else:
+    import operator_recovery as op
     import federation_capacity as cap
     import site_preflight as site
     import cold_rehearsal as cold
@@ -41,11 +43,19 @@ def contract(profile):
 
 
 def live_contract():
-    return dict(version=cold.VERSION, checkpoint_height=420, prefix_height=415,
-                start="before first access to remote backup",
-                finish="durable store reopened and independently verifiable outcome read back",
+    return dict(version=op.VERSION, reader=cold.VERSION, checkpoint_height=420, prefix_height=415,
+                start="operator trigger on confirmed provider loss, before request dispatch",
+                finish="source durably re-reads remote verified checkpoint receipt",
+                prepositioned_bytes=0, durable_storage=True, fault="first sorted active provider at h420",
+                signatures=list(ledger.PQ_ONLY_ALGORITHMS),
                 stages=list(cold.STEPS), fresh_proof_cache=True, unavailable_providers=1,
                 max_elapsed_ms=cap.LIMITS["max_cold_proof_recovery_ms"])
+
+
+def route(plan, slot):
+    candidates = [r for r in plan["intersite"] if r["from_slot"] == slot and r["recovery_route"] is True]
+    require(len(candidates) == 1, "need one admitted recovery path per domain")
+    return candidates[0]
 
 
 def links(plan, hosts):
@@ -61,7 +71,15 @@ def links(plan, hosts):
         j = (i+1) % len(slots)
         if slots[i]["site_acceptance_sha256"] != slots[j]["site_acceptance_sha256"]:
             routes.update(((i,j), (j,i)))
+    # The assigned receiving slot must be in another administrative domain,
+    # including later stages where neighbours can share a site.
+    for i in slots:
+        j = cap._integer(route(plan, i)["to_slot"])
+        require(j in slots and slots[i]["site_acceptance_sha256"] != slots[j]["site_acceptance_sha256"],
+                "same-site recovery")
+        routes.add((i, j))
     rows, seen = [], set()
+    workspace = {}
     for item in plan["intersite"]:
         i, j = (cap._integer(item[k]) for k in ("from_slot", "to_slot"))
         require((i,j) in routes, "missing, duplicate or wrong intersite route")
@@ -76,11 +94,32 @@ def links(plan, hosts):
                 "misbound or stale link sample")
         seen.add(sample)
         n, elapsed = (cap._integer(item[k], 1) for k in ("verified_bytes", "transfer_us"))
+        read = cap._integer(item["source_read_us"], 1)
+        fixture = op.retained(i)
+        require(item["archive_sha256"] == fixture["archive_sha256"] and n == fixture["archive_bytes"]
+                and item["storage"] == [a["storage_allocation_sha256"], b["storage_allocation_sha256"]]
+                and item["cold_read_verified"] is True and item["intended_storage_verified"] is True,
+                "need full retained ZIP reads on the admitted storage path")
+        if item["recovery_route"] is True:
+            require(elapsed*1000 < op.LIMIT_NS, "measured transfer alone consumes recovery budget")
+            source = cap._integer(item["zip_budget_bytes"], n)
+            raw = cap._integer(item["unpacked_budget_bytes"], fixture["bytes"])
+            store = cap._integer(item["store_budget_bytes"], 1)
+            require(raw >= a["measured_per_pool"]["backup_bytes"], "understated backup inventory")
+            target = source + raw + store
+            # The source also keeps the ordinary local backup. It coexists with
+            # the transport ZIP and the other domain's keyless restore.
+            for h, cost, kind in ((a, source+raw, "archive"), (b, target, "witness")):
+                key = (h["host_id"], kind)
+                workspace[key] = workspace.get(key, 0) + cost
+                require(h["support_reserve"][kind]["workspace_bytes"] >= workspace[key],
+                        "insufficient retained or restored backup space")
         rtts = sorted(cap._integer(t, 1) for t in item["rtt_us"])
         bps = n*8_000_000//elapsed
         require(rtts and bps >= max(h["measured_per_pool"]["relay_peak_bps"] for h in (a, b)),
                 "no latency, or observed throughput below the relay budget")
         rows.append(dict(from_slot=i, to_slot=j, verified_bytes=n, transfer_us=elapsed,
+                         source_read_us=read, source_read_Bps=n*1_000_000//read,
                          measured_bps=bps, samples=len(rtts), p50_rtt_us=rtts[(len(rtts)-1)//2],
                          p95_rtt_us=rtts[ceil(.95*len(rtts))-1], max_rtt_us=rtts[-1]))
     require(rows and not routes, "incomplete intersite measurements")
@@ -117,7 +156,18 @@ def cold_evidence(packet, request, plan, manifest, credentials):
             and abs((finish-start)*1_000_000-elapsed) <= 1_000_000
             and plan["valid_from_ms"] <= request["unavailable_ms"] <= start-2*margin
             and start < finish < plan["expires_ms"]-margin, "cold timing or outage outside admitted limits")
-    return dict(elapsed_ns=elapsed, phases_ns=phases, witness_sha256=FP(packet),
+    require(request["operator_version"] == op.VERSION and request["manifest_sha256"] == FP(manifest)
+            and request["admission_sha256"] == manifest["admission_sha256"]
+            and request["retain_until_ms"] == plan["verification_until_ms"]
+            and observed["cold_storage_verified"] is True and observed["durable_readback_verified"] is True
+            and observed["both_families_verified"] is True and observed["checkpoint_verified"] is True
+            and observed["prepositioned_bytes"] == 0 and type(observed["prepositioned_bytes"]) is int
+            and observed["route_sha256"] == request["route_sha256"] == FP(route(plan, request["slot"]))
+            and observed["target_slot"] == request["target_slot"] == route(plan, request["slot"])["to_slot"]
+            and cap._integer(observed["intersite_payload_bytes"], 1) == request["pin"]["archive_bytes"]
+            and DIGEST(observed["path_observation_sha256"]), "missing witnessed cold path or readback")
+    operator = op.check_clock(request, dict(outcome=outcome, timing=timing), observed["operator"], plan)
+    return dict(**operator, phases_ns=phases, witness_sha256=FP(packet),
                 seals_ns=timing["seals_ns"], feed_ns=timing["feed_ns"],
                 archive_sha256=request["pin"]["archive_sha256"])
 
@@ -130,7 +180,13 @@ def cold_request(plan, manifest, slot, pin, isolated, terminal, role, when):
     require(terminal["chain_id"] == manifest["pools"][slot]["chain_id"] == isolated["chain_id"]
             and isolated["height"] == 415 and terminal["height"] == 420,
             "wrong certified recovery domain or heights")
-    return dict(version=cold.VERSION, slot=slot, pin=pin, checkpoint=terminal,
+    path = route(plan, slot)
+    require(pin["archive_bytes"] <= path["zip_budget_bytes"]
+            and pin["bytes"] <= path["unpacked_budget_bytes"],
+            "actual backup exceeds admitted disk headroom")
+    return dict(version=cold.VERSION, operator_version=op.VERSION, slot=slot, pin=pin, checkpoint=terminal,
+                target_slot=path["to_slot"], route_sha256=FP(path), admission_sha256=manifest["admission_sha256"],
+                store_budget_bytes=path["store_budget_bytes"],
                 isolated_tip=isolated["tip"], manifest_sha256=FP(manifest),
                 provider_sha256=plan["provider_sha256"], unavailable_role=role,
                 unavailable_ms=cap._integer(when, 1), retain_until_ms=plan["verification_until_ms"])
@@ -174,7 +230,8 @@ def requirements(measurement, count):
     m = {k: cap._integer(measurement[k], 1) for k in (
         "whole_cpu_millicores", "duty_cpu_millicores", "peak_pss_kib", "workspace_growth_bytes",
         "relay_peak_bps", "restore_ms", "campaign_ms", "reserve_recovery_ms")}
-    require(m["reserve_recovery_ms"] >= m["restore_ms"], "recovery is not fully reserved")
+    require(m["reserve_recovery_ms"] >= max(m["restore_ms"], live_contract()["max_elapsed_ms"]),
+            "recovery is not fully reserved")
     return dict(cpu_millicores=count*max(ceil(1000*cap.LIMITS["max_average_cpu_cores"]),
                                           m["whole_cpu_millicores"], m["duty_cpu_millicores"]),
                 pss_kib=count*max(cap.LIMITS["peak_pss_kib"], m["peak_pss_kib"]),
@@ -274,38 +331,89 @@ def attest(plan, manifest, event, value, approvals, backend=None):
     return signing_keys
 
 
+def check_arm(packet, armed, plan, manifest, credentials, latest):
+    value = packet["observed"]
+    keys = attest(plan, manifest, "cold-armed", value, packet["approvals"])
+    stamp = cap._integer(value["time_ms"], 1)
+    require(keys.isdisjoint(credentials) and FP(value["target"]) == FP(armed)
+            and value["receiver_ready"] is True and value["source_only"] is True
+            and value["fresh_caches_verified"] is True and DIGEST(value["cache_observation_sha256"])
+            and plan["valid_from_ms"] <= stamp <= latest-2*plan["clock_uncertainty_ms"],
+            "unapproved, late or changed recovery target")
+
+
+def check_outage(outage, request, clock, plan):
+    begin, end, duration = (cap._integer(outage[k], 1) for k in ("lost_ms", "restored_ms", "elapsed_ns"))
+    require(begin == request["unavailable_ms"] and clock["finished_ms"] <= end < plan["expires_ms"]
+            and duration >= clock["elapsed_ns"] and abs((end-begin)*1_000_000-duration) <= 1_000_000
+            and outage["role"] == request["unavailable_role"]
+            and outage["checkpoint"] == request["checkpoint"] and outage["serving"] is True,
+            "unverified return of the unavailable provider")
+    return duration
+
+
 class RehearsalExchange(site.SiteExchange):
-    def prepare_cold(self, peer, role):
-        # Do this before the outage. Only the remote witness reads the backup
-        # during recovery. Enforce an actual head response before the fault.
+    def signer_ids(self):
+        return {key for g in self.groups for m in g["members"] for key in m["credentials"]}
+
+    def prepare_cold(self, peer, role, isolated, terminal):
+        # Only this dedicated keyless file may be exposed on the separately
+        # approved read-only route. Never put the bytes in a replicated drop.
+        retained = peer.archive / "retained-source"
+        retained.mkdir(mode=0o700)
+        source = retained/"public-backup.zip"
+        pin = cold.pack(peer.archive, source)
+        op.release_source(source)
+        armed = op.arm(cold_request(self.plan, self.manifest, self.slot, pin, isolated, terminal, role, 1))
+        wallet.write_json(self.own/"cold-arm.json", armed)
+        response = self.root / "witness" / f"armed-{self.slot}.json"
+        approval = op.wait_for(response, self.expires)
+        wallet.write_json(self.archive/"witness-armed.json", approval)
+        sleep(self.margin)
+        check_arm(approval, armed, self.plan, self.manifest, self.signer_ids(), op.now())
+        require(op.now()+live_contract()["max_elapsed_ms"]+self.plan["clock_uncertainty_ms"] < self.expires,
+                "insufficient recovery window before provider fault")
         endpoint = peer.transport.endpoints[role]
         require(peer.observer.read(endpoint, drill.c.HEAD_PATH, 4096, drill.c.MANIFEST_TYPE)[0] is not None,
                 "provider unavailable before the planned stop")
-        return cold.pack(peer.archive, self.own / "public-backup.zip")
+        return armed
 
-    def cold_trial(self, peer, role, pin, isolated, terminal):
+    def cold_trial(self, peer, role, armed):
         endpoint = peer.transport.endpoints[role]
+
         def down():
             require(role not in peer.peers and
                     peer.observer.read(endpoint, drill.c.HEAD_PATH, 4096, drill.c.MANIFEST_TYPE)[0] is None,
                     "proof provider still available")
+
         down()
-        request = cold_request(self.plan, self.manifest, self.slot, pin, isolated, terminal,
-                               role, site.pool.now())
-        sleep(self.margin)
-        wallet.write_json(self.own / "cold-request.json", request)
-        wallet.write_json(self.archive / "cold-request.json", request)
+        request, clock = op.trigger(self, armed)
         response = self.root / "witness" / f"cold-{self.slot}.json"
-        while not response.is_file():
-            require(site.pool.now() < self.expires, "no independent cold outcome")
-            sleep(.25)
-        packet = wallet.read_json(response)
+        packet = op.wait_for(response, self.expires)
         wallet.write_json(self.archive / "witness-cold.json", packet)
         down()
-        cold_evidence(packet, request, self.plan, self.manifest,
-                      {key for g in self.groups for m in g["members"] for key in m["credentials"]})
-        require(packet["observed"]["timing"]["finished_ms"] <= site.pool.now()+2*self.plan["clock_uncertainty_ms"],
-                "future witness finish")
+        require(FP(packet["observed"]["operator"]) == FP(clock), "witness timed another attempt")
+        cold_evidence(packet, request, self.plan, self.manifest, self.signer_ids())
+
+    def restore_provider(self, peer, role, terminal):
+        # Only after alternate-provider reconstruction. A returning process
+        # retains the same identity and journal, and earns no additional duty.
+        peer.start(role)
+        endpoint = peer.transport.endpoints[role]
+
+        def serving():
+            status = peer.status(role)
+            return (status.get("tip") == terminal["tip"] and status.get("height") == terminal["height"]
+                    and peer.observer.read(endpoint, drill.c.HEAD_PATH, 4096, drill.c.MANIFEST_TYPE)[0] is not None)
+
+        peer.wait(serving, "return of the original proof provider")
+        duration = op.monotonic_ns()-self.outage_started
+        end = op.now()
+        request = wallet.read_json(self.archive/"cold-request.json")
+        outage = dict(role=role, lost_ms=request["unavailable_ms"], restored_ms=end, elapsed_ns=duration,
+                      checkpoint=terminal, serving=True)
+        wallet.write_json(self.archive/"provider-outage.json", outage)
+        check_outage(outage, request, wallet.read_json(self.archive/"operator-clock.json"), self.plan)
 
     def witness_event(self, kind):
         path = self.root / "witness" / (kind + ".json")
@@ -387,7 +495,8 @@ def verify(stages, evidence, output, plan, pin):
                 0 < cmd["elapsed_us"] <= cap.LIMITS["max_retirement_command_us"] for cmd in commands),
                 "missing or late retirement refusal")
         for name in ("backup-restore.json", "retirement-commands.json", "recovery-witness-checkpoint.json",
-                     "cold-request.json", "witness-cold.json"):
+                     "cold-request.json", "witness-cold.json", "witness-armed.json", "cold-return.json",
+                     "operator-clock.json", "provider-outage.json"):
             require(sha256((path/name).read_bytes()).hexdigest() == evidence["pools"][slot]["sha256"]["native/"+name],
                     "unbound backup, witness or exit evidence")
         with (path / "local-runtime-samples.jsonl").open() as stream:
@@ -422,6 +531,18 @@ def verify(stages, evidence, output, plan, pin):
                 and request["unavailable_ms"] >= samples[-1][-1]["observed_at_ms"]
                 and packet["observed"]["timing"]["finished_ms"] <= report["witness_verified_at_ms"]+2*margin,
                 "unbound provider loss or changed restored checkpoint")
+        check_arm(wallet.read_json(path/"witness-armed.json"), op.arm(request), plan, manifest, creds,
+                  request["unavailable_ms"])
+        clock = wallet.read_json(path/"operator-clock.json")
+        require(FP(clock) == FP(packet["observed"]["operator"])
+                and clock["return_sha256"] == FP(wallet.read_json(path/"cold-return.json"))
+                and clock["finished_ms"] <= report["witness_verified_at_ms"],
+                "source clock or durable reply differs from signed receipt")
+        outage = wallet.read_json(path/"provider-outage.json")
+        require(report["witness_verified_at_ms"] <= outage["restored_ms"]
+                <= wallet.read_json(stages[slot]/"host-observation.json")["finished_ms"],
+                "provider returned outside the captured recovery interval")
+        row["provider_outage_ns"] = check_outage(outage, request, clock, plan)
         row["witness_cold"] = cold_evidence(packet, request, plan, manifest, creds)
         # Re-read the actual copy received by the witness, even on later audit.
         received = stages[slot] / "received.zip"
@@ -441,6 +562,7 @@ def verify(stages, evidence, output, plan, pin):
     require(all(start <= row["duty_start_ms"] - margin < row["duty_end_ms"] + margin <= end
                 for row in output["pools"]), "disjoint waves of work")
     return dict(contract=plan["contract"], cold_protocol=plan["cold_protocol"], admission_sha256=pin,
+                settlement_outage_ms=evidence["link_event"]["restored_ms"]-evidence["link_event"]["lost_ms"],
                 wheel_sha256=plan["wheel_sha256"], provider_sha256=plan["provider_sha256"],
                 common_interval_ms=[start, end], scheduled=sum(r["scheduled"] for r in output["pools"]),
                 live=sum(r["live"] for r in output["pools"]),
@@ -480,9 +602,10 @@ def public_metrics(result):
                           reservation_to_settle_ms=row["reservation_to_settle_ms"],
                           reconnect_to_settle_ms=row["reconnect_to_settle_ms"],
                           cold_recovery_ms=row["keyless_recovery_ms"], restore_ms=row["backup_restore_ms"],
-                          witness_cold=row["witness_cold"],
+                          witness_cold=row["witness_cold"], provider_outage_ns=row["provider_outage_ns"],
                           host_non_loopback_rx_tx_bytes=[sum(pair[k] for pair in external) for k in (0, 1)],
                           mean_cpu_cores=metrics["mean_cpu_cores"], peak_pss_kib=metrics["peak_sampled_process_pss_kib"],
                           disk_growth_bytes=metrics["peak_sampled_workspace_growth_bytes"]))
-    return dict(pools=pools, intersite=result["intersite"], witness_sha256=DIGEST(result["witness_sha256"]),
+    return dict(pools=pools, settlement_outage_ms=result["settlement_outage_ms"],
+                intersite=result["intersite"], witness_sha256=DIGEST(result["witness_sha256"]),
                 capture_sha256=DIGEST(result["capture_sha256"]), network="TEST", val_b_credit=False)

@@ -1,0 +1,254 @@
+{
+  "2/job/base/1": {
+    "conditional": false,
+    "measured_sha256": "572f78dcb7bdaad20dc02027ec0c168d0495544f886fd7df06870fd0a8e9f6c3",
+    "position": 1,
+    "span_ns": 24000000000000,
+    "warmup_sha256": "c588da5179cea2003a1d2ec18b81dbd36cedbb4784a71439338774508242b454"
+  },
+  "2/job/base/2": {
+    "conditional": false,
+    "measured_sha256": "0dca93bf5108d91bcbdbc830529affdc3bee8d9c80535cb49afbafb67f23fd10",
+    "position": 3,
+    "span_ns": 24000000000000,
+    "warmup_sha256": "f1f82ab4815daa6372badcf529a6842ad870aab81e59ae17fd2cd1794892f0cf"
+  },
+  "2/job/base/3": {
+    "conditional": false,
+    "measured_sha256": "e1e594b4379e50d556b364ae6ab4b507240788153cf096d906acbceeb732bec7",
+    "position": 2,
+    "span_ns": 24000000000000,
+    "warmup_sha256": "e24e57c9b4e1220a6830e66f39602e1f05d044ab0159e8cf8db606a309bc92af"
+  },
+  "2/job/double/1": {
+    "conditional": true,
+    "measured_sha256": "2e10389dd2328a8ee06390d1b3ed92257226dc1c7b237d2e8aa70e3615777e50",
+    "position": 1,
+    "span_ns": 12000000000000,
+    "warmup_sha256": "74f7924f42c5f3028ce511d9cd4a1e23f0f5046f7e3e8d3ed1013ed1fcaaef9e"
+  },
+  "2/job/double/2": {
+    "conditional": true,
+    "measured_sha256": "ad3228abc38dcd3a1ff5afb3a8a67e5e1fc66ec81a328bec8ffdb553ec6c9d7b",
+    "position": 3,
+    "span_ns": 12000000000000,
+    "warmup_sha256": "850f46ab3fe1bf0d121ea5bb30cb6c2da2c42520defb948b50cbdf25f123eaf8"
+  },
+  "2/job/double/3": {
+    "conditional": true,
+    "measured_sha256": "83b55d264356b145f6e45455e45aaac3b271db31eabb6f5b0cc1d10ef4c6b973",
+    "position": 2,
+    "span_ns": 12000000000000,
+    "warmup_sha256": "cac4aba86faa6e439cf1700107a00b55ce58f808cdbf80430e6fd73921a85fed"
+  },
+  "2/pay/base/1": {
+    "conditional": false,
+    "measured_sha256": "d28427a6a309524fdf2b4599a5760707a7211cee83f98097eabb8c6190d4d4bb",
+    "position": 1,
+    "span_ns": 2400000000000,
+    "warmup_sha256": "d0f3eea262c3e309c2cbc9e4428873abbfccb8f51bda745bc583f5bc4cbe9175"
+  },
+  "2/pay/base/2": {
+    "conditional": false,
+    "measured_sha256": "d4d0835fbe409da737c8840ff5590752dc3a2f9a925b4f2862602f991482b070",
+    "position": 3,
+    "span_ns": 2400000000000,
+    "warmup_sha256": "b9f4548e4f17c2deed857b72024fd1698e3796b111e799d0e3904356c9b05458"
+  },
+  "2/pay/base/3": {
+    "conditional": false,
+    "measured_sha256": "48b08de1bf25cb7f261c3f272c86d79f81dc914b3d3d951d791f3fcecfb22378",
+    "position": 2,
+    "span_ns": 2400000000000,
+    "warmup_sha256": "1d29a7813e425c0eb2b9a29b1e5f8299e4f5660448259184346313a4c9cd8d28"
+  },
+  "2/pay/double/1": {
+    "conditional": true,
+    "measured_sha256": "cd528833cfed638c6e07751999c3c1c0ece106d91a191f9556f4a1f26ff939d8",
+    "position": 1,
+    "span_ns": 1200000000000,
+    "warmup_sha256": "7e41828de3e254e4b025d7d7a960da174a0da6d09a55fdd82ca95f8c1460dd06"
+  },
+  "2/pay/double/2": {
+    "conditional": true,
+    "measured_sha256": "dd06cf143c4c63e02752195d1bb45e41fe38d5e996379007ab463759b97f24a8",
+    "position": 3,
+    "span_ns": 1200000000000,
+    "warmup_sha256": "7dfbeabaa5203e1801ef76457c7c67fd9742a5cd3ddd834a58a6be0b4ad007cd"
+  },
+  "2/pay/double/3": {
+    "conditional": true,
+    "measured_sha256": "e3da99dff1f7d2605a5b0251b2369d75b8d38f6657965f7b829873ead1a7c363",
+    "position": 2,
+    "span_ns": 1200000000000,
+    "warmup_sha256": "1912dcfa91b3524e17c09ca8ca5b6ed45e36a82e6bc73cb2bda24f7a781c2ea4"
+  },
+  "3/job/base/1": {
+    "conditional": false,
+    "measured_sha256": "32f9215efc1a1d701ebaea606b50f46c62e27e2e561a2ab9656f54be922f11a3",
+    "position": 2,
+    "span_ns": 24000000000000,
+    "warmup_sha256": "fc689f8a1189116ef0a8427fd50abca86bce2d66e5a119d453b35f8e8e0721ed"
+  },
+  "3/job/base/2": {
+    "conditional": false,
+    "measured_sha256": "c459283027e3b0b7053d0916c75adbf4506f265b1dcfe813dc2dab313c838950",
+    "position": 1,
+    "span_ns": 24000000000000,
+    "warmup_sha256": "f7ff0a21ef7af8d6be5751a83c6e5b7f1aba41f0bbf30e4a255433ab58854cc0"
+  },
+  "3/job/base/3": {
+    "conditional": false,
+    "measured_sha256": "3f9c1382b0e9ee2ce469bb89b070516db6e5be49e4dc0be3025d9e6fdd0b0fa9",
+    "position": 3,
+    "span_ns": 24000000000000,
+    "warmup_sha256": "4624d35baaf9cb6ba665e5dbdda7123a142457306823eaa400d6f7934664ebf7"
+  },
+  "3/job/double/1": {
+    "conditional": true,
+    "measured_sha256": "f6d798072fb1afe3fc16bcbcf12998ea0c18d0d4288df39eeda71fb4bb84e11c",
+    "position": 2,
+    "span_ns": 12000000000000,
+    "warmup_sha256": "3bc5db9d9b2d470fc687ceb493769626901f0613176ed692377a5f6f7fa9776c"
+  },
+  "3/job/double/2": {
+    "conditional": true,
+    "measured_sha256": "6cf5e67ecdd6bfba94bc14840fbe2fa13daa2202ac12abc0acbc14836a7bbcd6",
+    "position": 1,
+    "span_ns": 12000000000000,
+    "warmup_sha256": "6f70ac90a3a60c7924abc41760d0219ee5a6fcd85d189c2842caaaa75029f4c4"
+  },
+  "3/job/double/3": {
+    "conditional": true,
+    "measured_sha256": "1eddc782bb2c6bd5dd741414168b2f7217b43da6136b693a2e9e0f1da32b1c12",
+    "position": 3,
+    "span_ns": 12000000000000,
+    "warmup_sha256": "1d57b70e54999e1bdf7281ff7cbc92e689211aa22f98ba2b236f769fa5d1c742"
+  },
+  "3/pay/base/1": {
+    "conditional": false,
+    "measured_sha256": "67606ffa61a844082f48930adfad69f9a1ddbec65e45c87e33eab4428b29a995",
+    "position": 2,
+    "span_ns": 2400000000000,
+    "warmup_sha256": "8c8923cf51cb038b3a4cb1c4b13be36980f1e7327f6048315c8e63775e90ed35"
+  },
+  "3/pay/base/2": {
+    "conditional": false,
+    "measured_sha256": "1d561c932c2a22426de012abcac7eac94fb524d3594cda40141c4ccbbf6ec33f",
+    "position": 1,
+    "span_ns": 2400000000000,
+    "warmup_sha256": "41599ad10aabc0f489a138a84f7050f9bbcafadd8626843b8129cae3bb7a1938"
+  },
+  "3/pay/base/3": {
+    "conditional": false,
+    "measured_sha256": "8a591a8ee7cabb3804d8adfed14ea7198520251c1f714270ca87892c5f188474",
+    "position": 3,
+    "span_ns": 2400000000000,
+    "warmup_sha256": "b452f84ab3a494acffe1cc10d49a298e62925d735dd0df0eef7a944972827a06"
+  },
+  "3/pay/double/1": {
+    "conditional": true,
+    "measured_sha256": "be41b9d50964a89712d7806fdbe4f0e559e7510bf37d8933c7cc411c301c3e99",
+    "position": 2,
+    "span_ns": 1200000000000,
+    "warmup_sha256": "ec51e38d6f1b30444d9ae5680389d69f969a621aacaebf9f3fb94bcacfd5a508"
+  },
+  "3/pay/double/2": {
+    "conditional": true,
+    "measured_sha256": "65ef5e4242213e076a72906d17cfbefca9b423dda1970664cc0899c3d5d54e64",
+    "position": 1,
+    "span_ns": 1200000000000,
+    "warmup_sha256": "29ea109d44434a613ffbb5ba3ae9caccaa546712dccb4902250e97107eaaeae6"
+  },
+  "3/pay/double/3": {
+    "conditional": true,
+    "measured_sha256": "db8f312a246a2b5555cd4db13b33c89b2fc725d63cb4cbab92c60d75c6598416",
+    "position": 3,
+    "span_ns": 1200000000000,
+    "warmup_sha256": "2426da88ba2ba8ec88535f29729439b4152fc5cc9962ee8a6473d63f222219ac"
+  },
+  "4/job/base/1": {
+    "conditional": false,
+    "measured_sha256": "bdf4d3fb92cfda8b91ec0ead138bb49fbaae1ca6eb1827002c998d197b64d52a",
+    "position": 3,
+    "span_ns": 24000000000000,
+    "warmup_sha256": "efdbeda355146fecf6bd6258562a693e7b7093564118f82da794e0f9d44de96a"
+  },
+  "4/job/base/2": {
+    "conditional": false,
+    "measured_sha256": "4fb8f6290695596c94cf8b541e4d06d032b3adfe2d6840126320df9dbffd21cf",
+    "position": 2,
+    "span_ns": 24000000000000,
+    "warmup_sha256": "6af233eb1e389c9bbe89189ce379339f95c4bb1f6d84a88f50a6adb9ff1e0df0"
+  },
+  "4/job/base/3": {
+    "conditional": false,
+    "measured_sha256": "2bf867f41a76953eec2455a89253a7edbd2a976e8faf930502ec4ff4a58de73c",
+    "position": 1,
+    "span_ns": 24000000000000,
+    "warmup_sha256": "e1e9fffbf20e24b30ca38cf4c31a3f75ac13cffec9185d770eb4531a655a8ede"
+  },
+  "4/job/double/1": {
+    "conditional": true,
+    "measured_sha256": "5a11ddfc098342caed0439c5a2b0e371a35c10a4b37ab61b13c264aa8b44db66",
+    "position": 3,
+    "span_ns": 12000000000000,
+    "warmup_sha256": "3b8cb13ffce8c808a464d6b7f0d8d6f24c5f9bc1b308eb339802f85cc193617c"
+  },
+  "4/job/double/2": {
+    "conditional": true,
+    "measured_sha256": "7b03a0e29baf4be0ef896df0ebfc8fcd1357457564cdadc2c0dbe57c01a701e6",
+    "position": 2,
+    "span_ns": 12000000000000,
+    "warmup_sha256": "146fe6bc060912613ae6aa5aebcc3519a8598a8d8bfd7f2ec98e3c579b829bb2"
+  },
+  "4/job/double/3": {
+    "conditional": true,
+    "measured_sha256": "ce7fd2ff3e5b1a54753acc2d846eb7998fab68ead5043f36b0723b7e4b96e491",
+    "position": 1,
+    "span_ns": 12000000000000,
+    "warmup_sha256": "7e0e4bff2cd0b30dd8258cbf077bf5c61c1079ab7e4260f8001841fc088167e5"
+  },
+  "4/pay/base/1": {
+    "conditional": false,
+    "measured_sha256": "dc019bcc8540b50e02d5b3f93fbe21ae2b05f45d412561b6eaf15e0237ef80c5",
+    "position": 3,
+    "span_ns": 2400000000000,
+    "warmup_sha256": "574964f5161f2d6a8a3b8aa91df191bf915e73b26efc8999d4e03877a360bfa0"
+  },
+  "4/pay/base/2": {
+    "conditional": false,
+    "measured_sha256": "9898d8be5c3b8488b5cda061fbef9e7362c5e4cfe2c6801cce18237311a96189",
+    "position": 2,
+    "span_ns": 2400000000000,
+    "warmup_sha256": "94f16d095d3c7f02e7883739c31c3881d40314fbe7a32975e9129da0acea2cf4"
+  },
+  "4/pay/base/3": {
+    "conditional": false,
+    "measured_sha256": "548bf862d8046d812256a52de21debcc0f63d5090ec71ea78142e5c3b5c72066",
+    "position": 1,
+    "span_ns": 2400000000000,
+    "warmup_sha256": "e5dba84093b06e9887e7b34885793208180b85269bc0758f64875b317a1cedca"
+  },
+  "4/pay/double/1": {
+    "conditional": true,
+    "measured_sha256": "7be3c39ae9bcd88ef274c5ae75f4075cbd03a4a56c44242a9eda54761b26263d",
+    "position": 3,
+    "span_ns": 1200000000000,
+    "warmup_sha256": "48523ce1389351c20849e8fdba3a766d254e12f0abddd8626cd1e634188bce2e"
+  },
+  "4/pay/double/2": {
+    "conditional": true,
+    "measured_sha256": "0e9e0867452765d281c7354083de66a5a60f7f5a8cfc1f07d3acd974ade940e9",
+    "position": 2,
+    "span_ns": 1200000000000,
+    "warmup_sha256": "8a777a1dbbf13057768dc3ca3c68afaade7482a6c6890497978897915249fbbf"
+  },
+  "4/pay/double/3": {
+    "conditional": true,
+    "measured_sha256": "30c07f388c7277372e97fb9b65d7622654bab1fcfa794ec120c8c2d713913fbc",
+    "position": 1,
+    "span_ns": 1200000000000,
+    "warmup_sha256": "b0abc59795e53a299478b94196db48119338441f2ea78f708d0572ba5ca92455"
+  }
+}

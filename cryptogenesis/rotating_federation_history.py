@@ -18,10 +18,22 @@ RECEIPT_FIELDS = {"schema", "source", "chain_id", "height", "epoch", "checkpoint
 CERTIFIED_ACTIONS = frozenset({"domain_reserve", "domain_claim", "domain_cancel"})
 
 
+def _exportable(chain, items):
+    if len(items) != 1:
+        return False
+    intent = items[0]["body"]
+    if intent["kind"] in CERTIFIED_ACTIONS:
+        return True
+    if "linked_test_jobs" in chain._genesis:
+        from .linked_federation import is_dispatch
+        return is_dispatch(intent)
+    return False
+
+
 def receipt_reference(chain, block):
     body = block["body"]
     items = body["transactions"]
-    if len(items) != 1 or items[0]["body"]["kind"] not in CERTIFIED_ACTIONS:
+    if not _exportable(chain, items):
         raise LedgerError("rotating TEST receipt requires one certified settlement action")
     if body["chain_id"] != chain.chain_id:
         raise LedgerError("rotating TEST receipt is for a different source chain")
@@ -85,7 +97,7 @@ class RotatingFederationHistory:
         advanced.commit(block)
         keys = self._check_signers(advanced)
         items = block["body"]["transactions"]
-        if len(items) == 1 and items[0]["body"]["kind"] in CERTIFIED_ACTIONS:
+        if _exportable(advanced, items):
             if len(self._receipts) >= self.budget:
                 raise LedgerError("rotating TEST receipt index budget exhausted")
             reference = receipt_reference(advanced, block)

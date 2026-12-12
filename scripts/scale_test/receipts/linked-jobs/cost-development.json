@@ -1,0 +1,167 @@
+{
+  "scope": "Source development only. Incomplete. No build, throughput, replay, site or promotion credit.",
+  "status": "HOLD",
+  "base": "c64d1e08629757d376d0cda28a6c510eeff9e2ec",
+  "cohort_git_blob": "a7bdb0961b98a484a7fd11e6ad4dd2476c9bd32d",
+  "failures": [
+    {
+      "gate": "preflight",
+      "error": "cryptogenesis.ledger.LedgerError: roster reviewers require identities independent from native operators and custody",
+      "fix": "Moved Job review to a distinct inspector account."
+    },
+    {
+      "gate": "first certificate profiling",
+      "error": "TypeError: can only concatenate str (not \"int\") to str",
+      "fix": "Use dict.update on mixed numeric and string metadata."
+    },
+    {
+      "gate": "uninstalled candidate parallel arm",
+      "exit": "Killed, followed by executor disconnect. Cause unverified.",
+      "stdout_stderr": [
+        "preflight 1 509d4b5a1da150d9caeaa0b690fb6ce715212ddc61cc8f4ec6b2f453544681ea",
+        "preflight 0 f0aa8c5cf41a0c4544506bfa9c3026e5013a9dc3d0130cbcb7e1e30a54d341dc",
+        "duties 0 18 9",
+        "duties 1 18 9",
+        "parallel 2 wave 1 confirmed 4 elapsed_ns 2292361505"
+      ]
+    }
+  ],
+  "smoke": {
+    "notes": "Isolated source development probe called lane(peers[0], relay, 1, 2, now(), None) directly to force backup on first review. It omits earlier waves and the offered-time wait. Ignore due_ns. Only the first stage profile was printed. No installed match or retained archive.",
+    "opening": {
+      "duties": [
+        {
+          "slot": 0,
+          "draw": "d36fc386f1d5a256df2f3ed10e7ddc3f39423ce9268f5ba8b4f729092b78f49e",
+          "members": 9,
+          "performed": 9,
+          "included": 7,
+          "vote_digest": "304be1fa74d10da2ea8f9f382a81945b98d790a5f9989a07f96e0b4c00c78bb7",
+          "duties": 18,
+          "start": 20,
+          "end": 23,
+          "tip": "5af11b3ef7872c0037f6bde7f3f51f547e90dacb9a4074e57771933d5b88151390924126306578be393b5625c652117c:4a6e2ebe3e8eeffa26e102dd0aaae83646046754af9804dd4d12f304a3b77f7d5e04eed5054131162a67e5a6f7f6e3b6"
+        },
+        {
+          "slot": 1,
+          "draw": "0fcce447d53b518e9613af1b4159a6f14f7d32741765e7adafe6f53a1c9b422c",
+          "members": 9,
+          "performed": 9,
+          "included": 7,
+          "vote_digest": "9ca217513ae636fe1b566f692f8f3e1c29e1b222a442c476a77c9194cb4adb0b",
+          "duties": 18,
+          "start": 20,
+          "end": 23,
+          "tip": "838ee84e8008c1a950a7950007cff04944b2afdba12c4c59c8b56d04d7470bbc0e7685e3791eef64f23913609116d497:3bbc0a0fabeba36f7b1cd3ef073a3204e8a426066f5d33b81c03558cec8fca245e6657acde4fe72387257dd38f49ec3e"
+        }
+      ],
+      "isolated": {
+        "domains": 2,
+        "supply": 120000,
+        "spendable": 119960,
+        "application_escrow": 0,
+        "in_transit": 40,
+        "entitlements": {
+          "pending": 4,
+          "claimed": 0,
+          "cancelled": 0,
+          "settled": 0,
+          "refunded": 0
+        }
+      },
+      "opening": {
+        "domains": 2,
+        "supply": 120000,
+        "spendable": 120000,
+        "application_escrow": 0,
+        "in_transit": 0,
+        "entitlements": {
+          "pending": 0,
+          "claimed": 0,
+          "cancelled": 0,
+          "settled": 2,
+          "refunded": 2
+        }
+      }
+    },
+    "first_stage": {
+      "slot": 0,
+      "phase": "job_commission",
+      "wave": 1,
+      "jobs": [
+        "sort-0-1-0",
+        "sort-0-1-1"
+      ],
+      "begin_ns": 404445,
+      "work_cpu_ns": 4157,
+      "work_ns": 5388,
+      "sign_ml-dsa-65": 15,
+      "sign_cpu_ns": 235077725,
+      "sign_ns": 256353627,
+      "sign_slh-dsa-sha2-128f": 15,
+      "check_ml-dsa-65": 97,
+      "verify_cpu_ns": 25000266,
+      "verify_ns": 28219997,
+      "check_slh-dsa-sha2-128f": 97,
+      "journal_cpu_ns": 3448307,
+      "journal_ns": 4295241,
+      "seal_write_cpu_ns": 882709,
+      "seal_write_ns": 885346,
+      "seal_fetch_cpu_ns": 1581236,
+      "seal_fetch_ns": 1584027,
+      "height": 28,
+      "tip": "326575f48b203c164a93769b2c25e7b08b6ee884e9643d1b2587e064b5e645de0e54d3baf74c33e10737d6c637e6e028:ade9d6323237341747a8a8d4420e00c905bde32d031b299165b4d0b8cda9d6772872036c24283ec50976ac5170976e84",
+      "seal_component_bytes": 313900,
+      "envelope_bytes": 55945,
+      "block_cpu_ns": 264808604,
+      "block_ns": 290178755,
+      "pack_cpu_ns": 4872268,
+      "pack_ns": 4875390,
+      "archive_write_cpu_ns": 193978,
+      "archive_write_ns": 195237,
+      "relay_wait_ns": 1663,
+      "relay": {
+        "fetch_cpu_ns": 910331,
+        "fetch_ns": 911645,
+        "check_ml-dsa-65": 6,
+        "verify_cpu_ns": 7919635,
+        "verify_ns": 9867026,
+        "check_slh-dsa-sha2-128f": 6,
+        "append_cpu_ns": 16099060,
+        "append_ns": 18746271,
+        "relay_cpu_ns": 17101387,
+        "relay_ns": 19744748,
+        "fallback": false,
+        "raw_bytes": 165645,
+        "compressed_bytes": 127370,
+        "sha256": "87d01eaf6220448c79178bfe674a39813e2f2cb13295d4faf351f18f8a09d463"
+      },
+      "stage_cpu_ns": 321068381,
+      "stage_ns": 350830963,
+      "verification_hits": 164
+    },
+    "outcomes": [
+      {
+        "job": "sort-0-1-0",
+        "slot": 0,
+        "wave": 1,
+        "due_ns": 6000000000,
+        "begin_ns": 2554,
+        "payout_ns": 1963230375,
+        "tip": "0e22b758b234aa653b45fb2b5d8bf64edc9d8ca81b4b2c460d566d54db65bd2c1c87ac203c5d128c742aba618fd3c95b:65e22d897017a4832be0d0d619509637bf6c7cd394d39fb41b66b387adacdfa0565d6ccab806ecb7344481cd3f409607",
+        "height": 32
+      },
+      {
+        "job": "sort-0-1-1",
+        "slot": 0,
+        "wave": 1,
+        "due_ns": 6000000000,
+        "begin_ns": 2554,
+        "payout_ns": 1963230375,
+        "tip": "0e22b758b234aa653b45fb2b5d8bf64edc9d8ca81b4b2c460d566d54db65bd2c1c87ac203c5d128c742aba618fd3c95b:65e22d897017a4832be0d0d619509637bf6c7cd394d39fb41b66b387adacdfa0565d6ccab806ecb7344481cd3f409607",
+        "height": 32
+      }
+    ],
+    "scratch_bytes": 18801645
+  }
+}

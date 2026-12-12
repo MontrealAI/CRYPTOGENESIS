@@ -1,0 +1,922 @@
+{
+  "2": {
+    "cross_jobs": 0,
+    "live_credit": 0,
+    "on_time": 31,
+    "opening_cpu_ns": 230281284318,
+    "receipt_sha256": "a907e3171b1b37390efcfc7afdca84283cfcd836a277d6da716841fb0e90d8a4",
+    "recovery_ns": 16967408013,
+    "remainder_cpu_ns": 18073081906,
+    "service_cpu_ns": 39574356694,
+    "total_cpu_ns": 287928722918,
+    "windows": [
+      {
+        "block_wall_ns": {
+          "cross": 1083619146,
+          "job": 3490311863,
+          "local": 1093256382
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 6358732431,
+        "drain": [],
+        "event_cpu_ns": {
+          "cross": 1194665350,
+          "job": 3987307235,
+          "local": 1175337246
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 10000000000,
+          "end_ns": 11194964879,
+          "kind": "cross",
+          "queue_ns": 233579,
+          "service_ns": 1194731300
+        },
+        "late": 0,
+        "max_closure_ns": {
+          "cross": 1194964879,
+          "job": 2005108270,
+          "local": 436926010
+        },
+        "max_finality_ns": 393876094,
+        "max_queue_ns": 5225916,
+        "mid": 1,
+        "mix": "local75",
+        "on_time": {
+          "cross": 1,
+          "job": 2,
+          "local": 3
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 1422600,
+        "span_ns": 12000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 1910662439,
+          "job": 3523215219,
+          "local": 567411162
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 6762677262,
+        "drain": [],
+        "event_cpu_ns": {
+          "cross": 2124988531,
+          "job": 3997934330,
+          "local": 638775881
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 10000000000,
+          "end_ns": 10884776039,
+          "kind": "cross",
+          "queue_ns": 152637,
+          "service_ns": 884623402
+        },
+        "late": 0,
+        "max_closure_ns": {
+          "cross": 1315149453,
+          "job": 2073424016,
+          "local": 330590538
+        },
+        "max_finality_ns": 389274689,
+        "max_queue_ns": 73537616,
+        "mid": 0,
+        "mix": "mixed",
+        "on_time": {
+          "cross": 2,
+          "job": 2,
+          "local": 2
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 978520,
+        "span_ns": 12000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 2966521118,
+          "job": 3246528997,
+          "local": 384717556
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 7316410514,
+        "drain": [
+          {
+            "due_ns": 10000000000,
+            "end_ns": 12193709549,
+            "kind": "job",
+            "queue_ns": 286785,
+            "service_ns": 2193422764
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 3208143088,
+          "job": 3706177012,
+          "local": 401360722
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 8000000000,
+          "end_ns": 9292818268,
+          "kind": "cross",
+          "queue_ns": 220049,
+          "service_ns": 1292598219
+        },
+        "late": 1,
+        "max_closure_ns": {
+          "cross": 1292818268,
+          "job": 2193709549,
+          "local": 430874476
+        },
+        "max_finality_ns": 437085467,
+        "max_queue_ns": 286785,
+        "mid": 0,
+        "mix": "cross75",
+        "on_time": {
+          "cross": 3,
+          "job": 1,
+          "local": 1
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 729692,
+        "span_ns": 12000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 1002047650,
+          "job": 3455178560,
+          "local": 1262870198
+        },
+        "cpu_excess_ns": 351671101,
+        "cpu_ns": 6351671101,
+        "drain": [
+          {
+            "due_ns": 5000000000,
+            "end_ns": 7178924337,
+            "kind": "job",
+            "queue_ns": 156752,
+            "service_ns": 2178767585
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 1065020356,
+          "job": 3897955984,
+          "local": 1388136284
+        },
+        "flags": [
+          "cpu"
+        ],
+        "job_only_cpu_cut_bps_if_others_fixed": 903,
+        "last_cross": {
+          "due_ns": 0,
+          "end_ns": 1095196756,
+          "kind": "cross",
+          "queue_ns": 1464192,
+          "service_ns": 1093732564
+        },
+        "late": 1,
+        "max_closure_ns": {
+          "cross": 1095196756,
+          "job": 2178924337,
+          "local": 1205815481
+        },
+        "max_finality_ns": 530482309,
+        "max_queue_ns": 828464461,
+        "mid": 1,
+        "mix": "local75",
+        "on_time": {
+          "cross": 1,
+          "job": 1,
+          "local": 3
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 558477,
+        "span_ns": 6000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 1913502169,
+          "job": 2869166448,
+          "local": 629857002
+        },
+        "cpu_excess_ns": 79548598,
+        "cpu_ns": 6079548598,
+        "drain": [
+          {
+            "due_ns": 5000000000,
+            "end_ns": 7213373081,
+            "kind": "job",
+            "queue_ns": 478528614,
+            "service_ns": 1734844467
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 2100982037,
+          "job": 3292325786,
+          "local": 685619324
+        },
+        "flags": [
+          "cpu"
+        ],
+        "job_only_cpu_cut_bps_if_others_fixed": 242,
+        "last_cross": {
+          "due_ns": 4000000000,
+          "end_ns": 5478428935,
+          "kind": "cross",
+          "queue_ns": 558849681,
+          "service_ns": 919579254
+        },
+        "late": 1,
+        "max_closure_ns": {
+          "cross": 1478428935,
+          "job": 2213373081,
+          "local": 553585358
+        },
+        "max_finality_ns": 400060827,
+        "max_queue_ns": 558849681,
+        "mid": 0,
+        "mix": "mixed",
+        "on_time": {
+          "cross": 2,
+          "job": 1,
+          "local": 2
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 621451,
+        "span_ns": 6000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 2798262104,
+          "job": 2822614826,
+          "local": 318414820
+        },
+        "cpu_excess_ns": 705316788,
+        "cpu_ns": 6705316788,
+        "drain": [
+          {
+            "due_ns": 4000000000,
+            "end_ns": 6215926715,
+            "kind": "job",
+            "queue_ns": 565664299,
+            "service_ns": 1650262416
+          },
+          {
+            "due_ns": 5000000000,
+            "end_ns": 7253471661,
+            "kind": "cross",
+            "queue_ns": 1216037781,
+            "service_ns": 1037433880
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 3130541768,
+          "job": 3215127808,
+          "local": 359147351
+        },
+        "flags": [
+          "backlog",
+          "cpu",
+          "cross"
+        ],
+        "job_only_cpu_cut_bps_if_others_fixed": 2194,
+        "last_cross": {
+          "due_ns": 5000000000,
+          "end_ns": 7253471661,
+          "kind": "cross",
+          "queue_ns": 1216037781,
+          "service_ns": 1037433880
+        },
+        "late": 2,
+        "max_closure_ns": {
+          "cross": 2253471661,
+          "job": 2215926715,
+          "local": 456723418
+        },
+        "max_finality_ns": 343996698,
+        "max_queue_ns": 1216037781,
+        "mid": 0,
+        "mix": "cross75",
+        "on_time": {
+          "cross": 2,
+          "job": 1,
+          "local": 1
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 499861,
+        "span_ns": 6000000000
+      }
+    ]
+  },
+  "3": {
+    "cross_jobs": 0,
+    "live_credit": 0,
+    "on_time": 31,
+    "opening_cpu_ns": 271022131710,
+    "receipt_sha256": "c82c355693498309f3529c54768f995c3a946876327d9126c1a022d40d2b3aa3",
+    "recovery_ns": 15824158028,
+    "remainder_cpu_ns": 17151582242,
+    "service_cpu_ns": 34806997913,
+    "total_cpu_ns": 322980711865,
+    "windows": [
+      {
+        "block_wall_ns": {
+          "cross": 892227939,
+          "job": 2832028292,
+          "local": 1027681231
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 5073910380,
+        "drain": [],
+        "event_cpu_ns": {
+          "cross": 937335682,
+          "job": 3135064628,
+          "local": 1000707167
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 10000000000,
+          "end_ns": 11001593802,
+          "kind": "cross",
+          "queue_ns": 1986589,
+          "service_ns": 999607213
+        },
+        "late": 0,
+        "max_closure_ns": {
+          "cross": 1001593802,
+          "job": 1661412033,
+          "local": 424995966
+        },
+        "max_finality_ns": 404295220,
+        "max_queue_ns": 3721506,
+        "mid": 0,
+        "mix": "local75",
+        "on_time": {
+          "cross": 1,
+          "job": 2,
+          "local": 3
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 802903,
+        "span_ns": 12000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 1795546409,
+          "job": 2800024818,
+          "local": 664354119
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 5760787327,
+        "drain": [],
+        "event_cpu_ns": {
+          "cross": 1967743642,
+          "job": 3119998003,
+          "local": 671342658
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 10000000000,
+          "end_ns": 11028758370,
+          "kind": "cross",
+          "queue_ns": 688465,
+          "service_ns": 1028069905
+        },
+        "late": 0,
+        "max_closure_ns": {
+          "cross": 1028758370,
+          "job": 1611038091,
+          "local": 392596044
+        },
+        "max_finality_ns": 357787778,
+        "max_queue_ns": 1210051,
+        "mid": 0,
+        "mix": "mixed",
+        "on_time": {
+          "cross": 2,
+          "job": 2,
+          "local": 2
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 1703024,
+        "span_ns": 12000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 3060321213,
+          "job": 3337141527,
+          "local": 342250929
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 7263626576,
+        "drain": [
+          {
+            "due_ns": 10000000000,
+            "end_ns": 12006229524,
+            "kind": "job",
+            "queue_ns": 1738801,
+            "service_ns": 2004490723
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 3197213302,
+          "job": 3741508712,
+          "local": 313767872
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 8000000000,
+          "end_ns": 9293497261,
+          "kind": "cross",
+          "queue_ns": 916432,
+          "service_ns": 1292580829
+        },
+        "late": 1,
+        "max_closure_ns": {
+          "cross": 1293497261,
+          "job": 2014133492,
+          "local": 551574432
+        },
+        "max_finality_ns": 573815203,
+        "max_queue_ns": 55835871,
+        "mid": 0,
+        "mix": "cross75",
+        "on_time": {
+          "cross": 3,
+          "job": 1,
+          "local": 1
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 11136690,
+        "span_ns": 12000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 951505736,
+          "job": 2932565565,
+          "local": 1074838445
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 5369373652,
+        "drain": [
+          {
+            "due_ns": 5000000000,
+            "end_ns": 6765337308,
+            "kind": "job",
+            "queue_ns": 136117,
+            "service_ns": 1765201191
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 1022528579,
+          "job": 3222665393,
+          "local": 1123569404
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 0,
+          "end_ns": 1049154508,
+          "kind": "cross",
+          "queue_ns": 85828,
+          "service_ns": 1049068680
+        },
+        "late": 1,
+        "max_closure_ns": {
+          "cross": 1049154508,
+          "job": 1765337308,
+          "local": 923685183
+        },
+        "max_finality_ns": 480817072,
+        "max_queue_ns": 619695436,
+        "mid": 0,
+        "mix": "local75",
+        "on_time": {
+          "cross": 1,
+          "job": 1,
+          "local": 3
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 610276,
+        "span_ns": 6000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 1745493282,
+          "job": 2635737955,
+          "local": 537816274
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 5411627153,
+        "drain": [
+          {
+            "due_ns": 5000000000,
+            "end_ns": 6906900389,
+            "kind": "job",
+            "queue_ns": 427910343,
+            "service_ns": 1478990046
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 1892471795,
+          "job": 2933654190,
+          "local": 581003326
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 4000000000,
+          "end_ns": 5427802612,
+          "kind": "cross",
+          "queue_ns": 493758522,
+          "service_ns": 934044090
+        },
+        "late": 1,
+        "max_closure_ns": {
+          "cross": 1427802612,
+          "job": 1906900389,
+          "local": 335140061
+        },
+        "max_finality_ns": 343173896,
+        "max_queue_ns": 493758522,
+        "mid": 0,
+        "mix": "mixed",
+        "on_time": {
+          "cross": 2,
+          "job": 1,
+          "local": 2
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 4497842,
+        "span_ns": 6000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 2389840442,
+          "job": 2681059199,
+          "local": 254528660
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 5927672825,
+        "drain": [
+          {
+            "due_ns": 4000000000,
+            "end_ns": 6094075463,
+            "kind": "job",
+            "queue_ns": 609241454,
+            "service_ns": 1484834009
+          },
+          {
+            "due_ns": 5000000000,
+            "end_ns": 6940403778,
+            "kind": "cross",
+            "queue_ns": 1094172888,
+            "service_ns": 846230890
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 2628649380,
+          "job": 3016221779,
+          "local": 281443529
+        },
+        "flags": [
+          "backlog"
+        ],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 5000000000,
+          "end_ns": 6940403778,
+          "kind": "cross",
+          "queue_ns": 1094172888,
+          "service_ns": 846230890
+        },
+        "late": 2,
+        "max_closure_ns": {
+          "cross": 1940403778,
+          "job": 2094075463,
+          "local": 282576441
+        },
+        "max_finality_ns": 307458317,
+        "max_queue_ns": 1094172888,
+        "mid": 0,
+        "mix": "cross75",
+        "on_time": {
+          "cross": 2,
+          "job": 1,
+          "local": 1
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 1358137,
+        "span_ns": 6000000000
+      }
+    ]
+  },
+  "4": {
+    "cross_jobs": 0,
+    "live_credit": 0,
+    "on_time": 32,
+    "opening_cpu_ns": 302978303171,
+    "receipt_sha256": "4b5414691e3672dce3de88ae311caea0a40896569df676b14bb9b79dbcd7bc26",
+    "recovery_ns": 20255914512,
+    "remainder_cpu_ns": 22789093173,
+    "service_cpu_ns": 35971799486,
+    "total_cpu_ns": 361739195830,
+    "windows": [
+      {
+        "block_wall_ns": {
+          "cross": 938403081,
+          "job": 2947616488,
+          "local": 964651272
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 5205455628,
+        "drain": [],
+        "event_cpu_ns": {
+          "cross": 978925834,
+          "job": 3216357384,
+          "local": 1006853885
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 10000000000,
+          "end_ns": 11037555963,
+          "kind": "cross",
+          "queue_ns": 546157,
+          "service_ns": 1037009806
+        },
+        "late": 0,
+        "max_closure_ns": {
+          "cross": 1037555963,
+          "job": 1755822526,
+          "local": 467443031
+        },
+        "max_finality_ns": 407754468,
+        "max_queue_ns": 7417816,
+        "mid": 0,
+        "mix": "local75",
+        "on_time": {
+          "cross": 1,
+          "job": 2,
+          "local": 3
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 3318525,
+        "span_ns": 12000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 1590894855,
+          "job": 2816611166,
+          "local": 528174177
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 5430339215,
+        "drain": [],
+        "event_cpu_ns": {
+          "cross": 1711865057,
+          "job": 3134364233,
+          "local": 582696380
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 10000000000,
+          "end_ns": 10937957220,
+          "kind": "cross",
+          "queue_ns": 5151362,
+          "service_ns": 932805858
+        },
+        "late": 0,
+        "max_closure_ns": {
+          "cross": 937957220,
+          "job": 1652035795,
+          "local": 321101421
+        },
+        "max_finality_ns": 307544076,
+        "max_queue_ns": 5151362,
+        "mid": 0,
+        "mix": "mixed",
+        "on_time": {
+          "cross": 2,
+          "job": 2,
+          "local": 2
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 1413545,
+        "span_ns": 12000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 2535158434,
+          "job": 2691195341,
+          "local": 283776780
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 5870285077,
+        "drain": [],
+        "event_cpu_ns": {
+          "cross": 2694651166,
+          "job": 2860421839,
+          "local": 313960325
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 8000000000,
+          "end_ns": 8960312123,
+          "kind": "cross",
+          "queue_ns": 120650,
+          "service_ns": 960191473
+        },
+        "late": 0,
+        "max_closure_ns": {
+          "cross": 972476621,
+          "job": 1544021011,
+          "local": 330988750
+        },
+        "max_finality_ns": 340099204,
+        "max_queue_ns": 4865045,
+        "mid": 0,
+        "mix": "cross75",
+        "on_time": {
+          "cross": 3,
+          "job": 2,
+          "local": 1
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 1251747,
+        "span_ns": 12000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 829300806,
+          "job": 2788948176,
+          "local": 945403913
+        },
+        "cpu_excess_ns": 0,
+        "cpu_ns": 5058643289,
+        "drain": [
+          {
+            "due_ns": 5000000000,
+            "end_ns": 6621195744,
+            "kind": "job",
+            "queue_ns": 104046,
+            "service_ns": 1621091698
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 912463908,
+          "job": 3167926608,
+          "local": 977600266
+        },
+        "flags": [],
+        "job_only_cpu_cut_bps_if_others_fixed": 0,
+        "last_cross": {
+          "due_ns": 0,
+          "end_ns": 926163995,
+          "kind": "cross",
+          "queue_ns": 232257,
+          "service_ns": 925931738
+        },
+        "late": 1,
+        "max_closure_ns": {
+          "cross": 926163995,
+          "job": 1621195744,
+          "local": 941662430
+        },
+        "max_finality_ns": 321451615,
+        "max_queue_ns": 597970627,
+        "mid": 0,
+        "mix": "local75",
+        "on_time": {
+          "cross": 1,
+          "job": 1,
+          "local": 3
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 652507,
+        "span_ns": 6000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 1919272604,
+          "job": 3352408777,
+          "local": 645987108
+        },
+        "cpu_excess_ns": 687887077,
+        "cpu_ns": 6687887077,
+        "drain": [
+          {
+            "due_ns": 5000000000,
+            "end_ns": 7721133662,
+            "kind": "job",
+            "queue_ns": 716380144,
+            "service_ns": 2004753518
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 2280152335,
+          "job": 3696674569,
+          "local": 710432422
+        },
+        "flags": [
+          "cpu"
+        ],
+        "job_only_cpu_cut_bps_if_others_fixed": 1861,
+        "last_cross": {
+          "due_ns": 4000000000,
+          "end_ns": 5716272483,
+          "kind": "cross",
+          "queue_ns": 756260249,
+          "service_ns": 960012234
+        },
+        "late": 1,
+        "max_closure_ns": {
+          "cross": 1716272483,
+          "job": 2721133662,
+          "local": 731388722
+        },
+        "max_finality_ns": 506418451,
+        "max_queue_ns": 756260249,
+        "mid": 0,
+        "mix": "mixed",
+        "on_time": {
+          "cross": 2,
+          "job": 1,
+          "local": 2
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 627751,
+        "span_ns": 6000000000
+      },
+      {
+        "block_wall_ns": {
+          "cross": 3038506719,
+          "job": 3437098947,
+          "local": 365065077
+        },
+        "cpu_excess_ns": 1719189200,
+        "cpu_ns": 7719189200,
+        "drain": [
+          {
+            "due_ns": 4000000000,
+            "end_ns": 6947670192,
+            "kind": "job",
+            "queue_ns": 886797777,
+            "service_ns": 2060872415
+          },
+          {
+            "due_ns": 5000000000,
+            "end_ns": 8095473786,
+            "kind": "cross",
+            "queue_ns": 1947765014,
+            "service_ns": 1147708772
+          }
+        ],
+        "event_cpu_ns": {
+          "cross": 3370781525,
+          "job": 3944605399,
+          "local": 400564677
+        },
+        "flags": [
+          "backlog",
+          "cpu",
+          "cross"
+        ],
+        "job_only_cpu_cut_bps_if_others_fixed": 4359,
+        "last_cross": {
+          "due_ns": 5000000000,
+          "end_ns": 8095473786,
+          "kind": "cross",
+          "queue_ns": 1947765014,
+          "service_ns": 1147708772
+        },
+        "late": 2,
+        "max_closure_ns": {
+          "cross": 3095473786,
+          "job": 2947670192,
+          "local": 646357625
+        },
+        "max_finality_ns": 467151763,
+        "max_queue_ns": 1947765014,
+        "mid": 0,
+        "mix": "cross75",
+        "on_time": {
+          "cross": 2,
+          "job": 1,
+          "local": 1
+        },
+        "pending_after_drain": 0,
+        "residual_cpu_ns": 3237599,
+        "span_ns": 6000000000
+      }
+    ]
+  }
+}

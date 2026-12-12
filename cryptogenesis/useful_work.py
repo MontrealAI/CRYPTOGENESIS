@@ -5,7 +5,8 @@ operator reviews each role's intent before certifying against disposable keys.
 This is a one-host functional exercise, without organizational independence.
 """
 
-from argparse import ArgumentParser
+from argparse import ArgumentParser, SUPPRESS
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import shlex
@@ -306,8 +307,9 @@ def _publish(source, target):
         wallet.write_json(target, wallet.read_json(source))
 
 
-def commit(directory, item, approved):
-    """Owner-only. Journal the complete signed stage before publishing its public copy."""
+@contextmanager
+def _owner_history(directory):
+    """Reconcile interrupted public exports under the same lock used to sign."""
     root = private_directory(directory, "owner directory must be private", create=False)
     private = private_directory(root / "private", "private journal required", create=False)
     public = private_directory(root / "public", "public export directory required")
@@ -318,6 +320,12 @@ def commit(directory, item, approved):
             _publish(source, public / source.name)
         if len(_entries(public)) != history.chain.height:
             raise ValueError("public TEST history exceeds the local signed journal")
+        yield history, private, public
+
+
+def commit(directory, item, approved):
+    """Owner-only. Journal the complete signed stage before publishing its public copy."""
+    with _owner_history(directory) as (history, private, public):
         preview = history.prepare(item)
         if approved != preview["review"]:
             raise ValueError("approval is stale or does not match this operation")
@@ -417,34 +425,71 @@ def _present(result, lang):
                         "privately. The enrolled agent account needs a sponsor grant for deposits.")}
 
 
-def _walk(root, lang):
+def _guide(lang):
+    print("TEST sans valeur · Paiement et travail rémunéré · Six confirmations séparées.\n"
+          "Choisissez le nom d’un nouveau dossier. Refusez pour faire une pause. "
+          "Relancez la même commande pour reprendre sans double paiement.\n"
+          "sovereign-useful-test walk mon-essai --through job --lang fr"
+          if lang == "fr" else
+          "Valueless TEST · Payment and funded Job · Six separate approvals.\n"
+          "Choose a new folder name. Decline to pause. Repeat the same command to resume without paying twice.\n"
+          "sovereign-useful-test walk my-trial --through job --lang en")
+
+
+def _walk(root, lang, through="all"):
     fr = lang == "fr"
     if not root.exists():
         initialize(root)
+    elif not (root / "private/genesis.json").is_file():
+        raise ValueError("Choisissez un nouveau dossier ou le dossier du titulaire contenant private/."
+                         if fr else "Choose a new folder or the owner folder containing private/.")
+    with _owner_history(root) as (history, _, public):
+        completed = history.chain.height
+    steps = STEPS[:{"payment": 1, "job": 6, "all": len(STEPS)}[through]]
     print("TEST sans valeur · Rôles locaux simulés · Ne partagez que la copie de public/."
           if fr else "Valueless TEST · Local role rehearsal · Share only a copy of public/.")
-    print("Vous autorisez chaque rôle séparément. Le compte agent est inscrit ici. Seul un mandat de sponsor "
-          "lui permet de déposer pour sponsor. Les propositions ne confèrent aucun droit de signature."
-          if fr else "You approve each role separately. The agent account is enrolled here. It needs a sponsor "
-          "grant to deposit on sponsor’s behalf. Proposals give no signing authority.")
-    for index, action in enumerate(STEPS):
+    print("Vous autorisez chaque rôle séparément. Seul un mandat de sponsor permet au compte agent "
+          "de déposer pour sponsor. Préparer ne donne aucun droit de signature."
+          if fr else "You approve each role separately. The agent account needs a sponsor "
+          "grant to deposit on sponsor’s behalf. Preparation gives no signing authority.")
+    if completed:
+        print("Reprise · Les opérations certifiées ne seront pas répétées."
+              if fr else "Resuming · Certified actions will not be repeated.")
+    for index, action in enumerate(steps):
         item = intent(action, job="refund" if index in (6, 7) else None)
-        preview = History(root / "public").prepare(item)
+        preview = history.prepare(item, using_sample=True)
         if preview["status"] != "pending":
-            print(_describe(preview, lang))
             continue
-        print(f"\n{index + 1}/{len(STEPS)}   " + _describe(preview, lang))
-        reply = input("Signer pour ce rôle TEST ? [o/N] " if fr else "Sign for this TEST role? [y/N] ")
+        print(f"\n{index + 1}/{len(steps)}   " + _describe(preview, lang))
+        try:
+            reply = input("Signer pour ce rôle TEST ? [o/N] " if fr else "Sign for this TEST role? [y/N] ")
+        except (EOFError, KeyboardInterrupt):
+            reply = ""
         if reply.strip().lower() not in (("o", "oui") if fr else ("y", "yes")):
-            print("Arrêt. Relancez walk pour reprendre." if fr else "Paused. Run walk again to resume.")
+            print("Pause. Pour reprendre, relancez la même commande." if fr else
+                  "Paused. Repeat the same command to resume.")
+            print(shlex.join(["sovereign-useful-test", "walk", str(root), "--lang", lang, "--through", through]))
             return
         receipt = commit(root, item, preview["review"])
         print(_describe(receipt, lang))
         print(f"ID {receipt['id']}\nPin {receipt['pin']}")
-    summary = History(root / "public").summary()
+        history = History(public)
+        if history.pin != receipt["pin"]:
+            raise ValueError("public readback differs from local receipt")
+    if History(public).pin != history.pin:
+        raise ValueError("public readback differs from local receipt")
+    summary = history.summary()
+    print("Reçus vérifiés · " if fr else "Receipts checked · ", end="")
     print(("Frais · Séquestre · Contrat · Total" if fr else "Fees · Escrow · Contract · Total"),
           " · ".join(str(summary[key]) for key in ("fees", "escrow", "vault", "total")), "TEST")
-    print(f"sovereign-useful-test verify {shlex.quote(str(root / 'public'))} --lang {lang} --pin {summary['pin']}")
+    if through == "job":
+        paid = summary["jobs"]["work"]
+        if paid["status"] != "settled" or paid["escrow"]:
+            raise ValueError("missing Job payout")
+        amount, worker = paid["amount"], paid["worker"]
+        print(f"Travail payé · {amount} TEST versés au compte {worker}." if fr else
+              f"Job paid · {amount} TEST released to the {worker} account.")
+    print(shlex.join(["sovereign-useful-test", "verify", str(public), "--lang", lang, "--pin", summary["pin"]]))
 
 
 def main(argv=None):
@@ -453,12 +498,16 @@ def main(argv=None):
                     "TEST sans valeur. Commencez par walk NOUVEAU_DOSSIER.",
         epilog="Agent: prepare PUBLIC ACTION. Owner only: commit PRIVATE_ROOT ACTION --approve REVIEW --owner-confirm. "
                "Retry with identical arguments. Keep private/ inaccessible to agents.")
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument("--lang", choices=("en", "fr"), default="en")
+    commands = parser.add_subparsers(dest="command")
     for command in ("walk", "init", "prepare", "commit", "status", "verify"):
         sub = commands.add_parser(command)
         sub.add_argument("directory", type=Path, metavar="PUBLIC" if command in ("prepare", "status", "verify")
                          else "PRIVATE_ROOT")
-        sub.add_argument("--lang", choices=("en", "fr"), default="en")
+        sub.add_argument("--lang", choices=("en", "fr"), default=SUPPRESS)
+        if command == "walk":
+            sub.add_argument("--through", choices=("payment", "job", "all"), default="all",
+                             help="Stop after payment or Job payout / Arrêter après paiement ou travail payé")
         if command in ("prepare", "commit"):
             sub.add_argument("action", choices=tuple(ACTIONS))
             sub.add_argument("--job", help="Job identifier, default work")
@@ -473,10 +522,13 @@ def main(argv=None):
         if command == "verify":
             sub.add_argument("--pin", required=True, help="Checkpoint retained independently from the public copy")
     args = parser.parse_args(argv)
+    if args.command is None:
+        _guide(args.lang)
+        return 0
     command, root = args.command, args.directory
     try:
         if command == "walk":
-            _walk(root, args.lang)
+            _walk(root, args.lang, args.through)
             return 0
         if command == "init":
             result = initialize(root)
