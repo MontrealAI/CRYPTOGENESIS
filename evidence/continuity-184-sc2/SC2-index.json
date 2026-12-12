@@ -1,0 +1,1908 @@
+{
+  "archives": [
+    {
+      "hash": "6c322ddb027e6f46f6497f7bea450c98776b6721ac4692e657e96f9b037f3a3f",
+      "len": 7779562,
+      "name": "SC2-control-TEST-data.zip",
+      "sha": "c47d942fb79d4e6cf5ef84014a95a9e8a4705aad"
+    },
+    {
+      "hash": "cc5f0c7f296b25146fd649b14a7f2a2db3a8fdd3979c97d59dd413aec6205fd6",
+      "len": 9671872,
+      "name": "SC2-succession-TEST-data.zip",
+      "sha": "3cbef5af7ce7e1ac58fb9336b2a89cb78a349f8a"
+    },
+    {
+      "hash": "2604e83c795d55d6b6ac9f2199013b44284c22a544fd2a3eee9198ec521d0da3",
+      "len": 2560231,
+      "name": "SC2-federation-TEST-data.zip",
+      "sha": "d4b7b2a7b7bb948bddaa402c1f28346da7262e44"
+    }
+  ],
+  "control": {
+    "authorities": [
+      {
+        "authorization": "4d39562650e19e6d5eb46fe023d8978af2a8e9bb5ced5d0ef6cb2fd1e8c5d81fd8045e71b68d146e0be94ca9bd7aae6c:eb8a45fe4e305f7155bec51906579cbed8aee1792b5e002afd62037f58a9ece64acb315a7a972b2c3dc18638b52b28c6",
+        "component": "consensus",
+        "governors": [
+          "deputy",
+          "governor-0",
+          "governor-1"
+        ],
+        "post": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 10,
+          "root": "1e801aa6d9b41fdb7c8c3c9ded88392fb1a1774a4579495b581d0bfee04c47c1f5b01b692ffb12325b80c6fda5930676:b017b2c0fb5246c758c164805a5bad455a9c5544322735967074bf38f4fb9499255470d020e0a0c3b2d3d873919d81e7",
+          "tip": "0914f0b7293f4eff2ba076580ae97e633008c0960f638c61679e07d722699c70d7caaeabb22cc84bfd607eafba209a74:dd9a0ab87ee3d4b46c1a8ff4d00a2ddeee65525907b1956df10f75360c6ee5e8856d997c7cc45601e2b4295f9f0113a1"
+        },
+        "pre": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 9,
+          "root": "f8455860411726505d97718e367e3ea7e22724483a18707278f158fa570fd52d3cb398fa34f2fd59b76b8f58c434f255:94f3193cd3d3a349dce3111b2095ece2595f1252912682633b2132e34bb683bce098c10f2109a7ea521accb48f494ea7",
+          "tip": "4f3de13e17ce7c29e3ce12a17daa11e6adb5a59a52c8477987ae56c62de3c8a15437ed8dcfd54f56fb66df3feeb96f78:424c4a69a935cc85590008f38385783057b718e6dfd4b56f172881c7135d6b084fcdfbef2f3158d9e31a87d998d9762c"
+        },
+        "ready": [
+          "validator-0",
+          "validator-2",
+          "validator-3"
+        ],
+        "reviewer": "consensus",
+        "tx": "6c5e88d107234b7eccb0adbb9273dcf07a24ae9934f931e7e2590c1621ab25fe",
+        "unpermitted_changes": 0
+      },
+      {
+        "authorization": "3bfef9e2ec8a2b11ede01d74d0f3cd853145170a796f98ea58f240a590dabeb08f0882c711daf74278aeac87f4df391a:6dade7febddc41353c87201c002f8cd57de73b92712f9e8cf1e4969333efff2176eb8673739728adde96afa572b76fc3",
+        "component": "storage",
+        "governors": [
+          "deputy",
+          "governor-0",
+          "governor-1"
+        ],
+        "post": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 17,
+          "root": "069f97d1a98f784110da3926e97924e8def8ff49cabb5144115d2c56b1fb009e95491d7ef4b114c38631488b43e42ea1:1709524a816f5b3c9726b25fcd993085d675febe0211ec16d8dced530a7bc946c38151283fb353834020e408c785984d",
+          "tip": "dd26e3b149c39ccc7f1d3bdd49db4bcfab3d729217c853d513f488d666b987881c29e9b2103d6bb60f05df4ed41ab748:504c92ad710f921ca06d66b5a18540a56fc6f6d84c4c1db4a6f9adf546427e3619673f9f9c4c7cec8e41c33fae64533f"
+        },
+        "pre": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 16,
+          "root": "ccf8274db6b6946936eb6e15816ad948af7e1052e52f9057763f610880694d10b97885076ca827d0bbfa3eda7cc22c59:012552ae1dc8163bd47816deb357569f948b6527ba91cac29318e6a22afbfebfc24487977169513d604aff07408e2667",
+          "tip": "dd1f9ced7da8d5a604fe1c9cddf38f34420202bf631bd050790eaf11aea6ce1b678f90e7f81478225bfbc2b91697fae8:10fe2b1e2ef00f4500c5c198c0f0be2a98e1d685220b18748bb75ab78eae408bb705d39981ac23e8ded7c5e78d239db5"
+        },
+        "ready": [
+          "validator-0",
+          "validator-1",
+          "validator-2"
+        ],
+        "reviewer": "storage",
+        "tx": "afebb3ccc198dca00e83c82cec3c03b0b5737f8be927e1467735cbc5e9081bb7",
+        "unpermitted_changes": 0
+      }
+    ],
+    "campaign_cost": {
+      "exit_code": 0,
+      "file_input_blocks": 0,
+      "file_output_blocks": 0,
+      "incremental_CAD": 0,
+      "loopback_host_sent_bytes": 718186938,
+      "max_single_rss_KiB": 77800,
+      "peak_sampled": {
+        "processes": 17,
+        "pss_bytes": 614191104,
+        "workspace_bytes": 263949731
+      },
+      "samples": 395,
+      "scope": "Local process tree, including failed and restarted workers. Host loopback counter is shared. Excludes monitoring process, remote operations and operator labor.",
+      "system_ms": 27970,
+      "terminal_workspace_bytes": 60328048,
+      "user_ms": 139886,
+      "wall_ms": 106026
+    },
+    "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+    "checkpoints": {
+      "10": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 10,
+        "root": "1e801aa6d9b41fdb7c8c3c9ded88392fb1a1774a4579495b581d0bfee04c47c1f5b01b692ffb12325b80c6fda5930676:b017b2c0fb5246c758c164805a5bad455a9c5544322735967074bf38f4fb9499255470d020e0a0c3b2d3d873919d81e7",
+        "tip": "0914f0b7293f4eff2ba076580ae97e633008c0960f638c61679e07d722699c70d7caaeabb22cc84bfd607eafba209a74:dd9a0ab87ee3d4b46c1a8ff4d00a2ddeee65525907b1956df10f75360c6ee5e8856d997c7cc45601e2b4295f9f0113a1"
+      },
+      "11": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 11,
+        "root": "8bbed2de494afae2655667d269c7a26479b9377b87d62c0c5b0f7dfd2f3a9957aa4773b800c022dfc3ce15ce79587a75:053e96c11a6c424ce454fa2f80020e3c24d642ddb36a4bdccdc01671b7276495b57018119494f2406d997474d8ce3d1b",
+        "tip": "116303f7a46eb4c3da9a6218808d79c0d5dc641773a07b3ef44d7c7dbc638294ec16fb28f430f038882fe860f5e0311a:d8d7d5463fa7276b8d181dfdd4370e56751785d4d2661800e049e05bcff4274456ac89bae0e19cc2e9dd4c5a6102b2df"
+      },
+      "12": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 12,
+        "root": "874a0fa5743e3d34509c883d2f41f0fc67effcfc05e7c83a08ed596048f5a61c54771bf378993cf22d934afef4870ec1:16488f431bbeb708f9b4f2afccc5003adac5913f86192815dec3d7b1406a233340703c5c671f81ef99b158ed6d1ce5ef",
+        "tip": "535cd55322fd82eb5c77c7f67f90e18a97f382de423bdc6514a2e2edc042e9f03cbf1edf53a502450fbda17da5033a8a:e1b1eeb286e0fdb4f8dac850d6667ce0b2c1cbc9ac0de7a8faedbe49c8b55a52c6cd2a2a0572870686f0ed2b3f894921"
+      },
+      "16": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 16,
+        "root": "ccf8274db6b6946936eb6e15816ad948af7e1052e52f9057763f610880694d10b97885076ca827d0bbfa3eda7cc22c59:012552ae1dc8163bd47816deb357569f948b6527ba91cac29318e6a22afbfebfc24487977169513d604aff07408e2667",
+        "tip": "dd1f9ced7da8d5a604fe1c9cddf38f34420202bf631bd050790eaf11aea6ce1b678f90e7f81478225bfbc2b91697fae8:10fe2b1e2ef00f4500c5c198c0f0be2a98e1d685220b18748bb75ab78eae408bb705d39981ac23e8ded7c5e78d239db5"
+      },
+      "17": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 17,
+        "root": "069f97d1a98f784110da3926e97924e8def8ff49cabb5144115d2c56b1fb009e95491d7ef4b114c38631488b43e42ea1:1709524a816f5b3c9726b25fcd993085d675febe0211ec16d8dced530a7bc946c38151283fb353834020e408c785984d",
+        "tip": "dd26e3b149c39ccc7f1d3bdd49db4bcfab3d729217c853d513f488d666b987881c29e9b2103d6bb60f05df4ed41ab748:504c92ad710f921ca06d66b5a18540a56fc6f6d84c4c1db4a6f9adf546427e3619673f9f9c4c7cec8e41c33fae64533f"
+      },
+      "18": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 18,
+        "root": "e694306e313e81f42cee62a95cc25541ab042b56b04db6528a21a8443512aff7240257e3954398056248339a61fd0c26:6fc522adfc4fae7a85cf6748dc961cd8935d763a8fa5a271554f86060b6096bd268fffdbb0873383a4d79523be9bc519",
+        "tip": "b3f2c04b379fd435dbdf0b2f9f5b1a8d8dba31bce8b68a831b43f63a2c00e485f6a789d70d09db0ca4238ef78d6a1afe:174ba9cb13e9137e898f154d45ff6dd781e90eb0b73d704ecc884e91fc4a558ec5bacca7f225a0c3ed2be3098aef0958"
+      },
+      "21": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 21,
+        "root": "e3be4ceaa908a533a6618182105abd4cc5061feb37116a66f49da625c9dc6ff482ee5697d0a5b606257c3bc55d831ac5:0ac3de5d5868d6087dce2885683ac2fc91979833a849bddd11d2609b6edb2da932be9e98eab70d0067aae0144d88950e",
+        "tip": "d98abf001e015c0be83a9ef21c7d5c67fabbb58786bf7606ac277d013b2366c85438b8309b7367c63fa61e02c5b1b3f2:9813478f7d11c1bcfc55f3972f24eb6a5ab664491e91170de636e2de641b91090e33a02e0975f664d05317d489ee5ec8"
+      },
+      "9": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 9,
+        "root": "f8455860411726505d97718e367e3ea7e22724483a18707278f158fa570fd52d3cb398fa34f2fd59b76b8f58c434f255:94f3193cd3d3a349dce3111b2095ece2595f1252912682633b2132e34bb683bce098c10f2109a7ea521accb48f494ea7",
+        "tip": "4f3de13e17ce7c29e3ce12a17daa11e6adb5a59a52c8477987ae56c62de3c8a15437ed8dcfd54f56fb66df3feeb96f78:424c4a69a935cc85590008f38385783057b718e6dfd4b56f172881c7135d6b084fcdfbef2f3158d9e31a87d998d9762c"
+      }
+    },
+    "cuts": [
+      {
+        "aborted": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 9,
+          "root": "f8455860411726505d97718e367e3ea7e22724483a18707278f158fa570fd52d3cb398fa34f2fd59b76b8f58c434f255:94f3193cd3d3a349dce3111b2095ece2595f1252912682633b2132e34bb683bce098c10f2109a7ea521accb48f494ea7",
+          "tip": "4f3de13e17ce7c29e3ce12a17daa11e6adb5a59a52c8477987ae56c62de3c8a15437ed8dcfd54f56fb66df3feeb96f78:424c4a69a935cc85590008f38385783057b718e6dfd4b56f172881c7135d6b084fcdfbef2f3158d9e31a87d998d9762c"
+        },
+        "before": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 9,
+          "root": "f8455860411726505d97718e367e3ea7e22724483a18707278f158fa570fd52d3cb398fa34f2fd59b76b8f58c434f255:94f3193cd3d3a349dce3111b2095ece2595f1252912682633b2132e34bb683bce098c10f2109a7ea521accb48f494ea7",
+          "tip": "4f3de13e17ce7c29e3ce12a17daa11e6adb5a59a52c8477987ae56c62de3c8a15437ed8dcfd54f56fb66df3feeb96f78:424c4a69a935cc85590008f38385783057b718e6dfd4b56f172881c7135d6b084fcdfbef2f3158d9e31a87d998d9762c"
+        },
+        "catch_up": {
+          "height": 11,
+          "initial_height": 9,
+          "tip": "116303f7a46eb4c3da9a6218808d79c0d5dc641773a07b3ef44d7c7dbc638294ec16fb28f430f038882fe860f5e0311a:d8d7d5463fa7276b8d181dfdd4370e56751785d4d2661800e049e05bcff4274456ac89bae0e19cc2e9dd4c5a6102b2df"
+        },
+        "certified": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 10,
+          "root": "1e801aa6d9b41fdb7c8c3c9ded88392fb1a1774a4579495b581d0bfee04c47c1f5b01b692ffb12325b80c6fda5930676:b017b2c0fb5246c758c164805a5bad455a9c5544322735967074bf38f4fb9499255470d020e0a0c3b2d3d873919d81e7",
+          "tip": "0914f0b7293f4eff2ba076580ae97e633008c0960f638c61679e07d722699c70d7caaeabb22cc84bfd607eafba209a74:dd9a0ab87ee3d4b46c1a8ff4d00a2ddeee65525907b1956df10f75360c6ee5e8856d997c7cc45601e2b4295f9f0113a1"
+        },
+        "corrupt": "artifact or manifest differs from prospective pin",
+        "from": "A",
+        "low_readiness": "insufficient or unknown readiness",
+        "rejected_sha256": "660f420f90f49d8aea6537b69243cecaeb5234c9c71a77fede992ede882985b0",
+        "stopped": [
+          "validator-0",
+          "validator-3",
+          "validator-2"
+        ],
+        "switch_ms": 24009,
+        "to": "B",
+        "to_first_finality_ms": 24717
+      },
+      {
+        "aborted": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 16,
+          "root": "ccf8274db6b6946936eb6e15816ad948af7e1052e52f9057763f610880694d10b97885076ca827d0bbfa3eda7cc22c59:012552ae1dc8163bd47816deb357569f948b6527ba91cac29318e6a22afbfebfc24487977169513d604aff07408e2667",
+          "tip": "dd1f9ced7da8d5a604fe1c9cddf38f34420202bf631bd050790eaf11aea6ce1b678f90e7f81478225bfbc2b91697fae8:10fe2b1e2ef00f4500c5c198c0f0be2a98e1d685220b18748bb75ab78eae408bb705d39981ac23e8ded7c5e78d239db5"
+        },
+        "before": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 16,
+          "root": "ccf8274db6b6946936eb6e15816ad948af7e1052e52f9057763f610880694d10b97885076ca827d0bbfa3eda7cc22c59:012552ae1dc8163bd47816deb357569f948b6527ba91cac29318e6a22afbfebfc24487977169513d604aff07408e2667",
+          "tip": "dd1f9ced7da8d5a604fe1c9cddf38f34420202bf631bd050790eaf11aea6ce1b678f90e7f81478225bfbc2b91697fae8:10fe2b1e2ef00f4500c5c198c0f0be2a98e1d685220b18748bb75ab78eae408bb705d39981ac23e8ded7c5e78d239db5"
+        },
+        "catch_up": {
+          "height": 18,
+          "initial_height": 16,
+          "store_height": 18,
+          "tip": "b3f2c04b379fd435dbdf0b2f9f5b1a8d8dba31bce8b68a831b43f63a2c00e485f6a789d70d09db0ca4238ef78d6a1afe:174ba9cb13e9137e898f154d45ff6dd781e90eb0b73d704ecc884e91fc4a558ec5bacca7f225a0c3ed2be3098aef0958"
+        },
+        "certified": {
+          "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+          "height": 17,
+          "root": "069f97d1a98f784110da3926e97924e8def8ff49cabb5144115d2c56b1fb009e95491d7ef4b114c38631488b43e42ea1:1709524a816f5b3c9726b25fcd993085d675febe0211ec16d8dced530a7bc946c38151283fb353834020e408c785984d",
+          "tip": "dd26e3b149c39ccc7f1d3bdd49db4bcfab3d729217c853d513f488d666b987881c29e9b2103d6bb60f05df4ed41ab748:504c92ad710f921ca06d66b5a18540a56fc6f6d84c4c1db4a6f9adf546427e3619673f9f9c4c7cec8e41c33fae64533f"
+        },
+        "corrupt": "artifact or manifest differs from prospective pin",
+        "from": "B",
+        "late_rejoin_ms": 2065,
+        "low_readiness": "insufficient or unknown readiness",
+        "rejected_sha256": "bf7adf48adff0a9177de1f6fae3dc0e32958a5f8df4ab57858cd656f2660d5ed",
+        "stopped": [
+          "validator-0",
+          "validator-1",
+          "validator-2"
+        ],
+        "switch_ms": 12587,
+        "to": "C",
+        "to_first_finality_ms": 14763
+      }
+    ],
+    "dispatch_sha256": "d1f61061eb50c40386bdff70e859cb243f487ebd0cd3b5b1086b1fc642dccfb3",
+    "economics": [
+      {
+        "accounts": 260000,
+        "fees": 2,
+        "height": 1,
+        "jobs": {},
+        "locked": 0,
+        "rewards": 1,
+        "rights": "12b902b7133b75c3e3a19719b8f489dbd44043d31b6a8db7204e48eff8d54aa6e4bef5a504fff207fd589fbad6b3e468:a915b47e4946a3f9e1a63bc65f2d03fade0c459de70706392e3a3c9ae92aefa5b6b87e0804b7cae8edeb834efa423135",
+        "state_root": "3fdfba05c68194f414ab8d7c43596dbda367d16a88da4fd602ec557019f073ffb5eebd6d9423d3ac0d94259a8684f743:888bf49469bcedcfea91815658e850d49f72b33ce3dae9ef1ec36c1c76762288c6e92ecd4c9ed493514b6d4d2fe40092",
+        "supply": 260000,
+        "vaults": 19
+      },
+      {
+        "accounts": 260000,
+        "fees": 4,
+        "height": 2,
+        "jobs": {},
+        "locked": 0,
+        "rewards": 2,
+        "rights": "252aef0fe2f8331839bb7a56b54868bbad384b5679f55aaa7aae7091e967e4ea1c9344b94bcfe9d824514d61427a1151:d8183a9956edb9086c10b856b1b4baac33f87dcf0559631b8f2b030e9fa13f6799351a5452c1c4836e18cf3070a08b0e",
+        "state_root": "62e9714efcca938725a88e79b48a4e614000641bd7bfabb8409a41d88e3ae621a4aebddbd3e5b6994705f194ea81a3e1:eb36c6bc0f727e8a45b8663e16e8f37252a9e943a19904830a02f02884c3a77ac62146dbc61f401c9281b3ce92fbd2e2",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 260000,
+        "fees": 4,
+        "height": 3,
+        "jobs": {},
+        "locked": 0,
+        "rewards": 2,
+        "rights": "0adf3a48d17c0299c2586c87133cb2a0167318af61d2a28c2f678d7f0fda01b4e58a10f5644f67f94ef77ad9ae214e8f:8631378620cc7f9afe5e48573797ab9ebedb0f80c22cee32b3b7756e795987abcf852ca9054a615525ef3b3499ce4cb5",
+        "state_root": "4d7b931f0d8038fa7600a6f514f5084f7c8cd97c8c3fb9aa9834232e152e6f15bd2a0875d20da32539f5ec3347d82912:8949c906e2babefbd70d0e0602237231b1234f89bc211e57320240baf1e58802592bb633f4c0b09c1fa12f6f6cf3b8d1",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 260000,
+        "fees": 4,
+        "height": 4,
+        "jobs": {},
+        "locked": 0,
+        "rewards": 2,
+        "rights": "6483c4e85fa8d33432b0f4339c5e11bba56851cfec6e1adf0132792daee1c96fbd372decb27f974004eb9a24e7477b83:92ba54e2790473a9238395fcffab28935ad5aba290f8c12528be31e20a9605e05618b0eb535df3f7f52650c959591e0d",
+        "state_root": "beaf1f7534c4a6adb8721cacf70579b2e4e2903e8c37fc168c2e49f86a6457092ceff7ce2372108aacc5f46fbfae5246:7198ee82510a4b1d8207c3c5f72d7b240a7310735293277bbbca35af85b5f09ef072600ffcd17c28938589eb76a1e833",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259985,
+        "fees": 7,
+        "height": 5,
+        "jobs": {
+          "verification-0": "open"
+        },
+        "locked": 15,
+        "rewards": 3,
+        "rights": "3d0d90ab26d839beea976108a7a8de3ba00a1c1118cd5ecb1023f03c19e03eff3a4b1040f13e091573f74e033f9e2692:a8ef97c900cbdaff49959a5211d4e1ca12c987348902146c5bcdedcebc65267076aa875680f4865cbcb74e61cc395e99",
+        "state_root": "5523d660a771e92adc94b3486adc3cc57279f0fd311f84f50e82a918c917fd0e6e04496f57ea3d63679befa06fa7d527:710a87339339d3c6b1d7d09b8666faaf934cbbcdd27be8c33e64456a8313ccd65bdbcc89cfae840b3c7824593b1d23fd",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259985,
+        "fees": 10,
+        "height": 6,
+        "jobs": {
+          "verification-0": "submitted"
+        },
+        "locked": 15,
+        "rewards": 5,
+        "rights": "3a2539f6b8ca787eb19cd25f709bf88d50e017023cfef0707054eed5bc6e870e8d93646aa730fac2e08e0064e93e8b6c:ff5e8aef705ceb1cd54c9305788ea6950953a57818d33e62edc2432ad809e1f3217f6d1c29b94e93b144956cc33ae20f",
+        "state_root": "5b7d2e2a07c844c598744a6528598bfdb4220eea997e2c4ae0cc28df45fd71b4700106da38c50ca32da1e7999bb8d2b8:aa4dfec9cd6cb1135e37add75aacb101dc376abfc3dcea10c7d5cf0e93ccf585e30aa0dfa92c891f0d053111a53dd08f",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259985,
+        "fees": 13,
+        "height": 7,
+        "jobs": {
+          "verification-0": "approved"
+        },
+        "locked": 15,
+        "rewards": 6,
+        "rights": "0de4514c5c6ee6c8b4c1e1815202423fad777ba83eb4640d211882273697df905fb2384641716dca5abbfcf0f052a8b6:87673952a4b10c6e945b0d0436142c57ed3055b0cee73e3eaf3e8ef58147c9762ce36b9ad7805f234a7efb1b092795fd",
+        "state_root": "5e5875fb7c462e43a62e17ded1cd6e20945f9bc2fd86be432420c018d371565967d755b315c05c17774a1a6d6db36ed1:da42c6b4765d726e9e5c9b20be3a49fc8ecb4e4f7b152491e842c223712b3ae0469e26c918027490d9b70e64d349c93f",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259985,
+        "fees": 16,
+        "height": 8,
+        "jobs": {
+          "verification-0": "accepted"
+        },
+        "locked": 15,
+        "rewards": 8,
+        "rights": "baf198044c432905d4dd452c56b04f1e4e7e9c365f6b162bdac3f0f3d9ed438d5e1650ae00fa41947f62951d6e205f57:8491b6fd4ae396ae35bd7ebdb7412bf01441005ddec072237a7a2a369050cb157b07d248206e261a56ae9c379f3b2172",
+        "state_root": "28752e527d6c4590195c6d88a611d9f981230b03230b962cfa19acb0cab99de64f30a5ef5b223ee1774cc6cab4c6a763:29c7f036c873510aa830f07d47fdf9365c8bb42669cff6ff79eb826b3362790dc75527da223dfad073448fcc54bb9b98",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259970,
+        "fees": 19,
+        "height": 9,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open"
+        },
+        "locked": 30,
+        "rewards": 9,
+        "rights": "81db0f0266c741894debe1472c5676e085e245104bb27a76768eeeaa8b6d5aefc4b289895070862a7e204dcb50af5e11:5a37737617c7dcbfe142aee09903ab339b4afad1c099bc629530b5127b0b7678f4a08c54b360be50d61ad15d67f7c158",
+        "state_root": "f8455860411726505d97718e367e3ea7e22724483a18707278f158fa570fd52d3cb398fa34f2fd59b76b8f58c434f255:94f3193cd3d3a349dce3111b2095ece2595f1252912682633b2132e34bb683bce098c10f2109a7ea521accb48f494ea7",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259970,
+        "fees": 19,
+        "height": 10,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open"
+        },
+        "locked": 30,
+        "rewards": 9,
+        "rights": "81db0f0266c741894debe1472c5676e085e245104bb27a76768eeeaa8b6d5aefc4b289895070862a7e204dcb50af5e11:5a37737617c7dcbfe142aee09903ab339b4afad1c099bc629530b5127b0b7678f4a08c54b360be50d61ad15d67f7c158",
+        "state_root": "1e801aa6d9b41fdb7c8c3c9ded88392fb1a1774a4579495b581d0bfee04c47c1f5b01b692ffb12325b80c6fda5930676:b017b2c0fb5246c758c164805a5bad455a9c5544322735967074bf38f4fb9499255470d020e0a0c3b2d3d873919d81e7",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259970,
+        "fees": 21,
+        "height": 11,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open"
+        },
+        "locked": 30,
+        "rewards": 10,
+        "rights": "905025eb78ee6fd93641eadaa5573e9432d238dd39d1777a3738efb6901c4b6db1fde8bac185da8294ddc2389510644a:a77194ed66aa9edb41aa31dc1255ce9e21b815753d7e2dc3fdd310eda3cf344307f42eff624d2077eee8a59ce86716a5",
+        "state_root": "8bbed2de494afae2655667d269c7a26479b9377b87d62c0c5b0f7dfd2f3a9957aa4773b800c022dfc3ce15ce79587a75:053e96c11a6c424ce454fa2f80020e3c24d642ddb36a4bdccdc01671b7276495b57018119494f2406d997474d8ce3d1b",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259985,
+        "fees": 24,
+        "height": 12,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "open"
+        },
+        "locked": 15,
+        "rewards": 12,
+        "rights": "9f58d0c62b095c8e56c27ebb0708b5333fb20f2d68e167e0e3ea865e81634d7f33a4ccc93059fe4287e1faaba825fec1:3fd8bd1e0821c6b8c71268937446f844b0c04b2faa51de9df507b024152b2e3ac9fd37b55b5ec71a9e6e224196959a2a",
+        "state_root": "874a0fa5743e3d34509c883d2f41f0fc67effcfc05e7c83a08ed596048f5a61c54771bf378993cf22d934afef4870ec1:16488f431bbeb708f9b4f2afccc5003adac5913f86192815dec3d7b1406a233340703c5c671f81ef99b158ed6d1ce5ef",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259970,
+        "fees": 27,
+        "height": 13,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "open",
+          "verification-2": "open"
+        },
+        "locked": 30,
+        "rewards": 13,
+        "rights": "6ddc5771d0175c701fd3c73a61a4e89e857ea5132c8230ca873b1edc3d68294780dd2673cda8db5b3dbba04c6b53f0e4:e726f8ce87bcdb18e4d77869c3a6c5199051d38ec4754af7cc181e45d211b05c2ab49035a0a19207fa40e46adb1e7c91",
+        "state_root": "0de6e1d34795d6eec0535ad509fc389715332c8d999abf2862c2b82186b1797276b40c6186108fec64e9f6d9ad17c24f:9d1e2b229443f7dcf49cf4c7a8e02d6d4ac852fd9324a1962954179054809e788d84471daad3203ee6cc639c9b6002fe",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259970,
+        "fees": 30,
+        "height": 14,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "open",
+          "verification-2": "submitted"
+        },
+        "locked": 30,
+        "rewards": 15,
+        "rights": "aa418b63e496b0677da2a644223ff407c1a27adb38c8be6e8021cb98872bb5ee2a78e66497ad5914fb142ba324a5225a:e6b848f92909be66bdec187938eeaed09326c10b5af302c79102d5d188a52b00b7a84126663da2f3092ea2b34a984a9b",
+        "state_root": "84daa9a24070bcb567545ca68a7da1a88f36139e99195ee9df6d77263d5e82efe1a220e2f0ecaf846a05f8c1f4abbdd6:d2638458d161271644eb2432be1c3b34b769b8d182a2db719d45e093ffd5e60bbd22e7c191b1ba304f6c3e4808a64934",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259970,
+        "fees": 33,
+        "height": 15,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "open",
+          "verification-2": "approved"
+        },
+        "locked": 30,
+        "rewards": 16,
+        "rights": "f7731ef32e9585e81e49df98ccfea96a8d5b478ea434895c05a239010fcb9ed90007c95e3b86d1f479dae69c82a9a6f9:81ae38254d673c0ec8d53397687e63a45d93101d1bcb8b04f76c4eb88a99dc8deb0ed2c72123731595ad9770c3411366",
+        "state_root": "686782919cd015893f3a792fef3ddab5b14813e1c0eff0ae1fd01cc7d64b4cc5fedf07f6c612b002b63148142c672ff1:343899e85da8da2d96770ba37612b159dfa2a0212dc8514cd5c8c710356004df51bb8111b3cdb29d957c3ffdd5969fda",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259970,
+        "fees": 36,
+        "height": 16,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "open",
+          "verification-2": "accepted"
+        },
+        "locked": 30,
+        "rewards": 18,
+        "rights": "604410e4442133313b547b26b7f1d1b1d7c0ee4efacad14db5015c7f70f462e0a0eb06bd0d92902b36e0c7dc83509ac6:5d7bf89fa0b7bcee219f8d806662b1b3ad2d2e95277717fe094e3ee1073fafa0eed45b5bc264b539c77dd02668f254c3",
+        "state_root": "ccf8274db6b6946936eb6e15816ad948af7e1052e52f9057763f610880694d10b97885076ca827d0bbfa3eda7cc22c59:012552ae1dc8163bd47816deb357569f948b6527ba91cac29318e6a22afbfebfc24487977169513d604aff07408e2667",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259970,
+        "fees": 36,
+        "height": 17,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "open",
+          "verification-2": "accepted"
+        },
+        "locked": 30,
+        "rewards": 18,
+        "rights": "604410e4442133313b547b26b7f1d1b1d7c0ee4efacad14db5015c7f70f462e0a0eb06bd0d92902b36e0c7dc83509ac6:5d7bf89fa0b7bcee219f8d806662b1b3ad2d2e95277717fe094e3ee1073fafa0eed45b5bc264b539c77dd02668f254c3",
+        "state_root": "069f97d1a98f784110da3926e97924e8def8ff49cabb5144115d2c56b1fb009e95491d7ef4b114c38631488b43e42ea1:1709524a816f5b3c9726b25fcd993085d675febe0211ec16d8dced530a7bc946c38151283fb353834020e408c785984d",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259970,
+        "fees": 38,
+        "height": 18,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "open",
+          "verification-2": "accepted"
+        },
+        "locked": 30,
+        "rewards": 19,
+        "rights": "95c8089ba54da43c497b82706904ce5dc06222e7c2829a2466e4393a1ed28ceb34db5ef8ecc27fbe9e0b318c2c2a591d:4e076cbaf83690a90a18cf143bd95f0f1c24ec856ec856bfa8e192ae83cf8e22f5d872a7d14304d01ae45e94ea017520",
+        "state_root": "e694306e313e81f42cee62a95cc25541ab042b56b04db6528a21a8443512aff7240257e3954398056248339a61fd0c26:6fc522adfc4fae7a85cf6748dc961cd8935d763a8fa5a271554f86060b6096bd268fffdbb0873383a4d79523be9bc519",
+        "supply": 260000,
+        "vaults": 0
+      },
+      {
+        "accounts": 259985,
+        "fees": 41,
+        "height": 19,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "open",
+          "verification-2": "settled"
+        },
+        "locked": 15,
+        "rewards": 20,
+        "rights": "9a3b7eb80108484c6fe6f780db2e8287aaea880178b47a02f65202689e4ecc81c632135004762a6ca581c720b53714e1:1109f05c41f990b8bc51fd5b7ba59dd7d9a0144147aebfc79f5de2e5888e8e7f7e2807ed12f980e7e38b425ea5067129",
+        "state_root": "79a0aa624bae3df00fb61196297aef8348359df7050034e232f3b17acdf5f459280a03e9c6e86f9d8c4907a13642f267:e41396e87ca201c32a29b47f5fbeaed60324972e9ddf3d2bc4c1cb88246917928d0db9639269c171316842845463cd10",
+        "supply": 260000,
+        "vaults": 0
+      },
+      {
+        "accounts": 260000,
+        "fees": 44,
+        "height": 20,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "refunded",
+          "verification-2": "settled"
+        },
+        "locked": 0,
+        "rewards": 22,
+        "rights": "313bdc89b916a047c3c7d029b067c059482ecdbca8c67ac04a1069574db9e6874d784abca9d9ae422f6bb1880ba7ac0b:c907a4c718edad01a78608d54a9267b8e2b07ffa0f01b14b84e447c09fc8b4cbdb5af9a8bcbc52aee9e46e0a25ef839d",
+        "state_root": "b4954f7028340205ce3bf71e6bf7f9bf265a467e788d55d69e32aca6a74e43a99b78b2d8a8fce5a66cb36e068e7e193a:f51943d4cca94a2bd0087846d92fb14841a667a3a5e31afe690362fd5e1c47769385e1ad7ab02c22e63675f6651d96b0",
+        "supply": 260000,
+        "vaults": 0
+      },
+      {
+        "accounts": 260000,
+        "fees": 46,
+        "height": 21,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "refunded",
+          "verification-2": "settled"
+        },
+        "locked": 0,
+        "rewards": 23,
+        "rights": "cb52b8c41f4722a8e08fe53213b65fb8b9a3971b6fbb5b6a5d21db5b29250182586dd21681aef3cb06a6304b7f4d0144:fb161bc755fb2f131e4c0ee23ce802e8677ac08933b9bbe523f78b3b90f23f270414476da7160495e82cfa1691b0650e",
+        "state_root": "e3be4ceaa908a533a6618182105abd4cc5061feb37116a66f49da625c9dc6ff482ee5697d0a5b606257c3bc55d831ac5:0ac3de5d5868d6087dce2885683ac2fc91979833a849bddd11d2609b6edb2da932be9e98eab70d0067aae0144d88950e",
+        "supply": 260000,
+        "vaults": 0
+      }
+    ],
+    "keyless_restore_ms": {
+      "A": 1197,
+      "B": 1395,
+      "C": 1135
+    },
+    "outcome": {
+      "A-B": "HOLD independent",
+      "B-C": "HOLD independent",
+      "launch": "HOLD",
+      "witness": null
+    },
+    "plan": {
+      "authorization_round": 2,
+      "builds": {
+        "A": {
+          "files": 914,
+          "manifest": "A.json",
+          "manifest_sha256": "369771aaf568cf79ef317d2f2152fd5525e7762f058e96273034c2e3efd3919b",
+          "sha256": "0bb81b633531f1cb3d409348de4988862e61171e01881008587271199f4ae37b",
+          "wheel": "cryptogenesis_omega-1.1.0-py3-none-any.whl"
+        },
+        "B": {
+          "files": 917,
+          "manifest": "B.json",
+          "manifest_sha256": "734c5cd65575e2470e50c9a7e1d5cfdc26675653b7b47cc83d660c4c05cc25f8",
+          "sha256": "a1acbb4954be61671ac18bd821e53ed76388aa2c654d746d73f7abee0ffbe36b",
+          "wheel": "cryptogenesis_omega-1.1.0+sc1.b-py3-none-any.whl"
+        },
+        "C": {
+          "files": 918,
+          "manifest": "C.json",
+          "manifest_sha256": "e6f67331172c921d778ff61f3ceecea9064dffdb59489682cf0437b0199260b2",
+          "sha256": "0051c5b6b77220b882a3b7066b7166e4814ecfa3cf90210a5101ddff568735ee",
+          "wheel": "cryptogenesis_omega-1.1.0+sc1.c-py3-none-any.whl"
+        }
+      },
+      "drill_sha256": "ccb22cec0a561f1cc318ff46ed25c98a4d45d977ece6e2e1785949021ed05dce",
+      "faults": [
+        "Withdraw 2/4 and reject truncated candidate on each handoff",
+        "h10 stop seat 1 before staging through h11, require round 1 seat 2 and signed timeouts",
+        "h12 keep only seats 0 and 3, obtain two live votes, observe >=3000ms then return seat 1",
+        "h17 stage without seat 3, replace it for seat 0 outage after approval, observe >=3000ms, restore 0",
+        "h18 interrupt seat 0 after durable compressed write before local commit",
+        "Replay h9 through h21 without keys"
+      ],
+      "founding_archive": "055f44db9a0bbd67d556f7476d30df23a49d756b2a6779499ed4cd57b2592605",
+      "harness": {
+        "audit.py": "cbb156a243f1b3144ed674758a284a6ce03245fe1978c214b556a0d935586c63",
+        "build.py": "2959bb0422bcf7e28ab16403a3f3b50dde09b62d461cd7b1e4ed7aa8c762ded0",
+        "campaign.py": "4a1b6429030bacad07269f093c664aac27fda505e3014e31d4bc7d93e4b1507b",
+        "checks.py": "136dfb12c88edc0cee514a5fddfa42aec57a0805494dba54937204e85fb47537",
+        "console.py": "b180cc09c1dc0814e2a4b30091983caaa98dca597ab56d416c055665293d0095",
+        "links.py": "8cf549e57c76f11e0c7111a7d4e605d2a5aa5d0ac4f24bbe1558fa57f9892430",
+        "measure.py": "aa9e201806a8a8d3de38c0e68e01da1e6dafa910b34e5d99e896b11b13dfc8c3",
+        "peer_b.py": "0b0a2d5c2faead1aefc9352f2706adce8d50b47984f4d97bdf02a410bd7c722b",
+        "peer_c.py": "62ddbbfe3626a7221ab39b357607455fa72f982fa2f5d8c3a1fec3c9cd680c41",
+        "reader.py": "c0e7838cce670e6b69720d1dcfab4d49ece7d925eaf09490e16071489211d4ca",
+        "sc_gate.py": "d3c0a23cc26d785c588b5ad387587c655cc7238ef87a1bbccc37b46d924f7c5d"
+      },
+      "job_runtime": "wasmtime==51.0.0",
+      "max_ms": {
+        "interruption": 120000,
+        "normal": 60000,
+        "restore": 120000
+      },
+      "policy": {
+        "both_families": true,
+        "component_review": true,
+        "governors": 3,
+        "independent": false,
+        "ready": 3,
+        "validators": 4
+      },
+      "provider": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+      "python": "3.12.16",
+      "scope": "disposable-TEST-SC1",
+      "sequence": [
+        [
+          "A",
+          "B",
+          10,
+          "consensus"
+        ],
+        [
+          "B",
+          "C",
+          17,
+          "storage"
+        ]
+      ],
+      "source": "1b3259252d561eaaf4888521ffc5ecd0b78075aa"
+    },
+    "scope": "single admin loopback TEST",
+    "trace_sha256": "b18708d1349fbfc242c9d593ac7d1a643aea27b4a55d35a5c686373b207d331f",
+    "votes_and_recovery": {
+      "exit_after_compressed_write": 81,
+      "halts": [
+        {
+          "height": 12,
+          "observed_ms": 3024,
+          "prior": {
+            "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+            "height": 11,
+            "root": "8bbed2de494afae2655667d269c7a26479b9377b87d62c0c5b0f7dfd2f3a9957aa4773b800c022dfc3ce15ce79587a75:053e96c11a6c424ce454fa2f80020e3c24d642ddb36a4bdccdc01671b7276495b57018119494f2406d997474d8ce3d1b",
+            "tip": "116303f7a46eb4c3da9a6218808d79c0d5dc641773a07b3ef44d7c7dbc638294ec16fb28f430f038882fe860f5e0311a:d8d7d5463fa7276b8d181dfdd4370e56751785d4d2661800e049e05bcff4274456ac89bae0e19cc2e9dd4c5a6102b2df"
+          },
+          "restart_to_finality_ms": 1368,
+          "running": [
+            "validator-0",
+            "validator-3"
+          ],
+          "samples": 21,
+          "votes": [
+            "validator-0",
+            "validator-3"
+          ]
+        },
+        {
+          "height": 17,
+          "observed_ms": 3050,
+          "prior": {
+            "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+            "height": 16,
+            "root": "ccf8274db6b6946936eb6e15816ad948af7e1052e52f9057763f610880694d10b97885076ca827d0bbfa3eda7cc22c59:012552ae1dc8163bd47816deb357569f948b6527ba91cac29318e6a22afbfebfc24487977169513d604aff07408e2667",
+            "tip": "dd1f9ced7da8d5a604fe1c9cddf38f34420202bf631bd050790eaf11aea6ce1b678f90e7f81478225bfbc2b91697fae8:10fe2b1e2ef00f4500c5c198c0f0be2a98e1d685220b18748bb75ab78eae408bb705d39981ac23e8ded7c5e78d239db5"
+          },
+          "restart_to_finality_ms": 2318,
+          "running": [
+            "validator-1",
+            "validator-2",
+            "validator-3"
+          ],
+          "samples": 20,
+          "votes": []
+        }
+      ],
+      "interrupted_install_reopen_ms": 1738,
+      "refusals": [
+        [
+          9,
+          "admit_capability",
+          "missing approved readiness record"
+        ],
+        [
+          9,
+          "admit_capability",
+          "3 distinct governor approvals are required"
+        ],
+        [
+          9,
+          "admit_capability",
+          "proof of possession requires every new key"
+        ],
+        [
+          11,
+          "transfer",
+          "stale account nonce or policy version"
+        ],
+        [
+          12,
+          "compute",
+          "stale account nonce or policy version"
+        ],
+        [
+          12,
+          "compute",
+          "Job escrow already resolved"
+        ],
+        [
+          16,
+          "admit_capability",
+          "missing approved readiness record"
+        ],
+        [
+          16,
+          "admit_capability",
+          "3 distinct governor approvals are required"
+        ],
+        [
+          16,
+          "admit_capability",
+          "proof of possession requires every new key"
+        ],
+        [
+          18,
+          "transfer",
+          "stale account nonce or policy version"
+        ],
+        [
+          19,
+          "compute",
+          "stale account nonce or policy version"
+        ],
+        [
+          19,
+          "compute",
+          "Job escrow already resolved"
+        ],
+        [
+          20,
+          "compute",
+          "Job escrow already resolved"
+        ]
+      ],
+      "succession": {
+        "leader": "validator-2",
+        "missing": "validator-1",
+        "round": 1,
+        "submit_to_finality_ms": 20104
+      }
+    },
+    "wallet": {
+      "balance": 20026,
+      "blocks": 20,
+      "offline_at": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 9,
+        "root": "f8455860411726505d97718e367e3ea7e22724483a18707278f158fa570fd52d3cb398fa34f2fd59b76b8f58c434f255:94f3193cd3d3a349dce3111b2095ece2595f1252912682633b2132e34bb683bce098c10f2109a7ea521accb48f494ea7",
+        "tip": "4f3de13e17ce7c29e3ce12a17daa11e6adb5a59a52c8477987ae56c62de3c8a15437ed8dcfd54f56fb66df3feeb96f78:424c4a69a935cc85590008f38385783057b718e6dfd4b56f172881c7135d6b084fcdfbef2f3158d9e31a87d998d9762c"
+      },
+      "owner": "worker-0",
+      "previous": 19997,
+      "returned_at": {
+        "chain": "c5f5a98f900fc7ef4f3e779bca8ed6457ec00abe80bcf4f305f7d4a5a28f394636af415f996af71389f2b7b704477469:55dc4abadfc5bf5a6672b21e1365b8cb72a284a3ebf89b49b58e937396382367b3d2fdf77d1d18a9d28bb77ab8ae65bd",
+        "height": 20,
+        "root": "b4954f7028340205ce3bf71e6bf7f9bf265a467e788d55d69e32aca6a74e43a99b78b2d8a8fce5a66cb36e068e7e193a:f51943d4cca94a2bd0087846d92fb14841a667a3a5e31afe690362fd5e1c47769385e1ad7ab02c22e63675f6651d96b0",
+        "tip": "109a9d3fda730d43e2638d6358daeb8becdc9d3013ae17a85a355f5192924fce9b8c7804680f096434c94712d53b6ef3:95180d617a36f03a77ef380d0f9511fa0826dbd100ad309cb5d94b8ffb29363136babf3b470fdb91ad0cfc4aba51c184"
+      }
+    }
+  },
+  "federation": {
+    "administrators": 0,
+    "baseline": "HOLD",
+    "cost": {
+      "exit_code": 0,
+      "file_input_blocks": 0,
+      "file_output_blocks": 0,
+      "incremental_CAD": 0,
+      "loopback_host_sent_bytes": 0,
+      "max_single_rss_KiB": 46344,
+      "peak_sampled": {
+        "processes": 2,
+        "pss_bytes": 42661888,
+        "workspace_bytes": 3415708
+      },
+      "samples": 73,
+      "scope": "Local process tree, including failed and restarted workers. Host loopback counter is shared. Excludes monitoring process, remote operations and operator labor.",
+      "system_ms": 487,
+      "terminal_workspace_bytes": 3415708,
+      "user_ms": 5713,
+      "wall_ms": 15057
+    },
+    "cut_data_sha256": "16a279785abdfb18d218a653c6668a41f52e98144b19edd65b7011094350fb3f",
+    "live": "HOLD",
+    "projection": {
+      "cuts": [
+        {
+          "checkpoint": 10,
+          "pools": "1a4514e2369ebade5031637a17994f90505972f3b491d6abbdf66aa8b40fae21c64c7fd2477245d7285b96f0bcdf089b:74a4fa568a6782f083daafd6792d52c0b992e3a68c4ae1174f87a8083db2c258a2441c44bd1c10811143f2e6ae7083a4",
+          "prior": "2939394d29d966f534c40a33bb6acd8199713ff17110d4d93be1ca6c17bb336e359dc5d09e2576e1d6584d60e1f8e85a:ddd2df7233d6246fad51c560400059efe5b1694281dc07cf13b4dbce417f1a6bc0cd2539d16d2a733549dd2954878b47",
+          "prior_approval_refused": true,
+          "projection": "5a3f5ab30621b9a94f978991e0254a3c7f1ba0288112e44b5b3552975f37eafdb12685b4e15da14091e39d95bc55e3cf:8bed8f0bfb9a7f904ea0980cbaeb0fa9fa650fcdeb11c6c8e5a6c2ff2aac66eefc8a6416ff353a86b73029b4a18a508d"
+        },
+        {
+          "checkpoint": 12,
+          "pools": "1a4514e2369ebade5031637a17994f90505972f3b491d6abbdf66aa8b40fae21c64c7fd2477245d7285b96f0bcdf089b:74a4fa568a6782f083daafd6792d52c0b992e3a68c4ae1174f87a8083db2c258a2441c44bd1c10811143f2e6ae7083a4",
+          "prior": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08",
+          "prior_approval_refused": true,
+          "projection": "eb9f4999227a40abcffb7ae9307f26faaf703ad0fbb6f3663d35ecc2d5438f9902729872aa87f2bf83056ccad66cf67f:24549bbfdebce69c09872135f1485b1c2dc225c82feec3387fa304d6f315879f068b2cf7629056bf83112a53ac7fff16"
+        },
+        {
+          "checkpoint": 17,
+          "pools": "30e788e6895a46498449ce5e248bd0477ac28438e8a9385b499bce194c1e1fa2cd79350c1ead6b15d460405212d02bba:536458c851ba7c6e19f43ec4fb722701a81668bb704ce9ea7958ea2a63afd1d2753c239a4c10653e847fd005a50951b5",
+          "prior": "aede01a630cf68d903483c7b628fc49511c7c140a79286d1dc20d828effe603c64584f91a316c2a802d78292173c40ae:d0c75e5063a2adff8f34e6954240f286b442b0035e05ba20c86fa3cc6261f23bb25ba6643e0f3b540f864793d79345a2",
+          "prior_approval_refused": true,
+          "projection": "aa703ac82730b6823cc536ab0baa272cfe1081d6846ec245d94ee02453ce7326e6271f833d58fa282464e8314ac64702:98cd085e70833b5cc49ed27416a0a09c79445c133342e4bcb4e0475d420525dd17202e904b477f2b92050cd575b0aae9"
+        }
+      ],
+      "result": "HOLD",
+      "scope": "Unsigned projection only. No activation, co-finality, network dispatch or independent credit.",
+      "source_sha256": "269f6bacb2049e576987068d681ea0416800ed78edca5341459378f97cc761af",
+      "terminal_pool_check": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 0,
+          "settled": 1
+        },
+        "in_transit": 0,
+        "spendable": 1000,
+        "supply": 1000
+      }
+    },
+    "receipt": {
+      "bindings": [
+        "1a4514e2369ebade5031637a17994f90505972f3b491d6abbdf66aa8b40fae21c64c7fd2477245d7285b96f0bcdf089b:74a4fa568a6782f083daafd6792d52c0b992e3a68c4ae1174f87a8083db2c258a2441c44bd1c10811143f2e6ae7083a4",
+        "30e788e6895a46498449ce5e248bd0477ac28438e8a9385b499bce194c1e1fa2cd79350c1ead6b15d460405212d02bba:536458c851ba7c6e19f43ec4fb722701a81668bb704ce9ea7958ea2a63afd1d2753c239a4c10653e847fd005a50951b5",
+        "88ced993777632996769d913d78906eab1acf33bd26eb1dc401a32f19dd5e83a8867756d7371df14dc9922bfe1558e3b:a234a3fcd4e7b1bbd3ef4343b77d2fc996e06c3ca6dff5374fc50a00df6db5a9bef1a20dcfb53b041b1623bf5fa1195c"
+      ],
+      "claims": 1,
+      "events": 12,
+      "rotating_live": "HOLD",
+      "settlements": 1,
+      "vectors": [
+        {
+          "heads": [
+            {
+              "chain": "750d0efefaa244766300e042b8780620836433dda50a5c741e14d73c9edd944f99321671b11eb51c2be4f8ed50710961:71871ce93e9fa88a42a45f931188fa38970a94e14abcb6986a8cc0a51b7dce287c0cc6ec68b8f4fd96b5238d0cef042e",
+              "epoch": 2,
+              "height": 3,
+              "quorum": 3,
+              "root": "ff6e0a7e59c15866942ab10f48068880c12424d069bcd6ca874d1aa823a49f22509efbd6239d0b4e9e60f1ec25aa8e78:da2ab25b694e8ffba3399723c8e6b897d092752b433708aac29b4124ed043a970f44fbe187a43284a5fc32336955e654",
+              "roster": "5403880eee97f2da19a5002b777a1878b8cf5d6a9803b3785905ba79dc6ca76df8240e0272226fcc1c4502fd7cc6e425:6247a5bec0d3842287224f2263460f1dc81d4dc6748e64770322df2867ed81cbfb37dbaefa6b96ded7f13dc89af26128",
+              "seats": 4,
+              "slot": 0,
+              "tip": "7284b372078b5017cd08661b21870395f26b988b60796fc711df0f43310c638b6e9f8ab94ba2a712aea23f7e41bbd0ae:2aaa0d35255d50e304df415eb93f79712adfa64cea425221dd33d55f64eabe4961c6973458fcb02cdf2e1b467ff50c7e"
+            },
+            {
+              "chain": "1da88ad075a27fc4ba076c5d722ac2073c9f71c984813643a00e0eb860ae17531e9da3a7d2a32a2535e54b873aa580c2:ee284feab411ac7e22bd327dfa2d1f38d97fd12a8cba6dfc42ba62ae04828eadf120a195ef6c401220164f455196ea02",
+              "epoch": 3,
+              "height": 4,
+              "quorum": 3,
+              "root": "74385944b71ff76bf65ffa293b7ee425bbe8fd66adad99a0e8c296c636839b0d058aba4f916e1e0c67e45966627fa07f:8d867551854baf4369be344723bc3980172e45df027210dfbd41e1d7ddc5ce8bc2cebb10908e5ac62e0e6e433da69200",
+              "roster": "632301c6afd87bedf99b11b6d321f0cd63555753feb0633149f40fe330554a6d9a5cd564e8b919cb5c50b33503013828:0bab95c62f7188011a166e3f1b5e20c934c968aa3b0cb98c878bd1238288c5ecd1d6ebe82a08dca3c6edd1173ceda041",
+              "seats": 4,
+              "slot": 1,
+              "tip": "f5ad86d097e31e866f40383b7b9099a909b3763969b52cd5bf32a751d7c35d1a154a1045a5ba996417b79ecea5a0c473:d3fab74e43ebcb6b1617d7c7c3bb50c3d1b8ffa406aa1e3844e65382960e9d90bdb28cac4bdcefb657e5b2eb2162fcc3"
+            }
+          ],
+          "supply": {
+            "application_escrow": 0,
+            "domains": 2,
+            "entitlements": {
+              "cancelled": 0,
+              "claimed": 0,
+              "pending": 1,
+              "refunded": 0,
+              "settled": 0
+            },
+            "in_transit": 17,
+            "spendable": 983,
+            "supply": 1000
+          }
+        },
+        {
+          "heads": [
+            {
+              "chain": "750d0efefaa244766300e042b8780620836433dda50a5c741e14d73c9edd944f99321671b11eb51c2be4f8ed50710961:71871ce93e9fa88a42a45f931188fa38970a94e14abcb6986a8cc0a51b7dce287c0cc6ec68b8f4fd96b5238d0cef042e",
+              "epoch": 5,
+              "height": 6,
+              "quorum": 4,
+              "root": "c5e08266b91770a51c702b11cd1e9548278a6757369e7eaca27482a4ed3c88a38d3d93094923c0bcf0971259ee3ffa6a:dd2c7c73ac2858c13d25b19e71fd20f65e241f76256e21cd150470fdfb255383de1a4e81f8f8abc4317f1eb8b0b3c475",
+              "roster": "845a6c4695079ff89649231a799827d4cd2df8e26dcbbb9ba4a0001cc39d2f882fb4ed749362db2520323abe93de4984:233405e4f4f940611d594693a194d5649e2e073a8bc55756bc9a97d0a7228ddd0f099e0de7d378a92d0c47c2c4d6b78c",
+              "seats": 5,
+              "slot": 0,
+              "tip": "511088cbedc7007cddeba15164a83cbdd7f75a26fc503ea4ba7d10210c5eb562a2e10a4176600bc606d3ba9e9edd4e10:de6183f7d09bd63414db1e395629c20156f69b93b37ce1e533b896e89f0a72a216c4c88fa877fa541bacc29e9fe20b60"
+            },
+            {
+              "chain": "1da88ad075a27fc4ba076c5d722ac2073c9f71c984813643a00e0eb860ae17531e9da3a7d2a32a2535e54b873aa580c2:ee284feab411ac7e22bd327dfa2d1f38d97fd12a8cba6dfc42ba62ae04828eadf120a195ef6c401220164f455196ea02",
+              "epoch": 3,
+              "height": 4,
+              "quorum": 3,
+              "root": "74385944b71ff76bf65ffa293b7ee425bbe8fd66adad99a0e8c296c636839b0d058aba4f916e1e0c67e45966627fa07f:8d867551854baf4369be344723bc3980172e45df027210dfbd41e1d7ddc5ce8bc2cebb10908e5ac62e0e6e433da69200",
+              "roster": "632301c6afd87bedf99b11b6d321f0cd63555753feb0633149f40fe330554a6d9a5cd564e8b919cb5c50b33503013828:0bab95c62f7188011a166e3f1b5e20c934c968aa3b0cb98c878bd1238288c5ecd1d6ebe82a08dca3c6edd1173ceda041",
+              "seats": 4,
+              "slot": 1,
+              "tip": "f5ad86d097e31e866f40383b7b9099a909b3763969b52cd5bf32a751d7c35d1a154a1045a5ba996417b79ecea5a0c473:d3fab74e43ebcb6b1617d7c7c3bb50c3d1b8ffa406aa1e3844e65382960e9d90bdb28cac4bdcefb657e5b2eb2162fcc3"
+            }
+          ],
+          "supply": {
+            "application_escrow": 0,
+            "domains": 2,
+            "entitlements": {
+              "cancelled": 0,
+              "claimed": 0,
+              "pending": 1,
+              "refunded": 0,
+              "settled": 0
+            },
+            "in_transit": 17,
+            "spendable": 983,
+            "supply": 1000
+          }
+        },
+        {
+          "heads": [
+            {
+              "chain": "750d0efefaa244766300e042b8780620836433dda50a5c741e14d73c9edd944f99321671b11eb51c2be4f8ed50710961:71871ce93e9fa88a42a45f931188fa38970a94e14abcb6986a8cc0a51b7dce287c0cc6ec68b8f4fd96b5238d0cef042e",
+              "epoch": 5,
+              "height": 7,
+              "quorum": 4,
+              "root": "1803a84bac6c6ba79a769575e5e248b0ab78bb000fa8e6e647e36e799e20cdf5019150ecfec4865a8687851da21155cc:0b109755be576b7d376fe5cee74956ec6350bbadb58c8de7f45a54341639b58e18b0089b2c73170af740645029060780",
+              "roster": "845a6c4695079ff89649231a799827d4cd2df8e26dcbbb9ba4a0001cc39d2f882fb4ed749362db2520323abe93de4984:233405e4f4f940611d594693a194d5649e2e073a8bc55756bc9a97d0a7228ddd0f099e0de7d378a92d0c47c2c4d6b78c",
+              "seats": 5,
+              "slot": 0,
+              "tip": "8ea22d4543ff0e7e5ae44fba0127a70085069f5cbfcf83294dbb0f96f1b7463212a603d3e7cb865ad03959fa939c4886:3b10c8a9a9cd2a8f937fcbd88549bcfc30c62f6ceaeb2b5fe1bedf1bb1788797cfecded578d39a6db1a48575ed5b611f"
+            },
+            {
+              "chain": "1da88ad075a27fc4ba076c5d722ac2073c9f71c984813643a00e0eb860ae17531e9da3a7d2a32a2535e54b873aa580c2:ee284feab411ac7e22bd327dfa2d1f38d97fd12a8cba6dfc42ba62ae04828eadf120a195ef6c401220164f455196ea02",
+              "epoch": 3,
+              "height": 5,
+              "quorum": 3,
+              "root": "852b59dfb149ad4f9f352f9b93fa7111b02fae9fe0b2c35d0dcd8767fc11f009eda104e1f7ef6871928e245a73aa5e5a:e6ab60c3ad9e197007cad0d1e3eb26e8db756e4e7d7e71d13a776ffcac0b0f4186673d9c7498e6f85bfe9db0bc6b805c",
+              "roster": "632301c6afd87bedf99b11b6d321f0cd63555753feb0633149f40fe330554a6d9a5cd564e8b919cb5c50b33503013828:0bab95c62f7188011a166e3f1b5e20c934c968aa3b0cb98c878bd1238288c5ecd1d6ebe82a08dca3c6edd1173ceda041",
+              "seats": 4,
+              "slot": 1,
+              "tip": "3283a86032eb349e958f16054df98bdd1f66b4b485e70c19fee3a0f13681db09ff24af3b89b5eb89b0caaf8e35453645:059058e7fd27fc8308931129f40e0f409fe20f34e1fc2474755a30cb55e4a54522bada5353bd7985f8db4b8abf893717"
+            }
+          ],
+          "supply": {
+            "application_escrow": 0,
+            "domains": 2,
+            "entitlements": {
+              "cancelled": 0,
+              "claimed": 0,
+              "pending": 0,
+              "refunded": 0,
+              "settled": 1
+            },
+            "in_transit": 0,
+            "spendable": 1000,
+            "supply": 1000
+          }
+        }
+      ],
+      "witness": null
+    },
+    "source": "f8aaed9f68f9bd90fe3cae7299f4faf8ec71c1b7",
+    "vectors_sha256": "269f6bacb2049e576987068d681ea0416800ed78edca5341459378f97cc761af"
+  },
+  "first_control_summary": {
+    "A": "0bb81b633531f1cb3d409348de4988862e61171e01881008587271199f4ae37b",
+    "B": "a1acbb4954be61671ac18bd821e53ed76388aa2c654d746d73f7abee0ffbe36b",
+    "C": "0051c5b6b77220b882a3b7066b7166e4814ecfa3cf90210a5101ddff568735ee",
+    "archive": "raw receipts unavailable after local executor disconnect. Observation summary cannot substitute for certified replay.",
+    "chain": "d8e80e2be7ab486ff132ea13b81cecfc44b8e00b07ba03373e4bfb15e19243d091835de4aa7df937d2f7bc141120904d:0c16e8a81539bd705fec4b07b1f5e2ffe5b208263a7f26c19f2fdb58fe8c54aadd37ce8bd02a96f123e2cac091585faf",
+    "controller_sha256": "ccb22cec0a561f1cc318ff46ed25c98a4d45d977ece6e2e1785949021ed05dce",
+    "h10": {
+      "proposer": 2,
+      "round": 1,
+      "scheduled": 1,
+      "submit_to_certificate_ms": 19575,
+      "through_h11_ms": 21833,
+      "timeout_voters": [
+        0,
+        2,
+        3
+      ]
+    },
+    "h12": {
+      "halt_ms": 3028,
+      "live_voters": [
+        0,
+        3
+      ],
+      "restart_seat": 1,
+      "restart_to_certificate_ms": 1203,
+      "samples": 21
+    },
+    "h16_tip": "26c6d9d077f08c5db253492bff3771807224823bf835387268ef8cb8db91992501d14d8a8dc23a9c8598b184bf44fc7a:17f699664b2caadccb0e0ab8eb73c72970a683e0597060c36f56e98f699e47c3c1da5c01ba21db496fe4c7673c9eb994",
+    "h17": {
+      "live": [
+        1,
+        2,
+        3
+      ],
+      "missing": 0,
+      "replacement": false,
+      "restart_to_certificate_ms": 1489,
+      "samples": 21,
+      "submission_to_certificate_ms": 4572,
+      "through_h18_ms": 9857,
+      "unadvanced_ms": 3035
+    },
+    "h18": {
+      "exit": 81,
+      "seat": 0,
+      "submission_to_certified_readback_ms": 1616
+    },
+    "plan_sha256": "d1f61061eb50c40386bdff70e859cb243f487ebd0cd3b5b1086b1fc642dccfb3",
+    "qualification": "HOLD",
+    "replay": {
+      "builds": [
+        "A",
+        "B",
+        "C"
+      ],
+      "checks_per_build": 8,
+      "h9_to": 21,
+      "stock_families": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "supply_TEST": 260000
+    },
+    "run": "local isolated SC1 unchanged two fault edges, no independent credit",
+    "schema": "continuity-184/SC1-control/observed-v1",
+    "witness": null
+  },
+  "missing": [
+    "overlapping host reservations through recovery",
+    "separate site and signer-journal acceptance",
+    "measured links and backup rate",
+    "signed site deployments",
+    "independent witness acceptance, recovery and dispositions"
+  ],
+  "obsolete_readers": {
+    "A": {
+      "height": 11,
+      "reason": "this binary cannot enact the proposed consensus or storage edge",
+      "refused": 12,
+      "tip": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08"
+    },
+    "B": {
+      "height": 11,
+      "reason": "this binary cannot enact the proposed consensus or storage edge",
+      "refused": 12,
+      "tip": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08"
+    },
+    "C": {
+      "height": 11,
+      "reason": "this binary cannot enact the proposed consensus or storage edge",
+      "refused": 12,
+      "tip": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08"
+    }
+  },
+  "scope": "Local disposable TEST only. One SC-1 reproduction, one SC-2 succession run and one offline rotating fixture. Earlier SC-1 fault attempt retained as summary only. Distinct histories, no combined supply and no independent credit.",
+  "successor": {
+    "authorities": [
+      {
+        "authorization": "42fc56029ab1a3b4c38edab94dadcee09b3bcd7db42d0d3179e441a117fb8f6ba7161bebdc8edc41cda6964ee3707b9c:d29e0423ec83ee6fd9729beb082325e147b5559409c2f8b083333d742f51d8648a8ba68d8c9f2ff8d3e0e428131e007f",
+        "component": "consensus",
+        "governors": [
+          "deputy",
+          "governor-0",
+          "governor-1"
+        ],
+        "post": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 10,
+          "root": "4fafe6c718aa434e6551f53a33adfca1c38b25f87662d11d18174b677fbfcbba9eda21d500b427fc7b3c6d37a8a10d38:567f22620c1f5a383a2cd9aeccf8503281bd9d83d962dce18d1bda3a2f113328d6c2b31bd4c1b3fc361e590ac5cc28ce",
+          "tip": "4ec790f952925e41d89442b00b7b021b4b55a544aa5881f5b9fd6228a035f656571b69f9b0b784eaa1647c81c846df7c:6e8c5d877a59aa4ffdcb450d54d27179d01d4edb8ff21b74b2477a65532b12745ecc91228741bc497428b3add5d249b4"
+        },
+        "pre": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 9,
+          "root": "9f4367e630288ba44fe51099c448d7443c76f5a1b0593eee59970578a94a7dd49981f04a32c68554909541dfe9e83bc4:a7b99c1eebd0dfc4d1724f29fa570c501d120882d98bdef80907b2a883f3e7ee99dc14794ae6e7b251c80a42365ab1d7",
+          "tip": "2939394d29d966f534c40a33bb6acd8199713ff17110d4d93be1ca6c17bb336e359dc5d09e2576e1d6584d60e1f8e85a:ddd2df7233d6246fad51c560400059efe5b1694281dc07cf13b4dbce417f1a6bc0cd2539d16d2a733549dd2954878b47"
+        },
+        "ready": [
+          "validator-0",
+          "validator-2",
+          "validator-3"
+        ],
+        "reviewer": "consensus",
+        "tx": "b238f872551183efe1dfa2527ad1f2dc0e1c7057621eb07a1c22e0481b4b4435",
+        "unpermitted_changes": 0
+      },
+      {
+        "authorization": "806b0e5d019298d08bbd41ab5bed1841ed1f6bfae26c252ea3cf5b059680a8aee504fec7df052e6a2c86bf2b917db62e:8f6454699e9cc62395fb06d469752626bbb77c15695e681edbea121c94754936f36cc8979760af2faebcdf69be863957",
+        "component": "consensus",
+        "governors": [
+          "deputy",
+          "governor-0",
+          "governor-1"
+        ],
+        "post": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 12,
+          "root": "d3d925f10ca977b2dbb7faa151d443ec25e31b10262daecc4cbbe831468a30ab4a5896a6249400aa4f598fe6a3193681:035cd5f66a83cd686f6d3b3859597bb1bdf985f0d5988f521adeaba00aad7acc31a0d47b10a2373b0e493d888e87304a",
+          "tip": "49f62edfe8086eb8330f3552f92ce8ff8ea85f83142894f75e0cc8ed50790bdf556b752f74452c9e21265075e891f376:6f642d7b3a8cd4b7b5670e57b192af57c118dab8c7e6e9b10d1611121a11532f7b2b69f63f6cee31f0803b91b7c89379"
+        },
+        "pre": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 11,
+          "root": "7247d242d5743823ec383b940cf8dd73008751d4e55830bfe1f0be3b18339f55b4ba4a24242b58f2a2bcca25e584e624:7b394826d61873da50fcf4dc8cf59e597290cd0c83eb404f72e8f40c76c714068a7d256c8ea52f2f80f618a39871c2a7",
+          "tip": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08"
+        },
+        "ready": [
+          "validator-0",
+          "validator-1",
+          "validator-3"
+        ],
+        "reviewer": "consensus",
+        "tx": "2df1cfc21ae4502168c9d2a74d8b56bd195d34e2feba476629f3977f923c2cf7",
+        "unpermitted_changes": 0
+      },
+      {
+        "authorization": "4c9b7db00c9c677547a1b7cd62cd6ebf174c7b4c5693a16c10c8c5c64a3d5be876224f33a9ee444c683f51939ace9fc9:1dadd58e6cdf272e245d14627e9878a199f485e9d795b24db3d27e8d9c374f8832fbbdc354c1c6a7237fc060017c9cbc",
+        "component": "storage",
+        "governors": [
+          "deputy",
+          "governor-0",
+          "governor-1"
+        ],
+        "post": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 17,
+          "root": "dcfa2b881d83619200fa59a71cd14325d1392697db54a8aa3d05e1c6f034d9b882478b2b7f6b15ef69ad6e9e6a427c88:740aa30b36bbf5505243d5ab2d2ced1535120c0098b2d7794f4cb8eae281e9dec28f2e2b50f9ebef14f3c63049fce591",
+          "tip": "bea391bbaef24b0ea9e47bd6c39e4d1fb750a36d18ff5b3b01d2f339019cf650240dfff43975f61498bd47673d2b776e:e094a2d720cfdd6d14e93dd1d9056df8ac5595ac895dee51d7f2587f7fe814727a0d7f6b191d20346f203233ba569963"
+        },
+        "pre": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 16,
+          "root": "55110e155e0cd3c2376d0da4642e8154fc2f92591958ce50c2650b7c0aa1d8537e53f7f5429b097bad8700998c0fc33d:e4fc7ee1502b1dc2197332cb50764feb8a9b16cead9bde2e0f3caeaf51b6386cded6e78fa7b8c5647a88144e074787de",
+          "tip": "aede01a630cf68d903483c7b628fc49511c7c140a79286d1dc20d828effe603c64584f91a316c2a802d78292173c40ae:d0c75e5063a2adff8f34e6954240f286b442b0035e05ba20c86fa3cc6261f23bb25ba6643e0f3b540f864793d79345a2"
+        },
+        "ready": [
+          "validator-1",
+          "validator-2",
+          "validator-3"
+        ],
+        "reviewer": "storage",
+        "tx": "52e9c14a32a2f4f17fcb36721ae3bda0ac584c72c1d177589255d51aeb6352a7",
+        "unpermitted_changes": 0
+      }
+    ],
+    "campaign_cost": {
+      "exit_code": 0,
+      "file_input_blocks": 8,
+      "file_output_blocks": 0,
+      "incremental_CAD": 0,
+      "loopback_host_sent_bytes": 1065100015,
+      "max_single_rss_KiB": 78756,
+      "peak_sampled": {
+        "processes": 16,
+        "pss_bytes": 631254016,
+        "workspace_bytes": 302784146
+      },
+      "samples": 467,
+      "scope": "Local process tree, including failed and restarted workers. Host loopback counter is shared. Excludes monitoring process, remote operations and operator labor.",
+      "system_ms": 34843,
+      "terminal_workspace_bytes": 62716084,
+      "user_ms": 166210,
+      "wall_ms": 117959
+    },
+    "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+    "checkpoints": {
+      "10": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 10,
+        "root": "4fafe6c718aa434e6551f53a33adfca1c38b25f87662d11d18174b677fbfcbba9eda21d500b427fc7b3c6d37a8a10d38:567f22620c1f5a383a2cd9aeccf8503281bd9d83d962dce18d1bda3a2f113328d6c2b31bd4c1b3fc361e590ac5cc28ce",
+        "tip": "4ec790f952925e41d89442b00b7b021b4b55a544aa5881f5b9fd6228a035f656571b69f9b0b784eaa1647c81c846df7c:6e8c5d877a59aa4ffdcb450d54d27179d01d4edb8ff21b74b2477a65532b12745ecc91228741bc497428b3add5d249b4"
+      },
+      "11": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 11,
+        "root": "7247d242d5743823ec383b940cf8dd73008751d4e55830bfe1f0be3b18339f55b4ba4a24242b58f2a2bcca25e584e624:7b394826d61873da50fcf4dc8cf59e597290cd0c83eb404f72e8f40c76c714068a7d256c8ea52f2f80f618a39871c2a7",
+        "tip": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08"
+      },
+      "12": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 12,
+        "root": "d3d925f10ca977b2dbb7faa151d443ec25e31b10262daecc4cbbe831468a30ab4a5896a6249400aa4f598fe6a3193681:035cd5f66a83cd686f6d3b3859597bb1bdf985f0d5988f521adeaba00aad7acc31a0d47b10a2373b0e493d888e87304a",
+        "tip": "49f62edfe8086eb8330f3552f92ce8ff8ea85f83142894f75e0cc8ed50790bdf556b752f74452c9e21265075e891f376:6f642d7b3a8cd4b7b5670e57b192af57c118dab8c7e6e9b10d1611121a11532f7b2b69f63f6cee31f0803b91b7c89379"
+      },
+      "16": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 16,
+        "root": "55110e155e0cd3c2376d0da4642e8154fc2f92591958ce50c2650b7c0aa1d8537e53f7f5429b097bad8700998c0fc33d:e4fc7ee1502b1dc2197332cb50764feb8a9b16cead9bde2e0f3caeaf51b6386cded6e78fa7b8c5647a88144e074787de",
+        "tip": "aede01a630cf68d903483c7b628fc49511c7c140a79286d1dc20d828effe603c64584f91a316c2a802d78292173c40ae:d0c75e5063a2adff8f34e6954240f286b442b0035e05ba20c86fa3cc6261f23bb25ba6643e0f3b540f864793d79345a2"
+      },
+      "17": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 17,
+        "root": "dcfa2b881d83619200fa59a71cd14325d1392697db54a8aa3d05e1c6f034d9b882478b2b7f6b15ef69ad6e9e6a427c88:740aa30b36bbf5505243d5ab2d2ced1535120c0098b2d7794f4cb8eae281e9dec28f2e2b50f9ebef14f3c63049fce591",
+        "tip": "bea391bbaef24b0ea9e47bd6c39e4d1fb750a36d18ff5b3b01d2f339019cf650240dfff43975f61498bd47673d2b776e:e094a2d720cfdd6d14e93dd1d9056df8ac5595ac895dee51d7f2587f7fe814727a0d7f6b191d20346f203233ba569963"
+      },
+      "18": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 18,
+        "root": "f2f7f1bdff413d5b6a068f45d67f5c1d4ac6d200c7f163b73e63833f67a1c80896033321470b9fdf78efff8f90a7d7ad:673884cb2158636cf20fdba85bf120cc1fa6108ec79814519c502105f2ef208833a461a3f3ecdd538d72e40ce1a06ce9",
+        "tip": "84d2f7c03fad33ea9b9e05b76f0d3790ce764905ab3bf4036dce8fe58aacaf836ee98e738eb47c41be300fdc43aecf44:85cb2ae4194efc909fcb8b01fe4a60ea03a447f6cca1ac07013f76caddc12e874c12b0923f8be2e8cbf91df294062713"
+      },
+      "22": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 22,
+        "root": "0e31983ceabfe75d9d0ccb3495b86cbdbaeb04fef27444ae50ccd451d572523c0e5d885e3b7ba6bec6ba9949730031a1:cf2153ed462bf144191bcceccd26423de70042eeac722473ea594f43eb11effc14c2f86310e350a4d1d69a1bd38cf203",
+        "tip": "fd33a777600a0267e60dc4bd3ed3c39f19c52bbf78e789334b7795c676ba4e278c4254158e2b75bc936ed0918d00bdd6:348b9609d17e241378007e91fd1037f692f6b5cbd56e749ffb9fcd3acd3af6c80b3c8dbc14b5f6bbb05ff85b495f60b8"
+      },
+      "9": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 9,
+        "root": "9f4367e630288ba44fe51099c448d7443c76f5a1b0593eee59970578a94a7dd49981f04a32c68554909541dfe9e83bc4:a7b99c1eebd0dfc4d1724f29fa570c501d120882d98bdef80907b2a883f3e7ee99dc14794ae6e7b251c80a42365ab1d7",
+        "tip": "2939394d29d966f534c40a33bb6acd8199713ff17110d4d93be1ca6c17bb336e359dc5d09e2576e1d6584d60e1f8e85a:ddd2df7233d6246fad51c560400059efe5b1694281dc07cf13b4dbce417f1a6bc0cd2539d16d2a733549dd2954878b47"
+      }
+    },
+    "cuts": [
+      {
+        "aborted": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 9,
+          "root": "9f4367e630288ba44fe51099c448d7443c76f5a1b0593eee59970578a94a7dd49981f04a32c68554909541dfe9e83bc4:a7b99c1eebd0dfc4d1724f29fa570c501d120882d98bdef80907b2a883f3e7ee99dc14794ae6e7b251c80a42365ab1d7",
+          "tip": "2939394d29d966f534c40a33bb6acd8199713ff17110d4d93be1ca6c17bb336e359dc5d09e2576e1d6584d60e1f8e85a:ddd2df7233d6246fad51c560400059efe5b1694281dc07cf13b4dbce417f1a6bc0cd2539d16d2a733549dd2954878b47"
+        },
+        "before": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 9,
+          "root": "9f4367e630288ba44fe51099c448d7443c76f5a1b0593eee59970578a94a7dd49981f04a32c68554909541dfe9e83bc4:a7b99c1eebd0dfc4d1724f29fa570c501d120882d98bdef80907b2a883f3e7ee99dc14794ae6e7b251c80a42365ab1d7",
+          "tip": "2939394d29d966f534c40a33bb6acd8199713ff17110d4d93be1ca6c17bb336e359dc5d09e2576e1d6584d60e1f8e85a:ddd2df7233d6246fad51c560400059efe5b1694281dc07cf13b4dbce417f1a6bc0cd2539d16d2a733549dd2954878b47"
+        },
+        "catch_up": {
+          "height": 11,
+          "initial_height": 9,
+          "store_height": 11,
+          "tip": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08"
+        },
+        "certified": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 10,
+          "root": "4fafe6c718aa434e6551f53a33adfca1c38b25f87662d11d18174b677fbfcbba9eda21d500b427fc7b3c6d37a8a10d38:567f22620c1f5a383a2cd9aeccf8503281bd9d83d962dce18d1bda3a2f113328d6c2b31bd4c1b3fc361e590ac5cc28ce",
+          "tip": "4ec790f952925e41d89442b00b7b021b4b55a544aa5881f5b9fd6228a035f656571b69f9b0b784eaa1647c81c846df7c:6e8c5d877a59aa4ffdcb450d54d27179d01d4edb8ff21b74b2477a65532b12745ecc91228741bc497428b3add5d249b4"
+        },
+        "corrupt": "artifact or manifest differs from prospective pin",
+        "from": "A",
+        "late_rejoin_ms": 1383,
+        "low_readiness": "insufficient or unknown readiness",
+        "outage_to_certificate_ms": 21958,
+        "rejected_sha256": "ebe5ac7a8f5982c24f9a96de6ea8ffaf179cd6ce177a26f846850065c01cb776",
+        "stopped": [
+          "validator-0",
+          "validator-2",
+          "validator-3"
+        ],
+        "succession": {
+          "ms": 19959,
+          "replacement": "validator-2",
+          "round": 1,
+          "scheduled": "validator-1"
+        },
+        "switch_ms": 22582,
+        "to": "B",
+        "to_first_finality_ms": 23014
+      },
+      {
+        "aborted": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 11,
+          "root": "7247d242d5743823ec383b940cf8dd73008751d4e55830bfe1f0be3b18339f55b4ba4a24242b58f2a2bcca25e584e624:7b394826d61873da50fcf4dc8cf59e597290cd0c83eb404f72e8f40c76c714068a7d256c8ea52f2f80f618a39871c2a7",
+          "tip": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08"
+        },
+        "before": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 11,
+          "root": "7247d242d5743823ec383b940cf8dd73008751d4e55830bfe1f0be3b18339f55b4ba4a24242b58f2a2bcca25e584e624:7b394826d61873da50fcf4dc8cf59e597290cd0c83eb404f72e8f40c76c714068a7d256c8ea52f2f80f618a39871c2a7",
+          "tip": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08"
+        },
+        "catch_up": {
+          "height": 12,
+          "initial_height": 11,
+          "store_height": 12,
+          "tip": "49f62edfe8086eb8330f3552f92ce8ff8ea85f83142894f75e0cc8ed50790bdf556b752f74452c9e21265075e891f376:6f642d7b3a8cd4b7b5670e57b192af57c118dab8c7e6e9b10d1611121a11532f7b2b69f63f6cee31f0803b91b7c89379"
+        },
+        "certified": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 12,
+          "root": "d3d925f10ca977b2dbb7faa151d443ec25e31b10262daecc4cbbe831468a30ab4a5896a6249400aa4f598fe6a3193681:035cd5f66a83cd686f6d3b3859597bb1bdf985f0d5988f521adeaba00aad7acc31a0d47b10a2373b0e493d888e87304a",
+          "tip": "49f62edfe8086eb8330f3552f92ce8ff8ea85f83142894f75e0cc8ed50790bdf556b752f74452c9e21265075e891f376:6f642d7b3a8cd4b7b5670e57b192af57c118dab8c7e6e9b10d1611121a11532f7b2b69f63f6cee31f0803b91b7c89379"
+        },
+        "corrupt": "artifact or manifest differs from prospective pin",
+        "from": "B",
+        "late_rejoin_ms": 1461,
+        "low_readiness": "insufficient or unknown readiness",
+        "outage_to_certificate_ms": 6503,
+        "rejected_sha256": "ebe5ac7a8f5982c24f9a96de6ea8ffaf179cd6ce177a26f846850065c01cb776",
+        "stopped": [],
+        "switch_ms": 4498,
+        "to": "B",
+        "to_first_finality_ms": 4498
+      },
+      {
+        "aborted": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 16,
+          "root": "55110e155e0cd3c2376d0da4642e8154fc2f92591958ce50c2650b7c0aa1d8537e53f7f5429b097bad8700998c0fc33d:e4fc7ee1502b1dc2197332cb50764feb8a9b16cead9bde2e0f3caeaf51b6386cded6e78fa7b8c5647a88144e074787de",
+          "tip": "aede01a630cf68d903483c7b628fc49511c7c140a79286d1dc20d828effe603c64584f91a316c2a802d78292173c40ae:d0c75e5063a2adff8f34e6954240f286b442b0035e05ba20c86fa3cc6261f23bb25ba6643e0f3b540f864793d79345a2"
+        },
+        "before": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 16,
+          "root": "55110e155e0cd3c2376d0da4642e8154fc2f92591958ce50c2650b7c0aa1d8537e53f7f5429b097bad8700998c0fc33d:e4fc7ee1502b1dc2197332cb50764feb8a9b16cead9bde2e0f3caeaf51b6386cded6e78fa7b8c5647a88144e074787de",
+          "tip": "aede01a630cf68d903483c7b628fc49511c7c140a79286d1dc20d828effe603c64584f91a316c2a802d78292173c40ae:d0c75e5063a2adff8f34e6954240f286b442b0035e05ba20c86fa3cc6261f23bb25ba6643e0f3b540f864793d79345a2"
+        },
+        "catch_up": {
+          "height": 18,
+          "initial_height": 16,
+          "store_height": 18,
+          "tip": "84d2f7c03fad33ea9b9e05b76f0d3790ce764905ab3bf4036dce8fe58aacaf836ee98e738eb47c41be300fdc43aecf44:85cb2ae4194efc909fcb8b01fe4a60ea03a447f6cca1ac07013f76caddc12e874c12b0923f8be2e8cbf91df294062713"
+        },
+        "certified": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 17,
+          "root": "dcfa2b881d83619200fa59a71cd14325d1392697db54a8aa3d05e1c6f034d9b882478b2b7f6b15ef69ad6e9e6a427c88:740aa30b36bbf5505243d5ab2d2ced1535120c0098b2d7794f4cb8eae281e9dec28f2e2b50f9ebef14f3c63049fce591",
+          "tip": "bea391bbaef24b0ea9e47bd6c39e4d1fb750a36d18ff5b3b01d2f339019cf650240dfff43975f61498bd47673d2b776e:e094a2d720cfdd6d14e93dd1d9056df8ac5595ac895dee51d7f2587f7fe814727a0d7f6b191d20346f203233ba569963"
+        },
+        "corrupt": "artifact or manifest differs from prospective pin",
+        "from": "B",
+        "late_rejoin_ms": 1597,
+        "low_readiness": "insufficient or unknown readiness",
+        "outage_to_certificate_ms": 21546,
+        "rejected_sha256": "bd7cd209961058f2396636c60ce39de075d011c74a082f6c84de2bbb7b9c6019",
+        "stopped": [
+          "validator-1",
+          "validator-2",
+          "validator-3"
+        ],
+        "succession": {
+          "ms": 19766,
+          "replacement": "validator-1",
+          "round": 1,
+          "scheduled": "validator-0"
+        },
+        "switch_ms": 22142,
+        "to": "C",
+        "to_first_finality_ms": 25128
+      }
+    ],
+    "dispatch_sha256": "2102b2dfa58e94d3ce3cd7fb4f6b1308f86e2a9987a64b0ab0536623e6a335ec",
+    "economics": [
+      {
+        "accounts": 260000,
+        "fees": 2,
+        "height": 1,
+        "jobs": {},
+        "locked": 0,
+        "rewards": 1,
+        "rights": "4285701bfd9d45c78800bcb49e3c98d90aa94dd831a03aacda2a95e430007703e52be3efacbc08a4297e07d260a01df9:f2f229a03724e61e03a1798a781dac2bcc7bd4c6dce0d8ea3db6e2fc0246c1174f31e4c4497dbe9930123bee0422bff8",
+        "state_root": "75c506c0e7188f545fcbd0a0134b5f65c30052666327ee21b1381000b0c41d31a67d356696570f68bab6aa8e8d1fa213:0e2c039e574f8029c63b2c81028676057a689611bf247fdd6d411df73d8c5a86260602e0cbe7f605c54cc3fac1eb9a18",
+        "supply": 260000,
+        "vaults": 19
+      },
+      {
+        "accounts": 260000,
+        "fees": 4,
+        "height": 2,
+        "jobs": {},
+        "locked": 0,
+        "rewards": 2,
+        "rights": "a7d196a023cf187fe7f3682ffe3c2738550923499ede26a979999d6f448945a067a32dde6f2d92878b67d3a8d141f6c3:81ee9c5d6fb7464ae4e50bcf355997a1168916eba486c73e012274b0ff0484cd6287003afd6d8e3fe622b46d2cbef5d8",
+        "state_root": "edccface55f4136d3f9fcf2b3a50aa6804f8087948c7508ff61f67762bb7d7af0a1b134abe809258d3b4ae3b17f67c9b:505f9752426518226a6bf0bee438d52a473f44ce8bfa25001464b98688c3d480a4c2f446fc95ffc58c0bff1f279f1411",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 260000,
+        "fees": 4,
+        "height": 3,
+        "jobs": {},
+        "locked": 0,
+        "rewards": 2,
+        "rights": "0c31c45c2b78e7338ab3bcbd241ce0b9e1ce7ead8ac3f531b22aa9a783dc1243f3e01362dc12e9c20b6431f32706c8f9:04aae7e46190ce155a79dae4ad6ae094da78e75c0fdb230583680578faca6d559e4d706a95964f1dfa0f3c263e33028a",
+        "state_root": "665b8e50285f0b90333823783068219494fd9a6813a236144773740a68b04d493fe6bc0cc05d8705a445e464b5678451:53e9ccce1a56f5e1ed9b063f9c5cc54b9249573fff4cae69e1510330f6b19761a4efe1659a1bf4d9b28b506c16effd5d",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 260000,
+        "fees": 4,
+        "height": 4,
+        "jobs": {},
+        "locked": 0,
+        "rewards": 2,
+        "rights": "9add955dd156bbffd1727f45d82656716601e3cfac2ef52ab9462f3645a20320898d8b5e31fb19d9a2d46409ee39aa74:56623deba44e3b68c977e89b1e4453a9af8ba47c37172acd78a69038098d8f11ea32e357ea07c1133f2bae09359da6ff",
+        "state_root": "d6d005c0b8839e5b414e4a3267ae93abbce542b7f8f4b92cdc763f5d2fdf6dfbd32a356ed601b05ca003422901814eb0:867665dae54cbe32ad93372012623d9f931724c689c81dd5336f322b2d209ccee2772c61e92c6e479dbf9bb6ce104923",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259985,
+        "fees": 7,
+        "height": 5,
+        "jobs": {
+          "verification-0": "open"
+        },
+        "locked": 15,
+        "rewards": 3,
+        "rights": "777345f09d355d50b073c127a1fe454ab9b78c7ad229d97ae14ce32b9c605ebd158470f5f3d42412a2f0b81c65c23d9f:160650021fb7b121111040aeefb793fc8fa55e5e628fcbf7a4813e381d6979e040765d95b422e132274f7687a4f75402",
+        "state_root": "e02a573548c979ea38d4a9df4dedab92bad54468d08760d92538279f4d8d64ad9f6e11d84b7b2397bf9e17baff689d10:4947189e1a3e3d6aba07b8160d5a377fd552da254e21edb4af042112d6bd2cdf35b62fbb43c73e709e7b3c658aecf578",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259985,
+        "fees": 10,
+        "height": 6,
+        "jobs": {
+          "verification-0": "submitted"
+        },
+        "locked": 15,
+        "rewards": 5,
+        "rights": "6cc4a779ce99ffefd9b41402311c1388fce1e92087c54a0ab6e0a40bf636a7b25661c4507640736b3d1f84f1994115c6:ebb70fc76d77eacb7ccaee605fc68a787f63b1a58f1648d40ebaa1002f434061cb9141de04b2dee0cad9b7be9c0e710e",
+        "state_root": "cacd631a53ecb103f978edfc173034060f55705e143da82bae6c3a2b128cb534e1c4c828ca932584210244034cfa8b36:52d7bf81a175bcb944b8762a14fe8ae9889b0dda399ec3bbb2a95e2c000adaf75468d396d882431f529d8467db17fa96",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259985,
+        "fees": 13,
+        "height": 7,
+        "jobs": {
+          "verification-0": "approved"
+        },
+        "locked": 15,
+        "rewards": 6,
+        "rights": "6ee00e9388cc1ee4029220bea40c481d299f31ebfda1cbbe499b946dc99ce7fb6b56506e91056c3d28773980058e1670:c2a663877ed4428e24bb9be6e1562821bbcfc025f705336543b7bc7031d693e9f441437c46fabdb6b860afec38f05f44",
+        "state_root": "94e194007442c3dc86c0a97f838351d270175183e0939fb09446dfc2334ff09b29363f433ac23f4cd1def9f7b6286aa5:cd0b1045211ef7cb5ebca27d1743c647dbe3614987508d707296d10963d08cd609b10a2daf6346873cb857713e9ff8e0",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259985,
+        "fees": 16,
+        "height": 8,
+        "jobs": {
+          "verification-0": "accepted"
+        },
+        "locked": 15,
+        "rewards": 8,
+        "rights": "ef864b098aefeac46922d6429f000a416ccf2c95e2e588ba0e13e5a701f5341d1464d2ae2ad456fe49983c705c543405:301e00de2a7d46e76188d7a5af7949fadf4f006b2cf37b5c4348437e7de776cdd614632aa6a71788d4e1c63f84342d8d",
+        "state_root": "a5e75678f3374c293941f6a66f236093099f9a490aca0ed8153e509e582d6a4dd1770b39bdc7f2af0b906594f5705bae:58c8ff3cbe7af997acef15c7ee32ae714e22b3e34aa894e8d65e20815bd9cbc10b063a96759573d61f0fa066835b0229",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259970,
+        "fees": 19,
+        "height": 9,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open"
+        },
+        "locked": 30,
+        "rewards": 9,
+        "rights": "f655ec61c15bf24be31c60427eedf42b74cd5e0b901a14b9bc82b3c0a30704d57a12f6aedcc0190e8e6b9d2135577a44:ecf3cc1d35d23cd41fc15d70203ec66db06ac60b4cc54bc1611cb0d63a17b40f060bb3a238fe5a200a075b6479487c91",
+        "state_root": "9f4367e630288ba44fe51099c448d7443c76f5a1b0593eee59970578a94a7dd49981f04a32c68554909541dfe9e83bc4:a7b99c1eebd0dfc4d1724f29fa570c501d120882d98bdef80907b2a883f3e7ee99dc14794ae6e7b251c80a42365ab1d7",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259970,
+        "fees": 19,
+        "height": 10,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open"
+        },
+        "locked": 30,
+        "rewards": 9,
+        "rights": "f655ec61c15bf24be31c60427eedf42b74cd5e0b901a14b9bc82b3c0a30704d57a12f6aedcc0190e8e6b9d2135577a44:ecf3cc1d35d23cd41fc15d70203ec66db06ac60b4cc54bc1611cb0d63a17b40f060bb3a238fe5a200a075b6479487c91",
+        "state_root": "4fafe6c718aa434e6551f53a33adfca1c38b25f87662d11d18174b677fbfcbba9eda21d500b427fc7b3c6d37a8a10d38:567f22620c1f5a383a2cd9aeccf8503281bd9d83d962dce18d1bda3a2f113328d6c2b31bd4c1b3fc361e590ac5cc28ce",
+        "supply": 260000,
+        "vaults": 26
+      },
+      {
+        "accounts": 259970,
+        "fees": 21,
+        "height": 11,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open"
+        },
+        "locked": 30,
+        "rewards": 10,
+        "rights": "55ca2ba067e8c6899db43ffaca11fb48d36bf9a22602e1916489e4a70d96b39e4ffdfbb6bfad6f067490ba226c35bed5:6822d28500d8a76f0a9a707a270368b44c384fae49f35a0eb5aea0a7ae144dad171cf3055439b4cea5a9f287fa1b2ced",
+        "state_root": "7247d242d5743823ec383b940cf8dd73008751d4e55830bfe1f0be3b18339f55b4ba4a24242b58f2a2bcca25e584e624:7b394826d61873da50fcf4dc8cf59e597290cd0c83eb404f72e8f40c76c714068a7d256c8ea52f2f80f618a39871c2a7",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259970,
+        "fees": 21,
+        "height": 12,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open"
+        },
+        "locked": 30,
+        "rewards": 10,
+        "rights": "55ca2ba067e8c6899db43ffaca11fb48d36bf9a22602e1916489e4a70d96b39e4ffdfbb6bfad6f067490ba226c35bed5:6822d28500d8a76f0a9a707a270368b44c384fae49f35a0eb5aea0a7ae144dad171cf3055439b4cea5a9f287fa1b2ced",
+        "state_root": "d3d925f10ca977b2dbb7faa151d443ec25e31b10262daecc4cbbe831468a30ab4a5896a6249400aa4f598fe6a3193681:035cd5f66a83cd686f6d3b3859597bb1bdf985f0d5988f521adeaba00aad7acc31a0d47b10a2373b0e493d888e87304a",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259955,
+        "fees": 24,
+        "height": 13,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open",
+          "verification-2": "open"
+        },
+        "locked": 45,
+        "rewards": 12,
+        "rights": "71d2497b6e860af5337c0d0b9688a84589addc0e8eebe95723d8f09c5eff2e875fadafe79f8652b4bd487f92c8c95d30:47830483eccb50b591b3913c67457b4deaf10229fc164a9aac10d42445cc694e026e2d4133194c10148d228407c839ff",
+        "state_root": "de0d9bf8d2baa4512d8d2aa0a90c872c4b590c24681f70539a79eb3d20e1505116ab932e8f00bee94a57464cc5efc964:be2fa62340b12bc51f27db5ff773a9e8a1fd180080e24088653352444b06ab75d4fa6f3d6d9a041c67bff62ba630927e",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259955,
+        "fees": 27,
+        "height": 14,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open",
+          "verification-2": "submitted"
+        },
+        "locked": 45,
+        "rewards": 13,
+        "rights": "aebbe31603d86af7d67d9b22cadbfc7e0a17ce880db3330c8f79279741f0bad1f7b8b42fe09956c2866cbf8cdb1950e6:57987578c6079cae054c6a7c2f3feaf3b9bccfd3c51ca079af1b74064d8f5d79c597657aa04db3d7231762167918acf3",
+        "state_root": "d44b1d84ddde1f86e8cd30631d028762c0613e96e37b83afd7aca71f6d2371884a6028b8cb1f089c6bd2d5fc9de18606:4ebcedc002e62ff1d5ba8e9b301ebd998993a27932f0d8aecdc9392afae5e32ce11564c9d913900e0a34d3e9a9320e01",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259955,
+        "fees": 30,
+        "height": 15,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open",
+          "verification-2": "approved"
+        },
+        "locked": 45,
+        "rewards": 15,
+        "rights": "f28ecb39c9a1e3f8c64791f99a29432727a0658aecaccf306e171bec5293938d6ff94e2a75188557fb09a7543f626c2f:bfb3b907bd69c670fb2095ebf79621390ab2227f61246bb6e6df81be50a239287453b44fd0cfb9254c1b0685e4569971",
+        "state_root": "8a927ecc41884548a132fdebb34afdf387c3d24694a4769a4d118ef90cf43ef1646328424147c0a3f6e168c83ffe5b97:d71eb7de5939ea5e02d916006f00fe422fcb541eda607be9861c58f294e415824c7b0c36b0c72434518672a883644070",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259955,
+        "fees": 33,
+        "height": 16,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open",
+          "verification-2": "accepted"
+        },
+        "locked": 45,
+        "rewards": 16,
+        "rights": "19046d15aa19adba0c427c1ac5fb4985560f5fca8cc4a2d7211769203e556188f0bf7872536ba962f814a5dae618bcfb:2614a745340f499a0dac52c51ba433189e0006ba2da46504f49a5a85a691344142385aa3afbd0cc3873bf1161aa25a39",
+        "state_root": "55110e155e0cd3c2376d0da4642e8154fc2f92591958ce50c2650b7c0aa1d8537e53f7f5429b097bad8700998c0fc33d:e4fc7ee1502b1dc2197332cb50764feb8a9b16cead9bde2e0f3caeaf51b6386cded6e78fa7b8c5647a88144e074787de",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259955,
+        "fees": 33,
+        "height": 17,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open",
+          "verification-2": "accepted"
+        },
+        "locked": 45,
+        "rewards": 16,
+        "rights": "19046d15aa19adba0c427c1ac5fb4985560f5fca8cc4a2d7211769203e556188f0bf7872536ba962f814a5dae618bcfb:2614a745340f499a0dac52c51ba433189e0006ba2da46504f49a5a85a691344142385aa3afbd0cc3873bf1161aa25a39",
+        "state_root": "dcfa2b881d83619200fa59a71cd14325d1392697db54a8aa3d05e1c6f034d9b882478b2b7f6b15ef69ad6e9e6a427c88:740aa30b36bbf5505243d5ab2d2ced1535120c0098b2d7794f4cb8eae281e9dec28f2e2b50f9ebef14f3c63049fce591",
+        "supply": 260000,
+        "vaults": 7
+      },
+      {
+        "accounts": 259955,
+        "fees": 35,
+        "height": 18,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open",
+          "verification-2": "accepted"
+        },
+        "locked": 45,
+        "rewards": 17,
+        "rights": "c5dbf003e4885fe3306d0cab435d2aacf39e73217add120a443909f672eb22576d2be6ea7ad1801d47f123eeacb6f25b:0826f3d2d570411f41d53302a4ecfb43fa35c84ab67b79fd0c162a868893c557bb63a714aed8d6aaf94d314429f8d62b",
+        "state_root": "f2f7f1bdff413d5b6a068f45d67f5c1d4ac6d200c7f163b73e63833f67a1c80896033321470b9fdf78efff8f90a7d7ad:673884cb2158636cf20fdba85bf120cc1fa6108ec79814519c502105f2ef208833a461a3f3ecdd538d72e40ce1a06ce9",
+        "supply": 260000,
+        "vaults": 0
+      },
+      {
+        "accounts": 259970,
+        "fees": 38,
+        "height": 19,
+        "jobs": {
+          "verification-0": "accepted",
+          "verification-1": "open",
+          "verification-2": "settled"
+        },
+        "locked": 30,
+        "rewards": 19,
+        "rights": "06ec1cd2a0337d0926fa6526bb40e67c688991692100b43d381904726026640782f5e663e9692824e57606293352e278:4c80298a28bb9f0da193b2a821e35f3959eee17051c0eb21ceb834c7d86cf018d90c064d2803c8882811243d96512081",
+        "state_root": "a5f2d0a3e897fae00ee22e4c5ecd2bb32200d16cc9c6dd8564ee5509b870d0a49f3bd029701e4a597968b06818c2d65e:c41a502004523ceeec6806540895ba088cd387c422fe9c94fce1db991cef08ec0483cd58807073f502130c14d3142c6d",
+        "supply": 260000,
+        "vaults": 0
+      },
+      {
+        "accounts": 259985,
+        "fees": 41,
+        "height": 20,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "open",
+          "verification-2": "settled"
+        },
+        "locked": 15,
+        "rewards": 20,
+        "rights": "173ce6bd3591f40257e38cc4410555aa3b5406d7b490b3447444af5389f9bb163413799c8004b1c153a429e6a2b049b6:ffd796b670d73b1582827347d38b6fe510418b21f70fd82df34599fa177adba06532c3dd6c962e2de2e688ec63159952",
+        "state_root": "1a946387e2ae52a11955fd63efa0f0149c94e6af92de9f90329cbf63af390300d8a7e7a1a243d54b37c2c2a6821c8ff2:6a8a6a6fa93a586b69e4c90e762901f87a674caf2bbf346e49028ad166a3ec348155eadff54cac9818c92f7552c5b420",
+        "supply": 260000,
+        "vaults": 0
+      },
+      {
+        "accounts": 260000,
+        "fees": 44,
+        "height": 21,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "refunded",
+          "verification-2": "settled"
+        },
+        "locked": 0,
+        "rewards": 22,
+        "rights": "daf1ee7603be8e2af122c8764c1b7ecaf7f088161139c9ddf0f2b28a6f6de9809561b59240a47c89f9d9be41938f8f8e:d69e33ee1717480ea8ff3ecdf6df0174ab3fd74b28e509c6bcad2b8fbd001fe0922c8dd27a6bf0d3d22aa95fcbe25542",
+        "state_root": "975365b51bdf64e233e69bed2e119919bd914fd23487d7837c740a7a47126cb5623e2f17a47ea99f92af595667969df9:77a45b86313f909792daca00d2cd5b9419b79d41f00bd17edfb7d40138fd3bdc4f35a6d57b1d04537cf9e533607c4a7f",
+        "supply": 260000,
+        "vaults": 0
+      },
+      {
+        "accounts": 260000,
+        "fees": 46,
+        "height": 22,
+        "jobs": {
+          "verification-0": "settled",
+          "verification-1": "refunded",
+          "verification-2": "settled"
+        },
+        "locked": 0,
+        "rewards": 23,
+        "rights": "34979eef7d3438faec5c7f747ad17bf28ecfde4fdb778f8ec03ebec7144ae48a5250e397e6b22b1e9812c2698e3d2ea5:c25bf58dcc0233ed1043215e33e5295e703903c707e56ca08faf7d0f2d995f0f8637bec112066b901b9c63937c995246",
+        "state_root": "0e31983ceabfe75d9d0ccb3495b86cbdbaeb04fef27444ae50ccd451d572523c0e5d885e3b7ba6bec6ba9949730031a1:cf2153ed462bf144191bcceccd26423de70042eeac722473ea594f43eb11effc14c2f86310e350a4d1d69a1bd38cf203",
+        "supply": 260000,
+        "vaults": 0
+      }
+    ],
+    "keyless_restore_ms": {
+      "B": 1392,
+      "C": 1685
+    },
+    "outcome": {
+      "A-B": "HOLD independent",
+      "B-C": "HOLD independent",
+      "launch": "HOLD",
+      "witness": null
+    },
+    "plan": {
+      "authorization_round": 2,
+      "builds": {
+        "A": {
+          "files": 914,
+          "manifest": "A.json",
+          "manifest_sha256": "369771aaf568cf79ef317d2f2152fd5525e7762f058e96273034c2e3efd3919b",
+          "sha256": "0bb81b633531f1cb3d409348de4988862e61171e01881008587271199f4ae37b",
+          "wheel": "cryptogenesis_omega-1.1.0-py3-none-any.whl"
+        },
+        "B": {
+          "files": 917,
+          "manifest": "B.json",
+          "manifest_sha256": "2729f09c8ebaddbafe87b72fbf75877451dabb5ec68980751ef083c9e545c4ff",
+          "sha256": "3bbd0f5d31287e4f9022cba92442b6d721d2c2e6b5c5d0463efe77941ac2b952",
+          "wheel": "cryptogenesis_omega-1.1.0+sc2.b-py3-none-any.whl"
+        },
+        "C": {
+          "files": 918,
+          "manifest": "C.json",
+          "manifest_sha256": "88eb4fb222dc5ddd6e8fe96d7b78c0d662fde373fd64fd002c72eda713001596",
+          "sha256": "da5fec97f3656dfcbb3e4599c96976571054e3b3e57393f7d1a69e0f9650eda3",
+          "wheel": "cryptogenesis_omega-1.1.0+sc2.c-py3-none-any.whl"
+        }
+      },
+      "faults": [
+        "bad artifact and two ready, then abort before each authorization",
+        "h10 seat 1 offline to h11; h17 seat 0 offline to h18; require round 1 and three distinct timeouts",
+        "expired engine stops at h10 and h17",
+        "h12 signed direct admission of rotating-timeout-quorum-v3, slots 0 and 3 alone for >=3000 ms then rejoin 1",
+        "exit between durable seal and store at h18 on validator-2",
+        "restore h9 through h22 without keys"
+      ],
+      "founding_archive": "055f44db9a0bbd67d556f7476d30df23a49d756b2a6779499ed4cd57b2592605",
+      "harness": {
+        "audit.py": "8c3e25ec8658dc06ca9a0a6a49fbe7d842e4643f8a258ce8df8d6b8a6e8a2648",
+        "build.py": "612fc806ec60309a7dc4e1e01f95f9a31b0633f78f3f878585bd63e621f64f2b",
+        "campaign.py": "03cd8ba9d4185d896b9d9d5330fcea7652d67f0062d52570ea4163b128a78b08",
+        "checks.py": "eac86ad644455136b25f7056888f1cd498a1caf90394deabaa60fbf4ba6c542b",
+        "console.py": "0332ca9f6a78df2c3b4bd9adcdd9e3e1de37e639cba2f8cb473ab109d5761009",
+        "links.py": "1c6ca5e037d4e66161062e197f6eac9a3fcbeafb2a8f44cbaeffd11105d0b94b",
+        "measure.py": "aa9e201806a8a8d3de38c0e68e01da1e6dafa910b34e5d99e896b11b13dfc8c3",
+        "peer_b.py": "0b0a2d5c2faead1aefc9352f2706adce8d50b47984f4d97bdf02a410bd7c722b",
+        "peer_c.py": "62ddbbfe3626a7221ab39b357607455fa72f982fa2f5d8c3a1fec3c9cd680c41",
+        "reader.py": "c0e7838cce670e6b69720d1dcfab4d49ece7d925eaf09490e16071489211d4ca",
+        "sc_gate.py": "9ca17f0ead8775554b47da7d2f5380b1a41f8772f378f1a0c0e427d53c0cb788",
+        "transition.py": "510b5537ae2463c50653292e8a6594f491ef20ed1cedade13be3020b29440b11"
+      },
+      "job_runtime": "wasmtime==51.0.0",
+      "max_ms": {
+        "interruption": 120000,
+        "normal": 60000,
+        "restore": 120000
+      },
+      "policy": {
+        "both_families": true,
+        "component_review": true,
+        "governors": 3,
+        "independent": false,
+        "ready": 3,
+        "validators": 4
+      },
+      "provider": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+      "python": "3.12.16",
+      "scope": "disposable-TEST-SC2",
+      "sequence": [
+        [
+          "A",
+          "B",
+          10,
+          "consensus"
+        ],
+        [
+          "B",
+          "B",
+          12,
+          "consensus"
+        ],
+        [
+          "B",
+          "C",
+          17,
+          "storage"
+        ]
+      ],
+      "source": "51f4fd29435cf52885a5bddc3634b06f2e8f163a"
+    },
+    "scope": "single admin loopback TEST",
+    "trace_sha256": "b3a56dae6a618edb4320246def51a2f9a092c652ccbab443ad0095136f7a278c",
+    "votes_and_recovery": {
+      "exit_after_compressed_write": 81,
+      "halt": {
+        "observed_ms": 3033,
+        "parent": {
+          "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+          "height": 11,
+          "root": "7247d242d5743823ec383b940cf8dd73008751d4e55830bfe1f0be3b18339f55b4ba4a24242b58f2a2bcca25e584e624:7b394826d61873da50fcf4dc8cf59e597290cd0c83eb404f72e8f40c76c714068a7d256c8ea52f2f80f618a39871c2a7",
+          "tip": "816cbab40b578b08537ff7f246e2ac128ca8bc17d6c3b28abdcb5534979b8f1abfb94c9677e9ce159c0e8d32d229fcc3:77fccc1d711d20a3c34152a2ea550afc05727a6cb284090e2d887bd8ddadb835151f1fe3e3d62a4d11cb1c502bc4aa08"
+        },
+        "resume_ms": 1213,
+        "samples": 21,
+        "votes": [
+          "validator-0",
+          "validator-3"
+        ]
+      },
+      "interrupted_install_reopen_ms": 1584,
+      "refusals": [
+        [
+          9,
+          "admit_capability",
+          "missing approved readiness record"
+        ],
+        [
+          9,
+          "admit_capability",
+          "3 distinct governor approvals are required"
+        ],
+        [
+          9,
+          "admit_capability",
+          "proof of possession requires every new key"
+        ],
+        [
+          11,
+          "transfer",
+          "stale account nonce or policy version"
+        ],
+        [
+          11,
+          "admit_capability",
+          "missing approved readiness record"
+        ],
+        [
+          11,
+          "admit_capability",
+          "3 distinct governor approvals are required"
+        ],
+        [
+          11,
+          "admit_capability",
+          "proof of possession requires every new key"
+        ],
+        [
+          16,
+          "admit_capability",
+          "missing approved readiness record"
+        ],
+        [
+          16,
+          "admit_capability",
+          "3 distinct governor approvals are required"
+        ],
+        [
+          16,
+          "admit_capability",
+          "proof of possession requires every new key"
+        ],
+        [
+          18,
+          "transfer",
+          "stale account nonce or policy version"
+        ],
+        [
+          19,
+          "compute",
+          "stale account nonce or policy version"
+        ],
+        [
+          19,
+          "compute",
+          "Job escrow already resolved"
+        ],
+        [
+          20,
+          "compute",
+          "stale account nonce or policy version"
+        ],
+        [
+          20,
+          "compute",
+          "Job escrow already resolved"
+        ],
+        [
+          21,
+          "compute",
+          "Job escrow already resolved"
+        ]
+      ]
+    },
+    "wallet": {
+      "balance": 20026,
+      "blocks": 21,
+      "offline_at": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 9,
+        "root": "9f4367e630288ba44fe51099c448d7443c76f5a1b0593eee59970578a94a7dd49981f04a32c68554909541dfe9e83bc4:a7b99c1eebd0dfc4d1724f29fa570c501d120882d98bdef80907b2a883f3e7ee99dc14794ae6e7b251c80a42365ab1d7",
+        "tip": "2939394d29d966f534c40a33bb6acd8199713ff17110d4d93be1ca6c17bb336e359dc5d09e2576e1d6584d60e1f8e85a:ddd2df7233d6246fad51c560400059efe5b1694281dc07cf13b4dbce417f1a6bc0cd2539d16d2a733549dd2954878b47"
+      },
+      "owner": "worker-0",
+      "previous": 19997,
+      "returned_at": {
+        "chain": "9b9c3dcd04bb62c363017005bc946c2a2030236b56d19076a01225d1f914cd8b668ba7a228e2cf161af013940308f6a9:b83408a9f517a189b2313f3f510c1d73c951e444359b3dc7fb8a9c2a57e8cdfeb426a9f1dfda0e372bff8b8a66dfe999",
+        "height": 21,
+        "root": "975365b51bdf64e233e69bed2e119919bd914fd23487d7837c740a7a47126cb5623e2f17a47ea99f92af595667969df9:77a45b86313f909792daca00d2cd5b9419b79d41f00bd17edfb7d40138fd3bdc4f35a6d57b1d04537cf9e533607c4a7f",
+        "tip": "a721af9cdfb45aa15ff45c91613b2b90c9e1511291bc8430e5a66340ce98afab87be619e96c9c2bdce6c22100a924292:cd6d926fa1270dfe108f69c3a206d09ecf4cd3a34f02bf5751f3de1439fe4f8aa896d000466bbc0797993b7f6cf8980b"
+      }
+    }
+  }
+}
