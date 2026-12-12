@@ -1,7 +1,7 @@
 name: Docket 184 TEST receipt handoff
 on:
   push:
-    branches: [research/docket-184-federation-ladder, research/docket-184-verified-pair-04]
+    branches: [research/docket-184-federation-ladder, research/docket-184-verified-pair-05]
     paths: ['.github/workflows/docket-184-receipt-bridge.yml']
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
       github.run_attempt == 1 && (github.ref_name == 'research/docket-184-federation-ladder' || github.event.created)
     env:
       CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
-      PAIR: ${{ github.ref_name == 'research/docket-184-verified-pair-04' }}
+      PAIR: ${{ github.ref_name == 'research/docket-184-verified-pair-05' }}
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 350
@@ -47,6 +47,18 @@ jobs:
               request.add_unredirected_header("Authorization", "Bearer " + os.environ["GH_TOKEN"])
               with urlopen(request, timeout=30) as response:
                   return json.load(response)
+          smoke = get("runs/48964388279")
+          jobs = get("runs/48964388279/jobs")["jobs"]
+          prior, = get("runs/48964388279/artifacts")["artifacts"]
+          if (smoke["status"] != "completed" or smoke["conclusion"] != "failure" or smoke["run_attempt"] != 1
+                  or smoke["head_sha"] != "1dcf031cb0fae0e8c720efa2773d1dfae51512a0"
+                  or len(jobs) != 1 or jobs[0]["id"] != 150600728846 or prior["id"] != 16612203435
+                  or prior["digest"] != "sha256:398c1f326bbd4c6363420bb978fab524b575a550a20e6e2265883f2f3ab7f688"):
+              raise SystemExit("unexpected smoke predecessor")
+          steps = {step["number"]: step["conclusion"] for step in jobs[0]["steps"]}
+          if (steps[6] != "success" or steps[8] != "failure" or steps[9] != "success"
+                  or any(steps[i] != "skipped" for i in range(10, 15))):
+              raise SystemExit("unexpected smoke predecessor steps")
           stopped = get("runs/48964232809")
           if (stopped["status"] != "completed" or stopped["conclusion"] != "failure"
                   or stopped["run_attempt"] != 1 or stopped["head_sha"] != "b98e7462424bb755dd358e373dbbccae3b3f63b4"):
@@ -74,22 +86,24 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           if [ "$PAIR" = "true" ]; then
-            test "$(git rev-parse HEAD^)" = "b98e7462424bb755dd358e373dbbccae3b3f63b4"
-            test "$(git rev-parse HEAD^^{tree})" = "e690c58a307f0f6e2789cff0788d1decab904f18"
-            git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/docket-184-receipt-bridge.yml'
+            test "$(git rev-parse HEAD^)" = "b4e1ff71ca9aa259ac6163d6a267a3cc329eaae3"
+            test "$(git rev-parse HEAD^^{tree})" = "c909ed236eaabc1247185a65f9b514dcd0b138c2"
+            git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/docket-184-receipt-bridge.yml' ':!scripts/scale_test/receipts/paid-seven-v1.json'
+            echo "fcd2d66b202efd6cbc7d47a51c5594a8489a21015eeef6f9f7b2ca3ae203956d  scripts/scale_test/receipts/paid-seven-v1.json" | sha256sum --check -
+            echo "60bb051518af2d12a374e8defa3996743b8ae21640eaaec0ff6d631aa5f294a6  scripts/scale_test/stage-plan.json" | sha256sum --check -
             echo "a90fda95b6e1e31dc772fa05012e630f8e0a113628dc87e1848e3b6e107a9d20  scripts/scale_test/receipts/export-h519.json" | sha256sum --check -
             echo "f70d404dd058f0cb54f75342525762436cd16f144337eb17034be166b04b7a13  scripts/scale_test/receipts/parked-h516-recheck.json" | sha256sum --check -
           fi
           mkdir -p scale-public
           git show -s --format='%H %T' HEAD | tee scale-public/source-tree.txt
-          python -B -m unittest tests.test_committee_evidence tests.test_node_security tests.test_unified_round_policy tests.test_receipt_bridge tests.test_federation_capacity
+          python -B -m unittest tests.test_paid_seven tests.test_committee_evidence tests.test_node_security tests.test_unified_round_policy tests.test_receipt_bridge tests.test_federation_capacity
           python -B -m unittest tests.test_component_transport tests.test_component_directory tests.test_proof_components tests.test_shared_test_proof_layout
           python -B -m unittest tests.test_committee_campaign_sizing tests.test_ethereum_stack_cost tests.test_public_retention_profile tests.test_rotation_preflight tests.test_scale_window_checks tests.test_scale_stack_cost
           python -m venv "$RUNNER_TEMP/scale-env"
           engine="$RUNNER_TEMP/scale-env/bin/python"
           SOURCE_DATE_EPOCH=1797021921 "$engine" -I -m pip wheel --no-deps -w scale-public .
           sha256sum scale-public/*.whl | tee scale-public/installed-wheel.sha256
-          echo "182f19d5b15f765afdb592f1fc090fe43faa4d62647232ea90397b6bff14c1de  $(echo scale-public/*.whl)" | sha256sum --check -
+          echo "db8a34407a9e328d25c523f71d921d855b333d4685735df689ce4b0be89e52cc  $(echo scale-public/*.whl)" | sha256sum --check -
           sha256sum /usr/lib/x86_64-linux-gnu/libcrypto.so.3 > scale-public/provider.sha256
           "$engine" -I -m pip install --no-deps --no-index scale-public/*.whl
           "$engine" -I - <<'PY'
@@ -112,7 +126,7 @@ jobs:
                       raise ValueError(f"installed file does not match source: {name}")
                   rows.append((name, sha256(content).hexdigest()))
           identity = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
-          if identity != "48a44da3a5f3b95925dae80bae398d751e469bd620af36827f36bbf660cdd46d":
+          if identity != "1e650daef6e9227c3a8984dd3fbf4a4502fc935879ac813a2b0097ff7cbfbd67":
               raise ValueError("installed application differs from the TEST handoff candidate")
           Path("scale-public/installed-files.json").write_text(json.dumps(rows))
           PY
@@ -124,11 +138,62 @@ jobs:
           "$RUNNER_TEMP/scale-env/bin/python" -I scripts/scale_test/receipt_bridge.py scale-public/nine \
             --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" --diagnostic 9 \
             | tee scale-public/nine/receipt-bridge.json
-      - name: Qualify the smoke and first complete window on the same verified install
+      - name: Run the pinned paid-seven-v1 installed TEST smoke
         if: env.PAIR == 'true'
         run: |
           set -euo pipefail
-          bash scripts/scale_test/installed.sh smoke 7 12 --duty-committee-size 6
+          bash scripts/scale_test/installed.sh smoke 7 12 --duty-committee-size 6 --paid-seven-v1
+          "$RUNNER_TEMP/scale-env/bin/python" -I scripts/scale_test/receipt_bridge.py scale-public/smoke \
+            --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" --diagnostic 7 --paid-seven-v1 \
+            | tee scale-public/smoke/receipt-bridge.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always() && env.PAIR == 'true' && hashFiles('scale-public/smoke/stage-plan.json') != ''
+        with:
+          name: receipt-smoke-${{ github.run_id }}
+          path: scale-public/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Retrieve this run's complete smoke archive
+        if: success() && env.PAIR == 'true'
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: receipt-smoke-${{ github.run_id }}
+          path: ${{ runner.temp }}/smoke-readback
+      - name: Verify downloaded smoke, paid standby and no trial credit
+        if: success() && env.PAIR == 'true'
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/smoke-readback"
+          engine="$RUNNER_TEMP/scale-env/bin/python"
+          diff -qr --no-dereference scale-public "$archive"
+          cmp "$archive/smoke/campaign-stdout.json" "$archive/smoke/native/report.json"
+          "$engine" -I scripts/scale_test/receipt_bridge.py "$archive/smoke" \
+            --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" --diagnostic 7 --paid-seven-v1 \
+            > "$RUNNER_TEMP/smoke-recheck.json"
+          cmp "$archive/smoke/receipt-bridge.json" "$RUNNER_TEMP/smoke-recheck.json"
+          "$engine" -I - "$archive/smoke" <<'PY_SMOKE'
+          from pathlib import Path
+          import json, sys
+          sys.path.insert(0, str(Path("scripts/scale_test").resolve()))
+          from federation_stage import verified_trial
+          from cryptogenesis.ledger import LedgerError
+          stage = Path(sys.argv[1])
+          row = json.loads((stage / "native/verified-local-stage.json").read_bytes())
+          check = json.loads((stage / "receipt-bridge.json").read_bytes())
+          if (not check["diagnostic"] or check["qualifying_trials"] or check["replayed"] != 47
+                  or check["refused_mutations"] != 70 or check["duties"]["performed_duties"] != 174):
+              raise SystemExit("unverified paid-seven-v1")
+          try:
+              verified_trial(row)
+          except LedgerError:
+              print("Verified paid-seven-v1, 0 qualifying trials", check["fingerprint"])
+          else:
+              raise SystemExit("smoke received live credit")
+          PY_SMOKE
+      - name: First complete 100-validator window on the verified install
+        if: success() && env.PAIR == 'true'
+        run: |
+          set -euo pipefail
           bash scripts/scale_test/installed.sh first-100 100 160 --coverage-first
           "$RUNNER_TEMP/scale-env/bin/python" -B scripts/scale_test/verify_pair.py first-100
           "$RUNNER_TEMP/scale-env/bin/python" -I scripts/scale_test/receipt_bridge.py scale-public/first-100 \
@@ -136,7 +201,7 @@ jobs:
             | tee scale-public/first-100/receipt-bridge.json
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         id: preserved
-        if: always()
+        if: always() && (env.PAIR != 'true' || hashFiles('scale-public/first-100/stage-plan.json') != '')
         with:
           name: receipt-evidence-${{ github.run_id }}
           path: scale-public/
@@ -190,6 +255,7 @@ jobs:
           archive="$RUNNER_TEMP/first-readback"
           engine="$RUNNER_TEMP/scale-env/bin/python"
           diff -qr --no-dereference scale-public "$archive"
+          cmp "$archive/first-100/campaign-stdout.json" "$archive/first-100/native/report.json"
           "$engine" -I scripts/scale_test/receipt_bridge.py "$archive/first-100" \
             --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" > "$RUNNER_TEMP/first-recheck.json"
           cmp "$archive/first-100/receipt-bridge.json" "$RUNNER_TEMP/first-recheck.json"
@@ -222,3 +288,37 @@ jobs:
           path: scale-public/repeat-100/
           if-no-files-found: error
           retention-days: 7
+      - name: Retrieve this run's complete repeat archive
+        if: success() && env.PAIR == 'true'
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: receipt-repeat-${{ github.run_id }}
+          path: ${{ runner.temp }}/repeat-readback
+      - name: Independently verify the downloaded repeat and distinct trials
+        if: success() && env.PAIR == 'true'
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/repeat-readback"
+          engine="$RUNNER_TEMP/scale-env/bin/python"
+          diff -qr --no-dereference scale-public/repeat-100 "$archive"
+          cmp "$archive/campaign-stdout.json" "$archive/native/report.json"
+          "$engine" -I scripts/scale_test/receipt_bridge.py "$archive" \
+            --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" > "$RUNNER_TEMP/repeat-recheck.json"
+          cmp "$archive/receipt-bridge.json" "$RUNNER_TEMP/repeat-recheck.json"
+          "$engine" -I - "$RUNNER_TEMP/first-readback/first-100" "$archive" <<'PY_REPEAT'
+          from pathlib import Path
+          import json, sys
+          sys.path.insert(0, str(Path("scripts/scale_test").resolve()))
+          from federation_stage import verified_trial
+          chains = set()
+          for stage in map(Path, sys.argv[1:]):
+              row = json.loads((stage / "native/verified-local-stage.json").read_bytes())
+              check = json.loads((stage / "receipt-bridge.json").read_bytes())
+              if (verified_trial(row) != check["fingerprint"] or check["qualifying_trials"] != 1
+                      or check["replayed"] != 519 or check["diagnostic"] or check["refused_mutations"] != 70):
+                  raise SystemExit("incomplete archived trial")
+              chains.add(row["duty_audit"]["checkpoint"]["chain_id"])
+          if len(chains) != 2:
+              raise SystemExit("duplicate TEST chain")
+          print("Verified two distinct full TEST trials")
+          PY_REPEAT

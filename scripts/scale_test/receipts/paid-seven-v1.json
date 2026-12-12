@@ -1,0 +1,209 @@
+{
+  "added_1_TEST_heights": [
+    15,
+    18,
+    21,
+    24,
+    27,
+    30,
+    33,
+    36,
+    39,
+    42
+  ],
+  "application_identity": "1e650daef6e9227c3a8984dd3fbf4a4502fc935879ac813a2b0097ff7cbfbd67",
+  "authority": "Owner approved prospective seven-role reward coverage per docket 184 comment 7650812338.",
+  "duties": {
+    "end": 44,
+    "epochs": [
+      3,
+      12
+    ],
+    "heights_per_epoch": 3,
+    "required": 174,
+    "start": 15
+  },
+  "epoch_seed": "lowercase SHA-256 hex of ASCII MontrealAI/CRYPTOGENESIS#184/paid-seven-v1/<decimal epoch>, epochs 1 through 12",
+  "fixture_origin": "Reuse only the separately marked offline h519 input from the export regression. Never reconstruct a failed live report.",
+  "forecast_command": "python -I tests/forecast_paid_seven.py /usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+  "forecast_stdout_sha256": "fb51dee7ae0414a098cdd4bbfdd01d34c4f98a3fb499cc9f61fbab511c7cc14a",
+  "h519_command": "python -I tests/check_h519_export.py NINE/native WORK NEW-DIRECTORY /usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+  "h519_result_sha256": "6cd225084fa5c97cbcf2cbb3cfaa076390fc477d95c8bc8d3119bdc6a325a712",
+  "installed_files": 922,
+  "legacy_reader_blob": "f9aaa0442e9849d07e43865815f62e88e0c140b6",
+  "offline_forecast": {
+    "certified_height": 0,
+    "chain_id": "5f6c96f63df5a6ada175654905f2bf0dca8c67bd73eb2d4b92e3db6417e2f32ee80dd45fc193072367bcebdc5f1a3c8b:60cc6217df44d3855447a0f232d403ae01e2e527f36706b6f1e700a40fd5bb4e5105abe8478103e7a7dd11f12d67713a",
+    "operators_started": 0,
+    "qualifying_trials": 0,
+    "rewards_before_exit": {
+      "offline-0": 152,
+      "offline-1": 162,
+      "offline-2": 130,
+      "offline-3": 80,
+      "offline-4": 92,
+      "offline-5": 82,
+      "offline-6": 142
+    },
+    "scheduled_duties": 174,
+    "scope": "disposable TEST proposal forecast only, no votes or certificates",
+    "terminal_balances": {
+      "alice": 23,
+      "bob": 77,
+      "fees": 0,
+      "payee-offline-0": 162,
+      "payee-offline-1": 172,
+      "payee-offline-2": 140,
+      "payee-offline-3": 80,
+      "payee-offline-4": 102,
+      "payee-offline-5": 92,
+      "payee-offline-6": 152
+    }
+  },
+  "offline_h519": {
+    "admission_authorized": false,
+    "bridge_mutations_refused": 70,
+    "capacity_accepted_trials": 0,
+    "certified_replay": 519,
+    "checkpoint": {
+      "chain_id": "1d52570ff0c3b51e82a4077427d174f7b9def143f6905b80c6990c224cd117befb688eebc7c9e80bfabd8081f6ab5a83:06302d4c293160e18dacb44d5073a5e8a64ab9bcfaf32a665bafc99d9a43d60f370e660792adbf84a42c5e19b725e04b",
+      "height": 519,
+      "state_root": "4054c45bf2f0ac3176b7a3069a928f138e65f6fd7167844ab228673c9851f16351b880337a24b706a8c19a7d8c261ad3:c1a7f8de03d9b445f16f9cf602cdb75e1626ec7283f7b969fefea130d19c755d58eb57bec733331af7ccbe6730c2508f",
+      "tip": "c63972fc051f46fb2a8017dbff0103c85e82efb8eb85ce6aae5ecce31bf455ecd627bb6f64b4f79d7f70c3bdc0e7ba90:3b14755ca58b787a74901f2860bc8fbedb9fe942b5826b34b1caf666b30f7b37fcf88e5e8b675ec2436d65f9577bceb3"
+    },
+    "duties": {
+      "certificate_included_duties": 1262,
+      "performed_duties": 1578,
+      "scheduled_duties": 1578,
+      "without_matching_application_duty": 0
+    },
+    "installed_exit": 0,
+    "original_shape_artifact": 16597689679,
+    "physical_operators": 0,
+    "qualifying_trials": 0,
+    "refused_by_both_readers": [
+      "truncated",
+      "missing_lf",
+      "oversize",
+      "duplicate_key",
+      "missing",
+      "reordered",
+      "duplicate",
+      "wrong_source",
+      "wrong_tree",
+      "wrong_chain",
+      "wrong_checkpoint",
+      "timing",
+      "malformed"
+    ],
+    "report_bytes": 605556,
+    "report_sha256": "163a2a5c5e9094929da32e491f5d3b1e29837f55c5db86c7339e51fb44a5b32a",
+    "scope": "OFFLINE TEST export fixture only",
+    "simulated_fields": "processes, resources, faults, timings and lifecycle observations",
+    "source": "b4e1ff71ca9aa259ac6163d6a267a3cc329eaae3",
+    "stdout_equal": true,
+    "structural_fingerprint": "2d7afeb1bf2975e8b1e6c92ea4538024c78ee89771383002c3c3d0963de87339",
+    "tree": "c909ed236eaabc1247185a65f9b514dcd0b138c2",
+    "verified_checks": 22,
+    "verified_trial_refused": true,
+    "wire_structure_refused": true
+  },
+  "predecessor": {
+    "artifact": 16612203435,
+    "artifact_sha256": "398c1f326bbd4c6363420bb978fab524b575a550a20e6e2265883f2f3ab7f688",
+    "failed_gate": "unpaid final standby before startup",
+    "job": 150600728846,
+    "operators_started": 0,
+    "qualifying_trials": 0,
+    "run": 48964388279,
+    "source": "1dcf031cb0fae0e8c720efa2773d1dfae51512a0"
+  },
+  "predecessor_metadata_checks": {
+    "matched_runs": [
+      48964388279,
+      48964232809,
+      48931289056,
+      48930864006,
+      48930864015
+    ],
+    "refused_mutations": 18
+  },
+  "prior_h519_receipt_sha256": "a90fda95b6e1e31dc772fa05012e630f8e0a113628dc87e1848e3b6e107a9d20",
+  "profile": "paid-seven-v1",
+  "protocol_tree": "dbf2a4c4fc701f4fefde16c9517babe59c0dd41a",
+  "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "regression": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "ba3f72dbcbcfef720b52a3845f695cea7a15ac1dccf16ce7d583dd2e907c9087",
+    "modules": [
+      "tests.test_paid_seven",
+      "tests.test_committee_evidence",
+      "tests.test_node_security",
+      "tests.test_unified_round_policy",
+      "tests.test_receipt_bridge",
+      "tests.test_federation_capacity",
+      "tests.test_component_transport",
+      "tests.test_component_directory",
+      "tests.test_proof_components",
+      "tests.test_shared_test_proof_layout",
+      "tests.test_committee_campaign_sizing",
+      "tests.test_ethereum_stack_cost",
+      "tests.test_public_retention_profile",
+      "tests.test_rotation_preflight",
+      "tests.test_scale_window_checks",
+      "tests.test_scale_stack_cost",
+      "tests.test_federation_standby",
+      "tests.test_native_committee_handoff",
+      "tests.test_validator_registry",
+      "tests.test_federation_ladder",
+      "tests.test_federation_sites",
+      "tests.test_rotating_pilot",
+      "tests.test_rotating_federation_history",
+      "tests.test_rotating_window"
+    ],
+    "passed": 175
+  },
+  "scope": "TEST projections and regressions only. No live, reservation or admission credit.",
+  "seed_note": "Public TEST selection inputs only. Fresh independent disposable keys and parent commitments. One draw per epoch. No redraw.",
+  "smoke_lifecycle": {
+    "exit": 45,
+    "handoff": 11,
+    "queued_17": 12,
+    "read_only": 44,
+    "rotate": 46,
+    "successor": 47,
+    "supply": 1000,
+    "transfer_fee": 60,
+    "transfers": 15,
+    "validator_rewards": 900
+  },
+  "smoke_seed_vector": [
+    "3eddd205e56eed32465488f5768ace98f4dd6b89b50f0b0dd4a61e7deecb97e9",
+    "8b6d03350e05518e7cee809922a35820a8e6c961a95a127d19922f6c9c05b2ef",
+    "d0e608dd8dd37696d4348e95dd65cd8e5638a97cb690ccbfbd1caba436d082d4",
+    "e34ad6514c6757085a99aaa7dd2b5256347ec3036745a0edfc4c3e1f901963de",
+    "0a63f32ed726c8c9c55a13f203357b332c143f52ee706ca4ac18731c72158033",
+    "1f30e9720e9f202dc107bf12fb2aec567268f306b53a7cb71ca6db1bbc632e8c",
+    "649d532b2d9ea1b51090c0ef6f84c01fa5465f374b055b1efd6b280b6ee8c63d",
+    "f3d60ff1c22c5e85939d7a60b74ea932a8bdcb9cee35a5685cbbc9681f2cb5a1",
+    "a2400ffe2c787d23e9330f29196a8fa56ed3541797dde382821e198779c2c495",
+    "45d03e9ba214a6c40cdd1d0aec209e110f69d7d8c9a098d4a747ec15fe9e120e",
+    "5ac60402028e93f3a7f045632d41d6cc49b4cd8b85d22415149c615718ab4697",
+    "2bcbb31f16c117eac4066e2a254990002fccc61e0cbeb298859397b8ebd1f23d"
+  ],
+  "source": "b4e1ff71ca9aa259ac6163d6a267a3cc329eaae3",
+  "source_date_epoch": 1797021921,
+  "stage_plan_sha256": "60bb051518af2d12a374e8defa3996743b8ae21640eaaec0ff6d631aa5f294a6",
+  "tree": "c909ed236eaabc1247185a65f9b514dcd0b138c2",
+  "unchanged_100": {
+    "duties": 1578,
+    "epochs": 160,
+    "heights": [
+      201,
+      516
+    ],
+    "terminal": 519
+  },
+  "wheel_sha256": "db8a34407a9e328d25c523f71d921d855b333d4685735df689ce4b0be89e52cc"
+}
