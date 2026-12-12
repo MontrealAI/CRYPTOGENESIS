@@ -1,0 +1,40 @@
+name: Docket 184 TEST two-host inventory only
+on:
+  push:
+    branches: [research/docket-184-federation-ladder]
+    paths: ['.github/workflows/docket-184-two-host-inventory.yml']
+permissions:
+  contents: read
+concurrency:
+  group: docket-184-public-host-inventory
+  cancel-in-progress: false
+jobs:
+  measure:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [0, 1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Observe the candidate workspace without launching any validator
+        env:
+          SLOT: ${{ matrix.slot }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir inventory
+          git show -s --format='%H %T' HEAD | tee inventory/source-tree.txt
+          python3 -B scripts/scale_test/host_snapshot.py "$RUNNER_TEMP" --slot "$SLOT" --samples 13 | tee inventory/observation.json
+          sha256sum inventory/observation.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: test-candidate-${{ matrix.slot }}-${{ github.run_attempt }}
+          path: inventory/
+          retention-days: 7
+          if-no-files-found: error

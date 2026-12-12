@@ -118,6 +118,28 @@ def verify_entropy(ledger, state, body, approvals):
         ledger._authorize(reviewers[name], signatures, message, state["retired_families"], exclude_retired=True)
 
 
+# An explicit governed eligibility commitment for the disposable rotating TEST ladder.
+# Registry membership, vote rights at other epochs and historical replay remain unchanged.
+STANDBY_RULE = digest("rotating-test-eligibility-v1", {"epoch": 2, "exclude": "outgoing"})
+
+
+def exclusions(ledger, state, epoch):
+    from .native_federation import rotating
+    from .validator_registry import outgoing_ordinals
+
+    if (epoch != 2 or not ledger.committee_test or not rotating(ledger._genesis)
+            or state[dynamic_roster_policy.FIELD]["active"]["eligibility_rules"] != STANDBY_RULE):
+        return ()
+    record = state[FIELD]
+    if record["schema"] != managed_registry.SCHEMA:
+        raise LedgerError("standby selection requires an authenticated managed registry")
+    eligible = (role for role, row in state[managed_registry.FIELD].items() if not row["exited"])
+    try:
+        return outgoing_ordinals(record["registry"], eligible, state["validators"])
+    except ValueError as error:
+        raise LedgerError(str(error)) from None
+
+
 def prepare_entropy(ledger, state, change):
     record = state[FIELD]
     if record["pending_entropy"] is not None:
@@ -144,6 +166,9 @@ def prepare_entropy(ledger, state, change):
         pending.update(committee_size=change["committee_size"], sizing_evidence=evidence)
     if record["schema"] == managed_registry.SCHEMA:
         pending["registry"] = record["registry"].copy()
+    blocked = exclusions(ledger, state, epoch)
+    if blocked and record["registry"]["count"] - len(blocked) < change["committee_size"]:
+        raise LedgerError("insufficient eligible standby validators for the disjoint handoff")
     return {**record, "pending_entropy": pending}
 
 
@@ -163,16 +188,20 @@ def selection(ledger, state, change, operators):
         raise LedgerError("certified selection entropy differs from the governing policy and epoch")
     if record["schema"] == managed_registry.SCHEMA and seed["registry"] != record["registry"]:
         raise LedgerError("certified selection entropy names a different eligible registry")
+    blocked = exclusions(ledger, state, epoch)
     try:
         records = verify_committee(
             record["registry"], change["proofs"], size=seed.get("committee_size", record.get("committee_size")),
             chain_id=ledger.chain_id,
             parent=seed["parent"], policy=policy, epoch=epoch, seed=seed["seed"],
             minimum_domains=max(record["minimum_domains"], governed["minimum_fault_domains"]),
+            excluded=blocked,
         )
     except ValueError as error:
         raise LedgerError(str(error)) from None
     names = {entry["role"] for entry in records}
+    if blocked and names.intersection(state["validators"]):
+        raise LedgerError("standby committee contains an outgoing validator")
     members = _object(change["members"], names, "selected committee member policies and payouts")
     _object(operators, names, "selected committee operator evidence")
     validators, payees, keys = {}, {}, set()

@@ -4,7 +4,7 @@ from hashlib import sha256
 from types import SimpleNamespace
 from unittest import TestCase
 
-from cryptogenesis import ledger, native_federation as fed, wallet
+from cryptogenesis import codec, ledger, native_federation as fed, wallet
 from cryptogenesis.rotating_federation_history import RotatingFederationHistory
 from qualification import committee_rotation_campaign as c, federation_schedule as s
 from qualification.federation_pool import decide
@@ -106,7 +106,21 @@ class StageContracts(TestCase):
             (roles[:4],roles[4:]),(roles[4:],roles[:4]),(roles[:4],roles[4:]),
             (roles[4:],roles[:5]),(roles[:5],roles[4:])])]
         plan = dict(eligible=roles, last_epoch=5, rotations=draws, missing=[],disjoint=True,disjoint_required=True)
+        anchor = codec.digest("nine-member-test", 1)
+        summary = {"root": anchor, "count": len(roles)}
+        excluded = s.validator_registry.outgoing_ordinals(summary, roles, draws[1]["outgoing"])
+        entropy = dict(selection_epoch=2, committee_size=4, registry=summary, parent=anchor,
+                       seed="a7" * 32, policy=anchor)
+        plan.update(chain_id=anchor, standby_draw=dict(entropy=entropy, excluded=list(excluded),
+                                                     ranks=sorted(set(range(9)) - set(excluded))))
         self.assertEqual(s.check_draw(p,0,plan),(9,True))
+        for key in ("excluded", "ranks"):
+            wrong = deepcopy(plan)
+            wrong["standby_draw"][key].reverse()
+            with self.assertRaises(ledger.LedgerError):
+                s.check_draw(p,0,wrong)
+        with self.assertRaises(ledger.LedgerError):
+            s.check_draw(p,0,dict(plan,standby_draw=None))
         for bad in [dict(plan,rotations=draws[:-1]),dict(plan,disjoint=False),dict(plan,missing=[roles[0]])]:
             with self.assertRaises(ledger.LedgerError):
                 s.check_draw(p,0,bad)

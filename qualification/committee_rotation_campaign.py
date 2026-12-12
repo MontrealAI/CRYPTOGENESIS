@@ -118,7 +118,7 @@ def final_outage(active, quorum, rotated, proposer):
     return sorted(set(active) - {rotated, proposer})[:len(active) - quorum]
 
 
-def fixture(crypto, transport, founding, *, incremental_payees=False, committee_size=5):
+def fixture(crypto, transport, founding, *, incremental_payees=False, committee_size=5, eligibility_rules=None):
     roles = tuple(transport.endpoints)
     owners = ("alice", "bob", "fees", *(payee(role) for role in roles))
     keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
@@ -141,7 +141,8 @@ def fixture(crypto, transport, founding, *, incremental_payees=False, committee_
         "schema": dynamic_roster_policy.SCHEMA, "version": 1, "minimum_active": ledger.VALIDATORS,
         "maximum_active": committee_size,
         "minimum_fault_domains": ledger.VALIDATORS, "minimum_membership_block_gap": 2,
-        "eligibility_rules": codec.digest("committee-rehearsal", "disposable operators"),
+        "eligibility_rules": (codec.digest("committee-rehearsal", "disposable operators")
+                              if eligibility_rules is None else eligibility_rules),
     }
     genesis_owners = ("alice", "bob", "fees", *(payee(role) for role in founding)) if incremental_payees else owners
     genesis = ledger.make_genesis(
@@ -629,6 +630,7 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
     if before_rotations is not None:
         stage(before_rotations(preview))
     rotations = []
+    cutover_proof = {}
     scheduled = set()
     for selection_epoch in range(1, duty_epochs + 1):
         size = draw_size(selection_epoch, duty_size, len(peers.founding), committee_size)
@@ -638,8 +640,12 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
                   "sizing_evidence": codec.digest("committee-rehearsal-size", size)}
         stage(envelope(preview, change, outgoing, evidence, peers.keys, peers.tls))
         chosen = preview._state[election.FIELD]["pending_entropy"]
+        excluded = election.exclusions(preview, preview._state, selection_epoch)
         ranks = committee_ordinals(registry.summary, size, chain_id=preview.chain_id, parent=chosen["parent"],
-                                   policy=chosen["policy"], epoch=selection_epoch, seed=chosen["seed"])
+                                   policy=chosen["policy"], epoch=selection_epoch, seed=chosen["seed"],
+                                   excluded=excluded)
+        if excluded:
+            cutover_proof["standby_draw"] = {"entropy": chosen, "excluded": list(excluded), "ranks": list(ranks)}
         proofs = [registry.prove(rank) for rank in ranks]
         selected = tuple(proof["member"]["role"] for proof in proofs)
         candidate = {"kind": election.ROTATE, "selection_epoch": selection_epoch, "proofs": proofs,
@@ -666,6 +672,7 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
     separate = set(cutover["outgoing"]).isdisjoint(cutover["incoming"])
     missing = sorted(set(peers.roles) - scheduled) if peers.capture_duties else []
     wallet.write_json(peers.archive / "rotation-preflight.json", {
+        **cutover_proof,
         "scope": "disposable TEST proposal forecast only, no votes or certificates",
         "chain_id": preview.chain_id, "eligible": sorted(peers.roles), "rotations": rotations,
         "last_epoch": duty_epochs, "disjoint_required": disjoint, "disjoint": separate,

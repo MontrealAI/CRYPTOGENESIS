@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from cryptogenesis import ledger, native_federation as federation, wallet
+from cryptogenesis import ledger, native_federation as federation, validator_registry, wallet
 from . import committee_rotation_campaign as c
 from .validation_transcendence import require
 
@@ -63,7 +63,8 @@ def fixture(profile, slot, private, library):
     tls = c.lab_transport(private / "transport", c.reserve(roles))
     crypto = c.ComponentCrypto(library)
     data = c.fixture(crypto, tls, roles[:profile.founders], incremental_payees=True,
-                     committee_size=max(profile.first_draw, profile.committee))
+                     committee_size=max(profile.first_draw, profile.committee),
+                     eligibility_rules=c.election.STANDBY_RULE)
     return tls, crypto, data
 
 
@@ -88,6 +89,24 @@ def unique_members(groups):
     return len(roles)
 
 
+def verify_standby(plan):
+    """Recompute the one forecast from its original public inputs, without signing."""
+    draw = plan["rotations"][1]
+    proof = plan.get("standby_draw")
+    require(type(proof) is dict, "missing standby selection proof")
+    seed = proof["entropy"]
+    roles = plan["eligible"]
+    excluded = validator_registry.outgoing_ordinals(seed["registry"], roles, draw["outgoing"])
+    require(seed["selection_epoch"] == 2 and seed["committee_size"] == len(draw["incoming"])
+            and list(excluded) == proof["excluded"], "substituted standby population")
+    ranks = validator_registry.committee_ordinals(
+        seed["registry"], seed["committee_size"], chain_id=plan["chain_id"], parent=seed["parent"],
+        policy=seed["policy"], epoch=2, seed=seed["seed"], excluded=excluded)
+    ordered = sorted(roles, key=lambda r: sha256(r.encode("ascii")).digest())
+    require(list(ranks) == proof["ranks"] and sorted(ordered[i] for i in ranks) == draw["incoming"],
+            "standby draw does not reproduce the handoff")
+
+
 def check_draw(profile, slot, plan):
     roles = sorted(profile.roles(slot))
     draws = plan["rotations"]
@@ -103,6 +122,7 @@ def check_draw(profile, slot, plan):
         if epoch > 2:
             scheduled.update(expected)
         expected = new
+    verify_standby(plan)
     separate = set(draws[1]["outgoing"]).isdisjoint(draws[1]["incoming"])
     require(separate == plan["disjoint"] and plan["missing"] == sorted(set(roles) - scheduled),
             "forecast and available duties disagree")

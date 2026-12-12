@@ -1,0 +1,683 @@
+{
+  "bootstrap": "The first four workers stopped before fixture creation when their local synchronization object expired. Only these four were started with the object retained. No election was repeated.",
+  "scope": "offline TEST selection regression only, no operator or stage credit",
+  "seed_derivation": "sha256 of UTF-8 offline-184:{archive_sha256}:{slot}:{epoch}, epoch 1..160. Distinct disposable identities and chain commitments per fixture.",
+  "stages": [
+    {
+      "archive_sha256": "2307800bb3a6259f52594130a03733d8b0173c15d73d0b93c7e119033e1809b9",
+      "forecast_pass": false,
+      "pools": 4,
+      "rows": [
+        {
+          "chain_id": "c1895aea4718619810276075652025253524f8957d77ec7203a9c49ac1567a5ff5ccbd7e6ef0c91d52bec5f0731d358d:9fab8559ae2f2e2727bea3ec8bf767383159cdab8c8fda95278dfb5bb10df39e028cea615dd8a17d885641fb2ffee6c0",
+          "epochs": 160,
+          "forecast_sha256": "30e8d66546f6f7f76fc618eca9872b084c067fb1bb39115ce81bb8f864db9ce5",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p0-s20",
+              "p0-s52",
+              "p0-s59",
+              "p0-s75"
+            ],
+            "outgoing": [
+              "p0-s21",
+              "p0-s41",
+              "p0-s63",
+              "p0-s72",
+              "p0-s78"
+            ],
+            "tip": "b54b800acd1bb3c1f1212e13eaaef02d7eda7b4eb3a31f4be53cdba4bcd9f52b7114cdced54fbf04b02198226ece5728:e3d5008762a291b32e18b898c542a22c7a50d535ab0f71b6cedd33b290cbb7a70b29315cac84b33fa04394dd27ccd08d"
+          },
+          "slot": 0,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "a7aba1ae9dde90e4ff8cf69f85c95c5cddfbcb1e3b491a4e7e5229b3cd3510677b5571febc3499c9c328934c356f4aae:a9b76d70becb06c673d063ee4dec98ee9d2739aeb13d73338b283b824818884f8515e48eb6b95a07b6ab9422fa5ca803",
+              "policy": "dca64e2bf3d84c9690aca38af11c90825ecb7cb35a09efb88b2bbdff0655556fb456ab61d09e1b64c65cccc4479951bd:c29f5df5b7221388c9b2b4da6a81c46bcf2d44dba837d5d5d00301b4d4429e95151f235c01ae4637c14cd7331d5482fa",
+              "registry": {
+                "count": 100,
+                "root": "8f2ca2af2009790f3635a685ce3111d5e75e2a60da1e99f17d60870424714cfc2f081a2ee338ac0de29487803c2b9f53:fa223d54ba9ee9aedafd40f08bd2cb078698362b09b0f8c4511124a5868586ae1ec465dd485eb82b6f1df140a6415720"
+              },
+              "seed": "c286fc62e2237e52b6cd1238df4febfe6e7b4d861a4da77b1bb0e09c1a9aed62",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              38,
+              40,
+              53,
+              85,
+              98
+            ],
+            "ranks": [
+              3,
+              24,
+              39,
+              57
+            ]
+          }
+        },
+        {
+          "chain_id": "24d797b89f71d1c8a818037f48cc26aeed54d636fbb064d65f554dec9a54f75632defab151844f06d624857b3400c9f1:d4a350ae45d9057c50360c65c3ffaad9b68fb78b85a5b1cec06e4135bd256c46edec90b5321b183df370a5dd40e4995b",
+          "epochs": 160,
+          "forecast_sha256": "1c1fb72bc5a1c535cfb9c90c3fcc905e1635367bfe222a46b71f676cdcf33a0b",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p1-s24",
+              "p1-s47",
+              "p1-s91",
+              "p1-s94"
+            ],
+            "outgoing": [
+              "p1-s32",
+              "p1-s5",
+              "p1-s56",
+              "p1-s80",
+              "p1-s97"
+            ],
+            "tip": "900dd19077c72333ab327295fbc41a3429bdeed3994015771aaca9029c196f7583e3dffb1de255555065acdbf8e5c4d2:3deb344b1e21f79bb43a5a04e6c99663bce962434efe1b79020741b9e99f081fc3641c25958c395869166aa9f4c0a84e"
+          },
+          "slot": 1,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "1611999bf281938e5f8a6617695e894dc3a43ed0576e6d9621056065c9fd8ea1864af2925e6f61b0980582bb4b9f8638:985082b33b49b5d109e413285e78186b65200a412a7515cbcbb45c150f538b1ab9ccab90df946e257e340adbd9ef71d5",
+              "policy": "4ab200c49f0fdecb8392fc08b46abe6158a911e6a7ee7176087a02e2fbb6bce3174b11bfa5bc3eb2570c6c1f643aa89f:26e5b4ef51ba52f7cd46af8f3a0f2c1bb4ea70aa0b486e2e718e62524610c282e39bb7f327bccaf1cea15d9bad56bfe7",
+              "registry": {
+                "count": 100,
+                "root": "77d242a53885c54fe22359adc4ed77967dde1a6c3b33feddce0ca93fcee3c5e373134e4a926ac1b79546a24b8ce4e4b9:0b6be8b9efd403d586fa8af6a4590fdcb065364d4c96eee6ce2495fe7c832734505dfa7bbfa431f819a20211e806800f"
+              },
+              "seed": "aa5c3d659b841a64096f86d02122b874030d3e38fd1252834952ad0ac9320d0b",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              1,
+              43,
+              44,
+              58,
+              59
+            ],
+            "ranks": [
+              29,
+              47,
+              75,
+              76
+            ]
+          }
+        },
+        {
+          "chain_id": "41cd86b27688fce2c17e22202fda09c6eac8a0510a03ef802bf60f47c77b0c4d0c3e0083721e9b76793ca67e30d43c5c:099b2b9c595f189793ac42fe0291206bccee752667823e78f6ee413d208e9ce6605c0ed8c342fcdc5e4a3bfe220312f8",
+          "epochs": 160,
+          "forecast_sha256": "0e3a5bd58b4d0739c796d75cc79dc4e5681f88b23bf1230b845414871e18f0eb",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p2-s1",
+              "p2-s29",
+              "p2-s56",
+              "p2-s59"
+            ],
+            "outgoing": [
+              "p2-s48",
+              "p2-s54",
+              "p2-s60",
+              "p2-s64",
+              "p2-s72"
+            ],
+            "tip": "334ddeaf0990561033924218eb1dfec51a78a8fdc9f42920cabce306c4da5a0d33bb53ce8e894d5c27f2620edca4d167:1001092124477fec27b10130bac2de7a7d40bc4edfea44bb2d4cfc0edf70e1d3df9fd745720bd5f0a3b44d240a776f64"
+          },
+          "slot": 2,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "842764923d79cbc6700b899c8471312d019314b229877d4fec006b3f98e535082218a3979221b6521ce7f44a672248bb:2bfcb81c75d283409f0dc765b979d167d1d772a38b57ac3728c893c5f689e71ce4bd4161efde33da8ca3381c1f0151d0",
+              "policy": "ae7ce57b6164a0aa9bd7da79bba7b322124b86e8761fc65711f4255208591a6d7b4f163160b01a767f2b882e6b9b9438:54012939385ff9d1a52bf97c2803bd1715fdd12876b0b7cde90bfdaf038090365ea7c226a0a90553748aa447cc725311",
+              "registry": {
+                "count": 100,
+                "root": "325fa66fefeaa657adfbff7b783a9745e304b32a107ed55dff12f2d94241cd0b2caf7016da577a5b019031cf3612bd72:c11e27e5e42ef1d9dbb9251c400adba44aa67de56c0db3bb4f5ddb5c93fe359e08f643dcf74db9d20ce24521d70bfe27"
+              },
+              "seed": "370682b63ef90e349966911fae0df203b38c9a23bc2fd156ad8fa7e4362552b6",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              22,
+              47,
+              56,
+              76,
+              95
+            ],
+            "ranks": [
+              10,
+              30,
+              45,
+              87
+            ]
+          }
+        },
+        {
+          "chain_id": "0764c84f6d77d361af46c667424c223c7602bfedc691d391f9aec1d89091b3608594a6c18910e9996e698df9dc8e03c0:d02306157dce1260ac5b2a7ac8223e00e7f9a5755a7fc65db36b0c48407db534af07a9fc6aa3269938fa9403a3bb6e9b",
+          "epochs": 160,
+          "forecast_sha256": "dcd7a6c70f7522fab3b8bc19e841a76e1cf6fb440d41817496fdf68dfb7c0308",
+          "missing": [
+            "p3-s11"
+          ],
+          "planned_duties": 1578,
+          "refusal": "preflight left eligible TEST operators without duties",
+          "scheduled": 99,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p3-s1",
+              "p3-s3",
+              "p3-s48",
+              "p3-s75"
+            ],
+            "outgoing": [
+              "p3-s15",
+              "p3-s24",
+              "p3-s58",
+              "p3-s67",
+              "p3-s86"
+            ],
+            "tip": "36e8f3a1458f8e17e7465eaf88b7ef48623304bb4b506413355ed66d5e254c2d1cba60001c8b16ae16f17916c84b3a2e:b21794e424baca57e9ad98469eeed4e77651e4c5c4aa220bfd5d81d1d3416b2b7ea783c7e62c5d5c611031824a074433"
+          },
+          "slot": 3,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "b48411c4699be7b84ed6cb4830a721a9303e08103c120e27b459ac1fea6cf8c343f877c8da34e02ff5d7cf4df960b5c1:b59b9acc003967f590d449b2acfb9eef21eded5602c7626d4d75946306a2c8d0c77186a8bda290bc983e761d8446e572",
+              "policy": "d5687b5185cdc8ae0650146f3f059c7096601e8519f6cf7db797e6877f2ded783af3c96a21db8fdc728148dad8923afd:3dd7be09152d79a8e9e6f8651234b1d4758dc6da92245f469ff81d9c3d771b39506fe2de169cfa72e6a65963a4e91d06",
+              "registry": {
+                "count": 100,
+                "root": "ce0ac93bb4f8e68213ac576aa3fd3561183527606bb7ca1e64544923f5565062fb9efe4fdea20bb3c8f876d4080e5c4b:ea9808dd9478e8832e4e6d63a48ab97c2daf2965056b96cac14f01a7e5cf013513e06d1cc8e720715b32ea26a359892e"
+              },
+              "seed": "4ee952ec50f9fcab961f1677b83e953fd4d52a2cc3911bc29ce95f1e584678e8",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              5,
+              15,
+              40,
+              72,
+              98
+            ],
+            "ranks": [
+              21,
+              35,
+              81,
+              82
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "archive_sha256": "61e10e9a9167bdf047a6062b366a74496b8243cdd739264477198a70948c05f6",
+      "forecast_pass": true,
+      "pools": 8,
+      "rows": [
+        {
+          "chain_id": "0b7aef9310eddb4facd8ef898428e810ab733fa61f4f4817f85337416f7721635c0fa6f26410c0002debbfcfb8466349:7af9ec2a1d69f043680564d80e6125fca3d0b3bf7ea4cc0e29c10de9b51f8a95f47a588e9dccf87b63855609541b038c",
+          "epochs": 160,
+          "forecast_sha256": "5a0a73b2e174f66995cd299ccc90c7ef0a6e9e6246b77f355c863fb4fecc8124",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p0-s10",
+              "p0-s60",
+              "p0-s81",
+              "p0-s97"
+            ],
+            "outgoing": [
+              "p0-s23",
+              "p0-s36",
+              "p0-s48",
+              "p0-s86",
+              "p0-s88"
+            ],
+            "tip": "2039226a81d6bb46c8b98937bc810274108d07e496fbe0ee3b0b64bfa7a18870c5004f25c82f2e9ec005a05e851f67bd:c6c47f6db7d6542b697cb5e25f1e981b00167310adabeda0652e5ec0d8a603cc6ac0fa9621edee055fef8f128b526e97"
+          },
+          "slot": 0,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "63b0c76f9ad82d4a2a821d362ded88a86f3ea80c115f691bc00d10a23bf6f82ee8e9336f9d5c2f01aa39e488cacce478:06b24deb2047599664c57eb6033b4079b35e84a142303e8c7496d4fa0105138252e32f4d54c340ae50c31f9d5ccda54a",
+              "policy": "e0c59ee4900307156bf80c8b315032d2f927df1fee1e1d0f6b792b31133edca7d74b4a19e7bf34696b0e07e206361c20:3a023839655502270dc2878d0d089defcca7358306d0b0f05f78d3e088558ebcd35f431d05a1fea365d6d4b5076dfd22",
+              "registry": {
+                "count": 100,
+                "root": "56097cfcfce4c20bb8c0f3345d1a97254e15ff0188375a7154fe0ce5ff0706a19b8de9cc90ae2c33e1040581d9f08772:33aee44184cdbfacc99e87935417a688279ce9c1c3201e4396326d42395cec721a0ba59ebe46ea1b145c4c2cf260ecdd"
+              },
+              "seed": "769040f87a55802de11334025737cd4fc27396cb212eb9e531c2b6ca1181652c",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              23,
+              26,
+              27,
+              77,
+              92
+            ],
+            "ranks": [
+              45,
+              67,
+              71,
+              95
+            ]
+          }
+        },
+        {
+          "chain_id": "b7241c079816e20294f620111ebda609651ad17ab2e14016806a4a8dd848334fd6517dc71b79a0524284e9c6869f87f8:29816079d41bda2c42c5acb3c16d6c8b0e4523b87fad8ccf38f19fad83754efa8d2fcd62e3af9d37bf70d312a70d2c05",
+          "epochs": 160,
+          "forecast_sha256": "4204277098d46ac5034fb1414134266013aa42080afea27b29f075685be844c5",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p1-s18",
+              "p1-s2",
+              "p1-s49",
+              "p1-s59"
+            ],
+            "outgoing": [
+              "p1-s3",
+              "p1-s30",
+              "p1-s50",
+              "p1-s54",
+              "p1-s74"
+            ],
+            "tip": "af0f49f4e57fb18331d740d773dffaf21cfa8066602a5718516c84a613de7d5e94e69557b8eff3c532041d4db2a8be1c:5dbec96d2cb9f88df047c3cb00a20b98f067a0f09f4e21cae4c3dc1aed3ae20d2a11f6ece6f72f8678878c69a7041f0b"
+          },
+          "slot": 1,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "72ba556f357e14e2ba90869ce0c8f4e005e652db49be6ce6101c833b96e02bde25bf5ea8afcb23a4cd1fcbd8c5eec864:dc997870bc389f7df5e88f8592036d4b2a2e65cf53abf2d8d1e2b109f63cb735a8dcfd54c9af02c21e082fd78485a8fd",
+              "policy": "351bb26e34bd507e3cc44d5754306f24e5eeea630be89f09cfe1f379e623b1cc7ca78cf973ebd9601b9761e7284963eb:09931d46431b580cc43ef06ed6b175cddc2d3f27262ab3d4dd7853a810bacfbd8fafed8a06cb718c6dee3d9cd858f065",
+              "registry": {
+                "count": 100,
+                "root": "15f24a2393f0940f93c7758b9388723258ed087b04acd86025f8ecdbbfff882d142cea0b1a3f9169669e2fe0ec12632d:c98188c730309a96e30eb6d6d01878d301d6c3f5b9f968f6cec80b5b5b9c9335e8bb0b13ac60145ac1c12b42371aad00"
+              },
+              "seed": "f064ce9265dd13bb9189fb56d4263d70a63a936d2100b1d88b08aed09d069edd",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              27,
+              28,
+              63,
+              64,
+              93
+            ],
+            "ranks": [
+              15,
+              25,
+              78,
+              86
+            ]
+          }
+        },
+        {
+          "chain_id": "c43cce9fd6e8673b905c8cc6e879c710f15d7633c348576cb4a40ef7dbe09d607c2e0036ecb0cb3e592cc20d5a98a7e4:a5403effe05cc235e0eb52e7f527b875a7ed836517eeaa7c88f5b4a0269ac1ea20a9f8c2a626f80244006d9b6b013ca0",
+          "epochs": 160,
+          "forecast_sha256": "0eb3e498c62c568f8f698dfcd233e423eacb7bad75b9d839c2c51414b1d9c714",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p2-s10",
+              "p2-s5",
+              "p2-s76",
+              "p2-s91"
+            ],
+            "outgoing": [
+              "p2-s24",
+              "p2-s39",
+              "p2-s47",
+              "p2-s56",
+              "p2-s70"
+            ],
+            "tip": "b277653e6763d17f45828cb1d4f9c4a1173db2a5d6caa3cd4f9d6d8bde36b6ea50f085dd251b2b68b0308b1bc37b87c4:1e849420ea8726e7e6890abf79e5a81380ee46a308bfde6d8f5fe61ba4ac988922b0dd07f3f6dce3d8d9cfce869f4060"
+          },
+          "slot": 2,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "cf8d25941861e0b751829798c9a9a0bd7e3fab28f0b3bace96c8466b90693acd87955d67888a13939698de2676e9e579:b971dc178f3681081bb47f7041fe1b208ef22d2a0d844b9dd9488b366cfc9acb24aa933b13aef98b72e917a556383b2e",
+              "policy": "aede9c49a731e1ff2653e23f98dfd9f159cb186832b8a7682590df299d59cc876c09743f4555014ee2e7c21428e93276:a6c4c44ee9eac3b0428a0116549b8d55fa11d41485e2c34bb25532202c79d2696bda089aa79feae2ab18a3c8df148d09",
+              "registry": {
+                "count": 100,
+                "root": "c978330b6f5920f4219ee804a93b1759a0fdf915f27455f9c64a145313e4c0bae18526c846a39a6ff3df5b191f1c6980:a977d972a7b583d848063d4a7b7b5742f43d8fb888cda5cd92eae3c5715e2484063b4a551b85fd5a8d545bcd0ad4d6d4"
+              },
+              "seed": "30ad717f9298e89c4b1cc4a51ac844662cf5f908f23919d7965826fe79257f4c",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              2,
+              10,
+              12,
+              26,
+              51
+            ],
+            "ranks": [
+              5,
+              14,
+              19,
+              61
+            ]
+          }
+        },
+        {
+          "chain_id": "1b404fea5a26a1b05f85dda8629cf1d6307ceec7b1f0b3bb772f49d3b9140e97599772efc8bddcc86e04d5c94b813d95:afa0b35e89ce0171a8d1619c7c781d03e8502b3054c568af72773baa9aaf58e4d57f3758840a3b91239c8921765d371e",
+          "epochs": 160,
+          "forecast_sha256": "65b1f40e5b0dff0ec14ab71563295167e2dbdb941ac2d37a38a70ebe65953867",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p3-s16",
+              "p3-s24",
+              "p3-s28",
+              "p3-s87"
+            ],
+            "outgoing": [
+              "p3-s33",
+              "p3-s50",
+              "p3-s64",
+              "p3-s92",
+              "p3-s95"
+            ],
+            "tip": "f5618fd8d1ccd78ae06867ff9adb324e7947875e4dc67c2bb50651a4a45dcd8b1ead6450ca9d52aed560217a94e85e0f:53a9efd0228e9b0fee40c9c20edea55aacc0aa8278deb7e7e3947307848200a11b9be7ee1ba7643083604729e88e1578"
+          },
+          "slot": 3,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "8ba18f08e1c6138d25652afe725266a7976b95021b197a0065dfca714fff3a04f297de5cf3520f27d6b942b5e12b5fc6:28ff54a00a087a3280d41953a79a0984e2a8528377d904bbc916d2455fcfa507560a7ab5bf924179d2efcedf8cb2d68e",
+              "policy": "e76bba8091ba759bd7220131f2a389ed507f26d8f3ebf0e0d51ae011c7fded098ef7d0faa88cde597a9d0c67354a2520:b271d8da3e0c674032a312a9ded7e7cd74eef4a89fa2442c1ad6bea0e29aa69d94e674c1dbbb4f89f9ccd4f3df91ab7c",
+              "registry": {
+                "count": 100,
+                "root": "78007bce04d7ce8753889fdd3ced35e63013d8f2ce269599d31440baecf25ef162441e16d08dd76a599c463264fd79fc:2f65ca868747782c4da4e31e5672dd2b6d539afad849290dda67b363594a4acef5e8f9a578b2c24b9fcf04b60101bfc7"
+              },
+              "seed": "53c16d238681f5057a1858d2dda2d29a383f700e2171180e19db2863f5d32a40",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              2,
+              37,
+              53,
+              88,
+              96
+            ],
+            "ranks": [
+              4,
+              40,
+              47,
+              69
+            ]
+          }
+        },
+        {
+          "chain_id": "eca5bf46ede27aaee75e8e865f21a8eb432ed38d960334e6105aa755145ed4bb121e0a963e3c7b7bf8fd2b1704430bcc:6509fc018deb23f831333c6f38abb1aeb8c503e2aebc8a0b7c1dc59d1ea65cd37b0e4593888518f6b1282c5821fe9cd5",
+          "epochs": 160,
+          "forecast_sha256": "239ed39da4a1c217c16c700b38eb44c4c85c9822d6fc20d490dc07fb4140f03d",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p4-s15",
+              "p4-s26",
+              "p4-s33",
+              "p4-s97"
+            ],
+            "outgoing": [
+              "p4-s22",
+              "p4-s24",
+              "p4-s53",
+              "p4-s60",
+              "p4-s90"
+            ],
+            "tip": "fd47e23359a09cdff0b5a96376b7cf58fb3dd61f3351e0f3515acffba764c546267cbeaeb4202c5f5fa97bc901168e5c:eebcd269606fd6231b09671755f8e031726d350a6494a217d1f50a302dc38aecd9fdc0f628aa5c41b301fcb2e4c405f8"
+          },
+          "slot": 4,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "a83b389e1e416916f2e555571c55f1d5d4faa5065f70c7057746dcc832a2ce1bc979f694956e881b6e0f5e94ee0ab6b2:ba2a5f7bab25ae0321b5107007b8e72b20d834b53abe26ad116dddd7e1dc2dd0ed84413dd533e2436476411572cbefad",
+              "policy": "26436c1bf180150021f74bee388744a3627553b5a98f88d3b15e8d9c02e12007c8e0637448ef843024dfb5f0a9e31649:d3db6478df5e98e46475da6363ea5416a758a4d17c5851fed5fa31fee82418391de525e4942b07f476fbbf4d95717af2",
+              "registry": {
+                "count": 100,
+                "root": "6368f2f5d321eeaeb6cbe80246d941b88cd95be3817f66f0e0fc73b434b41243aecf0bbcfc5c85b9bcff829c12733346:37b16a7226740c4642a9d17638917f855785f10482db2780d8214b24ce5de6514e5c15753b9a2c599bae65f6a3395876"
+              },
+              "seed": "7bae6107ba069e31fbb503d6721310d55add9519a982d2533e936551f4369945",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              18,
+              46,
+              48,
+              59,
+              68
+            ],
+            "ranks": [
+              1,
+              6,
+              13,
+              86
+            ]
+          }
+        },
+        {
+          "chain_id": "4124b6c2390d2012f15a71faf8e5a55e78d88f62f7519e3502957d675213fb18837b5df9333c9825d00934a1d73775e9:cf338327cc31ba28a3ae0c8c76a2b1a365e5f45c8d7b0dfa9b84b68cb68e513405cc468c3769998968889ca78317ff96",
+          "epochs": 160,
+          "forecast_sha256": "3222bdbee5e8f7a5d47f982f3ce7ed5dfaf28b19408e8d4654521a4d3cbbc733",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p5-s34",
+              "p5-s36",
+              "p5-s80",
+              "p5-s9"
+            ],
+            "outgoing": [
+              "p5-s33",
+              "p5-s40",
+              "p5-s48",
+              "p5-s58",
+              "p5-s67"
+            ],
+            "tip": "e4c8096a8ff8b36c35343af15fbfb3518ed28d858b13dd8db662dd4f2a9894c259b0d754e553bf7655188920f93856e6:0e2b0c3e4fa87c7d47547248b9b101dc66b16377154819c5eafeea29bb39aab93db52f366124d789e8dfb9bbb1845c1a"
+          },
+          "slot": 5,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "b2b58e22d191fde6a9ea3f22a8cc0175e38d1c17c2506389f9b7761b938e9f5db75e34aab31f517291dd6128891621ab:3541f6397506e83f732876d1d773363299972994a8ce2f4abaeee77d0213f1bdbf272dd250bbb7d8a6fdc5bfb6112a1e",
+              "policy": "5bf261b2c2ba890f4c24a3b906accada096bde3c9b14ec5d479f1b27c93e3642f7ad4b91bc6a9742e3ac2b2d2a281f0a:cfde16727cf6a0c2d7ec4a142fad1f658c52591dae07bda73a0cdd156ae669b6a30341c691741d9064003775c89de22f",
+              "registry": {
+                "count": 100,
+                "root": "d70f1545d6623e4e3302ec8db57351bc29dc143d3b15d47c1fe2aa18baf6f57d1d2314b805e106bf514db581d63b366b:a0e7166eba3c3b272633c2200fa6783b552ace826b04be8da60d1eb5e109dec024c793ea5da4eea7e0344f7f97774c94"
+              },
+              "seed": "a84e3b94875131f6c312e72d9a02969196a060753805b9715fbbc8eb9df8346a",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              30,
+              38,
+              56,
+              64,
+              82
+            ],
+            "ranks": [
+              23,
+              27,
+              52,
+              99
+            ]
+          }
+        },
+        {
+          "chain_id": "1c9e7456e087fbea557c37fb81895f1f88f9c8f720cf41306f23a2a4934ff9c7426adaab71fe5143abeeccf517604e48:afd24e5c146217efa0d3b79a5b6d501a985dc150e4e65040740e3c5dcfd084526df9abfefcb7326edafc049b2ef478bb",
+          "epochs": 160,
+          "forecast_sha256": "873a1a735f4e60604ed6bbc35bf853297b6c5e5f1f5e46c7bf9a4857bcacd3fb",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p6-s12",
+              "p6-s70",
+              "p6-s75",
+              "p6-s96"
+            ],
+            "outgoing": [
+              "p6-s22",
+              "p6-s45",
+              "p6-s60",
+              "p6-s76",
+              "p6-s94"
+            ],
+            "tip": "f46095e8415d0e783c17e98672646e74139cfc178c2bd24956182ebeb293bb0ecb14bc4daebcce58b0c9593d7cede64e:4fa5361711a7ea85924d542c99170f701a9e1c8852bd671e2aeca4948ffbfdfd36904104068fa096b84248c31f81129c"
+          },
+          "slot": 6,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "682b76e3df4704f49b1ba98ea9669dd799acd6a605276171eec925f832c32c17be5a4e1e53c856bc0d296ba71ece1ac0:3b3577ce62431801317b980bf7fd66c13a8195597293e25f7751e299104dab4fb23bd069c13c83740be3fbd8172a96d9",
+              "policy": "d145a2502a7b059f08379db7dc50c92dd7bd704317906571301ecbe1c1971f07171af02439cb5feffa63e9077bb893f7:532912c36daeea175f78957f85c3a4332b1ebdfcdf870c7a2e8595069e5439f52adcf2bde7046ea7a9e6dfcaf9ecb8b9",
+              "registry": {
+                "count": 100,
+                "root": "eb57ff57d6cd03d19d2ebfb4210119de1d075ce144080e89874c92d748324f0b94ad7dabec8524c9f4a956d62dca34d6:3ec47cd8fce23f7e2f7b83a50e99ff0f48fa0e8d097fcd1f3b0debeca31d8c37afa2b7432be11e7b2cc275a706b96c90"
+              },
+              "seed": "a9fce583a0150979ba984943abccfd47dd6b14c451c8279d0ef3fe69ada0185d",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              15,
+              33,
+              73,
+              86,
+              94
+            ],
+            "ranks": [
+              11,
+              24,
+              62,
+              69
+            ]
+          }
+        },
+        {
+          "chain_id": "0250a36e425c4e0a8613d0d9633893f391af7b9243fb03c3c075a319d9ee78f9860e7bdbb821eca73298f9f06d0b0aa5:13c8161080ee11076557b1dfafe6469a2f80a164d84bcfe324c79a2e329e8a18a8e7e47eccdaf30573899194da75d1ed",
+          "epochs": 160,
+          "forecast_sha256": "8b68e74b07cf06d1a03f9e02e0d63253eaf81961e1f3f4ef991cb93f60984ed8",
+          "missing": [],
+          "planned_duties": 1578,
+          "refusal": null,
+          "scheduled": 100,
+          "second": {
+            "epoch": 2,
+            "height": 198,
+            "incoming": [
+              "p7-s1",
+              "p7-s49",
+              "p7-s56",
+              "p7-s83"
+            ],
+            "outgoing": [
+              "p7-s15",
+              "p7-s23",
+              "p7-s33",
+              "p7-s66",
+              "p7-s81"
+            ],
+            "tip": "0275e07e1ea7bf4e3fc3f84b50789f2e754d72227d71e726db64d44ff6eb90b36a7a7d41a36772dfdd6493c8d3c16526:d52bda5a2f187c8c4dfd9ccabab0ba8e41d4a8e7a336f14bc9c31ff09ae12888c1390930c5f45ea97da1b666975bae49"
+          },
+          "slot": 7,
+          "standby_draw": {
+            "entropy": {
+              "committee_size": 4,
+              "parent": "1820f7c66f3518de975e4be1bfd89e3231c637b7ce1bf2c797bf5d7eef8c3fe9105d6e3fd377cc4aab5997e06e4f03d8:d62cec556f0cda9deead950ee7d22b2676072bf620391dd0f5239288431e1c756b99cf622345d75f10fb78daafb8c368",
+              "policy": "ac323acb930b9acc7da7627b32e8e971ea33c4899be28c3afa747cab8e537299c5539d0630eedf3b07e7e2d01a62292e:b3c55dd1e99579f44755ce5bdfb1b6c57cf93c3a3c206848aeeb287caf845c303967b4ade579162364373758521a0fa5",
+              "registry": {
+                "count": 100,
+                "root": "1bb06322e3765734dff1092db0790ed59c0b59a6c21e982db422b79668b3b01a7e0e1bd0f4471bedba9bbcfcc0b40a44:e4040ac2f5226028aeede3a9882631e3803bcc8ec9c60d9239f95123ceeb94e4058f58a3d8ec28e7e0b49105b0ececb2"
+              },
+              "seed": "55060904d37988f9e527231351d19562c8af17581883ed99fc2ccb1db0181648",
+              "selection_epoch": 2,
+              "sizing_evidence": "7f4a30d8d02badb74dce9672b1d33bec35117911210786b2c63950180d18575aab733b96f20fd8c2a50af07108f30e7a:8deec6b29463e35207f38c2d9efbf2ae0e3bac0f711ae23d99ca26b876257c5e6bb7815cd95ed442475091748146d7f6"
+            },
+            "excluded": [
+              5,
+              17,
+              55,
+              88,
+              96
+            ],
+            "ranks": [
+              13,
+              29,
+              49,
+              70
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

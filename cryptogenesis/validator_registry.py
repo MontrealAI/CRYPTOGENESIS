@@ -264,26 +264,57 @@ def _unbiased_draw(scope, draw, bound):
     raise ValueError("committee sampling exceeded its deterministic rejection bound")
 
 
-def committee_ordinals(summary, size, *, chain_id, parent, policy, epoch, seed):
+def outgoing_ordinals(summary, eligible, outgoing):
+    """Convert the certified active seats to full-tree ranks in registry slot order."""
+    slots = sorted((_slot(role), role) for role in eligible)
+    blocked = set(outgoing)
+    if (len(slots) != _population(summary) or len({k for k, _ in slots}) != len(slots)
+            or not blocked or not blocked.issubset(role for _, role in slots)):
+        raise ValueError("inconsistent eligible registry or outgoing committee")
+    return tuple(i for i, (_, role) in enumerate(slots) if role in blocked)
+
+
+def _lift(ordinal, excluded):
+    """Order-preserving bijection from the compact sample to the unmodified registry."""
+    for blocked in excluded:
+        if ordinal < blocked:
+            break
+        ordinal += 1
+    return ordinal
+
+
+def committee_ordinals(summary, size, *, chain_id, parent, policy, epoch, seed, excluded=()):
     """Draw without replacement. The caller supplies already authenticated entropy and anchors."""
     population = _population(summary)
     if (not _integer(size, 4, min(population, MAX_COMMITTEE_SIZE)) or not _integer(epoch, 1, MAX_INT)
             or any(not _matches(value, PIN) for value in (chain_id, parent, policy)) or not _matches(seed, SEED)):
         raise ValueError("invalid enrolled committee bounds, anchors or entropy")
-    scope = b"CRYPTOGENESIS/validator-registry-draw/v1\x00" + canonical({
+    if (type(excluded) is not tuple or len(excluded) > MAX_COMMITTEE_SIZE
+            or any(not _integer(i, 0, population - 1) for i in excluded)
+            or tuple(sorted(set(excluded))) != excluded or population - len(excluded) < size):
+        raise ValueError("invalid exclusions or insufficient eligible standby validators")
+    # The old byte domain is unchanged when exclusion is not enrolled.
+    inputs = {
         "chain_id": chain_id, "parent": parent, "policy": policy, "epoch": epoch,
         "seed": seed, "registry": summary, "size": size,
-    }) + b"\x00"
+    }
+    domain = b"CRYPTOGENESIS/validator-registry-draw/v1\x00"
+    if excluded:
+        domain = b"CRYPTOGENESIS/validator-registry-standby-draw/v1\x00"
+        inputs["excluded"] = list(excluded)
+        population -= len(excluded)
+    scope = domain + canonical(inputs) + b"\x00"
     selected = set()
     for draw, boundary in enumerate(range(population - size, population)):
         ordinal = _unbiased_draw(scope, draw, boundary + 1)
         selected.add(boundary if ordinal in selected else ordinal)
-    return tuple(sorted(selected))
+    return tuple(_lift(i, excluded) for i in sorted(selected))
 
 
-def verify_committee(summary, proofs, *, size, chain_id, parent, policy, epoch, seed, minimum_domains):
+def verify_committee(summary, proofs, *, size, chain_id, parent, policy, epoch, seed, minimum_domains, excluded=()):
     """Verify every sampled rank and reject committees outside the reviewed fault bound."""
-    ordinals = committee_ordinals(summary, size, chain_id=chain_id, parent=parent, policy=policy, epoch=epoch, seed=seed)
+    ordinals = committee_ordinals(summary, size, chain_id=chain_id, parent=parent, policy=policy,
+                                  epoch=epoch, seed=seed, excluded=excluded)
     if type(proofs) not in (tuple, list) or len(proofs) != size or not _integer(minimum_domains, 1, size):
         raise ValueError("committee requires exact proofs and a reviewed domain bound")
     members = tuple(verify_member(summary, proof, ordinal) for proof, ordinal in zip(proofs, ordinals, strict=True))
