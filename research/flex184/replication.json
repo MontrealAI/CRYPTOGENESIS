@@ -1635,7 +1635,8 @@
     "Flex184-Recovery25.zip": "39acc5d0c33e040b32d1bed50c490e761fc93a7d1d3ded8ea6123bb62949faa0",
     "Flex184-Repeats25.zip": "2a489be1c830845aa8e1046b304246d288c7315eca4b7599c681caefb45210af",
     "Flex184-Rotation64.zip": "44a4166602d705ba245778aad50f21c7a89d4c54912c33e4ec0d29c7faea19f8",
-    "Flex184-Rotation128.zip": "3e67a63374d763405ca8975cabfec0a50c6ad4bc3e6c02773b59ef9aa2aeb979"
+    "Flex184-Rotation128.zip": "3e67a63374d763405ca8975cabfec0a50c6ad4bc3e6c02773b59ef9aa2aeb979",
+    "Flex184-Rotation256.zip": "c1e5c97bc2b2575db1ec0e7255ea0f48050a0b265f0de45681bba3dfb381f8fb"
   },
   "scope": "Single-site development TEST only",
   "next": {
@@ -1701,5 +1702,176 @@
   "partial_archive": {
     "name": "Flex184-Partial256.zip",
     "sha256": "6b2bad76383d81c3b323df8eab15ed9d137a9034b727de8cc98caf72149694a0"
+  },
+  "retry256": {
+    "screen": {
+      "disk_floor": 489078374,
+      "filesystem": "tmpfs",
+      "free": 4890783744,
+      "heights": 620,
+      "hold": [],
+      "projected_disk": 2321280000,
+      "projected_ram": 3007048704,
+      "ram": 7624704000,
+      "ram_floor": 1524940800
+    },
+    "result": {
+      "active": 256,
+      "chain": "4d1c2311bdfdb27876e11cfbb8a631b185d6179a04a056989abefa1e4d0b671208bb071e7094a3347fb8a4dcfe4811db:3ad2fcbacc9222e1ceeb39c77907c549fee07e43c5465efd330dfbb3bb908f4fa328ee8385ea743be3d0f33c5f1b73ac",
+      "committee": 5,
+      "cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "height": 620,
+      "host": "debian",
+      "identities": 256,
+      "included": {
+        "application": 445,
+        "precommit": 445,
+        "prevote": 445,
+        "proposal": 112
+      },
+      "kind": "compact",
+      "lost": [
+        52,
+        51,
+        51,
+        51,
+        51
+      ],
+      "metrics": {
+        "cpu_s_per_terminal": 43.01247681466666,
+        "device_read": 0,
+        "device_write": 0,
+        "disk_growth": 269975552,
+        "ipc_payload": 177683472,
+        "network_payload": 0,
+        "outcomes": {
+          "job": {
+            "backlog_after": 0,
+            "backlog_cutoff": 0,
+            "finalized": 1,
+            "in_window": 1,
+            "p95_s": 2.728553787,
+            "p99_s": 2.728553787,
+            "through_drain_per_s": 0.018007442072730077,
+            "window_per_s": 0.125
+          },
+          "payment": {
+            "backlog_after": 0,
+            "backlog_cutoff": 0,
+            "finalized": 1,
+            "in_window": 1,
+            "p95_s": 0.207124318,
+            "p99_s": 0.207124318,
+            "through_drain_per_s": 0.018007442072730077,
+            "window_per_s": 0.125
+          },
+          "refund": {
+            "backlog_after": 0,
+            "backlog_cutoff": 0,
+            "finalized": 1,
+            "in_window": 1,
+            "p95_s": 3.340113453,
+            "p99_s": 3.340113453,
+            "through_drain_per_s": 0.018007442072730077,
+            "window_per_s": 0.125
+          }
+        },
+        "sampled_peak_pss": 684113920,
+        "service_cpu_s": 129.037430444,
+        "service_drain_s": 55.532595688,
+        "setup_allocated": 884776960,
+        "setup_cpu_s": 426.169037476,
+        "setup_s": 253.972514932
+      },
+      "nodes": 5,
+      "performed": {
+        "application": 557,
+        "precommit": 557,
+        "prevote": 557,
+        "proposal": 112
+      },
+      "placement": "a685960da7b230b26b0e2bcb4a406f581cda8ffc53f6367d1d251d26d6a09971",
+      "receipt": "7de06afc42a66639a27097a00397c2196301bacbce117d96cbe3a990a0c91625",
+      "recovery": null,
+      "repeat": 1,
+      "settlements": {
+        "refunded": 1,
+        "settled": 1
+      },
+      "sites": 1,
+      "terminal_escrow": 0,
+      "tip": "220034b2ae270f8dafdac3c8f7d7dd68f9b8ddd51674c4c441f8a2d075e6556246b537d63cd50652820d96a1df79996a:e39270abbd52d64392c3922df9eefad3d54b2af531e8ede21e506a947f1fa08a9d6b9d730a1f465d8d3300cdca2a4f41",
+      "trace": "fb0750d5d0eb5b91367458f82809d13f50933dbc0228e8f7bb28ee0cac37b888",
+      "workers": 32
+    },
+    "producer": "a2804bcee8f64b6287204720e9310d96c8bc8fe0",
+    "archive_arm": "arm-00000",
+    "distinct_genesis": true
+  },
+  "admission512": {
+    "16": {
+      "ram": 3533213696,
+      "free": 2878058496,
+      "ram_floor": 706642739,
+      "disk_floor": 287805849,
+      "projected_ram": 3397739356,
+      "projected_disk": 2645214044,
+      "filesystem": "tmpfs",
+      "heights": 1234,
+      "hold": [
+        "RAM headroom",
+        "disk headroom"
+      ]
+    },
+    "32": {
+      "ram": 3533213696,
+      "free": 2878058496,
+      "ram_floor": 706642739,
+      "disk_floor": 287805849,
+      "projected_ram": 3397739356,
+      "projected_disk": 2645214044,
+      "filesystem": "tmpfs",
+      "heights": 1234,
+      "hold": [
+        "RAM headroom",
+        "disk headroom"
+      ]
+    },
+    "64": {
+      "ram": 3533213696,
+      "free": 2878058496,
+      "ram_floor": 706642739,
+      "disk_floor": 287805849,
+      "projected_ram": 4150264668,
+      "projected_disk": 2645214044,
+      "filesystem": "tmpfs",
+      "heights": 1234,
+      "hold": [
+        "RAM headroom",
+        "disk headroom"
+      ]
+    },
+    "512": {
+      "ram": 3533213696,
+      "free": 2878058496,
+      "ram_floor": 706642739,
+      "disk_floor": 287805849,
+      "projected_ram": 14685619036,
+      "projected_disk": 2645214044,
+      "filesystem": "tmpfs",
+      "heights": 1234,
+      "hold": [
+        "RAM headroom",
+        "disk headroom"
+      ]
+    }
   }
 }

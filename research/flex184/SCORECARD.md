@@ -20,20 +20,38 @@ Each arm certified eight blocks and passed cold replay with 608 performed duties
 
 ### Replacement rotating runs
 
-The measured placement was five local nodes and 64 signer processes on one machine, with a separate key pair per family and journal per role. The 64-worker controller setting bounds worker count independently of the population. The native parent had four or five voting seats. Each history contained one payment, one paid Job and one refund. All three settled within the offer window with no terminal backlog or escrow. Later rotations complete service-duty coverage. They are included in the cost and elapsed measurements.
+Each run used five local nodes on one machine, with a separate key pair per family and journal per role. There were 64 signer processes at 64 and 128. A fresh executor ran the complete 256 arm with 32 signer processes. The timelines and signer placements differ, so these runs demonstrate coverage only. The native parent had four or five voting seats. Each history contained one payment, one paid Job and one refund. All three settled within the offer window with no terminal backlog or escrow. Later rotations complete service-duty coverage. They are included in the cost and elapsed measurements.
 
 | Active over service | Signer processes | Terminal height | Service blocks | Per phase performed / included | Setup wall s | Service + drain s | CPU s per terminal | Sampled peak PSS bytes |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 64 | 64 | 158 | 34 | 167 / 133 | 50.382 | 9.395 | 10.010 | 888667136 |
 | 128 | 64 | 312 | 60 | 297 / 237 | 100.162 | 19.238 | 20.338 | 902750208 |
+| 256 | 32 | 620 | 112 | 557 / 445 | 253.973 | 55.533 | 43.012 | 684113920 |
 
-### 256 · recovery evidence, qualification held
+**256 passed on a fresh chain.** The independent reader checked 112 service proposals and 557 duties per phase, including 445 per phase in the exact native quorums. All 256 performed service duties over time. Each signer process held eight distinct policies and journals. A signer-process loss affects those eight roles. Node dependencies were 52, 51, 51, 51 and 51. This arm ran under higher background load. No matched performance inference.
+
+The fresh 256 run used an explicit layout after the preceding 128 replay and the failed 256 prefix audit. To reproduce it from the pinned checkout, with the same environment and a separate private directory, run
+
+```bash
+"$PYTHON" -I -B - "$PRIVATE_EMPTY_DIR/layout.json" <<'PY'
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path.cwd()))
+from common import c, placement
+c.write(Path(sys.argv[1]),placement(256,5,32,5))
+PY
+taskset -c 0-6 "$PYTHON" -I -B batch.py lab "$PRIVATE_EMPTY_DIR" --layout "$PRIVATE_EMPTY_DIR/layout.json"
+```
+
+**512 held before startup.** For a 1,234-block compact trace, the 32-worker estimate including tmpfs was 3,397,739,356 bytes RAM and 2,645,214,044 bytes storage. Available after reserve was 2,826,570,957 bytes RAM and 2,590,252,647 bytes storage. The 16-, 64- and 512-worker plans also failed admission. This is a single-host resource limit. No 512, 1,024, 2,048 or larger execution or participation credit.
+
+### 256 · earlier interrupted attempt, preserved separately
 
 The second attempt started with 5,326,323,712 bytes available and a 1,065,264,742-byte RAM reserve. Five nodes, 64 signer processes and 256 independent keys per family. The producer stopped on its host headroom check at **h583 of 620**. The storage volume still had about 2 GB free against a 322 MB floor immediately after the stop. The guard combined RAM and disk, with no instantaneous breakdown retained. Subsequent measurement identified insufficient RAM to retry. This is an operational hold. The evidence does not identify a protocol limit.
 
 [Prefix replay](prefix.py) authenticated 583 contiguous blocks. It verified 256 registered policies, 169 distinct service participants, 75 proposals and 372 duties including 297 certificate inclusions per phase. All three offers cleared exactly once. One paid Job, one refund, zero escrow. **87 identities lacked verified service duties.** No full timing or final journal inventory was emitted. The complete-arm reader refuses the partial bundle. No credit toward 512, 1,024 or 2,048.
 
-At readmission, 2,028,331,008 bytes were available before a 405,666,201-byte reserve. The 64-worker forecast was 2,419,499,241 bytes including memory-backed storage. Both the 32- and 16-worker forecasts remained above the budget at 2,324,102,582 bytes using the observed memory floor. Preserve the stopped attempt and use a fresh series on an admitted host. Dotty retains Ubuntu dispatch.
+At readmission, 2,028,331,008 bytes were available before a 405,666,201-byte reserve. The 64-worker forecast was 2,419,499,241 bytes including memory-backed storage. Both the 32- and 16-worker forecasts remained above the budget at 2,324,102,582 bytes using the observed memory floor. The stopped history was preserved before retrying on a new host. Dotty retains Ubuntu dispatch.
 
 **Partial archive** · `Flex184-Partial256.zip` · SHA-256 `6b2bad76383d81c3b323df8eab15ed9d137a9034b727de8cc98caf72149694a0`. Verify that digest, extract into its own directory and run the prefix-only command against the public subdirectory.
 
@@ -43,7 +61,7 @@ At readmission, 2,028,331,008 bytes were available before a 405,666,201-byte res
 
 ### Replay archives
 
-Each private archive is bound by the following SHA-256 and the individual [inventory receipts](replication.json). The public aggregate includes the exact production and verification pins. See [instructions](README.md#independent-replay). For the four complete archives below, the four input documents per arm are the signed public history, launch record, completion record and recomputed result. Process, timing and availability samples are supervisor observations.
+Each private archive is bound by the following SHA-256 and the individual [inventory receipts](replication.json). The public aggregate includes the exact production and verification pins. See [instructions](README.md#independent-replay). For the five complete archives below, the four input documents per arm are the signed public history, launch record, completion record and recomputed result. Process, timing and availability samples are supervisor observations.
 
 | File | SHA-256 |
 |---|---|
@@ -51,6 +69,7 @@ Each private archive is bound by the following SHA-256 and the individual [inven
 | Flex184-Repeats25.zip | `2a489be1c830845aa8e1046b304246d288c7315eca4b7599c681caefb45210af` |
 | Flex184-Rotation64.zip | `44a4166602d705ba245778aad50f21c7a89d4c54912c33e4ec0d29c7faea19f8` |
 | Flex184-Rotation128.zip | `3e67a63374d763405ca8975cabfec0a50c6ad4bc3e6c02773b59ef9aa2aeb979` |
+| Flex184-Rotation256.zip | `c1e5c97bc2b2575db1ec0e7255ea0f48050a0b265f0de45681bba3dfb381f8fb` |
 
 ## First series and incident record
 
