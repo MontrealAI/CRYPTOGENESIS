@@ -134,6 +134,145 @@ jobs:
           INDEX: ${{ steps.seal.outputs.index }}
         run: '"$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/route_stage.py pack'
       # BEGIN MEASURED GROUPS
+      - name: Preserve group 000000
+        id: group0
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000000.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000001
+        id: group1
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000001.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000002
+        id: group2
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000002.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000003
+        id: group3
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 3
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000003.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000004
+        id: group4
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000004.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000005
+        id: group5
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000005.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000006
+        id: group6
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000006.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000007
+        id: group7
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000007.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000008
+        id: group8
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 8
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000008.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000009
+        id: group9
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000009.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000010
+        id: group10
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 10
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000010.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000011
+        id: group11
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 11
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000011.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000012
+        id: group12
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 12
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000012.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve group 000013
+        id: group13
+        if: always() && steps.pack.outcome == 'success' && steps.pack.outputs.count > 13
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: bundles/test-group-000013.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Confirm all group uploads
+        id: sent
+        if: always() && steps.pack.outcome == 'success'
+        env:
+          STEP_RESULTS: "${{ steps.group0.outcome }} ${{ steps.group1.outcome }} ${{ steps.group2.outcome }} ${{ steps.group3.outcome }} ${{ steps.group4.outcome }} ${{ steps.group5.outcome }} ${{ steps.group6.outcome }} ${{ steps.group7.outcome }} ${{ steps.group8.outcome }} ${{ steps.group9.outcome }} ${{ steps.group10.outcome }} ${{ steps.group11.outcome }} ${{ steps.group12.outcome }} ${{ steps.group13.outcome }}"
+          GROUP_COUNT: ${{ steps.pack.outputs.count }}
+        run: |
+          python -IB - <<'PYTHON'
+          import os
+          count = int(os.environ["GROUP_COUNT"])
+          if not count or os.environ["STEP_RESULTS"].split()[:count] != ["success"] * count:
+              raise SystemExit("incomplete grouped delivery")
+          PYTHON
       # END MEASURED GROUPS
       - name: Preserve grouped inventory and all pins
         id: catalog

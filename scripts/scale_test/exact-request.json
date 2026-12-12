@@ -1,0 +1,37 @@
+{
+  "policy": {
+    "asset": "TEST",
+    "capacity": {
+      "max_busy_percent": 25,
+      "projection_margin_percent": 20,
+      "ram_headroom_percent": 13,
+      "staging_copies": 5,
+      "storage_headroom_percent": 9
+    },
+    "rotations": {
+      "coverage_first": true,
+      "disjoint": true,
+      "duty": 5,
+      "fault": 5,
+      "founding": 4,
+      "minimum_epochs": 160
+    },
+    "topology": {
+      "administrators": 1,
+      "contacts": "paged-loopback",
+      "hosts": 1,
+      "polling": "combined",
+      "pools": 1
+    }
+  },
+  "previous": {
+    "host_pin": "60bb051518af2d12a374e8defa3996743b8ae21640eaaec0ff6d631aa5f294a6",
+    "inventory_pin": "d0740db428b00f8be581008cf1c7b5b6fb10e7353cb72cf901e6189044236160",
+    "n": 100,
+    "run": 48978220649,
+    "source": "9e5fe88ef4977fe3cb54f4708eed7f3b4b41533e",
+    "tree": "570e9654cee342a214a0eb1c9beb7fea059ccf9c",
+    "verified_pin": "ea10f1b9b07e731bc2487c6224e055ab18fd57de7fa6c2930b8fa70965dc6506"
+  },
+  "target": 250
+}
