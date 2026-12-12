@@ -4,7 +4,7 @@ Run in an isolated fresh interpreter on the witness host. No operator directory,
 signer, journal, network probe, service changes or promotion authority.
 """
 import argparse
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from multiprocessing import get_context
 from contextlib import closing
 from hashlib import file_digest, sha256
@@ -16,7 +16,7 @@ import sys
 from time import monotonic_ns, process_time_ns, time_ns
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from cryptogenesis import wallet, ledger, native_federation as fed
+from cryptogenesis import wallet, ledger, codec, native_federation as fed
 from qualification import committee_rotation_campaign as c, federation_rehearsal as drill
 from qualification.federation_history_feed import FederationHistoryFeed
 from qualification.unified_rules import StandardNativeStore
@@ -92,6 +92,30 @@ def advance(root, parent, end, store=None):
         parent = c.verify_certified(parent, seal)
         if store is not None:
             store.commit(seal["native_block"])
+    return parent
+
+
+def decode_seal(folder):
+    anchor = wallet.read_json(folder / "manifest.json")["anchor"]
+    return anchor, c.proof_components.load(folder, "seal", anchor)["seal"]
+
+
+def verify_prefix(root, initial, end):
+    """Overlap decoding one next seal with native checks inside the timed interval.
+
+    The file's parent is untrusted. Join in order and require exact equality
+    with the certified parent before calling the ordinary native verifier.
+    """
+    parent = initial
+    with ThreadPoolExecutor(1) as worker:
+        current = worker.submit(decode_seal, root / "seals" / "00000001")
+        for h in range(1, end+1):
+            declared, seal = current.result()
+            require(codec.canonical(declared) == codec.canonical(c.proof_components.anchor(parent)),
+                    "component anchor differs from certified parent")
+            if h < end:
+                current = worker.submit(decode_seal, root / "seals" / f"{h+1:08d}")
+            parent = c.verify_certified(parent, seal)
     return parent
 
 
@@ -185,7 +209,7 @@ def recover(source, destination, request, reference=False, *, missing_provider=N
             task = None if reference else workers.submit(verified_dependencies, root, 1-slot if split else None)
             extra = workers.submit(verified_dependencies, root, slot) if split else None
             t0 = monotonic_ns()
-            prefix = advance(root, initial, 415)
+            prefix = (advance if reference else verify_prefix)(root, initial, 415)
             seal_ns = monotonic_ns()-t0
             require(prefix.tip == request["isolated_tip"], "wrong isolated checkpoint")
             index, records, feed_ns, feed_cpu = verified_dependencies(root) if reference else task.result()

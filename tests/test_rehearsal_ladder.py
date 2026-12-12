@@ -336,3 +336,24 @@ class Rehearsal(TestCase):
         self.assertFalse(record["stage_pass"])
         with self.assertRaisesRegex(ValueError,"offline"):
             r.cold.recover(payload,self.base/"serial",request,True)
+
+    def test_pipelined_seal_cannot_choose_its_parent(self):
+        expected = [{"height":1, "parent":"a"}, {"height":2, "parent":"b"}]
+        def decode(folder):
+            h = int(folder.name)
+            return expected[h-1], h
+        def parent(h):
+            return {"height":h+1, "parent":"ab"[h]}
+        with patch.object(r.cold.c.proof_components,"anchor",side_effect=parent), \
+             patch.object(r.cold.c,"verify_certified",side_effect=lambda h, seal: h+1) as verify, \
+             patch.object(r.cold,"decode_seal",side_effect=decode):
+            self.assertEqual(r.cold.verify_prefix(self.base,0,2),2)
+            self.assertEqual(verify.call_count,2)
+            for idx, key, bad, calls in ((1,"parent","elsewhere",1),(0,"height",True,0)):
+                verify.reset_mock()
+                with patch.dict(expected[idx], {key:bad}), self.assertRaises(ValueError):
+                    r.cold.verify_prefix(self.base,0,2)
+                self.assertEqual(verify.call_count,calls)
+            with patch.object(r.cold.c,"verify_certified",side_effect=ValueError("invalid native vote")):
+                with self.assertRaisesRegex(ValueError,"invalid native vote"):
+                    r.cold.verify_prefix(self.base,0,2)
