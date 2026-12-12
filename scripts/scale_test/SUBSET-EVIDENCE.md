@@ -25,3 +25,25 @@ Require success, complete true and the registered terminal checkpoint. This rest
 An interrupted history is never eligible. Preserve its partial files. When a complete retention inventory of the interrupted prefix exists and its original record is marked incomplete, add `--interrupted-prefix` for a diagnostic readback against the runtime samples. The ordinary verifier rejects such input. There is no resume, stitching or conversion to a pass.
 
 Run `python -B -m unittest tests.test_subset_evidence tests.test_public_retention_profile tests.test_shared_test_proof_layout` to check the storage adapter. Readback on signed native histories is separate.
+
+## Reproduce the transport controls
+
+These are optional read-only checks of the adapter. The control script is separate from the dispatched workflow. Use the same isolated Python, wheel, and provider as the [host plan](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7658119960). Each invocation uses an empty temporary directory. It discards its copy of the public pool before restoration, checks the original certified checkpoints, then changes one byte of a disposable segment and requires rejection.
+
+For the completed-history path, use the [signed historical smoke archive](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/48978220649/artifacts/16618525921) directly. The script checks the original ZIP hash before reading. This test derives a new, disposable pool using only the 47 existing selected seals. No other subset from that old run can be inferred. The original archive and its measurements remain unchanged.
+
+For the two interrupted nine-runtime exercises, extract each ZIP separately and supply its own native directory. The script checks the pinned manifest, requires normal verification to reject the interruption and tests resegmentation of all captured subsets at 1 MiB. No operator, key, journal or network connection is needed.
+
+```bash
+"$py" -IB scripts/scale_test/subset_controls.py receipt-smoke-48978220649.zip
+"$py" -IB scripts/scale_test/subset_controls.py h33/native
+"$py" -IB scripts/scale_test/subset_controls.py h30/native
+```
+
+| Input | Segments | Manifests | Different from selected | SHA-256 of stdout including LF |
+|---|---:|---:|---:|---|
+| h47 selected seals | 22 | 47 | 0 | `eb532ce76bc7a8a86b0fd6b602040acf3a4d1b9dbe6b2befe7c1ae0f5c1d12ff` |
+| h33 interrupted | 17 | 98 | 33 | `93863d1001514c21f6e9ae764eb65aa221332daa9075ead4f96010f97112a49b` |
+| h30 interrupted | 15 | 91 | 32 | `24d4fcfe2fca75d9786d0928c580ece67558eb9bdf5603347c9ebcafdda206c9` |
+
+`qualification_credit` must be false for all three. The ladder requires the actual producer archive with every retained subset and the complete independent stage verification.
