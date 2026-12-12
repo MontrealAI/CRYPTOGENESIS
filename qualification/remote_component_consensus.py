@@ -80,6 +80,7 @@ class RemoteComponentNode(ComponentNode):
         self.certificate_neighbors = (endpoints if isinstance(endpoints, PagedEndpoints)
                                       else tuple(name for name in sorted(endpoints) if name != identity))
         self.seal_persist_cpu_ns = 0
+        self.local_candidates = 0
         self.poll_cpu_ns = {"idle_probe": 0, "round_or_certificate": 0}
         self.poll_views = {}
         self.committee_transport = (CommitteeTestTransport(endpoints, server.allowed_clients)
@@ -184,6 +185,7 @@ class RemoteComponentNode(ComponentNode):
                 "verification_cache_hits": self.crypto.verification_cache_hits,
                 "verification_backend_cpu_ns": self.crypto.verification_backend_cpu_ns,
                 "seal_persist_cpu_ns": self.seal_persist_cpu_ns,
+                "local_seal_candidates": self.local_candidates,
                 "poll_thread_idle_probe_cpu_ns": self.poll_cpu_ns["idle_probe"],
                 "poll_thread_round_or_certificate_cpu_ns": self.poll_cpu_ns["round_or_certificate"],
                 "shared_certified_page_reads": 0 if self.shared_page_cache is None else self.shared_page_cache.shared_hits,
@@ -193,6 +195,8 @@ class RemoteComponentNode(ComponentNode):
         started = thread_time_ns()
         try:
             super()._persist_seal(height, record)
+            if self.active and self.shared_page_cache is not None and self.shared_certified_pool is not None:
+                self.shared_page_cache.announce(self._proof_scope(), self.node / "seals" / f"{height:08d}" / "manifest.json")
         finally:
             self.seal_persist_cpu_ns += thread_time_ns() - started
 
@@ -288,6 +292,14 @@ class RemoteComponentNode(ComponentNode):
                 self.inbound.seen_inventory_content.clear()
             self._inbound_context = reference
         route = "/certified" if path.startswith("/certified/") else path
+        if (route == "/certified" and not self.active and getattr(self, "shared_page_cache", None) is not None
+                and self.shared_certified_pool is not None and path == f"/certified/{scope['height']}"):
+            candidate = self.shared_page_cache.candidate(scope, self.shared_certified_pool)
+            if candidate is not None:
+                self.local_candidates += 1
+                # LiveNode.poll runs verify_certified on every candidate and
+                # resumes this generator on rejection. Never suppress TLS.
+                yield candidate
         window = self._discovery_roles(identities, route)
         visited = tuple(self.remote_endpoints[name] for name in window
                         if not permanently_exited(self.ledger, name))

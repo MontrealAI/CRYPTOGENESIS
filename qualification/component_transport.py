@@ -12,7 +12,7 @@ from struct import Struct
 from threading import Lock, Timer
 from time import monotonic
 
-from cryptogenesis.codec import MAX_BYTES, loads
+from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.ledger import LedgerError
 from cryptogenesis.peer_tls import CONNECTION_BUDGET, _Connection, _remote_pin
 from cryptogenesis.research_storage import directory, read_bounded, retain_bytes, sha256
@@ -35,6 +35,7 @@ PAGE_TYPE = "application/octet-stream"
 MANIFEST_TYPE = "application/json"
 CACHE_PAGES = 2 * proofs.MAX_PARTS
 SHARED_CACHE_SLOTS = 512
+SHARED_SEAL_SLOTS = 128
 POLL_HEADER = Struct("!III")
 POLL_LIMIT = POLL_HEADER.size + 3 * MAX_BYTES
 POLL_TAGS = ("X-Sovereign-Seal-Tag", "X-Sovereign-Intake-Tag", "X-Sovereign-Progress-Tag")
@@ -250,6 +251,44 @@ class SharedPageCache:
     def __init__(self, root):
         self.root = directory(root)
         self.shared_hits = 0
+
+    def _seal_slot(self, scope):
+        # Size the ring by height to cover a contiguous catch-up window.
+        # A collision (including across chains) only evicts a hint.
+        key = bytes.fromhex(sha256(canonical(scope)))
+        return self.root / f"seal-{scope['height'] % SHARED_SEAL_SLOTS:03x}.bin", key
+
+    def announce(self, scope, manifest):
+        """Point to a durably retained public seal. Never copy keys or state."""
+        slot, key = self._seal_slot(scope)
+        # The existing nonblocking cache lock also bounds in-flight writes.
+        # A busy or damaged cache cannot interrupt durable installation.
+        with suppress(OSError, ValueError), private_lock(self.root / "writer.lock"):
+            raw = read_bounded(manifest, MAX_BYTES + 1)
+            staging = self.root / "writer.tmp"
+            staging.unlink(missing_ok=True)
+            with staging.open("xb") as output:
+                output.write(key + bytes.fromhex(sha256(raw)))
+            replace(staging, slot)
+
+    def candidate(self, scope, pool):
+        """Return untrusted bytes for native verification, or fall back to peers."""
+        slot, key = self._seal_slot(scope)
+        try:
+            hint = read_bounded(slot, 64)
+            if len(hint) != 64 or hint[:32] != key:
+                return None
+            identity = hint[32:].hex()
+            raw = read_bounded(pool / "manifests" / (identity + ".bin"), MAX_BYTES + 1)
+            if not raw.endswith(b"\n") or sha256(raw) != identity:
+                return None
+            # parse_manifest checks chain, parent, height, epoch and roster
+            # before any page read. Reconstruct checks each page commitment.
+            packet = proofs.reconstruct(raw[:-1], lambda name, size: proofs.read_page(pool, name, size),
+                                        "seal", scope)
+            return packet["seal"]
+        except (OSError, ValueError, TypeError, KeyError):
+            return None
 
     def slot(self, identity):
         if not proofs.PART_ID.fullmatch(identity):

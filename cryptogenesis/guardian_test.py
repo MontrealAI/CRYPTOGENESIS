@@ -17,6 +17,7 @@ from .codec import canonical, loads
 from .peer_tls import Credentials, PeerClient, certificate_pin
 from .research_storage import read_bounded, sha256
 from .validator_status import component_reader
+from .validator_registry_governance import FIELD as REGISTRY
 from qualification import proof_components
 from qualification.component_operator import HEAD_PATH, test_genesis
 from qualification.component_topology import read_component_topology
@@ -79,29 +80,38 @@ def create_identity(evidence, checkpoint, role, destination):
         raise ValueError("choose a lowercase operator role of up to 18 letters, digits or hyphens")
     anchor = wallet.read_json(checkpoint)
     with trusted_history(evidence, anchor) as chain:
-        state = chain.state
-        if (role in state["validators"] or role in state.get("retired_validators", ())
-                or role in state["accounts"] or role in state.get("governors", ())):
-            raise ValueError("the role is already present in the certified history")
-        parent = private_directory(destination)
-        local = parent / role
-        local.mkdir(mode=0o700)
-        try:
-            keys = wallet.new_keys(chain.crypto, ledger.PQ_ONLY_ALGORITHMS)
-            policy = ledger.make_policy(keys.values())
-            wallet.save_wallet(local / "wallet-1.json", keys)
-            cert = local / "transport.csr"
-            subprocess.run(["openssl", "req", "-new", "-newkey", "ec", "-pkeyopt",
-                            "ec_paramgen_curve:P-256", "-noenc", "-subj", f"/CN={role}",
-                            "-keyout", str(local / "peer-key.pem"), "-out", str(cert)],
-                           umask=0o077, capture_output=True, check=True, timeout=20)
-            request = {"schema": IDENTITY_SCHEMA, "checkpoint": checkpoint_pin(anchor), "role": role,
-                       "policy": policy, "transport_csr": cert.read_text(encoding="ascii")}
-            proof = wallet.sign_message(chain.crypto, keys, ENROLLMENT_DOMAIN + canonical(request))
-            wallet.write_json(local / "enrollment-public.json", {**request, "proof": proof})
-        except BaseException:
-            rmtree(local)
-            raise
+        return create_verified_identity(chain, role, destination)
+
+
+def create_verified_identity(chain, role, destination):
+    """Prepare a local identity after replay, including a rotating TEST feed."""
+    test_genesis(chain.genesis, chain.chain_id)
+    if not re.fullmatch(r"[a-z][a-z0-9-]{0,17}", role):
+        raise ValueError("choose a lowercase operator role of up to 18 letters, digits or hyphens")
+    anchor = {"chain_id": chain.chain_id, "height": chain.height, "tip": chain.tip}
+    state = chain.state
+    if (role in state.get(REGISTRY, {}) or role in state["validators"] or role in state.get("retired_validators", ())
+            or role in state["accounts"] or role in state.get("governors", ())):
+        raise ValueError("the role is already present in the certified history")
+    parent = private_directory(destination)
+    local = parent / role
+    local.mkdir(mode=0o700)
+    try:
+        keys = wallet.new_keys(chain.crypto, ledger.PQ_ONLY_ALGORITHMS)
+        policy = ledger.make_policy(keys.values())
+        wallet.save_wallet(local / "wallet-1.json", keys)
+        cert = local / "transport.csr"
+        subprocess.run(["openssl", "req", "-new", "-newkey", "ec", "-pkeyopt",
+                        "ec_paramgen_curve:P-256", "-noenc", "-subj", f"/CN={role}",
+                        "-keyout", str(local / "peer-key.pem"), "-out", str(cert)],
+                       umask=0o077, capture_output=True, check=True, timeout=20)
+        request = {"schema": IDENTITY_SCHEMA, "checkpoint": checkpoint_pin(anchor), "role": role,
+                   "policy": policy, "transport_csr": cert.read_text(encoding="ascii")}
+        proof = wallet.sign_message(chain.crypto, keys, ENROLLMENT_DOMAIN + canonical(request))
+        wallet.write_json(local / "enrollment-public.json", {**request, "proof": proof})
+    except BaseException:
+        rmtree(local)
+        raise
     return local / "enrollment-public.json"
 
 
