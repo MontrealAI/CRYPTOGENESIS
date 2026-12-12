@@ -17,10 +17,11 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 if __package__:
-    from . import federation_capacity as cap
+    from . import federation_capacity as cap, host_ladder
 else:
     sys.path.insert(0, str(HERE))
     import federation_capacity as cap
+    import host_ladder
 
 
 def read(path):
@@ -37,13 +38,13 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def retention(data, audit):
+def retention(data, audit, proof_bytes=cap.PROOF_BYTES):
     """Independently add the recorded inventories and match signed rotation boundaries."""
     tip = audit["checkpoint"]
     rows = data["checkpoints"]
     require(data["campaign_body_completed"] is True and data["chain_id"] == tip["chain_id"]
             and data["tip"] == tip["tip"] and len(rows) == tip["height"]
-            and data["capacity_bytes"] == cap.PROOF_BYTES, "incomplete retention trace")
+            and data["capacity_bytes"] == proof_bytes, "incomplete retention trace")
     total = legacy = 0
     for h, row in enumerate(rows, 1):
         require(len(row) == 5 and all(type(n) is int and n > 0 for n in row)
@@ -53,10 +54,10 @@ def retention(data, audit):
     draws = audit["verified_elections"]
     rotations = [[b["epoch"], b["height"], rows[b["height"]-1][4] - rows[a["height"]-1][4]]
                  for a, b in zip(draws, draws[1:])]
-    require(total == data["reserved_bytes"] <= cap.PROOF_BYTES and data["rotations"] == rotations
+    require(total == data["reserved_bytes"] <= proof_bytes and data["rotations"] == rotations
             and legacy == data["legacy_layout_bytes_for_same_manifests"]
             and 0 < data["saved_bytes"] == legacy - total
-            and data["remaining_bytes"] == cap.PROOF_BYTES - total, "unreconciled public proof bytes")
+            and data["remaining_bytes"] == proof_bytes - total, "unreconciled public proof bytes")
 
 
 def profile(samples, summary):
@@ -128,9 +129,16 @@ def replay(public, target):
     return read(audit_path)
 
 
-def check(stage, source, tree, diagnostic):
+def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None):
     operators, epochs, verify = {7: (7, 12, cap.diagnostic_seven), 9: (9, 12, cap.diagnostic_nine),
                                  None: (100, 160, cap._trial)}[diagnostic]
+    plan = cap.PLAN
+    if size is not None:
+        require(diagnostic is None and digest(stage / "stage-plan.json") == pin, "need original host plan pin")
+        plan = read(stage / "stage-plan.json")
+        host_ladder.validate(plan, size, source, tree)
+        operators, epochs = size, host_ladder.EPOCHS[size]
+    proof_bytes = plan["runtime"]["public_proof_reservation_bytes"]
     public = stage / "native"
     receipt = read(public / "verified-local-stage.json")
     from qualification import committee_evidence
@@ -142,12 +150,19 @@ def check(stage, source, tree, diagnostic):
             "inconsistent offline fixture label")
     require((report["source"], report["tree"]) == (source, tree) and report["peer_instances"] == operators
             and report["duty_coverage"] == receipt["duty_window"] and report["retired_restart_refused"] is True
-            and report["shared_certified_proof_reservation_bytes"] == cap.PROOF_BYTES
-            and report["shared_refetchable_proof_cache_slots"] == cap.PLAN["runtime"]["refetchable_cache_slots"]
-            and read(stage / "stage-plan.json") == cap.PLAN, "wrong install, plan, or window")
-    require(receipt["campaign_export"] == dict(source=source, tree=tree,
+            and report["shared_certified_proof_reservation_bytes"] == proof_bytes
+            and report["shared_refetchable_proof_cache_slots"] == plan["runtime"]["refetchable_cache_slots"]
+            and read(stage / "stage-plan.json") == plan, "wrong install, plan, or window")
+    binding = dict(source=source, tree=tree,
             report_sha256=digest(public / "report.json"), checkpoint_sha256=cap.fingerprint(report["checkpoint"]),
-            diagnostic=fixture or diagnostic is not None), "wrong TEST report or diagnostic binding")
+            diagnostic=fixture or diagnostic is not None)
+    if size is not None:
+        require(not fixture and digest(stage / "campaign-stdout.json") == binding["report_sha256"],
+                "wrong scale runner output")
+        binding.update(host_ladder.bind(plan, report, read(public / "rotation-preflight.json"), receipt["duty_audit"]))
+        def verify(candidate):
+            host_ladder.check_receipt(candidate, plan, binding)
+    require(receipt["campaign_export"] == binding, "wrong TEST report or diagnostic binding")
     if fixture:
         require(diagnostic is None and receipt["scope"] == committee_evidence.FIXTURE, "invalid fixture scope")
         verify = cap.check_100_structure
@@ -158,7 +173,18 @@ def check(stage, source, tree, diagnostic):
                 "wrong paid smoke scope or output")
         verify = cap.diagnostic_paid_seven
     verify(receipt)
-    if paid or operators in (9, 100):
+    extra = {}
+    if size is not None:
+        require(subset_pin and digest(public / "proof-subsets/manifest.json") == subset_pin,
+                "require the original subset manifest")
+        restored = json.loads(subprocess.check_output([sys.executable, "-IB", HERE / "subset_replay.py",
+                                                      public, subset_pin]))
+        require(restored["complete"] is True and restored["checkpoint"] == report["checkpoint"]
+                and restored["logical_bytes"] == receipt["metrics"]["shared_pool_bytes"], "subset mismatch")
+        extra.update(subsets=restored, host_sha256=pin, included_identities=len(receipt["duty_window"]["certificate_included"]),
+                     simultaneous=len(receipt["duty_window"]["common_synchronized"]),
+                     performers=len(receipt["duty_window"]["performed"]), binding=binding)
+    if paid or operators >= 9:
         restart = read(public / "parked-restart.json")
         require(restart == receipt["parked_restart"] and cap.worker_publication(restart, receipt["duty_window"]["end_height"]),
                 "incomplete parked worker evidence")
@@ -171,7 +197,9 @@ def check(stage, source, tree, diagnostic):
         require(recovery["native_signer"] is False and recovery["checkpoint"] == audit["checkpoint"]
                 and read(public / "observed-refusals.json")["retired TLS leaf"]["certified_height"]
                 == audit["exit_events"][0][0], "recovery or credential fence mismatch")
-        retention(read(public / "public-retention.json"), audit)
+        retention(read(public / "public-retention.json"), audit, proof_bytes)
+        if size is not None:
+            host_ladder.terminal(read(work / "native/reconciliation.json"), report)
         shutil.copyfile(stage / "stage-plan.json", root / "stage-plan.json")
         for name in ("profile-summary.json", "kernel-start.txt", "kernel-end.txt"):
             shutil.copyfile(stage / name, work / name)
@@ -189,7 +217,7 @@ def check(stage, source, tree, diagnostic):
             pass
         else:
             raise ValueError("diagnostic gained admission")
-    return {"source": source, "tree": tree, "diagnostic": fixture or diagnostic is not None, "operators": operators, "epochs": epochs,
+    return {**extra, "source": source, "tree": tree, "diagnostic": fixture or diagnostic is not None, "operators": operators, "epochs": epochs,
             "qualifying_trials": 0 if fixture or diagnostic else 1, "admission_authorized": False,
             "receipt_sha256": digest(public / "verified-local-stage.json"), "fingerprint": cap.fingerprint(receipt),
             "refused_mutations": refuse_mutations(receipt, verify), "replayed": audit["checkpoint"]["height"],
@@ -202,10 +230,13 @@ if __name__ == "__main__":
     parser.add_argument("--source", required=True)
     parser.add_argument("--tree", required=True)
     parser.add_argument("--diagnostic", type=int, choices=(7, 9))
+    parser.add_argument("--stage-size", type=int, choices=tuple(host_ladder.EPOCHS))
+    parser.add_argument("--plan-sha256")
+    parser.add_argument("--subset-sha256")
     parser.add_argument("--paid-seven-v1", action="store_true")
     args = parser.parse_args()
     require(sys.flags.isolated and __debug__, "require isolated installed interpreter with assertions")
     if args.paid_seven_v1:
         require(args.diagnostic == 7 and "paid_seven" in read(args.stage / "native/verified-local-stage.json"),
                 "require the paid-seven-v1 diagnostic")
-    print(json.dumps(check(args.stage, args.source, args.tree, args.diagnostic), sort_keys=True, indent=2))
+    print(json.dumps(check(args.stage, args.source, args.tree, args.diagnostic, args.stage_size, args.plan_sha256, args.subset_sha256), sort_keys=True, indent=2))

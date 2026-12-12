@@ -1,0 +1,193 @@
+name: Docket 184 measured single-host TEST ladder
+on:
+  push:
+    branches: [research/docket-184-host-ladder-250-a1]
+    paths: ['.github/workflows/docket-184-host-ladder.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: docket-184-measured-single-host-test
+  cancel-in-progress: false
+env:
+  CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+defaults:
+  run:
+    shell: bash
+jobs:
+  run250:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 359
+    env:
+      N: '250'
+      EPOCHS: '160'
+    outputs: &pins
+      plan: ${{ steps.plan.outputs.plan }}
+      index: ${{ steps.seal.outputs.index }}
+      subsets: ${{ steps.seal.outputs.subsets }}
+    steps: &produce
+      - name: Install pinned TEST dependencies
+        run: |
+          set -euo pipefail
+          echo "SCALE_STOP_AT=$(( $(date +%s) + 335*60 ))" >> "$GITHUB_ENV"
+          apt-get update -qq && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Qualify runner and verifier and match the sealed 922-file install
+        run: bash scripts/scale_test/ladder_install.sh
+      - name: Measure net resources and register full stage
+        id: plan
+        run: |
+          set -euo pipefail
+          python -B scripts/scale_test/host_ladder.py "$N" scale-public/host.json
+          pin="$(sha256sum scale-public/host.json | cut -d' ' -f1)"
+          echo "plan=$pin" >> "$GITHUB_OUTPUT"
+          echo "PLAN_SHA256=$pin" >> "$GITHUB_ENV"
+          python -B - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p=json.load(open("scale-public/host.json"))
+          print("key=cpu-{}-pssKiB-{}-free-{}-proof-{}".format(p["limits"]["max_average_cpu_cores"],p["limits"]["peak_pss_kib"],p["host"]["free_bytes"],p["runtime"]["public_proof_reservation_bytes"]))
+          PY
+      - name: Preserve immutable host envelope before startup
+        if: always() && hashFiles('scale-public/host.json') != ''
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: host-${{ env.N }}-${{ steps.plan.outputs.key }}-${{ steps.plan.outputs.plan }}
+          path: scale-public/host.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: One installed chain through paid retirement and final settlement
+        run: |
+          set -euo pipefail
+          test -n "$PLAN_SHA256"
+          bash scripts/scale_test/installed.sh "stage-$N" "$N" "$EPOCHS" --coverage-first
+      - name: Seal complete or adverse public inventory
+        if: always() && hashFiles('scale-public/source-tree.txt') != ''
+        id: seal
+        run: |
+          set -euo pipefail
+          index="$(python -IB scripts/scale_test/ladder_index.py scale-public)"
+          echo "index=$index" | tee -a "$GITHUB_OUTPUT"
+          stage="scale-public/stage-$N"
+          if [[ -e "$stage/profile-summary.json" ]]; then cat "$stage/profile-summary.json"; fi
+          if [[ -e "$stage/progress.jsonl" ]]; then tail -3 "$stage/progress.jsonl"; fi
+          if [[ -e "$stage/native/proof-subsets/manifest.json" ]]; then
+            echo "subsets=$(sha256sum "$stage/native/proof-subsets/manifest.json" | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
+          fi
+          if [[ -e "$stage/native/rotation-preflight.json" ]]; then sha256sum "$stage/native/rotation-preflight.json"; fi
+          if [[ -e "$stage/native/local-runtime-samples.jsonl" ]]; then wc -l "$stage/native/local-runtime-samples.jsonl"; fi
+      - name: Preserve every public proof and runtime sample even on failure
+        if: always() && hashFiles('scale-public/source-tree.txt') != ''
+        id: evidence
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stage-${{ env.N }}-${{ github.run_id }}
+          path: scale-public/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 1
+  replay250:
+    needs: run250
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 359
+    env:
+      N: '250'
+      PLAN: ${{ needs.run250.outputs.plan }}
+      INDEX: ${{ needs.run250.outputs.index }}
+      SUBSETS: ${{ needs.run250.outputs.subsets }}
+    steps: &verify
+      - name: Install pinned TEST dependencies
+        run: |
+          set -euo pipefail
+          echo "SCALE_STOP_AT=$(( $(date +%s) + 335*60 ))" >> "$GITHUB_ENV"
+          apt-get update -qq && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Qualify runner and verifier and match the sealed 922-file install
+        run: bash scripts/scale_test/ladder_install.sh
+      - name: Retrieve full stage on an independent clean VM without signer state
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: stage-${{ env.N }}-${{ github.run_id }}
+          path: downloaded
+      - name: Verify all bytes and replay sealed TEST chain and every certificate subset
+        run: |
+          set -euo pipefail
+          test -n "$INDEX" && test -n "$PLAN" && test -n "$SUBSETS"
+          python -IB scripts/scale_test/ladder_index.py downloaded "$INDEX"
+          for path in scale-public/*; do cmp "$path" "downloaded/$(basename "$path")"; done
+          echo "$PLAN  downloaded/host.json" | sha256sum -c -
+          cmp downloaded/host.json "downloaded/stage-$N/stage-plan.json"
+          "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/receipt_bridge.py "downloaded/stage-$N" \
+            --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" --stage-size "$N" \
+            --plan-sha256 "$PLAN" --subset-sha256 "$SUBSETS" | tee verified.json
+          sha256sum verified.json
+      - name: Retain verified disposition
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: verified-${{ env.N }}-${{ github.run_id }}
+          path: verified.json
+          if-no-files-found: error
+          retention-days: 30
+  run500:
+    needs: replay250
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 359
+    env:
+      N: '500'
+      EPOCHS: '160'
+    outputs: *pins
+    steps: *produce
+  replay500:
+    needs: run500
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 359
+    env:
+      N: '500'
+      PLAN: ${{ needs.run500.outputs.plan }}
+      INDEX: ${{ needs.run500.outputs.index }}
+      SUBSETS: ${{ needs.run500.outputs.subsets }}
+    steps: *verify
+  run1000:
+    needs: replay500
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 359
+    env:
+      N: '1000'
+      EPOCHS: '203'
+    outputs: *pins
+    steps: *produce
+  replay1000:
+    needs: run1000
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 359
+    env:
+      N: '1000'
+      PLAN: ${{ needs.run1000.outputs.plan }}
+      INDEX: ${{ needs.run1000.outputs.index }}
+      SUBSETS: ${{ needs.run1000.outputs.subsets }}
+    steps: *verify

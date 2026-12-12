@@ -7,6 +7,7 @@ from pathlib import Path
 from federation_capacity import LIVE_STAGE, fingerprint, restart_verified
 from window_checks import check_schedule
 import paid_seven
+import host_ladder
 from stack_cost import split
 import sys
 
@@ -34,6 +35,10 @@ limits = declaration["limits"]
 epochs = int(sys.argv[3]) if len(sys.argv) > 3 else {7: 12, 100: 160}.get(required)
 if required in (7, 100) and epochs != {7: 12, 100: 160}[required]:
     raise ValueError("declared stage epoch count changed")
+if required > 100:
+    host_ladder.validate(declaration, required, sys.argv[4], sys.argv[5])
+    if epochs != host_ladder.EPOCHS[required]:
+        raise ValueError("wrong single-host epoch count")
 profile = read(stage / "profile-summary.json")
 audit = read(public / "keyless-duty-audit.json") if (public / "keyless-duty-audit.json").is_file() else None
 report = None
@@ -165,8 +170,12 @@ if report:
     if genesis_name != (committee_evidence.FIXTURE if fixture else "Isolated rotating committee native TEST"):
         raise ValueError("TEST report and chain scope disagree")
     extra["campaign_export"] = dict(source=report["source"], tree=report["tree"],
-        diagnostic=fixture or required != 100, report_sha256=profile["campaign_stdout_sha256"],
+        diagnostic=fixture or required < 100, report_sha256=profile["campaign_stdout_sha256"],
         checkpoint_sha256=fingerprint(audit["checkpoint"]))
+    if required > 100:
+        if paid or fixture:
+            raise ValueError("diagnostics cannot enter the single-host ladder")
+        extra["campaign_export"].update(host_ladder.bind(declaration, report, forecast, audit))
 print(json.dumps({"scope": scope, "gate_pass": all(checks.values()),
                   "checks": checks, "metrics": metrics, "certified_common_positions": full_positions,
                   "keyless_prefix_replay_height": audit["checkpoint"]["height"] if audit else None,

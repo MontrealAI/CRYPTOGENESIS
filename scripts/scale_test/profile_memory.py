@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import signal
 import subprocess
 import sys
 import time
@@ -105,11 +106,17 @@ before = network()
 disk_at_start = free_disk()
 disk_floor = int(os.environ.get("SOV_TEST_DISK_FREE_FLOOR_BYTES", "0"))
 disk_floor_hit = False
+ladder = "SCALE_PSS" in os.environ and module == "qualification.committee_rotation_campaign"
+stop = None
+next_status = start
 with (destination / "stdout.json").open("x") as output, (destination / "stderr.log").open("w") as errors, (
         destination / "profile-samples.jsonl").open("w", buffering=1) as samples:
     entry = ([str(Path(__file__).with_name("federation_stage.py").resolve()), "worker"]
              if module == "federation-stage" else ["-m", module])
-    proc = subprocess.Popen([engine, "-I", *entry, *arguments], stdout=output, stderr=errors)
+    if ladder:
+        entry = [str(Path(__file__).with_name("subset_evidence.py").resolve())]
+    proc = subprocess.Popen([engine, "-I", *entry, *arguments], stdout=output, stderr=errors,
+                            start_new_session=ladder)
     group = memory_group(proc.pid)
     while proc.poll() is None:
         sample = {"observed_at_ms": time.time_ns() // 1_000_000, "elapsed_s": round(time.monotonic() - start, 3), "processes": list(tree(proc.pid)),
@@ -117,6 +124,34 @@ with (destination / "stdout.json").open("x") as output, (destination / "stderr.l
                   "memory_pressure": memory_pressure(group)}
         json.dump(sample, samples, sort_keys=True)
         samples.write("\n")
+        if ladder:
+            pss = sum(p["pss_kib"] or 0 for p in sample["processes"])
+            if pss > int(os.environ["SCALE_PSS"]):
+                stop = "shared worker tree PSS exceeded available allocation"
+            if sample["memory_pressure"]["host_kib"].get("MemAvailable", 0) < int(os.environ["SCALE_OS_KIB"]):
+                stop = "system RAM reserve reached"
+            if time.time() >= int(os.environ["SCALE_STOP_AT"]):
+                stop = "hosted job limit, reserve remaining minutes for adverse evidence"
+            if sample["workspace_free_bytes"] < disk_floor:
+                disk_floor_hit = True
+                stop = "storage reserve reached"
+            if time.monotonic() >= next_status:
+                with (destination / "progress.jsonl").open("a") as out:
+                    print(json.dumps(dict(elapsed_s=sample["elapsed_s"], pss_kib=pss,
+                                          processes=len(sample["processes"]),
+                                          free_bytes=sample["workspace_free_bytes"],
+                                          seals=len(list((destination/"native/seals").glob("*"))))), file=out)
+                next_status += 60
+            if stop:
+                # Interrupt only this disposable TEST driver. Allow its managed workers
+                # and public evidence callbacks to close first.
+                proc.send_signal(signal.SIGINT)
+                try:
+                    proc.wait(timeout=180)
+                except subprocess.TimeoutExpired:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    proc.wait()
+                break
         if disk_floor and sample["workspace_free_bytes"] < disk_floor:
             disk_floor_hit = True
             errors.write("Stopped the local TEST campaign at the declared workspace disk reserve.\n")
@@ -146,8 +181,11 @@ summary = {"sampled_disk_io_bytes_lower_bound": disk_io_lower_bound,"return_code
            "peak_sampled_workspace_growth_bytes": disk_at_start - disk_low_water,
            "peak_sampled_process_pss_kib": max((sum(p["pss_kib"] or 0 for p in sample["processes"])
                 for sample in map(json.loads, (destination / "profile-samples.jsonl").open())), default=0)}
+if ladder:
+    summary["safety_stop"] = stop
+    print(json.dumps(summary))
 if module == "qualification.committee_rotation_campaign":
     with (destination / "stdout.json").open("rb") as stream:
         summary["campaign_stdout_sha256"] = file_digest(stream, "sha256").hexdigest()
 (destination / "profile-summary.json").write_text(json.dumps(summary, sort_keys=True, indent=2) + "\n")
-sys.exit(proc.returncode)
+sys.exit(1 if stop else proc.returncode)

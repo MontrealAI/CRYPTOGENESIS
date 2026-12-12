@@ -138,7 +138,8 @@ def restart_verified(trace, audit, window, *, fault=False):
         return False
 
 
-def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint, paid_seven=False):
+def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint, paid_seven=False,
+                    limits=LIMITS, proof_bytes=PROOF_BYTES):
     """Validate the producer's actual shape. Only _trial may supply admission."""
     checks = receipt["checks"]
     required = CHECKS if disjoint else CHECKS - {"disjoint_handoff"}
@@ -186,23 +187,23 @@ def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint, paid_
     if disjoint and (checks.get("parked_restart") is not True
                      or not restart_verified(receipt.get("parked_restart"), audit, window, fault=operators == 9)):
         raise ValueError("missing or stale parked restart")
-    if operators == 100 and not worker_publication(receipt["parked_restart"], window["end_height"]):
-        raise ValueError("missing or stale h516 worker publication")
+    if operators >= 100 and not worker_publication(receipt["parked_restart"], window["end_height"]):
+        raise ValueError("missing or stale worker publication")
     cpu = _number(metrics["mean_cpu_cores"])
     growth = _integer(metrics["peak_workspace_growth_bytes"], 1)
     retained = _integer(metrics["shared_pool_bytes"], 1)
-    if (not 0 < cpu <= LIMITS["max_average_cpu_cores"]
-            or _integer(metrics["peak_pss_kib"], 1) > LIMITS["peak_pss_kib"]
-            or _integer(metrics["kernel_oom_kills"]) != LIMITS["kernel_oom_kills"]
-            or _integer(metrics["workspace_free_bytes_minimum_sampled"]) < LIMITS["minimum_workspace_free_bytes"]
-            or retained > min(growth, PROOF_BYTES) or retained >= _integer(metrics["same_subsets_legacy_bytes"])
+    if (not 0 < cpu <= limits["max_average_cpu_cores"]
+            or _integer(metrics["peak_pss_kib"], 1) > limits["peak_pss_kib"]
+            or _integer(metrics["kernel_oom_kills"]) != limits["kernel_oom_kills"]
+            or _integer(metrics["workspace_free_bytes_minimum_sampled"]) < limits["minimum_workspace_free_bytes"]
+            or retained > min(growth, proof_bytes) or retained >= _integer(metrics["same_subsets_legacy_bytes"])
             or _number(metrics["bytes_per_checkpoint"]) != retained / (end + 3)
             or not 0 < _number(metrics["bytes_per_duty_rotation"]) <= retained
             or len(metrics["retirement_commands_us"]) != 3
-            or any(_integer(t, 1) > LIMITS["max_retirement_command_us"] for t in metrics["retirement_commands_us"])
-            or _integer(metrics["cold_recovery_ms"]) > LIMITS["max_cold_proof_recovery_ms"]
+            or any(_integer(t, 1) > limits["max_retirement_command_us"] for t in metrics["retirement_commands_us"])
+            or _integer(metrics["cold_recovery_ms"]) > limits["max_cold_proof_recovery_ms"]
             or not _integer(metrics["p95_offer_to_retention_ms"]) <= _integer(metrics["p99_offer_to_retention_ms"])
-            <= LIMITS["max_offer_to_retention_ms"]):
+            <= limits["max_offer_to_retention_ms"]):
         raise ValueError("trial exceeded resource limits")
     _split(metrics, window, operators)
     return checkpoint["tip"], growth
