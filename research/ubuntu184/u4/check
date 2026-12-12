@@ -1,0 +1,26 @@
+#!/bin/bash
+# Standalone isolated checks. No service and no private host or wallet access.
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+umask 077
+: "${PYTHON:?absolute path to the pinned isolated interpreter}"
+: "${CRYPTOGENESIS_BUNDLED_LIBCRYPTO:?pinned provider}"
+bash -n launch
+bash -n operator
+"$PYTHON" -I -B - <<'PY'
+import sys,os,unittest
+sys.path.insert(0,os.getcwd())
+import batch,contract as c
+from pathlib import Path
+c.check(c.encode(batch.profiles())==(Path('plan.json').read_bytes().rstrip()),'unregistered build')
+c.pilot.dependencies()
+c.check(not c.operations._installation(),'missing installed dependencies')
+suite=unittest.defaultTestLoader.loadTestsFromNames(['test_batch','test_vote_capture'])
+if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
+    raise SystemExit(1)
+PY
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+"$PYTHON" -I -B overlap.py "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" "$tmp" > "$tmp/overlap.json"
+"$PYTHON" -I -B signed_votes.py "$tmp/64-5"
+echo "Signed overlap controls complete. Zero capacity credit."

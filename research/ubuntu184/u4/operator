@@ -1,0 +1,27 @@
+#!/bin/bash
+# Run under the workstation owner. Only the launch branch invokes systemd-run.
+set -euo pipefail
+umask 077
+export PATH=/usr/bin:/bin
+root=${APPROVED_SSD_WORKSPACE:?}
+dir=$(cd -- "$(dirname -- "$0")" && pwd -P)
+case "${1-}" in
+  prepare)
+    [[ $# == 1 ]]
+    export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$root/libcrypto.so.3"
+    exec "$root/venv/bin/python" -I -B "$dir/batch.py" prepare ;;
+  launch)
+    [[ $# == 2 ]]
+    exec /bin/bash "$dir/launch" "$2" ;;
+  status)
+    [[ $# == 1 ]]
+    systemctl show sovereign-u4.service -p ActiveState -p SubState -p Result || true
+    find "$root" -maxdepth 1 -type f \( -name 'hold-*.json' -o -name 'pass-*.json' -o -name 'receipt-*.json' \) -printf '%T@ %f\n' | sort -nr | head -4 || true
+    if [[ -f "$root/STOP" ]]; then echo "STOP requested"; fi ;;
+  stop)
+    [[ $# == 1 ]]
+    set -o noclobber
+    : > "$root/STOP"
+    echo "Stop requested. Check status before inspecting evidence." ;;
+  *) exit 64 ;;
+esac

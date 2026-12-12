@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+export PATH=/usr/bin:/bin
+[[ $EUID -ne 0 && $# == 1 && $1 =~ ^[0-9a-f]{64}$ ]]
+root=${APPROVED_SSD_WORKSPACE:?}
+[[ $root =~ ^/[a-zA-Z0-9_./-]+$ && $(realpath "$root") == "$root" ]]
+[[ $(sha256sum "$root/approval.json" | cut -d' ' -f1) == "$1" ]]
+dir=$(cd -- "$(dirname -- "$0")" && pwd -P)
+[[ $dir =~ ^/[a-zA-Z0-9_./-]+$ ]]
+exec /usr/bin/sudo -k /usr/bin/systemd-run --unit=sovereign-u4 --service-type=exec --collect \
+  --uid="$(id -u)" --gid="$(id -g)" --property=RuntimeMaxSec=604800 --property=Restart=no \
+  --property=Delegate=yes --property=DelegateSubgroup=control --property=KillMode=control-group \
+  --property=PrivateNetwork=yes --property=NoNewPrivileges=yes --property=UMask=0077 \
+  --property=CPUAccounting=yes --property=MemoryAccounting=yes --property=IOAccounting=yes \
+  --property=TasksMax=infinity --property=MemorySwapMax=0 --property=ProtectSystem=strict \
+  --property="ReadWritePaths=$root" --property=PrivateTmp=yes --property=CapabilityBoundingSet= \
+  --property=TimeoutStopSec=60 --property=LimitNOFILE=65536 --property=Nice=10 \
+  --setenv="APPROVED_SSD_WORKSPACE=$root" --setenv="TMPDIR=$root" --setenv="HOME=$root" \
+  --setenv="CRYPTOGENESIS_BUNDLED_LIBCRYPTO=$root/libcrypto.so.3" \
+  "$root/venv/bin/python" -I -B "$dir/batch.py" service "$1"
