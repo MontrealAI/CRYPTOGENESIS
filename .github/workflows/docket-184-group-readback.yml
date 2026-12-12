@@ -1,0 +1,121 @@
+name: Docket 184 signed h47 archive transport only
+on:
+  push:
+    branches: [research/docket-184-group-readback-a1]
+    paths: ['.github/workflows/docket-184-group-readback.yml']
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: docket-184-public-archive-readback
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+env:
+  CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+  ROUTE: scripts/scale_test/route_control.py
+jobs:
+  package:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    outputs:
+      package: ${{ steps.pack.outputs.package }}
+      first: ${{ steps.a.outputs.artifact-id }}
+      second: ${{ steps.b.outputs.artifact-id }}
+      t1: ${{ steps.ta.outputs.ns }}
+      t2: ${{ steps.tb.outputs.ns }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Retrieve pinned historical evidence only
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: '48978220649'
+          name: receipt-smoke-48978220649
+          path: input
+          skip-decompress: true
+          digest-mismatch: error
+      - name: Verify h47 input, seal inventory, segment and group all public files
+        id: pack
+        run: |
+          set -euo pipefail
+          python -IB "$ROUTE" package
+          python -IB "$ROUTE" mark a
+      - name: Upload first prepackaged group
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: a
+        with:
+          path: bundles/test-group-000000.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - id: ta
+        run: |
+          set -euo pipefail
+          python -IB "$ROUTE" elapsed a
+          python -IB "$ROUTE" mark b
+      - name: Upload second prepackaged group
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: b
+        with:
+          path: bundles/test-group-000001.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - id: tb
+        run: python -IB "$ROUTE" elapsed b
+  readback:
+    needs: package
+    if: github.run_attempt == 1 && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    env:
+      PACKAGE: ${{ needs.package.outputs.package }}
+      GROUP_IDS: '[${{ needs.package.outputs.first }},${{ needs.package.outputs.second }}]'
+      UPLOAD_NS: '[${{ needs.package.outputs.t1 }},${{ needs.package.outputs.t2 }}]'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Prepare independent keyless environment
+        run: |
+          set -euo pipefail
+          apt-get update -qq && apt-get install -y --no-install-recommends openssl libsodium23
+          python -m venv "$RUNNER_TEMP/readback"
+          python -IB "$ROUTE" mark download
+      - name: Download both archive groups without extracting
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '${{ needs.package.outputs.first }},${{ needs.package.outputs.second }}'
+          path: input
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+      - id: elapsed
+        run: python -IB "$ROUTE" elapsed download
+      - name: Check both group hashes and unpack every indexed file
+        env:
+          DOWNLOAD_NS: ${{ steps.elapsed.outputs.ns }}
+        run: python -IB "$ROUTE" restore
+      - name: Install authenticated historical wheel and verify through h47 without signer state
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/readback/bin/python"
+          "$py" -I -m pip install --no-index --no-deps public/*.whl
+          "$py" -IB "$ROUTE" verify
+      - name: Preserve measured transport receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: h47-route-receipt
+          path: route-receipt.json
+          retention-days: 30
+          if-no-files-found: error
