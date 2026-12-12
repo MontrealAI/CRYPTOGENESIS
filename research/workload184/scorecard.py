@@ -133,6 +133,7 @@ def cost(record):
 def ranking(records, reviewed):
     """Aggregate only exact matched triples with independent authority outside this arithmetic checker."""
     groups, errors = defaultdict(list), []
+    base_runs = {}
     for r in records:
         try:
             result=eligible(r,reviewed)
@@ -150,6 +151,10 @@ def ranking(records, reviewed):
                     continue
                 if level=="base":
                     passed.add(p)
+                    base_runs[w,p]=sorted(checksum(r) for r,_ in g)
+                elif any(r.get("qualified_base")!=base_runs[w,p] for r,_ in g):
+                    errors.append([f"{w}-{level}-{p}","missing baseline qualification binding"])
+                    continue
                 try:
                     rates=[cost(r) for r,_ in g]
                 except (KeyError,TypeError,ValueError) as e:
@@ -197,8 +202,14 @@ def historical(path):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("joint_archive",type=Path)
+    p.add_argument("--records",type=Path,help="JSON list of C1 independent observation records")
+    p.add_argument("--reviewed",type=Path,help="independently authenticated JSON list of accepted record hashes")
     args=p.parse_args()
-    print(json.dumps(dict(offline_history=historical(args.joint_archive),independent=ranking([],set()),
+    if bool(args.records) != bool(args.reviewed):
+        p.error("supply both records and independently authenticated hashes")
+    records=json.loads(args.records.read_text()) if args.records else []
+    reviewed=set(json.loads(args.reviewed.read_text())) if args.reviewed else set()
+    print(json.dumps(dict(offline_history=historical(args.joint_archive),independent=ranking(records,reviewed),
           schedule_pins={f"{n}/{w}/{level}/{i}":checksum(list(offers(n,w,level,i)))
                          for n in SHAPES for w in LEVELS for level in LEVELS[w] for i in (1,2,3)}),
                      indent=2,sort_keys=True))

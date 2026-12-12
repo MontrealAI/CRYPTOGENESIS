@@ -1,0 +1,275 @@
+{
+  "2x96": {
+    "campaign": {
+      "blocks": "3674",
+      "campaign_per_cpu_h": "2240.211474",
+      "certificate_signers": "186",
+      "cold_cpu_s": "101.103075",
+      "cold_peak_kib": "65372",
+      "cpu_s": "1573.24433",
+      "duties": "3156",
+      "history_bytes": "602665882",
+      "late": "185",
+      "layout": "2x96",
+      "live_credit": "0",
+      "paid": "979",
+      "performers": "192",
+      "process_peak_kib": "65372",
+      "proof_bytes": "782782867",
+      "receipt_sha256": "566b6a5a46fe861ed7de6ccb411a238fb4130bc0cbda19ee0b11e5c862943a29",
+      "recovery_s": "102.912486",
+      "setup_cpu_s": "624.419875",
+      "timed_cpu_s": "731.451574",
+      "wall_s": "1419.647439",
+      "warmup": "180",
+      "windows": "45",
+      "workload_growth_bytes": "281578243"
+    },
+    "campaign_cpu_per_timely": 1.6069911440245148,
+    "local_jobs_in_mixed_screen": {
+      "campaign_cpu_s": 287.928722918,
+      "drained": 12,
+      "full_cost_per_job": null,
+      "job_event_cpu_s_per_drained": 1.84140234625,
+      "lower_rate_jobs_s": 0.1388888888888889,
+      "paid_while_passing_lower_rate": 5,
+      "qualified_sustained_s": null,
+      "replay_s": 16.967408013,
+      "service_cpu_s": 39.574356694,
+      "timely": 8,
+      "windows_passed": 3
+    },
+    "payments": {
+      "cross75": {
+        "closed_s": 1.1875,
+        "cpu_range_at_1": [
+          0.7337215625,
+          0.7450675,
+          0.735327875
+        ],
+        "disk_bytes_at_1": 265707.25,
+        "full_cost_at_1": null,
+        "max_contiguous_offer_s": 1.25,
+        "next_fail": "1.5",
+        "proof_bytes_at_1": 344744.0,
+        "recovery_at_1": null,
+        "service_cpu_s_per_verified_at_1": 0.7380389791666667,
+        "timely_at_1": 48
+      },
+      "local75": {
+        "closed_s": 1.5,
+        "cpu_range_at_1": [
+          0.4366081875,
+          0.437604625,
+          0.4425778125
+        ],
+        "disk_bytes_at_1": 159146.66666666666,
+        "full_cost_at_1": null,
+        "max_contiguous_offer_s": 1.5,
+        "next_fail": "2.0",
+        "proof_bytes_at_1": 206473.0,
+        "recovery_at_1": null,
+        "service_cpu_s_per_verified_at_1": 0.43893020833333335,
+        "timely_at_1": 48
+      },
+      "mixed": {
+        "closed_s": 1.0,
+        "cpu_range_at_1": [
+          0.6274378125,
+          0.5953985625,
+          0.6512484375
+        ],
+        "disk_bytes_at_1": 212428.02083333334,
+        "full_cost_at_1": null,
+        "max_contiguous_offer_s": 1.0,
+        "next_fail": "1.25",
+        "proof_bytes_at_1": 275608.5,
+        "recovery_at_1": null,
+        "service_cpu_s_per_verified_at_1": 0.6246949375,
+        "timely_at_1": 48
+      }
+    }
+  },
+  "3x64": {
+    "campaign": {
+      "blocks": "3996",
+      "campaign_per_cpu_h": "1862.745137",
+      "certificate_signers": "186",
+      "cold_cpu_s": "107.566161",
+      "cold_peak_kib": "67296",
+      "cpu_s": "1807.010488",
+      "duties": "4734",
+      "history_bytes": "728624651",
+      "late": "229",
+      "layout": "3x64",
+      "live_credit": "0",
+      "paid": "935",
+      "performers": "192",
+      "process_peak_kib": "67296",
+      "proof_bytes": "946652902",
+      "receipt_sha256": "a0a1d8a8ada974d87ff473e1f790ec44621d3a854e0ad25dec7566bd3b6eb02a",
+      "recovery_s": "116.242841",
+      "setup_cpu_s": "843.776696",
+      "timed_cpu_s": "739.604396",
+      "wall_s": "1718.051144",
+      "warmup": "180",
+      "windows": "45",
+      "workload_growth_bytes": "281814247"
+    },
+    "campaign_cpu_per_timely": 1.9326315379679144,
+    "local_jobs_in_mixed_screen": {
+      "campaign_cpu_s": 322.980711865,
+      "drained": 12,
+      "full_cost_per_job": null,
+      "job_event_cpu_s_per_drained": 1.59742605875,
+      "lower_rate_jobs_s": 0.1388888888888889,
+      "paid_while_passing_lower_rate": 5,
+      "qualified_sustained_s": null,
+      "replay_s": 15.824158028,
+      "service_cpu_s": 34.806997913,
+      "timely": 8,
+      "windows_passed": 5
+    },
+    "payments": {
+      "cross75": {
+        "closed_s": 1.0,
+        "cpu_range_at_1": [
+          0.7275585,
+          0.706980625,
+          0.743266875
+        ],
+        "disk_bytes_at_1": 265691.875,
+        "full_cost_at_1": null,
+        "max_contiguous_offer_s": 1.0,
+        "next_fail": "1.25",
+        "proof_bytes_at_1": 344746.6666666667,
+        "recovery_at_1": null,
+        "service_cpu_s_per_verified_at_1": 0.7259353333333333,
+        "timely_at_1": 48
+      },
+      "local75": {
+        "closed_s": 1.5,
+        "cpu_range_at_1": [
+          0.423093875,
+          0.4414209375,
+          0.442133875
+        ],
+        "disk_bytes_at_1": 159120.25,
+        "full_cost_at_1": null,
+        "max_contiguous_offer_s": 1.5,
+        "next_fail": "2.0",
+        "proof_bytes_at_1": 206474.27083333334,
+        "recovery_at_1": null,
+        "service_cpu_s_per_verified_at_1": 0.43554956250000004,
+        "timely_at_1": 48
+      },
+      "mixed": {
+        "closed_s": 1.4375,
+        "cpu_range_at_1": [
+          0.60730225,
+          0.5722929375,
+          0.6234361875
+        ],
+        "disk_bytes_at_1": 212400.6875,
+        "full_cost_at_1": null,
+        "max_contiguous_offer_s": 1.5,
+        "next_fail": "1.75",
+        "proof_bytes_at_1": 275610.1666666667,
+        "recovery_at_1": null,
+        "service_cpu_s_per_verified_at_1": 0.6010104583333333,
+        "timely_at_1": 48
+      }
+    }
+  },
+  "4x48": {
+    "campaign": {
+      "blocks": "4318",
+      "campaign_per_cpu_h": "1767.801505",
+      "certificate_signers": "188",
+      "cold_cpu_s": "120.31109",
+      "cold_peak_kib": "71004",
+      "cpu_s": "2018.099877",
+      "duties": "6312",
+      "history_bytes": "852520175",
+      "late": "173",
+      "layout": "4x48",
+      "live_credit": "0",
+      "paid": "991",
+      "performers": "192",
+      "process_peak_kib": "71004",
+      "proof_bytes": "1107787940",
+      "receipt_sha256": "90d070250c5327980992a7277e0289edb7a676117b113a261b2a12722bc43285",
+      "recovery_s": "122.498247",
+      "setup_cpu_s": "1068.3179",
+      "timed_cpu_s": "713.197709",
+      "wall_s": "1677.185954",
+      "warmup": "180",
+      "windows": "45",
+      "workload_growth_bytes": "282075444"
+    },
+    "campaign_cpu_per_timely": 2.0364277265388497,
+    "local_jobs_in_mixed_screen": {
+      "campaign_cpu_s": 361.73919583,
+      "drained": 12,
+      "full_cost_per_job": null,
+      "job_event_cpu_s_per_drained": 1.6683625026666666,
+      "lower_rate_jobs_s": 0.16666666666666666,
+      "paid_while_passing_lower_rate": 6,
+      "qualified_sustained_s": null,
+      "replay_s": 20.255914512,
+      "service_cpu_s": 35.971799486,
+      "timely": 9,
+      "windows_passed": 4
+    },
+    "payments": {
+      "cross75": {
+        "closed_s": 1.0,
+        "cpu_range_at_1": [
+          0.7266868125,
+          0.6948246875,
+          0.6993575625
+        ],
+        "disk_bytes_at_1": 265678.2083333333,
+        "full_cost_at_1": null,
+        "max_contiguous_offer_s": 1.0,
+        "next_fail": "1.25",
+        "proof_bytes_at_1": 344743.4166666667,
+        "recovery_at_1": null,
+        "service_cpu_s_per_verified_at_1": 0.7069563541666667,
+        "timely_at_1": 48
+      },
+      "local75": {
+        "closed_s": 1.9375,
+        "cpu_range_at_1": [
+          0.4292448125,
+          0.4255501875,
+          0.4282823125
+        ],
+        "disk_bytes_at_1": 159126.29166666666,
+        "full_cost_at_1": null,
+        "max_contiguous_offer_s": 2.0,
+        "next_fail": "2.25",
+        "proof_bytes_at_1": 206472.875,
+        "recovery_at_1": null,
+        "service_cpu_s_per_verified_at_1": 0.4276924375,
+        "timely_at_1": 48
+      },
+      "mixed": {
+        "closed_s": 1.4375,
+        "cpu_range_at_1": [
+          0.5673168125,
+          0.5719045625,
+          0.6346177333333334
+        ],
+        "disk_bytes_at_1": 216920.74468085106,
+        "full_cost_at_1": null,
+        "max_contiguous_offer_s": 1.5,
+        "next_fail": "1.75",
+        "proof_bytes_at_1": 281471.6595744681,
+        "recovery_at_1": null,
+        "service_cpu_s_per_verified_at_1": 0.5903576170212766,
+        "timely_at_1": 47
+      }
+    }
+  }
+}
