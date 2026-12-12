@@ -687,6 +687,12 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
     return (None if forecast_only else plan), registry
 
 
+def history_row_digest(identifier, data):
+    # A stored vote is a complete canonical document. Its length can exceed
+    # the wire limit for a single string. Bind every byte without nesting it.
+    return sha256(codec.canonical([identifier, sha256(data.encode("ascii"))]))
+
+
 def restart_parked(peers, retired, provider, *, provider_fault=False):
     """Read-only reboot from durable certified history. Do not sign or change the chain."""
     peers.stop(retired)
@@ -708,7 +714,7 @@ def restart_parked(peers, retired, provider, *, provider_fault=False):
                              uri=True, timeout=1)) as db:
             for table in ("blocks", "votes"):
                 for height, identifier, data in db.execute(f"SELECT height,id,data FROM {table} ORDER BY height"):
-                    rows.append((f"{table}/{height}", sha256(codec.canonical([identifier, data]))))
+                    rows.append((f"{table}/{height}", history_row_digest(identifier, data)))
         return sha256(json.dumps(rows, separators=(",", ":")).encode())
 
     before, retained = journals(), history()

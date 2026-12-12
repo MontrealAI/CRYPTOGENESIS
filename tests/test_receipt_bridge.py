@@ -103,3 +103,14 @@ class HandoffTests(TestCase):
             self.assertTrue(ComponentBlockStore.indexed_match(store,482,block))
             self.assertFalse(ComponentBlockStore.indexed_match(store,483,block))
             self.assertFalse(ComponentBlockStore.indexed_match(store,482,{"height":483}))
+
+    def test_history_fingerprint_accepts_large_stored_vote_without_relaxing_wire_limits(self):
+        from cryptogenesis.codec import CodecError, MAX_STRING, canonical
+        from qualification.committee_rotation_campaign import history_row_digest
+        doc = canonical(["a" * MAX_STRING, "b"]).decode("ascii")
+        with self.assertRaises(CodecError):
+            canonical(["id", doc])
+        digest = history_row_digest("id", doc)
+        self.assertEqual(digest, history_row_digest("id", doc))
+        self.assertNotEqual(digest, history_row_digest("other", doc))
+        self.assertNotEqual(digest, history_row_digest("id", doc.replace("b", "c")))

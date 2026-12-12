@@ -59,7 +59,7 @@ jobs:
           engine="$RUNNER_TEMP/scale-env/bin/python"
           SOURCE_DATE_EPOCH=1797021921 "$engine" -I -m pip wheel --no-deps -w scale-public .
           sha256sum scale-public/*.whl | tee scale-public/installed-wheel.sha256
-          echo "552db31e23664f4fd1fc76cae6e1d1f81696148691eab1c4fd23925edee8c0e5  $(echo scale-public/*.whl)" | sha256sum --check -
+          echo "64fce22ed5fc4be8eb041fc545aebf0f77b3f7b8b46d0c19ff4cbd87a2adf4dd  $(echo scale-public/*.whl)" | sha256sum --check -
           sha256sum /usr/lib/x86_64-linux-gnu/libcrypto.so.3 > scale-public/provider.sha256
           "$engine" -I -m pip install --no-deps --no-index scale-public/*.whl
           "$engine" -I - <<'PY'
@@ -82,7 +82,7 @@ jobs:
                       raise ValueError(f"installed file does not match source: {name}")
                   rows.append((name, sha256(content).hexdigest()))
           identity = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
-          if identity != "c6bbd9819a2b4f2e0121d34fe84ed183fa2342a17b841d6667b7da12c27512c6":
+          if identity != "cda6780f99f0f50e352b8fd33f7f87e95716846d69e13f7107d09aa5d485b57e":
               raise ValueError("installed application differs from the TEST handoff candidate")
           Path("scale-public/installed-files.json").write_text(json.dumps(rows))
           PY
