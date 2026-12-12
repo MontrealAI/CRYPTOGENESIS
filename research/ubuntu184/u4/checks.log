@@ -1,0 +1,29 @@
+test_foreign_archive_member (test_batch.Archives.test_foreign_archive_member) ... ok
+test_prior_receipt_changed (test_batch.Archives.test_prior_receipt_changed) ... ok
+test_serial_check (test_batch.Archives.test_serial_check) ... ok
+test_all_profiles (test_batch.Controls.test_all_profiles) ... ok
+test_claim_fence (test_batch.Controls.test_claim_fence) ... ok
+test_duty_uniqueness (test_batch.Controls.test_duty_uniqueness) ... ok
+test_host_boundary (test_batch.Controls.test_host_boundary) ... ok
+test_interrupted_before_receipt (test_batch.Controls.test_interrupted_before_receipt) ... BEGIN 64 0 sovereign payment
+ok
+test_no_fallback (test_batch.Controls.test_no_fallback) ... ok
+test_operator_stop (test_batch.Controls.test_operator_stop) ... ok
+test_resource_scaling (test_batch.Controls.test_resource_scaling) ... ok
+test_substitution (test_batch.Controls.test_substitution) ... ok
+test_resume_all_and_recheck (test_batch.Restart.test_resume_all_and_recheck) ... ok
+test_certificate_conflict_refused (test_vote_capture.Collector.test_certificate_conflict_refused) ... ok
+test_missing_remains_unresolved (test_vote_capture.Collector.test_missing_remains_unresolved) ... ok
+test_outbox_conflict_refused (test_vote_capture.Collector.test_outbox_conflict_refused) ... ok
+test_outbox_exact_duplicate_not_reexported (test_vote_capture.Collector.test_outbox_exact_duplicate_not_reexported) ... ok
+test_recovers_missing_without_modifying_journals (test_vote_capture.Collector.test_recovers_missing_without_modifying_journals) ... ok
+test_redirected_journal_refused (test_vote_capture.Collector.test_redirected_journal_refused) ... ok
+test_wrong_anchor_refused (test_vote_capture.Collector.test_wrong_anchor_refused) ... ok
+test_wrong_family_refused (test_vote_capture.Collector.test_wrong_family_refused) ... ok
+test_wrong_proposal_refused (test_vote_capture.Collector.test_wrong_proposal_refused) ... ok
+test_wrong_round_refused (test_vote_capture.Collector.test_wrong_round_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 5.404s
+
+OK

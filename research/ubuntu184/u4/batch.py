@@ -357,8 +357,9 @@ def main():
                 hold['costs']['peak_bytes']=stamps[-1]['memory_peak']
             except (ValueError,KeyError,IndexError,OSError):
                 pass
-        persist(root/f'hold-{time.time_ns()}.json',hold)
-        persist(root/f'private-{time.time_ns()}.json',dict(detail=str(exc)))
+        timestamp=time.time_ns()
+        persist(root/f'hold-{timestamp}.json',hold)
+        persist(root/f'private-{timestamp}.json',dict(detail=str(exc)))
         print('HOLD',index,type(exc).__name__,flush=True)
         raise SystemExit(1)
 

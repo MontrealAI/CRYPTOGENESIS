@@ -313,10 +313,24 @@ def run(work,root,cfg,cell,library,phase):
 
 
 def replay(root,cfg,cell):
+    return _read(root,cfg,cell,None)
+
+
+def audit_interruption(root,cfg,cell,partial):
+    # An interrupted history cannot yield a completed arm or dispatch token.
+    check(not (root/'rows.json').exists(),'use complete replay for terminal records')
+    return _read(root,cfg,cell,c.read(partial))
+
+
+def _read(root,cfg,cell,partial):
     from qualification import committee_rotation_campaign as cam
     from qualification.unified_rules import StandardNativeLedger
     n,t=cfg['n'],cfg['topology']
-    bound,rows=c.read(root/'binding.json'),c.read(root/'rows.json')
+    bound=c.read(root/'binding.json')
+    rows=c.read(root/'rows.json') if partial is None else partial
+    offers=c.offers(cell['kind'],cell['repeat'])
+    check(len(rows)==len(offers) and all(c.encode({k:r[k] for k in o})==c.encode(o)
+          for r,o in zip(rows,offers,strict=True)),'substituted offer')
     chain=StandardNativeLedger(c.read(root/'genesis.json'))
     balances,jobs=opening(chain,n,t['committee'])
     names=native.names(n)
@@ -325,7 +339,11 @@ def replay(root,cfg,cell):
     periods=[]
     service=False
     with (root/'certificates.jsonl').open('rb') as tape:
-        for line,(label,data) in zip(tape,schedule(cfg,cell),strict=True):
+        events=iter(schedule(cfg,cell))
+        for line in tape:
+            event=next(events,None)
+            check(event is not None and line.endswith(b'\n'),'surplus or torn tape')
+            label,data=event
             rec=c.loads(line)
             seal=rec['seal']
             tx,=seal['native_block']['body']['transactions']
@@ -360,6 +378,24 @@ def replay(root,cfg,cell):
             check(rec['states']=={r:[p,child.height,child.tip,r in child._state['validators']]
                                   for r,p in zip(names,pids,strict=True)},'peer evidence mismatch')
             chain=child
+    if partial is not None:
+        from plan import native_actions
+        check(service and next(events,None) is not None and roster(chain,n)==bound['members'],
+              'prefix must contain enrolled service work and be incomplete')
+        done=0
+        for i,row in enumerate(rows):
+            check(len(row['txs'])==len(row['heights'])==indices[i],'unproven submitted action')
+            complete=indices[i]==len(native_actions(offers[i]))
+            check(complete==('final_ns' in row),'inconsistent completion')
+            done+=int(complete)
+        return dict(status='HOLD',qualification='incomplete',dispatch=False,score=False,
+                    replay='verified prefix only',height=chain.height,tip=chain.tip,
+                    setup_height=bound['chain']['enrolled_height'],eligible=len(bound['members']),
+                    observed_process_ids=len(set(pids)),service_signers=len(credited),
+                    simultaneous_seats=max(r['seats'] for r in periods),duties=totals,
+                    offered_schedule=len(rows),completed=done,outstanding=len(rows)-done,
+                    escrow_at_stop=sum(j['escrow'] for j in jobs.values()))
+    check(next(events,None) is None,'missing terminal event')
     check(service and len(rows)==len(indices) and all(len(row['txs'])==indices[i] for i,row in enumerate(rows))
           and not any(j['escrow'] for j in jobs.values()),'missing work or terminal escrow')
     check(credited==set(names) and roster(chain,n)==bound['members'],'missing assignment or policy drift')
