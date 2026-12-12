@@ -16,12 +16,14 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import admission_audit as audit
 import tail_intervals as spans
+from tail_rotation import ORDERS
 from admission_audit import prior,old,require,b,q,S,LIMIT
 
 ROOT=HERE/"receipts/tail-traces"
 BEFORE="f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46"
 AFTER="af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac"
 ORDER={"sparse1":"ABD","sparse2":"BDA","sparse3":"DAB","busy":"ABD","skew":"DBA","control":"ABD","extended1":"BDA","extended2":"DAB"}
+ORDER.update(ORDERS)
 SUITES=("ml-dsa-65","slh-dsa-sha2-128f")
 LONG=("control","extended1","extended2")
 READ=prior.read
@@ -218,12 +220,13 @@ def decisions(data):
                 flags.append("under_20pct_"+cost)
         relative={k:[metric for metric,value in d["tails"].items() if value>case[k]["tails"][metric]]
                   for k in ("A","B")}
-        if profile in ("busy","skew"):
+        if profile.startswith(("busy","skew")):
             flags.extend("A_"+name for name in relative["A"])
         by_case[profile]=dict(absolute_and_individual_vetoes=flags,above_reference=relative)
         failures.extend([profile+"/"+flag for flag in flags])
     repeated={}
-    for group,profiles in (("sparse",("sparse1","sparse2","sparse3")),("long",LONG)):
+    for group,profiles in (("sparse",("sparse1","sparse2","sparse3")),("long",LONG),
+                           ("busy",("busy","busy2","busy3")),("skew",("skew","skew2","skew3"))):
         for ref in ("A","B"):
             counts=defaultdict(int)
             for p in profiles:
@@ -238,7 +241,7 @@ def decisions(data):
 def groups(records,stages,payouts):
     grouped={}
     for key in "ABD":
-        for scope,items in (("long",LONG),("sparse",("sparse1","sparse2","sparse3")),("busy",("busy",)),("skew",("skew",))):
+        for scope,items in (("long",LONG),("sparse",("sparse1","sparse2","sparse3")),("busy",("busy","busy2","busy3")),("skew",("skew","skew2","skew3"))):
             labels={p+"-"+key for p in items}
             subset=[r for r in records if r["arm"] in labels]
             blocks=[r for r in stages if r["arm"] in labels]
@@ -320,12 +323,16 @@ def process(root,out,histories=None,only=None):
     records,details,payouts,metrics,missed,verified=[],[],[],[],[],[]
     controls,headroom={},{}
     matching=[]
+    skew={}
     for profile,order in ORDER.items():
         controls[profile]={}
         for key in order:
             label=profile+"-"+key
             workdir=root/label
-            arm,rows,paid,offers,s,phases,work,previous=read_arm(workdir,profile,key,previous)
+            schedule=profile[:-1] if profile in ORDERS else profile
+            arm,rows,paid,offers,s,phases,work,previous=read_arm(workdir,schedule,key,previous)
+            if schedule=="skew":
+                skew[label]=audit.skew_timing(rows,paid)
             records.append(dict(audit.compact(label,arm,s,phases),name=label+".zip",
                         fallback=sum(r["relay"]["fallback"] for r in rows),
                         events_sha256=SHA(work/"events.json.gz"),plan_sha256=SHA(work/"plan.json")))
@@ -360,6 +367,7 @@ def process(root,out,histories=None,only=None):
     csv_file(out,"phases-ns.csv",metrics)
     csv_file(out,"payouts-ns.csv",payouts)
     dump(out,"prior.json",ref)
+    dump(out,"skew.json",skew)
     dump(out,"corresponding-stages.json",matching)
     dump(out,"misses.json",missed)
     dump(out,"controls.json",controls)
