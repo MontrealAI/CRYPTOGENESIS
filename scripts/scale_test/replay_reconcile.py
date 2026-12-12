@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 
 from cryptogenesis import codec, native_committee_handoff as committee, roster_funding, wallet
-from qualification import validator_certificate_duties as duties
+from qualification import committee_evidence, proof_components, validator_certificate_duties as duties
+from qualification.consensus_scale_ramp import checkpoint
 from qualification.committee_test_transport import CommitteeTestTransport
 from qualification.component_directory import PagedEndpoints
 from qualification.component_topology import read_component_topology
@@ -21,6 +22,7 @@ genesis, read = duties.read_archive(args.archive, "component")
 if genesis["native_asset"]["symbol"] != "TEST" or "financial_authority" in genesis:
     raise ValueError("this readback expects an isolated TEST chain")
 expected = duties.checkpoint(wallet.read_json(args.checkpoint))
+report = committee_evidence.read(args.archive / "report.json", checkpoint=wallet.read_json(args.checkpoint))
 parent = StandardNativeLedger(genesis, StandardCrypto())
 transport = None
 if args.topology is not None:
@@ -56,6 +58,22 @@ for height in range(1, expected["height"] + 1):
     seal = read(parent, height)
     advanced = verify_certified(parent, seal)
     block = seal["native_block"]
+    # Recompute per-block bindings from the independent public replay, including
+    # fields not covered by a terminal checkpoint or retention percentiles.
+    row = report["blocks"][height-1]
+    proposal = proof_components.prepare({"source": "peer-sync", "seal": seal}, "seal",
+                                        proof_components.anchor(parent))
+    expected_fields = {
+        "checkpoint": checkpoint(advanced), "proof_wire_bytes": proposal.wire_bytes,
+        "outgoing": sorted(parent._state["validators"]), "resulting": sorted(advanced._state["validators"]),
+        "election_epoch": advanced._state[committee.FIELD]["selection_epoch"],
+        "eligible": advanced._state[committee.FIELD]["registry"]["count"],
+        "prevote_signers": sorted(seal["prevotes"]["signatures"]),
+        "precommit_signers": sorted(seal["precommits"]["signatures"]),
+        "application_signers": sorted(block["certificate"]),
+    }
+    if any(row[key] != value for key, value in expected_fields.items()):
+        raise ValueError(f"TEST evidence disagrees with certified block {height}")
     if transport is not None:
         for transaction in block["body"]["transactions"]:
             transport.check_intent(parent, transaction)

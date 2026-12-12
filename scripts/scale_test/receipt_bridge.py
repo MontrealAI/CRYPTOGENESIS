@@ -133,7 +133,13 @@ def check(stage, source, tree, diagnostic):
                                  None: (100, 160, cap._trial)}[diagnostic]
     public = stage / "native"
     receipt = read(public / "verified-local-stage.json")
-    report = read(public / "report.json")
+    from qualification import committee_evidence
+    report = committee_evidence.read(public / "report.json", identity=(source, tree),
+                                     checkpoint=receipt["duty_audit"]["checkpoint"],
+                                     stdout_sha256=read(stage / "profile-summary.json")["campaign_stdout_sha256"])
+    fixture = report["scope"] == committee_evidence.FIXTURE
+    require(fixture == (read(public / "genesis.json")["name"] == committee_evidence.FIXTURE),
+            "inconsistent offline fixture label")
     require((report["source"], report["tree"]) == (source, tree) and report["peer_instances"] == operators
             and report["duty_coverage"] == receipt["duty_window"] and report["retired_restart_refused"] is True
             and report["shared_certified_proof_reservation_bytes"] == cap.PROOF_BYTES
@@ -162,7 +168,7 @@ def check(stage, source, tree, diagnostic):
             shutil.copyfileobj(compressed, dst)
         profile(samples, read(work / "profile-summary.json"))
         rebuilt = json.loads(subprocess.check_output([sys.executable, HERE / "check_stage.py", work,
-                                                      str(operators), str(epochs)]))
+                                                      str(operators), str(epochs), source, tree]))
         require(cap.fingerprint(receipt) == cap.fingerprint(rebuilt), "producer differs from raw evidence")
     if diagnostic:
         try:
@@ -171,8 +177,8 @@ def check(stage, source, tree, diagnostic):
             pass
         else:
             raise ValueError("small fixture gained admission")
-    return {"source": source, "tree": tree, "diagnostic": diagnostic is not None, "operators": operators, "epochs": epochs,
-            "qualifying_trials": 0 if diagnostic else 1, "admission_authorized": False,
+    return {"source": source, "tree": tree, "diagnostic": fixture or diagnostic is not None, "operators": operators, "epochs": epochs,
+            "qualifying_trials": 0 if fixture or diagnostic else 1, "admission_authorized": False,
             "receipt_sha256": digest(public / "verified-local-stage.json"), "fingerprint": cap.fingerprint(receipt),
             "refused_mutations": refuse_mutations(receipt, verify), "replayed": audit["checkpoint"]["height"],
             "duties": audit["counts"], "metrics": receipt["metrics"]}

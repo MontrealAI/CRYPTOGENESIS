@@ -1,3 +1,4 @@
+from hashlib import file_digest
 import json
 import os
 from pathlib import Path
@@ -104,7 +105,7 @@ before = network()
 disk_at_start = free_disk()
 disk_floor = int(os.environ.get("SOV_TEST_DISK_FREE_FLOOR_BYTES", "0"))
 disk_floor_hit = False
-with (destination / "stdout.json").open("w") as output, (destination / "stderr.log").open("w") as errors, (
+with (destination / "stdout.json").open("x") as output, (destination / "stderr.log").open("w") as errors, (
         destination / "profile-samples.jsonl").open("w", buffering=1) as samples:
     entry = ([str(Path(__file__).with_name("federation_stage.py").resolve()), "worker"]
              if module == "federation-stage" else ["-m", module])
@@ -145,5 +146,8 @@ summary = {"sampled_disk_io_bytes_lower_bound": disk_io_lower_bound,"return_code
            "peak_sampled_workspace_growth_bytes": disk_at_start - disk_low_water,
            "peak_sampled_process_pss_kib": max((sum(p["pss_kib"] or 0 for p in sample["processes"])
                 for sample in map(json.loads, (destination / "profile-samples.jsonl").open())), default=0)}
+if module == "qualification.committee_rotation_campaign":
+    with (destination / "stdout.json").open("rb") as stream:
+        summary["campaign_stdout_sha256"] = file_digest(stream, "sha256").hexdigest()
 (destination / "profile-summary.json").write_text(json.dumps(summary, sort_keys=True, indent=2) + "\n")
 sys.exit(proc.returncode)

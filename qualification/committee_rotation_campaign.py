@@ -17,7 +17,7 @@ from cryptogenesis.ledger import LedgerError
 from cryptogenesis.research_storage import sha256
 from cryptogenesis.validator_registry import ValidatorRegistry, committee_ordinals, member_commitment
 
-from . import proof_components, public_retention_profile
+from . import committee_evidence, proof_components, public_retention_profile
 from .committee_test_transport import CommitteeTestTransport, leaf_commitment
 from .component_consensus import ComponentCrypto
 from .component_operator import HEAD_PATH
@@ -946,7 +946,7 @@ def exercise(peers, policies, evidence, records, registry, duty_epochs, committe
     return retired, role, prior_balance, initial_checkpoint
 
 
-def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False, incremental_payees=False,
+def _measure(archive, library, *, operators=7, paged_contacts=None, batch_pages=False, incremental_payees=False,
         bounded_follower_sync=False, share_runtime_code=False, shared_public_proofs=False, duty_epochs=None,
         public_proof_reservation=None, founding_size=ledger.VALIDATORS, committee_size=5, disjoint=False,
         duty_committee_size=None, coverage_first=False, parked_fault=False):
@@ -1009,7 +1009,7 @@ def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False
         require(readback(archive, final).state == peers.chain.state, "offline keyless replay disagrees")
         elapsed = elapsed_ms(started)
     require(source_identity() == (source, tree), "live qualification source changed")
-    record = {"source": source, "tree": tree, "scope": "valueless local TEST on one host and administrator",
+    record = {"source": source, "tree": tree, "scope": committee_evidence.LIVE,
               "peer_instances": operators, "hosts": 1, "administrators": 1, "checkpoint": final,
               "batch_pages": batch_pages, "incremental_payees": incremental_payees,
               "bounded_follower_sync": bounded_follower_sync,
@@ -1030,7 +1030,25 @@ def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False
               "entropy_scope": "local OS randomness approved by disposable TEST roles under common administration",
               "test_supply": SUPPLY, "elapsed_ms": elapsed, "blocks": peers.receipts}
     record.update(founding_size=founding_size, fault_committee_size=committee_size, duty_committee_size=duty_size)
-    wallet.write_json(archive / "report.json", record)
+    return record
+
+
+def run(archive, library, *, stdout=None, offline_export_fixture=None, **options):
+    if offline_export_fixture is None:
+        record = _measure(archive, library, **options)
+    else:
+        # The regression input is a separate, explicitly marked TEST genesis.
+        # Never supply measurements, fill gaps, or write into an old campaign.
+        record = committee_evidence.read(offline_export_fixture, identity=source_identity())
+        require(record["scope"] == committee_evidence.FIXTURE and record["checkpoint"]["height"] == 519
+                and record["peer_instances"] == options["operators"] == 100 and options["duty_epochs"] == 160,
+                "expected the isolated offline h519 regression")
+        archive.mkdir(mode=0o700)
+    payload = committee_evidence.publish(archive / "report.json", record)
+    if stdout is not None:
+        if stdout.write(payload) != len(payload):
+            raise OSError("short TEST evidence stdout write")
+        stdout.flush()
     return record
 
 
@@ -1064,8 +1082,11 @@ def main():
                         help="declare the final selection epoch allowed for post-recovery duty coverage")
     parser.add_argument("--shared-public-proof-reservation", type=int,
                         help="bound the total unique durable public proof bytes on this TEST host")
+    parser.add_argument("--offline-export-fixture", type=Path,
+                        help="serialize a marked offline h519 test vector to a new directory, never a live trial")
     args = parser.parse_args()
-    result = run(args.output, args.libcrypto, operators=args.operators, paged_contacts=args.paged_contacts,
+    run(args.output, args.libcrypto, stdout=sys.stdout.buffer, offline_export_fixture=args.offline_export_fixture,
+                 operators=args.operators, paged_contacts=args.paged_contacts,
                  batch_pages=args.batch_pages, incremental_payees=args.incremental_payees,
                  bounded_follower_sync=args.bounded_follower_sync, share_runtime_code=args.share_runtime_code,
                  shared_public_proofs=args.share_public_proofs, duty_epochs=args.duty_epochs,
@@ -1073,7 +1094,6 @@ def main():
                  founding_size=args.founding_size, committee_size=args.committee_size, disjoint=args.require_disjoint,
                  duty_committee_size=args.duty_committee_size, coverage_first=args.coverage_first,
                  parked_fault=args.parked_fault)
-    print(codec.canonical(result).decode("ascii"))
 
 
 if __name__ == "__main__":

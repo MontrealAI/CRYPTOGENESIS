@@ -12,7 +12,12 @@ from receipt_bridge import cap, profile, read, require, retention
 def check(name):
     stage = Path("scale-public") / name
     public = stage / "native"
-    report = read(public / "report.json")
+    from qualification import committee_evidence
+    report = committee_evidence.read(public / "report.json",
+                                     stdout_sha256=read(stage / "profile-summary.json")["campaign_stdout_sha256"])
+    require(report["scope"] == committee_evidence.LIVE and
+            read(public / "genesis.json")["name"] == "Isolated rotating committee native TEST",
+            "offline fixtures cannot qualify")
     source, tree = subprocess.check_output(["git", "show", "-s", "--format=%H %T", "HEAD"], text=True).split()
     require((report["source"], report["tree"]) == (source, tree)
             and report["peer_instances"] == 100 and read(stage / "stage-plan.json") == cap.PLAN,

@@ -6,7 +6,8 @@ root=$(dirname "$(realpath "$0")")
 "$interpreter" -I - "$run" <<'PY'
 import json, sys
 from pathlib import Path
-run=Path(sys.argv[1]); report=json.loads((run/'report.json').read_text()); anchor=json.loads((run/'recovery-prior-anchor.json').read_text())
+from qualification import committee_evidence
+run=Path(sys.argv[1]); report=committee_evidence.read(run/'report.json'); anchor=json.loads((run/'recovery-prior-anchor.json').read_text())
 for name,value in [('terminal-checkpoint',report['checkpoint']),('first-checkpoint',{k:anchor[k] for k in ('chain_id','height','block_id','state_root')})]:
     (run/f'{name}.json').write_text(json.dumps(value,sort_keys=True)+'\n')
 PY

@@ -1,6 +1,7 @@
 """Check an exact installed TEST stage against its preregistered duty and resource limits."""
 
 import json
+from qualification import committee_evidence
 from math import ceil
 from pathlib import Path
 from federation_capacity import restart_verified
@@ -33,11 +34,21 @@ epochs = int(sys.argv[3]) if len(sys.argv) > 3 else {7: 12, 100: 160}.get(requir
 if required in (7, 100) and epochs != {7: 12, 100: 160}[required]:
     raise ValueError("declared stage epoch count changed")
 profile = read(stage / "profile-summary.json")
-report = read(public / "report.json") if (public / "report.json").is_file() else None
 audit = read(public / "keyless-duty-audit.json") if (public / "keyless-duty-audit.json").is_file() else None
+report = None
+if (public / "report.json").is_file():
+    report = committee_evidence.read(public / "report.json", identity=(sys.argv[4], sys.argv[5]),
+                                     checkpoint=audit["checkpoint"], stdout_sha256=profile["campaign_stdout_sha256"])
+    if report["peer_instances"] != required:
+        raise ValueError("wrong TEST operator count")
 window = read(public / "duty-coverage.json") if (public / "duty-coverage.json").is_file() else None
 recovery = read(public / "cold-proof-recovery.json") if (public / "cold-proof-recovery.json").is_file() else None
 rows = list(map(json.loads, (public / "local-runtime-samples.jsonl").read_bytes().splitlines()))
+if report:
+    for sample, block in zip(rows, report["blocks"], strict=True):
+        if (any(block[k] != sample[k] for k in ("height", "operation", "submission_to_retention_ms"))
+                or block["checkpoint"]["tip"] != sample["tip"]):
+            raise ValueError("TEST report differs from raw runtime sample")
 full_positions = [row["height"] for row in rows if len(row["runtimes"]) == required and all(
     node["height"] == row["height"] and node["tip"] == row["tip"] for node in row["runtimes"].values())
     and len({node["pid"] for node in row["runtimes"].values()}) == required]
@@ -135,7 +146,9 @@ if required >= 100 or (forecast and forecast["disjoint_required"]):
     extra["parked_restart"] = trace
     checks["parked_restart"] = restart_verified(trace, audit, window)
     checks["disjoint_handoff"] = bool(handoff and handoff["disjoint"])
-print(json.dumps({"scope": "one site, group and administration, development stage only", "gate_pass": all(checks.values()),
+scope = (committee_evidence.FIXTURE if report and report["scope"] == committee_evidence.FIXTURE
+         else "one site, group and administration, development stage only")
+print(json.dumps({"scope": scope, "gate_pass": all(checks.values()),
                   "checks": checks, "metrics": metrics, "certified_common_positions": full_positions,
                   "keyless_prefix_replay_height": audit["checkpoint"]["height"] if audit else None,
                   "duty_window": window, "duty_audit": audit, **extra}, indent=2))
