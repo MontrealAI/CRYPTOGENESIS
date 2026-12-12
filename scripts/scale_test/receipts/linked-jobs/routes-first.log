@@ -1,0 +1,19 @@
+verified 1db15aa81f45b25802d29da70bd45b6c031875f85237867f9d923cd54370d559 927 package files
+preflight 1 e9b2c463745e648baba27cab3a610a76514f3ca2c235f38dcdfe708edd02ebee
+preflight 0 743c5d9063ffed48953f9af3b6cb9ad832f36fe3b5b7e569b0afa313f86aaddf
+duties 1 18 9
+duties 0 18 9
+Traceback (most recent call last):
+  File "scripts/scale_test/linked_route_control.py", line 127, in <module>
+    record = control(Path(tmp), Path(os.environ["CRYPTOGENESIS_BUNDLED_LIBCRYPTO"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "scripts/scale_test/linked_route_control.py", line 104, in control
+    rows = [settle(e, peers, relay) for e in offers]
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "scripts/scale_test/linked_route_control.py", line 36, in settle
+    terms = c1.commission(offer, target.raw, expires=source.chain.height+15)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "scripts/scale_test/linked_192.py", line 108, in commission
+    require(peer_genesis is not None and peer_genesis[fed.FIELD]["member"]["leaf"]["slot"] == e["dst"],
+                                         ~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'test_federation'

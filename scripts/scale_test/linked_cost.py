@@ -404,7 +404,7 @@ def audit(peers, registry):
     return busy.reconcile([p.chain for p in peers], registry, 2)
 
 
-def execute(root, lib, mode, width, out):
+def execute(root, lib, mode, width, out, *, bind=()):
     t, c0 = now(), b.cpu()
     peers, relay, registry, opening = open_pools(root, lib)
     opening.update(wall_ns=now()-t, cpu_ns=b.cpu()-c0)
@@ -418,7 +418,21 @@ def execute(root, lib, mode, width, out):
             barrier = Barrier(2) if mode == "parallel" else None
 
             def run(i):
-                return lane(peers[i], relay, wave, width, start, barrier)
+                if not bind:
+                    return lane(peers[i], relay, wave, width, start, barrier)
+                # Linux pid 0 targets the calling thread. Restore its exact mask
+                # before returning to the executor, including on failed work.
+                previous = os.sched_getaffinity(0)
+                require(previous == set(bind), "different two-CPU allowance")
+                try:
+                    os.sched_setaffinity(0, {bind[i]})
+                    require(os.sched_getaffinity(0) == {bind[i]}, "incorrect worker affinity")
+                    rows, paid = lane(peers[i], relay, wave, width, start, barrier)
+                    for row in rows:
+                        row["logical_cpu"] = bind[i]
+                    return rows, paid
+                finally:
+                    os.sched_setaffinity(0, previous)
 
             lanes = list(workers.map(run, (0, 1))) if barrier else [run(i) for i in (0, 1)]
             overlap = min(r[-1]["payout_ns"] for _, r in lanes)-max(r[0]["begin_ns"] for _, r in lanes)
@@ -462,6 +476,8 @@ def main():
     parser.add_argument("wheel", type=Path)
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--pin-lanes", action="store_true",
+                        help="pin each service lane within the same inherited pair for all four arms")
     args = parser.parse_args()
     os.umask(0o077)
     lib = Path(os.environ["CRYPTOGENESIS_BUNDLED_LIBCRYPTO"])
@@ -481,11 +497,13 @@ def main():
                 bytes="Logical in-process proof payloads, no WAN. Linux process I/O and retained file sizes. "
                       "Temporary storage, FULL SQLite journals and fsync. Cold interpreter, warm OS caches.",
                 live_credit=0, promotion=False)
+    if args.pin_lanes:
+        plan["logical_cpus_by_slot"] = cores
     busy.write(args.out/"plan.json", plan)
     arms = []
     for mode, width in ORDER:
         with TemporaryDirectory() as tmp:
-            result = execute(Path(tmp), lib, mode, width, args.out)
+            result = execute(Path(tmp), lib, mode, width, args.out, bind=cores if args.pin_lanes else ())
         busy.write(args.out/f"{mode}-{width}.json", result)
         arms.append(result)
     useful_regression.check(args.wheel, args.sha256)
