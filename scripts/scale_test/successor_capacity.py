@@ -81,6 +81,12 @@ def from_verified(root, *, inventory_pin, host_pin, verified, verified_pin, sour
     require(ladder_index.digest(native/"proof-subsets/manifest.json") == v["subsets"]["manifest_sha256"]
             and ladder_index.digest(stage/"campaign-stdout.json") == ladder_index.digest(native/"report.json")
             == v["binding"]["report_sha256"], "changed subset, stdout or report")
+    if plan["schema"] == exact.SCHEMA:
+        import exact_duty
+        draw, _ = exact_duty.require_draw(native, plan["stage"], v["draw_sha256"])
+        require(exact_duty.fp(draw) == v["binding"]["schedule"]
+                and v["participation"]["receipt_sha256"] == v["receipt_sha256"], "different original draw or receipt")
+        exact_duty.require_account(v["participation"], plan, receipt, host_pin, v["draw_sha256"])
     profile = read(stage/"profile-summary.json")
     m = v["metrics"]
     require(profile["return_code"] == 0 and not profile["workspace_disk_floor_hit"]

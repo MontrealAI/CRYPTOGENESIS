@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
-from time import monotonic
+from time import monotonic, time_ns
 from unittest.mock import patch
 
 from cryptogenesis import codec
@@ -113,6 +113,61 @@ def finality(path, report):
 
 
 @contextmanager
+def pin_first_draw(native, campaign, stage):
+    """The job records the real forecast before the launcher starts any operator."""
+    from exact_duty import require_draw
+    from ladder_index import digest
+    original, launch = campaign.preflight, campaign.Peers.start
+    attempted = False
+    published = None
+
+    def draw(peers, *args, **kwargs):
+        nonlocal attempted, published
+        require(not attempted and peers.archive == native and not peers.peers
+                and peers.chain.height == 0, "late or repeated preflight")
+        attempted = True
+        result = original(peers, *args, **kwargs)
+        path = native / "rotation-preflight.json"
+        pin = digest(path)
+        forecast, (_, end, roles, duties) = require_draw(native, stage, pin)
+        require(not peers.peers and sorted(peers.roles) == roles and peers.chain.height == 0
+                and forecast["chain_id"] == peers.chain.chain_id
+                and result[0] is not None and len(result[0].tips) == end + 1
+                and all(result[0].tips[row["height"]] == row["tip"] for row in forecast["rotations"]),
+                "draw differs from installed proposal sequence")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print("draw=" + pin, file=output, flush=True)
+        fd = int(os.environ.pop("EXACT_LOG_FD"))
+        with os.fdopen(fd, "w") as log:
+            print(f"Pre-worker TEST draw SHA-256 {pin} scheduled={len(duties)} duties={sum(duties.values())}",
+                  file=log, flush=True)
+        published = pin
+        return result
+
+    def start(peers, *args, **kwargs):
+        require(published and peers.archive == native, "no pre-worker publication")
+        return launch(peers, *args, **kwargs)
+
+    with patch.object(campaign, "preflight", draw), patch.object(campaign.Peers, "start", start):
+        yield
+        require(published and digest(native/"rotation-preflight.json") == published, "changed TEST draw")
+
+
+def before_launch(plan, now_ns):
+    """Charge time spent publishing the plan before admitting the actual campaign."""
+    from route_budget import producer as route_forecast
+    host = plan["host"]
+    expected = route_forecast(host,plan["projection"],host["route"],host["job_started_at"])
+    require(not expected["route_deficits"] and all(host[k] == v for k,v in expected.items())
+            and host["run"] == int(os.environ["GITHUB_RUN_ID"])
+            and host["stop_at"] == int(os.environ["SCALE_STOP_AT"]), "unbound producer job or deadline")
+    left = host["stop_at"] - (now_ns+999999999)//1000000000
+    missing = max(0, plan["projected_seconds"] - left)
+    require(now_ns >= host["sampled_at"]*1000000000 and not missing,
+            f"producer window short by {missing} s after publishing host plan")
+
+
+@contextmanager
 def producer(native, campaign):
     import host_ladder
     from ladder_index import digest
@@ -123,6 +178,7 @@ def producer(native, campaign):
     host_ladder.validate(plan,n,*campaign.source_identity())
     stage = plan["stage"]
     require(plan["schema"] == SCHEMA and stage == geometry(n), "unregistered producer")
+    before_launch(plan, time_ns())
     args = sys.argv
     for flag, value in (("--operators",n),("--paged-contacts",n),("--duty-epochs",stage["epochs"]),
                         ("--founding-size",stage["founding"]),("--committee-size",stage["election_sizes"][0]),
@@ -133,7 +189,7 @@ def producer(native, campaign):
              "--share-runtime-code","--bounded-follower-sync","--share-public-proofs")) and
              not {"--offline-export-fixture","--batch-pages","--paid-seven-v1"}.intersection(args),
              "wrong installed policy")
-    with (report_scope(stage), observe_finality(campaign),
+    with (report_scope(stage), observe_finality(campaign), pin_first_draw(native, campaign, stage),
           local_records(native,n=n,epochs=stage["epochs"],terminal=stage["terminal"])):
         yield
 

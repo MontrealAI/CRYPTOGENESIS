@@ -110,7 +110,11 @@ checks["proof_faults"] = bool(recovery and recovery["corrupt_proof_refused"] and
                              and recovery["unavailable_provider"] != recovery["returning_role"])
 checks["complete_application_votes"] = bool(audit and audit["counts"]["without_matching_application_duty"] == 0)
 reconciled_path = public / "reconciliation.json"
-terminal = read(reconciled_path)["terminal"] if reconciled_path.is_file() else None
+if exact and reconciled_path.is_file():
+    from exact_history import read as history
+    terminal = history(reconciled_path, declaration["stage"]["terminal"])["terminal"]
+else:
+    terminal = read(reconciled_path)["terminal"] if reconciled_path.is_file() else None
 if terminal:
     terminal["tip"] = terminal.pop("block_id")
 checks["terminal_reconciliation"] = bool(report and terminal == report["checkpoint"])

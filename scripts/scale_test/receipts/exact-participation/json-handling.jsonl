@@ -1,0 +1,2 @@
+{"bytes": 9586290, "content": "dcd8b7495ee0f81422a07c656f9a99a424a9dc7e98672dc186882c28f643c87d", "cpu_s": 0.4576, "elapsed_s": 0.4576, "mode": "materialized", "peak_rss_kib": 77696, "rows": 831, "scope": "JSON test only"}
+{"bytes": 9587122, "content": "dcd8b7495ee0f81422a07c656f9a99a424a9dc7e98672dc186882c28f643c87d", "cpu_s": 0.5655, "elapsed_s": 0.5656, "mode": "streamed", "peak_rss_kib": 11648, "rows": 831, "scope": "JSON test only"}

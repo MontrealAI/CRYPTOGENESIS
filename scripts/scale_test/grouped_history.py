@@ -60,6 +60,30 @@ def durations(p, v, meta, objects, seconds):
                 verifier_result_and_cleanup_s=span(v,replay_done,len(v)-1))
 
 
+def participation_log(producer, verifier, plan, verdict):
+    """Bind the one pre-worker draw to both the producer log and the clean job."""
+    stage = plan["stage"]
+    start = at(producer,'bash scripts/scale_test/installed.sh "stage-$N"')
+    seal = at(producer,'index="$(python -IB scripts/scale_test/ladder_index.py',start=start)
+    prefix = "Pre-worker TEST draw SHA-256 "
+    draw = verdict["draw_sha256"]
+    line = f"{prefix}{draw} scheduled={stage['operators']} duties={stage['duties']}"
+    published = [(i, body.strip()) for i, (_, body) in enumerate(producer) if body.strip().startswith(prefix)]
+    require(len(published) == 1 and start < published[0][0] < seal and published[0][1] == line
+            and re.fullmatch("[0-9a-f]{64}",draw) and verdict["participation"]["draw_sha256"] == draw,
+            "missing, late or repeated TEST draw publication")
+    prefix = "TEST readback "
+    phases = [json.loads(body.strip()[len(prefix):]) for _,body in verifier if body.strip().startswith(prefix)]
+    names = ["restore_and_verify_subsets","copy_and_replay","participation_and_terminal",
+             "inflate_and_rebuild","installed_bridge"]
+    require([row["phase"] for row in phases] == names and
+            all(row["completed"] is True and row["operators"] == stage["operators"]
+                and budget.units(row["start_utc_ns"]) and budget.units(row["elapsed_ns"]) for row in phases)
+            and sum(row["elapsed_ns"] for row in phases[:-1]) <= phases[-1]["elapsed_ns"],
+            "missing, adverse or overlapping TEST readback timings")
+    return dict(draw_sha256=draw, phases=phases)
+
+
 def check(snapshot, folder, prev, branch):
     run,n = prev["run"],prev["n"]
     require(n >= 256 and re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*",branch)
@@ -95,6 +119,7 @@ def check(snapshot, folder, prev, branch):
     verdict = lc.one(folder/"verified.zip",arts[result],"verified.json",verified)
     require(index == prev["inventory_pin"] and verified == prev["verified_pin"]
             and verdict["subsets"]["manifest_sha256"] == subsets, "different published pins")
+    participation = participation_log(p,v,plan,verdict)
     rows = meta["plan"]["groups"]
     require(set(arts) == {host,catalog,result} | {r["name"] for r in rows}, "wrong retained set")
     objects = grouped_objects(rows,arts,p,v)
@@ -107,6 +132,7 @@ def check(snapshot, folder, prev, branch):
         m = prior.from_verified(root/"public",verified=path,**prev)["measurements"]
     timing = durations(p,v,meta,objects,m["seconds"])
     rec = dict(previous=prev,control=budget.CONTROL,objects=objects,route_pin=route,timing=timing,
+               participation=participation,
                unpacked_public_bytes=meta["stream"]["stream_bytes"],public_files=meta["stream"]["files"],
                peak_profiled_workspace_bytes=m["metrics"]["peak_workspace_growth_bytes"],
                producer_log_sha256=sha256(raw[0]).hexdigest(),replay_log_sha256=sha256(raw[1]).hexdigest(),

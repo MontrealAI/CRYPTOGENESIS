@@ -24,6 +24,7 @@ jobs:
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
       route: ${{ steps.pack.outputs.pin }}
+      draw: ${{ steps.campaign.outputs.draw }}
       index: ${{ steps.seal.outputs.index }}
       subsets: ${{ steps.seal.outputs.subsets }}
     steps:
@@ -146,6 +147,7 @@ jobs:
     env:
       PLAN: ${{ needs.produce.outputs.plan }}
       ROUTE_PIN: ${{ needs.produce.outputs.route }}
+      DRAW: ${{ needs.produce.outputs.draw }}
       INDEX: ${{ needs.produce.outputs.index }}
       SUBSETS: ${{ needs.produce.outputs.subsets }}
     steps:
@@ -197,7 +199,7 @@ jobs:
           cmp downloaded/host.json "downloaded/stage-$N/stage-plan.json"
           "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/receipt_bridge.py "downloaded/stage-$N" \
             --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" --stage-size "$N" \
-            --plan-sha256 "$PLAN" --subset-sha256 "$SUBSETS" | tee verified.json
+            --plan-sha256 "$PLAN" --subset-sha256 "$SUBSETS" --draw-sha256 "$DRAW" | tee verified.json
           sha256sum verified.json
       - name: Retain verified disposition
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4

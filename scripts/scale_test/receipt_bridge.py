@@ -18,10 +18,12 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 if __package__:
     from . import federation_capacity as cap, host_ladder
+    from .exact_clock import phase
 else:
     sys.path.insert(0, str(HERE))
     import federation_capacity as cap
     import host_ladder
+    from exact_clock import phase
 
 
 def read(path):
@@ -129,7 +131,7 @@ def replay(public, target):
     return read(audit_path)
 
 
-def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None):
+def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None, draw_pin=None):
     operators, epochs, verify = {7: (7, 12, cap.diagnostic_seven), 9: (9, 12, cap.diagnostic_nine),
                                  None: (100, 160, cap._trial)}[diagnostic]
     plan = cap.PLAN
@@ -139,7 +141,9 @@ def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None)
         host_ladder.validate(plan, size, source, tree)
         operators, epochs = size, plan["stage"]["epochs"]
         if plan.get("schema") == "docket-184-exact-v2":
+            import exact_duty
             from exact_ladder import bind_genesis
+            exact_duty.require_draw(stage/"native", plan["stage"], draw_pin)
             bind_genesis(read(stage/"native/genesis.json"),plan["stage"])
     proof_bytes = plan["runtime"]["public_proof_reservation_bytes"]
     public = stage / "native"
@@ -180,10 +184,11 @@ def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None)
     if size is not None:
         require(subset_pin and digest(public / "proof-subsets/manifest.json") == subset_pin,
                 "require the original subset manifest")
-        restored = json.loads(subprocess.check_output([sys.executable, "-IB", HERE / "subset_replay.py",
-                                                      public, subset_pin]))
-        require(restored["complete"] is True and restored["checkpoint"] == report["checkpoint"]
-                and restored["logical_bytes"] == receipt["metrics"]["shared_pool_bytes"], "subset mismatch")
+        with phase("restore_and_verify_subsets"):
+            restored = json.loads(subprocess.check_output([sys.executable, "-IB", HERE / "subset_replay.py",
+                                                          public, subset_pin]))
+            require(restored["complete"] is True and restored["checkpoint"] == report["checkpoint"]
+                    and restored["logical_bytes"] == receipt["metrics"]["shared_pool_bytes"], "subset mismatch")
         if plan.get("schema") == "docket-184-exact-v2":
             extra.update(administrators=report["administrators"], independent_sites_verified=0,
                          duration_s=read(stage/"profile-summary.json")["elapsed_s"])
@@ -198,24 +203,37 @@ def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None)
         root = Path(tmp)
         work = root / "stage"
         work.mkdir()
-        audit = replay(public, work / "native")
+        with phase("copy_and_replay"):
+            audit = replay(public, work / "native")
         recovery = read(public / "keyless-reconstruction.json")
         require(recovery["native_signer"] is False and recovery["checkpoint"] == audit["checkpoint"]
                 and read(public / "observed-refusals.json")["retired TLS leaf"]["certified_height"]
                 == audit["exit_events"][0][0], "recovery or credential fence mismatch")
         retention(read(public / "public-retention.json"), audit, proof_bytes)
-        if size is not None:
-            host_ladder.terminal(read(work / "native/reconciliation.json"), report)
-        shutil.copyfile(stage / "stage-plan.json", root / "stage-plan.json")
-        for name in ("profile-summary.json", "kernel-start.txt", "kernel-end.txt"):
-            shutil.copyfile(stage / name, work / name)
-        samples = work / "profile-samples.jsonl"
-        with gzip.open(stage / "profile-samples.jsonl.gz") as compressed, samples.open("xb") as dst:
-            shutil.copyfileobj(compressed, dst)
-        profile(samples, read(work / "profile-summary.json"))
-        rebuilt = json.loads(subprocess.check_output([sys.executable, HERE / "check_stage.py", work,
-                                                      str(operators), str(epochs), source, tree]))
-        require(cap.fingerprint(receipt) == cap.fingerprint(rebuilt), "producer differs from raw evidence")
+        with phase("participation_and_terminal"):
+            if size is not None:
+                if plan.get("schema") == "docket-184-exact-v2":
+                    from exact_history import read as history
+                    reconciliation = history(work / "native/reconciliation.json", plan["stage"]["terminal"])
+                else:
+                    reconciliation = read(work / "native/reconciliation.json")
+                host_ladder.terminal(reconciliation, report)
+                if plan.get("schema") == "docket-184-exact-v2":
+                    counted = exact_duty.account(stage, plan, pin, draw_pin, report, receipt, reconciliation)
+                    exact_duty.require_account(counted, plan, receipt, pin, draw_pin)
+                    extra.update(draw_sha256=draw_pin, participation=counted)
+                del reconciliation
+        with phase("inflate_and_rebuild"):
+            shutil.copyfile(stage / "stage-plan.json", root / "stage-plan.json")
+            for name in ("profile-summary.json", "kernel-start.txt", "kernel-end.txt"):
+                shutil.copyfile(stage / name, work / name)
+            samples = work / "profile-samples.jsonl"
+            with gzip.open(stage / "profile-samples.jsonl.gz") as compressed, samples.open("xb") as dst:
+                shutil.copyfileobj(compressed, dst)
+            profile(samples, read(work / "profile-summary.json"))
+            rebuilt = json.loads(subprocess.check_output([sys.executable, HERE / "check_stage.py", work,
+                                                          str(operators), str(epochs), source, tree]))
+            require(cap.fingerprint(receipt) == cap.fingerprint(rebuilt), "producer differs from raw evidence")
     if diagnostic or fixture:
         try:
             cap._trial(receipt)
@@ -239,6 +257,7 @@ if __name__ == "__main__":
     parser.add_argument("--stage-size", type=int)
     parser.add_argument("--plan-sha256")
     parser.add_argument("--subset-sha256")
+    parser.add_argument("--draw-sha256")
     parser.add_argument("--paid-seven-v1", action="store_true")
     args = parser.parse_args()
     require(sys.flags.isolated and __debug__, "require isolated installed interpreter with assertions")
@@ -250,5 +269,5 @@ if __name__ == "__main__":
         os.environ["EXACT_N"] = str(args.stage_size)
     else:
         os.environ.pop("EXACT_N",None)
-    with exact_io.reader():
-        print(json.dumps(check(args.stage, args.source, args.tree, args.diagnostic, args.stage_size, args.plan_sha256, args.subset_sha256), sort_keys=True, indent=2))
+    with exact_io.reader(), phase("installed_bridge"):
+        print(json.dumps(check(args.stage, args.source, args.tree, args.diagnostic, args.stage_size, args.plan_sha256, args.subset_sha256, args.draw_sha256), sort_keys=True, indent=2))

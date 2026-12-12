@@ -1,0 +1,24 @@
+Unarmed readback, no stage request or actual route supplied, synthetic grouping only 6 4b3f9228a015aee2a8a3659f21f06d862f35762a86faa6782e240e37c4c35a8b
+test_accounting_reads_full_stream_and_refuses_seat_loss (tests.test_exact_duty.CrossReaderTest.test_accounting_reads_full_stream_and_refuses_seat_loss) ... ok
+test_disallow_second_call_after_adverse_draw (tests.test_exact_duty.ExactDuty.test_disallow_second_call_after_adverse_draw) ... ok
+test_draw_coverage_excludes_final_incoming (tests.test_exact_duty.ExactDuty.test_draw_coverage_excludes_final_incoming) ... ok
+test_duplicate_keys_invalid (tests.test_exact_duty.ExactDuty.test_duplicate_keys_invalid) ... ok
+test_no_missing_role_or_short_draw (tests.test_exact_duty.ExactDuty.test_no_missing_role_or_short_draw) ... ok
+test_per_role_misattribution_and_unverified_counts (tests.test_exact_duty.ExactDuty.test_per_role_misattribution_and_unverified_counts) ... ok
+test_preserve_outbox_without_double_counting (tests.test_exact_duty.ExactDuty.test_preserve_outbox_without_double_counting) ... ok
+test_process_generation_and_clock (tests.test_exact_duty.ExactDuty.test_process_generation_and_clock) ... ok
+test_publication_once_before_first_start (tests.test_exact_duty.ExactDuty.test_publication_once_before_first_start) ... ok
+test_exact_reader_requires_matching_envelope (tests.test_exact_duty.HistoryTests.test_exact_reader_requires_matching_envelope) ... ok
+test_json_compatible_with_ordered_random_access (tests.test_exact_duty.HistoryTests.test_json_compatible_with_ordered_random_access) ... ok
+test_partial_and_changed_transitions_refused (tests.test_exact_duty.HistoryTests.test_partial_and_changed_transitions_refused) ... ok
+test_phase_coverage_tracks_application_certificates_only (tests.test_exact_duty.HistoryTests.test_phase_coverage_tracks_application_certificates_only) ... ok
+test_producer_after_host_upload (tests.test_exact_duty.RouteBindingTest.test_producer_after_host_upload) ... ok
+test_unique_published_draw_and_nested_timings (tests.test_exact_duty.RouteBindingTest.test_unique_published_draw_and_nested_timings) ... ok
+test_job_log_cannot_contaminate_deterministic_receipt (tests.test_exact_duty.TimingTests.test_job_log_cannot_contaminate_deterministic_receipt) ... ok
+test_legacy_has_no_new_clock_output (tests.test_exact_duty.TimingTests.test_legacy_has_no_new_clock_output) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.578s
+
+OK
+PASS phase and forecast pins, unique step ids, rendered body and shell parsed, 2 jobs

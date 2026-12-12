@@ -22,11 +22,13 @@ A common duty window starts after the two fault rotations and cold recovery. Cou
 
 Compare predecessor CPU time and elapsed duration at the larger operator-height workload. Scale retained subsets, sample logs at expanded size, indexes, all other public files and scratch. Include 20% storage margin, five staging copies, OS reserves of 13% available RAM and 9% free workspace, and the measured CPU allocation. These are declared planning assumptions. A projected shortfall requires a fresh host or measured correction. Never reduce coverage. The legacy 335-minute timer starts after job setup has begun. Subtract that offset from the nominal 24-minute margin and account for work outside the timer. Each successor uses a separate actual start and 359-minute deadline for each job. Reserve time for local verification, seal, packaging, transport and cleanup before worker admission, then recheck time and space for the fresh reader. On a different authorized route, use its real deadline and [verified segment transport](EXACT-TRANSPORT.md) if the complete output does not fit one object. Preserve all catalog pages, parts and externally authenticated root and inventory pins, then restore before replay.
 
-On a fresh signer-free host verify each original ZIP digest, size and CRC and check every indexed byte. Rebuild and compare the install, then run the isolated receipt bridge on the extracted public root. The command requires independent pins from the original jobs.
+On a fresh signer-free host verify each original ZIP digest, size and CRC and check every indexed byte. Rebuild and compare the install, then run the isolated receipt bridge on the extracted public root. The command requires independent pins from the original jobs. For the exact progression, take the draw digest from the sole pre-worker publication in the authenticated producer log. Match it to the raw rotation-preflight.json and the independent verdict. Preserve the per-role signed work table under participation, including total misses, counts inside certificates and work verified only from the signed outbox. Read the phase timings from the clean job log. The installed bridge interval includes the four inner measurements, so count it only once. Keep these elapsed times outside the reproducible verdict.
+
+The exact replay writes reconciliation.json one transition at a time and indexes offsets for the individual settlement and retirement checks. It remains a standard JSON document and has no valid footer until the terminal check succeeds. The legacy 250 format and review procedure remain unchanged.
 
 ```bash
 "$engine" -IB scripts/scale_test/ladder_index.py "$root" "$index"
-"$engine" -IB scripts/scale_test/receipt_bridge.py "$root/stage-$N" --source "$source" --tree "$tree" --stage-size "$N" --plan-sha256 "$plan" --subset-sha256 "$subsets" > "$fresh"
+"$engine" -IB scripts/scale_test/receipt_bridge.py "$root/stage-$N" --source "$source" --tree "$tree" --stage-size "$N" --plan-sha256 "$plan" --subset-sha256 "$subsets" --draw-sha256 "$draw" > "$fresh"
 cmp "$fresh" "$verified"
 ```
 

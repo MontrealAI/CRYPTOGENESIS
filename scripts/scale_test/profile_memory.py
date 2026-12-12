@@ -115,8 +115,14 @@ with (destination / "stdout.json").open("x") as output, (destination / "stderr.l
              if module == "federation-stage" else ["-m", module])
     if ladder:
         entry = [str(Path(__file__).with_name("subset_evidence.py").resolve())]
-    proc = subprocess.Popen([engine, "-I", *entry, *arguments], stdout=output, stderr=errors,
-                            start_new_session=ladder)
+    log_fd = os.dup(sys.stdout.fileno()) if ladder and "EXACT_N" in os.environ else None
+    try:
+        publish = {} if log_fd is None else dict(pass_fds=(log_fd,), env=dict(os.environ, EXACT_LOG_FD=str(log_fd)))
+        proc = subprocess.Popen([engine, "-I", *entry, *arguments], stdout=output, stderr=errors,
+                                start_new_session=ladder, **publish)
+    finally:
+        if log_fd is not None:
+            os.close(log_fd)
     group = memory_group(proc.pid)
     baseline_events = None
     while proc.poll() is None:

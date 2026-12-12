@@ -1,6 +1,7 @@
 """Reconcile public valueless TEST history. This script never opens a signer."""
 import argparse
 import json
+import os
 from pathlib import Path
 
 from cryptogenesis import codec, native_committee_handoff as committee, roster_funding, wallet
@@ -57,7 +58,19 @@ def snapshot(chain):
             "committee_roles": sorted(state["validators"]), "quorum": chain.quorum}
 
 opening = snapshot(parent)
-rows = []
+previous = opening
+meta = {"scope": "exact public TEST certificate and ledger replay", "opening": opening,
+        "terminal": expected, "test_supply": supply,
+        "topology_sha256": args.topology_sha256 if transport is not None else None,
+        "independent_operator_verified": False}
+streaming = "EXACT_N" in os.environ
+if streaming:
+    from exact_history import HistoryWriter
+    from exact_ladder import geometry, require
+    require(geometry(int(os.environ["EXACT_N"]))["terminal"] == expected["height"], "wrong exact terminal")
+    rows = HistoryWriter(sys.stdout.buffer, meta)
+else:
+    rows = []
 for height in range(1, expected["height"] + 1):
     seal = read(parent, height)
     advanced = verify_certified(parent, seal)
@@ -83,7 +96,6 @@ for height in range(1, expected["height"] + 1):
             transport.check_intent(parent, transaction)
         transport.allowed_at(advanced)
     seen = list(duties._duties(parent, seal, advanced.tip))
-    previous = rows[-1]["after"] if rows else opening
     after = snapshot(advanced)
     balances = {name: after["balances"].get(name, 0) - previous["balances"].get(name, 0)
                 for name in previous["balances"].keys() | after["balances"].keys()}
@@ -93,11 +105,12 @@ for height in range(1, expected["height"] + 1):
                  "assigned_roles_without_included_vote": sorted(set(previous["committee_roles"]) -
                                                                 {row["validator"] for row in seen}),
                  "transaction_kinds": [entry["body"]["kind"] for entry in block["body"]["transactions"]]})
+    previous = after
     parent = advanced
 
 if duties._head(parent) != expected:
     raise ValueError("terminal checkpoint did not match")
-print(json.dumps({"scope": "exact public TEST certificate and ledger replay", "opening": opening,
-                      "terminal": expected, "test_supply": supply, "transitions": rows,
-                      "topology_sha256": args.topology_sha256 if transport is not None else None,
-                      "independent_operator_verified": False}, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
+if streaming:
+    rows.finish()
+else:
+    print(json.dumps(dict(meta, transitions=rows), sort_keys=True, separators=(",", ":"), ensure_ascii=True))
