@@ -18,5 +18,10 @@
     "cause": "First storage directory was not owner-only.",
     "observed": "installer-refusal.json",
     "correction": "Followed the installed recovery prompt and created a separate mode-0700 directory. No permissions on existing directories changed."
+  },
+  {
+    "stage": "prospective evidence tree",
+    "observed": "One new README was classified as documentation by the existing frozen inventory check. An initial blob transport attempt separately stopped on a partial pipe read. Neither tree was attached to the branch.",
+    "correction": "Keep reproduction instructions on issue 184. No added documentation in the research tree. Read complete binary blobs and verify hashes."
   }
 ]

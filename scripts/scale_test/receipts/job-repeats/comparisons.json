@@ -1,0 +1,87 @@
+{
+  "bound": {
+    "parallel": {
+      "cpu_saved_fraction": 0.41384155304912684,
+      "favorable": true,
+      "flags": [],
+      "inclusive_above_750ms": false
+    },
+    "serial": {
+      "cpu_saved_fraction": 0.3447639587826805,
+      "favorable": true,
+      "flags": [],
+      "inclusive_above_750ms": false
+    }
+  },
+  "control": {
+    "parallel": {
+      "cpu_saved_fraction": 0.37375788437502566,
+      "favorable": true,
+      "flags": [],
+      "inclusive_above_750ms": true
+    }
+  },
+  "extended1": {
+    "parallel": {
+      "cpu_saved_fraction": 0.37649496128835014,
+      "favorable": true,
+      "flags": [],
+      "inclusive_above_750ms": true
+    }
+  },
+  "extended2": {
+    "parallel": {
+      "cpu_saved_fraction": 0.39016055159357976,
+      "favorable": true,
+      "flags": [],
+      "inclusive_above_750ms": false
+    }
+  },
+  "old-1d7d537": {
+    "parallel": {
+      "cpu_saved_fraction": 0.4693297312990554,
+      "favorable": true,
+      "flags": []
+    },
+    "serial": {
+      "cpu_saved_fraction": 0.444598049638267,
+      "favorable": false,
+      "flags": [
+        "block_ns_p95_regression",
+        "block_ns_p99_regression",
+        "block_ns_maximum_regression"
+      ]
+    }
+  },
+  "old-baf876c": {
+    "parallel": {
+      "cpu_saved_fraction": 0.4035063489310431,
+      "favorable": false,
+      "flags": [
+        "block_ns_p95_regression",
+        "block_ns_p99_regression",
+        "block_ns_maximum_regression",
+        "recovery_regression"
+      ]
+    },
+    "serial": {
+      "cpu_saved_fraction": 0.4965630148255865,
+      "favorable": true,
+      "flags": []
+    }
+  },
+  "short": {
+    "parallel": {
+      "cpu_saved_fraction": 0.3933376302835446,
+      "favorable": true,
+      "flags": [],
+      "inclusive_above_750ms": false
+    },
+    "serial": {
+      "cpu_saved_fraction": 0.3925080330041877,
+      "favorable": true,
+      "flags": [],
+      "inclusive_above_750ms": false
+    }
+  }
+}
