@@ -1,0 +1,441 @@
+{
+  "wheel_sha256": "b0c62e5e9c0791b1ea22daa7c28ad1cb913c7ccd4d32648c29fc5582d9be0422",
+  "automated": true,
+  "live_credit": false,
+  "human_participants": 0,
+  "human_qualification": "HOLD",
+  "baseline": false,
+  "generated_package_pyc": 0,
+  "events": [
+    {
+      "step": "isolated_before",
+      "elapsed_ns": 751654070,
+      "rc": 0,
+      "stdout_sha256": "152f97c90c6c2fc8855431119cdf7befb09b0b964dbfe0536cb1ef106d2e2faa",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · verify · VÉRIFIÉ\nInstallation vérifiée. L’inscription exige une approbation. Aucun service démarré.\nsovereign-test-operator join --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT --wheel PAQUET --wheel-sha256 SHA256 --storage DOSSIER_PRIVE"
+    },
+    {
+      "step": "direct_verify",
+      "elapsed_ns": 769275657,
+      "rc": 0,
+      "stdout_sha256": "152f97c90c6c2fc8855431119cdf7befb09b0b964dbfe0536cb1ef106d2e2faa",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · verify · VÉRIFIÉ\nInstallation vérifiée. L’inscription exige une approbation. Aucun service démarré.\nsovereign-test-operator join --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT --wheel PAQUET --wheel-sha256 SHA256 --storage DOSSIER_PRIVE"
+    },
+    {
+      "step": "isolated_after",
+      "elapsed_ns": 587816319,
+      "rc": 0,
+      "stdout_sha256": "152f97c90c6c2fc8855431119cdf7befb09b0b964dbfe0536cb1ef106d2e2faa",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · verify · VÉRIFIÉ\nInstallation vérifiée. L’inscription exige une approbation. Aucun service démarré.\nsovereign-test-operator join --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT --wheel PAQUET --wheel-sha256 SHA256 --storage DOSSIER_PRIVE"
+    },
+    {
+      "step": "french_entry",
+      "elapsed_ns": 318330364,
+      "rc": 0,
+      "stdout_sha256": "8aa8e4eaa256b591cf9aaefc9be3e79fd1dd2da8d7d0c655105553ed2b8b1355",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST sans valeur · Paiement et travail rémunéré · Six confirmations séparées.\nChoisissez le nom d’un nouveau dossier. Refusez pour faire une pause. Relancez la même commande pour reprendre sans double paiement.\nsovereign-useful-test walk mon-essai --through job --lang fr"
+    },
+    {
+      "step": "unrelated_existing_folder",
+      "elapsed_ns": 313115532,
+      "rc": 1,
+      "stdout_sha256": "e87bcb20603da4107ef7f3c525e6f1ed2680bdd6c45975a7d3b7ea9b55ef0d50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "{\"status\": \"failed\", \"message\": \"Échec. Vérifiez l’état et les conditions avant de réessayer avec le même identifiant.\", \"reason\": \"Choisissez un nouveau dossier ou le dossier du titulaire contenant private/.\"}"
+    },
+    {
+      "step": "en_payment_pause",
+      "elapsed_ns": 897652188,
+      "rc": 0,
+      "stdout_sha256": "63cb170c6c8e49db9b4589dc3b1be2749730f92dcfe8c060d6e1f9d25d4fb13a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "en_paused",
+      "elapsed_ns": 469002816,
+      "rc": 0,
+      "stdout_sha256": "52431f7b127b889147b1505f51aa0490310320c25f8d755fdac478611b6057f9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "en_resumed",
+      "elapsed_ns": 3328725809,
+      "rc": 0,
+      "stdout_sha256": "5771c6ad57f51bea52cf0eddfba6604e647d0b9add64dc5eecc86e6c4c6840be",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "en_receipt",
+      "elapsed_ns": 680037886,
+      "rc": 0,
+      "stdout_sha256": "d9bd458daf19e4f67dcca6a1c4e156538567a9ec5ba5eeba3198a60aaac39c33",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "en_no_new_prompt",
+      "elapsed_ns": 621753404,
+      "rc": 0,
+      "stdout_sha256": "bf671ad0606f93db41216b773073bf48aa9970212ddefbd3b55394ecb79d4230",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "en_operator_guide",
+      "elapsed_ns": 483813221,
+      "rc": 0,
+      "stdout_sha256": "e96f61a0b0df5acc6e2cc5195e7df439192f497c785dc63557241da112362be9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "Automatic checks only. Enrollment, service and exit require approval. No service starts here. Replace the uppercase placeholders with your values.\nInstall with --no-compile in a new environment. Use a SHA-256 received separately.\n1. Verify the approved wheel and both signature families. Use a private folder you own (0700).\n   sovereign-test-operator verify --human --lang en --wheel WHEEL --wheel-sha256 SHA256 --storage PRIVATE_DIR\n2. Prepare a local identity once. Share only enrollment-public.json. Obtain a reviewed registration request.\n   sovereign-test-operator join --human --lang en --evidence ARCHIVE --role ROLE --checkpoint CHECKPOINT --wheel WHEEL --wheel-sha256 SHA256 --storage PRIVATE_DIR\n3. Replay public proofs to a checkpoint received separately. Check the chain, tip and state root.\n   sovereign-test-operator sync --human --lang en --evidence ARCHIVE --role ROLE --checkpoint CHECKPOINT\n4. Check certified participation. Use Guardian with an approved profile and exclusive signer for service.\n   sovereign-test-operator validate --human --lang en --evidence ARCHIVE --role ROLE --checkpoint CHECKPOINT\n5. Restore a keyless observer outside the archive in a new folder. Keep the original signer and journal separate.\n   sovereign-test-operator recover --human --lang en --evidence ARCHIVE --role ROLE --checkpoint CHECKPOINT --destination NEW_DIR\n6. Wait until on standby. Stop signing. Obtain a reviewed permanent exit, then verify the certified exit.\n   sovereign-test-operator retire --human --lang en --evidence ARCHIVE --role ROLE --checkpoint CHECKPOINT\nFor each signed checkpoint add --witness-policy POLICY --witness-pin PIN. Use --previous PRIOR_CHECKPOINT to check continuity. To inspect a request add --request REQUEST to join or retire."
+    },
+    {
+      "step": "fr_payment_pause",
+      "elapsed_ns": 783482932,
+      "rc": 0,
+      "stdout_sha256": "14505725c0b3ac03574ea6b56e886f85e4f212b3a9a23e2ffcf8ade959138ab6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_paused",
+      "elapsed_ns": 443096601,
+      "rc": 0,
+      "stdout_sha256": "bcb5be2481cb30e27918166adcaf520f34144d4015bbf0b13631e5154b0cb564",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_resumed",
+      "elapsed_ns": 3335767551,
+      "rc": 0,
+      "stdout_sha256": "0ec633c0a49ff375847d52a2d4b85132819880d5207477415f727ede40425746",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_receipt",
+      "elapsed_ns": 751928593,
+      "rc": 0,
+      "stdout_sha256": "053addaa19b554faf8afc9003d5866be200ae8739e47869f3b3254d489d0ad9a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_no_new_prompt",
+      "elapsed_ns": 858080836,
+      "rc": 0,
+      "stdout_sha256": "89060cfff41f15ec33c88f0f1ef12e9b7dce400f4fc6f2559d407b4c0b077f7d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_operator_guide",
+      "elapsed_ns": 540805696,
+      "rc": 0,
+      "stdout_sha256": "c5400fd477685758e898a7659048c53b40009810b7cdf6fc023289b52583a8c4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "Vérifications automatiques. Inscription, service et sortie exigent une approbation. Aucun service ne démarre ici. Remplacez les mots en majuscules par vos valeurs.\nInstallez avec --no-compile dans un environnement neuf. Utilisez un SHA-256 reçu séparément.\n1. Vérifiez le paquet approuvé et les deux familles de signatures dans votre dossier privé (0700).\n   sovereign-test-operator verify --human --lang fr --wheel PAQUET --wheel-sha256 SHA256 --storage DOSSIER_PRIVE\n2. Créez une identité locale une seule fois. Partagez seulement enrollment-public.json. Demandez une inscription révisée.\n   sovereign-test-operator join --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT --wheel PAQUET --wheel-sha256 SHA256 --storage DOSSIER_PRIVE\n3. Rejouez les preuves au point de contrôle reçu séparément. Vérifiez la chaîne, le bloc et la racine d’état.\n   sovereign-test-operator sync --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT\n4. Vérifiez la participation certifiée. Le service Guardian exige un profil approuvé et un signataire exclusif.\n   sovereign-test-operator validate --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT\n5. Restaurez un observateur sans clé dans un dossier neuf hors de l’archive. Gardez le signataire et le journal à part.\n   sovereign-test-operator recover --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT --destination NOUVEAU_DOSSIER\n6. Attendez la relève. Arrêtez de signer. Faites approuver la sortie définitive, puis vérifiez sa certification.\n   sovereign-test-operator retire --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT\nPour chaque point signé, ajoutez --witness-policy POLITIQUE --witness-pin EMPREINTE. Utilisez --previous POINT_ANTÉRIEUR pour vérifier la continuité. Pour examiner une demande, ajoutez --request DEMANDE à join ou retire."
+    },
+    {
+      "step": "fr_entrant-0_join",
+      "elapsed_ns": 840057783,
+      "rc": 0,
+      "stdout_sha256": "2b774d1bfc243771c8d98d8d387411cddca1d40be25f71adf52ae9f6938d8b72",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · join · EN ATTENTE\nentrant-0 · h0 · Aucune inscription certifiée. Vérifiez le rôle et le statut de l’approbation avant de créer une identité.\nCertificats signés 0\nentrant-0/enrollment-public.json\nCréez une identité locale une seule fois. Partagez seulement enrollment-public.json. Demandez une inscription révisée.\nsovereign-test-operator sync --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT"
+    },
+    {
+      "step": "fr_entrant-0_join",
+      "elapsed_ns": 475913771,
+      "rc": 0,
+      "stdout_sha256": "e2a3cb1a4fea8ad0a407a52cac20cb953498522f56b22a005df90c026eb5b026",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-0_join",
+      "elapsed_ns": 1097029737,
+      "rc": 0,
+      "stdout_sha256": "1030fe112c73ee980badba535f3abca7b80e0c73c897147080b82ab6bab911b2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-1_join",
+      "elapsed_ns": 691173014,
+      "rc": 0,
+      "stdout_sha256": "457c81ed2ef51e45e59e18cafd98d5757a02d8ab5cd5fa41d99c2175589a289c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · join · EN ATTENTE\nentrant-1 · h1 · Aucune inscription certifiée. Vérifiez le rôle et le statut de l’approbation avant de créer une identité.\nCertificats signés 0\nentrant-1/enrollment-public.json\nCréez une identité locale une seule fois. Partagez seulement enrollment-public.json. Demandez une inscription révisée.\nsovereign-test-operator sync --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT"
+    },
+    {
+      "step": "fr_entrant-1_join",
+      "elapsed_ns": 572170013,
+      "rc": 0,
+      "stdout_sha256": "c77e460bfa570f29881c54e42ffa543e930b5580cb25ce232c4cd92a4bf6ca05",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-1_join",
+      "elapsed_ns": 1122290811,
+      "rc": 0,
+      "stdout_sha256": "54afcf9acd918a3568497251b8bfd3c50757cfe8dd1a1ddf5521e434e3cfa30c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-2_join",
+      "elapsed_ns": 730116305,
+      "rc": 0,
+      "stdout_sha256": "42e8e73732d18bfc5a36bdc9817920a0c9bab8428ec69682952f1af00ab1140d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · join · EN ATTENTE\nentrant-2 · h2 · Aucune inscription certifiée. Vérifiez le rôle et le statut de l’approbation avant de créer une identité.\nCertificats signés 0\nentrant-2/enrollment-public.json\nCréez une identité locale une seule fois. Partagez seulement enrollment-public.json. Demandez une inscription révisée.\nsovereign-test-operator sync --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT"
+    },
+    {
+      "step": "fr_entrant-2_join",
+      "elapsed_ns": 542847258,
+      "rc": 0,
+      "stdout_sha256": "08c585e946335250695b9c88f88302d9d27adbad2e367495f9b766ac978fc05e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-2_join",
+      "elapsed_ns": 1070591249,
+      "rc": 0,
+      "stdout_sha256": "483e6b439297ff219082605a7785af6ce939cccce77593a91bdf4ffc85398ebe",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-3_join",
+      "elapsed_ns": 892189468,
+      "rc": 0,
+      "stdout_sha256": "f43c8808a3052ad8ecc670f328879ed3afabfed34072770f448f281b08a7de76",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · join · EN ATTENTE\nentrant-3 · h3 · Aucune inscription certifiée. Vérifiez le rôle et le statut de l’approbation avant de créer une identité.\nCertificats signés 0\nentrant-3/enrollment-public.json\nCréez une identité locale une seule fois. Partagez seulement enrollment-public.json. Demandez une inscription révisée.\nsovereign-test-operator sync --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT"
+    },
+    {
+      "step": "fr_entrant-3_join",
+      "elapsed_ns": 871871300,
+      "rc": 0,
+      "stdout_sha256": "343859750d245e9aa54d9f6be87753b0ad4444924c2331bd1a6a64e2c513567d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-3_join",
+      "elapsed_ns": 856414000,
+      "rc": 0,
+      "stdout_sha256": "fa0018753009bd8e327403c184bf044d0a02fda8323cb7a3f47204743f6b1c5a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-4_join",
+      "elapsed_ns": 1112842324,
+      "rc": 0,
+      "stdout_sha256": "43d2ee4b3260c4a087d83d13a44391af7eef6087a3d9f47a5ddbcd6fbf7aa810",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · join · EN ATTENTE\nentrant-4 · h4 · Aucune inscription certifiée. Vérifiez le rôle et le statut de l’approbation avant de créer une identité.\nCertificats signés 0\nentrant-4/enrollment-public.json\nCréez une identité locale une seule fois. Partagez seulement enrollment-public.json. Demandez une inscription révisée.\nsovereign-test-operator sync --human --lang fr --evidence ARCHIVE --role ROLE --checkpoint POINT"
+    },
+    {
+      "step": "fr_entrant-4_join",
+      "elapsed_ns": 844807866,
+      "rc": 0,
+      "stdout_sha256": "11741cb54fc458f3dd69634f4437a5c151be34979dc0b960a72b8a6bf8fcfe43",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-4_join",
+      "elapsed_ns": 1004195089,
+      "rc": 0,
+      "stdout_sha256": "6b8f03b1a6c4d427027c5c029a5c0a20f8532d2eda49559ab6ba2ab80455729d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "en_entrant-0_sync",
+      "elapsed_ns": 1207262126,
+      "rc": 0,
+      "stdout_sha256": "e925535dc87b4e418754067d06a163634216c611f33378b87423ccad65a5896d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · sync · VERIFIED\nentrant-0 · h8 · Assigned at this checkpoint. Confirm service health and recent signatures with the independent observer.\nCertificates signed 1\npayee-entrant-0 · 12 TEST"
+    },
+    {
+      "step": "en_entrant-0_validate",
+      "elapsed_ns": 753782599,
+      "rc": 0,
+      "stdout_sha256": "88ab43ca879de6f255cfe116c45c6b553ac45459ab5f1e180e324765a68c7308",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · validate · VERIFIED\nentrant-0 · h8 · Assigned at this checkpoint. Confirm service health and recent signatures with the independent observer.\nCertificates signed 1\npayee-entrant-0 · 12 TEST"
+    },
+    {
+      "step": "en_entrant-0_recover",
+      "elapsed_ns": 1409827093,
+      "rc": 0,
+      "stdout_sha256": "c8570c6f64606804ee92b5e2d1660403b3d633fb4880e456a6d5c33967097107",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · recover · VERIFIED\nentrant-0 · h8 · Assigned at this checkpoint. Confirm service health and recent signatures with the independent observer.\nCertificates signed 1\npayee-entrant-0 · 12 TEST\nKeyless observer restored and reopened."
+    },
+    {
+      "step": "fr_entrant-0_sync",
+      "elapsed_ns": 868106657,
+      "rc": 0,
+      "stdout_sha256": "57f4434626cc7e72a0ab10f4a6df28ade7cd1153e27f6da96e260061c6b5922d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · sync · VÉRIFIÉ\nentrant-0 · h8 · Affectation confirmée à ce bloc. Vérifiez le service et les signatures récentes avec l’observateur indépendant.\nCertificats signés 1\npayee-entrant-0 · 12 TEST"
+    },
+    {
+      "step": "fr_entrant-0_validate",
+      "elapsed_ns": 1102564112,
+      "rc": 0,
+      "stdout_sha256": "29cc1ed54b0517990177d36f01fa5d3524867c2e08520ccb081caf81c34f525b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · validate · VÉRIFIÉ\nentrant-0 · h8 · Affectation confirmée à ce bloc. Vérifiez le service et les signatures récentes avec l’observateur indépendant.\nCertificats signés 1\npayee-entrant-0 · 12 TEST"
+    },
+    {
+      "step": "fr_entrant-0_recover",
+      "elapsed_ns": 1126168213,
+      "rc": 0,
+      "stdout_sha256": "bc251bba6e7111a9138a2a740fdb4b1e51c25b7aef2a2a0e72f0f0f5d5c53f76",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · recover · VÉRIFIÉ\nentrant-0 · h8 · Affectation confirmée à ce bloc. Vérifiez le service et les signatures récentes avec l’observateur indépendant.\nCertificats signés 1\npayee-entrant-0 · 12 TEST\nObservateur sans clé restauré et rouvert."
+    },
+    {
+      "step": "fr_entrant-0_validate",
+      "elapsed_ns": 908401461,
+      "rc": 0,
+      "stdout_sha256": "c923154086c51c930ac1132a0acd6eaf7e9a6ae5e0079432458df0bbcd09655d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-0_sync",
+      "elapsed_ns": 1044446198,
+      "rc": 0,
+      "stdout_sha256": "7e69cf0d0fbec9bed825dd925b3fe7af68c5c5ff259b12b17e697e2548e3b623",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-0_retire",
+      "elapsed_ns": 950668143,
+      "rc": 0,
+      "stdout_sha256": "93405ba41a4f096c52a0603407deef46f12c096abc3ea4e1e5746d9b6a70b293",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "fr_entrant-0_retire",
+      "elapsed_ns": 1303267221,
+      "rc": 0,
+      "stdout_sha256": "e76a69246a7b41dcea2ff6e218eebe620d72bb872258bbef4c9e083e65cf1428",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "en_entrant-0_retire",
+      "elapsed_ns": 990278178,
+      "rc": 0,
+      "stdout_sha256": "0b4b74135775a8de77ba9df0c412e94869e06602fdae416b483778c159d2d9c6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · retire · VERIFIED\nentrant-0 · h12 · Permanently retired. Keep signing stopped. Retain your payee records and the original journal.\nCertificates signed 3\npayee-entrant-0 · 12 TEST"
+    },
+    {
+      "step": "en_entrant-0_validate",
+      "elapsed_ns": 991326938,
+      "rc": 2,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "52c7da463853444fcdd025caa6abb28a22afc8438a5bb70052e5db3d1591e97e",
+      "display": "HOLD · no eligible signer with a certified signature at or before this checkpoint\nCheck certified participation. Use Guardian with an approved profile and exclusive signer for service.\nKeep the signer stopped. Check the approved build, checkpoint and public proof feed with the site administrator."
+    },
+    {
+      "step": "fr_entrant-0_retire",
+      "elapsed_ns": 1009815539,
+      "rc": 0,
+      "stdout_sha256": "5e79665b26c5e88e8d8111d39072d47891daf0f486e022b09fe8c7a2c02eb171",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display": "TEST · retire · VÉRIFIÉ\nentrant-0 · h12 · Retrait définitif. Ne signez plus. Conservez les pièces du bénéficiaire et le journal d’origine.\nCertificats signés 3\npayee-entrant-0 · 12 TEST"
+    },
+    {
+      "step": "fr_entrant-0_validate",
+      "elapsed_ns": 987582291,
+      "rc": 2,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "9afdb41f01585354ae47e3f03f80cca638789fe37c0d02049f6cf8be685ed1d7",
+      "display": "HOLD · no eligible signer with a certified signature at or before this checkpoint\nVérifiez la participation certifiée. Le service Guardian exige un profil approuvé et un signataire exclusif.\nLaissez le signataire à l’arrêt. Vérifiez la version approuvée, le point de contrôle et les preuves publiques avec l’administrateur."
+    },
+    {
+      "step": "fr_entrant-0_retire",
+      "elapsed_ns": 1151203315,
+      "rc": 0,
+      "stdout_sha256": "835ffa9ffc48be98d1085a3ba70e66a56ac0acc413c5f16c92ada36bae0b0ef2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "isolated_after_journeys",
+      "elapsed_ns": 540389435,
+      "rc": 0,
+      "stdout_sha256": "152f97c90c6c2fc8855431119cdf7befb09b0b964dbfe0536cb1ef106d2e2faa",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "operator": {
+    "ready": {
+      "action": "validate",
+      "certified_exit": null,
+      "checkpoint": {
+        "chain_id": "d282a4e2112c03efe5d91e43d56c3d2e19f7a03e6ae0dc62d26ed4f74d89131995ae2c4f327133e32066c3d5ff33b227:b71959f2748d7c1cd9928739fa0989ca1f6d45cb47a1f136bc33ce0624b48ee9799b681ef87037ab80531469dbe1e076",
+        "height": 8,
+        "state_root": "2c553e0a611c938fbfa57e52f2754f17a2986b65665398938542a3bbce42140098bb5923c6da9e0df804312e382fb125:6540150f006686a9f2889201c4c0fc6c936f71997bc2f265fc1d98e476c103bf884e23a5fcbbbccb8005f8384c00e229",
+        "tip": "b481a3fa4018deabfaddcef0641630acb44fe2036f63ff3e441faa5992165054954d39a726b3d34146dfc74dd85e55ee:232563711bab6e209e7ac94ef433e8102d9aa3789ef57832f7e6c1a08c79ad1562db9e0daa4d9c0f25b4cda38b189f1a"
+      },
+      "cosigned": 1,
+      "disjoint_handoffs": 0,
+      "elapsed_ms": 463,
+      "eligible": true,
+      "exits": 0,
+      "first_cosigned_height": 8,
+      "joins": 5,
+      "keyless_restore": false,
+      "last_cosigned_height": 8,
+      "live_credit": false,
+      "network": "TEST",
+      "next_action": "Affectation confirmée à ce bloc. Vérifiez le service et les signatures récentes avec l’observateur indépendant.",
+      "payee": "payee-entrant-0",
+      "payee_balance_test": 12,
+      "previous_checked": false,
+      "result": "VERIFIED",
+      "role": "entrant-0",
+      "roster_status": "assigned",
+      "service_started": false,
+      "verified_feed_records": 0,
+      "witness_anchor": null
+    },
+    "retired": {
+      "action": "retire",
+      "certified_exit": {
+        "after_test": 12,
+        "before_test": 12,
+        "height": 12,
+        "payee": "payee-entrant-0",
+        "transport_commitment": "262a965c0622909a19f8c2c8098c78852507942535ffc1c3abdf6cdcad3ba58c01afe442df24a70591b2da9f71b7b9b6:2b3a90d9d6cf4f787b552a204d1d6a31df45cd04ea621751715766bb2c09e578330388a1ab830d4c3d14d4bc37bd2149"
+      },
+      "checkpoint": {
+        "chain_id": "d282a4e2112c03efe5d91e43d56c3d2e19f7a03e6ae0dc62d26ed4f74d89131995ae2c4f327133e32066c3d5ff33b227:b71959f2748d7c1cd9928739fa0989ca1f6d45cb47a1f136bc33ce0624b48ee9799b681ef87037ab80531469dbe1e076",
+        "height": 12,
+        "state_root": "c5d76e1f52c16ac723ced0c2e0e03596e095e17d77f50dc79b12d29bb1b51464f9c2c5513b883defbe0e8a9534df6862:70dccd1d3712eba9a01536bde4ddd5ee7bc8db1c06530cb49c4f77da1a1668dcc2919ccd5fec100d1e6f5917551a95dd",
+        "tip": "6601b6cf30efd77e98299f875e7eb94e252a668aff4267aee2b711ffbf9a2b2248ba10e9ef564dec8063e42955053f1d:7c15549623e05dd95587d57849611100567e44e334e6f77cc5e0fc18158dc1777d1dec45da204ac5a8aa04773272c7b6"
+      },
+      "cosigned": 3,
+      "disjoint_handoffs": 1,
+      "elapsed_ms": 555,
+      "eligible": false,
+      "exits": 1,
+      "first_cosigned_height": 8,
+      "joins": 5,
+      "keyless_restore": false,
+      "last_cosigned_height": 10,
+      "live_credit": false,
+      "network": "TEST",
+      "next_action": "Retrait définitif. Ne signez plus. Conservez les pièces du bénéficiaire et le journal d’origine.",
+      "payee": "payee-entrant-0",
+      "payee_balance_test": 12,
+      "previous_checked": false,
+      "result": "VERIFIED",
+      "role": "entrant-0",
+      "roster_status": "retired",
+      "service_started": false,
+      "verified_feed_records": 0,
+      "witness_anchor": null
+    },
+    "live_credit": false,
+    "simulated_signers": true
+  }
+}

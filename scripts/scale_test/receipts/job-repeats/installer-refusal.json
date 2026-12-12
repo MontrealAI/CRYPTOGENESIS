@@ -1,0 +1,1 @@
+{"result": "HOLD", "action": "verify", "detail": "select a private local directory owned by your desktop account", "next_action": "Verify the approved wheel and both signature families. Use a private folder you own (0700).", "recovery": "Use a new folder owned only by you. Run mkdir -m 700 PRIVATE_DIR, then repeat verify."}

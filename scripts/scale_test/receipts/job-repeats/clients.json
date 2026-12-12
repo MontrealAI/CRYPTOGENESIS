@@ -1,0 +1,787 @@
+{
+  "agent_archive_sha256": "ad087ee06e688c6009ad54196405cbcdc0d82a6d58bbfc24e4f8ecc4ff1fecc9",
+  "child_cpu_s": 50.019346999999996,
+  "child_peak_rss_kib": 60216,
+  "human_acceptance": false,
+  "independent_sites": 0,
+  "scripted": true,
+  "traces": [
+    {
+      "audit": {
+        "balances": {
+          "agent": 9974,
+          "arbiter": 10000,
+          "collector": 238,
+          "contract": 0,
+          "escrow": 0,
+          "recipient": 10022,
+          "reviewer": 9997,
+          "sponsor": 9769
+        },
+        "chain_id": "15be7b2a0b7e8b4f6e44590de1103b325a57a2d2fb9ac5ebb157e11f2ea3dad8d7b574bf6fa4fa3144d88e9b3babf61a:4c99d7f1813d6932446f43c75ac1cb1fb64d2c66315de51c47cc7697eb68c42dfb5dd92aa7b06c1bc9bbda40ea3fec4e",
+        "cpu_ns": 332175562,
+        "elapsed_ns": 333460200,
+        "fees": 238,
+        "height": 13,
+        "live_credit": 0,
+        "pin": "d4b6ca3c4b6228fd487ab477e0dfcc082ee0fc1c41490564c3438369a87ef64a0e62399d76a935f737af1b8fa334aa88:ab9335e45c014a841221c4b0a710aba9db5f1bdcc285f7cac84e198716f82b764b0eaa3794050226efbc5365a2b74ab9",
+        "scope": "default offline TEST journey",
+        "stages": [
+          {
+            "action": "transfer",
+            "balances": {
+              "agent": 10000,
+              "arbiter": 10000,
+              "collector": 2,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 10000,
+              "sponsor": 9981
+            },
+            "fee": 2,
+            "height": 1,
+            "payer": "sponsor",
+            "txid": "77ec8097ad46dcdccf4e83fd3864772e9bb4f6714422f9696889b6026d98c121"
+          },
+          {
+            "action": "job_commission",
+            "balances": {
+              "agent": 10000,
+              "arbiter": 10000,
+              "collector": 5,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 10000,
+              "sponsor": 9895
+            },
+            "fee": 3,
+            "height": 2,
+            "payer": "sponsor",
+            "txid": "39308844fe1b28f11ee6e7303d3721efba12a01b2e8a3b5915b8087d20d90c8f"
+          },
+          {
+            "action": "job_submit",
+            "balances": {
+              "agent": 9997,
+              "arbiter": 10000,
+              "collector": 8,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 10000,
+              "sponsor": 9895
+            },
+            "fee": 3,
+            "height": 3,
+            "payer": "agent",
+            "txid": "3a73dbd85c6af40abb2a2fdee6fe4ff62c431f9b6feb44e4651fa94003702d1a"
+          },
+          {
+            "action": "job_review",
+            "balances": {
+              "agent": 9997,
+              "arbiter": 10000,
+              "collector": 11,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9895
+            },
+            "fee": 3,
+            "height": 4,
+            "payer": "reviewer",
+            "txid": "feae164b4f26146ce0898f5a5fbbe37ac4cb3b96ee3ab7dc4ad5b9bfacf53aff"
+          },
+          {
+            "action": "job_accept",
+            "balances": {
+              "agent": 9997,
+              "arbiter": 10000,
+              "collector": 14,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9892
+            },
+            "fee": 3,
+            "height": 5,
+            "payer": "sponsor",
+            "txid": "ee0e956899250ba09f53409b1f50e010b0a1ae139b78e6e2c1c7f61f0e079639"
+          },
+          {
+            "action": "job_settle",
+            "balances": {
+              "agent": 10080,
+              "arbiter": 10000,
+              "collector": 17,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9889
+            },
+            "fee": 3,
+            "height": 6,
+            "payer": "sponsor",
+            "txid": "24e8cf92d02fdf7c83dcd6e474dc27f4dbd5d631f9b66b51dff36f4a6dd5b610"
+          },
+          {
+            "action": "job_commission",
+            "balances": {
+              "agent": 10080,
+              "arbiter": 10000,
+              "collector": 20,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9803
+            },
+            "fee": 3,
+            "height": 7,
+            "payer": "sponsor",
+            "txid": "8900bf7d2e4cc3c7f548129ee8ab2cac76dfe5099d720f4cce83cb69722a24ad"
+          },
+          {
+            "action": "job_cancel",
+            "balances": {
+              "agent": 10077,
+              "arbiter": 10000,
+              "collector": 23,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9886
+            },
+            "fee": 3,
+            "height": 8,
+            "payer": "agent",
+            "txid": "54ffbb00f5230a62f659cb7887cf238a3cfd4c35bc74cd60a0743cdf42ca33ad"
+          },
+          {
+            "action": "deploy",
+            "balances": {
+              "agent": 10077,
+              "arbiter": 10000,
+              "collector": 26,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9883
+            },
+            "fee": 3,
+            "height": 9,
+            "payer": "sponsor",
+            "txid": "ddd5d59de6e2d9e644cc3a3a27c1be92dabecc4b8d2a7d6cf7105e6afb4e47ee"
+          },
+          {
+            "action": "grant",
+            "balances": {
+              "agent": 10077,
+              "arbiter": 10000,
+              "collector": 29,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9880
+            },
+            "fee": 3,
+            "height": 10,
+            "payer": "sponsor",
+            "txid": "d72ab4948b3e11b70eca4b8ed9d7f9915b8feb5fe40bb56f55e48cc0e8d50485"
+          },
+          {
+            "action": "agent_invoke",
+            "balances": {
+              "agent": 9974,
+              "arbiter": 10000,
+              "collector": 132,
+              "contract": 5,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9875
+            },
+            "fee": 103,
+            "height": 11,
+            "payer": "agent",
+            "txid": "a4fd102db87c3abda35cfb1d34a334460e859c8c225a898a603e7e2beb21f2c0"
+          },
+          {
+            "action": "invoke",
+            "balances": {
+              "agent": 9974,
+              "arbiter": 10000,
+              "collector": 235,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10022,
+              "reviewer": 9997,
+              "sponsor": 9772
+            },
+            "fee": 103,
+            "height": 12,
+            "payer": "sponsor",
+            "txid": "799a3fb5dc806c0a64cb95972ca8c7126a40f012a785c5f8055144d3d9e96571"
+          },
+          {
+            "action": "revoke",
+            "balances": {
+              "agent": 9974,
+              "arbiter": 10000,
+              "collector": 238,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10022,
+              "reviewer": 9997,
+              "sponsor": 9769
+            },
+            "fee": 3,
+            "height": 13,
+            "payer": "sponsor",
+            "txid": "c8864a19c16d9a78bbd61920d7dd2eb815efbc1e4d174fd31390d0c2e43da015"
+          }
+        ],
+        "state_root": "48cb5691c22073e6cd44765f7451d810ebbe7080d912e58a14461b7a9516fb75536ca510ec023110ae9cb5fe0aea4902:a0210b67c64835b7e5fe06e18c7eea24a15a3008fc247818d63b1700683c39c169018e1a0b9c52b34b5fb1bf8a26b5ab",
+        "supply": 50000,
+        "tip": "215be95aef7deb1215ce55496edcc5d5fb8eb9edcf24acd476fd8e34debcd80d52a58403afb40df127c1e54346d79a76:c983b69d99f5d493366c4a0c150fe8f57d3f07ac57ab7ce4f0591aee51bd688c9c006e8ab8aff91c4a86cee7b86ea9bf"
+      },
+      "case": "en",
+      "checks": {
+        "scripted_pause_at": 1,
+        "ui_sha256": "3e8c6e4bfb287fa80fa94b2dfd27d12a807fa4cd7878aae5307fae923b795088"
+      },
+      "wall_ns": 11317127537
+    },
+    {
+      "audit": {
+        "balances": {
+          "agent": 9974,
+          "arbiter": 10000,
+          "collector": 238,
+          "contract": 0,
+          "escrow": 0,
+          "recipient": 10022,
+          "reviewer": 9997,
+          "sponsor": 9769
+        },
+        "chain_id": "7f3633adb2c5ce9a9765f1f8e717caa4767bcb943b1659e9cb9ce4d6adc10d5a8ecf62b8235a82c504ce66beffbb0d3a:3315d7bca62b72056b1894e47cd9b0f617cf84767ebb074beea5e9731f89803541b39929a2bdbaba4192c778db7db476",
+        "cpu_ns": 349388822,
+        "elapsed_ns": 350475928,
+        "fees": 238,
+        "height": 13,
+        "live_credit": 0,
+        "pin": "5482bf0adb42be5bea45f15709891e34399f9e3edd9722821f14ae4bb4d153db7f10994dc76ce2caed1fff651d72f5e7:a15b2934617aeeac0727d363d2f769f9e532f82567d0b2598b62aa5c76db48307814f483a84f8e7343c8cd54fe6246a4",
+        "scope": "default offline TEST journey",
+        "stages": [
+          {
+            "action": "transfer",
+            "balances": {
+              "agent": 10000,
+              "arbiter": 10000,
+              "collector": 2,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 10000,
+              "sponsor": 9981
+            },
+            "fee": 2,
+            "height": 1,
+            "payer": "sponsor",
+            "txid": "b1981fdf2802d8183da2094e3656bea7a6e3d5837a2dba441e7fdc0545ee2c0b"
+          },
+          {
+            "action": "job_commission",
+            "balances": {
+              "agent": 10000,
+              "arbiter": 10000,
+              "collector": 5,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 10000,
+              "sponsor": 9895
+            },
+            "fee": 3,
+            "height": 2,
+            "payer": "sponsor",
+            "txid": "cb72ef297aa81fd19646c1edfdfe2fb5310256961457ba67d98cae67840b5f06"
+          },
+          {
+            "action": "job_submit",
+            "balances": {
+              "agent": 9997,
+              "arbiter": 10000,
+              "collector": 8,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 10000,
+              "sponsor": 9895
+            },
+            "fee": 3,
+            "height": 3,
+            "payer": "agent",
+            "txid": "e47b931be622c610601d1d5f796cdf86d860574d96de3cb9f58337d5c7603f18"
+          },
+          {
+            "action": "job_review",
+            "balances": {
+              "agent": 9997,
+              "arbiter": 10000,
+              "collector": 11,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9895
+            },
+            "fee": 3,
+            "height": 4,
+            "payer": "reviewer",
+            "txid": "d6e6bb0b647ce7e02ca297a9acf80da5f4f729510444689bc363d194861b57a9"
+          },
+          {
+            "action": "job_accept",
+            "balances": {
+              "agent": 9997,
+              "arbiter": 10000,
+              "collector": 14,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9892
+            },
+            "fee": 3,
+            "height": 5,
+            "payer": "sponsor",
+            "txid": "e7eda8fdd894f0abcac2a22e3ca5dbf602060488d376209a976b24f2b8c39db8"
+          },
+          {
+            "action": "job_settle",
+            "balances": {
+              "agent": 10080,
+              "arbiter": 10000,
+              "collector": 17,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9889
+            },
+            "fee": 3,
+            "height": 6,
+            "payer": "sponsor",
+            "txid": "4f3227d91a7c856c63b2235ed333d37068b251a967bda88962f711a7fb22a154"
+          },
+          {
+            "action": "job_commission",
+            "balances": {
+              "agent": 10080,
+              "arbiter": 10000,
+              "collector": 20,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9803
+            },
+            "fee": 3,
+            "height": 7,
+            "payer": "sponsor",
+            "txid": "4eae389ea49569cd2e18e85be5c9bfc6209c03190e6ced8f617a7f375d299385"
+          },
+          {
+            "action": "job_cancel",
+            "balances": {
+              "agent": 10077,
+              "arbiter": 10000,
+              "collector": 23,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9886
+            },
+            "fee": 3,
+            "height": 8,
+            "payer": "agent",
+            "txid": "182c7fb958c62f301b3bf1151ab33b467a19c3c93f030958515ca3ec7d55c498"
+          },
+          {
+            "action": "deploy",
+            "balances": {
+              "agent": 10077,
+              "arbiter": 10000,
+              "collector": 26,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9883
+            },
+            "fee": 3,
+            "height": 9,
+            "payer": "sponsor",
+            "txid": "d01ada410a2815de760deebdc1a887bb47ffb13cd34964afc520b55074b16bce"
+          },
+          {
+            "action": "grant",
+            "balances": {
+              "agent": 10077,
+              "arbiter": 10000,
+              "collector": 29,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9880
+            },
+            "fee": 3,
+            "height": 10,
+            "payer": "sponsor",
+            "txid": "c2c9e47e836a0bf594db219bc61a0b837057f8082d40c67f2ea8061fa8dc73ef"
+          },
+          {
+            "action": "agent_invoke",
+            "balances": {
+              "agent": 9974,
+              "arbiter": 10000,
+              "collector": 132,
+              "contract": 5,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9875
+            },
+            "fee": 103,
+            "height": 11,
+            "payer": "agent",
+            "txid": "298c132e5ad85b5ed41b71b628c057c3fc037bb50634de80bc67927995124233"
+          },
+          {
+            "action": "invoke",
+            "balances": {
+              "agent": 9974,
+              "arbiter": 10000,
+              "collector": 235,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10022,
+              "reviewer": 9997,
+              "sponsor": 9772
+            },
+            "fee": 103,
+            "height": 12,
+            "payer": "sponsor",
+            "txid": "4bc1e7ac34db65ce57a6a83387a6748c381c4a225234f7a9a6211aaa0cae4847"
+          },
+          {
+            "action": "revoke",
+            "balances": {
+              "agent": 9974,
+              "arbiter": 10000,
+              "collector": 238,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10022,
+              "reviewer": 9997,
+              "sponsor": 9769
+            },
+            "fee": 3,
+            "height": 13,
+            "payer": "sponsor",
+            "txid": "9909ef2cb116065a875b391502eab865acc2db1d1cac7fa2c8b978bb15a3ac44"
+          }
+        ],
+        "state_root": "c4260ce1e2eeccf81b72b92b62080a33522f9f76913edd50a123cd0d60c732c7bb87a9262615578109ccf8bd2982e1e7:0da73da64f702dcde07c17117847cca8daa769162f37f14a6921b84a0f43869f6c8c6b25315e5b0a99c6c0d43151f347",
+        "supply": 50000,
+        "tip": "2bf2bbd06bf53e76cb0212f8c1e3fec6682703c274876a8d1b69bcc8c9721b989340ea59238e18fb5d4f013ad5070a79:1b1a0edcc48c136cffab8bd570e9c439b49d290ed5bf495547b11e461ff01ce7fc184a50e5c4d14ab587fb09e0f7c63b"
+      },
+      "case": "fr",
+      "checks": {
+        "scripted_pause_at": 1,
+        "ui_sha256": "028781341418d7f93f15fc299ab9e5bea75e1d16f29604df275792a0d5b1f32a"
+      },
+      "wall_ns": 12269364280
+    },
+    {
+      "audit": {
+        "balances": {
+          "agent": 9974,
+          "arbiter": 10000,
+          "collector": 238,
+          "contract": 0,
+          "escrow": 0,
+          "recipient": 10022,
+          "reviewer": 9997,
+          "sponsor": 9769
+        },
+        "chain_id": "b6a2a215ed21d86543b49cbadf88d6b8cefa583ce7740a12800a50c1da1190239fbc6b7b4479e7cbffcd732660ca87cf:5b4761cc7a49ae855921c18b5d7f1b6756156b3e73df9dd5e86b23138de9ab87d1f98542026d67cae1458925a8423659",
+        "cpu_ns": 390474266,
+        "elapsed_ns": 391712998,
+        "fees": 238,
+        "height": 13,
+        "live_credit": 0,
+        "pin": "2b09915e3bc55da27958120d2e5c27071af8c5b1243eb627b6cb93bc58625d094d2ffcf58ad473dd4e083dd624ea981c:fbcb1c2743e77eec6e548dffa3c73d88b98bf6f724fc7e43359b19cdee711e302bdc43c5ca74090b86673713dfcae272",
+        "scope": "default offline TEST journey",
+        "stages": [
+          {
+            "action": "transfer",
+            "balances": {
+              "agent": 10000,
+              "arbiter": 10000,
+              "collector": 2,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 10000,
+              "sponsor": 9981
+            },
+            "fee": 2,
+            "height": 1,
+            "payer": "sponsor",
+            "txid": "e13ae54d64eb28051f6d3e393a15a0f188240daed2a292005ecd36837e7e1ccc"
+          },
+          {
+            "action": "job_commission",
+            "balances": {
+              "agent": 10000,
+              "arbiter": 10000,
+              "collector": 5,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 10000,
+              "sponsor": 9895
+            },
+            "fee": 3,
+            "height": 2,
+            "payer": "sponsor",
+            "txid": "34c06e6bca93ca1303cdf89647767740290859d2e655bef4c2ef321cca3515e1"
+          },
+          {
+            "action": "job_submit",
+            "balances": {
+              "agent": 9997,
+              "arbiter": 10000,
+              "collector": 8,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 10000,
+              "sponsor": 9895
+            },
+            "fee": 3,
+            "height": 3,
+            "payer": "agent",
+            "txid": "f1af01f12f59e5ed79093598044d41af69bd98086ef4580b7a9677089a2d5915"
+          },
+          {
+            "action": "job_review",
+            "balances": {
+              "agent": 9997,
+              "arbiter": 10000,
+              "collector": 11,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9895
+            },
+            "fee": 3,
+            "height": 4,
+            "payer": "reviewer",
+            "txid": "09cccd4628e11ec7b676b869666de9f6d31075f29de0eacaff9bc741ddff4290"
+          },
+          {
+            "action": "job_accept",
+            "balances": {
+              "agent": 9997,
+              "arbiter": 10000,
+              "collector": 14,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9892
+            },
+            "fee": 3,
+            "height": 5,
+            "payer": "sponsor",
+            "txid": "0e25992ca6fc77190553ddc8da90777ac48b0aa8fce3ea26da7117dd74e99116"
+          },
+          {
+            "action": "job_settle",
+            "balances": {
+              "agent": 10080,
+              "arbiter": 10000,
+              "collector": 17,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9889
+            },
+            "fee": 3,
+            "height": 6,
+            "payer": "sponsor",
+            "txid": "76e7b8f5a6ef655d852372e378219b1a8e243d9983b80253417e4344f078c745"
+          },
+          {
+            "action": "job_commission",
+            "balances": {
+              "agent": 10080,
+              "arbiter": 10000,
+              "collector": 20,
+              "contract": 0,
+              "escrow": 83,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9803
+            },
+            "fee": 3,
+            "height": 7,
+            "payer": "sponsor",
+            "txid": "d5a6cc2859bdb88ed7578ee5442d327d28e1d7d3ecbcc052ecc72adaf84964e0"
+          },
+          {
+            "action": "job_cancel",
+            "balances": {
+              "agent": 10077,
+              "arbiter": 10000,
+              "collector": 23,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9886
+            },
+            "fee": 3,
+            "height": 8,
+            "payer": "agent",
+            "txid": "9cab0dcbdb518e6ad96d382331a55a7ca5fed91cca9732ddbc6ec46dfdca48dc"
+          },
+          {
+            "action": "deploy",
+            "balances": {
+              "agent": 10077,
+              "arbiter": 10000,
+              "collector": 26,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9883
+            },
+            "fee": 3,
+            "height": 9,
+            "payer": "sponsor",
+            "txid": "bde8b9265d46d5af9500836a0c501d5f0cb5babfa470d17f305799255d955008"
+          },
+          {
+            "action": "grant",
+            "balances": {
+              "agent": 10077,
+              "arbiter": 10000,
+              "collector": 29,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9880
+            },
+            "fee": 3,
+            "height": 10,
+            "payer": "sponsor",
+            "txid": "9b357b5909cfef3efe856133b1606b9ee0de43c26cedee165b743fa5e7c45545"
+          },
+          {
+            "action": "agent_invoke",
+            "balances": {
+              "agent": 9974,
+              "arbiter": 10000,
+              "collector": 132,
+              "contract": 5,
+              "escrow": 0,
+              "recipient": 10017,
+              "reviewer": 9997,
+              "sponsor": 9875
+            },
+            "fee": 103,
+            "height": 11,
+            "payer": "agent",
+            "txid": "dd81b7d5264fe13868b57181bbf14eb732db21803d6f89f6bdabf4003bc3a0ca"
+          },
+          {
+            "action": "invoke",
+            "balances": {
+              "agent": 9974,
+              "arbiter": 10000,
+              "collector": 235,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10022,
+              "reviewer": 9997,
+              "sponsor": 9772
+            },
+            "fee": 103,
+            "height": 12,
+            "payer": "sponsor",
+            "txid": "2262d985bf16681219bd594e3ec444b21164d6de502be6a619d81fe457afbc2c"
+          },
+          {
+            "action": "revoke",
+            "balances": {
+              "agent": 9974,
+              "arbiter": 10000,
+              "collector": 238,
+              "contract": 0,
+              "escrow": 0,
+              "recipient": 10022,
+              "reviewer": 9997,
+              "sponsor": 9769
+            },
+            "fee": 3,
+            "height": 13,
+            "payer": "sponsor",
+            "txid": "b27c0b85ea15dffab0fb4cfab2d2ab7e32f65a4a515f409b7a7c928f1d1fe218"
+          }
+        ],
+        "state_root": "8e2cbb1bdc81af727da25074aa592f546da70452b48ff95bf1afd52580aa3338991619c4252f958f50506936a5c8a6bf:d4f4bd24665a51a1d0b8e5a158f042b9130dc5ed70575711743a4d72ce549e44a1d3a8446222b0a646ceec7c1bbcf6d1",
+        "supply": 50000,
+        "tip": "5641fbf61e6aefea48f32fa7cf189469589d6e920672e81182890beb77f8c84c6e544db99e36728ff686a5cb8db24697:2fe49a4be97a572f2744c13887bcebde0d904e318ab42e0efe5846bdc9a6ce26fd0fd0695c0b1f54043d80f9680df697"
+      },
+      "case": "agent",
+      "checks": {
+        "owner_retries": 6,
+        "refusals": 4,
+        "txids": [
+          "e13ae54d64eb28051f6d3e393a15a0f188240daed2a292005ecd36837e7e1ccc",
+          "34c06e6bca93ca1303cdf89647767740290859d2e655bef4c2ef321cca3515e1",
+          "f1af01f12f59e5ed79093598044d41af69bd98086ef4580b7a9677089a2d5915",
+          "09cccd4628e11ec7b676b869666de9f6d31075f29de0eacaff9bc741ddff4290",
+          "0e25992ca6fc77190553ddc8da90777ac48b0aa8fce3ea26da7117dd74e99116",
+          "76e7b8f5a6ef655d852372e378219b1a8e243d9983b80253417e4344f078c745",
+          "d5a6cc2859bdb88ed7578ee5442d327d28e1d7d3ecbcc052ecc72adaf84964e0",
+          "9cab0dcbdb518e6ad96d382331a55a7ca5fed91cca9732ddbc6ec46dfdca48dc",
+          "bde8b9265d46d5af9500836a0c501d5f0cb5babfa470d17f305799255d955008",
+          "9b357b5909cfef3efe856133b1606b9ee0de43c26cedee165b743fa5e7c45545",
+          "dd81b7d5264fe13868b57181bbf14eb732db21803d6f89f6bdabf4003bc3a0ca",
+          "2262d985bf16681219bd594e3ec444b21164d6de502be6a619d81fe457afbc2c",
+          "b27c0b85ea15dffab0fb4cfab2d2ab7e32f65a4a515f409b7a7c928f1d1fe218"
+        ]
+      },
+      "wall_ns": 27080657438
+    }
+  ]
+}

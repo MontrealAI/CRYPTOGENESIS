@@ -1,0 +1,22 @@
+[
+  {
+    "stage": "runner-build",
+    "cause": "The scratch assembly selected the journal execute method instead of the trial execute function. The parser stopped at --help, before any offer.",
+    "observed": "IndentationError: unindent does not match any outer indentation level",
+    "original_log_sha256": "edb66dcab7b45569ef8cd9117143fc416150206db2bf1a22ea3d329bd64224ca",
+    "correction": "Selected the trial function and verified the installed wheel before the first scored pair."
+  },
+  {
+    "stage": "reordered-public-replay",
+    "cause": "First duplicate check expected a height diagnostic. Native replay correctly refused a second application at the parent check.",
+    "observed": "Traceback (most recent call last):\n  File \"/tmp/sov184-f8512/repo/scripts/scale_test/repeat_witness.py\", line 55, in refuse\n    index.append(i, blocks[i,h])\n  File \"SCRATCH/install/lib/python3.12/site-packages/cryptogenesis/rotating_federation_history.py\", line 97, in append\n    advanced.commit(block)\n  File \"SCRATCH/install/lib/python3.12/site-packages/cryptogenesis/ledger.py\", line 1869, in commit\n    candidate, receipt = self._preview(body)\n                         ^^^^^^^^^^^^^^^^^^^\n  File \"SCRATCH/install/lib/python3.12/site-packages/cryptogenesis/ledger.py\", line 1797, in _preview\n    raise LedgerError(\"block does not extend the current head\")\ncryptogenesis.ledger.LedgerError: block does not extend the current head\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/tmp/sov184-f8512/repo/scripts/scale_test/repeat_witness.py\", line 113, in <module>\n    print(json.dumps(offline(**vars(parser.parse_args())), indent=2))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/sov184-f8512/repo/scripts/scale_test/repeat_witness.py\", line 91, in offline\n    refuse(1,h,\"height\")\n  File \"/tmp/sov184-f8512/repo/scripts/scale_test/repeat_witness.py\", line 57, in refuse\n    require(reason in str(e) and view() == before, \"different refusal or changed head\")\n  File \"SCRATCH/install/lib/python3.12/site-packages/qualification/validation_transcendence.py\", line 25, in require\n    raise ledger.LedgerError(message)\ncryptogenesis.ledger.LedgerError: different refusal or changed head\n",
+    "original_log_sha256": "fb69b39711b2ab552630bbe2d8fa53735da595ef7044b53b6b5ab19f1dff6d4f",
+    "correction": "Check for the actual parent refusal and identical before and after heads for all four repeats."
+  },
+  {
+    "stage": "operator-preflight",
+    "cause": "First storage directory was not owner-only.",
+    "observed": "installer-refusal.json",
+    "correction": "Followed the installed recovery prompt and created a separate mode-0700 directory. No permissions on existing directories changed."
+  }
+]

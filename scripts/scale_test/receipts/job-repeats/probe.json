@@ -1,0 +1,40 @@
+{
+  "automated": true,
+  "human_participants": 0,
+  "qualification": "HOLD",
+  "wheel_sha256": "b0c62e5e9c0791b1ea22daa7c28ad1cb913c7ccd4d32648c29fc5582d9be0422",
+  "operator_outcome_sha256": "da2366d2d0aa2257599d4eeff988685c62832030542d4cd00d69ea7da2514e4d",
+  "recorded": 48,
+  "results": [
+    {
+      "language": "en",
+      "user_sha256": "6ebc2c3df86fc6f8475eea9c5163f77eee1108960485520f726ebc385fc8d551",
+      "operator": {
+        "evidence_sha256": "634215ddd3d61cb1e0d626d195e41a85fdb046773f51fd2bb389cd958f357057",
+        "journal_checked": false,
+        "role": "validator",
+        "language": "en",
+        "human_acceptance": false,
+        "live_credit": 0,
+        "decision": "HOLD"
+      },
+      "paid": 1,
+      "fees": 17
+    },
+    {
+      "language": "fr",
+      "user_sha256": "4f9297bbb45f0a070ca0babe1ca739c4e1009772336992d4165842bce3511398",
+      "operator": {
+        "evidence_sha256": "ccc2795121497fc2364958ba74a29aa385db4b67a6bb1bdb7368ac73f7db0337",
+        "journal_checked": false,
+        "role": "validator",
+        "language": "fr",
+        "human_acceptance": false,
+        "live_credit": 0,
+        "decision": "HOLD"
+      },
+      "paid": 1,
+      "fees": 17
+    }
+  ]
+}

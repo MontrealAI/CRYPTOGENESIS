@@ -1,0 +1,15 @@
+verified b0c62e5e9c0791b1ea22daa7c28ad1cb913c7ccd4d32648c29fc5582d9be0422 928 package files
+test_full_cost_and_two_independent_deadlines (tests.test_repeat_cost.Matched.test_full_cost_and_two_independent_deadlines) ... ok
+test_relative_gates_are_not_averaged_away (tests.test_repeat_cost.Matched.test_relative_gates_are_not_averaged_away) ... ok
+test_same_80_job_offers_and_reversed_extensions (tests.test_repeat_cost.Matched.test_same_80_job_offers_and_reversed_extensions) ... ok
+test_each_bank_failure_releases_the_waiter (tests.test_repeat_cost.PeerBanks.test_each_bank_failure_releases_the_waiter) ... ok
+test_stop_at_each_boundary (tests.test_repeat_cost.PeerBanks.test_stop_at_each_boundary) ... ok
+test_different_obligation_or_build_never_matches_an_observer (tests.test_repeat_receipts.NewEvidence.test_different_obligation_or_build_never_matches_an_observer) ... ok
+test_keyless_import_only (tests.test_repeat_receipts.NewEvidence.test_keyless_import_only) ... ok
+test_measured_rows_bind_work_and_native_delivery (tests.test_repeat_receipts.NewEvidence.test_measured_rows_bind_work_and_native_delivery) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.064s
+
+OK
+verified b0c62e5e9c0791b1ea22daa7c28ad1cb913c7ccd4d32648c29fc5582d9be0422 928 package files

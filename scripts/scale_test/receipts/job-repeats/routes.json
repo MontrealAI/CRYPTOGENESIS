@@ -1,0 +1,250 @@
+{
+  "duties": [
+    {
+      "draw": "a2f887f820f1b95dd5164b78e6e3d9c37abda06ff2a260e9dd4be5b345ad0282",
+      "duties": 18,
+      "end": 23,
+      "included": 7,
+      "members": 9,
+      "performed": 9,
+      "slot": 0,
+      "start": 20,
+      "tip": "9972e176bac5270a77fb39bfc2e2fecd37da769ad59d37ae61d1bf1fe1054654655c94bd92adad8075fd0cbd79d460db:5ebf5cff3d95e3b6f7189765034f2ca2066c520d3f6d980c14846a35f56e13d79f74a7a10d167244faaa458c60133105",
+      "vote_digest": "fd2494a4e4230d126f640631762f473e4b15fcd401745ffc39d95f353e819586"
+    },
+    {
+      "draw": "7bf8b8634e276ea8fac6fa45462310acee089fdcab2da9f25328e08297f31020",
+      "duties": 18,
+      "end": 23,
+      "included": 7,
+      "members": 9,
+      "performed": 9,
+      "slot": 1,
+      "start": 20,
+      "tip": "a170a37324fa2188a8934d97932e4af6092aadff8ac6c5cb66d9153cb3c27819093943bfb7e4178420a9467661ed65f4:eb579808cc96b16df427f8e9cc3248e1c07b3d22b3a6c6ce1ba3b35ead8c435b066999550f84a01a564af518f68c90c6",
+      "vote_digest": "ec99395797c445df183d9ddfc1f500b8beb0676f96a0fc605d9bf14ab2ec6579"
+    }
+  ],
+  "events": [
+    {
+      "confirmed": 1,
+      "cpu_ns": 1351733629,
+      "elapsed_ns": 1351834799,
+      "funding": null,
+      "offchain_sort_ns": 94220,
+      "offer": {
+        "amount": 20,
+        "dst": 0,
+        "id": "16b3ae69c6cbc79cfc273b761331f340de96400652ad3e72567a39ee394fe0a2",
+        "route": "local",
+        "src": 0
+      },
+      "stages": [
+        {
+          "cert_ns": 257689784,
+          "height": 28,
+          "relay_bytes": 137703,
+          "relay_ns": 5396830,
+          "slot": 0,
+          "stage": "job_commission",
+          "tip": "754101ffa15bb980f934e44681e9e32bb2edd4f5e8707049c65472f01c269558cecdd8ca9ab53828fab44fc8e5947f51:4bb2983b550e49530ac7626dda4bb3c34a3841b080528a18d2e2f719a47f66137cfbff95e1ca3d647d887d08f10bbe63"
+        },
+        {
+          "cert_ns": 239726247,
+          "height": 29,
+          "relay_bytes": 137820,
+          "relay_ns": 5248568,
+          "slot": 0,
+          "stage": "job_submit",
+          "tip": "ce565877285fafeb0773b1c2608179f388561c4788642c8e86fd5eb356d691b71b3971be1bdbf84cb5cc32411091bcb8:29f2bcd2d578cb6b8bec9b66ef4d834a267a18399e86cb5b2d380a26e23be6193e2ad3864ce5ff4d06f2fef972c0f753"
+        },
+        {
+          "cert_ns": 232812688,
+          "height": 30,
+          "relay_bytes": 138047,
+          "relay_ns": 5395076,
+          "slot": 0,
+          "stage": "job_review",
+          "tip": "fc77149fbb6354b0ffe69b718a91374a9f4b906e8f1945c381ec523d2d81edb2fb49e1373d2d3cb5a73de39650aaf992:4d7e2765500c572d912d6dc0e9401178d5a1087df60b5017dad44085e9255425d0063ab8ad53faea1d75edb85c529867"
+        },
+        {
+          "cert_ns": 248638317,
+          "height": 31,
+          "relay_bytes": 138029,
+          "relay_ns": 6053210,
+          "slot": 0,
+          "stage": "job_accept",
+          "tip": "7e15d8d07415eaea09d7db5073d61aedc849a62287f545d1af6e620d090900c972b5dc58c89f681873f53486b0923c11:841f2a199d6e4bedf72bad8fede22542ba13ba7bd5c5e1d47e1a3df638a06bb8d7587015479fbaa2c3fc017fd4d76a56"
+        },
+        {
+          "cert_ns": 255300542,
+          "height": 32,
+          "relay_bytes": 137410,
+          "relay_ns": 5651250,
+          "slot": 0,
+          "stage": "job_settle",
+          "tip": "55e583e4186868a72f7bc845e405ac19b4ed8b7cef4f356cd6b123992f03b6138c306aad74948310ad2d05fe1e4c6ea5:bb27754138317a3fae886e454e44ac776ed3f84d5de5162cb0f4a604c397dcdc8a8e05e71891ec58df7770f7b94919f5"
+        }
+      ]
+    },
+    {
+      "confirmed": 1,
+      "cpu_ns": 1986184415,
+      "elapsed_ns": 1994682094,
+      "funding": "7880168aab832f93e0ee2e0f68f24dd6e7f65043f9b14abada674ecfbe832344f207682c248c0f775f210892d5509a22:cf54dca4161dac2f55f9c19181646f85e935be96e9161f8a2390e96410fea257422049d77cfa4262ac4b7bec3a8af597",
+      "offchain_sort_ns": 50746,
+      "offer": {
+        "amount": 20,
+        "dst": 1,
+        "id": "dc5b05b00f84a8400f6f9acc0dde485d22224429a3e99c02866def90e809c626",
+        "route": "cross",
+        "src": 0
+      },
+      "stages": [
+        {
+          "cert_ns": 265281823,
+          "height": 33,
+          "relay_bytes": 137924,
+          "relay_ns": 5847402,
+          "slot": 0,
+          "stage": "job_commission",
+          "tip": "93d124720653dfc7815b12eb927cb7e4769183bb8313bac8f1ae6c14e024f4b5246f4327c2ae73214255f32031c440a3:edd5d4f5930c66afe04f961258c8b9d123151ef642d67db1581d046f73bce9da2d94ffcaa3ebdb1c8ab0f3ac8a797b24"
+        },
+        {
+          "cert_ns": 295924445,
+          "height": 34,
+          "relay_bytes": 138026,
+          "relay_ns": 5766537,
+          "slot": 0,
+          "stage": "job_submit",
+          "tip": "86cfcdf66b96ad3b1bff33251f133a7de24e0978849a412f0f1d1a3628babd8e4c5ce3052718924b6ea3b942c88f7732:ba04f73f23c6d4a433ac724d1dea248a9dffdbce9a4fc52d5d3a2f3b93d752a6de0bee654c0c4d0da139624d013a9b38"
+        },
+        {
+          "cert_ns": 257089428,
+          "height": 35,
+          "relay_bytes": 138047,
+          "relay_ns": 5702056,
+          "slot": 0,
+          "stage": "job_review",
+          "tip": "41b137ea2a9ee78c822e4995319f0c16b30a46c17e9903dc5b765b935735eece549355118f17011f346792ce3a9acba9:d80bb056446376ed0d53c3a1601039326e27f77b2fce9a0460fabe530e9819422b36bd72794ba9154e03cbf10f6daa12"
+        },
+        {
+          "cert_ns": 256132956,
+          "height": 36,
+          "relay_bytes": 138029,
+          "relay_ns": 5740582,
+          "slot": 0,
+          "stage": "job_accept",
+          "tip": "f31ac70d2de31f8fc7d70188e731166f53ff6bb27b502c77bac821956b8a086363a80e57e4043346d8eb497b21960870:6ed81d919f76a618200f2523c28802f9fa4d7a065a9afb3f261f604a60de403e92bd4c14ebc6ef1829f8a6db24b6045e"
+        },
+        {
+          "cert_ns": 244482285,
+          "height": 37,
+          "relay_bytes": 138081,
+          "relay_ns": 6189193,
+          "slot": 0,
+          "stage": "job_settle",
+          "tip": "7f1af85a409acce2a1489781130265afad34dbfc8e40165304b76ab9ce34c8b63ed69531707cb61b277f218049798c90:ad6e0c105d634d4d55f7300d80426bb71cd44f82d870dd67afc82b24fb212b6f8577499ff2d37b582c450e062e3d7ce5"
+        },
+        {
+          "cert_ns": 254874426,
+          "height": 28,
+          "relay_bytes": 138526,
+          "relay_ns": 14098405,
+          "slot": 1,
+          "stage": "domain_claim",
+          "tip": "7eda354dc95e23094c1a2f38d120e7022d520ec2cddfc8ba778e02d5f9fd2ddb8ad1f7a492b74bf7fa6d97c0bdbd363a:16d6e0df4f70e432d47c49eb5e3e2570f5b5bc7825752c2924b0969e93d1ef93d2c3361939662cacc12c27e97f83a32f"
+        },
+        {
+          "cert_ns": 253011313,
+          "height": 38,
+          "relay_bytes": 138240,
+          "relay_ns": 6119499,
+          "slot": 0,
+          "stage": "domain_settle",
+          "tip": "064feab5deab95f3a7a5d3d23b8b957dd6441bbe8d8eb1f799b14f219ff8694a54f729dade67565d0894675b7b7b0b2a:6740801e2609a7ad734c95554d25d9d2247938ef1f69a27b779690e868d2d1a946f9d4b09ff77655325bbdd8d4653772"
+        }
+      ]
+    }
+  ],
+  "live_credit": 0,
+  "paid_exits": [
+    {
+      "height": 39,
+      "role": "p0-s3",
+      "tip": "e74bf25fc4683e3b4c1988acd2ce915a89dfd82e69d0cadf6eda8e0a219751ab167d845f24f8cd2d3461604eb7da34f5:b959a0f2277513403954eb92eaf9250da82d8384d9745d00510e165066fa77e7417630766e20d6ce79a579099e7a4463"
+    },
+    {
+      "height": 29,
+      "role": "p1-s1",
+      "tip": "371bdd09acfff94656973ed2b3edf80c94cc14c05b58d89054099608bd3ed512d3306cdce949dd91e63ec8de3c9a5f05:2d60d37b18802784d8b48a3b5579b8ed05dbce8078b2f5cfaeeb681dbd0e2be273445c2d9e3d1b9231592b852ee4c74d"
+    }
+  ],
+  "promotion": false,
+  "relay_sha256": "554b75e1b7ffdb38a33c8b1b4cfa4823043426fc63c1ae9485ead564eabbb5d1",
+  "remote": {
+    "acceptance": "fb03ae8bad8af25a8a09ba33e3a5e3f557f5d244daa1641ffc928f28115d39356cef946ec20f7462c3fba58027e8d286:001d72ad2c15c9b265dbbf4a790ca01a345bb59cba83878b3cc1d8ca0ccf10b7d078792348b832a2bc32a56c4b02923a",
+    "amount": 20,
+    "asset": "TEST",
+    "decision": {
+      "action": "9051ddabc6b8cb715d943b9a3ed170dbb434dbc8deca0c4fe7527303ec9d2e068748b581c3ad1d20c44633ac1e9d1743:370f4de05008eaca3face7269fe7c449dcb344d8ae9f984b54e6fe3d46a7310f2a68610647cad2ac389e08cf96349c7d",
+      "chain_id": "364c4fa0b11b2165e1d7faa3c97eba18c20e22eab00da068b07b309c3ea7a328ba3a2199d4d3f75aee76e61f8346b1e1:94b2a224a5c210070b8b3627f277178111f11f20c58309370ba46d1381370bfbd961a9a3a770501499ebc1a8d470d921",
+      "checkpoint": "7eda354dc95e23094c1a2f38d120e7022d520ec2cddfc8ba778e02d5f9fd2ddb8ad1f7a492b74bf7fa6d97c0bdbd363a:16d6e0df4f70e432d47c49eb5e3e2570f5b5bc7825752c2924b0969e93d1ef93d2c3361939662cacc12c27e97f83a32f",
+      "epoch": 13,
+      "height": 28,
+      "schema": "sovereign.rotating-test-federation-receipt.v1",
+      "source": 1
+    },
+    "destination": 1,
+    "destination_head": {
+      "chain_id": "364c4fa0b11b2165e1d7faa3c97eba18c20e22eab00da068b07b309c3ea7a328ba3a2199d4d3f75aee76e61f8346b1e1:94b2a224a5c210070b8b3627f277178111f11f20c58309370ba46d1381370bfbd961a9a3a770501499ebc1a8d470d921",
+      "height": 29,
+      "state_root": "0552ef04e7dc982c331e3c2622f7959a8a606da23b4188aa27eba6b6c3c9bd037c692bb6e00cf494aaf7e3f3a700cba3:3fc7a64297184d53d1897d918d8edb3f780bb08d449556cecba15a5efe48029a2091f10989a0c56506687c3e4f524658",
+      "tip": "371bdd09acfff94656973ed2b3edf80c94cc14c05b58d89054099608bd3ed512d3306cdce949dd91e63ec8de3c9a5f05:2d60d37b18802784d8b48a3b5579b8ed05dbce8078b2f5cfaeeb681dbd0e2be273445c2d9e3d1b9231592b852ee4c74d"
+    },
+    "destination_status": "claimed",
+    "dispatch": {
+      "action": "10252cff4dbcf7a17ffa7b854627273095d65fa06c268f202ec3b5a4fe0236da35776f2b0e6762eccffeb37f6b65acdb:540c350035174fd8306fe5adc1760f15d0a2d8b31fce23fe4cebdbca922f1aa272cb2c6b81b5a236107ff106385ac71d",
+      "chain_id": "8398eb21218e5ac3360e0e329a201243a2c6486fc1086b099ca86c4b2db32e70cb3d77487cbb594ec449fc9aeb0d1d49:79b0f30d68a9182452134551a7b28a9fc882ebde16fbedd58634e58e3fbdaf2c8b3a95824683cd275a6a362551413e4d",
+      "checkpoint": "7f1af85a409acce2a1489781130265afad34dbfc8e40165304b76ab9ce34c8b63ed69531707cb61b277f218049798c90:ad6e0c105d634d4d55f7300d80426bb71cd44f82d870dd67afc82b24fb212b6f8577499ff2d37b582c450e062e3d7ce5",
+      "epoch": 13,
+      "height": 37,
+      "schema": "sovereign.rotating-test-federation-receipt.v1",
+      "source": 0
+    },
+    "entitlement": "a5704f6fe430b6fde711bd0d79dc276721e2ba6ab9f071ca48e8f32661266b5efd52a6ff8a00abfcd03a1b7519f2b2d3:cb2d98c1ae1bf3ff8b6864d06688749ef8de61b67053e97f8f52ba8b285667e23eb2dc8587bace0250caa8f9d0ffb0da",
+    "escrow": 0,
+    "funding": "7880168aab832f93e0ee2e0f68f24dd6e7f65043f9b14abada674ecfbe832344f207682c248c0f775f210892d5509a22:cf54dca4161dac2f55f9c19181646f85e935be96e9161f8a2390e96410fea257422049d77cfa4262ac4b7bec3a8af597",
+    "job": "dc5b05b00f84a8400f6f9acc0dde485d22224429a3e99c02866def90e809c626",
+    "payee": "09a02163946828f5909aaee709dc15635b8ac071e291ada5bee246759fc66693bb4159f171e68a6452e9eba2c85e0331:9901408db2bbd0a9c9c193a0d625e0f3e4b23653576f75e58b4cbd1588bf36ed08533d5150735f93274663a9a3a31164",
+    "payout_count": 1,
+    "schema": "linked-test-receipt-v1",
+    "source": 0,
+    "source_head": {
+      "chain_id": "8398eb21218e5ac3360e0e329a201243a2c6486fc1086b099ca86c4b2db32e70cb3d77487cbb594ec449fc9aeb0d1d49:79b0f30d68a9182452134551a7b28a9fc882ebde16fbedd58634e58e3fbdaf2c8b3a95824683cd275a6a362551413e4d",
+      "height": 39,
+      "state_root": "4e8b1933a353c3ccfae5bffba3cef93a0bee32ebdc719a5a8cf679e6771dad2fbcd641231a7d6d8a5f6f859a5a0a3987:4cf0077a604ad33c2e093d2b651227a7fe2ad64a72d4c425e19f90bbdb3d046f5dc2dfa1f7d428b926c695a720d25a0c",
+      "tip": "e74bf25fc4683e3b4c1988acd2ce915a89dfd82e69d0cadf6eda8e0a219751ab167d845f24f8cd2d3461604eb7da34f5:b959a0f2277513403954eb92eaf9250da82d8384d9745d00510e165066fa77e7417630766e20d6ce79a579099e7a4463"
+    },
+    "source_status": "settled",
+    "sponsor": "alice",
+    "status": "final",
+    "worker": "bob"
+  },
+  "scheduled_c1_offers": 0,
+  "scope": "W1 sort on two nine-member rotating TEST fixtures",
+  "terminal": {
+    "application_escrow": 0,
+    "domains": 2,
+    "entitlements": {
+      "cancelled": 0,
+      "claimed": 0,
+      "pending": 0,
+      "refunded": 2,
+      "settled": 3
+    },
+    "in_transit": 0,
+    "spendable": 120000,
+    "supply": 120000
+  }
+}
