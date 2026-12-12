@@ -1,0 +1,56 @@
+{
+  "10": {
+    "artifact": 16630531049,
+    "job": 150720653211,
+    "transport": "9739e0779fc371d1718f468d0f732f051161414ab4eaf3196db7983f67774b13",
+    "inventory": "0780c709469d3a29d5c8021567a58de5642560bec4147f40b2a1c82360f0ab31"
+  },
+  "11": {
+    "artifact": 16630437600,
+    "job": 150720653297,
+    "transport": "1a1db34d51f2106b5aa127613dd5a5a87bb41fbd0a035c827ca2c31a8aa9bbfd",
+    "inventory": "20924f51f529567495711e41ede4130e4309d70703100ad3fe89b3909cb4ae54"
+  },
+  "12": {
+    "artifact": 16629714770,
+    "job": 150720653200,
+    "transport": "e3212c7c6dc932f701e8e20bfadfe3dbfe2749c4c64ee63f75f6862053c2e5ef",
+    "inventory": "c45a1235dc572a070c3a021016aa5803c1e4c1aa1faa716259970e3a7072c724"
+  },
+  "20": {
+    "artifact": 16630556597,
+    "job": 150720653141,
+    "transport": "01f873bf609903dbf8b00ada17d0b2a8fde25840b0015479f08408273b2ea4ea",
+    "inventory": "ebbbbdfcf560ac446363d7b0bea4c1d90699d75f1b40e531aee7bbfbbdef4c07"
+  },
+  "21": {
+    "artifact": 16630174009,
+    "job": 150720653112,
+    "transport": "9c54b494c2ac365cc197417a2d14ad39a5c76b49241dbdacfc9c96849c135340",
+    "inventory": "cb68e624f1dbfa0cabf3b9a0f2c8c930947d3b6c2cff9b154ab0a5587dceb0a8"
+  },
+  "22": {
+    "artifact": 16630796710,
+    "job": 150720653296,
+    "transport": "3c78ade45ce7e688ae974209894b1f056a8685ea2edf72c2d6e55e89188d05de",
+    "inventory": "980d3db03acdaf1fb49b87d3f38355684e3628bdc1021af027b13ec0daefb843"
+  },
+  "02": {
+    "artifact": 16630387643,
+    "job": 150720653251,
+    "transport": "b5cda446f903718681ab954890d5a6474147b814c72dee4f96b80a59a95f986b",
+    "inventory": "7aad53cc41ae6a43c7eecc1c0ec3d9faf189d94d492e1847f2ae42959d511a49"
+  },
+  "01": {
+    "artifact": 16630068496,
+    "job": 150720652936,
+    "transport": "6808625cc65c39b2cd7b0a40261e9e4e240012ef4fc1c2313a0c398ad96fc03d",
+    "inventory": "848588a98d37fee054843ae901f94614308734375fe49e07dc453ce51024cd2a"
+  },
+  "00": {
+    "artifact": 16629673301,
+    "job": 150720653132,
+    "transport": "e766c5660cf1ebf8f839d02ef2e0cfe2efdf9abbf6e45c91963f67342104627c",
+    "inventory": "370aeeb7ee233207c600f5cfeb0d4efa818537d016838a0bdbd5168b07025c83"
+  }
+}
