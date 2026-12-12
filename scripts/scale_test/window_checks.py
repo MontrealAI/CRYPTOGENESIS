@@ -23,11 +23,12 @@ def check_schedule(plan, window, audit, samples, required, epochs):
             or expected != audit["observed_heights"]
             or [r["height"] for r in rotations[2:]] != expected[1::2]):
         return False
-    rows = [sample for sample in samples if start < sample["height"] <= end]
-    if [row["height"] for row in rows] != expected:
-        return False
+    rows = (sample for sample in samples if start < sample["height"] <= end)
     pids = None
-    for index, row in enumerate(rows):
+    for index, height in enumerate(expected):
+        row = next(rows, None)
+        if row is None or row["height"] != height:
+            return False
         current = {role: worker["pid"] for role, worker in row["runtimes"].items()}
         if sorted(current) != roles or len(set(current.values())) != required or (pids and current != pids):
             return False
@@ -37,6 +38,8 @@ def check_schedule(plan, window, audit, samples, required, epochs):
         if (active != rotation["incoming" if index % 2 else "outgoing"]
                 or (index % 2 and row["tip"] != rotation["tip"])):
             return False
+    if next(rows, None) is not None:
+        return False
     expected_votes = sum(2 * len(r["outgoing"]) for r in rotations[2:])
     return (audit["counts"]["scheduled_duties"] == audit["counts"]["performed_duties"] == expected_votes
             and audit["certified_duty_heights"] == len(expected))

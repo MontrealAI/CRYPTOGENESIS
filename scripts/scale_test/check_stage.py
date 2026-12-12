@@ -49,7 +49,11 @@ if (public / "report.json").is_file():
         raise ValueError("wrong TEST operator count")
 window = read(public / "duty-coverage.json") if (public / "duty-coverage.json").is_file() else None
 recovery = read(public / "cold-proof-recovery.json") if (public / "cold-proof-recovery.json").is_file() else None
-rows = list(map(json.loads, (public / "local-runtime-samples.jsonl").read_bytes().splitlines()))
+if required > 250:
+    from local_scale_evidence import RuntimeRows
+    rows = RuntimeRows(public / "local-runtime-samples.jsonl", required)
+else:
+    rows = list(map(json.loads, (public / "local-runtime-samples.jsonl").read_bytes().splitlines()))
 if report:
     for sample, block in zip(rows, report["blocks"], strict=True):
         if (any(block[k] != sample[k] for k in ("height", "operation", "submission_to_retention_ms"))

@@ -4,10 +4,11 @@ from math import isfinite
 
 def split(samples, live, window):
     start, stop = window["start_utc_ms"], window["end_utc_ms"]
-    rows = [s for s in live if window["start_after_height"] < s["height"] <= window["end_height"]]
-    if not rows or start >= stop:
+    rows = (s for s in live if window["start_after_height"] < s["height"] <= window["end_height"])
+    first_row = next(rows, None)
+    if first_row is None or start >= stop:
         raise ValueError("missing duty interval")
-    operators = {key: data["pid"] for key, data in rows[0]["runtimes"].items()}
+    operators = {key: data["pid"] for key, data in first_row["runtimes"].items()}
     signers = set(operators.values())
     if (len(signers) != len(operators) or sorted(operators) != window["common_synchronized"]
             or any({key: data["pid"] for key, data in r["runtimes"].items()} != operators for r in rows)):
