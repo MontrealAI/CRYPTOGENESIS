@@ -222,12 +222,12 @@ def diagnostic_nine(receipt):
     return {"diagnostic": True, "qualifying_trials": 0}
 
 
-def _host(envelope, pool_count):
+def _host(envelope, pool_count, *, members=100):
     host_id, pools = envelope["host_id"], envelope["pool_ids"]
     if (type(host_id) is not str or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,127}", host_id)
             or envelope["existing_authorized"] is not True or _integer(envelope["incremental_spend_cents"]) != 0
             or _integer(envelope.get("pool_count", pool_count)) != pool_count
-            or _integer(envelope.get("operators_per_pool", 100)) != 100
+            or _integer(envelope.get("operators_per_pool", 100)) != members
             or type(pools) is not list or not pools or len(set(pools)) != len(pools)
             or any(_integer(i) >= pool_count for i in pools)):
         raise ValueError("invalid host or pool allocation")

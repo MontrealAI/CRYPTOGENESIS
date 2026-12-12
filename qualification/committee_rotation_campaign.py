@@ -595,7 +595,7 @@ class RotationPlan:
 
 
 def preflight(peers, policies, evidence, records, registry, duty_epochs, committee_size, disjoint, duty_size,
-              *, before_rotations=None, forecast_only=False):
+              *, before_rotations=None, forecast_only=False, after_rotations=None):
     """Draw once per epoch. Never redraw, vote, certify or mutate the live ledger here."""
     require(peers.chain.committee_test and peers.chain.height == 0, "expected a fresh disposable TEST fixture")
     preview = peers.chain.fork(reuse_proposal=False)
@@ -672,6 +672,8 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
     cutover = rotations[1]
     separate = set(cutover["outgoing"]).isdisjoint(cutover["incoming"])
     missing = sorted(set(peers.roles) - scheduled) if peers.capture_duties else []
+    if after_rotations is not None and not missing and separate:
+        cutover_proof["exit"] = after_rotations(preview, registry, stage)
     wallet.write_json(peers.archive / "rotation-preflight.json", {
         **cutover_proof,
         "scope": "disposable TEST proposal forecast only, no votes or certificates",

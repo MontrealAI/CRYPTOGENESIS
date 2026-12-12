@@ -110,6 +110,11 @@ def schedules(plan, pin, profile, slots, groups, draws):
                 and [r["height"] for r in rotations] == heights
                 and 2 * sum(len(r["outgoing"]) for r in rotations[2:]) == profile.count,
                 "substituted chain, shortened schedule or incomplete coverage")
+        if profile.members == 49 and "contract" in plan:
+            exit_plan = draw["exit"]
+            require(exit_plan["role"] in draw["eligible"] and exit_plan["role"] not in rotations[-1]["incoming"]
+                    and exit_plan["height"] == heights[-1]+1, "wrong preflight exit")
+            history._commitment(exit_plan["tip"], "projected exit")
         for r in rotations:
             history._commitment(r["tip"], "scheduled TEST checkpoint")
         rows.append(dict(slot=i, allocation_sha256=cap.fingerprint(slots[i]), chain_id=chain.chain_id,
@@ -227,7 +232,8 @@ def isolation(capture, reports, paths, margin):
         intervals.append(dict(link_down_ms=max(down, report["link_down_ms"]),
                               link_up_ms=min(up, report["link_up_ms"]),
                               duty_start_ms=duty["start_utc_ms"], duty_end_ms=duty["end_utc_ms"]))
-        stable = rows[opening-1:end+1]
+        stable = (rows[duty["start_after_height"]-1:end]
+                  if report.get("profile", {}).get("members") == 49 else rows[opening-1:end+1])
         roles = {role: r["pid"] for role, r in stable[0]["runtimes"].items()}
         require(sorted(roles) == duty["common_synchronized"]
                 and all({k: v["pid"] for k, v in row["runtimes"].items()} == roles for row in stable),

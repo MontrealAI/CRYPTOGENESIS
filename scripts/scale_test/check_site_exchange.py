@@ -29,7 +29,7 @@ def check(root, source, tree, forecast_pin):
     require(sha256(raw).hexdigest() == forecast_pin, "changed fixture")
     forecast = wallet.read_json(root / "forecast.json")
     profile = Profile(**forecast["profile"])
-    require(profile == Profile(2) and forecast["preflight_pass"] is True and forecast["live_performers"] == 0
+    require(profile in (Profile(2), Profile(2, members=49)) and forecast["preflight_pass"] is True and forecast["live_performers"] == 0
             and forecast["launch_authorized"] is False and len(forecast["pools"]) == 2,
             "expected a complete two-pool offline forecast")
     groups, draws = [], []
@@ -48,6 +48,8 @@ def check(root, source, tree, forecast_pin):
     end = site.pool.now() + 30000
     plan = dict(source=source, tree=tree, profile=forecast["profile"], run_id="offline-schedule-test",
                 valid_from_ms=start, expires_ms=end, clock_uncertainty_ms=0)
+    if profile.members == 49 and all("exit" in d for d in draws):
+        plan["contract"] = {"fixture": "projected-exit"}
     pin = fp(plan)
     slots = [dict(slot=i, reservation_sha256=fp(["fixture", i]), measured_at_ms=start,
                   measurement_valid_until_ms=end) for i in range(2)]

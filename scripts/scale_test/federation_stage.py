@@ -24,7 +24,7 @@ from qualification.federation_schedule import LADDER, Profile
 from qualification.validation_transcendence import require
 
 if __package__:
-    from . import federation_capacity as cap, host_snapshot, receipt_bridge, site_preflight, stack_cost
+    from . import federation_capacity as cap, host_snapshot, receipt_bridge, site_preflight, stack_cost, rehearsal
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import federation_capacity as cap
@@ -32,6 +32,7 @@ else:
     import receipt_bridge
     import site_preflight
     import stack_cost
+    import rehearsal
 
 
 def read(path):
@@ -99,6 +100,9 @@ def admit(folder, digest):
     site_preflight.digest(plan.get("provider_sha256"))
     profile = Profile(**plan["profile"])
     require(asdict(profile) == plan["profile"], "incomplete profile")
+    if profile.members == 49:
+        prior = read(folder / "previous.json") if profile.pools > 2 else None
+        return plan, profile, rehearsal.admit(profile, plan, read(folder / "hosts.json"), prior)
     required = ["pilot.json", "first-100.json", "repeat-100.json", "hosts.json"]
     if profile.pools > 2:
         required.append("previous.json")
@@ -149,8 +153,8 @@ def start(directory, args, plan, profile, checked):
         current = host_snapshot.sample(directory.parent)
         require(all(current[k] >= allocation["required"][k] for k in cap.RESOURCES),
                 "host no longer fits its assigned envelope at worker entry")
-        exchange = site_preflight.SiteExchange(args.transport, plan, args.pin, profile, checked["slots"],
-                                               slot, directory)
+        exchange_type = rehearsal.RehearsalExchange if profile.members == 49 else site_preflight.SiteExchange
+        exchange = exchange_type(args.transport, plan, args.pin, profile, checked["slots"], slot, directory)
         federation_pool.run(directory, args.libcrypto, profile, slot, exchange, cap.PROOF_BYTES)
         return
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -250,14 +254,29 @@ def verify(directory, args, plan, profile, checked):
         row["metrics"] = resources(stage, row, args.pin, plan, checked)
         require(any(h["host_id"] == row["metrics"]["host_id"] and row["slot"] in h["pool_ids"]
                     for h in checked["hosts"]), "unallocated host")
-    return {**output, "network":"TEST", "stage_pass": True, "profile": asdict(profile), "source": plan["source"],
-            "tree": plan["tree"], "run_id": plan["run_id"], "capture_sha256": args.capture_pin,
-            "production_authorized":False, "val_b_credit":False}
+    if profile.members == 49:
+        output.update(rehearsal.verify(stages, evidence, output, plan, args.pin))
+        replay = rehearsal.replay_commitment(output, args.capture_pin)
+        if args.action == "replay":
+            return {"stage_pass": False, "launch_authorized": False, "replay": replay}
+        output.update(rehearsal.confirm(directory, plan, output, replay))
+    elif args.action == "replay":
+        require(False, "use verify for the original federation ladder")
+    result = {**output, "network":"TEST", "stage_pass": True, "profile": asdict(profile), "source": plan["source"],
+              "tree": plan["tree"], "run_id": plan["run_id"], "capture_sha256": args.capture_pin,
+              "production_authorized":False, "val_b_credit":False}
+    if profile.members == 49:
+        result["public_metrics"] = rehearsal.public_metrics(result)
+        if profile.pools > 2:
+            previous = read(args.admission / "previous.json")
+            rehearsal.predecessor(profile, previous, plan["verified"])
+            result["prior_metrics"] = rehearsal.public_metrics(previous)
+    return result
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("check", "start", "worker", "verify"))
+    parser.add_argument("action", choices=("check", "start", "worker", "replay", "verify"))
     parser.add_argument("directory", type=Path)
     parser.add_argument("--admission", type=Path, required=True)
     parser.add_argument("--pin", required=True, help="independently retained SHA-256 of the current admission")
@@ -274,7 +293,7 @@ def main():
         print(json.dumps({"admission_sha256": args.pin, "capacity_pass": checked["capacity_pass"],
                           "pools": len(checked["slots"]), "required": checked["required"],
                           "site_draws_verified": False, "launch_authorized": False}, sort_keys=True))
-    elif args.action == "verify":
+    elif args.action in ("replay", "verify"):
         print(json.dumps(verify(args.directory, args, plan, profile, checked), sort_keys=True))
     else:
         require(None not in (args.slot, args.transport, args.host_id, args.libcrypto, args.wheel),

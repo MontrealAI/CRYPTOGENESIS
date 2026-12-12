@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep, time_ns
 
 from cryptogenesis import codec, native_federation as fed, wallet
-from . import committee_rotation_campaign as c, public_retention_profile
+from . import committee_rotation_campaign as c, public_retention_profile, federation_rehearsal as rehearsal
 from .federation_history_feed import FederationHistoryFeed
 from .federation_schedule import check_draw, fixture, membership, reservation, sign, unique_members
 from .validation_transcendence import require
@@ -69,7 +69,7 @@ class Exchange:
 
 def wait_verified(peer, position):
     def available():
-        for role in peer.roles:
+        for role in peer.peers:
             data, *_ = peer.observer.read(peer.transport.endpoints[role], c.HEAD_PATH, 4096, c.MANIFEST_TYPE)
             if not data:
                 return False
@@ -103,6 +103,7 @@ def decide(peer, origin, block, incoming):
 def exercise(peer, plan, feed, exchange, profile):
     slot, count = exchange.slot, profile.pools
     before, after = (slot - 1) % count, (slot + 1) % count
+    drill = rehearsal.rule(profile) if profile.members == 49 else None
     peer.plan = plan
     for role in peer.roles:
         peer.start(role)
@@ -115,6 +116,8 @@ def exercise(peer, plan, feed, exchange, profile):
     opening = c.checkpoint(peer.chain)
     ready = {"opening": opening, "ready_ms": now()}
     exchange.barrier("ready.json", ready)
+    if drill:
+        exchange.witness_event("isolated")
     link_down = now()
     sleep(exchange.margin)
     # No calls to the foreign transport until every planned election is done.
@@ -124,8 +127,16 @@ def exercise(peer, plan, feed, exchange, profile):
     end = forecast["rotations"][-1]["height"]
     while peer.chain.height < start:
         pending = plan.intent(peer.chain)
-        peer.collect(pending, "local finality while disconnected")
+        if drill and peer.chain.height == drill["pause_parent"]:
+            rehearsal.fault(peer, exchange, pending)
+        else:
+            peer.collect(pending, "local finality while disconnected")
     require(feed.position == 0 and not feed.blocked, "a foreign receipt entered the outage")
+    if drill:
+        require(all(peer.status(role)["tip"] == peer.chain.tip for role in peer.roles),
+                "incomplete synchronization after quorum recovery")
+        exchange.barrier("synchronized.json", {"start_after": start})
+        sleep(exchange.margin)
     peer.duty_window = {"start_after_height": start, "start_utc_ms": now(),
                         "common_synchronized": sorted(peer.roles)}
     while peer.chain.height < end:
@@ -141,7 +152,13 @@ def exercise(peer, plan, feed, exchange, profile):
     isolated = c.checkpoint(peer.chain)
     sleep(exchange.margin)
     exchange.barrier("closed.json", {"closed": isolated})
+    if drill:
+        exchange.witness_event("restored")
     link_up = now()
+    if drill:
+        sleep(exchange.margin)
+        rehearsal.retire(peer, plan, forecast)
+        end = peer.chain.height
     exchange.share(peer, 1)
     exchange.barrier("published.json", isolated)
     # Each pool needs two foreign prefixes and its own original reservation.
@@ -173,6 +190,9 @@ def exercise(peer, plan, feed, exchange, profile):
     authenticated_at = now()
     restored = c.readback(peer.archive, terminal, federation_history=feed.history)
     require(restored.state == peer.chain.state, "terminal history reconstruction changed ownership")
+    if drill:
+        backup = rehearsal.backup_and_restore(peer.archive, terminal)
+        wallet.write_json(peer.archive / "backup-restore.json", backup)
     return {"opening": opening, "isolated": isolated, "terminal": terminal, "link_down_ms": link_down,
             "link_up_ms": link_up, "recovery_ms": recovery_ms, "witness_verified_at_ms": authenticated_at,
             "verified_feed_events": feed.position, "recovered_keylessly": True, "slot": slot}
@@ -206,7 +226,9 @@ def run(archive, library, profile, slot, exchange, proof_bytes):
         peer = c.Peers(archive, private, chain, keys, tls, library, stack, profile.members, False,
                        True, pool, True, True, proof_bytes, feed=directory)
         plan, _ = c.preflight(peer, policies, evidence, records, population, profile.epochs, profile.first_draw,
-                              True, profile.committee, before_rotations=lambda parent: reservation(parent, keys))
+                              True, profile.committee, before_rotations=lambda parent: reservation(parent, keys),
+                              after_rotations=(rehearsal.prepare_exit(peer, policies, evidence)
+                                               if profile.members == 49 else None))
         local = wallet.read_json(archive / "rotation-preflight.json")
         draws = exchange.barrier("schedule.json", local)
         for index, draw in enumerate(draws):

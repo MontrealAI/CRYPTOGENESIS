@@ -9,7 +9,7 @@ from math import ceil
 from cryptogenesis import ledger, wallet, native_federation as fed, validator_registry_governance as registry
 from cryptogenesis.genesis_ceremony import verify_native_consents
 from cryptogenesis.rotating_federation_history import RotatingFederationHistory
-from . import committee_rotation_campaign as c
+from . import committee_rotation_campaign as c, federation_rehearsal as rehearsal
 from .validator_certificate_duties import WitnessFiles, read_archive
 from .federation_schedule import check_draw, outputs
 from .validation_transcendence import require
@@ -70,7 +70,10 @@ def clocks(path, report, roles, start, end, plan):
             and window["start_utc_ms"] <= timestamps[start] <= timestamps[end - 1] <= window["end_utc_ms"],
             "recorded work falls outside the witnessed interval")
     pids = None
-    for row in rows[report["opening"]["height"]-1:end]:
+    # The opt-in fault precedes the synchronized barrier. A returning role
+    # gets one identity and must retain its PID across the entire duty cut.
+    first = start if "exit" in plan and len(roles) == 49 else report["opening"]["height"]
+    for row in rows[first-1:end]:
         live = row["runtimes"]
         current = {name: r["pid"] for name, r in live.items()}
         require(set(current) == set(roles) and len(set(current.values())) == len(roles)
@@ -95,12 +98,13 @@ def verify_pool(path, report, profile, slot, index, owners, witness_pin):
     draw = wallet.read_json(path / "rotation-preflight.json")
     require(draw["chain_id"] == chain.chain_id and check_draw(profile, slot, draw) == (profile.members, True),
             "refused or substituted TEST draw")
+    drill = rehearsal.rule(profile) if profile.members == 49 else None
     rotations = draw["rotations"]
     start, end = rotations[2]["height"] - 2, rotations[-1]["height"]
     opening = report["opening"]["height"]
     require(opening == 2 * (profile.members - profile.founders) and start == opening + 9
             and end - start == 2 * (profile.epochs - 2)
-            and report["isolated"]["height"] == end and report["terminal"]["height"] == end + 4,
+            and report["isolated"]["height"] == end and report["terminal"]["height"] == end + 4 + int(bool(drill)),
             "shortened or extended federation phase")
     window, samples = clocks(path, report, roles, start, end, draw)
     terminal = dict(report["terminal"])
@@ -119,11 +123,22 @@ def verify_pool(path, report, profile, slot, index, owners, witness_pin):
         require(len(body["transactions"]) == 1, "unexpected transaction batch")
         intent = body["transactions"][0]["body"]
         kind, payload = intent["kind"], intent["payload"]
+        if drill and h == drill["exit"]:
+            require(kind == ledger.SOV_DYNAMIC_ROSTER_OPERATION and payload["change"]["kind"] == registry.EXIT,
+                    "missing certified retirement")
         if kind == ledger.SOV_DYNAMIC_ROSTER_OPERATION:
             change = payload["change"]
             if change["kind"] == registry.REGISTER:
                 require(h <= opening and change["role"] not in operators, "membership changed within window")
                 operators[change["role"]] = change["operator"]
+            elif drill and change["kind"] == registry.EXIT:
+                role = change["role"]
+                balance = chain._state["accounts"][c.payee(role)]["balance"]
+                require(h == drill["exit"] and role in votes and role not in chain._state["validators"]
+                        and draw["exit"] == dict(role=role, height=h, tip=advanced.tip)
+                        and rehearsal.permanently_exited(advanced, role) and balance > 0
+                        and advanced._state["accounts"][c.payee(role)]["balance"] == balance,
+                        "wrong retired role, reward or checkpoint")
             elif change["kind"] == c.election.ROTATE:
                 if change["selection_epoch"] == 2:
                     require(chain._state[c.election.FIELD]["pending_entropy"] == draw["standby_draw"]["entropy"]
@@ -144,8 +159,11 @@ def verify_pool(path, report, profile, slot, index, owners, witness_pin):
         elif opening < h <= end:
             require(not kind.startswith("domain_"), "remote settlement during the outage")
             local += kind == "transfer"
-        elif h > end:
-            require(kind == ("domain_claim", "domain_cancel", "domain_settle", "domain_refund")[h-end-1],
+        elif h > end + int(bool(drill)):
+            step = h - end - 1 - int(bool(drill))
+            if drill and step < 2:
+                require(payload["output"] == step, "wrong settlement or refund output")
+            require(kind == ("domain_claim", "domain_cancel", "domain_settle", "domain_refund")[step],
                     "missing reconnect decision or wrong closure")
         if start < h <= end:
             performed, certified = verify_votes(chain, seal, wallet.read_json(path / "duties" / f"{h:08d}.json"))
@@ -166,9 +184,27 @@ def verify_pool(path, report, profile, slot, index, owners, witness_pin):
     refusals = wallet.read_json(path / "observed-refusals.json")
     require(all(refusals[k]["accepted"] is False for k in
                 ("domain_claim", "domain_cancel", "domain_settle", "domain_refund")), "missing duplicate refusal")
+    extra = {}
+    if drill:
+        require(refusals["retired TLS leaf"] == dict(accepted=False, certified_height=drill["exit"])
+                and all(refusals[k]["exit_code"] == 1 and "certified retirement" in refusals[k]["diagnostic"]
+                        for k in ("import exit", "durable exit", "cold exit")), "unverified credential fence")
+        restore = wallet.read_json(path / "backup-restore.json")
+        pinned = {k: restore[k] for k in ("backup_sha256", "bytes")}
+        require(restore["native_signer"] is False and restore["checkpoint"] == report["terminal"]
+                and rehearsal.inventory(path) == pinned and restore["restore_ms"] > 0,
+                "incomplete signer-free restore")
+        rehearsal.restore(path / "public-backup", pinned, report["terminal"])
+        extra = dict(scheduled=len(window["scheduled"]), live=len(window["common_synchronized"]),
+                     certified_joins=len(operators)-profile.founders, retired=draw["exit"]["role"],
+                     backup_sha256=restore["backup_sha256"], backup_restore_ms=restore["restore_ms"],
+                     duty_blocks=end-start, duty_duration_ms=window["end_utc_ms"]-window["start_utc_ms"],
+                     reservation_to_settle_ms=samples[drill["settle"]-1]["observed_at_ms"] -
+                     samples[drill["reserve"]-1]["observed_at_ms"],
+                     reconnect_to_settle_ms=samples[drill["settle"]-1]["observed_at_ms"]-report["link_up_ms"])
     times = sorted(r["submission_to_retention_ms"] for r in samples)
     require(all(type(t) is int and t >= 0 for t in times), "invalid finality observations")
-    return {"slot": slot, "performers": len(votes), "included": len(included), "duties": count,
+    return {**extra, "slot": slot, "performers": len(votes), "included": len(included), "duties": count,
             "handoff": rotations[1]["height"], "isolated_transfers": local, "terminal": report["terminal"],
             "duty_start_ms": window["start_utc_ms"], "duty_end_ms": window["end_utc_ms"],
             "link_down_ms": report["link_down_ms"], "link_up_ms": report["link_up_ms"],
@@ -189,7 +225,7 @@ def reconcile_all(paths, reports, profile, clock_uncertainty_ms, pins):
     for phase in ("opening", "isolated", "decisions", "terminal"):
         for slot, path in enumerate(paths):
             checkpoint = reports[slot]["isolated" if phase == "decisions" else phase]
-            height = checkpoint["height"] + (2 if phase == "decisions" else 0)
+            height = checkpoint["height"] + (2 + int(profile.members == 49) if phase == "decisions" else 0)
             require(type(height) is int and height <= 2 * (profile.members + profile.epochs) + 10,
                     "unexpected causal cut")
             while index._sources[slot].height < height:
@@ -200,6 +236,13 @@ def reconcile_all(paths, reports, profile, clock_uncertainty_ms, pins):
             require(phase == "decisions" or c.checkpoint(index._sources[slot]) == checkpoint, "cut differs")
         balances[phase] = fed.reconcile(list(index._sources.values()), index.registry)
     last = balances["terminal"]
+    if profile.members == 49:
+        require(last["supply"] == c.SUPPLY * profile.pools
+                and balances["isolated"]["entitlements"]["pending"] == 2 * profile.pools
+                and balances["decisions"]["in_transit"] == 3 * profile.pools
+                and balances["decisions"]["entitlements"]["claimed"] == profile.pools
+                and balances["decisions"]["entitlements"]["cancelled"] == profile.pools,
+                "incorrect reservation, claim or refund amount")
     require(balances["isolated"]["in_transit"] == 20 * profile.pools
             and last["entitlements"] == {"pending": 0, "claimed": 0, "cancelled": 0,
                                          "settled": profile.pools, "refunded": profile.pools}

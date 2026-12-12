@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from cryptogenesis import ledger, native_federation as federation, validator_registry, wallet
 from . import committee_rotation_campaign as c
 from .validation_transcendence import require
+from . import federation_rehearsal as rehearsal
 
 LADDER = (2, 4, 8, 10)
 
@@ -157,7 +158,9 @@ def preview(profile, slot, library, public, barrier, permits):
             try:
                 c.preflight(peers, policies, evidence, records, population, profile.epochs, profile.first_draw,
                             True, profile.committee, before_rotations=lambda parent: reservation(parent, keys),
-                            forecast_only=True)
+                            forecast_only=True,
+                            after_rotations=(rehearsal.prepare_exit(peers, policies, evidence)
+                                             if profile.members == 49 else None))
             except ledger.LedgerError as error:
                 if not (directory / "rotation-preflight.json").is_file():
                     raise
@@ -206,9 +209,10 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--pools", type=int, choices=LADDER, required=True)
+    parser.add_argument("--members", type=int, default=100)
     parser.add_argument("--committee", type=int, default=5)
     parser.add_argument("--parallel", type=int, default=1)
     parser.add_argument("--libcrypto", type=Path, required=True)
     args = parser.parse_args()
-    outcome = forecast(Profile(args.pools, committee=args.committee), args.libcrypto, args.directory, args.parallel)
+    outcome = forecast(Profile(args.pools, members=args.members, committee=args.committee), args.libcrypto, args.directory, args.parallel)
     raise SystemExit(0 if outcome["preflight_pass"] else 2)
