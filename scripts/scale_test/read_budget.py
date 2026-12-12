@@ -11,7 +11,16 @@ plan = json.loads(Path(path).read_bytes())
 validate(plan, int(n), source, tree)
 if plan["stage"]["epochs"] != int(epochs) or plan["host"]["run"] != int(os.environ["GITHUB_RUN_ID"]):
     raise ValueError("wrong registered attempt")
+if plan["schema"] == "docket-184-exact-v2":
+    import time
+    if (os.environ.get("EXACT_N") != n or int(os.environ["SCALE_STOP_AT"]) != plan["host"]["stop_at"]
+            or time.time()+plan["projected_seconds"] >= plan["host"]["stop_at"]
+            or plan["request"] != json.loads(Path(__file__).with_name("exact-request.json").read_bytes())):
+        raise ValueError("stale plan or request mismatch")
 print(plan["runtime"]["public_proof_reservation_bytes"])
 print(plan["limits"]["minimum_workspace_free_bytes"])
 print(plan["limits"]["peak_pss_kib"])
 print(plan["os_reserve_kib"])
+print(plan["stage"]["founding"])
+print(plan["stage"]["election_sizes"][0])
+print(plan["stage"]["election_sizes"][-1])

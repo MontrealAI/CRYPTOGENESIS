@@ -164,4 +164,6 @@ if __name__ == "__main__":
     require(sys.flags.isolated and __debug__ and len(sys.argv) in (3, 4) and
             sys.argv[3:] in ([], ["--interrupted-prefix"]),
             "use python -IB subset_replay.py NATIVE MANIFEST_SHA256 [--interrupted-prefix]")
-    print(json.dumps(replay(Path(sys.argv[1]), sys.argv[2], partial=len(sys.argv) == 4), sort_keys=True))
+    from exact_io import reader
+    with reader():
+        print(json.dumps(replay(Path(sys.argv[1]), sys.argv[2], partial=len(sys.argv) == 4), sort_keys=True))

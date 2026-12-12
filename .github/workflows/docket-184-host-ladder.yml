@@ -1,8 +1,7 @@
-name: Docket 184 measured single-host TEST ladder
+name: Docket 184 exact single-host TEST stage
 on:
   push:
-    branches: [research/docket-184-host-ladder-250-a1]
-    paths: ['.github/workflows/docket-184-host-ladder.yml']
+    branches: ['research/docket-184-exact-*-a*']
 permissions:
   contents: read
   actions: read
@@ -15,21 +14,18 @@ defaults:
   run:
     shell: bash
 jobs:
-  run250:
+  produce:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
       github.event.created && github.run_attempt == 1
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 359
-    env:
-      N: '250'
-      EPOCHS: '160'
-    outputs: &pins
+    outputs:
       plan: ${{ steps.plan.outputs.plan }}
       index: ${{ steps.seal.outputs.index }}
       subsets: ${{ steps.seal.outputs.subsets }}
-    steps: &produce
+    steps:
       - name: Install pinned TEST dependencies
         run: |
           set -euo pipefail
@@ -39,27 +35,34 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 16
       - name: Qualify runner and verifier and match the sealed 922-file install
-        run: bash scripts/scale_test/ladder_install.sh
-      - name: Measure net resources and register full stage
+        run: |
+          bash scripts/scale_test/ladder_install.sh
+          "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py inputs >> "$GITHUB_ENV"
+      - name: Retrieve predecessor inventory and public TEST bytes
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.PRIOR_RUN }}
+          name: stage-${{ env.PRIOR }}-${{ env.PRIOR_RUN }}
+          path: ${{ runner.temp }}/prior
+      - name: Retrieve independent predecessor replay
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.PRIOR_RUN }}
+          name: verified-${{ env.PRIOR }}-${{ env.PRIOR_RUN }}
+          path: ${{ runner.temp }}/prior-replay
+      - name: Check predecessor and register this host with all public copies still present
         id: plan
         run: |
-          set -euo pipefail
-          python -B scripts/scale_test/host_ladder.py "$N" scale-public/host.json
-          pin="$(sha256sum scale-public/host.json | cut -d' ' -f1)"
-          echo "plan=$pin" >> "$GITHUB_OUTPUT"
-          echo "PLAN_SHA256=$pin" >> "$GITHUB_ENV"
-          python -B - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
-          p=json.load(open("scale-public/host.json"))
-          print("key=cpu-{}-pssKiB-{}-free-{}-proof-{}".format(p["limits"]["max_average_cpu_cores"],p["limits"]["peak_pss_kib"],p["host"]["free_bytes"],p["runtime"]["public_proof_reservation_bytes"]))
-          PY
+          "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py plan
       - name: Preserve immutable host envelope before startup
         if: always() && hashFiles('scale-public/host.json') != ''
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: host-${{ env.N }}-${{ steps.plan.outputs.key }}-${{ steps.plan.outputs.plan }}
+          name: host-${{ env.N }}-${{ steps.plan.outputs.plan }}
           path: scale-public/host.json
           retention-days: 30
           if-no-files-found: error
@@ -93,18 +96,17 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           compression-level: 1
-  replay250:
-    needs: run250
+  replay:
+    needs: produce
     if: github.run_attempt == 1
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 359
     env:
-      N: '250'
-      PLAN: ${{ needs.run250.outputs.plan }}
-      INDEX: ${{ needs.run250.outputs.index }}
-      SUBSETS: ${{ needs.run250.outputs.subsets }}
-    steps: &verify
+      PLAN: ${{ needs.produce.outputs.plan }}
+      INDEX: ${{ needs.produce.outputs.index }}
+      SUBSETS: ${{ needs.produce.outputs.subsets }}
+    steps:
       - name: Install pinned TEST dependencies
         run: |
           set -euo pipefail
@@ -114,9 +116,11 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 16
       - name: Qualify runner and verifier and match the sealed 922-file install
-        run: bash scripts/scale_test/ladder_install.sh
+        run: |
+          bash scripts/scale_test/ladder_install.sh
+          "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py inputs >> "$GITHUB_ENV"
       - name: Retrieve full stage on an independent clean VM without signer state
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
@@ -127,6 +131,7 @@ jobs:
           set -euo pipefail
           test -n "$INDEX" && test -n "$PLAN" && test -n "$SUBSETS"
           python -IB scripts/scale_test/ladder_index.py downloaded "$INDEX"
+          "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py check
           for path in scale-public/*; do cmp "$path" "downloaded/$(basename "$path")"; done
           echo "$PLAN  downloaded/host.json" | sha256sum -c -
           cmp downloaded/host.json "downloaded/stage-$N/stage-plan.json"
@@ -141,53 +146,3 @@ jobs:
           path: verified.json
           if-no-files-found: error
           retention-days: 30
-  run500:
-    needs: replay250
-    if: >-
-      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
-      github.event.created && github.run_attempt == 1
-    runs-on: ubuntu-24.04
-    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
-    timeout-minutes: 359
-    env:
-      N: '500'
-      EPOCHS: '160'
-    outputs: *pins
-    steps: *produce
-  replay500:
-    needs: run500
-    if: github.run_attempt == 1
-    runs-on: ubuntu-24.04
-    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
-    timeout-minutes: 359
-    env:
-      N: '500'
-      PLAN: ${{ needs.run500.outputs.plan }}
-      INDEX: ${{ needs.run500.outputs.index }}
-      SUBSETS: ${{ needs.run500.outputs.subsets }}
-    steps: *verify
-  run1000:
-    needs: replay500
-    if: >-
-      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
-      github.event.created && github.run_attempt == 1
-    runs-on: ubuntu-24.04
-    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
-    timeout-minutes: 359
-    env:
-      N: '1000'
-      EPOCHS: '203'
-    outputs: *pins
-    steps: *produce
-  replay1000:
-    needs: run1000
-    if: github.run_attempt == 1
-    runs-on: ubuntu-24.04
-    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
-    timeout-minutes: 359
-    env:
-      N: '1000'
-      PLAN: ${{ needs.run1000.outputs.plan }}
-      INDEX: ${{ needs.run1000.outputs.index }}
-      SUBSETS: ${{ needs.run1000.outputs.subsets }}
-    steps: *verify

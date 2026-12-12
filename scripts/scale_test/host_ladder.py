@@ -100,6 +100,12 @@ def measure(directory):
 
 
 def validate(plan, n, source, tree):
+    if plan.get("schema") == "docket-184-exact-v2":
+        if __package__:
+            from . import exact_ladder
+        else:
+            import exact_ladder
+        return exact_ladder.validate(plan,n,source,tree)
     if (plan["hold"] or plan["host"]["attempt"] != 1 or plan["host"]["run"] <= 0
             or cap.fingerprint(plan) != cap.fingerprint(budget(n, plan["host"], source, tree))):
         raise ValueError("unapproved TEST host plan")
@@ -117,13 +123,18 @@ def check_receipt(row, plan, binding):
         raise ValueError("wrong producer, plan or checkpoint")
     cap._validate_stage(row, n, epochs, 2*n, stage["duties"], disjoint=True,
                         limits=plan["limits"], proof_bytes=plan["runtime"]["public_proof_reservation_bytes"])
+    if plan["schema"] == "docket-184-exact-v2":
+        m = row["metrics"]
+        if (not 0 <= cap._integer(m["p95_offer_to_verified_ms"]) <= cap._integer(m["p99_offer_to_verified_ms"])
+                <= m["p99_offer_to_retention_ms"] or m["p95_offer_to_verified_ms"] > m["p95_offer_to_retention_ms"]):
+            raise ValueError("unbound verified finality")
     draws = row["duty_audit"]["verified_elections"]
     roles = sorted(f"seat-{i}" for i in range(n))
     included = row["duty_window"]["certificate_included"]
-    if (row["duty_window"]["performed"] != roles or draws[0]["outgoing"] != sorted(f"seat-{i}" for i in range(4))
+    if (row["duty_window"]["performed"] != roles or draws[0]["outgoing"] != sorted(f"seat-{i}" for i in range(stage["founding"]))
             or [len(d["incoming"]) for d in draws] != stage["election_sizes"]
             or not included or included != sorted(set(included)) or not set(included) <= set(roles)
-            or not 2*(3+4*(epochs-3)) <= row["duty_audit"]["counts"]["certificate_included_duties"] <= stage["duties"]):
+            or not 2*sum(stage["quorum_by_size"][str(k)] for k in stage["election_sizes"][1:-1]) <= row["duty_audit"]["counts"]["certificate_included_duties"] <= stage["duties"]):
         raise ValueError("wrong TEST roster or vote counts")
 
 
@@ -138,7 +149,8 @@ def bind(plan, report, forecast, audit):
             or report["hosts"] != 1 or report["administrators"] != 1 or report["batch_pages"]
             or not all(report[k] is True for k in ("incremental_payees", "bounded_follower_sync",
                                                      "shared_runtime_code", "shared_public_proofs"))
-            or [report[k] for k in ("founding_size","fault_committee_size","duty_committee_size")] != [4,5,5]):
+            or [report[k] for k in ("founding_size","fault_committee_size","duty_committee_size")] != (
+                [stage["founding"],stage["election_sizes"][0],stage["election_sizes"][-1]])):
         raise ValueError("wrong campaign or schedule")
     for b in report["blocks"]:
         quorum = stage["quorum_by_size"][str(len(b["outgoing"]))]

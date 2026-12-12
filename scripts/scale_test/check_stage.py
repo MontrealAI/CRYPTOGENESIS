@@ -37,19 +37,26 @@ if required in (7, 100) and epochs != {7: 12, 100: 160}[required]:
     raise ValueError("declared stage epoch count changed")
 if required > 100:
     host_ladder.validate(declaration, required, sys.argv[4], sys.argv[5])
-    if epochs != host_ladder.EPOCHS[required]:
+    if epochs != declaration["stage"]["epochs"]:
         raise ValueError("wrong single-host epoch count")
 profile = read(stage / "profile-summary.json")
 audit = read(public / "keyless-duty-audit.json") if (public / "keyless-duty-audit.json").is_file() else None
+exact = declaration.get("schema") == "docket-184-exact-v2"
+if exact:
+    import exact_io
+    from exact_ladder import bind_genesis
+    bind_genesis(read(public/"genesis.json"),declaration["stage"])
+from contextlib import nullcontext
 report = None
 if (public / "report.json").is_file():
-    report = committee_evidence.read(public / "report.json", identity=(sys.argv[4], sys.argv[5]),
+    with exact_io.report_scope(declaration["stage"]) if exact else nullcontext():
+        report = committee_evidence.read(public / "report.json", identity=(sys.argv[4], sys.argv[5]),
                                      checkpoint=audit["checkpoint"], stdout_sha256=profile["campaign_stdout_sha256"])
     if report["peer_instances"] != required:
         raise ValueError("wrong TEST operator count")
 window = read(public / "duty-coverage.json") if (public / "duty-coverage.json").is_file() else None
 recovery = read(public / "cold-proof-recovery.json") if (public / "cold-proof-recovery.json").is_file() else None
-if required > 250:
+if exact:
     from local_scale_evidence import RuntimeRows
     rows = RuntimeRows(public / "local-runtime-samples.jsonl", required)
 else:
@@ -76,6 +83,12 @@ metrics = {"cpu_seconds": profile["child_cpu_seconds"],
            "peak_workspace_growth_bytes": profile.get("peak_sampled_workspace_growth_bytes"),
            "workspace_free_bytes_minimum_sampled": profile.get("workspace_free_bytes_minimum_sampled"),
            "kernel_oom_kills": after - before if None not in (before, after) else None}
+if exact and report:
+    if profile["safety_stop"] is not None:
+        raise ValueError("host safety stop")
+    finality = exact_io.finality(public/"verified-finality.jsonl",report)
+    metrics.update(p95_offer_to_verified_ms=nearest_rank(finality,.95),
+                   p99_offer_to_verified_ms=nearest_rank(finality,.99))
 reconciled = bool(window and audit and all(
     window[field] == audit["duty_identities"][field] for field in audit["duty_identities"]
 ))

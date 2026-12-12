@@ -22,7 +22,11 @@ genesis, read = duties.read_archive(args.archive, "component")
 if genesis["native_asset"]["symbol"] != "TEST" or "financial_authority" in genesis:
     raise ValueError("this readback expects an isolated TEST chain")
 expected = duties.checkpoint(wallet.read_json(args.checkpoint))
-report = committee_evidence.read(args.archive / "report.json", checkpoint=wallet.read_json(args.checkpoint))
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from exact_io import reader
+with reader():
+    report = committee_evidence.read(args.archive / "report.json", checkpoint=wallet.read_json(args.checkpoint))
 parent = StandardNativeLedger(genesis, StandardCrypto())
 transport = None
 if args.topology is not None:

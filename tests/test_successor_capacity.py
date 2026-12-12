@@ -40,12 +40,12 @@ class SuccessorChecks(TestCase):
             sc.check(v,self.plan,self.receipt)
 
     def test_next_only(self):
-        for n,target in ((250,500),(500,1000)):
+        for n,target in ((250,256),(256,512),(512,1024),(1024,2048),(2048,4096)):
             p=sc.project(n,self.v["metrics"],1000,200000000,500000000)
             self.assertEqual(p["target"],target)
             self.assertFalse(p["admission"])
-            self.assertGreaterEqual(p["proof_bytes"],2*ladder.LOW[target])
-        for n in (100,1000):
+            self.assertGreaterEqual(p["proof_bytes"],500000000)
+        for n in (100,500,1000):
             with self.assertRaises(ValueError):
                 sc.project(n,self.v["metrics"],1000,1,1)
 
@@ -57,7 +57,7 @@ class SuccessorChecks(TestCase):
         self.assertGreater(b["proof_bytes"],a["proof_bytes"])
         self.assertGreater(b["workspace_before_os_bytes"],a["workspace_before_os_bytes"])
         self.assertGreater(b["comparable_host_seconds"],a["comparable_host_seconds"])
-        result = sc.compare(b,dict(self.plan["host"],free_bytes=90<<30,available_kib=14000000),10)
+        result = sc.compare(b,dict(self.plan["host"],free_bytes=90<<30,available_kib=9000000),10)
         self.assertFalse(result["admission"])
         self.assertGreater(result["additional_workspace_bytes"],0)
         self.assertGreater(result["additional_pss_kib"],0)
@@ -101,7 +101,7 @@ class SuccessorChecks(TestCase):
             kwargs=dict(inventory_pin=sc.ladder_index.index(root,None),host_pin=pin,verified=verified,
                         verified_pin=put(verified,v),source=v["source"],tree=v["tree"],run=1,n=250)
             result=sc.from_verified(root,**kwargs)
-            self.assertEqual(result["target"],500)
+            self.assertEqual(result["target"],256)
             self.assertFalse(result["admission"])
             for key in ("inventory_pin","host_pin","verified_pin","source","tree","run","n"):
                 with self.subTest(key=key),self.assertRaises(ValueError):

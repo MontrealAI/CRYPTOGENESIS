@@ -118,6 +118,7 @@ with (destination / "stdout.json").open("x") as output, (destination / "stderr.l
     proc = subprocess.Popen([engine, "-I", *entry, *arguments], stdout=output, stderr=errors,
                             start_new_session=ladder)
     group = memory_group(proc.pid)
+    baseline_events = None
     while proc.poll() is None:
         sample = {"observed_at_ms": time.time_ns() // 1_000_000, "elapsed_s": round(time.monotonic() - start, 3), "processes": list(tree(proc.pid)),
                   "loopback": network(), "workspace_free_bytes": free_disk(),
@@ -130,6 +131,16 @@ with (destination / "stdout.json").open("x") as output, (destination / "stderr.l
                 stop = "shared worker tree PSS exceeded available allocation"
             if sample["memory_pressure"]["host_kib"].get("MemAvailable", 0) < int(os.environ["SCALE_OS_KIB"]):
                 stop = "system RAM reserve reached"
+            if "EXACT_N" in os.environ:
+                cg = sample["memory_pressure"]["cgroup_v2"] or {}
+                if cg.get("memory.max") not in (None,"max") and cg.get("memory.current") is not None:
+                    if cg["memory.max"]-cg["memory.current"] < int(os.environ["SCALE_OS_KIB"])*1024:
+                        stop = "measured cgroup RAM reserve reached"
+                events = cg.get("memory.events") or {}
+                if baseline_events is None:
+                    baseline_events = events
+                if any(events.get(k,0) > baseline_events.get(k,0) for k in ("oom","oom_kill")):
+                    stop = "cgroup OOM event"
             if time.time() >= int(os.environ["SCALE_STOP_AT"]):
                 stop = "hosted job limit, reserve remaining minutes for adverse evidence"
             if sample["workspace_free_bytes"] < disk_floor:

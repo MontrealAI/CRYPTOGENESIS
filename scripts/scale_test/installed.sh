@@ -22,16 +22,20 @@ retain_public() {
     fi
 }
 trap retain_public EXIT
-proof=335544320
 if (( operators > 100 )); then
     plan="$GITHUB_WORKSPACE/scale-public/host.json"
     echo "${PLAN_SHA256:?}  $plan" | sha256sum --check -
     cp "$plan" "$RUNNER_TEMP/scale/stage-plan.json"
     mapfile -t budget < <("$engine" "$scripts/read_budget.py" "$plan" "$operators" "$epochs" "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})")
+    test "${#budget[@]}" = 7
     proof=${budget[0]}
+    if [[ -n "${EXACT_N:-}" ]]; then
+        extra+=(--founding-size "${budget[4]}" --committee-size "${budget[5]}" --duty-committee-size "${budget[6]}")
+    fi
     export SOV_TEST_DISK_FREE_FLOOR_BYTES=${budget[1]} SCALE_PSS=${budget[2]} SCALE_OS_KIB=${budget[3]}
     test "${SCALE_STOP_AT:?}" -gt "$(date +%s)"
 else
+    proof=$("$engine" -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["runtime"]["public_proof_reservation_bytes"])' "$scripts/stage-plan.json")
     cp "$scripts/stage-plan.json" "$RUNNER_TEMP/scale/stage-plan.json"
     export SOV_TEST_DISK_FREE_FLOOR_BYTES=268435456
     test "$(df -B1 --output=avail "$trial" | tail -1)" -ge 4294967296

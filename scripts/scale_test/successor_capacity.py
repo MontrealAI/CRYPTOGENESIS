@@ -12,6 +12,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import host_ladder as ladder
 import ladder_index
+import exact_ladder as exact
+import gzip
 
 
 def require(value, why):
@@ -37,24 +39,25 @@ def project(n, metrics, seconds, selected_bytes, subset_bytes):
     scratch at the larger operator*height factor. The observed ratio of all
     subset bytes to the retained forecast cannot be silently discarded.
     """
-    stages = sorted(ladder.EPOCHS)
-    require(n in stages[:-1], "need 250 or 500 as predecessor")
-    nxt = stages[stages.index(n)+1]
-    h, end = (ladder.geometry(k)["terminal"] for k in (n, nxt))
+    nxt = exact.successor(n)
+    h = (ladder.geometry(n) if n == 250 else exact.geometry(n))["terminal"]
+    stage = exact.geometry(nxt)
+    end = stage["terminal"]
+    rule = exact.POLICY["capacity"]
     a, b = nxt*end, n*h
+    margin = 100 + rule["projection_margin_percent"]
     used = metrics["shared_pool_bytes"]
-    proof = max(2*ladder.LOW[nxt], scale(used, end, h),
-                scale(used, ladder.LOW[nxt], ladder.LOW[n]), scale(subset_bytes, end, h))
-    working = scale(metrics["peak_workspace_growth_bytes"], a, b)
-    # Only add the increment above proof bytes already in measured workspace.
-    working += max(0, proof - scale(used, a, b))
-    # Retain selected seals, subset transport, a raw archive, extracted copy
-    # and independent replay space. No assumed benefit from compression.
-    one = scale(selected_bytes, a, b) + max(proof, scale(subset_bytes, a, b))
-    staging = 5*one + max(proof, ceil(working/8))
+    proof = scale(max(used, subset_bytes), a*margin, b*100)
+    working = scale(metrics["peak_workspace_growth_bytes"], a*margin, b*100)
+    working += max(0, proof - scale(used, a*margin, b*100))
+    one = scale(selected_bytes, a*margin, b*100) + proof
+    staging = rule["staging_copies"]*one + max(proof,ceil(working/8))
     cpu = metrics["cpu_seconds"]
     require(all(type(t) in (int,float) and isfinite(t) and t > 0 for t in (cpu, seconds)), "invalid timing")
-    return dict(predecessor=n, target=nxt, geometry=ladder.geometry(nxt),
+    return dict(predecessor=n, target=nxt, geometry=stage,
+                measurements=dict(metrics={k:metrics[k] for k in ("shared_pool_bytes",
+                    "peak_workspace_growth_bytes","peak_pss_kib","cpu_seconds")}, seconds=seconds,
+                    selected_bytes=selected_bytes, subset_bytes=subset_bytes),
                 peak_pss_kib=scale(metrics["peak_pss_kib"], nxt, n), proof_bytes=proof,
                 projected_cpu_seconds=ceil(cpu*a/b), comparable_host_seconds=ceil(seconds*a/b),
                 working_bytes=working, staging_replay_bytes=staging,
@@ -63,7 +66,7 @@ def project(n, metrics, seconds, selected_bytes, subset_bytes):
 
 def from_verified(root, *, inventory_pin, host_pin, verified, verified_pin, source, tree, run, n):
     """Consume only the independent verified.json paired with its original stage inventory."""
-    require(n in (250, 500), "no later registered rung")
+    exact.successor(n)
     ladder_index.index(root, inventory_pin)
     plan = read(root/"host.json", host_pin)
     ladder.validate(plan, n, source, tree)
@@ -81,6 +84,8 @@ def from_verified(root, *, inventory_pin, host_pin, verified, verified_pin, sour
     profile = read(stage/"profile-summary.json")
     m = v["metrics"]
     require(profile["return_code"] == 0 and not profile["workspace_disk_floor_hit"]
+            and profile.get("safety_stop") is None
+            and (n == 250 or v["duration_s"] == profile["elapsed_s"])
             and profile["peak_sampled_process_pss_kib"] == m["peak_pss_kib"]
             and profile["peak_sampled_workspace_growth_bytes"] == m["peak_workspace_growth_bytes"]
             and profile["child_cpu_seconds"] == m["cpu_seconds"]
@@ -90,9 +95,14 @@ def from_verified(root, *, inventory_pin, host_pin, verified, verified_pin, sour
     prefix = f"stage-{n}/native/proof-subsets/"
     transport = sum(v[0] for k,v in inventory.items() if k.startswith(prefix))
     selected = sum(v[0] for v in inventory.values()) - transport
+    # Include expanded profile logs even when the archive happens to compress well.
+    trace = stage/"profile-samples.jsonl.gz"
+    if trace.is_file():
+        with gzip.open(trace,"rb") as f:
+            selected += sum(len(block) for block in iter(lambda:f.read(1<<20),b""))
     require(transport > m["shared_pool_bytes"] and selected > 0, "incomplete export")
     return dict(project(n,m,profile["elapsed_s"],selected,transport),
-                prior=dict(inventory=inventory_pin, host=host_pin, verified=verified_pin,
+                prior=dict(n=n,inventory_pin=inventory_pin, host_pin=host_pin, verified_pin=verified_pin,
                            run=run, source=source, tree=tree, selected_bytes=selected,
                            subset_transport_bytes=transport, receipt=v["receipt_sha256"]))
 
@@ -101,6 +111,9 @@ def check(v, plan, receipt):
     stage = plan["stage"]
     n = stage["operators"]
     ladder.check_receipt(receipt, plan, v["binding"])
+    if plan["schema"] == exact.SCHEMA:
+        require(v["administrators"] == 1 and v["independent_sites_verified"] == 0
+                and v["duration_s"] > 0, "wrong stage scope")
     audit = receipt["duty_audit"]
     subset = v["subsets"]
     require(v["diagnostic"] is False and v["qualifying_trials"] == 1 and v["refused_mutations"] == 70
@@ -115,17 +128,8 @@ def check(v, plan, receipt):
 
 def compare(projection, host, seconds):
     """Return deficits only. No inference of site, authorization or physical reservation."""
-    base = ladder.budget(projection["target"], host, "", "")
-    store = base["storage"]
-    working = max(projection["working_bytes"],store["observed_100_scaled"] + store["lower_bound"])
-    staging = max(projection["staging_replay_bytes"],store["staging_replay"])
-    require(host["effective_cores"] > 0, "no CPU allocation")
-    clock = max(projection["comparable_host_seconds"],
-                ceil(projection["projected_cpu_seconds"]/host["effective_cores"]))
-    return dict(admission=False, original_holds=base["hold"],
-                additional_workspace_bytes=max(0,working+staging+store["os_floor"]-host["free_bytes"]),
-                additional_pss_kib=max(0,projection["peak_pss_kib"]-base["limits"]["peak_pss_kib"]),
-                additional_campaign_seconds=max(0,clock-seconds))
+    fit = exact.assess(projection,host,seconds)
+    return dict(admission=False, original_holds=fit["hold"], **fit["deficits"])
 
 
 if __name__ == "__main__":

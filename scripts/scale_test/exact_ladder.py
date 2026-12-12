@@ -1,0 +1,122 @@
+"""Single-host, valueless TEST geometry and admission. Never launch from a projection."""
+import json
+from math import ceil
+from pathlib import Path
+import re
+
+HERE = Path(__file__).resolve().parent
+POLICY = json.loads((HERE / "exact-policy.json").read_bytes())
+SCHEMA = "docket-184-exact-v2"
+FIRST = dict(n=250,run=49015875901,source="09bb59d284a8f2a72590a03607644802d57d142d",
+             tree="599bb3a310fc1d939534b5defa34926d25db9fac",
+             host_pin="d31023b3d912c9c6d7387bd35639866a5063c5e797702fb0236524486bce7008")
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def successor(previous):
+    require(type(previous) is int and (previous == 250 or previous >= 256 and
+            previous & (previous - 1) == 0), "wrong predecessor")
+    return 256 if previous == 250 else previous * 2
+
+
+def geometry(n, policy=POLICY):
+    p = policy["rotations"]
+    f, b, d = (p[k] for k in ("founding","fault","duty"))
+    require(type(n) is int and n >= 256 and n & (n-1) == 0 and policy["asset"] == "TEST"
+            and policy["topology"] == POLICY["topology"] and p["coverage_first"] is True
+            and p["disjoint"] is True, "unregistered rung or topology")
+    require(all(type(k) is int for k in (f,b,d,p["minimum_epochs"])) and (f,b) == (4,5)
+            and 4 <= d <= b and p["minimum_epochs"] >= 160, "incompatible certified fault policy")
+    # Epoch two's incoming seats sign the first post-fault pair. The final
+    # incoming committee has no outgoing duties in the observation interval.
+    epochs = max(p["minimum_epochs"], 3 + (n-f+d-1)//d)
+    sizes = [b,f] + [d]*(epochs-2)
+    last = 2*n+2*(epochs-2)
+    return dict(operators=n,epochs=epochs,first=2*n+1,last=last,terminal=last+3,
+                handoff=2*n-3,settlement=2*n-2,retirement=last+1,rotation=last+2,
+                duties=2*sum(sizes[1:-1]),founding=f,election_sizes=sizes,
+                quorum_by_size={str(k): 2*k//3+1 for k in set(sizes)},coverage_first=True,disjoint=True)
+
+
+def registration(request):
+    previous = request["previous"]
+    n = request["target"]
+    require(set(request) == {"target","policy","previous"} and request["policy"] == POLICY
+            and n == successor(previous["n"]) and type(previous["run"]) is int and previous["run"] > 0,
+            "stage, policy or predecessor mismatch")
+    require(set(previous) == set(FIRST) | {"inventory_pin","verified_pin"}, "unexpected predecessor input")
+    for k in ("source","tree","inventory_pin","verified_pin","host_pin"):
+        require(re.fullmatch("[0-9a-f]{%d}" % (40 if k in ("source","tree") else 64), previous[k]),
+                "noncanonical external pin")
+    if previous["n"] == 250:
+        require(all(previous[k] == v for k,v in FIRST.items()), "250 run, source or admission changed")
+    return geometry(n,request["policy"])
+
+
+def assess(projection, host, seconds):
+    rule = POLICY["capacity"]
+    n = projection["target"]
+    free, memory, cpu = host["free_bytes"], host["available_kib"], host["effective_cores"]
+    keep = ceil(memory*rule["ram_headroom_percent"]/100)
+    floor = ceil(free*rule["storage_headroom_percent"]/100)
+    pss, working = memory-keep, free-floor-projection["staging_replay_bytes"]
+    proof = max(0, working-projection["working_bytes"]+projection["proof_bytes"])
+    require(cpu > 0 and 0 <= host["busy_fraction"] <= 1, "invalid CPU measurement")
+    needed = max(projection["comparable_host_seconds"],ceil(projection["projected_cpu_seconds"]/cpu))
+    deficits = dict(additional_workspace_bytes=max(0,projection["working_bytes"]-working),
+                    additional_pss_kib=max(0,projection["peak_pss_kib"]-pss),
+                    additional_campaign_seconds=max(0,needed-seconds),
+                    additional_inodes=max(0,3*n*projection["geometry"]["terminal"]+100*n-host["free_inodes"]),
+                    additional_descriptors=max(0,n+100-host["fd_soft"]),
+                    additional_tasks=0 if host["spare_tasks"] is None else max(0,4*n+50-host["spare_tasks"]))
+    holds = [k for k,v in deficits.items() if v]
+    if host["busy_fraction"]*100 > rule["max_busy_percent"]:
+        holds.append("competing CPU load")
+    return dict(hold=holds, deficits=deficits, proof=proof, pss=pss, keep=keep,
+                floor=floor, working=working, projected_seconds=needed)
+
+
+def budget(request, projection, host, source, tree):
+    if __package__:
+        from . import host_ladder as ladder, successor_capacity as sc
+    else:
+        import host_ladder as ladder, successor_capacity as sc
+    stage = registration(request)
+    prev = request["previous"]
+    expected = sc.project(prev["n"], **projection["measurements"])
+    require(expected == {k:v for k,v in projection.items() if k != "prior"}
+            and stage == expected["geometry"] and host["run"] != prev["run"]
+            and all(projection["prior"][k] == v for k,v in prev.items()), "unbound projection")
+    fit = assess(projection,host,host["stop_at"]-host["sampled_at"])
+    reserve = projection["staging_replay_bytes"]
+    return dict(asset="TEST",schema=SCHEMA,stage=stage,request=request,projection=projection,
+                host=host,limits=dict(ladder.cap.LIMITS,peak_pss_kib=fit["pss"],
+                    max_average_cpu_cores=host["effective_cores"],
+                    minimum_workspace_free_bytes=fit["floor"]+reserve),
+                source=source,tree=tree,wheel=ladder.WHEEL,inventory=ladder.INVENTORY,
+                provider=ladder.PROVIDER,runtime=dict(ladder.cap.PLAN["runtime"],
+                    public_proof_reservation_bytes=fit["proof"]),
+                storage=dict(os_floor=fit["floor"],staging_replay=reserve,working=fit["working"]),
+                os_reserve_kib=fit["keep"],hold=fit["hold"],deficits=fit["deficits"],
+                projected_seconds=fit["projected_seconds"])
+
+
+def validate(plan,n,source,tree):
+    expected = budget(plan["request"],plan["projection"],plan["host"],source,tree)
+    require(not plan["hold"] and plan["host"]["attempt"] == 1 and plan["host"]["run"] > 0
+            and plan["stage"]["operators"] == n and json.dumps(plan,sort_keys=True,allow_nan=False)
+            == json.dumps(expected,sort_keys=True,allow_nan=False), "invalid exact TEST envelope")
+
+
+def bind_genesis(genesis,stage):
+    from cryptogenesis import native_committee_handoff as election
+    policy = genesis["validator_roster_policy"]["policy"]
+    require(policy["eligibility_rules"] == election.SINGLE_POOL_COVERAGE
+            and policy["minimum_active"] == stage["founding"]
+            and policy["maximum_active"] == stage["election_sizes"][0]
+            and genesis["native_asset"]["symbol"] == "TEST"
+            and "financial_authority" not in genesis, "wrong chain-bound coverage policy")

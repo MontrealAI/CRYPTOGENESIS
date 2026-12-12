@@ -1,0 +1,6 @@
+{
+  "asset": "TEST",
+  "topology": {"hosts": 1, "pools": 1, "administrators": 1, "contacts": "paged-loopback", "polling": "combined"},
+  "rotations": {"founding": 4, "fault": 5, "duty": 5, "minimum_epochs": 160, "coverage_first": true, "disjoint": true},
+  "capacity": {"ram_headroom_percent": 13, "storage_headroom_percent": 9, "max_busy_percent": 25, "staging_copies": 5, "projection_margin_percent": 20}
+}

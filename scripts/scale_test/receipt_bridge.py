@@ -137,7 +137,10 @@ def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None)
         require(diagnostic is None and digest(stage / "stage-plan.json") == pin, "need original host plan pin")
         plan = read(stage / "stage-plan.json")
         host_ladder.validate(plan, size, source, tree)
-        operators, epochs = size, host_ladder.EPOCHS[size]
+        operators, epochs = size, plan["stage"]["epochs"]
+        if plan.get("schema") == "docket-184-exact-v2":
+            from exact_ladder import bind_genesis
+            bind_genesis(read(stage/"native/genesis.json"),plan["stage"])
     proof_bytes = plan["runtime"]["public_proof_reservation_bytes"]
     public = stage / "native"
     receipt = read(public / "verified-local-stage.json")
@@ -181,6 +184,9 @@ def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None)
                                                       public, subset_pin]))
         require(restored["complete"] is True and restored["checkpoint"] == report["checkpoint"]
                 and restored["logical_bytes"] == receipt["metrics"]["shared_pool_bytes"], "subset mismatch")
+        if plan.get("schema") == "docket-184-exact-v2":
+            extra.update(administrators=report["administrators"], independent_sites_verified=0,
+                         duration_s=read(stage/"profile-summary.json")["elapsed_s"])
         extra.update(subsets=restored, host_sha256=pin, included_identities=len(receipt["duty_window"]["certificate_included"]),
                      simultaneous=len(receipt["duty_window"]["common_synchronized"]),
                      performers=len(receipt["duty_window"]["performed"]), binding=binding)
@@ -230,7 +236,7 @@ if __name__ == "__main__":
     parser.add_argument("--source", required=True)
     parser.add_argument("--tree", required=True)
     parser.add_argument("--diagnostic", type=int, choices=(7, 9))
-    parser.add_argument("--stage-size", type=int, choices=tuple(host_ladder.EPOCHS))
+    parser.add_argument("--stage-size", type=int)
     parser.add_argument("--plan-sha256")
     parser.add_argument("--subset-sha256")
     parser.add_argument("--paid-seven-v1", action="store_true")
@@ -239,4 +245,10 @@ if __name__ == "__main__":
     if args.paid_seven_v1:
         require(args.diagnostic == 7 and "paid_seven" in read(args.stage / "native/verified-local-stage.json"),
                 "require the paid-seven-v1 diagnostic")
-    print(json.dumps(check(args.stage, args.source, args.tree, args.diagnostic, args.stage_size, args.plan_sha256, args.subset_sha256), sort_keys=True, indent=2))
+    import exact_io, os
+    if args.stage_size is not None and args.stage_size not in host_ladder.EPOCHS:
+        os.environ["EXACT_N"] = str(args.stage_size)
+    else:
+        os.environ.pop("EXACT_N",None)
+    with exact_io.reader():
+        print(json.dumps(check(args.stage, args.source, args.tree, args.diagnostic, args.stage_size, args.plan_sha256, args.subset_sha256), sort_keys=True, indent=2))

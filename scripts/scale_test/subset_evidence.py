@@ -142,7 +142,11 @@ def launch():
     require("--offline-export-fixture" not in sys.argv and
             ("--shared-public-proof-reservation" in sys.argv or "--help" in sys.argv),
             "real installed shared-proof TEST campaign required")
-    with capture_adapter():
+    from contextlib import nullcontext
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from exact_io import producer
+    context = producer(Path(sys.argv[1]),committee_rotation_campaign) if "EXACT_N" in os.environ else nullcontext()
+    with context, capture_adapter():
         committee_rotation_campaign.main()
 
 
