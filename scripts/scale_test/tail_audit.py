@@ -255,8 +255,29 @@ def critical(work,label,rows):
                 and line["queue"]==line["dispatch"]+line["prepare"]+line["permit"]
                 and line["grant"]+line["exclusive"]==line["seal"]
                 and line["seal"]+line["to_proof"]+line["to_readback"]==line["receipt"],"critical clock drift")
+        line["opposite_last_receipt"]=max((x["verified"] for x in rows
+                   if x["slot"]!=r["slot"] and x["wave"]==r["wave"]),default=None)
         yield line
     require(not by_id,"missing stage")
+
+
+def by_lane(stages):
+    """Stay on the measured intervals. A runnable wait can overlap any traced operation."""
+    output={}
+    for slot in sorted({r["slot"] for r in stages}):
+        rows=[r for r in stages if r["slot"]==slot]
+        bad=[r for r in rows if r["inclusive"]>LIMIT]
+        # The last peer receipt is observable. Thread exit after that event is
+        # not timed, so an earlier receipt is not proof of a free processor.
+        paired=[r for r in bad if r["opposite_last_receipt"] is not None]
+        fields=("inclusive","block","producer_cpu","runnable","queue","thread_overlap",
+                "ml_sign_cpu","slh_sign_cpu","ml_verify_cpu","slh_verify_cpu","journal_cpu")
+        output[str(slot)]=dict(blocks=len(rows),misses=len(bad),block_misses=sum(r["block"]>LIMIT for r in rows),
+                peer_pending_at_grant=sum(r["opposite_last_receipt"]>r["grant"] for r in paired),
+                peer_pending_at_seal=sum(r["opposite_last_receipt"]>r["seal"] for r in paired),
+                misses_with_other_lane=len(paired),all_ns={m:q([r[m] for r in rows]) for m in fields},
+                missed_ns={m:q([r[m] for r in bad]) for m in fields} if bad else {})
+    return output
 
 
 def phase_table(label,details):
@@ -398,7 +419,7 @@ def process(root,out,histories=None,only=None):
     records,details,payouts,metrics,missed,verified=[],[],[],[],[],[]
     controls,headroom={},{}
     matching=[]
-    skew={}
+    skew,lanes={},{}
     for profile,order in ORDER.items():
         controls[profile]={}
         for key in order:
@@ -418,6 +439,7 @@ def process(root,out,histories=None,only=None):
             headroom[label]=dict(start=READ(workdir/"begin.json"),finish=READ(workdir/"end.json"),
                 storage=arm["resources"],pending_by_wave=s["backlog"],cold_phases=arm["replay"]["phases"])
             stages=list(critical(work,label,rows))
+            lanes[label]=by_lane(stages)
             metrics.extend(phase_table(label,stages))
             details.extend(stages)
             for x in paid:
@@ -443,6 +465,7 @@ def process(root,out,histories=None,only=None):
     csv_file(out,"payouts-ns.csv",payouts)
     dump(out,"prior.json",ref)
     dump(out,"skew.json",skew)
+    dump(out,"lanes.json",lanes)
     dump(out,"corresponding-stages.json",matching)
     dump(out,"misses.json",missed)
     dump(out,"controls.json",controls)
