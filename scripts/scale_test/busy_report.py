@@ -14,7 +14,7 @@ from busy_plan import S, SPAN, b, require
 from pool_report import archive, csv_bytes, read, count, digest
 
 CODE = {
-    "busy_192.py":"f4c42250002e47c3c934ac3a1d3e7fa36b89aa8badc0aad95e0c074dc2a812d1",
+    "busy_192.py":"ffc849cc2bdf808b0df66f4b8dc9bcf71c752ceb40bd9ceb023002b4f6e56200",
     "busy_plan.py":"552a6c8755d86c87ebf26d8d70fa55711d74bd8a403af7bc81d45f0c156ae8ca",
     "pool_bench.py":"c7e0403725ad0169a99258ac38ed06478424d786189e9b6293d5ce7a53e1dd2a",
 }

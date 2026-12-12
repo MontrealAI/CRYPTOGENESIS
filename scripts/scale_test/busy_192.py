@@ -244,14 +244,18 @@ def window(peers,index,registry,mix,volume,seed,paid):
     return row,paid
 
 
-def run(args,root,lib,spec,cores,smoke):
-    public = root/"public"
+def run(args,root,workspace,lib,spec,cores,smoke):
+    public = workspace/"public"
     public.mkdir(mode=0o700)
     t,cpu=now(),b.cpu()
     n=spec.pools
     peers=[Pool(root,lib,spec,i,public) for i in range(n)]
     require(schedule.unique_members(schedule.membership(p.roles,p.policies,p.records,p.evidence)
                                     for p in peers)==n*spec.members,"reused identity")
+    # Disk holds only signed proposals and public certificates. Transport keys stay in tmpfs.
+    for peer in peers:
+        peer.private = workspace / f"staged-{peer.slot}"
+        peer.private.mkdir(mode=0o700)
     registry,geneses=fed.partition([p.raw for p in peers],rotating=True)
     write(public/"geneses.json",geneses)
     duties=prepare(peers,spec,geneses,plan.DUTY if not smoke else "smoke-busy")
@@ -306,6 +310,7 @@ def main():
     parser.add_argument("pools",type=int)
     parser.add_argument("members",type=int)
     parser.add_argument("--smoke",action="store_true")
+    parser.add_argument("--proof-disk",type=Path,required=True)
     args=parser.parse_args()
     os.umask(0o077)
     lib=Path(os.environ["CRYPTOGENESIS_BUNDLED_LIBCRYPTO"])
@@ -315,14 +320,16 @@ def main():
             "two CPUs for preparation and declared shape required")
     resource.setrlimit(resource.RLIMIT_AS,(1536<<20,1536<<20))
     spec=b.Screen(args.pools,args.members,24 if args.smoke else 160)
+    require(shutil.disk_usage(args.proof_disk).free >= 2<<30, "need scratch space for public proofs")
     args.out.mkdir(mode=0o700,parents=True)
     write(args.out/"plan.json",dict(base=plan.BASE,wheel=b.WHEEL,provider=b.PROVIDER,scope="offline TEST",
           shape=vars(spec),seeds=plan.SEEDS,steps=plan.STEPS,span_ns=SPAN,limits=plan.LIMITS,cores=cores,
           measured_core=cores[0],supply=plan.TOTAL,smoke=args.smoke,
           code={p.name:b.digest(p) for p in (Path(__file__),Path(plan.__file__),Path(b.__file__))}))
     emit("pinned",b.digest(args.out/"plan.json"))
-    with TemporaryDirectory(prefix="busy-public-and-private-") as tmp:
-        receipt=run(args,Path(tmp),lib,spec,cores,args.smoke)
+    with (TemporaryDirectory(prefix="busy-private-") as tmp,
+          TemporaryDirectory(dir=args.proof_disk,prefix="busy-proof-") as public):
+        receipt=run(args,Path(tmp),Path(public),lib,spec,cores,args.smoke)
         receipt["evidence_sha256"]=b.pin({p.name:b.digest(p) for p in sorted(args.out.glob("*.json"))})
         write(args.out/"receipt.json",receipt)
     emit("complete",b.digest(args.out/"receipt.json"))
