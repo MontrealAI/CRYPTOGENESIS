@@ -41,6 +41,7 @@ cp "$trial"/kernel-*.txt "$trial"/profile-summary.json "$public/"
 gzip -c "$trial/profile-samples.jsonl" > "$public/profile-samples.jsonl.gz"
 if [[ $status -eq 0 ]]; then
     cmp "$trial/stdout.json" "$trial/native/report.json"
+    cp "$trial/stdout.json" "$public/campaign-stdout.json"
     bash "$scripts/replay.sh" "$engine" "$trial/native" || status=$?
 else
     tail -n 20 "$trial/stderr.log"

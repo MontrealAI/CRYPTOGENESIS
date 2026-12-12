@@ -138,7 +138,7 @@ def restart_verified(trace, audit, window, *, fault=False):
         return False
 
 
-def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint):
+def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint, paid_seven=False):
     """Validate the producer's actual shape. Only _trial may supply admission."""
     checks = receipt["checks"]
     required = CHECKS if disjoint else CHECKS - {"disjoint_handoff"}
@@ -146,7 +146,8 @@ def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint):
             or not all(passed is True for passed in checks.values())):
         raise ValueError("incomplete trial")
     window, audit, metrics = receipt["duty_window"], receipt["duty_audit"], receipt["metrics"]
-    end = start + 2 * (epochs - 2)
+    width = 3 if paid_seven else 2
+    end = start + width * (epochs - 2)
     heights = list(range(start + 1, end + 1))
     performers = window["performed"]
     checkpoint, duties = audit["checkpoint"], audit["counts"]
@@ -166,12 +167,12 @@ def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint):
         raise ValueError("unexpected TEST trial scope")
     draws = audit["verified_elections"]
     if (len(draws) != epochs or [d["epoch"] for d in draws] != list(range(1, epochs + 1))
-            or [d["height"] for d in draws] != [start - 6, start - 3, *heights[1::2]]
+            or [d["height"] for d in draws] != [start - 6, start - 3, *heights[width-1::width]]
             or any(d["incoming"] != n["outgoing"] for d, n in zip(draws, draws[1:]))
             or any(not roles or roles != sorted(set(roles)) or not set(roles).issubset(performers)
                    for draw in draws for roles in (draw["incoming"], draw["outgoing"]))
             or set().union(*(d["outgoing"] for d in draws[2:])) != set(performers)
-            or 2 * sum(len(d["outgoing"]) for d in draws[2:]) != votes
+            or width * sum(len(d["outgoing"]) for d in draws[2:]) != votes
             or audit["handoff"]["height"] != start - 3 or audit["queued_17_test"] != [start - 2]
             or audit["handoff"]["disjoint"] is not set(draws[1]["incoming"]).isdisjoint(draws[1]["outgoing"])
             or (disjoint and audit["handoff"]["disjoint"] is not True)):
@@ -228,6 +229,33 @@ def _trial(receipt):
 def diagnostic_seven(receipt):
     """Only for the 7/12/6 installed fixture. Grants no admission or trial credit."""
     _validate_stage(receipt, 7, 12, 14, 116, disjoint=False)
+    return {"diagnostic": True, "qualifying_trials": 0}
+
+
+def diagnostic_paid_seven(receipt):
+    """Only the 47-block, three-height smoke. Leave diagnostic_seven at 37."""
+    _validate_stage(receipt, 7, 12, 14, 174, disjoint=False, paid_seven=True)
+    audit, window = receipt["duty_audit"], receipt["duty_window"]
+    trace, paid = receipt["parked_restart"], receipt["paid_seven"]
+    draws = audit["verified_elections"]
+    if (receipt["scope"] != LIVE_STAGE or receipt["campaign_export"]["diagnostic"] is not True
+            or paid["schedule"] != "paid-seven-v1" or paid["retired"] != trace["role"]
+            or receipt["checks"].get("paid_standby") is not True or receipt["checks"].get("parked_restart") is not True
+            or not restart_verified(trace, audit, window) or not worker_publication(trace, 44)
+            or [len(d["incoming"]) for d in draws] != [5, 4] + [6]*10 or len(draws[0]["outgoing"]) != 4):
+        raise ValueError("incomplete paid standby diagnostic")
+    rewards = dict.fromkeys(window["performed"], 0)
+    for draw, total in [(draws[0], 60), (draws[1], 180)]:
+        for role in draw["incoming"]:
+            rewards[role] += total // len(draw["incoming"])
+    for draw in draws[2:]:
+        for role in draw["outgoing"]:
+            rewards[role] += 60 // len(draw["outgoing"])
+    terminal = {"alice": 23, "bob": 77, "fees": 0,
+                **{"payee-"+r: value + (10 if r in draws[-1]["incoming"] else 0) for r, value in rewards.items()}}
+    if (min(rewards.values()) <= 0 or paid["rewards_before_exit"] != rewards
+            or paid["terminal_balances"] != terminal or sum(terminal.values()) != 1000):
+        raise ValueError("wrong TEST fee or terminal balances")
     return {"diagnostic": True, "qualifying_trials": 0}
 
 

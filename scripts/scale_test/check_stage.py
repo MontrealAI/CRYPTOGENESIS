@@ -6,6 +6,7 @@ from math import ceil
 from pathlib import Path
 from federation_capacity import LIVE_STAGE, fingerprint, restart_verified
 from window_checks import check_schedule
+import paid_seven
 from stack_cost import split
 import sys
 
@@ -112,8 +113,10 @@ forecast = public / "rotation-preflight.json"
 forecast = read(forecast) if forecast.is_file() else None
 retention = public / "public-retention.json"
 retention = read(retention) if retention.is_file() else None
+paid = bool(report and "smoke_schedule" in report or forecast and "smoke_schedule" in forecast)
+schedule = paid_seven.window_ok if paid else check_schedule
 checks["full_preflight_window"] = bool(report and forecast and window and audit and
-    check_schedule(forecast, window, audit, rows, required, epochs))
+    schedule(forecast, window, audit, rows, required, epochs))
 if retention and "reserved_bytes" in retention:
     metrics["shared_pool_bytes"] = retention["reserved_bytes"]
     metrics["same_subsets_legacy_bytes"] = retention["legacy_layout_bytes_for_same_manifests"]
@@ -141,7 +144,15 @@ if report and window:
 checks["resource_split"] = "duty_resource_cost" in metrics
 parked = public / "parked-restart.json"
 extra = {}
-if required >= 100 or (forecast and forecast["disjoint_required"]):
+if paid:
+    if not checks["full_preflight_window"]:
+        raise ValueError("not the declared paid-seven-v1 schedule")
+    extra["paid_seven"] = paid_seven.reconcile(public, report, forecast)
+    checks["paid_standby"] = True
+    extra["parked_restart"] = trace = read(parked)
+    from federation_capacity import worker_publication
+    checks["parked_restart"] = restart_verified(trace, audit, window) and worker_publication(trace, 44)
+elif required >= 100 or (forecast and forecast["disjoint_required"]):
     trace = read(parked) if parked.is_file() else None
     extra["parked_restart"] = trace
     checks["parked_restart"] = restart_verified(trace, audit, window)

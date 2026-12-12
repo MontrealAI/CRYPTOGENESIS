@@ -151,8 +151,14 @@ def check(stage, source, tree, diagnostic):
     if fixture:
         require(diagnostic is None and receipt["scope"] == committee_evidence.FIXTURE, "invalid fixture scope")
         verify = cap.check_100_structure
+    paid = "smoke_schedule" in report or "paid_seven" in receipt
+    if paid:
+        require(diagnostic == 7 and not fixture and report["smoke_schedule"] == "paid-seven-v1"
+                and digest(stage / "campaign-stdout.json") == digest(public / "report.json"),
+                "wrong paid smoke scope or output")
+        verify = cap.diagnostic_paid_seven
     verify(receipt)
-    if operators in (9, 100):
+    if paid or operators in (9, 100):
         restart = read(public / "parked-restart.json")
         require(restart == receipt["parked_restart"] and cap.worker_publication(restart, receipt["duty_window"]["end_height"]),
                 "incomplete parked worker evidence")
@@ -196,6 +202,10 @@ if __name__ == "__main__":
     parser.add_argument("--source", required=True)
     parser.add_argument("--tree", required=True)
     parser.add_argument("--diagnostic", type=int, choices=(7, 9))
+    parser.add_argument("--paid-seven-v1", action="store_true")
     args = parser.parse_args()
     require(sys.flags.isolated and __debug__, "require isolated installed interpreter with assertions")
+    if args.paid_seven_v1:
+        require(args.diagnostic == 7 and "paid_seven" in read(args.stage / "native/verified-local-stage.json"),
+                "require the paid-seven-v1 diagnostic")
     print(json.dumps(check(args.stage, args.source, args.tree, args.diagnostic), sort_keys=True, indent=2))
