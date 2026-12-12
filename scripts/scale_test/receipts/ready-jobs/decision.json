@@ -1,0 +1,89 @@
+{
+  "busy": {
+    "B_versus_A_reduction": {
+      "disk_growth_bytes": 0.47740998542054436,
+      "full_per_confirmed_s": 0.3779058397901297,
+      "full_per_s": 0.3916285050888769,
+      "relay_bytes": 0.39814041989438675,
+      "service_per_confirmed_s": 0.44565978853568944,
+      "service_per_s": 0.4578878814356374
+    },
+    "comparison_flags": {
+      "busy": [],
+      "control": [
+        "inclusive"
+      ],
+      "extended1": [],
+      "extended2": [
+        "block_ns_p95"
+      ],
+      "skew": [
+        "block_ns_p95",
+        "block_ns_p99",
+        "block_ns_maximum"
+      ],
+      "sparse1": [
+        "full_per",
+        "job_p95",
+        "job_p99",
+        "job_maximum"
+      ],
+      "sparse2": [
+        "service_per",
+        "full_per",
+        "block_ns_p95",
+        "block_ns_p99",
+        "block_ns_maximum",
+        "inclusive_ns_p95",
+        "inclusive_ns_p99",
+        "inclusive_ns_maximum"
+      ],
+      "sparse3": [
+        "recovery_regression"
+      ]
+    },
+    "entry": "PASS",
+    "first_failure": "Control wave 0 slot 0 review. Queue 609201 ns. Grant through seal 785754353 ns, already over 750 ms. Signing and verification dominate. Control wave 19 slot 1 commission had 263 ms recorded runnable delay. Preserve both.",
+    "inclusive_misses": {
+      "A": 283,
+      "B": 2,
+      "archived": 15,
+      "fresh_original": 34
+    },
+    "long": "HOLD",
+    "next": "Keep pairing experimental. Isolate producer signing, verifier and journal contention under the original 80 control with reserved CPU headroom. Repeat B and A at matched offers and preserve skew and p95 vetoes. Do not discard this series.",
+    "owner": "Codex Certification"
+  },
+  "comparison": "No changes to the separately approved fixed-192 comparison, Ubuntu work, frozen specification, protected release or 100-validator campaign. No layout promotion or 10,000-active TEST credit.",
+  "default_sparse": {
+    "decision": "Keep immediate",
+    "full_cpu_per_s": [
+      8.141937816916666,
+      8.185214317166666
+    ],
+    "gate": "No repeatable savings. Third sparse cold time increased.",
+    "owner": "Codex Certification",
+    "pair_occupancy": "0/72 B certificates"
+  },
+  "execution": "C$0 incremental, private valueless TEST, single unreserved host, no launch, site-loss, independent witness or real-SOV credit",
+  "integration": "Codex Integration",
+  "live": {
+    "bookings": 0,
+    "decision": "HOLD",
+    "intake": 7653286420,
+    "owner": "Codex Site",
+    "preflight": false,
+    "records": "See inputs.json for separate host, custody, measured link, backup, deployment and witness holders. Require both authenticated routes before live cold preflight. The 30-second live clock includes durable receipt readback.",
+    "witness_domains": 0
+  },
+  "promotion": "HOLD",
+  "proof": {
+    "blocks": 4284,
+    "each_arm_test": 120000,
+    "old_wheel": true,
+    "outstanding": 0,
+    "result": "PASS",
+    "signed_archives": 20,
+    "verified_outcomes": 920
+  }
+}

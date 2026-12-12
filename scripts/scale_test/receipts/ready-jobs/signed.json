@@ -1,0 +1,517 @@
+{
+  "archived_misses": 15,
+  "block_misses": 3,
+  "flags": {
+    "busy": [],
+    "control": [
+      "inclusive"
+    ],
+    "extended1": [],
+    "extended2": [
+      "block_ns_p95"
+    ],
+    "skew": [
+      "block_ns_p95",
+      "block_ns_p99",
+      "block_ns_maximum"
+    ],
+    "sparse1": [
+      "full_per",
+      "job_p95",
+      "job_p99",
+      "job_maximum"
+    ],
+    "sparse2": [
+      "service_per",
+      "full_per",
+      "block_ns_p95",
+      "block_ns_p99",
+      "block_ns_maximum",
+      "inclusive_ns_p95",
+      "inclusive_ns_p99",
+      "inclusive_ns_maximum"
+    ],
+    "sparse3": [
+      "recovery_regression"
+    ]
+  },
+  "fresh_original_misses": 34,
+  "inclusive_misses": 344,
+  "live_credit": 0,
+  "new_payouts": 648,
+  "new_stages": 2484,
+  "refusals": [
+    "scheduled",
+    "dependency",
+    "terminal",
+    "repeat",
+    "item_offer",
+    "dual",
+    "collection",
+    "block",
+    "provider"
+  ],
+  "signed": [
+    {
+      "archive": {
+        "bytes": 37317958,
+        "name": "control-parallel-2.zip",
+        "sha256": "ab42cb4aa9bd0e82d58b3f4bdd57e95c803185c8287e1994dd5d605c980e3f90"
+      },
+      "blocks": 256,
+      "payouts": 80,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 42360806,
+        "name": "extended1-parallel-2.zip",
+        "sha256": "5a9d271051b6a048e15ae7d2721676a2da48589b74395874d72063478a2d14a7"
+      },
+      "blocks": 296,
+      "payouts": 96,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 42402218,
+        "name": "extended2-parallel-2.zip",
+        "sha256": "a0664d13486610bc0e2d9dbd18e051336e7e935d31d01d24d73cb1cc2b03065c"
+      },
+      "blocks": 296,
+      "payouts": 96,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 14289026,
+        "name": "sparse1-A.zip",
+        "sha256": "4e4e234637aad7ea33c1b73d131146e213da5a3a6b380b108d755f477866a36c"
+      },
+      "blocks": 80,
+      "payouts": 4,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 4
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 14288771,
+        "name": "sparse1-B.zip",
+        "sha256": "5dac6498577f1f4efdf0e71e48f1efdfd8d50d3e677313f1e6306c01cfae4102"
+      },
+      "blocks": 80,
+      "payouts": 4,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 4
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 14310773,
+        "name": "sparse2-B.zip",
+        "sha256": "91c61511f583a73a229889ac200b0708abbadf14ceac14ae11f6c4e56e3c726f"
+      },
+      "blocks": 80,
+      "payouts": 4,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 4
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 14310907,
+        "name": "sparse2-A.zip",
+        "sha256": "ec6d4e9cc0e82735fb4182c065a0ab7177af7ff6a50263de071169afc84044e3"
+      },
+      "blocks": 80,
+      "payouts": 4,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 4
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 14268422,
+        "name": "sparse3-A.zip",
+        "sha256": "3a6ec700d307be56f9916ff623b1eb11f137a2adcf90b14618af2d4f92fb7f7d"
+      },
+      "blocks": 80,
+      "payouts": 4,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 4
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 14289547,
+        "name": "sparse3-B.zip",
+        "sha256": "11fe722dec6930d5d72861705d47e96492c065c3e6bae90c94116905c55df3bd"
+      },
+      "blocks": 80,
+      "payouts": 4,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 4
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 20264581,
+        "name": "busy-A.zip",
+        "sha256": "2acd502d3d9215466df536a48a8cb4b1830ab5adac809a483c6f55f5d3ef9b13"
+      },
+      "blocks": 136,
+      "payouts": 16,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 16869811,
+        "name": "busy-B.zip",
+        "sha256": "aa9b82d0bfbb95e6661db885778382e274e5644c98df8ed5331f229347a1421e"
+      },
+      "blocks": 96,
+      "payouts": 16,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 16848131,
+        "name": "busy-C.zip",
+        "sha256": "75f0cc0e2ad1faa4e16313915f16de665b7170a97bf04854b451548ea3d62eb3"
+      },
+      "blocks": 96,
+      "payouts": 16,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 18609649,
+        "name": "skew-B.zip",
+        "sha256": "94fe7ed3127e5a8f53b62ab4b865e89649116de5f30565833e408b9adfa9fdc9"
+      },
+      "blocks": 116,
+      "payouts": 16,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 20264392,
+        "name": "skew-A.zip",
+        "sha256": "dae7fadda5b6b26d2062533082ef41ad685bc3962993486de9b2b8a6ac68aecd"
+      },
+      "blocks": 136,
+      "payouts": 16,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 54291343,
+        "name": "control-A.zip",
+        "sha256": "1a4421f7efa8e5519adefd5efab234c0bd181f9740619339ed7c48790e9a83b9"
+      },
+      "blocks": 456,
+      "payouts": 80,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 37316592,
+        "name": "control-B.zip",
+        "sha256": "2854d6f5de06b01076d01cc6b33af367a9d4ad73539ca972bdc127ec7fe0e5dc"
+      },
+      "blocks": 256,
+      "payouts": 80,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 42381391,
+        "name": "extended1-B.zip",
+        "sha256": "45fa958e7add64e01d171cdc1af59ad8f73443c945306c183fc3ddf1cf493a4c"
+      },
+      "blocks": 296,
+      "payouts": 96,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 62772288,
+        "name": "extended1-A.zip",
+        "sha256": "dd9e71a4efbc1c00e92903fdbb847123aaf9220313323344e7cec7067e881ca0"
+      },
+      "blocks": 536,
+      "payouts": 96,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 62708375,
+        "name": "extended2-A.zip",
+        "sha256": "8b4343bf10b68140a565d09eaa25930325dedc3074c17bdf6fa940fc2cbe4ac1"
+      },
+      "blocks": 536,
+      "payouts": 96,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    },
+    {
+      "archive": {
+        "bytes": 42423301,
+        "name": "extended2-B.zip",
+        "sha256": "a8d4af8972bffcf5a6587aff24dc692487af0b8b187e87945403079ecbd0b8ce"
+      },
+      "blocks": 296,
+      "payouts": 96,
+      "totals": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 2,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 120000,
+        "supply": 120000
+      }
+    }
+  ],
+  "verified_arms": 20
+}

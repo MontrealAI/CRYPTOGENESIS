@@ -1,0 +1,12 @@
+{
+  "development": "Before peer-idle assistance a separate development skew run on CPUs 4 and 5 had 16/16 timely, 4 inclusive misses, no block misses, 1.237559927 service, 2.922624111 full CPU seconds per timely payout, 2.990024679 s cold. Its temporary directory was disposed. No comparative credit.",
+  "development_log": "skew-B 16 ['inclusive'] {'block_ns': 0, 'inclusive_ns': 4} 1237559927.4375 2922624110.4375 2990024679",
+  "development_wheel": "61c0f87526a5221c12d86ef60d33f2f33957a6b8ad4508df9647bb1b6b418227",
+  "first_smoke": "Ad hoc log formatter looked for uppercase suite after first local payout. Corrected to iterate both actual ledger algorithms, then exercised local and linked smoke Jobs. No scoring.",
+  "historical_80_control": "854.633 ms block and earlier cold regressions retained. The 2.125 s p99 remains a historical observation. Neither timer is replaced.",
+  "historical_inventory": "b359c6b8724cc8ad81e36447ebce91aedd006cad005ee5044c0560d83067e936",
+  "interruption": "Earlier executor disconnected during original extended rerun. Observed 80 control paid and no inclusive misses, maximum 607604240 ns. No raw temporary files survived. Entire sequence rerun on replacement. No credit for interrupted run.",
+  "original_control_readback": "0d915d90ea14082ce23783862cde913710d6c4157b1ed9b10d25a52ace377eac",
+  "original_measurements_recheck": "3c9f94356f35d038cd3df21af3a9e1591d5dbdb7e586683b2062eec5b299bc07",
+  "original_native_readback_pre_disconnect": "73adc08cdaa9077efeb05a89621058e4c7b90d1d05ab5549c4dfe9207a30ae00"
+}

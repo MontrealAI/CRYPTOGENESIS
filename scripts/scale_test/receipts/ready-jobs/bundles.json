@@ -1,0 +1,46 @@
+{
+  "SOVEREIGN-184-Long-Readback-1.zip": {
+    "bytes": 196762052,
+    "contains": [
+      "control-A.zip",
+      "control-B.zip",
+      "extended1-A.zip",
+      "extended1-B.zip"
+    ],
+    "sha256": "80f3ed906ce55c1cd10cd6d7a12bf8a503688eca4e8a3df927ab4939a45d73fa"
+  },
+  "SOVEREIGN-184-Long-Readback-2.zip": {
+    "bytes": 105131910,
+    "contains": [
+      "extended2-A.zip",
+      "extended2-B.zip"
+    ],
+    "sha256": "78ba67eb18cc885817cf87a72b199372a44fbed5f54434b5ec1a9fec96dc8506"
+  },
+  "SOVEREIGN-184-Original-Readback.zip": {
+    "bytes": 122081372,
+    "contains": [
+      "control-parallel-2.zip",
+      "extended1-parallel-2.zip",
+      "extended2-parallel-2.zip"
+    ],
+    "sha256": "6658a0b22f5cae11eb3f7f05d895a3349dfb1793f03ebfaa3d4b0e0eef574347"
+  },
+  "SOVEREIGN-184-Prefixes-Readback.zip": {
+    "bytes": 178615124,
+    "contains": [
+      "busy-A.zip",
+      "busy-B.zip",
+      "busy-C.zip",
+      "skew-A.zip",
+      "skew-B.zip",
+      "sparse1-A.zip",
+      "sparse1-B.zip",
+      "sparse2-A.zip",
+      "sparse2-B.zip",
+      "sparse3-A.zip",
+      "sparse3-B.zip"
+    ],
+    "sha256": "7acdfcf64ea6016fea5da0150b6d755a14485366a0f762e25e98eff9ee6db3de"
+  }
+}

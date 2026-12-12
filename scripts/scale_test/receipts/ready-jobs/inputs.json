@@ -1,0 +1,76 @@
+{
+  "admission": "A immediate single. B snapshots same-stage, distinct-actor ready actions on the current parent, no collection timer. Each active pool owns one lane. An already idle peer lane can help a pair only after it has finished. C preformed pair uses old shared permit. Intent queues have no signing material. The existing authorized owner signs each envelope.",
+  "baseline_sha256": "b0c62e5e9c0791b1ea22daa7c28ad1cb913c7ccd4d32648c29fc5582d9be0422",
+  "candidate_rebuilt": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+  "candidate_sha256": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+  "clocks": "Queue plus exclusive equals inclusive. Block begins after owner envelopes. Job starts on schedule, ends after verified receipt, requires a second successful keyless replay. Per-stage nearest-rank percentiles over certificates, by arm. A pair contributes one certificate and two independently verified Job outcomes.",
+  "cpus": [
+    7,
+    8
+  ],
+  "delta_bundle": "b0cafb79f7734b7b3021311723560056c843204e09f0f4987b7fa91d8eab8320",
+  "docket": 184,
+  "epoch": 1797021921,
+  "fixture": "2 x 9 rotating TEST, 4 voters per certificate, single host, temporary memory-backed filesystem. Linux process cold read, OS cache available.",
+  "full_cpu": "Also includes fixture setup, lifecycle, paid retirement and a new interpreter for cold keyless check, through readback. Excludes pip, wheel checks, archive copy and subsequent audits. Includes setup and idle CPU but no charge for unused CPU time.",
+  "historical": "For every stage the recorded request time falls between begin+work and next stage begin (or payout) minus measured relay, pack, archival writes and ready-to-seal. Intersect guaranteed wait and holder intervals on opposite lanes. This yields a lower bound, not an off-CPU inference.",
+  "installed_baseline_files": 928,
+  "installed_candidate_files": 929,
+  "launch_credit": 0,
+  "library": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "live_credit": 0,
+  "missing": [
+    {
+      "holder": "Slot 0 and slot 1 host owners with their authorized operators",
+      "record": "Two authenticated, overlapping noncompeting C$0 reservations through recovery, spare capacity and host support envelopes"
+    },
+    {
+      "holder": "Independent second site administrator and both operator groups",
+      "record": "Distinct administration and operator acceptance"
+    },
+    {
+      "holder": "Custodians for each local roster",
+      "record": "Sole signer, journal and storage allocation commitments"
+    },
+    {
+      "holder": "Network operators, backup holders and receiving sites in both directions",
+      "record": "Directed goodput and RTT, cold ZIP read, intended receiver storage, free headroom and retention evidence"
+    },
+    {
+      "holder": "Deployment authority",
+      "record": "Authenticated run and deployment pins for host enrollments, installed payload, schedule, clock bounds, linked obligations, fault plan and approved checkpoints"
+    },
+    {
+      "holder": "Separate witness administrator",
+      "record": "Both chain-bound acceptances, link and provider observations, timed restore receipts, signed keyless replay and reconciliation"
+    }
+  ],
+  "old_launcher_sha256": "5c8ce583af66696ffa89310e7b0dc56398df427a0c2a1c814b94db901d95ec5d",
+  "order": "No simultaneous scored arms. Fresh setup per arm. CPUs are an affinity limit within a shared host. No sponsored runner or physical reservation. New disposable keys. No admitted site outage, network link or user evidence.",
+  "original_launcher_note": "Append one LF to the bundled reproduction wrapper to match its original final blank line. Same original imported harness and installed wheel.",
+  "private_kit": "542245930e6b4d2e5e286726effc4a5b0b1f43a1d3ef2d8ec0c0d6545a9b5696",
+  "private_tree": "f8870c10a58c6fc53c5df72241d2910a3bb5b473",
+  "python": "3.12.16",
+  "python_sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+  "queue": "Each stage starts at earliest scheduled or verified dependency and ends at admission. Sum same_pool_work, same_pool_proof, dispatch_other, prepare, held, handoff. Actor, dispatch and runnable times overlap those intervals. Admission and readback have distinct timestamps.",
+  "readback_commit": "314792a3aa14e36039454c481caa4b371c258b91",
+  "readback_sha256": "3639d1d271b4250197a4ab6a695902fe8394b4aa331fc46a88cecbb6146a9517",
+  "registration": 7656655922,
+  "research_delta_private": "304aaefc90de33e44fb1e270525650c64135c997",
+  "residual": "Linux thread schedstat runqueue waits are overlapping lower-level timings. They exclude hypervisor pauses, GIL and other sleep. C handoff is unoccupied request-to-running time. No kernel wake event or physical CPU reservation is implied.",
+  "service_cpu": "Two lane threads, helper when used, signed actions, FULL journals, service tick log flush, independent relay, fallback, drain including idle at the scheduled rate, terminal reconciliation. All process CPU and child CPU in this interval.",
+  "setuptools": "84.2.1",
+  "source_old": "64f58b5ee25d89764f8b25637fb8826288e9fcfc",
+  "sources": {
+    "scripts/scale_test/admission_repro.py": "e5702e22a7035ec3ced10110778184fd83cd643eb591f40139aa3e9f7edb579f",
+    "scripts/scale_test/admission_run.py": "545e40fd3f4d51c6149e15fef5b368d188bb002040e135b40c10288079c3b36d",
+    "scripts/scale_test/admission_series.py": "ef772ea602babb4bfab0d4badc5c5f1157455451674b0b4f0dfa5e75c04def3c",
+    "sovereign_compute/ready_jobs.py": "57577bd3e72d7b999e400b7b37604f9887addc1ba1f622770742ceb861d87858",
+    "tests/test_ready_jobs.py": "d777fd7f26f16675d15b2fd706cc2f1bea79b430b440aac37fba74dfb87253b9"
+  },
+  "spend_cad": 0,
+  "storage": "File size growth, FULL journals, second provider, relay raw and compressed byte counts and proc I/O. No physical SSD or WAN inference.",
+  "tests": 9,
+  "wasmtime": "1883a0aaa3588aafe0006382ee1364578646552be81da319296290a99c20713e",
+  "wasmtime_pins_checked": 41
+}

@@ -1,0 +1,34 @@
+{
+  "busy": [],
+  "control": [
+    "inclusive"
+  ],
+  "extended1": [],
+  "extended2": [
+    "block_ns_p95"
+  ],
+  "skew": [
+    "block_ns_p95",
+    "block_ns_p99",
+    "block_ns_maximum"
+  ],
+  "sparse1": [
+    "full_per",
+    "job_p95",
+    "job_p99",
+    "job_maximum"
+  ],
+  "sparse2": [
+    "service_per",
+    "full_per",
+    "block_ns_p95",
+    "block_ns_p99",
+    "block_ns_maximum",
+    "inclusive_ns_p95",
+    "inclusive_ns_p99",
+    "inclusive_ns_maximum"
+  ],
+  "sparse3": [
+    "recovery_regression"
+  ]
+}
