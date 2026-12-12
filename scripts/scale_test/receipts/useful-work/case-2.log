@@ -1,0 +1,15 @@
+preflight 0 b6d3d3de413ed9a374afd05beb93e41ca2daaebf142deb634a8b8e8c77597973
+preflight 1 8c767cd52785cc04b5fa2f8ea72859b9838915ac54152fe942b1abcbeb498896
+signed 0 100
+signed 1 100
+signed 0 200
+signed 1 200
+duties 0 218 96
+duties 1 218 96
+window 0 0 []
+window 1 0 []
+window 2 1 []
+window 3 1 ['cpu']
+window 4 1 ['cpu']
+window 5 2 ['backlog', 'cpu', 'cross']
+complete a907e3171b1b37390efcfc7afdca84283cfcd836a277d6da716841fb0e90d8a4

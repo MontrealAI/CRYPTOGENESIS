@@ -1,0 +1,192 @@
+{
+  "altered_proofs_refused": 12,
+  "cpu_ns": 30425835307,
+  "cross_refunds": 2,
+  "cross_settlements": 2,
+  "elapsed_ns": 30715078454,
+  "fault": {
+    "held_until": [
+      {
+        "chain_id": "a91b9bd2c7b68d0b84d0e477027c3fec2f6deb3c2194b4263baebea637f1f2908510351352e31254bb2730f3c420b426:f0a13a409042bdd26d92107d12bf718142283147ef136021177cacc7ddc9dc3523b9230758f4f191cc6a5225f7d85843",
+        "height": 29,
+        "state_root": "3409944c019ecd942826f03e3911282f312d6908b6e3a3884237f62136bb8bda608ba3b77dee78df0979226f120a2ab9:938f538cec07dc8a5671da661d792c6b7f4b53100fe4f03097db088aa7407eda56e997e69fee4cf9234f5c482b51e2ce",
+        "tip": "6774ed7129b5a752b83178a71736987b26d02d59885b79f58a888be5fbe9609b17c4e869cfdf23941cce0cd7b9c5b790:cb96f9305d73431e26abcc656254fd5875113c4c287c2ffc3d1928e534eb33c0f8df9bcaf485b471a5bdda80bbfbbcee"
+      }
+    ],
+    "parent": {
+      "chain_id": "6ff241961a518724df6bdcbbeac126b8dfb164804763d935c086d52a4e2ea991a80d45c5f9c0415e75b1971b32087574:7782344406edb0d999415117d3d3734b0f600c8ff7fc54e2baa25d412d72d7900959465600c00048c8cb5abff1406e28",
+      "height": 13,
+      "state_root": "10c68db980dd5958fb84d95d16e5a92006f4e46eaafe482bb8947d3c5e5b5edc3cccf4c8a3921a5991b5c9f50caa0c11:426faa258f8a96ce186e76d123f890727530e77a7fbf2fef1f4f5abf8d73dfd1e9a077ddfb168a73f9ef7d7f199bdd38",
+      "tip": "a61ac80cb8cac4eb008d5da6b149ee0f96003946ecdc3e27a36c66795642ebdc7f6860bef749b3219f49122763ae5e0b:cbddfc371d97616f427a7b3f6e032fa2791a9aa2cc04b3e837eeaba45c513c7981cf85305327b48976b93e02b2242939"
+    },
+    "proposal": "1b74d8e2728d73d616f3ccfaa5f36c3201cb3424df8f6fcf1aa2088f21958bf14b9504a3f3535251d87314c57a1bedca:02cfd4012910b28aff54127a4848b06af5a096a4d9499e55fc5f595aa46ce956edb63925cfbe3025b032d3de8132177c",
+    "quorum": 4,
+    "valid_votes": 3
+  },
+  "isolated": {
+    "application_escrow": 0,
+    "domains": 2,
+    "entitlements": {
+      "cancelled": 0,
+      "claimed": 0,
+      "pending": 4,
+      "refunded": 0,
+      "settled": 0
+    },
+    "in_transit": 40,
+    "spendable": 1960,
+    "supply": 2000
+  },
+  "launch_authorized": false,
+  "live_duties": 0,
+  "local_jobs": 2,
+  "operators_started": 0,
+  "peak_rss_kib": 60940,
+  "pools": [
+    {
+      "checkpoint": {
+        "chain_id": "6ff241961a518724df6bdcbbeac126b8dfb164804763d935c086d52a4e2ea991a80d45c5f9c0415e75b1971b32087574:7782344406edb0d999415117d3d3734b0f600c8ff7fc54e2baa25d412d72d7900959465600c00048c8cb5abff1406e28",
+        "height": 33,
+        "state_root": "f5899971eed4b2c370397da8db628dd1a22fa664913a0efe828d5bc3714471bd9b287553102c7c7d03e522483d13571a:c28fac45fa91db10b6e9922ef85cb1c536fdfa7f6fc62d38342d70480ea7fe326206ae563933c84cb0d9ba54c5a07446",
+        "tip": "2214c06b489a687defcc1e234a183c6fadffae737b18666b04a581a116525045914daf8f7aac6df054ae4783c2ef2cdd:f93317b2eae88a431d73d20c268d5b40dd32e612dcba0d983494a43c087f7e8fdbfd3fd71ac433f5989de446c62ba05f"
+      },
+      "duplicate_refusals": [
+        "domain_claim",
+        "domain_cancel",
+        "domain_settle",
+        "domain_refund"
+      ],
+      "duties": 18,
+      "duty_sha256": "b3d3cd1a99d3fb2f0e30d6a4c51c5e75c767ab8b3a14e7faf99de71e2e73267b",
+      "exit_height": 29,
+      "exit_reward": 45,
+      "exit_role": "p0-s1",
+      "feed_bytes": 10254788,
+      "included": 7,
+      "jobs": [
+        {
+          "amount": 15,
+          "cpu_ns": 1347264074,
+          "elapsed_ns": 1347335253,
+          "evidence": "9636104e907f39699fed0c38698e5f486eb5b8c108e917fb5db21c1fa61dee4578cc5a3c7f338a69715e7387b4514354:af38f90dfea451f8d2d4547e8297f66e2e427536532329fc4b4865665f9c3a0b7934dce5777eb2b3d0db569c44c864eb",
+          "fees": 15,
+          "height": 28,
+          "job": "verify-payment-0",
+          "locked": {
+            "application_escrow": 15,
+            "domains": 2,
+            "entitlements": {
+              "cancelled": 0,
+              "claimed": 0,
+              "pending": 4,
+              "refunded": 0,
+              "settled": 0
+            },
+            "in_transit": 40,
+            "spendable": 1945,
+            "supply": 2000
+          },
+          "spec": "752b2a0ff72cad078b7ea22681e8eb14632201cf1a70cd5ffd6bd5f698e3802c9f34fa55b78231e7763f5c2a9dee8da0:60e5ce331799d3e6782fefa5f0bfb16204310762ac6f6c3391b156ed90e6814d278e7380e7ab732788c416817eb0f908",
+          "verdict": "591fbc55a1b6dbbd7f32dd706ff8f8b3a25c37c91c344a664049c0676a583bfab21a6d33d371a2edace3a9fee0b8bcf5:c5609a7eb246ec887dc8a74b8fc5685fad3110fd909fbdb6b38ce80fc6a8a105020abccc8d17c873f3b4468d6d0dc714"
+        }
+      ],
+      "performers": 9,
+      "pin": {
+        "backup_sha256": "85fa8d3ea7bea736841546843cedd21f5046f559802a948a0dfd1bbc034b2611",
+        "bytes": 22383174
+      },
+      "public_block_bytes": 8195522,
+      "restore_ns": 1936411807
+    },
+    {
+      "checkpoint": {
+        "chain_id": "a91b9bd2c7b68d0b84d0e477027c3fec2f6deb3c2194b4263baebea637f1f2908510351352e31254bb2730f3c420b426:f0a13a409042bdd26d92107d12bf718142283147ef136021177cacc7ddc9dc3523b9230758f4f191cc6a5225f7d85843",
+        "height": 33,
+        "state_root": "37c5b61dd0eedb7bc0b8775229cec8bfc0560c0ec881180de125d3730cad5f84694bf7ec694f9132506e316bd1d0907e:490533abf637a0bd2a7ff59db3a2a9b232b1fa8ca9d4917b7dc563da55ebe3d0f082df519e0e179c501d79b63abf3e88",
+        "tip": "5546bdde7f25a2780e3aae306c3d501a3c79d381680d7c8001661db603fc84edd5d87ceda66fdff47e68e0245b0b088b:df227fbac7d3b539d1af8ea5067e36e14e0ff0ab7e21c7b2cff74511c07e472060b1c76613854cccc1e9689d6aa5e06a"
+      },
+      "duplicate_refusals": [
+        "domain_claim",
+        "domain_cancel",
+        "domain_settle",
+        "domain_refund"
+      ],
+      "duties": 18,
+      "duty_sha256": "006e9eb4d833c09247bdecc8ee9560e33324a8c583a6082c882aea8369ed383b",
+      "exit_height": 29,
+      "exit_reward": 45,
+      "exit_role": "p1-s2",
+      "feed_bytes": 10282847,
+      "included": 7,
+      "jobs": [
+        {
+          "amount": 15,
+          "cpu_ns": 1440364035,
+          "elapsed_ns": 1440458997,
+          "evidence": "3740a119aca8c3a96ce428888b1a0106d9cc862e47a8e1c55d2a9054fc484bfbc6e13117bc5e58802e3bbec96e0d2b2e:d825baaa25658303d66204a74abc3040e18d6882651526f8fa209328ccb8bfa9b01c25f1834e2f921940f530c60df07c",
+          "fees": 15,
+          "height": 28,
+          "job": "verify-payment-0",
+          "locked": {
+            "application_escrow": 15,
+            "domains": 2,
+            "entitlements": {
+              "cancelled": 0,
+              "claimed": 0,
+              "pending": 4,
+              "refunded": 0,
+              "settled": 0
+            },
+            "in_transit": 40,
+            "spendable": 1945,
+            "supply": 2000
+          },
+          "spec": "d298c7f425ad39c1cdf0bdb8cd5bf6b0f9b0507d8f767b777bf1acca595dd13087f109b1a8d45acc2fda1395b26c2b55:8eef38674fcaf4beed33e389cad927b3258d92ab01a31a9e8e07e5670e4d9e9ec772c3ef8a89e1802c707336aa504dbc",
+          "verdict": "c150c8d7785aa7d76fe7c2b59313fa89b41261e5c6df69e90c273443c5bbb7a5632f3f159e994bba790d51b3631e4ef4:7556b37e5f256292da18a3da544648a4e000857b58b7da191546672c88c73814e45f56273b5c069173842659bd130afc"
+        }
+      ],
+      "performers": 9,
+      "pin": {
+        "backup_sha256": "0311cacaffebaeb69be6e92d4dfcdba6e62aa829ccde7cbf7623ae9f4e169335",
+        "bytes": 22387798
+      },
+      "public_block_bytes": 8166851,
+      "restore_ns": 2039054527
+    }
+  ],
+  "profile": {
+    "committee": 5,
+    "epochs": 4,
+    "first_draw": 5,
+    "founders": 4,
+    "members": 9,
+    "pools": 2
+  },
+  "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "reconnect": {
+    "cpu_ns": 4402963165,
+    "elapsed_ns": 4403207927
+  },
+  "registry": {
+    "domains": 2,
+    "root": "b0f118b29bb07140f2e48089767a92ed2fb32c9e05ef9991aa2643dd04d7e04ca1f8ea5045295bcb4aea5ceb1454656d:295bc1e9ed91eff66a40465fe66da3e5e525b5d2d9b9b1368ff52149152623d021a82a2d78d57649d309724b87a305c1",
+    "supply": 2000
+  },
+  "scope": "Single-process signed TEST control, simulated partition, no site or capacity credit",
+  "sites_authenticated": 0,
+  "stage_pass": false,
+  "terminal": {
+    "application_escrow": 0,
+    "domains": 2,
+    "entitlements": {
+      "cancelled": 0,
+      "claimed": 0,
+      "pending": 0,
+      "refunded": 2,
+      "settled": 2
+    },
+    "in_transit": 0,
+    "spendable": 2000,
+    "supply": 2000
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "alterations_refused": 18,
+  "blocks": 244,
+  "classes": {
+    "cross": {
+      "closed": 12,
+      "cpu_ns": 11627920002,
+      "on_time": 11,
+      "relay_bytes": 4966333
+    },
+    "job": {
+      "closed": 12,
+      "cpu_ns": 19100120572,
+      "on_time": 8,
+      "relay_bytes": 8265263
+    },
+    "local": {
+      "closed": 12,
+      "cpu_ns": 3482410457,
+      "on_time": 12,
+      "relay_bytes": 1647989
+    }
+  },
+  "live_credit": 0,
+  "measured_cpu_ns": 34214847737,
+  "recovery_ns": 6627822294,
+  "scope": "Recorded TEST measurements only",
+  "shape": {
+    "committee": 5,
+    "epochs": 24,
+    "first_draw": 5,
+    "founders": 4,
+    "members": 9,
+    "pools": 2
+  },
+  "smoke": true,
+  "total_cpu_ns": 114622362922,
+  "windows": [
+    {
+      "cpu_ns": 4487804821,
+      "flags": [],
+      "late": 0,
+      "max_closure_ns": {
+        "cross": 784834064,
+        "job": 1645912333,
+        "local": 287160434
+      },
+      "max_finality_ns": 306711438,
+      "mid": 0,
+      "mix": "local75",
+      "on_time": {
+        "cross": 1,
+        "job": 2,
+        "local": 3
+      },
+      "span_ns": 12000000000
+    },
+    {
+      "cpu_ns": 5608755705,
+      "flags": [
+        "finality",
+        "cross"
+      ],
+      "late": 0,
+      "max_closure_ns": {
+        "cross": 2556623098,
+        "job": 2660635110,
+        "local": 1000796737
+      },
+      "max_finality_ns": 793252029,
+      "mid": 1,
+      "mix": "mixed",
+      "on_time": {
+        "cross": 2,
+        "job": 2,
+        "local": 2
+      },
+      "span_ns": 12000000000
+    },
+    {
+      "cpu_ns": 6376699626,
+      "flags": [],
+      "late": 1,
+      "max_closure_ns": {
+        "cross": 959734423,
+        "job": 2359696235,
+        "local": 290391131
+      },
+      "max_finality_ns": 530847649,
+      "mid": 0,
+      "mix": "cross75",
+      "on_time": {
+        "cross": 3,
+        "job": 1,
+        "local": 1
+      },
+      "span_ns": 12000000000
+    },
+    {
+      "cpu_ns": 4853599202,
+      "flags": [],
+      "late": 1,
+      "max_closure_ns": {
+        "cross": 1021739628,
+        "job": 2076119873,
+        "local": 1395327133
+      },
+      "max_finality_ns": 553810257,
+      "mid": 2,
+      "mix": "local75",
+      "on_time": {
+        "cross": 1,
+        "job": 1,
+        "local": 3
+      },
+      "span_ns": 6000000000
+    },
+    {
+      "cpu_ns": 5943821545,
+      "flags": [],
+      "late": 1,
+      "max_closure_ns": {
+        "cross": 1482252234,
+        "job": 2372164748,
+        "local": 442596480
+      },
+      "max_finality_ns": 422474462,
+      "mid": 0,
+      "mix": "mixed",
+      "on_time": {
+        "cross": 2,
+        "job": 1,
+        "local": 2
+      },
+      "span_ns": 6000000000
+    },
+    {
+      "cpu_ns": 6944166838,
+      "flags": [
+        "backlog",
+        "cpu",
+        "cross"
+      ],
+      "late": 2,
+      "max_closure_ns": {
+        "cross": 2561690466,
+        "job": 2585269047,
+        "local": 537028890
+      },
+      "max_finality_ns": 452847348,
+      "mid": 0,
+      "mix": "cross75",
+      "on_time": {
+        "cross": 2,
+        "job": 1,
+        "local": 1
+      },
+      "span_ns": 6000000000
+    }
+  ]
+}

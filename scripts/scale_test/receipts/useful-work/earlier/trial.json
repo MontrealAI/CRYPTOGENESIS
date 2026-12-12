@@ -1,0 +1,615 @@
+{
+  "combined_peak_rss_kib": 53964,
+  "decision": "HOLD",
+  "exclusions": [
+    "key generation, TLS setup, OS cold cache, WAN, live validator processes, vote journals",
+    "TLS body counts exclude protocol overhead. Relay bytes count one logical file per block.",
+    "RSS is the process high water across both arms. Disk counts are logical content only."
+  ],
+  "followers": 4,
+  "outcomes": {
+    "cross": {
+      "pairs": [
+        {
+          "arms": [
+            {
+              "disposable_bytes": 192,
+              "end_to_end_ns": 964501435,
+              "fetch_cpu_ns": 18088652,
+              "follower_crypto_backend_ns": 162574480,
+              "follower_crypto_calls": 360,
+              "follower_crypto_hits": 96,
+              "follower_verify_cpu_ns": 222864690,
+              "keyless_recovery_cpu_ns": 88049608,
+              "keyless_recovery_ns": 88053985,
+              "local_candidates": 12,
+              "mode": "lookup",
+              "relay_cpu_ns": 31699905,
+              "relay_record_bytes": 221124,
+              "reserved_public_bytes": 714390,
+              "retain_cpu_ns": 45221075,
+              "service_cpu_ns": 323351900,
+              "tls": {
+                "bodies": 0,
+                "body_bytes": 0,
+                "cache_hits": 0,
+                "requests": 0
+              },
+              "total_cpu_ns": 1052505329,
+              "verified_after_cache_loss": true
+            },
+            {
+              "disposable_bytes": 673101,
+              "end_to_end_ns": 1001189066,
+              "fetch_cpu_ns": 58624477,
+              "follower_crypto_backend_ns": 160068950,
+              "follower_crypto_calls": 360,
+              "follower_crypto_hits": 96,
+              "follower_verify_cpu_ns": 219841187,
+              "keyless_recovery_cpu_ns": 83625324,
+              "keyless_recovery_ns": 83640053,
+              "local_candidates": 0,
+              "mode": "baseline",
+              "relay_cpu_ns": 32480794,
+              "relay_record_bytes": 221124,
+              "reserved_public_bytes": 714390,
+              "retain_cpu_ns": 41873177,
+              "service_cpu_ns": 358270871,
+              "tls": {
+                "bodies": 15,
+                "body_bytes": 753573,
+                "cache_hits": 9,
+                "requests": 27
+              },
+              "total_cpu_ns": 1083000016,
+              "verified_after_cache_loss": true
+            }
+          ],
+          "common": {
+            "producer_cpu_ns": 641103821,
+            "producer_verification_backend_cpu_ns": 41545611,
+            "producer_wall_ns": 641120395,
+            "signing_cpu_ns": 559549384
+          },
+          "repeat": 0,
+          "signed_seals_sha256": "ebefd857d802fb92eb8d6f7876762c1826e8d646b80436ef11a7f0c023b6868d",
+          "terminal": {
+            "checkpoints": [
+              {
+                "chain_id": "fed821a20727a777ab7cfa58a1fb7f56ebd176f29b0abce8efb265619dc545749ce41b427d0a4c16a69cec9367bf78ba:7846c1e1c96767d5090de41fd04e7feb00aad2fba19aefce16ec421eb4ae5c8aec085041dcc9448d5091eb5888a05006",
+                "height": 2,
+                "state_root": "87a337df4702aa03d9042aad9d682e6b648e197fc9e0dd1c603b59d9703ef1472e601f0096d67363fe89e3abef39c4d2:2c3c33d0b1a97a99bfb147a5c997935c0f3d6fef2faea63c04238e126801757062e3098e418eed6f1e07f23e4beaf027",
+                "tip": "317d69d3b8859a7e6125096b3e8ccc76a10b72c673e62783a47eb729d343a878293a15c4e0bdb6d0e851f438d5899040:4c26d5129b6543c79bcc53a48268aca06acda4262e3d222a9b3369c64407ed70a913495082818f0acd141ccaa490e883"
+              },
+              {
+                "chain_id": "697ec9e215dc65670ad0b2e882501abd315f6f025e46dd6220f4801f06c77058f499f5d96530b7418b5c6cf1bfc66cae:1323fedc017c52e789d5d61de79ba62e517d279899dd639e1645acf4b1f03ebeae9036950584d51bcd8b7e2b55712a31",
+                "height": 1,
+                "state_root": "84f4e13e071312398c3c9e9ff74b7e1e7029fc9d0ac1a569db7097f3e7a151bdb5a1b0d15b9c6eb3cfad69064adc7a2a:2f426de74a16110e5cf105b1661883dae247c717929c68cd24b8ddea324907cc16bbf7d0b2513cd5125d6a1d7aa9dae6",
+                "tip": "e4cfd3a33ff08697a60bfa0f3376b246d41e5675fe15c15e55fb3b8c4fffb4c6e47e504a9148a71d392fa3cbaeff6788:47e066cffaa3b00189949a11e73555b5eac07e865b9c1978f74dcf48636a382e2ea9566d68e9a7ff15051f79719dbeb7"
+              }
+            ],
+            "cut": {
+              "application_escrow": 0,
+              "domains": 2,
+              "entitlements": {
+                "cancelled": 0,
+                "claimed": 0,
+                "pending": 0,
+                "refunded": 0,
+                "settled": 1
+              },
+              "in_transit": 0,
+              "spendable": 2000,
+              "supply": 2000
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "disposable_bytes": 673101,
+              "end_to_end_ns": 1030784502,
+              "fetch_cpu_ns": 61032618,
+              "follower_crypto_backend_ns": 162955703,
+              "follower_crypto_calls": 360,
+              "follower_crypto_hits": 96,
+              "follower_verify_cpu_ns": 225007140,
+              "keyless_recovery_cpu_ns": 85760202,
+              "keyless_recovery_ns": 85897740,
+              "local_candidates": 0,
+              "mode": "baseline",
+              "relay_cpu_ns": 32198105,
+              "relay_record_bytes": 221124,
+              "reserved_public_bytes": 714390,
+              "retain_cpu_ns": 44788101,
+              "service_cpu_ns": 370052225,
+              "tls": {
+                "bodies": 15,
+                "body_bytes": 753573,
+                "cache_hits": 9,
+                "requests": 27
+              },
+              "total_cpu_ns": 1113833440,
+              "verified_after_cache_loss": true
+            },
+            {
+              "disposable_bytes": 192,
+              "end_to_end_ns": 1020201771,
+              "fetch_cpu_ns": 20785935,
+              "follower_crypto_backend_ns": 178968530,
+              "follower_crypto_calls": 360,
+              "follower_crypto_hits": 96,
+              "follower_verify_cpu_ns": 245951144,
+              "keyless_recovery_cpu_ns": 133906775,
+              "keyless_recovery_ns": 133911864,
+              "local_candidates": 12,
+              "mode": "lookup",
+              "relay_cpu_ns": 38922389,
+              "relay_record_bytes": 221124,
+              "reserved_public_bytes": 714390,
+              "retain_cpu_ns": 46868936,
+              "service_cpu_ns": 361445766,
+              "tls": {
+                "bodies": 0,
+                "body_bytes": 0,
+                "cache_hits": 0,
+                "requests": 0
+              },
+              "total_cpu_ns": 1153373554,
+              "verified_after_cache_loss": true
+            }
+          ],
+          "common": {
+            "producer_cpu_ns": 658021013,
+            "producer_verification_backend_cpu_ns": 40781042,
+            "producer_wall_ns": 658749158,
+            "signing_cpu_ns": 569874558
+          },
+          "repeat": 1,
+          "signed_seals_sha256": "76433202c18fd296a54f3e4fa1e457940519cbd70e59461ffb85862c8f92dd29",
+          "terminal": {
+            "checkpoints": [
+              {
+                "chain_id": "65f2f2851bd758a3b8289913cc1bfcd0a19930d2ae5dc249a2255e0712e946dc348154a94bf64d586ff68614bdf59908:cbc7d5acf00439cb3c7320a4eb74c503105fcd667e8a1b2f92d4106aba67b129553bd748890a5b34343e8215daf2e03f",
+                "height": 2,
+                "state_root": "48ebc7f446eb02ab7715cd6b98e3d2b14143a6badf7d9e7f826afa2a6c00bd55a7d91329f185435037af2ff2b7eed5c1:7567924701e79e7c991bf5b58dcf369e6f1bb683a93a9da6c696736900e34c8932dd78edb5feeb36e36005c48e17b4e1",
+                "tip": "5b6ad2fc94717cf8d79764fb5feea527b0a17d612bb5480430d871b722e9a248e5c3ddd7a94e414fdea6a81ce14fc05d:38e05d4e781457572802a73083847c79c1812a13b689be19ebc204722b048e64727e4c8a98bbed41a9d954e64c9380a4"
+              },
+              {
+                "chain_id": "0f22c2a591e5f47a499e0027eab013c7cca263d8d70a5b266425b706fbbe133ca96914e20563f0e89a9921077a4fabaf:e626c09d86275aa3d7aff84c95a4fa003d696ab20a47da7cf3049e54f4f5f0a8eea9a5450085a14a6d30627610140a2e",
+                "height": 1,
+                "state_root": "1074540e987b116ce643642da1b044f91f8cbbe1429404b99c09e2da3405ef0bb5142d37f73847d94b3f964c4b70307a:6605b6986daac08addd2455fdc800a4632574a1a41f7650644acd0a06e818ed21dcf34714f8272639684a44f62e6e598",
+                "tip": "19aa4be1a73945fdbee5db8ff0df602564329c9756cbb9d764c97c4bf1a8a77dfe1b36f6b67985317550dcb76cf00038:592e2289b822dce4c216655d26ebca91a330a0d360427f688eb88d99fe6efdc17a8b9209029f81381aa2b24ef8ddc78f"
+              }
+            ],
+            "cut": {
+              "application_escrow": 0,
+              "domains": 2,
+              "entitlements": {
+                "cancelled": 0,
+                "claimed": 0,
+                "pending": 0,
+                "refunded": 0,
+                "settled": 1
+              },
+              "in_transit": 0,
+              "spendable": 2000,
+              "supply": 2000
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "disposable_bytes": 192,
+              "end_to_end_ns": 971067505,
+              "fetch_cpu_ns": 16713721,
+              "follower_crypto_backend_ns": 154784749,
+              "follower_crypto_calls": 360,
+              "follower_crypto_hits": 96,
+              "follower_verify_cpu_ns": 211983809,
+              "keyless_recovery_cpu_ns": 83326463,
+              "keyless_recovery_ns": 83366012,
+              "local_candidates": 12,
+              "mode": "lookup",
+              "relay_cpu_ns": 32940396,
+              "relay_record_bytes": 221124,
+              "reserved_public_bytes": 714390,
+              "retain_cpu_ns": 38932703,
+              "service_cpu_ns": 306253275,
+              "tls": {
+                "bodies": 0,
+                "body_bytes": 0,
+                "cache_hits": 0,
+                "requests": 0
+              },
+              "total_cpu_ns": 1054207809,
+              "verified_after_cache_loss": true
+            },
+            {
+              "disposable_bytes": 673101,
+              "end_to_end_ns": 1010881968,
+              "fetch_cpu_ns": 55760229,
+              "follower_crypto_backend_ns": 156237214,
+              "follower_crypto_calls": 360,
+              "follower_crypto_hits": 96,
+              "follower_verify_cpu_ns": 213050112,
+              "keyless_recovery_cpu_ns": 82677147,
+              "keyless_recovery_ns": 82729997,
+              "local_candidates": 0,
+              "mode": "baseline",
+              "relay_cpu_ns": 30986158,
+              "relay_record_bytes": 221124,
+              "reserved_public_bytes": 714390,
+              "retain_cpu_ns": 39167855,
+              "service_cpu_ns": 344320668,
+              "tls": {
+                "bodies": 15,
+                "body_bytes": 753573,
+                "cache_hits": 9,
+                "requests": 27
+              },
+              "total_cpu_ns": 1091625886,
+              "verified_after_cache_loss": true
+            }
+          ],
+          "common": {
+            "producer_cpu_ns": 664628071,
+            "producer_verification_backend_cpu_ns": 38879447,
+            "producer_wall_ns": 664774983,
+            "signing_cpu_ns": 584659330
+          },
+          "repeat": 2,
+          "signed_seals_sha256": "668a539b9d088dad524169108a3f3d9c67fb802e3044e413bab574f300f46ae3",
+          "terminal": {
+            "checkpoints": [
+              {
+                "chain_id": "3456f27095764df2b9e0d76202b15043b832e80c71c94633af235cdb1c55f71f3aaca71a5b5a4ab9a69f4159d8e770d5:2703b9544613d351b8d47d861a0d5accb0e2f7b37eac51b910a4247e117fe0e573cc5e4cd09f255419a9e668e9e23a16",
+                "height": 2,
+                "state_root": "e7695f4bd1da87ed2df6b3f9dcd193468313ecffa61c87966a37ab11a9833e6a1029814423be11973c009b248cfb489d:46c328731168dba82c036281db240df1f9e94119b2d34b61601e46b2a046b896fbed535a9a14d17adf171e72f74f3f4f",
+                "tip": "ddd3f5f27f10deaff278c2922bffba8adb3c2b6bb1af644f7c30fd470fd474678d399c7aa6d1069409183e2f78f8cba3:a3c5b566f8efc249a7f2757a29e693e97e8a9fabfebc60650236b71937c5db5795b49e327231e06aafe2aff996bf06ad"
+              },
+              {
+                "chain_id": "31fb7e6627efcdb1cfd5664ac7906bce9393fdf05b84cde6caf1c2f05e9fd1d574e499753624cc86a499e54ce45ac734:9d5b8423fb230cb4c1244b2191cee75382b170c9859470dabdd6d427ac4ef379ca045ddb85568cd8c26ae967205b716e",
+                "height": 1,
+                "state_root": "afc5a41431918d31c3aa375c90901369c539ec944960fe93cf51e1a2a33c2b9ce6aaf39536285d486214007d4d71dedf:296b48df070a4e6ad8f2143919066012ce2601fe984bd0ce1d71447bf48f568e9b3159957f6ff196f24361b2e08e31b7",
+                "tip": "2e10195a2291d3ad08cda3173c300ae6606c1337c26939e71ae74c89ee4672e484f71a860e92f3bc465ba1a022351205:b5465e86f7e4319f9d5c832f568bdc69a33befcce1fc30ab42c4856848619deb06b4f59ce37acd7d61a4281bb25a6366"
+              }
+            ],
+            "cut": {
+              "application_escrow": 0,
+              "domains": 2,
+              "entitlements": {
+                "cancelled": 0,
+                "claimed": 0,
+                "pending": 0,
+                "refunded": 0,
+                "settled": 1
+              },
+              "in_transit": 0,
+              "spendable": 2000,
+              "supply": 2000
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline": {
+          "max_keyless_recovery_ns": 85897740,
+          "median_tls_body_bytes": 753573,
+          "median_total_cpu_ns": 1091625886,
+          "p99_end_to_end_ns": 1030784502
+        },
+        "lookup": {
+          "max_keyless_recovery_ns": 133911864,
+          "median_tls_body_bytes": 0,
+          "median_total_cpu_ns": 1054207809,
+          "p99_end_to_end_ns": 1020201771
+        }
+      }
+    },
+    "local": {
+      "pairs": [
+        {
+          "arms": [
+            {
+              "disposable_bytes": 224367,
+              "end_to_end_ns": 312667942,
+              "fetch_cpu_ns": 21618710,
+              "follower_crypto_backend_ns": 53064664,
+              "follower_crypto_calls": 88,
+              "follower_crypto_hits": 0,
+              "follower_verify_cpu_ns": 72640609,
+              "keyless_recovery_cpu_ns": 42782356,
+              "keyless_recovery_ns": 42813251,
+              "local_candidates": 0,
+              "mode": "baseline",
+              "relay_cpu_ns": 0,
+              "relay_record_bytes": 0,
+              "reserved_public_bytes": 235654,
+              "retain_cpu_ns": 13988120,
+              "service_cpu_ns": 113268979,
+              "tls": {
+                "bodies": 5,
+                "body_bytes": 246239,
+                "cache_hits": 3,
+                "requests": 9
+              },
+              "total_cpu_ns": 354900486,
+              "verified_after_cache_loss": true
+            },
+            {
+              "disposable_bytes": 64,
+              "end_to_end_ns": 328238942,
+              "fetch_cpu_ns": 6988457,
+              "follower_crypto_backend_ns": 72377101,
+              "follower_crypto_calls": 88,
+              "follower_crypto_hits": 0,
+              "follower_verify_cpu_ns": 100178278,
+              "keyless_recovery_cpu_ns": 37719135,
+              "keyless_recovery_ns": 37721702,
+              "local_candidates": 4,
+              "mode": "lookup",
+              "relay_cpu_ns": 0,
+              "relay_record_bytes": 0,
+              "reserved_public_bytes": 235654,
+              "retain_cpu_ns": 17172304,
+              "service_cpu_ns": 129385467,
+              "tls": {
+                "bodies": 0,
+                "body_bytes": 0,
+                "cache_hits": 0,
+                "requests": 0
+              },
+              "total_cpu_ns": 365953753,
+              "verified_after_cache_loss": true
+            }
+          ],
+          "common": {
+            "producer_cpu_ns": 198849151,
+            "producer_verification_backend_cpu_ns": 17947730,
+            "producer_wall_ns": 198852588,
+            "signing_cpu_ns": 168365051
+          },
+          "repeat": 0,
+          "signed_seals_sha256": "bd7d4c54ad9c65808dbc615c64a129b49954d783502709e5cf22e900f34728cd",
+          "terminal": {
+            "checkpoints": [
+              {
+                "chain_id": "13023fba0e2309112963648e30df143c0e4b22e24208c02e3a738f1f7ad4246e1de558041c3b976c3648c2d5a2a73c80:84f88de13a0815578b1f63d29545abe02d0202f279e887c3edbfe5f5f76261d858b6f1c9e5b55d1b508d4ff4e766422e",
+                "height": 1,
+                "state_root": "e5e76c453f6d0299e82cfb19234764ef93f8173f1967394b641cd1a49a49c495357fb8bae4022116d009df5a616b16e0:64f8c4601f0f9d86aea2e1e35feed175dc4a8bac2b81e32487ede3f81e873017b1b3e2b8bfffc2aea4678d2843795e79",
+                "tip": "fe3edb0bc66f9063e66edbd63b42a5e7740f3849a8a2b429a1b258125915aed64d589cc17ee69f3549b4bb3c612d8468:9f1424715855c94fe82295eed9dac728bd83501ec06c3594f021a860f3e551c31c0a41fa9f432ece852e226131ff5493"
+              },
+              {
+                "chain_id": "7c576a3bb7a62fc0611c8f650eb0090a67f2dcfe5fa7c40b5c1645c941740c98bc85d896c24c4715d5328526b3b0fa21:c63fa4a83fc5c9a002d77b6e8bb4e9759553ce3b6a8067cf3ca43497d7aaf230b99d77134f79922bc0bc78140c8202f9",
+                "height": 0,
+                "state_root": "e43ff10989f276a2a981bb860c2edea820f17881fc6475563473c79c9c5035d6731c024558740e06b189d8d82b948acc:9f400fe679e7ca073fabbaf27539edac64d88392d5e1be60184c0bf5e5b020230e522eed60c412f7ba4ec2d554580d9a",
+                "tip": "7c576a3bb7a62fc0611c8f650eb0090a67f2dcfe5fa7c40b5c1645c941740c98bc85d896c24c4715d5328526b3b0fa21:c63fa4a83fc5c9a002d77b6e8bb4e9759553ce3b6a8067cf3ca43497d7aaf230b99d77134f79922bc0bc78140c8202f9"
+              }
+            ],
+            "cut": {
+              "application_escrow": 0,
+              "domains": 2,
+              "entitlements": {
+                "cancelled": 0,
+                "claimed": 0,
+                "pending": 0,
+                "refunded": 0,
+                "settled": 0
+              },
+              "in_transit": 0,
+              "spendable": 2000,
+              "supply": 2000
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "disposable_bytes": 64,
+              "end_to_end_ns": 331462544,
+              "fetch_cpu_ns": 5344758,
+              "follower_crypto_backend_ns": 52581185,
+              "follower_crypto_calls": 88,
+              "follower_crypto_hits": 0,
+              "follower_verify_cpu_ns": 70840870,
+              "keyless_recovery_cpu_ns": 51719128,
+              "keyless_recovery_ns": 51721961,
+              "local_candidates": 4,
+              "mode": "lookup",
+              "relay_cpu_ns": 0,
+              "relay_record_bytes": 0,
+              "reserved_public_bytes": 235654,
+              "retain_cpu_ns": 12698066,
+              "service_cpu_ns": 93913256,
+              "tls": {
+                "bodies": 0,
+                "body_bytes": 0,
+                "cache_hits": 0,
+                "requests": 0
+              },
+              "total_cpu_ns": 383168060,
+              "verified_after_cache_loss": true
+            },
+            {
+              "disposable_bytes": 224367,
+              "end_to_end_ns": 346821372,
+              "fetch_cpu_ns": 18918224,
+              "follower_crypto_backend_ns": 52537352,
+              "follower_crypto_calls": 88,
+              "follower_crypto_hits": 0,
+              "follower_verify_cpu_ns": 71299224,
+              "keyless_recovery_cpu_ns": 36552404,
+              "keyless_recovery_ns": 36571206,
+              "local_candidates": 0,
+              "mode": "baseline",
+              "relay_cpu_ns": 0,
+              "relay_record_bytes": 0,
+              "reserved_public_bytes": 235654,
+              "retain_cpu_ns": 12974086,
+              "service_cpu_ns": 108608209,
+              "tls": {
+                "bodies": 5,
+                "body_bytes": 246239,
+                "cache_hits": 3,
+                "requests": 9
+              },
+              "total_cpu_ns": 382696289,
+              "verified_after_cache_loss": true
+            }
+          ],
+          "common": {
+            "producer_cpu_ns": 237535676,
+            "producer_verification_backend_cpu_ns": 19277576,
+            "producer_wall_ns": 237548117,
+            "signing_cpu_ns": 204832764
+          },
+          "repeat": 1,
+          "signed_seals_sha256": "4b5abee965d5e4f22e5f854d472e05f8e81113ab41a870e80b8a7f55bd181845",
+          "terminal": {
+            "checkpoints": [
+              {
+                "chain_id": "01bb955da7c3199c1e9af4a13777d629db80886c2ccf10511a74eefaf804434da3a7336382e7d3cb9eb7abd10ac5ef94:6aa4178783cdd09b0ae3d2f5305b096ab488acb046ef46f711ffbc0fdf3daf7adddb91ac855d13a6c3f6b1b32ff229e1",
+                "height": 1,
+                "state_root": "aeb033b9a12ffe014a85133308b3dcaa6974dd8708cc32f37d3e5fbba7a12ccc14d168691e7df973469274b466a2f804:4a7b7aef18398d23733641e8b9255379250a8d4de0e8e9f2981d1a5289479a6caf8261659ba191470ee27dd61e78a0d0",
+                "tip": "21418672965d300f9dd66eea1792dd720a0dae5db0ad7da9835d3023ad1ab5ef713fd0eff46a064674658b38189e9b56:bb5b749d586d34fe64e239bf14e78bcb6e9f3e755e900407eeac95e64e92682a14e61d0a1d51797afa4c0aa84db2dc8a"
+              },
+              {
+                "chain_id": "255b667acce0aa1c5c931cb3a80c7f748c98c9009d4903a22ded47992cb385fcab06a4227039284fc69c28c09a3fccd4:3f5ca4ded7d39e9f972d68f53951e5deee1b590dff6716fddce2d85eeab53708322f9954eb65b6cf08c38c71041456d6",
+                "height": 0,
+                "state_root": "9b4785b90e502066b9516db88fcd738039396a5cddd67c7b11e465585667a09a00270e1d25afeed6af183913bac9d7f7:292d2626f0f1ee78b3b5669c0bd3302275f3d7cd8a89af82ac31f3e8db2ac2350c22bff2a115c76a32558ca14f9cce2a",
+                "tip": "255b667acce0aa1c5c931cb3a80c7f748c98c9009d4903a22ded47992cb385fcab06a4227039284fc69c28c09a3fccd4:3f5ca4ded7d39e9f972d68f53951e5deee1b590dff6716fddce2d85eeab53708322f9954eb65b6cf08c38c71041456d6"
+              }
+            ],
+            "cut": {
+              "application_escrow": 0,
+              "domains": 2,
+              "entitlements": {
+                "cancelled": 0,
+                "claimed": 0,
+                "pending": 0,
+                "refunded": 0,
+                "settled": 0
+              },
+              "in_transit": 0,
+              "spendable": 2000,
+              "supply": 2000
+            }
+          }
+        },
+        {
+          "arms": [
+            {
+              "disposable_bytes": 224367,
+              "end_to_end_ns": 323359957,
+              "fetch_cpu_ns": 20565159,
+              "follower_crypto_backend_ns": 59142820,
+              "follower_crypto_calls": 88,
+              "follower_crypto_hits": 0,
+              "follower_verify_cpu_ns": 79938491,
+              "keyless_recovery_cpu_ns": 38731091,
+              "keyless_recovery_ns": 38750002,
+              "local_candidates": 0,
+              "mode": "baseline",
+              "relay_cpu_ns": 0,
+              "relay_record_bytes": 0,
+              "reserved_public_bytes": 235654,
+              "retain_cpu_ns": 14565197,
+              "service_cpu_ns": 120269392,
+              "tls": {
+                "bodies": 5,
+                "body_bytes": 246239,
+                "cache_hits": 3,
+                "requests": 9
+              },
+              "total_cpu_ns": 361516502,
+              "verified_after_cache_loss": true
+            },
+            {
+              "disposable_bytes": 64,
+              "end_to_end_ns": 311170014,
+              "fetch_cpu_ns": 6258374,
+              "follower_crypto_backend_ns": 62006786,
+              "follower_crypto_calls": 88,
+              "follower_crypto_hits": 0,
+              "follower_verify_cpu_ns": 82235542,
+              "keyless_recovery_cpu_ns": 51041638,
+              "keyless_recovery_ns": 51049999,
+              "local_candidates": 4,
+              "mode": "lookup",
+              "relay_cpu_ns": 0,
+              "relay_record_bytes": 0,
+              "reserved_public_bytes": 235654,
+              "retain_cpu_ns": 14519378,
+              "service_cpu_ns": 108648406,
+              "tls": {
+                "bodies": 0,
+                "body_bytes": 0,
+                "cache_hits": 0,
+                "requests": 0
+              },
+              "total_cpu_ns": 362206063,
+              "verified_after_cache_loss": true
+            }
+          ],
+          "common": {
+            "producer_cpu_ns": 202516019,
+            "producer_verification_backend_cpu_ns": 12860573,
+            "producer_wall_ns": 202520350,
+            "signing_cpu_ns": 179301613
+          },
+          "repeat": 2,
+          "signed_seals_sha256": "f473bb8f3c56729482fdc936e92cb78cf4f7d71d509dfef17d023aa0f17ca1d9",
+          "terminal": {
+            "checkpoints": [
+              {
+                "chain_id": "8b48360686beee8837cad31933a2cdedbda0167113f11cf7d07ee354a3b7df03b86998e1fada37af9d8438791139b0ac:20b68acec9cefcb3673c1dea2d0b7202ba80258ae1638775de5447d366a3064333e41cef5eb281fe6bd9e9751b13c1f6",
+                "height": 1,
+                "state_root": "5e33f00a79ade21a7d4fc532fef96f7e5f40fa3d6e9331c59adc81524d19c5190a3dc07dc9e39d8f3ef53d9353effa09:ebcab43468ac03e620d241ac19c088c89cc85d89942d2902a94b0ce2623217be4b10dc2656011201e1c2f441e9cd8f98",
+                "tip": "cdbb8913f06f1c29b097134c0e5ea085b6f2d9fae5537a7072527bc583e34c4ae8346f6ace1eb76ccd3751c95ba796c1:fcdf6904e2f550124171800d370981ab98e9182681afce1bab0b716709db78640b8b760fd11dc9c6f01b2bb09e37723c"
+              },
+              {
+                "chain_id": "15e132b2ea79a051ed7b25dd40c737690d7d0eacce22297e9cec9fdd415f901a95778201024e358cecc12cc3caeda089:3af59bca3ab596ec26b31125f97ec8a1791f40706052b595263873f40da7e90466f44e7c7da8adca486e14fba6cf9905",
+                "height": 0,
+                "state_root": "0fbe897a4482366c29ae2f5979c40604ff2cc3beefe2fb78772d9257ff1150484844551d977f53609a3b766c7a3dedab:762262500e6b5d1fae5fdbb0fcf4cf74a42e1372f2638102e7ddfe5e4ec618a00099a64fb7b76be6f8f9b438e1731ef0",
+                "tip": "15e132b2ea79a051ed7b25dd40c737690d7d0eacce22297e9cec9fdd415f901a95778201024e358cecc12cc3caeda089:3af59bca3ab596ec26b31125f97ec8a1791f40706052b595263873f40da7e90466f44e7c7da8adca486e14fba6cf9905"
+              }
+            ],
+            "cut": {
+              "application_escrow": 0,
+              "domains": 2,
+              "entitlements": {
+                "cancelled": 0,
+                "claimed": 0,
+                "pending": 0,
+                "refunded": 0,
+                "settled": 0
+              },
+              "in_transit": 0,
+              "spendable": 2000,
+              "supply": 2000
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline": {
+          "max_keyless_recovery_ns": 42813251,
+          "median_tls_body_bytes": 246239,
+          "median_total_cpu_ns": 361516502,
+          "p99_end_to_end_ns": 346821372
+        },
+        "lookup": {
+          "max_keyless_recovery_ns": 51721961,
+          "median_tls_body_bytes": 0,
+          "median_total_cpu_ns": 365953753,
+          "p99_end_to_end_ns": 331462544
+        }
+      }
+    }
+  },
+  "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "repeats": 3,
+  "scope": "Signed in-process TEST. Pinned loopback, one unavailable provider. No site or live credit."
+}

@@ -1,0 +1,135 @@
+{
+  "independent_witness": false,
+  "live_credit": 0,
+  "offline_only": true,
+  "real_site_loss": false,
+  "results": [
+    {
+      "changed_root": "chain ID, height, tip or state root differs from the retained checkpoint",
+      "earlier_status": "standby",
+      "elapsed_including_start_ns": 5765260649,
+      "exit_message": "Retrait d\u00e9finitif. Ne signez plus. Conservez les pi\u00e8ces du b\u00e9n\u00e9ficiaire et le journal d\u2019origine.",
+      "fixture_policy_digest": "6671d0f51a602d8e1387e5a6cefdce628e132f5b566e86f8484aab5c7bc4056e4bea9ae407c021c4c644dbab0fcc403f:8a5e15ac81dd08aec5ecb7ea7b1703e5acb44f6f53611d6512bca0a7d94498962178da4f1fb4d00a8f6a687bd310277a",
+      "previous": {
+        "chain_id": "88918d2b4b088a669a5a31b8183c6f80847d88f8b9c56aa2ca4009496bee16e8cc1e5ab1176b624c8d971011d9d4e44e:1d0e2c144b10d0392f35dd8c053dd2c30efe3a4870b2b1bfd1afac5fb175908c1d8bcc7ee4dbf7bde9b520f29581282f",
+        "height": 28,
+        "state_root": "e68ee79f14aa6adee4f23987ebcee99f20036de64ae830a9bf742a8728acedb612ef2d49c79009a2695b2d29990eeef1:2dad892ec64fd0485b5e664e491f436336442fb6a4292c6d4df4f7ebda3f1dbbcd755d0f08fb6cf6767ec49dab70d324",
+        "tip": "cdc4e621f86977e472befdd4ea4dba66f656c403f37a8130c8b98edfd0b7a2490f0356b933912d90cc1213facf166f62:2f85e59b830b58840a33826877aa8fc0730c4ff88e320b17471bc9575f2f90021dc961f478b229e056d51977f206b1de"
+      },
+      "recovered": {
+        "action": "recover",
+        "certified_exit": {
+          "after_test": 12,
+          "before_test": 12,
+          "height": 29,
+          "payee": "payee-p0-s3",
+          "transport_commitment": "40f762f45f4631d7e7f82315bffede0fd41a8290813a84b9d44ad533001b70d0d0c2dc734cb8bff6a60897070c91f36d:7214f3210f66fd7e027a9814c1d133e3b1059effd872982b34b2ccf2a01bf0aa4a174831ebf10159eefd4ef84ea77fb0"
+        },
+        "checkpoint": {
+          "chain_id": "88918d2b4b088a669a5a31b8183c6f80847d88f8b9c56aa2ca4009496bee16e8cc1e5ab1176b624c8d971011d9d4e44e:1d0e2c144b10d0392f35dd8c053dd2c30efe3a4870b2b1bfd1afac5fb175908c1d8bcc7ee4dbf7bde9b520f29581282f",
+          "height": 33,
+          "state_root": "a5f91a5b8f5ad0f8dc56754003d1c563987435ba5a2dbeb07c35f4fbb6bd3307bde8bea39a15b5812b106e5a399b014f:8fd6554b27f0d9d256696b7cff158e723e7d53992b95aa0c3bb69c671ceefe3c9993b49bf5fd60a164c3692279cd9ba6",
+          "tip": "c1a83923e7f551b95e7707f1f9958c5e4e8ee0c0e310b9a73ed47c501099240eac48baa8eaac5d55a200fe722c02a90a:2d083a084b722a5d8eb006bab85b82292b20c1306a0986974f5e0b6ee5d1fe0f47e6835df1c86fbd1cc7947ab9bc69c4"
+        },
+        "cosigned": 5,
+        "disjoint_handoffs": 2,
+        "elapsed_ms": 5243,
+        "eligible": false,
+        "exits": 1,
+        "first_cosigned_height": 14,
+        "joins": 5,
+        "keyless_restore": true,
+        "last_cosigned_height": 23,
+        "live_credit": false,
+        "network": "TEST",
+        "next_action": "Permanently retired. Keep signing stopped. Retain your payee records and the original journal.",
+        "payee": "payee-p0-s3",
+        "payee_balance_test": 12,
+        "previous_checked": true,
+        "reopened_without_source": true,
+        "result": "VERIFIED",
+        "role": "p0-s3",
+        "roster_status": "retired",
+        "service_started": false,
+        "verified_feed_records": 42,
+        "witness_anchor": {
+          "block_id": "c1a83923e7f551b95e7707f1f9958c5e4e8ee0c0e310b9a73ed47c501099240eac48baa8eaac5d55a200fe722c02a90a:2d083a084b722a5d8eb006bab85b82292b20c1306a0986974f5e0b6ee5d1fe0f47e6835df1c86fbd1cc7947ab9bc69c4",
+          "chain_id": "88918d2b4b088a669a5a31b8183c6f80847d88f8b9c56aa2ca4009496bee16e8cc1e5ab1176b624c8d971011d9d4e44e:1d0e2c144b10d0392f35dd8c053dd2c30efe3a4870b2b1bfd1afac5fb175908c1d8bcc7ee4dbf7bde9b520f29581282f",
+          "height": 33,
+          "issued_at": 1797088194,
+          "policy_digest": "6671d0f51a602d8e1387e5a6cefdce628e132f5b566e86f8484aab5c7bc4056e4bea9ae407c021c4c644dbab0fcc403f:8a5e15ac81dd08aec5ecb7ea7b1703e5acb44f6f53611d6512bca0a7d94498962178da4f1fb4d00a8f6a687bd310277a",
+          "policy_version": 1,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "a5f91a5b8f5ad0f8dc56754003d1c563987435ba5a2dbeb07c35f4fbb6bd3307bde8bea39a15b5812b106e5a399b014f:8fd6554b27f0d9d256696b7cff158e723e7d53992b95aa0c3bb69c671ceefe3c9993b49bf5fd60a164c3692279cd9ba6"
+        }
+      },
+      "reopened_records": 42,
+      "retired_validation": "no eligible signer with a certified signature at or before this checkpoint",
+      "slot": 0
+    },
+    {
+      "changed_root": "chain ID, height, tip or state root differs from the retained checkpoint",
+      "earlier_status": "standby",
+      "elapsed_including_start_ns": 6041257387,
+      "exit_message": "Retrait d\u00e9finitif. Ne signez plus. Conservez les pi\u00e8ces du b\u00e9n\u00e9ficiaire et le journal d\u2019origine.",
+      "fixture_policy_digest": "a2266b9027351c6e240c85b07b00d916e2158e67de7f6b0ddbeba911f6869e25c215b2f790eb0999aed8f74b0507ba87:4cbdae3043630043d6af60c3a8235c88b266eb1666efa25a7e010bb425274221530638f01493a9ccb95da1a658bbd492",
+      "previous": {
+        "chain_id": "fe55a4c671a4be0bc5365894b0168a77040d243a22e7c8c47bff0977994ec3e1a0e2e09332c679ba670da00e98d05faf:f715129ea594d0399b5dc666b766237e4d04b3d9497222c5ffcbe346ca6b1e318adffc1d724b878a919bb31dd7f50b79",
+        "height": 28,
+        "state_root": "41d036115bf17ed1eebc6bdbe90d637aae8e39118c748e7a4a426cf832ddea6266707511aa164f0a2ddb6fa247d94fc8:9f2363b92871f87c7c9d691c5bd38a0fe996f8f66dfc1d105e40e78fb0b691eb81835e39d17f249914fb02879fcf83f1",
+        "tip": "28813e1fd9a391ea4b4b57626cdc0075ac2702adbb553fd10fdcee38ee69b4744bfdc5c93f3ef78338b0c04ab4f7b5f4:276932503e3bf554c6b89cd3941f39e6b155a6c113631fc08abab80beaab9977c6d0f05bee5b21b7178ea6840a72b134"
+      },
+      "recovered": {
+        "action": "recover",
+        "certified_exit": {
+          "after_test": 45,
+          "before_test": 45,
+          "height": 29,
+          "payee": "payee-p1-s1",
+          "transport_commitment": "12f974e6c9b98c88c69af62d14bb21c805af6d9efd702648b19703a77d6ba4b366d6805b60dec11b27abfb7fd02667a1:a131931aaf358c97c4d9e7e440bc197bafecb2a0374ff62243eebf6c79bb3883a03dcc81c41088a7c62d1baafa0d087b"
+        },
+        "checkpoint": {
+          "chain_id": "fe55a4c671a4be0bc5365894b0168a77040d243a22e7c8c47bff0977994ec3e1a0e2e09332c679ba670da00e98d05faf:f715129ea594d0399b5dc666b766237e4d04b3d9497222c5ffcbe346ca6b1e318adffc1d724b878a919bb31dd7f50b79",
+          "height": 33,
+          "state_root": "fb81d83b676048c31fa66ce578f55beb3c1057f5c6ac009237cdec7d728df094ddba591a86aae8aba95c7eddba4b478e:bc4f943533a463e1ed709010ab0548593abdd7d3bb3674153f2b7e19c45f67c8611c336569c9a4f704f16b93cfe19c47",
+          "tip": "105088a866c52cfc500fb6d550e6816fe14ee944a9c466025cd86973ec7fae99af5e15e78cd9de2671e1c69f0fd27f03:2c24c383205442bb814d42be5dea86a2770e0cb566930318f73a7a51fbee78f5bbc083561c14a7ad4e75bc96d2008b9e"
+        },
+        "cosigned": 18,
+        "disjoint_handoffs": 2,
+        "elapsed_ms": 5405,
+        "eligible": false,
+        "exits": 1,
+        "first_cosigned_height": 1,
+        "joins": 5,
+        "keyless_restore": true,
+        "last_cosigned_height": 21,
+        "live_credit": false,
+        "network": "TEST",
+        "next_action": "Permanently retired. Keep signing stopped. Retain your payee records and the original journal.",
+        "payee": "payee-p1-s1",
+        "payee_balance_test": 45,
+        "previous_checked": true,
+        "reopened_without_source": true,
+        "result": "VERIFIED",
+        "role": "p1-s1",
+        "roster_status": "retired",
+        "service_started": false,
+        "verified_feed_records": 42,
+        "witness_anchor": {
+          "block_id": "105088a866c52cfc500fb6d550e6816fe14ee944a9c466025cd86973ec7fae99af5e15e78cd9de2671e1c69f0fd27f03:2c24c383205442bb814d42be5dea86a2770e0cb566930318f73a7a51fbee78f5bbc083561c14a7ad4e75bc96d2008b9e",
+          "chain_id": "fe55a4c671a4be0bc5365894b0168a77040d243a22e7c8c47bff0977994ec3e1a0e2e09332c679ba670da00e98d05faf:f715129ea594d0399b5dc666b766237e4d04b3d9497222c5ffcbe346ca6b1e318adffc1d724b878a919bb31dd7f50b79",
+          "height": 33,
+          "issued_at": 1797088216,
+          "policy_digest": "a2266b9027351c6e240c85b07b00d916e2158e67de7f6b0ddbeba911f6869e25c215b2f790eb0999aed8f74b0507ba87:4cbdae3043630043d6af60c3a8235c88b266eb1666efa25a7e010bb425274221530638f01493a9ccb95da1a658bbd492",
+          "policy_version": 1,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "fb81d83b676048c31fa66ce578f55beb3c1057f5c6ac009237cdec7d728df094ddba591a86aae8aba95c7eddba4b478e:bc4f943533a463e1ed709010ab0548593abdd7d3bb3674153f2b7e19c45f67c8611c336569c9a4f704f16b93cfe19c47"
+        }
+      },
+      "reopened_records": 42,
+      "retired_validation": "no eligible signer with a certified signature at or before this checkpoint",
+      "slot": 1
+    }
+  ],
+  "source_sha256": "e639bf0f5a6c6ba660c36faf628795f6f2d143606060508349f272831ae84dec"
+}

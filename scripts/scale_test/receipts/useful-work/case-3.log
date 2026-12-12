@@ -1,0 +1,16 @@
+preflight 1 1e8cb0515ad63594a90e15550fc29acf5ae51f295ad4ea4b053dc04be97d20f4
+preflight 0 1983fa938592793a7c98ab5bbd4c74a54529a082d8e0b4d1055e68832339d89d
+signed 1 100
+signed 0 100
+duties 1 218 64
+duties 0 218 64
+preflight 2 08ed7880daa40b8f4bf1d02ac18961d85dab16e3cb30e94911630d49b74a8e35
+signed 2 100
+duties 2 218 64
+window 0 0 []
+window 1 0 []
+window 2 1 []
+window 3 1 []
+window 4 1 []
+window 5 2 ['backlog']
+complete c82c355693498309f3529c54768f995c3a946876327d9126c1a022d40d2b3aa3

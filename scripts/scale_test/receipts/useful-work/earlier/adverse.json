@@ -1,0 +1,49 @@
+{
+  "scope": "Earlier attempts and adverse results. No campaign credit.",
+  "pool_exit": {
+    "harness": "b75f0d2b10372acba5e994f934bb9f66787715b030d92f83f757d875c14010b5",
+    "retained_partial_heights": [
+      13,
+      29
+    ],
+    "inventory_sha256": [
+      "2d7837df192390c0ae8206c25ea5e104f95a39c3506a750bdb7dc01491a3855d",
+      "b94b9af7a7dd8ff54e6b80e30be3708d57e293729720ba72c022933861d68390"
+    ],
+    "observation": "First source collector advanced while original exit reader remained on the parent. New check verifies the retained seal on a separate fork and compares checkpoints."
+  },
+  "source_test": {
+    "observation": "First assertion omitted debits. The corrected balance is 9769 from 10000 minus 17 payment, 83 Job, 5 contract and 126 fees. No fee or runtime change."
+  },
+  "operator": {
+    "observation": "Initial rotating control without Wasmtime held. The isolated installation uses the repository’s exact 51.0.0 pin."
+  },
+  "initial_cost": {
+    "harness": "03b7ec61deaf1cef71822026459f9039a2dda257eb00b7ccd91fdf072609e01a",
+    "record": "trial.json",
+    "decision": "HOLD"
+  },
+  "balanced_cost": {
+    "record": "balanced.json",
+    "decision": "HOLD",
+    "observation": "Source diagnostic only. The two installed comparisons are separate."
+  },
+  "wrapper": {
+    "original_log_sha256": "6a38489c937e6355b9f046e8fa2e1f4044c72441f94a45a60aa8dd9f2bed9cca",
+    "observation": "Temporary harness attempted int([]) on an empty skip list after 215 tests passed. Replaced with isolated verifier and repeated from the start."
+  },
+  "base_smoke": {
+    "wheel": "77a1eb37a5ef19c1432c32f27d74d294c878c4fe5f10590b6c567de12123c47b",
+    "record": "base-smoke",
+    "decision": "HOLD performance",
+    "observation": "31/36 on time, separate 2 by 9 signed diagnostic. See smoke-audit.json for adverse limits."
+  },
+  "prior_installed": {
+    "wheel": "d5012301e04e2b3af8f469449f066ca5ee354f1b709a3ac62150b7115d1d2bd1",
+    "records": [
+      "walk-audit.json",
+      "pooled.json"
+    ],
+    "observation": "Earlier calibration only. Superseded for measurement after the operator learned to re-open using the restored feed."
+  }
+}

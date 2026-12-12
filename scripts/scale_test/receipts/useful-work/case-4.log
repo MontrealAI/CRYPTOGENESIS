@@ -1,0 +1,19 @@
+preflight 0 a20de7b397adeed419fb29c418fefedaa7d49e1d109092137182c9a63913378f
+preflight 1 063d758462b8d9d9324940f4ab0d0a889bf9cc390b443fda7e8374412f3cbbb5
+signed 1 100
+signed 0 100
+duties 1 218 48
+duties 0 218 48
+preflight 2 485617376007672111cb53cc5215e707681f832319c8ce19eac23b697472a1b1
+preflight 3 69dfeb1a9f006bfc58e40b4cfd18c83aef24a5fd1d97b7425dba288482edf677
+signed 2 100
+signed 3 100
+duties 2 218 48
+duties 3 218 48
+window 0 0 []
+window 1 0 []
+window 2 0 []
+window 3 1 []
+window 4 1 ['cpu']
+window 5 2 ['backlog', 'cpu', 'cross']
+complete 4b5414691e3672dce3de88ae311caea0a40896569df676b14bb9b79dbcd7bc26
