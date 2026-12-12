@@ -136,3 +136,45 @@ class Archives(unittest.TestCase):
             bad=copy.deepcopy(rows)
             bad[1][key]=val
             self.assertRaises(ValueError,c.ensure_serial,bad,plan)
+
+class Restart(unittest.TestCase):
+    """Simulated control plane only. Never synthesize dispatchable service evidence."""
+    def test_resume_all_and_recheck(self):
+        import contextlib
+        import io
+        calls=[]
+        def simulated(root,run,plan,i,prior,cpus):
+            cfg=plan['config']
+            cell=plan['cells'][i]
+            n=cfg['n']
+            calls.append((n,i))
+            out=run/'keyless'
+            out.mkdir()
+            host=dict(cpus=cpus,limits=cfg['limits'])
+            c.write(out/'intent.json',dict(prior=prior,index=i,plan=plan,cell=cell,host=host))
+            for name in (runner.COMMON|runner.FILES[cell['arm']])-{'intent.json'}:
+                c.write(out/name,{})
+            c.write(out/'index.json',runner.inventory(out,cell['arm']))
+            c.write(run/'proof.zip',{})
+            c.write(run/'verified.json',dict(prior=prior,plan=c.pin(plan),host=host,cell=cell,
+                    active=n,qualification='verified',terminal_escrow=0,chain=str(i),start=i*10+1,end=i*10+2,
+                    metrics=dict(finalized=cell['offered'],backlog_drain=0,late=0,backlog_stable=True),
+                    evidence=c.sha(out/'index.json'),archive=c.sha(run/'proof.zip'),duties={},tip='fixture',
+                    height=1,peak_including_recovery=2,phases={},restore_and_keyless_replay=dict(volume_growth=1)))
+            if len(calls)==1:
+                (root/'STOP').touch()
+        with TemporaryDirectory(dir='/tmp') as d,contextlib.redirect_stdout(io.StringIO()), \
+             patch.object(b,'verify',return_value={'cpus':[2,3]}),patch.object(b.host,'volume',return_value=800*c.GIB), \
+             patch.object(runner,'available',return_value=100*c.GIB),patch.object(b,'dispatch',side_effect=simulated), \
+             patch.object(b,'max_height',return_value=200):
+            root=Path(d)
+            self.assertRaisesRegex(ValueError,'operator stop',b.controller,root,'a'*64)
+            (root/'STOP').unlink()
+            b.controller(root,'a'*64)
+            self.assertEqual(calls,[(n,i) for n in c.RUNGS for i in range(24)])
+            b.controller(root,'a'*64)
+            self.assertEqual(len(calls),144)
+            self.assertEqual(len(list(root.glob('pass-*.json'))),6)
+            (root/'arm-024/keyless/rows.json').write_bytes(b'changed')
+            self.assertRaisesRegex(ValueError,'archive changed',b.controller,root,'a'*64)
+            self.assertEqual(len(calls),144)
