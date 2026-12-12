@@ -1,0 +1,7 @@
+{
+  "scope": "offline SC3 guard, no live dispatch",
+  "first_diagnostic": "HOLD, control codec refused tuple in export after diagnostic checks. Converted public trust pins to a list. Added journal refusals and event receipts.",
+  "log_sha256": "3e4df678ab58261d812de7f81d3eb36d32d9576237fd5e62abc4eb37ffb491fe",
+  "first_harness_sha256": "75bd84cd4fdbab6e47c42954d7eacde955bd9d6b89c5f423fec2ad98ab9123c6",
+  "first_exit": 1
+}
