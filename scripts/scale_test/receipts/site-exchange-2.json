@@ -1,0 +1,33 @@
+{
+  "accepted_views": 2,
+  "confirmed_disjoint_handoffs": 2,
+  "distinct_fixture_members": 200,
+  "epochs_per_pool": 160,
+  "first_duty_height": 202,
+  "forecast_sha256": "733c426c123a0b871f5430ff819b6c0ee685bfde7c548a7d7cda02f5ba77f17d",
+  "forecast_source": "cbe3216694ef309636b76709e4e9cb6f5fb9cb11",
+  "forecast_tree": "a0a0dda593068cb88cab2723b309dbcb72723232",
+  "last_duty_height": 517,
+  "launch_authorized": false,
+  "live_performers": 0,
+  "planned_duties_per_pool": 1578,
+  "refused": [
+    "duplicate_slot",
+    "wrong_chain",
+    "missing_epoch",
+    "shifted_height",
+    "stale_draw",
+    "cross_slot_identity",
+    "expired_measurement",
+    "mixed_tree",
+    "absent_confirmation",
+    "divergent_manifest"
+  ],
+  "schedule_sha256": [
+    "bb34aa34d19c5802c2909b1498a7a292706b20c4b9344e49d2064568c3d35333",
+    "821560e20bb0e307d79ca7455f808351a96735de571425cf74b0a56a2473810e"
+  ],
+  "scope": "Offline TEST schedule exchange with synthetic slots. No real site or launch credit.",
+  "sites_authenticated": 0,
+  "trials_credited": 0
+}

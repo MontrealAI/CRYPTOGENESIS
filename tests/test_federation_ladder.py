@@ -13,14 +13,25 @@ from scripts.scale_test import federation_stage as stage
 from tests.test_federation_capacity import host, trial
 
 
+def pilot_result():
+    # Shape of rotating_pilot.verify. This test double carries no live authority.
+    domains = [dict(slot=i, joins=1, retirements=1, disjoint_handoffs_spanned_by_settlement=[12],
+                    window_payments=1, window_funded_jobs=1, terminal=dict(chain_id=str(i), height=20))
+               for i in range(2)]
+    signed = dict(signed_cuts=6, common_from_unix=100, common_until_unix=150, observations_sha256="d"*64)
+    return dict(network="TEST", site_attestations_verified=True, scale_authorized=False, production_authorized=False,
+                operator_independence_requires_external_review=True, same_chain_lifecycle_slot=0,
+                restored_checkpoint=dict(chain_id="1", height=5), intake_sha256="a"*64, evidence_sha256="c"*64,
+                replay=dict(domains=domains, signed_observations=signed))
+
+
 class StageContracts(TestCase):
     def setUp(self):
         self.trials = [trial("a"), trial("b")]
         for row in self.trials:
             row["duty_audit"].update(handoff={"height":197,"disjoint":True}, queued_17_test=[198],
                                      observed_heights=list(range(201,517)))
-        self.pilot = {"network":"TEST", "site_attestations_verified":True, "restored_checkpoint":"anchor",
-                      "replay":{"signed_observations":True}}
+        self.pilot = pilot_result()
         self.proof = {"pilot":stage.cap.fingerprint(self.pilot), "independent_pilot_accepted":True}
         self.proof["trials"] = list(map(stage.cap.fingerprint, self.trials))
 
@@ -31,7 +42,9 @@ class StageContracts(TestCase):
         if earlier:
             prior = {"network":"TEST", "stage_pass":True, "production_authorized":False,
                      "profile":{"pools":earlier, "members":100,"epochs":160},
-                     "distinct_performers":100*earlier, "pools":[{"performers":100} for i in range(earlier)]}
+                     "distinct_performers":100*earlier, "val_b_credit":False, "capture_sha256":"b"*64,
+                     "schedule_manifest_sha256":"d"*64, "common_interval_ms":[100,250],
+                     "pools":[{"slot":i, "performers":100, "duties":1578} for i in range(earlier)]}
             self.proof["previous"] = stage.cap.fingerprint(prior)
         return stage.prerequisites(s.Profile(n), self.pilot, prior, self.trials, hosts, self.proof)
 
