@@ -1,0 +1,112 @@
+{
+  "booking": false,
+  "build": {
+    "installed_payloads": 922,
+    "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+    "python": "3.12.16",
+    "reader_sha256": "428f06821210c322273bd270b437fcb04fc7350610660e2187e3ec90c04085b1",
+    "source": "3346777e9098f6996fee3c616f2a1728adaec4e0",
+    "source_date_epoch": 1797021921,
+    "tree": "af64f4207962dd93c559db556c912c62d2ffdaca",
+    "wheel_sha256": "98a93ed84e389b17539769982159ee1471dbb4da628a554c3085629aafcc0672"
+  },
+  "decision": "HOLD",
+  "decision_origin": "Engineering only. No independent witness verdict.",
+  "dispatch": false,
+  "evidence_sha256": {
+    "README.md": "396e1900142c37e179142334444e0ef6eaa8ba140e1afe5ea0a8da7cb2182112",
+    "delayed-0.json": "f71b08488ce0b4a205668c899a11f3838a71860f83da6fa13678f320fb6b3e5f",
+    "delayed-1.json": "4033a90c8afa0600b9160f75bd75002042bdbddf245e80c2860267287d2c5104",
+    "obligations.py": "7901aa3ffa6daba95b166da1ee8e4fedaa6ed446e5b5fff66f5deda20b45d977",
+    "witness_cut.py": "827a2366153ea2ca579de3cf2b0634158b02d2a02adfcd8ca108bc05466db284"
+  },
+  "fixture_checks": {
+    "archives_sha256": [
+      "0dc741f3578e3a2d9fee1d74409d93972b8d888ad47186db03f0fc64f66729ff",
+      "d7099313fa2491c91e6e49bc6881b8671fcbd5ae4c6932fd2379d8e75377b5a9"
+    ],
+    "delay_0_repeat_byte_identical": true,
+    "distinct_obligations": 4,
+    "h415_cut_sha256": "7fe9f9eed10e138307962465ad69487d707efabdfa79f98c1efdedf9516e5099",
+    "identical_blocks_accepted_after_proof": true,
+    "missing_proof_refusals_per_order": 2,
+    "offline_audit_wall_seconds": [
+      91.14,
+      96.539,
+      92.259
+    ],
+    "orders": [
+      "delay slot 0",
+      "delay slot 1",
+      "repeat delay slot 0"
+    ],
+    "refunded_amount": 6,
+    "repeated_block_refusals_per_order": 8,
+    "scope": "Full two-history offline audit including extraction. No outage, physical transfer, cold route or live recovery time. Initial timing wrapper unavailable before startup. Used shell timing on the three completed replays.",
+    "settled_amount": 34,
+    "terminal_escrow": 0,
+    "terminal_spendable": 2000,
+    "terminal_supply": 2000,
+    "terminal_transit": 0,
+    "unique_seals": 840
+  },
+  "incremental_spend_cents": 0,
+  "live": {
+    "archive_sha256": null,
+    "certificate_included": 0,
+    "checkpoint": null,
+    "clock": null,
+    "independent_decision": null,
+    "linked_measurements": null,
+    "live": 0,
+    "performing": 0,
+    "phase_times": null,
+    "physical_route_preflight": null,
+    "provider": null,
+    "required_duties": 3156,
+    "reserved_hosts": 0,
+    "scheduled": 0,
+    "site_headroom": null,
+    "site_outage": null,
+    "verified_duties": 0,
+    "witness_domains": 0,
+    "witness_reference": null
+  },
+  "live_credit": 0,
+  "network": "TEST",
+  "production_authorized": false,
+  "promotion_authorized": false,
+  "regression": {
+    "by_module": {
+      "tests.test_committee_campaign_sizing": 5,
+      "tests.test_component_directory": 4,
+      "tests.test_component_transport": 16,
+      "tests.test_federation_capacity": 10,
+      "tests.test_federation_ladder": 12,
+      "tests.test_federation_sites": 7,
+      "tests.test_federation_standby": 10,
+      "tests.test_native_committee_handoff": 4,
+      "tests.test_obligation_cut": 6,
+      "tests.test_offline_rehearsal_receipt": 2,
+      "tests.test_operator_recovery": 10,
+      "tests.test_proof_components": 6,
+      "tests.test_public_retention_profile": 5,
+      "tests.test_receipt_bridge": 8,
+      "tests.test_rehearsal_ladder": 14,
+      "tests.test_rotating_federation_history": 1,
+      "tests.test_rotating_pilot": 13,
+      "tests.test_rotating_window": 8,
+      "tests.test_rotation_preflight": 3,
+      "tests.test_scale_stack_cost": 3,
+      "tests.test_scale_window_checks": 7,
+      "tests.test_shared_test_proof_layout": 5,
+      "tests.test_site_outage": 9,
+      "tests.test_validator_registry": 8
+    },
+    "installed_suite_passed": 176,
+    "original_site_synthetic_refusals": 44,
+    "site_controls_included": true
+  },
+  "stage_pass": false,
+  "unchanged_site_supplement": "c0535e9e9e57a749b85d424b2233586590d315b6"
+}
