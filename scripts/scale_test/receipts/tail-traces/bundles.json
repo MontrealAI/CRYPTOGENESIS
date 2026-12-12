@@ -1,0 +1,83 @@
+{
+  "SOVEREIGN-184-Tail-Control.zip": {
+    "bytes": 128778869,
+    "contains": [
+      "control-A.zip",
+      "control-B.zip",
+      "control-D.zip"
+    ],
+    "sha256": "3a601ce0ce932354b8b66ec74fb8e3ea23cc8acf7da069fef54321debfc5ba49"
+  },
+  "SOVEREIGN-184-Tail-Diagnostics.zip": {
+    "bytes": 104708855,
+    "contains": [
+      "diag-original80.zip",
+      "diag-current.zip",
+      "diag-placement.zip",
+      "diag-decode.zip",
+      "diag-digest.zip"
+    ],
+    "sha256": "06703edcd070dfbadc8dc3bab0811c68c9d1c01484037c8b7e837f427c9867fd"
+  },
+  "SOVEREIGN-184-Tail-Extended1.zip": {
+    "bytes": 147705365,
+    "contains": [
+      "extended1-A.zip",
+      "extended1-B.zip",
+      "extended1-D.zip"
+    ],
+    "sha256": "5e46893f72abf8104e194935ec536fcb10094bcb07ee4fbb60797d7f79687841"
+  },
+  "SOVEREIGN-184-Tail-Extended2.zip": {
+    "bytes": 147474207,
+    "contains": [
+      "extended2-A.zip",
+      "extended2-B.zip",
+      "extended2-D.zip"
+    ],
+    "sha256": "603d2e86dbea47c6d27e0f1033d91c6d6af01ee244990d9a1be942d96c2ab870"
+  },
+  "SOVEREIGN-184-Tail-Interrupted.zip": {
+    "bytes": 71989609,
+    "contains": [
+      "busy2-B.zip",
+      "busy2-D.zip",
+      "interrupted1.zip",
+      "interrupted2.zip",
+      "interrupted3.zip"
+    ],
+    "sha256": "19145d26736ef2086aa7384f40a2e02c1b0b079877e551b51a94e26ead410334"
+  },
+  "SOVEREIGN-184-Tail-Private.zip": {
+    "bytes": 6462106,
+    "contains": "Source delta, build instructions, two TEST wheels, unscored experiments",
+    "sha256": "318c11788c6a7716d47ead24ca81c309b092a0837fd64efef4c240f9c084a35f"
+  },
+  "SOVEREIGN-184-Tail-Short.zip": {
+    "bytes": 111169184,
+    "contains": [
+      "busy-A.zip",
+      "busy-B.zip",
+      "busy-D.zip",
+      "skew-A.zip",
+      "skew-B.zip",
+      "skew-D.zip"
+    ],
+    "sha256": "b3f1039f39d52bbb55b2a360f19eaf05af5ed484559338a2473e30fc8140b207"
+  },
+  "SOVEREIGN-184-Tail-Sparse.zip": {
+    "bytes": 128816733,
+    "contains": [
+      "sparse1-A.zip",
+      "sparse1-B.zip",
+      "sparse1-D.zip",
+      "sparse2-A.zip",
+      "sparse2-B.zip",
+      "sparse2-D.zip",
+      "sparse3-A.zip",
+      "sparse3-B.zip",
+      "sparse3-D.zip"
+    ],
+    "sha256": "612e253634c0c2c3f60c5cc031259e7dfa6ad1d15b5170b88ce5d051f9e77ec9"
+  }
+}

@@ -1,0 +1,2328 @@
+{
+  "busy-A": {
+    "cold_phases": {
+      "catchup_ns": 2174005601,
+      "check_ml-dsa-65": 936,
+      "check_slh-dsa-sha2-128f": 936,
+      "exit_cpu_ns": 47297945,
+      "exit_ns": 47668703,
+      "jobs_cpu_ns": 813410209,
+      "jobs_ns": 819719645,
+      "open_ns": 169170688,
+      "opening_cpu_ns": 1103163875,
+      "opening_ns": 1125937976,
+      "read_bytes": 20090669,
+      "read_cpu_ns": 227886335,
+      "read_ns": 256329645,
+      "verify_cpu_ns": 1349307971,
+      "verify_ns": 1370694375,
+      "wait_cpu_ns": 1198141,
+      "wait_ns": 3827925
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1100181 348 215468 9450205 29927 0 12032 83222 0 0",
+          "cpu8 1172004 16129 212691 9377236 27944 0 12860 82784 0 0"
+        ],
+        "free_bytes": 2235179008,
+        "load": [
+          "0.93",
+          "1.27",
+          "2.04"
+        ],
+        "monotonic_ns": 109010158165111
+      },
+      "history": {
+        "bytes": 20285483,
+        "name": "busy-A.zip",
+        "sha256": "414a28e159dbe9e7a5da3365faadb9a3a6624ef774824116597dc18e56d58a87"
+      },
+      "trace": "50b4670784f23e64a1554e8a3a23257bd3384f036f6f6b36b4de2f734ac91c46"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1097767 348 215397 9448433 29927 0 12032 83155 0 0",
+          "cpu8 1169303 16129 212629 9375766 27944 0 12860 82698 0 0"
+        ],
+        "free_bytes": 2385612800,
+        "load": [
+          "0.71",
+          "1.27",
+          "2.08"
+        ],
+        "monotonic_ns": 108966956272258
+      },
+      "key": "A",
+      "mode": "A",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "busy"
+    },
+    "storage": {
+      "backup_bytes": 8493366,
+      "cpu_ns": 25466890539,
+      "journal_bytes": 74711040,
+      "journal_count": 320,
+      "proc_io": {
+        "rchar": 39947117,
+        "syscr": 11145,
+        "syscw": 44008,
+        "wchar": 158021795
+      },
+      "relay_bytes": 11021280,
+      "rss_kib": 78528,
+      "storage_growth_bytes": 115064492,
+      "wall_ns": 24003171716
+    }
+  },
+  "busy-B": {
+    "cold_phases": {
+      "catchup_ns": 1939724514,
+      "check_ml-dsa-65": 776,
+      "check_slh-dsa-sha2-128f": 776,
+      "exit_cpu_ns": 51427596,
+      "exit_ns": 55848254,
+      "jobs_cpu_ns": 481176430,
+      "jobs_ns": 524600141,
+      "open_ns": 168590790,
+      "opening_cpu_ns": 1079522833,
+      "opening_ns": 1183681200,
+      "read_bytes": 16699725,
+      "read_cpu_ns": 131088981,
+      "read_ns": 131074551,
+      "verify_cpu_ns": 1110346497,
+      "verify_ns": 1235680061,
+      "wait_cpu_ns": 1015079,
+      "wait_ns": 2091085
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1102353 348 215558 9452118 29930 0 12034 83291 0 0",
+          "cpu8 1174820 16129 212786 9378493 27945 0 12860 82864 0 0"
+        ],
+        "free_bytes": 2732658688,
+        "load": [
+          "1.92",
+          "1.46",
+          "2.07"
+        ],
+        "monotonic_ns": 109052665943759
+      },
+      "history": {
+        "bytes": 16890739,
+        "name": "busy-B.zip",
+        "sha256": "d8788c95b83d4b6f9b9dc23f6b3519469575392e73060fbceaab566a62f83af9"
+      },
+      "trace": "ffa41f4fcea03516c28257b7b0ae321a549ed3e93d57010e25637608eba8819b"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1100181 348 215468 9450205 29927 0 12032 83222 0 0",
+          "cpu8 1172004 16129 212691 9377236 27944 0 12860 82784 0 0"
+        ],
+        "free_bytes": 2235174912,
+        "load": [
+          "0.93",
+          "1.27",
+          "2.04"
+        ],
+        "monotonic_ns": 109010159788230
+      },
+      "key": "B",
+      "mode": "B",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "busy"
+    },
+    "storage": {
+      "backup_bytes": 5102681,
+      "cpu_ns": 14514876433,
+      "journal_bytes": 37355520,
+      "journal_count": 160,
+      "proc_io": {
+        "rchar": 21786632,
+        "syscr": 5585,
+        "syscw": 22008,
+        "wchar": 81656307
+      },
+      "relay_bytes": 6633240,
+      "rss_kib": 75788,
+      "storage_growth_bytes": 60131802,
+      "wall_ns": 24070868330
+    }
+  },
+  "busy-D": {
+    "cold_phases": {
+      "catchup_ns": 1930744508,
+      "check_ml-dsa-65": 771,
+      "check_slh-dsa-sha2-128f": 771,
+      "exit_cpu_ns": 48067386,
+      "exit_ns": 48519827,
+      "jobs_cpu_ns": 516801652,
+      "jobs_ns": 522631322,
+      "open_ns": 164823865,
+      "opening_cpu_ns": 1158878858,
+      "opening_ns": 1184179619,
+      "read_bytes": 16593752,
+      "read_cpu_ns": 162138146,
+      "read_ns": 205042285,
+      "verify_cpu_ns": 1177099383,
+      "verify_ns": 1202713059,
+      "wait_cpu_ns": 1404726,
+      "wait_ns": 2687567
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1105311 348 215647 9453732 29942 0 12040 83394 0 0",
+          "cpu8 1177061 16129 212894 9380873 27945 0 12861 82933 0 0"
+        ],
+        "free_bytes": 2714939392,
+        "load": [
+          "2.79",
+          "1.76",
+          "2.14"
+        ],
+        "monotonic_ns": 109100610242530
+      },
+      "history": {
+        "bytes": 16784766,
+        "name": "busy-B.zip",
+        "sha256": "813281158d55ad76e6d2087dd273d2fc60d7bb11d6b09006f0c1019f21f0242b"
+      },
+      "trace": "b1ac7c8c40148d49a23e630263bc71b711eb6466b0ad8018a232d29773834839"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1102353 348 215558 9452118 29930 0 12034 83291 0 0",
+          "cpu8 1174820 16129 212786 9378493 27945 0 12860 82864 0 0"
+        ],
+        "free_bytes": 2732654592,
+        "load": [
+          "1.92",
+          "1.46",
+          "2.07"
+        ],
+        "monotonic_ns": 109052666691517
+      },
+      "key": "D",
+      "mode": "B",
+      "pin": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac",
+      "profile": "busy"
+    },
+    "storage": {
+      "backup_bytes": 5102596,
+      "cpu_ns": 14302874393,
+      "journal_bytes": 37355520,
+      "journal_count": 160,
+      "proc_io": {
+        "rchar": 21786591,
+        "syscr": 5585,
+        "syscw": 22008,
+        "wchar": 81656043
+      },
+      "relay_bytes": 6633240,
+      "rss_kib": 75600,
+      "storage_growth_bytes": 60131632,
+      "wall_ns": 24002013340
+    }
+  },
+  "busy2-B": {
+    "cold_phases": {
+      "catchup_ns": 1886494432,
+      "check_ml-dsa-65": 777,
+      "check_slh-dsa-sha2-128f": 777,
+      "exit_cpu_ns": 47570008,
+      "exit_ns": 48021699,
+      "jobs_cpu_ns": 527575544,
+      "jobs_ns": 532561346,
+      "open_ns": 171119929,
+      "opening_cpu_ns": 1100340518,
+      "opening_ns": 1124798489,
+      "read_bytes": 16720659,
+      "read_cpu_ns": 168673067,
+      "read_ns": 194445665,
+      "verify_cpu_ns": 1151500380,
+      "verify_ns": 1177355204,
+      "wait_cpu_ns": 1322097,
+      "wait_ns": 3876729
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1179657 588 218651 9533704 30326 0 12221 85905 0 0",
+          "cpu8 1253257 16159 216229 9459675 28054 0 12883 85238 0 0"
+        ],
+        "free_bytes": 1621643264,
+        "load": [
+          "1.32",
+          "1.61",
+          "2.07"
+        ],
+        "monotonic_ns": 110708904342773
+      },
+      "history": {
+        "bytes": 16911673,
+        "name": "busy-B.zip",
+        "sha256": "cfa6cc956bc7e64da01c6a1ef26b60442a1c7cd4e26fd299734f83e89b6eb91b"
+      },
+      "trace": "442915c78cac94d5420f9f0a8f4885f4aab595306465d2f0bbef32bed30a5fd3"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1177455 348 218554 9531993 30325 0 12221 85803 0 0",
+          "cpu8 1251367 16129 216153 9457396 28053 0 12883 85155 0 0"
+        ],
+        "free_bytes": 1655463936,
+        "load": [
+          "1.02",
+          "1.60",
+          "2.09"
+        ],
+        "monotonic_ns": 110665365405608
+      },
+      "key": "B",
+      "mode": "B",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "busy"
+    },
+    "storage": {
+      "backup_bytes": 5102846,
+      "cpu_ns": 14233332829,
+      "journal_bytes": 37355520,
+      "journal_count": 160,
+      "proc_io": {
+        "rchar": 21786840,
+        "syscr": 5585,
+        "syscw": 22008,
+        "wchar": 81656514
+      },
+      "relay_bytes": 6633240,
+      "rss_kib": 75672,
+      "storage_growth_bytes": 60132132,
+      "wall_ns": 24018249119
+    }
+  },
+  "busy2-D": {
+    "cold_phases": {
+      "catchup_ns": 1793058360,
+      "check_ml-dsa-65": 777,
+      "check_slh-dsa-sha2-128f": 777,
+      "exit_cpu_ns": 49875700,
+      "exit_ns": 49939081,
+      "jobs_cpu_ns": 570975875,
+      "jobs_ns": 578564165,
+      "open_ns": 167588251,
+      "opening_cpu_ns": 972886030,
+      "opening_ns": 987844462,
+      "read_bytes": 16720669,
+      "read_cpu_ns": 162431913,
+      "read_ns": 189164456,
+      "verify_cpu_ns": 1094354991,
+      "verify_ns": 1113561311,
+      "wait_cpu_ns": 1081746,
+      "wait_ns": 2424550
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1181493 797 218747 9535663 30326 0 12230 85967 0 0",
+          "cpu8 1255292 16340 216308 9461467 28054 0 12888 85307 0 0"
+        ],
+        "free_bytes": 1621471232,
+        "load": [
+          "1.73",
+          "1.68",
+          "2.07"
+        ],
+        "monotonic_ns": 110750523872053
+      },
+      "history": {
+        "bytes": 16911683,
+        "name": "busy-B.zip",
+        "sha256": "e5c3efd50f83b2d4631e7aa3191c2987d24a253986e73d7c444201224e19f9a2"
+      },
+      "trace": "382c58308236e489c3f96acca0b7f0d91163ed7fcd9366e0c1e876540687837e"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1179657 588 218651 9533704 30326 0 12221 85905 0 0",
+          "cpu8 1253257 16159 216229 9459675 28054 0 12883 85238 0 0"
+        ],
+        "free_bytes": 1621639168,
+        "load": [
+          "1.32",
+          "1.61",
+          "2.07"
+        ],
+        "monotonic_ns": 110708904921428
+      },
+      "key": "D",
+      "mode": "B",
+      "pin": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac",
+      "profile": "busy"
+    },
+    "storage": {
+      "backup_bytes": 5102716,
+      "cpu_ns": 14077626390,
+      "journal_bytes": 37355520,
+      "journal_count": 160,
+      "proc_io": {
+        "rchar": 21786681,
+        "syscr": 5585,
+        "syscw": 22008,
+        "wchar": 81656324
+      },
+      "relay_bytes": 6633240,
+      "rss_kib": 75524,
+      "storage_growth_bytes": 60131872,
+      "wall_ns": 24006302111
+    }
+  },
+  "control-A": {
+    "cold_phases": {
+      "catchup_ns": 5840086467,
+      "check_ml-dsa-65": 2534,
+      "check_slh-dsa-sha2-128f": 2534,
+      "exit_cpu_ns": 49511338,
+      "exit_ns": 51025228,
+      "jobs_cpu_ns": 4461791027,
+      "jobs_ns": 4513851437,
+      "open_ns": 178203597,
+      "opening_cpu_ns": 1032794498,
+      "opening_ns": 1066750848,
+      "read_bytes": 54023656,
+      "read_cpu_ns": 487601597,
+      "read_ns": 522788519,
+      "verify_cpu_ns": 3565985771,
+      "verify_ns": 3644069827,
+      "wait_cpu_ns": 3865519,
+      "wait_ns": 5592899
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1122469 348 216273 9462241 30079 0 12101 83932 0 0",
+          "cpu8 1191872 16129 213388 9392147 27997 0 12870 83346 0 0"
+        ],
+        "free_bytes": 2373058560,
+        "load": [
+          "4.41",
+          "3.22",
+          "2.66"
+        ],
+        "monotonic_ns": 109371196488048
+      },
+      "history": {
+        "bytes": 54249644,
+        "name": "control-A.zip",
+        "sha256": "3eba781bbb282468db92cb7971844c71271c4a2deb94b3e3fa2a084156c7acd3"
+      },
+      "trace": "4f5ecdee7a8b80cfdfde5682006ee62313e207bd3fb714bffc6dddcc785a02d2"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1113323 348 215934 9457877 29997 0 12067 83682 0 0",
+          "cpu8 1184237 16129 213160 9386024 27955 0 12862 83146 0 0"
+        ],
+        "free_bytes": 2649448448,
+        "load": [
+          "3.93",
+          "2.60",
+          "2.41"
+        ],
+        "monotonic_ns": 109228757610394
+      },
+      "key": "A",
+      "mode": "A",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "control"
+    },
+    "storage": {
+      "backup_bytes": 42469210,
+      "cpu_ns": 126779594947,
+      "journal_bytes": 373555200,
+      "journal_count": 1600,
+      "proc_io": {
+        "rchar": 199188528,
+        "syscr": 55625,
+        "syscw": 220040,
+        "wchar": 790121501
+      },
+      "relay_bytes": 55107136,
+      "rss_kib": 110392,
+      "storage_growth_bytes": 575329204,
+      "wall_ns": 120007709435
+    }
+  },
+  "control-B": {
+    "cold_phases": {
+      "catchup_ns": 3683695687,
+      "check_ml-dsa-65": 1733,
+      "check_slh-dsa-sha2-128f": 1733,
+      "exit_cpu_ns": 53463711,
+      "exit_ns": 53777583,
+      "jobs_cpu_ns": 2447934444,
+      "jobs_ns": 2457120786,
+      "open_ns": 149567403,
+      "opening_cpu_ns": 981767185,
+      "opening_ns": 1003714342,
+      "read_bytes": 37047954,
+      "read_cpu_ns": 320496529,
+      "read_ns": 354493928,
+      "verify_cpu_ns": 2290841736,
+      "verify_ns": 2319427110,
+      "wait_cpu_ns": 1869470,
+      "wait_ns": 3408600
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1128343 348 216597 9469843 30161 0 12141 84125 0 0",
+          "cpu8 1197066 16129 213540 9400776 28012 0 12873 83471 0 0"
+        ],
+        "free_bytes": 2329321472,
+        "load": [
+          "1.79",
+          "2.77",
+          "2.59"
+        ],
+        "monotonic_ns": 109512347164612
+      },
+      "history": {
+        "bytes": 37254342,
+        "name": "control-B.zip",
+        "sha256": "66acb219af8f86dad26ef5e437eb7052aa7b4aaa9e446e3725f346089f5dffe6"
+      },
+      "trace": "247d1c826523c6a68fbc4408ef129e9c2ced38e7531e9be8d70021618e59f52b"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1122469 348 216273 9462241 30079 0 12101 83932 0 0",
+          "cpu8 1191872 16129 213388 9392147 27997 0 12870 83346 0 0"
+        ],
+        "free_bytes": 2373054464,
+        "load": [
+          "4.41",
+          "3.22",
+          "2.66"
+        ],
+        "monotonic_ns": 109371199029582
+      },
+      "key": "B",
+      "mode": "B",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "control"
+    },
+    "storage": {
+      "backup_bytes": 25514406,
+      "cpu_ns": 69261646058,
+      "journal_bytes": 186777600,
+      "journal_count": 800,
+      "proc_io": {
+        "rchar": 108381310,
+        "syscr": 27825,
+        "syscw": 110040,
+        "wchar": 408288026
+      },
+      "relay_bytes": 33166736,
+      "rss_kib": 91636,
+      "storage_growth_bytes": 300662196,
+      "wall_ns": 120007330943
+    }
+  },
+  "control-D": {
+    "cold_phases": {
+      "catchup_ns": 3954020654,
+      "check_ml-dsa-65": 1734,
+      "check_slh-dsa-sha2-128f": 1734,
+      "exit_cpu_ns": 47845838,
+      "exit_ns": 48162619,
+      "jobs_cpu_ns": 2507896355,
+      "jobs_ns": 2560255704,
+      "open_ns": 213739450,
+      "opening_cpu_ns": 1095435179,
+      "opening_ns": 1112522965,
+      "read_bytes": 37068167,
+      "read_cpu_ns": 315601166,
+      "read_ns": 372434426,
+      "verify_cpu_ns": 2384230803,
+      "verify_ns": 2445762570,
+      "wait_cpu_ns": 2597797,
+      "wait_ns": 3982513
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1133624 348 216825 9478138 30215 0 12169 84289 0 0",
+          "cpu8 1202198 16129 213685 9409432 28012 0 12873 83596 0 0"
+        ],
+        "free_bytes": 2282848256,
+        "load": [
+          "2.88",
+          "2.88",
+          "2.65"
+        ],
+        "monotonic_ns": 109652992937825
+      },
+      "history": {
+        "bytes": 37274555,
+        "name": "control-B.zip",
+        "sha256": "8a2852da51da38a8112d84f3d6ebdf081c891fad4f1d328896ce42adef5378e3"
+      },
+      "trace": "fe1075a452a21613b7cecfb4769c35196e6033832dc3d20b81e3c0452be7e4e6"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1128343 348 216597 9469843 30161 0 12141 84125 0 0",
+          "cpu8 1197066 16129 213540 9400776 28012 0 12873 83471 0 0"
+        ],
+        "free_bytes": 2329317376,
+        "load": [
+          "1.79",
+          "2.77",
+          "2.59"
+        ],
+        "monotonic_ns": 109512348733109
+      },
+      "key": "D",
+      "mode": "B",
+      "pin": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac",
+      "profile": "control"
+    },
+    "storage": {
+      "backup_bytes": 25513612,
+      "cpu_ns": 67875549273,
+      "journal_bytes": 186777600,
+      "journal_count": 800,
+      "proc_io": {
+        "rchar": 108380176,
+        "syscr": 27825,
+        "syscw": 110040,
+        "wchar": 408286651
+      },
+      "relay_bytes": 33166736,
+      "rss_kib": 91932,
+      "storage_growth_bytes": 300660608,
+      "wall_ns": 120013058930
+    }
+  },
+  "extended1-A": {
+    "cold_phases": {
+      "catchup_ns": 6123687920,
+      "check_ml-dsa-65": 2938,
+      "check_slh-dsa-sha2-128f": 2938,
+      "exit_cpu_ns": 49840347,
+      "exit_ns": 50207486,
+      "jobs_cpu_ns": 4860875638,
+      "jobs_ns": 4882954637,
+      "open_ns": 151576245,
+      "opening_cpu_ns": 979934409,
+      "opening_ns": 1006288560,
+      "read_bytes": 62602103,
+      "read_cpu_ns": 573859148,
+      "read_ns": 612053708,
+      "verify_cpu_ns": 3777637678,
+      "verify_ns": 3823929566,
+      "wait_cpu_ns": 4099710,
+      "wait_ns": 6073099
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1157664 348 217790 9503047 30325 0 12210 85044 0 0",
+          "cpu8 1230982 16129 215441 9428993 28053 0 12882 84414 0 0"
+        ],
+        "free_bytes": 1799380992,
+        "load": [
+          "1.88",
+          "2.29",
+          "2.49"
+        ],
+        "monotonic_ns": 110162719366143
+      },
+      "history": {
+        "bytes": 62835931,
+        "name": "extended1-A.zip",
+        "sha256": "ad75859e7024fb959cf36752eeccd3fb96b91f262e1c7dbbcb86e0e8face531b"
+      },
+      "trace": "00c32d731f57e95dada85a7c3800a2aef9682999a752e1950a8479348295dfaa"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1148786 348 217448 9495720 30325 0 12209 84786 0 0",
+          "cpu8 1221702 16129 215078 9422118 28052 0 12881 84118 0 0"
+        ],
+        "free_bytes": 1888002048,
+        "load": [
+          "2.11",
+          "2.56",
+          "2.60"
+        ],
+        "monotonic_ns": 109994508056383
+      },
+      "key": "A",
+      "mode": "A",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "extended1"
+    },
+    "storage": {
+      "backup_bytes": 50963099,
+      "cpu_ns": 154202220260,
+      "journal_bytes": 448266240,
+      "journal_count": 1920,
+      "proc_io": {
+        "rchar": 238997914,
+        "syscr": 66745,
+        "syscw": 264048,
+        "wchar": 948147657
+      },
+      "relay_bytes": 66128656,
+      "rss_kib": 117592,
+      "storage_growth_bytes": 690395382,
+      "wall_ns": 144017746555
+    }
+  },
+  "extended1-B": {
+    "cold_phases": {
+      "catchup_ns": 5530517881,
+      "check_ml-dsa-65": 1976,
+      "check_slh-dsa-sha2-128f": 1976,
+      "exit_cpu_ns": 49428245,
+      "exit_ns": 51293181,
+      "jobs_cpu_ns": 3637782619,
+      "jobs_ns": 4142880641,
+      "open_ns": 230543341,
+      "opening_cpu_ns": 985361740,
+      "opening_ns": 1074556176,
+      "read_bytes": 42213785,
+      "read_cpu_ns": 571568772,
+      "read_ns": 722511752,
+      "verify_cpu_ns": 2923661941,
+      "verify_ns": 3403709112,
+      "wait_cpu_ns": 4856447,
+      "wait_ns": 6065482
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1141393 348 217171 9486241 30310 0 12204 84549 0 0",
+          "cpu8 1208144 16129 213987 9419664 28015 0 12873 83761 0 0"
+        ],
+        "free_bytes": 2072227840,
+        "load": [
+          "3.12",
+          "2.92",
+          "2.70"
+        ],
+        "monotonic_ns": 109819495791471
+      },
+      "history": {
+        "bytes": 42424093,
+        "name": "extended1-B.zip",
+        "sha256": "9bc07291d24c84144d932f07f590a97bd2a786da6189ad501cdf8b84d3d36cf8"
+      },
+      "trace": "3ba4c2da75bbaa060e39216b7da73e1c5b75b3c259b50caa587a0c0715c7ae20"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1133624 348 216825 9478138 30215 0 12169 84289 0 0",
+          "cpu8 1202198 16129 213685 9409432 28012 0 12873 83596 0 0"
+        ],
+        "free_bytes": 2282844160,
+        "load": [
+          "2.88",
+          "2.88",
+          "2.65"
+        ],
+        "monotonic_ns": 109652994391597
+      },
+      "key": "B",
+      "mode": "B",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "extended1"
+    },
+    "storage": {
+      "backup_bytes": 30616474,
+      "cpu_ns": 83830654948,
+      "journal_bytes": 224133120,
+      "journal_count": 960,
+      "proc_io": {
+        "rchar": 130029225,
+        "syscr": 33385,
+        "syscw": 132048,
+        "wchar": 489945408
+      },
+      "relay_bytes": 39800176,
+      "rss_kib": 96216,
+      "storage_growth_bytes": 360793252,
+      "wall_ns": 144071519511
+    }
+  },
+  "extended1-D": {
+    "cold_phases": {
+      "catchup_ns": 5129155094,
+      "check_ml-dsa-65": 1977,
+      "check_slh-dsa-sha2-128f": 1977,
+      "exit_cpu_ns": 58138682,
+      "exit_ns": 60658184,
+      "jobs_cpu_ns": 3317755153,
+      "jobs_ns": 3551231499,
+      "open_ns": 257729661,
+      "opening_cpu_ns": 1150435432,
+      "opening_ns": 1222018590,
+      "read_bytes": 42234693,
+      "read_cpu_ns": 477072335,
+      "read_ns": 667255077,
+      "verify_cpu_ns": 2874551398,
+      "verify_ns": 3095527241,
+      "wait_cpu_ns": 3324545,
+      "wait_ns": 14153966
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1148786 348 217448 9495720 30325 0 12209 84786 0 0",
+          "cpu8 1221702 16129 215078 9422117 28052 0 12881 84118 0 0"
+        ],
+        "free_bytes": 1888006144,
+        "load": [
+          "2.11",
+          "2.56",
+          "2.60"
+        ],
+        "monotonic_ns": 109994506211268
+      },
+      "history": {
+        "bytes": 42445001,
+        "name": "extended1-B.zip",
+        "sha256": "d9c7b4a54f262ab7d87aa76fe6fd535116bcc184cbe940f21494cc2e2dba6bfb"
+      },
+      "trace": "5600c93124435b3bdfa3e51763ff3eca855d40e200583658a03558f45879dc06"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1141393 348 217171 9486241 30310 0 12204 84549 0 0",
+          "cpu8 1208145 16129 213987 9419664 28015 0 12873 83761 0 0"
+        ],
+        "free_bytes": 2072223744,
+        "load": [
+          "3.12",
+          "2.92",
+          "2.70"
+        ],
+        "monotonic_ns": 109819497560916
+      },
+      "key": "D",
+      "mode": "B",
+      "pin": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac",
+      "profile": "extended1"
+    },
+    "storage": {
+      "backup_bytes": 30616686,
+      "cpu_ns": 84861027121,
+      "journal_bytes": 224133120,
+      "journal_count": 960,
+      "proc_io": {
+        "rchar": 130030070,
+        "syscr": 33385,
+        "syscw": 132048,
+        "wchar": 489947965
+      },
+      "relay_bytes": 39800176,
+      "rss_kib": 97204,
+      "storage_growth_bytes": 360793676,
+      "wall_ns": 144009184211
+    }
+  },
+  "extended2-A": {
+    "cold_phases": {
+      "catchup_ns": 6264987932,
+      "check_ml-dsa-65": 2933,
+      "check_slh-dsa-sha2-128f": 2933,
+      "exit_cpu_ns": 52567132,
+      "exit_ns": 52617225,
+      "jobs_cpu_ns": 4957065609,
+      "jobs_ns": 5032030498,
+      "open_ns": 154158190,
+      "opening_cpu_ns": 967857514,
+      "opening_ns": 993185751,
+      "read_bytes": 62496088,
+      "read_cpu_ns": 670546777,
+      "read_ns": 741378078,
+      "verify_cpu_ns": 3808320978,
+      "verify_ns": 3900473663,
+      "wait_cpu_ns": 4047870,
+      "wait_ns": 5572254
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1172212 348 218269 9521032 30325 0 12211 85581 0 0",
+          "cpu8 1245304 16129 215912 9447215 28053 0 12882 84921 0 0"
+        ],
+        "free_bytes": 1420480512,
+        "load": [
+          "1.52",
+          "1.90",
+          "2.26"
+        ],
+        "monotonic_ns": 110498119765208
+      },
+      "history": {
+        "bytes": 62729916,
+        "name": "extended2-A.zip",
+        "sha256": "f7533608c3372bdd51d1aecde9dc0bc30cefc2962cf118e4401f14221e288275"
+      },
+      "trace": "32859e788acf1f80a03419f799a2360113e46b867203af51fa47774395a2793e"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1162991 348 218002 9513975 30325 0 12210 85296 0 0",
+          "cpu8 1236961 16129 215638 9439273 28053 0 12882 84653 0 0"
+        ],
+        "free_bytes": 1641713664,
+        "load": [
+          "1.53",
+          "1.99",
+          "2.34"
+        ],
+        "monotonic_ns": 110329774248115
+      },
+      "key": "A",
+      "mode": "A",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "extended2"
+    },
+    "storage": {
+      "backup_bytes": 50962627,
+      "cpu_ns": 151441367266,
+      "journal_bytes": 448266240,
+      "journal_count": 1920,
+      "proc_io": {
+        "rchar": 238996747,
+        "syscr": 66745,
+        "syscw": 264048,
+        "wchar": 948146534
+      },
+      "relay_bytes": 66128656,
+      "rss_kib": 120144,
+      "storage_growth_bytes": 690394438,
+      "wall_ns": 144036973279
+    }
+  },
+  "extended2-B": {
+    "cold_phases": {
+      "catchup_ns": 4771415114,
+      "check_ml-dsa-65": 1973,
+      "check_slh-dsa-sha2-128f": 1973,
+      "exit_cpu_ns": 57179342,
+      "exit_ns": 63775950,
+      "jobs_cpu_ns": 3308851707,
+      "jobs_ns": 3365602776,
+      "open_ns": 217522536,
+      "opening_cpu_ns": 1062812062,
+      "opening_ns": 1090071493,
+      "read_bytes": 42150617,
+      "read_cpu_ns": 494504907,
+      "read_ns": 549184608,
+      "verify_cpu_ns": 2873010845,
+      "verify_ns": 2957287287,
+      "wait_cpu_ns": 2884006,
+      "wait_ns": 5713945
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1177452 348 218552 9531843 30325 0 12221 85803 0 0",
+          "cpu8 1251317 16129 216138 9457307 28053 0 12883 85154 0 0"
+        ],
+        "free_bytes": 1660694528,
+        "load": [
+          "1.02",
+          "1.61",
+          "2.10"
+        ],
+        "monotonic_ns": 110663812303629
+      },
+      "history": {
+        "bytes": 42360925,
+        "name": "extended2-B.zip",
+        "sha256": "58dba7c70791f36706188e78596b1a2e21ecd2195de23deda6f11f54d2e6cc22"
+      },
+      "trace": "4edfd920f0abed2a4823f72bc19826cb5ef44dc2c12c78a39cd87880ee148eaf"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1172213 348 218271 9521032 30325 0 12211 85581 0 0",
+          "cpu8 1245304 16129 215912 9447217 28053 0 12882 84921 0 0"
+        ],
+        "free_bytes": 1420025856,
+        "load": [
+          "1.52",
+          "1.90",
+          "2.26"
+        ],
+        "monotonic_ns": 110498144766498
+      },
+      "key": "B",
+      "mode": "B",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "extended2"
+    },
+    "storage": {
+      "backup_bytes": 30617270,
+      "cpu_ns": 88564439739,
+      "journal_bytes": 224133120,
+      "journal_count": 960,
+      "proc_io": {
+        "rchar": 130029386,
+        "syscr": 33385,
+        "syscw": 132048,
+        "wchar": 489947093
+      },
+      "relay_bytes": 39800176,
+      "rss_kib": 96344,
+      "storage_growth_bytes": 360794844,
+      "wall_ns": 144019102277
+    }
+  },
+  "extended2-D": {
+    "cold_phases": {
+      "catchup_ns": 4608161719,
+      "check_ml-dsa-65": 1974,
+      "check_slh-dsa-sha2-128f": 1974,
+      "exit_cpu_ns": 67619761,
+      "exit_ns": 67696505,
+      "jobs_cpu_ns": 3205852016,
+      "jobs_ns": 3224460741,
+      "open_ns": 209763785,
+      "opening_cpu_ns": 1053562744,
+      "opening_ns": 1082789601,
+      "read_bytes": 42172718,
+      "read_cpu_ns": 405981910,
+      "read_ns": 445715030,
+      "verify_cpu_ns": 2820536818,
+      "verify_ns": 2864746721,
+      "wait_cpu_ns": 2631277,
+      "wait_ns": 4366735
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1162991 348 218002 9513975 30325 0 12210 85296 0 0",
+          "cpu8 1236961 16129 215638 9439273 28053 0 12882 84653 0 0"
+        ],
+        "free_bytes": 1641717760,
+        "load": [
+          "1.53",
+          "1.99",
+          "2.34"
+        ],
+        "monotonic_ns": 110329772536695
+      },
+      "history": {
+        "bytes": 42383026,
+        "name": "extended2-B.zip",
+        "sha256": "02fb4927406a24afb71190bfc87f141543ea68309c87c1756807e72240880e2e"
+      },
+      "trace": "07ac4f8bcbae002e8822953ea8a942ca8ce959b9822a652e21ba847165f9f407"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1157664 348 217791 9503047 30325 0 12210 85044 0 0",
+          "cpu8 1230982 16129 215441 9428993 28053 0 12882 84414 0 0"
+        ],
+        "free_bytes": 1799376896,
+        "load": [
+          "1.88",
+          "2.29",
+          "2.49"
+        ],
+        "monotonic_ns": 110162722482912
+      },
+      "key": "D",
+      "mode": "B",
+      "pin": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac",
+      "profile": "extended2"
+    },
+    "storage": {
+      "backup_bytes": 30617770,
+      "cpu_ns": 87402754936,
+      "journal_bytes": 224133120,
+      "journal_count": 960,
+      "proc_io": {
+        "rchar": 130029629,
+        "syscr": 33385,
+        "syscw": 132048,
+        "wchar": 489947910
+      },
+      "relay_bytes": 39800176,
+      "rss_kib": 96116,
+      "storage_growth_bytes": 360795844,
+      "wall_ns": 144011335138
+    }
+  },
+  "skew-A": {
+    "cold_phases": {
+      "catchup_ns": 2122547202,
+      "check_ml-dsa-65": 932,
+      "check_slh-dsa-sha2-128f": 932,
+      "exit_cpu_ns": 45454390,
+      "exit_ns": 45926078,
+      "jobs_cpu_ns": 781577466,
+      "jobs_ns": 788622083,
+      "open_ns": 168336010,
+      "opening_cpu_ns": 1087019749,
+      "opening_ns": 1110466180,
+      "read_bytes": 20005457,
+      "read_cpu_ns": 184303187,
+      "read_ns": 216758573,
+      "verify_cpu_ns": 1310803073,
+      "verify_ns": 1330458556,
+      "wait_cpu_ns": 1250583,
+      "wait_ns": 2621405
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1113323 348 215934 9457877 29997 0 12067 83682 0 0",
+          "cpu8 1184237 16129 213160 9386024 27955 0 12862 83146 0 0"
+        ],
+        "free_bytes": 2649452544,
+        "load": [
+          "3.93",
+          "2.60",
+          "2.41"
+        ],
+        "monotonic_ns": 109228756738670
+      },
+      "history": {
+        "bytes": 20200271,
+        "name": "skew-A.zip",
+        "sha256": "bf055e715a34c80ab7f0b12987732cbcbe1b9f063f4ffe9695bb1929a3b7593c"
+      },
+      "trace": "10ed40770953ccde95604f3c9120e73247821f7539cac65900b0edb8c94fd95a"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1110416 348 215845 9456744 29980 0 12057 83585 0 0",
+          "cpu8 1181775 16129 213099 9384359 27955 0 12862 83078 0 0"
+        ],
+        "free_bytes": 2670968832,
+        "load": [
+          "4.16",
+          "2.43",
+          "2.34"
+        ],
+        "monotonic_ns": 109186223115308
+      },
+      "key": "A",
+      "mode": "A",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "skew"
+    },
+    "storage": {
+      "backup_bytes": 8493477,
+      "cpu_ns": 25681095247,
+      "journal_bytes": 74711040,
+      "journal_count": 320,
+      "proc_io": {
+        "rchar": 39947618,
+        "syscr": 11145,
+        "syscw": 44008,
+        "wchar": 158022423
+      },
+      "relay_bytes": 11021280,
+      "rss_kib": 65520,
+      "storage_growth_bytes": 115064714,
+      "wall_ns": 24002031402
+    }
+  },
+  "skew-B": {
+    "cold_phases": {
+      "catchup_ns": 2138533031,
+      "check_ml-dsa-65": 852,
+      "check_slh-dsa-sha2-128f": 852,
+      "exit_cpu_ns": 51602249,
+      "exit_ns": 52009910,
+      "jobs_cpu_ns": 697446797,
+      "jobs_ns": 707004955,
+      "open_ns": 190013327,
+      "opening_cpu_ns": 1151138928,
+      "opening_ns": 1178189632,
+      "read_bytes": 18310763,
+      "read_cpu_ns": 160472578,
+      "read_ns": 186827637,
+      "verify_cpu_ns": 1293328225,
+      "verify_ns": 1319582874,
+      "wait_cpu_ns": 1434176,
+      "wait_ns": 2853059
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1110416 348 215845 9456744 29980 0 12057 83585 0 0",
+          "cpu8 1181775 16129 213099 9384359 27955 0 12862 83078 0 0"
+        ],
+        "free_bytes": 2670972928,
+        "load": [
+          "4.16",
+          "2.43",
+          "2.34"
+        ],
+        "monotonic_ns": 109186222213748
+      },
+      "history": {
+        "bytes": 18503677,
+        "name": "skew-B.zip",
+        "sha256": "4fa060e46bf99069a15d7faefdbe92ff44815e3db28ea4058f19ff5265e3755c"
+      },
+      "trace": "4844321c274a210ccad544ae82f23e22ffeb40550e0f9d9d436e73b12e8a320c"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1108010 348 215732 9455138 29954 0 12050 83501 0 0",
+          "cpu8 1179265 16129 213008 9382793 27946 0 12861 83011 0 0"
+        ],
+        "free_bytes": 2690621440,
+        "load": [
+          "3.32",
+          "2.06",
+          "2.22"
+        ],
+        "monotonic_ns": 109143792878459
+      },
+      "key": "B",
+      "mode": "B",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "skew"
+    },
+    "storage": {
+      "backup_bytes": 6797997,
+      "cpu_ns": 19977507742,
+      "journal_bytes": 56033280,
+      "journal_count": 240,
+      "proc_io": {
+        "rchar": 30867101,
+        "syscr": 8365,
+        "syscw": 33008,
+        "wchar": 119839488
+      },
+      "relay_bytes": 8827260,
+      "rss_kib": 77584,
+      "storage_growth_bytes": 87598094,
+      "wall_ns": 24002311973
+    }
+  },
+  "skew-D": {
+    "cold_phases": {
+      "catchup_ns": 1998393186,
+      "check_ml-dsa-65": 852,
+      "check_slh-dsa-sha2-128f": 852,
+      "exit_cpu_ns": 51180183,
+      "exit_ns": 51638475,
+      "jobs_cpu_ns": 723123690,
+      "jobs_ns": 727219013,
+      "open_ns": 127801497,
+      "opening_cpu_ns": 1057107118,
+      "opening_ns": 1081457617,
+      "read_bytes": 18310736,
+      "read_cpu_ns": 167289620,
+      "read_ns": 216631477,
+      "verify_cpu_ns": 1233846509,
+      "verify_ns": 1258249532,
+      "wait_cpu_ns": 1475198,
+      "wait_ns": 2662513
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1108010 348 215732 9455138 29954 0 12050 83501 0 0",
+          "cpu8 1179265 16129 213008 9382793 27946 0 12861 83011 0 0"
+        ],
+        "free_bytes": 2690625536,
+        "load": [
+          "3.32",
+          "2.06",
+          "2.22"
+        ],
+        "monotonic_ns": 109143792173487
+      },
+      "history": {
+        "bytes": 18503650,
+        "name": "skew-B.zip",
+        "sha256": "656e545cb16d41f7281ec1b3f353fc61f38279a47a7212f05149a91779f16557"
+      },
+      "trace": "fb99810aef3e8e4b544bf3f800e7fa0bedfd27b945532db21a27e90c5e21a01f"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1105311 348 215647 9453732 29942 0 12040 83394 0 0",
+          "cpu8 1177061 16129 212894 9380873 27945 0 12861 82933 0 0"
+        ],
+        "free_bytes": 2714935296,
+        "load": [
+          "2.79",
+          "1.76",
+          "2.14"
+        ],
+        "monotonic_ns": 109100610879646
+      },
+      "key": "D",
+      "mode": "B",
+      "pin": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac",
+      "profile": "skew"
+    },
+    "storage": {
+      "backup_bytes": 6798241,
+      "cpu_ns": 20053603194,
+      "journal_bytes": 56033280,
+      "journal_count": 240,
+      "proc_io": {
+        "rchar": 30867256,
+        "syscr": 8365,
+        "syscw": 33008,
+        "wchar": 119840010
+      },
+      "relay_bytes": 8827260,
+      "rss_kib": 77716,
+      "storage_growth_bytes": 87598582,
+      "wall_ns": 24046038879
+    }
+  },
+  "sparse1-A": {
+    "cold_phases": {
+      "catchup_ns": 1600378301,
+      "check_ml-dsa-65": 658,
+      "check_slh-dsa-sha2-128f": 658,
+      "exit_cpu_ns": 48834805,
+      "exit_ns": 49536005,
+      "jobs_cpu_ns": 303951619,
+      "jobs_ns": 305379643,
+      "open_ns": 198049599,
+      "opening_cpu_ns": 1020127628,
+      "opening_ns": 1036183045,
+      "read_bytes": 14191473,
+      "read_cpu_ns": 134444735,
+      "read_ns": 152807227,
+      "verify_cpu_ns": 964393621,
+      "verify_ns": 978378137,
+      "wait_cpu_ns": 918077,
+      "wait_ns": 6633663
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1083130 348 215007 9417712 29927 0 12031 82603 0 0",
+          "cpu8 1157408 16129 212413 9342016 27944 0 12859 82263 0 0"
+        ],
+        "free_bytes": 2511548416,
+        "load": [
+          "1.97",
+          "2.75",
+          "2.82"
+        ],
+        "monotonic_ns": 108503792185920
+      },
+      "history": {
+        "bytes": 14352949,
+        "name": "sparse1-A.zip",
+        "sha256": "57921eff4216ebc3574cc956d9f403e861768e0a98f41ae2fc374fd4e6946eab"
+      },
+      "trace": "cdc65e6a464f738e672e487a5df4280efc99bcd449bbe43f31b2e1c7682a5a9e"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1081349 348 214906 9413949 29927 0 12028 82523 0 0",
+          "cpu8 1155345 16129 212336 9338490 27944 0 12857 82210 0 0"
+        ],
+        "free_bytes": 2526183424,
+        "load": [
+          "1.94",
+          "2.93",
+          "2.89"
+        ],
+        "monotonic_ns": 108446495678993
+      },
+      "key": "A",
+      "mode": "A",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "sparse1"
+    },
+    "storage": {
+      "backup_bytes": 2552477,
+      "cpu_ns": 7419450516,
+      "journal_bytes": 22413312,
+      "journal_count": 96,
+      "proc_io": {
+        "rchar": 12096700,
+        "syscr": 3361,
+        "syscw": 13208,
+        "wchar": 47407145
+      },
+      "relay_bytes": 3311894,
+      "rss_kib": 73964,
+      "storage_growth_bytes": 34539302,
+      "wall_ns": 40006850219
+    }
+  },
+  "sparse1-B": {
+    "cold_phases": {
+      "catchup_ns": 1577770711,
+      "check_ml-dsa-65": 655,
+      "check_slh-dsa-sha2-128f": 655,
+      "exit_cpu_ns": 46241608,
+      "exit_ns": 46939448,
+      "jobs_cpu_ns": 240671599,
+      "jobs_ns": 242211034,
+      "open_ns": 155003433,
+      "opening_cpu_ns": 1097059449,
+      "opening_ns": 1122445547,
+      "read_bytes": 14128286,
+      "read_cpu_ns": 131786045,
+      "read_ns": 149341728,
+      "verify_cpu_ns": 968954437,
+      "verify_ns": 990070693,
+      "wait_cpu_ns": 3270017,
+      "wait_ns": 4417876
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1085267 348 215058 9421228 29927 0 12031 82662 0 0",
+          "cpu8 1158559 16129 212452 9346548 27944 0 12860 82296 0 0"
+        ],
+        "free_bytes": 2490556416,
+        "load": [
+          "1.76",
+          "2.58",
+          "2.76"
+        ],
+        "monotonic_ns": 108561445067432
+      },
+      "history": {
+        "bytes": 14289762,
+        "name": "sparse1-B.zip",
+        "sha256": "bce14b5ee2f69587dc9049d48447c322a498ac084350f8de93ce09c6021e75ba"
+      },
+      "trace": "f4ad35f006f6b588615b50f2366ef7171d4a05057b64e09fa3c79be2add890c0"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1083130 348 215007 9417712 29927 0 12031 82603 0 0",
+          "cpu8 1157408 16129 212413 9342016 27944 0 12859 82263 0 0"
+        ],
+        "free_bytes": 2511544320,
+        "load": [
+          "1.97",
+          "2.75",
+          "2.82"
+        ],
+        "monotonic_ns": 108503793805001
+      },
+      "key": "B",
+      "mode": "B",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "sparse1"
+    },
+    "storage": {
+      "backup_bytes": 2552440,
+      "cpu_ns": 7486881219,
+      "journal_bytes": 22413312,
+      "journal_count": 96,
+      "proc_io": {
+        "rchar": 12096883,
+        "syscr": 3361,
+        "syscw": 13208,
+        "wchar": 47407131
+      },
+      "relay_bytes": 3311894,
+      "rss_kib": 73884,
+      "storage_growth_bytes": 34539228,
+      "wall_ns": 40001425421
+    }
+  },
+  "sparse1-D": {
+    "cold_phases": {
+      "catchup_ns": 1482988145,
+      "check_ml-dsa-65": 654,
+      "check_slh-dsa-sha2-128f": 654,
+      "exit_cpu_ns": 48897617,
+      "exit_ns": 49504861,
+      "jobs_cpu_ns": 262309449,
+      "jobs_ns": 270763098,
+      "open_ns": 161941042,
+      "opening_cpu_ns": 975675391,
+      "opening_ns": 994893385,
+      "read_bytes": 14106932,
+      "read_cpu_ns": 119899465,
+      "read_ns": 129751118,
+      "verify_cpu_ns": 904601510,
+      "verify_ns": 923924448,
+      "wait_cpu_ns": 818511,
+      "wait_ns": 1951182
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1087055 348 215102 9425060 29927 0 12031 82715 0 0",
+          "cpu8 1160357 16129 212472 9350396 27944 0 12860 82356 0 0"
+        ],
+        "free_bytes": 2476044288,
+        "load": [
+          "1.51",
+          "2.42",
+          "2.70"
+        ],
+        "monotonic_ns": 108618708981189
+      },
+      "history": {
+        "bytes": 14268408,
+        "name": "sparse1-A.zip",
+        "sha256": "0deab34918e594db8fe949d57f99cb7cf6c94f33e92706fabf8e802b8b594fb6"
+      },
+      "trace": "27c013eddd89f40aeb83b0191e6015dfda600a816d0cd00f98d1f02920328244"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1085267 348 215058 9421228 29927 0 12031 82662 0 0",
+          "cpu8 1158559 16129 212452 9346548 27944 0 12860 82296 0 0"
+        ],
+        "free_bytes": 2490552320,
+        "load": [
+          "1.76",
+          "2.58",
+          "2.76"
+        ],
+        "monotonic_ns": 108561445604995
+      },
+      "key": "D",
+      "mode": "A",
+      "pin": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac",
+      "profile": "sparse1"
+    },
+    "storage": {
+      "backup_bytes": 2552303,
+      "cpu_ns": 7297211519,
+      "journal_bytes": 22413312,
+      "journal_count": 96,
+      "proc_io": {
+        "rchar": 12096548,
+        "syscr": 3361,
+        "syscw": 13208,
+        "wchar": 47406812
+      },
+      "relay_bytes": 3311894,
+      "rss_kib": 73812,
+      "storage_growth_bytes": 34538954,
+      "wall_ns": 40001474652
+    }
+  },
+  "sparse2-A": {
+    "cold_phases": {
+      "catchup_ns": 1570605295,
+      "check_ml-dsa-65": 657,
+      "check_slh-dsa-sha2-128f": 657,
+      "exit_cpu_ns": 53333502,
+      "exit_ns": 54088928,
+      "jobs_cpu_ns": 261542865,
+      "jobs_ns": 269119378,
+      "open_ns": 189372945,
+      "opening_cpu_ns": 1030919411,
+      "opening_ns": 1050645042,
+      "read_bytes": 14170586,
+      "read_cpu_ns": 136299032,
+      "read_ns": 147582900,
+      "verify_cpu_ns": 948167204,
+      "verify_ns": 965203795,
+      "wait_cpu_ns": 1024146,
+      "wait_ns": 2605365
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1092191 348 215233 9436943 29927 0 12032 82920 0 0",
+          "cpu8 1164948 16129 212551 9362900 27944 0 12860 82528 0 0"
+        ],
+        "free_bytes": 2429616128,
+        "load": [
+          "0.52",
+          "1.62",
+          "2.34"
+        ],
+        "monotonic_ns": 108792279200796
+      },
+      "history": {
+        "bytes": 14332062,
+        "name": "sparse2-A.zip",
+        "sha256": "2aefd303ae3383245bf0563fb430a9dd18f3d5e4812adc517d976574d59492a7"
+      },
+      "trace": "d6917e09ec7246463c132047fa381caac9dc24da83352f677a56d0f691dd2ff3"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1090706 348 215190 9432762 29927 0 12031 82879 0 0",
+          "cpu8 1163247 16129 212523 9358947 27944 0 12860 82467 0 0"
+        ],
+        "free_bytes": 2446282752,
+        "load": [
+          "0.84",
+          "1.86",
+          "2.46"
+        ],
+        "monotonic_ns": 108734776671052
+      },
+      "key": "A",
+      "mode": "A",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "sparse2"
+    },
+    "storage": {
+      "backup_bytes": 2552327,
+      "cpu_ns": 7269519350,
+      "journal_bytes": 22413312,
+      "journal_count": 96,
+      "proc_io": {
+        "rchar": 12096694,
+        "syscr": 3361,
+        "syscw": 13208,
+        "wchar": 47406851
+      },
+      "relay_bytes": 3311894,
+      "rss_kib": 73912,
+      "storage_growth_bytes": 34539002,
+      "wall_ns": 40001550951
+    }
+  },
+  "sparse2-B": {
+    "cold_phases": {
+      "catchup_ns": 1556876618,
+      "check_ml-dsa-65": 656,
+      "check_slh-dsa-sha2-128f": 656,
+      "exit_cpu_ns": 48986569,
+      "exit_ns": 49500594,
+      "jobs_cpu_ns": 255262279,
+      "jobs_ns": 257024767,
+      "open_ns": 153044143,
+      "opening_cpu_ns": 1064703746,
+      "opening_ns": 1091103281,
+      "read_bytes": 14148605,
+      "read_cpu_ns": 139048148,
+      "read_ns": 150640733,
+      "verify_cpu_ns": 962451889,
+      "verify_ns": 985010231,
+      "wait_cpu_ns": 887678,
+      "wait_ns": 2063560
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1088829 348 215150 9428902 29927 0 12031 82800 0 0",
+          "cpu8 1161769 16129 212497 9354651 27944 0 12860 82410 0 0"
+        ],
+        "free_bytes": 2461487104,
+        "load": [
+          "0.79",
+          "2.08",
+          "2.57"
+        ],
+        "monotonic_ns": 108676201398691
+      },
+      "history": {
+        "bytes": 14310081,
+        "name": "sparse2-B.zip",
+        "sha256": "8bfa08bf25ad44cd435d7281f57441cf635655425cc6993035aff625568f3e2c"
+      },
+      "trace": "4f698f7065f5019f1e5b4c5491b07d0ba0ec14a655b59aabb0a1caa8ae0a6e3f"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1087055 348 215102 9425060 29927 0 12031 82715 0 0",
+          "cpu8 1160357 16129 212472 9350396 27944 0 12860 82356 0 0"
+        ],
+        "free_bytes": 2476040192,
+        "load": [
+          "1.51",
+          "2.42",
+          "2.70"
+        ],
+        "monotonic_ns": 108618709628256
+      },
+      "key": "B",
+      "mode": "B",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "sparse2"
+    },
+    "storage": {
+      "backup_bytes": 2552255,
+      "cpu_ns": 7542692434,
+      "journal_bytes": 22413312,
+      "journal_count": 96,
+      "proc_io": {
+        "rchar": 12096540,
+        "syscr": 3361,
+        "syscw": 13208,
+        "wchar": 47406692
+      },
+      "relay_bytes": 3311894,
+      "rss_kib": 73972,
+      "storage_growth_bytes": 34538858,
+      "wall_ns": 40001672551
+    }
+  },
+  "sparse2-D": {
+    "cold_phases": {
+      "catchup_ns": 1735590914,
+      "check_ml-dsa-65": 656,
+      "check_slh-dsa-sha2-128f": 656,
+      "exit_cpu_ns": 48521098,
+      "exit_ns": 49376879,
+      "jobs_cpu_ns": 276800749,
+      "jobs_ns": 281274620,
+      "open_ns": 251287583,
+      "opening_cpu_ns": 1117100160,
+      "opening_ns": 1142132166,
+      "read_bytes": 14149106,
+      "read_cpu_ns": 146301543,
+      "read_ns": 163250151,
+      "verify_cpu_ns": 1006359577,
+      "verify_ns": 1029590517,
+      "wait_cpu_ns": 1120080,
+      "wait_ns": 4289354
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1090706 348 215190 9432762 29927 0 12031 82879 0 0",
+          "cpu8 1163247 16129 212523 9358947 27944 0 12860 82467 0 0"
+        ],
+        "free_bytes": 2446286848,
+        "load": [
+          "0.84",
+          "1.86",
+          "2.46"
+        ],
+        "monotonic_ns": 108734775865950
+      },
+      "history": {
+        "bytes": 14310582,
+        "name": "sparse2-A.zip",
+        "sha256": "bbfda8ef08b5133f31fb51adedd36c9892a5022f270c862908debf93a54e8986"
+      },
+      "trace": "bb3b2ebbc166e0a1af6e84e6cf734f8918e1db0975e439fb051b765da5c50cf2"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1088829 348 215150 9428902 29927 0 12031 82800 0 0",
+          "cpu8 1161769 16129 212497 9354651 27944 0 12860 82410 0 0"
+        ],
+        "free_bytes": 2461483008,
+        "load": [
+          "0.79",
+          "2.08",
+          "2.57"
+        ],
+        "monotonic_ns": 108676202146027
+      },
+      "key": "D",
+      "mode": "A",
+      "pin": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac",
+      "profile": "sparse2"
+    },
+    "storage": {
+      "backup_bytes": 2552214,
+      "cpu_ns": 7456271193,
+      "journal_bytes": 22413312,
+      "journal_count": 96,
+      "proc_io": {
+        "rchar": 12096515,
+        "syscr": 3361,
+        "syscw": 13208,
+        "wchar": 47406621
+      },
+      "relay_bytes": 3311894,
+      "rss_kib": 73756,
+      "storage_growth_bytes": 34538776,
+      "wall_ns": 40011045691
+    }
+  },
+  "sparse3-A": {
+    "cold_phases": {
+      "catchup_ns": 1774347079,
+      "check_ml-dsa-65": 660,
+      "check_slh-dsa-sha2-128f": 660,
+      "exit_cpu_ns": 47239358,
+      "exit_ns": 47906928,
+      "jobs_cpu_ns": 243412321,
+      "jobs_ns": 246994215,
+      "open_ns": 185292277,
+      "opening_cpu_ns": 1263708903,
+      "opening_ns": 1286765616,
+      "read_bytes": 14233608,
+      "read_cpu_ns": 150898081,
+      "read_ns": 172316072,
+      "verify_cpu_ns": 1085671727,
+      "verify_ns": 1103811558,
+      "wait_cpu_ns": 1042938,
+      "wait_ns": 2455577
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1095913 348 215346 9444581 29927 0 12032 83079 0 0",
+          "cpu8 1167844 16129 212607 9371463 27944 0 12860 82643 0 0"
+        ],
+        "free_bytes": 2400100352,
+        "load": [
+          "0.73",
+          "1.37",
+          "2.16"
+        ],
+        "monotonic_ns": 108908587355899
+      },
+      "history": {
+        "bytes": 14395084,
+        "name": "sparse3-A.zip",
+        "sha256": "1c05c3b3c58d5e786fb9a244a608988e8fd5fb963bdf5f9c99c022a328a16526"
+      },
+      "trace": "82586eaac3dcae79b45a13576658a13276f9328b3ba66a805419aeb8e8874036"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1094027 348 215290 9440758 29927 0 12032 82974 0 0",
+          "cpu8 1166373 16129 212574 9367164 27944 0 12860 82579 0 0"
+        ],
+        "free_bytes": 2414739456,
+        "load": [
+          "0.72",
+          "1.49",
+          "2.25"
+        ],
+        "monotonic_ns": 108849906148619
+      },
+      "key": "A",
+      "mode": "A",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "sparse3"
+    },
+    "storage": {
+      "backup_bytes": 2552207,
+      "cpu_ns": 8044577887,
+      "journal_bytes": 22413312,
+      "journal_count": 96,
+      "proc_io": {
+        "rchar": 12096455,
+        "syscr": 3361,
+        "syscw": 13208,
+        "wchar": 47406632
+      },
+      "relay_bytes": 3311894,
+      "rss_kib": 73972,
+      "storage_growth_bytes": 34538762,
+      "wall_ns": 40003203534
+    }
+  },
+  "sparse3-B": {
+    "cold_phases": {
+      "catchup_ns": 1527138584,
+      "check_ml-dsa-65": 653,
+      "check_slh-dsa-sha2-128f": 653,
+      "exit_cpu_ns": 53302066,
+      "exit_ns": 54445643,
+      "jobs_cpu_ns": 238932875,
+      "jobs_ns": 240771429,
+      "open_ns": 175520143,
+      "opening_cpu_ns": 1024609579,
+      "opening_ns": 1049034263,
+      "read_bytes": 14085121,
+      "read_cpu_ns": 128347102,
+      "read_ns": 147324109,
+      "verify_cpu_ns": 921768756,
+      "verify_ns": 941851761,
+      "wait_cpu_ns": 1104939,
+      "wait_ns": 2297074
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1097766 348 215397 9448433 29927 0 12032 83155 0 0",
+          "cpu8 1169303 16129 212629 9375766 27944 0 12860 82698 0 0"
+        ],
+        "free_bytes": 2385616896,
+        "load": [
+          "0.71",
+          "1.27",
+          "2.08"
+        ],
+        "monotonic_ns": 108966955685534
+      },
+      "history": {
+        "bytes": 14246597,
+        "name": "sparse3-B.zip",
+        "sha256": "ca6197605880452a54f8f980cec71c027d4b26f16893ccba5919f82e762677c1"
+      },
+      "trace": "37722019c6d2a58fb664be701a9a7e2a88657e1c01b0013b4ac3f53919b6c6bb"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1095913 348 215346 9444581 29927 0 12032 83079 0 0",
+          "cpu8 1167844 16129 212607 9371464 27944 0 12860 82643 0 0"
+        ],
+        "free_bytes": 2400096256,
+        "load": [
+          "0.73",
+          "1.37",
+          "2.16"
+        ],
+        "monotonic_ns": 108908589706967
+      },
+      "key": "B",
+      "mode": "B",
+      "pin": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+      "profile": "sparse3"
+    },
+    "storage": {
+      "backup_bytes": 2552170,
+      "cpu_ns": 7471263705,
+      "journal_bytes": 22413312,
+      "journal_count": 96,
+      "proc_io": {
+        "rchar": 12096431,
+        "syscr": 3361,
+        "syscw": 13208,
+        "wchar": 47406537
+      },
+      "relay_bytes": 3311894,
+      "rss_kib": 73976,
+      "storage_growth_bytes": 34538688,
+      "wall_ns": 40013903181
+    }
+  },
+  "sparse3-D": {
+    "cold_phases": {
+      "catchup_ns": 1461255724,
+      "check_ml-dsa-65": 656,
+      "check_slh-dsa-sha2-128f": 656,
+      "exit_cpu_ns": 44300048,
+      "exit_ns": 44340558,
+      "jobs_cpu_ns": 231494389,
+      "jobs_ns": 232827840,
+      "open_ns": 171436648,
+      "opening_cpu_ns": 984797830,
+      "opening_ns": 1006849906,
+      "read_bytes": 14148792,
+      "read_cpu_ns": 118829284,
+      "read_ns": 128506438,
+      "verify_cpu_ns": 895050672,
+      "verify_ns": 907130203,
+      "wait_cpu_ns": 702384,
+      "wait_ns": 2037110
+    },
+    "finish": {
+      "after": {
+        "cpu": [
+          "cpu7 1094027 348 215290 9440758 29927 0 12032 82974 0 0",
+          "cpu8 1166373 16129 212574 9367164 27944 0 12860 82579 0 0"
+        ],
+        "free_bytes": 2414743552,
+        "load": [
+          "0.72",
+          "1.49",
+          "2.25"
+        ],
+        "monotonic_ns": 108849905642493
+      },
+      "history": {
+        "bytes": 14310268,
+        "name": "sparse3-A.zip",
+        "sha256": "0f5f6255a0b313275a36926dfc33c689f4e38e1bc0cb640bf25e05492f979e48"
+      },
+      "trace": "3b24f68f9650aebe37c547414155e7eac35a2c3bd2f31a1a6575c34adca64ef6"
+    },
+    "pending_by_wave": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "start": {
+      "before": {
+        "cpu": [
+          "cpu7 1092191 348 215233 9436943 29927 0 12032 82920 0 0",
+          "cpu8 1164948 16129 212551 9362900 27944 0 12860 82528 0 0"
+        ],
+        "free_bytes": 2429612032,
+        "load": [
+          "0.52",
+          "1.62",
+          "2.34"
+        ],
+        "monotonic_ns": 108792279746190
+      },
+      "key": "D",
+      "mode": "A",
+      "pin": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac",
+      "profile": "sparse3"
+    },
+    "storage": {
+      "backup_bytes": 2552210,
+      "cpu_ns": 7232205061,
+      "journal_bytes": 22413312,
+      "journal_count": 96,
+      "proc_io": {
+        "rchar": 12096458,
+        "syscr": 3361,
+        "syscw": 13208,
+        "wchar": 47406593
+      },
+      "relay_bytes": 3311894,
+      "rss_kib": 73952,
+      "storage_growth_bytes": 34538768,
+      "wall_ns": 40002752522
+    }
+  }
+}

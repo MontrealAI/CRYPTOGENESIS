@@ -1,0 +1,33 @@
+{
+  "audit_interruption": "A combined verification process also exited with SIGKILL 9 before writing the final files. Verification retried sequentially with each completed immutable archive pinned and checkpointed before the next. No scoring adjustment.",
+  "checks": {
+    "cli_crypto": 22,
+    "installed_digest_and_fallback": 3,
+    "installed_ready": 9,
+    "proof_components": 6
+  },
+  "historical": {
+    "attribution-ns.csv": "66ef42e973ad29f19c173afbf241f4957af491f3e1bef7dcc58a47f7984d51e4",
+    "inventory.json": "6fe4db15a5d572e778bd6e53d1736450d47a8c15f1b001fc555778c4ad493272",
+    "legacy.json": "8cfe1e054050669e2c7e1b0512a27c0ade9f342c61a5d41ffb56bd2e798e824d",
+    "measurements.zip": "14bd24e41697676bfbb4d50a067bab4b4296a702f2a1d918194dc98f1d1c8f87",
+    "misses-ns.json": "400f8c61839641c58fea4f123620628b036b3be821b4176540a82e372234a594",
+    "old-misses-ns.csv": "a589793759de3d3015c6ce821dd009e404c06da06b515ad82fc0f409d3d9bbb8",
+    "original-repeats.csv": "245754d99c4587ade12e5c78935f3b64658eadb1e216bb8a75c9025c31568d5c",
+    "retained.json": "a62b47dd3540ffdaeba8a35fbb310d81053a23de2de2424d5196700446163aa4",
+    "signed.json": "94e8b06e4ba6bf2d14cd90221c59bc7cc06373fe0fcbe3c569557335146b02fb"
+  },
+  "historical_calls": "Per-family counts survive. Aligned old per-call clocks were never recorded and cannot be reconstructed. Only fresh timelines use those counters.",
+  "historical_tails": "Retain 15 original shared-permit misses, 854.633 ms block, cold regressions, interrupted run and original 2.125 s observation. A different run cannot recover a lost timing trace.",
+  "interruption": "Three SIGKILL interruptions in the busy2-A supplemental position. Unconfirmed cause. The two fresh diagnostic attempts do not replace the first. The safety stop also retained ten missing complete arm positions. The independent prefixes have ongoing obligations. See interruption.json and signed.json. No clean completion claim.",
+  "old_wheel_diagnostic": "80 timely. Five block and five inclusive misses. Signed readback and raw ticks completed. Post-run clock export asserted on the wrong directory. Corrected path to raw before the four short diagnostic arms. No per-call reconstruction of this diagnostic.",
+  "predispatch": [
+    "Installation inventory check declined a mismatched development wheel before dispatch. Reinstalled the exact intended build.",
+    "Exploratory import of tail_run failed before dispatch. Corrected import and verified original admission driver.",
+    "CLI tests first invoked with the memory-only backend yielded three failed checks and seven errors. CLI tests require an executable. Repeated with their CLI backend. Scored runs always used the pinned in-process provider."
+  ],
+  "provenance": "Prior raw traces remain in the same tree under ready-jobs. Current primary holds, additional rotations and any earlier misses remain binding. No discarded scored arms.",
+  "replay": "Initial prefix verification process also ended with SIGKILL. Reclaimed verified duplicate scratch copies, then separately verified all three cuts with the unmodified verifier. No submitted work was resumed.",
+  "reproduced_before_runtime_delta": "534e719da4451323dd2141e997e7c12e616e6cb5ca85e7d7e517864f0d702062",
+  "screening": "One variable per exploratory run. Flexible affinity and the single key decode trial excluded. Digest memo alone proceeded. No diagnostic participates in scoring. See unscored.json and diagnostic-*.zip."
+}

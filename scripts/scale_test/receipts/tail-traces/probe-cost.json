@@ -1,0 +1,78 @@
+{
+  "arms": [
+    {
+      "bare": {
+        "cpu": 1986688,
+        "events": 0,
+        "wall": 1989951
+      },
+      "logged": {
+        "cpu": 25760715,
+        "events": 20000,
+        "wall": 25768755
+      }
+    },
+    {
+      "bare": {
+        "cpu": 1316363,
+        "events": 0,
+        "wall": 1317667
+      },
+      "logged": {
+        "cpu": 19812531,
+        "events": 20000,
+        "wall": 19840332
+      }
+    },
+    {
+      "bare": {
+        "cpu": 1233940,
+        "events": 0,
+        "wall": 1234633
+      },
+      "logged": {
+        "cpu": 23781279,
+        "events": 20000,
+        "wall": 23782138
+      }
+    },
+    {
+      "bare": {
+        "cpu": 1490501,
+        "events": 0,
+        "wall": 1492608
+      },
+      "logged": {
+        "cpu": 15674973,
+        "events": 20000,
+        "wall": 15683146
+      }
+    },
+    {
+      "bare": {
+        "cpu": 1245948,
+        "events": 0,
+        "wall": 1246852
+      },
+      "logged": {
+        "cpu": 16420860,
+        "events": 20000,
+        "wall": 16421568
+      }
+    },
+    {
+      "bare": {
+        "cpu": 1223565,
+        "events": 0,
+        "wall": 1225380
+      },
+      "logged": {
+        "cpu": 15644347,
+        "events": 20000,
+        "wall": 15645611
+      }
+    }
+  ],
+  "iterations": 20000,
+  "scope": "Separate timing probe on CPU 3 outside scored lanes. Six alternating paired loops of 20000 empty calls. bare returns noop(), logged returns tail_clocks.timed('journal_sql',noop) with thread and clock set and an empty event list at loop start. The difference estimates only the direct wrapper and append cost. It cannot estimate contention, allocator or cache perturbation. No correction to recorded results. All scored paths include in-process observation, post-run compression is outside the measured interval."
+}

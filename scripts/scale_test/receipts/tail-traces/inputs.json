@@ -1,0 +1,209 @@
+{
+  "audit": {
+    "admission_audit.py": "991e8b714b0324ffd188ff9692102ee418a01b6c5ec13982349709909db1d5b7",
+    "tail_audit.py": "eecbbf0b98718ab21fa26c706fc5019d01b0a9815793372cbbb658c34bf5b255",
+    "tail_intervals.py": "abdbec6fba4c936d603b16f64062f3fc1d60a69c28d7b3c6cc4f352b8ffa5afd",
+    "tail_rotation.py": "ee226af03847dcc70427e0434e66b9c9a7abd6bea12231c048cb4d83c7505647"
+  },
+  "audit_commit": "8c411af1ad11a32a5b8438aab0d8644881cc7288",
+  "behavior": "A immediate. B bounded ready pairing only for distinct actors, same stage, compatible authority and current parent. D immediate when sparse, B otherwise. D caches up to 64 exact immutable public-input SHA-384 digests. Only the existing verified set can return a hit. No pooling of signatures, approvals or trust across recipients. No collection timer.",
+  "bundle_sha256": "f6857fc490b8edaa928eeafcb1d124b31a1dc2fa5f7ba5cd197a1a9bc4d8c3b9",
+  "claims": "The primary 24 histories each start from a fresh equivalent TEST genesis, with one native origin. Each completed arm reconciles two opening entitlement refunds, not new funded Job cancellations. Linked payouts are local fixtures. Interrupted cuts retain certified obligations independently. No cross-site or financial execution.",
+  "clocks": "Queue plus exclusive equals inclusive. Block begins after owner envelopes. Job starts on schedule, ends after verified receipt, requires a second successful keyless replay. Per-stage nearest-rank percentiles over certificates, by arm. A pair contributes one certificate and two independently verified Job outcomes.",
+  "completed_only": [
+    [
+      "sparse1",
+      "ABD"
+    ],
+    [
+      "sparse2",
+      "BDA"
+    ],
+    [
+      "sparse3",
+      "DAB"
+    ],
+    [
+      "busy",
+      "ABD"
+    ],
+    [
+      "skew",
+      "DBA"
+    ],
+    [
+      "control",
+      "ABD"
+    ],
+    [
+      "extended1",
+      "BDA"
+    ],
+    [
+      "extended2",
+      "DAB"
+    ],
+    [
+      "busy2",
+      "BD"
+    ]
+  ],
+  "cpus": [
+    7,
+    8
+  ],
+  "delta": {
+    "qualification/component_consensus.py": "c37280e9974cbfa3647447e0419f109e824e3f779c2feab30e684162a79941a6",
+    "scripts/scale_test/tail_clocks.py": "75f34cacfa1c26765741d37856da8d8e4a0d7a6de82354356e4730c570f8b7d6",
+    "scripts/scale_test/tail_intervals.py": "abdbec6fba4c936d603b16f64062f3fc1d60a69c28d7b3c6cc4f352b8ffa5afd",
+    "scripts/scale_test/tail_series.py": "564a94f021002585024176e356fd6c0edffc7c8d53c3c2d8c8e8c5d8179187dd",
+    "tests/test_tail_lookup.py": "71b1aee88e4882a830f131c56af4945e93829b9fac5159b7a9f0c3f28f92fae6"
+  },
+  "docket": 184,
+  "epoch": 1797021921,
+  "fault": "Remove first eligible primary object on second review tick, verify the matching standby and repair. Exactly one per arm. Process cold restart with OS cache, 30 seconds. No live outage.",
+  "fixture": "2 x 9 rotating TEST, 4 voters per certificate, single host, temporary memory-backed filesystem. Linux process cold read, OS cache available.",
+  "formats": {
+    "critical-path-ns.csv": "Queue = dispatch + prepare + permit. Exclusive = to_sign + envelopes + to_block + block. Inclusive = queue + exclusive. Receipt = ready + inclusive + to_proof + to_readback. Wave and slot identify offers. Suffix _union merges intervals within one operation. The elapsed_ columns form a disjoint partition from grant to seal. Overlap is multi-thread activity. The separate path_ columns follow the last arriving voter at each of three barrier joins and the final return. They divide the same elapsed grant-to-seal time, including release wait on the next limiting thread. join_N_ns and join_N_thread preserve the selected branch. These are observed elapsed spans, not exclusive CPU attribution. Actor dependency overlaps preceding work and proof. Other includes uninstrumented code. Do not add CPU, overlapping runnable delay, nested counters or family unions to wall time.",
+    "events.json.gz": "Array of [slot,height,events]. Each event is [operation,start_ns_from_service_origin,elapsed_ns,thread_cpu_ns,native_thread]. No signing inputs. Clocks are local to one arm.",
+    "groups.json": "Pooled descriptive statistics from the primary 24 only. Long = original control, extended1, extended2. Sparse includes all three rotations. Busy and skew are the matched primary observations. The two completed supplemental arms are separate.",
+    "lanes.json": "Per-slot tails. Opposite receipt refers only to the last verified observation of the other pool in the same wave. It cannot establish exclusive processor availability.",
+    "payouts-ns.csv": "One verified result per offer with the receipt hash, route, due and verified instant. n, p50, p95, p99 and maximum use nearest-rank order statistics.",
+    "skew.json": "Three actor-ordered Jobs on the concentrated side and one on the other, alternating sides each wave. Per-role wait, completion and misses."
+  },
+  "full_cpu": "Also includes fixture setup, lifecycle, paid retirement and a new interpreter for cold keyless check, through readback. Excludes pip, wheel checks, archive copy and subsequent audits. Includes setup and idle CPU but no charge for unused CPU time.",
+  "guards": "Inclusive and block <=750 ms. Job <=10 s and by cutoff. Service and full CPU per timely payout <=80% of A in each long comparison. All registered relative and recovery vetoes retained. No replacement trial. The two extra busy and skew rotations describe repeatability and cannot override a primary failure.",
+  "installed_files_per_wheel": 929,
+  "launch_credit": 0,
+  "library": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "live_credit": 0,
+  "missing": [
+    {
+      "holder": "Slot 0 and slot 1 host owners with their authorized operators",
+      "record": "Two authenticated, overlapping noncompeting C$0 reservations through recovery, spare capacity and host support envelopes"
+    },
+    {
+      "holder": "Independent second site administrator and both operator groups",
+      "record": "Distinct administration and operator acceptance"
+    },
+    {
+      "holder": "Custodians for each local roster",
+      "record": "Sole signer, journal and storage allocation commitments"
+    },
+    {
+      "holder": "Network operators, backup holders and receiving sites in both directions",
+      "record": "Directed goodput and RTT, cold ZIP read, intended receiver storage, free headroom and retention evidence"
+    },
+    {
+      "holder": "Deployment authority",
+      "record": "Authenticated run and deployment pins for host enrollments, installed payload, schedule, clock bounds, linked obligations, fault plan and approved checkpoints"
+    },
+    {
+      "holder": "Separate witness administrator",
+      "record": "Both chain-bound acceptances, link and provider observations, timed restore receipts, signed keyless replay and reconciliation"
+    }
+  ],
+  "missing_completed": [
+    "busy2-A",
+    "skew2-B",
+    "skew2-A",
+    "skew2-D",
+    "busy3-D",
+    "busy3-A",
+    "busy3-B",
+    "skew3-A",
+    "skew3-D",
+    "skew3-B"
+  ],
+  "old_verifier_sha256": "b0c62e5e9c0791b1ea22daa7c28ad1cb913c7ccd4d32648c29fc5582d9be0422",
+  "order": "No simultaneous scored arms. Fresh setup per arm. CPUs are an affinity limit within a shared host. No sponsored runner or physical reservation. New disposable keys. No admitted site outage, network link or user evidence.",
+  "placement": "Two logical CPUs 7 and 8 in one shared TEST executor. Fixed lanes for non-sparse. No reservation, physical link, SSD or independent-party credit. Minimum 1 GiB free at each start and at most 512 MiB RSS.",
+  "primary_arms": 24,
+  "prior_evidence": "5499857f8ad5b0d3977153b11c16b3d96ac087b8",
+  "prior_inputs_sha256": "2c215acda2eb7e01503360ef3bd0b31ed2790e0da53df488d4f5b6cd9a994728",
+  "prior_tree": "f8870c10a58c6fc53c5df72241d2910a3bb5b473",
+  "private_package_sha256": "318c11788c6a7716d47ead24ca81c309b092a0837fd64efef4c240f9c084a35f",
+  "python": "3.12.16",
+  "python_sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+  "registered_order": [
+    [
+      "sparse1",
+      "ABD"
+    ],
+    [
+      "sparse2",
+      "BDA"
+    ],
+    [
+      "sparse3",
+      "DAB"
+    ],
+    [
+      "busy",
+      "ABD"
+    ],
+    [
+      "skew",
+      "DBA"
+    ],
+    [
+      "control",
+      "ABD"
+    ],
+    [
+      "extended1",
+      "BDA"
+    ],
+    [
+      "extended2",
+      "DAB"
+    ],
+    [
+      "busy2",
+      "BDA"
+    ],
+    [
+      "skew2",
+      "BAD"
+    ],
+    [
+      "busy3",
+      "DAB"
+    ],
+    [
+      "skew3",
+      "ADB"
+    ]
+  ],
+  "registration": 7657588180,
+  "repaired_tree": "47e9e5ce44b64dee0866706eecc9a31551c4c028",
+  "service_cpu": "Two lane threads, helper when used, signed actions, FULL journals, service tick log flush, independent relay, fallback, drain including idle at the scheduled rate, terminal reconciliation. All process CPU and child CPU in this interval.",
+  "setuptools": "84.2.1",
+  "source_old": "64f58b5ee25d89764f8b25637fb8826288e9fcfc",
+  "source_prior": "304aaefc90de33e44fb1e270525650c64135c997",
+  "source_repaired": "9797b29131edaad3e70ec0e1f183edc57bbd242d",
+  "spend_cad": 0,
+  "storage": "File size growth, FULL journals, second provider, relay raw and compressed byte counts and proc I/O. No physical SSD or WAN inference.",
+  "supplement": 7657859298,
+  "supplementary_arms": 12,
+  "unchanged": {
+    "admission_run.py": "545e40fd3f4d51c6149e15fef5b368d188bb002040e135b40c10288079c3b36d",
+    "linked_192.py": "40972ef9c6575ad1197b59b487c312768f8f7d99dac5ec81e0dd1dcaad71093e",
+    "linked_cost.py": "9869be5870d4564217fdfd20635e8c11fb3c8af3128c9f140ea4e31bfeeec289",
+    "ready_jobs.py": "57577bd3e72d7b999e400b7b37604f9887addc1ba1f622770742ceb861d87858",
+    "repeat_cost.py": "a4aefe3e46c5008a624d92d08c1c70a0538ed6bd201d30a4e9f77a8fac4123a5"
+  },
+  "wasmtime": "1883a0aaa3588aafe0006382ee1364578646552be81da319296290a99c20713e",
+  "wasmtime_pins_checked": 41,
+  "wheels": {
+    "A": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+    "B": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+    "D": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac"
+  },
+  "witnesses": {
+    "accepted_domains": 0,
+    "booked_hosts": 0,
+    "intake": 7653286420,
+    "live_clock": "Confirmed loss through durable verified receipt readback in 30000000000 ns."
+  }
+}

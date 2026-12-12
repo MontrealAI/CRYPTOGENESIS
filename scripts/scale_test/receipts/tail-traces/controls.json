@@ -1,0 +1,586 @@
+{
+  "busy": {
+    "A": {
+      "after_drain": 0,
+      "flags": [
+        "inclusive"
+      ],
+      "full": 3294572217.0,
+      "paid": 16,
+      "pending": 0,
+      "service": 1591680658.6875,
+      "tails": {
+        "block_maximum": 418166752,
+        "block_p95": 385578498,
+        "block_p99": 418166752,
+        "cold": 2849775326,
+        "inclusive_maximum": 820703055,
+        "inclusive_p95": 767044762,
+        "inclusive_p99": 820703055,
+        "job_maximum": 3463556655,
+        "job_p95": 3463556655,
+        "job_p99": 3463556655
+      },
+      "timely": 16
+    },
+    "B": {
+      "after_drain": 0,
+      "flags": [
+        "block",
+        "inclusive"
+      ],
+      "full": 2534488269.0,
+      "paid": 16,
+      "pending": 0,
+      "service": 907179777.0625,
+      "tails": {
+        "block_maximum": 774471970,
+        "block_p95": 569423490,
+        "block_p99": 774471970,
+        "cold": 2593394052,
+        "inclusive_maximum": 857670620,
+        "inclusive_p95": 643998452,
+        "inclusive_p99": 857670620,
+        "job_maximum": 3223813263,
+        "job_p95": 3223813263,
+        "job_p99": 3223813263
+      },
+      "timely": 16
+    },
+    "D": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 2512869122.4375,
+      "paid": 16,
+      "pending": 0,
+      "service": 893929649.5625,
+      "tails": {
+        "block_maximum": 437235983,
+        "block_p95": 380208166,
+        "block_p99": 437235983,
+        "cold": 2490524629,
+        "inclusive_maximum": 472371821,
+        "inclusive_p95": 424832299,
+        "inclusive_p99": 472371821,
+        "job_maximum": 1998340859,
+        "job_p95": 1998340859,
+        "job_p99": 1998340859
+      },
+      "timely": 16
+    }
+  },
+  "busy2": {
+    "B": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 2642462404.0,
+      "paid": 16,
+      "pending": 0,
+      "service": 889583301.8125,
+      "tails": {
+        "block_maximum": 384078191,
+        "block_p95": 342360634,
+        "block_p99": 384078191,
+        "cold": 2610975121,
+        "inclusive_maximum": 422362121,
+        "inclusive_p95": 397366670,
+        "inclusive_p99": 422362121,
+        "job_maximum": 2004504889,
+        "job_p95": 2004504889,
+        "job_p99": 2004504889
+      },
+      "timely": 16
+    },
+    "D": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 2464417356.5,
+      "paid": 16,
+      "pending": 0,
+      "service": 879851649.375,
+      "tails": {
+        "block_maximum": 434309259,
+        "block_p95": 386967229,
+        "block_p99": 434309259,
+        "cold": 2441253265,
+        "inclusive_maximum": 472630787,
+        "inclusive_p95": 431430000,
+        "inclusive_p99": 472630787,
+        "job_maximum": 1967629838,
+        "job_p95": 1967629838,
+        "job_p99": 1967629838
+      },
+      "timely": 16
+    }
+  },
+  "control": {
+    "A": {
+      "after_drain": 0,
+      "flags": [
+        "inclusive"
+      ],
+      "full": 1954810439.175,
+      "paid": 80,
+      "pending": 0,
+      "service": 1584744936.8375,
+      "tails": {
+        "block_maximum": 432685943,
+        "block_p95": 333901188,
+        "block_p99": 378234174,
+        "cold": 6438924911,
+        "inclusive_maximum": 827293699,
+        "inclusive_p95": 712452425,
+        "inclusive_p99": 789177277,
+        "job_maximum": 3585391100,
+        "job_p95": 3465048351,
+        "job_p99": 3585391100
+      },
+      "timely": 80
+    },
+    "B": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 1223165785.1625,
+      "paid": 80,
+      "pending": 0,
+      "service": 865770575.725,
+      "tails": {
+        "block_maximum": 435046459,
+        "block_p95": 348097132,
+        "block_p99": 380118249,
+        "cold": 4211497192,
+        "inclusive_maximum": 472573986,
+        "inclusive_p95": 391023113,
+        "inclusive_p99": 439248806,
+        "job_maximum": 1985405990,
+        "job_p95": 1948648041,
+        "job_p99": 1985405990
+      },
+      "timely": 80
+    },
+    "D": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 1196874192.25,
+      "paid": 80,
+      "pending": 0,
+      "service": 848444365.9125,
+      "tails": {
+        "block_maximum": 439057528,
+        "block_p95": 337532038,
+        "block_p99": 373364207,
+        "cold": 4571919057,
+        "inclusive_maximum": 475816903,
+        "inclusive_p95": 380323524,
+        "inclusive_p99": 420714400,
+        "job_maximum": 1962641421,
+        "job_p95": 1899586731,
+        "job_p99": 1962641421
+      },
+      "timely": 80
+    }
+  },
+  "extended1": {
+    "A": {
+      "after_drain": 0,
+      "flags": [
+        "inclusive"
+      ],
+      "full": 1935655650.1979167,
+      "paid": 96,
+      "pending": 0,
+      "service": 1606273127.7083333,
+      "tails": {
+        "block_maximum": 507949999,
+        "block_p95": 381198241,
+        "block_p99": 460979077,
+        "cold": 6734874737,
+        "inclusive_maximum": 917788034,
+        "inclusive_p95": 774749411,
+        "inclusive_p99": 843254861,
+        "job_maximum": 3788636920,
+        "job_p95": 3627348911,
+        "job_p99": 3788636920
+      },
+      "timely": 96
+    },
+    "B": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 1183679586.8541667,
+      "paid": 96,
+      "pending": 0,
+      "service": 873235989.0416666,
+      "tails": {
+        "block_maximum": 475723561,
+        "block_p95": 357059777,
+        "block_p99": 435440221,
+        "cold": 6325691522,
+        "inclusive_maximum": 525022396,
+        "inclusive_p95": 404868620,
+        "inclusive_p99": 470027538,
+        "job_maximum": 2164157229,
+        "job_p95": 1999246785,
+        "job_p99": 2164157229
+      },
+      "timely": 96
+    },
+    "D": {
+      "after_drain": 0,
+      "flags": [
+        "block",
+        "inclusive"
+      ],
+      "full": 1197211185.8958333,
+      "paid": 96,
+      "pending": 0,
+      "service": 883969032.5104166,
+      "tails": {
+        "block_maximum": 863255564,
+        "block_p95": 609696916,
+        "block_p99": 742970679,
+        "cold": 5820463850,
+        "inclusive_maximum": 945837434,
+        "inclusive_p95": 683308381,
+        "inclusive_p99": 817539358,
+        "job_maximum": 3645162513,
+        "job_p95": 3314095016,
+        "job_p99": 3645162513
+      },
+      "timely": 96
+    }
+  },
+  "extended2": {
+    "A": {
+      "after_drain": 0,
+      "flags": [
+        "inclusive"
+      ],
+      "full": 1915198986.1979167,
+      "paid": 96,
+      "pending": 0,
+      "service": 1577514242.3541667,
+      "tails": {
+        "block_maximum": 396827362,
+        "block_p95": 337658919,
+        "block_p99": 384081987,
+        "cold": 6843214671,
+        "inclusive_maximum": 831135622,
+        "inclusive_p95": 724571167,
+        "inclusive_p99": 765106261,
+        "job_maximum": 3534804248,
+        "job_p95": 3480829883,
+        "job_p99": 3534804248
+      },
+      "timely": 96
+    },
+    "B": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 1221113589.6770833,
+      "paid": 96,
+      "pending": 0,
+      "service": 922546247.28125,
+      "tails": {
+        "block_maximum": 544300018,
+        "block_p95": 442403687,
+        "block_p99": 527568879,
+        "cold": 5403408811,
+        "inclusive_maximum": 651763592,
+        "inclusive_p95": 502695012,
+        "inclusive_p99": 615821978,
+        "job_maximum": 2290283918,
+        "job_p95": 2242676126,
+        "job_p99": 2290283918
+      },
+      "timely": 96
+    },
+    "D": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 1237543501.4270833,
+      "paid": 96,
+      "pending": 0,
+      "service": 910445363.9166666,
+      "tails": {
+        "block_maximum": 501273111,
+        "block_p95": 381987029,
+        "block_p99": 457987629,
+        "cold": 5251820915,
+        "inclusive_maximum": 536296250,
+        "inclusive_p95": 428516661,
+        "inclusive_p99": 494332854,
+        "job_maximum": 2164616863,
+        "job_p95": 2090748225,
+        "job_p99": 2164616863
+      },
+      "timely": 96
+    }
+  },
+  "skew": {
+    "A": {
+      "after_drain": 0,
+      "flags": [
+        "inclusive"
+      ],
+      "full": 3234703581.25,
+      "paid": 16,
+      "pending": 0,
+      "service": 1605068452.9375,
+      "tails": {
+        "block_maximum": 416231988,
+        "block_p95": 340045891,
+        "block_p99": 416231988,
+        "cold": 2734221373,
+        "inclusive_maximum": 1297366627,
+        "inclusive_p95": 1045070188,
+        "inclusive_p99": 1297366627,
+        "job_maximum": 5188526449,
+        "job_p95": 5188526449,
+        "job_p99": 5188526449
+      },
+      "timely": 16
+    },
+    "B": {
+      "after_drain": 0,
+      "flags": [
+        "inclusive"
+      ],
+      "full": 2893714522.0,
+      "paid": 16,
+      "pending": 0,
+      "service": 1248594233.875,
+      "tails": {
+        "block_maximum": 581312097,
+        "block_p95": 366704364,
+        "block_p99": 581312097,
+        "cold": 2873461089,
+        "inclusive_maximum": 1029419688,
+        "inclusive_p95": 732991453,
+        "inclusive_p99": 1029419688,
+        "job_maximum": 3773631397,
+        "job_p95": 3773631397,
+        "job_p99": 3773631397
+      },
+      "timely": 16
+    },
+    "D": {
+      "after_drain": 0,
+      "flags": [
+        "inclusive"
+      ],
+      "full": 2940424271.5625,
+      "paid": 16,
+      "pending": 0,
+      "service": 1253350199.625,
+      "tails": {
+        "block_maximum": 552237318,
+        "block_p95": 424544020,
+        "block_p99": 552237318,
+        "cold": 2627457596,
+        "inclusive_maximum": 1171947499,
+        "inclusive_p95": 738394205,
+        "inclusive_p99": 1171947499,
+        "job_maximum": 3598751919,
+        "job_p95": 3598751919,
+        "job_p99": 3598751919
+      },
+      "timely": 16
+    }
+  },
+  "sparse1": {
+    "A": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 8044168083.5,
+      "paid": 4,
+      "pending": 0,
+      "service": 1854862629.0,
+      "tails": {
+        "block_maximum": 315741604,
+        "block_p95": 304754932,
+        "block_p99": 315741604,
+        "cold": 2199399645,
+        "inclusive_maximum": 342643220,
+        "inclusive_p95": 337893131,
+        "inclusive_p99": 342643220,
+        "job_maximum": 2181789749,
+        "job_p95": 2181789749,
+        "job_p99": 2181789749
+      },
+      "timely": 4
+    },
+    "B": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 8205912135.5,
+      "paid": 4,
+      "pending": 0,
+      "service": 1871720304.75,
+      "tails": {
+        "block_maximum": 375767884,
+        "block_p95": 308753008,
+        "block_p99": 375767884,
+        "cold": 2177134482,
+        "inclusive_maximum": 392375551,
+        "inclusive_p95": 339826917,
+        "inclusive_p99": 392375551,
+        "job_maximum": 2159041078,
+        "job_p95": 2159041078,
+        "job_p99": 2159041078
+      },
+      "timely": 4
+    },
+    "D": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 8060884294.5,
+      "paid": 4,
+      "pending": 0,
+      "service": 1824302879.75,
+      "tails": {
+        "block_maximum": 326183796,
+        "block_p95": 315548186,
+        "block_p99": 326183796,
+        "cold": 2131027352,
+        "inclusive_maximum": 353211816,
+        "inclusive_p95": 344590003,
+        "inclusive_p99": 353211816,
+        "job_maximum": 2119937407,
+        "job_p95": 2119937407,
+        "job_p99": 2119937407
+      },
+      "timely": 4
+    }
+  },
+  "sparse2": {
+    "A": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 8100705801.25,
+      "paid": 4,
+      "pending": 0,
+      "service": 1817379837.5,
+      "tails": {
+        "block_maximum": 368966169,
+        "block_p95": 291974709,
+        "block_p99": 368966169,
+        "cold": 2267024215,
+        "inclusive_maximum": 386952359,
+        "inclusive_p95": 307704721,
+        "inclusive_p99": 386952359,
+        "job_maximum": 2219355521,
+        "job_p95": 2219355521,
+        "job_p99": 2219355521
+      },
+      "timely": 4
+    },
+    "B": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 8152948762.75,
+      "paid": 4,
+      "pending": 0,
+      "service": 1885673108.5,
+      "tails": {
+        "block_maximum": 333112649,
+        "block_p95": 324883679,
+        "block_p99": 333112649,
+        "cold": 2135267259,
+        "inclusive_maximum": 357171522,
+        "inclusive_p95": 356218338,
+        "inclusive_p99": 357171522,
+        "job_maximum": 2223414188,
+        "job_p95": 2223414188,
+        "job_p99": 2223414188
+      },
+      "timely": 4
+    },
+    "D": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 8578901813.0,
+      "paid": 4,
+      "pending": 0,
+      "service": 1864067798.25,
+      "tails": {
+        "block_maximum": 336871789,
+        "block_p95": 297390052,
+        "block_p99": 336871789,
+        "cold": 2344845366,
+        "inclusive_maximum": 354787341,
+        "inclusive_p95": 318130817,
+        "inclusive_p99": 354787341,
+        "job_maximum": 2201466391,
+        "job_p95": 2201466391,
+        "job_p99": 2201466391
+      },
+      "timely": 4
+    }
+  },
+  "sparse3": {
+    "A": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 8636951093.25,
+      "paid": 4,
+      "pending": 0,
+      "service": 2011144471.75,
+      "tails": {
+        "block_maximum": 371164789,
+        "block_p95": 338641697,
+        "block_p99": 371164789,
+        "cold": 2579275079,
+        "inclusive_maximum": 390720267,
+        "inclusive_p95": 373870453,
+        "inclusive_p99": 390720267,
+        "job_maximum": 2306280564,
+        "job_p95": 2306280564,
+        "job_p99": 2306280564
+      },
+      "timely": 4
+    },
+    "B": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 8462416725.25,
+      "paid": 4,
+      "pending": 0,
+      "service": 1867815926.25,
+      "tails": {
+        "block_maximum": 370932823,
+        "block_p95": 319897837,
+        "block_p99": 370932823,
+        "cold": 2159189512,
+        "inclusive_maximum": 388049757,
+        "inclusive_p95": 339028610,
+        "inclusive_p99": 388049757,
+        "job_maximum": 2201898421,
+        "job_p95": 2201898421,
+        "job_p99": 2201898421
+      },
+      "timely": 4
+    },
+    "D": {
+      "after_drain": 0,
+      "flags": [],
+      "full": 8176894550.5,
+      "paid": 4,
+      "pending": 0,
+      "service": 1808051265.25,
+      "tails": {
+        "block_maximum": 302948538,
+        "block_p95": 292065680,
+        "block_p99": 302948538,
+        "cold": 2064566266,
+        "inclusive_maximum": 320537336,
+        "inclusive_p95": 312977997,
+        "inclusive_p99": 320537336,
+        "job_maximum": 2133231451,
+        "job_p95": 2133231451,
+        "job_p99": 2133231451
+      },
+      "timely": 4
+    }
+  }
+}

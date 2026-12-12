@@ -1,0 +1,177 @@
+{
+  "by_case": {
+    "busy": {
+      "above_reference": {
+        "A": [
+          "block_p99",
+          "block_maximum"
+        ],
+        "B": []
+      },
+      "absolute_and_individual_vetoes": [
+        "A_block_p99",
+        "A_block_maximum"
+      ]
+    },
+    "control": {
+      "above_reference": {
+        "A": [
+          "block_p95",
+          "block_maximum"
+        ],
+        "B": [
+          "cold",
+          "block_maximum",
+          "inclusive_maximum"
+        ]
+      },
+      "absolute_and_individual_vetoes": []
+    },
+    "extended1": {
+      "above_reference": {
+        "A": [
+          "block_p95",
+          "block_p99",
+          "block_maximum",
+          "inclusive_maximum"
+        ],
+        "B": [
+          "job_p95",
+          "job_p99",
+          "job_maximum",
+          "block_p95",
+          "block_p99",
+          "block_maximum",
+          "inclusive_p95",
+          "inclusive_p99",
+          "inclusive_maximum"
+        ]
+      },
+      "absolute_and_individual_vetoes": [
+        "block",
+        "inclusive"
+      ]
+    },
+    "extended2": {
+      "above_reference": {
+        "A": [
+          "block_p95",
+          "block_p99",
+          "block_maximum"
+        ],
+        "B": []
+      },
+      "absolute_and_individual_vetoes": []
+    },
+    "skew": {
+      "above_reference": {
+        "A": [
+          "block_p95",
+          "block_p99",
+          "block_maximum"
+        ],
+        "B": [
+          "block_p95",
+          "inclusive_p95",
+          "inclusive_p99",
+          "inclusive_maximum"
+        ]
+      },
+      "absolute_and_individual_vetoes": [
+        "inclusive",
+        "A_block_p95",
+        "A_block_p99",
+        "A_block_maximum"
+      ]
+    },
+    "sparse1": {
+      "above_reference": {
+        "A": [
+          "block_p95",
+          "block_p99",
+          "block_maximum",
+          "inclusive_p95",
+          "inclusive_p99",
+          "inclusive_maximum"
+        ],
+        "B": [
+          "block_p95",
+          "inclusive_p95"
+        ]
+      },
+      "absolute_and_individual_vetoes": []
+    },
+    "sparse2": {
+      "above_reference": {
+        "A": [
+          "cold",
+          "block_p95",
+          "inclusive_p95"
+        ],
+        "B": [
+          "cold",
+          "block_p99",
+          "block_maximum"
+        ]
+      },
+      "absolute_and_individual_vetoes": []
+    },
+    "sparse3": {
+      "above_reference": {
+        "A": [],
+        "B": []
+      },
+      "absolute_and_individual_vetoes": []
+    }
+  },
+  "interrupted_attempts": 3,
+  "live": "HOLD",
+  "local_performance": "HOLD",
+  "missing_complete_arms": [
+    "busy2-A",
+    "skew2-B",
+    "skew2-A",
+    "skew2-D",
+    "busy3-D",
+    "busy3-A",
+    "busy3-B",
+    "skew3-A",
+    "skew3-D",
+    "skew3-B"
+  ],
+  "promotion": "HOLD",
+  "repeated": {
+    "long-A": {
+      "block_maximum": 3,
+      "block_p95": 3,
+      "block_p99": 2
+    },
+    "long-B": {
+      "block_maximum": 2,
+      "inclusive_maximum": 2
+    },
+    "sparse-A": {
+      "block_p95": 2,
+      "inclusive_p95": 2
+    },
+    "sparse-B": {}
+  },
+  "supplement": "HOLD",
+  "vetoes": [
+    "busy/A_block_p99",
+    "busy/A_block_maximum",
+    "skew/inclusive",
+    "skew/A_block_p95",
+    "skew/A_block_p99",
+    "skew/A_block_maximum",
+    "extended1/block",
+    "extended1/inclusive",
+    "sparse-A/block_p95",
+    "sparse-A/inclusive_p95",
+    "long-A/block_p95",
+    "long-A/block_maximum",
+    "long-A/block_p99",
+    "long-B/block_maximum",
+    "long-B/inclusive_maximum"
+  ]
+}
