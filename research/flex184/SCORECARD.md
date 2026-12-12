@@ -27,10 +27,23 @@ The measured placement was five local nodes and 64 signer processes on one machi
 | 64 | 64 | 158 | 34 | 167 / 133 | 50.382 | 9.395 | 10.010 | 888667136 |
 | 128 | 64 | 312 | 60 | 297 / 237 | 100.162 | 19.238 | 20.338 | 902750208 |
 
+### 256 · recovery evidence, qualification held
+
+The second attempt started with 5,326,323,712 bytes available and a 1,065,264,742-byte RAM reserve. Five nodes, 64 signer processes and 256 independent keys per family. The producer stopped on its host headroom check at **h583 of 620**. The storage volume still had about 2 GB free against a 322 MB floor immediately after the stop. The guard combined RAM and disk, with no instantaneous breakdown retained. Subsequent measurement identified insufficient RAM to retry. This is an operational hold. The evidence does not identify a protocol limit.
+
+[Prefix replay](prefix.py) authenticated 583 contiguous blocks. It verified 256 registered policies, 169 distinct service participants, 75 proposals and 372 duties including 297 certificate inclusions per phase. All three offers cleared exactly once. One paid Job, one refund, zero escrow. **87 identities lacked verified service duties.** No full timing or final journal inventory was emitted. The complete-arm reader refuses the partial bundle. No credit toward 512, 1,024 or 2,048.
+
+At readmission, 2,028,331,008 bytes were available before a 405,666,201-byte reserve. The 64-worker forecast was 2,419,499,241 bytes including memory-backed storage. Both the 32- and 16-worker forecasts remained above the budget at 2,324,102,582 bytes using the observed memory floor. Preserve the stopped attempt and use a fresh series on an admitted host. Dotty retains Ubuntu dispatch.
+
+**Partial archive** · `Flex184-Partial256.zip` · SHA-256 `6b2bad76383d81c3b323df8eab15ed9d137a9034b727de8cc98caf72149694a0`. Verify that digest, extract into its own directory and run the prefix-only command against the public subdirectory.
+
+```bash
+"$PYTHON" -I -B prefix.py "$EXTRACTED/public" cd279a6d7d46b97ec966f09c9040878f93d536c2b62c5f9d856f0f79eaceb1ca
+```
 
 ### Replay archives
 
-Each private archive is bound by the following SHA-256 and the individual [inventory receipts](replication.json). The public aggregate includes the exact production and verification pins. See [instructions](README.md#independent-replay). The four input documents per arm are the signed public history, launch record, completion record and recomputed result. Process, timing and availability samples are supervisor observations.
+Each private archive is bound by the following SHA-256 and the individual [inventory receipts](replication.json). The public aggregate includes the exact production and verification pins. See [instructions](README.md#independent-replay). For the four complete archives below, the four input documents per arm are the signed public history, launch record, completion record and recomputed result. Process, timing and availability samples are supervisor observations.
 
 | File | SHA-256 |
 |---|---|

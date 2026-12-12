@@ -1638,5 +1638,68 @@
     "Flex184-Rotation128.zip": "3e67a63374d763405ca8975cabfec0a50c6ad4bc3e6c02773b59ef9aa2aeb979"
   },
   "scope": "Single-site development TEST only",
-  "next": null
+  "next": {
+    "attempt": {
+      "disk_floor": 322052915,
+      "filesystem": "tmpfs",
+      "free": 3220529152,
+      "heights": 620,
+      "hold": [],
+      "projected_disk": 1331077353,
+      "projected_ram": 2419499241,
+      "ram": 5326323712,
+      "ram_floor": 1065264742
+    },
+    "replay": {
+      "active_service": 169,
+      "advance": false,
+      "completed": [
+        "flex-1-payment",
+        "flex-1-job",
+        "flex-1-refund"
+      ],
+      "escrow": 0,
+      "height": 583,
+      "included": {
+        "application": 297,
+        "precommit": 297,
+        "prevote": 297,
+        "proposal": 75
+      },
+      "jobs": {
+        "refunded": 1,
+        "settled": 1
+      },
+      "offered": 3,
+      "performed": {
+        "application": 372,
+        "precommit": 372,
+        "prevote": 372,
+        "proposal": 75
+      },
+      "receipt": "cd279a6d7d46b97ec966f09c9040878f93d536c2b62c5f9d856f0f79eaceb1ca",
+      "registered": 256,
+      "status": "INCOMPLETE",
+      "target": 620,
+      "tip": "8e4e6a001ee54e3603132fd9888329933a4b791f2d746f2fc7b7dbb3d2db6a8af9e313e286ee0ca767a03b5c14909d8f:7bfb8e6e4b729df2d2f781085dea91f57326872fe63baaec1560c3660c27b1b2e470c5b02557534b810fcdb311bad849",
+      "unseen_service": 87
+    },
+    "reason": "host headroom guard after h583",
+    "readmission": {
+      "available_ram": 2028331008,
+      "reserve": 405666201,
+      "projected_ram_64_workers": 2419499241,
+      "projected_ram_32_workers": 2324102582,
+      "projected_ram_16_workers": 2324102582,
+      "free_disk": 2025926656,
+      "projected_disk": 1331077353,
+      "hold": [
+        "RAM headroom"
+      ]
+    }
+  },
+  "partial_archive": {
+    "name": "Flex184-Partial256.zip",
+    "sha256": "6b2bad76383d81c3b323df8eab15ed9d137a9034b727de8cc98caf72149694a0"
+  }
 }
