@@ -1,0 +1,143 @@
+{
+  "derivations": {
+    "cpu_millicores": "pools * 6300, reserving the full average CPU bound for each concurrent pool. This is an allocation choice, not measured CPU consumption.",
+    "headroom": "Subtract demand from net spare resources on each assigned host. Surpluses on one cannot compensate for a local deficit on another.",
+    "proof_reservation": "335544320 bytes per concurrent pool within workspace growth. This is a logical content limit, separate from filesystem allocation and cumulative writes.",
+    "pss_kib": "pools * 4194304, reserving the full PSS cap and meeting the installed RAM preflight for each concurrent pool.",
+    "stage_boundaries": "Each stage is independently budgeted. Resources are not added across sequential stages.",
+    "workspace_bytes": "pools * max(4294967296, max(5173862400, peak workspace in both qualified 100 runs, 335544320) + 268435456). Without two completed measurements this is a planning floor only."
+  },
+  "operators_per_pool": 100,
+  "scope": "TEST planning only. No verified host or trial input supplied. Independent site, witness, routing, orchestration and permanent archive costs are additional. Existing fleet capacity is unknown.",
+  "source_commit": "9a7d394168462b6a954bb477f5177c75a160f60c",
+  "source_sha256": {
+    "scripts/scale_test/federation_capacity.py": "a4276af1fecfa26545c5fa5c9745327b56990b8cf0418d18d070c0a851b8c578",
+    "scripts/scale_test/receipts/h444-input.json": "251bb59241cd05114852189d6b27a35b70e6cf522a22c1283b1167888ff4729f",
+    "scripts/scale_test/stage-plan.json": "60bb051518af2d12a374e8defa3996743b8ae21640eaaec0ff6d631aa5f294a6",
+    "tests/test_federation_capacity.py": "e86197da74acef781beb5d3d07826bc7380b4067b26f38413804dba2844075e6"
+  },
+  "stage_order": [
+    2,
+    4,
+    8,
+    10
+  ],
+  "stages": {
+    "2": {
+      "accepted_trial_count": 0,
+      "capacity_pass": false,
+      "hosts": [],
+      "reasons": [
+        "no_authenticated_allocations",
+        "two_complete_100_trials_required",
+        "unallocated_pools"
+      ],
+      "required": {
+        "cpu_millicores": 12600,
+        "free_floor_bytes": 536870912,
+        "operators": 200,
+        "pools": 2,
+        "proof_reservation_within_growth_bytes": 671088640,
+        "pss_kib": 8388608,
+        "workspace_bytes": 10884595712,
+        "workspace_growth_bytes": 10347724800
+      },
+      "scope": "TEST resource arithmetic only. Host pins and trial provenance require external verification.",
+      "unallocated_pool_ids": [
+        0,
+        1
+      ]
+    },
+    "4": {
+      "accepted_trial_count": 0,
+      "capacity_pass": false,
+      "hosts": [],
+      "reasons": [
+        "no_authenticated_allocations",
+        "two_complete_100_trials_required",
+        "unallocated_pools"
+      ],
+      "required": {
+        "cpu_millicores": 25200,
+        "free_floor_bytes": 1073741824,
+        "operators": 400,
+        "pools": 4,
+        "proof_reservation_within_growth_bytes": 1342177280,
+        "pss_kib": 16777216,
+        "workspace_bytes": 21769191424,
+        "workspace_growth_bytes": 20695449600
+      },
+      "scope": "TEST resource arithmetic only. Host pins and trial provenance require external verification.",
+      "unallocated_pool_ids": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "8": {
+      "accepted_trial_count": 0,
+      "capacity_pass": false,
+      "hosts": [],
+      "reasons": [
+        "no_authenticated_allocations",
+        "two_complete_100_trials_required",
+        "unallocated_pools"
+      ],
+      "required": {
+        "cpu_millicores": 50400,
+        "free_floor_bytes": 2147483648,
+        "operators": 800,
+        "pools": 8,
+        "proof_reservation_within_growth_bytes": 2684354560,
+        "pss_kib": 33554432,
+        "workspace_bytes": 43538382848,
+        "workspace_growth_bytes": 41390899200
+      },
+      "scope": "TEST resource arithmetic only. Host pins and trial provenance require external verification.",
+      "unallocated_pool_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "10": {
+      "accepted_trial_count": 0,
+      "capacity_pass": false,
+      "hosts": [],
+      "reasons": [
+        "no_authenticated_allocations",
+        "two_complete_100_trials_required",
+        "unallocated_pools"
+      ],
+      "required": {
+        "cpu_millicores": 63000,
+        "free_floor_bytes": 2684354560,
+        "operators": 1000,
+        "pools": 10,
+        "proof_reservation_within_growth_bytes": 3355443200,
+        "pss_kib": 41943040,
+        "workspace_bytes": 54422978560,
+        "workspace_growth_bytes": 51738624000
+      },
+      "scope": "TEST resource arithmetic only. Host pins and trial provenance require external verification.",
+      "unallocated_pool_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  }
+}
