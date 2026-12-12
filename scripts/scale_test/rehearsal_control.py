@@ -6,6 +6,8 @@ rotating receipts, causal feed and keyless backup paths. No site is imitated.
 from argparse import ArgumentParser
 import json
 import resource
+import sys
+from concurrent.futures import ThreadPoolExecutor
 import shutil
 from hashlib import sha256
 from pathlib import Path
@@ -118,6 +120,35 @@ class Control:
             require(self.index.refresh() == self.position and not self.index.blocked, "causal feed blocked")
 
 
+def exchange(root, peers, profile, registry):
+    """Exercise the actual schedule barriers before signing any controlled block."""
+    if profile.members != 49:
+        return None
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from check_site_exchange import check
+    from rehearsal import contract
+    source, tree = c.source_identity()
+    path = root / "forecast"
+    rows = []
+    for slot, p in enumerate(peers):
+        dest = path / f"domain-{slot}"
+        wallet.write_json(dest / "unbound.json", p.raw)
+        wallet.write_json(dest / "members.json", schedule.membership(p.roles, p.policies, p.records, p.evidence))
+        shutil.copyfile(p.archive / "rotation-preflight.json", dest / "rotation-preflight.json")
+        rows.append(dict(slot=slot, chain_id=p.chain.chain_id, registry=registry, epochs=profile.epochs,
+                         scheduled=profile.members, planned_duties=profile.count, second_disjoint=True,
+                         members_sha256=sha256((dest / "members.json").read_bytes()).hexdigest(),
+                         schedule_sha256=sha256((dest / "rotation-preflight.json").read_bytes()).hexdigest()))
+    wallet.write_json(path / "forecast.json", dict(profile=schedule.asdict(profile), preflight_pass=True,
+                      live_performers=0, launch_authorized=False, pools=rows))
+    pin = sha256((path/"forecast.json").read_bytes()).hexdigest()
+    result = check(path, source, tree, pin)
+    result["contract"] = contract(profile)
+    result["fixture_routing"] = [schedule.outputs(i, 2) for i in range(2)]
+    print("PREDECLARED " + json.dumps(result, sort_keys=True), file=sys.stderr, flush=True)
+    return result
+
+
 def run(root, library, profile):
     started, cpu = monotonic(), process_time()
     peers = [Control(root, library, profile, i) for i in range(2)]
@@ -125,11 +156,20 @@ def run(root, library, profile):
                                          for p in peers)
     require(identities == 2 * profile.members, "incomplete identities")
     registry, geneses = fed.partition([p.raw for p in peers], rotating=True)
-    for i, p in enumerate(peers):
-        p.bind(profile, geneses, i)
+    def schedule_pool(i):
+        peers[i].bind(profile, geneses, i)
+
+    def sign_fixture(p):
         while p.chain.height < p.last:
             p.collect(p.plan.intent(p.chain), "projected intent")
+            if p.chain.height in (90, 96, 199, 299, 415):
+                print("offline", fed.slot(p.chain), "height", p.chain.height, file=sys.stderr, flush=True)
         require(p.duties == profile.count and p.votes == set(p.roles), "incomplete control duties")
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        list(workers.map(schedule_pool, range(2)))
+        locked = exchange(root, peers, profile, registry)
+        list(workers.map(sign_fixture, peers))
     isolated = fed.reconcile([p.chain for p in peers], registry)
     require(isolated["in_transit"] == 40 and isolated["entitlements"]["pending"] == 4, "claims not pending")
     for p, other in zip(peers, reversed(peers)):
@@ -153,14 +193,18 @@ def run(root, library, profile):
         pool.decide(p, p.actions["domain_reserve"],
                     [other.actions["domain_claim"], other.actions["domain_cancel"]], False)
         require(len(set(p.refused)) == 4, "duplicate control failed")
-        backups.append(drill.backup_and_restore(p.archive, c.checkpoint(p.chain)))
+        backup = drill.backup_and_restore(p.archive, c.checkpoint(p.chain))
+        backups.append(backup)
+        print("verified offline restore", fed.slot(p.chain), backup["backup_sha256"], file=sys.stderr, flush=True)
     terminal = fed.reconcile([p.chain for p in peers], registry)
     require(terminal["supply"] == terminal["spendable"] == 2000
             and terminal["application_escrow"] == terminal["in_transit"] == 0
             and terminal["entitlements"] == dict(claimed=0, cancelled=0, pending=0, settled=2, refunded=2),
             "incorrect terminal supply or decision")
     return dict(scope="Offline signed TEST control, one process, no site or live credit",
-                profile=schedule.asdict(profile), isolated=isolated, terminal=terminal, backups=backups,
+                profile=schedule.asdict(profile), exchange=locked, isolated=isolated, terminal=terminal, backups=backups,
+                fixture_scheduled=[len(set().union(*(d["outgoing"] for d in p.draw["rotations"][2:]))) for p in peers],
+                live_scheduled=0, live_performers=0, live_included=0, live_duties=0, sites_authenticated=0,
                 fixture_members=identities, fixture_performers=[len(p.votes) for p in peers],
                 duty_transcript_sha256=[p.cut.hexdigest() for p in peers],
                 public_block_bytes=[p.public_bytes for p in peers], feed_bytes=[p.feed_bytes for p in peers],
