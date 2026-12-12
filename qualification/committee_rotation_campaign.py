@@ -643,7 +643,8 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
         excluded = election.exclusions(preview, preview._state, selection_epoch)
         ranks = committee_ordinals(registry.summary, size, chain_id=preview.chain_id, parent=chosen["parent"],
                                    policy=chosen["policy"], epoch=selection_epoch, seed=chosen["seed"],
-                                   excluded=excluded)
+                                   excluded=excluded, priority=election.outstanding(
+                                       preview, preview._state, selection_epoch))
         if excluded:
             cutover_proof["standby_draw"] = {"entropy": chosen, "excluded": list(excluded), "ranks": list(ranks)}
         proofs = [registry.prove(rank) for rank in ranks]

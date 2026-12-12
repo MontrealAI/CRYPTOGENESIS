@@ -41,10 +41,22 @@ jobs:
           SOURCE_DATE_EPOCH=1797021921 "$engine" -I -m pip wheel --no-deps -w "$RUNNER_TEMP" .
           sha256sum "$RUNNER_TEMP"/*.whl | tee proofs/wheel.sha256
           "$engine" -I -m pip install --no-deps --no-index "$RUNNER_TEMP"/*.whl
+          "$engine" -I - <<'PY_CHECK'
+          from importlib.util import find_spec
+          from pathlib import Path
+          for name in ("cryptogenesis.native_committee_handoff", "cryptogenesis.validator_registry",
+                       "qualification.committee_rotation_campaign", "qualification.federation_schedule",
+                       "qualification.federation_pool", "qualification.federation_window", "qualification.rotating_pilot"):
+              installed = Path(find_spec(name).origin)
+              source = Path(*name.split(".")).with_suffix(".py")
+              if installed.resolve() == source.resolve() or installed.read_bytes() != source.read_bytes():
+                  raise SystemExit(f"wrong installed TEST code for {name}")
+              print("installed bytes match", name)
+          PY_CHECK
           "$engine" -I scripts/scale_test/federation_stage.py --help
           "$engine" -I -m qualification.federation_schedule --help
           "$engine" -I -m qualification.rotating_pilot --help
-          "$engine" -B -m unittest -v tests.test_federation_ladder tests.test_federation_capacity tests.test_rotating_pilot tests.test_rotating_federation_history tests.test_rotating_window tests.test_committee_campaign_sizing tests.test_rotation_preflight tests.test_component_transport tests.test_component_directory tests.test_proof_components tests.test_shared_test_proof_layout tests.test_public_retention_profile tests.test_scale_window_checks tests.test_scale_stack_cost 2>&1 | tee proofs/tests.log
+          "$engine" -B -m unittest -v tests.test_federation_standby tests.test_native_committee_handoff tests.test_validator_registry tests.test_federation_ladder tests.test_federation_capacity tests.test_rotating_pilot tests.test_rotating_federation_history tests.test_rotating_window tests.test_committee_campaign_sizing tests.test_rotation_preflight tests.test_component_transport tests.test_component_directory tests.test_proof_components tests.test_shared_test_proof_layout tests.test_public_retention_profile tests.test_scale_window_checks tests.test_scale_stack_cost 2>&1 | tee proofs/tests.log
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:

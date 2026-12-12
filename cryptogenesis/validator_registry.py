@@ -283,7 +283,7 @@ def _lift(ordinal, excluded):
     return ordinal
 
 
-def committee_ordinals(summary, size, *, chain_id, parent, policy, epoch, seed, excluded=()):
+def committee_ordinals(summary, size, *, chain_id, parent, policy, epoch, seed, excluded=(), priority=()):
     """Draw without replacement. The caller supplies already authenticated entropy and anchors."""
     population = _population(summary)
     if (not _integer(size, 4, min(population, MAX_COMMITTEE_SIZE)) or not _integer(epoch, 1, MAX_INT)
@@ -304,17 +304,34 @@ def committee_ordinals(summary, size, *, chain_id, parent, policy, epoch, seed, 
         inputs["excluded"] = list(excluded)
         population -= len(excluded)
     scope = domain + canonical(inputs) + b"\x00"
+    if (type(priority) is not tuple or (priority and excluded)
+            or any(not _integer(i, 0, population - 1) for i in priority)
+            or tuple(sorted(set(priority))) != priority):
+        raise ValueError("invalid outstanding TEST duty population")
+    if priority:
+        # One sample. Finish a partial cohort with random seats from its
+        # complement. All ranks still point to the original committed tree.
+        scope = b"CRYPTOGENESIS/validator-registry-coverage/v1\x00" + canonical(
+            {**inputs, "outstanding": list(priority)}) + b"\x00"
+        if len(priority) >= size:
+            return tuple(priority[i] for i in _sample(scope, len(priority), size))
+        others = _sample(scope, population - len(priority), size - len(priority))
+        return tuple(sorted((*priority, *(_lift(i, priority) for i in others))))
+    return tuple(_lift(i, excluded) for i in _sample(scope, population, size))
+
+
+def _sample(scope, population, size):
     selected = set()
     for draw, boundary in enumerate(range(population - size, population)):
         ordinal = _unbiased_draw(scope, draw, boundary + 1)
         selected.add(boundary if ordinal in selected else ordinal)
-    return tuple(_lift(i, excluded) for i in sorted(selected))
+    return tuple(sorted(selected))
 
 
-def verify_committee(summary, proofs, *, size, chain_id, parent, policy, epoch, seed, minimum_domains, excluded=()):
+def verify_committee(summary, proofs, *, size, chain_id, parent, policy, epoch, seed, minimum_domains, excluded=(), priority=()):
     """Verify every sampled rank and reject committees outside the reviewed fault bound."""
     ordinals = committee_ordinals(summary, size, chain_id=chain_id, parent=parent, policy=policy,
-                                  epoch=epoch, seed=seed, excluded=excluded)
+                                  epoch=epoch, seed=seed, excluded=excluded, priority=priority)
     if type(proofs) not in (tuple, list) or len(proofs) != size or not _integer(minimum_domains, 1, size):
         raise ValueError("committee requires exact proofs and a reviewed domain bound")
     members = tuple(verify_member(summary, proof, ordinal) for proof, ordinal in zip(proofs, ordinals, strict=True))

@@ -178,3 +178,60 @@ class RecoveryTests(TestCase):
         with self.assertRaisesRegex(ValueError, "domain 1"):
             pilot.replay.read_cuts(fixture, "e8676fbc3767924c3d66a552a08f240c7b0778920a3eadf59fb324fcc2982b6e",
                                    require_witnesses=True)
+
+
+class SignedPilotIntake(TestCase):
+    """Only synthetic identities, ephemeral signing keys, no operational or site credit."""
+
+    def test_real_dual_family_site_and_witness_intake_rejects_substitution(self):
+        with TemporaryDirectory() as root:
+            directory = Path(root)
+            material = plan()
+            crypto = pilot.StandardCrypto()
+
+            def identities(names):
+                return {name: wallet.new_keys(crypto, pilot.PQ_ONLY_ALGORITHMS) for name in names}
+
+            def public(keys):
+                return {k: v.public_key for k, v in keys.items()}
+
+            def approvals(keys, message):
+                return {name: wallet.sign_message(crypto, pair, message) for name, pair in keys.items()}
+
+            sites = identities(material["sites"])
+            for name, keys in sites.items():
+                material["sites"][name]["public_keys"] = public(keys)
+            quorums = []
+            for slot, domain in enumerate(material["domains"]):
+                folder = directory / f"domain-{slot}"
+                folder.mkdir()
+                keys = identities(["watch-a", "watch-b"])
+                quorums.append(keys)
+                chain_id = codec.digest("synthetic-domain", slot)
+                policy = dict(schema=pilot.history.POLICY, chain_id=chain_id, version=1, minimum_height=1,
+                              maximum_age_seconds=60, witness_threshold=2,
+                              witnesses={name: dict(threshold=2, keys=public(pair)) for name, pair in keys.items()})
+                roster = {f"v-{i}": role(f"synthetic-{slot}-{i}", "east" if i % 2 else "west")
+                          for i in range(5)}
+                domain.update(chain_id=chain_id, roster_sha256=put(folder/"roster.json", roster),
+                              witness_policy_sha256=put(folder/"policy.json", policy))
+            pin = put(directory/"intake.json", material)
+            msg = pilot.approval_message(pilot.INTAKE, pin)
+            signatures = dict(sites=approvals(sites, msg), witnesses=[approvals(q, msg) for q in quorums])
+            put(directory/"approvals.json", signatures)
+            with patch.object(pilot, "time", return_value=150):
+                receipt = pilot.preflight(directory, pin)
+                self.assertEqual((receipt["sites"], receipt["domains"], receipt["enrolled"]), (2, 2, 10))
+                self.assertTrue(receipt["intake_signatures_verified"])
+                self.assertFalse(receipt["rehearsal_completed"] or receipt["physical_independence_verified"]
+                                 or receipt["scale_authorized"] or receipt["live_concurrency_verified"])
+                signatures["witnesses"].reverse()
+                put(directory/"approvals.json", signatures)
+                with self.assertRaisesRegex(ValueError, "witness signature"):
+                    pilot.preflight(directory, pin)
+                signatures["witnesses"].reverse()
+                put(directory/"approvals.json", signatures)
+                material["valid_until"] += 1
+                rehashed = put(directory/"intake.json", material)
+                with self.assertRaisesRegex(ValueError, "site acceptance"):
+                    pilot.preflight(directory, rehashed)

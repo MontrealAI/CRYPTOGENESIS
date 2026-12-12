@@ -123,12 +123,37 @@ def verify_entropy(ledger, state, body, approvals):
 STANDBY_RULE = digest("rotating-test-eligibility-v1", {"epoch": 2, "exclude": "outgoing"})
 
 
+# Only fresh ladder fixtures enroll this version. A seat chosen at epoch N
+# signs the two outgoing duties of N+1. Selection never counts as a vote.
+COVERAGE_RULE = digest("rotating-test-eligibility-v2", {
+    "cutover": STANDBY_RULE, "first_duty_epoch": 3, "priority": "unassigned-first-cycle",
+})
+
+
+def coverage_enabled(ledger, state):
+    from .native_federation import rotating
+    return (ledger.committee_test and rotating(ledger._genesis)
+            and state[dynamic_roster_policy.FIELD]["active"]["eligibility_rules"] == COVERAGE_RULE)
+
+
+def outstanding(ledger, state, epoch):
+    if epoch <= 2 or not coverage_enabled(ledger, state):
+        return ()
+    record = state[FIELD]
+    previous = record["latest_election"]
+    if (previous is None or previous["selection_epoch"] != epoch - 1
+            or previous.get("registry") != record["registry"]):
+        # A different registry needs its own coverage proof. Never reuse a rank.
+        return ()
+    return tuple(previous.get("outstanding", ()))
+
+
 def exclusions(ledger, state, epoch):
     from .native_federation import rotating
     from .validator_registry import outgoing_ordinals
 
     if (epoch != 2 or not ledger.committee_test or not rotating(ledger._genesis)
-            or state[dynamic_roster_policy.FIELD]["active"]["eligibility_rules"] != STANDBY_RULE):
+            or state[dynamic_roster_policy.FIELD]["active"]["eligibility_rules"] not in (STANDBY_RULE, COVERAGE_RULE)):
         return ()
     record = state[FIELD]
     if record["schema"] != managed_registry.SCHEMA:
@@ -189,13 +214,14 @@ def selection(ledger, state, change, operators):
     if record["schema"] == managed_registry.SCHEMA and seed["registry"] != record["registry"]:
         raise LedgerError("certified selection entropy names a different eligible registry")
     blocked = exclusions(ledger, state, epoch)
+    priority = outstanding(ledger, state, epoch)
     try:
         records = verify_committee(
             record["registry"], change["proofs"], size=seed.get("committee_size", record.get("committee_size")),
             chain_id=ledger.chain_id,
             parent=seed["parent"], policy=policy, epoch=epoch, seed=seed["seed"],
             minimum_domains=max(record["minimum_domains"], governed["minimum_fault_domains"]),
-            excluded=blocked,
+            excluded=blocked, priority=priority,
         )
     except ValueError as error:
         raise LedgerError(str(error)) from None
@@ -235,4 +261,11 @@ def selection(ledger, state, change, operators):
     next_state = {**state, "validator_payees": payees}
     for role, payee in payees.items():
         ledger._check_payee(next_state, role, payee)
-    return validators, payees, {**record, "selection_epoch": epoch, "pending_entropy": None, "latest_election": seed}
+    latest = seed
+    if (epoch == 2 or priority) and coverage_enabled(ledger, state):
+        pool = range(record["registry"]["count"]) if epoch == 2 else priority
+        # Only verified ordinals can leave the outstanding assignment set.
+        remaining = sorted(set(pool).difference(p["ordinal"] for p in change["proofs"]))
+        if remaining:
+            latest = {**seed, "outstanding": remaining}
+    return validators, payees, {**record, "selection_epoch": epoch, "pending_entropy": None, "latest_election": latest}

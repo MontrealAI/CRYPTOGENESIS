@@ -94,3 +94,130 @@ class CandidateObservations(TestCase):
         self.assertEqual(row["shortfall_vs_planning_budget"],
                          {"cpu_millicores": 2300, "pss_kib": 1, "workspace_bytes": 0})
         self.assertFalse(row["reserved"] or row["launch_authorized"])
+
+
+class FirstDutyCoverage(TestCase):
+    def test_single_pass_priority_then_full_population_across_sizes(self):
+        for population, size in ((9, 4), (100, 5), (103, 9), (250, 6)):
+            with self.subTest(population=population):
+                tree = registry(record(i) for i in range(population))
+                pending = set(range(population))
+                first = vr.committee_ordinals(tree.summary, 4, **scope(epoch=2), excluded=tuple(range(5)))
+                pending.difference_update(first)
+                for step in range((population - 4 + size - 1) // size):
+                    priority = tuple(sorted(pending))
+                    params = dict(scope(epoch=step + 3), priority=priority)
+                    ranks = vr.committee_ordinals(tree.summary, size, **params)
+                    self.assertEqual(len(set(ranks)), size)
+                    self.assertEqual(len(pending.intersection(ranks)), min(len(pending), size))
+                    proofs = [tree.prove(i) for i in ranks]
+                    vr.verify_committee(tree.summary, proofs, size=size, minimum_domains=4, **params)
+                    pending.difference_update(ranks)
+                self.assertFalse(pending)
+                self.assertEqual(vr.committee_ordinals(tree.summary, size, **scope(epoch=160)),
+                                 vr.committee_ordinals(tree.summary, size, priority=(), **scope(epoch=160)))
+
+    def test_preserve_actual_unassigned_member_and_refuse_legacy_preview(self):
+        from qualification.federation_schedule import check_draw
+        path = Path(__file__).parent / "fixtures/federation-standby-99-of-100.json"
+        self.assertEqual(sha256(path.read_bytes()).hexdigest(),
+                         "dcd7a6c70f7522fab3b8bc19e841a76e1cf6fb440d41817496fdf68dfb7c0308")
+        original = json.loads(path.read_bytes())
+        self.assertTrue(original["disjoint"])
+        self.assertEqual(original["missing"], ["p3-s11"])
+        with self.assertRaisesRegex(ledger.LedgerError, "repeated assignment"):
+            check_draw(Profile(4), 3, original)
+
+    def test_priority_cannot_be_reordered_reused_or_conflict_with_cutover(self):
+        tree = registry(record(i) for i in range(10))
+        for supplied in ((1, 1), (3, 1), (True,), (10,), (-1,), [1]):
+            with self.assertRaises(ValueError):
+                vr.committee_ordinals(tree.summary, 4, priority=supplied, **scope(epoch=3))
+        with self.assertRaises(ValueError):
+            vr.committee_ordinals(tree.summary, 4, priority=(1,), excluded=(1,), **scope(epoch=2))
+
+
+class NativeCoverageReplay(TestCase):
+    def test_signed_handoffs_and_keyless_replay_match_the_single_preflight(self):
+        from cryptogenesis import wallet
+        from cryptogenesis.peer_tls import Endpoint
+        from qualification import committee_rotation_campaign as c
+        from qualification.federation_schedule import check_draw, reservation
+
+        profile = Profile(2, members=11, epochs=6)
+        crypto = ledger.OpenSSLCrypto()
+        fixtures = []
+        for i in range(2):
+            roles = profile.roles(i)
+            endpoints = {r: Endpoint("127.0.0.1", 15000+j, r+".test", sha256(r.encode()).hexdigest())
+                         for j, r in enumerate(roles)}
+            transport = c.CommitteeTestTransport(endpoints, [e.pin for e in endpoints.values()])
+            data = c.fixture(crypto, transport, roles[:profile.founders], incremental_payees=True,
+                             eligibility_rules=election.COVERAGE_RULE)
+            fixtures.append((transport, data))
+        _, geneses = fed.partition([f[1][0] for f in fixtures], rotating=True)
+        chain, replay = [c.StandardNativeLedger(geneses[0], crypto) for _ in range(2)]
+        tls, (_, keys, policies, evidence, records, population) = fixtures[0]
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            roles = profile.roles(0)
+            peer = SimpleNamespace(roles=roles, founding=roles[:profile.founders], private=root, keys=keys,
+                                   chain=chain, archive=root, capture_duties=True, proof_cache=True, tls=tls)
+            with patch.object(c, "token_hex", side_effect=[f"{n:064x}" for n in range(profile.epochs)]) as seeds:
+                plan, _ = c.preflight(peer, policies, evidence, records, population, profile.epochs,
+                                      profile.first_draw, True, profile.committee,
+                                      before_rotations=lambda parent: reservation(parent, keys))
+                self.assertEqual(seeds.call_count, profile.epochs)
+            forecast = wallet.read_json(root / "rotation-preflight.json")
+            self.assertEqual(check_draw(profile, 0, forecast), (profile.members, True))
+            self.assertEqual(chain.height, 0)
+            while chain.height < len(plan.tips)-1:
+                tx = plan.intent(chain)
+                body = chain.prepare_block([tx])
+                validators = sorted(chain._state["validators"])
+                signatures = {r: wallet.sign_message(crypto, keys[r], chain.finality_message(body))
+                              for r in validators[:chain.quorum]}
+                block = {"body": body, "certificate": signatures}
+                chain.commit(block)
+                replay.commit(block)
+                plan.check(replay)
+            self.assertEqual(replay.state, chain.state)
+            self.assertEqual(chain._state[election.FIELD]["selection_epoch"], profile.epochs)
+
+
+class RecordedSchedules(TestCase):
+    def test_check_every_archived_schedule_without_making_another_draw(self):
+        from qualification.federation_schedule import check_draw
+        root = Path(__file__).resolve().parents[1]
+        data = json.loads((root / "scripts/scale_test/receipts/federation-coverage-regression.json").read_bytes())
+        self.assertEqual([s["pools"] for s in data["stages"]], [4, 8])
+        self.assertEqual(data["live_performers"], 0)
+        self.assertFalse(data["launch_authorized"])
+        for stage in data["stages"]:
+            profile = Profile(stage["pools"])
+            self.assertEqual([r["slot"] for r in stage["rows"]], list(range(profile.pools)))
+            for row in stage["rows"]:
+                slot = row["slot"]
+                roles = profile.roles(slot)
+                prior = sorted(roles[:profile.founders])
+                draws, seen, first_full = [], set(), None
+                for epoch, indices in enumerate(row["incoming_slot_indices"], 1):
+                    self.assertTrue(all(type(i) is int and 0 <= i < len(roles) for i in indices))
+                    new = [roles[i] for i in indices]
+                    draws.append(dict(epoch=epoch, outgoing=prior, incoming=new))
+                    if epoch >= 3:
+                        seen.update(prior)
+                        if first_full is None and len(seen) == profile.members:
+                            first_full = epoch
+                    prior = new
+                for field in ("epoch", "outgoing", "incoming"):
+                    self.assertEqual(draws[1][field], row["second"][field])
+                plan = dict(row, rotations=draws, eligible=sorted(roles), last_epoch=row["epochs"],
+                            disjoint=True, disjoint_required=True)
+                self.assertEqual(check_draw(profile, slot, plan), (100, True))
+                self.assertEqual(first_full, row["first_full_duty_epoch"])
+                self.assertEqual(first_full, 23)
+                self.assertEqual(2 * sum(len(r["outgoing"]) for r in draws[2:]), 1578)
+                self.assertIsNone(row["refusal"])
+                fixed = f"offline-184:{stage['archive_sha256']}:{slot}:2"
+                self.assertEqual(row["standby_draw"]["entropy"]["seed"], sha256(fixed.encode()).hexdigest())

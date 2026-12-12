@@ -64,7 +64,7 @@ def fixture(profile, slot, private, library):
     crypto = c.ComponentCrypto(library)
     data = c.fixture(crypto, tls, roles[:profile.founders], incremental_payees=True,
                      committee_size=max(profile.first_draw, profile.committee),
-                     eligibility_rules=c.election.STANDBY_RULE)
+                     eligibility_rules=c.election.COVERAGE_RULE)
     return tls, crypto, data
 
 
@@ -114,11 +114,16 @@ def check_draw(profile, slot, plan):
             and plan["disjoint_required"] is True, "profile differs from the election record")
     expected = sorted(profile.roles(slot)[:profile.founders])
     scheduled = set()
+    pending = set(roles)
     for epoch, draw in enumerate(draws, 1):
         size = c.draw_size(epoch, profile.committee, profile.founders, profile.first_draw)
         new = draw["incoming"]
         require(draw["epoch"] == epoch and draw["outgoing"] == expected and new == sorted(set(new))
                 and len(new) == size and set(new) <= set(roles), "invalid election schedule")
+        if epoch >= 2:
+            require(len(pending.intersection(new)) == min(size, len(pending)),
+                    "repeated assignment before first coverage")
+            pending.difference_update(new)
         if epoch > 2:
             scheduled.update(expected)
         expected = new

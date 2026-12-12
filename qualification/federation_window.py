@@ -88,7 +88,7 @@ def verify_pool(path, report, profile, slot, index, owners, witness_pin):
     index.bind(chain)
     require(fed.slot(chain) == slot and report["registry"] == index.registry
             and report["network"] == "TEST" and report["production_authorized"] is False, "wrong allocation")
-    require(chain._state[c.dynamic_roster_policy.FIELD]["active"]["eligibility_rules"] == c.election.STANDBY_RULE,
+    require(chain._state[c.dynamic_roster_policy.FIELD]["active"]["eligibility_rules"] == c.election.COVERAGE_RULE,
             "standby selection was not enrolled")
     verify_native_consents(chain, wallet.read_json(path / "genesis-possession.json"))
     roles = profile.roles(slot)
@@ -129,7 +129,7 @@ def verify_pool(path, report, profile, slot, index, owners, witness_pin):
                     require(chain._state[c.election.FIELD]["pending_entropy"] == draw["standby_draw"]["entropy"]
                             and [p["ordinal"] for p in change["proofs"]] == draw["standby_draw"]["ranks"]
                             and chain._state[c.dynamic_roster_policy.FIELD]["active"]["eligibility_rules"]
-                            == c.election.STANDBY_RULE, "cutover differs from the committed standby draw")
+                            == c.election.COVERAGE_RULE, "cutover differs from the committed standby draw")
                 rotations_seen.append({"epoch": change["selection_epoch"], "height": h,
                                        "outgoing": sorted(chain._state["validators"]),
                                        "incoming": sorted(advanced._state["validators"]), "tip": advanced.tip})
