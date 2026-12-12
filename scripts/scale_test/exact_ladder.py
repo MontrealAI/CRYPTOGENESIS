@@ -1,4 +1,5 @@
 """Single-host, valueless TEST geometry and admission. Never launch from a projection."""
+from hashlib import sha256
 import json
 from math import ceil
 from pathlib import Path
@@ -17,6 +18,13 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
+def recovery_basis():
+    raw = (HERE/"recovery-basis.json").read_bytes()
+    require(sha256(raw).hexdigest() == "1fd6178d634bc3be3c5a29f8d06dd3834c7a3a61b8a243f920787330176ac712",
+            "changed original pair or failed trace")
+    return json.loads(raw)
+
+
 def successor(previous):
     require(type(previous) is int and (previous == 250 or previous >= 256 and
             previous & (previous - 1) == 0), "wrong predecessor")
@@ -26,7 +34,7 @@ def successor(previous):
 def geometry(n, policy=POLICY):
     p = policy["rotations"]
     f, b, d = (p[k] for k in ("founding","fault","duty"))
-    require(type(n) is int and n >= 256 and n & (n-1) == 0 and policy["asset"] == "TEST"
+    require(type(n) is int and (n == 250 or n >= 256 and n & (n-1) == 0) and policy["asset"] == "TEST"
             and policy["topology"] == POLICY["topology"] and p["coverage_first"] is True
             and p["disjoint"] is True, "unregistered rung or topology")
     require(all(type(k) is int for k in (f,b,d,p["minimum_epochs"])) and (f,b) == (4,5)
@@ -46,13 +54,21 @@ def registration(request):
     previous = request["previous"]
     n = request["target"]
     require(set(request) == {"target","policy","previous"} and request["policy"] == POLICY
-            and n == successor(previous["n"]) and type(previous["run"]) is int and previous["run"] > 0,
+            and type(n) is int and (previous == recovery_basis()["previous"] if n == 250
+                                    else n == successor(previous["n"])) and type(previous["run"]) is int and previous["run"] > 0,
             "stage, policy or predecessor mismatch")
     require(set(previous) == set(FIRST) | {"inventory_pin","verified_pin"}, "unexpected predecessor input")
     for k in ("source","tree","inventory_pin","verified_pin","host_pin"):
         require(re.fullmatch("[0-9a-f]{%d}" % (40 if k in ("source","tree") else 64), previous[k]),
                 "noncanonical external pin")
-    if previous["n"] == 250:
+    if previous["n"] == 250 and previous["run"] != FIRST["run"]:
+        # Committed in the next registration only after grouped_history.check.
+        external = HERE/"verified-250.json"
+        require(external.is_file() and previous == json.loads(external.read_bytes())
+                and all(previous[k] != FIRST[k] for k in ("source","tree","host_pin")),
+                "unregistered 250 recovery")
+    elif previous["n"] == 250:
+        # Preserve historical read-only fixtures. Live admission refuses this run.
         require(all(previous[k] == v for k,v in FIRST.items()), "250 run, source or admission changed")
     return geometry(n,request["policy"])
 
@@ -88,7 +104,8 @@ def budget(request, projection, host, source, tree):
         import host_ladder as ladder, successor_capacity as sc
     stage = registration(request)
     prev = request["previous"]
-    expected = sc.project(prev["n"], **projection["measurements"])
+    expected = sc.recovery_projection() if request["target"] == 250 else sc.project(
+        prev["n"], **projection["measurements"])
     require(expected == {k:v for k,v in projection.items() if k != "prior"}
             and stage == expected["geometry"] and host["run"] != prev["run"]
             and all(projection["prior"][k] == v for k,v in prev.items()), "unbound projection")

@@ -61,7 +61,12 @@ def workflow(source, slots):
 
 
 def registered(req):
+    exact.registration(req)
     record = prior.read(RECORD)
+    if req["target"] == 256:
+        require(req["previous"]["run"] != exact.FIRST["run"] and record["route_pin"] is not None
+                and record.get("participation",{}).get("draw_sha256"),
+                "failed 250 or missing grouped recovery readback")
     route = budget.estimate(record,req["previous"])
     src = WORKFLOW.read_text()
     require(workflow(src,route["geometry"]["slots"]) == src, "mismatched grouped route")

@@ -1,0 +1,57 @@
+{
+  "previous": {
+    "n": 100,
+    "run": 48978220649,
+    "source": "9e5fe88ef4977fe3cb54f4708eed7f3b4b41533e",
+    "tree": "570e9654cee342a214a0eb1c9beb7fea059ccf9c",
+    "host_pin": "60bb051518af2d12a374e8defa3996743b8ae21640eaaec0ff6d631aa5f294a6",
+    "inventory_pin": "d0740db428b00f8be581008cf1c7b5b6fb10e7353cb72cf901e6189044236160",
+    "verified_pin": "ea10f1b9b07e731bc2487c6224e055ab18fd57de7fa6c2930b8fa70965dc6506"
+  },
+  "control": "8f17cf8c7408a142bc2bb3dbb6e27accbd40d4e4a2f8691721f22e1fd1590264",
+  "objects": [
+    {
+      "id": 16625606134,
+      "bytes": 288813956,
+      "sha256": "f6705357bf2ef5182ae0047ed72554f65d0f26b9f5065ce04169571fa737ffe0"
+    },
+    {
+      "id": 16621748121,
+      "bytes": 318429880,
+      "sha256": "feeffd1c88553009940c623f130739bce1181811302b9f2c00fe2e8fcea4a539"
+    }
+  ],
+  "adverse": {
+    "id": 16638568144,
+    "bytes": 175569069,
+    "sha256": "05d7734ccdb008e0061c5950b07ca61d88fcabfd598d5236d478874e29536e5f",
+    "inventory": "1fedd2b242ccef6943f75cc1497e27fabe0d0fda79293e807abc4fb412ea428c",
+    "cpu_seconds": 21279.52,
+    "elapsed_s": 5845.216,
+    "peak_pss_kib": 6552560,
+    "peak_workspace_growth_bytes": 4096344064
+  },
+  "route_pin": null,
+  "producer_log_sha256": "21d252f86f53a3cf50862ee542c8d2ce4746bd8e3cbf75322aa847fcdaffecb7",
+  "replay_log_sha256": "21d252f86f53a3cf50862ee542c8d2ce4746bd8e3cbf75322aa847fcdaffecb7",
+  "paired_job": 150644560099,
+  "unpacked_public_bytes": 330980030,
+  "expanded_samples_bytes": 140821052,
+  "peak_profiled_workspace_bytes": 6775377920,
+  "shared_pool_bytes": 314655551,
+  "peak_pss_kib": 3416170,
+  "cpu_seconds": 15329.269,
+  "timing": {
+    "profiled_elapsed_s": 4664.718,
+    "archive_bytes": 288813956,
+    "zip_and_upload_action_s": 13.586,
+    "download_and_unpack_action_s": 22.379,
+    "replay_and_verify_s": 99.031,
+    "inventory_seal_s": 0.383,
+    "command_outside_profile_s": 201.277,
+    "producer_tail_s": 5.57,
+    "verifier_setup_s": 253,
+    "verifier_result_and_cleanup_s": 13.586
+  },
+  "launch_authorized": false
+}

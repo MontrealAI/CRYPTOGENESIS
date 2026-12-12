@@ -189,8 +189,15 @@ class Exact(TestCase):
 
     def test_bound_producer_without_starting_workers(self):
         import json
+        from tests.test_exact_duty import draw
+        from tests.test_route_gate import observation
+        import route_budget
         with TemporaryDirectory() as d:
             plan = proposal()
+            forecast = draw(plan)
+            route = route_budget.estimate(observation(),plan["request"]["previous"])
+            h = plan["host"]
+            h.update(route_budget.producer(h,plan["projection"],route,1))
             native = Path(d)/"stage-256/native"
             native.mkdir(parents=True)
             path = Path(d)/"stage-plan.json"
@@ -201,10 +208,24 @@ class Exact(TestCase):
                     "--bounded-follower-sync","--share-public-proofs","--founding-size","4",
                     "--committee-size","5","--duty-committee-size","5","--shared-public-proof-reservation",
                     str(plan["runtime"]["public_proof_reservation_bytes"])]
-            with (patch.object(sys,"argv",opts),patch.dict(os.environ,EXACT_N="256",PLAN_SHA256=sha256(data).hexdigest()),
+            tips = [None]*(plan["stage"]["last"]+1)
+            for r in forecast["rotations"]:
+                tips[r["height"]] = r["tip"]
+            peers = SimpleNamespace(roles=forecast["eligible"],archive=native,peers={},
+                                    chain=SimpleNamespace(height=0,chain_id="test"))
+            def preflight(peers):
+                (native/"rotation-preflight.json").write_text(json.dumps(forecast))
+                return SimpleNamespace(tips=tips),None
+            with ((Path(d)/"draw.log").open("wb") as log,
+                  patch.object(campaign,"preflight",preflight),patch.object(local,"time_ns",return_value=101*10**9),
+                  patch.object(sys,"argv",opts),patch.dict(os.environ,EXACT_N="256",PLAN_SHA256=sha256(data).hexdigest(),
+                      SCALE_STOP_AT=str(h["stop_at"]),GITHUB_RUN_ID=str(h["run"]),
+                      GITHUB_OUTPUT=str(Path(d)/"output"),EXACT_LOG_FD=str(os.dup(log.fileno()))),
                   patch.object(campaign,"source_identity",return_value=(plan["source"],plan["tree"]))):
                 with local.producer(native,campaign):
                     self.assertEqual(report.MAX_BLOCKS,831)
+                    campaign.preflight(peers)
+                self.assertIn("scheduled=256 duties=1578",(Path(d)/"draw.log").read_text())
                 opts[7]="159"
                 with self.assertRaises(ValueError), local.producer(native,campaign):
                     self.fail("shortened producer")

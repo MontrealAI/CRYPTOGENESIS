@@ -94,3 +94,21 @@ class TransportTests(TestCase):
             self.index.write_bytes(store.canonical(doc))
             with self.assertRaises(ValueError):
                 readback.restore(self.root, store.digest(self.index), self.root/op)
+
+    def test_incomplete_audit_preserves_all_readable_objects_and_original_failure(self):
+        import failed_subsets
+        from unittest.mock import patch
+        (self.root/"genesis.json").write_text("{}")
+        with (self.assertRaisesRegex(RuntimeError,"original"),
+              patch.object(profile,"measure",side_effect=ValueError("audit")),
+              store.capture_adapter(16384),profile.capture(self.peers)):
+            raise RuntimeError("original")
+        folder = self.root/failed_subsets.FOLDER
+        pin = store.digest(folder/"manifest.json")
+        self.assertFalse((self.root/store.FOLDER).exists())
+        result = failed_subsets.readback(self.root,pin)
+        self.assertFalse(result["credit"])
+        self.assertEqual((result["stored"],result["missing"]),(self.reserved,0))
+        (folder/"000000.bin").write_bytes(b"short")
+        with self.assertRaises(ValueError):
+            failed_subsets.readback(self.root,pin)

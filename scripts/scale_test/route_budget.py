@@ -47,9 +47,10 @@ def observed(seconds):
 
 def layout(previous_bytes, n, object_bytes):
     # One target per measured service object. Reserve ZIP headers and catalog.
-    end = exact.geometry(exact.successor(n))["terminal"]
-    old = 819 if n == 250 else exact.geometry(n)["terminal"]
-    factor = end * exact.successor(n) / (old*n)
+    target = 250 if n == 100 else exact.successor(n)
+    end = exact.geometry(target)["terminal"]
+    old = 519 if n == 100 else exact.geometry(n)["terminal"]
+    factor = end * target / (old*n)
     margin = 1 + exact.POLICY["capacity"]["projection_margin_percent"]/100
     public = ceil(units(previous_bytes)*factor*margin)
     part = units(object_bytes)//16
@@ -70,11 +71,16 @@ def validate(record, previous):
     t = record["timing"]
     for field in ("producer_log_sha256","replay_log_sha256"):
         require(re.fullmatch("[0-9a-f]{64}",record[field]),"missing source log pin")
+    if previous["n"] == 100:
+        require(record == exact.recovery_basis(),"unregistered recovery measurements")
+        # Separate duplicate campaigns. Use one measured ZIP as transfer denominator.
+        return layout(record["unpacked_public_bytes"]+record["expanded_samples_bytes"]+
+                      record["shared_pool_bytes"],100,t["archive_bytes"])
     groups = record["objects"]
     require(len({units(a["id"]) for a in groups}) == len(groups) > 0 and
             all(re.fullmatch("[0-9a-f]{64}",a["sha256"]) for a in groups)
             and sum(units(a["bytes"]) for a in groups) == t["archive_bytes"], "missing route object")
-    if previous["n"] == 250:
+    if previous["n"] == 250 and previous["run"] == exact.FIRST["run"]:
         require(groups == [dict(id=t["artifact_id"],bytes=t["archive_bytes"],sha256=t["archive_sha256"])]
                 and record["route_pin"] is None, "wrong 250 ZIP")
     else:
@@ -100,7 +106,7 @@ def estimate(record, previous, sample=None):
         return ceil(observed(fallback)*1e-9*raw/c["stream"]["stream_bytes"])
     pack = local("pack_s",c["package"]["packaging_ns"])
     unpack = local("restore_s",c["unpack_and_verify_ns"])
-    grouped = previous["n"] != 250
+    grouped = record["route_pin"] is not None
     upload_key = "upload_action_s" if grouped else "zip_and_upload_action_s"
     download_key = "download_action_s" if grouped else "download_and_unpack_action_s"
     upload = scale(upload_key,wire/t["archive_bytes"]) + ceil(slots*max(c["upload_steps_ns"])*1e-9)

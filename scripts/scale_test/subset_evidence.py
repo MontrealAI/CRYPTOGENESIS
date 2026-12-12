@@ -124,7 +124,13 @@ def capture_adapter(target_bytes=64 << 20):
                 yield
         except BaseException:
             try:
-                export(peers.public_pool, peers.archive, target_bytes)
+                audit = json.loads((peers.archive / "public-retention.json").read_bytes())
+                if audit.get("campaign_body_completed") is False and "incomplete" in audit:
+                    from failed_subsets import save
+                    pin = save(peers.public_pool, peers.archive, target_bytes)
+                    print("Adverse-only TEST subset SHA-256", pin, file=sys.stderr, flush=True)
+                else:
+                    export(peers.public_pool, peers.archive, target_bytes)
             except Exception as exc:
                 print("Subset export incomplete:", type(exc).__name__, file=sys.stderr)
             raise

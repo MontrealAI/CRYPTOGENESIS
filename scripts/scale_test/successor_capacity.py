@@ -41,6 +41,24 @@ def project(n, metrics, seconds, selected_bytes, subset_bytes):
     """
     nxt = exact.successor(n)
     h = (ladder.geometry(n) if n == 250 else exact.geometry(n))["terminal"]
+    return _project(n,nxt,h,metrics,seconds,selected_bytes,subset_bytes)
+
+
+def recovery_projection():
+    r = exact.recovery_basis()
+    m = {k:r[k] for k in ("shared_pool_bytes","peak_pss_kib","cpu_seconds")}
+    m["peak_workspace_growth_bytes"] = r["peak_profiled_workspace_bytes"]
+    # One entire extra proof set plus the unpacked full repeat and expanded trace.
+    out = _project(100,250,519,m,r["timing"]["profiled_elapsed_s"],
+                   r["unpacked_public_bytes"]+r["expanded_samples_bytes"],r["shared_pool_bytes"])
+    a = r["adverse"]
+    require(out["peak_pss_kib"] >= a["peak_pss_kib"] and out["working_bytes"] >= a["peak_workspace_growth_bytes"]
+            and out["projected_cpu_seconds"] >= a["cpu_seconds"]
+            and out["comparable_host_seconds"] >= a["elapsed_s"],"below observed 250 lower bound")
+    return out
+
+
+def _project(n,nxt,h,metrics,seconds,selected_bytes,subset_bytes):
     stage = exact.geometry(nxt)
     end = stage["terminal"]
     rule = exact.POLICY["capacity"]
@@ -91,7 +109,7 @@ def from_verified(root, *, inventory_pin, host_pin, verified, verified_pin, sour
     m = v["metrics"]
     require(profile["return_code"] == 0 and not profile["workspace_disk_floor_hit"]
             and profile.get("safety_stop") is None
-            and (n == 250 or v["duration_s"] == profile["elapsed_s"])
+            and (plan["schema"] != exact.SCHEMA or v["duration_s"] == profile["elapsed_s"])
             and profile["peak_sampled_process_pss_kib"] == m["peak_pss_kib"]
             and profile["peak_sampled_workspace_growth_bytes"] == m["peak_workspace_growth_bytes"]
             and profile["child_cpu_seconds"] == m["cpu_seconds"]

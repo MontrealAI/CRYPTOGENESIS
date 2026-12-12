@@ -86,7 +86,8 @@ def participation_log(producer, verifier, plan, verdict):
 
 def check(snapshot, folder, prev, branch):
     run,n = prev["run"],prev["n"]
-    require(n >= 256 and re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*",branch)
+    require((n >= 256 or n == 250 and run != lc.RUN and branch == "research/docket-184-exact-250-a2")
+            and re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*",branch)
             and snapshot["run"]["id"] == run and snapshot["run"]["name"] == "Docket 184 exact single-host TEST stage"
             and snapshot["run"]["status"] == "completed" and snapshot["run"]["conclusion"] == "success",
             "no successful registered stage")

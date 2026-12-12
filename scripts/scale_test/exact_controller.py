@@ -25,10 +25,14 @@ def request():
 
 def preflight(req, original, verified, dest):
     """Use the prior inventory and signed replay pins authenticated before ref creation."""
-    projection = previous.from_verified(original,verified=verified,**req["previous"])
-    stage = original / ("stage-" + str(req["previous"]["n"]))
+    if req["target"] == 250:
+        import recover250
+        projection = recover250.from_archives(original.parent,original)
+    else:
+        projection = previous.from_verified(original,verified=verified,**req["previous"])
+    stage = original if req["target"] == 250 else original / ("stage-" + str(req["previous"]["n"]))
     require((stage/"profile-samples.jsonl.gz").stat().st_size > 0 and
-            previous.read(stage/"profile-summary.json")["safety_stop"] is None,
+            previous.read(stage/"profile-summary.json").get("safety_stop") is None,
             "missing measured samples or aborted predecessor")
     sha, tree = subprocess.check_output(["git","show","-s","--format=%H %T","HEAD"],text=True).split()
     require(sha == os.environ["GITHUB_SHA"], "unregistered source")
@@ -71,6 +75,9 @@ def main():
         route_stage.registered(req)
         require(re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*", os.environ["GITHUB_REF_NAME"])
                 and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "wrong branch or attempt")
+        if n == 250:
+            require(os.environ["GITHUB_REF_NAME"] == "research/docket-184-exact-250-a2",
+                    "unregistered recovery ref")
         for k,v in dict(N=n,EPOCHS=stage["epochs"],PRIOR=req["previous"]["n"],
                         PRIOR_RUN=req["previous"]["run"]).items():
             print(f"{k}={v}")

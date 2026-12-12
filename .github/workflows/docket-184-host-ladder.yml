@@ -42,7 +42,7 @@ jobs:
           bash scripts/scale_test/ladder_install.sh
           "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py inputs >> "$GITHUB_ENV"
       - name: Retrieve grouped predecessor index
-        if: env.PRIOR != '250'
+        if: env.PRIOR != '100'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           github-token: ${{ github.token }}
@@ -51,7 +51,7 @@ jobs:
           path: ${{ runner.temp }}/prior-index
           digest-mismatch: error
       - name: Retrieve every retained group for the predecessor
-        if: env.PRIOR != '250'
+        if: env.PRIOR != '100'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           github-token: ${{ github.token }}
@@ -62,17 +62,32 @@ jobs:
           digest-mismatch: error
           path: ${{ runner.temp }}/prior-groups
       - name: Verify and restore predecessor
-        if: env.PRIOR != '250'
+        if: env.PRIOR != '100'
         run: '"$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/route_stage.py prior'
-      - name: Retrieve predecessor inventory and public TEST bytes
-        if: env.PRIOR == '250'
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+      - name: Retrieve both original 100 receipts
+        if: env.PRIOR == '100'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ env.PRIOR_RUN }}
-          name: stage-${{ env.PRIOR }}-${{ env.PRIOR_RUN }}
-          path: ${{ runner.temp }}/prior
+          run-id: '48978220649'
+          artifact-ids: '16621748121,16625606134'
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/pair
+      - name: Retrieve the failed 250 evidence
+        if: env.PRIOR == '100'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49015875901'
+          artifact-ids: '16638568144'
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/adverse
       - name: Retrieve independent predecessor replay
+        if: env.PRIOR != '100'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           github-token: ${{ github.token }}
