@@ -1,0 +1,362 @@
+{
+  "confirmation": {
+    "terminal": {
+      "chain": "f81f0c49f779c6d3b99e85ae9d97ff83ddcb3c33d789de7e04a28d909491b6fdf00123b9948782a2babecb8189002456:10f148d8d3fac05782b8a99378afe97d4e6939e0f2d0aa41e24e8d3e22e63f12393c1d66063a81cba1b93590ca9cd520",
+      "height": 21,
+      "root": "c63974b299ed38a28378ae251a638f61e2c7eafef82cdf017cf9f1c53f817d944c109868d4362decb1a3bb679e7469fd:8aaaadc5ee250960f4664363fbec19c43d01c5eb09dd1d8d60d3ddac3d2cd28d344a26ba6833aade5e5ec61fe8a7d27b",
+      "tip": "5e23c208150bc03283160243e1345af3af928885aea2112c10a7adbe4f982a892db3e679ef138591359ee23f491894c0:d19995dd8643b0be5a28d0cec69591a15b90a7c0063290719b9a720bb953b893752c92af58f75f6875943ac0e79a2c46"
+    },
+    "keyless_ms_ABC": [
+      1199,
+      1030,
+      1081
+    ],
+    "authority": [
+      {
+        "authorization": "dbff665e2ca19886ce02f02265852c5c7db4885db09f5c3e2cb7f7a9639dce4c44d411faad1590480deffd161dbea6e4:3ffc44c1167d38516ef9760cad576f78757c44e0c41b8b1ea3ecc590d7e4481f4815e7753fd25e7b13d07e1c5d6c05ae",
+        "component": "consensus",
+        "governors": [
+          "deputy",
+          "governor-0",
+          "governor-1"
+        ],
+        "post": {
+          "chain": "f81f0c49f779c6d3b99e85ae9d97ff83ddcb3c33d789de7e04a28d909491b6fdf00123b9948782a2babecb8189002456:10f148d8d3fac05782b8a99378afe97d4e6939e0f2d0aa41e24e8d3e22e63f12393c1d66063a81cba1b93590ca9cd520",
+          "height": 10,
+          "root": "aff8da7fb1ebdad71369f61eeac73f5ca5f098e9484f08ce35c2184b432cc2e1a15413160fc0fe9aa07afe2206077ddc:6c7b6788732619321f81fe2205254c987aa67e29bae794821289538c4c6920e0467fef522931a0768d3ba19711f68824",
+          "tip": "a04a3b074f0edab28a7bf61b82b742a029a818c9d66a09d0be2b5c645ea84097c3bf6cb6bacffc76aa3cd67527347242:3c632ed1e84377c5a1e6d2c82ee0049776530a984f0941e58ddd86a92caf3f14537433c1135e0294cea34ea7ebaf8bac"
+        },
+        "pre": {
+          "chain": "f81f0c49f779c6d3b99e85ae9d97ff83ddcb3c33d789de7e04a28d909491b6fdf00123b9948782a2babecb8189002456:10f148d8d3fac05782b8a99378afe97d4e6939e0f2d0aa41e24e8d3e22e63f12393c1d66063a81cba1b93590ca9cd520",
+          "height": 9,
+          "root": "dc1fbe729d5aa0e880a7ce01a276ebe67d439c8b0049050167e6dbc61593cc22176066a20844638ccf45263b25c9cb04:e43f7b659b5f197a8e24763bb428afa8af93584441a648cf609d7c47fee43100dedaa5665268f6da9e189fedd8913231",
+          "tip": "b17c14bf01ae3982166b284989fae3fc9e10f81425405cde11ba2a569f16a21ce99d54db173a285be68e0e5030715cfe:34d6c13bee039c651c81087c7121e0fbda74a2c7e7e935e77a4258b6dbff057ece44b36f337e92340052acccd8ec7dc3"
+        },
+        "ready": [
+          "validator-0",
+          "validator-1",
+          "validator-2"
+        ],
+        "reviewer": "consensus",
+        "tx": "66eb67b0014d4caebb84310625fc30978a9810eeea558a80037f6015db7bd7b1",
+        "unpermitted_changes": 0
+      },
+      {
+        "authorization": "3937a484ffff231a4c1969c44508951dea7bcc101f7b1b863050b75888ab2e9001c4059e8904ad97e3decc7cf7bb6e03:7a4d778678505a311bd55c3c363518f9b348252118fac4f7a8b83a3070ded25cf08f627a19f2c85d67a4a16ce4ef2918",
+        "component": "storage",
+        "governors": [
+          "deputy",
+          "governor-0",
+          "governor-1"
+        ],
+        "post": {
+          "chain": "f81f0c49f779c6d3b99e85ae9d97ff83ddcb3c33d789de7e04a28d909491b6fdf00123b9948782a2babecb8189002456:10f148d8d3fac05782b8a99378afe97d4e6939e0f2d0aa41e24e8d3e22e63f12393c1d66063a81cba1b93590ca9cd520",
+          "height": 17,
+          "root": "0fbefc3b861a3b050f63d74c362a17eee1d4f7652fe99b298f7fda6e5f55444a4289767018bd130404ee4d9d3272b8be:d476b322b33db714e41d1239ae6c73e0d8a130b97a8ce7f7a43a05690b32dfc3b3388a0808a4ea1e20c85542d9363b7f",
+          "tip": "84b4d6af2e7eb25463044462db85372274eed14157a4225bb5a9f4b13866fc9981dad1ad22271c407317b82b05d2bf42:240ea3f873212fd46dbd05593e14eccae2a04770b3a46a18fa7ef2c5e4945351162c2b4fca50127aaca10576aaa314cb"
+        },
+        "pre": {
+          "chain": "f81f0c49f779c6d3b99e85ae9d97ff83ddcb3c33d789de7e04a28d909491b6fdf00123b9948782a2babecb8189002456:10f148d8d3fac05782b8a99378afe97d4e6939e0f2d0aa41e24e8d3e22e63f12393c1d66063a81cba1b93590ca9cd520",
+          "height": 16,
+          "root": "021c94d84c14d636ba15f0b89a4dad69b1fb8adb2f232f96c2114ca0810e6f6c57231fc02cecfd3a929e84c198371e14:abc2e2dd3ccc23113bebfd117c7e8950e1c1f3e375c9d82890c4309a09e42b4794f98a3521f07d28af7d8c7ca1d9c122",
+          "tip": "dcc01beee22130ca81ae3f17f28e004d2d222db418fc30e98eb49136bc01e43c28c184c9ea34c86a0cf372ec870dd8e5:091680b0d77612ef0ed64e7bd02283eecfda34d4d82d915d7c083fa5451b9972049df158ef8e45e5167ef22c5a2ad4b6"
+        },
+        "ready": [
+          "validator-0",
+          "validator-1",
+          "validator-2"
+        ],
+        "reviewer": "storage",
+        "tx": "fd7585f46fcdfa9e6aa9eca62ae392a8c9a63c80b60a3bd523cbc2ead7dab553",
+        "unpermitted_changes": 0
+      }
+    ],
+    "restore_check": "unmodified A observer through h21",
+    "cost": {
+      "exit_code": 0,
+      "file_input_blocks": 0,
+      "file_output_blocks": 0,
+      "incremental_CAD": 0,
+      "loopback_host_sent_bytes": 481395820,
+      "max_single_rss_KiB": 77444,
+      "peak_sampled": {
+        "processes": 17,
+        "pss_bytes": 609090560,
+        "workspace_bytes": 264422911
+      },
+      "samples": 209,
+      "scope": "Local process tree, including failed and restarted workers. Host loopback counter is shared. Excludes monitoring process, remote operations and operator labor.",
+      "system_ms": 22533,
+      "terminal_workspace_bytes": 60177619,
+      "user_ms": 100099,
+      "wall_ms": 48264
+    },
+    "admission_ms": [
+      [
+        3073,
+        3470,
+        1093
+      ],
+      [
+        2224,
+        3696,
+        1295
+      ]
+    ],
+    "withdrawal": [
+      true,
+      true
+    ],
+    "delayed_proposer_ms": 1083,
+    "interrupted_install_reopen_ms": 1142,
+    "trace_sha256": "cc924ff4f502870ace1adc624edfac3cc02f227cb8b69a46aab5424cf25ae817",
+    "fixed_pools": {
+      "10": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 3,
+          "refunded": 0,
+          "settled": 0
+        },
+        "in_transit": 79,
+        "spendable": 999921,
+        "supply": 1000000
+      },
+      "17": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 2,
+          "refunded": 0,
+          "settled": 1
+        },
+        "in_transit": 48,
+        "spendable": 999952,
+        "supply": 1000000
+      },
+      "21": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 1,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 1000000,
+        "supply": 1000000
+      }
+    },
+    "decisions": {
+      "A_to_B": {
+        "isolated": "PASS",
+        "independent": "HOLD"
+      },
+      "B_to_C": {
+        "isolated": "PASS",
+        "independent": "HOLD"
+      },
+      "Financial_Genesis": "HOLD",
+      "witness": null
+    },
+    "four_job_steps_ms": [
+      4863,
+      841
+    ],
+    "four_job_steps_seal_bytes": [
+      1327160,
+      524476
+    ],
+    "indexed_vs_logical_bytes": [
+      413696,
+      522465
+    ]
+  },
+  "prior": {
+    "terminal": {
+      "chain": "fb30569c18402442558467606135d0c289f022caf651f8080c1f12830602ae23d2f112107a89b9fba2fb4eae328e714e:04364c73f34b3def74652f11c3c52d90166c438071caaa1303ac12c4ec6f0723e6501f1825414832b6cd3a58665eb486",
+      "height": 21,
+      "root": "f8075161ca2a0d475480701a1dbe34d6eaba5ab665161f851a9da4be23b9632a3254abde4692675c96743e1f5c8ad0a6:2466c7b2f2558f6cdd15d3fccb37b91c086a80ff6b3b539280b3e5bd1910be3fffdb99a53c94ac31394f2fc640ba1709",
+      "tip": "e6d9a4ef4377db93c8a62e8959624fc14766ba52384544e0e0eedd63983a0aff8f147a6ee42af236fca030b0f4d93ea9:2aff2f5bb23b5e8a1f980f05385e6112b31f924748865abf83ccb2ed5c355f97b8c585d2fbb7e8f2200768bd981c57df"
+    },
+    "keyless_ms_ABC": [
+      1046,
+      1223,
+      1044
+    ],
+    "authority": [
+      {
+        "authorization": "80ba103d6ffcf970ae269b831ae816d88e17febe0bd2b8ca944b09ff7708315b18575ca36d01b22df366caae28b04a39:d2b3b23a29489f80a00005548095032d682e625abfa5dac5d7e5053608a97b74fa248bc36000a17f6d796a5468c8d164",
+        "component": "consensus",
+        "governors": [
+          "deputy",
+          "governor-0",
+          "governor-1"
+        ],
+        "post": {
+          "chain": "fb30569c18402442558467606135d0c289f022caf651f8080c1f12830602ae23d2f112107a89b9fba2fb4eae328e714e:04364c73f34b3def74652f11c3c52d90166c438071caaa1303ac12c4ec6f0723e6501f1825414832b6cd3a58665eb486",
+          "height": 10,
+          "root": "43732515b02a97bbfc942dcd73672097773eb0a15b5d8cafaaff8aee6aab4dd4b6a3ef308e4f6f3d7a95a80c9cda1317:13ff08245cad6447aa7a5bd60aa885fb1273e12b5d3f06ff180e78efa475db616407d570b34c88374fa371774bb590fd",
+          "tip": "9ffe69fd388281d6ebaa0ec1fe699232b458914298a8c079217125190160450ddd340d1f1ecbf120668d1d64b8b1a0ab:0c295cfc8e823a4b9c9be60497c8d6c483c29fa4e6a1127e8dc381474e77d465dc4cf05f11ce46373c8aa61e5ca7ae86"
+        },
+        "pre": {
+          "chain": "fb30569c18402442558467606135d0c289f022caf651f8080c1f12830602ae23d2f112107a89b9fba2fb4eae328e714e:04364c73f34b3def74652f11c3c52d90166c438071caaa1303ac12c4ec6f0723e6501f1825414832b6cd3a58665eb486",
+          "height": 9,
+          "root": "4e2a2407699f634d9c0a0e381a6b460367ec6049bdd3701e03526c395079904f7e61882174bc6e812f169deba1688b33:1828b94784f295ff61f7d24e5b2c562b23ed872e60661b8fc36988693701263c472f4f16395b6ca7bd1bd7707e7015c3",
+          "tip": "f613498a09caff4a9c615771d175168e8df11a53e02527570da9703f77180a273ed97d9204b7c585dfc23d710904efc2:b0a498be62034dcf942cbc1956b21dbbea1e64b5b9e6bd0e7c1a2cdd4015fa77784b525a491c94513802ade7758f2690"
+        },
+        "ready": [
+          "validator-0",
+          "validator-1",
+          "validator-2"
+        ],
+        "reviewer": "consensus",
+        "tx": "bb67f3e09b68db49ed7801b61c593670be53a035a56394e869f8b8555b07eab9",
+        "unpermitted_changes": 0
+      },
+      {
+        "authorization": "8529f4fb43ca38c5e9dcefa1d2aa7d94c7d7e2357b06c8edb9e1d048213cb3eb488a7e894ff37dbd1c5a3f5ae3105e8f:2c0d19e2bbcc86c5bb9d084967673146a0fa8233e192b6dc0a2431bf56d6fb514de4e5178f300286195a406f7a51c030",
+        "component": "storage",
+        "governors": [
+          "deputy",
+          "governor-0",
+          "governor-1"
+        ],
+        "post": {
+          "chain": "fb30569c18402442558467606135d0c289f022caf651f8080c1f12830602ae23d2f112107a89b9fba2fb4eae328e714e:04364c73f34b3def74652f11c3c52d90166c438071caaa1303ac12c4ec6f0723e6501f1825414832b6cd3a58665eb486",
+          "height": 17,
+          "root": "8ee4e025c7a50014294d6dab8e5999d3eda1d7fadddf076cd3278d0cbb99b6626f91a41ab4213930741041031d182a57:38193447ffa1511f3d3d3430603ac8274d90d764e03e1fe2620c59ab8c876538c763bb6437c2e3f8fb8b72373bcb14f9",
+          "tip": "f26f190b751fba19b5b8b03a1ecce2e65443d28196096f13798bd44a409d1cfa8463a535b83f991753b14fb3565bceeb:0680e115bbfe6ea5e2884b5d85bcbda03885a2a9291fe8c23c9a9d790738d11f091e0e8bfa2b612290faacd113ea1a78"
+        },
+        "pre": {
+          "chain": "fb30569c18402442558467606135d0c289f022caf651f8080c1f12830602ae23d2f112107a89b9fba2fb4eae328e714e:04364c73f34b3def74652f11c3c52d90166c438071caaa1303ac12c4ec6f0723e6501f1825414832b6cd3a58665eb486",
+          "height": 16,
+          "root": "d2fb226937af6317aaa8b8cfe0e980e04d7acda9b6e045fb06cd2b334999076fb72335876348d6a3d971ca9804efe0eb:b7f091588eb01f28ae2472908e84cf8a4593b0570c614ec65a57919e697be5ba9935a49f425c3c0b1531b7632629c631",
+          "tip": "70c82b47e18c066293964f2dc868abd65d426eaa31e289bf9054dab9ae4893751109fb65671ccc558febd2bcacfcb753:020f7459c1444c3fbe7af2464f75766a0a89e223ded8758b28c7a7b0a9fc8148a7e1904574d4455c65d2ab12d97bde01"
+        },
+        "ready": [
+          "validator-0",
+          "validator-1",
+          "validator-2"
+        ],
+        "reviewer": "storage",
+        "tx": "2125d84352548ef80797baaadcdac5ee531f54223c8da9a0e68c381fd38e2f4b",
+        "unpermitted_changes": 0
+      }
+    ],
+    "restore_check": "unmodified A observer through h21",
+    "cost": {
+      "exit_code": 0,
+      "file_input_blocks": 0,
+      "file_output_blocks": 0,
+      "incremental_CAD": 0,
+      "loopback_host_sent_bytes": 471856877,
+      "max_single_rss_KiB": 78116,
+      "peak_sampled": {
+        "processes": 16,
+        "pss_bytes": 602993664,
+        "workspace_bytes": 264283146
+      },
+      "samples": 218,
+      "scope": "Local process tree, including failed and restarted workers. Host loopback counter is shared. Excludes monitoring process, remote operations and operator labor.",
+      "system_ms": 22961,
+      "terminal_workspace_bytes": 60151990,
+      "user_ms": 102257,
+      "wall_ms": 50350
+    },
+    "admission_ms": [
+      [
+        3151,
+        3542,
+        1152
+      ],
+      [
+        2274,
+        3754,
+        1229
+      ]
+    ],
+    "withdrawal": [
+      true,
+      true
+    ],
+    "delayed_proposer_ms": 1043,
+    "interrupted_install_reopen_ms": 1150,
+    "trace_sha256": "133d35f68ee82fcdfdc95c1b0b329e2901178019120b58dad02bdd1a9707e8c3",
+    "fixed_pools": {
+      "10": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 3,
+          "refunded": 0,
+          "settled": 0
+        },
+        "in_transit": 79,
+        "spendable": 999921,
+        "supply": 1000000
+      },
+      "17": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 2,
+          "refunded": 0,
+          "settled": 1
+        },
+        "in_transit": 48,
+        "spendable": 999952,
+        "supply": 1000000
+      },
+      "21": {
+        "application_escrow": 0,
+        "domains": 2,
+        "entitlements": {
+          "cancelled": 0,
+          "claimed": 0,
+          "pending": 0,
+          "refunded": 1,
+          "settled": 2
+        },
+        "in_transit": 0,
+        "spendable": 1000000,
+        "supply": 1000000
+      }
+    },
+    "decisions": {
+      "A_to_B": {
+        "isolated": "PASS",
+        "independent": "HOLD"
+      },
+      "B_to_C": {
+        "isolated": "PASS",
+        "independent": "HOLD"
+      },
+      "Financial_Genesis": "HOLD",
+      "witness": null
+    },
+    "four_job_steps_ms": [
+      4788,
+      982
+    ],
+    "four_job_steps_seal_bytes": [
+      1327160,
+      497226
+    ],
+    "indexed_vs_logical_bytes": [
+      393216,
+      495215
+    ]
+  }
+}
