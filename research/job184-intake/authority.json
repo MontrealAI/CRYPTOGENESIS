@@ -1,0 +1,669 @@
+{
+  "full_state_reexecution": false,
+  "prior_cut_sha256": "8c11a156f8bdac52750c03a73909322f08148ccc62ee491cdbbfec5141cb350b",
+  "provider": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "results": [
+    {
+      "archive": {
+        "name": "interrupted1.zip",
+        "sha256": "3c837f6b05c7baabe14ed9e2706babdf3240cb5789f336abde46380abb1086c8"
+      },
+      "authorizes_restart": false,
+      "chains": [
+        {
+          "actor_policy_sha256": {
+            "alice": "76051c03ba629ae3d47f917c30b649d6c6f3d3407ae2bd4a8d94cc2cf81cfdfc"
+          },
+          "certified_job_journal_assignments": [],
+          "chain_id": "dce76f998f5efcd8c71ade3e4f87f8f107f241899b5937191adf54cc554ccc8133b47ddf15b8974095f3a2c6f4ef7059:c29a6ef825bffb0165a2562d89c3067a0b9812d39390228e8afdf74996c4e63faac4e217e600695c3aaf9bc7169dce72",
+          "counts": {
+            "actor_pairs": 12,
+            "blocks": 25,
+            "certificate_pairs": 82,
+            "governance_pairs": 39,
+            "job_settlements": 0,
+            "pending_jobs": 0
+          },
+          "head": "1c2fec1dd766a0c135f5edfffbd5b81ca6958b511a25ef0bea0b5a1c6185a54fb3eb342b560aaf690c860ced3fe886ec:f782c25d7dbe48b8febe1b60861317b54fadd4417bdf76e889a98b416a572f624b025d9209d9eba37c5ae29ae83b241d",
+          "height": 25,
+          "roster_policy_sha256": {
+            "p0-s0": "5a8825ccf9fb44b184143b7c0c268d9a378d5df5169e5d48e91833ba4399fb43",
+            "p0-s1": "7ff81094bc15151bd80242dc2dff5448c8d5906c9b8a11f7f19f42c403910f5b",
+            "p0-s3": "488443a19561bbfa7ef9e942c977d05c02b181bf8eeebe65c9f7c4c99c6f836c",
+            "p0-s4": "759fd5e5c5a46b32e87416d46babc9b739419e0843c583965e0c0e320939611f",
+            "p0-s5": "2ce1c01af0299a5093901f38e0a18b32c320b3d67c529d457c730789ae90ebff"
+          },
+          "slot": 0
+        },
+        {
+          "actor_policy_sha256": {
+            "alice": "d773752a4b0cf864c65dbe1956d4a7217fcc38317690ad65c25a7eafd14d7657"
+          },
+          "certified_job_journal_assignments": [],
+          "chain_id": "28e51be1ed42153737e52d2925f1118e27d43e492630bca331f46e84d0a2469168bd9964669619d0971c63cd7125c9b0:243aee4a44902c43077ce3882b6a84d6d022f9332edbf90e19a95e2fc79fb596e46a9c1b37a8db00b86e70fd4e931d9b",
+          "counts": {
+            "actor_pairs": 10,
+            "blocks": 23,
+            "certificate_pairs": 74,
+            "governance_pairs": 39,
+            "job_settlements": 0,
+            "pending_jobs": 0
+          },
+          "head": "17157587d89633d5040b83abfd48b544f1c76ed8d20d35333d02a43a21b48f295583b2462c577f3bdf342023f818a4ee:ebe583fb6f3c2884eee0c90bc2134a94703d6265eb92460c789ffc14377b6a1f9b5162df4e1b7dfd0ac67960de8566e0",
+          "height": 23,
+          "roster_policy_sha256": {
+            "p1-s0": "80f961471ce78e66eff970e947b096faebd9e00a0bee4e299110d886009ada00",
+            "p1-s1": "7858d9b11fdd8c34cd5d65bfacfb5356e5265aef5acbbe3b79b0e1ce300db999",
+            "p1-s2": "32c03d7831c7c4032af3f33c8fc27a3711fe2e044feb1db55b26b66f1bf8e84d",
+            "p1-s3": "8bff0e72228962c71eb7f40858f89f2c8b4c8ba5c39542828104ee9be13b7b3b",
+            "p1-s5": "f4eabe4cb51bd68bedc1198e07ba356fe5fca87ca7cb3333ba9f6e62acca81d8"
+          },
+          "slot": 1
+        }
+      ],
+      "complete_journal_continuity": false,
+      "escrow": 0,
+      "transit": 23,
+      "verified_new_settlements": 0
+    },
+    {
+      "archive": {
+        "name": "interrupted2.zip",
+        "sha256": "5dfaf6404363490f16155d03b3449675d612dcd42075116cab03340ac550ca3f"
+      },
+      "authorizes_restart": false,
+      "chains": [
+        {
+          "actor_policy_sha256": {
+            "arbiter": "bb19afc7f407e3133df1b203084e4c02bb40b7463e692855e880cfb0e4efa709",
+            "inspector-0": "4c87a81e36147eb76e7e00477ccfdbeab1cb23f6372743fcf563f5b6e3f29ebc",
+            "inspector-1": "a9f31caafc70d0487bb1bf3c29d397f0a80fd62cc1f7caaac592daf114de9471",
+            "sponsor-0": "8ec3d6037c9cc8aa60e0e99e3b2b76380180bcf2b326712b9ac7d01f527a6aa5",
+            "sponsor-1": "8a503dc7c24317ca58f72cc21aa196fe67cdd8ce6049080cff3183dce6bd4ba4",
+            "worker-0": "868ca6272230c14c6624f8268ff54cb3db0530d6601fdade0111c5af1e6f2d7d",
+            "worker-1": "2136cb1297152dbda3d3dbcb9ab2c02912cb667d01626601484d87e21a952acb"
+          },
+          "certified_job_journal_assignments": [
+            {
+              "height": 28,
+              "roles": [
+                "p0-s3",
+                "p0-s0",
+                "p0-s2",
+                "p0-s5"
+              ]
+            },
+            {
+              "height": 29,
+              "roles": [
+                "p0-s5",
+                "p0-s0",
+                "p0-s2",
+                "p0-s3"
+              ]
+            },
+            {
+              "height": 30,
+              "roles": [
+                "p0-s6",
+                "p0-s0",
+                "p0-s2",
+                "p0-s3"
+              ]
+            },
+            {
+              "height": 31,
+              "roles": [
+                "p0-s0",
+                "p0-s2",
+                "p0-s3",
+                "p0-s5"
+              ]
+            },
+            {
+              "height": 32,
+              "roles": [
+                "p0-s2",
+                "p0-s0",
+                "p0-s3",
+                "p0-s5"
+              ]
+            },
+            {
+              "height": 33,
+              "roles": [
+                "p0-s3",
+                "p0-s0",
+                "p0-s2",
+                "p0-s5"
+              ]
+            },
+            {
+              "height": 34,
+              "roles": [
+                "p0-s5",
+                "p0-s0",
+                "p0-s2",
+                "p0-s3"
+              ]
+            },
+            {
+              "height": 35,
+              "roles": [
+                "p0-s6",
+                "p0-s0",
+                "p0-s2",
+                "p0-s3"
+              ]
+            },
+            {
+              "height": 36,
+              "roles": [
+                "p0-s0",
+                "p0-s2",
+                "p0-s3",
+                "p0-s5"
+              ]
+            },
+            {
+              "height": 37,
+              "roles": [
+                "p0-s2",
+                "p0-s0",
+                "p0-s3",
+                "p0-s5"
+              ]
+            },
+            {
+              "height": 38,
+              "roles": [
+                "p0-s3",
+                "p0-s0",
+                "p0-s2",
+                "p0-s5"
+              ]
+            },
+            {
+              "height": 39,
+              "roles": [
+                "p0-s5",
+                "p0-s0",
+                "p0-s2",
+                "p0-s3"
+              ]
+            },
+            {
+              "height": 40,
+              "roles": [
+                "p0-s6",
+                "p0-s0",
+                "p0-s2",
+                "p0-s3"
+              ]
+            },
+            {
+              "height": 41,
+              "roles": [
+                "p0-s0",
+                "p0-s2",
+                "p0-s3",
+                "p0-s5"
+              ]
+            }
+          ],
+          "chain_id": "d8efeb9c94c47d8fc6c404b804872de0a0e480abd60adbbbff800f35ff56e3fe0daf67ae59db2a85c88d427e14f3f114:7252b9f82aae1e967e4074ca85bf75286ff8592791c6ff88c055f3268b9c1886649bb557001c1b702376850c367985af",
+          "counts": {
+            "actor_pairs": 28,
+            "blocks": 41,
+            "certificate_pairs": 146,
+            "governance_pairs": 39,
+            "job_settlements": 2,
+            "pending_jobs": 2
+          },
+          "h42_expected_round_zero_only": [
+            "p0-s2",
+            "p0-s0",
+            "p0-s3",
+            "p0-s5"
+          ],
+          "h42_journal_evidence_available": false,
+          "head": "47ee635918b6f0b2feb738510234545be642407f0c59096b3ad06ef85efb1465d75c0c6d033b6feb08d9d6b8ad397bdc:e67024cb8a65a85635a2b7a1d1afcef7255005746ebc3fa7a9f21bbba56b5a1f85445a56ce1678caf18a7ad420f0ff0a",
+          "height": 41,
+          "roster_policy_sha256": {
+            "p0-s0": "8c76c261d5e89f7c6b0aad941e97ab13914ecf9ad3120ba860f192db5b4ff35e",
+            "p0-s2": "9df2c7ffabce04d9205c76a8493e8dc9a22063ba213b2568a0a9f5bc9fb6d5ec",
+            "p0-s3": "ab4d817ed91d1d3e952bc2792721686ed654ed86126403389b1ca40d1aa61795",
+            "p0-s5": "3e643b92c2ec3d36039660efe749cea2e9cd20d7484e8736b8dfbc59b54b1d40",
+            "p0-s6": "3dc78ef2870fd12ddc71e5ec80f60d04e03d1bd7448e2efa305154ccd2a587a1"
+          },
+          "slot": 0
+        },
+        {
+          "actor_policy_sha256": {
+            "arbiter": "73e15d5fc2b5f5772f322a1b7182c1d555d0e4c8f9c65b7564eea9be23711a25",
+            "inspector-0": "4a9dbb0e830d0f30751dde5d3b26935ce7d28e4b3a3471bf14df9832650c0f72",
+            "inspector-1": "980370d655e094f455512dc965f641f71ed50b6bc818d097250d318397f0048c",
+            "sponsor-0": "81a1b0f5a235ef7dd2d1f44fccbb3bf4ef42cb0864aba55ab55e5ac6059269dc",
+            "sponsor-1": "9d1ed4dba94e313081ddda23c7bfda6ea3e66deffbf0d9335592a59bbeed2f08",
+            "worker-0": "add7af6bc57ec404e726e6e464fda76cb97b4a6cf7462b5b66f06fab33842b1a",
+            "worker-1": "886dd3e9706acd49eac846d4f570f1545c8d985344f114a94ff6c35267865980"
+          },
+          "certified_job_journal_assignments": [
+            {
+              "height": 28,
+              "roles": [
+                "p1-s3",
+                "p1-s0",
+                "p1-s1",
+                "p1-s7"
+              ]
+            },
+            {
+              "height": 29,
+              "roles": [
+                "p1-s7",
+                "p1-s0",
+                "p1-s1",
+                "p1-s3"
+              ]
+            },
+            {
+              "height": 30,
+              "roles": [
+                "p1-s8",
+                "p1-s0",
+                "p1-s1",
+                "p1-s3"
+              ]
+            },
+            {
+              "height": 31,
+              "roles": [
+                "p1-s0",
+                "p1-s1",
+                "p1-s3",
+                "p1-s7"
+              ]
+            },
+            {
+              "height": 32,
+              "roles": [
+                "p1-s1",
+                "p1-s0",
+                "p1-s3",
+                "p1-s7"
+              ]
+            },
+            {
+              "height": 33,
+              "roles": [
+                "p1-s3",
+                "p1-s0",
+                "p1-s1",
+                "p1-s7"
+              ]
+            },
+            {
+              "height": 34,
+              "roles": [
+                "p1-s7",
+                "p1-s0",
+                "p1-s1",
+                "p1-s3"
+              ]
+            },
+            {
+              "height": 35,
+              "roles": [
+                "p1-s8",
+                "p1-s0",
+                "p1-s1",
+                "p1-s3"
+              ]
+            },
+            {
+              "height": 36,
+              "roles": [
+                "p1-s0",
+                "p1-s1",
+                "p1-s3",
+                "p1-s7"
+              ]
+            },
+            {
+              "height": 37,
+              "roles": [
+                "p1-s1",
+                "p1-s0",
+                "p1-s3",
+                "p1-s7"
+              ]
+            },
+            {
+              "height": 38,
+              "roles": [
+                "p1-s3",
+                "p1-s0",
+                "p1-s1",
+                "p1-s7"
+              ]
+            },
+            {
+              "height": 39,
+              "roles": [
+                "p1-s7",
+                "p1-s0",
+                "p1-s1",
+                "p1-s3"
+              ]
+            },
+            {
+              "height": 40,
+              "roles": [
+                "p1-s8",
+                "p1-s0",
+                "p1-s1",
+                "p1-s3"
+              ]
+            },
+            {
+              "height": 41,
+              "roles": [
+                "p1-s0",
+                "p1-s1",
+                "p1-s3",
+                "p1-s7"
+              ]
+            }
+          ],
+          "chain_id": "2bd7ceab16fde17d67b325b3171ebbe410881e928bd8bee4b08d9f5af4dfba9b1c23ab9fd1dbbe8af6e172542f84aeda:0d642fc92bc6a1b8cbeb3828f40d48fa4719589ab32118a6618fe039d6ec167936845f52838c58db35d51971d659b435",
+          "counts": {
+            "actor_pairs": 28,
+            "blocks": 41,
+            "certificate_pairs": 146,
+            "governance_pairs": 39,
+            "job_settlements": 2,
+            "pending_jobs": 2
+          },
+          "h42_expected_round_zero_only": [
+            "p1-s1",
+            "p1-s0",
+            "p1-s3",
+            "p1-s7"
+          ],
+          "h42_journal_evidence_available": false,
+          "head": "4f22c82af0f974c2cff13a5320ea5a952cb051da20eb4d8ff70f08227825dffaebacce70cf687d83da073298a3b9b0ea:5dd2bb12e9c325f8b48607b658bec1ac545bff9e64c51d4aef33dca6f11c9a0e1a05f8a8aece9a58c9be9e3b80392cd2",
+          "height": 41,
+          "roster_policy_sha256": {
+            "p1-s0": "47fb2cb8c6ac11007ec19115b5dffb9e014b4c125582bd853d45f3407c43595b",
+            "p1-s1": "ef074804c6500c5356b948f01e54d6a463a353ec97fa92ac5ea872b7d300332f",
+            "p1-s3": "f2f6d6edcd56806c87abde2338267ab1cd67f0a2611447e96853ce7e2c8addcd",
+            "p1-s7": "ae0045e4398493ac3aa2cc75ac3d275f3a85fd5b15280383954aa416b4513a55",
+            "p1-s8": "9e2b6048588cb90330915f8e93d05912ef2ae30577c427c80377b03d02ae40b6"
+          },
+          "slot": 1
+        }
+      ],
+      "complete_journal_continuity": false,
+      "escrow": 60,
+      "transit": 0,
+      "verified_new_settlements": 0
+    },
+    {
+      "archive": {
+        "name": "interrupted3.zip",
+        "sha256": "746fd84dafd51864e2621aac74f41811d73d62973922b48874cfd67d3815b22b"
+      },
+      "authorizes_restart": false,
+      "chains": [
+        {
+          "actor_policy_sha256": {},
+          "certified_job_journal_assignments": [
+            {
+              "height": 28,
+              "roles": [
+                "p0-s4",
+                "p0-s1",
+                "p0-s3",
+                "p0-s6"
+              ]
+            },
+            {
+              "height": 29,
+              "roles": [
+                "p0-s6",
+                "p0-s1",
+                "p0-s3",
+                "p0-s4"
+              ]
+            },
+            {
+              "height": 30,
+              "roles": [
+                "p0-s7",
+                "p0-s1",
+                "p0-s3",
+                "p0-s4"
+              ]
+            },
+            {
+              "height": 31,
+              "roles": [
+                "p0-s1",
+                "p0-s3",
+                "p0-s4",
+                "p0-s6"
+              ]
+            },
+            {
+              "height": 32,
+              "roles": [
+                "p0-s3",
+                "p0-s1",
+                "p0-s4",
+                "p0-s6"
+              ]
+            },
+            {
+              "height": 33,
+              "roles": [
+                "p0-s4",
+                "p0-s1",
+                "p0-s3",
+                "p0-s6"
+              ]
+            },
+            {
+              "height": 34,
+              "roles": [
+                "p0-s6",
+                "p0-s1",
+                "p0-s3",
+                "p0-s4"
+              ]
+            },
+            {
+              "height": 35,
+              "roles": [
+                "p0-s7",
+                "p0-s1",
+                "p0-s3",
+                "p0-s4"
+              ]
+            },
+            {
+              "height": 36,
+              "roles": [
+                "p0-s1",
+                "p0-s3",
+                "p0-s4",
+                "p0-s6"
+              ]
+            },
+            {
+              "height": 37,
+              "roles": [
+                "p0-s3",
+                "p0-s1",
+                "p0-s4",
+                "p0-s6"
+              ]
+            }
+          ],
+          "chain_id": "55f98ff43d43e7951aa6084b0620747f3a0324ab6de85db44a10405b76b79f467cb1a3f133df8389e0622730f9d1c71e:ac126a001a7a8c95b6e6b41c5c8ba3a99f48a66b9178191d43a21de9406dadfde1e5b5b8b16206eb15938fdd58edda12",
+          "counts": {
+            "actor_pairs": 24,
+            "blocks": 37,
+            "certificate_pairs": 130,
+            "governance_pairs": 39,
+            "job_settlements": 2,
+            "pending_jobs": 0
+          },
+          "head": "c6de60d17803aed91112630bb23533fca50dcacb8a3cfc1579fc875327baf2fb4ff2be94313d239b5d4392d24d033c9b:3a8f313723a369553205aab24deeb984bdbb959527a9d0f012d8e9df25730746e0c5d1d3e3b983eb5a658ac335232606",
+          "height": 37,
+          "roster_policy_sha256": {
+            "p0-s1": "388c03b19858f5ddda9da7720c9e82f58346842537f0bdc7740a2e803c0105d8",
+            "p0-s3": "7e898d839bc618a507cc3b75740aec1007d75dde3014006fd864530681fcd12b",
+            "p0-s4": "b559eae5039e34765a0a083ccd1a7f0fb083cce8a7558ea9a0e4ea403a0e003d",
+            "p0-s6": "37fbbc6c8a0a03cffbe947d8b8748b7ff84962319bbb55e0d7ddbed4c94afdd3",
+            "p0-s7": "c50c075859577822cd44417546daa63506ac4a804b46e6e00ed17a9e22e2b0df"
+          },
+          "slot": 0
+        },
+        {
+          "actor_policy_sha256": {},
+          "certified_job_journal_assignments": [
+            {
+              "height": 28,
+              "roles": [
+                "p1-s4",
+                "p1-s0",
+                "p1-s2",
+                "p1-s5"
+              ]
+            },
+            {
+              "height": 29,
+              "roles": [
+                "p1-s5",
+                "p1-s0",
+                "p1-s2",
+                "p1-s4"
+              ]
+            },
+            {
+              "height": 30,
+              "roles": [
+                "p1-s6",
+                "p1-s0",
+                "p1-s2",
+                "p1-s4"
+              ]
+            },
+            {
+              "height": 31,
+              "roles": [
+                "p1-s0",
+                "p1-s2",
+                "p1-s4",
+                "p1-s5"
+              ]
+            },
+            {
+              "height": 32,
+              "roles": [
+                "p1-s2",
+                "p1-s0",
+                "p1-s4",
+                "p1-s5"
+              ]
+            },
+            {
+              "height": 33,
+              "roles": [
+                "p1-s4",
+                "p1-s0",
+                "p1-s2",
+                "p1-s5"
+              ]
+            },
+            {
+              "height": 34,
+              "roles": [
+                "p1-s5",
+                "p1-s0",
+                "p1-s2",
+                "p1-s4"
+              ]
+            },
+            {
+              "height": 35,
+              "roles": [
+                "p1-s6",
+                "p1-s0",
+                "p1-s2",
+                "p1-s4"
+              ]
+            },
+            {
+              "height": 36,
+              "roles": [
+                "p1-s0",
+                "p1-s2",
+                "p1-s4",
+                "p1-s5"
+              ]
+            },
+            {
+              "height": 37,
+              "roles": [
+                "p1-s2",
+                "p1-s0",
+                "p1-s4",
+                "p1-s5"
+              ]
+            }
+          ],
+          "chain_id": "2b1c75068b95947ebcadcaa47d4ba6ebb3c84cb470734f861578b016bde04d979a4f24db31acaa1f893ec5143a41e52e:f7579f1358913b3416e75fd29e938da7f9543bdc470ee55f6a7a2922ce420c43009091d8d75e85427d36fd71eefcfeb5",
+          "counts": {
+            "actor_pairs": 24,
+            "blocks": 37,
+            "certificate_pairs": 130,
+            "governance_pairs": 39,
+            "job_settlements": 2,
+            "pending_jobs": 0
+          },
+          "head": "d27f4bc4ca1a199fb432d62804626b661ff7e85de4eb1fbff8002ef8a8bf5bb7c152924a596f2c9bb546d9a46ae2a752:baac0031d9526a5ba69a6a146c2d1f6bf1479026e44de52bba5f360f60b6a991a0579794539fd84736caeb1e86bab71c",
+          "height": 37,
+          "roster_policy_sha256": {
+            "p1-s0": "da68f7e396b4655374f24663193b0a6ca2227ab05134f70641abde1836784404",
+            "p1-s2": "5f4d2a44fd81fcbb9f08e7f8c9438a396be760568883cffed75eb322020d7b82",
+            "p1-s4": "e2ac9528b2258616ed265c5b48c8492c8b70b4bd23fc376fdeb93ca02c13b6dd",
+            "p1-s5": "4654b599b50501edab97d244f84a5b10aa9f24b7c1e9c7c3dadccc1aa7d4c51f",
+            "p1-s6": "6a3378cfc30bea2eeb52b34a4ae638462ac4dfa87b3b9978df6f6d537bc75364"
+          },
+          "slot": 1
+        }
+      ],
+      "complete_journal_continuity": false,
+      "escrow": 0,
+      "transit": 0,
+      "verified_new_settlements": 0
+    }
+  ],
+  "scope": "Original TEST public certificate and authority records only",
+  "signatures_by_suite": {
+    "ml-dsa-65": 1068,
+    "slh-dsa-sha2-128f": 1068
+  },
+  "signer_access": false,
+  "totals": {
+    "actor_pairs": 126,
+    "blocks": 204,
+    "certificate_pairs": 708,
+    "governance_pairs": 234,
+    "job_settlements": 8,
+    "pending_jobs": 4
+  },
+  "wheel": "b0c62e5e9c0791b1ea22daa7c28ad1cb913c7ccd4d32648c29fc5582d9be0422"
+}

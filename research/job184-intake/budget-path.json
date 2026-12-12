@@ -1,0 +1,229 @@
+{
+  "controls": [
+    {
+      "geometry": {
+        "duties": 1578,
+        "epochs": 160,
+        "first": 513,
+        "last": 828,
+        "operators": 256,
+        "quorum_by_size": {
+          "4": 3,
+          "5": 4
+        },
+        "terminal": 831
+      },
+      "refused_shortfalls": [
+        "additional_workspace_bytes",
+        "additional_pss_kib",
+        "additional_campaign_seconds",
+        "additional_inodes",
+        "additional_descriptors",
+        "additional_tasks",
+        "competing CPU load"
+      ],
+      "synthetic_budget_reads": [
+        {
+          "cpu": 4,
+          "disk_floor": 26517125708,
+          "os_reserve_kib": 3271558,
+          "peak_pss_kib": 21894266,
+          "runtime_proof_bytes": 129964696459,
+          "staging": 11055243442,
+          "working": 145281566132
+        },
+        {
+          "cpu": 8,
+          "disk_floor": 34248066841,
+          "os_reserve_kib": 5452596,
+          "peak_pss_kib": 36490444,
+          "runtime_proof_bytes": 208133101246,
+          "staging": 11055243442,
+          "working": 223449970919
+        }
+      ]
+    },
+    {
+      "geometry": {
+        "duties": 1578,
+        "epochs": 160,
+        "first": 1025,
+        "last": 1340,
+        "operators": 512,
+        "quorum_by_size": {
+          "4": 3,
+          "5": 4
+        },
+        "terminal": 1343
+      },
+      "refused_shortfalls": [
+        "additional_workspace_bytes",
+        "additional_pss_kib",
+        "additional_campaign_seconds",
+        "additional_inodes",
+        "additional_descriptors",
+        "additional_tasks",
+        "competing CPU load"
+      ],
+      "synthetic_budget_reads": [
+        {
+          "cpu": 4,
+          "disk_floor": 49853785964,
+          "os_reserve_kib": 3271558,
+          "peak_pss_kib": 21894266,
+          "runtime_proof_bytes": 74295452488,
+          "staging": 34391903698,
+          "working": 121944905876
+        },
+        {
+          "cpu": 8,
+          "disk_floor": 57584727097,
+          "os_reserve_kib": 5452596,
+          "peak_pss_kib": 36490444,
+          "runtime_proof_bytes": 152463857275,
+          "staging": 34391903698,
+          "working": 200113310663
+        }
+      ]
+    },
+    {
+      "geometry": {
+        "duties": 2048,
+        "epochs": 207,
+        "first": 2049,
+        "last": 2458,
+        "operators": 1024,
+        "quorum_by_size": {
+          "4": 3,
+          "5": 4
+        },
+        "terminal": 2461
+      },
+      "refused_shortfalls": [
+        "additional_workspace_bytes",
+        "additional_pss_kib",
+        "additional_campaign_seconds",
+        "additional_inodes",
+        "additional_descriptors",
+        "additional_tasks",
+        "competing CPU load"
+      ],
+      "synthetic_budget_reads": [
+        {
+          "cpu": 4,
+          "disk_floor": 54457591928,
+          "os_reserve_kib": 3271558,
+          "peak_pss_kib": 21894266,
+          "runtime_proof_bytes": 63313144208,
+          "staging": 38995709662,
+          "working": 117341099912
+        },
+        {
+          "cpu": 8,
+          "disk_floor": 62188533061,
+          "os_reserve_kib": 5452596,
+          "peak_pss_kib": 36490444,
+          "runtime_proof_bytes": 141481548995,
+          "staging": 38995709662,
+          "working": 195509504699
+        }
+      ]
+    },
+    {
+      "geometry": {
+        "duties": 4098,
+        "epochs": 412,
+        "first": 4097,
+        "last": 4916,
+        "operators": 2048,
+        "quorum_by_size": {
+          "4": 3,
+          "5": 4
+        },
+        "terminal": 4919
+      },
+      "refused_shortfalls": [
+        "additional_workspace_bytes",
+        "additional_pss_kib",
+        "additional_campaign_seconds",
+        "additional_inodes",
+        "additional_descriptors",
+        "additional_tasks",
+        "competing CPU load"
+      ],
+      "synthetic_budget_reads": [
+        {
+          "cpu": 4,
+          "disk_floor": 57996882161,
+          "os_reserve_kib": 3271558,
+          "peak_pss_kib": 21894266,
+          "runtime_proof_bytes": 54870221817,
+          "staging": 42534999895,
+          "working": 113801809679
+        },
+        {
+          "cpu": 8,
+          "disk_floor": 65727823294,
+          "os_reserve_kib": 5452596,
+          "peak_pss_kib": 36490444,
+          "runtime_proof_bytes": 133038626604,
+          "staging": 42534999895,
+          "working": 191970214466
+        }
+      ]
+    },
+    {
+      "geometry": {
+        "duties": 8198,
+        "epochs": 822,
+        "first": 8193,
+        "last": 9832,
+        "operators": 4096,
+        "quorum_by_size": {
+          "4": 3,
+          "5": 4
+        },
+        "terminal": 9835
+      },
+      "refused_shortfalls": [
+        "additional_workspace_bytes",
+        "additional_pss_kib",
+        "additional_campaign_seconds",
+        "additional_inodes",
+        "additional_descriptors",
+        "additional_tasks",
+        "competing CPU load"
+      ],
+      "synthetic_budget_reads": [
+        {
+          "cpu": 4,
+          "disk_floor": 58009844873,
+          "os_reserve_kib": 3271558,
+          "peak_pss_kib": 21894266,
+          "runtime_proof_bytes": 54839299464,
+          "staging": 42547962607,
+          "working": 113788846967
+        },
+        {
+          "cpu": 8,
+          "disk_floor": 65740786006,
+          "os_reserve_kib": 5452596,
+          "peak_pss_kib": 36490444,
+          "runtime_proof_bytes": 133007704251,
+          "staging": 42547962607,
+          "working": 191957251754
+        }
+      ]
+    }
+  ],
+  "dispatch": false,
+  "installed": 922,
+  "installed_sh": "adc50d05b96d547fd150803199edbc88848dd43ce5bf1fc0d9c3a3f3b28496d2",
+  "inventory": "1e650daef6e9227c3a8984dd3fbf4a4502fc935879ac813a2b0097ff7cbfbd67",
+  "kind": "synthetic shell-to-installed-parser controls only",
+  "policy": "79b6b4ebdbfef8276fc0a4ddad3813e2b5c3fe07c97664f8ab3f3ec55d6b8549",
+  "real_stage_credit": 0,
+  "source": "c30e888621191fe312f16ca5946ae9bcb33712b5",
+  "tree": "de01958857908c6a2985278fdb22ebeba4eb12d0",
+  "wheel": "db8a34407a9e328d25c523f71d921d855b333d4685735df689ce4b0be89e52cc"
+}
