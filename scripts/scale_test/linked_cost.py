@@ -1,6 +1,6 @@
 """Paired signed TEST microbenchmark for two rotating pools and one verified relay.
 
-Four open-loop waves per arm. Measure one outcome per reconciled Job payout.
+Four open-loop waves per arm or a separate 20-wave parallel pair. Measure one outcome per reconciled Job payout.
 One administrator, SQLite journals on temporary storage and in-process proof
 delivery. No live throughput, independent witness or admission credit.
 """
@@ -36,7 +36,10 @@ import busy_192 as busy
 from busy_plan import S, b, quantile
 import useful_regression
 
-ORDER = (("serial", 1), ("parallel", 2), ("serial", 2), ("parallel", 1))
+SHORT = (("serial", 1), ("parallel", 2), ("serial", 2), ("parallel", 1))
+LONG = (("parallel", 1), ("parallel", 2))
+ORDER = SHORT
+OPENING = 150
 WAVES = 4
 STEP = 6*S
 SEED = "linked-cost-184-v1"
@@ -45,6 +48,15 @@ POLICY = dict(profile=native.BATCH_PROFILE, base_fee=3, fuel_price=1,
               batch=dict(actions=2, bytes=ledger.MAX_NATIVE_BATCH_BYTES, fuel=native.MAX_FUEL, collect_ms=0),
               storage=dict(pages=state_pages.APP_PAGE_ENVELOPE, reserved_bytes=state_pages.APP_BYTE_ENVELOPE))
 LIMITS = dict(block_ns=750_000_000, job_ns=10*S, recovery_ns=30*S)
+
+
+def select_profile(long_pair=False):
+    """Set the single process-wide experiment before creating any workers."""
+    global ORDER, WAVES, SEED, OPENING
+    if long_pair:
+        ORDER, WAVES, SEED, OPENING = LONG, 20, "linked-cost-184-pair-v1", 450
+    else:
+        ORDER, WAVES, SEED, OPENING = SHORT, 4, "linked-cost-184-v1", 150
 
 
 @contextmanager
@@ -298,8 +310,8 @@ def open_pools(root, provider):
         for name in ["arbiter", *(f"{role}-{k}" for k in range(2)
                                   for role in ("sponsor", "worker", "inspector"))]:
             p.keys[name] = wallet.new_keys(p.crypto, ledger.PQ_ONLY_ALGORITHMS)
-            p.raw["accounts"][name] = dict(policy=ledger.make_policy(p.keys[name].values()), balance=150)
-            p.raw["accounts"]["alice"]["balance"] -= 150
+            p.raw["accounts"][name] = dict(policy=ledger.make_policy(p.keys[name].values()), balance=OPENING)
+            p.raw["accounts"]["alice"]["balance"] -= OPENING
         p.raw["native_compute"] = POLICY
     require(schedule.unique_members(schedule.membership(p.roles, p.policies, p.records, p.evidence)
                                     for p in peers) == 18, "duplicate identities")
@@ -345,7 +357,8 @@ def score(blocks, outcomes, width, cpu_ns, recovery_ns):
                  recovery=recovery_ns > LIMITS["recovery_ns"])
     on_time = len(outcomes)-pending[-1]
     return dict(confirmed=len(outcomes), cutoff=on_time, cutoff_rate=on_time*S/(WAVES*STEP),
-                outstanding_by_quarter=pending, after_drain=0,
+                outstanding_by_quarter=pending[WAVES//4-1::WAVES//4], after_drain=0,
+                **({"outstanding_by_wave": pending} if WAVES > 4 else {}),
                 drain_ns=max(0, max(e["payout_ns"] for e in outcomes)-WAVES*STEP),
                 late=[e["job"] for e in outcomes if e["payout_ns"] > WAVES*STEP],
                 cpu_ns_per_confirmed=cpu_ns/len(outcomes), block_ns=finality, scheduled_ns=tails,
@@ -367,7 +380,7 @@ def breakdown(blocks):
 def assess(arms):
     require([(a["mode"], a["width"]) for a in arms] == list(ORDER), "unmatched arms")
     result = {}
-    for mode in ("serial", "parallel"):
+    for mode in dict.fromkeys(m for m, _ in ORDER):
         base, candidate = sorted((a for a in arms if a["mode"] == mode), key=lambda a: a["width"])
         a, z = base["score"], candidate["score"]
         reasons = list(z["flags"])
@@ -395,10 +408,10 @@ def audit(peers, registry):
         require(len(jobs) == 2*WAVES and all(j["status"] == "settled" and j["amount"] == 15 and
                 j["escrow"] == 0 for j in jobs.values()), "missing or unfunded Job")
         for k in range(2):
-            require(balance(p.chain, f"worker-{k}") == 150+9*WAVES and
-                    balance(p.chain, f"sponsor-{k}") == 150-21*WAVES and
-                    balance(p.chain, f"inspector-{k}") == 150-3*WAVES, "account mismatch")
-        require(balance(p.chain, "fees") == 0 and balance(p.chain, "arbiter") == 150 and
+            require(balance(p.chain, f"worker-{k}") == OPENING+9*WAVES and
+                    balance(p.chain, f"sponsor-{k}") == OPENING-21*WAVES and
+                    balance(p.chain, f"inspector-{k}") == OPENING-3*WAVES, "account mismatch")
+        require(balance(p.chain, "fees") == 0 and balance(p.chain, "arbiter") == OPENING and
                 sum(entry["balance"] for name, entry in p.chain._state["accounts"].items()
                     if name.startswith("payee-")) == 240+30*WAVES, "fee distribution mismatch")
     return busy.reconcile([p.chain for p in peers], registry, 2)
@@ -478,7 +491,10 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--pin-lanes", action="store_true",
                         help="pin each service lane within the same inherited pair for all four arms")
+    parser.add_argument("--long-pair", action="store_true",
+                        help="two 120-second parallel arms with a larger prepaid TEST role budget")
     args = parser.parse_args()
+    select_profile(args.long_pair)
     os.umask(0o077)
     lib = Path(os.environ["CRYPTOGENESIS_BUNDLED_LIBCRYPTO"])
     cores = sorted(os.sched_getaffinity(0))
@@ -497,6 +513,9 @@ def main():
                 bytes="Logical in-process proof payloads, no WAN. Linux process I/O and retained file sizes. "
                       "Temporary storage, FULL SQLite journals and fsync. Cold interpreter, warm OS caches.",
                 live_credit=0, promotion=False)
+    if args.long_pair:
+        require(args.pin_lanes, "use the fixed CPU assignments for the long pair")
+        plan["test_per_role"] = OPENING
     if args.pin_lanes:
         plan["logical_cpus_by_slot"] = cores
     busy.write(args.out/"plan.json", plan)
