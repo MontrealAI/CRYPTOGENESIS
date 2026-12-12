@@ -1,0 +1,226 @@
+{
+  "application_signers_in_window": 7,
+  "duties": {
+    "seat-0": {
+      "assigned": 21,
+      "included": 21,
+      "performed": 21
+    },
+    "seat-1": {
+      "assigned": 27,
+      "included": 27,
+      "performed": 27
+    },
+    "seat-2": {
+      "assigned": 27,
+      "included": 26,
+      "performed": 27
+    },
+    "seat-3": {
+      "assigned": 24,
+      "included": 24,
+      "performed": 24
+    },
+    "seat-4": {
+      "assigned": 30,
+      "included": 30,
+      "performed": 30
+    },
+    "seat-5": {
+      "assigned": 30,
+      "included": 15,
+      "performed": 30
+    },
+    "seat-6": {
+      "assigned": 15,
+      "included": 1,
+      "performed": 15
+    }
+  },
+  "duty_window": [
+    15,
+    44
+  ],
+  "elections": [
+    [
+      8,
+      1,
+      5
+    ],
+    [
+      11,
+      2,
+      4
+    ],
+    [
+      17,
+      3,
+      6
+    ],
+    [
+      20,
+      4,
+      6
+    ],
+    [
+      23,
+      5,
+      6
+    ],
+    [
+      26,
+      6,
+      6
+    ],
+    [
+      29,
+      7,
+      6
+    ],
+    [
+      32,
+      8,
+      6
+    ],
+    [
+      35,
+      9,
+      6
+    ],
+    [
+      38,
+      10,
+      6
+    ],
+    [
+      41,
+      11,
+      6
+    ],
+    [
+      44,
+      12,
+      6
+    ]
+  ],
+  "eligible_at_tip": 6,
+  "eligible_in_window": 7,
+  "format": "u3-component-history-v1",
+  "genesis_sha256": "2dc98791e351b3d775481f142e2f943ce79a5e18f56c20ab08341a08a24ef833",
+  "operations": {
+    "commit_committee_entropy": 12,
+    "exit_eligible_validator": 1,
+    "register_eligible_validator": 3,
+    "rotate_active_test_validator_keys": 1,
+    "rotate_committee": 12,
+    "sponsor_account": 3,
+    "transfer": 15
+  },
+  "proof_wire_bytes": [
+    255972,
+    393264,
+    255972,
+    393264,
+    255972,
+    393672,
+    465080,
+    532388,
+    291232,
+    548738,
+    500722,
+    229855,
+    229855,
+    229853,
+    229853,
+    465086,
+    584294,
+    352699,
+    632389,
+    624763,
+    352703,
+    632397,
+    644927,
+    352705,
+    632397,
+    624355,
+    352705,
+    632397,
+    665917,
+    352705,
+    632397,
+    644927,
+    352705,
+    632397,
+    665917,
+    352705,
+    632399,
+    644521,
+    352705,
+    632399,
+    644929,
+    352705,
+    632399,
+    665511,
+    517650,
+    620215,
+    352707
+  ],
+  "quorum_over_seats": {
+    "3/4": 3,
+    "5/6": 27
+  },
+  "recovery_observations": {
+    "cold_height": 14,
+    "parked_height": 44
+  },
+  "registry_events": [
+    {
+      "height": 2,
+      "operation": "register_eligible_validator",
+      "role": "seat-4"
+    },
+    {
+      "height": 4,
+      "operation": "register_eligible_validator",
+      "role": "seat-5"
+    },
+    {
+      "height": 6,
+      "operation": "register_eligible_validator",
+      "role": "seat-6"
+    },
+    {
+      "height": 45,
+      "operation": "exit_eligible_validator",
+      "retained": 102,
+      "role": "seat-2"
+    },
+    {
+      "height": 46,
+      "operation": "rotate_active_test_validator_keys",
+      "role": "seat-0",
+      "successor_signed_at": 47
+    }
+  ],
+  "scheduled_and_performed": 7,
+  "scored": false,
+  "supply": 1000,
+  "terminal": {
+    "chain_id": "c0f9154feebf10c517023a27b5b2aa499535c4db349a292a036dbfa087da45aac2063898a3bc5e645e80b23d1f48a394:e8e3107e3bd677fef248c469a8a7f8d51199845d30fe59a8ba796fbaeb25f7d64ce91c5d8310b8183c0e3c60304c2857",
+    "height": 47,
+    "state_root": "3ca24b2b58e47c45c6ec13185237b6b654ad26e74eb03d538bfed1df217b531f9f65e03cef9480be6bb960f0c42f2d72:13598c0ebc6cb3430ad40f3e02506b0cc2beb18fe04d9ff438c5ac1053660dd5ea09490fe7682ed1deb5e94f0b82b5ed",
+    "tip": "7ea2d815600c0e9fe9d26c82930d6ec79b0e0d4a01580a8797b4c680364840966cc2a7a4b05ef165ee40461c12d7dcd2:39bc0ec5a288217f986213dda15862bb32a813e1491026c6b813913a46b15a2be6fc0b38abb57cb06b35611656d498e2"
+  },
+  "total_proof_wire_bytes": 22437319,
+  "transcript_sha256": "82e380daa0c5e989fafc8e1224d9d2ab02571fd3f39ca0e4073e33077c505696",
+  "validator_fee_credits": {
+    "seat-0": 142,
+    "seat-1": 162,
+    "seat-2": 102,
+    "seat-3": 90,
+    "seat-4": 172,
+    "seat-5": 172,
+    "seat-6": 60
+  },
+  "workers_sampled": 7
+}

@@ -1,0 +1,76 @@
+{
+  "control": {
+    "allocated_file_bytes": 23191552,
+    "candidate_manifest_bytes": 784085,
+    "candidate_promoted": false,
+    "candidate_reversible_saving_bytes": 562783,
+    "duplicate_writer_no_new_charge": true,
+    "exported_page_bytes": 21090498,
+    "heights": 47,
+    "index_bytes": 32768,
+    "keyless": true,
+    "live_credit": 0,
+    "manifest_bytes": 1346868,
+    "manifest_digest_chain": "f0e1ca683fca9b44d9c228886da3b375937d3d292388a9357e0ab4330392d8b3",
+    "manifests": 47,
+    "original_all_subsets_bytes": 25116108,
+    "original_manifest_count": 115,
+    "pair_bytes": 21090498,
+    "primary_pair_missing_refused": true,
+    "receipts_sha256": "7beba7b65a86d4a32799b7208fe4dcc4baeaa6ef14998f01838b74521a7aec28",
+    "recovered_from_original_zip": true,
+    "recovered_pair_bytes": 20397,
+    "scope": "historical seven, exported subset at each height, reconstructed in private scratch",
+    "source": "9e5fe88ef4977fe3cb54f4708eed7f3b4b41533e",
+    "substituted_pair_refused": true,
+    "unique_content_bytes": 22470134,
+    "wheel": "db8a34407a9e328d25c523f71d921d855b333d4685735df689ce4b0be89e52cc",
+    "zip_sha256": "638e6f38d7d2d0bdd9f0004aed3fb46404233a4559298a737ec98a7070e840c0"
+  },
+  "registered_250": {
+    "budget_bytes": 335544320,
+    "by_transaction_copies": {
+      "1": {
+        "excess_bytes": 4803679,
+        "first_projected_excess_height": 808,
+        "projected_bytes": 340347999
+      },
+      "2": {
+        "excess_bytes": 14597896,
+        "first_projected_excess_height": 792,
+        "projected_bytes": 350142216
+      }
+    },
+    "dispatch": false,
+    "duty_range": [
+      2,
+      14
+    ],
+    "forecast_sha256": "c6758e494560f2a2276d82b13cb8667c03672d5930187bc4549dc97653b80518",
+    "intent_pairs": 7095,
+    "minimum_consensus_pairs": 9111,
+    "missing": [
+      "all signed subsets and page indexes",
+      "remaining manifest fields",
+      "terminal lifecycle heights",
+      "live custody, fault and resource receipts"
+    ],
+    "original_draw_sha256": "2953672c507e860b450fc2355dc47ca636324b7dd4c2c8f2bfbd14179c8b98e3",
+    "retention": "HOLD",
+    "signature_pair_bytes": 330553782,
+    "size_sha256": "f01d3094c5b6379e900a3a78772c72cfeb5c2cf13cae8a315f07a43ae17463ba",
+    "source": "9e5fe88ef4977fe3cb54f4708eed7f3b4b41533e",
+    "stage": {
+      "end": 816,
+      "epochs": 160,
+      "handoff": 497,
+      "operators": 250,
+      "scheduled": 1578,
+      "start": 501,
+      "terminal": 819
+    },
+    "transaction_bytes_once": 9794217,
+    "tree": "570e9654cee342a214a0eb1c9beb7fea059ccf9c",
+    "verified_live_duties": 0
+  }
+}
