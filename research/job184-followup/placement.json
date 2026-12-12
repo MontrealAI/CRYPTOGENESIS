@@ -1,0 +1,201 @@
+{
+  "arms": 36,
+  "block_ns": 750000000,
+  "dispatch": false,
+  "fault": "Remove first eligible primary object on second review tick, verify the matching standby and repair. Exactly one per arm. Process cold restart with OS cache, 30 seconds. No live outage.",
+  "guards": "Inclusive and block <=750 ms. Job <=10 s and by cutoff. Service and full CPU per timely payout <=80% of A in each long comparison. All registered relative and recovery vetoes retained. No replacement trial. The two extra busy and skew rotations describe repeatability and cannot override a primary failure.",
+  "inclusive_ns": 750000000,
+  "inventory": "ced6f9548ffe5af097fb2b6757442b1585b82d632059739e2b1d03b8d58e8f08",
+  "job_ns": 10000000000,
+  "new_runs": 0,
+  "order": [
+    {
+      "input_sha256": "1c564372ddb28e2547b672ab3b13b860235eaf13b09120a4927b6605ad869cab",
+      "order": "ABD",
+      "profile": "control",
+      "repeat": 1,
+      "seconds": 120,
+      "slot_to_cpu": [
+        7,
+        8
+      ],
+      "slot_to_lane": [
+        0,
+        1
+      ]
+    },
+    {
+      "input_sha256": "9235986f7a266d9d90e4a697c26ed3aab457bc401c1d8c0a7c6ceff7723cf2d8",
+      "order": "BDA",
+      "profile": "extended1",
+      "repeat": 1,
+      "seconds": 144,
+      "slot_to_cpu": [
+        7,
+        8
+      ],
+      "slot_to_lane": [
+        0,
+        1
+      ]
+    },
+    {
+      "input_sha256": "5eeccab4acfb5d1aded35c2024d67e82689f50e47f0eedf26aeef730af5b54d6",
+      "order": "DAB",
+      "profile": "extended2",
+      "repeat": 1,
+      "seconds": 144,
+      "slot_to_cpu": [
+        7,
+        8
+      ],
+      "slot_to_lane": [
+        0,
+        1
+      ]
+    },
+    {
+      "input_sha256": "9235986f7a266d9d90e4a697c26ed3aab457bc401c1d8c0a7c6ceff7723cf2d8",
+      "order": "BDA",
+      "profile": "extended1",
+      "repeat": 2,
+      "seconds": 144,
+      "slot_to_cpu": [
+        8,
+        7
+      ],
+      "slot_to_lane": [
+        1,
+        0
+      ]
+    },
+    {
+      "input_sha256": "5eeccab4acfb5d1aded35c2024d67e82689f50e47f0eedf26aeef730af5b54d6",
+      "order": "DAB",
+      "profile": "extended2",
+      "repeat": 2,
+      "seconds": 144,
+      "slot_to_cpu": [
+        8,
+        7
+      ],
+      "slot_to_lane": [
+        1,
+        0
+      ]
+    },
+    {
+      "input_sha256": "1c564372ddb28e2547b672ab3b13b860235eaf13b09120a4927b6605ad869cab",
+      "order": "ABD",
+      "profile": "control",
+      "repeat": 2,
+      "seconds": 120,
+      "slot_to_cpu": [
+        8,
+        7
+      ],
+      "slot_to_lane": [
+        1,
+        0
+      ]
+    },
+    {
+      "input_sha256": "5eeccab4acfb5d1aded35c2024d67e82689f50e47f0eedf26aeef730af5b54d6",
+      "order": "BAD",
+      "profile": "extended2",
+      "repeat": 3,
+      "seconds": 144,
+      "slot_to_cpu": [
+        7,
+        8
+      ],
+      "slot_to_lane": [
+        1,
+        0
+      ]
+    },
+    {
+      "input_sha256": "1c564372ddb28e2547b672ab3b13b860235eaf13b09120a4927b6605ad869cab",
+      "order": "DBA",
+      "profile": "control",
+      "repeat": 3,
+      "seconds": 120,
+      "slot_to_cpu": [
+        7,
+        8
+      ],
+      "slot_to_lane": [
+        1,
+        0
+      ]
+    },
+    {
+      "input_sha256": "9235986f7a266d9d90e4a697c26ed3aab457bc401c1d8c0a7c6ceff7723cf2d8",
+      "order": "ADB",
+      "profile": "extended1",
+      "repeat": 3,
+      "seconds": 144,
+      "slot_to_cpu": [
+        7,
+        8
+      ],
+      "slot_to_lane": [
+        1,
+        0
+      ]
+    },
+    {
+      "input_sha256": "1c564372ddb28e2547b672ab3b13b860235eaf13b09120a4927b6605ad869cab",
+      "order": "DBA",
+      "profile": "control",
+      "repeat": 4,
+      "seconds": 120,
+      "slot_to_cpu": [
+        8,
+        7
+      ],
+      "slot_to_lane": [
+        0,
+        1
+      ]
+    },
+    {
+      "input_sha256": "9235986f7a266d9d90e4a697c26ed3aab457bc401c1d8c0a7c6ceff7723cf2d8",
+      "order": "ADB",
+      "profile": "extended1",
+      "repeat": 4,
+      "seconds": 144,
+      "slot_to_cpu": [
+        8,
+        7
+      ],
+      "slot_to_lane": [
+        0,
+        1
+      ]
+    },
+    {
+      "input_sha256": "5eeccab4acfb5d1aded35c2024d67e82689f50e47f0eedf26aeef730af5b54d6",
+      "order": "BAD",
+      "profile": "extended2",
+      "repeat": 4,
+      "seconds": 144,
+      "slot_to_cpu": [
+        8,
+        7
+      ],
+      "slot_to_lane": [
+        0,
+        1
+      ]
+    }
+  ],
+  "purpose": "diagnosis only",
+  "recover_ns": 30000000000,
+  "reference": 7657588180,
+  "wheels": {
+    "A": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+    "B": "f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46",
+    "D": "af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "asset": "TEST",
+  "status": "HOLD",
+  "resume": false,
+  "original_custody_proven": false,
+  "signing_actions": 0,
+  "fresh_trials": 0,
+  "observations_before_executor_reset": {
+    "replayed_blocks": 204,
+    "partial_report_sha256": "ef257fd16587f26eb1b3f46a3be987556f641e35cab00963d66b8780daa3fb1f",
+    "stopped_local_audit_sha256": "b6b0077c76ebcb8f905c285e3e3253b4bbbd3bcc7421f1f25b4865fc319d568e",
+    "retained_stopped_local_audit_bytes": false,
+    "matched_certified_vote_stores": 192,
+    "matched_certified_packets": 624,
+    "source_unchanged_at_check": true,
+    "certified_store_scope": "Job stages beyond height 27 on histories 2 and 3",
+    "history_2_uncertified_height": 42,
+    "rollback_sidecars": 2,
+    "headers_verified_without_body": 17,
+    "history_2_extra": [
+      {
+        "slot": 0,
+        "proposal": 1,
+        "prevote": 4,
+        "precommit": 3,
+        "applications_unverified": 0
+      },
+      {
+        "slot": 1,
+        "proposal": 1,
+        "prevote": 4,
+        "precommit": 4,
+        "applications_unverified": 2
+      }
+    ]
+  },
+  "custody_missing": "Original local dual-family validator and required actor authority, complete journal continuity including h42 locks and original bodies, and authenticated old-instance fencing for each original history.",
+  "retained_obstacles": [
+    "Three interrupted busy2-A attempts. No replacement credit.",
+    "Temporary executor disconnected after successful keyless and journal checks. Stopped stores and local audit output no longer available. The immutable public archives survive.",
+    "After reconnect, the restrictive checkout produced a nonmatching verifier wheel d5f095318b7fd50604d5a49267d6c61c61e7aee16dcbecaad6f04414fe68b66e. Rejected. A standard-mode clean checkout matched the original pinned verifier and 928 files. Wasmtime 51.0.0 was unavailable for an additional signed replay on the replacement executor. Re-extracting original obligations from the three hash-pinned archives and earlier signed totals reproduced the pre-reset cuts digest exactly. No second post-reset signature credit.",
+    "Initial storage test removed one of two download copies and expected a missing class. Corrected the test to omit the only terminal allocation. The duplicate-allocation test remains distinct."
+  ]
+}

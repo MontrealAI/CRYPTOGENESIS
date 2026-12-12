@@ -1,0 +1,197 @@
+[
+  {
+    "archive": {
+      "name": "interrupted1.zip",
+      "sha256": "3c837f6b05c7baabe14ed9e2706babdf3240cb5789f336abde46380abb1086c8"
+    },
+    "authorized_to_resume": false,
+    "heads": [
+      "1c2fec1dd766a0c135f5edfffbd5b81ca6958b511a25ef0bea0b5a1c6185a54fb3eb342b560aaf690c860ced3fe886ec:f782c25d7dbe48b8febe1b60861317b54fadd4417bdf76e889a98b416a572f624b025d9209d9eba37c5ae29ae83b241d",
+      "17157587d89633d5040b83abfd48b544f1c76ed8d20d35333d02a43a21b48f295583b2462c577f3bdf342023f818a4ee:ebe583fb6f3c2884eee0c90bc2134a94703d6265eb92460c789ffc14377b6a1f9b5162df4e1b7dfd0ac67960de8566e0"
+    ],
+    "heights": [
+      25,
+      23
+    ],
+    "jobs": [],
+    "outputs": [
+      {
+        "amount": 3,
+        "decision": "pending",
+        "destination": 1,
+        "id": "234fc4eee688565a850a6b551f0ff7185f88368fc686c89972c14062c566d18e7d77ad37853301ccf02de1ac06b4fb6a:244db477ff4a786783f0adacc90c3607e92ebf6b87dbf074e4399e7e3ff4078917a7189de70ee1ad4926e4ae75113824",
+        "in_transit": 3,
+        "next_step": "recipient decision required",
+        "origin": 0,
+        "owner": "alice",
+        "recipient": "alice"
+      },
+      {
+        "amount": 17,
+        "decision": "pending",
+        "destination": 1,
+        "id": "c1eb2422e7cb3d4315a363a4da005b38adb7c8d5b0aa4b43f27e261a1483ca230e5543a3f84bc047d356b38593a47b8d:8e5094214eac8210d817f414e95968a351039f485f80d0dd7d02ddaf0340e59cc79b68480303448ffbd9aadbb3002106",
+        "in_transit": 17,
+        "next_step": "recipient decision required",
+        "origin": 0,
+        "owner": "alice",
+        "recipient": "alice"
+      },
+      {
+        "amount": 3,
+        "decision": "cancelled",
+        "destination": 0,
+        "id": "10be30326d9176d5d1b99f631c7e5c43d2282540fdfc3987e15119285d147c4c58d7d5d526d7af85d9051678947b247c:444053ae5cc0a2ad0dfd8ea8650cd855769cfae4fda1db3253b50702697475462dac8c99190f6ca35c5c6a188a69fc59",
+        "in_transit": 3,
+        "next_step": "source refund with cancellation proof",
+        "origin": 1,
+        "owner": "alice",
+        "recipient": "alice"
+      },
+      {
+        "amount": 17,
+        "decision": "claimed",
+        "destination": 0,
+        "id": "619010cbbb7e5c0acd7f8b92f0cd02d81542f31f3265c3abb6eb9722086abe53dfa76e44d00c5acf34a17f71fb0442a0:fde1541661aeb1acaf79ad9102287b43fb6bf8e57ff57c45c9b4986588d4cd4aafad72ecd89cd6439f346d8e1f7c3ed1",
+        "in_transit": 0,
+        "next_step": "source settle with claim proof",
+        "origin": 1,
+        "owner": "alice",
+        "recipient": "alice"
+      }
+    ],
+    "totals": {
+      "application_escrow": 0,
+      "domains": 2,
+      "entitlements": {
+        "cancelled": 1,
+        "claimed": 1,
+        "pending": 2,
+        "refunded": 0,
+        "settled": 0
+      },
+      "in_transit": 23,
+      "spendable": 119977,
+      "supply": 120000
+    }
+  },
+  {
+    "archive": {
+      "name": "interrupted2.zip",
+      "sha256": "5dfaf6404363490f16155d03b3449675d612dcd42075116cab03340ac550ca3f"
+    },
+    "authorized_to_resume": false,
+    "heads": [
+      "47ee635918b6f0b2feb738510234545be642407f0c59096b3ad06ef85efb1465d75c0c6d033b6feb08d9d6b8ad397bdc:e67024cb8a65a85635a2b7a1d1afcef7255005746ebc3fa7a9f21bbba56b5a1f85445a56ce1678caf18a7ad420f0ff0a",
+      "4f22c82af0f974c2cff13a5320ea5a952cb051da20eb4d8ff70f08227825dffaebacce70cf687d83da073298a3b9b0ea:5dd2bb12e9c325f8b48607b658bec1ac545bff9e64c51d4aef33dca6f11c9a0e1a05f8a8aece9a58c9be9e3b80392cd2"
+    ],
+    "heights": [
+      41,
+      41
+    ],
+    "jobs": [
+      {
+        "arbiter": "arbiter",
+        "earliest_expiry_refund_height": 251,
+        "escrow": 15,
+        "evidence": "8b155c0d79bac44f92053b8efdddeb436d23ae9ad98745062b96802d240af647d21258ebf7675672608a632b4a0774cb:d175bef03e314933603f5d072918edcf2393e61db9d383dbbc5d115c0c8ba490adcf6af7426e273320dccbeb716d009a",
+        "expires": 250,
+        "id": "sort-0-1-0",
+        "reviewer": "inspector-0",
+        "slot": 0,
+        "spec": "0b3ba00e0fd31502a05e967cce7aa61ab220c5256497d83056d0421294a15fdc3f0c3f3a1cb79ac39417ed5d4b592de7:57c01acf0d9ce97c027caa378d6777601655f8a74d8a93ff0fb7e66802fe60d621f05423080d7d9fee0a115cf7ddcb0c",
+        "sponsor": "sponsor-0",
+        "status": "submitted",
+        "worker": "worker-0"
+      },
+      {
+        "arbiter": "arbiter",
+        "earliest_expiry_refund_height": 251,
+        "escrow": 15,
+        "evidence": "d23ced653ce6424be1d0512ac5bfbb57a59065d5ff3e14a7c03c6c03e7afb6be2fc78f737c3a876691348cd4cbfa4a13:62199bdd7a39575d203030db3a568958432f47218add9c82dd32e9d8676b576825bf6e05b796ca4e2f9d2a7e3f2e11d5",
+        "expires": 250,
+        "id": "sort-0-1-1",
+        "reviewer": "inspector-1",
+        "slot": 0,
+        "spec": "8705d3c3c8afcea04c6eaa9756e6bfd4d4fb280ca5e0570600ca84a9da18e2ac9b6f4282236bbc2cf295daeaac5ed3c1:edd819426f1f28ad349706f9184fcc0454ff4471af8e82d72320ee1fa742586620e35a27270aa12718f0eaec269cc4d2",
+        "sponsor": "sponsor-1",
+        "status": "submitted",
+        "worker": "worker-1"
+      },
+      {
+        "arbiter": "arbiter",
+        "earliest_expiry_refund_height": 251,
+        "escrow": 15,
+        "evidence": "272486571ff6d2100d2e27b839fba2b2c7ebef91db46b9af83d8afab18f12f29f495d4e6e8d1b975e689a18b36ff00d2:2a9b7eb737511d2eeddce58d0998681461767181cbf59eec77e2068719de002d89e5d685922761ade6a7d5a9c6587cb5",
+        "expires": 250,
+        "id": "sort-1-1-0",
+        "reviewer": "inspector-0",
+        "slot": 1,
+        "spec": "171cff92b0c568308a794dd325649c090f1b80c4e2906bf1f6f6ecc8acb8932d8040ae5bf48a073917874317ce8cdcba:02eeaf852a8a0300fad5f80bbb986c57112b25fd94fb4c4c91a6d9f1acfef632e5e18d63c9130eb021bbc958c92254ee",
+        "sponsor": "sponsor-0",
+        "status": "submitted",
+        "worker": "worker-0"
+      },
+      {
+        "arbiter": "arbiter",
+        "earliest_expiry_refund_height": 251,
+        "escrow": 15,
+        "evidence": "9e350ed6f6e2a742eb3a3c44fa17c88f4a7c9901c1f6b599919f54280d7a58639929262508bccc90a7ea57268c092237:dfe7917e22ded22d4be0e64435b269598879f0459d8492cf56172328127b514793977df6977c1303b0fd73d5b6da5635",
+        "expires": 250,
+        "id": "sort-1-1-1",
+        "reviewer": "inspector-1",
+        "slot": 1,
+        "spec": "ee8bb93ff8fbcc4a649cf5483af2a74cb825688bd419a266fa99093184ce248ccb4bf6c1126dad0094a05f751f4383fc:c229e21cc8b414903f498bacffe1e073a6d6733e5072dbc0ec81e81335e64e6801e69f633a74da44b066af78302853d3",
+        "sponsor": "sponsor-1",
+        "status": "submitted",
+        "worker": "worker-1"
+      }
+    ],
+    "outputs": [],
+    "totals": {
+      "application_escrow": 60,
+      "domains": 2,
+      "entitlements": {
+        "cancelled": 0,
+        "claimed": 0,
+        "pending": 0,
+        "refunded": 2,
+        "settled": 2
+      },
+      "in_transit": 0,
+      "spendable": 119940,
+      "supply": 120000
+    }
+  },
+  {
+    "archive": {
+      "name": "interrupted3.zip",
+      "sha256": "746fd84dafd51864e2621aac74f41811d73d62973922b48874cfd67d3815b22b"
+    },
+    "authorized_to_resume": false,
+    "heads": [
+      "c6de60d17803aed91112630bb23533fca50dcacb8a3cfc1579fc875327baf2fb4ff2be94313d239b5d4392d24d033c9b:3a8f313723a369553205aab24deeb984bdbb959527a9d0f012d8e9df25730746e0c5d1d3e3b983eb5a658ac335232606",
+      "d27f4bc4ca1a199fb432d62804626b661ff7e85de4eb1fbff8002ef8a8bf5bb7c152924a596f2c9bb546d9a46ae2a752:baac0031d9526a5ba69a6a146c2d1f6bf1479026e44de52bba5f360f60b6a991a0579794539fd84736caeb1e86bab71c"
+    ],
+    "heights": [
+      37,
+      37
+    ],
+    "jobs": [],
+    "outputs": [],
+    "totals": {
+      "application_escrow": 0,
+      "domains": 2,
+      "entitlements": {
+        "cancelled": 0,
+        "claimed": 0,
+        "pending": 0,
+        "refunded": 2,
+        "settled": 2
+      },
+      "in_transit": 0,
+      "spendable": 120000,
+      "supply": 120000
+    }
+  }
+]
