@@ -73,3 +73,26 @@ class FirstUseTests(TestCase):
                 journal.observe(self.root, "a"*64, "validator", "en", "1"*64, "d"*64, consent=True, first_use=True)
         self.assertEqual(wallet.read_json(self.root/("a"*64)/"event-00001.json")["step"], "install")
         self.assertFalse((self.root/("a"*64)/"closed.json").exists())
+
+    def test_separately_pinned_observer_retest_and_sequence(self):
+        from cryptogenesis.ledger import LedgerError
+        from scripts.scale_test import linked_observation_audit as audit
+        args = dict(role="validator", lang="fr", instructions="a"*64, consent=True, first_use=True)
+        prior, fresh = "c"*64, "d"*64
+        with patch("builtins.input", side_effect=["d", "s", "h"]), redirect_stdout(StringIO()):
+            first = journal.observe(self.root, prior, wheel="1"*64, **args)
+        with patch("builtins.input", side_effect=["d"]*7+["b"*64]), redirect_stdout(StringIO()):
+            second = journal.observe(self.root, fresh, wheel="2"*64, previous=prior, **args)
+        report = audit.compare(self.root, prior, first, fresh, second)
+        self.assertFalse(report["human_acceptance"])
+        self.assertEqual(report["before"]["issues"][0]["step"], "verify")
+        self.assertEqual(report["before"]["status"], "help")
+        self.assertEqual(report["after"]["status"], "finished")
+        with self.assertRaises(LedgerError):
+            audit.compare(self.root, prior, first, prior, first)
+        with self.assertRaises(LedgerError):
+            audit.compare(self.root, prior, first, fresh, first)
+        step = self.root/prior/"event-00002.json"
+        wallet.write_json(step, dict(wallet.read_json(step), event="done"), replace=True)
+        with self.assertRaises(LedgerError):
+            audit.compare(self.root, prior, first, fresh, second)

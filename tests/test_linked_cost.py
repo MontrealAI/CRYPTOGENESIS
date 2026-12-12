@@ -111,3 +111,20 @@ class JobAccounting(TestCase):
         for result in cost.assess(arms).values():
             self.assertFalse(result["favorable"])
             self.assertEqual(result["flags"], ["scheduled_ns_p99_regression", "recovery_regression"])
+
+
+class ExtendedWindow(TestCase):
+    def test_schedule_is_separate_and_cutoff_is_strict(self):
+        self.addCleanup(cost.select_profile)
+        cost.select_profile(True)
+        self.assertEqual(cost.ORDER, (("parallel", 1), ("parallel", 2)))
+        self.assertEqual(cost.STEP*cost.WAVES, 120_000_000_000)
+        fixture = JobAccounting("test_drain_excluded")
+        fixture.setUp()
+        fixture.paid[-1]["payout_ns"] = cost.STEP*cost.WAVES
+        self.assertEqual(fixture.score()["cutoff"], 80)
+        fixture.paid[-1]["payout_ns"] += 1
+        result = fixture.score()
+        self.assertEqual(result["cutoff"], 79)
+        self.assertEqual(len(result["outstanding_by_wave"]), 20)
+        self.assertEqual(result["outstanding_by_quarter"], [0, 0, 0, 1])

@@ -1,0 +1,61 @@
+{
+  "docket": 184,
+  "network": "valueless TEST",
+  "incremental_spend_cents_cad": 0,
+  "isolated_execution": true,
+  "hosted_dispatches_by_this_work": 0,
+  "sole_administration": true,
+  "integration_owner": "Codex Integration",
+  "declarations": [7655035326, 7655357198, "4b146df37672232a7b0af55f3c7712a94e2c282d"],
+  "existing_intake": [7641861582, 7653286420],
+  "registered_comparison": 7654119737,
+  "retained_adverse": [
+    "cost-development.json retains development refusals and the incomplete four-payout arm. The host disconnected. No cause established. The partial run earns no credit.",
+    "Before loss of the development host, the first two-pool route fixture rejected an already-claimed substituted entitlement at duplicate detection. The test expected a later different-Job error. Corrected the assertion to preserve duplicate refusal. The retry was interrupted. No original terminal archive survived.",
+    "ux-errors.json retains the five recorded events for the old compiled-bytecode refusal. Recovered from console readback.",
+    "routes-first.log and routes-first.sha256 record the W1 control failure from using a pre-partition destination. The correction passes the authenticated partitioned genesis.",
+    "cost/ and bound/ retain every short window, including late serial payouts, parallel block tail misses and cold replay regressions."
+  ],
+  "tracks": [
+    {
+      "owner": "Codex Certification",
+      "decision": "HOLD",
+      "reason": "No promotion across failed latency or recovery comparisons. Single-process local proof delivery. Linux memory-backed temporary storage, fsync and SQLite FULL commits. No measured WAN, physical cold-cache or independent host cost.",
+      "next": "Check signing service and scheduler delay on matched reserved hosts and requalify all tails and recovery."
+    },
+    {
+      "owner": "Codex Federation",
+      "decision": "HOLD",
+      "live_duties": 0,
+      "authorized_reservations_seen": 0,
+      "accepted_witness_domains_seen": 0,
+      "live_deadline_ns_per_direction": 30000000000,
+      "next": "Existing protected intake only. Require a separately approved linked workload and keep the original witnessed h415 to h420 drill.",
+      "missing": [
+        {"holder":"Slot 0 and slot 1 host owners with their authorized operators","record":"Two authenticated, overlapping noncompeting C$0 reservations through recovery, spare capacity and host support envelopes"},
+        {"holder":"Independent second site administrator and both operator groups","record":"Distinct administration and operator acceptance"},
+        {"holder":"Custodians for each local roster","record":"Sole signer, journal and storage allocation commitments"},
+        {"holder":"Network operators, backup holders and receiving sites in both directions","record":"Directed goodput and RTT, cold ZIP read, intended receiver storage, free headroom and retention evidence"},
+        {"holder":"Deployment authority","record":"Authenticated run and deployment pins for host enrollments, installed payload, schedule, clock bounds, linked obligations, fault plan and approved checkpoints"},
+        {"holder":"Separate witness administrator","record":"Both chain-bound acceptances, link and provider observations, timed restore receipts, signed keyless replay and reconciliation"}
+      ]
+    },
+    {
+      "owner": "Codex Scorecard",
+      "decision": "HOLD",
+      "lead": "2 x 96",
+      "eligible_repeats": 0,
+      "next": "Independent 2 x 49 first. Governed admission for each layout, including three pools. No higher load before three eligible base repeats per layout and workload. Require matched full resource and cost records."
+    },
+    {
+      "owner": "Codex First Use",
+      "decision": "HOLD",
+      "human_subjects_observed": 0,
+      "next": "Independent participant coordinator and observer retain private eligibility, consent, uncoached EN/FR attempts and fresh-person retests for users and validators. Match installation, instructions, help or stalls and signed outcome pins."
+    }
+  ],
+  "production_authorized": false,
+  "publication_authorized": false,
+  "independent_10000_active_test_required": true,
+  "launch_credit": 0
+}
