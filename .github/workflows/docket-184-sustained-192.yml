@@ -1,0 +1,93 @@
+name: Docket 184 sustained 192-member TEST payments
+on:
+  push:
+    branches: [research/docket-184-sustained-192]
+    paths: ['.github/workflows/docket-184-sustained-192.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      github.run_attempt == 1 && github.event.before == 'a764f9ce192c749c5eeda103b228757aca2d2280'
+    strategy:
+      fail-fast: false
+      matrix:
+        repeat: [0, 1, 2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 165
+    container:
+      image: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+      options: --shm-size=1g
+    defaults:
+      run:
+        shell: bash
+    env:
+      CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+      SOURCE_DATE_EPOCH: "1797021921"
+      MALLOC_ARENA_MAX: "2"
+      PIP_NO_CACHE_DIR: "1"
+      REP: ${{ matrix.repeat }}
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Pin clean checkout, installed TEST application and provider
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show -s --format='%H %T' HEAD
+          echo "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab  $CRYPTOGENESIS_BUNDLED_LIBCRYPTO" | sha256sum --check -
+          python -m venv "$RUNNER_TEMP/env"
+          engine="$RUNNER_TEMP/env/bin/python"
+          "$engine" -I -m pip wheel --no-deps -w "$RUNNER_TEMP" .
+          wheel=$(echo "$RUNNER_TEMP"/cryptogenesis_omega-*.whl)
+          sha256sum "$wheel"
+          echo "c09137962b68832db7b1df7fdb341433a07aa14a9cdca9826e9a9bd4a6cd1bc9  $wheel" | sha256sum --check -
+          "$engine" -I -m pip install --no-index --no-deps "$wheel"
+          "$engine" -I - "$wheel" <<'PY'
+          import sys, sysconfig, zipfile
+          from pathlib import Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              paths = [p for p in z.namelist() if '.dist-info/' not in p and not p.endswith('/')]
+              assert len(paths) == len(set(paths)) == 922
+              assert all(Path(p).read_bytes() == z.read(p) == (Path(sysconfig.get_path('purelib'))/p).read_bytes() for p in paths)
+              print('All 922 installed files match')
+          PY
+      - name: Check original sweep and fixed trace geometry
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/env/bin/python"
+          "$py" -B -m unittest tests.test_busy_archive tests.test_busy_192 tests.test_pool_benchmark tests.test_sustained_192
+          "$py" -I scripts/scale_test/busy_report.py scripts/scale_test/receipts/busy192-sweep.zip --sha256 74c12c9b3db02c43b54bb858408e58f5135c45d325b7ab5123f7b10d6e910865
+          echo "cb9c12b804cc7f229fea8e0cd51bd5183c6250a668c47abd49d2a64ca6471b6d  scripts/scale_test/sustained_192.py" | sha256sum --check -
+          df -h "$RUNNER_TEMP" /dev/shm
+          nproc
+      - name: One fresh matched repeat on separate logical CPUs
+        run: |
+          set -euo pipefail
+          umask 077
+          "$RUNNER_TEMP/env/bin/python" -I scripts/scale_test/sustained_192.py "$RUNNER_TEMP"/cryptogenesis_omega-*.whl "$RUNNER_TEMP/measurements" "$RUNNER_TEMP" "$REP"
+      - name: Verify checkpoints, trace boundaries and resource accounting
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/env/bin/python"
+          "$py" -I scripts/scale_test/sustained_audit.py "$RUNNER_TEMP/measurements" --write "$RUNNER_TEMP/repeat.zip"
+          pin=$(sha256sum "$RUNNER_TEMP/repeat.zip" | cut -c1-64)
+          "$py" -I scripts/scale_test/sustained_audit.py "$RUNNER_TEMP/repeat.zip" --sha256 "$pin" | tail -1
+          git diff --exit-code
+      - name: Keep public timings and terminal records only
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sustained192-${{ matrix.repeat }}
+          path: |
+            ${{ runner.temp }}/measurements/**/*.json
+            ${{ runner.temp }}/repeat.zip
+          if-no-files-found: warn
+          retention-days: 7
