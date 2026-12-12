@@ -1,0 +1,47 @@
+{
+  "application": "db8a34407a9e328d25c523f71d921d855b333d4685735df689ce4b0be89e52cc",
+  "delivery_256_synthetic": {
+    "fixture": "tests.test_route_gate.observation",
+    "normal_parsed": {
+      "cpu": 4,
+      "disk_floor": 26517125708,
+      "os_reserve_kib": 3271558,
+      "peak_pss_kib": 21894266,
+      "runtime_proof_bytes": 129964696459,
+      "staging": 11055243442,
+      "working": 145281566132
+    },
+    "producer_reserve_s": 365,
+    "reader": [
+      {
+        "doubled_archive_seconds": 383,
+        "doubled_archive_space_bytes": 15543837219,
+        "one_second_late_held": true,
+        "ordinary_seconds": 252,
+        "ordinary_space_bytes": 11055243442,
+        "restored": false
+      },
+      {
+        "doubled_archive_seconds": 121,
+        "doubled_archive_space_bytes": 6566649665,
+        "one_second_late_held": true,
+        "ordinary_seconds": 121,
+        "ordinary_space_bytes": 6566649665,
+        "restored": true
+      }
+    ],
+    "refusals": {
+      "additional_campaign_seconds": 1,
+      "missing_group_staging_bytes": 1,
+      "missing_replay_seconds": 1
+    }
+  },
+  "dispatch": false,
+  "files": 922,
+  "identical_parent_controls": true,
+  "inventory": "1e650daef6e9227c3a8984dd3fbf4a4502fc935879ac813a2b0097ff7cbfbd67",
+  "parent_controls_sha256": "8b31a0b0ea4036c9bb3abd2f1d2573687545e6ec556f3a499dc912dffe7df551",
+  "qualifying_trials": 0,
+  "source": "ea066470bfdc4327fbcacfcc621e6e353a5d40ea",
+  "tree": "38293e19aca962dfdfd9056e50e952268fbeb976"
+}

@@ -66,3 +66,15 @@ cmp "$out/budget-path.json" "$ROOT/research/job184-intake/budget-path.json"
 The test checks all 922 application files against source, wheel and isolated install. It uses the pinned installed.sh preflight prefix and the real read_budget.py in disposable directories. It records the expanded argument vector instead of invoking the profiler, then exercises the original installed parser with the campaign entry mocked. All requests, timings and resource values here are **synthetic fixtures only**. No host projection, booking or credit is inferred. The first diagnostic omitted the profiler working-directory argument from its decoder and stopped at “wrong entry”. The corrected test binds that path to the native directory, with no change to the template. Every case is repeated on a second host shape and seven shortages are tested for each N. No armed exact-request.json exists in the template.
 
 For live qualification, Runtime / Capacity owns the sole dispatch and must first verify the actual 250 producer and independent replay, preserve any legacy work and ensure the old workflow ended. Use the predecessor's real footprint and elapsed costs with each new host, measured packaging, transport and separate restore and replay budgets. The synthetic fixtures cannot authorize a new rung. Preserve incumbent services and protected releases.
+
+### Delivery integration
+
+The unarmed delivery child `ea066470bfdc4327fbcacfcc621e6e353a5d40ea` uses the same application. Run the following separately on its clean checkout, with the isolated 922-file environment above. The script checks every byte of the wheel against the source and installation again.
+
+```sh
+cd "$DELIVERY"
+"$out/env/bin/python" -IB "$ROOT/research/job184-intake/delivery_check.py" "$w" > "$out/delivery-check.json"
+cmp "$out/delivery-check.json" "$ROOT/research/job184-intake/delivery-check.json"
+```
+
+This reproduces the two host shapes and seven resource refusals at each size. For the 256 fixture the expanded shell command must reach the installed argument parser only when all delivery budgets permit. An extra second beyond the producer or verifier allowance and a single missing staging byte each stop the test. Doubling the synthetic transfer size must increase pre-restore time and space, without charging those retained bytes a second time after materialization. The independent replay clock is checked at the boundary and one second over in both phases. These are synthetic limits tests using the registered fixture. They give no evidence about the duration or size of the active 250 campaign.
