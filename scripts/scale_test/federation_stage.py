@@ -256,6 +256,7 @@ def verify(directory, args, plan, profile, checked):
                     for h in checked["hosts"]), "unallocated host")
     if profile.members == 49:
         output.update(rehearsal.verify(stages, evidence, output, plan, args.pin))
+        output["intersite"] = checked["intersite"]
         replay = rehearsal.replay_commitment(output, args.capture_pin)
         if args.action == "replay":
             return {"stage_pass": False, "launch_authorized": False, "replay": replay}
@@ -290,7 +291,10 @@ def main():
     plan, profile, checked = admit(args.admission, args.pin)
     if args.action == "check":
         site_preflight.fresh(plan, checked["slots"], time_ns()//1_000_000)
-        print(json.dumps({"admission_sha256": args.pin, "capacity_pass": checked["capacity_pass"],
+        checks = (dict(headroom=[r["headroom"] for r in checked["hosts"]],
+                       intersite=checked["intersite"], cold_protocol=plan["cold_protocol"])
+                  if profile.members == 49 else {})
+        print(json.dumps({**checks, "admission_sha256": args.pin, "capacity_pass": checked["capacity_pass"],
                           "pools": len(checked["slots"]), "required": checked["required"],
                           "site_draws_verified": False, "launch_authorized": False}, sort_keys=True))
     elif args.action in ("replay", "verify"):

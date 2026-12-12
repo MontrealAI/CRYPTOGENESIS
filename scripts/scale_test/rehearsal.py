@@ -10,6 +10,8 @@ import json
 from hashlib import sha256
 from math import ceil
 from time import sleep
+from tempfile import TemporaryDirectory
+from pathlib import Path
 
 from cryptogenesis import codec, history, ledger, wallet
 from qualification import federation_rehearsal as drill
@@ -17,10 +19,11 @@ from qualification.federation_schedule import Profile
 from qualification.validation_transcendence import require
 
 if __package__:
-    from . import federation_capacity as cap, site_preflight as site
+    from . import federation_capacity as cap, site_preflight as site, cold_rehearsal as cold
 else:
     import federation_capacity as cap
     import site_preflight as site
+    import cold_rehearsal as cold
 
 # h519 adverse measurement #184, artifact 16602408920. Not a 100 or 49 pass.
 GROWTH = 6_789_894_144
@@ -37,6 +40,102 @@ def contract(profile):
                 predecessor_pools=profile.pools//2 if profile.pools > 2 else None)
 
 
+def live_contract():
+    return dict(version=cold.VERSION, checkpoint_height=420, prefix_height=415,
+                start="before first access to remote backup",
+                finish="durable store reopened and independently verifiable outcome read back",
+                stages=list(cold.STEPS), fresh_proof_cache=True, unavailable_providers=1,
+                max_elapsed_ms=cap.LIMITS["max_cold_proof_recovery_ms"])
+
+
+def links(plan, hosts):
+    """Protected records of a measured transfer and acknowledgements in both directions.
+
+    Probe each distinct directed intersite route of the ring. The external
+    verifier authenticates the underlying measurements and reservation owners.
+    Neither a loopback number nor a theoretical port speed substitutes here.
+    """
+    slots = {i: h for h in hosts for i in h["pool_ids"]}
+    routes = set()
+    for i in slots:
+        j = (i+1) % len(slots)
+        if slots[i]["site_acceptance_sha256"] != slots[j]["site_acceptance_sha256"]:
+            routes.update(((i,j), (j,i)))
+    rows, seen = [], set()
+    for item in plan["intersite"]:
+        i, j = (cap._integer(item[k]) for k in ("from_slot", "to_slot"))
+        require((i,j) in routes, "missing, duplicate or wrong intersite route")
+        routes.remove((i,j))
+        a, b = slots[i], slots[j]
+        sample = DIGEST(item["sample_sha256"])
+        stamp = cap._integer(item["measured_at_ms"], 1)
+        require(sample not in seen and item["run_id"] == plan["run_id"]
+                and item["reservations"] == [FP(a), FP(b)] and item["physical_path_verified"] is True
+                and max(a["measured_at_ms"], b["measured_at_ms"]) <= stamp <= plan["valid_from_ms"]
+                and stamp < min(a["measurement_valid_until_ms"], b["measurement_valid_until_ms"]),
+                "misbound or stale link sample")
+        seen.add(sample)
+        n, elapsed = (cap._integer(item[k], 1) for k in ("verified_bytes", "transfer_us"))
+        rtts = sorted(cap._integer(t, 1) for t in item["rtt_us"])
+        bps = n*8_000_000//elapsed
+        require(rtts and bps >= max(h["measured_per_pool"]["relay_peak_bps"] for h in (a, b)),
+                "no latency, or observed throughput below the relay budget")
+        rows.append(dict(from_slot=i, to_slot=j, verified_bytes=n, transfer_us=elapsed,
+                         measured_bps=bps, samples=len(rtts), p50_rtt_us=rtts[(len(rtts)-1)//2],
+                         p95_rtt_us=rtts[ceil(.95*len(rtts))-1], max_rtt_us=rtts[-1]))
+    require(rows and not routes, "incomplete intersite measurements")
+    return rows
+
+
+def cold_evidence(packet, request, plan, manifest, credentials):
+    """A worker cannot acknowledge its own provider fault or keyless restore."""
+    observed = packet["observed"]
+    keys = attest(plan, manifest, "cold-recovery", observed, packet["approvals"])
+    require(keys.isdisjoint(credentials) and observed["provider_offline"] is True
+            and observed["fresh_isolated_process"] is True and observed["remote_transfer"] is True
+            and observed["backup_available_until_ms"] == plan["verification_until_ms"],
+            "unwitnessed outage, cache, remote backup or custody interval")
+    outcome, timing = observed["outcome"], observed["timing"]
+    require(outcome["request"] == request and outcome["native_signer"] is False
+            and outcome["checkpoint"] == request["checkpoint"] and request["checkpoint"]["height"] == 420
+            and outcome["prefix"]["height"] == 415 and outcome["prefix"]["tip"] == request["isolated_tip"]
+            and outcome["prefix"]["chain_id"] == outcome["checkpoint"]["chain_id"]
+            and cap._integer(outcome["feed_records"], 1)
+            and timing["outcome_sha256"] == sha256(codec.canonical(outcome)+b"\n").hexdigest()
+            and timing["version"] == cold.VERSION and timing["complete"] is True
+            and timing["offline_unavailable_copy"] is False and request.get("scope") is None
+            and timing["reference"] is False and timing["stage_pass"] is False
+            and timing["native_signer"] is False, "unbound cold outcome")
+    elapsed = cap._integer(timing["elapsed_ns"], 1)
+    phases = timing["phases_ns"]
+    start, finish = (cap._integer(timing[k], 1) for k in ("start_ms", "finished_ms"))
+    margin = plan["clock_uncertainty_ms"]
+    require(set(phases) == set(cold.STEPS) and sum(cap._integer(v, 1) for v in phases.values()) == elapsed
+            and all(cap._integer(timing[k], 1) <= phases["proof_verification"] for k in ("seals_ns", "feed_ns"))
+            and cap._integer(timing["feed_worker_cpu_ns"], 1) and cap._integer(timing["process_cpu_ns"], 1)
+            and elapsed <= 1_000_000*live_contract()["max_elapsed_ms"]
+            and abs((finish-start)*1_000_000-elapsed) <= 1_000_000
+            and plan["valid_from_ms"] <= request["unavailable_ms"] <= start-2*margin
+            and start < finish < plan["expires_ms"]-margin, "cold timing or outage outside admitted limits")
+    return dict(elapsed_ns=elapsed, phases_ns=phases, witness_sha256=FP(packet),
+                seals_ns=timing["seals_ns"], feed_ns=timing["feed_ns"],
+                archive_sha256=request["pin"]["archive_sha256"])
+
+
+def cold_request(plan, manifest, slot, pin, isolated, terminal, role, when):
+    DIGEST(pin["archive_sha256"])
+    DIGEST(pin["backup_sha256"])
+    for k in ("archive_bytes", "bytes"):
+        cap._integer(pin[k], 1)
+    require(terminal["chain_id"] == manifest["pools"][slot]["chain_id"] == isolated["chain_id"]
+            and isolated["height"] == 415 and terminal["height"] == 420,
+            "wrong certified recovery domain or heights")
+    return dict(version=cold.VERSION, slot=slot, pin=pin, checkpoint=terminal,
+                isolated_tip=isolated["tip"], manifest_sha256=FP(manifest),
+                provider_sha256=plan["provider_sha256"], unavailable_role=role,
+                unavailable_ms=cap._integer(when, 1), retain_until_ms=plan["verification_until_ms"])
+
+
 def predecessor(profile, prior, verified):
     expected = contract(profile)["predecessor_pools"]
     if expected is None:
@@ -47,11 +146,15 @@ def predecessor(profile, prior, verified):
             and prior["val_b_credit"] is False and prior["network"] == "TEST"
             and Profile(**prior["profile"]) == Profile(expected, members=profile.members)
             and prior["contract"] == contract(Profile(expected, members=profile.members))
+            and prior.get("cold_protocol") == live_contract() and prior.get("intersite")
             and prior["distinct_performers"] == expected * profile.members
             and [p["slot"] for p in prior["pools"]] == list(range(expected))
             and all(r["scheduled"] == r["live"] == r["performers"] == profile.members
                     and r["duties"] == profile.count and 0 < r["included"] <= profile.members
-                    and DIGEST(r["backup_sha256"]) for r in prior["pools"])
+                    and DIGEST(r["backup_sha256"]) and DIGEST(r["witness_cold"]["witness_sha256"])
+                    and DIGEST(r["witness_cold"]["archive_sha256"])
+                    and cap._integer(r["witness_cold"]["elapsed_ns"], 1) <= live_contract()["max_elapsed_ms"]*1_000_000
+                    for r in prior["pools"])
             and 0 < prior["common_interval_ms"][0] < prior["common_interval_ms"][1]
             and verified["independent_replay_accepted"] is True,
             "previous independently replayed TEST stage required")
@@ -87,11 +190,19 @@ def admit(profile, plan, hosts, prior):
             and verified["no_billable_overage"] is True and verified["protected_custody_accepted"] is True
             and all(type(plan[k]) is int and plan[k] > 0 for k in ("valid_from_ms", "expires_ms"))
             and plan["valid_from_ms"] < plan["expires_ms"], "unapproved scope, site, time, custody or cost")
+    require(FP(plan.get("cold_protocol")) == FP(live_contract())
+            and cap._integer(plan["verification_until_ms"], 1) >= plan["expires_ms"]
+            and verified["witness_backup_route_accepted"] is True
+            and verified["measured_links_accepted"] is True
+            and DIGEST(verified["backup_retention_sha256"]), "unapproved recovery or link evidence")
     predecessor(profile, prior, verified)
     cap.reservation_window(hosts, plan)
     slots = site.sites(plan, hosts)
     witness = DIGEST(verified["witness_administrator_sha256"])
     DIGEST(verified["witness_acceptance_sha256"])
+    require(len(verified["domain_acceptances"]) == profile.pools and
+            len({DIGEST(x) for x in verified["domain_acceptances"]}) == profile.pools,
+            "missing domain-specific witness acceptance")
     require(type(plan["witness_policies"]) is list and len(verified["hosts"]) == len(hosts)
             and len(plan["witness_policies"]) == profile.pools,
             "unbound host or witness assignment")
@@ -113,11 +224,15 @@ def admit(profile, plan, hosts, prior):
                 and host["exclusive_journals"] is True and host["exclusive_signers"] is True,
                 "overlapping administration, witness, custody or host")
         physical.add(label)
-        for key in ("exclusive_custody_sha256", "journal_custody_sha256", "storage_allocation_sha256"):
+        for key in ("exclusive_custody_sha256", "journal_custody_sha256", "storage_allocation_sha256",
+                    "operator_acceptance_sha256"):
             digest = DIGEST(host[key])
             require(digest not in exclusive, "reused custody or storage")
             exclusive.add(digest)
         required = requirements(host["measured_per_pool"], len(pools))
+        reserved_copy = cap._integer(host["measured_per_pool"]["backup_bytes"], 1)
+        require(host["support_reserve"]["archive"]["workspace_bytes"] >= len(pools)*reserved_copy,
+                "public restore copy exceeds measured archive reserve")
         for key in cap.RESOURCES:
             required[key] += overhead[key]
             require(available[key] >= required[key], "inadequate net " + key)
@@ -126,10 +241,15 @@ def admit(profile, plan, hosts, prior):
                 and host["measured_at_ms"] < host["measurement_valid_until_ms"]
                 and host["measured_at_ms"] <= plan["valid_from_ms"],
                 "inadequate relay or recovery reservation")
-        rows.append(dict(host_id=label, pool_ids=sorted(pools), required=required))
+        rows.append(dict(host_id=label, pool_ids=sorted(pools), required=required,
+                         headroom={k:available[k]-required[k] for k in cap.RESOURCES}))
     require(len(by_site) >= 2 and len({v[0] for v in by_site.values()}) == len(by_site)
             and len({v[1] for v in by_site.values()}) == len(by_site), "separate site administrations required")
-    return dict(capacity_pass=True, slots=slots, hosts=rows, required=[r["required"] for r in rows])
+    identities = list(map(set, by_site.values()))
+    require(all(not a.intersection(b) for i, a in enumerate(identities) for b in identities[i+1:]),
+            "cross-site operator or administrator overlap")
+    return dict(capacity_pass=True, slots=slots, hosts=rows, required=[r["required"] for r in rows],
+                intersite=links(plan, hosts))
 
 
 def message(kind, manifest, slot, value):
@@ -155,6 +275,38 @@ def attest(plan, manifest, event, value, approvals, backend=None):
 
 
 class RehearsalExchange(site.SiteExchange):
+    def prepare_cold(self, peer, role):
+        # Do this before the outage. Only the remote witness reads the backup
+        # during recovery. Enforce an actual head response before the fault.
+        endpoint = peer.transport.endpoints[role]
+        require(peer.observer.read(endpoint, drill.c.HEAD_PATH, 4096, drill.c.MANIFEST_TYPE)[0] is not None,
+                "provider unavailable before the planned stop")
+        return cold.pack(peer.archive, self.own / "public-backup.zip")
+
+    def cold_trial(self, peer, role, pin, isolated, terminal):
+        endpoint = peer.transport.endpoints[role]
+        def down():
+            require(role not in peer.peers and
+                    peer.observer.read(endpoint, drill.c.HEAD_PATH, 4096, drill.c.MANIFEST_TYPE)[0] is None,
+                    "proof provider still available")
+        down()
+        request = cold_request(self.plan, self.manifest, self.slot, pin, isolated, terminal,
+                               role, site.pool.now())
+        sleep(self.margin)
+        wallet.write_json(self.own / "cold-request.json", request)
+        wallet.write_json(self.archive / "cold-request.json", request)
+        response = self.root / "witness" / f"cold-{self.slot}.json"
+        while not response.is_file():
+            require(site.pool.now() < self.expires, "no independent cold outcome")
+            sleep(.25)
+        packet = wallet.read_json(response)
+        wallet.write_json(self.archive / "witness-cold.json", packet)
+        down()
+        cold_evidence(packet, request, self.plan, self.manifest,
+                      {key for g in self.groups for m in g["members"] for key in m["credentials"]})
+        require(packet["observed"]["timing"]["finished_ms"] <= site.pool.now()+2*self.plan["clock_uncertainty_ms"],
+                "future witness finish")
+
     def witness_event(self, kind):
         path = self.root / "witness" / (kind + ".json")
         while not path.is_file():
@@ -234,7 +386,8 @@ def verify(stages, evidence, output, plan, pin):
         require(len(commands) == 2 and all(cmd["exit_code"] == 1 and
                 0 < cmd["elapsed_us"] <= cap.LIMITS["max_retirement_command_us"] for cmd in commands),
                 "missing or late retirement refusal")
-        for name in ("backup-restore.json", "retirement-commands.json", "recovery-witness-checkpoint.json"):
+        for name in ("backup-restore.json", "retirement-commands.json", "recovery-witness-checkpoint.json",
+                     "cold-request.json", "witness-cold.json"):
             require(sha256((path/name).read_bytes()).hexdigest() == evidence["pools"][slot]["sha256"]["native/"+name],
                     "unbound backup, witness or exit evidence")
         with (path / "local-runtime-samples.jsonl").open() as stream:
@@ -253,6 +406,31 @@ def verify(stages, evidence, output, plan, pin):
                 and row["certified_joins"] == 45 and row["scheduled"] == row["live"] == row["performers"] == 49
                 and row["duties"] == spec["duties"] and row["reconnect_to_settle_ms"] > 0,
                 "incorrect terminal rehearsal")
+        request = wallet.read_json(path / "cold-request.json")
+        packet = wallet.read_json(path / "witness-cold.json")
+        report = wallet.read_json(path / "federation.json")
+        recovered = wallet.read_json(path / "keyless-reconstruction.json")
+        missing = request["unavailable_role"]
+        backup_pin = request["pin"]
+        require(request == cold_request(plan, manifest, slot, backup_pin, report["isolated"], row["terminal"],
+                                        missing, request["unavailable_ms"])
+                and missing == sorted(chains["rotations"][-1]["incoming"])[0]
+                and recovered["manifest_providers"] and missing not in recovered["manifest_providers"]
+                and backup_pin["backup_sha256"] == row["backup_sha256"]
+                and packet["observed"]["outcome"]["prefix"] == report["isolated"]
+                and packet["observed"]["outcome"]["feed_records"] == report["verified_feed_events"]
+                and request["unavailable_ms"] >= samples[-1][-1]["observed_at_ms"]
+                and packet["observed"]["timing"]["finished_ms"] <= report["witness_verified_at_ms"]+2*margin,
+                "unbound provider loss or changed restored checkpoint")
+        row["witness_cold"] = cold_evidence(packet, request, plan, manifest, creds)
+        # Re-read the actual copy received by the witness, even on later audit.
+        received = stages[slot] / "received.zip"
+        require(received.is_file() and not received.is_symlink()
+                and received.stat().st_size == backup_pin["archive_bytes"]
+                and cold.digest(received) == backup_pin["archive_sha256"]
+                == evidence["pools"][slot]["sha256"]["received.zip"], "missing witnessed backup bytes")
+        with TemporaryDirectory() as temporary:
+            cold.unpack(received, Path(temporary)/"readback", backup_pin)
         observed = row["metrics"]["host_rx_tx_bytes_by_interface"]
         require(any(k != "lo" and min(pair) > 0 for k, pair in observed.items()), "missing link measurements")
     fault_overlap(hold, samples, draws, margin, spec)
@@ -262,7 +440,7 @@ def verify(stages, evidence, output, plan, pin):
     end = min(end, output["common_interval_ms"][1])
     require(all(start <= row["duty_start_ms"] - margin < row["duty_end_ms"] + margin <= end
                 for row in output["pools"]), "disjoint waves of work")
-    return dict(contract=plan["contract"], admission_sha256=pin,
+    return dict(contract=plan["contract"], cold_protocol=plan["cold_protocol"], admission_sha256=pin,
                 wheel_sha256=plan["wheel_sha256"], provider_sha256=plan["provider_sha256"],
                 common_interval_ms=[start, end], scheduled=sum(r["scheduled"] for r in output["pools"]),
                 live=sum(r["live"] for r in output["pools"]),
@@ -302,8 +480,9 @@ def public_metrics(result):
                           reservation_to_settle_ms=row["reservation_to_settle_ms"],
                           reconnect_to_settle_ms=row["reconnect_to_settle_ms"],
                           cold_recovery_ms=row["keyless_recovery_ms"], restore_ms=row["backup_restore_ms"],
+                          witness_cold=row["witness_cold"],
                           host_non_loopback_rx_tx_bytes=[sum(pair[k] for pair in external) for k in (0, 1)],
                           mean_cpu_cores=metrics["mean_cpu_cores"], peak_pss_kib=metrics["peak_sampled_process_pss_kib"],
                           disk_growth_bytes=metrics["peak_sampled_workspace_growth_bytes"]))
-    return dict(pools=pools, witness_sha256=DIGEST(result["witness_sha256"]),
+    return dict(pools=pools, intersite=result["intersite"], witness_sha256=DIGEST(result["witness_sha256"]),
                 capture_sha256=DIGEST(result["capture_sha256"]), network="TEST", val_b_credit=False)

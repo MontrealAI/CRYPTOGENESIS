@@ -10,7 +10,7 @@ from contextlib import ExitStack
 from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import monotonic, sleep, time_ns
+from time import monotonic, monotonic_ns, sleep, time_ns
 
 from cryptogenesis import codec, native_federation as fed, wallet
 from . import committee_rotation_campaign as c, public_retention_profile, federation_rehearsal as rehearsal
@@ -182,11 +182,19 @@ def exercise(peer, plan, feed, exchange, profile):
             "unresolved local TEST record")
     # Fresh keyless reconstruction authenticates every public block, with
     # an unavailable provider. Keep the local witness distinct from VAL-A.
-    witness = c.witnessed_targets(peer.archive, peer.private, peer.chain.crypto, opening, terminal)
-    peer.stop(sorted(peer.chain._state["validators"])[0])
-    started = monotonic()
+    unavailable = sorted(peer.chain._state["validators"])[0]
+    if drill:
+        backup_pin = exchange.prepare_cold(peer, unavailable)
+    else:
+        witness = c.witnessed_targets(peer.archive, peer.private, peer.chain.crypto, opening, terminal)
+    peer.stop(unavailable)
+    if drill:
+        exchange.cold_trial(peer, unavailable, backup_pin, isolated, terminal)
+        # Keep the short-lived local checkpoint fresh after the external reply.
+        witness = c.witnessed_targets(peer.archive, peer.private, peer.chain.crypto, opening, terminal)
+    started = monotonic_ns() if drill else monotonic()
     peer.recover(witness, terminal)
-    recovery_ms = c.elapsed_ms(started)
+    recovery_ms = ((monotonic_ns()-started + 999_999)//1_000_000 if drill else c.elapsed_ms(started))
     authenticated_at = now()
     restored = c.readback(peer.archive, terminal, federation_history=feed.history)
     require(restored.state == peer.chain.state, "terminal history reconstruction changed ownership")

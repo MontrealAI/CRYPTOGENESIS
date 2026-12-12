@@ -37,11 +37,12 @@ class Rehearsal(TestCase):
                 measured_at_ms=800, measurement_valid_until_ms=4000,
                 reserved_from_ms=900, reserved_until_ms=9000,
                 site_acceptance_sha256=pin("site"), exclusive_custody_sha256=pin("custody"),
+                operator_acceptance_sha256=pin("accepted"),
                 administrator_sha256=pin("admin"), operator_group_sha256=pin("group"),
                 journal_custody_sha256=pin("journals"), storage_allocation_sha256=pin("storage"),
                 exclusive_journals=True, exclusive_signers=True, net_relay_bps=3000,
                 available_workspace_bytes=7058329600 + 3000000,
-                measured_per_pool=dict(sample_sha256=pin("profile"), whole_cpu_millicores=4000,
+                measured_per_pool=dict(sample_sha256=pin("profile"), backup_bytes=1000000, whole_cpu_millicores=4000,
                     duty_cpu_millicores=4100, peak_pss_kib=3000000, workspace_growth_bytes=5900000000,
                     relay_peak_bps=3000, restore_ms=800, campaign_ms=7000, reserve_recovery_ms=1000)))
         self.hosts = hosts
@@ -50,8 +51,15 @@ class Rehearsal(TestCase):
             same_installed_build_verified=True, exclusive_custody_confirmed=True,
             source="a"*40, tree="b"*40, valid_from_ms=1000, expires_ms=9000, clock_uncertainty_ms=2,
             wheel_sha256=fp("fixture-wheel"), provider_sha256=fp("fixture-provider"),
+            cold_protocol=r.live_contract(), verification_until_ms=12000,
+            intersite=[dict(from_slot=i, to_slot=1-i, reservations=list(map(fp,(hosts[i],hosts[1-i]))),
+                            verified_bytes=375, transfer_us=1000000, measured_at_ms=850,
+                            physical_path_verified=True, rtt_us=[90,125,107], run_id="offline-test",
+                            sample_sha256=fp(["sample",i])) for i in range(2)],
             witness_policies=[deepcopy(self.policy) for _ in range(2)],
-            verified=dict(separate_witness_accepted=True, noncompeting_allocation=True,
+            verified=dict(witness_backup_route_accepted=True, measured_links_accepted=True,
+                domain_acceptances=[fp("domain0"),fp("domain1")],
+                backup_retention_sha256=fp("retained"), separate_witness_accepted=True, noncompeting_allocation=True,
                 independent_sites_accepted=True, protected_custody_accepted=True,
                 no_billable_overage=True, witness_administrator_sha256=fp("witness"),
                 witness_acceptance_sha256=fp("approval"), deployment_sha256=fp("deployment"),
@@ -131,7 +139,10 @@ class Rehearsal(TestCase):
         p = Profile(4, members=49)
         prev = dict(profile=asdict(self.profile), stage_pass=True, network="TEST", production_authorized=False,
                     val_b_credit=False, contract=r.contract(self.profile), distinct_performers=98,
+                    cold_protocol=r.live_contract(), intersite=[dict(measured_bps=3000)],
                     pools=[dict(slot=i, scheduled=49, live=49, performers=49, included=48, duties=1578,
+                                witness_cold=dict(witness_sha256=fp(["witness", i]),
+                                                  archive_sha256=fp(["zip", i]), elapsed_ns=30000000000),
                                 backup_sha256=fp(["backup",i])) for i in range(2)],
                     common_interval_ms=[10, 20], capture_sha256=fp("capture"), schedule_manifest_sha256=fp("manifest"),
                     witness_sha256=fp("witness"), admission_sha256=fp("admission"))
@@ -196,3 +207,132 @@ class Rehearsal(TestCase):
         paused[-1]["runtimes"] = runtime(10)
         with self.assertRaises(ValueError):
             check()
+
+    def test_measured_link_and_headroom(self):
+        checked = self.admit()
+        self.assertEqual(checked["hosts"][0]["headroom"], dict.fromkeys(r.cap.RESOURCES, 0))
+        self.assertEqual([(row["measured_bps"], row["p50_rtt_us"], row["p95_rtt_us"])
+                          for row in checked["intersite"]], [(3000,107,125)]*2)
+        a, b = self.plan["intersite"]
+        for key, bad in (("from_slot",1), ("to_slot",0), ("reservations",b["reservations"]),
+                         ("measured_at_ms",799), ("measured_at_ms",1001), ("run_id","other-test"),
+                         ("physical_path_verified",False), ("rtt_us",[]), ("rtt_us",[True]),
+                         ("verified_bytes",374), ("transfer_us",0), ("sample_sha256",b["sample_sha256"])):
+            with self.subTest(key=key), patch.dict(a,{key:bad}), self.assertRaises(ValueError):
+                self.admit()
+        with patch.dict(self.plan, intersite=[a]), self.assertRaises(ValueError):
+            self.admit()
+        for key in ("measured_links_accepted", "witness_backup_route_accepted"):
+            with patch.dict(self.plan["verified"], {key:False}), self.assertRaises(ValueError):
+                self.admit()
+        with patch.dict(self.plan["verified"], domain_acceptances=[fp("domain0")]*2), self.assertRaises(ValueError):
+            self.admit()
+        with patch.dict(self.hosts[0]["measured_per_pool"], backup_bytes=1000001), self.assertRaises(ValueError):
+            self.admit()
+        with patch.dict(self.plan, verification_until_ms=8999), self.assertRaises(ValueError):
+            self.admit()
+        with patch.dict(self.plan["cold_protocol"], max_elapsed_ms=30001), self.assertRaises(ValueError):
+            self.admit()
+
+    def test_authenticated_cold_proof_and_nanosecond_limit(self):
+        manifest = dict(admission_sha256=fp("test"), pools=[
+            dict(slot=i, chain_id=codec.digest("test", i)) for i in range(2)])
+        cid = manifest["pools"][0]["chain_id"]
+        start = dict(height=415, tip="base", chain_id=cid, state_root="first")
+        terminal = dict(height=420, tip="terminal", chain_id=cid, state_root="last")
+        pin = dict(backup_sha256=fp("inv"), archive_sha256=fp("zip"), archive_bytes=100, bytes=200)
+        request = r.cold_request(self.plan, manifest, 0, pin, start, terminal, "role", 1500)
+        outcome = dict(request=request, native_signer=False, checkpoint=terminal, prefix=start, feed_records=509)
+        phases = dict.fromkeys(r.cold.STEPS, 1_000_000_000)
+        phases["proof_verification"] += 23_000_000_000
+        timing = dict(native_signer=False, complete=True, stage_pass=False, reference=False,
+                      start_ms=1504, finished_ms=31504, elapsed_ns=30_000_000_000, phases_ns=phases,
+                      outcome_sha256=sha256(codec.canonical(outcome)+b"\n").hexdigest(),
+                      version=r.cold.VERSION, offline_unavailable_copy=False, seals_ns=2,
+                      feed_ns=3, process_cpu_ns=5, feed_worker_cpu_ns=4)
+        witnessed = dict(provider_offline=True, fresh_isolated_process=True, remote_transfer=True,
+                         backup_available_until_ms=60000, outcome=outcome, timing=timing)
+        plan = dict(self.plan, expires_ms=50000, verification_until_ms=60000)
+        def approve():
+            return [[(name, wallet.sign_message(self.backend, pair, r.message("cold-recovery", manifest, i, witnessed)))
+                     for name, pair in list(self.keys.items())[:2]] for i in range(2)]
+        def signed():
+            return dict(observed=deepcopy(witnessed), approvals=[dict(a) for a in approve()])
+        def check(packet=None, members=()):
+            return r.cold_evidence(packet or signed(),request,plan,manifest,set(members))
+        self.assertEqual(check()["elapsed_ns"],30_000_000_000)
+        packet = signed()
+        packet["observed"]["timing"]["start_ms"] += 1
+        with self.assertRaises(ValueError):
+            check(packet)
+        signer = next(iter(r.attest(plan,manifest,"cold-recovery",witnessed,signed()["approvals"])))
+        with self.assertRaises(ValueError):
+            check(members={signer})
+        with patch.dict(timing, elapsed_ns=30_000_000_001), patch.dict(phases, transfer=1_000_000_001):
+            with self.assertRaises(ValueError):
+                check()
+        for obj,k,bad in ((timing,"start_ms",1503), (timing,"finished_ms",31515),
+                          (timing,"complete",False), (timing,"offline_unavailable_copy",True),
+                          (timing,"reference",True), (timing,"outcome_sha256",fp("other")),
+                          (timing,"phases_ns",dict(total=30_000_000_000)),
+                          (witnessed,"remote_transfer",False), (witnessed,"fresh_isolated_process",False),
+                          (witnessed,"backup_available_until_ms",59000), (witnessed,"provider_offline",False)):
+            with self.subTest(key=k), patch.dict(obj, {k:bad}), self.assertRaises(ValueError):
+                check()
+
+    def test_keyless_transport_whitelist_and_fault_evidence(self):
+        root = self.base/"source"
+        (root/"seals"/"00000001").mkdir(parents=True)
+        (root/"verified-feed").mkdir()
+        (root/"genesis.json").write_text("{}")
+        (root/"operator-journal").write_bytes(b"never transfer")
+        (root/"verified-feed"/"genesis-0.json").write_text("{}")
+        (root/"seals"/"00000001"/"manifest.json").write_text("{}")
+        archive = self.base/"archive.zip"
+        pin = r.cold.pack(root, archive)
+        dest = self.base/"readback"
+        r.cold.unpack(archive, dest, pin)
+        self.assertFalse((dest/"operator-journal").exists())
+        with self.assertRaises(ValueError):
+            r.cold.unpack(archive, self.base/"altered",dict(pin,bytes=pin["bytes"]+1))
+        (root/"verified-feed"/"extra.json").write_text("{}")
+        with self.assertRaises(ValueError):
+            r.cold.pack(root, self.base/"extra.zip")
+        request = dict(pin=pin, version=r.cold.VERSION, checkpoint=dict(height=420))
+        with self.assertRaises(ValueError):
+            r.cold.recover(self.base/"missing.zip", self.base/"failure", request)
+        self.assertFalse(wallet.read_json(self.base/"failure"/"timing.json")["complete"])
+        with self.assertRaises(FileExistsError):
+            r.cold.recover(archive, self.base/"failure", request)
+        with self.assertRaises(ValueError):
+            r.cold.recover(archive, self.base/"wrong-source",request,missing_provider=self.base/"missing")
+
+    def test_live_route_covers_exact_causal_prefixes(self):
+        from scripts.scale_test.offline_relay_backup import route
+        for slot in (0,1):
+            stream = route(slot)
+            self.assertEqual(len(stream),len(set(stream)))
+            self.assertEqual(len(stream),509)
+            self.assertEqual(stream[-2:],[833,834])
+            for i in (0,1):
+                seen = [j-i*416 for j in stream if 416*i < j <= 416*(i+1)]
+                self.assertEqual(seen,list(range(1,92 if i==slot else 417)))
+            self.assertEqual(stream[0],(1-slot)*416+1)
+            self.assertEqual(stream[91],slot*416+1)
+        for x in (2,True,-1):
+            with self.assertRaises(ValueError):
+                route(x)
+
+    def test_cold_gate_preserves_timed_transfer_rejections(self):
+        payload = self.base/"payload"
+        payload.write_bytes(b"fixture")
+        request = dict(pin=dict(archive_bytes=7, archive_sha256=fp("different")),
+                       version=r.cold.VERSION,checkpoint=dict(height=420))
+        with self.assertRaisesRegex(ValueError,"substituted"):
+            r.cold.recover(payload,self.base/"substituted",request)
+        record = wallet.read_json(self.base/"substituted"/"timing.json")
+        self.assertFalse(record["complete"])
+        self.assertEqual(set(record["phases_ns"]),{"backup_access"})
+        self.assertFalse(record["stage_pass"])
+        with self.assertRaisesRegex(ValueError,"offline"):
+            r.cold.recover(payload,self.base/"serial",request,True)
