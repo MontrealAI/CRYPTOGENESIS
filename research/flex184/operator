@@ -1,0 +1,49 @@
+#!/bin/bash
+# Dotty's owner-side launcher. Use the existing approved Ubuntu workspace.
+set -euo pipefail
+umask 077
+root=${APPROVED_SSD_WORKSPACE:?}
+dir=$(cd -- "$(dirname -- "$0")" && pwd -P)
+python="$root/venv/bin/python"
+engine=${FLEX_ENGINE:?}
+[[ $(id -u) != 0 && "$root" =~ ^/[a-zA-Z0-9_./-]+$ && "$dir" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+[[ "$engine" =~ ^/[a-zA-Z0-9_./-]+$ && $(realpath "$root") == "$root" ]]
+[[ ! -e "$root/STOP" && ! -e "$root/flex-ubuntu/STOP" ]]
+export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$root/libcrypto.so.3"
+cd "$dir"
+sha256sum -c SHA256SUMS
+read -r cpus memory < <("$python" -I -B - "$root" "$dir" <<'PY'
+from pathlib import Path
+import sys,os
+root = Path(sys.argv[1])
+sys.path.insert(0,sys.argv[2])
+from batch import memory
+from common import build,check,c
+build()
+groups = {}
+for cpu in sorted(os.sched_getaffinity(0)):
+    d = Path(f'/sys/devices/system/cpu/cpu{cpu}/topology')
+    key = tuple((d/key).read_text() for key in ('physical_package_id','core_id'))
+    groups.setdefault(key,[]).append(cpu)
+check(len(groups)>2,'reserve two physical cores')
+cpus = sorted(sum(list(groups.values())[2:],[]))
+ram = memory()*7//10//4096*4096
+if (root/'flex-ubuntu/plan.json').exists():
+    plan = c.read(root/'flex-ubuntu/plan.json')
+    check(plan['memory_max']<=ram and plan['cpus']==cpus,'original budget unavailable')
+    ram = plan['memory_max']
+print(','.join(map(str,cpus)),ram)
+PY
+)
+exec /usr/bin/sudo /usr/bin/systemd-run --unit=sovereign-flex184 --collect --service-type=exec \
+  --uid="$(id -u)" --gid="$(id -g)" --property=KillMode=control-group --property=UMask=0077 \
+  --property=PrivateNetwork=yes --property=NoNewPrivileges=yes --property=MemorySwapMax=0 \
+  --property="AllowedCPUs=$cpus" --property="MemoryMax=$memory" --property=IOAccounting=yes \
+  --property=CPUAccounting=yes --property=MemoryAccounting=yes --property=TasksMax=infinity \
+  --property=ProtectSystem=strict --property="ReadWritePaths=$root" --property=PrivateTmp=yes \
+  --property=CapabilityBoundingSet= --property=LimitNOFILE=65536 --property=Nice=10 \
+  --setenv="APPROVED_SSD_WORKSPACE=$root" --setenv="TMPDIR=$root" --setenv="HOME=$root" \
+  --setenv="FLEX_ENGINE=$engine" --setenv="RAYON_NUM_THREADS=1" \
+  --setenv="CRYPTOGENESIS_BUNDLED_LIBCRYPTO=$root/libcrypto.so.3" \
+  "$python" -I -B "$dir/batch.py" ubuntu "$root"
+
