@@ -1,0 +1,70 @@
+test_changed_evidence (test_controls.HistoricalControls.test_changed_evidence) ... ok
+test_cpu_mismatch (test_controls.HistoricalControls.test_cpu_mismatch) ... ok
+test_included_is_not_performed (test_controls.HistoricalControls.test_included_is_not_performed) ... ok
+test_omitted_epoch (test_controls.HistoricalControls.test_omitted_epoch) ... ok
+test_refund_not_paid (test_controls.HistoricalControls.test_refund_not_paid) ... ok
+test_reproducible (test_controls.HistoricalControls.test_reproducible) ... ok
+test_reused_input (test_controls.HistoricalControls.test_reused_input) ... ok
+test_duplicate_partial_and_refund (test_eth_pilot.TestPilot.test_duplicate_partial_and_refund) ... ok
+test_inputs (test_eth_pilot.TestPilot.test_inputs) ... ok
+test_open_loop_with_all_receipts_delayed (test_eth_pilot.TestPilot.test_open_loop_with_all_receipts_delayed) ... ok
+test_reject_nonprivate_network_before_access (test_eth_pilot.TestPilot.test_reject_nonprivate_network_before_access) ... ok
+test_w1_generation (test_eth_pilot.TestPilot.test_w1_generation) ... ok
+test_bitlist (test_ethereum.TestEthereum.test_bitlist) ... ok
+test_invalid_evidence (test_ethereum.TestEthereum.test_invalid_evidence) ... ok
+test_loopback_collector (test_ethereum.TestEthereum.test_loopback_collector) ... ok
+test_no_inclusion_is_unknown_performance (test_ethereum.TestEthereum.test_no_inclusion_is_unknown_performance) ... ok
+test_whole_ladder (test_ethereum.TestEthereum.test_whole_ladder) ... ok
+test_degraded_must_progress (test_faults.Faults.test_degraded_must_progress) ... ok
+test_incomplete_or_old_work (test_faults.Faults.test_incomplete_or_old_work) ... ok
+test_new_outcome (test_faults.Faults.test_new_outcome) ... ok
+test_power_is_not_identity_count (test_faults.Faults.test_power_is_not_identity_count) ... ok
+test_unsafe_progress (test_faults.Faults.test_unsafe_progress) ... ok
+test_control_and_missing_payout (test_harness.Harness.test_control_and_missing_payout) ... ok
+test_cutoff_boundary_drain_late_and_missing (test_harness.Harness.test_cutoff_boundary_drain_late_and_missing) ... ok
+test_disk_stop_and_counters (test_harness.Harness.test_disk_stop_and_counters) ... ok
+test_duplicate_substitution_and_invalid_clock (test_harness.Harness.test_duplicate_substitution_and_invalid_clock) ... ok
+test_jobs_and_load (test_harness.Harness.test_jobs_and_load) ... ok
+test_namespace_tx (test_harness.Harness.test_namespace_tx) ... ok
+test_outages_only_assume_equal_full_voting_roster (test_harness.Harness.test_outages_only_assume_equal_full_voting_roster) ... ok
+test_preflight_never_runs_on_other_host (test_harness.Harness.test_preflight_never_runs_on_other_host) ... ok
+test_raw_accounting (test_harness.Harness.test_raw_accounting) ... ok
+test_u1_plan (test_harness.Harness.test_u1_plan) ... ok
+test_missing_or_duplicate_worker (test_native_pilot.NativePilot.test_missing_or_duplicate_worker) ... ok
+test_mutated_schedule (test_native_pilot.NativePilot.test_mutated_schedule) ... ok
+test_next_stage_waits_for_certificate (test_native_pilot.NativePilot.test_next_stage_waits_for_certificate) ... ok
+test_ready_actor_bypasses_pending_nonce (test_native_pilot.NativePilot.test_ready_actor_bypasses_pending_nonce) ... ok
+test_separate_workloads (test_native_pilot.NativePilot.test_separate_workloads) ... ok
+test_historical_seven_is_excluded (test_replay.Package.test_historical_seven_is_excluded) ... ok
+test_inventory_excludes_private_data (test_replay.Package.test_inventory_excludes_private_data) ... ok
+test_published_other_host_refusal (test_replay.Package.test_published_other_host_refusal) ... ok
+test_wrong_anchor_before_readback (test_replay.Package.test_wrong_anchor_before_readback) ... ok
+test_common_position_and_stable_workers (test_sovereign.Duties.test_common_position_and_stable_workers) ... ok
+test_duplicate_identity (test_sovereign.Duties.test_duplicate_identity) ... ok
+test_missing_not_credited (test_sovereign.Duties.test_missing_not_credited) ... ok
+test_no_double_count_or_outbox_omission (test_sovereign.Duties.test_no_double_count_or_outbox_omission) ... ok
+test_unassigned_and_missing_mismatch (test_sovereign.Duties.test_unassigned_and_missing_mismatch) ... ok
+test_unpinned_wheel (test_sovereign.Duties.test_unpinned_wheel) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 0.601s
+
+OK
+test_deadline_valid_drain_separate (test_ladder.Controls.test_deadline_valid_drain_separate) ... ok
+test_duplicate_duty (test_ladder.Controls.test_duplicate_duty) ... ok
+test_duplicate_payment (test_ladder.Controls.test_duplicate_payment) ... ok
+test_full_performance_not_full_inclusion (test_ladder.Controls.test_full_performance_not_full_inclusion) ... ok
+test_late_drain_not_timely (test_ladder.Controls.test_late_drain_not_timely) ... ok
+test_matrix (test_ladder.Controls.test_matrix) ... ok
+test_missing (test_ladder.Controls.test_missing) ... ok
+test_missing_online (test_ladder.Controls.test_missing_online) ... ok
+test_premature_payment (test_ladder.Controls.test_premature_payment) ... ok
+test_registered_only_not_counted (test_ladder.Controls.test_registered_only_not_counted) ... ok
+test_timely (test_ladder.Controls.test_timely) ... ok
+test_unknown_payment (test_ladder.Controls.test_unknown_payment) ... ok
+test_unperformed_inclusion (test_ladder.Controls.test_unperformed_inclusion) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.001s
+
+OK

@@ -1,0 +1,1390 @@
+{
+  "baseline": {
+    "latency": {
+      "burst": {
+        "ex_work_s": {
+          "maximum": 1.611516992,
+          "median": 1.412978243,
+          "minimum": 1.261392806,
+          "n": 32,
+          "p95": 1.546836868,
+          "p99": 1.611516992
+        },
+        "final_after_last_offer": 5,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 24.63863491,
+          "median": 18.012047484500002,
+          "minimum": 11.207645227,
+          "n": 32,
+          "p95": 24.160733869,
+          "p99": 24.63863491
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.611516992,
+          "median": 1.412978243,
+          "minimum": 1.261392806,
+          "n": 32,
+          "p95": 1.546836868,
+          "p99": 1.611516992
+        },
+        "unresolved": 0
+      },
+      "hot": {
+        "ex_work_s": {
+          "maximum": 1.773623133,
+          "median": 1.4270503325,
+          "minimum": 1.238495003,
+          "n": 48,
+          "p95": 1.673835617,
+          "p99": 1.773623133
+        },
+        "final_after_last_offer": 0,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 14.534019776,
+          "median": 10.075917294500002,
+          "minimum": 6.71309356,
+          "n": 48,
+          "p95": 13.51570731,
+          "p99": 14.534019776
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.773623133,
+          "median": 1.4270503325,
+          "minimum": 1.238495003,
+          "n": 48,
+          "p95": 1.673835617,
+          "p99": 1.773623133
+        },
+        "unresolved": 0
+      },
+      "local": {
+        "ex_work_s": {
+          "maximum": 1.962793805,
+          "median": 1.438882523,
+          "minimum": 1.206830576,
+          "n": 48,
+          "p95": 1.62888048,
+          "p99": 1.962793805
+        },
+        "final_after_last_offer": 0,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 8.097916542,
+          "median": 4.583057928500001,
+          "minimum": 2.019052255,
+          "n": 48,
+          "p95": 7.356781182,
+          "p99": 8.097916542
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.962793805,
+          "median": 1.438882523,
+          "minimum": 1.206830576,
+          "n": 48,
+          "p95": 1.62888048,
+          "p99": 1.962793805
+        },
+        "unresolved": 0
+      },
+      "paid": {
+        "ex_work_s": {
+          "maximum": 7.334281603,
+          "median": 7.003329248,
+          "minimum": 6.758641203,
+          "n": 4,
+          "p95": 7.334281603,
+          "p99": 7.334281603
+        },
+        "final_after_last_offer": 4,
+        "late": 0,
+        "offchain_wall_ns": [
+          94661,
+          105978,
+          179780,
+          73210
+        ],
+        "offer_s": {
+          "maximum": 23.973241568,
+          "median": 22.172060585,
+          "minimum": 19.552151379,
+          "n": 4,
+          "p95": 23.973241568,
+          "p99": 23.973241568
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 7.334387581,
+          "median": 7.0034131835,
+          "minimum": 6.758820983,
+          "n": 4,
+          "p95": 7.334387581,
+          "p99": 7.334387581
+        },
+        "unresolved": 0
+      },
+      "payments": {
+        "ex_work_s": {
+          "maximum": 1.962793805,
+          "median": 1.4219460355,
+          "minimum": 1.206830576,
+          "n": 128,
+          "p95": 1.611516992,
+          "p99": 1.801281698
+        },
+        "final_after_last_offer": 5,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 24.63863491,
+          "median": 9.2369755495,
+          "minimum": 2.019052255,
+          "n": 128,
+          "p95": 21.147228326,
+          "p99": 24.160733869
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.962793805,
+          "median": 1.4219460355,
+          "minimum": 1.206830576,
+          "n": 128,
+          "p95": 1.611516992,
+          "p99": 1.801281698
+        },
+        "unresolved": 0
+      },
+      "refund": {
+        "ex_work_s": {
+          "maximum": 3.00107169,
+          "median": 2.897203533,
+          "minimum": 2.751886636,
+          "n": 4,
+          "p95": 3.00107169,
+          "p99": 3.00107169
+        },
+        "final_after_last_offer": 4,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 12.974536471,
+          "median": 11.069711437999999,
+          "minimum": 8.304596318,
+          "n": 4,
+          "p95": 12.974536471,
+          "p99": 12.974536471
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 3.00107169,
+          "median": 2.897203533,
+          "minimum": 2.751886636,
+          "n": 4,
+          "p95": 3.00107169,
+          "p99": 3.00107169
+        },
+        "unresolved": 0
+      }
+    },
+    "measurements": [
+      {
+        "paid_offer_s": 23.370729869,
+        "payment_p99_s": 24.160733869,
+        "seed": "w1a9"
+      },
+      {
+        "paid_offer_s": 23.973241568,
+        "payment_p99_s": 24.63863491,
+        "seed": "w1b7"
+      },
+      {
+        "paid_offer_s": 20.973391301,
+        "payment_p99_s": 22.214299412,
+        "seed": "w1c5"
+      },
+      {
+        "paid_offer_s": 19.552151379,
+        "payment_p99_s": 20.754843567,
+        "seed": "w1d3"
+      }
+    ],
+    "outstanding": {
+      "2": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "14": [
+        5,
+        5,
+        4,
+        5
+      ],
+      "26": [
+        9,
+        9,
+        8,
+        8
+      ],
+      "34": [
+        11,
+        12,
+        11,
+        10
+      ],
+      "48": [
+        3,
+        3,
+        2,
+        1
+      ]
+    },
+    "per_window": [
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cold_replay": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cpu_s": 0.77,
+          "disk_delta_bytes": 0,
+          "loopback_tx_bytes": null,
+          "peak_rss_bytes": 57905152,
+          "processes": 1,
+          "wall_ns": 768636832
+        },
+        "cpu_s": 114.31,
+        "disk_delta_bytes": 192632956,
+        "loopback_tx_bytes": 814568814,
+        "peak_rss_bytes": 334180352,
+        "processes": 5,
+        "public_history_bytes": 13613640,
+        "wall_ns": 60251699797
+      },
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cold_replay": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cpu_s": 0.79,
+          "disk_delta_bytes": 0,
+          "loopback_tx_bytes": null,
+          "peak_rss_bytes": 58228736,
+          "processes": 1,
+          "wall_ns": 787636749
+        },
+        "cpu_s": 116.73,
+        "disk_delta_bytes": 192632926,
+        "loopback_tx_bytes": 804044592,
+        "peak_rss_bytes": 331018240,
+        "processes": 5,
+        "public_history_bytes": 13613640,
+        "wall_ns": 60975625116
+      },
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cold_replay": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cpu_s": 1.13,
+          "disk_delta_bytes": 0,
+          "loopback_tx_bytes": null,
+          "peak_rss_bytes": 57171968,
+          "processes": 1,
+          "wall_ns": 1145223121
+        },
+        "cpu_s": 120.43,
+        "disk_delta_bytes": 192665716,
+        "loopback_tx_bytes": 804228846,
+        "peak_rss_bytes": 326352896,
+        "processes": 5,
+        "public_history_bytes": 13613644,
+        "wall_ns": 57890743271
+      },
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cold_replay": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cpu_s": 0.76,
+          "disk_delta_bytes": 0,
+          "loopback_tx_bytes": null,
+          "peak_rss_bytes": 58023936,
+          "processes": 1,
+          "wall_ns": 766516909
+        },
+        "cpu_s": 112.55,
+        "disk_delta_bytes": 192665746,
+        "loopback_tx_bytes": 832902736,
+        "peak_rss_bytes": 333045760,
+        "processes": 5,
+        "public_history_bytes": 13613644,
+        "wall_ns": 56306090468
+      }
+    ],
+    "resources": {
+      "cold_wall_s": {
+        "maximum": 1.145223121,
+        "median": 0.7781367905000001,
+        "minimum": 0.766516909,
+        "n": 4,
+        "p95": 1.145223121,
+        "p99": 1.145223121
+      },
+      "cpu_s": 464.02,
+      "disk_delta_bytes": 770597344,
+      "loopback_tx_bytes": 3255744988,
+      "paid_count": 132,
+      "paid_per_cpu_hour": 1024.0937890608163,
+      "paid_per_cpu_hour_plus_replay": 1016.5358204804587,
+      "paid_per_elapsed_s_including_drain": 0.5606901209961216,
+      "peak_rss_bytes": 334180352,
+      "plus_replay_cpu_s": 467.46999999999997,
+      "wall_ns": 235424158652
+    }
+  },
+  "candidate": {
+    "latency": {
+      "burst": {
+        "ex_work_s": {
+          "maximum": 1.416495383,
+          "median": 1.2565465265,
+          "minimum": 1.133992154,
+          "n": 32,
+          "p95": 1.392081854,
+          "p99": 1.416495383
+        },
+        "final_after_last_offer": 0,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 17.95637243,
+          "median": 12.531467291,
+          "minimum": 7.331429142,
+          "n": 32,
+          "p95": 17.916557172,
+          "p99": 17.95637243
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.416495383,
+          "median": 1.2565465265,
+          "minimum": 1.133992154,
+          "n": 32,
+          "p95": 1.392081854,
+          "p99": 1.416495383
+        },
+        "unresolved": 0
+      },
+      "hot": {
+        "ex_work_s": {
+          "maximum": 1.468819872,
+          "median": 1.246946889,
+          "minimum": 1.132229853,
+          "n": 48,
+          "p95": 1.428613977,
+          "p99": 1.468819872
+        },
+        "final_after_last_offer": 0,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 8.782397478,
+          "median": 6.5743211145,
+          "minimum": 4.555169899,
+          "n": 48,
+          "p95": 8.452352354,
+          "p99": 8.782397478
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.468819872,
+          "median": 1.246946889,
+          "minimum": 1.132229853,
+          "n": 48,
+          "p95": 1.428613977,
+          "p99": 1.468819872
+        },
+        "unresolved": 0
+      },
+      "local": {
+        "ex_work_s": {
+          "maximum": 1.469170911,
+          "median": 1.250250031,
+          "minimum": 1.160481148,
+          "n": 48,
+          "p95": 1.407436073,
+          "p99": 1.469170911
+        },
+        "final_after_last_offer": 0,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 4.980211858,
+          "median": 3.2466196610000004,
+          "minimum": 1.572351015,
+          "n": 48,
+          "p95": 4.751050919,
+          "p99": 4.980211858
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.469170911,
+          "median": 1.250250031,
+          "minimum": 1.160481148,
+          "n": 48,
+          "p95": 1.407436073,
+          "p99": 1.469170911
+        },
+        "unresolved": 0
+      },
+      "paid": {
+        "ex_work_s": {
+          "maximum": 6.573578918,
+          "median": 6.458618811499999,
+          "minimum": 6.03483461,
+          "n": 4,
+          "p95": 6.573578918,
+          "p99": 6.573578918
+        },
+        "final_after_last_offer": 3,
+        "late": 0,
+        "offchain_wall_ns": [
+          130134,
+          102182,
+          164357,
+          600001
+        ],
+        "offer_s": {
+          "maximum": 16.503586537,
+          "median": 15.546233574999999,
+          "minimum": 13.950679827,
+          "n": 4,
+          "p95": 16.503586537,
+          "p99": 16.503586537
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 6.5736811,
+          "median": 6.458766057,
+          "minimum": 6.035434611,
+          "n": 4,
+          "p95": 6.5736811,
+          "p99": 6.5736811
+        },
+        "unresolved": 0
+      },
+      "payments": {
+        "ex_work_s": {
+          "maximum": 1.469170911,
+          "median": 1.2509244305,
+          "minimum": 1.132229853,
+          "n": 128,
+          "p95": 1.412834723,
+          "p99": 1.468819872
+        },
+        "final_after_last_offer": 0,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 17.95637243,
+          "median": 6.029947269999999,
+          "minimum": 1.572351015,
+          "n": 128,
+          "p95": 15.412639857,
+          "p99": 17.916557172
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.469170911,
+          "median": 1.2509244305,
+          "minimum": 1.132229853,
+          "n": 128,
+          "p95": 1.412834723,
+          "p99": 1.468819872
+        },
+        "unresolved": 0
+      },
+      "refund": {
+        "ex_work_s": {
+          "maximum": 2.730538881,
+          "median": 2.562109013,
+          "minimum": 2.484126045,
+          "n": 4,
+          "p95": 2.730538881,
+          "p99": 2.730538881
+        },
+        "final_after_last_offer": 4,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 5.221318791,
+          "median": 4.1152680875000005,
+          "minimum": 2.484300944,
+          "n": 4,
+          "p95": 5.221318791,
+          "p99": 5.221318791
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 2.730538881,
+          "median": 2.562109013,
+          "minimum": 2.484126045,
+          "n": 4,
+          "p95": 2.730538881,
+          "p99": 2.730538881
+        },
+        "unresolved": 0
+      }
+    },
+    "measurements": [
+      {
+        "paid_offer_s": 16.503586537,
+        "payment_p99_s": 17.95637243,
+        "seed": "w1a9"
+      },
+      {
+        "paid_offer_s": 16.490464119,
+        "payment_p99_s": 17.916557172,
+        "seed": "w1b7"
+      },
+      {
+        "paid_offer_s": 14.602003031,
+        "payment_p99_s": 16.231162882,
+        "seed": "w1c5"
+      },
+      {
+        "paid_offer_s": 13.950679827,
+        "payment_p99_s": 15.91492877,
+        "seed": "w1d3"
+      }
+    ],
+    "outstanding": {
+      "2": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "14": [
+        4,
+        4,
+        3,
+        3
+      ],
+      "26": [
+        6,
+        7,
+        6,
+        6
+      ],
+      "34": [
+        8,
+        8,
+        7,
+        7
+      ],
+      "48": [
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    "per_window": [
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cold_replay": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cpu_s": 1.21,
+          "disk_delta_bytes": 0,
+          "loopback_tx_bytes": null,
+          "peak_rss_bytes": 58089472,
+          "processes": 1,
+          "wall_ns": 1209386963
+        },
+        "cpu_s": 67.69,
+        "disk_delta_bytes": 192665466,
+        "loopback_tx_bytes": 437963061,
+        "peak_rss_bytes": 319225856,
+        "processes": 5,
+        "public_history_bytes": 13613640,
+        "transport": {
+          "combined_certificates": 81,
+          "combined_gets": 10716,
+          "combined_views": 10629,
+          "ordinary_gets": 18,
+          "polls": 3572,
+          "unchanged_queues": 10276
+        },
+        "wall_ns": 53112845061
+      },
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cold_replay": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cpu_s": 1.11,
+          "disk_delta_bytes": 0,
+          "loopback_tx_bytes": null,
+          "peak_rss_bytes": 58089472,
+          "processes": 1,
+          "wall_ns": 1104015834
+        },
+        "cpu_s": 67.76,
+        "disk_delta_bytes": 192698210,
+        "loopback_tx_bytes": 431285230,
+        "peak_rss_bytes": 325431296,
+        "processes": 5,
+        "public_history_bytes": 13613640,
+        "transport": {
+          "combined_certificates": 92,
+          "combined_gets": 10710,
+          "combined_views": 10610,
+          "ordinary_gets": 24,
+          "polls": 3570,
+          "unchanged_queues": 10259
+        },
+        "wall_ns": 53223411242
+      },
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cold_replay": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cpu_s": 0.77,
+          "disk_delta_bytes": 0,
+          "loopback_tx_bytes": null,
+          "peak_rss_bytes": 58241024,
+          "processes": 1,
+          "wall_ns": 779566796
+        },
+        "cpu_s": 67.26,
+        "disk_delta_bytes": 192600012,
+        "loopback_tx_bytes": 432875716,
+        "peak_rss_bytes": 327860224,
+        "processes": 5,
+        "public_history_bytes": 13613644,
+        "transport": {
+          "combined_certificates": 68,
+          "combined_gets": 10761,
+          "combined_views": 10693,
+          "ordinary_gets": 0,
+          "polls": 3587,
+          "unchanged_queues": 10348
+        },
+        "wall_ns": 51120328497
+      },
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cold_replay": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cpu_s": 1.07,
+          "disk_delta_bytes": 0,
+          "loopback_tx_bytes": null,
+          "peak_rss_bytes": 58097664,
+          "processes": 1,
+          "wall_ns": 1054472245
+        },
+        "cpu_s": 68.03,
+        "disk_delta_bytes": 192698292,
+        "loopback_tx_bytes": 436795358,
+        "peak_rss_bytes": 324870144,
+        "processes": 5,
+        "public_history_bytes": 13613644,
+        "transport": {
+          "combined_certificates": 69,
+          "combined_gets": 10578,
+          "combined_views": 10508,
+          "ordinary_gets": 3,
+          "polls": 3526,
+          "unchanged_queues": 10159
+        },
+        "wall_ns": 50485342102
+      }
+    ],
+    "resources": {
+      "cold_wall_s": {
+        "maximum": 1.209386963,
+        "median": 1.0792440394999998,
+        "minimum": 0.779566796,
+        "n": 4,
+        "p95": 1.209386963,
+        "p99": 1.209386963
+      },
+      "cpu_s": 270.74,
+      "disk_delta_bytes": 770661980,
+      "loopback_tx_bytes": 1738919365,
+      "paid_count": 132,
+      "paid_per_cpu_hour": 1755.1894806825737,
+      "paid_per_cpu_hour_plus_replay": 1728.6285922153509,
+      "paid_per_elapsed_s_including_drain": 0.6347926171820543,
+      "peak_rss_bytes": 327860224,
+      "plus_replay_cpu_s": 274.90000000000003,
+      "wall_ns": 207941926902
+    }
+  },
+  "ethereum": {
+    "latency": {
+      "burst": {
+        "ex_work_s": {
+          "maximum": 188.352179996,
+          "median": 150.059979193,
+          "minimum": 135.094640379,
+          "n": 32,
+          "p95": 188.344761401,
+          "p99": 188.352179996
+        },
+        "final_after_last_offer": 32,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 188.35335411,
+          "median": 150.11426587850002,
+          "minimum": 135.183892688,
+          "n": 32,
+          "p95": 188.353353559,
+          "p99": 188.35335411
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 188.352179996,
+          "median": 150.059979193,
+          "minimum": 135.094640379,
+          "n": 32,
+          "p95": 188.344761401,
+          "p99": 188.352179996
+        },
+        "unresolved": 0
+      },
+      "hot": {
+        "ex_work_s": {
+          "maximum": 192.132234422,
+          "median": 149.608548053,
+          "minimum": 129.602956065,
+          "n": 48,
+          "p95": 190.221484089,
+          "p99": 192.132234422
+        },
+        "final_after_last_offer": 48,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 192.156694061,
+          "median": 149.6089087545,
+          "minimum": 129.603040187,
+          "n": 48,
+          "p95": 190.224137398,
+          "p99": 192.156694061
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 192.132234422,
+          "median": 149.608548053,
+          "minimum": 129.602956065,
+          "n": 48,
+          "p95": 190.221484089,
+          "p99": 192.132234422
+        },
+        "unresolved": 0
+      },
+      "local": {
+        "ex_work_s": {
+          "maximum": 178.304232958,
+          "median": 158.0816339685,
+          "minimum": 137.496470953,
+          "n": 48,
+          "p95": 176.341670126,
+          "p99": 178.304232958
+        },
+        "final_after_last_offer": 48,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 178.306608454,
+          "median": 158.0832491975,
+          "minimum": 137.496567978,
+          "n": 48,
+          "p95": 176.344679843,
+          "p99": 178.306608454
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 178.304232958,
+          "median": 158.0816339685,
+          "minimum": 137.496470953,
+          "n": 48,
+          "p95": 176.341670126,
+          "p99": 178.304232958
+        },
+        "unresolved": 0
+      },
+      "paid": {
+        "ex_work_s": {
+          "maximum": 200.553526801,
+          "median": 185.622430501,
+          "minimum": 147.183430554,
+          "n": 4,
+          "p95": 200.553526801,
+          "p99": 200.553526801
+        },
+        "final_after_last_offer": 4,
+        "late": 0,
+        "offchain_wall_ns": [
+          203775,
+          672634,
+          143024,
+          955256
+        ],
+        "offer_s": {
+          "maximum": 200.554083337,
+          "median": 185.635521541,
+          "minimum": 147.18599323,
+          "n": 4,
+          "p95": 200.554083337,
+          "p99": 200.554083337
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 200.553669825,
+          "median": 185.6228687055,
+          "minimum": 147.18438581,
+          "n": 4,
+          "p95": 200.553669825,
+          "p99": 200.553669825
+        },
+        "unresolved": 0
+      },
+      "payments": {
+        "ex_work_s": {
+          "maximum": 192.132234422,
+          "median": 154.212018351,
+          "minimum": 129.602956065,
+          "n": 128,
+          "p95": 188.336891552,
+          "p99": 191.156614447
+        },
+        "final_after_last_offer": 128,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 192.156694061,
+          "median": 154.213026285,
+          "minimum": 129.603040187,
+          "n": 128,
+          "p95": 188.353353188,
+          "p99": 191.156695904
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 192.132234422,
+          "median": 154.212018351,
+          "minimum": 129.602956065,
+          "n": 128,
+          "p95": 188.336891552,
+          "p99": 191.156614447
+        },
+        "unresolved": 0
+      },
+      "refund": {
+        "ex_work_s": {
+          "maximum": 186.754366787,
+          "median": 171.96238580099998,
+          "minimum": 133.297876612,
+          "n": 4,
+          "p95": 186.754366787,
+          "p99": 186.754366787
+        },
+        "final_after_last_offer": 4,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 186.75516083,
+          "median": 171.962523009,
+          "minimum": 133.298263997,
+          "n": 4,
+          "p95": 186.75516083,
+          "p99": 186.75516083
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 186.754366787,
+          "median": 171.96238580099998,
+          "minimum": 133.297876612,
+          "n": 4,
+          "p95": 186.754366787,
+          "p99": 186.754366787
+        },
+        "unresolved": 0
+      }
+    },
+    "measurements": [
+      {
+        "paid_offer_s": 180.767516601,
+        "payment_p99_s": 192.156694061,
+        "seed": "w1a9"
+      },
+      {
+        "paid_offer_s": 190.503526481,
+        "payment_p99_s": 158.338318062,
+        "seed": "w1b7"
+      },
+      {
+        "paid_offer_s": 200.554083337,
+        "payment_p99_s": 168.32021878,
+        "seed": "w1c5"
+      },
+      {
+        "paid_offer_s": 147.18599323,
+        "payment_p99_s": 178.306608454,
+        "seed": "w1d3"
+      }
+    ],
+    "outstanding": {
+      "2": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "14": [
+        14,
+        14,
+        14,
+        14
+      ],
+      "26": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "34": [
+        34,
+        34,
+        34,
+        34
+      ],
+      "48": [
+        35,
+        35,
+        35,
+        35
+      ]
+    },
+    "per_window": [
+      {
+        "affinity": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "cpu_s": 149.35,
+        "disk_delta_bytes": 9532055,
+        "loopback_tx_bytes": 61141316,
+        "peak_rss_bytes": 515960832,
+        "processes": 4,
+        "wall_ns": 344779210510
+      }
+    ],
+    "resources": {
+      "cpu_s": 149.35,
+      "disk_delta_bytes": 9532055,
+      "loopback_tx_bytes": 61141316,
+      "paid_count": 132,
+      "paid_per_cpu_hour": 3181.7877469032474,
+      "paid_per_elapsed_s_including_drain": 0.38285371036363997,
+      "peak_rss_bytes": 515960832,
+      "wall_ns": 344779210510
+    }
+  },
+  "paired_effects": {
+    "cpu_s": {
+      "pooled_pct": 41.653377009611646,
+      "reduction_pct": {
+        "maximum": 44.150128705472056,
+        "median": 41.36767273585906,
+        "minimum": 39.55575299866726,
+        "n": 4,
+        "p95": 44.150128705472056,
+        "p99": 44.150128705472056
+      }
+    },
+    "disk_delta_bytes": {
+      "pooled_pct": -0.008387778715213123,
+      "reduction_pct": {
+        "maximum": 0.03410259041624064,
+        "median": -0.016884561787977592,
+        "minimum": -0.033890364101107906,
+        "n": 4,
+        "p95": 0.03410259041624064,
+        "p99": 0.03410259041624064
+      }
+    },
+    "loopback_tx_bytes": {
+      "pooled_pct": 46.58920242803733,
+      "reduction_pct": {
+        "maximum": 47.55745909808129,
+        "median": 46.29714442150912,
+        "minimum": 46.17505724235114,
+        "n": 4,
+        "p95": 47.55745909808129,
+        "p99": 47.55745909808129
+      }
+    },
+    "peak_rss_bytes": {
+      "pooled_pct": 2.054188776330601,
+      "reduction_pct": {
+        "maximum": 4.474977631240273,
+        "median": 2.071304044480504,
+        "minimum": -0.4618705758321129,
+        "n": 4,
+        "p95": 4.474977631240273,
+        "p99": 4.474977631240273
+      }
+    },
+    "wall_ns": {
+      "pooled_pct": 11.673496852387089,
+      "reduction_pct": {
+        "maximum": 12.713627550766704,
+        "median": 11.771773402039742,
+        "minimum": 10.337688725357442,
+        "n": 4,
+        "p95": 12.713627550766704,
+        "p99": 12.713627550766704
+      }
+    }
+  },
+  "pairs": {
+    "latency": {
+      "burst": {
+        "ex_work_s": {
+          "maximum": 1.352669596,
+          "median": 1.2112027375,
+          "minimum": 1.083881474,
+          "n": 32,
+          "p95": 1.345527351,
+          "p99": 1.352669596
+        },
+        "final_after_last_offer": 32,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 5.566455427,
+          "median": 3.4013939845,
+          "minimum": 1.368736656,
+          "n": 32,
+          "p95": 5.566455427,
+          "p99": 5.566455427
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.352669596,
+          "median": 1.2112027375,
+          "minimum": 1.083881474,
+          "n": 32,
+          "p95": 1.345527351,
+          "p99": 1.352669596
+        },
+        "unresolved": 0
+      },
+      "hot": {
+        "ex_work_s": {
+          "maximum": 1.37998615,
+          "median": 1.2052376355,
+          "minimum": 1.065365721,
+          "n": 48,
+          "p95": 1.319284194,
+          "p99": 1.37998615
+        },
+        "final_after_last_offer": 8,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 2.380240161,
+          "median": 1.7558068785,
+          "minimum": 1.131373596,
+          "n": 48,
+          "p95": 2.300979979,
+          "p99": 2.380240161
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.37998615,
+          "median": 1.2052376355,
+          "minimum": 1.065365721,
+          "n": 48,
+          "p95": 1.319284194,
+          "p99": 1.37998615
+        },
+        "unresolved": 0
+      },
+      "local": {
+        "ex_work_s": {
+          "maximum": 1.479556869,
+          "median": 1.218896637,
+          "minimum": 1.079845268,
+          "n": 48,
+          "p95": 1.366643507,
+          "p99": 1.479556869
+        },
+        "final_after_last_offer": 0,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 2.479691449,
+          "median": 1.8265079775,
+          "minimum": 1.173324506,
+          "n": 48,
+          "p95": 2.352850976,
+          "p99": 2.479691449
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.479556869,
+          "median": 1.218896637,
+          "minimum": 1.079845268,
+          "n": 48,
+          "p95": 1.366643507,
+          "p99": 1.479556869
+        },
+        "unresolved": 0
+      },
+      "payments": {
+        "ex_work_s": {
+          "maximum": 1.479556869,
+          "median": 1.2112263045,
+          "minimum": 1.065365721,
+          "n": 128,
+          "p95": 1.345527351,
+          "p99": 1.432611103
+        },
+        "final_after_last_offer": 40,
+        "late": 0,
+        "offchain_wall_ns": [],
+        "offer_s": {
+          "maximum": 5.566455427,
+          "median": 2.2068489175,
+          "minimum": 1.131373596,
+          "n": 128,
+          "p95": 5.071252843,
+          "p99": 5.566455427
+        },
+        "rejected": 0,
+        "submission_s": {
+          "maximum": 1.479556869,
+          "median": 1.2112263045,
+          "minimum": 1.065365721,
+          "n": 128,
+          "p95": 1.345527351,
+          "p99": 1.432611103
+        },
+        "unresolved": 0
+      }
+    },
+    "measurements": [
+      {
+        "paid_offer_s": null,
+        "payment_p99_s": 5.566455427,
+        "seed": "w1a9"
+      },
+      {
+        "paid_offer_s": null,
+        "payment_p99_s": 5.071252843,
+        "seed": "w1b7"
+      },
+      {
+        "paid_offer_s": null,
+        "payment_p99_s": 5.129159042,
+        "seed": "w1c5"
+      },
+      {
+        "paid_offer_s": null,
+        "payment_p99_s": 5.160733448,
+        "seed": "w1d3"
+      }
+    ],
+    "outstanding": {
+      "2": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "14": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "26": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "34": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "48": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "per_window": [
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cpu_s": 36.13,
+        "disk_delta_bytes": 108482536,
+        "loopback_tx_bytes": 223250307,
+        "peak_rss_bytes": 321662976,
+        "processes": 5,
+        "wall_ns": 31567355303
+      },
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cpu_s": 36.36,
+        "disk_delta_bytes": 108482524,
+        "loopback_tx_bytes": 227408801,
+        "peak_rss_bytes": 315740160,
+        "processes": 5,
+        "wall_ns": 31071946247
+      },
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cpu_s": 38.74,
+        "disk_delta_bytes": 108482528,
+        "loopback_tx_bytes": 220717473,
+        "peak_rss_bytes": 310120448,
+        "processes": 5,
+        "wall_ns": 31130581241
+      },
+      {
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cpu_s": 36.73,
+        "disk_delta_bytes": 108482564,
+        "loopback_tx_bytes": 222307184,
+        "peak_rss_bytes": 312168448,
+        "processes": 5,
+        "wall_ns": 31161421650
+      }
+    ],
+    "resources": {
+      "cpu_s": 147.96,
+      "disk_delta_bytes": 433930152,
+      "loopback_tx_bytes": 893683765,
+      "paid_count": 128,
+      "paid_per_cpu_hour": 3114.355231143552,
+      "paid_per_elapsed_s_including_drain": 1.0245630634590006,
+      "peak_rss_bytes": 321662976,
+      "wall_ns": 124931304441
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "limits": "GitHub metadata supplies archive digests. No ZIP, certificate, Casper or individual vote replay in this check. W1 used different layouts and queues.",
+  "native100": {
+    "first": {
+      "archive_id": 16621748121,
+      "archive_metadata_digest": "sha256:feeffd1c88553009940c623f130739bce1181811302b9f2c00fe2e8fcea4a539",
+      "assigned": 1578,
+      "assigned_range": [
+        6,
+        30
+      ],
+      "assigned_without_any_inclusion": {
+        "seat-99": 8
+      },
+      "certificate_identities": 99,
+      "fingerprint": "855a1e78e8e1cdc77bf5e76d486bd665f640acaafe9ecc6129c4f56a53240760",
+      "included": 1262,
+      "missed": 0,
+      "performed": 1578,
+      "performed_identities": 100,
+      "synchronized": 100,
+      "terminal_report_sha256": "0d4a9a6f1d4c5a5a45a2842a6c040d24192b45f3bbbd37ca684f36ce404e82f7"
+    },
+    "job_id": 150644560099,
+    "repeat": {
+      "archive_id": 16625606134,
+      "archive_metadata_digest": "sha256:f6705357bf2ef5182ae0047ed72554f65d0f26b9f5065ce04169571fa737ffe0",
+      "assigned": 1578,
+      "assigned_range": [
+        6,
+        32
+      ],
+      "assigned_without_any_inclusion": {
+        "seat-89": 8,
+        "seat-98": 20
+      },
+      "certificate_identities": 98,
+      "fingerprint": "b99bc1cbedae0ff7cb243e5e423250eba141f724ec01e619e34bf57ecc920ccf",
+      "included": 1262,
+      "missed": 0,
+      "performed": 1578,
+      "performed_identities": 100,
+      "synchronized": 100,
+      "terminal_report_sha256": "69cffce184f3b77dc67bc6605b7237d9ad1a3e9ee5f4d76045e5d706339649d4"
+    },
+    "run_id": 48978220649,
+    "source": "9e5fe88ef4977fe3cb54f4708eed7f3b4b41533e",
+    "tree": "570e9654cee342a214a0eb1c9beb7fea059ccf9c"
+  },
+  "scope": "Historical controls only. Zero ladder observations.",
+  "verified": "W1 published counter arithmetic and pair summaries, 100 terminal log fingerprints, assigned duties, participation summaries and distinct chains.",
+  "w1": {
+    "arms": {
+      "baseline": {
+        "historical_cpu_s": 464.02,
+        "historical_paid_per_cpu_hour": 1024.09,
+        "windows": 4
+      },
+      "candidate": {
+        "historical_cpu_s": 270.74,
+        "historical_paid_per_cpu_hour": 1755.19,
+        "windows": 4
+      },
+      "ethereum": {
+        "historical_cpu_s": 149.35,
+        "historical_paid_per_cpu_hour": 3181.79,
+        "windows": 1
+      }
+    },
+    "manifest_sha256": "95760ca7911686b72756f0875c45143361480c138d444a2b70e00f06d0178e2b",
+    "measured_payments_per_arm": 128,
+    "paid_jobs_per_arm": 4,
+    "paired_rows": 8,
+    "refunds_per_arm": 4,
+    "shared_l1_seeds": 4,
+    "source": "90bfcbe1426b4be648603710a6ecd3c0ed1e94bf",
+    "tree": "d6dea6dd347f5ada3bd7a2f56da41e0b17703faf"
+  }
+}

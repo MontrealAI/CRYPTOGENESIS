@@ -1,0 +1,31 @@
+{
+  "dispatch": false,
+  "facts": {
+    "cgroup2": false,
+    "dedicated_directory": true,
+    "direct": false,
+    "free": 3718832128,
+    "loopback_only": false,
+    "ubuntu": false,
+    "x86_64": true
+  },
+  "holds": [
+    "ubuntu",
+    "cgroup2",
+    "nonrotating",
+    "direct",
+    "loopback_only",
+    "initial_free"
+  ],
+  "limits": {
+    "cpus": 4,
+    "initial_free": 53687091200,
+    "max_background_busy_pct": 5,
+    "max_io_pressure_pct": 2,
+    "memory": 8589934592,
+    "stop_free": 12884901888,
+    "stop_growth": 34359738368,
+    "tx": 137438953472,
+    "writes": 274877906944
+  }
+}

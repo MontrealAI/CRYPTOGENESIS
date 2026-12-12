@@ -1,0 +1,79 @@
+{
+  "all_performed": true,
+  "comparison_credit": false,
+  "first": 15,
+  "historical_smoke_sha256": "638e6f38d7d2d0bdd9f0004aed3fb46404233a4559298a737ec98a7070e840c0",
+  "identities": 7,
+  "last": 44,
+  "per_identity": {
+    "seat-0": {
+      "assigned": 21,
+      "included": 21,
+      "missed": 0,
+      "performed": 21,
+      "unknown": 0
+    },
+    "seat-1": {
+      "assigned": 27,
+      "included": 27,
+      "missed": 0,
+      "performed": 27,
+      "unknown": 0
+    },
+    "seat-2": {
+      "assigned": 27,
+      "included": 26,
+      "missed": 0,
+      "performed": 27,
+      "unknown": 0
+    },
+    "seat-3": {
+      "assigned": 24,
+      "included": 24,
+      "missed": 0,
+      "performed": 24,
+      "unknown": 0
+    },
+    "seat-4": {
+      "assigned": 30,
+      "included": 30,
+      "missed": 0,
+      "performed": 30,
+      "unknown": 0
+    },
+    "seat-5": {
+      "assigned": 30,
+      "included": 15,
+      "missed": 0,
+      "performed": 30,
+      "unknown": 0
+    },
+    "seat-6": {
+      "assigned": 15,
+      "included": 1,
+      "missed": 0,
+      "performed": 15,
+      "unknown": 0
+    }
+  },
+  "quorum_by_height_count": {
+    "3/4": 3,
+    "5/6": 27
+  },
+  "scope": "application votes and sampled synchronization only",
+  "source": "9e5fe88ef4977fe3cb54f4708eed7f3b4b41533e",
+  "terminal": {
+    "chain_id": "c0f9154feebf10c517023a27b5b2aa499535c4db349a292a036dbfa087da45aac2063898a3bc5e645e80b23d1f48a394:e8e3107e3bd677fef248c469a8a7f8d51199845d30fe59a8ba796fbaeb25f7d64ce91c5d8310b8183c0e3c60304c2857",
+    "height": 47,
+    "state_root": "3ca24b2b58e47c45c6ec13185237b6b654ad26e74eb03d538bfed1df217b531f9f65e03cef9480be6bb960f0c42f2d72:13598c0ebc6cb3430ad40f3e02506b0cc2beb18fe04d9ff438c5ac1053660dd5ea09490fe7682ed1deb5e94f0b82b5ed",
+    "tip": "7ea2d815600c0e9fe9d26c82930d6ec79b0e0d4a01580a8797b4c680364840966cc2a7a4b05ef165ee40461c12d7dcd2:39bc0ec5a288217f986213dda15862bb32a813e1491026c6b813913a46b15a2be6fc0b38abb57cb06b35611656d498e2"
+  },
+  "totals": {
+    "assigned": 174,
+    "included": 144,
+    "missed": 0,
+    "performed": 174,
+    "unknown": 0
+  },
+  "wheel_sha256": "db8a34407a9e328d25c523f71d921d855b333d4685735df689ce4b0be89e52cc"
+}

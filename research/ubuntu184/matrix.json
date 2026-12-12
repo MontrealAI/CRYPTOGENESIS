@@ -1,0 +1,922 @@
+{
+  "cells": [
+    {
+      "equal_weight_only": {
+        "below_both": 3,
+        "degraded": 1,
+        "eth_threshold": 5,
+        "native_threshold": 5
+      },
+      "mode": "matched",
+      "n": 7,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 1,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 3,
+        "degraded": 1,
+        "eth_threshold": 5,
+        "native_threshold": 5
+      },
+      "mode": "matched",
+      "n": 7,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 2,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 3,
+        "degraded": 1,
+        "eth_threshold": 5,
+        "native_threshold": 5
+      },
+      "mode": "matched",
+      "n": 7,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 4,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 3,
+        "degraded": 1,
+        "eth_threshold": 5,
+        "native_threshold": 5
+      },
+      "mode": "matched",
+      "n": 7,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 7,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 3,
+        "degraded": 1,
+        "eth_threshold": 5,
+        "native_threshold": 5
+      },
+      "mode": "best-supported",
+      "n": 7,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": null,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 9,
+        "degraded": 5,
+        "eth_threshold": 17,
+        "native_threshold": 17
+      },
+      "mode": "matched",
+      "n": 25,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 1,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 9,
+        "degraded": 5,
+        "eth_threshold": 17,
+        "native_threshold": 17
+      },
+      "mode": "matched",
+      "n": 25,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 2,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 9,
+        "degraded": 5,
+        "eth_threshold": 17,
+        "native_threshold": 17
+      },
+      "mode": "matched",
+      "n": 25,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 4,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 9,
+        "degraded": 5,
+        "eth_threshold": 17,
+        "native_threshold": 17
+      },
+      "mode": "matched",
+      "n": 25,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 7,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 9,
+        "degraded": 5,
+        "eth_threshold": 17,
+        "native_threshold": 17
+      },
+      "mode": "best-supported",
+      "n": 25,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": null,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 13,
+        "degraded": 7,
+        "eth_threshold": 25,
+        "native_threshold": 25
+      },
+      "mode": "matched",
+      "n": 37,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 1,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 13,
+        "degraded": 7,
+        "eth_threshold": 25,
+        "native_threshold": 25
+      },
+      "mode": "matched",
+      "n": 37,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 2,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 13,
+        "degraded": 7,
+        "eth_threshold": 25,
+        "native_threshold": 25
+      },
+      "mode": "matched",
+      "n": 37,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 4,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 13,
+        "degraded": 7,
+        "eth_threshold": 25,
+        "native_threshold": 25
+      },
+      "mode": "matched",
+      "n": 37,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 7,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 13,
+        "degraded": 7,
+        "eth_threshold": 25,
+        "native_threshold": 25
+      },
+      "mode": "best-supported",
+      "n": 37,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": null,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 22,
+        "degraded": 13,
+        "eth_threshold": 43,
+        "native_threshold": 43
+      },
+      "mode": "matched",
+      "n": 64,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 1,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 22,
+        "degraded": 13,
+        "eth_threshold": 43,
+        "native_threshold": 43
+      },
+      "mode": "matched",
+      "n": 64,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 2,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 22,
+        "degraded": 13,
+        "eth_threshold": 43,
+        "native_threshold": 43
+      },
+      "mode": "matched",
+      "n": 64,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 4,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 22,
+        "degraded": 13,
+        "eth_threshold": 43,
+        "native_threshold": 43
+      },
+      "mode": "matched",
+      "n": 64,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 7,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 22,
+        "degraded": 13,
+        "eth_threshold": 43,
+        "native_threshold": 43
+      },
+      "mode": "best-supported",
+      "n": 64,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": null,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 34,
+        "degraded": 20,
+        "eth_threshold": 67,
+        "native_threshold": 67
+      },
+      "mode": "matched",
+      "n": 100,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 1,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 34,
+        "degraded": 20,
+        "eth_threshold": 67,
+        "native_threshold": 67
+      },
+      "mode": "matched",
+      "n": 100,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 2,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 34,
+        "degraded": 20,
+        "eth_threshold": 67,
+        "native_threshold": 67
+      },
+      "mode": "matched",
+      "n": 100,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": 4,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 34,
+        "degraded": 20,
+        "eth_threshold": 67,
+        "native_threshold": 67
+      },
+      "mode": "matched",
+      "n": 100,
+      "order": [
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ]
+      ],
+      "stacks": 7,
+      "status": "HOLD_UNMEASURED"
+    },
+    {
+      "equal_weight_only": {
+        "below_both": 34,
+        "degraded": 20,
+        "eth_threshold": 67,
+        "native_threshold": 67
+      },
+      "mode": "best-supported",
+      "n": 100,
+      "order": [
+        [
+          "sovereign",
+          "ethereum"
+        ],
+        [
+          "ethereum",
+          "sovereign"
+        ],
+        [
+          "sovereign",
+          "ethereum"
+        ]
+      ],
+      "stacks": null,
+      "status": "HOLD_UNMEASURED"
+    }
+  ],
+  "deadline_s": {
+    "job": 270,
+    "payment": 240,
+    "refund": 270
+  },
+  "drain_s": 300,
+  "pilot": {
+    "idle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "job": "2fdaf2bb53bcf8d9585cf4623da50891fc70bf03b527b21a5bf86e0d973516c6",
+    "payment": "90873ec8ea2597ebd72c99bcc787f378a1270212399fa81abb49e8babc925fc1",
+    "refund": "f956f992fec1546e8cdd3bcac3c18bae3e580df4cbdfea31fe2590a72dc73a14"
+  },
+  "scope": "prospective, no dispatch or score",
+  "seconds": 1024,
+  "traces": [
+    {
+      "offers": 0,
+      "repeat": 1,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "step": 0,
+      "workload": "idle"
+    },
+    {
+      "offers": 128,
+      "repeat": 1,
+      "sha256": "6106d01c1695b39d70e69015d348036d4e18c75ee9a4a2ae26defda4fcc206ab",
+      "step": 0,
+      "workload": "payment"
+    },
+    {
+      "offers": 256,
+      "repeat": 1,
+      "sha256": "d73951f010a8fffd1fc4005276a131a606443b643dc915a494974d7b3e870218",
+      "step": 1,
+      "workload": "payment"
+    },
+    {
+      "offers": 512,
+      "repeat": 1,
+      "sha256": "98c10e686ed09f4da29ce769b6738d58ef74d9a84bf25183bd82a74de62be6d2",
+      "step": 2,
+      "workload": "payment"
+    },
+    {
+      "offers": 1024,
+      "repeat": 1,
+      "sha256": "5b98e1cce1eb59df68ccbe08e5fe02a1ea9a1ca8eba78632f09609a9accad0af",
+      "step": 3,
+      "workload": "payment"
+    },
+    {
+      "offers": 2048,
+      "repeat": 1,
+      "sha256": "7b86973fab45edf67187116c6ac75648b93c00920ea32217688afbc960d436f7",
+      "step": 4,
+      "workload": "payment"
+    },
+    {
+      "offers": 32,
+      "repeat": 1,
+      "sha256": "b8b81afa33931c775dcbb6b8e9561c1f20bbb4a6d4c468f65030694094ee902b",
+      "step": 0,
+      "workload": "job"
+    },
+    {
+      "offers": 64,
+      "repeat": 1,
+      "sha256": "6aea365b3a4d0a595ab12fea8f191b63a8a5d575db4f34c40bb8bde30234ad1a",
+      "step": 1,
+      "workload": "job"
+    },
+    {
+      "offers": 128,
+      "repeat": 1,
+      "sha256": "6df3a32c00485827031516c3d6b95d768016ce2653cba5eb210fd26310c5d790",
+      "step": 2,
+      "workload": "job"
+    },
+    {
+      "offers": 256,
+      "repeat": 1,
+      "sha256": "05fbb69b48acb96cf3a7c2e7b2d88fe29c67fe8d33c35ca746a671951c04dc3c",
+      "step": 3,
+      "workload": "job"
+    },
+    {
+      "offers": 512,
+      "repeat": 1,
+      "sha256": "dc34945f4789174edd55dc3eb6558f8db025d1b5082d78326cb2b43311da2d5b",
+      "step": 4,
+      "workload": "job"
+    },
+    {
+      "offers": 1,
+      "repeat": 1,
+      "sha256": "a8ff74e6202a36535086a46f31222876c7b197ed58f2589a5e353e2cbb9a7377",
+      "step": 0,
+      "workload": "refund"
+    },
+    {
+      "offers": 0,
+      "repeat": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "step": 0,
+      "workload": "idle"
+    },
+    {
+      "offers": 128,
+      "repeat": 2,
+      "sha256": "94f2361377549f8bb97017fd6f8bc656e22481767d3b5728cc00d368afe4d9e6",
+      "step": 0,
+      "workload": "payment"
+    },
+    {
+      "offers": 256,
+      "repeat": 2,
+      "sha256": "f9eaa7f9f167c14ee9e21ae6b15da43109d50ee691ec64825dc73f0ac0e6e5d1",
+      "step": 1,
+      "workload": "payment"
+    },
+    {
+      "offers": 512,
+      "repeat": 2,
+      "sha256": "72d22a6554c85511f38001ea2f28432a665d8aa1e822d75a6673134ac3774d06",
+      "step": 2,
+      "workload": "payment"
+    },
+    {
+      "offers": 1024,
+      "repeat": 2,
+      "sha256": "bed9b4885ee4152968e2355935b94eeaee84e10e2638100fb3ac28b4215018fc",
+      "step": 3,
+      "workload": "payment"
+    },
+    {
+      "offers": 2048,
+      "repeat": 2,
+      "sha256": "55ce54ea45631825706bf30e2cbd90469ca804405c48f17c0b883a848a766015",
+      "step": 4,
+      "workload": "payment"
+    },
+    {
+      "offers": 32,
+      "repeat": 2,
+      "sha256": "6688c4cf6a8073282efe52c1d9f0288c9ad84dce43208091346b850a1679c000",
+      "step": 0,
+      "workload": "job"
+    },
+    {
+      "offers": 64,
+      "repeat": 2,
+      "sha256": "72de76a19e38e31e1051eccdb3a2c0d864045e700a1e40ee146430d0d244bb4a",
+      "step": 1,
+      "workload": "job"
+    },
+    {
+      "offers": 128,
+      "repeat": 2,
+      "sha256": "902ca6960c787083d83661c45e6969c373a2b1c7deab10c74ce45277d8d08f0b",
+      "step": 2,
+      "workload": "job"
+    },
+    {
+      "offers": 256,
+      "repeat": 2,
+      "sha256": "f88af5a01e94b25467c8954a5ab06820e93bdb07dae4ded6ceb5fd0b4ed63232",
+      "step": 3,
+      "workload": "job"
+    },
+    {
+      "offers": 512,
+      "repeat": 2,
+      "sha256": "b46e6ed47c13763c6d5465d88ad1fe2464d3246c221c220aa724cb6ac74f45cb",
+      "step": 4,
+      "workload": "job"
+    },
+    {
+      "offers": 1,
+      "repeat": 2,
+      "sha256": "a6f4c774b47e2a2ee1047298a0102bfc91742865b4e284e3ae66ff9cf2324ad9",
+      "step": 0,
+      "workload": "refund"
+    },
+    {
+      "offers": 0,
+      "repeat": 3,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "step": 0,
+      "workload": "idle"
+    },
+    {
+      "offers": 128,
+      "repeat": 3,
+      "sha256": "50500b708faf82d0c28379c68f1a6c7ee5e145b06f4165a58dd6ef6f1c307136",
+      "step": 0,
+      "workload": "payment"
+    },
+    {
+      "offers": 256,
+      "repeat": 3,
+      "sha256": "a787b994a9f087e6abeee5eaf7b488c015faa51050f9f154d7eea322d7eaf98b",
+      "step": 1,
+      "workload": "payment"
+    },
+    {
+      "offers": 512,
+      "repeat": 3,
+      "sha256": "5f266c0688aeeeae73e82130978cff4a73fd955fb813737a7270f35b96276863",
+      "step": 2,
+      "workload": "payment"
+    },
+    {
+      "offers": 1024,
+      "repeat": 3,
+      "sha256": "722c8693b96c46319c6ce3e61609c0d6450d33e39a353ccfd94929fe56535e23",
+      "step": 3,
+      "workload": "payment"
+    },
+    {
+      "offers": 2048,
+      "repeat": 3,
+      "sha256": "1b7529518c35f3c7f45b68ea1144a22dff2c0d5cc1294629b5c97c1153a6c635",
+      "step": 4,
+      "workload": "payment"
+    },
+    {
+      "offers": 32,
+      "repeat": 3,
+      "sha256": "761b64d6ad2d5865842dfdb40616ce109f5bac7b6b1d27d9b66fed60c1f4f717",
+      "step": 0,
+      "workload": "job"
+    },
+    {
+      "offers": 64,
+      "repeat": 3,
+      "sha256": "1d470b8ddad0230567b86e0361896775cf79812e85fde0e61660004e27673567",
+      "step": 1,
+      "workload": "job"
+    },
+    {
+      "offers": 128,
+      "repeat": 3,
+      "sha256": "60cd6a56b973e9112d7068337f55c3819140039840c7ac187b2625c44a657b51",
+      "step": 2,
+      "workload": "job"
+    },
+    {
+      "offers": 256,
+      "repeat": 3,
+      "sha256": "f52cc7bf91907e15698465146a988292fcab26b3d0f7ced7b50637e84e8e5847",
+      "step": 3,
+      "workload": "job"
+    },
+    {
+      "offers": 512,
+      "repeat": 3,
+      "sha256": "d905d0f57543709285ba0409c0700f1f0f76e14a181ca8e1e845369f6c969b05",
+      "step": 4,
+      "workload": "job"
+    },
+    {
+      "offers": 1,
+      "repeat": 3,
+      "sha256": "333289d39c82363761a193bd301fd69eb39ed07db6a58b0c01dc5091fc87b9fd",
+      "step": 0,
+      "workload": "refund"
+    }
+  ]
+}
