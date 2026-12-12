@@ -45,6 +45,23 @@ including the earlier short test. The 99.031 s verifier input covers the longer
 remaining VM time and resources on the actual standard public runner and
 independently check the clean reader before download and after restoration.
 
+## Retained preflight refusal and corrected registration
+
+On 12 December 2026, run 49029348953 (producer 150809360606) matched the three
+download digests and failed its anonymous clock lookup before host admission.
+The platform returned HTTP 403 rate limit exceeded. Artifact 16640545770
+SHA-256 f1da1117762cdea966a70153361204cb21347a4e189100a559f3c52516263bac
+has the five installation records only. No draw or worker started. No attempt
+on that ref may be repeated. Both failed runs are excluded from live cutover.
+
+The initial profile also now prices [the extra prefix verification](https://github.com/MontrealAI/CRYPTOGENESIS/tree/d94a5981cf181eac6e079144d5793a2d0cac2bb1/scripts/scale_test/receipts/first-join).
+Take the measured difference between joined and legacy prefix CPU time
+(27.886525122 minus 22.319772637 seconds) over 494 blocks. Project through
+h819 for all 246 non-founders, adding 2,271 CPU seconds. At the measured
+repeat-100 mean this adds 692 wall seconds. Do not credit avoided reopens.
+The new totals of 62,747 CPU seconds and 19,095 comparable seconds are
+forecasts only. Later rungs use their own actual predecessor observations.
+
 ## Single admission
 
 Require independent installed repair evidence for the first join, bounded
@@ -53,7 +70,7 @@ and adverse controls. Verify the current authenticated handoff, no conflicting
 reservation or run, public C$0 retention and the existing controller record.
 Only then use recovery.json's request and exact recovery-basis.json as the two
 inputs in the render procedure in ROUTE-GATE.md. Preregister the exact child,
-tree, hashes and single fresh research/docket-184-exact-250-a2 ref before use.
+tree, hashes and single fresh research/docket-184-exact-250-a3 ref before use.
 Retain the one real forecast before workers. No redraw or legacy retry.
 
 Require 250 simultaneous roles, h501–816, 160 epochs, 1,578 duties, full terminal
@@ -63,3 +80,13 @@ object as verified-250.json and in exact-request.json alongside the route record
 The old single-ZIP cutover procedure is historical only. The live controller
 refuses 49015875901 as a 256 predecessor. Keep each later stage serial and
 separately measured. No external-site or production credit.
+
+## Protected job clocks
+
+The isolated clock step comes from 10318e414447596cc1ed9220bd69694a9744f56c.
+Only that step reads the short-lived Actions grant already available to each
+job. Its allowlisted output is rechecked at admission. The authority is the
+original Actions job epoch, including time already spent on all earlier steps.
+Both reader and producer refuse an unavailable or mismatched clock. There is
+no rate-limit retry or local time substitute. Confirm the clock lines against
+the retained attempt jobs at readback.

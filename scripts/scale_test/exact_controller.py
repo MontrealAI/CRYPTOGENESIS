@@ -19,7 +19,7 @@ import route_stage
 
 def request():
     data = json.loads((HERE/"exact-request.json").read_bytes())
-    exact.registration(data)
+    exact.live_request(data)
     return data
 
 
@@ -76,8 +76,7 @@ def main():
         require(re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*", os.environ["GITHUB_REF_NAME"])
                 and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "wrong branch or attempt")
         if n == 250:
-            require(os.environ["GITHUB_REF_NAME"] == "research/docket-184-exact-250-a2",
-                    "unregistered recovery ref")
+            exact.recovery_ref(os.environ["GITHUB_REF_NAME"],int(os.environ["GITHUB_RUN_ID"]))
         for k,v in dict(N=n,EPOCHS=stage["epochs"],PRIOR=req["previous"]["n"],
                         PRIOR_RUN=req["previous"]["run"]).items():
             print(f"{k}={v}")

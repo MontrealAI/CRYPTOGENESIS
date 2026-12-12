@@ -86,8 +86,19 @@ def participation_log(producer, verifier, plan, verdict):
 
 def check(snapshot, folder, prev, branch):
     run,n = prev["run"],prev["n"]
-    require((n >= 256 or n == 250 and run != lc.RUN and branch == "research/docket-184-exact-250-a2")
-            and re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*",branch)
+    if n == 250:
+        exact.recovery_ref(branch,run)
+        r = snapshot["run"]
+        require(r.get("workflow_id") == lc.WORKFLOW and r.get("head_branch") == branch
+                and r.get("event") == "push" and r.get("run_attempt") == 1
+                and r.get("head_sha") == prev["source"] and r.get("head_commit",{}).get("tree_id") == prev["tree"]
+                and r.get("repository",{}).get("private") is False
+                and r["repository"].get("id") == 1478386594
+                and all(j.get("head_sha") == prev["source"] and j.get("run_attempt") == 1
+                        and j.get("head_branch") == branch and j.get("labels") == ["ubuntu-24.04"]
+                        for j in snapshot["jobs"]), "unmatched registered 250 producer or reader")
+    exact.successor(n)
+    require(re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*",branch)
             and snapshot["run"]["id"] == run and snapshot["run"]["name"] == "Docket 184 exact single-host TEST stage"
             and snapshot["run"]["status"] == "completed" and snapshot["run"]["conclusion"] == "success",
             "no successful registered stage")

@@ -13,6 +13,10 @@ FIRST = dict(n=250,run=49015875901,source="09bb59d284a8f2a72590a03607644802d57d1
              host_pin="d31023b3d912c9c6d7387bd35639866a5063c5e797702fb0236524486bce7008")
 
 
+RECOVERY_REF = "research/docket-184-exact-250-a3"
+FAILED_250 = frozenset({FIRST["run"],49029348953})
+
+
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -23,6 +27,18 @@ def recovery_basis():
     require(sha256(raw).hexdigest() == "1fd6178d634bc3be3c5a29f8d06dd3834c7a3a61b8a243f920787330176ac712",
             "changed original pair or failed trace")
     return json.loads(raw)
+
+
+def recovery_ref(branch, run):
+    require(type(run) is int and run > 0 and run not in FAILED_250
+            and branch == RECOVERY_REF, "wrong registered recovery or failed 250 run")
+
+
+def live_request(req):
+    stage = registration(req)
+    if req["target"] == 256:
+        require(req["previous"]["run"] not in FAILED_250,"failed 250 has no live successor")
+    return stage
 
 
 def successor(previous):
@@ -64,7 +80,8 @@ def registration(request):
     if previous["n"] == 250 and previous["run"] != FIRST["run"]:
         # Committed in the next registration only after grouped_history.check.
         external = HERE/"verified-250.json"
-        require(external.is_file() and previous == json.loads(external.read_bytes())
+        require(previous["run"] not in FAILED_250 and external.is_file()
+                and previous == json.loads(external.read_bytes())
                 and all(previous[k] != FIRST[k] for k in ("source","tree","host_pin")),
                 "unregistered 250 recovery")
     elif previous["n"] == 250:

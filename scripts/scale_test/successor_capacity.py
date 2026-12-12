@@ -51,6 +51,20 @@ def recovery_projection():
     # One entire extra proof set plus the unpacked full repeat and expanded trace.
     out = _project(100,250,519,m,r["timing"]["profiled_elapsed_s"],
                    r["unpacked_public_bytes"]+r["expanded_samples_bytes"],r["shared_pool_bytes"])
+    # Docket 184, d94a5981cf181eac6e079144d5793a2d0cac2bb1, first-join
+    # SHA256SUMS c3baf63e3a85cdfda5637bef4da4d0b9482b791ffce50b8336539e39ced942a6.
+    # Extra public receipt work was outside the matched enrollment wait.
+    # Price all non-founders through the terminal height, without deducting
+    # any avoided reopen work. Never score these diagnostics as throughput.
+    stage = out["geometry"]
+    roles = stage["operators"]-stage["founding"]
+    delta = 27886525122-22319772637
+    seconds = scale(delta,roles*stage["terminal"],494*10**9)
+    wall = ceil(seconds*r["timing"]["profiled_elapsed_s"]/m["cpu_seconds"])
+    out["prefix_overhead"] = dict(height=494,observed_extra_ns=delta,
+                                  projected_cpu_seconds=seconds,comparable_seconds=wall)
+    out["projected_cpu_seconds"] += seconds
+    out["comparable_host_seconds"] += wall
     a = r["adverse"]
     require(out["peak_pss_kib"] >= a["peak_pss_kib"] and out["working_bytes"] >= a["peak_workspace_growth_bytes"]
             and out["projected_cpu_seconds"] >= a["cpu_seconds"]
