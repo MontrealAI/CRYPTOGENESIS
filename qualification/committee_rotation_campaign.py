@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from contextlib import ExitStack, closing
 import json
+import os
 from pathlib import Path
 from secrets import token_hex
 from sqlite3 import OperationalError, connect
@@ -259,6 +260,8 @@ def recover_with_cold_cache(peers, parked, plan):
     journal_pin = sha256(journal.read_bytes())
     certificate = history / "seals" / f"{parent.height:08d}" / "manifest.json"
     certificate_pin = sha256(certificate.read_bytes())
+    if getattr(peers, "sync_service", None):
+        peers.sync_service.lose(peers)
     first = peers.collect(plan.intent(parent), "settle funded TEST work while a prior signer is offline")
     second_parent = peers.chain
     second = peers.collect(plan.intent(second_parent), "settle a second payment for cold proof replay")
@@ -288,6 +291,9 @@ def recover_with_cold_cache(peers, parked, plan):
         "retained_certificate_sha256": certificate_pin, "checkpoint": checkpoint(peers.chain),
         "recovery_ms": recovery_ms, "corrupt_proof_refused": True, "refetched_seals": 2,
     })
+    if getattr(peers, "sync_service", None):
+        # Recover the entire service while the original provider is still down.
+        peers.sync_service.start(peers)
     peers.start(provider)
     peers.wait(lambda: peers.status(provider).get("tip") == peers.chain.tip, "restore proof provider")
 
@@ -463,12 +469,20 @@ class Peers:
         parent = self.chain
         scope = proof_components.anchor(parent)
         height = scope["height"]
+        if getattr(self, "lab_arm", None):
+            first = self.wait(lambda: next((row for name in self.peers
+                                            if (row := self.status(name)).get("height") == height), None), label)
+            self.lab_finality.append([height, elapsed_ms(beginning), first["tip"]])
         self.wait(lambda: all(self.status(role).get("height", -1) >= height for role in self.peers), label)
         active = parent._state["validators"]
         role = next(name for name in sorted(active) if name in self.peers)
         record = self.wait(lambda: self.observer.packet(self.transport.endpoints[role], scope, "seal"), label)
         seal = record["seal"]
         advanced = verify_certified(parent, seal)
+        if getattr(self, "lab_arm", None):
+            require(advanced.tip == self.lab_finality[-1][2], "first observed TEST finality differs")
+            if self.sync_service:
+                self.sync_service.observe(advanced)
         if self.plan is not None:
             self.plan.check(advanced)
         require(seal["native_block"]["body"]["transactions"] == [item], f"wrong certified {label} intent")
@@ -947,12 +961,26 @@ def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False
         peers = Peers(archive, private, chain, keys, transport, library, stack, paged_contacts, batch_pages,
                       bounded_follower_sync, context, shared_public_proofs, duty_epochs is not None,
                       public_proof_reservation)
+        peers.lab_arm = os.getenv("SOV_DISPOSABLE_OPERATOR_LAB")
+        peers.sync_service = None
+        if peers.lab_arm:
+            from .operator_sync_lab import Service
+            require(peers.lab_arm in ("shared", "direct") and parked_fault and coverage_first
+                    and bounded_follower_sync and operators == 9 and duty_epochs == 12,
+                    "operator lab is restricted to the nine-role TEST diagnostic")
+            peers.lab_finality = []
+            if peers.lab_arm == "shared":
+                peers.sync_service = Service(peers)
         if public_proof_reservation is not None:
             stack.enter_context(public_retention_profile.capture(peers))
         retired, rotated, retained_reward, initial = exercise(
             peers, policies, evidence, records, registry, duty_epochs or 2, committee_size, disjoint, duty_size,
             parked_fault=parked_fault)
         final = checkpoint(peers.chain)
+        if peers.lab_arm:
+            trace = peers.sync_service.trace if peers.sync_service else {"mode": "direct"}
+            wallet.write_json(archive / "operator-lab.json", {
+                **trace, "offer_to_first_certified_status_ms": peers.lab_finality})
         witness = witnessed_targets(archive, private, crypto, initial, final)
         peers.recover(witness, final)
         require(readback(archive, final).state == peers.chain.state, "offline keyless replay disagrees")

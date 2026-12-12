@@ -1,0 +1,213 @@
+{
+  "admission_authorized": false,
+  "artifact_16590156621_sha256": "6a74fb9acd8204b32e580b6fba8c98b676029cc664df676a58873be8106873ab",
+  "elapsed_seconds": 8.708342895,
+  "io_scope": "Linux process wchar and write_bytes deltas. Zero write_bytes on tmpfs does not measure persistent physical writes.",
+  "kernel_oom_delta": 0,
+  "libcrypto_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "live_included_identities": 0,
+  "live_performers": 0,
+  "memory": {
+    "deliberately_retained": {
+      "cpu_seconds": 0.101303841,
+      "heights": 18,
+      "peak_heap_bytes": 10422443,
+      "retained_heap_bytes": 8631595,
+      "stopped_at_threshold": true
+    },
+    "released_per_height": {
+      "cpu_seconds": 0.210344988,
+      "heights": 41,
+      "peak_heap_bytes": 2125443,
+      "retained_heap_bytes": 22637,
+      "stopped_at_threshold": false
+    },
+    "synthetic_retention_threshold_bytes": 8388608
+  },
+  "memory_scope": "Python tracemalloc for decoded proofs. RSS for the full diagnostic.",
+  "parent_cpu_seconds": 8.680450596,
+  "parent_logical_write_bytes": 66499780,
+  "parent_peak_rss_kib": 44136,
+  "parent_write_bytes": 0,
+  "pinned_inputs": {
+    "federation_capacity.py": "20d577a85ccf9c3b3b1b580503edeee23fb19675dab8e27e3d5a9c3ce3e2bcbf",
+    "receipts/h444-input.json": "251bb59241cd05114852189d6b27a35b70e6cf522a22c1283b1167888ff4729f",
+    "receipts/parked-h482.json": "9cad59089d6cbb833a815c7ab740ee6e9cf168805428bdccdaabdbe70992eb05",
+    "restart_probe.py": "b8a654157803167a241709fffc6c61f61a0dac5a1ab18cb5e1ef89c614bc4ac6",
+    "stage-plan.json": "60bb051518af2d12a374e8defa3996743b8ae21640eaaec0ff6d631aa5f294a6"
+  },
+  "qualifying_trials": 0,
+  "rejected_diagnostic_variants": {
+    "metrics": {
+      "cold_recovery_timeout": {
+        "cold_recovery_ms": 30001
+      },
+      "oom_184_7632351077": {
+        "kernel_oom_kills": 2,
+        "peak_pss_kib": 3037098
+      },
+      "oom_184_7633419795": {
+        "kernel_oom_kills": 1,
+        "peak_pss_kib": 3049793
+      },
+      "over_cpu": {
+        "mean_cpu_cores": 6.301
+      },
+      "over_pss": {
+        "peak_pss_kib": 4194305
+      },
+      "proof_overflow": {
+        "bytes_per_checkpoint": 8184007.8292682925,
+        "same_subsets_legacy_bytes": 335544322,
+        "shared_pool_bytes": 335544321
+      },
+      "short_workspace": {
+        "workspace_free_bytes_minimum_sampled": 268435455
+      }
+    },
+    "parked_restart": {
+      "incomplete": {
+        "proof_count": 37
+      },
+      "signing": {
+        "signing_keys_loaded": true
+      },
+      "stale_tip": {
+        "tip": "stale"
+      },
+      "timeout": {
+        "start_to_visible_ms": 100001
+      }
+    }
+  },
+  "replay": {
+    "alternate_subsets": 20,
+    "atomic_refusal_after_reopen": true,
+    "compact_public_bytes": 20343854,
+    "duplicate_free": true,
+    "included_duties": 78,
+    "legacy_first_refused_height": 35,
+    "legacy_public_bytes": 24347484,
+    "logical_events": [
+      [
+        2,
+        "register_eligible_validator"
+      ],
+      [
+        4,
+        "register_eligible_validator"
+      ],
+      [
+        6,
+        "register_eligible_validator"
+      ],
+      [
+        8,
+        "register_eligible_validator"
+      ],
+      [
+        10,
+        "register_eligible_validator"
+      ],
+      [
+        12,
+        "rotate_committee"
+      ],
+      [
+        15,
+        "rotate_committee"
+      ],
+      [
+        20,
+        "rotate_committee"
+      ],
+      [
+        22,
+        "rotate_committee"
+      ],
+      [
+        24,
+        "rotate_committee"
+      ],
+      [
+        26,
+        "rotate_committee"
+      ],
+      [
+        28,
+        "rotate_committee"
+      ],
+      [
+        30,
+        "rotate_committee"
+      ],
+      [
+        32,
+        "rotate_committee"
+      ],
+      [
+        34,
+        "rotate_committee"
+      ],
+      [
+        36,
+        "rotate_committee"
+      ],
+      [
+        38,
+        "rotate_committee"
+      ],
+      [
+        38,
+        "read_only_restart"
+      ],
+      [
+        39,
+        "exit_eligible_validator"
+      ],
+      [
+        40,
+        "rotate_active_test_validator_keys"
+      ]
+    ],
+    "original_included_identities": 8,
+    "original_performers": 9,
+    "parked_restart": {
+      "active": false,
+      "calls": {
+        "discovery": 1,
+        "native_open": 1,
+        "proof_load": 76,
+        "round_verification": 38,
+        "visible": 1
+      },
+      "cpu_ms": 2736,
+      "height": 38,
+      "inclusive_ms": {
+        "discovery": 0,
+        "native_open": 1346,
+        "proof_load": 235,
+        "round_verification": 1198,
+        "visible": 0
+      },
+      "scope": "one parked TEST founder, public subset, synthesized block index, no wallet or votes",
+      "signing": false,
+      "tip": "63145633e306ffd33ca864ad3efbbe4d53a887fea43c24c8d41b582935256dbffc27227b2392fb31b43e73cfb4208feb:5eb4054f3943b5eef0324d9c59e8100dafd0f35b4a585630344f0efef53b239c9a4b5a5fde46c7b89e141c81cdb63fd3",
+      "visible_ms": 2750,
+      "within_100s": true
+    },
+    "performed_duties": 98,
+    "saved_public_bytes": 4003630,
+    "synthetic_occupied_bytes": 315200466,
+    "terminal_height": 41
+  },
+  "scope": "TEST offline regression only. Archived duty identities, no new live votes. Synthetic occupancy and bounded Python retention. No historical timeout or OOM recreated.",
+  "script_sha256": "38ede5b13a7b822149b2981c370f50f36cc4d6cf66de4067f434f19ac15d0fe3",
+  "source": "cbe3216694ef309636b76709e4e9cb6f5fb9cb11",
+  "tree": "a0a0dda593068cb88cab2723b309dbcb72723232",
+  "unqualified_historical_prefixes": [
+    444,
+    482
+  ],
+  "wheel_sha256": "be267ace4d6908e9f65efa58f5dfccae37cfdbbd138ab9a74088f8e76ef741e8"
+}

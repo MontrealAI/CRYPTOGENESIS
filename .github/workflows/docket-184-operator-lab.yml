@@ -1,0 +1,89 @@
+name: Docket 184 isolated TEST operator comparison
+on:
+  push:
+    branches: [research/docket-184-operator-lab]
+    paths: ['.github/workflows/docket-184-operator-lab.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docket-184-nine-role-operator-lab
+  cancel-in-progress: false
+
+jobs:
+  comparison:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
+      github.run_attempt == 1 && github.ref_name == 'research/docket-184-operator-lab'
+    env:
+      CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Bind source and installed TEST candidate
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p scale-public
+          git show -s --format='%H %T' HEAD | tee scale-public/source-tree.txt
+          python -B -m unittest tests.test_fast_failures tests.test_receipt_bridge tests.test_federation_capacity
+          python -B -m unittest tests.test_component_transport tests.test_component_directory tests.test_proof_components tests.test_shared_test_proof_layout
+          python -B -m unittest tests.test_committee_campaign_sizing tests.test_ethereum_stack_cost tests.test_public_retention_profile tests.test_rotation_preflight tests.test_scale_window_checks tests.test_scale_stack_cost
+          python -m venv "$RUNNER_TEMP/scale-env"
+          engine="$RUNNER_TEMP/scale-env/bin/python"
+          SOURCE_DATE_EPOCH=1797021921 "$engine" -I -m pip wheel --no-deps -w scale-public .
+          sha256sum scale-public/*.whl | tee scale-public/installed-wheel.sha256
+          sha256sum /usr/lib/x86_64-linux-gnu/libcrypto.so.3 > scale-public/provider.sha256
+          "$engine" -I -m pip install --no-deps --no-index scale-public/*.whl
+          "$engine" -I - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          from sysconfig import get_path
+          from zipfile import ZipFile
+
+          # All application files must match the verified TEST package. Also check
+          # installed bytes so a stale import cannot qualify a different wheel.
+          root = Path(get_path("purelib"))
+          with ZipFile(next(Path("scale-public").glob("*.whl"))) as wheel:
+              rows = []
+              for name in sorted(wheel.namelist()):
+                  if ".dist-info/" in name:
+                      continue
+                  content = wheel.read(name)
+                  if content != (root / name).read_bytes() or content != Path(name).read_bytes():
+                      raise ValueError(f"installed file does not match source: {name}")
+                  rows.append((name, sha256(content).hexdigest()))
+          identity = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
+          if identity != "88b24b6f04ea6aa2e06e35f00e770f7ac5c20dd7366f159fbd9b27bb37e05df9":
+              raise ValueError("installed application differs from the TEST handoff candidate")
+          Path("scale-public/installed-files.json").write_text(json.dumps(rows))
+          PY
+
+      - name: Record the baseline and prototype on the same standard host
+        run: |
+          set -euo pipefail
+          engine="$RUNNER_TEMP/scale-env/bin/python"
+          for arm in direct shared; do
+            SOV_DISPOSABLE_OPERATOR_LAB="$arm" bash scripts/scale_test/installed.sh "$arm" 9 12 --require-disjoint --coverage-first --parked-fault
+            "$engine" -I scripts/scale_test/receipt_bridge.py "scale-public/$arm" --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" --diagnostic 9 | tee "scale-public/$arm/receipt-bridge.json"
+          done
+          "$engine" -I scripts/scale_test/operator_lab.py scale-public | tee scale-public/operator-comparison.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: nine-role-comparison-${{ github.run_id }}
+          path: scale-public/
+          if-no-files-found: error
+          retention-days: 7

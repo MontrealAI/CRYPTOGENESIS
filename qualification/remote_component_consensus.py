@@ -7,6 +7,7 @@ from gc import collect
 from hashlib import sha256
 from itertools import batched
 from pathlib import Path
+import os
 import socket
 import sys
 from time import monotonic, thread_time_ns
@@ -72,6 +73,14 @@ class RemoteComponentNode(ComponentNode):
         self.batch_pages = batch_pages
         self.bounded_follower_sync = bounded_follower_sync
         self.shared_certified_pool = shared_certified_pool
+        self.lab_root = None
+        self.lab_fallback = 0.
+        self.lab_candidate = None
+        if os.getenv("SOV_DISPOSABLE_OPERATOR_LAB") == "shared":
+            if (genesis.get("validator_capacity") != COMMITTEE_TEST_PROFILE
+                    or not shared_certified_pool or not public_proof_reservation or not bounded_follower_sync):
+                raise LedgerError("operator lab requires an isolated instrumented committee TEST")
+            self.lab_root = Path(shared_certified_pool).parent / "operator-public-sync"
         self.public_proof_reservation = public_proof_reservation
         self.inventory_views = {}
         self.adaptive_poll = adaptive_poll
@@ -145,6 +154,11 @@ class RemoteComponentNode(ComponentNode):
             for item in seal["native_block"]["body"]["transactions"]:
                 self.committee_transport.check_intent(self.ledger, item)
         super()._install(seal, source, durable=durable, advanced=advanced)
+        if self.lab_root and not durable and seal is self.lab_candidate:
+            try:
+                (self.lab_root / f"accepted-{self.ledger.height}-{self.identity}").touch()
+            except OSError:
+                pass  # Volatile instrumentation never controls durable progress.
         if self.committee_transport is not None:
             current = self.ledger._state["validators"].keys()
             if current != previous:
@@ -187,6 +201,13 @@ class RemoteComponentNode(ComponentNode):
         started = thread_time_ns()
         try:
             super()._persist_seal(height, record)
+            if self.lab_root:
+                # The link names immutable public bytes already charged to the reservation.
+                try:
+                    os.link(self.node / "seals" / f"{height:08}" / "manifest.json",
+                            self.lab_root / f"manifest-{height}")
+                except OSError:
+                    pass  # Already offered, shared service lost or cache unavailable.
         finally:
             self.seal_persist_cpu_ns += thread_time_ns() - started
 
@@ -265,6 +286,8 @@ class RemoteComponentNode(ComponentNode):
         # Keep draining certified history and processing active rounds before backing off.
         if self.adaptive_poll and self.peer is None and not self.advanced_in_poll:
             if getattr(self, "bounded_follower_sync", False) and not self.active:
+                if getattr(self, "lab_root", None) and self.lab_root.is_dir():
+                    return ROUND_POLL
                 return self.idle_poll + (self.initial_discovery_offset % 16) * ROUND_POLL
             return self.idle_poll
         return ROUND_POLL
@@ -282,6 +305,20 @@ class RemoteComponentNode(ComponentNode):
                 self.inbound.seen_inventory_content.clear()
             self._inbound_context = reference
         route = "/certified" if path.startswith("/certified/") else path
+        if route == "/certified" and getattr(self, "lab_root", None) and not self.active:
+            from .operator_sync_lab import cached
+            # The original caller verifies every suggestion against its own
+            # certified ledger. On rejection, resume this generator over mTLS.
+            candidate = cached(self.lab_root, scope)
+            if candidate is not None:
+                self.lab_candidate = candidate
+                try:
+                    yield candidate
+                finally:
+                    self.lab_candidate = None
+            elif self.lab_root.is_dir() and monotonic() < self.lab_fallback:
+                return
+            self.lab_fallback = monotonic() + PAGED_FALLBACK_INTERVAL
         window = self._discovery_roles(identities, route)
         visited = tuple(self.remote_endpoints[name] for name in window
                         if not permanently_exited(self.ledger, name))
