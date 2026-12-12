@@ -1,0 +1,131 @@
+{
+  "scope": "keyless certificate replay and public application duty reconciliation",
+  "checkpoint": {
+    "chain_id": "a27ab16c45b6aeb9271f645f28b265a71545d94b6dc96a10fa57aefa4f82a08344ed61e2aa43aed40ccfb89160f5e7b3:1881f63ddbd14636ed9a7656b87c2f9765dc93fe25ddb1ba0dbaef250016459e003e9338aa11c71ddea9a67d6b4d44cf",
+    "height": 22,
+    "tip": "8e3b3a6d01476e2ff39bd10cb85da4c1fd39aaa7a3a4a824fa243a5339911c058c08efe888582c6a0ec5fb9b68f85628:be0c76c42951dfe8a472e134d2f1a12d68b90f7005529278602b1af9f4ef9c84ea5e64940f7b93b7efa5cbddc3ede1c3",
+    "state_root": "f67e36fe71b3c41a0d0a8dbfcc66e4990a96701240a3ebb86fdacdf7d8f1d0f5806119eadee7c346442180f1e414f108:527c6b641e042c70499ac2b586d257badf1dc1d475d18a362ef3d29bb0b04d4787886a3b6ea779edda0a86387a22a08d"
+  },
+  "application_signers_in_certified_prefix": [
+    "seat-0",
+    "seat-1",
+    "seat-2",
+    "seat-3",
+    "seat-4",
+    "seat-5",
+    "seat-7"
+  ],
+  "observed_heights": [
+    21,
+    22
+  ],
+  "verified_elections": [
+    {
+      "epoch": 1,
+      "height": 12,
+      "outgoing": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3"
+      ],
+      "incoming": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-6"
+      ],
+      "tip": "7d96e47b35be11e4ad97c8a2ea592b1bcc414640e151ca283dc0836c9356b69e7e0bcb943b6a16242fe969fe6471d4c6:d33a1467c2aa6074f883023a705126762be49746944f62259314f870de2703452036452c84e00470d122b4c1ef48d032"
+    },
+    {
+      "epoch": 2,
+      "height": 15,
+      "outgoing": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-6"
+      ],
+      "incoming": [
+        "seat-4",
+        "seat-5",
+        "seat-7",
+        "seat-8"
+      ],
+      "tip": "1ba8d242ea49cfc875f285b0ad8672c184fb240f58a1b3e4cd32f51a5a1b190fc3a9aa96380afaec83cada11fc33ee8a:f42e936cf69179c5acf51fef2b67a95614dfdff18910ea5b10d2089a9c5fa36d42dac9f2ee81aeb6db499b370d653c2d"
+    },
+    {
+      "epoch": 3,
+      "height": 20,
+      "outgoing": [
+        "seat-4",
+        "seat-5",
+        "seat-7",
+        "seat-8"
+      ],
+      "incoming": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-6"
+      ],
+      "tip": "509456ad7898b5c0c327c8644c6dcae4579cfbf342101fbccb18312aaae8a098270a3e70705e7f97d900a1748d5bb2cd:43fbc2dc3e90bcd3afeb6b0e2d283452ef991cfbe7637f4aac082e4b3962bb404e402d79c13d7a2f7288c5a46547834a"
+    },
+    {
+      "epoch": 4,
+      "height": 22,
+      "outgoing": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-6"
+      ],
+      "incoming": [
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-5",
+        "seat-8"
+      ],
+      "tip": "8e3b3a6d01476e2ff39bd10cb85da4c1fd39aaa7a3a4a824fa243a5339911c058c08efe888582c6a0ec5fb9b68f85628:be0c76c42951dfe8a472e134d2f1a12d68b90f7005529278602b1af9f4ef9c84ea5e64940f7b93b7efa5cbddc3ede1c3"
+    }
+  ],
+  "exit_events": [],
+  "key_events": [],
+  "successor_signed": {},
+  "certified_duty_heights": 2,
+  "counts": {
+    "scheduled_duties": 10,
+    "performed_duties": 10,
+    "certificate_included_duties": 8,
+    "without_matching_application_duty": 0
+  },
+  "handoff": null,
+  "queued_17_test": [],
+  "duty_identities": {
+    "scheduled": [
+      "seat-0",
+      "seat-1",
+      "seat-2",
+      "seat-3",
+      "seat-6"
+    ],
+    "performed": [
+      "seat-0",
+      "seat-1",
+      "seat-2",
+      "seat-3",
+      "seat-6"
+    ],
+    "certificate_included": [
+      "seat-0",
+      "seat-1",
+      "seat-2",
+      "seat-3"
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "direct": {
+    "certificate_included": 9,
+    "costs": {
+      "bytes_per_checkpoint": 533455.6829268293,
+      "bytes_per_duty_rotation": 1334634.888888889,
+      "cold_recovery_ms": 1281,
+      "cpu_seconds": 354.844,
+      "disk_io_bytes_lower_bound": {
+        "read_bytes": 0,
+        "write_bytes": 3840000000
+      },
+      "duty_resource_cost": {
+        "driver_and_launcher": {
+          "processes": 2,
+          "pss_kib_at_combined_peak": 95513,
+          "sampled_cpu_seconds": 7.11,
+          "sampled_write_bytes": 25169920
+        },
+        "first_ms": 1797044685807,
+        "last_ms": 1797044775895,
+        "loopback_rx_bytes": 944335786,
+        "operators": {
+          "processes": 9,
+          "pss_kib_at_combined_peak": 311267,
+          "sampled_cpu_seconds": 189.1,
+          "sampled_write_bytes": 846368768
+        },
+        "peak_ms": 1797044746434,
+        "peak_sampled_pss_kib": 406780,
+        "samples": 172,
+        "scope": "TEST common duty samples only. Operator includes consensus, storage and signing."
+      },
+      "kernel_oom_kills": 0,
+      "loopback_bytes": 1421721023,
+      "mean_cpu_cores": 1.7754628239767836,
+      "p95_offer_to_retention_ms": 5067,
+      "p99_offer_to_retention_ms": 6765,
+      "peak_pss_kib": 406780,
+      "peak_workspace_growth_bytes": 509341696,
+      "retirement_commands_us": [
+        487911,
+        527597,
+        573666
+      ],
+      "same_subsets_legacy_bytes": 25549761,
+      "shared_pool_bytes": 21871683,
+      "workspace_free_bytes_minimum_sampled": 89998651392
+    },
+    "first_certified_ms": {
+      "p95": 3858,
+      "p99": 5703
+    },
+    "included_duties": 78,
+    "parked_restart_ms": 3267,
+    "performers": 9,
+    "receipt_sha256": "9b3d2b6caf453cb9c5e3ed9696fbb7fe6d5dab1b8c894de103a65106a2d757b2",
+    "replay_height": 41,
+    "service_installs": 0,
+    "service_recovery_ms": null,
+    "verified_duties": 98
+  },
+  "promotion_authorized": false,
+  "qualifying_trials": 0,
+  "scope": "Same installed wheel, sequential arms on one TEST runner. Same operations and roster sizes. Fresh keys, entropy, assignments and certificate subsets. No claim of independent operators. Observed finality ends at first locally certified status matching the final seal. Whole-campaign PSS and disk growth are sampled, writes are lower bounds. No automatic promotion.",
+  "shared": {
+    "certificate_included": 9,
+    "costs": {
+      "bytes_per_checkpoint": 526664.1707317074,
+      "bytes_per_duty_rotation": 1316618.7777777778,
+      "cold_recovery_ms": 1279,
+      "cpu_seconds": 407.714,
+      "disk_io_bytes_lower_bound": {
+        "read_bytes": 0,
+        "write_bytes": 4251312128
+      },
+      "duty_resource_cost": {
+        "driver_and_launcher": {
+          "processes": 3,
+          "pss_kib_at_combined_peak": 114549,
+          "sampled_cpu_seconds": 9.76,
+          "sampled_write_bytes": 55394304
+        },
+        "first_ms": 1797044895415,
+        "last_ms": 1797044978914,
+        "loopback_rx_bytes": 961525532,
+        "operators": {
+          "processes": 9,
+          "pss_kib_at_combined_peak": 324510,
+          "sampled_cpu_seconds": 214.89,
+          "sampled_write_bytes": 852488192
+        },
+        "peak_ms": 1797044953160,
+        "peak_sampled_pss_kib": 439059,
+        "samples": 157,
+        "scope": "TEST common duty samples only. Operator includes consensus, storage and signing."
+      },
+      "kernel_oom_kills": 0,
+      "loopback_bytes": 1437721838,
+      "mean_cpu_cores": 2.187764607401763,
+      "p95_offer_to_retention_ms": 4423,
+      "p99_offer_to_retention_ms": 6167,
+      "peak_pss_kib": 439059,
+      "peak_workspace_growth_bytes": 505565184,
+      "retirement_commands_us": [
+        515018,
+        572004,
+        595706
+      ],
+      "same_subsets_legacy_bytes": 29181133,
+      "shared_pool_bytes": 21593231,
+      "workspace_free_bytes_minimum_sampled": 89975758848
+    },
+    "first_certified_ms": {
+      "p95": 3903,
+      "p99": 5951
+    },
+    "included_duties": 78,
+    "parked_restart_ms": 3336,
+    "performers": 9,
+    "receipt_sha256": "468f4ff627f556e1a5bcaed665167690268c7054d1ac38458a770f8bb1ca39a4",
+    "replay_height": 41,
+    "service_installs": 148,
+    "service_recovery_ms": 826,
+    "verified_duties": 98
+  },
+  "source": "5e3c56ad0754a9ff0b891ffe19c7fc980e247f2b",
+  "tree": "7954ba9a0e7502c572cfbead28d55cbee6cdcc5a",
+  "workload_sha256": "cd90456b3378c69aa6d5a4b1dc2571e82415f4f1fc8c402f71699892b02ee8f9"
+}

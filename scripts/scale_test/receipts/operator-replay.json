@@ -1,0 +1,58 @@
+{
+  "archive_sha256": "6a74fb9acd8204b32e580b6fba8c98b676029cc664df676a58873be8106873ab",
+  "archived_duties": {
+    "certificate_included_duties": 78,
+    "performed_duties": 98,
+    "scheduled_duties": 98,
+    "without_matching_application_duty": 0
+  },
+  "cpu_affinity_count": 4,
+  "installed_inventory_sha256": "88b24b6f04ea6aa2e06e35f00e770f7ac5c20dd7366f159fbd9b27bb37e05df9",
+  "live_certificate_included": 0,
+  "live_performers": 0,
+  "mean_cpu_seconds": {
+    "direct": 8.77587,
+    "shared": 11.528809
+  },
+  "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "qualifying_trials": 0,
+  "rows": [
+    {
+      "additional_service_verifications": 0,
+      "cpu_s": 8.516323,
+      "elapsed_s": 8.537222,
+      "mode": "direct",
+      "signed_trace_sha256": "e59c29809c109af2b2a5c7785c6ad2c0208ee0509fe93cc17bda0acc19fadc9d",
+      "subscriber_verifications": 164
+    },
+    {
+      "additional_service_verifications": 41,
+      "cpu_s": 11.663117,
+      "elapsed_s": 12.486377,
+      "mode": "shared",
+      "signed_trace_sha256": "e59c29809c109af2b2a5c7785c6ad2c0208ee0509fe93cc17bda0acc19fadc9d",
+      "subscriber_verifications": 164
+    },
+    {
+      "additional_service_verifications": 41,
+      "cpu_s": 11.394502,
+      "elapsed_s": 12.255468,
+      "mode": "shared",
+      "signed_trace_sha256": "e59c29809c109af2b2a5c7785c6ad2c0208ee0509fe93cc17bda0acc19fadc9d",
+      "subscriber_verifications": 164
+    },
+    {
+      "additional_service_verifications": 0,
+      "cpu_s": 9.035418,
+      "elapsed_s": 9.069615,
+      "mode": "direct",
+      "signed_trace_sha256": "e59c29809c109af2b2a5c7785c6ad2c0208ee0509fe93cc17bda0acc19fadc9d",
+      "subscriber_verifications": 164
+    }
+  ],
+  "scope": "Keyless TEST replay, four serial subscribers. Identical 41 signed seals. Direct compact local read vs keyless process plus local packet read. Includes startup, packet hashing and verification. Excludes mTLS, voting, durable signing, journal writes and live finality. No scale credit.",
+  "script_sha256": "723c57620b0629fea6d9dc214e5600ceb1dff5170399f63bb1fbeaed18c779d0",
+  "source": "5e3c56ad0754a9ff0b891ffe19c7fc980e247f2b",
+  "tree": "7954ba9a0e7502c572cfbead28d55cbee6cdcc5a",
+  "wheel_sha256": "0996f928c19096d7f1620a2192d2875b261c6a6adac6f5bd23cdc432832a91db"
+}

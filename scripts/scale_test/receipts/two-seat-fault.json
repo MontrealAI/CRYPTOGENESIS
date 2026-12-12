@@ -1,0 +1,134 @@
+{
+  "below_quorum": {
+    "available": 3,
+    "elapsed_ms": 2647,
+    "height_after": 21,
+    "height_before": 21
+  },
+  "cached_before_loss": {
+    "17": [
+      "seat-0",
+      "seat-2"
+    ],
+    "18": [
+      "seat-0",
+      "seat-2"
+    ],
+    "19": [
+      "seat-0",
+      "seat-2"
+    ]
+  },
+  "controls": [
+    "seat-1",
+    "seat-3"
+  ],
+  "decisions": [
+    {
+      "height": 21,
+      "included": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3"
+      ],
+      "performed": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-6"
+      ],
+      "target_outboxes": [
+        "seat-0",
+        "seat-2"
+      ]
+    },
+    {
+      "height": 22,
+      "included": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3"
+      ],
+      "performed": [
+        "seat-0",
+        "seat-1",
+        "seat-2",
+        "seat-3",
+        "seat-6"
+      ],
+      "target_outboxes": [
+        "seat-0",
+        "seat-2"
+      ]
+    }
+  ],
+  "elapsed_ms": 68575,
+  "handoff_h20_fallback": {
+    "seat-0": {
+      "cache_hits": 2,
+      "discovery_bytes": 63806,
+      "discovery_calls": 10,
+      "page_bytes": 0,
+      "page_calls": 0,
+      "verification_backend_cpu_ns": 38318267,
+      "verification_cache_hits": 6,
+      "verification_calls": 58
+    },
+    "seat-2": {
+      "cache_hits": 2,
+      "discovery_bytes": 63806,
+      "discovery_calls": 10,
+      "page_bytes": 0,
+      "page_calls": 0,
+      "verification_backend_cpu_ns": 36708011,
+      "verification_cache_hits": 6,
+      "verification_calls": 58
+    }
+  },
+  "keyless_checkpoint": {
+    "chain_id": "a27ab16c45b6aeb9271f645f28b265a71545d94b6dc96a10fa57aefa4f82a08344ed61e2aa43aed40ccfb89160f5e7b3:1881f63ddbd14636ed9a7656b87c2f9765dc93fe25ddb1ba0dbaef250016459e003e9338aa11c71ddea9a67d6b4d44cf",
+    "height": 22,
+    "state_root": "f67e36fe71b3c41a0d0a8dbfcc66e4990a96701240a3ebb86fdacdf7d8f1d0f5806119eadee7c346442180f1e414f108:527c6b641e042c70499ac2b586d257badf1dc1d475d18a362ef3d29bb0b04d4787886a3b6ea779edda0a86387a22a08d",
+    "tip": "8e3b3a6d01476e2ff39bd10cb85da4c1fd39aaa7a3a4a824fa243a5339911c058c08efe888582c6a0ec5fb9b68f85628:be0c76c42951dfe8a472e134d2f1a12d68b90f7005529278602b1af9f4ef9c84ea5e64940f7b93b7efa5cbddc3ede1c3"
+  },
+  "qualifying_trials": 0,
+  "quorum": 4,
+  "same_processes_through_vote": true,
+  "same_seals_h17_19": {
+    "direct": {
+      "cache_hits": 4,
+      "discovery_bytes": 125688,
+      "discovery_calls": 46,
+      "page_bytes": 897468,
+      "page_calls": 4,
+      "verification_backend_cpu_ns": 121871111,
+      "verification_cache_hits": 36,
+      "verification_calls": 212
+    },
+    "shared": {
+      "cache_hits": 0,
+      "discovery_bytes": 0,
+      "discovery_calls": 40,
+      "page_bytes": 0,
+      "page_calls": 0,
+      "verification_backend_cpu_ns": 126162585,
+      "verification_cache_hits": 36,
+      "verification_calls": 212
+    }
+  },
+  "scope": "TEST fault only. Two prospective voters and two matched direct controls. One administration. No qualifying trial or promotion.",
+  "script_sha256": "aa9cc87955eea4baf665bb4d569c3d0cb08704373c5197fec85662a9f5d5d5b1",
+  "selected_before_start": true,
+  "service_loss_pass": true,
+  "service_lost_at_tip": 19,
+  "source": "5e3c56ad0754a9ff0b891ffe19c7fc980e247f2b",
+  "targets": [
+    "seat-0",
+    "seat-2"
+  ],
+  "tree": "7954ba9a0e7502c572cfbead28d55cbee6cdcc5a",
+  "wheel_sha256": "0996f928c19096d7f1620a2192d2875b261c6a6adac6f5bd23cdc432832a91db"
+}
