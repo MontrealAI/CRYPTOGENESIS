@@ -1,0 +1,127 @@
+{
+  "authority": "Codex Capacity and existing host owner",
+  "date": "2026-12-12",
+  "design": {
+    "cost_margin_pct": 5,
+    "driver": {
+      "paired.py": "e9c2b94e3e2271bf5825f283e4d89a69efd200d3274ca1e7cae9016aa045d312",
+      "serial.py": "e670a05ee5ccff72524c2521092207c165169553654e30d3c7283fd3e21b1b55"
+    },
+    "guard_ns": 750000000,
+    "harness": {
+      "busy_192.py": "ffc849cc2bdf808b0df66f4b8dc9bcf71c752ceb40bd9ceb023002b4f6e56200",
+      "busy_plan.py": "552a6c8755d86c87ebf26d8d70fa55711d74bd8a403af7bc81d45f0c156ae8ca",
+      "busy_report.py": "df4c6a77d5298bae4b3b5d27e696046d3db65e76efe82007b5d7b9b0f6e9ca6b",
+      "pool_bench.py": "c7e0403725ad0169a99258ac38ed06478424d786189e9b6293d5ce7a53e1dd2a",
+      "pool_report.py": "bd8f3122e6c74fd5991ce45e4998f2b90102c8a6b74c2526386a4056482cb4df",
+      "rehearsal_control.py": "4b54338e0d9bdd324f67ef939816c5cb45b6f8a7b477c8444aba0cada71a9ce9",
+      "sustained_192.py": "cb9c12b804cc7f229fea8e0cd51bd5183c6250a668c47abd49d2a64ca6471b6d",
+      "sustained_audit.py": "b2d005618f3ebd8eb502bb21bf0fcb2eb040039df1f1ad3871339d23e16554f8",
+      "sustained_compare.py": "c513a5d50ce05f49abd0b362d5a17d5ccc4ad62f43a3947fd15251be87574f3b"
+    },
+    "idle_s": 30,
+    "installed_source": "dd3a02d47cf9264dace8f2a4a88e4410a4f03cb1",
+    "order": [
+      [
+        "sustained192-same-J",
+        2,
+        96
+      ],
+      [
+        "sustained192-same-J",
+        3,
+        64
+      ],
+      [
+        "sustained192-same-J",
+        4,
+        48
+      ],
+      [
+        "sustained192-same-K",
+        3,
+        64
+      ],
+      [
+        "sustained192-same-K",
+        4,
+        48
+      ],
+      [
+        "sustained192-same-K",
+        2,
+        96
+      ],
+      [
+        "sustained192-same-L",
+        4,
+        48
+      ],
+      [
+        "sustained192-same-L",
+        2,
+        96
+      ],
+      [
+        "sustained192-same-L",
+        3,
+        64
+      ]
+    ],
+    "provider": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+    "roster": "23455e44fac0c5b8942aed05292018e9be19916fdfbdb6bed7a89ae6218f4907",
+    "version": "same192-JKL-1",
+    "wheel": "c09137962b68832db7b1df7fdb341433a07aa14a9cdca9826e9a9bd4a6cd1bc9"
+  },
+  "disposition": "HOLD",
+  "historical_only": {
+    "archive_sha256": {
+      "G.zip": "a12a110eb7d28f69d96e9dfdb0bdc470a425118cc91f257faa58d3b66cce0103",
+      "H.zip": "5600c298d48664a12d4c93c43109c33251a2b1aa68b2ec41e98254c13a3e0f13",
+      "I.zip": "ff5a733dd3ea076d97269f535e454d980d191f09fd82038f7c550e7dad8042b9"
+    },
+    "csv_replay_sha256": {
+      "histories": "32cf5afbe36241051a4568f40b793bb1d888c8eab3351beb177e156b8b5eaf0b",
+      "steps": "60ceb319b12a6330ea1feaadd28a48a8d778de16953f0440b92dd5e93a15910c",
+      "windows": "9f100df600616909f2bf0276ec6c22fe50b4e801d772fb6907717b6f6c4ead0d"
+    },
+    "duties": 42606,
+    "guarded_pass": 49,
+    "isolated_histories": 9,
+    "late": 360,
+    "ontime": 21240,
+    "recorded_base_pass": 50,
+    "retained_history_bytes_max": 1121822852,
+    "same_host_credit": false,
+    "wall_s": 24320.549348,
+    "windows": 63
+  },
+  "issue_comment": 7657402867,
+  "missing": "One authenticated noncompeting C$0 same-host allocation for all nine histories including keyless replay",
+  "new_execution": {
+    "approved_allocation": false,
+    "dispatch": false,
+    "incremental_cad": 0,
+    "independent_credit": 0,
+    "production_default": null,
+    "scored_windows": 0,
+    "started_histories": 0
+  },
+  "observed": {
+    "configured_repo_self_hosted_runners": 0,
+    "disk_free_at_registration_bytes": 15577088,
+    "disk_free_must_exceed_bytes": 2147483648,
+    "hosted_job_limit_s": 21600,
+    "inspection_free_bytes": 13967360,
+    "installed_source_wheel_matches": 922,
+    "min_additional_bytes": 2133516289,
+    "python": "3.12.16",
+    "reasons": [
+      "unverified CPU placement or sibling separation",
+      "no verified host temperature source",
+      "insufficient free proof workspace"
+    ],
+    "targeted_tests_passed": 14
+  },
+  "scope": "disposable TEST payments"
+}
