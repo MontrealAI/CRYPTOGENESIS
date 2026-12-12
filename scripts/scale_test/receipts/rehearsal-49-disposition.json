@@ -1,0 +1,256 @@
+{
+  "schema": "rotating-test-49-offline-evidence-v1",
+  "scope": "TEST only. Signed disposable fixture and admission checks. No operating site, enrollment, publication or financial authority.",
+  "network": "TEST",
+  "decision": "HOLD",
+  "stage_pass": false,
+  "live_credit": 0,
+  "launch_authorized": false,
+  "production_authorized": false,
+  "val_b_credit": false,
+  "incremental_spend_cents": 0,
+  "implementation": {
+    "repo": "MontrealAI/CRYPTOGENESIS",
+    "source": "dd3a02d47cf9264dace8f2a4a88e4410a4f03cb1",
+    "tree": "1b6a67e850477e08d5848449e467cf91eb17f7ce",
+    "wheel_sha256": "c09137962b68832db7b1df7fdb341433a07aa14a9cdca9826e9a9bd4a6cd1bc9",
+    "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+    "source_date_epoch": 1797021921,
+    "installed_files": 922,
+    "local_regression_passed": 143,
+    "hosted_run": 48983329764,
+    "hosted_job": 150661020517,
+    "hosted_regression_passed": 143
+  },
+  "live": {
+    "target": 98,
+    "scheduled": 0,
+    "simultaneously_active": 0,
+    "performing": 0,
+    "certificate_included": 0,
+    "verified_duties": 0,
+    "archive_sha256": null,
+    "witness_reference": null,
+    "authorized_window": null,
+    "next_step": "2 x 49 pending authenticated sites, custody, reservations, deployment and witness intake",
+    "held_successors": [
+      196,
+      392
+    ],
+    "minimum_independent_val_b": 10000
+  },
+  "planning": {
+    "baseline_49": {
+      "issue_comment": 7608028949,
+      "hosts": 1,
+      "administrations": 1,
+      "peers": 49,
+      "phase_quorum": 33,
+      "wall_ms": 499864,
+      "child_cpu_ms": 3588238,
+      "child_mean_cores": 7.178429,
+      "loopback_gb_rounded": 17.94,
+      "loopback_mean_mbps_approx": 287.118,
+      "retained_gb_rounded": 2.97,
+      "catchup_through_next_operation_ms": 190829,
+      "peak_pss_kib": null,
+      "wan_bps": null,
+      "scope": "Historical single-host high fanout, eight operations. Neither a rotating pool CPU minimum nor WAN evidence."
+    },
+    "shared_proof_reference": {
+      "issue_comments": [
+        7647093848,
+        7641861582
+      ],
+      "artifact": 16602408920,
+      "sha256": "e248b4afe5114ebd0ff74ed6dc06736f4ffb244b3a54345c7e8719a6f72d012d",
+      "scope": "Adverse one-host 100 trial only. Retain measured high water and original caps without scaling down.",
+      "mean_cpu_cores": 3.464,
+      "peak_pss_kib": 3411312,
+      "proof_pool_bytes": 328698114,
+      "workspace_growth_bytes": 6789894144,
+      "cold_recovery_ms": 13626
+    },
+    "limits": {
+      "kernel_oom_kills": 0,
+      "max_average_cpu_cores": 6.3,
+      "max_cold_proof_recovery_ms": 30000,
+      "max_offer_to_retention_ms": 100000,
+      "minimum_workspace_free_bytes": 268435456,
+      "peak_pss_kib": 4194304,
+      "progress_under_quorum_shortfall": 0,
+      "max_retirement_command_us": 20000000
+    },
+    "per_slot": {
+      "base_cpu_millicores": 6300,
+      "base_pss_kib": 4194304,
+      "workspace_bytes": 7058329600,
+      "proof_bytes_included": 335544320,
+      "required_net_relay_bps": null,
+      "required_duration_through_recovery_ms": null,
+      "wan_note": "Measure both directions including retransmission and overhead. A feed includes local history. No WAN rate is inferred from it."
+    },
+    "two_slots_before_support": {
+      "base_cpu_millicores": 12600,
+      "base_pss_kib": 8388608,
+      "workspace_bytes": 14116659200
+    },
+    "rule": "Raise each slot to measured whole and duty CPU, PSS and workspace high water. Include relay, witness and archive overhead after incumbents and commitments. Reserve measured peak relay capacity and a complete campaign plus recovery. Preserve unchanged average CPU and other acceptance limits.",
+    "authenticated_allocations": 0,
+    "missing_slots": [
+      0,
+      1
+    ],
+    "actual_physical_deficits": null,
+    "offline_reference": {
+      "scope": "Single-process 2 x 49 diagnostic. File counts and RSS cannot substitute for live PSS, disk-growth, link-rate or commissioned recovery measurements.",
+      "process_cpu_ms": 824815,
+      "elapsed_ms": 546443,
+      "process_peak_rss_kib": 66484,
+      "serialized_public_block_bytes": [
+        186279019,
+        186430336
+      ],
+      "feed_file_bytes": [
+        371895814,
+        371895818
+      ],
+      "public_backup_bytes": [
+        595448148,
+        595581229
+      ],
+      "public_restore_ms": [
+        66102,
+        66353
+      ],
+      "bytes_two_verified_copies": 1191029377,
+      "recovery_note": "Reserve for measured backup replay as well as cold provider recovery and archival overhead. The observed offline restores exceeded 30 seconds. The distinct 30-second live cold recovery check remains unchanged and untested here."
+    },
+    "readiness": "No authenticated simultaneous allocation or actual live trial measurements. Preserve a larger site-specific requirement whenever applicable."
+  },
+  "outstanding": [
+    {
+      "holder": "Slot 0 host owner and authorized TEST operator",
+      "missing": "Authenticated noncompeting C$0 allocation, net CPU, PSS, storage, peak relay bandwidth and a common interval through witnessed recovery."
+    },
+    {
+      "holder": "Slot 1 host owner and authorized TEST operator",
+      "missing": "Same full-window allocation for a separate administration, with independent operator acceptance and net measurements."
+    },
+    {
+      "holder": "Site administrators and operator leads",
+      "missing": "Current site-specific acceptance and enrollment for both assignments. Second independent administration and operator group still unverified."
+    },
+    {
+      "holder": "Each site's signer and journal custodians",
+      "missing": "Exclusive roster-bound signer, journal and storage custody for both slots."
+    },
+    {
+      "holder": "Separate witness administrator",
+      "missing": "Both approved domain policies, signatures over actual enrollment and schedules, loss and recovery observations, and signed independent replay after the run."
+    },
+    {
+      "holder": "Federation integration lead",
+      "missing": "Protected deployment and allocation pin, real-site draws and approvals, then the live stage. Keep subsequent stages locked until predecessor replay."
+    }
+  ],
+  "retained_history": {
+    "initial_schedule_only": {
+      "source": "98a62eb611a578d39adb0bcb25a45b69a3105002",
+      "forecast_sha256": "92cae7a7e831420df05eaeff12ea08c7866d12a02ad34dbef8062dd05f2b4de7",
+      "schedule_sha256": [
+        "928dd620ce8a24947570b2463ab607e54e5c4f2521afe4dffe9639dc03228e20",
+        "e45ba7338b807d7476e9b5c2d458ea65328b9066718a7e1fc27d9b5692ea9712"
+      ],
+      "confirmed_fixture_views": 2,
+      "scheduled_fixture_members": 98,
+      "rejections": 10,
+      "live_credit": 0
+    },
+    "with_exit_forecast": {
+      "source": "ce27cefa480183d94ccc354babbeca9afd8ce021",
+      "forecast_sha256": "4f7d299144384b69bc764cf76a256fd623cc7ebfac12dd83f9cc9950467e8216",
+      "epochs_per_pool": 160,
+      "first_full_duty_assignment_epoch": [
+        12,
+        12
+      ],
+      "planned_duties": [
+        1578,
+        1578
+      ],
+      "projected_exit_heights": [
+        416,
+        416
+      ],
+      "live_credit": 0
+    },
+    "control_2x9": {
+      "source": "ce27cefa480183d94ccc354babbeca9afd8ce021",
+      "scope": "In-process signed control only",
+      "fixture_duties": [
+        98,
+        98
+      ],
+      "fixture_distinct_included": [
+        8,
+        8
+      ],
+      "terminal_heights": [
+        44,
+        44
+      ],
+      "restores_ms": [
+        4190,
+        4161
+      ],
+      "backup_sha256": [
+        "11f37abb43d84067895a74f135712424c519e8cebac4ab3fe3bfb16700f5e357",
+        "61856bec59db2204407bd5dc952ead0150b2a27a32b2076107e9b553541aa62a"
+      ],
+      "settled": 2,
+      "refunded": 2,
+      "supply": 2000,
+      "live_credit": 0
+    },
+    "interrupted_2x49": {
+      "source": "ce27cefa480183d94ccc354babbeca9afd8ce021",
+      "reason": "Local executor disconnected during the signed control. Last observed pool-0 seal filename 00000372. No verified terminal receipt or retained raw archive.",
+      "qualification_credit": 0
+    }
+  },
+  "offline_control": {
+    "status": "PASS",
+    "scope": "In-process disposable TEST control only. Single standard hosted runner. No site link, worker processes or independent witness.",
+    "predeclared_sha256": "5b1ec01217bdf8e2acf04e68b9353f8768f051d54ff7555286945252cec0d77a",
+    "receipt_sha256": "0940cb2f461a9b1c4838cca357c554844d20b1f9b50659b034da10fb5a5bd8f7",
+    "predeclared_at": "2026-12-12T14:08:18Z",
+    "result_at": "2026-12-12T14:15:18Z",
+    "fixture_scheduled": 98,
+    "fixture_performers": 98,
+    "fixture_included": 95,
+    "fixture_duties": 3156,
+    "verified_control_heights": [
+      420,
+      420
+    ],
+    "raw_backup_retained": false,
+    "archive_note": "The control built and restored temporary public copies. Only the redacted receipts, commitments and hosted log are retained. A separate live run must retain the full witness archive.",
+    "live_credit": 0
+  },
+  "signed_control_recheck": "python -I scripts/scale_test/audit_rehearsal_receipt.py scripts/scale_test/receipts/rehearsal-49-signed.json --predeclared scripts/scale_test/receipts/rehearsal-49-predeclared.json --sha256 0940cb2f461a9b1c4838cca357c554844d20b1f9b50659b034da10fb5a5bd8f7 --source dd3a02d47cf9264dace8f2a4a88e4410a4f03cb1 --tree 1b6a67e850477e08d5848449e467cf91eb17f7ce",
+  "held_steps": [
+    {
+      "pools": 4,
+      "member_target": 196,
+      "required_previous": 98,
+      "live_credit": 0
+    },
+    {
+      "pools": 8,
+      "member_target": 392,
+      "required_previous": 196,
+      "live_credit": 0
+    }
+  ]
+}

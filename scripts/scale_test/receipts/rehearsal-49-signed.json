@@ -1,0 +1,233 @@
+{
+  "backups": [
+    {
+      "backup_sha256": "fea90921035af9883c373fc817a30558b1dab355e200f9992ac0a29e339fafcd",
+      "bytes": 595448148,
+      "checkpoint": {
+        "chain_id": "f57557c7e1710e5b5cad1d7a323d09153e9065d547aa0c87fcd0cd7f84ec1bb065f4278289289ea216ba9ccdf9137d7b:7261b89b5e59d40e6b2421b713896aebdd8a0b020a10ba043d3e42e3d05878ff8deacd1fce52be6574d88f26861fc75d",
+        "height": 420,
+        "state_root": "90b26225803bfdfb7f5e5dd9ff18806806b42ea7e58f4ee0a1bff1fad5a7ec0bd7612ffde1bec7ef1255e10b12a615e3:bc342c8a86fb7cad1d538d439bec51ec64866e398f251954054d3771867b3ad583827fec429a10e706753da20876b236",
+        "tip": "46c1fd0eca516907ac3c196fce2152213386df79d625b75098e3f69409674fd4f481f4f3326e76f6a09183d13bcc86a6:84106156db99d7dad69148a84c0dba81cfb3eb4994c7889b6598b5a3e69a1a21a4c4ad8db54a7b6a53e79255870ebc06"
+      },
+      "native_signer": false,
+      "restore_ms": 66102
+    },
+    {
+      "backup_sha256": "8b5d7ddc01be48381f00ed510a8c6574da17f14d11a5c3272bff6f963ccd67ab",
+      "bytes": 595581229,
+      "checkpoint": {
+        "chain_id": "b7170a7cf7a13170a5ba63f723ecb1be37e675f372bfae47de5f5e5bb76049833866ce52ea5011c7c5b64414ea692b15:e12df1df5170dabfcdc7c328b61e4761b7b066f139fb5922857b27a399a14113657c6da52df9005d3453efffe77de044",
+        "height": 420,
+        "state_root": "37a2b194778e6f690792fc71602970b0261ba91e7adac57cf8538ce05f4185d444a019b3463f1d30ceeee29aeefb3831:cdc47620a5a5cf930f500b3bc5dd678501fe773c36300101013f6f60a7cd5631b7cbb10a64e1b94822019495747282c7",
+        "tip": "2ce6b1e3842c537a4c834983ab601a2a075714c958a98733da1eaedcf441af5e4ede544d86b2a1bf63cc3c6f9ea98e7c:e9a5c9ce09d48b54eeae8b37769d57075748068b1b65681c1b5fc632f553e23d9603f682a18795cd80cc13af2ad4fe88"
+      },
+      "native_signer": false,
+      "restore_ms": 66353
+    }
+  ],
+  "cpu_ms": 824815,
+  "duplicate_refusals": [
+    [
+      "domain_claim",
+      "domain_cancel",
+      "domain_settle",
+      "domain_refund"
+    ],
+    [
+      "domain_claim",
+      "domain_cancel",
+      "domain_settle",
+      "domain_refund"
+    ]
+  ],
+  "duty_transcript_sha256": [
+    "d24dff3f3d0557d31282e7aff38e1ecb0bbd6a1755420a154da911fdf9284e6f",
+    "d5064c2363269547f487b604b1a34c05783beff4904652bb4046c2692ebe30d0"
+  ],
+  "elapsed_ms": 546443,
+  "exchange": {
+    "accepted_views": 2,
+    "confirmed_disjoint_handoffs": 2,
+    "contract": {
+      "duties_total": 3156,
+      "identities": 98,
+      "limits": {
+        "kernel_oom_kills": 0,
+        "max_average_cpu_cores": 6.3,
+        "max_cold_proof_recovery_ms": 30000,
+        "max_offer_to_retention_ms": 100000,
+        "max_retirement_command_us": 20000000,
+        "minimum_workspace_free_bytes": 268435456,
+        "peak_pss_kib": 4194304,
+        "progress_under_quorum_shortfall": 0
+      },
+      "predecessor_pools": null,
+      "proof_bytes": 335544320,
+      "rule": {
+        "cancel": 418,
+        "claim": 417,
+        "disjoint_cutover": 96,
+        "duties": 1578,
+        "duty_first": 100,
+        "duty_last": 415,
+        "exit": 416,
+        "healthy_transfer": 94,
+        "independent_replay": true,
+        "opening": 90,
+        "pause_parent": 93,
+        "pause_slot": 0,
+        "performers": 49,
+        "progress_without_quorum": 0,
+        "quorum": 4,
+        "refund": 420,
+        "refund_test": 3,
+        "reserve": 91,
+        "scheduled": 49,
+        "schema": "rotating-test-49-v1",
+        "settle": 419,
+        "settlement_test": 17,
+        "signer_free_restore": true,
+        "simultaneous": 49,
+        "sites_minimum": 2,
+        "supply_test": 2000,
+        "voters_during_pause": 3
+      },
+      "window": "synchronized barrier through closed barrier in witnessed isolation",
+      "workspace_floor_bytes": 7058329600
+    },
+    "distinct_fixture_members": 98,
+    "epochs_per_pool": 160,
+    "first_duty_height": 100,
+    "fixture_routing": [
+      [
+        {
+          "amount": 17,
+          "recipient": "alice",
+          "to": 1
+        },
+        {
+          "amount": 3,
+          "recipient": "alice",
+          "to": 1
+        }
+      ],
+      [
+        {
+          "amount": 17,
+          "recipient": "alice",
+          "to": 0
+        },
+        {
+          "amount": 3,
+          "recipient": "alice",
+          "to": 0
+        }
+      ]
+    ],
+    "forecast_sha256": "23bd8b109190527503f52e1a041116e2a5d3bababab1384e003a2822a2f95010",
+    "forecast_source": "dd3a02d47cf9264dace8f2a4a88e4410a4f03cb1",
+    "forecast_tree": "1b6a67e850477e08d5848449e467cf91eb17f7ce",
+    "last_duty_height": 415,
+    "launch_authorized": false,
+    "live_performers": 0,
+    "planned_duties_per_pool": 1578,
+    "refused": [
+      "duplicate_slot",
+      "wrong_chain",
+      "missing_epoch",
+      "shifted_height",
+      "stale_draw",
+      "cross_slot_identity",
+      "expired_measurement",
+      "mixed_tree",
+      "absent_confirmation",
+      "divergent_manifest"
+    ],
+    "schedule_sha256": [
+      "293898f7509cb698262bbb0fdaf56642aed08391fb8bcb11e324fc863637ff17",
+      "9100bc286270fa117478bbc18fa5f8531c7c790621714f3202ad7e31d3dc841c"
+    ],
+    "scope": "Offline TEST schedule exchange with synthetic slots. No real site or launch credit.",
+    "sites_authenticated": 0,
+    "trials_credited": 0
+  },
+  "feed_bytes": [
+    371895814,
+    371895818
+  ],
+  "fixture_duties": [
+    1578,
+    1578
+  ],
+  "fixture_included": [
+    47,
+    48
+  ],
+  "fixture_members": 98,
+  "fixture_performers": [
+    49,
+    49
+  ],
+  "fixture_scheduled": [
+    49,
+    49
+  ],
+  "isolated": {
+    "application_escrow": 0,
+    "domains": 2,
+    "entitlements": {
+      "cancelled": 0,
+      "claimed": 0,
+      "pending": 4,
+      "refunded": 0,
+      "settled": 0
+    },
+    "in_transit": 40,
+    "spendable": 1960,
+    "supply": 2000
+  },
+  "launch_authorized": false,
+  "live_duties": 0,
+  "live_included": 0,
+  "live_performers": 0,
+  "live_scheduled": 0,
+  "operators_started": 0,
+  "peak_rss_kib": 66484,
+  "profile": {
+    "committee": 5,
+    "epochs": 160,
+    "first_draw": 5,
+    "founders": 4,
+    "members": 49,
+    "pools": 2
+  },
+  "public_block_bytes": [
+    186279019,
+    186430336
+  ],
+  "schedule_sha256": [
+    "293898f7509cb698262bbb0fdaf56642aed08391fb8bcb11e324fc863637ff17",
+    "9100bc286270fa117478bbc18fa5f8531c7c790621714f3202ad7e31d3dc841c"
+  ],
+  "scheduled_exit_height": [
+    416,
+    416
+  ],
+  "scope": "Offline signed TEST control, one process, no site or live credit",
+  "sites_authenticated": 0,
+  "stage_pass": false,
+  "terminal": {
+    "application_escrow": 0,
+    "domains": 2,
+    "entitlements": {
+      "cancelled": 0,
+      "claimed": 0,
+      "pending": 0,
+      "refunded": 2,
+      "settled": 2
+    },
+    "in_transit": 0,
+    "spendable": 2000,
+    "supply": 2000
+  }
+}

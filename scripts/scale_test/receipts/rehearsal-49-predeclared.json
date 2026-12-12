@@ -1,0 +1,106 @@
+{
+  "accepted_views": 2,
+  "confirmed_disjoint_handoffs": 2,
+  "contract": {
+    "duties_total": 3156,
+    "identities": 98,
+    "limits": {
+      "kernel_oom_kills": 0,
+      "max_average_cpu_cores": 6.3,
+      "max_cold_proof_recovery_ms": 30000,
+      "max_offer_to_retention_ms": 100000,
+      "max_retirement_command_us": 20000000,
+      "minimum_workspace_free_bytes": 268435456,
+      "peak_pss_kib": 4194304,
+      "progress_under_quorum_shortfall": 0
+    },
+    "predecessor_pools": null,
+    "proof_bytes": 335544320,
+    "rule": {
+      "cancel": 418,
+      "claim": 417,
+      "disjoint_cutover": 96,
+      "duties": 1578,
+      "duty_first": 100,
+      "duty_last": 415,
+      "exit": 416,
+      "healthy_transfer": 94,
+      "independent_replay": true,
+      "opening": 90,
+      "pause_parent": 93,
+      "pause_slot": 0,
+      "performers": 49,
+      "progress_without_quorum": 0,
+      "quorum": 4,
+      "refund": 420,
+      "refund_test": 3,
+      "reserve": 91,
+      "scheduled": 49,
+      "schema": "rotating-test-49-v1",
+      "settle": 419,
+      "settlement_test": 17,
+      "signer_free_restore": true,
+      "simultaneous": 49,
+      "sites_minimum": 2,
+      "supply_test": 2000,
+      "voters_during_pause": 3
+    },
+    "window": "synchronized barrier through closed barrier in witnessed isolation",
+    "workspace_floor_bytes": 7058329600
+  },
+  "distinct_fixture_members": 98,
+  "epochs_per_pool": 160,
+  "first_duty_height": 100,
+  "fixture_routing": [
+    [
+      {
+        "amount": 17,
+        "recipient": "alice",
+        "to": 1
+      },
+      {
+        "amount": 3,
+        "recipient": "alice",
+        "to": 1
+      }
+    ],
+    [
+      {
+        "amount": 17,
+        "recipient": "alice",
+        "to": 0
+      },
+      {
+        "amount": 3,
+        "recipient": "alice",
+        "to": 0
+      }
+    ]
+  ],
+  "forecast_sha256": "23bd8b109190527503f52e1a041116e2a5d3bababab1384e003a2822a2f95010",
+  "forecast_source": "dd3a02d47cf9264dace8f2a4a88e4410a4f03cb1",
+  "forecast_tree": "1b6a67e850477e08d5848449e467cf91eb17f7ce",
+  "last_duty_height": 415,
+  "launch_authorized": false,
+  "live_performers": 0,
+  "planned_duties_per_pool": 1578,
+  "refused": [
+    "duplicate_slot",
+    "wrong_chain",
+    "missing_epoch",
+    "shifted_height",
+    "stale_draw",
+    "cross_slot_identity",
+    "expired_measurement",
+    "mixed_tree",
+    "absent_confirmation",
+    "divergent_manifest"
+  ],
+  "schedule_sha256": [
+    "293898f7509cb698262bbb0fdaf56642aed08391fb8bcb11e324fc863637ff17",
+    "9100bc286270fa117478bbc18fa5f8531c7c790621714f3202ad7e31d3dc841c"
+  ],
+  "scope": "Offline TEST schedule exchange with synthetic slots. No real site or launch credit.",
+  "sites_authenticated": 0,
+  "trials_credited": 0
+}
