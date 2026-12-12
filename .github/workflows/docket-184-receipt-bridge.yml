@@ -1,11 +1,12 @@
 name: Docket 184 TEST receipt handoff
 on:
   push:
-    branches: [research/docket-184-federation-ladder, research/docket-184-verified-pair-03]
+    branches: [research/docket-184-federation-ladder, research/docket-184-verified-pair-04]
     paths: ['.github/workflows/docket-184-receipt-bridge.yml']
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: docket-184-bridge-${{ github.ref_name }}
@@ -19,7 +20,7 @@ jobs:
       github.run_attempt == 1 && (github.ref_name == 'research/docket-184-federation-ladder' || github.event.created)
     env:
       CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
-      PAIR: ${{ github.ref_name == 'research/docket-184-verified-pair-03' }}
+      PAIR: ${{ github.ref_name == 'research/docket-184-verified-pair-04' }}
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 350
@@ -35,19 +36,34 @@ jobs:
           fetch-depth: 2
       - name: Verify the failed h519 predecessor and retained restart preflight
         if: env.PAIR == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python -I - <<'PY_STATUS'
-          import json
-          from urllib.request import urlopen
-          url = "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/48931289056"
-          with urlopen(url, timeout=30) as response:
-              row = json.load(response)
+          import json, os
+          from urllib.request import Request, urlopen
+          def get(path):
+              request = Request("https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/" + path)
+              request.add_unredirected_header("Authorization", "Bearer " + os.environ["GH_TOKEN"])
+              with urlopen(request, timeout=30) as response:
+                  return json.load(response)
+          stopped = get("runs/48964232809")
+          if (stopped["status"] != "completed" or stopped["conclusion"] != "failure"
+                  or stopped["run_attempt"] != 1 or stopped["head_sha"] != "b98e7462424bb755dd358e373dbbccae3b3f63b4"):
+              raise SystemExit("unexpected predecessor state")
+          jobs = get("runs/48964232809/jobs")["jobs"]
+          if len(jobs) != 1 or jobs[0]["id"] != 150600235964:
+              raise SystemExit("unexpected predecessor job")
+          steps = {step["number"]: step["conclusion"] for step in jobs[0]["steps"]}
+          if (steps.get(5) != "failure" or any(steps.get(i) != "skipped" for i in (6,7,8,10,11,12,13,14))
+                  or get("runs/48964232809/artifacts")["total_count"] != 0):
+              raise SystemExit("cannot prove zero campaign starts")
+          row = get("runs/48931289056")
           if (row["status"] != "completed" or row["conclusion"] != "failure" or row["run_attempt"] != 1
                   or row["head_sha"] != "aae3c8022bb89ebb8caec1b24627ce6357d5de32"):
               raise SystemExit("predecessor not terminal")
           for run in (48930864006, 48930864015):
-              with urlopen(f"https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/{run}", timeout=30) as response:
-                  proof = json.load(response)
+              proof = get(f"runs/{run}")
               if (proof["status"] != "completed" or proof["conclusion"] != "success" or proof["run_attempt"] != 1
                       or proof["head_sha"] != "98a62eb611a578d39adb0bcb25a45b69a3105002"):
                   raise SystemExit("repair preflight is not verified")
@@ -58,9 +74,9 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           if [ "$PAIR" = "true" ]; then
-            test "$(git rev-parse HEAD^)" = "55134b17a7f3f1124892987478faca0b00fd20fc"
-            test "$(git rev-parse HEAD^^{tree})" = "dc6319ecca7395d361f9efdb88b8519cb8e39425"
-            git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/docket-184-receipt-bridge.yml' ':!scripts/scale_test/receipts/export-h519.json'
+            test "$(git rev-parse HEAD^)" = "b98e7462424bb755dd358e373dbbccae3b3f63b4"
+            test "$(git rev-parse HEAD^^{tree})" = "e690c58a307f0f6e2789cff0788d1decab904f18"
+            git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/docket-184-receipt-bridge.yml'
             echo "a90fda95b6e1e31dc772fa05012e630f8e0a113628dc87e1848e3b6e107a9d20  scripts/scale_test/receipts/export-h519.json" | sha256sum --check -
             echo "f70d404dd058f0cb54f75342525762436cd16f144337eb17034be166b04b7a13  scripts/scale_test/receipts/parked-h516-recheck.json" | sha256sum --check -
           fi
@@ -129,19 +145,22 @@ jobs:
       - name: Verify GitHub preserved the first evidence before permitting the repeat
         if: success() && env.PAIR == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           ARCHIVE_ID: ${{ steps.preserved.outputs.artifact-id }}
           ARCHIVE_DIGEST: ${{ steps.preserved.outputs.artifact-digest }}
         run: |
           python -I - <<'PY_PRESERVED'
           import json, os, re, time
-          from urllib.request import urlopen
+          from urllib.request import Request, urlopen
           digest = os.environ["ARCHIVE_DIGEST"].removeprefix("sha256:")
           if not re.fullmatch("[0-9a-f]{64}", digest):
               raise ValueError("missing upload digest")
           url = "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/" + os.environ["ARCHIVE_ID"]
+          request = Request(url)
+          request.add_unredirected_header("Authorization", "Bearer " + os.environ["GH_TOKEN"])
           for attempt in range(4):
               try:
-                  with urlopen(url, timeout=20) as response:
+                  with urlopen(request, timeout=20) as response:
                       row = json.load(response)
               except OSError:
                   if attempt == 3:
