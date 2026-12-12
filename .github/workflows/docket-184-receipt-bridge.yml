@@ -1,7 +1,7 @@
 name: Docket 184 TEST receipt handoff
 on:
   push:
-    branches: [research/docket-184-federation-ladder, research/docket-184-verified-pair-01]
+    branches: [research/docket-184-verified-pair-01]
     paths: ['.github/workflows/docket-184-receipt-bridge.yml']
 
 permissions:
@@ -13,10 +13,11 @@ concurrency:
 
 jobs:
   installed:
-    # Only the first creation of the separately controlled pair ref can start a pair.
+    # Only the first fast-forward from the verified diagnostic head may run this pair.
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false &&
-      github.run_attempt == 1 && (github.ref_name == 'research/docket-184-federation-ladder' || github.event.created)
+      github.run_attempt == 1 && github.ref_name == 'research/docket-184-verified-pair-01' &&
+      github.event.before == 'cbe3216694ef309636b76709e4e9cb6f5fb9cb11' && !github.event.forced
     env:
       CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
       PAIR: ${{ github.ref_name == 'research/docket-184-verified-pair-01' }}
