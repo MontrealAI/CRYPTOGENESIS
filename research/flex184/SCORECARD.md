@@ -1,4 +1,45 @@
-# Flexible deployment • engineering scorecard
+# Flexible deployment · keyless replication
+
+**Second series, 12 fresh 25-identity histories.** One Debian host, one site, seven logical CPUs, identical test inputs and 25 signer processes. The first series and all adverse observations are retained below. The replacement run used [the batch controller](https://github.com/MontrealAI/CRYPTOGENESIS/tree/a2804bcee8f64b6287204720e9310d96c8bc8fe0/research/flex184) with the same producer and verifier. Archives contain new genesis keys' public policies and fresh signatures. They cannot reconstruct lost histories. No production default.
+
+| Node layout | Setup wall / CPU s | CPU s per terminal | Saving | Peak sampled PSS MiB | Disk growth MiB | IPC MiB | In-window / total | Backlog cutoff / drained | In-window / through-drain terminals per s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 × 25 | 0.494 / 0.896 | 7.622 | 44.1% | 317.55 | 43.94 | 197.94 | 9 / 9 | 0 / 0 | 0.375 / 0.3745 |
+| 5 × 5 | 0.609 / 1.305 | 8.870 | 34.9% | 382.66 | 43.95 | 198.13 | 9 / 9 | 0 / 0 | 0.375 / 0.3746 |
+| 25 × 1 | 0.848 / 2.638 | 13.627 | reference | 698.63 | 43.98 | 199.06 | 8 / 9 | 1 / 0 | 0.333 / 0.3743 |
+
+Medians of three clean repeats, excluding fault drills. Each terminal outcome is a payment, paid Job or refund. The 25-node repeat that missed cutoff drained its refund. With three observations per class the nearest-rank p95 and p99 equal the largest observation. There is insufficient data to estimate a production tail.
+
+| Nodes | Payment latency s | Paid Job latency s | Refund latency s | Recovery s | Roles per unavailable node | Seats after group stop |
+|---:|---|---|---|---:|---:|---:|
+| 1 | 0.6735, 0.6488, 0.8600 | 3.3768, 3.4762, 3.8297 | 3.6842, 3.8479, 4.2679 | 0.869 | 25 | 0 |
+| 5 | 0.7719, 0.6324, 0.8092 | 3.3637, 3.5861, 3.5648 | 3.5888, 3.9998, 3.9098 | 1.115 | 5 | 15 |
+| 25 | 1.0015, 1.1332, 1.0478 | 4.7289, 5.0690, 5.0915 | 5.7168, 6.0053, 5.9355 | 1.397 | 1 | 16 |
+
+Each arm certified eight blocks and passed cold replay with 608 performed duties including eight proposals, 416 inclusions, exact 17-of-25 quorums, one paid Job, one refund and zero final escrow. The two independent series agreed on the direction of the resource difference. These figures compare split deployments only. Neither series qualifies the Ubuntu control or a claim of superior efficiency to Ethereum.
+
+### Replacement rotating runs
+
+The measured placement was five local nodes and 64 signer processes on one machine, with a separate key pair per family and journal per role. The 64-worker controller setting bounds worker count independently of the population. The native parent had four or five voting seats. Each history contained one payment, one paid Job and one refund. All three settled within the offer window with no terminal backlog or escrow. Later rotations complete service-duty coverage. They are included in the cost and elapsed measurements.
+
+| Active over service | Signer processes | Terminal height | Service blocks | Per phase performed / included | Setup wall s | Service + drain s | CPU s per terminal | Sampled peak PSS bytes |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 64 | 64 | 158 | 34 | 167 / 133 | 50.382 | 9.395 | 10.010 | 888667136 |
+| 128 | 64 | 312 | 60 | 297 / 237 | 100.162 | 19.238 | 20.338 | 902750208 |
+
+
+### Replay archives
+
+Each private archive is bound by the following SHA-256 and the individual [inventory receipts](replication.json). The public aggregate includes the exact production and verification pins. See [instructions](README.md#independent-replay). The four input documents per arm are the signed public history, launch record, completion record and recomputed result. Process, timing and availability samples are supervisor observations.
+
+| File | SHA-256 |
+|---|---|
+| Flex184-Recovery25.zip | `39acc5d0c33e040b32d1bed50c490e761fc93a7d1d3ded8ea6123bb62949faa0` |
+| Flex184-Repeats25.zip | `2a489be1c830845aa8e1046b304246d288c7315eca4b7599c681caefb45210af` |
+| Flex184-Rotation64.zip | `44a4166602d705ba245778aad50f21c7a89d4c54912c33e4ec0d29c7faea19f8` |
+| Flex184-Rotation128.zip | `3e67a63374d763405ca8975cabfec0a50c6ad4bc3e6c02773b59ef9aa2aeb979` |
+
+## First series and incident record
 
 **Scope** · One Debian development host, one operator, one site. The [producer and reader](https://github.com/MontrealAI/CRYPTOGENESIS/tree/8551967a62915182bc258da1b5ff63134286eea5/research/flex184) used the unmodified U2 engine. These are unscored short diagnostics. No production default is selected. C$0 incremental.
 
@@ -42,7 +83,7 @@ Coverage rotations after the last outcome still count towards service and drain.
 - An initial four-role instrumentation attempt could not read process I/O counters after restricting process inspection. Replaced that measurement with OS resource usage counters. Preserved the restriction.
 - The first five-node loss drill stopped at height 2 when a leader that had already prevoted rejected a repeated proposal as stale. The recovery driver now retains the existing proposal and requests only missing votes. Repeated all layouts on the corrected producer. No relaxation of the signer.
 - Six offline checks passed for schedules, companion placements, role placement, malformed routes and journal locking. Nineteen altered-transcript checks rejected missing duties outside quorum, missing families, signature substitution, altered placement, short inclusion, invalid anchor or state, missing refund, duplicate block, absent recovery evidence and journal omission.
-- 256 began with 64 signer processes, five nodes, committee size five and target h620. Admission counted tmpfs against RAM, with projected RAM 2,287,058,136 bytes, available 2,939,330,560 and reserve 587,866,112. The last observed producer file count was 301 seals. The development executor disconnected. The cause is unknown. No certified height, complete participation or advancement credit is claimed. 512, 1,024, 2,048 and higher remain on hold.
+- 256 began with 64 signer processes, five nodes, committee size five and target h620. Admission counted tmpfs against RAM, with projected RAM 2,287,058,136 bytes, available 2,939,330,560 and reserve 587,866,112. The last observed producer file count was 301 seals. The development executor disconnected. The cause is unknown. No certification or advancement credit is claimed for this interrupted attempt.
 - [Original full-peer U2 control](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7659222920) is retained unchanged. Its 34-payment Ubuntu smoke had 25 integrated peers versus one Ethereum stack. [Dotty's replication control](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7659688346) last reported provisioning only. No matched cross-chain result. Native finality here requires proposal-bound prevotes, precommits and native application certification. The private Ethereum reader checks signed consecutive FFG checkpoint links and execution evidence under its restricted fixture. Epoch timing, participation and outage tolerance are different. Do not transfer the 17-of-25 calculation to Ethereum.
 
-[Inventory commitments](receipts.sha256) identify the 14 successful isolated public replays. They are digests of canonical file inventories. The original archives were on the disconnected development executor and could not be exported. These hashes cannot substitute for the original transcripts. Use the runner to generate fresh independently replayable bundles. All original 25 and rotating measurements used the producer entry point directly, serially. The unattended wrapper and physical launch require their own end-to-end check.
+[Inventory commitments](receipts.sha256) identify the 14 successful isolated public replays. They are digests of canonical file inventories. The original archives were on the disconnected development executor and could not be exported. These hashes cannot substitute for the original transcripts. Use the runner to generate fresh independently replayable bundles. The original 25 and rotating measurements used the producer entry point directly, serially. The second series used the unattended controller. The physical Ubuntu launcher still requires a workstation check.

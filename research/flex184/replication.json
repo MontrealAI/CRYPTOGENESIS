@@ -1,0 +1,1642 @@
+{
+  "arms": {
+    "arm-00000": {
+      "result": {
+        "active": 25,
+        "chain": "5942c4e3db479ae48e1c8a26e9fdfd36ae2adcb4420b61ea5ba55ea70affddc3c24cd34b0d9c77aca1c2bad1aa44ccdb:c796ee4950be8c0d99f5dca380d7c94e79be93b4f804596ef260aa5d85e6320eb769e5675a63fc1352b16c30afadffcf",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "fault",
+        "lost": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 8.781289806,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46084096,
+          "ipc_payload": 209139124,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.944656313,
+              "p99_s": 3.944656313,
+              "through_drain_per_s": 0.12491070893811955,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.809735817,
+              "p99_s": 0.809735817,
+              "through_drain_per_s": 0.12491070893811955,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 4.278558447,
+              "p99_s": 4.278558447,
+              "through_drain_per_s": 0.12491070893811955,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 411664384,
+          "service_cpu_s": 26.343869418,
+          "service_drain_s": 8.005718713,
+          "setup_allocated": 1216512,
+          "setup_cpu_s": 1.765137804,
+          "setup_s": 0.688750761
+        },
+        "nodes": 5,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "afd77208762e300adb7abe12d0d56c6a24b10c2abc37a68162a663c31464d95b",
+        "receipt": "fce1461bfedde9d7a043bf1c70a90ae6966c41abffa07595ef7f1008f8543f79",
+        "recovery": 1115095674,
+        "repeat": 0,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "bad8b54b8dd00a142343e30aff6f5b3067541530c90385699cb176fce0d1e83b49dfaa4c91a062fd3f8d043e1f4bf190:8e6780bd8fc9e544050789678705bddff569bee22c332d21f52b1114f7faee94df6d5b508f43c03226214d8b9a4ef803",
+        "trace": "d6cb33e6f99f28fb4161d6d5bc20f9e842f29470249b848b800e584b7208d436",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 489093529,
+        "filesystem": "tmpfs",
+        "free": 4890935296,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 650680320,
+        "ram": 8556240896,
+        "ram_floor": 1711248179
+      }
+    },
+    "arm-00001": {
+      "result": {
+        "active": 25,
+        "chain": "ec142793f48d5619e5ba2336f14187708a794d03c90d8a76302a9d66371e57e30e3407dbc260ff6e0a27d9ecf7f0e7be:0d8d80cf70195ca3423bc30eeff0310544b7941fb2ad3121efb06a91d32ef0e7ae169a8ad1f36d15ea919282c28262ae",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "fault",
+        "lost": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 14.206722447666666,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46116864,
+          "ipc_payload": 210188939,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 5.270201774,
+              "p99_s": 5.270201774,
+              "through_drain_per_s": 0.12100826439748745,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.969055106,
+              "p99_s": 0.969055106,
+              "through_drain_per_s": 0.12100826439748745,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 1,
+              "finalized": 1,
+              "in_window": 0,
+              "p95_s": 6.244250951,
+              "p99_s": 6.244250951,
+              "through_drain_per_s": 0.12100826439748745,
+              "window_per_s": 0
+            }
+          },
+          "sampled_peak_pss": 741031936,
+          "service_cpu_s": 42.620167343,
+          "service_drain_s": 8.263898379,
+          "setup_allocated": 1384448,
+          "setup_cpu_s": 3.594823731,
+          "setup_s": 1.008446048
+        },
+        "nodes": 25,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "0cc859c4ce777ae0e91f7381be67a27ae557e1d35326af5f2409325b6f984754",
+        "receipt": "f425ec23013a689211b534dd4315daa3dc95156066fdc9cb992c0aa1057f3c95",
+        "recovery": 1396535629,
+        "repeat": 0,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "85e78ea5c029643b4d13ec2695400ff0571d6795bb55c7bcc2be4a1cd28f97702977c32312aa2742d4e8eea0816dc6c1:13185218c9e19e6406f3cb4a3ed6eef0c20314e80f87e613081e1ef32b3bfd762e83d6630b3c2db209307dac81ac3293",
+        "trace": "d6cb33e6f99f28fb4161d6d5bc20f9e842f29470249b848b800e584b7208d436",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 484344627,
+        "filesystem": "tmpfs",
+        "free": 4843446272,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 1112053760,
+        "ram": 8423227392,
+        "ram_floor": 1684645478
+      }
+    },
+    "arm-00002": {
+      "result": {
+        "active": 25,
+        "chain": "a907dcd415e711ab9d9ab6d29d343bd50679931fe5d13cba5d6735594d39cf1aa35b856e6cb1fd926add1ce215ad1692:b0f97700f47851d7b5882546ac76294d0679a0aed7a4ac96fc9bbbcd59b6d21e6af7f166498e1cb9dd4c5a475f9a49ad",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "fault",
+        "lost": [
+          25
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 7.721671620333333,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46075904,
+          "ipc_payload": 208531503,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.546661381,
+              "p99_s": 3.546661381,
+              "through_drain_per_s": 0.12485276208966996,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.708819836,
+              "p99_s": 0.708819836,
+              "through_drain_per_s": 0.12485276208966996,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.897274339,
+              "p99_s": 3.897274339,
+              "through_drain_per_s": 0.12485276208966996,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 340771840,
+          "service_cpu_s": 23.165014861,
+          "service_drain_s": 8.009434339,
+          "setup_allocated": 1183744,
+          "setup_cpu_s": 0.96977953,
+          "setup_s": 0.519694385
+        },
+        "nodes": 1,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "f406e3aae2c4e344c6f21f3c2fdce1c08333f2be539ec47d405094ce52ccee44",
+        "receipt": "4e516fc5967484cd15f1dffbf213d7f7195fa2fda64549eabbe22592b3c84418",
+        "recovery": 869394420,
+        "repeat": 0,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "406f5c40c70f6ccef9181fe79603dd06ed7f6894d1fc4e35870e4d9cd75c1ccaa63d637b32315d1334047cb0aeb2ef6b:706efe173cf65f0d1bfdc5cba4e3159bdb95b437fdcacdb67f2297cd9a3fd493d957722724191a1416720609b087a38d",
+        "trace": "d6cb33e6f99f28fb4161d6d5bc20f9e842f29470249b848b800e584b7208d436",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 479575654,
+        "filesystem": "tmpfs",
+        "free": 4795756544,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 558405632,
+        "ram": 8344150016,
+        "ram_floor": 1668830003
+      }
+    },
+    "arm-00003": {
+      "result": {
+        "active": 25,
+        "chain": "09fd295200454d575edeb7b741ff1637174882d4381de4fc73a26969a661aa5cca80a65f1c90d36c820a85f3f743f6c7:576a26d98e18620e4b17e6dc507e0e16c23e55877d1f8d768e9626fe21445af4a575f80d340363f0ac3a579b7a94e189",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "compact",
+        "lost": [
+          25
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 7.469363959333333,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46075904,
+          "ipc_payload": 207558232,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.376788098,
+              "p99_s": 3.376788098,
+              "through_drain_per_s": 0.12492048595581075,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.673500478,
+              "p99_s": 0.673500478,
+              "through_drain_per_s": 0.12492048595581075,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.684238792,
+              "p99_s": 3.684238792,
+              "through_drain_per_s": 0.12492048595581075,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 332825600,
+          "service_cpu_s": 22.408091878,
+          "service_drain_s": 8.005092138,
+          "setup_allocated": 1183744,
+          "setup_cpu_s": 0.87862318,
+          "setup_s": 0.462259107
+        },
+        "nodes": 1,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "f406e3aae2c4e344c6f21f3c2fdce1c08333f2be539ec47d405094ce52ccee44",
+        "receipt": "7e841f84e6f0064bc2230e3ca4d442914fb3badd21c60024eb4868400ba22fc6",
+        "recovery": null,
+        "repeat": 1,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "c269a4685164a0a23b2f2a2dbfcc1eb7a164b2b699dc8ed366c8d1efc04677926474611edbda68457ec961e4fed57283:6f6a15773ae83509f5cfbf3af4228db677f95aad266bb04c650d080594f12d344a0bf5b5594594274d7006fd681a5f10",
+        "trace": "fb0750d5d0eb5b91367458f82809d13f50933dbc0228e8f7bb28ee0cac37b888",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 474831667,
+        "filesystem": "tmpfs",
+        "free": 4748316672,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 558405632,
+        "ram": 8251486208,
+        "ram_floor": 1650297241
+      }
+    },
+    "arm-00004": {
+      "result": {
+        "active": 25,
+        "chain": "870dcc2358b7e596443aeee33c5ba0457a0718b257f2f1f6b9db0ca88e95c112798911b48765a5d0bf50290e1b300a6d:413f81a91279662ab221891c66e01d8a6487dc239fd032cca52678b503fc6d808870a7afd3c851cc9ce8a14e108d9401",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "compact",
+        "lost": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 8.651342162,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46084096,
+          "ipc_payload": 207751100,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.363699537,
+              "p99_s": 3.363699537,
+              "through_drain_per_s": 0.12486678926848892,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.771933673,
+              "p99_s": 0.771933673,
+              "through_drain_per_s": 0.12486678926848892,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.588781298,
+              "p99_s": 3.588781298,
+              "through_drain_per_s": 0.12486678926848892,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 401251328,
+          "service_cpu_s": 25.954026486,
+          "service_drain_s": 8.008534582,
+          "setup_allocated": 1216512,
+          "setup_cpu_s": 1.711671538,
+          "setup_s": 0.724820366
+        },
+        "nodes": 5,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "afd77208762e300adb7abe12d0d56c6a24b10c2abc37a68162a663c31464d95b",
+        "receipt": "5893e681ff95fe522de4c06e1bc7b21daabcf201a944fd75c03d9253c44fa74c",
+        "recovery": null,
+        "repeat": 1,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "8db46ad48737b1503924c030c665a2c975283fd578f7395a3c8ca740a40eb99a6d630a608fbb7bc9535ae50f97ce3ca5:d680433740bf5d82682e6a086bd4d118097b75e8e94e7d3446f76f5a646f55a5ed2e6681b0a07308a02189bf6991b929",
+        "trace": "fb0750d5d0eb5b91367458f82809d13f50933dbc0228e8f7bb28ee0cac37b888",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 470086860,
+        "filesystem": "tmpfs",
+        "free": 4700868608,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 650680320,
+        "ram": 8294498304,
+        "ram_floor": 1658899660
+      }
+    },
+    "arm-00005": {
+      "result": {
+        "active": 25,
+        "chain": "ddaced394878fd97e3552f4e7119facac4f44c279c9738e553e4255bf501d5c84397d144e024626d843c57efc78d4f95:24fd81d89820be29a587cc4487a00b154512ccd0f1dbae137e7f643306664ad62a41aff2573bd0b3dce609b2ba0cd70f",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "compact",
+        "lost": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 13.415614251333333,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46116864,
+          "ipc_payload": 208724776,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 4.728903927,
+              "p99_s": 4.728903927,
+              "through_drain_per_s": 0.12487424122769385,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 1.001483847,
+              "p99_s": 1.001483847,
+              "through_drain_per_s": 0.12487424122769385,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 5.7167539,
+              "p99_s": 5.7167539,
+              "through_drain_per_s": 0.12487424122769385,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 733261824,
+          "service_cpu_s": 40.246842754,
+          "service_drain_s": 8.008056667,
+          "setup_allocated": 1384448,
+          "setup_cpu_s": 2.637599102,
+          "setup_s": 0.848416068
+        },
+        "nodes": 25,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "0cc859c4ce777ae0e91f7381be67a27ae557e1d35326af5f2409325b6f984754",
+        "receipt": "acbf17bb809b9653dbe10a917d4056d811090ac9a175861f6d378dd5235107cc",
+        "recovery": null,
+        "repeat": 1,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "f05778b4b7f98dc41af71d73b9ce24e84dc86bf3ef7795b8066dfc9fedb72f49a2fe0568d8e9e07477d4ac858cabd036:93e5d14e2b90275d6d8581c0452454d82250deff2550e3dc46287f0342db71d66ebc70d11dff4626db6c28dc5f85a441",
+        "trace": "fb0750d5d0eb5b91367458f82809d13f50933dbc0228e8f7bb28ee0cac37b888",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 465338777,
+        "filesystem": "tmpfs",
+        "free": 4653387776,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 1112053760,
+        "ram": 8245022720,
+        "ram_floor": 1649004544
+      }
+    },
+    "arm-00006": {
+      "result": {
+        "active": 25,
+        "chain": "8b048be33069ead48db68300221a4eeab95f4f68fd1ab967d8dc717336db8d6a78afcfe7e36ceeda9feab832185de706:1cb472ae549e371999697a06c4a7d0ae4746293452ff3e939bc12181eaf694c217e8bd35c827f319417493694048c3c7",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "compact",
+        "lost": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 8.972457664333334,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46084096,
+          "ipc_payload": 207751096,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.586092266,
+              "p99_s": 3.586092266,
+              "through_drain_per_s": 0.12491289257208699,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.63243821,
+              "p99_s": 0.63243821,
+              "through_drain_per_s": 0.12491289257208699,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.999803613,
+              "p99_s": 3.999803613,
+              "through_drain_per_s": 0.12491289257208699,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 401559552,
+          "service_cpu_s": 26.917372993,
+          "service_drain_s": 8.005578763,
+          "setup_allocated": 1216512,
+          "setup_cpu_s": 1.113852286,
+          "setup_s": 0.556687126
+        },
+        "nodes": 5,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "afd77208762e300adb7abe12d0d56c6a24b10c2abc37a68162a663c31464d95b",
+        "receipt": "64368c8d7413a3768a1f0907c353ca9ab0de3f690075cb30ab478e997e872921",
+        "recovery": null,
+        "repeat": 2,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "71525ab1bf4248174757000111dea1332903d7083b48461152d1a6ee63193fbd6311a83a3d03922cc0b48d4989198bf1:554401105ab246edde3f4b4831a8660add832cfd6a22cdb6f785f2bf7d1d1d0e914140546efa3105c3a2b6062d4b774f",
+        "trace": "ab10903077e53bc200d04efd71f08952f32f6a9676b5d1a97d8f1d64363eb59e",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 456710553,
+        "filesystem": "tmpfs",
+        "free": 4567105536,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 650680320,
+        "ram": 8058249216,
+        "ram_floor": 1611649843
+      }
+    },
+    "arm-00007": {
+      "result": {
+        "active": 25,
+        "chain": "da88f2fb5e5d9687f31453a014bc2bb5eed10e6aca6e202b3e24218d4868368646ba17225ade1f156dcbeae096d96dd7:e0cba8547820a77c9c8c03b6b2785ad719e0f85d554c6b4e067635a33e17dede8deb11a41adcb018dee479eda630dc97",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "compact",
+        "lost": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 13.78793397,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46116864,
+          "ipc_payload": 208724776,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 5.069010756,
+              "p99_s": 5.069010756,
+              "through_drain_per_s": 0.12463980032504564,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 1.133242788,
+              "p99_s": 1.133242788,
+              "through_drain_per_s": 0.12463980032504564,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 1,
+              "finalized": 1,
+              "in_window": 0,
+              "p95_s": 6.005300292,
+              "p99_s": 6.005300292,
+              "through_drain_per_s": 0.12463980032504564,
+              "window_per_s": 0
+            }
+          },
+          "sampled_peak_pss": 732567552,
+          "service_cpu_s": 41.36380191,
+          "service_drain_s": 8.0231194,
+          "setup_allocated": 1384448,
+          "setup_cpu_s": 2.559240986,
+          "setup_s": 0.748673302
+        },
+        "nodes": 25,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "0cc859c4ce777ae0e91f7381be67a27ae557e1d35326af5f2409325b6f984754",
+        "receipt": "5cd95036fd63a2d11e1a0ab69537554e74f37fab0349b4971ef08b400f1af7f4",
+        "recovery": null,
+        "repeat": 2,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "aab78ae9e369db21fcdcb0148b7c28894141c7db05e313d39f7556b3adbb414b1486173d92895604c5cbdd7e69238f73:078c885a10f8c2850afc19261b8b6c519092048f7246076a5149691d63295112433dc84cd0823f01a53f9ff660307c76",
+        "trace": "ab10903077e53bc200d04efd71f08952f32f6a9676b5d1a97d8f1d64363eb59e",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 451962470,
+        "filesystem": "tmpfs",
+        "free": 4519624704,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 1112053760,
+        "ram": 8037470208,
+        "ram_floor": 1607494041
+      }
+    },
+    "arm-00008": {
+      "result": {
+        "active": 25,
+        "chain": "82a13872e3260806073904e9852744dda95910ceca4ae0bffe74bf9b10c5f0938d3e02c25742b97fc21a9a3c0fa4e180:4457f259b9c2b0ee8bd93d6e46962c9e67bdc3d9ea0ed3b929e64774fc6e104e4d9806e3e2601b4478892fe5afbaa5dc",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "compact",
+        "lost": [
+          25
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 7.622066709666666,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46075904,
+          "ipc_payload": 207558232,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.476150377,
+              "p99_s": 3.476150377,
+              "through_drain_per_s": 0.12467265679186516,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.648777023,
+              "p99_s": 0.648777023,
+              "through_drain_per_s": 0.12467265679186516,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.847927057,
+              "p99_s": 3.847927057,
+              "through_drain_per_s": 0.12467265679186516,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 332972032,
+          "service_cpu_s": 22.866200129,
+          "service_drain_s": 8.021004972,
+          "setup_allocated": 1183744,
+          "setup_cpu_s": 0.895736229,
+          "setup_s": 0.494050539
+        },
+        "nodes": 1,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "f406e3aae2c4e344c6f21f3c2fdce1c08333f2be539ec47d405094ce52ccee44",
+        "receipt": "20201212ddf67bf94114f3283f3ef8d81478d8abd7139a87045f8ec38e653860",
+        "recovery": null,
+        "repeat": 2,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "f16c5dd9df84f6015208ae0c23ac04172c6319058941435567ecfcc131755c10abd421bc5242d02de18a6e3ab03f19fa:099e9be95d76452748227e2b768cdd7dbcd2e44294dd9d4353aa0cf11a5893eebf67ac7b801ec64a5991430199458255",
+        "trace": "ab10903077e53bc200d04efd71f08952f32f6a9676b5d1a97d8f1d64363eb59e",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 447194316,
+        "filesystem": "tmpfs",
+        "free": 4471943168,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 558405632,
+        "ram": 7979663360,
+        "ram_floor": 1595932672
+      }
+    },
+    "arm-00009": {
+      "result": {
+        "active": 25,
+        "chain": "3469cf8524a41ad5043a70e713db9e9070216a24e0310c51a8e90eeeeaac877dea0e8725e728a7f92e85662a257155f7:165186681a6b6f23a4091a640a7f11d9d0facf7ad6fd03f9fef8fa2e115f0b116f782f82e97ed14e19b794ab5d93a025",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "compact",
+        "lost": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 13.626653630333335,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46116864,
+          "ipc_payload": 208724776,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 5.091477803,
+              "p99_s": 5.091477803,
+              "through_drain_per_s": 0.12482094253243094,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 1.047821187,
+              "p99_s": 1.047821187,
+              "through_drain_per_s": 0.12482094253243094,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 5.935513684,
+              "p99_s": 5.935513684,
+              "through_drain_per_s": 0.12482094253243094,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 731655168,
+          "service_cpu_s": 40.879960891,
+          "service_drain_s": 8.011476117,
+          "setup_allocated": 1384448,
+          "setup_cpu_s": 3.0962787,
+          "setup_s": 0.939183462
+        },
+        "nodes": 25,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "0cc859c4ce777ae0e91f7381be67a27ae557e1d35326af5f2409325b6f984754",
+        "receipt": "0d962cba47be3d80fae07d7f08839b8e320a066d1ccd1ff79331addeb0928644",
+        "recovery": null,
+        "repeat": 3,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "e10a30299bf280932bb0a34dafe0dec661a7c318045cf913b4c66d357ff031cfcc39acc76ff1550f7a11660715b344a0:a88705d81ec11af50a6ad56ba6754c17da2dadcf91dc9cb00ffc50f17d38f508f77830886d8883c64d73b27e53d970aa",
+        "trace": "9740969ba13440268de9fbf3808c0fa5ed95b6c4205580e18eba483c0887cabe",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 442450329,
+        "filesystem": "tmpfs",
+        "free": 4424503296,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 1112053760,
+        "ram": 7736401920,
+        "ram_floor": 1547280384
+      }
+    },
+    "arm-00010": {
+      "result": {
+        "active": 25,
+        "chain": "69e6dcb56af0f4dd6199eef99a0fb1e4e1112bef80182d9ce86bc8db5ad465f9437f3d0b494438f513b736912c1db6a8:ef75436dd1f21c76109faa87912946acbcf494d0fe45fa0e734f15dcda4fc93d418fd4d08b03a661ddb38397dd8de3af",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "compact",
+        "lost": [
+          25
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 8.465860342000001,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46075904,
+          "ipc_payload": 207558240,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.829715133,
+              "p99_s": 3.829715133,
+              "through_drain_per_s": 0.1249223759526447,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.859962389,
+              "p99_s": 0.859962389,
+              "through_drain_per_s": 0.1249223759526447,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 4.267851822,
+              "p99_s": 4.267851822,
+              "through_drain_per_s": 0.1249223759526447,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 334816256,
+          "service_cpu_s": 25.397581026,
+          "service_drain_s": 8.004971026,
+          "setup_allocated": 1183744,
+          "setup_cpu_s": 1.003959094,
+          "setup_s": 0.520386313
+        },
+        "nodes": 1,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "f406e3aae2c4e344c6f21f3c2fdce1c08333f2be539ec47d405094ce52ccee44",
+        "receipt": "98f10bf8f2880a6fa4fe1dab9ca550571e164c61cd7f2f4e2dbb5bc02f063e35",
+        "recovery": null,
+        "repeat": 3,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "97d22267a9fad09ba525a586d92954f079fbd6bd84c62aa303a0a8c820fc1a572877bb6abb1d6bf88fed7a38ef111f61:c7788bc1f8bd0da0452c5cd112c4499cf56424ec26d8509abebebf30aade1f5e102237f36fe9b15f9c7e4f4f9269d33a",
+        "trace": "9740969ba13440268de9fbf3808c0fa5ed95b6c4205580e18eba483c0887cabe",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 437682176,
+        "filesystem": "tmpfs",
+        "free": 4376821760,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 558405632,
+        "ram": 7448899584,
+        "ram_floor": 1489779916
+      }
+    },
+    "arm-00011": {
+      "result": {
+        "active": 25,
+        "chain": "2f647472bb9201bb64dedfb58ce05196539a245fb0fdebfa517b715182c9aa8dcc7552f1d255341516e7046a30dc9b45:81abdb252f44ed0f4ef6f11b3f29859f3e7fb2d97c33835103affd7e3ca0f1e7c6d8c7f8fceb2a28f73ae945a08c356b",
+        "committee": 25,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 8,
+        "host": "debian",
+        "identities": 25,
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "kind": "compact",
+        "lost": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 8.869692915333333,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 46084096,
+          "ipc_payload": 207751096,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.564825098,
+              "p99_s": 3.564825098,
+              "through_drain_per_s": 0.12480665273175844,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.809196521,
+              "p99_s": 0.809196521,
+              "through_drain_per_s": 0.12480665273175844,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 3.909807157,
+              "p99_s": 3.909807157,
+              "through_drain_per_s": 0.12480665273175844,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 400754688,
+          "service_cpu_s": 26.609078746,
+          "service_drain_s": 8.012393395,
+          "setup_allocated": 1216512,
+          "setup_cpu_s": 1.305426577,
+          "setup_s": 0.608864049
+        },
+        "nodes": 5,
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        },
+        "placement": "afd77208762e300adb7abe12d0d56c6a24b10c2abc37a68162a663c31464d95b",
+        "receipt": "054b5b834c61f3200ddb0a8e593adcfe46820fcc88be8787fa43ddf7400973c4",
+        "recovery": null,
+        "repeat": 3,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "36bde17b40a6622b5786f08f3b31b37184cde4fd131894547d6f4c3506e100b0bd506dac79cc8cc2c443ffed7ecec7cc:6e1a75c9fb8d39dafe92fa4ed9c3ac7e5566c9e5fc0594f930591b15fd11fae6f6840770d52e30c4e13321bb7d5c5724",
+        "trace": "9740969ba13440268de9fbf3808c0fa5ed95b6c4205580e18eba483c0887cabe",
+        "workers": 25
+      },
+      "screen": {
+        "disk_floor": 432938188,
+        "filesystem": "tmpfs",
+        "free": 4329381888,
+        "heights": 8,
+        "hold": [],
+        "projected_disk": 52992000,
+        "projected_ram": 650680320,
+        "ram": 7145009152,
+        "ram_floor": 1429001830
+      }
+    },
+    "arm-00012": {
+      "result": {
+        "active": 64,
+        "chain": "0ff200425dda823b48a7324f5a5df85b9cf4661cef3e2472688c528461974f0d112bfd2a205ac652b8189663f08439b4:3cb9975cad4921e11064115ab0412e833f327a9278110c0454fb1414cc431806b4d85ea907afed25c342b3ef3cdd00dd",
+        "committee": 5,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 158,
+        "host": "debian",
+        "identities": 64,
+        "included": {
+          "application": 133,
+          "precommit": 133,
+          "prevote": 133,
+          "proposal": 34
+        },
+        "kind": "compact",
+        "lost": [
+          13,
+          13,
+          13,
+          13,
+          12
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 10.009888436666666,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 74874880,
+          "ipc_payload": 55416986,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 1.607621546,
+              "p99_s": 1.607621546,
+              "through_drain_per_s": 0.10644424728476687,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.150827289,
+              "p99_s": 0.150827289,
+              "through_drain_per_s": 0.10644424728476687,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 1.66486571,
+              "p99_s": 1.66486571,
+              "through_drain_per_s": 0.10644424728476687,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 888667136,
+          "service_cpu_s": 30.02966531,
+          "service_drain_s": 9.394589426,
+          "setup_allocated": 220090368,
+          "setup_cpu_s": 98.414852327,
+          "setup_s": 50.381790763
+        },
+        "nodes": 5,
+        "performed": {
+          "application": 167,
+          "precommit": 167,
+          "prevote": 167,
+          "proposal": 34
+        },
+        "placement": "b03eb401f1f8f867962633c3e6651393a2743ee9d8bb28bc52e2b056f00b911f",
+        "receipt": "20fcd0ff84f73c8e5fb60187c4aa9dbbb0dcbdd910cc2565e1b878cb60efa3f4",
+        "recovery": null,
+        "repeat": 1,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "5bfc2f2e33569c721389fb6b6dfeb6cc78aadf58dd0d4fa3197bd18b441dc674537a154be5dd0fa16bcfbbf604fab897:c4f03e9c0ebc43c9d55544bc460213129a4e010c14690be71f912219d5cd1642a24e94499136bdfbc05820294f83d35b",
+        "trace": "fb0750d5d0eb5b91367458f82809d13f50933dbc0228e8f7bb28ee0cac37b888",
+        "workers": 64
+      },
+      "screen": {
+        "disk_floor": 428188876,
+        "filesystem": "tmpfs",
+        "free": 4281888768,
+        "heights": 158,
+        "hold": [],
+        "projected_disk": 591552000,
+        "projected_ram": 1679973888,
+        "ram": 7086837760,
+        "ram_floor": 1417367552
+      }
+    },
+    "arm-00013": {
+      "result": {
+        "active": 128,
+        "chain": "ccfc012fc1edc0ff0d901b18c9d5581013ee822bea177c45ca5e844e4c51547ebd9f92f646f04560175a4b6004e563b6:7bed28ada8e881e423369d339b946eae5547ef230f561725d8dabcdfd65e49552e2ae5fc3c31691d271ffc1c834b9ba2",
+        "committee": 5,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "height": 312,
+        "host": "debian",
+        "identities": 128,
+        "included": {
+          "application": 237,
+          "precommit": 237,
+          "prevote": 237,
+          "proposal": 60
+        },
+        "kind": "compact",
+        "lost": [
+          26,
+          26,
+          26,
+          25,
+          25
+        ],
+        "metrics": {
+          "cpu_s_per_terminal": 20.338340544999998,
+          "device_read": 0,
+          "device_write": 0,
+          "disk_growth": 139894784,
+          "ipc_payload": 98060771,
+          "network_payload": 0,
+          "outcomes": {
+            "job": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 1.847298577,
+              "p99_s": 1.847298577,
+              "through_drain_per_s": 0.05197938226824285,
+              "window_per_s": 0.125
+            },
+            "payment": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 0.165515831,
+              "p99_s": 0.165515831,
+              "through_drain_per_s": 0.05197938226824285,
+              "window_per_s": 0.125
+            },
+            "refund": {
+              "backlog_after": 0,
+              "backlog_cutoff": 0,
+              "finalized": 1,
+              "in_window": 1,
+              "p95_s": 1.945739005,
+              "p99_s": 1.945739005,
+              "through_drain_per_s": 0.05197938226824285,
+              "window_per_s": 0.125
+            }
+          },
+          "sampled_peak_pss": 902750208,
+          "service_cpu_s": 61.015021635,
+          "service_drain_s": 19.238397156,
+          "setup_allocated": 441675776,
+          "setup_cpu_s": 198.456975117,
+          "setup_s": 100.162007843
+        },
+        "nodes": 5,
+        "performed": {
+          "application": 297,
+          "precommit": 297,
+          "prevote": 297,
+          "proposal": 60
+        },
+        "placement": "16b36492e613d7810f01e3a69e26f6aa1a0553c59dc6211e21c1005837b98168",
+        "receipt": "7d1545fba831c8d55c17c89451ad7b2aa82a4cd678ef6d7d08f05c9202232534",
+        "recovery": null,
+        "repeat": 1,
+        "settlements": {
+          "refunded": 1,
+          "settled": 1
+        },
+        "sites": 1,
+        "terminal_escrow": 0,
+        "tip": "b2cc146dec74bcb695f2076ee0f6267854f8109184c2ff433dbc237ffb7d990324888d224486c9b393364574d0316206:096eb67baff07560f16b89d5ceec5910c35cc8186fa9abeced91d13a9c7403eae3bcc558e5467f4c809c24325a20cdb2",
+        "trace": "fb0750d5d0eb5b91367458f82809d13f50933dbc0228e8f7bb28ee0cac37b888",
+        "workers": 64
+      },
+      "screen": {
+        "disk_floor": 387054387,
+        "filesystem": "tmpfs",
+        "free": 3870543872,
+        "heights": 312,
+        "hold": [],
+        "projected_disk": 1168128000,
+        "projected_ram": 2256549888,
+        "ram": 6430650368,
+        "ram_floor": 1286130073
+      }
+    }
+  },
+  "plan": {
+    "build": {
+      "driver": "d0fdc214fa1bffd718917120619c93ce77c9956a666f00bed3b2a90dbaca98e5",
+      "engine": "9e5fe88ef4977fe3cb54f4708eed7f3b4b41533e",
+      "helpers": "e4364d5dfa0f3a258c98b7cbfefce9a999da6be14c8f0dec81c868788449e3f9",
+      "libcrypto": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+      "modules": "192f2f3159fe49fa01e2ff5818e426a7c0354a10bb48c7d8105364a3f5f9a169",
+      "python": "3.12.16",
+      "wasmtime": "51.0.0"
+    },
+    "controller": "cbbf5b2e1deb18fa4ce542895dc55659405c4c26bfde60ad1f42e9b17ec394a6",
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "layout": null,
+    "memory_max": null,
+    "mode": "lab",
+    "pool": 64,
+    "reader": "29e530e3f7f9ff35b9f6c836c6aa287e5ce2ee40a333b954b627381abd22a031"
+  },
+  "archives": {
+    "Flex184-Recovery25.zip": "39acc5d0c33e040b32d1bed50c490e761fc93a7d1d3ded8ea6123bb62949faa0",
+    "Flex184-Repeats25.zip": "2a489be1c830845aa8e1046b304246d288c7315eca4b7599c681caefb45210af",
+    "Flex184-Rotation64.zip": "44a4166602d705ba245778aad50f21c7a89d4c54912c33e4ec0d29c7faea19f8",
+    "Flex184-Rotation128.zip": "3e67a63374d763405ca8975cabfec0a50c6ad4bc3e6c02773b59ef9aa2aeb979"
+  },
+  "scope": "Single-site development TEST only",
+  "next": null
+}
