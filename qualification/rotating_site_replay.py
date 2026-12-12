@@ -138,7 +138,7 @@ class DomainAudit:
                 "window_funded_jobs": self.jobs, "settled_window_reservations": len(settled)}
 
 
-def verify(root, cuts, *, at_unix, audit_window=False, witnesses=None):
+def verify(root, cuts, *, at_unix, audit_window=False, witnesses=None, observer=None):
     chains, readers, index, keys = initialize(root, cuts, at_unix)
     window = rotating_window.DutyWindow() if audit_window or witnesses is not None else None
     signed = None
@@ -165,6 +165,8 @@ def verify(root, cuts, *, at_unix, audit_window=False, witnesses=None):
             advanced = verify_certified(parent, seal, witness_keys=keys)
             index.append(slot, seal["native_block"])
             audits[slot].observe(parent, advanced, seal, phase, window)
+            if observer is not None:
+                observer(slot, parent, advanced, seal, phase)
             chains[slot] = advanced
         for slot, chain in enumerate(chains):
             require(duties._head(chain) == cuts[slot][phase], f"domain {slot} differs from the {phase} checkpoint")
