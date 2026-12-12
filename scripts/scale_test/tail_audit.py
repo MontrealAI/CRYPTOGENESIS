@@ -23,7 +23,11 @@ ROOT=HERE/"receipts/tail-traces"
 BEFORE="f1c7ac22fe6678353bbdf3aa23d2f041426ff9756e77cf3354f0f9135d257b46"
 AFTER="af4e6ebad08a7d0d4ac9aeee4b9b07d05e084f6eacda80e5550a29798087efac"
 ORDER={"sparse1":"ABD","sparse2":"BDA","sparse3":"DAB","busy":"ABD","skew":"DBA","control":"ABD","extended1":"BDA","extended2":"DAB"}
-ORDER.update(ORDERS)
+PRIMARY=tuple(ORDER)
+# The supplement hit an execution stop in its third position. Leave it
+# incomplete. Its two earlier arms cannot enter the primary comparisons.
+ORDER["busy2"]="BD"
+MISSING=[profile+"-"+k for profile,order in ORDERS.items() for k in order if k not in ORDER.get(profile,"")]
 SUITES=("ml-dsa-65","slh-dsa-sha2-128f")
 LONG=("control","extended1","extended2")
 READ=prior.read
@@ -305,7 +309,7 @@ def tails(score,stats):
 def decisions(data):
     failures=[]
     by_case={}
-    for profile in ORDER:
+    for profile in PRIMARY:
         case=data[profile]
         d=case["D"]
         flags=list(d["flags"])
@@ -321,8 +325,7 @@ def decisions(data):
         by_case[profile]=dict(absolute_and_individual_vetoes=flags,above_reference=relative)
         failures.extend([profile+"/"+flag for flag in flags])
     repeated={}
-    for group,profiles in (("sparse",("sparse1","sparse2","sparse3")),("long",LONG),
-                           ("busy",("busy","busy2","busy3")),("skew",("skew","skew2","skew3"))):
+    for group,profiles in (("sparse",("sparse1","sparse2","sparse3")),("long",LONG)):
         for ref in ("A","B"):
             counts=defaultdict(int)
             for p in profiles:
@@ -330,14 +333,15 @@ def decisions(data):
                     counts[name]+=1
             repeated[group+"-"+ref]={name:n for name,n in counts.items() if n>=2}
             failures.extend(group+"-"+ref+"/"+name for name,n in counts.items() if n>=2)
-    return dict(local_performance="HOLD" if failures else "PASS",live="HOLD",promotion="HOLD",
+    return dict(local_performance="HOLD" if failures or MISSING else "PASS",live="HOLD",promotion="HOLD",
+                supplement="HOLD",missing_complete_arms=MISSING,interrupted_attempts=3,
                 vetoes=failures,repeated=repeated,by_case=by_case)
 
 
 def groups(records,stages,payouts):
     grouped={}
     for key in "ABD":
-        for scope,items in (("long",LONG),("sparse",("sparse1","sparse2","sparse3")),("busy",("busy","busy2","busy3")),("skew",("skew","skew2","skew3"))):
+        for scope,items in (("long",LONG),("sparse",("sparse1","sparse2","sparse3")),("busy",("busy",)),("skew",("skew",))):
             labels={p+"-"+key for p in items}
             subset=[r for r in records if r["arm"] in labels]
             blocks=[r for r in stages if r["arm"] in labels]
@@ -413,6 +417,59 @@ def diagnostics(histories,only):
     return verified
 
 
+def interrupted(histories, only):
+    """Verify incomplete certified prefixes as separate cuts, never as completed trials."""
+    result=[]
+    data=READ(ROOT/"interruption.json")
+    require(len(data["attempts"])==3,"lost interruption")
+    offers,step,registered=audit.workload("busy")
+    offered={e["id"]:e for e in offers}
+    for n,item in enumerate(data["attempts"],1):
+        label="interrupted"+str(n)
+        plan=item["plan"]
+        require(item["name"]==label+".zip" and item["credit"]==0 and
+                plan["wheel"]==BEFORE and plan["mode"]=="A" and plan["offers"]==offers and
+                plan["registered"]==registered and plan["step"]==step, "different interrupted workload")
+        if not histories or (only and label not in only):
+            continue
+        archive=histories/item["name"]
+        require(SHA(archive)==item["sha256"] and archive.stat().st_size==item["bytes"], "changed prefix")
+        with TemporaryDirectory() as scratch:
+            target=Path(scratch)
+            prior.unpack(archive,target,histories=True)
+            genesis=READ(target/"geneses.json")
+            order=READ(target/"order.json")
+            heights=item["heights"]
+            expected=[[i,h] for lo,hi in [(1,23),(24,25),(26,27),(28,41)] for i in [0,1]
+                      for h in range(lo,min(hi,heights[i])+1)]
+            require(order==expected and len(order)==sum(heights)==len(list(target.iterdir()))-2,"wrong cut")
+            index=audit.busy.Index(target,genesis)
+            tick_receipts={e["offer"]["id"]:e for tick in item["ticks"] for lane,paid in tick for e in paid}
+            receipts={}
+            for i,h in order:
+                index.update(i,h)
+                if h<=27:
+                    continue
+                chain=index.history._sources[i]
+                for job,record in chain._state["compute"]["jobs"].items():
+                    event=offered[job]
+                    require(event["src"]==i and record["sponsor"]==f'sponsor-{event["actor"]}' and
+                            all(record[k]==v for k,v in event["budget"].items() if k!="job"),"unfunded job")
+                    if job not in receipts and record["status"]=="settled":
+                        receipts[job]=b.pin([chain.tip,job,record])
+            require(set(tick_receipts)==set(receipts) and all(tick_receipts[j]["receipt"]==v and
+                    tick_receipts[j]["offer"]==offered[j] for j,v in receipts.items()), "lost prefix receipt")
+            chains=[index.history._sources[i] for i in (0,1)]
+            totals=audit.fed.reconcile(chains,index.history.registry)
+            jobs=[dict(slot=i,id=j,status=r["status"],escrow=r["escrow"]) for i,c in enumerate(chains)
+                  for j,r in sorted(c._state.get("compute",{}).get("jobs",{}).items())]
+            require(sum(x["escrow"] for x in jobs)==totals["application_escrow"],"outstanding obligation")
+            result.append(dict(archive={k:item[k] for k in ("name","sha256","bytes")},
+                    blocks=len(order),heads=[c.tip for c in chains],totals=totals,
+                    jobs=jobs,verified_receipts=receipts,credit=0))
+    return result
+
+
 def process(root,out,histories=None,only=None):
     ref=original()
     previous=0
@@ -456,7 +513,8 @@ def process(root,out,histories=None,only=None):
             if histories and (not only or label in only):
                 verified.append(signed(label,histories,arm,offers,rows,paid))
     verified.extend(diagnostics(histories,only))
-    require(not only or {x["archive"]["name"] for x in verified}=={s+".zip" for s in only},"missing requested arm")
+    partial=interrupted(histories,only)
+    require(not only or {x["archive"]["name"] for x in verified+partial}=={s+".zip" for s in only},"missing requested arm")
     verdict=decisions(controls)
     grouped=groups(records,details,payouts)
     csv_file(out,"arms.csv",records)
@@ -472,7 +530,8 @@ def process(root,out,histories=None,only=None):
     dump(out,"headroom.json",headroom)
     dump(out,"groups.json",grouped)
     dump(out,"gates.json",verdict)
-    return dict(signed=verified,arms=len(records),certificates=len(details),payouts=len(payouts),
+    return dict(signed=verified,interrupted=partial,primary_arms=24,completed_supplemental=2,
+                arms=len(records),certificates=len(details),payouts=len(payouts),
                 decision=verdict,independent_credit=0)
 
 
