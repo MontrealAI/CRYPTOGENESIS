@@ -62,3 +62,44 @@ class HandoffTests(TestCase):
             self.assertIs(election.coverage_enabled(chain,state), enabled)
             if not enabled:
                 self.assertEqual(election.exclusions(chain,state,2), ())
+
+    def test_parked_store_requires_matching_locked_identity_and_anchor(self):
+        import sqlite3
+        from contextlib import closing
+        from qualification.component_consensus import ComponentBlockStore
+        from cryptogenesis.node import NodeError
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT)")
+            state = SimpleNamespace(committee_test=True, height=482, genesis={"validators": {"a": {}}},
+                                    _state={"validators": {}})
+            store = SimpleNamespace(validator=None, _pinned_validator="a", ledger=state, keys=None, _lock=object(), db=db)
+            with self.assertRaises(NodeError):
+                ComponentBlockStore.bind_existing(store, "other", None)
+            store._pinned_validator = "x"
+            with self.assertRaises(NodeError):
+                ComponentBlockStore.bind_existing(store, "x", None)
+            store._pinned_validator = "a"
+            store._lock = None
+            with self.assertRaises(NodeError):
+                ComponentBlockStore.bind_existing(store, "a", None)
+            store._lock = object()
+            ComponentBlockStore.bind_existing(store, "a", lambda *_: self.fail("loaded a parked wallet"))
+            self.assertIsNone(store.keys)
+            self.assertEqual(store.validator,"a")
+            with self.assertRaises(NodeError):
+                ComponentBlockStore.bind_existing(store, "a", None)
+
+    def test_authenticated_index_rejects_missing_and_swapped_block(self):
+        import sqlite3
+        from contextlib import closing
+        from hashlib import sha256
+        from cryptogenesis.codec import canonical
+        from qualification.component_consensus import ComponentBlockStore
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE blocks (height INTEGER PRIMARY KEY, data TEXT)")
+            store = SimpleNamespace(db=db, reference=ComponentBlockStore.reference)
+            block = {"height":482}
+            db.execute("INSERT INTO blocks VALUES (?,?)",(482,store.reference+sha256(canonical(block)).hexdigest()))
+            self.assertTrue(ComponentBlockStore.indexed_match(store,482,block))
+            self.assertFalse(ComponentBlockStore.indexed_match(store,483,block))
+            self.assertFalse(ComponentBlockStore.indexed_match(store,482,{"height":483}))

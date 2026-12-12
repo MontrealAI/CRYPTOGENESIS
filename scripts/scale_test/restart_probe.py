@@ -1,0 +1,119 @@
+"""Offline one-peer TEST cold-start probe. No private state, peer listener, or service.
+
+Rebuild a disposable, public block index from an externally authenticated,
+independently replayed export. No historical vote locks are claimed. The installed
+campaign separately exercises durable private journals, TLS and provider loss.
+"""
+from argparse import ArgumentParser
+from collections import Counter
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic_ns, process_time_ns
+from unittest.mock import patch
+
+from cryptogenesis import ledger, wallet
+from cryptogenesis.codec import canonical
+from cryptogenesis.peer_tls import PeerTLSServer
+from qualification import component_consensus as component, proof_components as proofs, unified_network
+from qualification.component_operator import ObservedComponentNode
+from qualification.component_topology import read_component_topology
+from qualification.shared_proof_reservation import SharedProofReservation
+
+
+def build(source, role, pool, genesis, crypto, pin):
+    """Populate the real compact TEST store with the exported, public seal subset."""
+    scope = wallet.read_json(source / "seals/00000001/manifest.json")["anchor"]
+    if scope["chain_id"] != pin["chain_id"] or role.name not in genesis["validators"]:
+        raise ValueError("wrong public history or nonfounder")
+    store = component.ComponentBlockStore(role / "native", genesis, crypto=crypto, validator=role.name)
+    pool.mkdir(mode=0o700)
+    capacity = 335544320
+    SharedProofReservation.create(pool, capacity)
+    budget = SharedProofReservation(pool, capacity)
+    try:
+        store.db.execute("BEGIN")
+        for height in range(1, pin["height"] + 1):
+            name = f"{height:08d}"
+            entry = source / "seals" / name
+            scope = wallet.read_json(entry / "manifest.json")["anchor"]
+            record = proofs.load(entry, "seal", scope)
+            block = record["seal"]["native_block"]
+            tip = ledger.block_id(block["body"])
+            budget.publish(role / "seals" / name, proofs.prepare(record, "seal", scope))
+            store.db.execute("INSERT INTO blocks VALUES (?,?,?)",
+                             (height, tip, store.reference + sha256(canonical(block)).hexdigest()))
+        if tip != pin["tip"]:
+            raise ValueError("export differs from expected tip")
+        store.db.execute("COMMIT")
+    finally:
+        store.close()
+        budget.close()
+
+
+def probe(source, identity, library, pin):
+    genesis = wallet.read_json(source / "genesis.json")
+    if genesis["native_asset"]["symbol"] != "TEST" or "financial_authority" in genesis:
+        raise ValueError("TEST only")
+    topology = source / "contacts/topology.json"
+    peers = read_component_topology(topology, sha256(topology.read_bytes()).hexdigest(), pin["chain_id"]).endpoints
+    # The operator constructor uses only server attributes. Do not bind a socket.
+    server = PeerTLSServer.__new__(PeerTLSServer)
+    server.sealed, server.allowed_clients, server.wire_pin = {}, peers[identity].pins(), None
+    with TemporaryDirectory() as temp:
+        root = Path(temp)
+        role = root / identity
+        role.mkdir(mode=0o700)
+        pool = root / "pool"
+        build(source, role, pool, genesis, component.ComponentCrypto(library), pin)
+        clocks, calls = Counter(), Counter()
+        def time_method(label, method):
+            def timed(*args, **kwargs):
+                t = monotonic_ns()
+                try:
+                    return method(*args, **kwargs)
+                finally:
+                    clocks[label] += monotonic_ns() - t
+                    calls[label] += 1
+                    if label in ("native_open","discovery","visible"):
+                        print(label, calls[label], (monotonic_ns()-start)//1000000, file=sys.stderr, flush=True)
+            return timed
+        cls = component.ComponentBlockStore
+        start, cpu = monotonic_ns(), process_time_ns()
+        with (patch.object(cls, "__init__", time_method("native_open", cls.__init__)),
+              patch.object(ObservedComponentNode, "_retained_heights", time_method("discovery", ObservedComponentNode._retained_heights)),
+              patch.object(ObservedComponentNode, "_report", time_method("visible", ObservedComponentNode._report)),
+              patch.object(proofs, "load", time_method("proof_load", proofs.load)),
+              patch.object(unified_network, "verify_certified", time_method("round_verification", unified_network.verify_certified))):
+            node = ObservedComponentNode(identity,root,genesis,None,server,peers,
+                                         memory_library=library,fetch=None,governed=True,
+                                         shared_certified_pool=pool,bounded_follower_sync=True)
+        try:
+            status = wallet.read_json(role / "status.json")
+            elapsed = (monotonic_ns()-start)//1000000
+            if (status["tip"] != pin["tip"] or status["height"] != pin["height"] or status["active"] is not False
+                    or node.store.keys is not None or node.store.ledger.tip != pin["tip"]
+                    or node.ledger.state_commitment() != pin["state_root"]):
+                raise ValueError("incorrect tip or authority")
+            return dict(scope="one parked TEST founder, public subset, synthesized block index, no wallet or votes",
+                        tip=pin["tip"], height=pin["height"], signing=False, active=False, visible_ms=elapsed,
+                        cpu_ms=(process_time_ns()-cpu)//1000000, within_100s=elapsed <= 100000,
+                        calls=dict(calls), inclusive_ms={k:v//1000000 for k,v in clocks.items()})
+        finally:
+            node.close()
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--audit", type=Path,required=True)
+    parser.add_argument("--audit-sha256",required=True)
+    parser.add_argument("--identity",required=True)
+    parser.add_argument("--libcrypto",type=Path,required=True)
+    args=parser.parse_args()
+    data=args.audit.read_bytes()
+    if not sys.flags.isolated or not __debug__ or sha256(data).hexdigest()!=args.audit_sha256:
+        raise ValueError("require an isolated install with an independently pinned public audit")
+    print(json.dumps(probe(args.source,args.identity,args.libcrypto,json.loads(data)["checkpoint"]),sort_keys=True))

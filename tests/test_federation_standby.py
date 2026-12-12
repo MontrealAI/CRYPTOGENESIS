@@ -88,7 +88,7 @@ class CandidateObservations(TestCase):
             (base / "memory.max").write_text("8192")
             (base / "memory.current").write_text("4096")
             self.assertEqual(host_snapshot.ceilings([child, base], 8, 8000), (3500, 4))
-        measurements = [{"cpu_millicores": cpu, "pss_kib": ram, "workspace_bytes": 5442297856}
+        measurements = [{"cpu_millicores": cpu, "pss_kib": ram, "workspace_bytes": 5937586176}
                         for cpu, ram in [(8000, 4194303), (4000, 8000000)]]
         row = host_snapshot.report(0, measurements)
         self.assertEqual(row["shortfall_vs_planning_budget"],

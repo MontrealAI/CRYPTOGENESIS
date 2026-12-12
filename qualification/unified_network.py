@@ -320,6 +320,9 @@ class _Node:
             report["balances"] = {name: entry["balance"] for name, entry in state["accounts"].items()}
         write_json(self.node / "status.json", report, replace=True)
 
+    def _matches_installed_block(self, height, native, durable):
+        return self.store.block(height) == native
+
     def _install(self, seal, source, *, durable=False, advanced=None):
         if source not in ("local-quorum", "peer-sync"):
             raise LedgerError("unknown unified certificate source")
@@ -354,7 +357,7 @@ class _Node:
                                               crypto=self.crypto, ledger_type=self.ledger_type)
                         self.store.install_member(self.identity, path, advanced.tip, keys)
                 self._activate()
-        if self.store.ledger.height >= height and self.store.block(height) != native:
+        if self.store.ledger.height >= height and not self._matches_installed_block(height, native, durable):
             raise LedgerError("unified durable seal and native store disagree")
         self.ledger = advanced
         self.sources[str(height)] = source

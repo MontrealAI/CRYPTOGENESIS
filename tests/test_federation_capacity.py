@@ -9,7 +9,7 @@ def host(host_id, *pools):
     return {"host_id": host_id, "pool_ids": list(pools), "existing_authorized": True,
             "incremental_spend_cents": 0, "reserved": True, "available_cpu_millicores": len(pools) * 6300 + 300,
             "available_pss_kib": len(pools) * 4194304 + 3000,
-            "available_workspace_bytes": len(pools) * 5442297856 + 3000000,
+            "available_workspace_bytes": len(pools) * 5937586176 + 3000000,
             "support_reserve": {k: dict(cpu_millicores=100, pss_kib=1000, workspace_bytes=1000000)
                                 for k in ("relay", "witness", "archive")}}
 
@@ -20,10 +20,15 @@ def trial(tip, growth=5_000_000_000):
     committees += [voters[i % 20 * 5:i % 20 * 5 + 5] for i in range(158)]
     draws = [dict(epoch=i, height=h, outgoing=committees[i-1], incoming=committees[i])
              for i, h in enumerate([194, 197, *range(202, 517, 2)], 1)]
+    draws[-1]["tip"] = "last-draw"
+    trace = dict(unchanged_journals=3, role=voters[0], signing_keys_loaded=False, active=False, store_reused=True,
+                 tip="last-draw", height=516, discovered_height=516, proof_count=516, start_to_visible_ms=56000,
+                 tip_visible_ns=55000000000, native_open_ns=20000000000, discovery_ns=2500000, proof_load_ns=500000000,
+                 round_install_ns=30000000000, journal_set_sha256="d"*64, retained_manifest_sha256="f"*64)
     def costs(processes):
         return dict(processes=processes, pss_kib_at_combined_peak=100000,
                     sampled_cpu_seconds=10, sampled_write_bytes=2000)
-    return {"gate_pass": True, "checks": dict.fromkeys(capacity.CHECKS, True),
+    return {"gate_pass": True, "checks": dict.fromkeys(capacity.CHECKS | {"parked_restart"}, True), "parked_restart":trace,
             "keyless_prefix_replay_height": 519, "certified_common_positions": list(range(201,517)),
             "metrics": {"mean_cpu_cores": 6.3, "cpu_seconds": 5000, "peak_pss_kib": 4194304, "kernel_oom_kills": 0,
                         "peak_workspace_growth_bytes": growth, "workspace_free_bytes_minimum_sampled": 268435456,
@@ -65,10 +70,10 @@ class CapacityTests(TestCase):
             budget = result["required"]
             self.assertEqual(budget["pools"], count)
             self.assertEqual(budget["operators"], count * 100)
-            self.assertEqual(budget["workspace_growth_bytes"], count * 5173862400)
+            self.assertEqual(budget["workspace_growth_bytes"], count * 5669150720)
             self.assertEqual(budget["proof_reservation_within_growth_bytes"], count * 335544320)
             self.assertEqual(budget["free_floor_bytes"], count * 268435456)
-            self.assertEqual(budget["workspace_bytes"], count * (5173862400 + 268435456) + 3000000)
+            self.assertEqual(budget["workspace_bytes"], count * (5669150720 + 268435456) + 3000000)
         for bad in (True, 1, 3, 6, 9, 100, 2.0, "4", -2):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 capacity.requirements(bad)
@@ -152,9 +157,9 @@ class CapacityTests(TestCase):
             self.assertFalse(evaluate([h])["capacity_pass"])
         self.assertFalse(evaluate([{**host("a", 0, 1), "reserved":False}])["capacity_pass"])
         plan = dict(run_id="test-184", valid_from_ms=100, expires_ms=500, profile={"pools":2})
-        h = dict(run_id="test-184", pool_count=2, measured_at_ms=90, reserved_from_ms=100, reserved_until_ms=500)
+        h = dict(run_id="test-184", pool_count=2, measured_at_ms=90, measurement_valid_until_ms=150, reserved_from_ms=100, reserved_until_ms=500)
         capacity.reservation_window([h], plan)
-        for key, val in dict(run_id="wrong", pool_count=4, measured_at_ms=101, reserved_from_ms=101,
+        for key, val in dict(run_id="wrong", pool_count=4, measured_at_ms=101, measurement_valid_until_ms=100, reserved_from_ms=101,
                              reserved_until_ms=499).items():
             with self.subTest(key=key), self.assertRaises(ValueError):
                 capacity.reservation_window([{**h, key:val}], plan)
@@ -163,6 +168,9 @@ class CapacityTests(TestCase):
         from scripts.scale_test.receipt_bridge import refuse_mutations
         self.assertEqual(refuse_mutations(trial("a"), capacity._trial), 70)
         for path,val in [
+            ("parked_restart.active", True), ("parked_restart.signing_keys_loaded", True),
+            ("parked_restart.tip", "stale"), ("parked_restart.start_to_visible_ms", 100001),
+            ("parked_restart.proof_count", 515), ("parked_restart.unchanged_journals", 0),
             ("duty_audit.counts.performed_duties", 1577), ("duty_audit.counts.scheduled_duties", 1577),
             ("duty_audit.handoff.disjoint", False), ("duty_audit.queued_17_test", [198,199]),
             ("duty_audit.observed_heights", list(range(200,516))),

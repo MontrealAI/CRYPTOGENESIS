@@ -21,6 +21,8 @@ PROOF_BYTES = PLAN["runtime"]["public_proof_reservation_bytes"]
 # SHA256 bceebb52f4d6b234451225bf2f8001a80d027528fd64a05935d8318f5d827cc7.
 # Its observed peak is a conservative planning floor, never a qualifying run.
 H444_GROWTH = 5_173_862_400
+# 48896952666 / 16589056599, first-100. This is an adverse floor too.
+H482_GROWTH = 5_669_150_720
 INSTALLED_MINIMUM = 4_294_967_296
 RESOURCES = ("cpu_millicores", "pss_kib", "workspace_bytes")
 CHECKS = frozenset("""
@@ -61,7 +63,7 @@ def requirements(pool_count, peak_workspace_growth_bytes=0):
     """Planning envelope only. No qualified trial or spare host is implied."""
     if _integer(pool_count) not in STAGES:
         raise ValueError("expected a federation stage of 2, 4, 8 or 10 pools of 100")
-    return _budget(pool_count, max(H444_GROWTH, PROOF_BYTES, _integer(peak_workspace_growth_bytes)))
+    return _budget(pool_count, max(H444_GROWTH, H482_GROWTH, PROOF_BYTES, _integer(peak_workspace_growth_bytes)))
 
 
 def _number(value):
@@ -89,6 +91,26 @@ def _split(metrics, window, operators):
             or sum(_integer(g["sampled_write_bytes"]) for g in groups) > _integer(io["write_bytes"])
             or sum(_number(g["sampled_cpu_seconds"]) for g in groups) > _number(metrics["cpu_seconds"]) + .001):
         raise ValueError("unreconciled operator and shared stack counters")
+
+
+def restart_verified(trace, audit, window, *, fault=False):
+    try:
+        h = window["end_height"]
+        return (type(trace) is dict and trace["height"] == trace["discovered_height"] == trace["proof_count"] == h
+                and trace["tip"] == audit["verified_elections"][-1]["tip"]
+                and audit["exit_events"] == [[h + 1, trace["role"]]]
+                and trace["active"] is False and trace["signing_keys_loaded"] is False and trace["store_reused"] is True
+                and 0 < _integer(trace["start_to_visible_ms"]) <= 100000
+                and 0 < sum(_integer(trace[k], 1) for k in ("native_open_ns", "discovery_ns", "proof_load_ns",
+                                                            "round_install_ns")) <= _integer(trace["tip_visible_ns"])
+                <= (trace["start_to_visible_ms"] + 1) * 1000000
+                and _integer(trace["unchanged_journals"], 1) > 0
+                and all(re.fullmatch("[a-f0-9]{64}", trace[k]) and trace[k] != "0" * 64
+                        for k in ("journal_set_sha256", "retained_manifest_sha256"))
+                and (not fault or (trace["stale_cache_refused"] is True
+                                    and trace["unavailable_provider"] in audit["verified_elections"][-1]["incoming"])))
+    except (KeyError, ValueError, TypeError, IndexError):
+        return False
 
 
 def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint):
@@ -135,6 +157,9 @@ def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint):
             or exit_height != end + 1 or key_height != end + 2
             or set(audit["successor_signed"]) != {rotated} or audit["successor_signed"][rotated] is not True):
         raise ValueError("wrong terminal lifecycle")
+    if disjoint and (checks.get("parked_restart") is not True
+                     or not restart_verified(receipt.get("parked_restart"), audit, window, fault=operators == 9)):
+        raise ValueError("missing or stale parked restart")
     cpu = _number(metrics["mean_cpu_cores"])
     growth = _integer(metrics["peak_workspace_growth_bytes"], 1)
     retained = _integer(metrics["shared_pool_bytes"], 1)
@@ -199,7 +224,7 @@ def reservation_window(hosts, plan):
         raise ValueError("empty run window")
     for host in hosts:
         if (host["run_id"] != plan["run_id"] or host["pool_count"] != plan["profile"]["pools"]
-                or not _integer(host["measured_at_ms"], 1) <= start
+                or not _integer(host["measured_at_ms"], 1) <= start < _integer(host["measurement_valid_until_ms"], 1)
                 or _integer(host["reserved_from_ms"], 1) > start or _integer(host["reserved_until_ms"], 1) < end):
             raise ValueError("host measurement or allocation does not cover this run")
 

@@ -3,6 +3,7 @@
 import json
 from math import ceil
 from pathlib import Path
+from federation_capacity import restart_verified
 from window_checks import check_schedule
 from stack_cost import split
 import sys
@@ -127,9 +128,14 @@ if report and window:
     except (ValueError, KeyError, TypeError, OSError) as error:
         metrics["unavailable_cost"] = str(error)
 checks["resource_split"] = "duty_resource_cost" in metrics
+parked = public / "parked-restart.json"
+extra = {}
 if required >= 100 or (forecast and forecast["disjoint_required"]):
+    trace = read(parked) if parked.is_file() else None
+    extra["parked_restart"] = trace
+    checks["parked_restart"] = restart_verified(trace, audit, window)
     checks["disjoint_handoff"] = bool(handoff and handoff["disjoint"])
 print(json.dumps({"scope": "one site, group and administration, development stage only", "gate_pass": all(checks.values()),
                   "checks": checks, "metrics": metrics, "certified_common_positions": full_positions,
                   "keyless_prefix_replay_height": audit["checkpoint"]["height"] if audit else None,
-                  "duty_window": window, "duty_audit": audit}, indent=2))
+                  "duty_window": window, "duty_audit": audit, **extra}, indent=2))

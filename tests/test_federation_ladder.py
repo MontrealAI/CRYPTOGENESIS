@@ -53,6 +53,30 @@ class StageContracts(TestCase):
                 self.admit(2)
             setattr(self, field, original)
 
+    def test_pinned_receipts_refuse_stale_restart_and_unverified_changes(self):
+        original = deepcopy(self.trials[0])
+        for name in ("stale_pin", "missing", "wrong_parent", "short", "voting", "keys", "no_split"):
+            row = deepcopy(original)
+            self.trials[0] = row
+            if name == "stale_pin":
+                row["metrics"]["duty_resource_cost"]["operators"]["sampled_write_bytes"] += 1
+            elif name == "missing":
+                row.pop("parked_restart")
+            elif name == "wrong_parent":
+                row["parked_restart"]["tip"] = "prior"
+            elif name == "short":
+                row["duty_window"]["last_selection_epoch"] = 143
+                row["duty_window"]["end_height"] = 482
+                row["duty_audit"]["observed_heights"] = list(range(201,483))
+            elif name in ("voting", "keys"):
+                row["parked_restart"]["active" if name == "voting" else "signing_keys_loaded"] = True
+            else:
+                row["metrics"]["duty_resource_cost"].pop("driver_and_launcher")
+            if name != "stale_pin":
+                self.proof["trials"] = list(map(stage.cap.fingerprint, self.trials))
+            with self.subTest(name=name), self.assertRaises(ledger.LedgerError):
+                self.admit(2)
+
     def test_no_early_green(self):
         self.trials[1]["duty_audit"]["observed_heights"].pop()
         self.proof["trials"] = list(map(stage.cap.fingerprint,self.trials))

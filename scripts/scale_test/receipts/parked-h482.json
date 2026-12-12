@@ -1,0 +1,101 @@
+{
+  "after": {
+    "active": false,
+    "calls": {
+      "discovery": 1,
+      "native_open": 1,
+      "proof_load": 964,
+      "round_verification": 482,
+      "visible": 1
+    },
+    "cpu_ms": 52709,
+    "height": 482,
+    "inclusive_ms": {
+      "discovery": 4,
+      "native_open": 20091,
+      "proof_load": 3414,
+      "round_verification": 29499,
+      "visible": 1
+    },
+    "scope": "one parked TEST founder, public subset, synthesized block index, no wallet or votes",
+    "signing": false,
+    "tip": "fccdb99fe141b5a6e8840349647c04e0c44c3a0cb7c366ecb7a7458b89c0495015bc3d3cb5911b0779eb42d387dd585c:f08a54c2b6359152675f565144f946ecaa0310a5f3b7a2178a04595319d28b89a73c520d672d5c928735f0e3b93b60ed",
+    "visible_ms": 52770,
+    "within_100s": true
+  },
+  "after_wheel_sha256": "be267ace4d6908e9f65efa58f5dfccae37cfdbbd138ab9a74088f8e76ef741e8",
+  "before": {
+    "active": false,
+    "calls": {
+      "discovery": 1,
+      "native_open": 2,
+      "proof_load": 1928,
+      "round_verification": 482,
+      "visible": 1
+    },
+    "cpu_ms": 71477,
+    "height": 482,
+    "inclusive_ms": {
+      "discovery": 4,
+      "native_open": 38492,
+      "proof_load": 5759,
+      "round_verification": 28745,
+      "visible": 1
+    },
+    "scope": "one parked TEST founder, public subset, synthesized block index, no wallet or votes",
+    "signing": false,
+    "tip": "fccdb99fe141b5a6e8840349647c04e0c44c3a0cb7c366ecb7a7458b89c0495015bc3d3cb5911b0779eb42d387dd585c:f08a54c2b6359152675f565144f946ecaa0310a5f3b7a2178a04595319d28b89a73c520d672d5c928735f0e3b93b60ed",
+    "visible_ms": 71684,
+    "within_100s": true
+  },
+  "diagnostic_identity": "seat-0",
+  "original": {
+    "archive_sha256": "626c286906097d5a9268c5d17103d8eccdb8a7112818c5f898d662d04ee38856",
+    "artifact": 16589056599,
+    "distinct_included": 99,
+    "distinct_performers": 100,
+    "duty_heights": [
+      201,
+      482
+    ],
+    "epoch": 143,
+    "included": 1126,
+    "installed_wheel_sha256": "49dfb7956b88897a757d83a684b68b49e3d39017633e4f8c197a28930369e13b",
+    "job": 150377837073,
+    "metrics": {
+      "cold_recovery_ms": 23273,
+      "cpu_seconds": 23928.54,
+      "disk_io_bytes_lower_bound": {
+        "read_bytes": 1662976,
+        "write_bytes": 46166482944
+      },
+      "kernel_oom_kills": 0,
+      "loopback_bytes": 29387472475,
+      "mean_cpu_cores": 3.4300618179863465,
+      "p95_offer_to_retention_ms": 44553,
+      "p99_offer_to_retention_ms": 63785,
+      "peak_pss_kib": 3371795,
+      "peak_workspace_growth_bytes": 5669150720,
+      "retirement_commands_us": [],
+      "workspace_free_bytes_minimum_sampled": 84827172864
+    },
+    "performed": 1408,
+    "public_stage_sha256": "c8ac41d9d51e58244deb903a488a0ab3b6c000b4196853a3aa0fba5ef0ac83f1",
+    "qualified": false,
+    "repeat": "skipped",
+    "replayed_duties_sha256": "a0ad9fba086066837bd5b90bd1f8976b40519f1df2d71ad62bced11352759c01",
+    "restart_samples": {
+      "cpu_delta_seconds": 83.06,
+      "interval_seconds": 99.056,
+      "samples": 134
+    },
+    "run": 48896952666,
+    "scheduled": 1408,
+    "source": "966b65b93b18a36d5a61b78c7f95ae11e3f05ad4",
+    "stage": "parked identity restarts read-only, timeout before exit",
+    "tree": "d6a9a96d268b68df9ae373e4e84755624fb476b3"
+  },
+  "qualifying_trials": 0,
+  "readback": "Full native-store verification includes vote locks when present. Round seals are independently verified. Timing groups overlap. Original worker sample timing does not isolate its internal stages.",
+  "scope": "Offline cold restart of one parked TEST peer against the 482-height authenticated public subset. Separate environments from the failed job. No historical private journals, keys or live credit. Both standalone replays were within 100 seconds."
+}

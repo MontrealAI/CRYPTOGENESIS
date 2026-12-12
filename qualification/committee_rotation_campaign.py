@@ -687,7 +687,50 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
     return (None if forecast_only else plan), registry
 
 
-def exercise(peers, policies, evidence, records, registry, duty_epochs, committee_size, disjoint, duty_size):
+def restart_parked(peers, retired, provider, *, provider_fault=False):
+    """Read-only reboot from durable certified history. Do not sign or change the chain."""
+    peers.stop(retired)
+    directory = peers.state / retired
+    cost_path = directory / "parked-startup.json"
+    cost_path.unlink(missing_ok=True)
+    def journals():
+        return {f.name: sha256(f.read_bytes()) for f in directory.glob("round-*.sqlite3")}
+    before = journals()
+    head = directory / "seals" / f"{peers.chain.height:08}" / "manifest.json"
+    manifest = sha256(head.read_bytes())
+    if provider_fault:
+        # Disposable diagnostic only. The existing cold-recovery exercise
+        # independently forces actual two-seal retrieval from an alternate.
+        peers.stop(provider)
+        cache = SharedPageCache(peers.proof_cache)
+        page = wallet.read_json(head)["parts"][0]
+        key, size = page["id"], page["pairs"] * proof_components.PAIR_BYTES
+        cache.slot(key).write_bytes(bytes(size))
+        require(provider not in peers.peers and cache.read(key, size) is None, "accepted a stale cache page")
+    start = monotonic()
+    peers.start(retired)
+    peers.wait(lambda: peers.status(retired).get("tip") == peers.chain.tip and cost_path.exists(),
+               "parked identity restarts read-only")
+    visible = elapsed_ms(start)
+    cost = wallet.read_json(cost_path)
+    require(visible <= 100000 and cost["tip"] == peers.chain.tip and cost["height"] == peers.chain.height
+            and cost["active"] is False and cost["signing_keys_loaded"] is False and cost["store_reused"] is True
+            and cost["discovered_height"] == cost["proof_count"] == peers.chain.height
+            and peers.status(retired)["active"] is False, "incorrect parked identity, receipt or deadline")
+    peers.stop(retired)
+    require(before and before == journals() and manifest == sha256(head.read_bytes()),
+            "parked restart changed a signer journal or certified manifest")
+    wallet.write_json(peers.archive / "parked-restart.json", dict(
+        cost, role=retired, start_to_visible_ms=visible, unchanged_journals=len(before),
+        journal_set_sha256=sha256(codec.canonical(before)), retained_manifest_sha256=manifest,
+        stale_cache_refused=provider_fault, unavailable_provider=provider if provider_fault else None))
+    if provider_fault:
+        peers.start(provider)
+        peers.wait(lambda: peers.status(provider).get("tip") == peers.chain.tip, "restore parked restart provider")
+
+
+def exercise(peers, policies, evidence, records, registry, duty_epochs, committee_size, disjoint, duty_size,
+             *, parked_fault=False):
     plan, registry = preflight(peers, policies, evidence, records, registry, duty_epochs, committee_size, disjoint, duty_size)
     peers.plan = plan
     for role in peers.roles:
@@ -783,11 +826,14 @@ def exercise(peers, policies, evidence, records, registry, duty_epochs, committe
     require(prior_balance > 0, "the departing operator has no paid rewards to reconcile")
     change = {"kind": registry_governance.EXIT, "role": retired, "prior_registry": registry.summary,
               "proof": registry.prove_role(retired), "signing_policy": policies[retired]}
-    peers.stop(retired)
-    peers.start(retired)
-    peers.wait(lambda: peers.status(retired).get("tip") == peers.chain.tip, "parked identity restarts read-only")
-    require(peers.status(retired)["active"] is False, "restart restored a parked node's voting authority")
-    peers.stop(retired)
+    if peers.track_public_prefix:
+        restart_parked(peers, retired, active[0], provider_fault=parked_fault)
+    else:
+        peers.stop(retired)
+        peers.start(retired)
+        peers.wait(lambda: peers.status(retired).get("tip") == peers.chain.tip, "parked identity restarts read-only")
+        require(peers.status(retired)["active"] is False, "restart restored a parked node's voting authority")
+        peers.stop(retired)
     use_cursor = peers.track_public_prefix
     peers.track_public_prefix = False  # Freeze the independently verified parent before its exit.
     peers.collect(envelope(peers.chain, change, active, evidence, peers.keys, peers.tls), "retire inactive role")
@@ -852,7 +898,7 @@ def exercise(peers, policies, evidence, records, registry, duty_epochs, committe
 def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False, incremental_payees=False,
         bounded_follower_sync=False, share_runtime_code=False, shared_public_proofs=False, duty_epochs=None,
         public_proof_reservation=None, founding_size=ledger.VALIDATORS, committee_size=5, disjoint=False,
-        duty_committee_size=None, coverage_first=False):
+        duty_committee_size=None, coverage_first=False, parked_fault=False):
     require(type(operators) is int and operators >= 7, "the local campaign needs at least seven operators")
     require(duty_epochs is None or duty_epochs >= 3, "the duty window must follow both fault rotations")
     require(public_proof_reservation is None or shared_public_proofs,
@@ -866,6 +912,8 @@ def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False
             "single-pool coverage rule requires the disjoint TEST profile and a declared duty window")
     require(not disjoint or founding_size + committee_size <= operators, "disjoint TEST cutover cannot fit")
     require(founding_size in (ledger.VALIDATORS, 7), "select a founding roster supported by the native profile")
+    require(not parked_fault or (share_runtime_code and shared_public_proofs and duty_epochs and public_proof_reservation),
+            "parked restart fault requires the instrumented TEST install")
     duty_size = configured_duty_size(operators, duty_committee_size, duty_epochs)
     if duty_committee_size is None:
         duty_size = committee_size
@@ -902,7 +950,8 @@ def run(archive, library, *, operators=7, paged_contacts=None, batch_pages=False
         if public_proof_reservation is not None:
             stack.enter_context(public_retention_profile.capture(peers))
         retired, rotated, retained_reward, initial = exercise(
-            peers, policies, evidence, records, registry, duty_epochs or 2, committee_size, disjoint, duty_size)
+            peers, policies, evidence, records, registry, duty_epochs or 2, committee_size, disjoint, duty_size,
+            parked_fault=parked_fault)
         final = checkpoint(peers.chain)
         witness = witnessed_targets(archive, private, crypto, initial, final)
         peers.recover(witness, final)
@@ -955,6 +1004,8 @@ def main():
                         help="governed initial and second-cutover committee size")
     parser.add_argument("--committee-size", type=int, default=5, help="first fault draw and default duty size")
     parser.add_argument("--duty-committee-size", type=int, help="govern post-recovery committee size separately")
+    parser.add_argument("--parked-fault", action="store_true",
+                        help="also test a parked restart with a stale page and provider offline")
     parser.add_argument("--coverage-first", action="store_true",
                         help="enroll the disposable single-pool TEST standby and first-coverage policy")
     parser.add_argument("--require-disjoint", action="store_true", help="refuse overlap before operator startup")
@@ -969,7 +1020,8 @@ def main():
                  shared_public_proofs=args.share_public_proofs, duty_epochs=args.duty_epochs,
                  public_proof_reservation=args.shared_public_proof_reservation,
                  founding_size=args.founding_size, committee_size=args.committee_size, disjoint=args.require_disjoint,
-                 duty_committee_size=args.duty_committee_size, coverage_first=args.coverage_first)
+                 duty_committee_size=args.duty_committee_size, coverage_first=args.coverage_first,
+                 parked_fault=args.parked_fault)
     print(codec.canonical(result).decode("ascii"))
 
 

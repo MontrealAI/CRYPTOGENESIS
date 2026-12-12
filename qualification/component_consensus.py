@@ -3,7 +3,7 @@
 from collections import OrderedDict
 from functools import partial
 from hashlib import sha384
-from time import thread_time_ns
+from time import monotonic_ns, thread_time_ns
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
@@ -84,6 +84,32 @@ class ComponentBlockStore(StandardNativeStore):
 
     reference = "@sovereign-component-block/v1:"
 
+    def indexed_match(self, height, native):
+        # Called only during cold round replay, after the locked store has
+        # already authenticated every indexed block and pre-height vote lock.
+        # Compare the freshly verified seal to the index, without decoding
+        # that same public seal again. Accept no mismatch or missing record.
+        row = self.db.execute("SELECT data FROM blocks WHERE height=?", (height,)).fetchone()
+        if not row:
+            return False
+        if row[0].startswith(self.reference):
+            return row[0] == self.reference + sha256(canonical(native))
+        return self._decode_stored_block(height, row[0]) == native
+
+    def bind_existing(self, identity, resolver):
+        # Same process lock, DB, checked genesis, membership anchor, vote locks
+        # and replayed ledger. Never bind an incoming or different signer.
+        if (self.validator is not None or self._pinned_validator != identity
+                or not self.ledger.committee_test or not self.ledger.height
+                or self.keys is not None or self._lock is None):
+            raise NodeError("requires the existing locked TEST identity")
+        if identity not in self.ledger.genesis["validators"] and not self.db.execute(
+                "SELECT 1 FROM metadata WHERE key='membership_bootstrap'").fetchone():
+            raise NodeError("returning TEST role lacks its verified membership anchor")
+        self.validator, self.wallet_resolver = identity, resolver
+        if identity in self.ledger._state["validators"] and not self._retired():
+            self._check_signing_keys()
+
     def _retained_native(self, height):
         folder = self.directory.parent / "seals" / f"{height:08d}"
         try:
@@ -122,6 +148,9 @@ class ComponentNode(LiveNode):
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, memory_library, **options):
         if genesis.get("validator_capacity") not in (COMPONENT_TEST_PROFILE, COMMITTEE_TEST_PROFILE):
             raise LedgerError("component peers require the authorized TEST component profile")
+        self._replay_start = monotonic_ns()
+        self.restart_cost = {"proof_load_ns": 0, "proof_count": 0, "round_install_ns": 0,
+                             "store_reused": False, "local_read_source": "durable seals"}
         self._previous_progress = None
         self._previous_intake = None
         self._seen = {}
@@ -133,6 +162,37 @@ class ComponentNode(LiveNode):
             self.standard_store_type = ComponentBlockStore
         server.publish_progress = self._publish_progress
         super().__init__(identity, root, genesis, ComponentCrypto(memory_library), server, endpoints, **options)
+
+    def _activate(self):
+        if (isinstance(self.store, ComponentBlockStore) and not hasattr(self, "initial_height")
+                and self.store._pinned_validator == self.identity
+                and self.store.ledger.height):
+            self.store.bind_existing(self.identity, self._wallet)
+            self.store.outages = self.outages
+            self.restart_cost["store_reused"] = True
+            return
+        super()._activate()
+
+    def _matches_installed_block(self, height, native, durable):
+        if durable and isinstance(self.store, ComponentBlockStore):
+            return self.store.indexed_match(height, native)
+        return super()._matches_installed_block(height, native, durable)
+
+    def _install(self, seal, source, *, durable=False, advanced=None):
+        if not durable:
+            return super()._install(seal, source, durable=durable, advanced=advanced)
+        start = monotonic_ns()
+        super()._install(seal, source, durable=True, advanced=advanced)
+        self.restart_cost["round_install_ns"] += monotonic_ns() - start
+
+    def _report(self):
+        super()._report()
+        if self.restart_cost.get("tip_visible_ns") is None and hasattr(self, "initial_height"):
+            self.restart_cost["tip_visible_ns"] = monotonic_ns() - self._replay_start
+            if self.restart_cost["store_reused"] and not self.active:
+                write_json(self.node / "parked-startup.json",
+                           dict(self.restart_cost, height=self.ledger.height, tip=self.ledger.tip,
+                                active=self.active, signing_keys_loaded=self.store.keys is not None), replace=True)
 
     def _publish_progress(self, frame, anchor):
         if frame == self._previous_progress:
@@ -160,11 +220,19 @@ class ComponentNode(LiveNode):
         super()._after_install()
 
     def _retained_heights(self, directory):
-        return sorted(int(path.name) for path in directory.iterdir()
-                      if path.name.isdecimal() and (path / "manifest.json").is_file()) if directory.exists() else []
+        start = monotonic_ns()
+        heights = sorted(int(path.name) for path in directory.iterdir()
+                         if path.name.isdecimal() and (path / "manifest.json").is_file()) if directory.exists() else []
+        self.restart_cost.update(native_open_ns=start-self._replay_start, discovery_ns=monotonic_ns()-start,
+                                 discovered_height=heights[-1] if heights else 0)
+        return heights
 
     def _read_recovery(self, directory, height):
-        return components.load(directory / f"{height:08}", "seal", components.anchor(self.ledger))
+        start = monotonic_ns()
+        result = components.load(directory / f"{height:08}", "seal", components.anchor(self.ledger))
+        self.restart_cost["proof_load_ns"] += monotonic_ns() - start
+        self.restart_cost["proof_count"] += 1
+        return result
 
     def _read_retained(self, height):
         path = self.node / "seals" / f"{height:08}"

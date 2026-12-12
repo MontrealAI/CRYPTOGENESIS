@@ -81,7 +81,7 @@ jobs:
                       raise ValueError(f"installed file does not match source: {name}")
                   rows.append((name, sha256(content).hexdigest()))
           identity = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
-          if identity != "d767db633316337d04e22b13ae3b4b0e8b4d17f141694660836906eb40d37684":
+          if identity != "c1e7ca99d14311f5d04bd084f4849d92a770aca0f207462bbc237c85aaa8d23b":
               raise ValueError("installed application differs from the TEST handoff candidate")
           Path("scale-public/installed-files.json").write_text(json.dumps(rows))
           PY
@@ -89,7 +89,7 @@ jobs:
         if: env.PAIR != 'true'
         run: |
           set -euo pipefail
-          bash scripts/scale_test/installed.sh nine 9 12 --require-disjoint --coverage-first
+          bash scripts/scale_test/installed.sh nine 9 12 --require-disjoint --coverage-first --parked-fault
           "$RUNNER_TEMP/scale-env/bin/python" -I scripts/scale_test/receipt_bridge.py scale-public/nine \
             --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" --diagnostic 9 \
             | tee scale-public/nine/receipt-bridge.json
