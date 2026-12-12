@@ -4,7 +4,7 @@ import json
 from qualification import committee_evidence
 from math import ceil
 from pathlib import Path
-from federation_capacity import restart_verified
+from federation_capacity import LIVE_STAGE, fingerprint, restart_verified
 from window_checks import check_schedule
 from stack_cost import split
 import sys
@@ -147,7 +147,15 @@ if required >= 100 or (forecast and forecast["disjoint_required"]):
     checks["parked_restart"] = restart_verified(trace, audit, window)
     checks["disjoint_handoff"] = bool(handoff and handoff["disjoint"])
 scope = (committee_evidence.FIXTURE if report and report["scope"] == committee_evidence.FIXTURE
-         else "one site, group and administration, development stage only")
+         else LIVE_STAGE)
+if report:
+    fixture = scope == committee_evidence.FIXTURE
+    genesis_name = read(public / "genesis.json")["name"]
+    if genesis_name != (committee_evidence.FIXTURE if fixture else "Isolated rotating committee native TEST"):
+        raise ValueError("TEST report and chain scope disagree")
+    extra["campaign_export"] = dict(source=report["source"], tree=report["tree"],
+        diagnostic=fixture or required != 100, report_sha256=profile["campaign_stdout_sha256"],
+        checkpoint_sha256=fingerprint(audit["checkpoint"]))
 print(json.dumps({"scope": scope, "gate_pass": all(checks.values()),
                   "checks": checks, "metrics": metrics, "certified_common_positions": full_positions,
                   "keyless_prefix_replay_height": audit["checkpoint"]["height"] if audit else None,

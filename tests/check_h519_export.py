@@ -181,7 +181,17 @@ def main(original, work, base, lib):
             subprocess.run(local, stdout=target, check=True)
         row = read(receipt)
         assert row["scope"] == ev.FIXTURE and row["gate_pass"] and all(row["checks"].values()), row["checks"]
-        fingerprint = federation_stage.verified_trial(row)
+        cap = federation_stage.cap
+        cap.check_100_structure(row)
+        fingerprint = cap.fingerprint(row)
+        try:
+            federation_stage.verified_trial(row)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("offline receipt passed the live federation verifier")
+        capacity = cap.evaluate(2, [], [row, row], verified_hosts=[], verified_trials=[fingerprint])
+        assert not capacity["capacity_pass"] and capacity["accepted_trial_count"] == 0
         print("offline local and federation checks verified", file=sys.stderr, flush=True)
         cases = controls(stage, report, [local, bridge])
         result = json.loads(subprocess.check_output(bridge))
@@ -193,7 +203,8 @@ def main(original, work, base, lib):
               original_shape_artifact=16597689679, installed_exit=0, stdout_equal=True,
               report_bytes=len(raw(report)), report_sha256=sha256(raw(report)).hexdigest(),
               checkpoint=report["checkpoint"], verified_checks=len(row["checks"]), duties=result["duties"],
-              certified_replay=result["replayed"], federation_fingerprint=fingerprint,
+              certified_replay=result["replayed"], structural_fingerprint=fingerprint,
+              verified_trial_refused=True, capacity_accepted_trials=capacity["accepted_trial_count"],
               bridge_mutations_refused=result["refused_mutations"], refused_by_both_readers=cases,
               simulated_fields="processes, resources, faults, timings and lifecycle observations"),
               sort_keys=True, indent=2))

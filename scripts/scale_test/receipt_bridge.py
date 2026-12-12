@@ -145,6 +145,12 @@ def check(stage, source, tree, diagnostic):
             and report["shared_certified_proof_reservation_bytes"] == cap.PROOF_BYTES
             and report["shared_refetchable_proof_cache_slots"] == cap.PLAN["runtime"]["refetchable_cache_slots"]
             and read(stage / "stage-plan.json") == cap.PLAN, "wrong install, plan, or window")
+    require(receipt["campaign_export"] == dict(source=source, tree=tree,
+            report_sha256=digest(public / "report.json"), checkpoint_sha256=cap.fingerprint(report["checkpoint"]),
+            diagnostic=fixture or diagnostic is not None), "wrong TEST report or diagnostic binding")
+    if fixture:
+        require(diagnostic is None and receipt["scope"] == committee_evidence.FIXTURE, "invalid fixture scope")
+        verify = cap.check_100_structure
     verify(receipt)
     if operators in (9, 100):
         restart = read(public / "parked-restart.json")
@@ -170,13 +176,13 @@ def check(stage, source, tree, diagnostic):
         rebuilt = json.loads(subprocess.check_output([sys.executable, HERE / "check_stage.py", work,
                                                       str(operators), str(epochs), source, tree]))
         require(cap.fingerprint(receipt) == cap.fingerprint(rebuilt), "producer differs from raw evidence")
-    if diagnostic:
+    if diagnostic or fixture:
         try:
             cap._trial(receipt)
         except (KeyError, ValueError):
             pass
         else:
-            raise ValueError("small fixture gained admission")
+            raise ValueError("diagnostic gained admission")
     return {"source": source, "tree": tree, "diagnostic": fixture or diagnostic is not None, "operators": operators, "epochs": epochs,
             "qualifying_trials": 0 if fixture or diagnostic else 1, "admission_authorized": False,
             "receipt_sha256": digest(public / "verified-local-stage.json"), "fingerprint": cap.fingerprint(receipt),

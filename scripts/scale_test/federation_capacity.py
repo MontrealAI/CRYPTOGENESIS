@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 
 
+LIVE_STAGE = "one site, group and administration, development stage only"
 STAGES = (2, 4, 8, 10)
 PLAN = json.loads(Path(__file__).with_name("stage-plan.json").read_bytes())
 LIMITS = PLAN["limits"]
@@ -206,8 +207,22 @@ def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint):
     return checkpoint["tip"], growth
 
 
-def _trial(receipt):
+def check_100_structure(receipt):
+    """Identical checks for offline and live evidence. No admission authority."""
     return _validate_stage(receipt, 100, 160, 200, 1578, disjoint=True)
+
+
+def _trial(receipt):
+    """Count only live producer evidence, even if a fixture fingerprint is supplied."""
+    binding = receipt.get("campaign_export")
+    if (receipt.get("scope") != LIVE_STAGE or type(binding) is not dict
+            or binding.get("diagnostic") is not False
+            or binding.get("checkpoint_sha256") != fingerprint(receipt["duty_audit"]["checkpoint"])
+            or any(type(binding.get(k)) is not str or len(binding[k]) != width
+                   or not re.fullmatch("[0-9a-f]+", binding[k]) or binding[k] == "0"*width
+                   for k, width in (("source", 40), ("tree", 40), ("report_sha256", 64)))):
+        raise ValueError("missing live TEST evidence binding")
+    return check_100_structure(receipt)
 
 
 def diagnostic_seven(receipt):

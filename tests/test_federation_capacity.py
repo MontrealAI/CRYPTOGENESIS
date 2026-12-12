@@ -32,7 +32,10 @@ def trial(tip, growth=5_000_000_000):
     def costs(processes):
         return dict(processes=processes, pss_kib_at_combined_peak=100000,
                     sampled_cpu_seconds=10, sampled_write_bytes=2000)
-    return {"gate_pass": True, "checks": dict.fromkeys(capacity.CHECKS | {"parked_restart"}, True), "parked_restart":trace,
+    return {"scope": capacity.LIVE_STAGE, "campaign_export": {
+                "diagnostic": False, "source": "a"*40, "tree": "b"*40, "report_sha256": capacity.fingerprint(tip),
+                "checkpoint_sha256": capacity.fingerprint({"tip": tip, "height": 519})},
+            "gate_pass": True, "checks": dict.fromkeys(capacity.CHECKS | {"parked_restart"}, True), "parked_restart":trace,
             "keyless_prefix_replay_height": 519, "certified_common_positions": list(range(201,517)),
             "metrics": {"mean_cpu_cores": 6.3, "cpu_seconds": 5000, "peak_pss_kib": 4194304, "kernel_oom_kills": 0,
                         "peak_workspace_growth_bytes": growth, "workspace_free_bytes_minimum_sampled": 268435456,
@@ -67,6 +70,31 @@ def evaluate(hosts, trials=None, count=2):
 
 
 class CapacityTests(TestCase):
+    def test_only_bound_live_receipts_count_even_with_matching_pins(self):
+        from scripts.scale_test import federation_stage
+        from qualification import committee_evidence
+        hosts = [host("a", 0, 1)]
+        good = trial("first")
+        self.assertEqual(federation_stage.verified_trial(good), capacity.fingerprint(good))
+        self.assertTrue(evaluate(hosts, [good, trial("second")])["capacity_pass"])
+        for field, value in (("scope", committee_evidence.FIXTURE), ("scope", "unrecognized"),
+                             ("scope", None), ("campaign_export", None), ("diagnostic", True),
+                             ("diagnostic", None), ("source", "0"*40), ("tree", None),
+                             ("report_sha256", "bad"), ("checkpoint_sha256", "a"*64)):
+            row = trial("second")
+            part = row if field in ("scope", "campaign_export") else row["campaign_export"]
+            if value is None:
+                part.pop(field)
+            else:
+                part[field] = value
+            with self.subTest(field=field, value=value):
+                self.assertEqual(capacity.check_100_structure(row)[0], "second")
+                with self.assertRaises(ValueError):
+                    federation_stage.verified_trial(row)
+                result = evaluate(hosts, [good, row])
+                self.assertFalse(result["capacity_pass"])
+                self.assertEqual(result["accepted_trial_count"], 1)
+
     def test_parked_worker_must_publish_both_records_from_the_relaunched_process(self):
         for key, bad in (("worker_pid", 33), ("indexed_verified", 515), ("wallet_calls", 1),
                          ("tip_observed_ns", 100000000001), ("receipt_write_ns", 0), ("receipt_read_ns", None),
