@@ -1,0 +1,150 @@
+{
+  "code": {
+    "installed_payloads": 922,
+    "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+    "python": "3.12.16",
+    "reader_sha256": "428f06821210c322273bd270b437fcb04fc7350610660e2187e3ec90c04085b1",
+    "source": "3346777e9098f6996fee3c616f2a1728adaec4e0",
+    "source_date_epoch": 1797021921,
+    "tree": "af64f4207962dd93c559db556c912c62d2ffdaca",
+    "wheel_sha256": "98a93ed84e389b17539769982159ee1471dbb4da628a554c3085629aafcc0672"
+  },
+  "cold_protocol": {
+    "checkpoint_height": 420,
+    "durable_storage": true,
+    "fault": "first sorted active provider at h420",
+    "finish": "source durably re-reads remote verified checkpoint receipt",
+    "fresh_proof_cache": true,
+    "max_elapsed_ms": 30000,
+    "prefix_height": 415,
+    "prepositioned_bytes": 0,
+    "reader": "signed-test-cold-49-v1",
+    "signatures": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "stages": [
+      "backup_access",
+      "transfer",
+      "restore",
+      "proof_verification",
+      "store_open",
+      "catch_up",
+      "durable_readback"
+    ],
+    "start": "operator trigger on confirmed provider loss, before request dispatch",
+    "unavailable_providers": 1,
+    "version": "test-operator-recovery-2"
+  },
+  "decision": "HOLD",
+  "incremental_spend_cents": 0,
+  "launch_authorized": false,
+  "live": {
+    "archive_sha256": null,
+    "clock": null,
+    "deployment_pin": null,
+    "domains_with_witness_acceptance": 0,
+    "duties": 0,
+    "eligible_sites_verified": 0,
+    "included": 0,
+    "link_samples": null,
+    "performers": 0,
+    "provider_outage": null,
+    "required_duties": 3156,
+    "reservations_verified": 0,
+    "scheduled": 0,
+    "settlement_outage": null,
+    "simultaneously_live": 0,
+    "source_read_rates": null,
+    "successors_authorized": false,
+    "witness_reference": null
+  },
+  "network": "TEST",
+  "offline_regressions": {
+    "by_module": {
+      "tests.test_committee_campaign_sizing": 5,
+      "tests.test_component_directory": 4,
+      "tests.test_component_transport": 16,
+      "tests.test_federation_capacity": 10,
+      "tests.test_federation_ladder": 12,
+      "tests.test_federation_sites": 7,
+      "tests.test_federation_standby": 10,
+      "tests.test_native_committee_handoff": 4,
+      "tests.test_offline_rehearsal_receipt": 2,
+      "tests.test_operator_recovery": 10,
+      "tests.test_proof_components": 6,
+      "tests.test_public_retention_profile": 5,
+      "tests.test_receipt_bridge": 8,
+      "tests.test_rehearsal_ladder": 14,
+      "tests.test_rotating_federation_history": 1,
+      "tests.test_rotating_pilot": 13,
+      "tests.test_rotating_window": 8,
+      "tests.test_rotation_preflight": 3,
+      "tests.test_scale_stack_cost": 3,
+      "tests.test_scale_window_checks": 7,
+      "tests.test_shared_test_proof_layout": 5,
+      "tests.test_validator_registry": 8
+    },
+    "first_attempt": "One test fixture reused an immutable output directory. Preserved first result and separated attempts before repeating the suite.",
+    "isolated_installed_core": true,
+    "passed": 161
+  },
+  "planning_bytes_per_host": {
+    "before_store_relay_and_other_support": 8661213746,
+    "coexisting_outbound_and_inbound_copies": 1602884146,
+    "fixture_sizing_only": true,
+    "prior_floor": 7058329600
+  },
+  "prior_evidence": {
+    "controls": [
+      {
+        "fixture_duties": 3156,
+        "fixture_identities": 98,
+        "fixture_included": 95,
+        "launch_authorized": false,
+        "live_credit": 0,
+        "offline_receipt_consistent": true,
+        "sha256": "0940cb2f461a9b1c4838cca357c554844d20b1f9b50659b034da10fb5a5bd8f7",
+        "terminal_supply": 2000
+      },
+      {
+        "fixture_duties": 3156,
+        "fixture_identities": 98,
+        "fixture_included": 96,
+        "launch_authorized": false,
+        "live_credit": 0,
+        "offline_receipt_consistent": true,
+        "sha256": "8fa2db9df7445a24f9554e6543120c6f05986601e3589558a7f021edce8fc949",
+        "terminal_supply": 2000
+      }
+    ],
+    "measurements_sha256": "c5c0bc2beee549f2b4ebef180b220579a0cfb87b49c3c7d395a6d2d4d3be1404",
+    "memory_backed_minimum_margin_ns": 829046622,
+    "original_full_restore_ms": [
+      66102,
+      66353
+    ],
+    "prior_elapsed_ns": {
+      "decode": [
+        28143630269,
+        29170953378
+      ],
+      "relay": [
+        30562546356,
+        29764146193
+      ],
+      "repeat509": [
+        28948054896,
+        28311479409
+      ],
+      "serial509": [
+        46215170876,
+        46446184012
+      ]
+    },
+    "verified_file_digests": 10
+  },
+  "production_authorized": false,
+  "scope": "Offline regression and receipt integrity only. No new restore or physical site measurement.",
+  "stage_pass": false
+}
