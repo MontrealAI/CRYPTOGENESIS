@@ -51,14 +51,16 @@ def verified_trial(row):
 
 def prerequisites(profile, pilot, prior, trials, hosts, authenticated):
     require(profile.members == 100 and profile.epochs == 160, "wrong ladder window")
-    require(pilot["network"] == "TEST" and pilot["site_attestations_verified"] is True
+    require(isinstance(trials, (list, tuple)) and len(trials) == 2 and all(isinstance(r, dict) for r in trials),
+            "two complete TEST trial receipts required")
+    require(isinstance(pilot, dict) and pilot.get("network") == "TEST" and pilot["site_attestations_verified"] is True
             and pilot["restored_checkpoint"] and pilot["replay"]["signed_observations"]
             and authenticated["independent_pilot_accepted"] is True
             and authenticated["pilot"] == cap.fingerprint(pilot), "independent rotating pilot required")
     rank = LADDER.index(profile.pools)
     if rank:
         previous = LADDER[rank-1]
-        require(prior["stage_pass"] is True and prior["network"] == "TEST"
+        require(isinstance(prior, dict) and prior.get("stage_pass") is True and prior["network"] == "TEST"
                 and prior["production_authorized"] is False and prior["profile"]["pools"] == previous
                 and prior["profile"]["members"] == 100 and prior["profile"]["epochs"] == 160
                 and prior["distinct_performers"] == previous * 100
@@ -84,6 +86,11 @@ def admit(folder, digest):
     require((plan["source"], plan["tree"]) == source_identity(), "checkout differs from authenticated build")
     profile = Profile(**plan["profile"])
     require(asdict(profile) == plan["profile"], "incomplete profile")
+    required = ["pilot.json", "first-100.json", "repeat-100.json", "hosts.json"]
+    if profile.pools > 2:
+        required.append("previous.json")
+    missing = [name for name in required if not (folder / name).is_file()]
+    require(not missing, f"missing TEST receipts {missing}")
     pilot = read(folder / "pilot.json")
     trials = [read(folder / name) for name in ("first-100.json", "repeat-100.json")]
     prior = read(folder / "previous.json") if profile.pools > 2 else None
@@ -120,7 +127,8 @@ def start(directory, args, plan, profile, checked):
     require(not directory.resolve().is_relative_to(args.transport.resolve())
             and not args.transport.resolve().is_relative_to(directory.resolve()), "separate custody and public transport")
     if args.action == "worker":
-        exchange = federation_pool.Exchange(args.transport, plan["run_id"], slot, profile, plan["expires_ms"])
+        exchange = federation_pool.Exchange(args.transport, plan["run_id"], slot, profile, plan["expires_ms"],
+                                            plan["clock_uncertainty_ms"])
         federation_pool.run(directory, args.libcrypto, profile, slot, exchange, cap.PROOF_BYTES)
         return
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -176,6 +184,7 @@ def verify(directory, args, plan, profile, checked):
     # after the exercise, independently from all untrusted site folders.
     evidence = pinned(directory / "capture.json", args.capture_pin)
     require(evidence["admission_sha256"] == args.pin and evidence["link_loss_observed"] is True
+            and evidence["clock_uncertainty_ms"] <= plan["clock_uncertainty_ms"]
             and evidence["exclusive_custody_confirmed"] is True and len(evidence["pools"]) == profile.pools,
             "missing independent capture")
     stages, reports, pins = [], [], []

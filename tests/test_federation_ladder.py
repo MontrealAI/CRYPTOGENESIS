@@ -45,6 +45,14 @@ class StageContracts(TestCase):
             with self.assertRaises(ledger.LedgerError):
                 self.admit(n,previous)
 
+    def test_missing_pilot_or_trial_is_a_refusal(self):
+        for field in ("pilot", "trials"):
+            original = getattr(self, field)
+            setattr(self, field, None)
+            with self.assertRaises(ledger.LedgerError):
+                self.admit(2)
+            setattr(self, field, original)
+
     def test_no_early_green(self):
         self.trials[1]["duty_audit"]["observed_heights"].pop()
         self.proof["trials"] = list(map(stage.cap.fingerprint,self.trials))
@@ -68,6 +76,12 @@ class StageContracts(TestCase):
                       dict(b,duty_end_ms=965),dict(b,duty_end_ms=190)]:
             with self.assertRaises(ledger.LedgerError):
                 common_interval([a,other],10)
+
+    def test_altered_or_reordered_evidence(self):
+        self.trials[0]["duty_audit"]["observed_heights"].reverse()
+        self.proof["trials"] = list(map(stage.cap.fingerprint,self.trials))
+        with self.assertRaises(ledger.LedgerError):
+            self.admit(2)
 
     def test_same_key_in_either_family_or_same_public_identity(self):
         a = {"role":"a","operator":"alice","transport":"leaf","credentials":["x","y"]}

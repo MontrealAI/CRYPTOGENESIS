@@ -8,7 +8,6 @@ Use scripts/scale_test/federation_stage.py for admission and resource profiling.
 """
 from contextlib import ExitStack
 from dataclasses import asdict
-from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep, time_ns
@@ -27,7 +26,9 @@ def now():
 class Exchange:
     """Only public, immutable messages. Never replace an existing attempt."""
 
-    def __init__(self, transport, run_id, slot, profile, expires):
+    def __init__(self, transport, run_id, slot, profile, expires, clock_uncertainty_ms):
+        require(type(clock_uncertainty_ms) is int and clock_uncertainty_ms >= 0, "missing clock error budget")
+        self.margin = (2 * clock_uncertainty_ms + 1) / 1000
         self.root = transport.resolve(strict=True) / run_id
         self.slot, self.profile, self.expires = slot, profile, expires
         self.own = self.root / f"pool-{slot}"
@@ -115,6 +116,7 @@ def exercise(peer, plan, feed, exchange, profile):
     ready = {"opening": opening, "ready_ms": now()}
     exchange.barrier("ready.json", ready)
     link_down = now()
+    sleep(exchange.margin)
     # No calls to the foreign transport until every planned election is done.
     reserve = peer.collect(item, "reserve for next pool")["native_block"]
     forecast = wallet.read_json(peer.archive / "rotation-preflight.json")
@@ -137,6 +139,7 @@ def exercise(peer, plan, feed, exchange, profile):
     wallet.write_json(peer.archive / "duty-coverage.json", window)
     peer.plan = None
     isolated = c.checkpoint(peer.chain)
+    sleep(exchange.margin)
     exchange.barrier("closed.json", {"closed": isolated})
     link_up = now()
     exchange.share(peer, 1)
@@ -167,10 +170,11 @@ def exercise(peer, plan, feed, exchange, profile):
     started = monotonic()
     peer.recover(witness, terminal)
     recovery_ms = c.elapsed_ms(started)
+    authenticated_at = now()
     restored = c.readback(peer.archive, terminal, federation_history=feed.history)
     require(restored.state == peer.chain.state, "terminal history reconstruction changed ownership")
     return {"opening": opening, "isolated": isolated, "terminal": terminal, "link_down_ms": link_down,
-            "link_up_ms": link_up, "recovery_ms": recovery_ms, "witness_verified_at_ms": now(),
+            "link_up_ms": link_up, "recovery_ms": recovery_ms, "witness_verified_at_ms": authenticated_at,
             "verified_feed_events": feed.position, "recovered_keylessly": True, "slot": slot}
 
 

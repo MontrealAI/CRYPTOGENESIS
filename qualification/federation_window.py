@@ -3,17 +3,15 @@
 The public process and clock observations require an independent capture pin.
 A public transcript by itself never establishes physical site independence.
 """
-from hashlib import sha256
 import json
 from math import ceil
-from pathlib import Path
 
 from cryptogenesis import ledger, wallet, native_federation as fed, validator_registry_governance as registry
 from cryptogenesis.genesis_ceremony import verify_native_consents
 from cryptogenesis.rotating_federation_history import RotatingFederationHistory
 from . import committee_rotation_campaign as c
 from .validator_certificate_duties import WitnessFiles, read_archive
-from .federation_schedule import Profile, check_draw, outputs
+from .federation_schedule import check_draw, outputs
 from .validation_transcendence import require
 
 
