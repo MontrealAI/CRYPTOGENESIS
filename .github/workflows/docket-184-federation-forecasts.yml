@@ -1,0 +1,62 @@
+name: Docket 184 TEST federation forecasts only
+on:
+  push:
+    branches: [research/docket-184-federation-ladder]
+    paths: ['.github/workflows/docket-184-federation-forecasts.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docket-184-federation-ladder-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  installed:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        pools: [2, 4, 8]
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify and project all 160 native TEST elections without starting validators
+        env:
+          POOLS: ${{ matrix.pools }}
+          CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p public
+          git show -s --format='%H %T' HEAD | tee public/source-tree.txt
+          echo "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab  $CRYPTOGENESIS_BUNDLED_LIBCRYPTO" | sha256sum --check -
+          python -B -m unittest tests.test_rotating_federation_history tests.test_rotation_preflight
+          status=0
+          python -B -m qualification.federation_schedule public/preview --pools "$POOLS" --parallel "$((POOLS < 4 ? POOLS : 4))" --libcrypto "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" || status=$?
+          test -f public/preview/forecast.json
+          sha256sum public/preview/forecast.json
+          if [ "$status" -eq 2 ]; then
+            echo "::warning::Preflight refused this draw. Keep the stage on HOLD."
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: federation-forecast-${{ matrix.pools }}x100-${{ github.run_attempt }}
+          path: |
+            public/source-tree.txt
+            public/preview/forecast.json
+            public/preview/domain-*/*.json
+          retention-days: 7
+          if-no-files-found: warn

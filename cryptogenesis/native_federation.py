@@ -1,17 +1,19 @@
-"""Fixed-roster native TEST domains within one committed monetary allocation."""
+"""Native TEST domains within one committed monetary allocation."""
 
 from copy import deepcopy
 import re
 
 from .codec import canonical, digest, loads
 from .ledger import (
-    COMPONENT_TEST_PROFILE, FEDERATION_BODY_BYTES, MAX_TRANSACTIONS, PQ_ONLY_ALGORITHMS, PQ_ONLY_LAUNCH_PROFILE,
+    COMMITTEE_TEST_PROFILE, COMPONENT_TEST_PROFILE, FEDERATION_BODY_BYTES, MAX_TRANSACTIONS,
+    PQ_ONLY_ALGORITHMS, PQ_ONLY_LAUNCH_PROFILE,
     PROTOCOL, SUSTAINED_ROUND_PROFILE, VALIDATORS, LedgerError,
     _BLOCK_FIELDS, _TX_FIELDS, _identifier, _integer, _object, block_message,
 )
 
 
 FIELD = "test_federation"
+ROTATING_PROFILE = "rotating-native-test-federation-v1"
 LEAF_FIELDS = {"slot", "allocation", "genesis", "roster"}
 GENESIS_FIELDS = {
     "protocol", "name", "accounts", "validators", "retirement_rule", "validator_membership",
@@ -42,7 +44,7 @@ def _join(left, right):
     return {"root": digest("test-domain-registry-branch-v1", [left, right]), "units": units}
 
 
-def partition(geneses):
+def partition(geneses, *, rotating=False):
     """Provision genesis documents bound to a single ordered allocation tree."""
     count = _integer(len(geneses), 2, label="number of genesis domains")
     leaves = []
@@ -69,7 +71,10 @@ def partition(geneses):
     bound = []
     for slot, genesis in enumerate(geneses):
         siblings = [level[(slot >> depth) ^ 1] for depth, level in enumerate(levels[:-1])]
-        bound.append(deepcopy({**genesis, FIELD: {"registry": registry, "member": {"leaf": leaves[slot], "siblings": siblings}}}))
+        config = {"registry": registry, "member": {"leaf": leaves[slot], "siblings": siblings}}
+        if rotating:
+            config["profile"] = ROTATING_PROFILE
+        bound.append(deepcopy({**genesis, FIELD: config}))
     return registry, bound
 
 
@@ -102,21 +107,36 @@ def _chain_id(registry, leaf):
     return digest("fixed-native-test-domain-v1", {"registry": registry, "member": leaf})
 
 
+def rotating(genesis):
+    config = genesis.get(FIELD)
+    return type(config) is dict and config.get("profile") == ROTATING_PROFILE
+
+
 def configure(genesis, state, allocation):
     from sovereign_compute import native
 
-    if (set(genesis) - GENESIS_FIELDS - {FIELD} or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
+    is_rotating = rotating(genesis)
+    additional = {"validator_roster_review", "validator_roster_policy",
+                  "validator_committee_handoff", "validator_economics"} if is_rotating else set()
+    capacity = COMMITTEE_TEST_PROFILE if is_rotating else COMPONENT_TEST_PROFILE
+    if (set(genesis) - GENESIS_FIELDS - additional - {FIELD}
+            or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
             or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
             or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
-            or genesis.get("validator_capacity") != COMPONENT_TEST_PROFILE
-            or len(genesis["validators"]) != VALIDATORS
+            or genesis.get("validator_capacity") != capacity
+            or (not is_rotating and len(genesis["validators"]) != VALIDATORS)
             or genesis.get("native_compute", {}).get("profile") not in {None, native.PROFILE, native.BATCH_PROFILE}):
+        if is_rotating:
+            raise LedgerError("federation requires its enrolled rotating dual-family native TEST profile")
         raise LedgerError("federation requires the fixed four-seat dual-family native TEST profile")
-    config = _object(genesis[FIELD], {"registry", "member"}, "native TEST federation")
+    fields = {"registry", "member", "profile"} if is_rotating else {"registry", "member"}
+    config = _object(genesis[FIELD], fields, "native TEST federation")
     leaf = _member(config["registry"], config["member"])
     if leaf != _leaf(leaf["slot"], genesis, allocation):
         raise LedgerError("local TEST genesis or allocation differs from its registry leaf")
     state[FIELD] = {"outgoing": {}, "incoming": {}, "circulating": allocation}
+    if is_rotating:
+        return digest(ROTATING_PROFILE, {"registry": config["registry"], "member": leaf})
     return _chain_id(config["registry"], leaf)
 
 
@@ -162,11 +182,20 @@ def _route(output, registry, origin, owner):
 
 def receipt(ledger, block):
     """Export the public membership witness and a native application certificate."""
+    if rotating(ledger._genesis):
+        from .rotating_federation_history import receipt_reference
+
+        return receipt_reference(ledger, block)
     return deepcopy({"member": ledger._genesis[FIELD]["member"],
                      "validators": ledger._genesis["validators"], "block": block})
 
 
 def _foreign(ledger, proof, kind, expected_slot=None):
+    if rotating(ledger._genesis):
+        history = getattr(ledger, "_rotating_federation_history", None)
+        if history is None:
+            raise LedgerError("rotating TEST receipt requires verified source history")
+        return history.resolve(ledger, proof, kind, expected_slot)
     config = ledger._genesis[FIELD]
     registry = config["registry"]
     _object(proof, {"member", "validators", "block"}, "foreign native certificate")

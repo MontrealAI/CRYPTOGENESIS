@@ -719,7 +719,7 @@ class Ledger:
 
     @property
     def block_body_budget(self) -> int:
-        if "test_federation" in self._genesis:
+        if "test_federation" in self._genesis and not self.committee_test:
             return FEDERATION_BODY_BYTES
         if self.governed_roster:
             return SOV_DYNAMIC_ROSTER_BODY_BYTES
@@ -764,6 +764,8 @@ class Ledger:
         result._chain_id = self._chain_id
         result._tip = self._tip
         result._supply = self._supply
+        if hasattr(self, "_rotating_federation_history"):
+            result._rotating_federation_history = self._rotating_federation_history
         return result
 
     def _policy(self, policy: dict, retired: list[str], expected_version: int | None = None, *,
@@ -1340,6 +1342,8 @@ class Ledger:
 
     def _check_federation_kind(self, kind):
         if "test_federation" in self._genesis:
+            if self.committee_test and kind in (SOV_DYNAMIC_ROSTER_OPERATION, "sponsor_account"):
+                return
             if kind not in FEDERATION_KINDS and kind not in {"transfer", "compute"}:
                 raise LedgerError("the fixed TEST federation only admits payments, Compute and domain transitions")
         elif kind in FEDERATION_KINDS:

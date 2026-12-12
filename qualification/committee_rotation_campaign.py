@@ -584,7 +584,8 @@ class RotationPlan:
                 "certified TEST parent differs from the preflight")
 
 
-def preflight(peers, policies, evidence, records, registry, duty_epochs, committee_size, disjoint, duty_size):
+def preflight(peers, policies, evidence, records, registry, duty_epochs, committee_size, disjoint, duty_size,
+              *, before_rotations=None, forecast_only=False):
     """Draw once per epoch. Never redraw, vote, certify or mutate the live ledger here."""
     require(peers.chain.committee_test and peers.chain.height == 0, "expected a fresh disposable TEST fixture")
     preview = peers.chain.fork(reuse_proposal=False)
@@ -599,7 +600,8 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
         preview._state, preview._height, preview._tip = state, receipt["height"], receipt["block_hash"]
         preview._proposal_execution = None
         plan.tips.append(preview.tip)
-        wallet.write_json(plan.directory / str(preview.height), item)
+        if not forecast_only:
+            wallet.write_json(plan.directory / str(preview.height), item)
 
     for role in peers.roles[len(peers.founding):]:
         recipient = payee(role)
@@ -615,6 +617,8 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
         stage(envelope(preview, change, peers.founding, evidence, peers.keys, peers.tls))
         registry = registry.add(records[role])
 
+    if before_rotations is not None:
+        stage(before_rotations(preview))
     rotations = []
     scheduled = set()
     for selection_epoch in range(1, duty_epochs + 1):
@@ -663,7 +667,7 @@ def preflight(peers, policies, evidence, records, registry, duty_epochs, committ
                 preview._state["accounts"][payee(role)]["balance"] > 0 for role in peers.roles),
             "preflight lacks a paid standby for retirement")
     require(not missing, "preflight left eligible TEST operators without duties")
-    return plan, registry
+    return (None if forecast_only else plan), registry
 
 
 def exercise(peers, policies, evidence, records, registry, duty_epochs, committee_size, disjoint, duty_size):
