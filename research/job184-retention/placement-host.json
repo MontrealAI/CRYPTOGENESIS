@@ -1,0 +1,181 @@
+{
+  "authority": null,
+  "end": {
+    "affinity": [
+      7,
+      8
+    ],
+    "at_ns": 118380337407517,
+    "controller_schedstat": [
+      34466088,
+      1685291,
+      5
+    ],
+    "cpu": {
+      "cpu7": [
+        1270437,
+        27597,
+        232025,
+        10154697,
+        38095,
+        0,
+        14369,
+        90939
+      ],
+      "cpu8": [
+        1371959,
+        24169,
+        230184,
+        10077062,
+        31078,
+        0,
+        13708,
+        90024
+      ]
+    },
+    "cpu_self_children_us": 34770,
+    "group_psi_some_us": null,
+    "host_psi_some_us": null,
+    "levels": [],
+    "loadavg": [
+      "14.32",
+      "9.53",
+      "7.42"
+    ]
+  },
+  "end_topology": {
+    "7": {
+      "advertised": {
+        "core id": "7",
+        "cpu cores": "9",
+        "model name": "AMD EPYC 9V74 80-Core Processor",
+        "physical id": "0",
+        "siblings": "9"
+      },
+      "core_id": null,
+      "physical_package_id": null,
+      "thread_siblings_list": null
+    },
+    "8": {
+      "advertised": {
+        "core id": "8",
+        "cpu cores": "9",
+        "model name": "AMD EPYC 9V74 80-Core Processor",
+        "physical id": "0",
+        "siblings": "9"
+      },
+      "core_id": null,
+      "physical_package_id": null,
+      "thread_siblings_list": null
+    }
+  },
+  "measurement": {
+    "clock_ticks_per_second": 100,
+    "dispatch": false,
+    "duration_ns": 4000420853,
+    "levels_delta": null,
+    "note": "Residual is approximate. Includes interrupts and other tasks. Never subtract from a Job clock.",
+    "pressure_delta": {
+      "group_psi_some_us": null,
+      "host_psi_some_us": null
+    },
+    "process_cpu_us": 354,
+    "scored": false,
+    "selected_busy_minus_self_and_finished_children_s": 0.5296460000000001,
+    "selected_cpu": {
+      "cpu7": {
+        "busy_fraction": 0.0583756345177665,
+        "busy_ticks": 23,
+        "steal_ticks": 2,
+        "total": 394
+      },
+      "cpu8": {
+        "busy_fraction": 0.07537688442211055,
+        "busy_ticks": 30,
+        "steal_ticks": 1,
+        "total": 398
+      }
+    },
+    "telemetry_issues": [
+      "incomplete physical and sibling topology for CPU 7",
+      "incomplete physical and sibling topology for CPU 8",
+      "missing or changed quota counters",
+      "missing or reset group_psi_some_us",
+      "missing or reset host_psi_some_us"
+    ]
+  },
+  "plan_sha256": "7a8a96d727151180cf312122e69d96d1a1b0d3cb34fb24e6cad9abcbdcb6d024",
+  "qualification": "HOLD",
+  "reservation": null,
+  "scheduled_arms_started": 0,
+  "start": {
+    "affinity": [
+      7,
+      8
+    ],
+    "at_ns": 118376336986664,
+    "controller_schedstat": [
+      33452594,
+      1685291,
+      4
+    ],
+    "cpu": {
+      "cpu7": [
+        1270429,
+        27597,
+        232014,
+        10154343,
+        38080,
+        0,
+        14365,
+        90937
+      ],
+      "cpu8": [
+        1371951,
+        24169,
+        230162,
+        10076695,
+        31078,
+        0,
+        13708,
+        90023
+      ]
+    },
+    "cpu_self_children_us": 34416,
+    "group_psi_some_us": null,
+    "host_psi_some_us": null,
+    "levels": [],
+    "loadavg": [
+      "13.82",
+      "9.35",
+      "7.35"
+    ]
+  },
+  "start_utc_ns": 1797110662750184930,
+  "topology": {
+    "7": {
+      "advertised": {
+        "core id": "7",
+        "cpu cores": "9",
+        "model name": "AMD EPYC 9V74 80-Core Processor",
+        "physical id": "0",
+        "siblings": "9"
+      },
+      "core_id": null,
+      "physical_package_id": null,
+      "thread_siblings_list": null
+    },
+    "8": {
+      "advertised": {
+        "core id": "8",
+        "cpu cores": "9",
+        "model name": "AMD EPYC 9V74 80-Core Processor",
+        "physical id": "0",
+        "siblings": "9"
+      },
+      "core_id": null,
+      "physical_package_id": null,
+      "thread_siblings_list": null
+    }
+  }
+}

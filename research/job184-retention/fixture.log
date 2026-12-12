@@ -1,0 +1,10 @@
+test_interrupted_directory (__main__.Retain.test_interrupted_directory) ... ok
+test_pinned_kit_before_any_duty (__main__.Retain.test_pinned_kit_before_any_duty) ... slot 0 reloaded TEST backups 40
+slot 1 reloaded TEST backups 40
+ok
+test_preflight (__main__.Retain.test_preflight) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 73.991s
+
+OK
