@@ -184,18 +184,20 @@ def exercise(peer, plan, feed, exchange, profile):
     # an unavailable provider. Keep the local witness distinct from VAL-A.
     unavailable = sorted(peer.chain._state["validators"])[0]
     if drill:
-        backup_pin = exchange.prepare_cold(peer, unavailable)
+        armed = exchange.prepare_cold(peer, unavailable, isolated, terminal)
     else:
         witness = c.witnessed_targets(peer.archive, peer.private, peer.chain.crypto, opening, terminal)
     peer.stop(unavailable)
     if drill:
-        exchange.cold_trial(peer, unavailable, backup_pin, isolated, terminal)
+        exchange.cold_trial(peer, unavailable, armed)
         # Keep the short-lived local checkpoint fresh after the external reply.
         witness = c.witnessed_targets(peer.archive, peer.private, peer.chain.crypto, opening, terminal)
     started = monotonic_ns() if drill else monotonic()
     peer.recover(witness, terminal)
     recovery_ms = ((monotonic_ns()-started + 999_999)//1_000_000 if drill else c.elapsed_ms(started))
     authenticated_at = now()
+    if drill:
+        exchange.restore_provider(peer, unavailable, terminal)
     restored = c.readback(peer.archive, terminal, federation_history=feed.history)
     require(restored.state == peer.chain.state, "terminal history reconstruction changed ownership")
     if drill:

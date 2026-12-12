@@ -1,0 +1,45 @@
+# Live 2 × 49 TEST recovery handoff · HOLD
+
+This addendum replaces only the prospective live instructions in the [earlier record](../cold-49/README.md). The signed controls, adverse timings and optimized reader remain unchanged. An admission check, a fixture, a timing result or the availability of two runners cannot authorize dispatch.
+
+## Protected admission
+
+Use the [existing intake](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7641861582) and [one disposition](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7653286420). Never send private paths, machine names, keys, journals or operator records through the docket or shared control drop.
+
+* Codex Site verifies the two owners' authenticated C$0 reservations covering the same window through all recovery, actual spare CPU, PSS, disk, I/O, network and support budgets, separate administrations and operator groups, sole local signer and journal custody and storage allocation. Exclude incumbent services and the 100-validator pair. Failure to establish any fact keeps the stage on HOLD.
+* Each network operator and backup holder measures their source storage and the actual directed route to the receiving site using the retained keyless relay ZIP for that direction. Each independent receiver uses the intended durable storage under witness control, isolated from all signer accounts. Keep a separate read-only protected backup path. The independent witness administrator confirms both chain policies, actual cache state, route, access and retention through the agreed verification window. The witness must have recoverable bytes.
+* Codex Runtime and the deployment authority pin the source, tree, installed wheel, provider, two enrollment sets, schedule, clock uncertainty, [workload](../rehearsal-49-predeclared.json), fault order, and the exact `rehearsal.live_contract()` under the existing admission digest. Use the TEST-only rotating schedule. The all-pool manifest and witness acceptance precede operator startup. The target rule is the certified h415 isolated prefix followed by the exact h420 refund checkpoint on that history. The actual chain IDs, tips, state roots, provider role, archive and inventory are bound after certification and **before dispatch of the provider fault**. Never substitute the offline fixture tips.
+
+## Physical samples before admission
+
+Run the following separately at the authorized source and across the direct read-only route at the authorized destination. The probe only reads and hashes bytes. Use the existing authenticated site observations for the RTT series in each direction. Independently confirm fresh caches on both ends of each measurement. Do not flush shared host caches or stage a copy on the receiver. Do not probe the live recovery object.
+
+```bash
+"$PY" -I scripts/scale_test/operator_recovery.py probe "$SOURCE_SLOT" "$RETAINED_RELAY_ZIP"
+```
+
+Record each protected `intersite` item with ordered `from_slot`, `to_slot`, `reservations` and `storage` commitments, `run_id`, `measured_at_ms`, authenticated `sample_sha256`, `physical_path_verified`, `cold_read_verified`, `intended_storage_verified`, `archive_sha256`, `verified_bytes`, `source_read_us` (source elapsed), `transfer_us` (direct remote elapsed) and `rtt_us`. This gives verified payload goodput including read and hash cost. Do not add the local diagnostic read time to the remote read. Actual recovery includes the remote access, transfer, hash and durable write. The physical observations and their authentication remain with the holders.
+
+Mark exactly one different-site destination per source with `recovery_route=true`. Reserve `zip_budget_bytes`, `unpacked_budget_bytes` and `store_budget_bytes` for each direction including measured overhead. The source keeps its ZIP and raw local backup. The receiver keeps the incoming ZIP, extracted inventory and a new store. With both retained relay sizes, each site needs 1,602,884,146 bytes beyond the prior 7,058,329,600-byte planning floor if both sets coexist there. This gives **8,661,213,746 bytes per site before the receiving store, relay, filesystem and other support costs**. Use actual measured costs when higher. The reservation must also cover the local alternate-provider reconstruction, provider return and final readback.
+
+Run the existing installed `federation_stage.py check` and review both host headrooms and both measured directions. A transfer taking the entire deadline already fails. A faster transfer alone never establishes a recovery pass. Missing authority or insufficient headroom stops here.
+
+## One attempt on the admitted route
+
+1. Preserve the common h100–415 duty interval, coordinated isolation, healthy payment, below-quorum halt, governed membership changes, fencing, pending claims, reconnect, exact-once payment and separate refund. Keep each identity count separate. Preserve native replay and TEST conservation.
+2. At h420 the source writes only the public ZIP to its nonreplicated `native/retained-source` directory. Expose only this file on the approved read-only route. The source requests eviction of this new file's pages. That advisory call alone proves nothing about cache state. No proof, store or received copy may be preloaded. The replicated drop carries `pool-{i}/cold-arm.json` only as a commitment. The independent receiver verifies the target, slot, release pins and source-only custody. Obtain its raw file SHA-256 through the protected process. Have the receiver wait on the control drop before approving the fault.
+
+```bash
+export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$VERIFIED_PROVIDER"
+"$PY" -I scripts/scale_test/operator_recovery.py receive \
+  "$ADMISSION_DIR" "$RUN_CONTROL_DIR" "$APPROVED_ARM" "$REMOTE_READ_ONLY_ZIP" "$NEW_DEST" \
+  --admission-pin "$ADMISSION_PIN" --arm-pin "$ARM_PIN" --target-slot "$RECEIVER_SLOT" --wheel "$WHEEL"
+```
+
+3. Only the separate witness can supply `witness/armed-{i}.json`. Use `{observed, approvals}` for event `cold-armed`. Bind `target` to the entire arm and record `time_ms`, `receiver_ready`, `source_only`, `fresh_caches_verified` and `cache_observation_sha256`. Every domain signs the corresponding message under its dual-family witness policy. Keep the approval credentials with the witness.
+4. The responding first sorted active provider is stopped. On confirmed unavailability the operator's monotonic timer starts immediately, before constructing and publishing the recovery request. The receiver starts an isolated reader only after the request matches the approved target. Include the clock margin, dispatch, process startup, remote access, transfer, restore, seal and causal proof verification, store open, h416–420 catch-up, durable reopen and readback. The receiver returns the durable outcome and timing through `witness/return-{i}.json`. Stop the same source clock after writing, reopening and matching that receipt. The restorable ZIP and verified outcome are then available to the independent witness. Count overlapping seal/feed work once. The seven reader phases plus `dispatch_ns` and `other_ns` (control publication, scheduling, startup and return overhead) must equal the outer total. **Each total must be ≤30,000,000,000 ns.** Keep partial and late evidence. A missing receipt, incorrect result or single miss holds the stage.
+5. Independently compare the exact restored chain, tip, height and state root with the pre-fault commitment. Verify both ML-DSA-65 and SLH-DSA-SHA2-128f. Bind the original `outcome`, `timing` and source `operator` clock, `target_slot`, `route_sha256`, observed `intersite_payload_bytes`, `path_observation_sha256`, zero `prepositioned_bytes`, `backup_available_until_ms` and factual flags in [cold_evidence](../../rehearsal.py). Return the independently approved `cold-recovery` packet in `witness/cold-{i}.json`. No signer keys enter recovery. Approval and later replay remain mandatory even when the clock meets the limit.
+6. Keep the provider offline during the separate installed alternate-provider reconstruction. Measure the observed outage from confirmed loss until the same role responds again at the terminal checkpoint. Report that duration and the witnessed settlement-link isolation separately. A restart adds no identity.
+7. Include `native/{witness-armed,cold-request,cold-return,operator-clock,witness-cold,provider-outage}.json` in the protected capture index alongside all existing required files. Place the witness's actual `received.zip` beside each source's `native/` in the independent capture. Run the existing `replay`, sign the replay commitment for both domains, then run `verify`. Publish only the redacted result and pins in the existing disposition. Preserve adverse archives, address the first failed gate and use a fresh run ID for any authorized repeat.
+
+Promotion remains 98 → 196 → 392 only with independently replayed predecessor evidence and verified successor capacity. No publication, launch, 10,000-active credit, real-SOV activation or public enrollment follows from this pilot.
