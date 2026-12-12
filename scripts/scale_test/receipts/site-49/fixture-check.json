@@ -1,0 +1,30 @@
+{
+  "checkpoint": {
+    "chain_id": "f7c52a102acf1c5b202be248840bd4f1c94971df4b58c378d912be7879905c3fb880e2b80cc1fb5a83df85f667cac2a5:51b79aa20a29b883365983560ae0e8f9ec3372f1e7af3d4682557df7f80481bd58c05eec182e0284a4daebe45e68d093",
+    "height": 415,
+    "state_root": "1e028ac3ad6ede2bc0f4ef223556638155d0c84c197f5b257d109f050cf04d297f0ebeb9bb9d5630d9b6704c5ff7412e:614b3b100d339a2bd0ba75a0f9597d4613d9d42e7faff90c1a94a2b5809c7c3ed9727bade8e11a5537ae2ad13443920a",
+    "tip": "a6774650d11ff226f655563c2b3259e16966e07856ff1e09795bd8b5ab975b090575efbcb58e08bf0a4e73a05941a549:ef0f1b27a1410a1ed9de7f8b0fe623b0da781a5961fc698b0aa3946c1cd033df419a4a988fc35ad6d016eef1329f17a7"
+  },
+  "foreign_proof_records": 0,
+  "keyless_inventory_sha256": "b1b49549e69c6b0116941024be793b50c4ccc3c0a42c349acb9e93a44dc4e439",
+  "live_credit": 0,
+  "native_signer": false,
+  "offline_only": true,
+  "phases": [
+    "backup_access",
+    "transfer",
+    "restore",
+    "proof_verification",
+    "store_open",
+    "catch_up",
+    "durable_readback"
+  ],
+  "prefix": {
+    "chain_id": "f7c52a102acf1c5b202be248840bd4f1c94971df4b58c378d912be7879905c3fb880e2b80cc1fb5a83df85f667cac2a5:51b79aa20a29b883365983560ae0e8f9ec3372f1e7af3d4682557df7f80481bd58c05eec182e0284a4daebe45e68d093",
+    "height": 414,
+    "state_root": "2e5e9e53cece3c8189f2f7d38a7602782efe6307a1010f70c61e8c82163c78d52265bd3bfa3132e75303ff50e88844e2:79e262d343bd8e2ae3efa00a0be76a89c117e145b24cf31615f880d9357ff68746368e644e0dceff1cc68f9120b1b988",
+    "tip": "a734eea8f60f0d2d20405eb01a7fb802d1404fcc08d643143f56fc123dd6a283f90e7406d1bb2b4f34905a23bb87ce02:b60429b25fa5f4daec99161f905d91e3efb62147b6babdc3cbe269937448747605ec9a0d6fb13bc9b08e2864587cc3df"
+  },
+  "signed_fixture_sha256": "0dc741f3578e3a2d9fee1d74409d93972b8d888ad47186db03f0fc64f66729ff",
+  "stage_pass": false
+}

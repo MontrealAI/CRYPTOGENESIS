@@ -1,0 +1,94 @@
+{
+  "network": "TEST",
+  "version": "site-49-1",
+  "build": {
+    "installed_payloads": 922,
+    "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+    "python": "3.12.16",
+    "reader_sha256": "428f06821210c322273bd270b437fcb04fc7350610660e2187e3ec90c04085b1",
+    "source": "3346777e9098f6996fee3c616f2a1728adaec4e0",
+    "source_date_epoch": 1797021921,
+    "tree": "af64f4207962dd93c559db556c912c62d2ffdaca",
+    "wheel_sha256": "98a93ed84e389b17539769982159ee1471dbb4da628a554c3085629aafcc0672"
+  },
+  "source_files": {
+    "scripts/scale_test/cold_rehearsal.py": "428f06821210c322273bd270b437fcb04fc7350610660e2187e3ec90c04085b1",
+    "scripts/scale_test/operator_recovery.py": "50f6ab61aa1cdab07fd39fb7b0f3ca1567e8fe9890ebdbf1f0f74a38114401b7",
+    "scripts/scale_test/federation_stage.py": "08674e1bcefe0458515e240f2d753ae4866c381c063c3cc926594590f6035602",
+    "scripts/scale_test/rehearsal.py": "de259402c9824af4b68d2386453e308f0fa9912507beb4b8f792e4d41be686b5",
+    "qualification/federation_pool.py": "3bd67d523bdd3f20de58f7b45af0fc41367458a5368ec501de32a0baf894c385"
+  },
+  "deadline_ns": 30000000000,
+  "operators_per_pool": 49,
+  "duties_per_pool": 1578,
+  "additional_qualification": false,
+  "main_role": "Existing 2x49 TEST admission and replay remain mandatory",
+  "phases": [
+    "dispatch",
+    "backup_access",
+    "transfer",
+    "restore",
+    "proof_verification",
+    "store_open",
+    "catch_up",
+    "durable_readback",
+    "receipt_readback"
+  ],
+  "route": {
+    "failed_slot": 0,
+    "healthy_slot": 1,
+    "preflight_height": 420,
+    "site_height": 415,
+    "site_prefix_height": 414,
+    "healthy_local_height": 416,
+    "first_claim_height": 417,
+    "last_refund_height": 420
+  },
+  "evidence": {
+    "measurements_sha256": "c5c0bc2beee549f2b4ebef180b220579a0cfb87b49c3c7d395a6d2d4d3be1404",
+    "preflight_sha256": "e5284a77b1a861d3bfa370f824c948e562aa0cd72868e891c6fe2be8885e5e94"
+  },
+  "retained": [
+    {
+      "slot": 0,
+      "request_sha256": "4a78deadb76ee6ba2b299243761c5f916b45f5724492cec5ece9ced17cd9b63d",
+      "pin": {
+        "archive_bytes": 371831592,
+        "archive_sha256": "0dc741f3578e3a2d9fee1d74409d93972b8d888ad47186db03f0fc64f66729ff",
+        "backup_sha256": "3a205b1ed5907a138425b8dc328d16d3b36e07feefba380daa736084c40be79a",
+        "bytes": 429781191
+      },
+      "checkpoint": {
+        "chain_id": "f7c52a102acf1c5b202be248840bd4f1c94971df4b58c378d912be7879905c3fb880e2b80cc1fb5a83df85f667cac2a5:51b79aa20a29b883365983560ae0e8f9ec3372f1e7af3d4682557df7f80481bd58c05eec182e0284a4daebe45e68d093",
+        "height": 420,
+        "state_root": "5c82b563e13c3d334831e4bb34d035209c07d427c50fd61bbbdcb19e5a28166f503b4c3df0a61b4d7e696ce6c0c633a0:909e0c0e5aaba3750ffdc527e7e92b976c4837ba20b994ec8a21516f7392d49d7712e102cbe361f27d938a00bd79a589",
+        "tip": "eda835c5a237ae1b3f86e3ff303b5974abf37d796b35fbeafb467716a3856ea95d9acf404d4cfdf999945c143c01cf7c:fd1b2c0fd62c010d779f147f216dcf262c57a6db7cac247f368b6ccd577211980605c2e11068da7e0636e492f052799d"
+      },
+      "isolated_tip": "a6774650d11ff226f655563c2b3259e16966e07856ff1e09795bd8b5ab975b090575efbcb58e08bf0a4e73a05941a549:ef0f1b27a1410a1ed9de7f8b0fe623b0da781a5961fc698b0aa3946c1cd033df419a4a988fc35ad6d016eef1329f17a7",
+      "old_nontransfer_ns": 28640255825,
+      "conditional_transfer_budget_ns": 1359744175,
+      "conditional_payload_bps_before_extra_overhead": 2187656172
+    },
+    {
+      "slot": 1,
+      "request_sha256": "fe4dbd660103c58b9ebe55b89e6f1de95a996b1817f5ea56b67c3b75aa992041",
+      "pin": {
+        "archive_bytes": 371553818,
+        "archive_sha256": "d7099313fa2491c91e6e49bc6881b8671fcbd5ae4c6932fd2379d8e75377b5a9",
+        "backup_sha256": "5c0fee3fa28b1bf52f67d419acbf1468c005c6175d74bb352ba58bc67f2c1556",
+        "bytes": 429717545
+      },
+      "checkpoint": {
+        "chain_id": "67b8a7fc39c13260a8a0e8b885f480a70f4cf6037df26192c0af2cdd25e58f5f407fae356c24840a86ba07d629409cbf:585061aa643169e0e076a1ee35e853aed4bfe670c2cd819e1b9f3e9f5f4f9741e44e3fe3f290c455cecf2799b06e032d",
+        "height": 420,
+        "state_root": "e6b83363130653db17f1103a87ab559b41ceed38ec97537d42c747773263c2c28a7960bb2abdac805a4311e0ca4c53b9:1535bb880e05d4747c076d01063b1a15a045dbee0f6844119394da1d42a7d6c437d7710a57ee14f85477c5df5b3d9310",
+        "tip": "152e473419ced7cb5e22b4fccca248c2968e9ede043be6b4a728aa13a4920d191d58b0c07999aa8cc6994d6761b2beb2:5291649199587309f0feda1ce8149f435d406db073b48f297e1f046bef2086a20e34959a8a724a8402f42a32aa044520"
+      },
+      "isolated_tip": "b5fb08f354d52df6ee8e9e51184aa9a9dd79ece7739b7d0b988c4662a26333768ad29d10c6013b51ffe8bad0a95a6b90:ad583e13d0ac8ccf703e74451e1dd4ee94d21a4bb6ecd15d879fbeb191d1d32a97a9be2a9b8e2dcf7772dec070431c0d",
+      "old_nontransfer_ns": 27970546219,
+      "conditional_transfer_budget_ns": 2029453781,
+      "conditional_payload_bps_before_extra_overhead": 1464645597
+    }
+  ],
+  "planning_floor_bytes": 8661213746
+}
