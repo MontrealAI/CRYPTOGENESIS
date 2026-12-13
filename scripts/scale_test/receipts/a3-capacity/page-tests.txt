@@ -1,0 +1,61 @@
+..........................................
+----------------------------------------------------------------------
+Ran 42 tests in 7.755s
+
+OK
+test_bad_plan_pin (__main__.Service.test_bad_plan_pin) ... ok
+test_binding_unwinds_on_exception (__main__.Service.test_binding_unwinds_on_exception) ... ok
+test_envelope (__main__.Service.test_envelope) ... ok
+test_held_or_changed (__main__.Service.test_held_or_changed) ... ok
+test_stale_projection (__main__.Service.test_stale_projection) ... ok
+test_still_unarmed (__main__.Service.test_still_unarmed) ... ok
+test_successor_does_not_use_250 (__main__.Service.test_successor_does_not_use_250) ... ok
+test_unchanged_reader_and_fresh_plan (__main__.Service.test_unchanged_reader_and_fresh_plan) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.047s
+
+OK
+test_active_bypass (__main__.Tests.test_active_bypass) ... ok
+test_installed_fork (__main__.Tests.test_installed_fork) ... ok
+test_meter_does_not_intercept_active_or_suppress_failure (__main__.Tests.test_meter_does_not_intercept_active_or_suppress_failure) ... ok
+test_numeric_slots (__main__.Tests.test_numeric_slots) ... ok
+test_observation (__main__.Tests.test_observation) ... ok
+test_placement (__main__.Tests.test_placement) ... ok
+test_real_linux_counter (__main__.Tests.test_real_linux_counter) ... ok
+test_split_refusals (__main__.Tests.test_split_refusals) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.927s
+
+OK
+test_bad_cpu (__main__.Trace.test_bad_cpu) ... ok
+test_changed_follower_even_with_new_pin (__main__.Trace.test_changed_follower_even_with_new_pin) ... ok
+test_detached_checksum (__main__.Trace.test_detached_checksum) ... ok
+test_duty_boundary (__main__.Trace.test_duty_boundary) ... ok
+test_incomplete_duplicate_or_extra (__main__.Trace.test_incomplete_duplicate_or_extra) ... ok
+test_retention_outside_trace (__main__.Trace.test_retention_outside_trace) ... ok
+test_round_trip (__main__.Trace.test_round_trip) ... ok
+test_spent (__main__.Trace.test_spent) ... ok
+test_tampered_records_even_with_new_digest (__main__.Trace.test_tampered_records_even_with_new_digest) ... ok
+test_unenrolled_and_active (__main__.Trace.test_unenrolled_and_active) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 6.320s
+
+OK
+test_cache_failure_and_unwind (__main__.TestPages.test_cache_failure_and_unwind) ... ok
+test_eviction_and_oversize_bypass (__main__.TestPages.test_eviction_and_oversize_bypass) ... ok
+test_mutation_and_order (__main__.TestPages.test_mutation_and_order) ... ok
+test_native_equivalence (__main__.TestPages.test_native_equivalence) ... ok
+test_wire_refusals (__main__.TestPages.test_wire_refusals) ... ok
+test_combined_duty_boundaries (__main__.WorkerTests.test_combined_duty_boundaries) ... ok
+test_priced_memory (__main__.WorkerTests.test_priced_memory) ... ok
+test_test_scope (__main__.WorkerTests.test_test_scope) ... ok
+test_thread_scope_and_unwind (__main__.WorkerTests.test_thread_scope_and_unwind) ... ok
+test_voter_and_peer_bypass (__main__.WorkerTests.test_voter_and_peer_bypass) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.771s
+
+OK

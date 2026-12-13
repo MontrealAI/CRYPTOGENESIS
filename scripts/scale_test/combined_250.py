@@ -19,7 +19,7 @@ else:
     import exact_ladder as exact
 require=exact.require
 PIN="d23683c8a36f284fa9f2488df88e18d163a05e070577c2b7dbdcc4058bd19184"
-TRIAL="indexed-return-and-advisory-wake-phases-v2"
+TRIAL="indexed-return-wake-phases-pages-v3"
 
 
 def price(previous):
@@ -53,13 +53,17 @@ def price(previous):
     # per worker in shared volatile memory. No projection credit for speed.
     extra=rows*(1024+(512+128)*st["operators"])
     slots_kib=ceil(32*st["operators"]/1024)
+    # Two MiB payload per node. Allow another three payloads for
+    # mapping objects, allocator and transient use. Estimate only.
+    memo_kib=4*2048*st["operators"]
     work=max(previous["working_bytes"],actual["peak_sampled_workspace_growth_bytes"])+extra
     reserve=previous["staging_replay_bytes"]+extra*exact.POLICY["capacity"]["staging_copies"]
     return dict(previous,combined_trial=dict(adapter=TRIAL,parent_run=a["run"],basis_sha256=PIN,
-                observed=observed,remaining=missing,terminal_proxy=terminal,trace_bytes=extra),
+                observed=observed,remaining=missing,terminal_proxy=terminal,trace_bytes=extra,
+                page_memo_estimate_kib=memo_kib),
                 projected_cpu_seconds=max(cpu,previous["projected_cpu_seconds"]),
                 comparable_host_seconds=max(wall,previous["comparable_host_seconds"]),
-                peak_pss_kib=max(previous["peak_pss_kib"],actual["peak_sampled_process_pss_kib"])+slots_kib,
+                peak_pss_kib=max(previous["peak_pss_kib"],actual["peak_sampled_process_pss_kib"])+slots_kib+memo_kib,
                 working_bytes=work,staging_replay_bytes=reserve,workspace_before_os_bytes=work+reserve)
 
 

@@ -1,0 +1,79 @@
+{
+  "dispatch": false,
+  "files": {
+    "page_open.py": "0a3a7a45d012cfa2009e3091855a7a19cb370909c44c4df6ae95d9fdb4b93a83",
+    "page_reuse.py": "2bf954110b11a9d9bf79cd60012c92f040cbb59a644e641a3068a1d56ed47964",
+    "page_worker.py": "c7c05e433ca89e93d816e794c32d3d5760317fefe8fbcc03828f4fb30978df21"
+  },
+  "groups": [
+    "97ca366c2bf1a7760f1d80643591f22c91f8ac2ec7d642ce3355e910c6d33258",
+    "5cbe2baf531f52e06e26338562b9cfd67e3b08270f984151bcd9abb39e1148c7",
+    "b63fb21e924b0380742a339c7dae94eab7121ae902f3c84e05ceb6cc2984d70a"
+  ],
+  "inventory": "022e142335776467784495d3f7536f08f000004b79ab684dc77b10af6bee3723",
+  "process_peak_rss_kib": 54216,
+  "provider": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "qualification_credit": false,
+  "rows": [
+    {
+      "arm": "reference",
+      "calls": 15068,
+      "local_polls": {
+        "process_cpu_ns": 115559708,
+        "wall_ns": 117026913
+      },
+      "memo_hits": 0,
+      "native_hits": 14,
+      "opening": {
+        "process_cpu_ns": 26849705856,
+        "wall_ns": 20171473806
+      },
+      "opening_work": {
+        "consumed": 4491,
+        "helper_cpu_ns": 7705632040,
+        "started": 4491,
+        "unused": 0,
+        "width": 2
+      },
+      "peak_payload_bytes": 0,
+      "tip": "70f4a0e9b602b0e64575a486e975c0ff2c6e106c78997159d7ab7f3727f5825887bbd099155f1d10436b9cabb9457261:7e0b9da61a28fe8b28e7f625dae9ac6c23aba20dd5088878c21e311cabe87092eac8b18b8d0529da8acec966369046a7",
+      "total": {
+        "process_cpu_ns": 26965265564,
+        "wall_ns": 20288500719
+      },
+      "unchanged_mask": true,
+      "verified_index": 498,
+      "wallet_calls": 0
+    },
+    {
+      "arm": "candidate",
+      "calls": 15068,
+      "local_polls": {
+        "process_cpu_ns": 115144826,
+        "wall_ns": 129087801
+      },
+      "memo_hits": 6238,
+      "native_hits": 14,
+      "opening": {
+        "process_cpu_ns": 29980073841,
+        "wall_ns": 26536806606
+      },
+      "opening_work": {
+        "consumed": 4491,
+        "helper_cpu_ns": 9014341535,
+        "started": 4491,
+        "unused": 0,
+        "width": 2
+      },
+      "peak_payload_bytes": 2097150,
+      "tip": "70f4a0e9b602b0e64575a486e975c0ff2c6e106c78997159d7ab7f3727f5825887bbd099155f1d10436b9cabb9457261:7e0b9da61a28fe8b28e7f625dae9ac6c23aba20dd5088878c21e311cabe87092eac8b18b8d0529da8acec966369046a7",
+      "total": {
+        "process_cpu_ns": 30095218667,
+        "wall_ns": 26665894407
+      },
+      "unchanged_mask": true,
+      "verified_index": 498,
+      "wallet_calls": 0
+    }
+  ]
+}

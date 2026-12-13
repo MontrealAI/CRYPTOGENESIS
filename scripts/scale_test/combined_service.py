@@ -11,6 +11,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import return_worker
+import page_worker
 import follower_phases as phases
 from duty_cpu import snapshot
 from follower_wake import Wake, candidate
@@ -32,7 +33,9 @@ def serve(fd, n):
                 require(os.sched_getaffinity(0) == allowed, "opening CPU set changed")
 
     try:
-        with phases.instrument(Checked, return_worker.join.JoinStore, fd, geometry(n)) as metered, \
+        require(page_worker.codec.MAX_BYTES == 2048*1024, "unpriced TEST page allowance")
+        with page_worker.candidate(Checked, duties=geometry(n)) as paged, \
+                phases.instrument(paged, return_worker.join.JoinStore, fd, geometry(n)) as metered, \
                 patch.object(return_worker.join, "JoinNode", metered):
             return_worker.worker.serve()
     finally:
