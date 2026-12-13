@@ -52,6 +52,9 @@ def inspect(record, *, founding_statement, enrolled):
     charter = founding_statement["founding_package"][CHARTER]
     if charter != enrolled.get(CHARTER):
         raise LedgerError("continuity charter differs from the native constitutional commitment")
+    if "continuity_book" in enrolled and record["designation"] != digest(
+            "sovereign.initial-continuity-book.v1", enrolled["continuity_book"]):
+        raise LedgerError("continuity instrument does not bind the exact initial designations")
     return ReviewedContinuity(
         digest(SCHEMA, record), charter, disposition, founding_statement["valid_until"],
     )

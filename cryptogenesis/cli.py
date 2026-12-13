@@ -9,6 +9,8 @@ import secrets
 import sys
 import time
 
+from .reader_identity import READER_VERSION
+
 
 def emit(value):
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
@@ -16,6 +18,7 @@ def emit(value):
 
 def parser():
     root = argparse.ArgumentParser(prog="cryptogenesis", description="CRYPTOGENESIS OMEGA experimental reference system")
+    root.add_argument("--version", action="version", version=f"%(prog)s {READER_VERSION}")
     commands = root.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor", help="exercise real cryptography and show supported algorithms")
     commands.add_parser("modelcheck", help="exhaustively check the bounded authorization and quorum model")
@@ -133,7 +136,7 @@ def dashboard(directory, port, checkpoint=None):
             self.ledger = ledger
 
         def status(self):
-            return {"version": "0.1.0", "chain_id": ledger.chain_id, "height": ledger.height,
+            return {"version": READER_VERSION, "chain_id": ledger.chain_id, "height": ledger.height,
                     "tip": ledger.tip, "validator": "verified archive", "state": ledger.state,
                     "mode": "read-only experimental evidence", "trust": trust}
 
@@ -227,7 +230,7 @@ def main(argv=None):
                 result = {key: value for key, value in result.items() if key != "block"}
             else:
                 ledger, _ = coordinator.snapshot()
-                result = {"chain_id": ledger.chain_id, "height": ledger.height, "tip": ledger.tip,
+                result = {"version": READER_VERSION, "chain_id": ledger.chain_id, "height": ledger.height, "tip": ledger.tip,
                           "retired_families": ledger.state["retired_families"],
                           "accounts": {name: {"balance": account["balance"], "nonce": account["nonce"],
                               "policy_version": account["policy"]["version"]} for name, account in ledger.state["accounts"].items()}}

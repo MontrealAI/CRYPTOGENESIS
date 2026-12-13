@@ -551,6 +551,11 @@ class Ledger:
             self._chain_id = digest("genesis", genesis)
         self._tip = self._chain_id
         self._supply = total
+        if "founder_authority" in genesis:
+            from .founder_continuity import ATOMIC
+            if genesis["founder_authority"]["schema"] == ATOMIC:
+                from .atomic_continuity import initialize
+                initialize(self, state, genesis)
 
     @staticmethod
     def _unique_genesis_keys(policy: dict, seen: set[str]) -> None:
@@ -823,7 +828,8 @@ class Ledger:
         members = state["governors"] if separate else state["validators"]
         threshold = (2 * len(members)) // 3 + 1
         _object(approvals, label=f"{role} approvals")
-        if not separate and self.expandable_validator_roster and len(approvals) > threshold:
+        if (not separate and (self.expandable_validator_roster or "test_federation" in self._genesis)
+                and len(approvals) > threshold):
             raise LedgerError("expandable roster certificates carry exactly one validator quorum")
         if not threshold <= len(approvals) <= len(members):
             raise LedgerError(f"{threshold} distinct {role} approvals are required")
@@ -1186,9 +1192,9 @@ class Ledger:
             raise LedgerError("treasury cannot be designated as a validator payee")
         founder = genesis.get("founder_authority")
         if founder is not None:
-            from .founder_continuity import SCHEMA as CHARTERED_FOUNDER
+            from .founder_continuity import SCHEMA as CHARTERED_FOUNDER, ATOMIC
 
-            if founder["schema"] == CHARTERED_FOUNDER and name in founder["allocation_accounts"].values():
+            if founder["schema"] in (CHARTERED_FOUNDER, ATOMIC) and name in founder["allocation_accounts"].values():
                 raise LedgerError("constitutional allocation accounts cannot receive validator compensation")
         if (name not in state["accounts"] or name == genesis["native_fees"]["collector"]
                 or any(other != seat and value == name for other, value in state["validator_payees"].items())
@@ -1236,6 +1242,12 @@ class Ledger:
         }
         if "governors" in self._state:
             requirements["approval_role"] = "governor"
+        if kind == "admit_capability":
+            from .upgrade_review import BINDING
+
+            if BINDING in body["payload"]:
+                selected = body["payload"][BINDING]
+                requirements.update(validators={name: approvers[name] for name in selected}, quorum=len(selected))
         if kind == SOV_DYNAMIC_ROSTER_OPERATION:
             from . import native_committee_handoff
             from .dynamic_sov_roster import REVIEWERS
@@ -1340,6 +1352,8 @@ class Ledger:
 
     def _check_federation_kind(self, kind):
         if "test_federation" in self._genesis:
+            if "evolution_registry" in self._genesis and kind in {"admit_capability", "replace_governor"}:
+                return
             if kind not in FEDERATION_KINDS and kind not in {"transfer", "compute"}:
                 raise LedgerError("the fixed TEST federation only admits payments, Compute and domain transitions")
         elif kind in FEDERATION_KINDS:
@@ -1428,6 +1442,8 @@ class Ledger:
                     contribution_pool.escrow(self, state, item, height)
             elif kind == "admit_capability":
                 from .evolution_registry import activate
+                from .upgrade_review import check_signers
+                check_signers(state, payload, item["approvals"])
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
                 activate(self, state, payload)
             elif kind in ("treasury_disbursement", "budget_disbursement"):
@@ -1631,7 +1647,7 @@ class Ledger:
             raise LedgerError("profile or batch admission must be certified in its own block")
         if len(transactions) > 1 and "test_federation" in self._genesis and any(
                 type(item) is dict and type(item.get("body")) is dict
-                and type(item["body"].get("kind")) is str and item["body"]["kind"] in FEDERATION_KINDS
+                and type(item["body"].get("kind")) is str and item["body"]["kind"] in FEDERATION_KINDS | {"replace_governor"}
                 for item in transactions):
             raise LedgerError("each domain transition requires its own certified block")
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)

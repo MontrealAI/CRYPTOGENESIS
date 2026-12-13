@@ -13,7 +13,7 @@ from zipfile import ZipFile
 from cryptogenesis import codec, financial_gate
 from cryptogenesis.research_storage import read_bounded
 from qualification import production_release as legacy, successor_qualification as successor
-from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity, V333_TAG
 
 D = legacy.delivery
 SCHEMA = financial_gate.REPOSITORY_SOFTWARE_MANIFEST
@@ -70,7 +70,10 @@ def check_successor_evidence(directory, source, tree):
               and record.get("source") == source and record.get("tree") == tree
               and record.get("repository") == D.REPO and "supplemental_qualification" in record,
               "successor producer identity or supplemental qualification missing")
-    successor.verify(record["supplemental_qualification"], source, tree)
+    if record.get("tag") == V333_TAG:
+        successor.verify(record["supplemental_qualification"], source, tree, lane=successor.V333_LANE)
+    else:
+        successor.verify(record["supplemental_qualification"], source, tree)
     return record
 
 
@@ -79,10 +82,11 @@ def _successor_evidence(directory, source, tree, identity):
     identity_fields = identity.manifest_identity(source, tree)
     D.checked(all(evidence.get(key) == value for key, value in identity_fields.items()),
               "missing or mismatched successor producer evidence")
+    lane = successor.lane_for(identity)
     supplement = evidence.get("successor_qualification")
     D.checked(type(supplement) is dict and supplement.get("schema") == "sovereign.successor-qualification.v1"
               and (supplement["source"], supplement["tree"], supplement["pull_request"])
-              == (source, tree, 185 if source == successor.BASE else successor.DOCKET_PR)
+              == (source, tree, successor.expected_pr(source, lane))
               and type(supplement.get("runs")) is dict and supplement["runs"].keys() == set(successor.REQUIRED)
               and all(type(run) is int and run > 0 for run in supplement["runs"].values())
               and len(set(supplement["runs"].values())) == len(successor.REQUIRED),
@@ -94,7 +98,7 @@ def _successor_evidence(directory, source, tree, identity):
               and supplement["installed_wheel_sha256"] == inputs["wheel_sha256"],
               "successor frozen, installed wallet or wheel bindings differ")
     origins = evidence["supplemental_qualification"]["origins"]
-    successor.check_frozen(frozen["comparison"], origins["base"], origins["head"], tree)
+    successor.check_frozen(frozen["comparison"], origins["base"], origins["head"], tree, lane=lane)
     D.checked(frozen["comparison"]["prospective_merge"]["commit"] == source,
               "successor comparison is outside the canonical merge")
     successor.check_macos_identity(evidence["installed_macos_arm64"]["installed_identity"],
@@ -109,7 +113,10 @@ def recheck_successor(directory, source, tree, *, identity):
         return
     evidence = _successor_evidence(directory, source, tree, identity)
     core = evidence["supplemental_qualification"]
-    successor.recheck(core, source, tree)
+    if identity.tag == V333_TAG:
+        successor.recheck(core, source, tree, lane=successor.V333_LANE)
+    else:
+        successor.recheck(core, source, tree)
     retained = evidence["successor_qualification"]
     observed = successor.canonical_extras(directory, source, tree, core, selected=retained["runs"],
                                           **_successor_inputs(directory, source, identity))
@@ -182,10 +189,10 @@ def build_manifest(directory, source, tree, *, identity=LEGACY_IDENTITY):
             "qualification_sha256": sha256(runs_raw).hexdigest(), "files": files}
 
 
-def _browser_plan(source, run_id, *, review=False, require_latest=False):
+def _browser_plan(source, run_id, *, review=False, require_latest=False, identity=LEGACY_IDENTITY):
     identifier = D.positive_id(run_id)
     run = D.api(f"actions/runs/{identifier}")
-    branch, event = (successor.BRANCH, "pull_request") if review else ("main", "workflow_dispatch")
+    branch, event = (successor.lane_for(identity).branch, "pull_request") if review else ("main", "workflow_dispatch")
     D.checked(run["id"] == identifier and run["path"] == BROWSER_WORKFLOW
               and (run["head_sha"], run["head_branch"], run["event"]) == (source, branch, event)
               and run["repository"]["full_name"] == D.REPO == run["head_repository"]["full_name"]
@@ -275,7 +282,10 @@ def assemble(directory, source, tree, browser_run_id, *, identity=LEGACY_IDENTIT
         }
         if not identity.legacy:
             evidence["installed_macos_arm64"] = _verify_successor_desktop(output, source, tree, identity)
-            core = successor.collect(source, tree)
+            if identity.tag == V333_TAG:
+                core = successor.collect(source, tree, lane=successor.V333_LANE)
+            else:
+                core = successor.collect(source, tree)
             evidence["supplemental_qualification"] = core
             evidence["successor_qualification"] = successor.canonical_extras(
                 output, source, tree, core, selected=successor_runs, **_successor_inputs(output, source, identity))

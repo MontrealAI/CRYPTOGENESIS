@@ -10,9 +10,12 @@ import subprocess
 import sys
 import tempfile
 import threading
+import tomllib
 import unittest
 from unittest import mock
 
+from cryptogenesis import cli
+from cryptogenesis.reader_identity import READER_VERSION
 from cryptogenesis.codec import CodecError, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import (
@@ -64,6 +67,28 @@ class NodeSecurityTests(unittest.TestCase):
         self.directory = Path(self.temporary.name)
         self.addCleanup(self.temporary.cleanup)
         self.store = self.open_store()
+
+    def test_runtime_version_and_historical_report_are_distinct(self):
+        project = Path(__file__).resolve().parents[1] / "pyproject.toml"
+        expected = tomllib.loads(project.read_text(encoding="utf-8"))["project"]["version"]
+        self.assertEqual(READER_VERSION, expected)
+        # The enrolled replay engine keeps its own historical version.
+        self.assertEqual(self.store.status()["version"], "0.1.0")
+        with mock.patch("cryptogenesis.network.Coordinator") as coordinator, mock.patch.object(cli, "emit") as emit:
+            coordinator.return_value.snapshot.return_value = self.store.ledger, {}
+            self.assertEqual(cli.main(["status", "--directory", str(self.directory)]), 0)
+            self.assertEqual(emit.call_args.args[0]["version"], expected)
+
+        # The dashboard reports its current reader without relabelling earlier evidence.
+        original = {"version": "0.1.0"}
+        snapshot = self.store.ledger, original, {}
+        with mock.patch.object(cli, "load_dashboard_snapshot", return_value=snapshot), \
+                mock.patch("cryptogenesis.node.ResearchServer") as server, mock.patch("builtins.print"):
+            cli.dashboard(self.directory, 0)
+        view = server.call_args.args[1]
+        self.assertEqual(view.status()["version"], expected)
+        self.assertEqual(server.call_args.args[3], {"version": "0.1.0"})
+        self.assertEqual(original, {"version": "0.1.0"})
 
     def open_store(self, validator="v0", keys=None):
         store = Store(self.directory / "node", self.genesis, validator=validator,
@@ -133,6 +158,7 @@ class NodeSecurityTests(unittest.TestCase):
     def test_group_or_world_accessible_node_directory_is_rejected(self):
         path = self.directory / "unsafe-node"
         path.mkdir(mode=0o755)
+        path.chmod(0o755)  # Keep the refusal fixture group-readable even under a private umask.
         with self.assertRaisesRegex(NodeError, "private"):
             Store(path, self.genesis, crypto=self.crypto)
 

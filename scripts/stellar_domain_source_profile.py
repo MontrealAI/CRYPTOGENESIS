@@ -55,6 +55,31 @@ def _committed_blob(backend, entry, path):
     return data
 
 
+# The offline guide consumes the original package initializer byte for byte.
+# A release wheel uses a separately tracked module. Pin both inputs, including
+# the exact bytes of the installed initializer. No engine paths are remapped.
+_INITIALIZER = "cryptogenesis/__init__.py"
+_INSTALLED = "distribution/" + _INITIALIZER
+_GUIDE_DIGEST = "07560e9ca0649f51b078beb8bafd160543b548f4157841fdac1cf691ddeb22e8"
+_INSTALLED_DIGEST = "1f267ec45641cf316b6eaa7493fdd0e8b12cadf36847fb3c585de93f18e65be2"
+
+
+def _installed_initializer(git, commit, original):
+    mapping = git("ls-tree", "-z", commit, "--", _INSTALLED, "setup.py")
+    if not mapping:
+        return original  # Historical source tree before the release build command.
+    paths = {line.split(b"\t", 1)[1].decode(): line.split(b"\t", 1)[0].split()
+             for line in mapping.split(b"\0")[:-1]}
+    if (set(paths) != {_INSTALLED, "setup.py"}
+            or any(row[:2] != [b"100644", b"blob"] for row in paths.values())):
+        raise ValueError("incomplete installed initializer source mapping")
+    installed = git("show", commit + ":" + _INSTALLED)
+    if (hashlib.sha256(original).hexdigest() != _GUIDE_DIGEST
+            or hashlib.sha256(installed).hexdigest() != _INSTALLED_DIGEST):
+        raise ValueError("guide or installed initializer source differs")
+    return installed
+
+
 def profile(repository, commit, *, reader=False, state_writer=False, wheel=None, installed_root=None):
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("select an exact 40-character Git commit")
@@ -92,6 +117,8 @@ def profile(repository, commit, *, reader=False, state_writer=False, wheel=None,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE) as backend:
                 for name in sorted(paths):
                     expected = _committed_blob(backend, entries[name], name)
+                    if name == _INITIALIZER:
+                        expected = _installed_initializer(git, commit, expected)
                     if package.read(name) != expected or (installed_root / name).read_bytes() != expected:
                         raise ValueError(f"wheel or installed bytes differ from the selected Git blob for {name}")
                     files[name] = hashlib.sha256(expected).hexdigest()

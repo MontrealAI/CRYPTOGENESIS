@@ -162,3 +162,51 @@ class SuccessorProvenanceTests(TestCase):
             gate.verify(record, HEAD, TREE)
         with self.assertRaises(ValueError):
             gate.verify(record, SOURCE, BASE)
+
+    def test_v333_lane_preserves_both_predecessors_and_refuses_substitution(self):
+        lane = gate.V333_LANE
+        self.pages["pulls/189"] = self.pull
+        self.pull["base"]["sha"] = gate.V333_BASE
+        self.pull["head"]["ref"] = lane.branch
+        self.commit["parents"] = [{"sha": gate.V333_BASE}, {"sha": HEAD}]
+        self.pages["pulls/187"] = {
+            "merged": True, "merge_commit_sha": gate.V333_BASE,
+            "head": {"sha": gate.V333_BASE_HEAD, "ref": BRANCH, "repo": {"full_name": REPO}},
+            "base": {"sha": BASE, "ref": "main", "repo": {"full_name": REPO}},
+        }
+        self.pages[f"git/commits/{gate.V333_BASE}"] = {
+            "sha": gate.V333_BASE, "tree": {"sha": gate.V333_BASE_TREE},
+            "parents": [{"sha": BASE}, {"sha": gate.V333_BASE_HEAD}],
+        }
+        self.pages[f"git/commits/{gate.V333_BASE_HEAD}"] = {
+            "sha": gate.V333_BASE_HEAD, "tree": {"sha": gate.V333_BASE_TREE},
+        }
+        run = self.runs["frozen"]
+        run["head_branch"] = lane.branch
+        preview = comparison()
+        preview["base"] = gate.V333_BASE
+        preview["prospective_merge"]["parents"] = [gate.V333_BASE, HEAD]
+        item = self.pages[f"actions/runs/{run['id']}/artifacts?per_page=100"][-1]["artifacts"][0]
+        buf = BytesIO()
+        with ZipFile(buf, "w") as archive:
+            archive.writestr("comparison.json", codec.canonical(preview))
+        raw = buf.getvalue()
+        self.blobs[f"repos/{REPO}/actions/artifacts/{item['id']}/zip"] = raw
+        item.update(size_in_bytes=len(raw), digest="sha256:" + sha256(raw).hexdigest())
+        record = gate.collect(SOURCE, TREE, lane=lane)
+        self.assertEqual(record["origins"]["pull_request"], 189)
+        self.assertEqual(record["origins"]["anchor"], gate.lane_anchor(lane))
+        gate.verify(record, SOURCE, TREE, lane=lane)
+        gate.recheck(record, SOURCE, TREE, lane=lane)
+        with self.assertRaises(ValueError):
+            gate.verify(record, SOURCE, TREE)
+        for change in ({"pull_request": 187}, {"base": BASE}, {"parents": [HEAD, gate.V333_BASE]},
+                       {"anchor": {**gate.lane_anchor(lane), "tree": TREE}}):
+            with patch.dict(record["origins"], change), self.assertRaises(ValueError):
+                gate.verify(record, SOURCE, TREE, lane=lane)
+        for target, change in ((self.pages["pulls/187"], {"merged": False}),
+                               (self.pull["head"], {"ref": BRANCH}),
+                               (self.commit, {"parents": [{"sha": HEAD}, {"sha": gate.V333_BASE}]}),
+                               (self.pages[f"git/commits/{gate.V333_BASE_HEAD}"], {"tree": {"sha": TREE}})):
+            with patch.dict(target, change), self.assertRaises(ValueError):
+                gate.collect(SOURCE, TREE, lane=lane)

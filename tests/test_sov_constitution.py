@@ -92,6 +92,8 @@ class ConstitutionalFoundingTests(unittest.TestCase):
             evidence["reserve-mandates"] = codec.digest("external-review-fixture", "reserve-mandates")
         if dynasty:
             evidence["founder-continuity"] = codec.digest("external-review-fixture", "founder-continuity")
+            if chain.genesis["founder_authority"]["schema"] == founder_continuity.ATOMIC:
+                evidence["participant-procedure"] = codec.digest("external-review-fixture", "participant-procedure")
         evidence["economics"] = financial_gate.document_commitment(self.budget_file.read_bytes())
         statement = {
             "schema": financial_gate.FOUNDING_APPROVAL, "chain_id": chain.chain_id, "release": self.release,

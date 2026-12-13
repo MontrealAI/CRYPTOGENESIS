@@ -462,6 +462,10 @@ class FoundingGenesisReadbackTests(TestCase):
         self._exercise_genesis_on_demand(release_first=True, repository_profile=True,
                                         release_identity=RepositoryReleaseIdentity("sovereign-v9.8.7"))
 
+    def test_atomic_repository_enrollment_binds_the_renewable_book_through_commissioning(self):
+        self._exercise_genesis_on_demand(release_first=True, repository_profile=True,
+                                        release_identity=RepositoryReleaseIdentity("sovereign-v3.3.3"))
+
     def _repository_fixture(self, software, source, tree, crypto, identity):
         profile = repository_distribution
         software.mkdir()
@@ -614,6 +618,23 @@ class FoundingGenesisReadbackTests(TestCase):
             "constitution": policy["monetary_terms"]["document"], "charter": founder[pre_genesis_continuity.CHARTER],
             "capability_profile": {"scope": "disposable fixture"}, "test_genesis": test, "native_options": {},
         }
+        atomic = release_identity.tag == "sovereign-v3.3.3"
+        if atomic:
+            from tests.test_atomic_continuity import AtomicOffice
+            from cryptogenesis import atomic_continuity as ac
+            AtomicOffice.setUpClass()
+            g = deepcopy(genesis)
+            g["name"] = opening["network"]
+            g["founder_authority"].update(schema=founder_continuity.ATOMIC, continuity_book={})
+            root_pin = ac.origin(g)
+            self.assertEqual(codec.loads(request)["response_schema"], founding_bootstrap.ATOMIC_ENROLLMENT)
+            book = AtomicOffice.make_book(root_pin,"t",founder["identity"],1)
+            challenge = ac.challenge(root_pin, book["plans"])
+            book["holder"] = wallet.sign_message(crypto, self.founder_keys, ac.message(challenge,"holder"))
+            book["governors"] = {v: wallet.sign_message(crypto,keys[v],ac.message(challenge,"governors"))
+                                 for v in sorted(g["governors"])[:3]}
+            opening.update(schema=founding_bootstrap.ATOMIC_ENROLLMENT, continuity_book=book)
+            continuity["designation"] = codec.digest("sovereign.initial-continuity-book.v1", book)
         wallet.write_json(intake / "enrollment.json", opening | {"ceremony": "wrong"})
         with self.assertRaisesRegex(ValueError, "different Genesis session"):
             bootstrap.state()
@@ -668,6 +689,9 @@ class FoundingGenesisReadbackTests(TestCase):
         evidence = {name: codec.digest("disposable-evidence", name) for name in (
             "security", "operators", "hardware", "recovery", "legal", "founder-authority", "reserve-mandates", "founder-continuity",
         )}
+        if atomic:
+            evidence["participant-procedure"] = codec.digest("disposable-evidence","participant-procedure")
+            self.assertEqual(wallet.read_json(package / "genesis-readback.json")["founder_authority"]["designation"], continuity["designation"])
         review_inputs = {"issued_at": 141, "valid_until": 205, "review_evidence": evidence, "security_budget": budget,
                          "continuity": {"disposition": "holder-cleared", **continuity}}
         wallet.write_json(intake / "financial-review-inputs.json", review_inputs)

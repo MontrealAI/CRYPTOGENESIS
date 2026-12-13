@@ -7,6 +7,7 @@ from pathlib import Path
 import platform
 import time
 
+from .reader_identity import READER_VERSION
 from .archive import verify_archive, write_archive
 from .codec import canonical
 from .crypto import OpenSSLCrypto
@@ -105,7 +106,7 @@ def run_demo(directory: Path, *, retired_family="elliptic-curve"):
     check("mismatched_external_checkpoint_rejected", refused)
     manifest = source_manifest()
     report = {
-        "schema": "cryptogenesis.delivery-report.v1", "version": "0.1.0",
+        "schema": "cryptogenesis.delivery-report.v1", "version": READER_VERSION,
         "status": "passed" if lab["all_passed"] and all(item["passed"] for item in checks) else "failed",
         "environment": {"python": platform.python_version(), "platform": platform.system(), "openssl": crypto.version},
         "duration_ms": (time.monotonic_ns() - started) // 1_000_000,

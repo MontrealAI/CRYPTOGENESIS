@@ -142,9 +142,9 @@ def _validate_state(ledger, state, height):
     if "capital_reinvestment" in ledger.genesis and state.get("capital_reinvestment") != {}:
         raise LedgerError("capital reinvestment marker differs from its genesis enrollment")
     if "test_federation" in state:
-        from cryptogenesis.native_federation import reconciled_local_supply
+        from cryptogenesis.native_federation import reconciled_local_supply, validate_epoch
 
-        if (state["validators"] != ledger.genesis["validators"] or state["epoch"] != 0
+        if (state["validators"] != ledger.genesis["validators"] or not validate_epoch(ledger.genesis, state, height)
                 or supply != reconciled_local_supply(ledger, state)):
             raise LedgerError("snapshot differs from the fixed federation roster, epoch or locally circulating supply")
     elif supply != ledger._supply:

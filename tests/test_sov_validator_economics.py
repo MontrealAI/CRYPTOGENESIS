@@ -1,4 +1,5 @@
 from copy import deepcopy
+from itertools import product
 from unittest import TestCase
 
 from cryptogenesis import codec, financial_gate
@@ -87,3 +88,80 @@ class FoundingSecurityStress(TestCase):
                 self.scenarios["cases"] = scenario
                 with self.assertRaises(ValueError):
                     self.verify()
+
+
+    def test_two_plus_one_plus_one_exposes_intersection_without_quorum(self):
+        group, other, third = (codec.digest("group", item) for item in ("one", "two", "three"))
+        self.scenarios["admin_groups"] = dict(zip(sorted(self.ledger.genesis["validators"]),
+                                                  (group, group, other, third)))
+        admin = self.verify()["administration"]
+        self.assertFalse(admin["one_group_can_reach_quorum"])
+        self.assertTrue(admin["loss_of_largest_group_blocks_quorum"])
+        self.assertEqual(2, admin["minimum_quorum_intersection"])
+        self.assertTrue(admin["one_group_can_cover_minimum_quorum_intersection"])
+
+    def test_four_distinct_groups_and_unchanged_economic_results(self):
+        baseline = self.verify()
+        self.scenarios["admin_groups"] = {seat: codec.digest("group", seat)
+                                         for seat in self.ledger.genesis["validators"]}
+        self.scenarios["payee_groups"] = self.scenarios["admin_groups"].copy()
+        report = self.verify()
+        admin = report["administration"]
+        self.assertEqual(4, admin["distinct_administrators"])
+        self.assertFalse(admin["one_group_can_reach_quorum"])
+        self.assertFalse(admin["one_group_can_cover_minimum_quorum_intersection"])
+        self.assertFalse(admin["loss_of_largest_group_blocks_quorum"])
+        self.assertEqual({"distinct_beneficiaries": 4, "largest_group_seats": 1}, report["payee_concentration"])
+        self.assertEqual(baseline["cases"], report["cases"])
+        self.assertIs(report["external_liquidity_verified"], False)
+        self.assertIs(report["financial_authority"], False)
+
+    def test_partial_known_positive_and_unknown_are_distinct(self):
+        group, other = (codec.digest("group", item) for item in ("one", "two"))
+        seats = sorted(self.ledger.genesis["validators"])
+        self.scenarios["admin_groups"] = dict(zip(seats, (group, group, other, None)))
+        self.scenarios["payee_groups"] = dict(zip(seats, (group, other, None, None)))
+        report = self.verify()
+        admin = report["administration"]
+        self.assertIsNone(admin["distinct_administrators"])
+        self.assertIsNone(admin["largest_group_seats"])
+        self.assertEqual((2, 3), (admin["largest_group_seats_lower"], admin["largest_group_seats_upper"]))
+        self.assertIsNone(admin["one_group_can_reach_quorum"])
+        self.assertTrue(admin["one_group_can_cover_minimum_quorum_intersection"])
+        self.assertTrue(admin["loss_of_largest_group_blocks_quorum"])
+        payout = report["payee_concentration"]
+        self.assertEqual((1, 3), (payout["largest_group_seats_lower"], payout["largest_group_seats_upper"]))
+        self.assertIsNone(payout["distinct_beneficiaries"])
+        self.scenarios["admin_groups"] = dict(zip(seats, (group, other, None, None)))
+        admin = self.verify()["administration"]
+        self.assertIsNone(admin["one_group_can_reach_quorum"])
+        self.assertIsNone(admin["one_group_can_cover_minimum_quorum_intersection"])
+
+    def test_all_null_reports_unknown_exposure_and_invalid_commitment_refuses(self):
+        self.scenarios["admin_groups"] = dict.fromkeys(self.ledger.genesis["validators"], None)
+        self.scenarios["payee_groups"] = self.scenarios["admin_groups"].copy()
+        report = self.verify()
+        admin = report["administration"]
+        self.assertEqual((1, 4), (admin["largest_group_seats_lower"], admin["largest_group_seats_upper"]))
+        self.assertIsNone(admin["one_group_can_reach_quorum"])
+        self.assertIsNone(admin["loss_of_largest_group_blocks_quorum"])
+        self.assertIsNone(admin["one_group_can_cover_minimum_quorum_intersection"])
+        self.scenarios["admin_groups"]["validator-0"] = "not-a-commitment"
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_all_partial_four_seat_assignments_match_exact_completion_bounds(self):
+        groups = tuple(codec.digest("group", str(i)) for i in range(4))
+        seats = sorted(self.ledger.genesis["validators"])
+        for assignment in product((*groups, None), repeat=4):
+            # The real input checker validates every non-null commitment. Enumerate
+            # every consistent assignment as a separate reference for the bounds.
+            observed = economics.concentration(dict(zip(seats, assignment)), set(seats), "group")
+            completions = product(*(groups if group is None else (group,) for group in assignment))
+            maxima = [max(values.count(group) for group in groups) for values in completions]
+            lower, upper = economics.concentration_bounds(observed)
+            self.assertEqual((min(maxima), max(maxima)), (lower, upper), assignment)
+            for threshold in (2, 3):
+                possible = {maximum >= threshold for maximum in maxima}
+                expected = possible.pop() if len(possible) == 1 else None
+                self.assertIs(economics.threshold_exposure(lower, upper, threshold), expected, assignment)

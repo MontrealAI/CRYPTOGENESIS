@@ -71,6 +71,7 @@ const fr = {
   sessionRequired:"Ouvrez le lien de session affiché par l’application locale.",
   historyFailed:"L’historique attesté est indisponible.",failure:"Opération refusée. Vérifiez les données et l’état du réseau.",
   verifyBusy:"Le portefeuille est occupé. Réessayez de vérifier la transaction dans un instant.",
+  overviewBusy:"Le portefeuille est occupé. Réessayez de consulter votre compte dans un instant.",
   addressBusy:"Le portefeuille est occupé. Réessayez de générer l’adresse dans un instant.",
   accountRequired:"Sélectionnez un compte dans la vue d’ensemble.",copied:"Identifiant copié.",
   equalPass:"Les phrases secrètes doivent correspondre.",vaultCreated:"Coffre créé sur cet appareil.",
@@ -205,6 +206,7 @@ Object.assign(en, {
   sessionRequired:"Open the session link printed by the local wallet application.",
   historyFailed:"Witnessed history is unavailable.",failure:"The wallet refused this operation. Check the inputs and network state.",
   verifyBusy:"The wallet is busy. Try verifying the transaction again in a moment.",
+  overviewBusy:"The wallet is busy. Try viewing your account again in a moment.",
   addressBusy:"The wallet is busy. Try generating the address again in a moment.",
   accountRequired:"Choose an account in Overview first.",copied:"Account ID copied.",equalPass:"Passphrases must match.",
   vaultCreated:"Vault created on this device.",vaultRestored:"Backup verified and vault restored.",cardActive:"Card bound to the verified account.",
@@ -391,10 +393,11 @@ async function request(action, fields, retryIfCurrent) {
   const data = await response.json();
   // The server refuses a busy request before admission. Only these read-only
   // lookups may retry once inside the same queue slot while still current.
-  const readOnlyLookup = action === "verify" || action === "address";
+  const readOnlyLookup = action === "verify" || action === "address" || action === "overview";
   if (readOnlyLookup && response.status === 503 && data.error === "wallet is processing another operation") {
     if (retryIfCurrent?.()) return request(action, fields);
-    throw new Error(translate(action === "address" ? "addressBusy" : "verifyBusy"));
+    if (action === "overview" && retryIfCurrent && !retryIfCurrent()) return undefined;
+    throw new Error(translate(action === "overview" ? "overviewBusy" : action === "address" ? "addressBusy" : "verifyBusy"));
   }
   if (!response.ok) throw new Error(language === "fr" ? translate("failure") : data.error);
   return data;
@@ -488,8 +491,8 @@ function updateOverview() {
 }
 async function refresh() {
   const account = selected;
-  const overview = await rpc("overview", {account});
-  if (account !== selected) return;
+  const overview = await rpc("overview", {account}, () => account === selected);
+  if (!overview || account !== selected) return;
   if (latest?.chain_id !== overview.chain_id) clearVerification();
   latest = overview;
   if (!overview.verified || (displayedAddressChain && displayedAddressChain !== overview.chain_id)) clearReceiveAddress();

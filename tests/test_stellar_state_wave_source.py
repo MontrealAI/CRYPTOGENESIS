@@ -9,7 +9,7 @@ from cryptogenesis.codec import canonical
 from qualification.native_account_expansion import REVIEWED
 from qualification.stellar_state_wave_source import (
     EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, REPOSITORY_ADMISSION_READER_FILES, WALLET_HANDOFF_CODEC,
-    SUCCESSOR_QUALIFICATION_READER_FILES, SUCCESSOR_ROSTER_READER_FILES, verify_source,
+    SUCCESSOR_QUALIFICATION_READER_FILES, SUCCESSOR_ROSTER_READER_FILES, SUCCESSION_READER_FILES, verify_source,
 )
 from qualification.stellar_state_waves import Waves
 
@@ -58,8 +58,9 @@ class StateWaveSource(TestCase):
                 copyfile(ROOT / name, path)
             verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
             for name in ("qualification/versioned_seals.py",
-                         "qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_READER_FILES,
-                         *SUCCESSOR_ROSTER_READER_FILES):
+                         "qualification/repository_distribution.py", "qualification/repository_release_identity.py",
+                         *SUCCESSOR_QUALIFICATION_READER_FILES,
+                         *SUCCESSOR_ROSTER_READER_FILES, *SUCCESSION_READER_FILES, "cryptogenesis/atomic_continuity.py"):
                 with self.subTest(input=name):
                     member = root / name
                     original = member.read_bytes()

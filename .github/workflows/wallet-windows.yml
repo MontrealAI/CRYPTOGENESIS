@@ -49,13 +49,26 @@ jobs:
           python -m pip install setuptools==84.2.1 playwright==1.62.0
           python -m playwright install chromium
           $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
-          python -m pip wheel --no-deps --no-build-isolation --wheel-dir $wheel .
+          # Git for Windows can convert tracked text to CRLF in a normal checkout.
+          # Export a fresh, unmodified index without changing the checkout or global Git configuration.
+          $exact = Join-Path $env:RUNNER_TEMP 'sovereign-wallet-wheel-source'
+          New-Item -ItemType Directory -Path $exact | Out-Null
+          if ((git write-tree) -ne (git rev-parse 'HEAD^{tree}')) { throw 'Unexpected index tree' }
+          $prefix = $exact.Replace('\', '/') + '/'
+          git -c core.autocrlf=false checkout-index --all "--prefix=$prefix"
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir $wheel $exact
           $wheelPath = (Get-ChildItem $wheel -Filter '*.whl').FullName
-          foreach ($destination in @('qualification-output', $second)) {
-            python -m qualification.wallet_package --windows-x64 --source $env:EXPECTED_HEAD --epoch $env:SOURCE_DATE_EPOCH `
-              --wheel $wheelPath --python-embed "$runtime/python" --sodium-msvc "$runtime/sodium" `
-              --sodium-license "$runtime/sodium_license" --output $destination
-          }
+          Copy-Item -LiteralPath $wheelPath -Destination qualification-output/
+          # The installer, launcher and guides are also tracked inputs.
+          $output = (Resolve-Path qualification-output).Path
+          Push-Location -LiteralPath $exact
+          try {
+            foreach ($destination in @($output, $second)) {
+              python -m qualification.wallet_package --windows-x64 --source $env:EXPECTED_HEAD --epoch $env:SOURCE_DATE_EPOCH `
+                --wheel $wheelPath --python-embed "$runtime/python" --sodium-msvc "$runtime/sodium" `
+                --sodium-license "$runtime/sodium_license" --output $destination
+            }
+          } finally { Pop-Location }
           $bundle = (Get-ChildItem qualification-output -Filter '*-windows-x64.zip').FullName
           $copy = (Get-ChildItem $second -Filter '*-windows-x64.zip').FullName
           if ((Get-FileHash $bundle).Hash -ne (Get-FileHash $copy).Hash) { throw 'Bundles are not identical' }
@@ -71,6 +84,9 @@ jobs:
           $bundle = $env:SOVEREIGN_TEST_BUNDLE
           $install = Join-Path $env:RUNNER_TEMP 'sovereign-installed'
           $installed = & "$bundle/python/python.exe" -IB "$bundle/install.py" --destination $install
+          $qualifiedWheel = (Get-ChildItem (Join-Path $env:RUNNER_TEMP 'sovereign-wheel') -Filter '*.whl').FullName
+          python -IB scripts/check_installed_wallet.py $installed $qualifiedWheel $env:EXPECTED_HEAD $env:SOVEREIGN_TEST_ARCHIVE |
+            Set-Content -Encoding utf8 qualification-output/installed-payload.json
           $launcher = "$installed/python/python.exe"
           $entry = "$installed/launch.py"
           & $launcher -IB $entry --help

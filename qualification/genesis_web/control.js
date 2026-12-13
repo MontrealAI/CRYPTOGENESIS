@@ -70,7 +70,7 @@ const copy = {
     heights: 'Valid block heights', evidenceNames: {
       security: 'Security', operators: 'Operators', hardware: 'Hardware and custody', recovery: 'Recovery', legal: 'Legal',
       'founder-authority': 'Founder Authority', 'reserve-mandates': 'Reserve mandates',
-      'founder-continuity': 'Founder continuity', economics: 'Economics',
+      'participant-procedure': 'Participant ratification', 'founder-continuity': 'Founder continuity', economics: 'Economics',
     },
   },
   fr: {
@@ -143,7 +143,7 @@ const copy = {
     heights: 'Hauteurs de bloc applicables', evidenceNames: {
       security: 'Sécurité', operators: 'Opérateurs', hardware: 'Équipement et garde', recovery: 'Reprise', legal: 'Juridique',
       'founder-authority': 'Autorité du Fondateur', 'reserve-mandates': 'Mandats des réserves',
-      'founder-continuity': 'Continuité du Fondateur', economics: 'Économie',
+      'participant-procedure': 'Ratification des participants', 'founder-continuity': 'Continuité du Fondateur', economics: 'Économie',
     },
   },
 };
@@ -222,7 +222,8 @@ function renderRecord(state) {
   });
   byId('allocations').replaceChildren(...allocations);
   pairs(byId('authority'), [[w.identity, authority.identity], [w.authorityPolicy, authority.policy_commitment],
-    ['DYNASTY ∞', authority.continuity_charter]]);
+    ['DYNASTY ∞', authority.continuity_charter],
+    ...(authority.designation ? [[authority.profile, authority.designation]] : [])]);
   const mandates = reserves.flatMap((role) => {
     const mandate = info.reserve_mandates[role];
     const title = document.createElement('h4');

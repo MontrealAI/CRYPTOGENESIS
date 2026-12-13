@@ -18,7 +18,7 @@ from qualification.stellar_domain_reader import (
     BROWSER_ACCESS_SOURCE,
     REPOSITORY_ADMISSION_REPLAY_FILES,
     SUCCESSOR_QUALIFICATION_REPLAY_FILES,
-    SUCCESSOR_ROSTER_REPLAY_FILES,
+    SUCCESSOR_ROSTER_REPLAY_FILES, SUCCESSION_REPLAY_FILES,
     BROWSER_SUBMISSION_SOURCE,
     COMPENSATION_SOURCE,
     DYNASTY_REPLAY_EXTRA_FILES,
@@ -170,7 +170,8 @@ class PublicDomainEvidence(TestCase):
                          + TRANSCENDENCE_REPLAY_EXTRA_FILES + TRANSCENDENCE_DELIVERY_FILES
                          + TRANSCENDENCE_CONTINUITY_FILES + TRANSCENDENCE_COMMITTEE_FILES
                          + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
-                         + SUCCESSOR_QUALIFICATION_REPLAY_FILES + SUCCESSOR_ROSTER_REPLAY_FILES)
+                         + SUCCESSOR_QUALIFICATION_REPLAY_FILES + SUCCESSOR_ROSTER_REPLAY_FILES + SUCCESSION_REPLAY_FILES
+                         + ("cryptogenesis/atomic_continuity.py",))
             for name in (closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                          + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES
                          + successor):
@@ -181,14 +182,15 @@ class PublicDomainEvidence(TestCase):
             verify_source_files(SUCCESSOR, current, root)
             for name in ("qualification/versioned_seals.py",
                          "qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
-                         *SUCCESSOR_ROSTER_REPLAY_FILES):
+                         *SUCCESSOR_ROSTER_REPLAY_FILES, *SUCCESSION_REPLAY_FILES, "cryptogenesis/atomic_continuity.py"):
                 with self.subTest(missing=name):
                     member = root / name
                     member.unlink()
                     with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
                         verify_source_files(PRODUCER, historical, root)
                     copyfile(ROOT / name, member)
-            for name in ("qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
+            for name in ("qualification/repository_distribution.py", "qualification/repository_release_identity.py",
+                         *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
                          *SUCCESSOR_ROSTER_REPLAY_FILES,
                          "qualification/unified_network.py", "qualification/wallet_journey.py",
                          "cryptogenesis/wallet_app.py",

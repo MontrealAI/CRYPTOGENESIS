@@ -111,3 +111,41 @@ class WalletPackageIdentityTests(unittest.TestCase):
         self.source("1.0.0")
         with self.assertRaises(ValueError):
             self.package(self.wheel("1.0.0"))
+
+    def test_v333_bundle_identity_and_reproducibility(self):
+        self.assert_bundle_version("3.3.3", ZIP_STORED)
+
+    def test_v333_installed_identity_both_architectures_and_plist_refusals(self):
+        self.source("3.3.3")
+        wheel = self.wheel("3.3.3")
+        archive = self.package(wheel)
+        with ZipFile(archive) as bundle:
+            bundle.extractall(self.root)
+        installed = self.root / "SOVEREIGN Wallet.app"
+        plist_path = installed / "Contents/Info.plist"
+        original_plist = plist_path.read_bytes()
+        for architecture in ("x86_64", "arm64"):
+            with (self.subTest(architecture=architecture),
+                  patch("qualification.installed_macos_wallet.machine", return_value=architecture),
+                  patch("qualification.installed_macos_wallet.system", return_value="Darwin")):
+                pins = {"source": "a" * 40, "tree": "b" * 40, "architecture": architecture}
+                receipt = verify(self.root, wheel, archive, installed, **pins)
+                self.assertEqual(receipt["package_version"], "3.3.3")
+                self.assertEqual(receipt["bundle_version"], "3.3.3")
+                for key in ("CFBundleShortVersionString", "CFBundleVersion"):
+                    with self.subTest(field=key):
+                        value = plistlib.loads(original_plist)
+                        value[key] = "1.1.0"
+                        plist_path.write_bytes(plistlib.dumps(value))
+                        try:
+                            with self.assertRaisesRegex(ValueError, "bundle version differs"):
+                                verify(self.root, wheel, archive, installed, **pins)
+                        finally:
+                            plist_path.write_bytes(original_plist)
+
+    def test_v333_rejects_relabelled_previous_wheel(self):
+        self.source("3.3.3")
+        with self.assertRaises(ValueError):
+            self.package(self.wheel("1.1.0"))
+        with self.assertRaises(ValueError):
+            self.package(self.wheel("3.3.3", "1.1.0"))

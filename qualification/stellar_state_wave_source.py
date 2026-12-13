@@ -137,7 +137,30 @@ PROOF_INVENTORY_STATE_CLOSURE = "cdeb03d14a9d4930e8878b2bc4cc2380cc4c34675c6cf53
 ADDRESS_RETRY_STATE_CLOSURE = "4f7d4297cf96a3cd524232282bc622f83af4c25dcc08645ba9bef2be95def333"
 SUCCESSOR_ROSTER_READER_FILES = ("qualification/testnet_release_roster.py",)
 SUCCESSOR_ROSTER_STATE_CLOSURE = "2c2397abb741ff467457d48be6af2af4fc9d4400a67ce8412f897ae16795b52d"
+# v3.3.3: exact 89-file closure; the historical writer and earlier profiles are unchanged.
+V333_STATE_CLOSURE = "faf85b2bea6c2d168f891d8f8f7444aaacf15acd607d40371d3ee2af0367ac88"
+V333_OVERVIEW_STATE_CLOSURE = "fd2738578c4cbc57b250071fe40fe56a14958cb1f0c09c5252ac2d5ada8ab7c8"
+SUCCESSION_READER_FILES = (
+    "cryptogenesis/upgrade_review.py", "cryptogenesis/evolution_constitution.py",
+    "cryptogenesis/evolution_transitions.py", "cryptogenesis/finality_construction.py", "sovereign_compute/wasm_memory.py",
+)
+SUCCESSION_STATE_PROFILE = "d1559f3685bca83719c7c5498e68a0789539fa2979773ba79ba1f8eb076e35f6"
+SUCCESSION_STATE_CLOSURE = "a778d892576b339ac51a632a670b2c60ffce7666eb0105a3d674406afeeaa7dd"
+PAIRED_STATE_CLOSURE = "4fd016bdedaa35767e70fd20312a1cd13edd76146f0c360c1b8f08a7435cf411"
+ATOMIC_READER_FILES = ("cryptogenesis/atomic_continuity.py",)
+ATOMIC_STATE_PROFILE = "5e2ae967071720c5e7f02675dfe2b40fb8188e324225fc100dce2ca9ea8a533c"
+ATOMIC_STATE_CLOSURE = "6227067b38cfc6a81a7b64cf413b828d9f4ec8728d85b338ac9e753b5c2a7f57"
 EXTENDED_READER_PROFILES = {
+    ATOMIC_STATE_PROFILE: (
+        {ATOMIC_STATE_CLOSURE},
+        TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES
+        + SUCCESSOR_ROSTER_READER_FILES + SUCCESSION_READER_FILES + ATOMIC_READER_FILES,
+    ),
+    SUCCESSION_STATE_PROFILE: (
+        {SUCCESSION_STATE_CLOSURE, PAIRED_STATE_CLOSURE},
+        TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES
+        + SUCCESSOR_ROSTER_READER_FILES + SUCCESSION_READER_FILES,
+    ),
     CERTIFIED_RECOVERY_STATE_PROFILE: (
         {CERTIFIED_RECOVERY_STATE_CLOSURE, PROOF_INVENTORY_STATE_CLOSURE, ADDRESS_RETRY_STATE_CLOSURE},
         TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES,
@@ -346,7 +369,7 @@ def verify_source(source, recorded, names, installed_root):
                     raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
                 installed[name] = sha256(path.read_bytes()).hexdigest()
             closure = sha256(canonical(installed)).hexdigest()
-            expected = {SUCCESSOR_ROSTER_STATE_CLOSURE}
+            expected = {SUCCESSOR_ROSTER_STATE_CLOSURE, V333_STATE_CLOSURE, V333_OVERVIEW_STATE_CLOSURE}
         if reviewed == WALLET_HANDOFF_BASE and closure == WALLET_HANDOFF_EXTENDED:
             codec = installed_root / WALLET_HANDOFF_CODEC
             if not codec.is_file():
