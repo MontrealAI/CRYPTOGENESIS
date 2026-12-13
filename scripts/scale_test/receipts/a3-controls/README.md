@@ -46,3 +46,26 @@ done
 ```
 
 Retain all output. Inspect the measured host envelope before matching placement and scratch. Neither control modifies a dispatch pin, live signing rules, replay budget or deadline. The next material test is the idle cost of followers between elections and during cold catch-up. Keep proof availability, every independent verification and the original reporting requirement.
+
+## Follower discovery · local transport control only
+
+Unarmed [candidate](../../follower_wake.py) and [loopback receipts](wake.json). The fork launcher can allocate one anonymous eight-byte Wake slot before workers fork, then use candidate(JoinNode, wake) in its TEST worker binding. The installed observer reports the installed height after normal installation returns. There is no shared signing state. A height hint only schedules network reads and has no effect on the verified head. A new worker, height change or any different hint initiates normal discovery. Only an inactive, bounded TEST follower at the same height may skip up to three consecutive redundant certificate queries. The admission path, other requests, round processing, active voters, federation and convergence checks stay outside the optimization.
+
+```sh
+"$engine" -IB "$base/wake_probe.py" "$native" 256
+"$engine" -B -m unittest tests.test_follower_wake
+```
+
+One parked discovery path and one local mutually authenticated TLS endpoint. Pin the same authenticated public history as above. Each arm uses a new verifier, client and empty cache. The probe uses the real component handler, discovery, page fetch, reconstruction and signature checks. It has a placeholder reservation marker for the branch predicate and never installs, persists or signs. The measured interval consists of 256 back-to-back empty discovery passes after one warm-up. There are no sleeps or active committee traffic. Setup, a false future hint and subsequent proof retrieval are outside the measured interval. CPU includes client and server. No network failures occurred.
+
+| Order | Idle TLS requests | Idle elapsed s | Idle CPU s | Polls when available |
+|---|---:|---:|---:|---:|
+| Original | 256 | 1.075 | 1.068 | 1 |
+| Hint | 64 | 0.237 | 0.248 | 1 |
+| Hint | 64 | 0.254 | 0.260 | 1 |
+| Original | 256 | 0.982 | 1.004 | 1 |
+| Lost signal | 64 | 0.238 | 0.249 | 4 |
+
+For the two matched orders, CPU spent on empty discovery fell 75.5%. Every arm received 393,264 body bytes and verified the same h2 checkpoint. A premature h500 hint produced no block. Loss of a publication added three polls in the forced worst case. At the installed 0.64–1.24 s idle intervals that can add 1.92–3.72 s in waits alone. The data do not measure 250 peers, actual arrival distributions, host capacity or end-to-end savings.
+
+**GO for a contended follower experiment. HOLD for deployment.** Preserve bad-page refusal, alternate provider loss, disjoint handoff, every deadline, independent replay and every duty. Compare standby CPU, active CPU, recovery, progress skew and missed certificate wakes. Reject the candidate on a service regression. No change to the physical Ubuntu 64-identity baseline.
