@@ -8,6 +8,7 @@ from argparse import ArgumentParser
 from collections import Counter
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -23,14 +24,60 @@ from qualification.component_topology import read_component_topology
 from qualification.shared_proof_reservation import SharedProofReservation
 
 
+def reservation(source, height, destination):
+    """Size this keyless probe from its actual selected public prefix and filesystem."""
+    if type(height) is not int or height < 1:
+        raise ValueError("empty TEST prefix")
+    fs = os.statvfs(destination)
+    unit = fs.f_frsize
+    logical = allocated = objects = 0
+
+    def charge(size, count=1):
+        nonlocal logical, allocated, objects
+        logical += count * size
+        allocated += count * ((size + unit - 1) // unit) * unit
+        objects += count
+
+    # No deduplication credit. Each immutable manifest, pair and multi-pair
+    # index is linked into the role's local store. Account for both directories.
+    for h in range(1, height + 1):
+        path = source / "seals" / f"{h:08d}" / "manifest.json"
+        manifest = wallet.read_json(path)
+        if manifest["anchor"]["height"] != h:
+            raise ValueError("wrong TEST prefix height")
+        charge(len(canonical(manifest)) + 1)
+        for part in manifest["parts"]:
+            pairs = part["pairs"]
+            if type(pairs) is not int or not 1 <= pairs <= proofs.PAGE_PAIRS:
+                raise ValueError("invalid TEST page geometry")
+            charge(proofs.PAIR_BYTES, pairs)
+            if pairs > 1:
+                charge(sha256().digest_size * pairs)
+    allocated += 2 * height * unit
+    rules = json.loads(Path(__file__).with_name("exact-policy.json").read_bytes())["capacity"]
+    # Use the campaign's headroom policy for metadata, transient writes and WAL.
+    need = (allocated * (100 + rules["projection_margin_percent"]) + 99) // 100
+    free = fs.f_bavail * unit
+    floor = (free * rules["storage_headroom_percent"] + 99) // 100
+    short = max(0, need + floor - free)
+    missing = max(0, objects + 2 * height - fs.f_favail) if fs.f_files else 0
+    if short or missing:
+        raise ValueError(f"probe space short by {short} bytes and {missing} inodes")
+    return dict(capacity=logical, allocated_upper_bytes=allocated, with_margin_bytes=need,
+                free_bytes=free, reserve_bytes=floor, objects_upper=objects)
+
+
 def build(source, role, pool, genesis, crypto, pin):
     """Populate the real compact TEST store with the exported, public seal subset."""
     scope = wallet.read_json(source / "seals/00000001/manifest.json")["anchor"]
     if scope["chain_id"] != pin["chain_id"] or role.name not in genesis["validators"]:
         raise ValueError("wrong public history or nonfounder")
+    if role.stat().st_dev != pool.parent.stat().st_dev:
+        raise ValueError("public proof links require one filesystem")
+    plan = reservation(source, pin["height"], pool.parent)
     store = component.ComponentBlockStore(role / "native", genesis, crypto=crypto, validator=role.name)
     pool.mkdir(mode=0o700)
-    capacity = 335544320
+    capacity = plan["capacity"]
     SharedProofReservation.create(pool, capacity)
     budget = SharedProofReservation(pool, capacity)
     try:
@@ -51,6 +98,7 @@ def build(source, role, pool, genesis, crypto, pin):
     finally:
         store.close()
         budget.close()
+    return plan
 
 
 def probe(source, identity, library, pin):
@@ -67,7 +115,7 @@ def probe(source, identity, library, pin):
         role = root / identity
         role.mkdir(mode=0o700)
         pool = root / "pool"
-        build(source, role, pool, genesis, component.ComponentCrypto(library), pin)
+        plan = build(source, role, pool, genesis, component.ComponentCrypto(library), pin)
         clocks, calls = Counter(), Counter()
         def time_method(label, method):
             def timed(*args, **kwargs):
@@ -100,7 +148,8 @@ def probe(source, identity, library, pin):
             return dict(scope="one parked TEST founder, public subset, synthesized block index, no wallet or votes",
                         tip=pin["tip"], height=pin["height"], signing=False, active=False, visible_ms=elapsed,
                         cpu_ms=(process_time_ns()-cpu)//1000000, within_100s=elapsed <= 100000,
-                        calls=dict(calls), inclusive_ms={k:v//1000000 for k,v in clocks.items()})
+                        calls=dict(calls), inclusive_ms={k:v//1000000 for k,v in clocks.items()},
+                        reservation=plan)
         finally:
             node.close()
 

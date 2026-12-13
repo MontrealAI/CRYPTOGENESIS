@@ -14,7 +14,9 @@ FIRST = dict(n=250,run=49015875901,source="09bb59d284a8f2a72590a03607644802d57d1
 
 
 RECOVERY_REF = "research/docket-184-exact-250-a3"
-FAILED_250 = frozenset({FIRST["run"],49029348953})
+# Immutable historical plans remain readable. A sealed adverse inventory
+# cannot become a predecessor through a newly supplied verified-250.json.
+FAILED_250 = frozenset({FIRST["run"],49029348953,49030351092})
 
 
 def require(ok, reason):

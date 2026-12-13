@@ -58,12 +58,16 @@ class Recovery(TestCase):
             with self.assertRaises(ValueError):
                 exact.recovery_ref(branch,60000000001)
         with TemporaryDirectory() as folder,patch.object(exact,"HERE",Path(folder)):
-            for uid in (49015875901,49029348953):
+            for uid in (49015875901,49029348953,49030351092):
                 with self.assertRaises(ValueError):
                     exact.recovery_ref(exact.RECOVERY_REF,uid)
                 prev=dict(exact.FIRST,run=uid,inventory_pin="a"*64,verified_pin="b"*64)
                 if uid == 49029348953:
                     prev.update(source="6b48c7c2245197fe3800901d3f1c06afa6f4047c",tree="5"*40,host_pin="4"*64)
+                if uid == 49030351092:
+                    import reader_recovery
+                    prev.update(reader_recovery.BASE)
+                    prev["inventory_pin"]="022e142335776467784495d3f7536f08f000004b79ab684dc77b10af6bee3723"
                 (Path(folder)/"verified-250.json").write_text(json.dumps(prev))
                 with self.assertRaises(ValueError):
                     exact.live_request(dict(self.req,target=256,previous=prev))
