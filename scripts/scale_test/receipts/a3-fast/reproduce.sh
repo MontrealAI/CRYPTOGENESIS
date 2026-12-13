@@ -35,3 +35,5 @@ done
 taskset -c 4-7 "$engine" -IB "$base/recovery_share.py" "$public" >"$out/share.json" 2>"$out/share.log"
 "$engine" -IB "$base/receipts/a3-fast/early_check.py" "$out" >"$out/early-summary.json"
 cat "$out/early-summary.json"
+taskset -c 0-3 "$engine" -IB "$base/return_worker.py" probe "$public" >"$out/return.json" 2>"$out/return.log"
+"$engine" -IB "$base/receipts/a3-fast/return_check.py" "$out/return.json"

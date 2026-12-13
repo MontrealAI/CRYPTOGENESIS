@@ -41,7 +41,7 @@ One earlier load harness incorrectly included the two compiler clock reads in it
 
 Separate host window and CPU set. [One-seal preverification](../../early_seal.py) submits candidate SLH-DSA checks to two helper threads while the installed verifier executes. It can consume a result only inside the same seal, on the requesting verifier thread, with the same provider instance and exactly matching algorithm, key, signature and message. The provider implementation stays the same. A miss executes normally. No optimistic success reaches the ledger. No verification work survives to the next seal. The underlying worker still derives both round messages, validates the exact prior state, evaluates the candidate and checks the independent native certificate. The original per-thread backend counter excludes helper CPU. Use process CPU to include it.
 
-Every valid h500 run consumed all 4,491 submitted checks, with zero unused and 15,068 total verification calls. [Negative controls](early-negative.json) include unused speculative work from rejected or already memoized requests. The 24 corruptions and missing approvals were all refused. This experiment is absent from the worker adapter and clean reader.
+Every valid h500 run consumed all 4,491 submitted checks, with zero unused and 15,068 total verification calls. [Negative controls](early-negative.json) include unused speculative work from rejected or already memoized requests. The 24 corruptions and missing approvals were all refused. This experiment is absent from the first worker adapter and clean reader.
 
 | Scenario | Elapsed | Process CPU | Mean cores used by the three competing readers | 30 s |
 |---|---:|---:|---:|---|
@@ -52,6 +52,12 @@ Every valid h500 run consumed all 4,491 submitted checks, with zero unused and 1
 [Scheduling probe](../../recovery_share.py) gives its three disposable background readers access to CPUs 6–7 between the two samples while the returning worker retains access to CPUs 4–7. All three get CPUs 4–7 back when the h500 report is visible. All three finished with the pinned audit receipt. The total CPU set stays at four. No incumbent, voter or unrelated process is modified. Restricting other work during recovery costs the readers about 0.94 cores of service over the observed interval compared with the unpartitioned case. This is one observation per condition on a shared machine. The change in CPU time also points to machine variability. Neither result predicts all-peer convergence.
 
 The [separate score](early-summary.json) is a reason to test a temporary allocation to recovering workers. A live implementation would have to restore access on every exit, protect active committees and preserve the original service clocks. Never apply the probe directly to signers.
+
+## Integrated indexed opening
+
+The separate [return worker](../../return_worker.py) extends the first fork adapter. Its opt-in `trial()` selects the pool around the existing `exact_io.producer(...)` checks. Early verification is scoped to initial local TEST store opening. The provider helpers end and both original verifier methods are restored before that call returns, including on exceptions. Normal application operation and the clean reader keep their own verifier. The temporary scheduling experiment is **not** applied to operators.
+
+The [forked public fixture](return.json) reached h500 in **21.812434 s** on CPUs 0–3. Opening took 21.637892 s. Process CPU was 29.186977 s overall and temporary index setup was 24.485688 s outside recovery. All 4,491 submitted results were consumed, 15,010 verification calls occurred at opening and 15,068 overall. The fixture checked restoration at the opening boundary. Single observation, unscored background load. The child CLI was replaced with the public fixture. No credit for service across all live operators, private journals or whole-campaign timing.
 
 ## Reproduce and decide
 
@@ -65,7 +71,8 @@ export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 bash "$base/reproduce.sh" "$engine" "$ev/public" "$ev/new-benchmark"
 "$engine" -IB "$base/compare.py" | cmp - "$base/summary.json"
 "$engine" -IB "$base/early_check.py" | cmp - "$base/early-summary.json"
-"$engine" -B -m unittest tests.test_fast_public tests.test_fast_receipts
+"$engine" -IB "$base/return_check.py"
+"$engine" -B -m unittest tests.test_fast_public tests.test_fast_receipts tests.test_return_worker
 ```
 
 The original live run reached h706 with 250 distinct performers and 1,028 of 1,578 duties, 822 certificate inclusions by 232 identities and no terminal h819 or independent replay. The six additional h707 variants have no runtime or duty credit. The 17 TEST transfer settled once but took 108.289 s against 100 s. Cold catch-up took 70.100 s against 30 s. This benchmark fixes neither historical result.
