@@ -1,0 +1,35 @@
+{
+  "dispatch": false,
+  "scoring": false,
+  "state": "ZERO-COST HOLD",
+  "missing": {
+    "Runtime / Capacity": [
+      "runner class and setup allowance",
+      "execution compute and storage",
+      "retention",
+      "transfer and egress",
+      "paid fallback disabled"
+    ],
+    "Dotty": [
+      "electricity",
+      "network metering",
+      "exclusive handoff after existing controller",
+      "hardware and measured matched headroom"
+    ],
+    "Codex Performance": [
+      "both stack reviews",
+      "preprocessing symmetry",
+      "live adapter qualification",
+      "signed parity of failure assumptions"
+    ],
+    "Independent verification": [
+      "separate named acceptor",
+      "replay power, network, compute, storage and transfer"
+    ],
+    "Federation": [
+      "independent site reservations and custody",
+      "witness",
+      "outage authorization"
+    ]
+  }
+}

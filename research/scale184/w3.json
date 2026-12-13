@@ -1,0 +1,89 @@
+{
+  "score_eligible": false,
+  "arms": [
+    {
+      "name": "n1",
+      "cpu_seconds_per_paid": 1.2428571428571429,
+      "paid_per_elapsed_second": 0.6497862626778858,
+      "highest": [
+        {
+          "cohort": "pay2",
+          "scheduled": 256,
+          "inside": 254,
+          "on_time": 256
+        },
+        {
+          "cohort": "job2",
+          "scheduled": 24,
+          "inside": 23,
+          "on_time": 24
+        }
+      ]
+    },
+    {
+      "name": "l1b",
+      "cpu_seconds_per_paid": 0.7134897959183674,
+      "paid_per_elapsed_second": 0.5272903807675704,
+      "highest": [
+        {
+          "cohort": "pay2",
+          "scheduled": 256,
+          "inside": 0,
+          "on_time": 256
+        },
+        {
+          "cohort": "job2",
+          "scheduled": 24,
+          "inside": 0,
+          "on_time": 24
+        }
+      ]
+    },
+    {
+      "name": "l1c",
+      "cpu_seconds_per_paid": 0.7641428571428571,
+      "paid_per_elapsed_second": 0.5273966354455564,
+      "highest": [
+        {
+          "cohort": "pay2",
+          "scheduled": 256,
+          "inside": 0,
+          "on_time": 256
+        },
+        {
+          "cohort": "job2",
+          "scheduled": 24,
+          "inside": 0,
+          "on_time": 24
+        }
+      ]
+    },
+    {
+      "name": "n2",
+      "cpu_seconds_per_paid": 1.2570408163265308,
+      "paid_per_elapsed_second": 0.6498851115015176,
+      "highest": [
+        {
+          "cohort": "pay2",
+          "scheduled": 256,
+          "inside": 254,
+          "on_time": 256
+        },
+        {
+          "cohort": "job2",
+          "scheduled": 24,
+          "inside": 23,
+          "on_time": 24
+        }
+      ]
+    }
+  ],
+  "paired_offsets": 18,
+  "largest_inclusion_shift_s": 0.0167478,
+  "final_shifts_s": [
+    4.056078528,
+    4.080671285,
+    4.116618869,
+    4.1375572065
+  ]
+}

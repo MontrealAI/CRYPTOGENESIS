@@ -1,0 +1,19 @@
+test_bad_trace (__main__.Controls.test_bad_trace) ... ok
+test_censored (__main__.Controls.test_censored) ... ok
+test_cost_evidence (__main__.Controls.test_cost_evidence) ... ok
+test_drain_cannot_rescue (__main__.Controls.test_drain_cannot_rescue) ... ok
+test_full_cost (__main__.Controls.test_full_cost) ... ok
+test_harness_limit (__main__.Controls.test_harness_limit) ... ok
+test_hold (__main__.Controls.test_hold) ... ok
+test_meter (__main__.Controls.test_meter) ... ok
+test_minimum_and_alternation (__main__.Controls.test_minimum_and_alternation) ... ok
+test_mix (__main__.Controls.test_mix) ... ok
+test_phase_neutral (__main__.Controls.test_phase_neutral) ... ok
+test_refund_deadline (__main__.Controls.test_refund_deadline) ... ok
+test_uncertainty (__main__.Controls.test_uncertainty) ... ok
+test_disposable_adapter (__main__.Staged.test_disposable_adapter) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 10.046s
+
+OK

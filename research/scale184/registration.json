@@ -1,0 +1,112 @@
+{
+  "schema": "scale184-v1",
+  "parent": "3d65d2e187af0c0790f342128b1c7adfbec83507",
+  "builds": {
+    "ethereum": {
+      "eth-genesis-state-generator": "d51298508f16cd75a600488526dccdda3b66f5a853cf5572922df168adc31585",
+      "geth": "0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2",
+      "lighthouse": "eb3ed7ad91762d86609b393372eebb57c95e8e76a389105ce5431a9217dae5b5",
+      "mainnet.yaml": "5b19524c7ce889478f682f77cc15778f3ec6b1f61dbbff404574336495993c95"
+    },
+    "python": "3.12.16",
+    "requirements": "a1a0f18f36a3af44a93a8b9ecf20499d97b7a98345a697f7f603aad836c0fca7",
+    "sovereign": {
+      "provider": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+      "source": "9e5fe88ef4977fe3cb54f4708eed7f3b4b41533e",
+      "wheel": "db8a34407a9e328d25c523f71d921d855b333d4685735df689ce4b0be89e52cc"
+    }
+  },
+  "original_u4_manifest_sha256": "7955374c13be279cff07c1e2827ca56054419b4acca272db20636d238c477dea",
+  "ladder_sha256": "92c133aaa3e60445326ccad34de2f887897746cd1b6a1964f9315aa4872051fb",
+  "private_l1": {
+    "chain": 184184,
+    "el": "Geth 1.17.11 Osaka",
+    "cl": "Lighthouse 8.3.3 Fulu",
+    "fork_epoch": 0,
+    "slot_s": 2,
+    "slots_per_epoch": 32,
+    "gas_limit": 60000000,
+    "archive": true,
+    "external_peers": 0
+  },
+  "fixed": [
+    25,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048
+  ],
+  "independent_sites": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "best_native": "separate",
+  "block_s": 320,
+  "warm_blocks": 1,
+  "min_blocks": 10,
+  "min_per_class": 100,
+  "drain_s": 300,
+  "deadline_s": {
+    "payment": 240,
+    "job": 270,
+    "refund": 270
+  },
+  "mix": [
+    8,
+    1,
+    1
+  ],
+  "start_per_block": {
+    "payment": 160,
+    "job": 16,
+    "refund": 16,
+    "mix": 160
+  },
+  "offsets_s": [
+    0,
+    40,
+    56,
+    16,
+    32,
+    8,
+    24,
+    48
+  ],
+  "hardware": null,
+  "score_eligible": false,
+  "dispatch": false,
+  "missing": {
+    "Runtime / Capacity": [
+      "runner class and setup allowance",
+      "execution compute and storage",
+      "retention",
+      "transfer and egress",
+      "paid fallback disabled"
+    ],
+    "Dotty": [
+      "electricity",
+      "network metering",
+      "exclusive handoff after existing controller",
+      "hardware and measured matched headroom"
+    ],
+    "Codex Performance": [
+      "both stack reviews",
+      "preprocessing symmetry",
+      "live adapter qualification",
+      "signed parity of failure assumptions"
+    ],
+    "Independent verification": [
+      "separate named acceptor",
+      "replay power, network, compute, storage and transfer"
+    ],
+    "Federation": [
+      "independent site reservations and custody",
+      "witness",
+      "outage authorization"
+    ]
+  }
+}

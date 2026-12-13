@@ -1,0 +1,309 @@
+diff --git a/research/shared184/common.py b/research/shared184/common.py
+index d989dcd..8888802 100644
+--- a/research/shared184/common.py
++++ b/research/shared184/common.py
+@@ -76,6 +76,8 @@ def validate(p):
+ 
+ 
+ def workload(kind, repeat):
++    if type(repeat) is dict:
++        return c.offers(kind,repeat),repeat['interval_s']
+     if kind in ('compact','fault','loss'):
+         check(type(repeat) is int and 0 <= repeat <= 3, 'repeat')
+         rows = [c.ladder.offer(f'flex-{repeat}-{k}', k, i, i*NS)
+diff --git a/research/shared184/run.py b/research/shared184/run.py
+index 49cb18b..b52723c 100644
+--- a/research/shared184/run.py
++++ b/research/shared184/run.py
+@@ -362,9 +362,6 @@ class Arm:
+             genesis=self.genesis,policies=self.policies,initial=self.initial,signers=self.binding,
+             host=__import__('platform').freedesktop_os_release()['ID'],cpus=sorted(os.sched_getaffinity(0)),
+             sites=1,trace=pin(self.rows),window=self.window))
+-        if phase:
+-            phase('idle')
+-            time.sleep(64)
+         zero = None
+         timings = [[] for _ in self.rows]
+         with (self.out/'blocks.jsonl').open('xb') as tape:
+@@ -373,6 +370,10 @@ class Arm:
+                 if label=='work':
+                     i,step = data
+                     if zero is None:
++                        # Enrollment and rotation setup precede the metered idle.
++                        if phase:
++                            phase('idle')
++                            time.sleep(64)
+                         baseline = self.sample()
+                         if phase:
+                             phase('service')
+diff --git a/research/shared184/split.py b/research/shared184/split.py
+index 40d5679..0e3af85 100644
+--- a/research/shared184/split.py
++++ b/research/shared184/split.py
+@@ -13,7 +13,7 @@ def binding(cfg,cell,launch):
+     node_pids=[s[1] for s in launch['initial']]
+     # Only the deliberately terminated fifth node is exempt during the signed loss drill.
+     monitored=node_pids[:4] if method=='loss' else node_pids
+-    check(launch['placement']==placement(25,nodes,workers) and launch['repeat']==cell['repeat']
++    check(launch['placement']==placement(cfg['n'],nodes,workers,cfg['topology']['committee']) and launch['repeat']==cell['repeat']
+           and launch['kind']==cell['kind'] and launch['trace']==cell['schedule']
+           and launch['window']==cell['interval_s'],'wrong trace or placement')
+     return dict(config=pin(cfg),cell=cell,chain=dict(id=launch['initial'][0][3],genesis=pin(launch['genesis'])),
+@@ -38,7 +38,7 @@ def timeline(root,cell):
+ def run(work,out,cfg,cell,library,phase):
+     from run import execute
+     check(library.resolve()==LIB,'provider drift')
+-    p=placement(25,*TOPOLOGY[cell['method']])
++    p=placement(cfg['n'],*TOPOLOGY[cell['method']],cfg['topology']['committee'])
+     def notify(label):
+         if label=='idle':
+             c.write(out/'binding.json',binding(cfg,cell,c.read(work/'public/launch.json')))
+@@ -56,8 +56,15 @@ def replay(out,cfg,cell):
+     check(c.read(out/'binding.json')==binding(cfg,cell,launch),'initial binding')
+     result=shared_replay.replay(out,embedded=True)
+     rows=timeline(out,cell)
+-    check(rows==c.read(out/'rows.json') and result['active']==25 and
+-          result['height']==sum(len(x['heights']) for x in rows),'changed rows')
+-    return dict(active=25,tip=result['tip'],height=result['height'],quorum=17,rows=rows,terminal_escrow=0,
++    n,k=cfg['n'],cfg['topology']['committee']
++    from common import schedule
++    check(rows==c.read(out/'rows.json') and result['active']==n and
++          result['height']==sum(1 for _ in schedule(launch['placement'],rows)),'changed rows')
++    included=set()
++    with (out/'blocks.jsonl').open('rb') as tape:
++        for h,line in enumerate(tape,1):
++            if h>=rows[0]['heights'][0]:
++                included.update(loads(line)['included'])
++    return dict(active=n,included_identities=len(included),tip=result['tip'],height=result['height'],quorum=2*k//3+1,rows=rows,terminal_escrow=0,
+                 duties=dict(performed=result['performed'],included=result['included']),
+-                outage=result['outage'],local_ipc=result['metrics']['ipc_payload'],simultaneous_seats=25)
++                outage=result['outage'],local_ipc=result['metrics']['ipc_payload'],simultaneous_seats=k)
+diff --git a/research/ubuntu184/u4/contract.py b/research/ubuntu184/u4/contract.py
+index e083802..8bfac86 100644
+--- a/research/ubuntu184/u4/contract.py
++++ b/research/ubuntu184/u4/contract.py
+@@ -8,6 +8,8 @@ HERE = Path(__file__).resolve().parent
+ U1, W1 = HERE.parent, HERE.parents[1] / 'workload184'
+ sys.path[:0] = [str(U1), str(W1)]
+ 
++sys.path.insert(0,str(HERE.parents[1]/'scale184'))
++import campaign
+ import ladder
+ import pilot
+ import sovereign
+@@ -109,6 +111,9 @@ def validate(cfg):
+ 
+ 
+ def offers(kind, repeat):
++    if type(repeat) is dict:
++        check(kind==repeat['kind'],'wrong scale workload')
++        return list(campaign.offers(repeat))
+     check(kind in WORK and type(repeat) is int and 0 <= repeat <= 3, 'case')
+     if repeat == 0:
+         return ladder.schedule(kind, 1, pilot=True)
+diff --git a/research/ubuntu184/u4/l1.py b/research/ubuntu184/u4/l1.py
+index 56ea221..04f81b4 100644
+--- a/research/ubuntu184/u4/l1.py
++++ b/research/ubuntu184/u4/l1.py
+@@ -147,6 +147,9 @@ def trial(work, out, cfg, cell, gate, launcher_pins, alive, phase):
+     draining = False
+     next_cp = 0
+     # Single dispatch thread serializes actor nonces. No receipt wait on the offer path.
++    # Bound repeated scans to pending journeys, keep all future offers on the fixed clock.
++    pending = {}
++    cursor = 0
+     while True:
+         alive()
+         now = monotonic_ns()-zero
+@@ -157,13 +160,16 @@ def trial(work, out, cfg, cell, gate, launcher_pins, alive, phase):
+         if draining and all('final_ns' in r for r in rows):
+             break
+         changed=False
+-        for r in rows:
+-            if r['due_ns']>now or 'included_ns' in r:
++        while cursor<len(rows) and rows[cursor]['due_ns']<=now:
++            pending[cursor]=rows[cursor]
++            cursor+=1
++        for idx,r in list(pending.items()):
++            if 'included_ns' in r:
+                 continue
+             if 'sent_ns' not in r:
+                 r.update(sent_ns=monotonic_ns()-zero,txs=[],heights=[],offchain_ns=0)
+                 tasks[r['id']] = ([(i,v,fn,None) for i,_,fn,v in equiv.steps(contract,*p.args_for(r))]
+-                                    if job else [(ROLES.index(r['actor']),r['amount'],None,addrs[ROLES.index(r['to'])])])
++                                    if r['kind'] in ('paid','refund') else [(ROLES.index(r['actor']),r['amount'],None,addrs[ROLES.index(r['to'])])])
+             actions = tasks[r['id']]
+             if len(r['txs'])>len(r['heights']):
+                 reply = gate.el('eth_getTransactionReceipt',r['txs'][-1])
+@@ -176,6 +182,7 @@ def trial(work, out, cfg, cell, gate, launcher_pins, alive, phase):
+                     r['offchain_ns']=deliver(r)
+             if not actions:
+                 r['included_ns']=monotonic_ns()-zero
++                del pending[idx]
+                 continue
+             r['txs'].append(send(*actions.pop(0)))
+             changed=True
+@@ -205,7 +212,7 @@ def trial(work, out, cfg, cell, gate, launcher_pins, alive, phase):
+     meta['terminal'] = post
+     meta['final'] = equiv_proofs.capture(w,assets,post['height'])
+     if job:
+-        meta['storage'] = equiv_storage.capture_jobs(w,meta['final'],contract.address,rows)
++        meta['storage'] = equiv_storage.capture_jobs(w,meta['final'],contract.address,[r for r in rows if r['kind'] in ('paid','refund')])
+     write(out/'execution.json',meta)
+     txs = eth_pilot.expected_actions(rows)
+     if job:
+@@ -309,14 +316,14 @@ def replay(out,cfg,cell):
+         expected[a[0]]-=cost(meta['deployment'])
+         expected[meta['contract']]=0
+         c = Web3().eth.contract(address=meta['contract'],abi=equiv.artifact()['abi'])
+-        equiv_storage.verify_jobs(meta['final'],meta['storage'],c.address,rows)
++        equiv_storage.verify_jobs(meta['final'],meta['storage'],c.address,[r for r in rows if r['kind'] in ('paid','refund')])
+         check(keccak(bytes.fromhex(meta['storage']['runtime'][2:]))==
+               bytes.fromhex(meta['initial']['accounts'][-1]['codeHash'][2:]), 'opening runtime')
+     check(balances==expected and list(balances)==assets, 'opening proof')
+     for r in rows:
+         actor,recipient = (a[ROLES.index(r[k])] for k in ('actor','to'))
+         actions = [(actor,recipient,r['amount'],'0x')]
+-        if job:
++        if r['kind'] in ('paid','refund'):
+             steps = equiv.steps(c,r['id'],r['amount'],r['spec'],r['evidence'],r['verdict'],r['kind']=='refund')
+             actions = [(a[i],c.address,val,fn._encode_transaction_data()) for i,_,fn,val in steps]
+         previous=(-1,-1)
+diff --git a/research/ubuntu184/u4/runner.py b/research/ubuntu184/u4/runner.py
+index f82a24c..4651113 100644
+--- a/research/ubuntu184/u4/runner.py
++++ b/research/ubuntu184/u4/runner.py
+@@ -13,6 +13,7 @@ from zipfile import ZipFile
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0,str(HERE))
+ import contract as c
++SCALE184_DIAGNOSTIC = True
+ import host
+ import operations
+ import pilot
+@@ -133,6 +134,7 @@ def admit(cfg):
+ 
+ 
+ def child(args):
++    check(c.campaign.admission()['dispatch'], 'ZERO-COST HOLD')
+     run=args.run
+     out=run/'keyless'
+     intent=read(out/'intent.json')
+@@ -272,18 +274,10 @@ def replay(out,digest):
+     result=verify(out,cfg,cell)
+     cpu=sum(phases[k]['cpu_us'] for k in ('service','drain'))
+     rows=result.pop('rows')
+-    if cell.get('method')=='loss':
+-        check(len(rows)==3 and result['outage'] and result['terminal_escrow']==0,'outage accounting')
+-        metrics=dict(finalized=3,backlog_drain=0,late=0,diagnostic='mixed fault drill')
+-    elif 'width' in cell:
+-        check(result['active']==64 and result['terminal_escrow']==0,'unverified status cohort')
+-        on_clock=[r for r in rows if r['final_ns']<=364*NS]
+-        metrics=c.ladder.metrics(c.offers('payment',0),on_clock,64,cpu)
+-        metrics['censored']=len(rows)-len(on_clock)
+-        metrics['gate']='PASS' if (result['height']==184 and not metrics['late'] and
+-            not metrics['backlog_drain'] and phases['drain']['ns']<=300*NS) else 'HOLD'
+-    else:
+-        metrics=c.ladder.metrics(c.offers(cell['kind'],cell['repeat']),rows,cell['interval_s'],cpu)
++    from scale_verify import measure,phase_costs
++    check(type(cfg['study']) is dict and result['terminal_escrow']==0, 'wrong campaign or escrow')
++    metrics=measure(cell,rows)
++    metrics['resource_costs']=phase_costs(phases,len(rows))
+     if arm=='sovereign':
+         for r in rows:
+             stamps=r['steps_ns']
+@@ -293,30 +287,27 @@ def replay(out,digest):
+     check(0 < max(r['final_ns'] for r in rows) <= phases['service']['ns']+phases['drain']['ns'],
+           'outcome after measured interval')
+     check(cpu>0 and result['active']==cfg['n'],'outcome or duty failure')
+-    if 'width' not in cell and cell.get('method')!='loss':
+-        check(metrics['finalized']==cell['offered'] and metrics['backlog_drain']==0 and metrics['late']==0,
+-              'outcome failure')
+-        check(all(r['final_ns']-r['due_ns']<=c.ladder.DEADLINES[cell['kind']]*NS for r in rows),'late control')
+-    metrics['backlog_windows']=[sum(r['due_ns']<t*NS<r['final_ns'] for r in rows)
+-                                + (cell['offered']-len(rows) if 'width' in cell else 0)
+-                                for t in range(64,cell['interval_s']+1,64)]
+-    queue=metrics['backlog_windows']
+-    stable=len(queue)<2 or queue[-1]<=queue[-2]
+-    metrics.update(backlog_stable=stable,finalized_per_offer_s=metrics['finalized']/cell['interval_s'],
+-                   offered_per_s=cell['offered']/cell['interval_s'],
+-                   cpu_s_per_completed=cpu/1e6/metrics['finalized'] if cell['kind'] not in ('refund','loss') and metrics['finalized'] else None)
+-    check(stable,'growing backlog in final service window '+str(queue))
+     binding=read(out/'binding.json')
+     identity=binding['chain']
+     lower=start+phases['startup']['ns']+phases['idle']['ns']
+     upper=lower+phases['service']['ns']+phases['drain']['ns']
+     observed=pin(binding['pids'])
+     with (out/'meter.jsonl').open('rb') as meter:
+-        sampled=[s.get('resident') for s in map(loads,meter) if lower<s['ns']<upper]
++        samples=list(map(loads,meter))
++        sampled=[s.get('resident') for s in samples if lower<s['ns']<upper]
++    from scale_verify import sample_window
++    s=cell['repeat']
++    begin=lower+(s['phase']+c.campaign.BLOCK)*NS
++    metrics['steady_samples']=sample_window(samples,begin,begin+s['blocks']*c.campaign.BLOCK*NS,
++                                             [lower+row['final_ns'] for row in rows])
++    metrics['participation']=dict(enrolled=len(binding['members']),ready_identities=None,
++        performing=result['active'],signer_processes=1,verifying_stacks=1,operators=1,sites=1,
++        included=result['active'] if arm=='ethereum' else result['included_identities'])
++    metrics['local_ipc_bytes']=result.get('local_ipc')
+     check(sampled and all(x==observed for x in sampled),'unverified concurrent service processes')
+     metrics.update(concurrent_service_processes=len(binding['pids']),residency_samples=len(sampled))
+     if arm=='sovereign':
+-        blocks=result['height']-identity.get('enrolled_height',0)
++        blocks=result['height']-rows[0]['heights'][0]+1
+     else:
+         blocks=result['height']-identity['pre']['height']
+     check(blocks>0,'no finalized service history')
+@@ -334,6 +325,7 @@ def replay(out,digest):
+ 
+ 
+ def execute(root, run, plan, i, prior, wheel, bins):
++    check(c.campaign.admission()['dispatch'], 'ZERO-COST HOLD')
+     cfg = plan['config']
+     cell = c.plan_entry(plan, i)
+     admit(cfg)
+diff --git a/research/ubuntu184/u4/study.py b/research/ubuntu184/u4/study.py
+index 9cfae48..2b73890 100644
+--- a/research/ubuntu184/u4/study.py
++++ b/research/ubuntu184/u4/study.py
+@@ -29,6 +29,18 @@ def assets():
+ 
+ 
+ def config(case,limits):
++    if type(case) is dict:
++        c.campaign.check_spec(case)
++        n=case['n']
++        base=config('pair',limits)
++        base.update(study=case,n=n,comparison='NOT COMPARABLE',purpose='private scale184 TEST')
++        base['layouts']={m:dict(base['layouts'][m],identities=n,stack_map=[0]*n,signer_map=[0]*n)
++                         for m in ('one','eth')}
++        base['topology'].update(committee=25 if n==25 else 5,
++                                adapter='full' if n==25 else 'rotating')
++        base['policy'].update(service_s=case['interval_s'],repeats=8,
++                              deadline_s=c.ladder.DEADLINES,backlog_sample_s=320)
++        return base
+     cfg=c.config(64,limits)
+     n=CASES[case]
+     modes=('status',) if case=='reads' else ('one','eth','five','native','loss')
+@@ -45,6 +57,9 @@ def config(case,limits):
+ 
+ 
+ def cells(case):
++    if type(case) is dict:
++        yield from c.campaign.pair_plan(case)
++        return
+     if case=='reads':
+         for i,width in enumerate((1,8,8,1)):
+             rows=c.offers('payment',0)
+@@ -65,6 +80,10 @@ def cells(case):
+ 
+ 
+ def freeze(case,limits):
++    if type(case) is dict:
++        source=assets()
++        source['scale']={p.name:sha(p) for p in sorted((HERE.parents[1]/'scale184').glob('*.py'))}
++        return dict(config=config(case,limits),sources=source,cells=list(cells(case)),score_eligible=False)
+     return dict(config=config(case,limits),sources=assets(),cells=list(cells(case)),score_eligible=False)
+ 
+ 
