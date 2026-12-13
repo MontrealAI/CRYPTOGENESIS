@@ -2,6 +2,8 @@
 
 **Development handoff. Physical Ubuntu qualification is open.** See [evidence](EVIDENCE.md) before approving this build. No capacity result follows from the plan, offline controls or a payment smoke. The operator controls the physical dispatch. No release, mainnet, native SOV, independent operator, federation or ≥10,000 credit.
 
+**Measured deployment follow-up.** Dotty’s current serial handoff is [MEASURED.md](MEASURED.md). It uses the separate measured entry point. The original U4 ladder below stays on hold through physical replay.
+
 ## One batch
 
 [plan.json](plan.json) pins six populations in order, the source inventory, client hashes, predecessor inventories, workload programme and seven-day lease. Every stage uses one fresh history per arm. Run payment, funded Job and refund smoke pairs followed by three alternating diagnostic repeats of each pair. There are 24 arms per stage, 144 total. No retries under another count. The lease is an operating limit only. It earns no qualification.

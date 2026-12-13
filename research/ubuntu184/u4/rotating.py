@@ -241,35 +241,46 @@ def run(work,root,cfg,cell,library,phase):
         peers.wait(lambda:all(peers.status(r) for r in names),'operator startup')
         pids=[peers.peers[r].pid for r in names]
 
-        def observe(chain):
-            active=chain._state['validators']
-            states={r:peers.status(r) for r in names}
-            check(all((x.get('pid'),x.get('height'),x.get('tip'),x.get('active'))==
-                      (pid,chain.height,chain.tip,r in active)
-                      for (r,x),pid in zip(states.items(),pids,strict=True)), 'peer roster or convergence')
-            return {r:[x['pid'],x['height'],x['tip'],x['active']] for r,x in states.items()}
+        import polling
+        trace=stack.enter_context((root/'collector.jsonl').open('xb')) if 'width' in cell else None
+        observer=polling.Observer(peers.status,names,pids,cell.get('width',1),trace)
+        stack.callback(observer.close)
+        observe=observer.snapshot
+        zero=None
 
         def collect(item,label):
             parent=peers.chain
             scope=cam.proof_components.anchor(parent)
             active=sorted(parent._state['validators'])
-            reply=peers.submit(item)
-            check(reply['accepted'] and not reply['duplicate'],'intake refusal')
-            waiting=set(names)
-            def converged():
-                waiting.difference_update([r for r in waiting if peers.status(r).get('height',-1)>=parent.height+1])
-                return not waiting
-            peers.wait(converged,label)
-            proof=peers.wait(lambda:peers.observer.packet(transport.endpoints[active[0]],scope,'seal'),label)
-            seal=proof['seal']
-            check(seal['native_block']['body']['transactions']==[item],'substituted intent')
-            child=cam.verify_certified(parent,seal)
-            plan.check(child)
-            packets=native.take_packets(peers.state,parent,seal)
-            record=dict(seal=seal,states=observe(child),outboxes=native.supplement(seal,packets))
-            tape.write(c.encode(record)+b'\n')
-            tape.flush()
-            peers.chain=child
+            with observer.event(parent.height+1,label,zero) as clocks:
+                with observer.measure('intake'):
+                    if label=='work':
+                        clocks['submitted_ns']=monotonic_ns()-zero
+                    reply=peers.submit(item)
+                    check(reply['accepted'] and not reply['duplicate'],'intake refusal')
+                with observer.measure('pending'):
+                    observer.wait(peers,parent.height+1,label)
+                with observer.measure('seal'):
+                    proof=peers.wait(lambda:peers.observer.packet(transport.endpoints[active[0]],scope,'seal'),label)
+                    seal=proof['seal']
+                    check(seal['native_block']['body']['transactions']==[item],'substituted intent')
+                    if label=='work':
+                        clocks['included_ns']=monotonic_ns()-zero
+                with observer.measure('verify'):
+                    child=cam.verify_certified(parent,seal)
+                    plan.check(child)
+                    if label=='work':
+                        clocks['verified_ns']=monotonic_ns()-zero
+                        clocks['tx']=c.pin(item)
+                with observer.measure('outbox'):
+                    packets=native.take_packets(peers.state,parent,seal)
+                    extra=native.supplement(seal,packets)
+                with observer.measure('snapshot'):
+                    states=observe(child)
+                with observer.measure('append'):
+                    tape.write(c.encode(dict(seal=seal,states=states,outboxes=extra))+b'\n')
+                    tape.flush()
+                peers.chain=child
 
         boundary=next(i for i,(k,_) in enumerate(events) if k=='work')
         for label,_ in events[:boundary]:
@@ -286,7 +297,9 @@ def run(work,root,cfg,cell,library,phase):
         timer.start()
         try:
             for label,data in events[boundary:]:
-                check(monotonic_ns()-zero<(cell['interval_s']+cfg['policy']['drain_s'])*c.NS,'drain exhausted')
+                if monotonic_ns()-zero>=(cell['interval_s']+cfg['policy']['drain_s'])*c.NS:
+                    check('width' in cell,'drain exhausted')
+                    break  # Preserve the exact incomplete diagnostic, never start another intent.
                 if label=='work':
                     i,step=data
                     row=rows[i]
@@ -313,6 +326,20 @@ def run(work,root,cfg,cell,library,phase):
 
 
 def replay(root,cfg,cell):
+    if 'width' in cell:
+        from polling import summarize
+        rows=c.read(root/'rows.json')
+        events=list(schedule(cfg,cell))
+        with (root/'certificates.jsonl').open('rb') as f:
+            amount=sum(1 for _ in f)
+        if amount<len(events):
+            prefix=_read(root,cfg,cell,rows)
+            check(prefix['height']==amount and prefix['service_signers']==cfg['n'] and
+                  prefix['escrow_at_stop']==0,'insufficient evidence for paired diagnostic')
+            return dict(tip=prefix['tip'],height=amount,active=prefix['service_signers'],
+                        rows=[r for r in rows if 'final_ns' in r],duties=prefix['duties'],
+                        collector=summarize(root/'collector.jsonl',cell,rows,events,cfg['n'],True),
+                        simultaneous_seats=prefix['simultaneous_seats'],terminal_escrow=0,prefix=prefix)
     return _read(root,cfg,cell,None)
 
 
@@ -399,6 +426,10 @@ def _read(root,cfg,cell,partial):
     check(service and len(rows)==len(indices) and all(len(row['txs'])==indices[i] for i,row in enumerate(rows))
           and not any(j['escrow'] for j in jobs.values()),'missing work or terminal escrow')
     check(credited==set(names) and roster(chain,n)==bound['members'],'missing assignment or policy drift')
-    return dict(tip=chain.tip,height=chain.height,balances=balances,terminal_escrow=0,rows=rows,
+    diagnostics={}
+    if 'width' in cell:
+        from polling import summarize
+        diagnostics['collector']=summarize(root/'collector.jsonl',cell,rows,list(schedule(cfg,cell)),n)
+    return dict(tip=chain.tip,height=chain.height,balances=balances,terminal_escrow=0,rows=rows,**diagnostics,
                 active=len(credited),eligible=len(bound['members']),duties=totals,committees=periods,
                 simultaneous_seats=max(r['seats'] for r in periods))

@@ -134,6 +134,9 @@ def freeze(cfg):
 
 
 def plan_entry(frozen, index):
+    if frozen['config'].get('study'):
+        import study
+        return study.entry(frozen,index)
     check(encode(frozen)==encode(freeze(frozen['config'])), 'changed source, build or schedule')
     check(type(index) is int and 0 <= index < len(frozen['cells']), 'invalid attempt')
     return frozen['cells'][index]
@@ -141,7 +144,7 @@ def plan_entry(frozen, index):
 
 def binding(cfg, cell, roster, chain, pids):
     """The roster is ordered from genesis, bound to the installed process map before offers."""
-    spec = cfg['layouts'][SYSTEMS.index(cell['arm'])]
+    spec = cfg['layouts'][cell['method']] if cfg.get('study') else cfg['layouts'][SYSTEMS.index(cell['arm'])]
     n = len(roster)
     check(spec['implemented'] and n == spec['identities'] == len(set(roster)), 'roster mismatch')
     check(all(type(k) is str and k for k in roster) and chain, 'empty identity')

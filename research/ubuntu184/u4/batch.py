@@ -72,7 +72,7 @@ def size(profile, ram, free, cpus, previous):
     check(memory>0 and cpus>0,'no available RAM or CPU')
     check(need+stop < free,f'{n} SSD needs {need} plus {stop} reserve, available {free}')
     return dict(logical_cpus=cpus,memory=memory,min_available_outside_budget=reserve,
-                min_free=need+stop,growth=free-stop,stop_free=stop,
+                min_free=need+stop,expected_growth=need,growth=free-stop,stop_free=stop,
                 proof=(free-stop-workspace)//4,seconds=LEASE)
 
 

@@ -73,7 +73,8 @@ def _capacity(n, limits, free, available, nofile, ancestors):
     reserve = limits["min_available_outside_budget"]
     if available < budget + reserve:
         errors.append(f"MemAvailable {available} below arm plus incumbent reserve {budget+reserve} bytes")
-    if free < limits["min_free"] or free - limits["growth"] < limits["stop_free"]:
+    # Growth is a live ceiling. Charge the forecast and reserve, not all slack.
+    if free < limits["min_free"] or free < limits["stop_free"]+limits.get("expected_growth",limits["growth"]):
         errors.append(f"SSD free {free} bytes cannot cover the initial floor and registered growth reserve")
     # guardian_genesis.reserve and LiveNetwork allocate all role listeners together.
     if nofile != resource.RLIM_INFINITY and nofile < n + 3:
