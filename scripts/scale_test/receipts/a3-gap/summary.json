@@ -1,0 +1,14 @@
+{
+  "decision": "HOLD",
+  "median_after_open_s": 0.236297113,
+  "median_open_s": 34.285290527,
+  "median_process_cpu_s": 34.553466528,
+  "median_wall_s": 34.509588338,
+  "prefix_checks": 15010,
+  "qualification_credit": false,
+  "repeats": 3,
+  "source_sha256": "a6aee1141fd81576c703361a6a3f5e8c796a2922ec628ce9269c55d28d9bc4cb",
+  "terminal_checks": 15068,
+  "total_open_percent": 99.30454895477271,
+  "within_30s": 0
+}
