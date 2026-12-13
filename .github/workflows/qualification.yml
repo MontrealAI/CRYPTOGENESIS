@@ -291,6 +291,13 @@ jobs:
           (cd dist && sha256sum -c SOVEREIGN-WALLET-*.tar.gz.sha256)
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install beside the published v1 wallet and verify vault recovery
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          python -IB scripts/check_wallet_upgrade.py "$HEAD_SHA" dist/SOVEREIGN-WALLET-*.tar.gz > qualification-output/upgrade-v1.json
+          cat qualification-output/upgrade-v1.json
       - name: Verify mnemonic recovery and chain-bound payments using the release wheel
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

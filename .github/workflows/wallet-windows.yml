@@ -97,6 +97,14 @@ jobs:
           python -m qualification.wallet_journey --wallet-launcher $launcher --wallet-entry $entry `
             --certificate-fixture --output qualification-output/journey
           python -m qualification.windows_wallet_controls $installed $env:SOVEREIGN_TEST_ARCHIVE qualification-output/windows-controls.json
+      - name: Install beside the published v1 wallet and verify vault recovery
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -IB scripts/check_wallet_upgrade.py $env:EXPECTED_HEAD $env:SOVEREIGN_TEST_ARCHIVE |
+            Set-Content -Encoding utf8 qualification-output/upgrade-v1.json
+          Get-Content qualification-output/upgrade-v1.json
       - name: Retain the exact package and valueless evidence
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
