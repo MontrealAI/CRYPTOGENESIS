@@ -47,7 +47,7 @@ def pinned(path, digest):
 def verified_trial(row):
     """Full duration and terminal checks apply even to a nominally green workflow."""
     try:
-        cap._trial(row)
+        cap.live_trial(row)
     except (KeyError, TypeError, ValueError, AttributeError, IndexError, OverflowError):
         require(False, "short or incomplete 100-validator trial")
     return cap.fingerprint(row)

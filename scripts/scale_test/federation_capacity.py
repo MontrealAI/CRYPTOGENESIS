@@ -25,6 +25,9 @@ H444_GROWTH = 5_173_862_400
 H482_GROWTH = 5_669_150_720
 # 48914196452 / 16595132191. Keep the higher observed peak even if a later run is smaller.
 H516_GROWTH = 6_272_081_920
+# Adverse h519 export 48931289056 / 16602408920. Neither passing window
+# reached this peak. Preserve the reservation even with smaller later trials.
+H519_GROWTH = 6_789_894_144
 INSTALLED_MINIMUM = 4_294_967_296
 RESOURCES = ("cpu_millicores", "pss_kib", "workspace_bytes")
 CHECKS = frozenset("""
@@ -65,7 +68,9 @@ def requirements(pool_count, peak_workspace_growth_bytes=0):
     """Planning envelope only. No qualified trial or spare host is implied."""
     if _integer(pool_count) not in STAGES:
         raise ValueError("expected a federation stage of 2, 4, 8 or 10 pools of 100")
-    return _budget(pool_count, max(H444_GROWTH, H482_GROWTH, H516_GROWTH, PROOF_BYTES, _integer(peak_workspace_growth_bytes)))
+    growth = max(H444_GROWTH, H482_GROWTH, H516_GROWTH, H519_GROWTH, PROOF_BYTES,
+                 _integer(peak_workspace_growth_bytes))
+    return _budget(pool_count, growth)
 
 
 def _number(value):
@@ -207,7 +212,25 @@ def _validate_stage(receipt, operators, epochs, start, votes, *, disjoint):
 
 
 def _trial(receipt):
+    """Historical structural reader. Live federation always uses live_trial."""
     return _validate_stage(receipt, 100, 160, 200, 1578, disjoint=True)
+
+
+def live_trial(receipt):
+    """Require the bound export used by the qualified pair, even for pinned inputs."""
+    # Keep the observation-only host utility independent of the installed wheel.
+    from qualification.validator_certificate_duties import checkpoint
+
+    binding = receipt.get("campaign_export")
+    if (receipt.get("scope") != "one site, group and administration, development stage only"
+            or type(binding) is not dict or binding.get("diagnostic") is not False
+            or binding.get("checkpoint_sha256") != fingerprint(receipt["duty_audit"]["checkpoint"])
+            or any(type(binding.get(k)) is not str or len(binding[k]) != width
+                   or not re.fullmatch("[0-9a-f]+", binding[k]) or binding[k] == "0"*width
+                   for k, width in (("source", 40), ("tree", 40), ("report_sha256", 64)))):
+        raise ValueError("missing live TEST evidence binding")
+    checkpoint(receipt["duty_audit"]["checkpoint"], minimum_height=519)
+    return _trial(receipt)
 
 
 def diagnostic_seven(receipt):
@@ -265,9 +288,9 @@ def evaluate(pool_count, hosts, trials, *, verified_hosts, verified_trials):
     External verification must ensure unique physical host and storage domains,
     subtract all existing commitments and bind current reservations to this stage.
     """
-    required = requirements(pool_count)
     reasons, rows, tips, host_ids, allocated = [], [], set(), set(), set()
-    growth = required["workspace_growth_bytes"] // pool_count
+    measured_growth = 0
+    build, chains, reports = None, set(), set()
     observed_cpu = []
     if type(trials) not in (list, tuple) or len(trials) != 2:
         reasons.append("two_complete_100_trials_required")
@@ -276,18 +299,27 @@ def evaluate(pool_count, hosts, trials, *, verified_hosts, verified_trials):
             try:
                 if not isinstance(verified_trials, (list, tuple, set, frozenset)) or fingerprint(trial) not in verified_trials:
                     raise ValueError
-                tip, measured = _trial(trial)
-                if tip in tips:
+                tip, measured = live_trial(trial)
+                binding = trial["campaign_export"]
+                identity = binding["source"], binding["tree"]
+                chain = trial["duty_audit"]["checkpoint"]["chain_id"]
+                if (type(chain) is not str or not chain or chain in chains or tip in tips
+                        or binding["report_sha256"] in reports or build not in (None, identity)):
                     raise ValueError
                 m = trial["metrics"]
                 duty = m["duty_resource_cost"]
                 seconds = sum(duty[group]["sampled_cpu_seconds"] for group in ("driver_and_launcher", "operators"))
                 duty_cores = seconds * 1000 / (duty["last_ms"] - duty["first_ms"])
                 observed_cpu.append(ceil(1000 * max(m["mean_cpu_cores"], duty_cores)))
+                build = identity
+                chains.add(chain)
+                reports.add(binding["report_sha256"])
                 tips.add(tip)
-                growth = max(growth, measured)
+                measured_growth = max(measured_growth, measured)
             except (KeyError, TypeError, ValueError, OverflowError, AttributeError, IndexError):
                 reasons.append("unverified_incomplete_or_duplicate_trial")
+    required = requirements(pool_count, max(H519_GROWTH, measured_growth))
+    growth = required["workspace_growth_bytes"] // pool_count
     # No missing measurement may silently become a zero or a 6.3-core minimum.
     cpu = max(observed_cpu) if len(tips) == 2 else None
     if type(hosts) not in (list, tuple) or not hosts:

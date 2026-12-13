@@ -1,0 +1,82 @@
+{
+  "admission": {
+    "missing_or_diagnostic_export": "refused",
+    "mixed_build_or_reused_chain_or_report": "refused",
+    "reused_site_or_custody": "refused",
+    "two_slots_one_host": "previously accepted in simulated stage admission, now refused"
+  },
+  "build": {
+    "provider_sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+    "python": "3.12.16",
+    "source_date_epoch": 1797021921
+  },
+  "isolated_installs": [
+    {
+      "isolated_unittest_passes": 64,
+      "matched_application_files": 921,
+      "missing_intake_cli_exit": 2,
+      "source": "98a62eb611a578d39adb0bcb25a45b69a3105002",
+      "tree": "8f3ee99c801810b9e7311349fffbb1d11888ee20",
+      "verbose_ok_lines_sha256": "d83d4b7d2ef6b6cdce551ab892a4924d4bcdae8616a1abc57e17531bc9d0e0f8",
+      "wheel_sha256": "64fce22ed5fc4be8eb041fc545aebf0f77b3f7b8b46d0c19ff4cbd87a2adf4dd"
+    },
+    {
+      "isolated_unittest_passes": 64,
+      "matched_application_files": 922,
+      "missing_intake_cli_exit": 2,
+      "source": "9e5fe88ef4977fe3cb54f4708eed7f3b4b41533e",
+      "tree": "570e9654cee342a214a0eb1c9beb7fea059ccf9c",
+      "verbose_ok_lines_sha256": "d83d4b7d2ef6b6cdce551ab892a4924d4bcdae8616a1abc57e17531bc9d0e0f8",
+      "wheel_sha256": "db8a34407a9e328d25c523f71d921d855b333d4685735df689ce4b0be89e52cc"
+    }
+  ],
+  "launch_authorized": false,
+  "new_qualifying_trials": 0,
+  "pilot": {
+    "insufficient_surviving_roles": "refused",
+    "outstanding": "Check original site-bound committees, a returning duty performer and surviving quorum at each affected height. Require protected independent approval, actual outage, witnessed restore, settlement and terminal replay.",
+    "separate_administrations_and_groups_on_different_domains_only": "refused",
+    "single_site_per_domain_with_total_site_loss": "refused"
+  },
+  "prior_source": "98a62eb611a578d39adb0bcb25a45b69a3105002",
+  "production_authorized": false,
+  "reproduction": "Install each source separately. Run python -I -B with only the updated scripts/ and tests/ added via their common parent. Import qualification and cryptogenesis from the installed wheel. Hash verbose unittest lines ending in ' ... ok' with LF in listed order.",
+  "scope": "Offline TEST admission checks only. Synthetic rosters, trials and allocations. No live credit.",
+  "sources": {
+    "pair": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7655198974",
+    "peak": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7641861582"
+  },
+  "unittest_targets": [
+    "tests.test_rotating_pilot",
+    "tests.test_federation_capacity",
+    "tests.test_federation_ladder.StageContracts",
+    "tests.test_federation_sites",
+    "tests.test_federation_standby.CandidateObservations",
+    "tests.test_receipt_bridge",
+    "tests.test_rotating_window"
+  ],
+  "updated_files_sha256": {
+    "scripts/scale_test/federation_capacity.py": "9659b233352ecb154eb74a879dc12ffe248c2cef56c0fbf0385f8f6317e76d2e",
+    "scripts/scale_test/federation_stage.py": "c7c4bc7b31836f16828923e3c29ee0abd6cc2c15fa84cab91aba1c9856af7775",
+    "scripts/scale_test/host_snapshot.py": "6a3343d75d4422048fe2489824fbb9cdff56d2231514ae7024b4e6788675c26c",
+    "scripts/scale_test/site_preflight.py": "32fed1f0d32b6982903a75b646820a0ddfcef7c234c4a48d77794d2fe142fd4f",
+    "tests/test_federation_capacity.py": "044afb865d16519d049f775d3b1f47685530382d88bc1c9d9aa9e5afc9f72cbb",
+    "tests/test_federation_sites.py": "3b225b947e76372ef08d8fbd2c3f3185c92e2a8e263456578367313f52bdf1b5",
+    "tests/test_federation_standby.py": "2b0fb95987dc08c8ac05ea548a22cd700966ca0798f2f73f8bc1f740d7f65e15",
+    "tests/test_rotating_pilot.py": "b4798f9e1d5ffa0ec166a2364dba0f51330f7c4b236e299e0995885aa26c9007"
+  },
+  "workspace_per_slot_before_support": {
+    "adverse_growth": 6789894144,
+    "free_floor": 268435456,
+    "larger_growth_raises_requirement": true,
+    "observed_pair_growth_bytes": [
+      6775377920,
+      6773551104
+    ],
+    "one_byte_short_now": "refused",
+    "original_default": 6540517376,
+    "original_headroom_at_one_byte_short": 14516223,
+    "previous_evaluation_with_pair_growth": 7043813376,
+    "required": 7058329600
+  }
+}

@@ -56,10 +56,16 @@ def sample(path):
 def report(slot, samples):
     if type(slot) is not int or slot not in (0, 1) or not samples:
         raise ValueError("expected a populated, one-slot TEST observation")
-    budget = cap.requirements(2)
+    budget = cap.requirements(2, cap.H519_GROWTH)
     floor = {name: budget[name] // 2 for name in cap.RESOURCES}
+    # #184 comment 7655198974, run 48978220649. Rounded up from the larger
+    # whole-run or duty-window measurement on either trial. Admission always
+    # recomputes this from both independently authenticated trial receipts.
+    ceiling = floor["cpu_millicores"]
+    floor["cpu_millicores"] = 3519
     observed = {name: min(s[name] for s in samples) for name in cap.RESOURCES}
-    return {"scope": "TEST planning only, CPU ceiling and available memory/disk before operator commitments",
+    return {"scope": "TEST planning only, before host-specific support and incumbent commitments",
+            "cpu_basis_run": "48978220649", "cpu_consumption_ceiling_millicores": ceiling,
             "candidate_slot": slot, "reserved": False, "launch_authorized": False,
             "per_pool_planning_budget": floor, "minimum_visible": observed,
             "shortfall_vs_planning_budget": {k: max(0, floor[k] - observed[k]) for k in floor},

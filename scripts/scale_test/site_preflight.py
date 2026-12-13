@@ -6,19 +6,28 @@ allocation), each host's site_acceptance_sha256 and exclusive_custody_sha256,
 and the pilot and trial fingerprints. Never trust a pin supplied by a worker.
 The owner-only drops carry commitments, public enrollment and schedules only.
 Agreement on a digest cannot establish physical independence or authority.
+
+Read-only pilot feasibility before booking, from the installed TEST environment:
+python -I scripts/scale_test/site_preflight.py INTAKE --intake-sha256 PIN
+Use the protected intake pin. This neither draws a committee nor starts a worker.
 """
+from argparse import ArgumentParser
 from dataclasses import asdict
 import json
+from pathlib import Path
 import re
+import sys
 
-from cryptogenesis import history, native_federation as fed, wallet
-from qualification import federation_pool as pool, federation_schedule as schedule
-from qualification.validation_transcendence import require
+from cryptogenesis import history, ledger, native_federation as fed, wallet
+from qualification import federation_pool as pool, federation_schedule as schedule, rotating_pilot
+from qualification.validation_transcendence import quorum_model, require
 from qualification.federation_window import common_interval
 
 if __package__:
     from . import federation_capacity as cap
 else:
+    if __name__ == "__main__":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
     import federation_capacity as cap
 
 
@@ -28,6 +37,39 @@ def digest(value):
     return value
 
 
+def _pilot_topology(plan, rosters):
+    """Necessary conditions only. Actual committees may require more survivors."""
+    minimum = ledger.VALIDATORS
+    quorum = quorum_model(minimum)["quorum"]
+    shared = False
+    for slot, roster in enumerate(rosters):
+        sites = [row["site"] for row in roster.values()]
+        require(len(sites) >= minimum, f"domain {slot} lacks a founding committee")
+        require(sum(site != plan["outage_site"] for site in sites) >= quorum,
+                f"domain {slot} cannot certify during the planned site loss")
+        # A disjoint handoff consumes two non-overlapping committees on one
+        # chain. The two kinds of independence must hold on that same chain.
+        owners = [plan["sites"][site] for site in set(sites)]
+        if (len(sites) >= 2 * minimum and len({r["administrator"] for r in owners}) >= 2
+                and len({r["operator_group"] for r in owners}) >= 2):
+            shared = True
+    require(shared, "no shared domain can span a disjoint lifecycle handoff")
+
+
+def pilot_intake(directory, pin):
+    """Check the original signed public intake once. Export no roster or site details."""
+    try:
+        plan, policies, rosters = rotating_pilot._load(
+            Path(directory), digest(pin), int(rotating_pilot.time()), rotating_pilot.StandardCrypto())
+    except (OSError, KeyError, TypeError, ValueError, IndexError) as error:
+        # Malformed input and OS errors may contain private names or paths.
+        raise ValueError("cannot authenticate the current signed TEST intake") from error
+    _pilot_topology(plan, rosters)
+    return {**rotating_pilot.SCOPE, "intake_sha256": pin, "source": plan["source"], "tree": plan["tree"],
+            "domains": len(policies), "intake_signatures_verified": True, "minimum_topology_met": True,
+            "scheduled_quorums_verified": False, "rehearsal_completed": False, "launch_authorized": False}
+
+
 def sites(plan, hosts):
     """Run after cap.evaluate. Bind the assigned host and receipt to every slot."""
     verified = plan["verified"]
@@ -35,6 +77,16 @@ def sites(plan, hosts):
             "missing approved path or exclusive stage allocation")
     deployment = digest(verified.get("deployment_sha256"))
     n = plan["profile"]["pools"]
+    # Capacity arithmetic permits pooled inventory. A live two-site stage
+    # needs a different, independently attested reservation for each slot.
+    # Physical independence still requires external authentication.
+    if n == 2:
+        require(len(hosts) == 2 and len({h["host_id"] for h in hosts}) == 2
+                and all(len(h["pool_ids"]) == 1 for h in hosts),
+                "2x100 requires two distinct reserved hosts")
+        require(len({digest(h.get(field)) for h in hosts
+                     for field in ("site_acceptance_sha256", "exclusive_custody_sha256")}) == 4,
+                "2x100 requires distinct site and custody receipts")
     slots = [None] * n
     require(type(plan["clock_uncertainty_ms"]) is int and plan["clock_uncertainty_ms"] >= 0,
             "missing clock budget")
@@ -233,3 +285,14 @@ def isolation(capture, reports, paths, margin):
                 and all({k: v["pid"] for k, v in row["runtimes"].items()} == roles for row in stable),
                 "operator wave changed before reconnection")
     return common_interval(intervals, margin)
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("intake", type=Path)
+    parser.add_argument("--intake-sha256", required=True)
+    args = parser.parse_args()
+    try:
+        print(json.dumps(pilot_intake(args.intake, args.intake_sha256), sort_keys=True))
+    except ValueError as error:
+        parser.exit(2, f"HOLD: {error}\n")

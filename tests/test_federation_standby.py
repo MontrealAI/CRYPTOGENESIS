@@ -91,8 +91,10 @@ class CandidateObservations(TestCase):
         measurements = [{"cpu_millicores": cpu, "pss_kib": ram, "workspace_bytes": 6540517376}
                         for cpu, ram in [(8000, 4194303), (4000, 8000000)]]
         row = host_snapshot.report(0, measurements)
+        self.assertEqual(row["per_pool_planning_budget"]["cpu_millicores"], 3519)
+        self.assertEqual(row["cpu_consumption_ceiling_millicores"], 6300)
         self.assertEqual(row["shortfall_vs_planning_budget"],
-                         {"cpu_millicores": 2300, "pss_kib": 1, "workspace_bytes": 0})
+                         {"cpu_millicores": 0, "pss_kib": 1, "workspace_bytes": 517812224})
         self.assertFalse(row["reserved"] or row["launch_authorized"])
 
 

@@ -9,6 +9,7 @@ from unittest.mock import patch
 from cryptogenesis import codec, wallet
 from cryptogenesis.research_storage import sha256
 from qualification import rotating_pilot as pilot
+from scripts.scale_test import site_preflight as site
 
 
 def digest(name):
@@ -49,6 +50,32 @@ class IntakeTests(TestCase):
             put(path / "intake.json", self.plan)
             with self.assertRaisesRegex(ValueError, "independent digest"):
                 pilot.preflight(path, digest("different"))
+
+    def test_loss_must_leave_a_possible_quorum_on_every_domain(self):
+        def roster(east, west):
+            return {i: {"site": "east" if i < east else "west"} for i in range(east + west)}
+
+        # The whole-site recovery layout may resume later, but cannot certify
+        # anything on the lost chain during the common observation window.
+        for slot in (0, 1):
+            rows = [roster(49, 0), roster(49, 0)]
+            rows[slot] = roster(0, 49)
+            with self.subTest(slot=slot), self.assertRaisesRegex(ValueError, f"domain {slot} cannot certify"):
+                site._pilot_topology(self.plan, rows)
+        with self.assertRaisesRegex(ValueError, "domain 1 cannot certify"):
+            site._pilot_topology(self.plan, [roster(6, 2), roster(2, 6)])
+        with self.assertRaisesRegex(ValueError, "founding committee"):
+            site._pilot_topology(self.plan, [roster(3, 0), roster(6, 2)])
+        with self.assertRaisesRegex(ValueError, "no shared domain"):
+            site._pilot_topology(self.plan, [roster(4, 3), roster(4, 3)])
+        # Necessary only. A five-seat committee still needs four actual votes.
+        site._pilot_topology(self.plan, [roster(3, 5), roster(4, 0)])
+
+    def test_administration_and_operator_diversity_cannot_be_split_across_chains(self):
+        self.plan["sites"]["third"] = dict(administrator="admin-east", operator_group="operator-west")
+        strands = [{i: {"site": s if i < 4 else "third"} for i in range(8)} for s in ("east", "west")]
+        with self.assertRaisesRegex(ValueError, "no shared domain"):
+            site._pilot_topology(self.plan, strands)
 
     def test_overlap_in_either_administration_or_operator_refused(self):
         for field in ("administrator", "operator_group", "public_keys", "exclusive_custody_sha256"):
@@ -225,13 +252,32 @@ class SignedPilotIntake(TestCase):
                 self.assertTrue(receipt["intake_signatures_verified"])
                 self.assertFalse(receipt["rehearsal_completed"] or receipt["physical_independence_verified"]
                                  or receipt["scale_authorized"] or receipt["live_concurrency_verified"])
+                with self.assertRaisesRegex(ValueError, "cannot certify"):
+                    site.pilot_intake(directory, pin)
                 signatures["witnesses"].reverse()
                 put(directory/"approvals.json", signatures)
                 with self.assertRaisesRegex(ValueError, "witness signature"):
                     pilot.preflight(directory, pin)
+                with self.assertRaisesRegex(ValueError, "cannot authenticate"):
+                    site.pilot_intake(directory, pin)
                 signatures["witnesses"].reverse()
                 put(directory/"approvals.json", signatures)
                 material["valid_until"] += 1
                 rehashed = put(directory/"intake.json", material)
                 with self.assertRaisesRegex(ValueError, "site acceptance"):
                     pilot.preflight(directory, rehashed)
+                for slot, domain in enumerate(material["domains"]):
+                    roster = {f"v-{i}": role(f"mixed-{slot}-{i}", "west" if i == 0 else "east")
+                              for i in range(9)}
+                    domain["roster_sha256"] = put(directory/f"domain-{slot}"/"roster.json", roster)
+                pin = put(directory/"intake.json", material)
+                message = pilot.approval_message(pilot.INTAKE, pin)
+                put(directory/"approvals.json", dict(sites=approvals(sites, message),
+                                                     witnesses=[approvals(q, message) for q in quorums]))
+                checked = site.pilot_intake(directory, pin)
+                self.assertTrue(checked["intake_signatures_verified"] and checked["minimum_topology_met"])
+                for field in ("launch_authorized", "rehearsal_completed", "scheduled_quorums_verified",
+                              "physical_independence_verified", "scale_authorized", "production_authorized"):
+                    self.assertIs(checked[field], False)
+                with self.assertRaisesRegex(ValueError, "cannot authenticate"):
+                    site.pilot_intake(directory, rehashed)

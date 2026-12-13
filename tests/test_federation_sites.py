@@ -56,6 +56,20 @@ class SiteChecks(TestCase):
             with self.subTest(t=t), self.assertRaises(ValueError):
                 site.fresh(self.plan, checked["slots"], t)
 
+    def test_one_host_with_twice_the_resources_cannot_supply_two_sites(self):
+        self.hosts = [{**self.hosts[0], **host("shared", 0, 1)}]
+        with self.assertRaisesRegex(ValueError, "two distinct reserved hosts"):
+            self.admit()
+
+    def test_reused_site_or_custody_receipt_is_not_independent(self):
+        for field in ("site_acceptance_sha256", "exclusive_custody_sha256"):
+            for prior in ("site_acceptance_sha256", "exclusive_custody_sha256"):
+                original = self.hosts[1][field]
+                self.hosts[1][field] = self.hosts[0][prior]
+                with self.subTest(field=field, prior=prior), self.assertRaisesRegex(ValueError, "distinct site"):
+                    self.admit()
+                self.hosts[1][field] = original
+
     def test_approved_stage_and_no_duplicate_deployment(self):
         for field, value in (("deployment_sha256", "0"*64), ("exclusive_stage", False),
                              ("deployment_approved", False)):

@@ -2,6 +2,7 @@
 
 from unittest import TestCase
 
+from cryptogenesis import codec
 from scripts.scale_test import federation_capacity as capacity
 
 
@@ -9,7 +10,7 @@ def host(host_id, *pools):
     return {"host_id": host_id, "pool_ids": list(pools), "existing_authorized": True,
             "incremental_spend_cents": 0, "reserved": True, "available_cpu_millicores": len(pools) * 6300 + 300,
             "available_pss_kib": len(pools) * 4194304 + 3000,
-            "available_workspace_bytes": len(pools) * 6540517376 + 3000000,
+            "available_workspace_bytes": len(pools) * 7058329600 + 3000000,
             "support_reserve": {k: dict(cpu_millicores=100, pss_kib=1000, workspace_bytes=1000000)
                                 for k in ("relay", "witness", "archive")}}
 
@@ -32,7 +33,14 @@ def trial(tip, growth=5_000_000_000):
     def costs(processes):
         return dict(processes=processes, pss_kib_at_combined_peak=100000,
                     sampled_cpu_seconds=10, sampled_write_bytes=2000)
-    return {"gate_pass": True, "checks": dict.fromkeys(capacity.CHECKS | {"parked_restart"}, True), "parked_restart":trace,
+    checkpoint = dict(tip=codec.digest("test-tip", tip), height=519, chain_id=codec.digest("test-chain", tip),
+                      state_root=codec.digest("test-state", tip))
+    # Synthetic upstream bindings for arithmetic and stage refusal tests only.
+    return {"scope": "one site, group and administration, development stage only",
+            "campaign_export": dict(source="a"*40, tree="b"*40, diagnostic=False,
+                                    report_sha256=capacity.fingerprint(tip),
+                                    checkpoint_sha256=capacity.fingerprint(checkpoint)),
+            "gate_pass": True, "checks": dict.fromkeys(capacity.CHECKS | {"parked_restart"}, True), "parked_restart":trace,
             "keyless_prefix_replay_height": 519, "certified_common_positions": list(range(201,517)),
             "metrics": {"mean_cpu_cores": 6.3, "cpu_seconds": 5000, "peak_pss_kib": 4194304, "kernel_oom_kills": 0,
                         "peak_workspace_growth_bytes": growth, "workspace_free_bytes_minimum_sampled": 268435456,
@@ -48,7 +56,7 @@ def trial(tip, growth=5_000_000_000):
                             "last_selection_epoch": 160, "selection_epoch_limit": 160, "without_verified_duty": [],
                             "start_utc_ms": 900, "end_utc_ms": 101500, "certificate_included": voters.copy(),
                             "start_after_height": 200, "end_height": 516},
-            "duty_audit": {"checkpoint": {"tip": tip, "height": 519}, "certified_duty_heights": 316,
+            "duty_audit": {"checkpoint": checkpoint, "certified_duty_heights": 316,
                            "duty_identities": {k: voters.copy() for k in ("performed", "scheduled", "certificate_included")},
                            "verified_elections": draws, "handoff": dict(height=197, disjoint=True), "queued_17_test": [198],
                            "observed_heights": list(range(201,517)), "exit_events": [[517, voters[0]]],
@@ -67,6 +75,39 @@ def evaluate(hosts, trials=None, count=2):
 
 
 class CapacityTests(TestCase):
+    def test_repinning_does_not_qualify_unbound_mixed_or_same_chain_receipts(self):
+        hosts = [host("a", 0), host("b", 1)]
+        for field in ("diagnostic", "fixture", "missing", "source", "tree",
+                      "report", "stale_checkpoint", "same_chain", "absent_chain", "invalid_root"):
+            first, second = trial("first"), trial("second")
+            binding = second["campaign_export"]
+            checkpoint = second["duty_audit"]["checkpoint"]
+            if field == "diagnostic":
+                binding["diagnostic"] = True
+            elif field == "fixture":
+                second["scope"] = "offline fixture"
+            elif field == "missing":
+                del second["campaign_export"]
+            elif field in ("source", "tree"):
+                binding[field] = "c" * 40
+            elif field == "report":
+                binding["report_sha256"] = first["campaign_export"]["report_sha256"]
+            elif field == "stale_checkpoint":
+                binding["checkpoint_sha256"] = "c" * 64
+            else:
+                if field == "same_chain":
+                    checkpoint["chain_id"] = first["duty_audit"]["checkpoint"]["chain_id"]
+                elif field == "invalid_root":
+                    checkpoint["state_root"] = "incorrect"
+                else:
+                    del checkpoint["chain_id"]
+                binding["checkpoint_sha256"] = capacity.fingerprint(checkpoint)
+            with self.subTest(field=field):
+                checked = evaluate(hosts, [first, second])
+                self.assertFalse(checked["capacity_pass"])
+                self.assertEqual(checked["accepted_trial_count"], 1)
+                self.assertIsNone(checked["measured_pool_cpu_millicores"])
+
     def test_parked_worker_must_publish_both_records_from_the_relaunched_process(self):
         for key, bad in (("worker_pid", 33), ("indexed_verified", 515), ("wallet_calls", 1),
                          ("tip_observed_ns", 100000000001), ("receipt_write_ns", 0), ("receipt_read_ns", None),
@@ -88,13 +129,28 @@ class CapacityTests(TestCase):
             budget = result["required"]
             self.assertEqual(budget["pools"], count)
             self.assertEqual(budget["operators"], count * 100)
-            self.assertEqual(budget["workspace_growth_bytes"], count * 6272081920)
+            self.assertEqual(budget["workspace_growth_bytes"], count * 6789894144)
             self.assertEqual(budget["proof_reservation_within_growth_bytes"], count * 335544320)
             self.assertEqual(budget["free_floor_bytes"], count * 268435456)
-            self.assertEqual(budget["workspace_bytes"], count * (6272081920 + 268435456) + 3000000)
+            self.assertEqual(budget["workspace_bytes"], count * (6789894144 + 268435456) + 3000000)
         for bad in (True, 1, 3, 6, 9, 100, 2.0, "4", -2):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 capacity.requirements(bad)
+
+    def test_adverse_growth_survives_both_smaller_windows_and_support_is_additive(self):
+        self.assertEqual(capacity.requirements(2)["workspace_bytes"], 14_116_659_200)
+        trials = [trial("first", 6_775_377_920), trial("second", 6_773_551_104)]
+        hosts = [host("a", 0), host("b", 1)]
+        boundary = evaluate(hosts, trials)
+        self.assertTrue(boundary["capacity_pass"])
+        self.assertEqual(boundary["required"]["workspace_bytes"], 14_116_659_200 + 6_000_000)
+        self.assertEqual([r["headroom"]["workspace_bytes"] for r in boundary["hosts"]], [0, 0])
+        hosts[0]["available_workspace_bytes"] -= 1
+        hosts[1]["available_workspace_bytes"] += 1
+        denied = evaluate(hosts, trials)
+        self.assertFalse(denied["capacity_pass"])
+        self.assertEqual(denied["reasons"], ["insufficient_host_capacity"])
+        self.assertEqual(denied["hosts"][0]["headroom"]["workspace_bytes"], -1)
 
     def test_each_host_must_fit_its_own_assignment(self):
         for field in ("available_workspace_bytes", "available_pss_kib", "available_cpu_millicores"):
