@@ -1,0 +1,62 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "build": {
+    "process_cpu_ns": 1697807,
+    "wall_ns": 278788145
+  },
+  "checked": null,
+  "dispatch": false,
+  "experiment": "duties",
+  "inventory": "022e142335776467784495d3f7536f08f000004b79ab684dc77b10af6bee3723",
+  "mode": "reference",
+  "native": "027c1ab4f042b457f36220dadb8799f7fcfa4738d7fddb226031b4f3394805a2",
+  "peak_rss_kib": 51868,
+  "provider": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "python": "3.12.16",
+  "qualification_credit": false,
+  "result": {
+    "audit_sha256": "d688a062ced5cb92e4f34822eead442d2f964429ad50643b4a919572a9153231",
+    "cache_hits": 1644,
+    "checkpoint": {
+      "chain_id": "d6cb543f3579d983fd643245ae4d7c51b75840237491a4b4a63048c331f6ee07eace5d25c2629ae1aa968add79b0e177:4f4177f55f7868529a6674a3a1249a9b2c066f99237fffcad1c735e6637a46989ae114e88e3adfc91b016ff63b251aec",
+      "height": 706,
+      "state_root": "0ed22cb5edae78cb3f05d81067d099ccc924961fdf6825b87b463c807f44ac1caf030bd93e840a603eddc857d380ac49:d544605f936afb52dd5213a28176675cc65cdcccc80aac13b0618a62a152442eb089f40cf99a3eeee000a751e80678c3",
+      "tip": "c0f0da674df4bcf0448f5b58a28363bc921f77b0495bdec37f31b0047b2cd266c6f0ad2897d8a29b9ff4de1a0fe731f2:c0477e5b579d43666be4f1f01b26e45a29941e8ad5c94dc3dd1ee7c4928e2786eaccbd77a2bbcc26f1ef0c9bda6a3df0"
+    },
+    "counts": {
+      "certificate_included_duties": 822,
+      "performed_duties": 1028,
+      "scheduled_duties": 1028,
+      "without_matching_application_duty": 0
+    },
+    "duty": {
+      "process_cpu_ns": 41711875812,
+      "wall_ns": 41910102023
+    },
+    "duty_backend_cpu_ns": 12099071541,
+    "duty_heights": 206,
+    "duty_verifications": 13356,
+    "prefix": {
+      "process_cpu_ns": 28290366923,
+      "wall_ns": 28413668906
+    },
+    "roles": {
+      "certificate_included": 232,
+      "performed": 250,
+      "scheduled": 250
+    },
+    "total_verifications": 28410
+  },
+  "sources": {
+    "audit_duties.py": "2cf86c225bbb88218d49b7113cabe0af841bfcf184aa478a1f59634339658080",
+    "cold_gap.py": "a6aee1141fd81576c703361a6a3f5e8c796a2922ec628ce9269c55d28d9bc4cb",
+    "fast_measure.py": "99b34c826c4c8a05fa74dfa1fa608d4a86dba696c5dd41e7cc3a9a001a975c41",
+    "fast_public.py": "6dc8be13ca83a28202c848303f537871e840f08dcf4a2a942abedaeace1ab9b3",
+    "public_json.c": "0933cd8ae7a253005198e0bc25eb545c4275f8bd6eba545e2c46895e504121ff"
+  }
+}

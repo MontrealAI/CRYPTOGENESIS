@@ -1,0 +1,146 @@
+{
+  "all_candidate_recoveries_within_30s": false,
+  "audit_sha256": "d688a062ced5cb92e4f34822eead442d2f964429ad50643b4a919572a9153231",
+  "competing_cpu_cores": {
+    "load-candidate": 2.2149,
+    "load-reference": 2.0492
+  },
+  "differential": {
+    "blocks": 5792,
+    "canonical": 64991,
+    "clones": 8486
+  },
+  "dispatch": false,
+  "duty": {
+    "process_cpu_ns": {
+      "candidate": [
+        22025953190,
+        22978246232
+      ],
+      "pairs_pct": [
+        47.8802,
+        44.912
+      ],
+      "reduction_pct": 46.4058,
+      "reference": [
+        42260225139,
+        41711875812
+      ]
+    },
+    "wall_ns": {
+      "candidate": [
+        22119787963,
+        23059269074
+      ],
+      "pairs_pct": [
+        47.7956,
+        44.9792
+      ],
+      "reduction_pct": 46.3951,
+      "reference": [
+        42371490613,
+        41910102023
+      ]
+    }
+  },
+  "each_pair_at_least_34_7_pct": true,
+  "forked_worker": {
+    "process_cpu_ns": 28902611607,
+    "wall_ns": 30030477362
+  },
+  "hosted_decision": "HOLD",
+  "inventory": "022e142335776467784495d3f7536f08f000004b79ab684dc77b10af6bee3723",
+  "loaded_recovery": {
+    "process_cpu_ns": {
+      "candidate": [
+        33017853525
+      ],
+      "pairs_pct": [
+        30.5954
+      ],
+      "reduction_pct": 30.5954,
+      "reference": [
+        47573025481
+      ]
+    },
+    "wall_ns": {
+      "candidate": [
+        44525010327
+      ],
+      "pairs_pct": [
+        34.4803
+      ],
+      "reduction_pct": 34.4803,
+      "reference": [
+        67956679090
+      ]
+    }
+  },
+  "opening": {
+    "process_cpu_ns": {
+      "candidate": [
+        21848361835,
+        21467107420
+      ],
+      "pairs_pct": [
+        30.6418,
+        30.6964
+      ],
+      "reduction_pct": 30.6688,
+      "reference": [
+        31500757584,
+        30975438477
+      ]
+    },
+    "wall_ns": {
+      "candidate": [
+        21842779188,
+        21457570595
+      ],
+      "pairs_pct": [
+        30.5597,
+        30.6852
+      ],
+      "reduction_pct": 30.622,
+      "reference": [
+        31455498367,
+        30956715243
+      ]
+    }
+  },
+  "qualification_credit": false,
+  "recovery": {
+    "process_cpu_ns": {
+      "candidate": [
+        22004982698,
+        21614103767
+      ],
+      "pairs_pct": [
+        30.6799,
+        30.6616
+      ],
+      "reduction_pct": 30.6708,
+      "reference": [
+        31744037030,
+        31171900757
+      ]
+    },
+    "wall_ns": {
+      "candidate": [
+        22026163878,
+        21628419413
+      ],
+      "pairs_pct": [
+        30.5666,
+        30.628
+      ],
+      "reduction_pct": 30.597,
+      "reference": [
+        31722723476,
+        31177439628
+      ]
+    }
+  },
+  "refusals": 24,
+  "scope": "signed public prefix only, isolated local TEST"
+}

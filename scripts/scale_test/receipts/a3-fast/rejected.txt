@@ -1,0 +1,26 @@
+temporary index and gap ready
+Traceback (most recent call last):
+  File "fast_load.py", line 75, in <module>
+    read(public)
+  File "fast_load.py", line 22, in read
+    print(json.dumps(out),flush=True)
+BrokenPipeError: [Errno 32] Broken pipe
+Exception ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+BrokenPipeError: [Errno 32] Broken pipe
+Traceback (most recent call last):
+  File "fast_load.py", line 75, in <module>
+    read(public)
+  File "fast_load.py", line 22, in read
+    print(json.dumps(out),flush=True)
+BrokenPipeError: [Errno 32] Broken pipe
+Exception ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+BrokenPipeError: [Errno 32] Broken pipe
+Traceback (most recent call last):
+  File "fast_load.py", line 77, in <module>
+    print(json.dumps(measure(public,sys.argv[2]),indent=2,sort_keys=True))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "fast_load.py", line 57, in measure
+    need(len(marks)==5 and gap.delta(marks[1],marks[4])==out["result"]["recovery"],"wrong load window")
+  File "cold_gap.py", line 37, in need
+    raise ValueError(why)
+ValueError: wrong load window

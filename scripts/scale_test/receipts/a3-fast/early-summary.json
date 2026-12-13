@@ -1,0 +1,43 @@
+{
+  "competing_cores": {
+    "competing": 2.9232,
+    "share": 1.9831
+  },
+  "dispatch": false,
+  "hosted": "HOLD",
+  "qualification_credit": false,
+  "refusals": 24,
+  "scope": "experimental public probe on CPUs 4-7 only",
+  "timings": {
+    "competing": {
+      "consumed": 4491,
+      "helper_cpu_ns": 9542249031,
+      "process_cpu_ns": 36346475991,
+      "started": 4491,
+      "unused": 0,
+      "wall_ns": 35272656098,
+      "width": 2,
+      "within_30s": false
+    },
+    "isolated": {
+      "consumed": 4491,
+      "helper_cpu_ns": 8354888717,
+      "process_cpu_ns": 28675273631,
+      "started": 4491,
+      "unused": 0,
+      "wall_ns": 20560333159,
+      "width": 2,
+      "within_30s": true
+    },
+    "share": {
+      "consumed": 4491,
+      "helper_cpu_ns": 9383776025,
+      "process_cpu_ns": 29673211077,
+      "started": 4491,
+      "unused": 0,
+      "wall_ns": 21703834719,
+      "width": 2,
+      "within_30s": true
+    }
+  }
+}
