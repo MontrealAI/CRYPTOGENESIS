@@ -1,0 +1,139 @@
+{
+  "archive": "2c1a272b75c0bd31dafcb5d969d153eb7fc438e917c1535d427900d784789324",
+  "arms": [
+    {
+      "active": 25,
+      "backlog_after": 0,
+      "backlog_cutoff": 0,
+      "chain": "68115179f44e1c2f712c4ef077a16ee523e999c58f13ca344030fad3b9e16cb41afae35dbee67eadcdb9a4c8d1bab1b8:de850a1c18f461e04d4c6d75e1ed6ac7491cfe77ba29ba7ccf88c66077a887c25d822d0517fa228f4ee129fdd0ee3ae4",
+      "due_to_final_ns": 13513568537,
+      "duty_included": {
+        "application": 85,
+        "precommit": 85,
+        "prevote": 85,
+        "proposal": 5
+      },
+      "duty_performed": {
+        "application": 125,
+        "precommit": 125,
+        "prevote": 125,
+        "proposal": 5
+      },
+      "end_ns": 13762970750267,
+      "escrow": 0,
+      "height": 5,
+      "included_ns": 13370211912,
+      "method": "one",
+      "phase_ns": {
+        "drain": 1727396,
+        "idle": 64016218351,
+        "readback": 91938671,
+        "service": 64001946597,
+        "setup": 1597661130
+      },
+      "producer": {
+        "cpu_us": 11703481,
+        "ns": 129709492145,
+        "read_bytes": 659456,
+        "write_bytes": 44728320
+      },
+      "replay": "33ce947383720b8f8d4f99736379cf80d91a9725d1a97583bab1cb96591ec39e",
+      "schedule": "2fdaf2bb53bcf8d9585cf4623da50891fc70bf03b527b21a5bf86e0d973516c6",
+      "settled": 1,
+      "signers": 1,
+      "stacks": 1,
+      "start_ns": 13633261258122,
+      "tip": "54dbb2deeab2dc65cbd20465eb7164337ce462c782759a03ccdbd26559e0bf3cd19501b86471a5f60ac95351dabf7d80:ec49c474e33567e58ed6c9f1da487f334756722ba24b27735c5a4a50317ccdf41b9f75cff2f2d08ca6174c0bc297e8ab"
+    },
+    {
+      "active": 25,
+      "backlog_after": 0,
+      "backlog_cutoff": 1,
+      "chain": "a48d1417b4e7596569f167eb6b27feebd9287969f4a3103974d39fe58b9d300220ab41ab2b4d670145e32a20ff190e68:2aa99c69a21e53e0867fa178cce2f89eb13f9b2062b295570cea71d17ebde17372a20f766e47264983045698328566bc",
+      "due_to_final_ns": 121415092144,
+      "duty_included": {
+        "application": 85,
+        "precommit": 85,
+        "prevote": 85,
+        "proposal": 5
+      },
+      "duty_performed": {
+        "application": 125,
+        "precommit": 125,
+        "prevote": 125,
+        "proposal": 5
+      },
+      "end_ns": 13964498002590,
+      "escrow": 0,
+      "height": 5,
+      "included_ns": null,
+      "method": "native",
+      "phase_ns": {
+        "drain": 57450113146,
+        "idle": 64042256536,
+        "readback": 6837601048,
+        "service": 64000516349,
+        "setup": 7839382361
+      },
+      "producer": {
+        "cpu_us": 870692860,
+        "ns": 200169869440,
+        "read_bytes": 7655424,
+        "write_bytes": 3302834176
+      },
+      "replay": "e198bae2bc7b5dd4cb978706cdbaf9cb7935be11520730965ea87bd7458f4628",
+      "schedule": "2fdaf2bb53bcf8d9585cf4623da50891fc70bf03b527b21a5bf86e0d973516c6",
+      "settled": 1,
+      "signers": 25,
+      "stacks": 25,
+      "start_ns": 13764328133150,
+      "tip": "fdfbf4dcbe503c2ee93eb7a9cc977417f71bdf06cca48defce6b185c7658bbeb1fa49a3a1b696a1097852eaf70ff781c:d21374e67335e018c895f42c044d7215008f7e07b4d789dd43ff9592851795a7fa2fe0e57bd99d2af204b8bb4b6e9691"
+    },
+    {
+      "active": 25,
+      "backlog_after": 0,
+      "backlog_cutoff": 0,
+      "chain": "f73462cee97e4f2aac6f535b567ad3b4209c926dc360f3b76eb301204da10fd07af1999cf2c5bec94c492695f8f54261:60287ce0853892fcb6392953928346a8e495b425cfff1ae130ba43b79d7b5d2c8cf9878ef2f04cc1e51031ad7fc9c116",
+      "due_to_final_ns": 5166882008,
+      "duty_included": {
+        "application": 85,
+        "precommit": 85,
+        "prevote": 85,
+        "proposal": 5
+      },
+      "duty_performed": {
+        "application": 125,
+        "precommit": 125,
+        "prevote": 125,
+        "proposal": 5
+      },
+      "end_ns": 14095213486184,
+      "escrow": 0,
+      "height": 5,
+      "included_ns": 4983007520,
+      "method": "five",
+      "phase_ns": {
+        "drain": 5890421,
+        "idle": 64028227811,
+        "readback": 120898440,
+        "service": 64002087084,
+        "setup": 849729474
+      },
+      "producer": {
+        "cpu_us": 29663837,
+        "ns": 129006833230,
+        "read_bytes": 4440064,
+        "write_bytes": 45293568
+      },
+      "replay": "58d7835872026a474c76ec4104ff553ce7b55addd3d78845b3938a4ef128843e",
+      "schedule": "2fdaf2bb53bcf8d9585cf4623da50891fc70bf03b527b21a5bf86e0d973516c6",
+      "settled": 1,
+      "signers": 25,
+      "stacks": 5,
+      "start_ns": 13966206652954,
+      "tip": "e56d950ad8ff901cd6b8380851ba848d9488bbacfd85882b60b73a8edfb4a5436cd04e087aac076fd9a60008c8ab11c7:0ea98e6cb03c72a6af841509621db59c32aa79744f44591d50e408ae7d0789945de795bc16076dab78ed9dc4bf4f86d3"
+    }
+  ],
+  "scope": "single Debian funded Job per layout, no ranking or scale credit",
+  "size": 34964384
+}
