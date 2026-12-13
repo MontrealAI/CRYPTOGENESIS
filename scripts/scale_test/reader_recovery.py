@@ -126,6 +126,10 @@ def check(mode):
         os.environ["READER_START"]=str(route.clock("replay"))
         route.value("GITHUB_ENV","READER_START",os.environ["READER_START"])
     route.check_reader(plan,root,restored,producer_run=RUN)
+    # Match the normal clean VM boundary used by grouped_history.durations.
+    # Never emit a successful download boundary before admission or on HOLD.
+    if not restored:
+        route.stamp("reader-end")
 
 
 if __name__=="__main__":

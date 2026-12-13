@@ -1,0 +1,9 @@
+verified 922 installed 1e650daef6e9227c3a8984dd3fbf4a4502fc935879ac813a2b0097ff7cbfbd67 wheel db8a34407a9e328d25c523f71d921d855b333d4685735df689ce4b0be89e52cc provider 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab
+a3 host plan reproduction 967c1a3175854979499b2610e12e474e5ffd41eefc861a124074468d99283b73 matches and unchanged
+isolated reader only offline render with placeholder transfer pins, no dispatch
+planned geometry 250 160 501 816 1578 819
+planned geometry 256 160 513 828 1578 831
+planned geometry 512 160 1025 1340 1578 1343
+planned geometry 1024 207 2049 2458 2048 2461
+planned geometry 2048 412 4097 4916 4098 4919
+planned geometry 4096 822 8193 9832 8198 9835

@@ -1,0 +1,259 @@
+test_drift_and_adverse_observations (tests.test_route_meter.Meter.test_drift_and_adverse_observations) ... ok
+test_elapsed_and_original_archives (tests.test_route_meter.Meter.test_elapsed_and_original_archives) ... ok
+test_fallback_checks_same_seal_and_public_names (tests.test_route_meter.Meter.test_fallback_checks_same_seal_and_public_names) ... ok
+test_full_stage_and_refuse_missing_or_changed_measurement (tests.test_route_meter.Meter.test_full_stage_and_refuse_missing_or_changed_measurement) ... ok
+test_measured_reader_is_admitted_on_its_own_host (tests.test_route_meter.Meter.test_measured_reader_is_admitted_on_its_own_host) ... ok
+test_packaging_keeps_original_os_floor (tests.test_route_meter.Meter.test_packaging_keeps_original_os_floor) ... ok
+test_predecessor_and_fresh_machine_both_priced (tests.test_route_meter.Meter.test_predecessor_and_fresh_machine_both_priced) ... ok
+test_slack_separate_from_reserved_work (tests.test_route_meter.Meter.test_slack_separate_from_reserved_work) ... ok
+test_independent_budget_actual_growth_and_cpu (tests.test_replay_meter.ReaderAdmission.test_independent_budget_actual_growth_and_cpu) ... ok
+test_measured_package_and_terminal_export_coexist_without_reader_copies (tests.test_replay_meter.ReaderAdmission.test_measured_package_and_terminal_export_coexist_without_reader_copies) ... ok
+test_measured_verifier_replaces_producer_defaults_and_holds_at_shortfall (tests.test_replay_meter.ReaderAdmission.test_measured_verifier_replaces_producer_defaults_and_holds_at_shortfall) ... ok
+test_bridge_with_waited_child_and_two_distinct_admissions (tests.test_replay_meter.ReplayCost.test_bridge_with_waited_child_and_two_distinct_admissions) ... ok
+test_conditional_reader_marks_exactly_one_successful_admission (tests.test_replay_meter.ReplayCost.test_conditional_reader_marks_exactly_one_successful_admission) ... ok
+test_isolated_readers_match_pinned_content_only (tests.test_replay_meter.ReplayCost.test_isolated_readers_match_pinned_content_only) ... ok
+test_calibration_is_charged_for_its_actual_input (tests.test_transfer_admission.Admission.test_calibration_is_charged_for_its_actual_input) ... TEST staging {"complete":true,"elapsed_ns":15682040,"end_free":5222572032,"interval_ns":250000000,"minimum_free":5222572032,"output_allocated_bytes":2015232,"peak_sampled_growth_bytes":2015232,"phase":"calibration_package","samples":2,"start_free":5224587264}
+TEST staging {"complete":true,"elapsed_ns":14368790,"end_free":5220552704,"interval_ns":250000000,"minimum_free":5220552704,"output_allocated_bytes":2019328,"peak_sampled_growth_bytes":2019328,"phase":"calibration_restore","samples":2,"start_free":5222572032}
+TEST staging {"complete":true,"elapsed_ns":30695761,"end_free":5220552704,"interval_ns":250000000,"minimum_free":5220552704,"peak_sampled_growth_bytes":4034560,"phase":"calibration","samples":2,"start_free":5224587264}
+ok
+test_collector_keeps_process_order_and_tree (tests.test_transfer_admission.Admission.test_collector_keeps_process_order_and_tree) ... ok
+test_committed_reserve_and_drift (tests.test_transfer_admission.Admission.test_committed_reserve_and_drift) ... ok
+test_distinguish_certification_and_readiness (tests.test_transfer_admission.Admission.test_distinguish_certification_and_readiness) ... ok
+test_only_grouped_successors_fetch_and_only_after_admission (tests.test_transfer_admission.Admission.test_only_grouped_successors_fetch_and_only_after_admission) ... ok
+test_real_stream_and_catalog (tests.test_transfer_admission.Admission.test_real_stream_and_catalog) ... TEST staging {"complete":true,"elapsed_ns":68969624,"end_free":5221613568,"interval_ns":250000000,"minimum_free":5221613568,"output_allocated_bytes":2695168,"peak_sampled_growth_bytes":2695168,"phase":"package","samples":2,"start_free":5224308736}
+TEST staging {"complete":true,"elapsed_ns":59204726,"end_free":5219016704,"interval_ns":250000000,"minimum_free":5219016704,"output_allocated_bytes":2592768,"peak_sampled_growth_bytes":2592768,"phase":"restore","samples":2,"start_free":5221609472}
+ok
+test_restore_accounts_for_download_once (tests.test_transfer_admission.Admission.test_restore_accounts_for_download_once) ... ok
+test_count_collision_does_not_choose_codec (tests.test_measured_successor.Measured.test_count_collision_does_not_choose_codec) ... ok
+test_free_drift_and_exact_shortfalls (tests.test_measured_successor.Measured.test_free_drift_and_exact_shortfalls) ... ok
+test_reader_render_cannot_launch (tests.test_measured_successor.Measured.test_reader_render_cannot_launch) ... ok
+test_same_semantics_different_bytes (tests.test_measured_successor.Measured.test_same_semantics_different_bytes) ... ok
+test_both_template_and_rendered_scope (tests.test_attempt_clock.Clocks.test_both_template_and_rendered_scope) ... ok
+test_no_redirect_rate_limit_or_extended_retry (tests.test_attempt_clock.Clocks.test_no_redirect_rate_limit_or_extended_retry) ... ok
+test_refuse_403_without_output_or_anonymous_fallback (tests.test_attempt_clock.Clocks.test_refuse_403_without_output_or_anonymous_fallback) ... ok
+test_separate_role_clocks_and_no_reset (tests.test_attempt_clock.Clocks.test_separate_role_clocks_and_no_reset) ... ok
+test_transient_and_deadline (tests.test_attempt_clock.Clocks.test_transient_and_deadline) ... ok
+test_unbound (tests.test_attempt_clock.Clocks.test_unbound) ... ok
+test_admit_only_external_grouped_recovery_for_256 (tests.test_recover250.Recovery.test_admit_only_external_grouped_recovery_for_256) ... ok
+test_fresh_resource_and_transfer_gates (tests.test_recover250.Recovery.test_fresh_resource_and_transfer_gates) ... ok
+test_full_250 (tests.test_recover250.Recovery.test_full_250) ... ok
+test_only_historical_pair_and_trace (tests.test_recover250.Recovery.test_only_historical_pair_and_trace) ... ok
+test_prefix_overhead_outside_the_timed_join (tests.test_recover250.Recovery.test_prefix_overhead_outside_the_timed_join) ... ok
+test_recovery_input_and_readback_share_one_ref (tests.test_recover250.Recovery.test_recovery_input_and_readback_share_one_ref) ... ok
+test_refuse_failed_250_for_256 (tests.test_recover250.Recovery.test_refuse_failed_250_for_256) ... ok
+test_zip_pin_and_duplicate (tests.test_recover250.Recovery.test_zip_pin_and_duplicate) ... ok
+test_changed_bytes (tests.test_exact_artifact_groups.GroupTests.test_changed_bytes) ... ok
+test_deterministic (tests.test_exact_artifact_groups.GroupTests.test_deterministic) ... ok
+test_full_grouped_roundtrip (tests.test_exact_artifact_groups.GroupTests.test_full_grouped_roundtrip) ... ok
+test_missing_group (tests.test_exact_artifact_groups.GroupTests.test_missing_group) ... ok
+test_no_slot_or_payload_truncation (tests.test_exact_artifact_groups.GroupTests.test_no_slot_or_payload_truncation) ... ok
+test_wrong_expected_pin (tests.test_exact_artifact_groups.GroupTests.test_wrong_expected_pin) ... ok
+test_wrong_inventory (tests.test_exact_artifact_groups.GroupTests.test_wrong_inventory) ... ok
+test_250_credit_and_dispatch_are_separate (tests.test_route_gate.Route.test_250_credit_and_dispatch_are_separate) ... ok
+test_full_pack_digest_restore_and_missing_object (tests.test_route_gate.Route.test_full_pack_digest_restore_and_missing_object) ... TEST staging {"complete":true,"elapsed_ns":27038923,"end_free":5223993344,"interval_ns":250000000,"minimum_free":5223993344,"output_allocated_bytes":1085440,"peak_sampled_growth_bytes":1085440,"phase":"package","samples":2,"start_free":5225078784}
+TEST staging {"complete":true,"elapsed_ns":18924471,"end_free":5222948864,"interval_ns":250000000,"minimum_free":5222948864,"output_allocated_bytes":1044480,"peak_sampled_growth_bytes":1044480,"phase":"restore","samples":2,"start_free":5223993344}
+TEST staging {"complete":false,"elapsed_ns":472088,"end_free":5222981632,"interval_ns":250000000,"minimum_free":5222981632,"peak_sampled_growth_bytes":0,"phase":"restore","samples":2,"start_free":5222981632}
+ok
+test_group_control_and_route_binding (tests.test_route_gate.Route.test_group_control_and_route_binding) ... ok
+test_grouped_intervals_and_receipt (tests.test_route_gate.Route.test_grouped_intervals_and_receipt) ... ok
+test_job_start_is_bound_to_this_role_run_sha_and_attempt (tests.test_route_gate.Route.test_job_start_is_bound_to_this_role_run_sha_and_attempt) ... ok
+test_measured_clean_transfer_and_cpu_shortfalls (tests.test_route_gate.Route.test_measured_clean_transfer_and_cpu_shortfalls) ... ok
+test_next_grouped_history (tests.test_route_gate.Route.test_next_grouped_history) ... ok
+test_preflight_and_separate_clocks (tests.test_route_gate.Route.test_preflight_and_separate_clocks) ... ok
+test_read_only_calibration_on_predecessor (tests.test_route_gate.Route.test_read_only_calibration_on_predecessor) ... TEST transfer {"copies": {"groups": 3846, "parts": 2182, "restored": 1093, "unpacked_parts": 2182}, "free_bytes": 644245094400, "missing_bytes": 0, "os_floor": 57982058496, "phase": "calibrate", "with_margin": 11164}
+TEST staging {"complete":true,"elapsed_ns":2072055,"end_free":5225570304,"interval_ns":250000000,"minimum_free":5225570304,"output_allocated_bytes":16384,"peak_sampled_growth_bytes":16384,"phase":"calibration_package","samples":2,"start_free":5225586688}
+TEST staging {"complete":true,"elapsed_ns":1769544,"end_free":5225549824,"interval_ns":250000000,"minimum_free":5225549824,"output_allocated_bytes":20480,"peak_sampled_growth_bytes":20480,"phase":"calibration_restore","samples":2,"start_free":5225570304}
+TEST staging {"complete":true,"elapsed_ns":4398788,"end_free":5225549824,"interval_ns":250000000,"minimum_free":5225549824,"peak_sampled_growth_bytes":36864,"phase":"calibration","samples":2,"start_free":5225586688}
+ok
+test_refuse_timing_substitution (tests.test_route_gate.Route.test_refuse_timing_substitution) ... ok
+test_slot_registration_and_payload_recompute (tests.test_route_gate.Route.test_slot_registration_and_payload_recompute) ... ok
+test_timer_offset_and_combined_operations (tests.test_route_gate.Route.test_timer_offset_and_combined_operations) ... ok
+test_exact_geometry (tests.test_host_ladder.LadderTests.test_exact_geometry) ... ok
+test_shortfall_and_rewritten_budget (tests.test_host_ladder.LadderTests.test_shortfall_and_rewritten_budget) ... ok
+test_terminal (tests.test_host_ladder.LadderTests.test_terminal) ... ok
+test_bad_profile (tests.test_successor_capacity.SuccessorChecks.test_bad_profile) ... ok
+test_downstream_pins (tests.test_successor_capacity.SuccessorChecks.test_downstream_pins) ... ok
+test_high_observed_growth_dominates (tests.test_successor_capacity.SuccessorChecks.test_high_observed_growth_dominates) ... ok
+test_next_only (tests.test_successor_capacity.SuccessorChecks.test_next_only) ... ok
+test_previous_replay (tests.test_successor_capacity.SuccessorChecks.test_previous_replay) ... ok
+test_subset_or_metric_drift (tests.test_successor_capacity.SuccessorChecks.test_subset_or_metric_drift) ... ok
+test_bound_producer_without_starting_workers (tests.test_exact_ladder.Exact.test_bound_producer_without_starting_workers) ... ok
+test_exact_geometry_and_receipts (tests.test_exact_ladder.Exact.test_exact_geometry_and_receipts) ... ok
+test_fresh_host_and_measured_projection (tests.test_exact_ladder.Exact.test_fresh_host_and_measured_projection) ... ok
+test_observer_timing_including_queued_item (tests.test_exact_ladder.Exact.test_observer_timing_including_queued_item) ... ok
+test_policy_and_genesis (tests.test_exact_ladder.Exact.test_policy_and_genesis) ... ok
+test_report_beyond_old_bounds (tests.test_exact_ladder.Exact.test_report_beyond_old_bounds) ... ok
+test_request_pins_and_budget (tests.test_exact_ladder.Exact.test_request_pins_and_budget) ... ok
+test_unarmed_cutover (tests.test_exact_ladder.Exact.test_unarmed_cutover) ... ok
+test_accounting_reads_full_stream_and_refuses_seat_loss (tests.test_exact_duty.CrossReaderTest.test_accounting_reads_full_stream_and_refuses_seat_loss) ... ok
+test_disallow_second_call_after_adverse_draw (tests.test_exact_duty.ExactDuty.test_disallow_second_call_after_adverse_draw) ... ok
+test_draw_coverage_excludes_final_incoming (tests.test_exact_duty.ExactDuty.test_draw_coverage_excludes_final_incoming) ... ok
+test_duplicate_keys_invalid (tests.test_exact_duty.ExactDuty.test_duplicate_keys_invalid) ... ok
+test_no_missing_role_or_short_draw (tests.test_exact_duty.ExactDuty.test_no_missing_role_or_short_draw) ... ok
+test_per_role_misattribution_and_unverified_counts (tests.test_exact_duty.ExactDuty.test_per_role_misattribution_and_unverified_counts) ... ok
+test_preserve_outbox_without_double_counting (tests.test_exact_duty.ExactDuty.test_preserve_outbox_without_double_counting) ... ok
+test_process_generation_and_clock (tests.test_exact_duty.ExactDuty.test_process_generation_and_clock) ... ok
+test_publication_once_before_first_start (tests.test_exact_duty.ExactDuty.test_publication_once_before_first_start) ... ok
+test_exact_reader_requires_matching_envelope (tests.test_exact_duty.HistoryTests.test_exact_reader_requires_matching_envelope) ... ok
+test_json_compatible_with_ordered_random_access (tests.test_exact_duty.HistoryTests.test_json_compatible_with_ordered_random_access) ... ok
+test_partial_and_changed_transitions_refused (tests.test_exact_duty.HistoryTests.test_partial_and_changed_transitions_refused) ... ok
+test_phase_coverage_tracks_application_certificates_only (tests.test_exact_duty.HistoryTests.test_phase_coverage_tracks_application_certificates_only) ... ok
+test_producer_after_host_upload (tests.test_exact_duty.RouteBindingTest.test_producer_after_host_upload) ... ok
+test_unique_published_draw_and_nested_timings (tests.test_exact_duty.RouteBindingTest.test_unique_published_draw_and_nested_timings) ... ok
+test_job_log_cannot_contaminate_deterministic_receipt (tests.test_exact_duty.TimingTests.test_job_log_cannot_contaminate_deterministic_receipt) ... ok
+test_legacy_has_no_new_clock_output (tests.test_exact_duty.TimingTests.test_legacy_has_no_new_clock_output) ... ok
+test_outgoing_ordinal_coverage_and_forecast_encoding (tests.test_exact_ordinal_window.WindowGeometry.test_outgoing_ordinal_coverage_and_forecast_encoding) ... ok
+test_archive_join_and_no_credit_for_new_target (tests.test_legacy_cutover.Boundary.test_archive_join_and_no_credit_for_new_target) ... ok
+test_changed_archive_even_with_valid_outer_zip (tests.test_legacy_cutover.Boundary.test_changed_archive_even_with_valid_outer_zip) ... ok
+test_legacy_preflight_failure_preserves_clean_250 (tests.test_legacy_cutover.Boundary.test_legacy_preflight_failure_preserves_clean_250) ... ok
+test_live_job_and_host_only_never_clear (tests.test_legacy_cutover.Boundary.test_live_job_and_host_only_never_clear) ... ok
+test_reject_ambiguous_pins (tests.test_legacy_cutover.Boundary.test_reject_ambiguous_pins) ... ok
+test_wrong_controller_incomplete_jobs_or_wrong_receipts (tests.test_legacy_cutover.Boundary.test_wrong_controller_incomplete_jobs_or_wrong_receipts) ... ok
+test_exact_and_future (tests.test_exact_local_evidence.LocalEvidence.test_exact_and_future) ... ok
+test_guards_still_apply (tests.test_exact_local_evidence.LocalEvidence.test_guards_still_apply) ... ok
+test_invalid_sample (tests.test_exact_local_evidence.LocalEvidence.test_invalid_sample) ... ok
+test_local_forecast_and_duties (tests.test_exact_local_evidence.LocalEvidence.test_local_forecast_and_duties) ... ok
+test_trace_integrity (tests.test_exact_local_evidence.LocalEvidence.test_trace_integrity) ... ok
+test_added_part (tests.test_exact_public_segments.Transport.test_added_part) ... ok
+test_bad_source (tests.test_exact_public_segments.Transport.test_bad_source) ... ok
+test_catalog_mismatch (tests.test_exact_public_segments.Transport.test_catalog_mismatch) ... ok
+test_file_hash_even_when_transport_was_repacked (tests.test_exact_public_segments.Transport.test_file_hash_even_when_transport_was_repacked) ... ok
+test_full_roundtrip_across_pages_and_files (tests.test_exact_public_segments.Transport.test_full_roundtrip_across_pages_and_files) ... ok
+test_linked_part (tests.test_exact_public_segments.Transport.test_linked_part) ... ok
+test_manifest_mismatch (tests.test_exact_public_segments.Transport.test_manifest_mismatch) ... ok
+test_missing_part (tests.test_exact_public_segments.Transport.test_missing_part) ... ok
+test_no_overlapping_output (tests.test_exact_public_segments.Transport.test_no_overlapping_output) ... ok
+test_occupied_destination (tests.test_exact_public_segments.Transport.test_occupied_destination) ... ok
+test_pin_mismatch (tests.test_exact_public_segments.Transport.test_pin_mismatch) ... ok
+test_reordered_parts (tests.test_exact_public_segments.Transport.test_reordered_parts) ... ok
+test_small_transport_is_not_truncation (tests.test_exact_public_segments.Transport.test_small_transport_is_not_truncation) ... ok
+test_truncated_part (tests.test_exact_public_segments.Transport.test_truncated_part) ... ok
+test_unexpected_name (tests.test_exact_public_segments.Transport.test_unexpected_name) ... ok
+test_bad_transport (tests.test_subset_evidence.TransportTests.test_bad_transport) ... Public TEST subset manifest SHA-256 feb053229ffe11971214e507e41a8f05936c4163f590db2f5a8eb2e3e8575650
+ok
+test_complete_restore (tests.test_subset_evidence.TransportTests.test_complete_restore) ... Public TEST subset manifest SHA-256 feb053229ffe11971214e507e41a8f05936c4163f590db2f5a8eb2e3e8575650
+ok
+test_incomplete_audit_preserves_all_readable_objects_and_original_failure (tests.test_subset_evidence.TransportTests.test_incomplete_audit_preserves_all_readable_objects_and_original_failure) ... Adverse-only TEST subset SHA-256 d60b8f81e6efceafac425a640a8f3ea5aace0b9e9083ce6352e4c5f1bdba9834
+ok
+test_interrupted_kept_separate (tests.test_subset_evidence.TransportTests.test_interrupted_kept_separate) ... ok
+test_pins (tests.test_subset_evidence.TransportTests.test_pins) ... Public TEST subset manifest SHA-256 2ff286cc0513ecac5cd0726cefb38f5b9d4b90ab5c605de385ac00778b6fdc2a
+ok
+test_rehashed_duplicate_and_omission (tests.test_subset_evidence.TransportTests.test_rehashed_duplicate_and_omission) ... Public TEST subset manifest SHA-256 feb053229ffe11971214e507e41a8f05936c4163f590db2f5a8eb2e3e8575650
+ok
+test_all_added_heights_all_processes_and_legacy_isolation (tests.test_paid_seven.PaidSeven.test_all_added_heights_all_processes_and_legacy_isolation) ... ok
+test_fee_schedule_refuses_substitution (tests.test_paid_seven.PaidSeven.test_fee_schedule_refuses_substitution) ... ok
+test_no_other_campaign_or_offline_mode (tests.test_paid_seven.PaidSeven.test_no_other_campaign_or_offline_mode) ... ok
+test_pinned_seeds_and_coverage_heights (tests.test_paid_seven.PaidSeven.test_pinned_seeds_and_coverage_heights) ... ok
+test_all_bounds_and_row_shape (tests.test_committee_evidence.EvidenceTests.test_all_bounds_and_row_shape) ... ok
+test_atomic_no_overwrite_and_interruption (tests.test_committee_evidence.EvidenceTests.test_atomic_no_overwrite_and_interruption) ... ok
+test_bindings_and_noncanonical (tests.test_committee_evidence.EvidenceTests.test_bindings_and_noncanonical) ... ok
+test_both_outputs_use_identical_bytes (tests.test_committee_evidence.EvidenceTests.test_both_outputs_use_identical_bytes) ... ok
+test_noncontiguous_and_corrupt_checkpoint (tests.test_committee_evidence.EvidenceTests.test_noncontiguous_and_corrupt_checkpoint) ... ok
+test_stdout_failure_propagates_after_commit (tests.test_committee_evidence.EvidenceTests.test_stdout_failure_propagates_after_commit) ... ok
+test_copied_vote_does_not_become_a_validator_quorum (tests.test_node_security.NodeSecurityTests.test_copied_vote_does_not_become_a_validator_quorum) ... ok
+test_corrupt_cached_vote_is_never_returned (tests.test_node_security.NodeSecurityTests.test_corrupt_cached_vote_is_never_returned) ... ok
+test_corrupt_historical_vote_is_rejected_at_restart (tests.test_node_security.NodeSecurityTests.test_corrupt_historical_vote_is_rejected_at_restart) ... ok
+test_corrupt_pending_vote_is_rejected_at_restart (tests.test_node_security.NodeSecurityTests.test_corrupt_pending_vote_is_rejected_at_restart) ... ok
+test_duplicate_content_types_are_rejected (tests.test_node_security.NodeSecurityTests.test_duplicate_content_types_are_rejected) ... ok
+test_duplicate_json_validator_ids_are_rejected (tests.test_node_security.NodeSecurityTests.test_duplicate_json_validator_ids_are_rejected) ... ok
+test_export_cannot_request_an_alternative_signature_verifier (tests.test_node_security.NodeSecurityTests.test_export_cannot_request_an_alternative_signature_verifier) ... ok
+test_failed_block_commit_does_not_advance_memory_or_disk (tests.test_node_security.NodeSecurityTests.test_failed_block_commit_does_not_advance_memory_or_disk) ... ok
+test_failed_vote_commit_releases_no_vote_and_leaves_no_lock (tests.test_node_security.NodeSecurityTests.test_failed_vote_commit_releases_no_vote_and_leaves_no_lock) ... ok
+test_fifo_input_is_rejected_without_blocking (tests.test_node_security.NodeSecurityTests.test_fifo_input_is_rejected_without_blocking) ... ok
+test_group_or_world_accessible_node_directory_is_rejected (tests.test_node_security.NodeSecurityTests.test_group_or_world_accessible_node_directory_is_rejected) ... ok
+test_historical_votes_validate_under_old_keys_after_rotation (tests.test_node_security.NodeSecurityTests.test_historical_votes_validate_under_old_keys_after_rotation) ... ok
+test_malformed_and_ambiguous_lengths_receive_explicit_rejection (tests.test_node_security.NodeSecurityTests.test_malformed_and_ambiguous_lengths_receive_explicit_rejection) ... ok
+test_origin_host_and_control_token_are_all_enforced (tests.test_node_security.NodeSecurityTests.test_origin_host_and_control_token_are_all_enforced) ... ok
+test_retirement_requires_two_remaining_families (tests.test_node_security.NodeSecurityTests.test_retirement_requires_two_remaining_families) ... ok
+test_second_process_cannot_own_the_same_node_store (tests.test_node_security.NodeSecurityTests.test_second_process_cannot_own_the_same_node_store) ... ok
+test_single_signature_family_per_validator_is_insufficient (tests.test_node_security.NodeSecurityTests.test_single_signature_family_per_validator_is_insufficient) ... ok
+test_valid_local_request_and_read_only_dashboard (tests.test_node_security.NodeSecurityTests.test_valid_local_request_and_read_only_dashboard) ... ok
+test_validator_identity_is_pinned_on_restart (tests.test_node_security.NodeSecurityTests.test_validator_identity_is_pinned_on_restart) ... ok
+test_vote_height_and_identifier_cannot_be_rebound (tests.test_node_security.NodeSecurityTests.test_vote_height_and_identifier_cannot_be_rebound) ... ok
+test_vote_is_durable_and_same_proposal_is_idempotent_after_restart (tests.test_node_security.NodeSecurityTests.test_vote_is_durable_and_same_proposal_is_idempotent_after_restart) ... ok
+test_vote_signature_tampering_is_detected_at_restart (tests.test_node_security.NodeSecurityTests.test_vote_signature_tampering_is_detected_at_restart) ... ok
+test_wallet_permissions_symlinks_and_private_public_mismatch (tests.test_node_security.NodeSecurityTests.test_wallet_permissions_symlinks_and_private_public_mismatch) ... ok
+test_existing_entry_points_decline_the_membership_enabled_research_profile (tests.test_unified_round_policy.UnifiedRoundPolicyTests.test_existing_entry_points_decline_the_membership_enabled_research_profile) ... ok
+test_timeout_never_replaces_an_existing_proof_to_restore_availability (tests.test_unified_round_policy.UnifiedRoundPolicyTests.test_timeout_never_replaces_an_existing_proof_to_restore_availability) ... ok
+test_timeout_without_a_prior_proof_chooses_an_available_route (tests.test_unified_round_policy.UnifiedRoundPolicyTests.test_timeout_without_a_prior_proof_chooses_an_available_route) ... ok
+test_authenticated_index_rejects_missing_and_swapped_block (tests.test_receipt_bridge.HandoffTests.test_authenticated_index_rejects_missing_and_swapped_block) ... ok
+test_consistent_badge_cannot_supply_new_instrumentation (tests.test_receipt_bridge.HandoffTests.test_consistent_badge_cannot_supply_new_instrumentation) ... ok
+test_epoch_two_single_pool_policy_is_scoped_to_opted_in_test (tests.test_receipt_bridge.HandoffTests.test_epoch_two_single_pool_policy_is_scoped_to_opted_in_test) ... ok
+test_history_fingerprint_accepts_large_stored_vote_without_relaxing_wire_limits (tests.test_receipt_bridge.HandoffTests.test_history_fingerprint_accepts_large_stored_vote_without_relaxing_wire_limits) ... ok
+test_inventory_and_boundaries_must_add_up (tests.test_receipt_bridge.HandoffTests.test_inventory_and_boundaries_must_add_up) ... ok
+test_parked_store_requires_matching_locked_identity_and_anchor (tests.test_receipt_bridge.HandoffTests.test_parked_store_requires_matching_locked_identity_and_anchor) ... ok
+test_public_fixture_then_negative_controls (tests.test_receipt_bridge.HandoffTests.test_public_fixture_then_negative_controls) ... ok
+test_tampering_still_requires_external_authentication (tests.test_receipt_bridge.HandoffTests.test_tampering_still_requires_external_authentication) ... ok
+test_authenticated_incomplete_or_duplicate_trials_cannot_pass (tests.test_federation_capacity.CapacityTests.test_authenticated_incomplete_or_duplicate_trials_cannot_pass) ... ok
+test_each_host_must_fit_its_own_assignment (tests.test_federation_capacity.CapacityTests.test_each_host_must_fit_its_own_assignment) ... ok
+test_green_but_inconsistent_receipts_never_admit (tests.test_federation_capacity.CapacityTests.test_green_but_inconsistent_receipts_never_admit) ... ok
+test_higher_peak_on_either_repeat_raises_workspace_reservation (tests.test_federation_capacity.CapacityTests.test_higher_peak_on_either_repeat_raises_workspace_reservation) ... ok
+test_measured_pair_and_explicit_operating_reserves (tests.test_federation_capacity.CapacityTests.test_measured_pair_and_explicit_operating_reserves) ... ok
+test_only_bound_live_receipts_count_even_with_matching_pins (tests.test_federation_capacity.CapacityTests.test_only_bound_live_receipts_count_even_with_matching_pins) ... ok
+test_only_named_federation_stages (tests.test_federation_capacity.CapacityTests.test_only_named_federation_stages) ... ok
+test_parked_worker_must_publish_both_records_from_the_relaunched_process (tests.test_federation_capacity.CapacityTests.test_parked_worker_must_publish_both_records_from_the_relaunched_process) ... ok
+test_reject_unknown_or_overlapping_inventory (tests.test_federation_capacity.CapacityTests.test_reject_unknown_or_overlapping_inventory) ... ok
+test_reject_unsigned_unavailable_paid_and_wrong_stage (tests.test_federation_capacity.CapacityTests.test_reject_unsigned_unavailable_paid_and_wrong_stage) ... ok
+test_support_and_complete_reservation_are_required (tests.test_federation_capacity.CapacityTests.test_support_and_complete_reservation_are_required) ... ok
+test_49_role_topology_uses_separate_version_and_exact_genesis (tests.test_component_transport.ComponentTransportTests.test_49_role_topology_uses_separate_version_and_exact_genesis) ... ok
+test_certificate_discovery_prioritizes_committee_and_continues_to_replicas (tests.test_component_transport.ComponentTransportTests.test_certificate_discovery_prioritizes_committee_and_continues_to_replicas) ... ok
+test_certificate_discovery_visits_a_bounded_window_and_reuses_its_cursor (tests.test_component_transport.ComponentTransportTests.test_certificate_discovery_visits_a_bounded_window_and_reuses_its_cursor) ... ok
+test_certified_same_roster_draw_preserves_cutover_requirements (tests.test_component_transport.ComponentTransportTests.test_certified_same_roster_draw_preserves_cutover_requirements) ... ok
+test_discovery_window_covers_a_49_role_roster (tests.test_component_transport.ComponentTransportTests.test_discovery_window_covers_a_49_role_roster) ... ok
+test_handoff_fetches_departing_intake_without_using_it_for_votes (tests.test_component_transport.ComponentTransportTests.test_handoff_fetches_departing_intake_without_using_it_for_votes) ... ok
+test_idle_backoff_keeps_active_and_catching_up_peers_responsive (tests.test_component_transport.ComponentTransportTests.test_idle_backoff_keeps_active_and_catching_up_peers_responsive) ... ok
+test_inventory_carries_only_the_three_bounded_content_identities (tests.test_component_transport.ComponentTransportTests.test_inventory_carries_only_the_three_bounded_content_identities) ... ok
+test_only_retiring_voter_releases_read_pool_after_poll (tests.test_component_transport.ComponentTransportTests.test_only_retiring_voter_releases_read_pool_after_poll) ... ok
+test_parked_peer_drops_only_disposable_progress_after_a_certified_cut (tests.test_component_transport.ComponentTransportTests.test_parked_peer_drops_only_disposable_progress_after_a_certified_cut) ... ok
+test_peer_that_never_handshakes_expires_as_unavailable (tests.test_component_transport.ComponentTransportTests.test_peer_that_never_handshakes_expires_as_unavailable) ... ok
+test_poll_frame_must_cover_exactly_three_bounded_parts (tests.test_component_transport.ComponentTransportTests.test_poll_frame_must_cover_exactly_three_bounded_parts) ... ok
+test_restart_fallback_and_authentication (tests.test_component_transport.ComponentTransportTests.test_restart_fallback_and_authentication) ... ok
+test_active_or_missing_local_exit_uses_normal_startup (tests.test_component_transport.RetainedPublicPrefixTests.test_active_or_missing_local_exit_uses_normal_startup) ... ok
+test_ordinary_restart_cannot_accept_an_unverified_exit (tests.test_component_transport.RetainedPublicPrefixTests.test_ordinary_restart_cannot_accept_an_unverified_exit) ... ok
+test_refuses_invented_carrier_and_wrong_height (tests.test_component_transport.RetainedPublicPrefixTests.test_refuses_invented_carrier_and_wrong_height) ... ok
+test_certified_committee_remains_immediately_available_between_fallback_windows (tests.test_component_directory.PagedContactDirectoryTests.test_certified_committee_remains_immediately_available_between_fallback_windows) ... ok
+test_compiler_refuses_a_duplicate_leaf_and_address (tests.test_component_directory.PagedContactDirectoryTests.test_compiler_refuses_a_duplicate_leaf_and_address) ... ok
+test_ten_thousand_contacts_use_bounded_pages_and_certified_tls_fencing (tests.test_component_directory.PagedContactDirectoryTests.test_ten_thousand_contacts_use_bounded_pages_and_certified_tls_fencing) ... ok
+test_wrong_chain_wrong_pin_and_tampered_page_fail_closed (tests.test_component_directory.PagedContactDirectoryTests.test_wrong_chain_wrong_pin_and_tampered_page_fail_closed) ... ok
+test_complete_components_preserve_exact_payload (tests.test_proof_components.ProofComponents.test_complete_components_preserve_exact_payload) ... ok
+test_host_reservation_counts_identical_durable_proofs_once_and_never_overcommits (tests.test_proof_components.ProofComponents.test_host_reservation_counts_identical_durable_proofs_once_and_never_overcommits) ... ok
+test_manifest_refusals_precede_native_acceptance (tests.test_proof_components.ProofComponents.test_manifest_refusals_precede_native_acceptance) ... ok
+test_native_references_preserve_inline_history_and_refuse_a_missing_seal (tests.test_proof_components.ProofComponents.test_native_references_preserve_inline_history_and_refuse_a_missing_seal) ... ok
+test_public_pool_reuses_physical_bytes_with_separate_manifests (tests.test_proof_components.ProofComponents.test_public_pool_reuses_physical_bytes_with_separate_manifests) ... ok
+test_round_scope_matches_the_native_packet_verifier (tests.test_proof_components.ProofComponents.test_round_scope_matches_the_native_packet_verifier) ... ok
+test_concurrent_subsets_and_cold_replay_without_pool (tests.test_shared_test_proof_layout.SharedLayoutTests.test_concurrent_subsets_and_cold_replay_without_pool) ... ok
+test_corrupt_or_missing_pair_and_invalid_index_are_not_accepted (tests.test_shared_test_proof_layout.SharedLayoutTests.test_corrupt_or_missing_pair_and_invalid_index_are_not_accepted) ... ok
+test_index_bytes_count_before_publication_and_failed_reservation_rolls_back (tests.test_shared_test_proof_layout.SharedLayoutTests.test_index_bytes_count_before_publication_and_failed_reservation_rolls_back) ... ok
+test_legacy_full_page_is_unchanged (tests.test_shared_test_proof_layout.SharedLayoutTests.test_legacy_full_page_is_unchanged) ... ok
+test_reopen_after_reserve_before_publication (tests.test_shared_test_proof_layout.SharedLayoutTests.test_reopen_after_reserve_before_publication) ... ok
+test_duty_size_independent_from_the_pool (tests.test_committee_campaign_sizing.CommitteeSizingTests.test_duty_size_independent_from_the_pool) ... ok
+test_exact_quorum_requires_final_rotated_signer_for_all_sizes (tests.test_committee_campaign_sizing.CommitteeSizingTests.test_exact_quorum_requires_final_rotated_signer_for_all_sizes) ... ok
+test_refuse_no_window_no_parked_role_and_unenrolled_sizes (tests.test_committee_campaign_sizing.CommitteeSizingTests.test_refuse_no_window_no_parked_role_and_unenrolled_sizes) ... ok
+test_unchanged_legacy_drills (tests.test_committee_campaign_sizing.CommitteeSizingTests.test_unchanged_legacy_drills) ... ok
+test_wrong_quorum_absent_rotated_role_and_absent_proposer_refused (tests.test_committee_campaign_sizing.CommitteeSizingTests.test_wrong_quorum_absent_rotated_role_and_absent_proposer_refused) ... ok
+test_attribution_is_simultaneous (tests.test_ethereum_stack_cost.StackCosts.test_attribution_is_simultaneous) ... ok
+test_check_archive_binary_pins_and_summary (tests.test_ethereum_stack_cost.StackCosts.test_check_archive_binary_pins_and_summary) ... ok
+test_reject_incomplete_frames_restart_and_counter_resets (tests.test_ethereum_stack_cost.StackCosts.test_reject_incomplete_frames_restart_and_counter_resets) ... ok
+test_accounting_matches_same_pages_across_heights_subsets_and_links (tests.test_public_retention_profile.RetentionProfileTests.test_accounting_matches_same_pages_across_heights_subsets_and_links) ... ok
+test_cleanup_precedes_capture_and_original_failure_survives (tests.test_public_retention_profile.RetentionProfileTests.test_cleanup_precedes_capture_and_original_failure_survives) ... ok
+test_record_complete_and_adverse_consistent_prefix (tests.test_public_retention_profile.RetentionProfileTests.test_record_complete_and_adverse_consistent_prefix) ... ok
+test_refuse_unrelated_chain_discontinuity_or_wrong_capacity (tests.test_public_retention_profile.RetentionProfileTests.test_refuse_unrelated_chain_discontinuity_or_wrong_capacity) ... ok
+test_reject_incomplete_accounting_and_corruption (tests.test_public_retention_profile.RetentionProfileTests.test_reject_incomplete_accounting_and_corruption) ... ok
+test_checkpoint_eligibility_is_distinct_from_duty (tests.test_rotation_preflight.RotationTests.test_checkpoint_eligibility_is_distinct_from_duty) ... ok
+test_refuse_changed_proposal (tests.test_rotation_preflight.RotationTests.test_refuse_changed_proposal) ... ok
+test_refuse_parent_change_or_extra_height (tests.test_rotation_preflight.RotationTests.test_refuse_parent_change_or_extra_height) ... ok
+test_changed_participant (tests.test_scale_window_checks.WindowTests.test_changed_participant) ... ok
+test_complete (tests.test_scale_window_checks.WindowTests.test_complete) ... ok
+test_forecast_divergence (tests.test_scale_window_checks.WindowTests.test_forecast_divergence) ... ok
+test_missing_observation (tests.test_scale_window_checks.WindowTests.test_missing_observation) ... ok
+test_overlap_at_cutover (tests.test_scale_window_checks.WindowTests.test_overlap_at_cutover) ... ok
+test_shorter_window_with_full_coverage (tests.test_scale_window_checks.WindowTests.test_shorter_window_with_full_coverage) ... ok
+test_wrong_roster (tests.test_scale_window_checks.WindowTests.test_wrong_roster) ... ok
+test_coincident_peak_and_counters (tests.test_scale_stack_cost.CostTests.test_coincident_peak_and_counters) ... ok
+test_incomplete (tests.test_scale_stack_cost.CostTests.test_incomplete) ... ok
+test_process_reuse (tests.test_scale_stack_cost.CostTests.test_process_reuse) ... ok
+
+----------------------------------------------------------------------
+Ran 237 tests in 12.060s
+
+OK

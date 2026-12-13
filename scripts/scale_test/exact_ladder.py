@@ -110,7 +110,9 @@ def assess(projection, host, seconds):
     floor = ceil(free*rule["storage_headroom_percent"]/100)
     reserve = projection["staging_replay_bytes"]
     if n >= 256:
-        reserve = max(reserve,host.get("route",{}).get("package_space",0))
+        package = host.get("route",{}).get("package_space",0)
+        # Calibrated package space excludes the export it is reading.
+        reserve = max(reserve,projection["producer_overlap"]["terminal_export"]+package)
     pss, working = memory-keep, free-floor-reserve
     # Price the complete projection first. Allocate only the part of the
     # surplus that still fits with the registered uncertainty margin.

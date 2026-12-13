@@ -116,7 +116,23 @@ def participation_log(producer, verifier, plan, verdict):
     return dict(draw_sha256=draw, phases=phases)
 
 
-def check(snapshot, folder, prev, branch):
+def replay_resources(events, participation, run):
+    """Only the independent replay job supplies the measured verifier basis."""
+    checks = [json.loads(body.strip().split("=",1)[1]) for _,body in events
+              if body.strip().startswith("reader_check=")]
+    require(len(checks) == 2 and checks[0]["restored"] is False and checks[1]["restored"] is True
+            and checks[0]["host"]["effective_cores"] == checks[1]["host"]["effective_cores"]
+            and all(c["hold"] is False and not any(c["deficits"].values())
+                    and c["host"]["run"] == run and c["host"]["attempt"] == 1 for c in checks),
+            "missing independent verifier admission")
+    outer = participation["phases"][-1]
+    require(outer["phase"] == "installed_bridge" and outer["completed"] is True and
+            isinstance(outer.get("resources"),dict), "missing clean replay measurements")
+    measured = outer["resources"]
+    return dict(measured, reference_cores=checks[-1]["host"]["effective_cores"])
+
+
+def check(snapshot, folder, prev, branch, *, measure=False):
     run,n = prev["run"],prev["n"]
     if n == 250:
         exact.recovery_ref(branch,run)
@@ -186,6 +202,17 @@ def check(snapshot, folder, prev, branch):
         with zipfile.ZipFile(folder/"verified.zip") as z:
             path.write_bytes(z.read("verified.json"))
         m = prior.from_verified(root/"public",verified=path,**prev)["measurements"]
+        if measure:
+            reader = replay_resources(v, participation, jobs["replay"]["run_id"])
+            reader["expanded_bytes"] = (m["selected_bytes"] + m["subset_bytes"]
+                                         + m["metrics"]["shared_pool_bytes"])
+            if n == 250:
+                from replay_meter import compare, validate_comparison
+                relative = "stage-250/native/reconciliation.json"
+                manifest = prior.read(root/"public/inventory.json", index)
+                comparison = compare(root/"public"/relative, manifest[relative][1],
+                                     verdict["subsets"]["checkpoint"])
+                validate_comparison(comparison,root/"public"/relative)
     timing = durations(p,v,meta,objects,m["seconds"])
     rec = dict(previous=prev,control=budget.CONTROL,objects=objects,route_pin=route,timing=timing,
                participation=participation,
@@ -193,6 +220,10 @@ def check(snapshot, folder, prev, branch):
                peak_profiled_workspace_bytes=m["metrics"]["peak_workspace_growth_bytes"],
                producer_log_sha256=sha256(raw[0]).hexdigest(),replay_log_sha256=sha256(raw[1]).hexdigest(),
                launch_authorized=False)
+    if measure:
+        rec["reader"] = reader
+        if n == 250:
+            rec["reader_comparison"] = comparison
     if repair:
         rec["repair"] = repair
     if n >= 256:

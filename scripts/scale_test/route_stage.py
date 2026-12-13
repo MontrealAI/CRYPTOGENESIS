@@ -67,6 +67,9 @@ def registered(req):
         require(record["route_pin"] is not None
                 and record.get("participation",{}).get("draw_sha256"),
                 "failed 250 or missing grouped recovery readback")
+    if req["target"] >= 256:
+        require("reader" in record and record["reader"] is not None,
+                "missing measured independent verifier")
     route = budget.estimate(record,req["previous"])
     src = WORKFLOW.read_text()
     require(workflow(src,route["geometry"]["slots"]) == src, "mismatched grouped route")
@@ -177,6 +180,13 @@ def host_plan(req, original, projection, host_dir):
             and m["metrics"]["peak_workspace_growth_bytes"] == record["peak_profiled_workspace_bytes"],
             "unmatched predecessor trace")
     start = clock("produce")
+    if req["target"] >= 256:
+        require(record["reader"]["expanded_bytes"] == m["selected_bytes"] + m["subset_bytes"]
+                + m["metrics"]["shared_pool_bytes"], "unmatched decompression or cold replay size")
+    if req["target"] == 256:
+        from replay_meter import validate_comparison
+        validate_comparison(record["reader_comparison"],
+                            original/"stage-250/native/reconciliation.json")
     sample = sample_route(original,record)
     route = budget.estimate(record,req["previous"],sample)
     h = ladder.measure(host_dir)

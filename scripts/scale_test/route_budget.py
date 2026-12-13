@@ -128,6 +128,20 @@ def validate(record, previous):
     return layout(record["unpacked_public_bytes"],previous["n"],max(o["bytes"] for o in groups))
 
 
+def reader_projection(reader, factor):
+    """The total bridge time includes all four nested phases. Only scale once."""
+    require(type(reader["kernel_oom_kills"]) is int and reader["kernel_oom_kills"] == 0
+            and units(reader["samples"]) >= 2, "incomplete or adverse clean reader")
+    peak = max(units(reader["sampled_tree_pss_kib"]),
+               units(reader["self_hwm_kib"]) + units(reader["largest_child_rss_kib"]))
+    growth = reader["sampled_workspace_growth_bytes"]
+    require(type(growth) is int and growth >= 0, "wrong measured replay growth")
+    return dict(cpu_s=ceil(units(reader["cpu_us"]) * factor / 1e6),
+                memory_kib=ceil(peak * factor),
+                scratch_bytes=ceil(max(growth, units(reader["expanded_bytes"])) * factor),
+                reference_cores=observed(reader["reference_cores"]))
+
+
 def estimate(record, previous, sample=None):
     cfg = validate(record,previous)
     t = record["timing"]
@@ -163,7 +177,12 @@ def estimate(record, previous, sample=None):
              cleanup_s=ceil(m*(observed(t["producer_tail_s"])+max(c["upload_steps_ns"])*1e-9)))
     v = dict(setup_s=scale("verifier_setup_s",m),download_s=download,restore_s=unpack,
              verify_s=scale("replay_and_verify_s",f*m),finish_s=scale("verifier_result_and_cleanup_s",m))
-    route = dict(control=CONTROL,geometry=cfg,producer=p,verifier=v,
+    extra = {}
+    if "reader" in record:
+        reader = reader_projection(record["reader"], f*m)
+        v["verify_s"] = max(v["verify_s"], ceil(reader["cpu_s"]/reader["reference_cores"]))
+        extra["reader"] = reader
+    route = dict(control=CONTROL,geometry=cfg,producer=p,verifier=v,**extra,
                 producer_reserve_s=sum(p.values()), verifier_job_s=sum(v.values()),
                 verifier_download_space=2*wire+raw, calibration=sample)
     if grouped:
@@ -210,8 +229,13 @@ def verifier(host, route, started, space, pss, restored=False, *, actual=None, r
     ram = host["available_kib"]*(100-rule["ram_headroom_percent"])//100
     v = route["verifier"]
     cpu = observed(host["effective_cores"])
+    reader = route.get("reader")
+    if reader:
+        reference_cores = reader["reference_cores"]
+        pss = reader["memory_kib"]
     cpu_ratio = max(1,observed(reference_cores or cpu)/cpu)
-    needed = ceil(v["verify_s"]*cpu_ratio)+v["finish_s"]
+    needed = max(ceil(v["verify_s"]*cpu_ratio),
+                 ceil(reader["cpu_s"]/cpu) if reader else 0) + v["finish_s"]
     nominal = route["verifier_download_space"]
     actual = nominal if actual is None else units(actual)
     # Keep the full scratch component reserved independently of retained copies.
@@ -219,7 +243,11 @@ def verifier(host, route, started, space, pss, restored=False, *, actual=None, r
     if "package_space" in route:
         cfg = route["geometry"]
         baseline = 2*cfg["archive_bytes"]+cfg["public_bytes"]
-    space = max(0,space-baseline,route.get("verifier_scratch",0))
+    scratch = reader["scratch_bytes"] if reader else max(0,space-baseline)
+    space = max(scratch,route.get("verifier_scratch",0))
+    if reader and actual > nominal:
+        # Unexpected larger inputs must also fit while expanded.
+        space = (space*actual+nominal-1)//nominal
     if not restored:
         space += max(actual,nominal) if "verifier_scratch" in route else actual
         needed += ceil((v["download_s"]+v["restore_s"])*max(1,actual/nominal))

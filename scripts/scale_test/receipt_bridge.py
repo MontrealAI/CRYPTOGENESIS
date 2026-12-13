@@ -280,6 +280,10 @@ if __name__ == "__main__":
     mode = reader_mode(args.stage, args.stage_size, args.plan_sha256, args.source, args.tree)
     if mode:
         os.environ["EXACT_N"] = mode
+        if "RUNNER_TEMP" in os.environ:
+            require(os.stat(os.environ["RUNNER_TEMP"]).st_dev == os.stat(".").st_dev,
+                    "unmeasured replay temporary filesystem")
+            os.environ["TMPDIR"] = os.environ["RUNNER_TEMP"]
     else:
         os.environ.pop("EXACT_N",None)
     from contextlib import nullcontext

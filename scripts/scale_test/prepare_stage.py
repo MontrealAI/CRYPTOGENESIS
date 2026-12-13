@@ -18,7 +18,7 @@ def prepare(snapshot,folder,prev,out):
     require(not out.exists() and not out.is_symlink(),"fresh output required")
     if n==250:
         require(all(prev[k]==v for k,v in reader_recovery.BASE.items()),"only the registered 250 recovery")
-    record=history.check(snapshot,folder,prev,snapshot["run"]["head_branch"])
+    record=history.check(snapshot,folder,prev,snapshot["run"]["head_branch"],measure=True)
     if n==250:
         require(record["participation"]["draw_sha256"]==reader_recovery.DRAW,"original draw mismatch")
     req=dict(target=target,policy=exact.POLICY,previous=prev)

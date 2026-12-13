@@ -83,7 +83,16 @@ def _project(n,nxt,h,metrics,seconds,selected_bytes,subset_bytes):
     working = scale(metrics["peak_workspace_growth_bytes"], a*margin, b*100)
     working += max(0, proof - scale(used, a*margin, b*100))
     one = scale(selected_bytes, a*margin, b*100) + proof
-    staging = rule["staging_copies"]*one + max(proof,ceil(working/8))
+    if nxt == 250:
+        # Reproduce the original, immutable 250 plan only.
+        staging = rule["staging_copies"]*one + max(proof,ceil(working/8))
+        overlap = {}
+    else:
+        # Producer terminal evidence, segmented parts, grouped ZIPs coexist.
+        # Retain the expanded sample trace in the estimate. The clean reader
+        # has separate storage, accounted for in route_budget.verifier.
+        overlap = dict(terminal_export=one, parts=one, groups=one)
+        staging = sum(overlap.values())
     cpu = metrics["cpu_seconds"]
     require(all(type(t) in (int,float) and isfinite(t) and t > 0 for t in (cpu, seconds)), "invalid timing")
     return dict(predecessor=n, target=nxt, geometry=stage,
@@ -93,7 +102,8 @@ def _project(n,nxt,h,metrics,seconds,selected_bytes,subset_bytes):
                 peak_pss_kib=scale(metrics["peak_pss_kib"], nxt, n), proof_bytes=proof,
                 projected_cpu_seconds=ceil(cpu*a/b), comparable_host_seconds=ceil(seconds*a/b),
                 working_bytes=working, staging_replay_bytes=staging,
-                workspace_before_os_bytes=working+staging, admission=False)
+                workspace_before_os_bytes=working+staging, admission=False,
+                **(dict(producer_overlap=overlap) if overlap else {}))
 
 
 def from_verified(root, *, inventory_pin, host_pin, verified, verified_pin, source, tree, run, n):
