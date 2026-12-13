@@ -50,9 +50,31 @@ def concentration(references, seats, label):
     if references is None:
         return None
     references = _object(references, seats, label)
+    known = Counter()
+    unknown = 0
     for value in references.values():
-        require_commitment(value, label)
-    return Counter(references.values())
+        if value is None:
+            unknown += 1
+        else:
+            require_commitment(value, label)
+            known[value] += 1
+    return known, unknown
+
+
+def concentration_bounds(concentration):
+    """Bound the largest possible group without treating unknown seats as independent."""
+    known, unknown = concentration
+    lower = max(known.values(), default=1 if unknown else 0)
+    upper = max(known.values(), default=0) + unknown
+    return lower, upper
+
+
+def threshold_exposure(lower, upper, threshold):
+    if lower >= threshold:
+        return True
+    if upper < threshold:
+        return False
+    return None
 
 
 def summarize(genesis, budget, quorum, scenarios):
@@ -69,12 +91,28 @@ def summarize(genesis, budget, quorum, scenarios):
     grouped = None
     administration = concentration(scenarios["admin_groups"], seats, "reviewed administrator group")
     if administration is not None:
-        largest = max(administration.values())
-        grouped = {"distinct_administrators": len(administration), "largest_group_seats": largest,
-                   "one_group_can_reach_quorum": largest >= quorum,
-                   "loss_of_largest_group_blocks_quorum": len(seats) - largest < quorum}
+        known, unknown = administration
+        lower, upper = concentration_bounds(administration)
+        overlap = max(0, 2 * quorum - len(seats))
+        grouped = {"distinct_administrators": None if unknown else len(known),
+                   "largest_group_seats": None if unknown else lower,
+                   "one_group_can_reach_quorum": threshold_exposure(lower, upper, quorum),
+                   "loss_of_largest_group_blocks_quorum": threshold_exposure(lower, upper, len(seats) - quorum + 1),
+                   "minimum_quorum_intersection": overlap,
+                   "one_group_can_cover_minimum_quorum_intersection": threshold_exposure(lower, upper, overlap)}
+        if unknown:
+            grouped.update(unassigned_seats=unknown, largest_group_seats_lower=lower,
+                           largest_group_seats_upper=upper)
     payees = concentration(scenarios["payee_groups"], seats, "reviewed payee group")
-    payout = None if payees is None else {"distinct_beneficiaries": len(payees), "largest_group_seats": max(payees.values())}
+    payout = None
+    if payees is not None:
+        known, unknown = payees
+        lower, upper = concentration_bounds(payees)
+        payout = {"distinct_beneficiaries": None if unknown else len(known),
+                  "largest_group_seats": None if unknown else lower}
+        if unknown:
+            payout.update(unassigned_seats=unknown, largest_group_seats_lower=lower,
+                          largest_group_seats_upper=upper)
     output = {}
     for name, case in (BUILT_IN | cases).items():
         _identifier(name, "stress case name")
