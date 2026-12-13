@@ -90,6 +90,18 @@ def registration(request):
     return geometry(n,request["policy"])
 
 
+def remaining(plan, free_bytes, available_kib):
+    """Recheck real needs after publication. Slack is usable, not a second reservation."""
+    p = plan["projection"]
+    storage = plan["storage"]
+    need = p["working_bytes"] + storage["staging_replay"] + storage["os_floor"]
+    ram = p["peak_pss_kib"] + plan["os_reserve_kib"]
+    return dict(expected_working_bytes=p["working_bytes"], staging_bytes=storage["staging_replay"],
+                floor_bytes=storage["os_floor"], expected_pss_kib=p["peak_pss_kib"],
+                reserve_kib=plan["os_reserve_kib"], free_bytes=free_bytes, available_kib=available_kib,
+                missing_bytes=max(0,need-free_bytes), missing_kib=max(0,ram-available_kib))
+
+
 def assess(projection, host, seconds):
     rule = POLICY["capacity"]
     n = projection["target"]

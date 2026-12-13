@@ -248,6 +248,18 @@ def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None,
             "duties": audit["counts"], "metrics": receipt["metrics"]}
 
 
+def reader_mode(stage, size, pin, source, tree):
+    # 250 exists in both campaigns. Only the published, validated host plan
+    # selects the aggregate codec and the streamed reconciliation format.
+    if size is None:
+        return None
+    path = stage / "stage-plan.json"
+    require(digest(path) == pin, "need original host plan pin")
+    plan = read(path)
+    host_ladder.validate(plan, size, source, tree)
+    return str(size) if plan["schema"] == "docket-184-exact-v2" else None
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", type=Path)
@@ -265,8 +277,9 @@ if __name__ == "__main__":
         require(args.diagnostic == 7 and "paid_seven" in read(args.stage / "native/verified-local-stage.json"),
                 "require the paid-seven-v1 diagnostic")
     import exact_io, os
-    if args.stage_size is not None and args.stage_size not in host_ladder.EPOCHS:
-        os.environ["EXACT_N"] = str(args.stage_size)
+    mode = reader_mode(args.stage, args.stage_size, args.plan_sha256, args.source, args.tree)
+    if mode:
+        os.environ["EXACT_N"] = mode
     else:
         os.environ.pop("EXACT_N",None)
     with exact_io.reader(), phase("installed_bridge"):

@@ -91,7 +91,7 @@ jobs:
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ env.PRIOR_RUN }}
+          run-id: ${{ env.PRIOR_REPLAY }}
           name: verified-${{ env.PRIOR }}-${{ env.PRIOR_RUN }}
           path: ${{ runner.temp }}/prior-replay
       - name: Bind authoritative produce job start

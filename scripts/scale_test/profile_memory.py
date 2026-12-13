@@ -158,6 +158,11 @@ with (destination / "stdout.json").open("x") as output, (destination / "stderr.l
                                           processes=len(sample["processes"]),
                                           free_bytes=sample["workspace_free_bytes"],
                                           seals=len(list((destination/"native/seals").glob("*"))))), file=out)
+                # A file count is a progress observation only. No certification or
+                # duty credit until independent reconstruction. Never print private state.
+                if "EXACT_N" in os.environ:
+                    print("TEST sampled public seal files",len(list((destination/"native/seals").glob("*"))),
+                          "elapsed_s",round(sample["elapsed_s"]),flush=True)
                 next_status += 60
             if stop:
                 # Interrupt only this disposable TEST driver. Allow its managed workers

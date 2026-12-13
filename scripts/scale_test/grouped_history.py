@@ -88,6 +88,7 @@ def check(snapshot, folder, prev, branch):
     run,n = prev["run"],prev["n"]
     if n == 250:
         exact.recovery_ref(branch,run)
+    if n >= 250:
         r = snapshot["run"]
         require(r.get("workflow_id") == lc.WORKFLOW and r.get("head_branch") == branch
                 and r.get("event") == "push" and r.get("run_attempt") == 1
@@ -96,18 +97,24 @@ def check(snapshot, folder, prev, branch):
                 and r["repository"].get("id") == 1478386594
                 and all(j.get("head_sha") == prev["source"] and j.get("run_attempt") == 1
                         and j.get("head_branch") == branch and j.get("labels") == ["ubuntu-24.04"]
-                        for j in snapshot["jobs"]), "unmatched registered 250 producer or reader")
+                        for j in snapshot["jobs"]), "unmatched registered producer or reader")
     exact.successor(n)
+    repair = None
+    if "repair" in snapshot:
+        import reader_recovery as recovery
+        repair = recovery.verify_repair(snapshot,folder,prev)
     require(re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*",branch)
             and snapshot["run"]["id"] == run and snapshot["run"]["name"] == "Docket 184 exact single-host TEST stage"
-            and snapshot["run"]["status"] == "completed" and snapshot["run"]["conclusion"] == "success",
+            and snapshot["run"]["status"] == "completed" and snapshot["run"]["conclusion"] == ("failure" if repair else "success"),
             "no successful registered stage")
     jobs = lc.unique(snapshot["jobs"],"name")
     require(set(jobs) == {"produce","replay"} and jobs["produce"]["id"] != jobs["replay"]["id"],
             "wrong clean job")
+    if repair:
+        jobs["replay"] = lc.unique(snapshot["repair"]["jobs"],"name")["replay"]
     for key,j in jobs.items():
         label = lc.CAMPAIGN if key == "produce" else lc.REPLAY[2]
-        require(j["run_id"] == run and j.get("run_attempt",1) == 1 and j["status"] == "completed"
+        require(j["run_id"] == (repair["run"] if repair and key == "replay" else run) and j.get("run_attempt",1) == 1 and j["status"] == "completed"
                 and j["conclusion"] == "success" and {label,lc.BUILD} <= {s["name"] for s in j["steps"]}
                 and all(s["conclusion"] == "success" for s in j["steps"] if s["name"] in (label, lc.BUILD)),
                 "missing campaign or replay")
@@ -118,6 +125,10 @@ def check(snapshot, folder, prev, branch):
         require(w["id"] == run and w["head_sha"] == prev["source"] and w["head_branch"] == branch
                 and w["repository_id"] == w["head_repository_id"] == 1478386594 and not a["expired"],
                 "wrong or missing original artifact")
+    if repair:
+        result, = snapshot["repair"]["artifacts"]
+        require(result["name"] not in arts, "duplicate replay")
+        arts[result["name"]] = result
     raw = [(folder/name).read_bytes() for name in ("producer.log","replay.log")]
     logs = [data.decode("utf-8-sig") for data in raw]
     p,v = map(events,logs)
@@ -126,6 +137,7 @@ def check(snapshot, folder, prev, branch):
     host = f"host-{n}-{prev['host_pin']}"
     catalog, result = f"stage-{n}-{run}", f"verified-{n}-{run}"
     plan = lc.one(folder/"host.zip",arts[host],"host.json",prev["host_pin"])
+    require(plan["host"]["run"] == run and plan["host"]["attempt"] == 1,"wrong run in envelope")
     exact.validate(plan,n,prev["source"],prev["tree"])
     meta = lc.one(folder/"stage.zip",arts[catalog],"route.json",route)
     verdict = lc.one(folder/"verified.zip",arts[result],"verified.json",verified)
@@ -149,6 +161,8 @@ def check(snapshot, folder, prev, branch):
                peak_profiled_workspace_bytes=m["metrics"]["peak_workspace_growth_bytes"],
                producer_log_sha256=sha256(raw[0]).hexdigest(),replay_log_sha256=sha256(raw[1]).hexdigest(),
                launch_authorized=False)
+    if repair:
+        rec["repair"] = repair
     budget.estimate(rec,prev)
     return rec
 

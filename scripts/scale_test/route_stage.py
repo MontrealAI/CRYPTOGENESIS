@@ -144,12 +144,12 @@ def host_plan(req, original, projection, host_dir):
     return h
 
 
-def check_reader(plan, root, restored):
+def check_reader(plan, root, restored, *, producer_run=None):
     h = ladder.measure(root)
     p = plan["projection"]
     route = plan["host"]["route"]
     started = int(os.environ["READER_START"])
-    require(plan["host"]["run"] == h["run"] and plan["host"]["route_record_sha256"] == ladder_index.digest(RECORD)
+    require(plan["host"]["run"] == (h["run"] if producer_run is None else producer_run) and plan["host"]["route_record_sha256"] == ladder_index.digest(RECORD)
             and route == budget.estimate(registered(plan["request"]),plan["request"]["previous"],
                                          route["calibration"]), "unregistered replay budget")
     meta = prior.read(Path(os.environ["RUNNER_TEMP"])/"stage-index/route.json",os.environ["ROUTE_PIN"])

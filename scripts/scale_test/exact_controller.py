@@ -72,13 +72,14 @@ def main():
     stage = exact.registration(req)
     n = stage["operators"]
     if args.mode == "inputs":
-        route_stage.registered(req)
+        record = route_stage.registered(req)
         require(re.fullmatch(rf"research/docket-184-exact-{n}-a[1-9][0-9]*", os.environ["GITHUB_REF_NAME"])
                 and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "wrong branch or attempt")
         if n == 250:
             exact.recovery_ref(os.environ["GITHUB_REF_NAME"],int(os.environ["GITHUB_RUN_ID"]))
         for k,v in dict(N=n,EPOCHS=stage["epochs"],PRIOR=req["previous"]["n"],
-                        PRIOR_RUN=req["previous"]["run"]).items():
+                        PRIOR_RUN=req["previous"]["run"],
+                        PRIOR_REPLAY=record.get("repair",{}).get("run",req["previous"]["run"])).items():
             print(f"{k}={v}")
     elif args.mode == "plan":
         root = Path(os.environ["RUNNER_TEMP"])
