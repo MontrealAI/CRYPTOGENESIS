@@ -16,7 +16,7 @@ One owner is trusted to provision the test and supervise local processes. This i
 
 ## Independent offline read
 
-Use the same pinned isolated Python, provider and installed engine as the Ubuntu handoff. Use the separately supplied keyless development ZIP. It contains three completed public transcripts and two incomplete histories. Its SHA-256 is `0422c1aed03bcb78bedd35cbfa5f1ba884a652b2bc4ddbdb6225f0d3d5d5d6ef`. No signing process, private journal, account file or network is needed.
+For the split ZIP use the [exact development checkout 931d332](https://github.com/MontrealAI/CRYPTOGENESIS/tree/931d3322fa03ab63024d9d5d234d59e847ad6139/research/shared184). Its receipts commit to every helper, including the earlier study adapter. Use the same pinned isolated Python, provider and installed engine as the Ubuntu handoff. Use the separately supplied keyless development ZIP. It contains three completed public transcripts and two incomplete histories. Its SHA-256 is `0422c1aed03bcb78bedd35cbfa5f1ba884a652b2bc4ddbdb6225f0d3d5d5d6ef`. No signing process, private journal, account file or network is needed.
 
 ```bash
 "$PYTHON" -IB receipt.py /path/to/Flex184-Measured-TEST.zip
@@ -35,3 +35,13 @@ Each complete history has one payment, one funded Job paid once, one refund and 
 Two adverse cases are retained. The first created the h6 certificate but stopped during signer catch-up because ordinary role binding had omitted the chain ID. The second created the h3 certificate after quorum returned, but the first version of the loss driver only installed it on the original three survivors. The two restarted nodes still reported h2. The reader authenticates both signed prefixes and their next certificates. Neither earns terminal credit. The corrected driver binds the chain at startup and reinstates the recovered nodes in the install set before accepting convergence.
 
 These are small development cases on Debian. Their timing is outside Ubuntu metering, hosted qualification, federation and the independent 10,000-active TEST gate.
+
+## Original 25-peer control · separate archive
+
+Use this follow-up checkout for Native184-Control-TEST.zip. SHA-256 `14d4ffeef07296421a1bc018358b1a1313255f68b1af1cf392d5ee7f68ed2408`. The full peer stays at [the original U2 implementation](../ubuntu184/u2/native.py). The added control adapter reads the existing votes after the service window and archives signatures, never the SQLite files.
+
+```bash
+"$PYTHON" -IB native_receipt.py /path/to/Native184-Control-TEST.zip
+```
+
+A developer harness initially lacked a spawn guard and was stopped before binding. The first full control under the guarded harness certified h2, but its outbox alone could not establish work outside the exact certificate. The archive keeps both the original and supplemented tapes for this history and a fresh repetition through the corrected adapter. The independent reader requires the original failure to reproduce, checks that each original seal, state report and outbox item survived, and authenticates every additional duty. Both verified 25 active integrated peers and 152 of 152 assigned duties including 104 inclusions. Both completed one refund with zero escrow. This isolated development control says nothing about matched throughput.

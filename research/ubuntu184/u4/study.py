@@ -13,7 +13,6 @@ sys.path.insert(0,str(HERE))
 import contract as c
 import batch
 import runner
-import l1
 import rotating
 from contract import check,read,sha,encode,pin,NS
 from host import volume
@@ -80,7 +79,10 @@ def adapter(cell):
     if cell['method']=='status':
         return rotating
     if cell['method']=='native':
-        return l1.module('integrated_control',CONTROL)
+        sys.path.insert(0,str(SHARED))
+        import control
+        check(control.UPSTREAM==CONTROL,'wrong integrated peer')
+        return control
     check(cell['method'] in ('one','five','loss'),'unknown native adapter')
     sys.path.insert(0,str(SHARED))
     import split
