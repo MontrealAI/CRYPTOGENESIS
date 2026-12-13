@@ -136,6 +136,79 @@ class Controls(unittest.TestCase):
         with self.assertRaises(ValueError): model(1,costs)
 
 
+class Interim(unittest.TestCase):
+    def test_clock_split(self):
+        for a in c.ARMS:
+            cell,rows=fixture('job',a)
+            for r in rows:
+                r['included_ns']=r['due_ns']+10*c.NS
+            m=measure(cell,rows)
+            split=m['clocks']['job']['percentiles_ns']
+            self.assertEqual(split['due_to_last_inclusion']['50'],10*c.NS)
+            self.assertEqual(split['last_inclusion_to_final']['50'],182*c.NS)
+            self.assertEqual(split['due_to_final'],m['p_ns']['job'])
+            self.assertEqual(m['clock_basis'].startswith('last_assembled'),a=='sovereign')
+            rows[-1].pop('included_ns')
+            with self.assertRaises(ValueError): measure(cell,rows)
+
+    def test_last_seal(self):
+        from clocks import last_seal, summarize
+        t=[[1,0,9,0],[2,10,18,0]]
+        self.assertEqual(last_seal(t,[[1,5],[2,13]]),13)
+        for bad in ([[1,5]],[[1,5],[3,13]],[[1,12],[2,13]]):
+            with self.assertRaises(ValueError): last_seal(t,bad)
+        r=summarize([('job',0,1,10,20),('job',0,2,19,20)])
+        self.assertEqual(r['job']['percentiles_ns']['last_inclusion_to_final']['99'],10)
+
+    @staticmethod
+    def arm_pair(plan,idx):
+        batch=[]
+        for i,cell in enumerate(plan):
+            j=2*idx+i
+            batch.append(dict(cell=cell, start_ns=2*j,end_ns=2*j+1,
+                              genesis_sha256=c.ladder.pin(['genesis',j]),
+                              receipt_sha256=c.ladder.pin(['receipt',j]),
+                              classification='PASS' if cell['repeat']['count']<=
+                              (16 if cell['arm']=='sovereign' else 18) else 'OVERLOAD'))
+        return batch
+
+    def test_early_checkpoint(self):
+        from checkpoint import checkpoint
+        x=checkpoint([])
+        self.assertEqual(x['proposed'],json.loads((HERE/'initial.json').read_text())['initial'][0])
+        trail=[]
+        checks=[]
+        for idx in range(20):
+            step=checkpoint(trail,'job')
+            self.assertFalse(step['advance_64'] or step['dispatch'] or step['score_eligible'])
+            if step['state']=='ENDPOINTS REPEATED':
+                break
+            plans=step['proposed']
+            if step['state']=='REPEAT':
+                count=plans[0]['repeat']['count']
+                initial=c.pair_plan(c.spec(25,'job',count,0))
+                self.assertEqual(plans[0]['arm'],initial[1]['arm'])
+                self.assertEqual(plans[0]['schedule'],initial[0]['schedule'])
+                checks.append(count)
+            trail.append(self.arm_pair(plans,idx))
+        self.assertEqual(step['state'],'ENDPOINTS REPEATED')
+        self.assertEqual(checks,[16,17,18,19])
+        self.assertTrue(step['independent_reproduction_required'])
+        trail[-1][0]['classification']='PASS'
+        self.assertEqual(checkpoint(trail,'job')['state'],'INCONCLUSIVE')
+
+    def test_stop_conditions(self):
+        from checkpoint import checkpoint
+        batch=self.arm_pair(checkpoint([],'job')['proposed'],0)
+        for field in ('genesis_sha256','receipt_sha256','start_ns'):
+            altered=copy.deepcopy(batch)
+            altered[1][field]=altered[0][field]
+            with self.assertRaises(ValueError): checkpoint([altered],'job')
+        with self.assertRaises(ValueError): checkpoint([batch[::-1]],'job')
+        batch[1]['classification']='HOST HOLD'
+        self.assertEqual(checkpoint([batch],'job')['state'],'HOLD')
+
+
 class Staged(unittest.TestCase):
     def test_disposable_adapter(self):
         sys.path.insert(0,str(HERE.parent/'ubuntu184/u4'))

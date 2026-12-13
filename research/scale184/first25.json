@@ -1,0 +1,49 @@
+{
+  "advance_64": false,
+  "dispatch": false,
+  "kind": "payment",
+  "n": 25,
+  "pair": 0,
+  "proposed": [
+    {
+      "arm": "sovereign",
+      "category": "diagnostic",
+      "interval_s": 3584,
+      "kind": "payment",
+      "method": "one",
+      "offered": 1760,
+      "repeat": {
+        "blocks": 10,
+        "count": 160,
+        "interval_s": 3584,
+        "kind": "payment",
+        "n": 25,
+        "pair": 0,
+        "phase": 0,
+        "seed": "ec0f2405ac96cbc3"
+      },
+      "schedule": "634fd02db73f4145302c91ab61290aa57da31c24e8509b08a226df856b0438a1"
+    },
+    {
+      "arm": "ethereum",
+      "category": "diagnostic",
+      "interval_s": 3584,
+      "kind": "payment",
+      "method": "eth",
+      "offered": 1760,
+      "repeat": {
+        "blocks": 10,
+        "count": 160,
+        "interval_s": 3584,
+        "kind": "payment",
+        "n": 25,
+        "pair": 0,
+        "phase": 0,
+        "seed": "ec0f2405ac96cbc3"
+      },
+      "schedule": "634fd02db73f4145302c91ab61290aa57da31c24e8509b08a226df856b0438a1"
+    }
+  ],
+  "score_eligible": false,
+  "state": "SEARCH"
+}

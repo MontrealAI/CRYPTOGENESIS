@@ -43,8 +43,10 @@ def spec(n, kind, count, pair):
 
 
 def check_spec(s):
-    require(ladder.encode(s) == ladder.encode(spec(*(s[k] for k in ('n','kind','count','pair')))),
-            'schedule drift')
+    expected = spec(*(s[k] for k in ('n','kind','count','pair')))
+    if s.get('confirmation') is True:
+        expected['confirmation']=True
+    require(ladder.encode(s)==ladder.encode(expected),'schedule drift')
 
 
 def offers(s):
@@ -62,6 +64,8 @@ def pair_plan(s):
     check_spec(s)
     rows = list(offers(s))
     order = ARMS[::-1] if (s['pair'] + KINDS.index(s['kind'])) % 2 else ARMS
+    if s.get('confirmation'):
+        order=order[::-1]
     return [dict(method='one' if arm=='sovereign' else 'eth', arm=arm, kind=s['kind'],
                  repeat=s, interval_s=s['interval_s'], offered=len(rows), schedule=ladder.pin(rows),
                  category='diagnostic') for arm in order]

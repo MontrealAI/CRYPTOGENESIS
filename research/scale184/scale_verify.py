@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from clocks import summarize
 from campaign import (ARMS, BLOCK, NS, KINDS, check_spec, ladder, next_load, offers,
                       pair_plan, require)
 
@@ -32,7 +33,7 @@ def measure(cell, rows):
                     type(height) is int and height>0, 'duplicate or missing effect')
             seen.add(tx.lower())
         due, sent, final = r['due_ns'], r['sent_ns'], r['final_ns']
-        inc = r['included_ns'] if cell['arm']=='ethereum' else final
+        inc = r.get('included_ns')
         require(all(type(x) is int for x in (due,sent,inc,final)) and
                 due <= sent <= inc <= final and final > sent and final <= end+300*NS,
                 'bad clock or drain beyond limit')
@@ -61,7 +62,10 @@ def measure(cell, rows):
     if any(final-due > ladder.DEADLINES[k]*NS for due,_,_,final,k in times):
         reasons.append('deadline')
     steady_by_kind={k:sum(start<=r[3]<end and r[4]==k for r in times) for k in latency}
-    return dict(scoring=False, steady_by_kind=steady_by_kind, finalized=len(rows), steady_finalized=done, measured_offers=n,
+    clocks=summarize((kind,due,sent,inc,final) for due,sent,inc,final,kind in times if due>=start)
+    basis=('last_execution_receipt_to_verified_checkpoint' if cell['arm']=='ethereum'
+           else 'last_assembled_seal_to_verified_application')
+    return dict(clocks=clocks,clock_basis=basis,scoring=False, steady_by_kind=steady_by_kind, finalized=len(rows), steady_finalized=done, measured_offers=n,
                 steady_per_s=done/(s['blocks']*BLOCK), backlog_windows=q, queues=queue,
                 after_cut=sum(final>=end for _,_,_,final,_ in times), backlog_drain=0,
                 cohort={k:len(v) for k,v in latency.items()},

@@ -11,9 +11,13 @@ test_mix (__main__.Controls.test_mix) ... ok
 test_phase_neutral (__main__.Controls.test_phase_neutral) ... ok
 test_refund_deadline (__main__.Controls.test_refund_deadline) ... ok
 test_uncertainty (__main__.Controls.test_uncertainty) ... ok
+test_clock_split (__main__.Interim.test_clock_split) ... ok
+test_early_checkpoint (__main__.Interim.test_early_checkpoint) ... ok
+test_last_seal (__main__.Interim.test_last_seal) ... ok
+test_stop_conditions (__main__.Interim.test_stop_conditions) ... ok
 test_disposable_adapter (__main__.Staged.test_disposable_adapter) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 10.046s
+Ran 18 tests in 7.081s
 
 OK
