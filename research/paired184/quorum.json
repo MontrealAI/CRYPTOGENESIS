@@ -1,0 +1,32 @@
+{
+  "archive": "12458081417175af1b9aa27a4bd68fc47e3378844aa70ee892e56baffdf1ccb7",
+  "duties": {
+    "included": {
+      "application": 136,
+      "precommit": 136,
+      "prevote": 136,
+      "proposal": 8
+    },
+    "performed": {
+      "application": 200,
+      "precommit": 200,
+      "prevote": 200,
+      "proposal": 8
+    }
+  },
+  "escrow": 0,
+  "hosted_credit": false,
+  "observed": 25,
+  "physical_credit": false,
+  "quorum": 17,
+  "reachable": 15,
+  "recovery_ns": 1180496633,
+  "replay": "decf99e7a95567bc5ec0ed7c464149555431cedd266281e22f70dbe6fc4b1390",
+  "scope": "Debian TEST split adapter only",
+  "settlements": {
+    "refunded": 1,
+    "settled": 1
+  },
+  "terminal": 8,
+  "tip": "da62bc8323ea050ad1bdf715d3915a30a542d5a309f7ae5fcd25ec549bbb93d69b1f99790d2aaa702bf2bd55a4126d9d:ab111bc61daa02c2a383bd51c01195c321b3d48aa809c6952226ebcfb9b85d37a364a8d751e6241383a1314126af95fd"
+}

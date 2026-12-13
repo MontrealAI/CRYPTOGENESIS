@@ -21,3 +21,13 @@ Use this checkout with the pinned engine, provider and isolated Python from the 
 The 34,964,384-byte ZIP SHA-256 is `2c1a272b75c0bd31dafcb5d969d153eb7fc438e917c1535d427900d784789324`. Expect canonical replay SHA-256 `3caf767392506f33d46c1e26393dfd7887fe8da80f83ecbdf748edcb963fb362`.
 
 The development-only controls.py records the producer sequence for review. Keep its work directories and logs private. Do not run this on the physical benchmark host. Dotty uses the single measured launch. The installed application, physical source manifest and schedules remain pinned at 14a49594a2b3d42625e7db0cdfe250c9bc48009c.
+
+## Quorum supplement · separate adapter check
+
+The [supplemental launch](../ubuntu184/u4/MEASURED.md#supplement-for-the-original-ubuntu-series-already-underway) was exercised through its split adapter at `e7b44cf148120de5757f3244db35119e2cc94fa3` on Debian. The host controller and private Ubuntu credentials were excluded. The reader uses the same adapter, engine and provider. Use the checked environment above with the original public archive.
+
+```sh
+"$PYTHON" -IB research/paired184/verify_quorum.py Measured184-Quorum-TEST.zip
+```
+
+Compare with [quorum.json](quorum.json). A fresh chain with five stacks and 25 signer processes lost two stacks before h3. The verifier checks the exact refusal, process replacements, reconnection and subsequent certificates. All 25 performed duties. Observed 608 actions including 416 in certificates. The chain held at h2 and recovered in 1.180496633 s. It reached h8 with a payment, one Job settled, one refund and zero terminal escrow. No Ubuntu, throughput or independent-site credit. The first local print helper requested the one-node field after successful replay. It raised a KeyError. The published verifier checks the two-node available set and reproduced the same archive without rerunning the arm. Old drills still require their own build.
