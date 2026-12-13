@@ -1,0 +1,57 @@
+{
+  "certificate": {
+    "application": [
+      "seat-0",
+      "seat-1",
+      "seat-2"
+    ],
+    "parent": "c306d2b25d471939f6d38113075f5ee6677a3be985ee7920ee3b998f705281c4f2bded70c8deedadc489aba3704c600a:c8d9d43eeb39f3a8b4a347d900f0cd30ff1b62f727747568314c1df4125619073598e17cba93acd5f68205f1e96b52a9",
+    "precommit": [
+      "seat-0",
+      "seat-1",
+      "seat-3"
+    ],
+    "prevote": [
+      "seat-0",
+      "seat-1",
+      "seat-3"
+    ],
+    "quorum": 3,
+    "tip": "b61aeb6653d9741d2fd2d3dbd439a99118e6603e8469e2790041cb5417f733c044752523365f5865fbfbadfdb9007059:a56a2d27daf1a18b79095644518c688ecd556022d93dc7131e2e761ed13f946d326d582fbb424865a0265426094420cf"
+  },
+  "complete_report": {
+    "process_map_sha256": "c356f1425f6f226b60940f4c2228d24a36b1c0ff6d559c8258d0b4109679dc4d",
+    "ready_at_height": 250,
+    "submission_to_retention_ms": 42975
+  },
+  "draw_sha256": "17b1a82e7019d7f619ddcb8bc8adf263799bac9d65b051011f6ebb1066fa5c5a",
+  "expected": {
+    "epoch": 1,
+    "height": 494,
+    "incoming": [
+      "seat-117",
+      "seat-214",
+      "seat-3",
+      "seat-65",
+      "seat-88"
+    ],
+    "outgoing": [
+      "seat-0",
+      "seat-1",
+      "seat-2",
+      "seat-3"
+    ],
+    "tip": "b61aeb6653d9741d2fd2d3dbd439a99118e6603e8469e2790041cb5417f733c044752523365f5865fbfbadfdb9007059:a56a2d27daf1a18b79095644518c688ecd556022d93dc7131e2e761ed13f946d326d582fbb424865a0265426094420cf"
+  },
+  "families": [
+    "ml-dsa-65",
+    "slh-dsa-sha2-128f"
+  ],
+  "inventory_sha256": "022e142335776467784495d3f7536f08f000004b79ab684dc77b10af6bee3723",
+  "last_tip": "b61aeb6653d9741d2fd2d3dbd439a99118e6603e8469e2790041cb5417f733c044752523365f5865fbfbadfdb9007059:a56a2d27daf1a18b79095644518c688ecd556022d93dc7131e2e761ed13f946d326d582fbb424865a0265426094420cf",
+  "qualification_credit": false,
+  "run": 49030351092,
+  "source": "439d33f6523276afc993f60080967ae249e5d098",
+  "timeout_observation": null,
+  "verified_through": 494
+}

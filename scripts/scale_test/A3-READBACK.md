@@ -16,3 +16,13 @@ A verified h494 seal and a verified peer report are independent observations. A 
 The download estimate and the restoration estimate run at different times. The second excludes groups already occupying disk. Discard the temporary transport parts before staging the public proof pool. Price each object at the measured filesystem allocation unit and retain the safety margin and OS reserve. Report the actual sampled extraction and replay growth separately. Never infer the next host size from this diagnostic.
 
 The nine offline tests in tests/test_read_producer_250.py exercise synthetic catalog metadata, real grouped transports and refusal cases. Mocked routing probes cannot qualify a signed prefix. Use the authenticated run and the complete keyless reader for any qualification decision.
+
+## Actual interrupted stream
+
+[Captured inputs, timing and comparison rules](receipts/a3-certified/README.md) cover the adverse-only inventory. Unpack A3-250-TEST-Receipts.zip into an empty evidence/ directory. Keep the three original test-group-*.zip files intact in evidence/groups/. When recovering from those files the snapshot is evidence/snapshot.json. The three original ZIP digests and sizes are in [catalog.json](receipts/a3-certified/catalog.json). Reauthenticate the API metadata independently where available.
+
+```bash
+"$engine" -IB scripts/scale_test/read_producer_250.py evidence/snapshot.json evidence --replay --readers 4 > adverse-readback.json
+```
+
+Use the admitted CPU count for local readback. The default is one. Keep the producer and verifier serial on shared hardware. An admission shortfall still produces HOLD. Require both replay digests, the checkpoint and coverage, not just a zero exit code. Extra certificates have their own field and earn no duty credit.

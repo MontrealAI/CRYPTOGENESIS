@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import subprocess
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -112,7 +113,7 @@ def classify(rotation):
     return "no verified certificate in retained evidence"
 
 
-def verify(snapshot,folder,*,replay=False):
+def verify(snapshot,folder,*,replay=False,readers=1):
     result,receipt=catalog(snapshot,folder)
     disk=dict(free_bytes=route_meter.free(folder))
     # The downloaded groups are already charged on disk. During replay remove
@@ -131,6 +132,23 @@ def verify(snapshot,folder,*,replay=False):
         result.update(first_rotation=rotation,h494=classify(rotation))
         native=root/"stage-250"/"native"
         manifest=native/subset_replay.FOLDER/"manifest.json"
+        if (native/"adverse-subsets").is_dir():
+            # a3 stopped with an incomplete retention audit. The adverse
+            # manifest is authenticated through the original sealed inventory.
+            require(links["subsets"] is None and not manifest.exists(),"mixed successful and adverse receipts")
+            with route_meter.sample(folder,"adverse_replay") as usage:
+                # Keep forked readers out of the meter thread.
+                scanner=Path(__file__).with_name("adverse_seals.py")
+                observed=json.loads(subprocess.check_output([sys.executable,"-IB",str(scanner),str(root),str(readers)]))
+                raw=subprocess.check_output([sys.executable,"-IB",str(Path(__file__).with_name("audit_duties.py")),str(native)])
+                duties=json.loads(raw)
+                require(duties["checkpoint"]==observed["collected"],"duty and variant readers disagree")
+                require(ladder_index.index(root,links["index"])==links["index"],"public evidence changed")
+            result.update(adverse=observed,adverse_sha256=sha256((json.dumps(observed,sort_keys=True)+"\n").encode()).hexdigest(),
+                          duty_sha256=sha256(raw).hexdigest(),duties=duties["counts"],
+                          distinct={k:len(v) for k,v in duties["duty_identities"].items()},
+                          queued_17=duties["queued_17_test"],handoff=duties["handoff"],adverse_staging=usage)
+            return result
         if links["subsets"] is None or not manifest.is_file():
             result.update(subsets=None,subset_issue="missing external subset pin or manifest")
             return result
@@ -165,6 +183,7 @@ if __name__=="__main__":
     parser.add_argument("snapshot",type=Path)
     parser.add_argument("folder",type=Path)
     parser.add_argument("--replay",action="store_true")
+    parser.add_argument("--readers",type=int,default=1,help="admitted local verification CPUs, including parent")
     args=parser.parse_args()
-    answer=verify(route_stage.prior.read(args.snapshot),args.folder,replay=args.replay)
+    answer=verify(route_stage.prior.read(args.snapshot),args.folder,replay=args.replay,readers=args.readers)
     print(json.dumps(answer,sort_keys=True,allow_nan=False))
