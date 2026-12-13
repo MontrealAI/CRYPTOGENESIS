@@ -1,0 +1,59 @@
+{
+  "clock_offset_range_ms": 1,
+  "decision": "HOLD",
+  "effective_cores": 4,
+  "h497_h498_overlap": {
+    "last_offset_ms": 98491,
+    "outside_mean_cores": 2.3724,
+    "restarting_lifetime_cpu_ms_at_last": [
+      35320,
+      37650
+    ],
+    "sampled_worker_cpu_ms": {
+      "other_committee": 42860,
+      "outside": 231250,
+      "restarting": 72480
+    },
+    "samples": 67,
+    "span_ms": 97474,
+    "start_offset_ms": 1017,
+    "workers": 250
+  },
+  "h498_limit_ms": 100000,
+  "h498_offer_to_retention_ms": 108289,
+  "h500_cold_ms": 70100,
+  "h500_deadline_bracket": [
+    {
+      "lifetime_cpu_ms": 12520,
+      "scan_offset_ms": 27956
+    },
+    {
+      "lifetime_cpu_ms": 14660,
+      "scan_offset_ms": 32413
+    }
+  ],
+  "h500_limit_ms": 30000,
+  "h500_one_thread_samples": {
+    "last_offset_ms": 67775,
+    "outside_mean_cores": 2.4892,
+    "restarting_lifetime_cpu_ms_at_last": [
+      30710
+    ],
+    "sampled_worker_cpu_ms": {
+      "other_committee": 31690,
+      "outside": 167460,
+      "restarting": 30640
+    },
+    "samples": 58,
+    "span_ms": 67274,
+    "start_offset_ms": 501,
+    "workers": 249
+  },
+  "h500_start_upper_offset_ms": 1704,
+  "host": "967c1a3175854979499b2610e12e474e5ffd41eefc861a124074468d99283b73",
+  "inventory": "022e142335776467784495d3f7536f08f000004b79ab684dc77b10af6bee3723",
+  "next_scan_offset_ms": 68956,
+  "provider_first_seen_offset_ms": 70774,
+  "qualification_credit": false,
+  "run": 49030351092
+}
