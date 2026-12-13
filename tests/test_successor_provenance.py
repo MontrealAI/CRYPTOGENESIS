@@ -164,11 +164,32 @@ class SuccessorProvenanceTests(TestCase):
             gate.verify(record, SOURCE, BASE)
 
     def test_v333_lane_preserves_both_predecessors_and_refuses_substitution(self):
-        lane = gate.V333_LANE
-        self.pages["pulls/189"] = self.pull
-        self.pull["base"]["sha"] = gate.V333_BASE
+        self._exercise_lane(gate.MERGED_189)
+
+    def test_wallet_repair_requires_merged_189_and_checks_all_earlier_anchors(self):
+        self._exercise_lane(gate.V333_LANE)
+        for target, change in ((self.pages["pulls/189"], {"merged": False}),
+                               (self.pages["pulls/189"]["head"], {"sha": HEAD}),
+                               (self.pages[f"git/commits/{gate.MERGE_189}"], {"parents": []}),
+                               (self.pages[f"git/commits/{gate.HEAD_189}"], {"tree": {"sha": TREE}})):
+            with patch.dict(target, change), self.assertRaises(ValueError):
+                gate.collect(SOURCE, TREE, lane=gate.V333_LANE)
+
+    def _exercise_lane(self, lane):
+        self.pages[f"pulls/{lane.pull_request}"] = self.pull
+        if lane == gate.V333_LANE:
+            self.pages["pulls/189"] = {
+                "merged": True, "merge_commit_sha": gate.MERGE_189,
+                "head": {"sha": gate.HEAD_189, "ref": lane.branch, "repo": {"full_name": REPO}},
+                "base": {"sha": gate.V333_BASE, "ref": "main", "repo": {"full_name": REPO}},
+            }
+            self.pages[f"git/commits/{gate.MERGE_189}"] = {
+                "sha": gate.MERGE_189, "tree": {"sha": gate.TREE_189},
+                "parents": [{"sha": gate.V333_BASE}, {"sha": gate.HEAD_189}]}
+            self.pages[f"git/commits/{gate.HEAD_189}"] = {"sha": gate.HEAD_189, "tree": {"sha": gate.TREE_189}}
+        self.pull["base"]["sha"] = lane.base
         self.pull["head"]["ref"] = lane.branch
-        self.commit["parents"] = [{"sha": gate.V333_BASE}, {"sha": HEAD}]
+        self.commit["parents"] = [{"sha": lane.base}, {"sha": HEAD}]
         self.pages["pulls/187"] = {
             "merged": True, "merge_commit_sha": gate.V333_BASE,
             "head": {"sha": gate.V333_BASE_HEAD, "ref": BRANCH, "repo": {"full_name": REPO}},
@@ -184,8 +205,8 @@ class SuccessorProvenanceTests(TestCase):
         run = self.runs["frozen"]
         run["head_branch"] = lane.branch
         preview = comparison()
-        preview["base"] = gate.V333_BASE
-        preview["prospective_merge"]["parents"] = [gate.V333_BASE, HEAD]
+        preview["base"] = lane.base
+        preview["prospective_merge"]["parents"] = [lane.base, HEAD]
         item = self.pages[f"actions/runs/{run['id']}/artifacts?per_page=100"][-1]["artifacts"][0]
         buf = BytesIO()
         with ZipFile(buf, "w") as archive:
@@ -194,7 +215,7 @@ class SuccessorProvenanceTests(TestCase):
         self.blobs[f"repos/{REPO}/actions/artifacts/{item['id']}/zip"] = raw
         item.update(size_in_bytes=len(raw), digest="sha256:" + sha256(raw).hexdigest())
         record = gate.collect(SOURCE, TREE, lane=lane)
-        self.assertEqual(record["origins"]["pull_request"], 189)
+        self.assertEqual(record["origins"]["pull_request"], lane.pull_request)
         self.assertEqual(record["origins"]["anchor"], gate.lane_anchor(lane))
         gate.verify(record, SOURCE, TREE, lane=lane)
         gate.recheck(record, SOURCE, TREE, lane=lane)

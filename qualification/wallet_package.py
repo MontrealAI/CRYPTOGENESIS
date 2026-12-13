@@ -48,15 +48,51 @@ def _checksum(artifact):
     return artifact
 
 
-def packaged_guide(root, name, identity):
-    """Keep the published v1 web instructions separate from the 3.3.3 archives."""
-    if identity.package_version == "3.3.3" and name in ("WALLET-EN.md", "WALLET-FR.md"):
-        raw = (root / "deploy" / "wallet-guides" / name).read_bytes()
-        if (not raw.splitlines() or not raw.splitlines()[0].endswith(b" 3.3.3")
-                or b"GENESIS-PARTICIPATION-" in raw or b"v1.0.0" in raw):
-            raise ValueError("wrong distribution in packaged wallet guide")
+def render_guide(name, raw, revision, version):
+    """Bind desktop installation to this build and reuse the frozen operating instructions."""
+    if version != "3.3.3" or name not in ("WALLET-EN.md", "WALLET-FR.md"):
         return raw
-    return (root / "docs" / name).read_bytes()
+    text = raw.decode("utf-8")
+    if name == "WALLET-EN.md":
+        start, heading = "\n3. Open **SOVEREIGN", "## Updates and supported environments"
+        update = "An enrolled wallet update channel"
+        intro = f"""# SOVEREIGN Ω Wallet · {version}
+
+**Check the archive before opening it.** Match its SHA-256 digest, platform and full source revision against the authenticated distribution for this version. This build uses commit `{revision}`. An unsigned review build is for isolated, valueless TEST only. For public use, stop if the record is missing or differs. Never use real credentials with a review build.
+
+## Install and connect
+
+1. Back up any existing wallet. Verify that you can restore it in a separate profile. Keep the original and its update history.
+2. Close the wallet. On Linux x86-64, use Python 3.12 or later with pip, OpenSSL 3.5 or later and libsodium. Extract the tar archive and run `./install-wallet` in its directory. On macOS 14 or later, use the same ZIP for Apple Silicon and Intel with Homebrew Python 3.13, OpenSSL 3 and libsodium. Open **SOVEREIGN Wallet.app**. On Windows x64, extract the ZIP and run **Install-Wallet.cmd**."""
+    else:
+        start, heading = "\n3. Ouvrez **Portefeuille", "## Mises à jour et plateformes"
+        update = "Un canal de mises à jour inscrit"
+        intro = f"""# Portefeuille SOVEREIGN Ω · {version}
+
+**Vérifiez l’archive avant de l’ouvrir.** Comparez son empreinte SHA-256, sa plateforme et sa révision complète avec la distribution authentifiée de cette version. Cette version utilise la révision `{revision}`. Réservez toute version d’essai non signée à un réseau TEST isolé et sans valeur financière. Pour un usage public, arrêtez en cas d’écart ou de référence manquante. N’utilisez jamais vos véritables clés avec une version d’essai.
+
+## Installer et connecter
+
+1. Sauvegardez votre portefeuille et vérifiez sa restauration dans un profil distinct. Conservez l’original et son historique de mises à jour.
+2. Fermez le portefeuille. Sous Linux x86-64, utilisez Python 3.12 ou plus récent avec pip, OpenSSL 3.5 ou plus récent et libsodium. Extrayez l’archive et lancez `./install-wallet` dans son dossier. Sous macOS 14 ou plus récent, le même ZIP convient aux Mac Apple Silicon et Intel avec Python 3.13, OpenSSL 3 et libsodium de Homebrew. Ouvrez **SOVEREIGN Wallet.app**. Sous Windows x64, extrayez le ZIP et lancez **Install-Wallet.cmd**."""
+    # Require the reviewed section boundaries. A changed source needs a new review.
+    if any(text.count(marker) != 1 for marker in (start, heading, update)):
+        raise ValueError("unexpected packaged wallet guide structure")
+    begin, end, next_section = map(text.index, (start, heading, update))
+    if not begin < end < next_section:
+        raise ValueError("unordered packaged wallet guide sections")
+    body = text[begin:end]
+    rest = "\n".join(line for line in text[next_section:].splitlines() if not line.startswith("GENESIS ∞ "))
+    rest = rest.replace("[SDK and devices](SOVEREIGN-WALLET-SDK.md) · ", "")
+    rest = rest.replace(" · [SDK et appareils](SOVEREIGN-WALLET-SDK.md)", "")
+    result = intro + body + heading + "\n\n" + rest + "\n"
+    if any(token in result for token in ("GENESIS-PARTICIPATION-", "v1.0.0", "SOVEREIGN-WALLET-SDK.md")):
+        raise ValueError("wrong distribution in packaged wallet guide")
+    return result.encode("utf-8")
+
+
+def packaged_guide(root, name, revision, identity):
+    return render_guide(name, (root / "docs" / name).read_bytes(), revision, identity.package_version)
 
 
 def build(root, wheel, revision, epoch, output):
@@ -73,7 +109,7 @@ def build(root, wheel, revision, epoch, output):
         wheel.name: (wheel_data, 0o644),
     }
     for name in WALLET_GUIDES:
-        entries[name] = (packaged_guide(root, name, identity), 0o644)
+        entries[name] = (packaged_guide(root, name, revision, identity), 0o644)
     output.mkdir(parents=True, exist_ok=True)
     artifact = output / f"SOVEREIGN-WALLET-{revision[:12]}.tar.gz"
     with artifact.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
@@ -115,7 +151,7 @@ def build_macos(root, wheel, revision, epoch, output):
                bundle + "Resources/launch.py": (LAUNCH, 0o644),
                bundle + "Resources/update.py": (UPDATE, 0o644)}
     for name in WALLET_GUIDES:
-        entries[name] = (packaged_guide(root, name, identity), 0o644)
+        entries[name] = (packaged_guide(root, name, revision, identity), 0o644)
     with ZipFile(wheel) as package:
         for name in package.namelist():
             if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)+", name):
@@ -171,7 +207,7 @@ def build_windows(root, wheel, revision, epoch, output, *, python_embed, sodium_
                 raise ValueError("wallet wheel contains duplicate resources")
             entries[target] = release.read(name)
     for name in WALLET_GUIDES:
-        entries[name] = packaged_guide(root, name, identity)
+        entries[name] = packaged_guide(root, name, revision, identity)
     entries["runtime-lock.json"] = (json.dumps(WINDOWS_INPUTS, indent=2, sort_keys=True) + "\n").encode("ascii")
     manifest = {"schema": "cryptogenesis.wallet.windows-install.v1", "source_commit": revision,
                 "files": {name: sha256(content).hexdigest() for name, content in entries.items()}}

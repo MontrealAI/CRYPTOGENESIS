@@ -43,7 +43,7 @@ def check_record(z, info):
         raise ValueError("incomplete RECORD")
 
 
-def check_windows(root, archive, source, sources, *, version):
+def check_windows(root, archive, source, sources, *, rendered=None):
     """Bind the consumed installation to the retained ZIP and tracked non-wheel inputs."""
     if root.is_symlink() or root.is_junction() or not root.is_dir():
         raise ValueError("invalid installation root")
@@ -74,13 +74,14 @@ def check_windows(root, archive, source, sources, *, version):
     tracked = {"install.py": "deploy/wallet-windows-install.py", "launch.py": "deploy/wallet-windows-launcher.py"}
     for guide in ("WALLET-EN.md", "WALLET-FR.md", "WALLET-BACKUP-AND-HANDOFF.md",
                   "WALLET-KEY-RC13.md", "WALLET-LICENCE.md"):
-        if version == "3.3.3" and guide in ("WALLET-EN.md", "WALLET-FR.md"):
-            tracked[guide] = "deploy/wallet-guides/" + guide
-        else:
-            tracked[guide] = "docs/" + guide
+        tracked[guide] = "docs/" + guide
     for name, original in tracked.items():
         data = (root / name).read_bytes()
         oid = sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+        if rendered is not None and name in ("WALLET-EN.md", "WALLET-FR.md"):
+            if name not in files or rendered.get(name) != data:
+                raise ValueError("installed guide differs from pinned rendering: " + name)
+            continue
         if name not in files or sources.get(original) != oid:
             raise ValueError("installer or guide differs from Git: " + name)
     return dict(archive_sha256=sha256(archive.read_bytes()).hexdigest(),
@@ -139,6 +140,14 @@ if __name__ == "__main__":
     project = tomllib.loads(subprocess.check_output(["git", "show", current + ":pyproject.toml"]).decode())["project"]
     sources = git_files(current)
     data = check(args.installed / "wallet", args.wheel, project["version"], sources)
-    data.update(check_windows(args.installed, args.archive, current, sources, version=project["version"]))
+    # Render from the exact Git blobs, independent of checkout line endings.
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from qualification.wallet_package import render_guide
+    rendered = {}
+    for name in ("WALLET-EN.md", "WALLET-FR.md"):
+        raw = subprocess.check_output(["git", "cat-file", "blob", sources["docs/" + name]])
+        rendered[name] = render_guide(name, raw, current, project["version"])
+    data.update(check_windows(args.installed, args.archive, current, sources, rendered=rendered))
     data["tree"] = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
     print(json.dumps(dict(source=current, **data), sort_keys=True))

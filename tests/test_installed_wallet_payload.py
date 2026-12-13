@@ -91,8 +91,7 @@ class InstalledWindowsBundle(TestCase):
                        "launch.py": "deploy/wallet-windows-launcher.py"}
         for guide in ("WALLET-EN.md", "WALLET-FR.md", "WALLET-BACKUP-AND-HANDOFF.md",
                       "WALLET-KEY-RC13.md", "WALLET-LICENCE.md"):
-            location = "deploy/wallet-guides/" if guide in ("WALLET-EN.md", "WALLET-FR.md") else "docs/"
-            self.inputs[guide] = location + guide
+            self.inputs[guide] = "docs/" + guide
         self.sources = {path: sha1(b"blob 2\0x\n", usedforsecurity=False).hexdigest()
                         for path in self.inputs.values()}
         self.stage()
@@ -108,7 +107,7 @@ class InstalledWindowsBundle(TestCase):
                 (self.root / n).write_bytes(b)
 
     def verify(self):
-        return check_windows(self.root, self.archive, self.source, self.sources, version="3.3.3")
+        return check_windows(self.root, self.archive, self.source, self.sources)
 
     def test_archive_and_tracked_inputs(self):
         self.assertEqual(self.verify()["tracked_extras"], 7)
@@ -134,3 +133,11 @@ class InstalledWindowsBundle(TestCase):
         (self.root / "launch.py").write_bytes(b"y")
         with self.assertRaisesRegex(ValueError, "installation differ"):
             self.verify()
+
+    def test_mismatched_rendering_refused_even_with_consistent_archive(self):
+        rendered = {"WALLET-EN.md": b"x\n", "WALLET-FR.md": b"x\n"}
+        check_windows(self.root, self.archive, self.source, self.sources, rendered=rendered)
+        for name in rendered:
+            self.stage(name)
+            with self.assertRaisesRegex(ValueError, "pinned rendering"):
+                check_windows(self.root, self.archive, self.source, self.sources, rendered=rendered)

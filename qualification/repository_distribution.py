@@ -71,7 +71,9 @@ def check_successor_evidence(directory, source, tree):
               and record.get("repository") == D.REPO and "supplemental_qualification" in record,
               "successor producer identity or supplemental qualification missing")
     if record.get("tag") == V333_TAG:
-        successor.verify(record["supplemental_qualification"], source, tree, lane=successor.V333_LANE)
+        lane = (successor.MERGED_189 if (source, tree) == (successor.MERGE_189, successor.TREE_189)
+                else successor.V333_LANE)
+        successor.verify(record["supplemental_qualification"], source, tree, lane=lane)
     else:
         successor.verify(record["supplemental_qualification"], source, tree)
     return record
