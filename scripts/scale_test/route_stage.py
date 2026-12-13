@@ -200,6 +200,19 @@ def host_plan(req, original, projection, host_dir):
     return h
 
 
+def reader_floor(admitted=None):
+    # Job-local state only. Never borrow headroom from the producer VM or
+    # derive the original reserve from the smaller post-download sample.
+    identity = {k: os.environ[k] for k in ("GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT",
+                                          "READER_START","PLAN","ROUTE_PIN","INDEX")}
+    if admitted is not None:
+        value("GITHUB_ENV","TEST_READER_RESERVE",json.dumps(dict(job=identity,reserve=admitted)))
+        return
+    state = json.loads(os.environ.get("TEST_READER_RESERVE","{}"))
+    require(state.get("job") == identity, "missing or mismatched reader admission")
+    return {k: budget.units(state["reserve"][k]) for k in ("os_floor","os_reserve_kib")}
+
+
 def check_reader(plan, root, restored, *, producer_run=None):
     h = ladder.measure(root)
     p = plan["projection"]
@@ -213,9 +226,12 @@ def check_reader(plan, root, restored, *, producer_run=None):
             "unbound actual group footprint")
     actual = 2*sum(budget.units(g["bytes"]) for g in meta["plan"]["groups"]) + budget.units(meta["stream"]["stream_bytes"])
     check = budget.verifier(h,route,started,p["staging_replay_bytes"],p["peak_pss_kib"],restored,
-                            actual=actual,reference_cores=plan["host"]["effective_cores"])
+                            actual=actual,reference_cores=plan["host"]["effective_cores"],
+                            initial=reader_floor() if restored else None)
     print("reader_check="+json.dumps(check,sort_keys=True))
     require(not check["hold"], "inadequate fresh verifier resources")
+    if not restored:
+        reader_floor(check["reserve"])
 
 
 def execute(mode, req):
@@ -239,9 +255,8 @@ def execute(mode, req):
         plan = prior.read(root/"host.json",os.environ["PLAN_SHA256"])
         cfg = plan["host"]["route"]["geometry"]
         require(plan["request"] == req and cfg == budget.validate(record,prev), "wrong package plan")
-        if req["target"] >= 256:
-            size = sum(p.stat().st_size for p in root.rglob("*") if p.is_file())
-            reserve(root,"package",os_floor=plan["storage"]["os_floor"],**budget.current_stream(size,cfg))
+        size = sum(p.stat().st_size for p in root.rglob("*") if p.is_file())
+        reserve(root,"package",os_floor=plan["storage"]["os_floor"],**budget.current_stream(size,cfg))
         meta = package(root,temp/"stage-parts",Path("bundles"),os.environ["INDEX"],cfg)
         stream.write(Path("route.json"),stream.encoded(meta))
         pin = ladder_index.digest(Path("route.json"))
@@ -260,11 +275,10 @@ def execute(mode, req):
         value("GITHUB_ENV","READER_START",os.environ["READER_START"])
     elif mode == "restore":
         meta = prior.read(temp/"stage-index/route.json",os.environ["ROUTE_PIN"])
-        if req["target"] >= 256:
-            # The clean VM has already paid for the downloads. Recheck before
-            # creating either the unpacked parts or the independent public tree.
-            reserve(Path.cwd(),"restore",wire=sum(g["bytes"] for g in meta["plan"]["groups"]),
-                    raw=meta["stream"]["stream_bytes"])
+        # The clean VM has already paid for the downloads. Recheck before
+        # creating either the unpacked parts or the independent public tree.
+        reserve(Path.cwd(),"restore",wire=sum(g["bytes"] for g in meta["plan"]["groups"]),
+                raw=meta["stream"]["stream_bytes"],os_floor=reader_floor()["os_floor"])
         print("route_restore="+json.dumps(restore(temp/"groups",temp/"parts",Path("downloaded"),
                                                 meta,os.environ["INDEX"]),sort_keys=True))
     else:

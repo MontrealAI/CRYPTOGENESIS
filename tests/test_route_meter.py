@@ -1,5 +1,5 @@
 """TEST-only checks. No validators or workflow triggers."""
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import StringIO
 import json
@@ -157,3 +157,84 @@ class Meter(TestCase):
                         stage.execute("fallback",None)
         workflow=stage.WORKFLOW.read_text()
         self.assertIn("if: failure() && steps.fallback.outcome == 'success'",workflow)
+
+    def test_reader_keeps_pre_download_os_reserves(self):
+        host = dict(proposal()["host"],free_bytes=100000,available_kib=100000)
+        route = dict(verifier_download_space=30000, verifier_scratch=2000,
+                     verifier=dict(verify_s=5,finish_s=1,download_s=3,restore_s=2))
+        first = budget.verifier(host,route,1,32000,2000)
+        self.assertFalse(first["hold"])
+        self.assertEqual(first["reserve"],dict(os_floor=9000,os_reserve_kib=13000))
+        smaller = dict(host,free_bytes=10000,available_kib=14000)
+        # A percentage of the depleted balance would incorrectly admit both.
+        self.assertFalse(budget.verifier(smaller,route,1,32000,2000,True)["hold"])
+        result = budget.verifier(smaller,route,1,32000,2000,True,initial=first["reserve"])
+        self.assertTrue(result["hold"])
+        self.assertEqual(result["deficits"]["bytes"],1000)
+        self.assertEqual(result["deficits"]["ram_kib"],1000)
+        self.assertEqual(result["space"],2000)
+        ample = dict(host,free_bytes=200000,available_kib=200000)
+        self.assertEqual(budget.reader_reserve(ample,first["reserve"]),budget.reader_reserve(ample))
+
+    def test_reader_admission_is_bound_and_blocks_restore_before_unpack(self):
+        env = dict(GITHUB_RUN_ID="123",GITHUB_RUN_ATTEMPT="1",READER_START="9",
+                   PLAN="a"*64,ROUTE_PIN="b"*64,INDEX="c"*64)
+        with TemporaryDirectory(dir=Path.cwd()) as d, patch.dict(os.environ,env,clear=True):
+            os.environ.update(GITHUB_ENV=str(Path(d)/"env"),RUNNER_TEMP=d)
+            with self.assertRaisesRegex(ValueError,"admission"):
+                stage.reader_floor()
+            reserve = dict(os_floor=9000,os_reserve_kib=13000)
+            stage.reader_floor(reserve)
+            k,v = Path(os.environ["GITHUB_ENV"]).read_text().strip().split("=",1)
+            os.environ[k]=v
+            self.assertEqual(stage.reader_floor(),reserve)
+            for field in env:
+                with patch.dict(os.environ,{field:"changed"}),self.assertRaisesRegex(ValueError,"admission"):
+                    stage.reader_floor()
+            meta = dict(plan=dict(groups=[dict(bytes=1000)]),stream=dict(stream_bytes=1000))
+            for n in (250,256,512,1024,2048):
+                with (redirect_stdout(StringIO()),patch.object(stage,"registered"),
+                      patch.object(stage.prior,"read",return_value=meta),
+                      patch.object(stage,"restore") as restore,patch.object(os,"statvfs") as fs):
+                    fs.return_value.f_bavail,fs.return_value.f_frsize = 11000,1
+                    with self.assertRaisesRegex(ValueError,"400 more bytes"):
+                        stage.execute("restore",dict(target=n,previous={}))
+                    restore.assert_not_called()
+
+    def test_distinct_staging_minima(self):
+        usage = dict(package=dict(minimum_free=5001),restore=dict(minimum_free=6001),
+                     bridge=dict(minimum_free=7001))
+        reader = dict(admission_reserve=dict(os_floor=6000),replay_reserve=dict(os_floor=7000))
+        grouped_history.check_staging_reserves(usage,5000,reader)
+        for phase in usage:
+            drift = deepcopy(usage)
+            drift[phase]["minimum_free"] -= 2
+            with self.assertRaisesRegex(ValueError,"OS reserve"):
+                grouped_history.check_staging_reserves(drift,5000,reader)
+
+    def test_clean_reader_across_download_and_recheck(self):
+        plan = proposal()
+        host = plan["host"]
+        record = observation()
+        host.update(route=budget.estimate(record,plan["request"]["previous"]),
+                    route_record_sha256=stage.ladder_index.digest(stage.RECORD))
+        meta = dict(plan=dict(inventory="c"*64,groups=[dict(bytes=1000)]),
+                    stream=dict(stream_bytes=1000),pin="pin")
+        with (TemporaryDirectory() as d,patch.dict(os.environ,dict(GITHUB_RUN_ID=str(host["run"]),
+              GITHUB_RUN_ATTEMPT="1",READER_START="1",PLAN="a"*64,ROUTE_PIN="b"*64,
+              INDEX="c"*64,RUNNER_TEMP=d,GITHUB_ENV=str(Path(d)/"env")),clear=True),
+              patch.object(stage,"registered",return_value=record),
+              patch.object(stage.prior,"read",return_value=meta),
+              patch.object(stage.groups,"group_pin",return_value="pin"),
+              patch.object(stage.ladder,"measure") as measure,redirect_stdout(StringIO()) as log):
+            measure.return_value=host
+            stage.check_reader(plan,Path(d),False)
+            k,v=Path(os.environ["GITHUB_ENV"]).read_text().strip().split("=",1)
+            os.environ[k]=v
+            measure.return_value=dict(host,free_bytes=host["free_bytes"]-10000)
+            stage.check_reader(plan,Path(d),True)
+            a,b = [json.loads(line.split("=",1)[1]) for line in log.getvalue().splitlines()]
+            self.assertEqual(a["reserve"],b["reserve"])
+            measure.return_value=dict(host,free_bytes=b["reserve"]["os_floor"]+b["space"]-1)
+            with self.assertRaisesRegex(ValueError,"inadequate fresh verifier"):
+                stage.check_reader(plan,Path(d),True)

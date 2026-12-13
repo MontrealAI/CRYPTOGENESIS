@@ -61,10 +61,19 @@ class ReplayCost(TestCase):
         measured = json.loads(log.getvalue().removeprefix('TEST readback '))
         phase_data = dict(phases=[measured])
         checks = [(i,'reader_check='+json.dumps(dict(restored=restored,hold=False,deficits={'bytes':0},
-                   host=dict(run=3,attempt=1,effective_cores=4)))) for i,restored in enumerate((False,True))]
+                   host=dict(run=3,attempt=1,effective_cores=4,free_bytes=10000-i*7000,available_kib=10000-i*7000),
+                   reserve=dict(os_floor=900,os_reserve_kib=1300),space=1000,pss_kib=1000)))
+                  for i,restored in enumerate((False,True))]
         data = grouped_history.replay_resources(checks, phase_data, 3)
         for key in ("self_hwm_kib","largest_child_rss_kib","sampled_tree_pss_kib","cpu_us"):
             self.assertGreater(data[key],0)
+        self.assertEqual(data["replay_reserve"],data["admission_reserve"])
+        for key,value in (("reserve",dict(os_floor=270,os_reserve_kib=390)),
+                          ("space",2101),("pss_kib",1701)):
+            altered = json.loads(checks[1][1].split("=",1)[1])
+            altered[key] = value
+            with self.assertRaisesRegex(ValueError,"reserve"):
+                grouped_history.replay_resources([checks[0],(1,"reader_check="+json.dumps(altered))],phase_data,3)
         for bad in (checks[:1],checks[::-1],checks+checks,[(i,s.replace('"run": 3','"run": 4')) for i,s in checks]):
             with self.assertRaises(ValueError):
                 grouped_history.replay_resources(bad,phase_data,3)

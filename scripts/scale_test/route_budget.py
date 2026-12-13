@@ -221,12 +221,25 @@ def producer(host, projection, route, started):
                 stop_at=stop, route_deficits=holds)
 
 
-def verifier(host, route, started, space, pss, restored=False, *, actual=None, reference_cores=None):
+def reader_reserve(host, initial=None):
+    """Keep the fresh reader's OS allowance across downloads and reconstruction."""
+    rule = exact.POLICY["capacity"]
+    disk = (host["free_bytes"] * rule["storage_headroom_percent"] + 99) // 100
+    ram = (host["available_kib"] * rule["ram_headroom_percent"] + 99) // 100
+    if initial is not None:
+        disk = max(disk, units(initial["os_floor"]))
+        ram = max(ram, units(initial["os_reserve_kib"]))
+    return dict(os_floor=disk, os_reserve_kib=ram)
+
+
+def verifier(host, route, started, space, pss, restored=False, *, actual=None, reference_cores=None,
+             initial=None):
     # Use the fresh VM clock independently. After reconstruction charge only
     # scratch and replay, never the already materialized bytes a second time.
     rule = exact.POLICY["capacity"]
-    free = host["free_bytes"]*(100-rule["storage_headroom_percent"])//100
-    ram = host["available_kib"]*(100-rule["ram_headroom_percent"])//100
+    reserve = reader_reserve(host, initial)
+    free = host["free_bytes"] - reserve["os_floor"]
+    ram = host["available_kib"] - reserve["os_reserve_kib"]
     v = route["verifier"]
     cpu = observed(host["effective_cores"])
     reader = route.get("reader")
@@ -256,4 +269,4 @@ def verifier(host, route, started, space, pss, restored=False, *, actual=None, r
     deficits = dict(time_s=max(0,needed-remaining), bytes=max(0,space-free),
                     ram_kib=max(0,pss-ram), busy=max(0,host["busy_fraction"]*100-rule["max_busy_percent"]))
     return dict(host=host,remaining_s=remaining,needed_s=needed,space=space,pss_kib=pss,
-                deficits=deficits,hold=any(deficits.values()),restored=restored)
+                deficits=deficits,hold=any(deficits.values()),restored=restored,reserve=reserve)

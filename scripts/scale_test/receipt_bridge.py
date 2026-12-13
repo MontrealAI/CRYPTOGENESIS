@@ -288,7 +288,7 @@ if __name__ == "__main__":
         os.environ.pop("EXACT_N",None)
     from contextlib import nullcontext
     staging = nullcontext()
-    if mode and int(mode) >= 256:
+    if mode:
         import route_meter, tempfile
         # Keep the bridge's own temporary workspace and its subset subprocess
         # on the same filesystem that the clean VM just measured.

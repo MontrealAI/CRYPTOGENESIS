@@ -126,11 +126,28 @@ def replay_resources(events, participation, run):
             and all(c["hold"] is False and not any(c["deficits"].values())
                     and c["host"]["run"] == run and c["host"]["attempt"] == 1 for c in checks),
             "missing independent verifier admission")
+    initial = budget.reader_reserve(checks[0]["host"])
+    for check in checks:
+        host = check["host"]
+        reserve = budget.reader_reserve(host, initial)
+        require(check.get("reserve") == reserve and
+                host["free_bytes"] >= reserve["os_floor"] + check["space"] and
+                host["available_kib"] >= reserve["os_reserve_kib"] + check["pss_kib"],
+                "unprotected independent reader reserve")
     outer = participation["phases"][-1]
     require(outer["phase"] == "installed_bridge" and outer["completed"] is True and
             isinstance(outer.get("resources"),dict), "missing clean replay measurements")
     measured = outer["resources"]
-    return dict(measured, reference_cores=checks[-1]["host"]["effective_cores"])
+    return dict(measured, reference_cores=checks[-1]["host"]["effective_cores"],
+                admission_reserve=initial, replay_reserve=checks[-1]["reserve"])
+
+
+def check_staging_reserves(usage, producer_floor, reader):
+    require(usage["package"]["minimum_free"] >= producer_floor,
+            "producer staging consumed the OS reserve")
+    require(usage["restore"]["minimum_free"] >= reader["admission_reserve"]["os_floor"]
+            and usage["bridge"]["minimum_free"] >= reader["replay_reserve"]["os_floor"],
+            "reader staging consumed the OS reserve")
 
 
 def check(snapshot, folder, prev, branch, *, measure=False):
@@ -208,8 +225,8 @@ def check(snapshot, folder, prev, branch, *, measure=False):
         proc_writes = proc_io.get("write_bytes")
         require(proc_writes is None or type(proc_writes) is int and proc_writes >= 0,
                 "invalid process write observation")
+        reader = replay_resources(v, participation, jobs["replay"]["run_id"])
         if measure:
-            reader = replay_resources(v, participation, jobs["replay"]["run_id"])
             reader["expanded_bytes"] = (m["selected_bytes"] + m["subset_bytes"]
                                          + m["metrics"]["shared_pool_bytes"])
             if n == 250:
@@ -232,15 +249,13 @@ def check(snapshot, folder, prev, branch, *, measure=False):
             rec["reader_comparison"] = comparison
     if repair:
         rec["repair"] = repair
-    if n >= 256:
-        rec["staging"] = staging(p,v,meta)
-    # Original a3 has no block counters. A later reader-only repair may have them.
-    metered_reader = n >= 256 or any(body.startswith(block_writes.LABEL) for _,body in v)
+    # Every new exact producer, including a fresh 250, uses the metered
+    # controller. Failed runs have no qualifying predecessor path here.
+    rec["staging"] = staging(p,v,meta)
     rec["writes"] = dict(producer_sampled_process_bytes_lower_bound=proc_writes,
-                         producer=block_writes.read(p,"produce") if n >= 256 else None,
-                         verifier=block_writes.read(v,"replay") if metered_reader else None)
-    # The older a3 workflow has operation clocks but no temporary disk sampler.
-    # Keep missing observations explicit, never substitute an allowance.
+                         producer=block_writes.read(p,"produce"),
+                         verifier=block_writes.read(v,"replay"))
+    check_staging_reserves(rec["staging"],plan["storage"]["os_floor"],reader)
     rec["proof_bytes"] = m["metrics"]["shared_pool_bytes"]
     rec["subset_transport_bytes"] = m["subset_bytes"]
     budget.estimate(rec,prev)
