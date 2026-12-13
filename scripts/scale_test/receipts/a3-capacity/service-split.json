@@ -1,0 +1,26 @@
+{
+  "by_operation": {
+    "commit entropy": {
+      "count": 103,
+      "median_ms": 42443,
+      "total_ms": 4337045
+    },
+    "rotate committee": {
+      "count": 103,
+      "median_ms": 51262,
+      "total_ms": 5481451
+    }
+  },
+  "first": 501,
+  "last": 706,
+  "launch_authorized": false,
+  "observed_roles": 250,
+  "optimistic_pair_saving_s": 34.1536,
+  "outside_retention_s_per_pair": 3.0614,
+  "qualification_credit": false,
+  "required_pct_if_only_this_operation_improves": {
+    "commit entropy": 81.11,
+    "rotate committee": 64.18
+  },
+  "samples_sha256": "0841ac6d0c9c8b56e3564253bc463f52f0d82f32036e69edfbfced15067e22d9"
+}
