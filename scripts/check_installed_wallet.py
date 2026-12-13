@@ -43,7 +43,7 @@ def check_record(z, info):
         raise ValueError("incomplete RECORD")
 
 
-def check_windows(root, archive, source, sources):
+def check_windows(root, archive, source, sources, *, version):
     """Bind the consumed installation to the retained ZIP and tracked non-wheel inputs."""
     if root.is_symlink() or root.is_junction() or not root.is_dir():
         raise ValueError("invalid installation root")
@@ -74,7 +74,10 @@ def check_windows(root, archive, source, sources):
     tracked = {"install.py": "deploy/wallet-windows-install.py", "launch.py": "deploy/wallet-windows-launcher.py"}
     for guide in ("WALLET-EN.md", "WALLET-FR.md", "WALLET-BACKUP-AND-HANDOFF.md",
                   "WALLET-KEY-RC13.md", "WALLET-LICENCE.md"):
-        tracked[guide] = "docs/" + guide
+        if version == "3.3.3" and guide in ("WALLET-EN.md", "WALLET-FR.md"):
+            tracked[guide] = "deploy/wallet-guides/" + guide
+        else:
+            tracked[guide] = "docs/" + guide
     for name, original in tracked.items():
         data = (root / name).read_bytes()
         oid = sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
@@ -136,6 +139,6 @@ if __name__ == "__main__":
     project = tomllib.loads(subprocess.check_output(["git", "show", current + ":pyproject.toml"]).decode())["project"]
     sources = git_files(current)
     data = check(args.installed / "wallet", args.wheel, project["version"], sources)
-    data.update(check_windows(args.installed, args.archive, current, sources))
+    data.update(check_windows(args.installed, args.archive, current, sources, version=project["version"]))
     data["tree"] = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
     print(json.dumps(dict(source=current, **data), sort_keys=True))

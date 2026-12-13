@@ -48,8 +48,20 @@ def _checksum(artifact):
     return artifact
 
 
+def packaged_guide(root, name, identity):
+    """Keep the published v1 web instructions separate from the 3.3.3 archives."""
+    if identity.package_version == "3.3.3" and name in ("WALLET-EN.md", "WALLET-FR.md"):
+        raw = (root / "deploy" / "wallet-guides" / name).read_bytes()
+        if (not raw.splitlines() or not raw.splitlines()[0].endswith(b" 3.3.3")
+                or b"GENESIS-PARTICIPATION-" in raw or b"v1.0.0" in raw):
+            raise ValueError("wrong distribution in packaged wallet guide")
+        return raw
+    return (root / "docs" / name).read_bytes()
+
+
 def build(root, wheel, revision, epoch, output):
     _identity(revision, epoch)
+    identity = wallet_package_identity(root, wheel)
     wheel_data = wheel.read_bytes()
     manifest = {"schema": "cryptogenesis.wallet.install.v1", "source_commit": revision,
                 "wheel": wheel.name, "wheel_sha256": sha256(wheel_data).hexdigest()}
@@ -61,9 +73,7 @@ def build(root, wheel, revision, epoch, output):
         wheel.name: (wheel_data, 0o644),
     }
     for name in WALLET_GUIDES:
-        path = root / "docs" / name
-        if path.exists():
-            entries[name] = (path.read_bytes(), 0o644)
+        entries[name] = (packaged_guide(root, name, identity), 0o644)
     output.mkdir(parents=True, exist_ok=True)
     artifact = output / f"SOVEREIGN-WALLET-{revision[:12]}.tar.gz"
     with artifact.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
@@ -105,7 +115,7 @@ def build_macos(root, wheel, revision, epoch, output):
                bundle + "Resources/launch.py": (LAUNCH, 0o644),
                bundle + "Resources/update.py": (UPDATE, 0o644)}
     for name in WALLET_GUIDES:
-        entries[name] = ((root / "docs" / name).read_bytes(), 0o644)
+        entries[name] = (packaged_guide(root, name, identity), 0o644)
     with ZipFile(wheel) as package:
         for name in package.namelist():
             if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)+", name):
@@ -137,6 +147,7 @@ def _checked_input(path, name):
 def build_windows(root, wheel, revision, epoch, output, *, python_embed, sodium_msvc, sodium_license):
     """Bundle the exact Win32 x64 runtime, wallet source and per-user installer."""
     _identity(revision, epoch)
+    identity = wallet_package_identity(root, wheel)
     entries = {
         "launch.py": (root / "deploy/wallet-windows-launcher.py").read_bytes(),
         "install.py": (root / "deploy/wallet-windows-install.py").read_bytes(),
@@ -160,7 +171,7 @@ def build_windows(root, wheel, revision, epoch, output, *, python_embed, sodium_
                 raise ValueError("wallet wheel contains duplicate resources")
             entries[target] = release.read(name)
     for name in WALLET_GUIDES:
-        entries[name] = (root / "docs" / name).read_bytes()
+        entries[name] = packaged_guide(root, name, identity)
     entries["runtime-lock.json"] = (json.dumps(WINDOWS_INPUTS, indent=2, sort_keys=True) + "\n").encode("ascii")
     manifest = {"schema": "cryptogenesis.wallet.windows-install.v1", "source_commit": revision,
                 "files": {name: sha256(content).hexdigest() for name, content in entries.items()}}
