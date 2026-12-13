@@ -103,7 +103,12 @@ SUCCESSOR_ROSTER_REPLAY_FILES = ("qualification/testnet_release_roster.py",)
 SUCCESSOR_ROSTER_DOMAIN_CLOSURE = "25684a822962d1cf6d368485f4b25e12f608c7c280f4915aff4b0e3de7c476a2"
 # v3.3.3: retain the full 100-file inventory; bind the changed release modules.
 V333_DOMAIN_CLOSURE = "6bd13f5ceafa1068d86f1a3b4ebd59724ea5d93ffbb00186fee96cfce80b9058"
+# Exact overview retry implementation and its deterministic wallet journey.
+OVERVIEW_RETRY_DOMAIN_PROFILE = "88a00d90552d19d8846bceaabfc34be78c928be14f65a765faaababc2829fd13"
+OVERVIEW_RETRY_WALLET_PROFILE = "1e9fd6aa8a2e22d6f4933fd1f3ebd320e327db5aef7cdf1a22b0827b5f60b050"
+V333_OVERVIEW_DOMAIN_CLOSURE = "48f365bb201b5d00f11d79aad15663bbfdc40f69cc34f6d7e23022b99ac33151"
 REPLAY_FILE_PROFILES = {
+    OVERVIEW_RETRY_DOMAIN_PROFILE,
     ADDRESS_RETRY_DOMAIN_PROFILE,
     EXPANDED_RECOVERY_DOMAIN_PROFILE,
     TRANSCENDENCE_DOMAIN_PROFILE,
@@ -274,6 +279,7 @@ WIDE_WALLET_REPLAY_PROFILES = {
         PROOF_INVENTORY_DOMAIN_CLOSURE,
     },
     ADDRESS_RETRY_WALLET_PROFILE: {ADDRESS_RETRY_DOMAIN_CLOSURE},
+    OVERVIEW_RETRY_WALLET_PROFILE: set(),
     TRANSCENDENCE_WALLET_PROFILE: {TRANSCENDENCE_DOMAIN_CLOSURE},
     TRANSCENDENCE_DELIVERY_WALLET_PROFILE: {TRANSCENDENCE_DELIVERY_DOMAIN_CLOSURE},
     TRANSCENDENCE_CONTINUITY_WALLET_PROFILE: {TRANSCENDENCE_CONTINUITY_DOMAIN_CLOSURE},
@@ -384,6 +390,10 @@ REPOSITORY_REPLAY_FILES_BY_PROFILE = {
         + SUCCESSOR_QUALIFICATION_REPLAY_FILES
     ),
     ADDRESS_RETRY_WALLET_PROFILE: (
+        _COMMITTEE_REPLAY_FILES + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
+        + SUCCESSOR_QUALIFICATION_REPLAY_FILES
+    ),
+    OVERVIEW_RETRY_WALLET_PROFILE: (
         _COMMITTEE_REPLAY_FILES + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
         + SUCCESSOR_QUALIFICATION_REPLAY_FILES
     ),
@@ -628,7 +638,7 @@ def verify_source_files(source, recorded, installed_root):
                                      if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
                                      else {RECONCILED_DOMAIN_CLOSURE, PREVIOUS_RECONCILED_DOMAIN_CLOSURE})
             approved = sha256(canonical(installed)).hexdigest() in expected_closures
-            if not approved and wallet_profile == ADDRESS_RETRY_WALLET_PROFILE:
+            if not approved and wallet_profile in (ADDRESS_RETRY_WALLET_PROFILE, OVERVIEW_RETRY_WALLET_PROFILE):
                 # The successor's prerelease gate imports the job conclusion rules.
                 # Its 99-file prefix alone is never an enrolled inventory.
                 for name in SUCCESSOR_ROSTER_REPLAY_FILES:
@@ -636,7 +646,10 @@ def verify_source_files(source, recorded, installed_root):
                     check(path.is_file(),
                           "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                     installed[name] = sha256(path.read_bytes()).hexdigest()
-                approved = sha256(canonical(installed)).hexdigest() in {SUCCESSOR_ROSTER_DOMAIN_CLOSURE, V333_DOMAIN_CLOSURE}
+                roster_closures = ({V333_OVERVIEW_DOMAIN_CLOSURE}
+                                   if wallet_profile == OVERVIEW_RETRY_WALLET_PROFILE
+                                   else {SUCCESSOR_ROSTER_DOMAIN_CLOSURE, V333_DOMAIN_CLOSURE})
+                approved = sha256(canonical(installed)).hexdigest() in roster_closures
             browser_closures = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
             if not approved and browser_closures is not None:
                 submission_source = installed_root / BROWSER_SUBMISSION_SOURCE

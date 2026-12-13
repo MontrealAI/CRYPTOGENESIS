@@ -708,11 +708,30 @@ def main(argv=None):
                     with mobile.expect_request("**/api/overview"):
                         mobile.goto(local)
                     mobile.locator("#account-id").fill("recipient")
-                    with mobile.expect_response("**/api/overview"):
-                        waiting[0].continue_()
-                    expect(mobile.locator("#trust-dot.verified")).to_be_visible(timeout=30_000)
-                    expect(mobile.locator("#account-id")).to_have_value("recipient")
-                    mobile.unroute("**/api/overview", delay_initial_overview)
+                    overview_attempts = []
+
+                    def observe_overview(response):
+                        if response.url.endswith("/api/overview"):
+                            overview_attempts.append(response)
+
+                    mobile.on("response", observe_overview)
+                    try:
+                        # Reproduce the real cross-window pre-admission refusal.
+                        # The second response must come from the actual wallet,
+                        # not a fixture that marks the network verified.
+                        with mobile.expect_response(
+                                lambda response: response.url.endswith("/api/overview") and response.ok,
+                                timeout=30_000):
+                            waiting[0].fulfill(status=503, json=WALLET_BUSY)
+                        expect(mobile.locator("#trust-dot.verified")).to_be_visible(timeout=30_000)
+                        expect(mobile.locator("#account-id")).to_have_value("recipient")
+                        assert [response.status for response in overview_attempts] == [503, 200]
+                        assert overview_attempts[0].json() == WALLET_BUSY
+                        assert (overview_attempts[0].request.post_data_json
+                                == overview_attempts[1].request.post_data_json)
+                    finally:
+                        mobile.remove_listener("response", observe_overview)
+                        mobile.unroute("**/api/overview", delay_initial_overview)
                     result["initial_refresh_preserved_typed_account"] = True
                     mobile.locator("#language").click()
                     expect(mobile.locator("h1:visible")).to_have_text("Vue d’ensemble")
