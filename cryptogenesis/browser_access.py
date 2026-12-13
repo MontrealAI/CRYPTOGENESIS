@@ -50,7 +50,7 @@ def _verify_public(initial, inputs, now):
             or genesis.get("native_asset") != {"symbol": "SOV", "decimals": 9}
             or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
             or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE or "native_fees" not in genesis
-            or enrollment.get("schema") != founder_continuity.SCHEMA):
+            or enrollment.get("schema") not in (founder_continuity.SCHEMA, founder_continuity.ATOMIC)):
         raise LedgerError("browser admission requires the exact sustained native SOV genesis")
     _object(policy, {"schema", "authorities", "founder", "monetary_terms"}, "browser activation policy")
     if (policy["schema"] != financial_gate.DYNASTY_POLICY

@@ -551,6 +551,11 @@ class Ledger:
             self._chain_id = digest("genesis", genesis)
         self._tip = self._chain_id
         self._supply = total
+        if "founder_authority" in genesis:
+            from .founder_continuity import ATOMIC
+            if genesis["founder_authority"]["schema"] == ATOMIC:
+                from .atomic_continuity import initialize
+                initialize(self, state, genesis)
 
     @staticmethod
     def _unique_genesis_keys(policy: dict, seen: set[str]) -> None:
@@ -1187,9 +1192,9 @@ class Ledger:
             raise LedgerError("treasury cannot be designated as a validator payee")
         founder = genesis.get("founder_authority")
         if founder is not None:
-            from .founder_continuity import SCHEMA as CHARTERED_FOUNDER
+            from .founder_continuity import SCHEMA as CHARTERED_FOUNDER, ATOMIC
 
-            if founder["schema"] == CHARTERED_FOUNDER and name in founder["allocation_accounts"].values():
+            if founder["schema"] in (CHARTERED_FOUNDER, ATOMIC) and name in founder["allocation_accounts"].values():
                 raise LedgerError("constitutional allocation accounts cannot receive validator compensation")
         if (name not in state["accounts"] or name == genesis["native_fees"]["collector"]
                 or any(other != seat and value == name for other, value in state["validator_payees"].items())

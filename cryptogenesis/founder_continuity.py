@@ -9,6 +9,7 @@ from .pre_genesis_continuity import CHARTER
 
 
 SCHEMA = "sovereign.founder-authority.v3"
+ATOMIC = "sovereign.founder-authority.v4"
 FIELD = "continuity"
 ENROLL = "enroll_contingency"
 REVOKE = "revoke_contingency"
@@ -106,6 +107,11 @@ def _enroll(ledger, state, authority, item, height, message, possession_message)
         raise LedgerError("continuity recipient is ineligible for this authority scope")
     continuity = authority[FIELD]
     plans = continuity["designations"]
+    if "revision" in continuity:
+        if POST_WINDOW_POLICY not in proposal:
+            raise LedgerError("continuity requires a separate post-window witness")
+        if any(p["identity"] == identity and p["mode"] != mode for p in plans.values()):
+            raise LedgerError("stewardship and permanent succession require different recipients")
     replaces = payload["replaces"]
     if replaces is not None:
         _plan(continuity, replaces)
@@ -135,8 +141,11 @@ def _enroll(ledger, state, authority, item, height, message, possession_message)
 
 
 def _activate(ledger, state, authority, continuity, item, plan, height, message, proof, install):
-    payload = _object(item["body"]["payload"], {"decision", "parent", "designation", "event", "evidence",
-                                               "displaced", "fallback_evidence"}, "continuity activation")
+    atomic = plan["mode"] == "succession" and ledger._genesis["founder_authority"]["schema"] == ATOMIC
+    fields = {"decision", "parent", "designation", "event", "evidence", "displaced", "fallback_evidence"}
+    if atomic:
+        fields.add("continuity_book")
+    payload = _object(item["body"]["payload"], fields, "continuity activation")
     if continuity["dispute"] is not None:
         raise LedgerError("contested continuity requires a separate certified resolution")
     event = payload["event"]
@@ -164,6 +173,9 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
     same_holder = plan["mode"] == "recovery"
     next_policy = {**plan["policy"], "version": authority["policy"]["version"] + 1}
     install(authority, plan["identity"], next_policy)
+    if atomic:
+        from .atomic_continuity import renew
+        renew(ledger, state, item, height)
     if same_holder:
         del continuity["designations"][payload["designation"]]
 
@@ -192,6 +204,8 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
         if dispute is None or payload["case"] != dispute["case"]:
             raise LedgerError("resolution must identify the exact held contingency case")
         held_plan = _plan(continuity, dispute["designation"])
+        if continuity.get("separate_resolution") and held_plan == plan and not post_window:
+            raise LedgerError("resolution requires a separate enrolled witness")
         events = [dispute["event"]] if "event" in dispute else held_plan["events"]
         if (post_window and len(events) != 1) or not set(plan["events"]).intersection(events):
             raise LedgerError("resolution requires a certified witness for the held contingency")

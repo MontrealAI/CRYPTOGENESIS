@@ -56,7 +56,7 @@ def check_profile(genesis):
     if (genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
             or genesis.get("native_asset") != {"symbol": "SOV", "decimals": 9}
             or not {"financial_authority", "validator_economics", REVIEW_POLICY} <= set(genesis)
-            or type(founder) is not dict or founder.get("schema") != founder_continuity.SCHEMA):
+            or type(founder) is not dict or founder.get("schema") not in (founder_continuity.SCHEMA, founder_continuity.ATOMIC)):
         raise LedgerError("dynamic SOV roster requires the separate chartered financial profile and review policy")
 
 

@@ -60,7 +60,7 @@ class StateWaveSource(TestCase):
             for name in ("qualification/versioned_seals.py",
                          "qualification/repository_distribution.py", "qualification/repository_release_identity.py",
                          *SUCCESSOR_QUALIFICATION_READER_FILES,
-                         *SUCCESSOR_ROSTER_READER_FILES, *SUCCESSION_READER_FILES):
+                         *SUCCESSOR_ROSTER_READER_FILES, *SUCCESSION_READER_FILES, "cryptogenesis/atomic_continuity.py"):
                 with self.subTest(input=name):
                     member = root / name
                     original = member.read_bytes()

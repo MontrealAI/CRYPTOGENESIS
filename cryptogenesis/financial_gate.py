@@ -209,9 +209,13 @@ def verify_new_launch(ledger, policy, approval, *, continuity_pin=None, **scope)
 
         enrolled = genesis.get("founder_authority", {})
         if (type(policy) is not dict or policy.get("schema") != DYNASTY_POLICY
-                or enrolled.get("schema") != founder_continuity.SCHEMA):
+                or enrolled.get("schema") not in (founder_continuity.SCHEMA, founder_continuity.ATOMIC)):
             raise LedgerError("new SOV startup requires genesis-pinned constitutional Founder Authority, "
                               "reserve mandates and authenticated Founder continuity")
+        repository = scope.get("repository_release")
+        if (type(repository) is dict and repository.get("tag") == "sovereign-v3.3.3"
+                and enrolled["schema"] != founder_continuity.ATOMIC):
+            raise LedgerError("v3.3.3 startup requires initial and renewable continuity coverage")
         if type(continuity_pin) is not str or not _DIGEST.fullmatch(continuity_pin):
             raise LedgerError("first SOV startup requires the independently retained current founding review")
     authorized = verify(ledger, policy, approval, **scope)
@@ -246,7 +250,7 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
     if enrolled is not None:
         from . import founder_continuity
 
-        if dynasty != (enrolled["schema"] == founder_continuity.SCHEMA):
+        if dynasty != (enrolled["schema"] in (founder_continuity.SCHEMA, founder_continuity.ATOMIC)):
             raise LedgerError("financial policy and native continuity enrollment differ")
     if inspection and not founding:
         raise LedgerError("founding review requires a founding authority")
@@ -321,6 +325,8 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
                 expected.add("reserve-mandates")
         if dynasty:
             expected.add("founder-continuity")
+            if enrolled["schema"] == founder_continuity.ATOMIC:
+                expected.add("participant-procedure")
         if founding_package is None:
             file_count = "six" if dynasty else "four"
             raise LedgerError(f"founding activation requires the {file_count} retained founding files")

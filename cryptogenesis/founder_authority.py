@@ -37,14 +37,16 @@ CONTINGENCY_DECISIONS = frozenset({"designate_contingency", "cancel_contingency"
 def configure(ledger, genesis, state, seen_keys, admitted):
     entry = _object(genesis[FIELD], label="founder authority")
     schema = entry.get("schema")
-    if (schema not in (SCHEMA, reserve_mandates.SCHEMA, founder_continuity.SCHEMA)
+    if (schema not in (SCHEMA, reserve_mandates.SCHEMA, founder_continuity.SCHEMA, founder_continuity.ATOMIC)
             or genesis.get("native_asset") != {"symbol": "SOV", "decimals": DECIMALS}):
         raise LedgerError("founder authority requires the constitutional SOV denomination")
     fields = {"schema", "identity", "policy", "allocation_accounts"}
     if schema != SCHEMA:
         fields.add(reserve_mandates.FIELD)
-    if schema == founder_continuity.SCHEMA:
+    if schema in (founder_continuity.SCHEMA, founder_continuity.ATOMIC):
         fields.add(founder_continuity.CHARTER)
+    if schema == founder_continuity.ATOMIC:
+        fields.add("continuity_book")
     _object(entry, fields, "founder authority")
     actor = _identifier(entry["identity"], "founder authority identity")
     if actor == "governance" or any(actor in state[role] for role in ("accounts", "validators", "governors")):
@@ -66,7 +68,7 @@ def configure(ledger, genesis, state, seen_keys, admitted):
                     "institutional_accounts": sorted(_initial_institutional_accounts(genesis))}
     if schema != SCHEMA:
         state[FIELD][reserve_mandates.FIELD] = reserve_mandates.configure(state, entry)
-    if schema == founder_continuity.SCHEMA:
+    if schema in (founder_continuity.SCHEMA, founder_continuity.ATOMIC):
         state[FIELD][founder_continuity.FIELD] = founder_continuity.configure(entry)
 
 
@@ -199,6 +201,9 @@ def apply(ledger, state, genesis, governance, item, height):
         raise LedgerError("succession requires an event-bound continuity designation")
     elif founder_continuity.restricted(authority):
         raise LedgerError("constitutional holder decisions require an active undisputed holder")
+    elif decision == "amend_continuity" and genesis[FIELD]["schema"] == founder_continuity.ATOMIC:
+        from .atomic_continuity import amend
+        amend(ledger, state, authority, item, height)
     elif decision == "recover_contingency":
         _recover(ledger, state, authority, item, height)
     else:

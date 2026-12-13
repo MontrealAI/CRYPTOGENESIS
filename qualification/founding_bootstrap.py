@@ -27,6 +27,7 @@ from .repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdent
 BOOTSTRAP = "sovereign.genesis-bootstrap.v1"
 REPOSITORY_BOOTSTRAP = "sovereign.genesis-bootstrap.v2"
 ENROLLMENT = "sovereign.genesis-enrollment.v1"
+ATOMIC_ENROLLMENT = "sovereign.genesis-enrollment.v2"
 ENROLLMENT_REQUEST = "sovereign.genesis-enrollment-request.v1"
 REVIEW_REQUEST = "sovereign.genesis-financial-review-request.v1"
 INSTRUMENTS = {"constitution": financial_gate.FOUNDING_FILES["constitution"],
@@ -54,12 +55,14 @@ def _retain_bytes(path, raw):
 
 
 def _enrollment(path, ceremony):
+    atomic = (ceremony.get("repository_release") or {}).get("tag") == "sovereign-v3.3.3"
     value = founding_session.read(path)
     ledger._object(value, {"schema", "ceremony", "network", "allocation_accounts", "account_policies",
                            "governors", "review_authorities", "founder", "reserve_mandates", "native_fees",
                            "validator_economics", "registrations", "peers", "observer_pins", "constitution",
-                           "charter", "capability_profile", "test_genesis", "native_options"}, "Genesis enrollment")
-    if value["schema"] != ENROLLMENT or value["ceremony"] != ceremony["id"]:
+                           "charter", "capability_profile", "test_genesis", "native_options"}
+                   | ({"continuity_book"} if atomic else set()), "Genesis enrollment")
+    if value["schema"] != (ATOMIC_ENROLLMENT if atomic else ENROLLMENT) or value["ceremony"] != ceremony["id"]:
         raise ValueError("the public enrollment belongs to a different Genesis session")
     if type(value["registrations"]) is not list or len(value["registrations"]) != 4:
         raise ValueError("enroll the four opening validation seats")
@@ -95,6 +98,8 @@ def _make_genesis(output, opening, ceremony, instruments):
         reserve_mandates.FIELD: opening["reserve_mandates"],
         pre_genesis_continuity.CHARTER: financial_gate.document_commitment(charter),
     }
+    if opening["schema"] == ATOMIC_ENROLLMENT:
+        founder_authority.update(schema=founder_continuity.ATOMIC, continuity_book=opening["continuity_book"])
     spec = {
         **opening["native_options"], "network": opening["network"], "profile": "pq-only",
         "native_asset": {"symbol": "SOV", "decimals": monetary["decimals"]}, "accounts": accounts,
@@ -180,6 +185,8 @@ def _prepare_financial_request(inputs, directory, candidate, review):
     evidence = ledger._object(inputs["review_evidence"], label="independent evidence commitments")
     expected = {"security", "operators", "hardware", "recovery", "legal", "founder-authority", "reserve-mandates",
                 "founder-continuity"}
+    if enrolled["schema"] == founder_continuity.ATOMIC:
+        expected.add("participant-procedure")
     if "commerce_admission" in candidate["genesis"]:
         expected.add("commerce")
     ledger._object(evidence, expected, "independent evidence commitments")
@@ -261,6 +268,8 @@ class FoundingBootstrap:
                       "proposal": proposal(), **self.identity}
         if self.repository_scope is not None:
             enrollment["repository_release"] = self.repository_scope
+            if self.repository_scope["tag"] == "sovereign-v3.3.3":
+                enrollment["response_schema"] = ATOMIC_ENROLLMENT
         private_directory(self.inbox, "the Genesis intake must belong to its operator")
         founding_session.retain(self.root / "enrollment-request.json", enrollment)
         path = self.inbox / "enrollment.json"

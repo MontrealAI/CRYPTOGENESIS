@@ -109,6 +109,9 @@ def review_candidate(genesis, proposal, review, expected_review, topology_path, 
         }
         if pre_genesis_continuity.CHARTER in authority:
             receipt["founder_authority"][pre_genesis_continuity.CHARTER] = authority[pre_genesis_continuity.CHARTER]
+        if "continuity_book" in authority:
+            receipt["founder_authority"]["designation"] = codec.digest(
+                "sovereign.initial-continuity-book.v1", authority["continuity_book"])
         mandates = state["founder_authority"].get("reserve_mandates")
         if mandates is not None:
             receipt["reserve_mandates"] = {

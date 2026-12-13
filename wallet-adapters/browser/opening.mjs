@@ -26,7 +26,7 @@ export function verifyOpening(profile, pin, now) {
   check(chain === network.chain_id && genesis.launch_profile === "pq-only-valueless-v1" &&
     genesis.round_protocol === "standard-dual-pq-rounds-v2" && genesis.native_fees &&
     genesis.native_asset?.symbol === "SOV" && genesis.native_asset.decimals === 9n &&
-    genesis.founder_authority?.schema === "sovereign.founder-authority.v3", "network");
+    ["sovereign.founder-authority.v3", "sovereign.founder-authority.v4"].includes(genesis.founder_authority?.schema), "network");
   fields(authority, ["schema", "authorities", "founder", "monetary_terms"]);
   check(authority.schema === "cryptogenesis.financial-authority.v5" &&
     digest("financial-activation-authority", authority) === genesis.financial_authority, "authority");
