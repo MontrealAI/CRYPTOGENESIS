@@ -1,0 +1,21 @@
+{
+  "duty_only_ceiling_s_per_height": 32.1165,
+  "fastest_s": 5242.589,
+  "fastest_span": [
+    597,
+    706
+  ],
+  "ideal_cpu_ceiling_s_per_height": 128.466,
+  "launch_authorized": false,
+  "median_s": 5477.202,
+  "observed_s_per_height": 49.1933,
+  "overlapping_spans": 49,
+  "qualification_credit": false,
+  "remaining_at_h706_s": 15.002,
+  "required_cut_pct_if_only_outside_workers_change": 42.02,
+  "required_elapsed_reduction_pct": 34.714,
+  "run": 49030351092,
+  "sampled_cpu_s_per_height": 190.6021,
+  "slowest_s": 5572.9,
+  "span_heights": 110
+}

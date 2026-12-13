@@ -6,7 +6,6 @@ import sys
 from tempfile import TemporaryDirectory
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import grouped_history as history
-import reader_recovery
 import route_stage as stage
 import exact_ladder as exact
 from exact_ladder import require
@@ -17,10 +16,10 @@ def prepare(snapshot,folder,prev,out):
     target=exact.successor(n)
     require(not out.exists() and not out.is_symlink(),"fresh output required")
     if n==250:
-        require(all(prev[k]==v for k,v in reader_recovery.BASE.items()),"only the registered 250 recovery")
+        exact.require_qualified_250(prev,snapshot["run"]["head_branch"])
     record=history.check(snapshot,folder,prev,snapshot["run"]["head_branch"],measure=True)
     if n==250:
-        require(record["participation"]["draw_sha256"]==reader_recovery.DRAW,"original draw mismatch")
+        exact.check_250_route(prev,record)
     req=dict(target=target,policy=exact.POLICY,previous=prev)
     estimate=history.budget.estimate(record,prev)
     slots=estimate["geometry"]["slots"]

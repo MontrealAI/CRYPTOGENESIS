@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -52,11 +53,22 @@ class Recovery(TestCase):
     def test_recovery_input_and_readback_share_one_ref(self):
         import exact_controller, grouped_history
         self.assertIs(grouped_history.exact.recovery_ref,exact_controller.exact.recovery_ref)
-        exact.recovery_ref("research/docket-184-exact-250-a3",60000000001)
-        for branch in ("research/docket-184-exact-250-a2","research/docket-184-exact-250-a4",
-                       "research/docket-184-exact-256-a3"):
-            with self.assertRaises(ValueError):
+        retired = [f"research/docket-184-exact-250-a{i}" for i in (1,2,3)]
+        future = "research/docket-184-exact-250-a4"
+        with patch.object(exact,"LIVE_250_REF",None):
+            for branch in (*retired,future,None):
+                with self.assertRaises(ValueError):
+                    exact.recovery_ref(branch,60000000001)
+            with self.assertRaisesRegex(ValueError,"no outstanding"):
+                exact.live_request(self.req)
+        for branch in (*retired,"research/docket-184-exact-256-a4"):
+            with patch.object(exact,"LIVE_250_REF",branch),self.assertRaises(ValueError):
                 exact.recovery_ref(branch,60000000001)
+        with patch.object(exact,"LIVE_250_REF",future):
+            exact.recovery_ref(future,60000000001)
+            for uid in exact.FAILED_250:
+                with self.assertRaises(ValueError):
+                    exact.recovery_ref(future,uid)
         with TemporaryDirectory() as folder,patch.object(exact,"HERE",Path(folder)):
             for uid in (49015875901,49029348953,49030351092):
                 with self.assertRaises(ValueError):
@@ -128,3 +140,48 @@ class Recovery(TestCase):
             p.unlink()
             with self.assertRaises(ValueError):
                 recovery.select(folder,[dict(obj,bytes=2)])
+
+    def test_controller_checks_every_fresh_request(self):
+        import exact_controller
+        fresh = "research/docket-184-exact-250-a4"
+        env = dict(GITHUB_REF_NAME=fresh,GITHUB_RUN_ATTEMPT="1",GITHUB_RUN_ID="60000000001")
+        with (TemporaryDirectory() as d,patch.object(exact_controller,"HERE",Path(d)),
+              patch.object(exact,"LIVE_250_REF",fresh),patch.object(exact,"QUALIFIED_250",None),
+              patch.dict(os.environ,env)):
+            (Path(d)/"exact-request.json").write_text(json.dumps(self.req))
+            self.assertEqual(exact_controller.request(),self.req)
+            for change in (dict(GITHUB_REF_NAME=exact.RECOVERY_REF),dict(GITHUB_RUN_ATTEMPT="2"),
+                           dict(GITHUB_REF_NAME=fresh+"1"),dict(GITHUB_RUN_ID="49030351092")):
+                with patch.dict(os.environ,change),self.assertRaises(ValueError):
+                    exact_controller.request()
+            with patch.object(exact,"QUALIFIED_250",{}),self.assertRaises(ValueError):
+                exact_controller.request()
+
+    def test_authenticated_result_bound_independently_of_archived_reader(self):
+        import reader_recovery
+        fresh = "research/docket-184-exact-250-a4"
+        prev = dict(n=250,run=60000000001,source="a"*40,tree="b"*40,host_pin="1"*64,
+                    inventory_pin="2"*64,verified_pin="3"*64)
+        pins = dict(branch=fresh,previous=prev,draw_sha256="4"*64,route_pin="5"*64)
+        rec = dict(previous=prev,route_pin=pins["route_pin"],participation=dict(draw_sha256=pins["draw_sha256"]))
+        req = dict(self.req,target=256,previous=prev)
+        with (TemporaryDirectory() as d,patch.object(exact,"HERE",Path(d)),
+              patch.object(exact,"LIVE_250_REF",fresh),patch.object(exact,"QUALIFIED_250",None)):
+            path = Path(d)/"verified-250.json"
+            path.write_text(json.dumps(prev))
+            with self.assertRaises(ValueError):
+                exact.live_request(req)
+            with patch.object(exact,"QUALIFIED_250",pins):
+                self.assertEqual(exact.live_request(req)["terminal"],831)
+                exact.check_250_route(prev,rec)
+                for bad in (dict(rec,route_pin="6"*64),dict(rec,participation={}),
+                            dict(rec,participation=dict(draw_sha256=reader_recovery.DRAW)),
+                            dict(rec,previous=reader_recovery.BASE)):
+                    with self.assertRaises(ValueError):
+                        exact.check_250_route(prev,bad)
+                for field in ("run","source","tree","host_pin","inventory_pin","verified_pin"):
+                    other = dict(prev)
+                    other[field] = prev[field]+1 if field=="run" else "0"*len(prev[field])
+                    path.write_text(json.dumps(other))
+                    with self.assertRaisesRegex(ValueError,"qualified 250"):
+                        exact.live_request(dict(req,previous=other))

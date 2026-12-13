@@ -13,7 +13,12 @@ FIRST = dict(n=250,run=49015875901,source="09bb59d284a8f2a72590a03607644802d57d1
              host_pin="d31023b3d912c9c6d7387bd35639866a5063c5e797702fb0236524486bce7008")
 
 
+# Historical readers still need the original branch. It is never a live input.
 RECOVERY_REF = "research/docket-184-exact-250-a3"
+# Set the fresh ref only in the reviewed, remeasured producer registration.
+# Bind the separate result only after authenticating both successful jobs.
+LIVE_250_REF = None
+QUALIFIED_250 = None
 # Immutable historical plans remain readable. A sealed adverse inventory
 # cannot become a predecessor through a newly supplied verified-250.json.
 FAILED_250 = frozenset({FIRST["run"],49029348953,49030351092})
@@ -32,14 +37,36 @@ def recovery_basis():
 
 
 def recovery_ref(branch, run):
-    require(type(run) is int and run > 0 and run not in FAILED_250
-            and branch == RECOVERY_REF, "wrong registered recovery or failed 250 run")
+    match = re.fullmatch(r"research/docket-184-exact-250-a([1-9][0-9]*)", branch or "")
+    require(match and int(match[1]) > 3 and branch == LIVE_250_REF
+            and type(run) is int and run > 0 and run not in FAILED_250,
+            "wrong registered recovery or failed 250 run")
+
+
+def require_qualified_250(previous, branch):
+    recovery_ref(branch, previous["run"])
+    require(QUALIFIED_250 is not None and QUALIFIED_250["branch"] == branch
+            and previous == QUALIFIED_250["previous"] and previous["n"] == 250,
+            "missing or different qualified 250 receipt")
+
+
+def check_250_route(previous, record):
+    require_qualified_250(previous, LIVE_250_REF)
+    for field, actual in (("draw_sha256", record.get("participation",{}).get("draw_sha256")),
+                          ("route_pin", record.get("route_pin"))):
+        require(isinstance(actual,str) and re.fullmatch("[0-9a-f]{64}",actual)
+                and actual == QUALIFIED_250[field], "unbound 250 " + field)
+    require(record.get("previous") == previous, "different grouped 250 predecessor")
 
 
 def live_request(req):
     stage = registration(req)
+    if req["target"] == 250:
+        require(LIVE_250_REF is not None and QUALIFIED_250 is None,
+                "no outstanding fresh 250 registration")
     if req["target"] == 256:
         require(req["previous"]["run"] not in FAILED_250,"failed 250 has no live successor")
+        require_qualified_250(req["previous"], LIVE_250_REF)
     return stage
 
 

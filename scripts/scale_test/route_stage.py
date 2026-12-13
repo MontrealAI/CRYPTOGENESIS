@@ -64,9 +64,7 @@ def registered(req):
     exact.live_request(req)
     record = prior.read(RECORD)
     if req["target"] == 256:
-        require(record["route_pin"] is not None
-                and record.get("participation",{}).get("draw_sha256"),
-                "failed 250 or missing grouped recovery readback")
+        exact.check_250_route(req["previous"],record)
     if req["target"] >= 256:
         require("reader" in record and record["reader"] is not None,
                 "missing measured independent verifier")
