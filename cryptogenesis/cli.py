@@ -18,6 +18,7 @@ def emit(value):
 
 def parser():
     root = argparse.ArgumentParser(prog="cryptogenesis", description="CRYPTOGENESIS OMEGA experimental reference system")
+    root.add_argument("--version", action="version", version=f"%(prog)s {READER_VERSION}")
     commands = root.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor", help="exercise real cryptography and show supported algorithms")
     commands.add_parser("modelcheck", help="exhaustively check the bounded authorization and quorum model")
