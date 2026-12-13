@@ -1,5 +1,6 @@
 """Read retained successor groups from an authenticated completed run, never dispatch."""
 import argparse
+from datetime import datetime
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -135,6 +136,47 @@ def participation_log(producer, verifier, plan, verdict):
     return dict(draw_sha256=draw, phases=phases)
 
 
+def reader_admissions(events, job, plan, meta):
+    """Recompute both reader decisions from the completed job and pinned transfer."""
+    start = job["started_at"]
+    require(start.endswith("Z"), "missing UTC reader start")
+    started = int(datetime.fromisoformat(start).timestamp())
+    clock = f"Bound replay job {job['id']} to original start {start}"
+    bound, = [i for i, (_, body) in enumerate(events) if body.strip() == clock]
+    admitted = at(events, "route_event=reader-end ")
+    restore = at(events, "route_event=restore-begin ")
+    restored = at(events, "route_event=restore-end ")
+    bridge = at(events, "TEST readback ")
+    hits = [i for i, (_, body) in enumerate(events) if body.strip().startswith("reader_check=")]
+    require(len(hits) == 2 and bound < hits[0] < admitted < restore < restored < hits[1] < bridge,
+            "missing or misplaced clean reader check")
+    actual = (2 * sum(budget.units(g["bytes"]) for g in meta["plan"]["groups"])
+              + budget.units(meta["stream"]["stream_bytes"]))
+    projection = plan["projection"]
+    checks = []
+    for i in hits:
+        timestamp, body = events[i]
+        row = json.loads(body.split("=",1)[1])
+        host = row["host"]
+        require(host["run"] == job["run_id"] and host["attempt"] == 1
+                and type(host["sampled_at"]) is int
+                and int(events[bound][0]) <= host["sampled_at"] <= timestamp
+                and 0 <= host["busy_fraction"] <= 1, "unbound reader measurement")
+        if checks:
+            first = checks[0]["host"]
+            require(first["sampled_at"] < host["sampled_at"] and int(events[restored][0]) <= host["sampled_at"]
+                    and all(host[k] == first[k] for k in ("effective_cores","affinity","cpu_max")),
+                    "stale reader recheck or changed CPU allocation")
+        expected = budget.verifier(host,plan["host"]["route"],started,
+                                   projection["staging_replay_bytes"],projection["peak_pss_kib"],
+                                   restored=bool(checks),actual=actual,
+                                   reference_cores=plan["host"]["effective_cores"],
+                                   initial=checks[0]["reserve"] if checks else None)
+        require(not expected["hold"] and row == expected, "reader costs differ from job clock or archive")
+        checks.append(expected)
+    return checks
+
+
 def replay_resources(events, participation, run):
     """Only the independent replay job supplies the measured verifier basis."""
     checks = [json.loads(body.strip().split("=",1)[1]) for _,body in events
@@ -231,7 +273,11 @@ def check(snapshot, folder, prev, branch, *, measure=False):
     participation["producer_admission"] = producer_admission(p,plan,prev["host_pin"])
     rows = meta["plan"]["groups"]
     require(set(arts) == {host,catalog,result} | {r["name"] for r in rows}, "wrong retained set")
-    objects = grouped_objects(rows,arts,p,v)
+    checks = reader_admissions(v,jobs["replay"],plan,meta)
+    require(checks[-1]["host"]["sampled_at"] * 10**9 <= participation["phases"][-1]["start_utc_ns"],
+            "reader recheck after bridge start")
+    downloads = v[at(v,"route_event=reader-end "):at(v,"route_event=restore-begin ")]
+    objects = grouped_objects(rows,arts,p,downloads)
     with TemporaryDirectory(dir=folder) as temp:
         root = Path(temp)
         stage.restore(folder/"groups",root/"parts",root/"public",meta,index)
@@ -257,7 +303,7 @@ def check(snapshot, folder, prev, branch, *, measure=False):
                 validate_comparison(comparison,root/"public"/relative)
     timing = durations(p,v,meta,objects,m["seconds"])
     rec = dict(previous=prev,control=budget.CONTROL,objects=objects,route_pin=route,timing=timing,
-               participation=participation,
+               participation=participation,reader_admissions=checks,
                unpacked_public_bytes=meta["stream"]["stream_bytes"],public_files=meta["stream"]["files"],
                peak_profiled_workspace_bytes=m["metrics"]["peak_workspace_growth_bytes"],
                producer_log_sha256=sha256(raw[0]).hexdigest(),replay_log_sha256=sha256(raw[1]).hexdigest(),

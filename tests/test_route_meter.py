@@ -227,14 +227,78 @@ class Meter(TestCase):
               patch.object(stage.prior,"read",return_value=meta),
               patch.object(stage.groups,"group_pin",return_value="pin"),
               patch.object(stage.ladder,"measure") as measure,redirect_stdout(StringIO()) as log):
+            host.update(affinity=list(range(8)),cpu_max=["max","100000"])
             measure.return_value=host
             stage.check_reader(plan,Path(d),False)
             k,v=Path(os.environ["GITHUB_ENV"]).read_text().strip().split("=",1)
             os.environ[k]=v
-            measure.return_value=dict(host,free_bytes=host["free_bytes"]-10000)
+            measure.return_value=dict(host,sampled_at=130,free_bytes=host["free_bytes"]-10000)
             stage.check_reader(plan,Path(d),True)
             a,b = [json.loads(line.split("=",1)[1]) for line in log.getvalue().splitlines()]
             self.assertEqual(a["reserve"],b["reserve"])
+            self.check_log(plan,meta,log,a,b)
             measure.return_value=dict(host,free_bytes=b["reserve"]["os_floor"]+b["space"]-1)
             with self.assertRaisesRegex(ValueError,"inadequate fresh verifier"):
                 stage.check_reader(plan,Path(d),True)
+
+    def check_log(self,plan,meta,log,a,b):
+        host = plan["host"]
+        job = dict(id=5,run_id=host["run"],started_at="1970-01-01T00:00:01Z")
+        first,second = log.getvalue().splitlines()
+        events = [(90,"Bound replay job 5 to original start "+job["started_at"]),
+                  (100,first),(101,"route_event=reader-end ns=1"),
+                  (105,"route_event=restore-begin ns=2"),(115,"route_event=restore-end ns=3"),
+                  (130,second),(150,"TEST readback {}")]
+        read = grouped_history.reader_admissions
+        self.assertEqual(read(events,job,plan,meta),[a,b])
+        for pos,check in ((1,a),(5,b)):
+            for key in ("remaining_s","needed_s","space","pss_kib"):
+                changed = events.copy()
+                altered = dict(check)
+                altered[key] -= 1
+                changed[pos] = (events[pos][0],"reader_check="+json.dumps(altered))
+                with self.subTest(pos=pos,key=key), self.assertRaisesRegex(ValueError,"reader costs"):
+                    read(changed,job,plan,meta)
+        for patch_host in (dict(sampled_at=103),dict(cpu_max=["800000","100000"]),
+                           dict(affinity=list(range(1,9))),dict(busy_fraction=1.0)):
+            changed = events.copy()
+            altered = dict(b,host=dict(b["host"],**patch_host))
+            changed[5] = (130,"reader_check="+json.dumps(altered))
+            with self.assertRaises(ValueError):
+                read(changed,job,plan,meta)
+        with self.assertRaises(ValueError):
+            read(events,dict(job,id=6),plan,meta)
+        with self.assertRaises(ValueError):
+            read(events,job,plan,dict(meta,stream=dict(stream_bytes=10**12)))
+        for bad in (events[:1]+events[2:],events+[events[5]],
+                    events[:4]+[events[5],events[4]]+events[6:]):
+            with self.assertRaisesRegex(ValueError,"misplaced"):
+                read(bad,job,plan,meta)
+
+    def test_recompute_metered_reader_costs(self):
+        from tests.test_replay_meter import basis
+        plan = proposal()
+        record = observation()
+        record.update(reader=basis(),route_pin="2"*64)
+        record["previous"].update(run=60000000001)
+        record["timing"].update(upload_action_s=12,download_action_s=16)
+        route = budget.estimate(record,record["previous"])
+        plan["host"]["route"] = route
+        wire = route["geometry"]["archive_bytes"]
+        raw = route["geometry"]["public_bytes"]
+        meta = dict(plan=dict(groups=[dict(bytes=wire)]),stream=dict(stream_bytes=raw))
+        host = dict(run=plan["host"]["run"],attempt=1,effective_cores=2,cpu_max=["max","100000"],
+                    affinity=[0,1],free_bytes=90_000_000_000,available_kib=15_000_000,
+                    busy_fraction=.01,sampled_at=100)
+        p = plan["projection"]
+        def cost(h,initial=None):
+            return budget.verifier(h,route,1,p["staging_replay_bytes"],p["peak_pss_kib"],
+                                   restored=initial is not None,actual=2*wire+raw,initial=initial)
+        a = cost(host)
+        b = cost(dict(host,sampled_at=130,free_bytes=host["free_bytes"]-2*wire-raw),a["reserve"])
+        self.assertEqual(b["space"],route["reader"]["scratch_bytes"])
+        self.assertEqual(b["pss_kib"],route["reader"]["memory_kib"])
+        log = StringIO()
+        for row in (a,b):
+            print("reader_check="+json.dumps(row),file=log)
+        self.check_log(plan,meta,log,a,b)
