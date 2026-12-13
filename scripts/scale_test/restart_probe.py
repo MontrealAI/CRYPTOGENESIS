@@ -116,13 +116,14 @@ def probe(source, identity, library, pin):
         role.mkdir(mode=0o700)
         pool = root / "pool"
         plan = build(source, role, pool, genesis, component.ComponentCrypto(library), pin)
-        clocks, calls = Counter(), Counter()
+        clocks, calls, cpu_clocks = Counter(), Counter(), Counter()
         def time_method(label, method):
             def timed(*args, **kwargs):
-                t = monotonic_ns()
+                t, start_cpu = monotonic_ns(), process_time_ns()
                 try:
                     return method(*args, **kwargs)
                 finally:
+                    cpu_clocks[label] += process_time_ns() - start_cpu
                     clocks[label] += monotonic_ns() - t
                     calls[label] += 1
                     if label in ("native_open","discovery","visible"):
@@ -145,10 +146,21 @@ def probe(source, identity, library, pin):
                     or node.store.keys is not None or node.store.ledger.tip != pin["tip"]
                     or node.ledger.state_commitment() != pin["state_root"]):
                 raise ValueError("incorrect tip or authority")
+            # The installed verifier already counts its provider calls. Its
+            # backend interval overlaps round verification and initial setup.
+            backend = node.ledger.crypto
+            if (node.restart_cost["wallet_calls"] or node.restart_cost["indexed_verified"] != pin["height"]
+                    or calls["proof_load"] != pin["height"] or calls["round_verification"] != pin["height"]
+                    or not isinstance(backend, component.ComponentCrypto)):
+                raise ValueError("incomplete cold verifier observations")
             return dict(scope="one parked TEST founder, public subset, synthesized block index, no wallet or votes",
                         tip=pin["tip"], height=pin["height"], signing=False, active=False, visible_ms=elapsed,
                         cpu_ms=(process_time_ns()-cpu)//1000000, within_100s=elapsed <= 100000,
                         calls=dict(calls), inclusive_ms={k:v//1000000 for k,v in clocks.items()},
+                        inclusive_cpu_ms={k:v//1000000 for k,v in cpu_clocks.items()},
+                        verification_calls=backend.verification_calls,
+                        verification_cache_hits=backend.verification_cache_hits,
+                        verification_backend_cpu_ns=backend.verification_backend_cpu_ns,
                         reservation=plan)
         finally:
             node.close()
