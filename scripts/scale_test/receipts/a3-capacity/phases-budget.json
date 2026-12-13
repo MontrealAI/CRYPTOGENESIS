@@ -1,0 +1,38 @@
+{
+  "caveat": "Historical 4-core pace, 110 unobserved duty heights and 3 terminal proxies. Separate job reserve retained. No combined speedup credited.",
+  "dispatch": false,
+  "estimate": {
+    "adapter": "indexed-return-and-advisory-wake-phases-v2",
+    "basis_sha256": "d23683c8a36f284fa9f2488df88e18d163a05e070577c2b7dbdcc4058bd19184",
+    "observed": 206,
+    "parent_run": 49030351092,
+    "remaining": 110,
+    "terminal_proxy": 3,
+    "trace_bytes": 51688704
+  },
+  "historical_available_s": 20232,
+  "holding": [
+    "additional_campaign_seconds"
+  ],
+  "observed_cpu_s": 77790.864,
+  "observed_profile_s": 20321.301,
+  "old_cpu_s": 62747,
+  "old_wall_s": 19095,
+  "original_host_deficits": {
+    "additional_campaign_seconds": 5544,
+    "additional_descriptors": 0,
+    "additional_inodes": 0,
+    "additional_pss_kib": 0,
+    "additional_tasks": 0,
+    "additional_workspace_bytes": 0
+  },
+  "projected_comparable_s": 25776,
+  "projected_cpu_s": 99329,
+  "projected_work_and_staging_bytes": 55010731904,
+  "qualification_credit": false,
+  "run": 49030351092,
+  "status": "HOLD",
+  "terminal": 819,
+  "through": 706,
+  "verified_application_files": 922
+}

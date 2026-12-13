@@ -74,7 +74,9 @@ class Trace(unittest.TestCase):
                 print(json.dumps(dict(height=h,runtimes=data if h >= 501 else {})), file=out)
         p = Peers()
         campaign = SimpleNamespace(Peers=Peers, recover_with_cold_cache=recover)
-        with patch.object(probe, "snapshot", sample), patch.object(probe, "placement", return_value=dict(enumerate(roles))), \
+        def observations(fd, n, followers):
+            return {r:[p.chain.height,pids[r],100,200] for r in followers}
+        with patch.object(probe.phases, "read", observations), patch.object(probe, "snapshot", sample), patch.object(probe, "placement", return_value=dict(enumerate(roles))), \
                 probe.trial(campaign, cls.stage, cls.trace):
             motion = monotonic()
             payment = monotonic()
@@ -106,8 +108,34 @@ class Trace(unittest.TestCase):
         self.assertFalse(verdict["qualification_credit"])
         self.assertEqual(verdict["duty_cpu"]["worker_ticks"],dict(
             outgoing=1578, incoming_only=790, follower=76632, between_calls=78750))
-        self.assertLess(len(self.raw), 41416704)
+        self.assertEqual(verdict["follower_phases"], dict(checks=76632,verify_cpu_ns=7663200,
+                                                          commits=76632,commit_cpu_ns=15326400))
+        self.assertLess(len(self.raw), 321*(1024+640*250))
         self.assertEqual(verdict["trace_sha256"],sha256(self.raw).hexdigest())
+
+    def test_changed_follower_even_with_new_pin(self):
+        for bad in (None, [502,10,100,200], [501,11,100,200], [501,10,True,200],
+                    [501,10,0,200], [501,10,100,0], [501,10,100,10**17]):
+            lines = self.raw.splitlines(keepends=True)
+            row = json.loads(lines[5])
+            data = row["follower_phases"]
+            if bad is None:
+                data.pop("seat-0")
+            else:
+                data["seat-0"] = bad
+            lines[5] = json.dumps(row).encode()+b"\n"
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.check(b"".join(lines))
+
+    def test_unenrolled_and_active(self):
+        from follower_phases import account
+        pids = {"seat-0":7,"seat-1":8}
+        rows = {"seat-1":[501,8,100,0]}
+        self.assertEqual(account(rows,501,pids,{"seat-0"},set(),1000),(1,100,0,0))
+        with self.assertRaises(ValueError):
+            account(rows,501,pids,{"seat-0"},{"seat-1"},1000)
+        with self.assertRaises(ValueError):
+            account(rows,501,pids,{"seat-1"},set(),1000)
 
     def test_bad_cpu(self):
         for key, value in (("hz",101), ("start",0), ("end",False),

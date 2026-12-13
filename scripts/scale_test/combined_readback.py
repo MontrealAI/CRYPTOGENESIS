@@ -4,6 +4,7 @@ from hashlib import sha256
 from combined_250 import PIN, TRIAL
 from exact_duty import parse
 from duty_cpu import Split
+from follower_phases import account
 from exact_ladder import FAILED_250, geometry, require
 
 # Original full observed interval h501..706. Use integer cross multiplication
@@ -50,6 +51,8 @@ def verify(folder, plan, receipt, blocks):
     followers = []
     committee = set(elections[handoff]["outgoing"])
     cpu = Split()
+    served = set()
+    totals = [0]*4
     with ((folder/"combined-service.jsonl").open("rb") as src,
           (folder/"native/local-runtime-samples.jsonl").open("rb") as runtime):
         for _ in range(first-1):
@@ -92,6 +95,7 @@ def verify(folder, plan, receipt, blocks):
                 require(set(elections[h]["outgoing"]) == old, "changed committee")
                 committee = set(elections[h]["incoming"])
             adjacent = old | committee
+            served.update(adjacent)
             live = roles-{parked} if payment < h < first else roles
             seen = row["first_seen_ns"]
             require(row["adjacent"] == sorted(adjacent) and set(seen) == live
@@ -110,6 +114,9 @@ def verify(folder, plan, receipt, blocks):
                 observation = parse(runtime.readline())
                 require(observation["height"] == h, "wrong CPU runtime height")
                 cpu.add(row, {k:v["pid"] for k,v in observation["runtimes"].items()}, old, committee)
+                values = account(row["follower_phases"], h, {k:v["pid"] for k,v in observation["runtimes"].items()},
+                                 adjacent, served, end-begin)
+                totals = [a+b for a,b in zip(totals, values, strict=True)]
                 followers.append(tail)
             if h == first-1:
                 restart = take()
@@ -125,6 +132,7 @@ def verify(folder, plan, receipt, blocks):
     # The UTC window encloses the monotonic collection calls. Allow 1 ms
     # for endpoint quantization. Neither clock may replace the original one.
     require(last_end-duty_start <= (elapsed+1)*NS, "duty clock shorter than observed collections")
-    return dict(duty_cpu=cpu.summary(), trace_sha256=pin, duty_elapsed_ms=elapsed, duty_heights=len(followers),
+    return dict(follower_phases=dict(zip(("checks", "verify_cpu_ns", "commits", "commit_cpu_ns"), totals, strict=True)),
+                duty_cpu=cpu.summary(), trace_sha256=pin, duty_elapsed_ms=elapsed, duty_heights=len(followers),
                 payment_offset_ns=offset, cold_seen_after_ns=b-a,
                 max_duty_follower_observed_ns=max(followers), qualification_credit=False)

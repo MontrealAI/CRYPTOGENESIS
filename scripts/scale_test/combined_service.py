@@ -11,12 +11,13 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import return_worker
+import follower_phases as phases
 from duty_cpu import snapshot
 from follower_wake import Wake, candidate
 from exact_ladder import geometry, require
 
 
-def serve():
+def serve(fd, n):
     """One board per fork family. Never place or signal a process."""
     allowed = os.sched_getaffinity(0)
     board = Wake()
@@ -31,7 +32,8 @@ def serve():
                 require(os.sched_getaffinity(0) == allowed, "opening CPU set changed")
 
     try:
-        with patch.object(return_worker.join, "JoinNode", Checked):
+        with phases.instrument(Checked, return_worker.join.JoinStore, fd, geometry(n)) as metered, \
+                patch.object(return_worker.join, "JoinNode", metered):
             return_worker.worker.serve()
     finally:
         board.slot.close()
@@ -40,7 +42,10 @@ def serve():
 def combined_pool(campaign):
     class Combined(campaign.OperatorPool):
         def __init__(self):
-            self.server = Popen([sys.executable, "-IB", str(Path(__file__).resolve()), "worker"],
+            fd = phases.descriptor()
+            n = os.fstat(fd).st_size // phases.ROW.size
+            self.server = Popen([sys.executable, "-IB", str(Path(__file__).resolve()), "worker", str(fd), str(n)],
+                                pass_fds=(fd,),
                                 stdin=PIPE, stdout=PIPE, text=True)
     return Combined
 
@@ -71,7 +76,7 @@ def trial(campaign, stage, trace):
     allowed = os.sched_getaffinity(0)
     prior = None
     anchor = None
-    with Path(trace).open("x", encoding="utf8") as sink:
+    with phases.channel(stage["operators"]) as fd, Path(trace).open("x", encoding="utf8") as sink:
         def emit(**data):
             print(json.dumps(data, sort_keys=True, separators=(",", ":")), file=sink, flush=True)
 
@@ -154,6 +159,8 @@ def trial(campaign, stage, trace):
                 end = monotonic_ns()
                 incoming = frozenset(peers.chain._state["validators"]) if done else None
                 voters = outgoing | incoming if done else None
+                if done and h >= stage["first"]:
+                    samples["follower_phases"] = phases.read(fd, stage["operators"], set(peers.peers)-voters)
                 emit(height=h, complete=done, **samples, start_ns=start, end_ns=end,
                      payment_offset_ns=start-prior if h == stage["settlement"] else None,
                      checked_leader_masks=masks, outstanding=sorted(set(peers.peers)-first.keys()),
@@ -168,5 +175,5 @@ def trial(campaign, stage, trace):
 
 
 if __name__ == "__main__":
-    require(sys.flags.isolated and __debug__ and sys.argv[1:] == ["worker"], "TEST worker only")
-    serve()
+    require(sys.flags.isolated and __debug__ and len(sys.argv) == 4 and sys.argv[1] == "worker", "TEST worker only")
+    serve(int(sys.argv[2]), int(sys.argv[3]))

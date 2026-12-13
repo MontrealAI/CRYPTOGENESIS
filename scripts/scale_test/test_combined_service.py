@@ -88,6 +88,46 @@ class Tests(unittest.TestCase):
         obj.active = True
         self.assertEqual(fetch(), ("native",))
 
+    def test_meter_does_not_intercept_active_or_suppress_failure(self):
+        from qualification import live_admission
+        class Store:
+            def commit(self, block):
+                raise ValueError("native rejection")
+        class Base:
+            identity = "seat-0"
+            ledger = NS(height=500)
+            store = Store()
+            active = True
+            def poll(self):
+                if self.active:
+                    return "voter"
+                self.store.commit(None)
+        original = live_admission.verify_certified, Store.commit
+        with probe.phases.channel(250) as fd:
+            with probe.phases.instrument(Base, Store, fd, self.stage) as Metered:
+                m = Metered()
+                self.assertEqual(m.poll(), "voter")
+                m.active = False
+                with self.assertRaisesRegex(ValueError,"native rejection"):
+                    m.poll()
+                self.assertIsNone(probe.phases._observation.get())
+                self.assertEqual(probe.phases.read(fd,250,["seat-0"])["seat-0"], (0,0,0,0))
+            self.assertEqual(original,(live_admission.verify_certified,Store.commit))
+        with self.assertRaises(LookupError):
+            probe.phases.descriptor()
+
+    def test_numeric_slots(self):
+        with probe.phases.channel(250) as fd:
+            for role in ("seat-250", "seat--1", "seat-00", "7"):
+                with self.assertRaises(ValueError):
+                    probe.phases.read(fd,250,[role])
+            for i in (0,249):
+                role = f"seat-{i}"
+                record = probe.phases.ROW.pack(501,100+i,10000,5000)
+                os.pwrite(fd, record, probe.phases.offset(role,250))
+            rows = probe.phases.read(fd,250,["seat-0","seat-249"])
+            self.assertEqual([rows[f"seat-{i}"][1] for i in (0,249)], [100,349])
+
     def test_real_linux_counter(self):
         peers = NS(peers={"a":NS(pid=os.getpid())})
         full = os.sched_getaffinity(0)

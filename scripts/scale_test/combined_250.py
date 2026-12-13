@@ -19,7 +19,7 @@ else:
     import exact_ladder as exact
 require=exact.require
 PIN="d23683c8a36f284fa9f2488df88e18d163a05e070577c2b7dbdcc4058bd19184"
-TRIAL="indexed-return-and-advisory-wake-v1"
+TRIAL="indexed-return-and-advisory-wake-phases-v2"
 
 
 def price(previous):
@@ -49,14 +49,17 @@ def price(previous):
     cpu=ceil(actual["child_cpu_seconds"]+duty_cpu*(missing+terminal)/observed)
     # Diagnostic cost forecast only, never a proof, trace or export limit.
     rows=st["last"]-st["handoff"]+2
-    extra=rows*(1024+512*st["operators"])
+    # Additional raw phase tuple for each follower, plus one 32-byte slot
+    # per worker in shared volatile memory. No projection credit for speed.
+    extra=rows*(1024+(512+128)*st["operators"])
+    slots_kib=ceil(32*st["operators"]/1024)
     work=max(previous["working_bytes"],actual["peak_sampled_workspace_growth_bytes"])+extra
     reserve=previous["staging_replay_bytes"]+extra*exact.POLICY["capacity"]["staging_copies"]
     return dict(previous,combined_trial=dict(adapter=TRIAL,parent_run=a["run"],basis_sha256=PIN,
                 observed=observed,remaining=missing,terminal_proxy=terminal,trace_bytes=extra),
                 projected_cpu_seconds=max(cpu,previous["projected_cpu_seconds"]),
                 comparable_host_seconds=max(wall,previous["comparable_host_seconds"]),
-                peak_pss_kib=max(previous["peak_pss_kib"],actual["peak_sampled_process_pss_kib"]),
+                peak_pss_kib=max(previous["peak_pss_kib"],actual["peak_sampled_process_pss_kib"])+slots_kib,
                 working_bytes=work,staging_replay_bytes=reserve,workspace_before_os_bytes=work+reserve)
 
 
