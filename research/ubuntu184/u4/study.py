@@ -38,7 +38,7 @@ def config(case,limits):
         specs[method]=dict(identities=n,stacks=nodes,signer_processes=workers,
             integrated=method in ('native','status'),operator_domains=1,sites=1,
             stack_map=[i%nodes for i in range(n)],signer_map=[i%workers for i in range(n)],implemented=True)
-    cfg.update(study=case,n=n,layouts=specs,comparison='paired diagnostic only',purpose='private C$0 TEST')
+    cfg.update(admission='trailing-30s-stride-1s-v1',study=case,n=n,layouts=specs,comparison='paired diagnostic only',purpose='private C$0 TEST')
     if case=='pair':
         cfg['topology']=dict(adapter='full or split',committee=25,pool_count=1,operator_domains=1)
     return cfg
@@ -137,21 +137,91 @@ def replay(run,receipt,plan,i,prior):
             for name in sorted(allowed):
                 with z.open(name) as src,(dest/name).open('xb') as out:
                     copyfileobj(src,out)
-        check(read(dest/'intent.json')['prior']==prior,'archive predecessor')
+        intent=read(dest/'intent.json')
+        check(intent['prior']==prior and pin(intent['noise'])==receipt['admission'],'archive predecessor or pressure')
         result=runner.replay(dest,receipt['evidence'])
         check(all(encode(saved[k])==encode(v) for k,v in result.items()),'cold readback mismatch')
     return saved
 
 
-def quiet(root,cpus,limits,index,folder):
+def window(samples,cpus,limits,index):
+    """A complete trailing window with both endpoints and all intermediate samples."""
+    check(len(samples)==31,'incomplete admission window')
+    start,end=samples[0],samples[-1]
+    duration=end['ns']-start['ns']
+    check(duration>=30*NS,'short admission window')
+    keys={f'cpu{i}' for i in cpus}
+    check(keys and len(keys)==len(cpus) and all(set(x['cpu'])==keys for x in samples),
+          'incomplete assigned CPU coverage')
+    for a,b in zip(samples,samples[1:]):
+        check(NS<=b['ns']-a['ns']<=2*NS and b['io']>=a['io']>=0,'monitor gap or I/O reset')
+        check(all(len(a['cpu'][k])==len(b['cpu'][k])==8 and
+                  all(y>=x>=0 for x,y in zip(a['cpu'][k],b['cpu'][k])) for k in keys),
+              'CPU counter reset')
+    minimum=min(x['ram'] for x in samples)
+    check(minimum>=limits['memory']+limits['min_available_outside_budget'],'incumbent RAM reserve')
+    return dict(index=index,finished_ns=end['ns'],duration_ns=duration,
+                busy_pct=runner.host.busy(start['cpu'],end['cpu']),min_available=minimum,
+                io_pct=(end['io']-start['io'])*100000/duration)
+
+
+def quiet(root,cpus,cfg,index,folder):
+    from collections import deque
+    limits,policy=cfg['limits'],cfg['policy']
+    samples=deque(maxlen=31)
     while True:
         check(not (root/'STOP').exists(),'operator stop')
         check(volume(root)>=limits['min_free'],'insufficient workspace plus reserve')
-        noise=runner.screen(cpus,limits)
-        noise.update(finished_ns=time.monotonic_ns(),index=index)
-        runner.append(folder/'pressure.jsonl',noise)
-        if noise['busy_pct']<=5 and noise['io_pct']<=2:
-            return noise
+        ram=runner.available()
+        check(ram>=limits['memory']+limits['min_available_outside_budget'],'incumbent RAM reserve')
+        tick=dict(ns=time.monotonic_ns(),cpu=runner.host.cpu_sample(cpus),io=runner.host.pressure(),ram=ram)
+        samples.append(tick)
+        if len(samples)==31:
+            noise=window(list(samples),cpus,limits,index)
+            runner.append(folder/'pressure.jsonl',noise)
+            if (noise['busy_pct']<=policy['max_background_busy_pct'] and
+                    noise['io_pct']<=policy['max_io_pressure_pct']):
+                return dict(noise,samples=list(samples))
+        time.sleep(1)
+
+
+def verify_sample(noise,cpus,cfg,index):
+    row=window(noise['samples'],cpus,cfg['limits'],index)
+    check(encode(noise)==encode(dict(row,samples=noise['samples'])),'admission transcript mismatch')
+    check(row['busy_pct']<=cfg['policy']['max_background_busy_pct'] and
+          row['io_pct']<=cfg['policy']['max_io_pressure_pct'],'admission threshold exceeded')
+
+
+def reserve(root,run,plan,index,prior,machine):
+    """The supervisor already holds the workspace lock and is in the final cgroup."""
+    cfg=plan['config']
+    case=cfg['study']
+    folder=root/('measured-'+case)
+    claim=folder/f'claim-{index:03d}.json'
+    predecessor=folder/(f'receipt-{index-1:03d}.json' if index else 'plan.json')
+    check(run==root/f'measured-{case}-{index:03d}' and folder.resolve()==folder,'unexpected dispatch')
+    while True:
+        noise=quiet(root,machine['cpus'],cfg,index,folder)
+        verify_sample(noise,machine['cpus'],cfg,index)
+        cell=entry(plan,index)
+        stored=read(folder/'plan.json')
+        check(stored['cpus']==machine['cpus'] and stored['device']==batch.device(root)
+              and encode(stored['plan'])==encode(plan) and sha(predecessor)==prior,'predecessor or host drift')
+        check(not claim.exists() and not claim.is_symlink() and not run.exists() and not run.is_symlink()
+              and not (folder/f'receipt-{index:03d}.json').exists(),'occupied attempt')
+        limits=cfg['limits']
+        check(volume(root)>=limits['min_free'] and
+              runner.available()>=limits['memory']+limits['min_available_outside_budget'],'capacity drift')
+        check(not (root/'STOP').exists(),'operator stop')
+        age=time.monotonic_ns()-noise['finished_ns']
+        check(age>=0,'clock regression')
+        if age>30*NS:
+            continue
+        binding=dict(plan=pin(plan),index=index,prior=prior,cell=cell,admission=pin(noise))
+        batch.persist(claim,binding)
+        run.mkdir(mode=0o700)
+        batch.persist(run/'admitted.json',noise)
+        return noise
 
 
 def summary(records,case,prior):
@@ -217,19 +287,19 @@ def controller(root,case,terminal=None):
         check(run.resolve()==run and not run.is_symlink(),'redirected attempt')
         if not receipt.exists():
             check(not terminal and not claim.exists() and not run.exists(),'unresolved dispatch, preserve original')
-            noise=quiet(root,cpus,limits,i,folder)
-            check(not (root/'STOP').exists() and volume(root)>=limits['min_free'],'preclaim hold')
-            batch.persist(claim,binding)
-            run.mkdir(mode=0o700)
-            batch.persist(run/'admitted.json',noise)
             batch.dispatch(root,run,plan,i,prior,cpus)
             row=read(run/'verified.json')
             compare(row,records,plan,i)
             check(row['host']['cpus']==cpus,'CPU drift')
             batch.persist(receipt,dict(result=sha(run/'verified.json'),prior=prior,zip=sha(run/'proof.zip'),
-                                       evidence=row['evidence'],claim=sha(claim)))
+                                       evidence=row['evidence'],claim=sha(claim),admission=pin(read(run/'admitted.json'))))
+        binding['admission']=read(receipt)['admission']
         check(read(claim)==binding and sha(claim)==read(receipt)['claim'],'dispatch mismatch')
+        replay_begin=time.monotonic_ns()
         row=replay(run,read(receipt),plan,i,prior)
+        if not terminal:
+            runner.append(folder/'readback.jsonl',dict(index=i,receipt=sha(receipt),
+                          elapsed_ns=time.monotonic_ns()-replay_begin))
         compare(row,records,plan,i)
         check(row['host']['cpus']==cpus,'CPU drift')
         records.append(row)

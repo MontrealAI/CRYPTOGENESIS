@@ -151,16 +151,24 @@ def child(args):
         l1.run(run/'work',out,cfg,cell,args.bins,phase)
 
 
-def supervise(run,cg,cmd,limits):
+def supervise(run,cg,cmd,limits,admission=None):
     out=run/'keyless'
     first=host.snapshot(cg,run)
     append(out/'phases.jsonl',dict(phase='startup',**first))
     env=dict(os.environ,HOME=str(run),TMPDIR=str(run),NO_PROXY='127.0.0.1,localhost',
              no_proxy='127.0.0.1,localhost',PYTHONDONTWRITEBYTECODE='1')
     with (run/'private.log').open('xb') as stream:
+        if admission is not None:
+            check(not (run.parent/'STOP').exists(),'operator stop before worker')
+            requested=time.monotonic_ns()
+            check(0<=requested-admission['finished_ns']<=30*NS,'expired at worker boundary')
         proc=subprocess.Popen(cmd,env=env,cwd=run,stdin=subprocess.DEVNULL,stdout=stream,
                               stderr=subprocess.STDOUT,start_new_session=True)
         try:
+            if admission is not None:
+                from batch import persist
+                persist(out/'worker.json',dict(admission=pin(admission),requested_ns=requested,
+                        spawned_ns=time.monotonic_ns(),disposition='spawned'))
             bound=None
             while proc.poll() is None:
                 sample=host.snapshot(cg,run)
@@ -201,9 +209,10 @@ def supervise(run,cg,cmd,limits):
 
 
 def allowed_files(arm,cell=None):
+    extra={'worker.json'} if cell and 'method' in cell else set()
     if cell and cell.get('method') in ('one','five','loss'):
-        return COMMON|{'launch.json','blocks.jsonl','finish.json'}
-    return COMMON|FILES[arm]|({'collector.jsonl'} if cell and 'width' in cell else set())
+        return COMMON|extra|{'launch.json','blocks.jsonl','finish.json'}
+    return COMMON|extra|FILES[arm]|({'collector.jsonl'} if cell and 'width' in cell else set())
 
 
 def inventory(out,arm,final=False,cell=None):
@@ -246,6 +255,14 @@ def accounting(out,cell,limits):
     return deltas,stop['memory_peak'],start['ns'],stop['ns']
 
 
+def verify_boundary(intent,cfg,witness,start,end):
+    import study
+    study.verify_sample(intent['noise'],intent['host']['cpus'],cfg,intent['index'])
+    check(witness['disposition']=='spawned' and witness['admission']==pin(intent['noise']) and
+          intent['noise']['finished_ns']<=start<=witness['requested_ns']<=witness['spawned_ns']<end and
+          witness['requested_ns']-intent['noise']['finished_ns']<=30*NS,'worker admission mismatch')
+
+
 def replay(out,digest):
     index=out/'index.json'
     check(sha(index)==digest,'wrong external SHA-256')
@@ -265,6 +282,8 @@ def replay(out,digest):
     cfg=plan['config']
     admit(cfg)
     phases,peak,start,end=accounting(out,cell,cfg['limits'])
+    if cfg.get('study'):
+        verify_boundary(intent,cfg,read(out/'worker.json'),start,end)
     if arm=='sovereign':
         verify=adapter(cfg,cell).replay
     else:
@@ -343,7 +362,8 @@ def execute(root, run, plan, i, prior, wheel, bins):
     issues = operations.preflight(root, cfg)
     check(not issues, ' | '.join(issues))
     if cfg.get('study'):
-        noise=read(run/'admitted.json')
+        import study
+        noise=study.reserve(root,run,plan,i,prior,machine)
         check(0<=time.monotonic_ns()-noise['finished_ns']<=30*NS,'stale pressure sample')
     else:
         noise = screen(machine['cpus'], limits)
@@ -355,7 +375,7 @@ def execute(root, run, plan, i, prior, wheel, bins):
     (run/'work').mkdir()
     write(out/'intent.json', dict(plan=plan,index=i,cell=cell,host=machine,noise=noise,prior=prior))
     cmd = [sys.executable,'-I','-B',str(HERE/'runner.py')]
-    supervise(run,cg,cmd+['worker',str(root),str(run),str(wheel),str(bins)],limits)
+    supervise(run,cg,cmd+['worker',str(root),str(run),str(wheel),str(bins)],limits,noise if cfg.get('study') else None)
     write(out/'index.json',inventory(out,cell['arm'],cell=cell))
     digest = sha(out/'index.json')
     before = host.snapshot(cg,root)

@@ -187,7 +187,8 @@ def dispatch(root, run, plan, i, prior, cpus):
         try:
             (cg/'cgroup.procs').write_text(str(os.getpid()))
             os.sched_setaffinity(0,cpus)
-            with (run/'controller.log').open('xb') as log:
+            path=root/(run.name+f'-preflight-{time.time_ns()}.log') if plan['config'].get('study') else run/'controller.log'
+            with path.open('xb') as log:
                 os.dup2(log.fileno(),1)
                 os.dup2(log.fileno(),2)
                 runner.execute(root,run,plan,i,prior,*inputs(root))
@@ -195,8 +196,11 @@ def dispatch(root, run, plan, i, prior, cpus):
         except BaseException as e:
             import traceback
             traceback.print_exc()
-            persist(run/'error.json',dict(error=type(e).__name__,detail=str(e)))
-            os._exit(1)
+            try:
+                error=run/'error.json' if run.is_dir() else root/(run.name+f'-preflight-{time.time_ns()}.json')
+                persist(error,dict(error=type(e).__name__,detail=str(e)))
+            finally:
+                os._exit(1)
     try:
         while True:
             done,status=os.waitpid(pid,os.WNOHANG)

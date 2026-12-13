@@ -1,5 +1,7 @@
 # Measured deployment · TEST only · #184
 
+**Prospective admission candidate.** Read [the admission changes and evidence limits](ADMISSION.md) first. Preserve the existing live checkout and workspace.
+
 Dotty operates the physical Ubuntu 24.04 machine. This isolated study descends from U4 `09f0e9603958e20a34371f11cb862852b8215ec1` and ports the local split implementation at `93365c7ca8cda747bf3548faed537959f737cc09`. It uses the same installed engine as the physical control. It neither joins nor authorizes the hosted ladder. One owner and one site throughout. No connection to real SOV, no independent-site credit, no change to protocol rules.
 
 ## One operator launch
