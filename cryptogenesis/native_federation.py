@@ -12,6 +12,20 @@ from .ledger import (
 
 
 FIELD = "test_federation"
+EVOLVING = "fixed-roster-reviewed-upgrades-v1"
+
+
+def check_component(name):
+    # Remote receipts authenticate the immutable native voting protocol and
+    # validator keys. Neither can change through this profile.
+    if name not in ("storage", "governance-implementation", "wasm"):
+        raise LedgerError("unsupported component for the fixed voting federation")
+
+
+def _evolving(registry):
+    return registry.get("profile") == EVOLVING
+
+
 LEAF_FIELDS = {"slot", "allocation", "genesis", "roster"}
 GENESIS_FIELDS = {
     "protocol", "name", "accounts", "validators", "retirement_rule", "validator_membership",
@@ -45,6 +59,9 @@ def _join(left, right):
 def partition(geneses):
     """Provision genesis documents bound to a single ordered allocation tree."""
     count = _integer(len(geneses), 2, label="number of genesis domains")
+    evolving = ["evolution_registry" in genesis for genesis in geneses]
+    if any(evolving) and not all(evolving):
+        raise LedgerError("cannot mix fixed and evolving federation profiles")
     leaves = []
     roster_keys = set()
     for slot, genesis in enumerate(geneses):
@@ -66,6 +83,8 @@ def partition(geneses):
         levels.append(nodes)
     head = nodes[0]
     registry = {"domains": count, "supply": _integer(head["units"], 1, label="federation supply"), "root": head["root"]}
+    if all(evolving):
+        registry["profile"] = EVOLVING
     bound = []
     for slot, genesis in enumerate(geneses):
         siblings = [level[(slot >> depth) ^ 1] for depth, level in enumerate(levels[:-1])]
@@ -74,7 +93,9 @@ def partition(geneses):
 
 
 def _member(registry, witness):
-    _object(registry, {"domains", "supply", "root"}, "federation registry")
+    _object(registry, label="federation registry")
+    fields = {"domains", "supply", "root"}
+    _object(registry, fields | {"profile"} if _evolving(registry) else fields, "federation registry")
     count = _integer(registry["domains"], 2, label="number of genesis domains")
     _integer(registry["supply"], 1, label="federation supply")
     commitment(registry["root"], "registry root")
@@ -105,14 +126,28 @@ def _chain_id(registry, leaf):
 def configure(genesis, state, allocation):
     from sovereign_compute import native
 
-    if (set(genesis) - GENESIS_FIELDS - {FIELD} or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
+    config = _object(genesis[FIELD], {"registry", "member"}, "native TEST federation")
+    evolving = _evolving(_object(config["registry"], label="federation registry"))
+    profiles = {None, native.PROFILE, native.BATCH_PROFILE}
+    allowed = GENESIS_FIELDS
+    if evolving:
+        from . import upgrade_review, evolution_registry as ev
+        profiles = {native.STRICT_PROFILE}
+        if set(genesis.get("native_compute", {})) != {
+                "profile", "base_fee", "fuel_price", "compile_byte_fee", "batch", "storage"}:
+            raise LedgerError("federated succession needs the strict valueless Compute configuration")
+        allowed = (allowed - {"validator_capacity"}) | {ev.FIELD}
+        if (ev.FIELD not in state or set(state[ev.FIELD]["active"]) != set(ev.BASE) | {upgrade_review.COMPONENT}
+                or "governors" not in state):
+            raise LedgerError("federated upgrades require the reviewed fixed roster baseline")
+    elif genesis.get("validator_capacity") != COMPONENT_TEST_PROFILE:
+        raise LedgerError("fixed federation needs its original validator profile")
+    if (set(genesis) - allowed - {FIELD} or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
             or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
             or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
-            or genesis.get("validator_capacity") != COMPONENT_TEST_PROFILE
             or len(genesis["validators"]) != VALIDATORS
-            or genesis.get("native_compute", {}).get("profile") not in {None, native.PROFILE, native.BATCH_PROFILE}):
+            or genesis.get("native_compute", {}).get("profile") not in profiles):
         raise LedgerError("federation requires the fixed four-seat dual-family native TEST profile")
-    config = _object(genesis[FIELD], {"registry", "member"}, "native TEST federation")
     leaf = _member(config["registry"], config["member"])
     if leaf != _leaf(leaf["slot"], genesis, allocation):
         raise LedgerError("local TEST genesis or allocation differs from its registry leaf")
@@ -182,8 +217,10 @@ def _foreign(ledger, proof, kind, expected_slot=None):
     if len(canonical(body)) > FEDERATION_BODY_BYTES or body["chain_id"] != _chain_id(registry, leaf):
         raise LedgerError("native receipt block differs from the authenticated peer domain")
     _integer(body["protocol"], PROTOCOL, PROTOCOL, "remote protocol")
-    _integer(body["height"], 1, label="remote height")
-    _integer(body["epoch"], 0, 0, "fixed remote epoch")
+    height = _integer(body["height"], 1, label="remote height")
+    # The native quorum signs the epoch as part of the body. Each governance
+    # event takes a separate block and never changes the enrolled voters.
+    _integer(body["epoch"], 0, height - 1 if _evolving(registry) else 0, "fixed remote epoch")
     commitment(body["parent_hash"], "remote parent")
     commitment(body["state_root"], "remote state")
     transactions = body["transactions"]
@@ -265,6 +302,47 @@ def apply(ledger, state, envelope):
         balance["balance"] += record["amount"]
         routes["circulating"] += record["amount"]
     record["status"] = "refunded" if refund else "settled"
+
+
+def validate_epoch(genesis, state, height):
+    if not _evolving(genesis[FIELD]["registry"]):
+        return state["epoch"] == 0
+    if state["epoch"] > height:
+        return False
+    retired, revoked = state["retired_governors"], state["revoked_governor_keys"]
+    if type(retired) is not list or type(revoked) is not list:
+        return False
+    for name in retired:
+        _identifier(name, "retired governor")
+    for value in revoked:
+        commitment(value, "revoked governor key")
+    if (retired != sorted(set(retired)) or revoked != sorted(set(revoked))
+            or len(revoked) != len(PQ_ONLY_ALGORITHMS) * len(retired)
+            or set(retired).intersection(state["governors"])):
+        return False
+    for name, policy in genesis["governors"].items():
+        if name in retired:
+            if not all(digest("revoked-governor-key", k) in revoked for k in policy["keys"].values()):
+                return False
+        elif state["governors"].get(name) != policy:
+            return False
+    if any(digest("revoked-governor-key", key) in revoked
+           for policy in state["governors"].values() for key in policy["keys"].values()):
+        return False
+    registry = state["evolution_registry"]
+    origin = genesis["evolution_registry"]["active"]
+    if set(registry["active"]) != set(origin):
+        return False
+    for name, value in registry["active"].items():
+        if value != origin[name]:
+            check_component(name)
+    # This profile has only three one-way capability edges. No archive
+    # fold can be legitimate until a successor adds more installed edges.
+    if registry.get("archive", {}).get("count", 0):
+        return False
+    for row in registry["transitions"]:
+        check_component(row["component"])
+    return state["epoch"] == len(registry["transitions"]) + len(state["retired_governors"])
 
 
 def local_supply(genesis, state):

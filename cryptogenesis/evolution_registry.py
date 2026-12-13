@@ -5,14 +5,15 @@ import re
 
 from . import evolution_constitution as constitution
 from . import application_storage, evolution_archive as archive, finality_construction, native_accounts, peer_wire
-from . import validator_compensation
+from . import validator_compensation, upgrade_review
 from .codec import digest
 from .ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object
 
 FIELD = "evolution_registry"
 KIND = "admit_capability"
 MAX_TRANSITIONS = 48
-DOMAINS = {application_storage.COMPONENT: "storage", "evm": "execution", "wasm": "execution", "consensus": "consensus", "storage": "storage",
+DOMAINS = {upgrade_review.COMPONENT: "governance-implementation", application_storage.COMPONENT: "storage",
+           "evm": "execution", "wasm": "execution", "consensus": "consensus", "storage": "storage",
            validator_compensation.COMPONENT: "economics-implementation",
            "verification": "verification", finality_construction.COMPONENT: "cryptography", peer_wire.COMPONENT: "networking"}
 BASE = {"evm": "inactive-v1", "wasm": "strict-wasmtime-v4", "consensus": "sustained-dual-pq-v2",
@@ -24,9 +25,12 @@ TRANSITION_FIELDS = {"component", "previous", "successor", "constitution", "pare
 
 def _transition(value):
     _object(value, label="capability transition")
+    fields = TRANSITION_FIELDS
     if value.get("component") == validator_compensation.COMPONENT:
-        return _object(value, TRANSITION_FIELDS | {validator_compensation.CONSENTS}, "economic capability transition")
-    return _object(value, TRANSITION_FIELDS, "capability transition")
+        fields = fields | {validator_compensation.CONSENTS}
+    if upgrade_review.BINDING in value:
+        fields = fields | {upgrade_review.BINDING}
+    return _object(value, fields, "capability transition")
 
 
 def descriptor(implementation, source, dependencies, specification, evidence, interpreter=None, reservation=None):
@@ -96,6 +100,10 @@ def configure(ledger, genesis, state, seen_keys, admitted):
     installed = dict(BASE)
     if finality_construction.COMPONENT in _object(config["active"], label="initial implemented capabilities"):
         installed[finality_construction.COMPONENT] = finality_construction.ORIGINAL
+    if upgrade_review.COMPONENT in config["active"]:
+        if genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0} or "governors" not in genesis:
+            raise LedgerError("governance succession needs distinct governors and valueless TEST")
+        installed[upgrade_review.COMPONENT] = upgrade_review.ORIGINAL
     if peer_wire.COMPONENT in config["active"]:
         installed[peer_wire.COMPONENT] = peer_wire.HTTP
     if application_storage.COMPONENT in config["active"]:
@@ -112,6 +120,8 @@ def configure(ledger, genesis, state, seen_keys, admitted):
         value = validate_descriptor(baseline[component])
         if value["implementation"] != expected or "interpreter" in value or "reservation" in value:
             raise LedgerError("unsupported baseline implementation")
+        if component == upgrade_review.COMPONENT:
+            upgrade_review.validate(value, expected)
         if component == validator_compensation.COMPONENT:
             validator_compensation.validate_descriptor(value, expected)
         ledger._policy(policies[component], state["retired_families"], expected_version=1, admitted=admitted)
@@ -122,6 +132,10 @@ def configure(ledger, genesis, state, seen_keys, admitted):
 
 
 def _edge(component, previous, successor):
+    if component == upgrade_review.COMPONENT:
+        upgrade_review.validate(previous, upgrade_review.ORIGINAL)
+        upgrade_review.validate(successor, upgrade_review.BOUND)
+        return
     if component == application_storage.COMPONENT:
         application_storage.validate_edge(previous, successor)
         return
@@ -194,7 +208,11 @@ def requirements(ledger, state, payload):
     if record is None:
         raise LedgerError("capability admission was not opted into at genesis")
     _transition(payload)
+    upgrade_review.validate_review(record["active"], payload, state.get("governors"))
     component = _identifier(payload["component"], "capability slot")
+    if "test_federation" in ledger._genesis:
+        from .native_federation import check_component
+        check_component(component)
     role = authority(component)
     if role not in DOMAINS or role not in record["active"]:
         raise LedgerError("unknown capability authority domain")
@@ -288,6 +306,16 @@ def validate_snapshot(genesis, state, height):
     from sovereign_compute.native import commitment
     for row in journal:
         _transition(row)
+        upgrade_review.validate_review(expected, row)
+        if upgrade_review.BINDING in row:
+            members = set(row[upgrade_review.BINDING])
+            authorities = set(genesis["governors"])
+            if type(state.get("retired_governors")) is not list:
+                raise LedgerError("missing retired governor identities")
+            known = set(_object(state.get("governors"), label="current governors"))
+            known.update(_identifier(name, "retired governor") for name in state["retired_governors"])
+            if len(members) < 2 * len(authorities) // 3 + 1 or len(members) > len(authorities) or members - known:
+                raise LedgerError("snapshot review does not name a historical governor quorum")
         key = _identifier(row["component"], "capability slot")
         prior = predecessor(expected, key)
         if prior is None or row["constitution"] != constitution.pin() or row["previous"] != digest("evolution-capability-v1", prior):
