@@ -1,0 +1,50 @@
+{
+  "alignment": true,
+  "arms": [
+    {
+      "context_switches": 199751,
+      "controller_launcher_cpu_ns": 3482326388,
+      "elapsed_ns": 3740613336,
+      "mode": "serial",
+      "p99_ns": 18407269,
+      "scans": 400
+    },
+    {
+      "context_switches": 87260,
+      "controller_launcher_cpu_ns": 1689310483,
+      "elapsed_ns": 1361975771,
+      "mode": "pipelined",
+      "p99_ns": 4550371,
+      "scans": 400
+    },
+    {
+      "context_switches": 71748,
+      "controller_launcher_cpu_ns": 1521195496,
+      "elapsed_ns": 1253576846,
+      "mode": "pipelined",
+      "p99_ns": 5399172,
+      "scans": 400
+    },
+    {
+      "context_switches": 199646,
+      "controller_launcher_cpu_ns": 3741203054,
+      "elapsed_ns": 3901249123,
+      "mode": "serial",
+      "p99_ns": 15724025,
+      "scans": 400
+    }
+  ],
+  "children": 250,
+  "code": {
+    "committee_rotation_campaign.py": "868711a94b828d0cbbe2c625de49a41f0e440245e0a608b426ed45e4da1e147b",
+    "component_worker_pool.py": "2741aa581dfa962fb4cbab1791a26883d1ed4ec3e81de51b32f7f43db461f30c",
+    "process_checks.py": "2abec22c52257e9d4216ce1a67725e0d9113c5485be6751d94b430347ce5aaa9",
+    "process_probe.py": "6dc7884b438a68d5b6fdad208f88b68617d1c5b7ee1c5f41f34cf9c0989c62bc"
+  },
+  "cpus": 9,
+  "dead_child_refused": true,
+  "pipe_bound": 4096,
+  "qualifying": false,
+  "scope": "local TEST launcher only",
+  "version": "3.12.16"
+}
