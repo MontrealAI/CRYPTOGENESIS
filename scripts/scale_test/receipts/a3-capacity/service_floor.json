@@ -1,0 +1,47 @@
+{
+  "decision": "HOLD",
+  "dispatch": false,
+  "duties": {
+    "available_ms_before_terminal": 10148817,
+    "breakdown": {
+      "entropy": {
+        "after_first_verified_ms": 217631,
+        "n": 103,
+        "submission_to_retention_ms": 4337045,
+        "through_first_verified_ms": 4119414
+      },
+      "rotation": {
+        "after_first_verified_ms": 246723,
+        "n": 103,
+        "submission_to_retention_ms": 5481451,
+        "through_first_verified_ms": 5234728
+      }
+    },
+    "duty_only_shortfall_ms_at_original_means": 5396258,
+    "maximum_mean_duty_ms_before_terminal": 32116.509,
+    "mean_first_verified_ms": 45408.456,
+    "minimum_through_verification_cut_pct_if_all_other_duty_time_free": 29.272,
+    "minimum_through_verification_cut_pct_if_other_duty_times_fixed": 37.607,
+    "observed_heights": 206,
+    "observed_ms": 10133815,
+    "other_wall_ms": 315319,
+    "post_verification_ms": 464354,
+    "projected_shortfall_ms_if_all_other_duty_time_free": 4200255,
+    "required_heights": 316,
+    "source_pairs": 103,
+    "through_first_verified_ms": 9354142
+  },
+  "first_miss": 498,
+  "independent_credit": false,
+  "overlap_ms": {
+    "estimated_payment_budget_at_h497_retention": 1515,
+    "estimated_payment_start_offset": 575,
+    "observed_report_gap": 9804,
+    "offer_to_first_verification": 108101,
+    "over_limit_even_if_both_post_verification_intervals_free": 4928,
+    "payment_over_limit": 8289,
+    "post_verification": 188
+  },
+  "recovery_over_limit_ms": 40100,
+  "run": 49030351092
+}

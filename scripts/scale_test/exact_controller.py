@@ -30,7 +30,8 @@ def preflight(req, original, verified, dest):
     """Use the prior inventory and signed replay pins authenticated before ref creation."""
     if req["target"] == 250:
         import recover250
-        projection = recover250.from_archives(original.parent,original)
+        import combined_250
+        projection = combined_250.price(recover250.from_archives(original.parent,original))
     else:
         projection = previous.from_verified(original,verified=verified,**req["previous"])
     stage = original if req["target"] == 250 else original / ("stage-" + str(req["previous"]["n"]))

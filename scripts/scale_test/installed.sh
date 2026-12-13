@@ -20,6 +20,10 @@ retain_public() {
     if [[ -d "$trial/native" ]]; then
         mv "$trial/native" "$public/"
     fi
+    if [[ -f "$trial/combined-service.jsonl" ]]; then
+        mv "$trial/combined-service.jsonl" "$public/"
+        (cd "$public" && sha256sum combined-service.jsonl > combined-service.sha256)
+    fi
 }
 trap retain_public EXIT
 if (( operators > 100 )); then

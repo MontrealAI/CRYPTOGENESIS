@@ -1,0 +1,23 @@
+test_bad_plan_pin (__main__.Service.test_bad_plan_pin) ... ok
+test_binding_unwinds_on_exception (__main__.Service.test_binding_unwinds_on_exception) ... ok
+test_envelope (__main__.Service.test_envelope) ... ok
+test_held_or_changed (__main__.Service.test_held_or_changed) ... ok
+test_stale_projection (__main__.Service.test_stale_projection) ... ok
+test_still_unarmed (__main__.Service.test_still_unarmed) ... ok
+test_successor_does_not_use_250 (__main__.Service.test_successor_does_not_use_250) ... ok
+test_unchanged_reader_and_fresh_plan (__main__.Service.test_unchanged_reader_and_fresh_plan) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.016s
+
+OK
+test_active_bypass (__main__.Tests.test_active_bypass) ... ok
+test_installed_fork (__main__.Tests.test_installed_fork) ... ok
+test_observation (__main__.Tests.test_observation) ... ok
+test_placement (__main__.Tests.test_placement) ... ok
+test_split_refusals (__main__.Tests.test_split_refusals) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.415s
+
+OK

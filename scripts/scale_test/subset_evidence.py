@@ -150,7 +150,7 @@ def launch():
             "real installed shared-proof TEST campaign required")
     from contextlib import nullcontext
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from exact_io import producer
+    from combined_250 import entry as producer
     from timeout_evidence import capture as adverse_capture
     context = producer(Path(sys.argv[1]),committee_rotation_campaign) if "EXACT_N" in os.environ else nullcontext()
     with context, capture_adapter(), adverse_capture(committee_rotation_campaign):

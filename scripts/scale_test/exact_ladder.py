@@ -198,6 +198,12 @@ def budget(request, projection, host, source, tree):
     prev = request["previous"]
     expected = sc.recovery_projection() if request["target"] == 250 else sc.project(
         prev["n"], **projection["measurements"])
+    if request["target"]==250 and "combined_trial" in projection:
+        if __package__:
+            from . import combined_250
+        else:
+            import combined_250
+        expected=combined_250.price(expected)
     require(expected == {k:v for k,v in projection.items() if k != "prior"}
             and stage == expected["geometry"] and host["run"] != prev["run"]
             and all(projection["prior"][k] == v for k,v in prev.items()), "unbound projection")
