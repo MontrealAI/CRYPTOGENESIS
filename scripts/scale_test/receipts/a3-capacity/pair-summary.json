@@ -1,0 +1,80 @@
+{
+  "after_last_sample_ms": 1573,
+  "dispatch": false,
+  "first_all_ever_active": 600,
+  "full_duty_limit_ms": 10148757,
+  "original_pre_coverage_ms": 5084818,
+  "packing": {
+    "497_500": {
+      "cpu": {
+        "A_ns": 67723520,
+        "B_ns": 42218864,
+        "observations_each": 8,
+        "reduced_heights": 4,
+        "reduction_pct": 37.66
+      },
+      "wall": {
+        "A_ns": 97987574,
+        "B_ns": 101367413,
+        "observations_each": 8,
+        "reduced_heights": 2,
+        "reduction_pct": -3.4493
+      }
+    },
+    "501_599": {
+      "cpu": {
+        "A_ns": 3925634967,
+        "B_ns": 2665608554,
+        "observations_each": 198,
+        "reduced_heights": 96,
+        "reduction_pct": 32.0974
+      },
+      "wall": {
+        "A_ns": 4441325237,
+        "B_ns": 2975911689,
+        "observations_each": 198,
+        "reduced_heights": 95,
+        "reduction_pct": 32.995
+      }
+    },
+    "501_706": {
+      "cpu": {
+        "A_ns": 6911414136,
+        "B_ns": 4532254538,
+        "observations_each": 412,
+        "reduced_heights": 200,
+        "reduction_pct": 34.4236
+      },
+      "wall": {
+        "A_ns": 7772404331,
+        "B_ns": 5069647946,
+        "observations_each": 412,
+        "reduced_heights": 199,
+        "reduction_pct": 34.7737
+      }
+    },
+    "600_706": {
+      "cpu": {
+        "A_ns": 2985779169,
+        "B_ns": 1866645984,
+        "observations_each": 214,
+        "reduced_heights": 104,
+        "reduction_pct": 37.4821
+      },
+      "wall": {
+        "A_ns": 3331079094,
+        "B_ns": 2093736257,
+        "observations_each": 214,
+        "reduced_heights": 104,
+        "reduction_pct": 37.1454
+      }
+    }
+  },
+  "post_coverage_heights": 106,
+  "post_coverage_mean_ms": 47617.208,
+  "post_coverage_ms": 5047424,
+  "post_coverage_projection_ms": 10285317,
+  "pre_membership_role_heights": 11712,
+  "qualification_credit": false,
+  "weighted_local_delta_cpu_s": 58.874956
+}
