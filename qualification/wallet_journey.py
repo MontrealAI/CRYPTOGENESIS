@@ -695,6 +695,13 @@ def main(argv=None):
                     desktop = browser.new_page(viewport={"width": 1440, "height": 920}, accept_downloads=True)
                     desktop.goto(local)
                     result = exercise(desktop, fixture, store, root, args.output)
+                    # An idle overview can start another network sync every 45 s.
+                    # Keep both windows open, but drain desktop work before the
+                    # mobile checks deliberately consume the one busy retry.
+                    go(desktop, "receive")
+                    expect(desktop.locator("#watch-account")).to_be_enabled(timeout=30_000)
+                    expect(desktop.locator("#sync-network")).to_be_enabled(timeout=30_000)
+                    expect(desktop.locator("#active-account")).to_have_text("recipient")
                     mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
                     waiting = []
 
@@ -753,6 +760,8 @@ def main(argv=None):
                     assert (payment["from"], payment["to"], payment["amount"], payment["block_id"]) == (
                         "new-owner", "recipient", "31", receipt["included_block"])
                     verify_received_refresh(mobile, result["transferred"], receipt, fixture.initial.chain_id)
+                    expect(desktop.locator("#receive")).to_be_visible()
+                    expect(desktop.locator("#active-account")).to_have_text("recipient")
                     result["french_mobile_qr_and_finality"] = True
                     if args.fee_sponsorship:
                         result["sponsored_transfer"] = exercise_fee_sponsorship(desktop, fixture, root)
