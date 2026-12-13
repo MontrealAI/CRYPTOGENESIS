@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
-from time import monotonic
+from time import monotonic, monotonic_ns
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -60,9 +60,21 @@ class Trace(unittest.TestCase):
             p.start(role)
             p.status(role)
 
+        counter = iter(range(632))
+        pids = {role:i+10 for i, role in enumerate(roles)}
+        def sample(*args):
+            t = monotonic_ns()
+            tick = next(counter)
+            data = {k:[pid, 8, tick] for k,pid in pids.items()}
+            return dict(start=t, end=monotonic_ns(), workers=data, hz=100)
+
+        with (cls.root/"native/local-runtime-samples.jsonl").open("w") as out:
+            data = {k:dict(pid=v) for k,v in pids.items()}
+            for h in range(1,817):
+                print(json.dumps(dict(height=h,runtimes=data if h >= 501 else {})), file=out)
         p = Peers()
         campaign = SimpleNamespace(Peers=Peers, recover_with_cold_cache=recover)
-        with patch.object(probe, "placement", return_value=dict(enumerate(roles))), \
+        with patch.object(probe, "snapshot", sample), patch.object(probe, "placement", return_value=dict(enumerate(roles))), \
                 probe.trial(campaign, cls.stage, cls.trace):
             motion = monotonic()
             payment = monotonic()
@@ -92,7 +104,22 @@ class Trace(unittest.TestCase):
         verdict = self.check(self.raw)
         self.assertEqual(verdict["duty_heights"],316)
         self.assertFalse(verdict["qualification_credit"])
+        self.assertEqual(verdict["duty_cpu"]["worker_ticks"],dict(
+            outgoing=1578, incoming_only=790, follower=76632, between_calls=78750))
+        self.assertLess(len(self.raw), 41416704)
         self.assertEqual(verdict["trace_sha256"],sha256(self.raw).hexdigest())
+
+    def test_bad_cpu(self):
+        for key, value in (("hz",101), ("start",0), ("end",False),
+                           ("workers",{}), ("seat-0",[10,9,9]), ("seat-0",[10,8,0]),
+                           ("seat-0",[11,8,4]), ("seat-0",[10,8,True])):
+            lines = self.raw.splitlines(keepends=True)
+            row = json.loads(lines[6])
+            sample = row["cpu_after"]
+            (sample["workers"] if key == "seat-0" else sample)[key] = value
+            lines[6] = json.dumps(row).encode()+b"\n"
+            with self.subTest(key=key,value=value), self.assertRaises(ValueError):
+                self.check(b"".join(lines))
 
     def test_duty_boundary(self):
         with patch.dict(self.receipt["duty_window"], end_utc_ms=10148759), \

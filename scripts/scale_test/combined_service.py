@@ -11,6 +11,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import return_worker
+from duty_cpu import snapshot
 from follower_wake import Wake, candidate
 from exact_ladder import geometry, require
 
@@ -138,17 +139,22 @@ def trial(campaign, stage, trace):
                     first[role] = monotonic_ns() - start
                 return row
 
+            samples = {}
             done = False
             try:
+                if h >= stage["first"]:
+                    samples["cpu_before"] = snapshot(peers, allowed)
                 with patch.object(campaign.Peers, "status", read):
                     seal = collect(peers, item, label, already_submitted=already_submitted)
+                if h >= stage["first"]:
+                    samples["cpu_after"] = snapshot(peers, allowed)
                 done = True
                 return seal
             finally:
                 end = monotonic_ns()
                 incoming = frozenset(peers.chain._state["validators"]) if done else None
                 voters = outgoing | incoming if done else None
-                emit(height=h, complete=done, start_ns=start, end_ns=end,
+                emit(height=h, complete=done, **samples, start_ns=start, end_ns=end,
                      payment_offset_ns=start-prior if h == stage["settlement"] else None,
                      checked_leader_masks=masks, outstanding=sorted(set(peers.peers)-first.keys()),
                      first_seen_ns=first, adjacent=sorted(voters) if done else None,

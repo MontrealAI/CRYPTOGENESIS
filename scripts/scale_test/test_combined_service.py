@@ -88,6 +88,22 @@ class Tests(unittest.TestCase):
         obj.active = True
         self.assertEqual(fetch(), ("native",))
 
+    def test_real_linux_counter(self):
+        peers = NS(peers={"a":NS(pid=os.getpid())})
+        full = os.sched_getaffinity(0)
+        first = probe.snapshot(peers, full)
+        from time import process_time
+        limit = process_time() + 3 / first["hz"]
+        while process_time() < limit:
+            sha256(b"TEST").digest()
+        second = probe.snapshot(peers, full)
+        a,b = first["workers"]["a"], second["workers"]["a"]
+        self.assertEqual(a[:2], b[:2])
+        self.assertGreater(b[2], a[2])
+        with self.assertRaisesRegex(ValueError,"CPU set"):
+            probe.snapshot(peers, set())
+        self.assertEqual(os.sched_getaffinity(0),full)
+
     def test_placement(self):
         me = NS(pid=os.getpid())
         peers = NS(roles=["a"], peers={"a":me})
@@ -126,7 +142,7 @@ class Tests(unittest.TestCase):
             peers.status(parked)
         campaign = NS(Peers=Peers, recover_with_cold_cache=recover)
         p = Peers()
-        with patch.object(probe, "placement", return_value={}), probe.trial(campaign, self.stage, self.trace):
+        with patch.object(probe, "snapshot", return_value={}), patch.object(probe, "placement", return_value={}), probe.trial(campaign, self.stage, self.trace):
             self.assertEqual(p.collect(1, "motion", already_submitted=1.0), 1)
             self.assertEqual(p.collect(2, "payment", already_submitted=1.575), 2)
             campaign.recover_with_cold_cache(p,"c",None)

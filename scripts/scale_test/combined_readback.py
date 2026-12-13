@@ -3,6 +3,7 @@ from hashlib import sha256
 
 from combined_250 import PIN, TRIAL
 from exact_duty import parse
+from duty_cpu import Split
 from exact_ladder import FAILED_250, geometry, require
 
 # Original full observed interval h501..706. Use integer cross multiplication
@@ -48,7 +49,12 @@ def verify(folder, plan, receipt, blocks):
     last_end = 0
     followers = []
     committee = set(elections[handoff]["outgoing"])
-    with (folder/"combined-service.jsonl").open("rb") as src:
+    cpu = Split()
+    with ((folder/"combined-service.jsonl").open("rb") as src,
+          (folder/"native/local-runtime-samples.jsonl").open("rb") as runtime):
+        for _ in range(first-1):
+            require(runtime.readline(), "missing runtime prefix")
+
         def take():
             raw = src.readline()
             digest.update(raw)
@@ -101,6 +107,9 @@ def verify(folder, plan, receipt, blocks):
             require(integer(row["follower_last_ns"]) and row["follower_last_ns"] == tail,
                     "wrong follower delay")
             if h >= first:
+                observation = parse(runtime.readline())
+                require(observation["height"] == h, "wrong CPU runtime height")
+                cpu.add(row, {k:v["pid"] for k,v in observation["runtimes"].items()}, old, committee)
                 followers.append(tail)
             if h == first-1:
                 restart = take()
@@ -116,6 +125,6 @@ def verify(folder, plan, receipt, blocks):
     # The UTC window encloses the monotonic collection calls. Allow 1 ms
     # for endpoint quantization. Neither clock may replace the original one.
     require(last_end-duty_start <= (elapsed+1)*NS, "duty clock shorter than observed collections")
-    return dict(trace_sha256=pin, duty_elapsed_ms=elapsed, duty_heights=len(followers),
+    return dict(duty_cpu=cpu.summary(), trace_sha256=pin, duty_elapsed_ms=elapsed, duty_heights=len(followers),
                 payment_offset_ns=offset, cold_seen_after_ns=b-a,
                 max_duty_follower_observed_ns=max(followers), qualification_credit=False)
