@@ -173,7 +173,9 @@ def before_workers(plan, host):
     """Recheck consumable resources using the already committed OS reserves."""
     original = plan["host"]
     require(all(host[k] == original[k] for k in ("run","attempt","effective_cores","affinity"))
-            and original["sampled_at"] <= host["sampled_at"], "changed host or stale sample")
+            and original.get("cpu_max") == host.get("cpu_max")
+            and original["sampled_at"] < host["sampled_at"], "changed host or stale sample")
+    require(0 <= host["busy_fraction"] <= 1, "invalid CPU load")
     left = original["stop_at"]-host["sampled_at"]
     fresh = assess(plan["projection"], host, left)
     delta = remaining(plan,host["free_bytes"],host["available_kib"])
@@ -182,7 +184,8 @@ def before_workers(plan, host):
     deficits.update(additional_workspace_bytes=delta["missing_bytes"],
                     additional_pss_kib=delta["missing_kib"])
     delta.update(deficits=deficits, busy_fraction=host["busy_fraction"],
-                 hold=any(deficits.values()) or "competing CPU load" in fresh["hold"])
+                 hold=any(deficits.values()) or "competing CPU load" in fresh["hold"]
+                 or left <= plan["projected_seconds"])
     return delta
 
 

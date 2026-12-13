@@ -93,6 +93,24 @@ def durations(p, v, meta, objects, seconds):
                 verifier_result_and_cleanup_s=span(v,replay_done,len(v)-1))
 
 
+def producer_admission(producer, plan, host_pin):
+    """Recompute the last capacity check from the original timestamped job log."""
+    prefix = "TEST prelaunch "
+    start = at(producer,'bash scripts/scale_test/installed.sh "stage-$N"')
+    draw = at(producer,"Pre-worker TEST draw SHA-256 ",start=start)
+    hits = [i for i, (_, body) in enumerate(producer) if body.strip().startswith(prefix)]
+    require(len(hits) == 1 and start < hits[0] < draw, "missing, late or repeated prelaunch sample")
+    timestamp, body = producer[hits[0]]
+    row = json.loads(body.strip()[len(prefix):])
+    sample = row["sample"]
+    require(row["plan_sha256"] == host_pin and type(sample["sampled_at"]) is int
+            and int(producer[start][0]) <= sample["sampled_at"] <= timestamp <= producer[draw][0],
+            "unbound prelaunch sample")
+    delta = exact.before_workers(plan, sample)
+    require(not delta["hold"] and row["result"] == delta, "failed or inconsistent prelaunch assessment")
+    return row
+
+
 def participation_log(producer, verifier, plan, verdict):
     """Bind the one pre-worker draw to both the producer log and the clean job."""
     stage = plan["stage"]
@@ -210,6 +228,7 @@ def check(snapshot, folder, prev, branch, *, measure=False):
     require(index == prev["inventory_pin"] and verified == prev["verified_pin"]
             and verdict["subsets"]["manifest_sha256"] == subsets, "different published pins")
     participation = participation_log(p,v,plan,verdict)
+    participation["producer_admission"] = producer_admission(p,plan,prev["host_pin"])
     rows = meta["plan"]["groups"]
     require(set(arts) == {host,catalog,result} | {r["name"] for r in rows}, "wrong retained set")
     objects = grouped_objects(rows,arts,p,v)

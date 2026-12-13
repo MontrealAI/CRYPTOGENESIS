@@ -1,5 +1,9 @@
 """Recovery input checks only. No new validator work or schedule credit."""
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
+from io import StringIO
+import runpy
+import sys
 from hashlib import sha256
 import json
 import os
@@ -24,6 +28,70 @@ class Recovery(TestCase):
                       available_kib=15_000_000,run=60000000001,sampled_at=101)
         self.route = budget.estimate(self.r,self.req["previous"])
         self.h.update(budget.producer(self.h,self.p,self.route,1))
+
+    def prelaunch(self, changes=None, branch="research/docket-184-exact-250-a4", now=106):
+        import exact_controller
+        host = dict(self.h, affinity=list(range(4)), cpu_max=["max","100000"])
+        plan = exact.budget(self.req,self.p,host,"a"*40,"b"*40)
+        raw = json.dumps(plan).encode()
+        pin = sha256(raw).hexdigest()
+        env = dict(GITHUB_REF_NAME=branch,GITHUB_RUN_ATTEMPT="1",GITHUB_RUN_ID=str(host["run"]),
+                   EXACT_N="250",SCALE_STOP_AT=str(host["stop_at"]),PLAN_SHA256=pin)
+        fields = ("run","attempt","affinity","cpu_max","effective_cores","busy_fraction",
+                  "available_kib","free_bytes","free_inodes","fd_soft","spare_tasks")
+        sample = dict({k:host[k] for k in fields},sampled_at=106)
+        sample.update(changes or {})
+        out, err = StringIO(), StringIO()
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"host.json"
+            path.write_bytes(raw)
+            (path.parent/"exact-request.json").write_text(json.dumps(self.req))
+            argv = [str(exact.HERE/"read_budget.py"),str(path),"250","160","a"*40,"b"*40]
+            with (patch.object(exact_controller,"HERE",path.parent), patch.dict(os.environ,env),
+                  patch.object(exact,"LIVE_250_REF","research/docket-184-exact-250-a4"),
+                  patch.object(exact,"QUALIFIED_250",None), patch.object(sys,"argv",argv),
+                  patch("time.time",side_effect=[102,now]), redirect_stdout(out), redirect_stderr(err),
+                  patch.object(host_ladder,"measure",return_value=sample) as measure):
+                try:
+                    runpy.run_path(argv[0],run_name="__main__")
+                except ValueError:
+                    self.assertEqual(out.getvalue(),"")
+                    raise
+                measure.assert_called_once_with(path.parent)
+        self.assertEqual(len(out.getvalue().splitlines()),7)
+        self.assertEqual(len(err.getvalue().splitlines()),1)
+        return plan,pin,err.getvalue().strip()
+
+    def test_installed_recheck_before_250_draw(self):
+        plan,_,_ = self.prelaunch()
+        d = exact.remaining(plan,0,0)
+        for change in (dict(free_bytes=d["missing_bytes"]-1),dict(available_kib=d["missing_kib"]-1),
+                       dict(busy_fraction=.99),dict(affinity=[4,5,6,7]),dict(cpu_max=["400000","100000"]),
+                       dict(sampled_at=101),dict(attempt=2),dict(run=2)):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                self.prelaunch(change)
+        with self.assertRaises(ValueError):
+            self.prelaunch(branch=exact.RECOVERY_REF)
+        with self.assertRaises(ValueError):
+            self.prelaunch(now=plan["host"]["stop_at"]-plan["projected_seconds"])
+
+    def test_downloaded_prelaunch_record(self):
+        from grouped_history import producer_admission
+        plan,pin,line = self.prelaunch()
+        start = (102,'bash scripts/scale_test/installed.sh "stage-$N"')
+        draw = (109,"Pre-worker TEST draw SHA-256 "+"d"*64)
+        sample = (106.4,line)
+        rows = [start,sample,draw]
+        row = producer_admission(rows,plan,pin)
+        self.assertFalse(row["result"]["hold"])
+        row["sample"]["free_bytes"] = 1
+        lie = (106.4,"TEST prelaunch "+json.dumps(row))
+        for bad in ([start,draw],[start,draw,sample],[start,sample,sample,draw],
+                    [start,lie,draw],[start,(105,line),draw]):
+            with self.assertRaises(ValueError):
+                producer_admission(bad,plan,pin)
+        with self.assertRaises(ValueError):
+            producer_admission(rows,plan,"0"*64)
 
     def test_prefix_overhead_outside_the_timed_join(self):
         self.assertEqual(self.p["prefix_overhead"],dict(height=494,observed_extra_ns=5566752485,
