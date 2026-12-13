@@ -62,3 +62,23 @@ Record the last printed receipt SHA-256 for each series externally. In an indepe
 Recheck the returned terminal pin and completeness. Each earlier item is chained through the next claim. The reader rejects different schedules, substituted archives, altered rosters and reused chains. Keep raw host measurements and local paths private. Report only reviewed counts, costs, hashes and decisions in #184.
 
 For the separately pinned Debian development ZIPs use the [versioned verifier instructions](../../shared184/README.md). The split ZIP and the full-peer control ZIP have distinct reader commits.
+
+## Supplement for the original Ubuntu series already underway
+
+[Dotty's two completed smoke arms](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7665449687) are on `3d65d2e187af0c0790f342128b1c7adfbec83507`. Leave that series and its reader pinned. Its pair plan already covers the normal workloads, five-stack comparison and one-node loss. Do not launch another pair, all or reads series on top of it.
+
+After the original series is idle, reconcile its receipts under the original reader. If the two-node halt drill is absent, use this supplemental build from #184 in a **separate clean checkout**, retaining the approved workspace, the same systemd unit and workspace lock. It writes just measured-quorum and measured-quorum-000. It never resumes the earlier receipt chain. Use the same environment and asset checks as above.
+
+```bash
+sha256sum --check --quiet MEASURED.sha256 && bash check && bash measured quorum
+```
+
+This runs a single fresh 5 × 5 two-node outage arm. It does not submit the one-node loss or any scored workload. The one arm has its own pinned plan, claim, admission, stop boundary and keyless proof. If the pair plan already includes the two-node outage, use its own reader instead. Keep every failed or ambiguous claim. Never relaunch a complete workload on a new pin to fill one gap.
+
+On a separate keyless copy as described above use the new checkout and the independently retained digest of receipt-000.json.
+
+```bash
+"$PYTHON" -IB study.py verify quorum "$QUORUM_RECEIPT_SHA256"
+```
+
+Require one complete h8 history, 25 duty performers, a halt at 15 reachable and recovery, one payment, one settled Job, one refund and zero remaining escrow. Record this separately from the earlier host measurements. There is no matched-rate or independent-site credit for this drill.

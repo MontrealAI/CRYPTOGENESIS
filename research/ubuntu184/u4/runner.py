@@ -322,7 +322,7 @@ def replay(out,digest):
     stable=len(queue)<2 or queue[-1]<=queue[-2]
     metrics.update(backlog_stable=stable,finalized_per_offer_s=metrics['finalized']/cell['interval_s'],
                    offered_per_s=cell['offered']/cell['interval_s'],
-                   cpu_s_per_completed=cpu/1e6/metrics['finalized'] if cell['kind'] not in ('refund','loss') and metrics['finalized'] else None)
+                   cpu_s_per_completed=cpu/1e6/metrics['finalized'] if cell['kind'] not in ('refund','loss','fault') and metrics['finalized'] else None)
     check(stable,'growing backlog in final service window '+str(queue))
     binding=read(out/'binding.json')
     identity=binding['chain']

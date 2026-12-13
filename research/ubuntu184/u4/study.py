@@ -21,7 +21,7 @@ from host import volume
 
 SHARED=HERE.parents[1]/'shared184'
 CONTROL=HERE.parent/'u2/native.py'
-CASES={'pair':25,'reads':64}
+CASES={'pair':25,'reads':64,'quorum':25}
 TOPOLOGY={'one':(1,1),'eth':(1,1),'five':(5,25),'native':(25,25),'loss':(5,25),'fault':(5,25),'status':(64,64)}
 
 
@@ -34,6 +34,8 @@ def config(case,limits):
     cfg=c.config(64,limits)
     n=CASES[case]
     modes=('status',) if case=='reads' else ('one','eth','five','native','loss','fault')
+    if case=='quorum':
+        modes=('fault',)
     specs={}
     for method in modes:
         nodes,workers=TOPOLOGY[method]
@@ -41,12 +43,18 @@ def config(case,limits):
             integrated=method in ('native','status'),operator_domains=1,sites=1,
             stack_map=[i%nodes for i in range(n)],signer_map=[i%workers for i in range(n)],implemented=True)
     cfg.update(study=case,n=n,layouts=specs,comparison='paired diagnostic only',purpose='private C$0 TEST')
-    if case=='pair':
+    if case in ('pair','quorum'):
         cfg['topology']=dict(adapter='full or split',committee=25,pool_count=1,operator_domains=1)
     return cfg
 
 
 def cells(case):
+    check(case in CASES,'unregistered study')
+    if case=='quorum':
+        # Same registered adverse arm, no replay of the physical pair series.
+        fault,=(arm for arm in cells('pair') if arm['method']=='fault')
+        yield fault
+        return
     if case=='reads':
         for i,width in enumerate((1,8,8,1)):
             rows=c.offers('payment',0)
@@ -98,11 +106,24 @@ def profile(case):
     if case=='reads':
         heights=[len(list(rotating.schedule(cfg,cell))) for cell in cells(case)]
         check(heights==[184]*4,'changed physical schedule')
+    elif case=='quorum':
+        heights=[8]
     else:
         from plan import native_actions
         heights=[sum(len(native_actions(r)) for r in c.offers(cell['kind'],cell['repeat']))
                  for cell in cells(case) if cell['kind'] not in ('loss','fault')]
     return dict(n=CASES[case],heights=heights)
+
+
+def capacity(case,ram,free,cpus):
+    # Public h8 halt control, Measured184-Drills-TEST.zip (01a777fd...01d4e).
+    # Charge the five uncompressed files plus 20% for envelope metadata.
+    # A lower bound only. batch.size still makes all safe scratch available.
+    previous=[]
+    if case=='quorum':
+        previous=[dict(n=25,max_height=8,archive_bytes=(17176032*6+4)//5,
+                       peak=339537920,growth=46186496+1314816)]
+    return batch.size(profile(case),ram,free,cpus,previous)
 
 
 def compare(row,prior,plan,index):
@@ -114,6 +135,9 @@ def compare(row,prior,plan,index):
     if prior:
         check(row['host']==prior[0]['host'] and row['start']>prior[-1]['end'] and
               row['chain'] not in {p['chain'] for p in prior},'host, timing or fresh-chain mismatch')
+    if cfg['study']=='quorum':
+        check(row['height']==8 and row['outage'] and row['settlements']=={'settled':1,'refunded':1},
+              'incomplete quorum-loss recovery')
     if cfg['study']=='reads':
         check(row['qualification']=='observation' and row['collector']['width']==cell['width']
               and row['collector']['events']==row['height'] and row['metrics']['gate'] in ('PASS','HOLD'),
@@ -192,12 +216,26 @@ def summary(records,case,prior):
                 complete=len(records)==len(list(cells(case))),case=case)
 
 
+def avoid_duplicate(root,case):
+    # Called under the common workspace lock. Never mix receipt chains.
+    if case=='quorum':
+        other=root/'measured-pair'
+        if other.exists() or other.is_symlink():
+            check(other.resolve()==other and other.is_dir(),'redirected pair')
+            prior=read(other/'plan.json')['plan']['cells']
+            check(not any(x['method']=='fault' for x in prior),'pair already schedules quorum loss')
+    if case=='pair':
+        other=root/'measured-quorum'
+        check(not other.exists() and not other.is_symlink(),'supplement already reserved quorum loss')
+
+
 def controller(root,case,terminal=None):
     check(case in CASES and root.resolve()==root and root.is_absolute(),'registered workspace and study')
     wheel,bins=batch.inputs(root)
     runner.assets(wheel,None if terminal else bins)
     folder=root/('measured-'+case)
     if not terminal:
+        avoid_duplicate(root,case)
         batch.device(root)
         batch.predecessors(root)
         folder.mkdir(mode=0o700,exist_ok=True)
@@ -206,14 +244,14 @@ def controller(root,case,terminal=None):
     if not planpath.exists():
         check(not terminal and not any(folder.iterdir()),'lost study plan')
         ram,free,cpus=runner.available(),volume(root),batch.cores()
-        limits=batch.size(profile(case),ram,free,len(cpus),[])
+        limits=capacity(case,ram,free,len(cpus))
         batch.persist(planpath,dict(plan=freeze(case,limits),ram=ram,free=free,cpus=cpus,
                                     device=batch.device(root),u2=batch.U2))
     stored=read(planpath)
     plan=stored['plan']
     limits=plan['config']['limits']
     cpus=stored['cpus']
-    check(stored['u2']==batch.U2 and limits==batch.size(profile(case),stored['ram'],stored['free'],len(cpus),[])
+    check(stored['u2']==batch.U2 and limits==capacity(case,stored['ram'],stored['free'],len(cpus))
           and plan==freeze(case,limits),'plan or budget drift')
     if not terminal:
         check(stored['device']==batch.device(root) and cpus==batch.cores(),'host change')

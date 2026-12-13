@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 077
 export PATH=/usr/bin:/bin
-[[ $EUID -ne 0 && $# == 1 && ( $1 == pair || $1 == reads || $1 == all ) ]]
+[[ $EUID -ne 0 && $# == 1 && ( $1 == pair || $1 == reads || $1 == quorum || $1 == all ) ]]
 root=${APPROVED_SSD_WORKSPACE:?}
 [[ $root =~ ^/[a-zA-Z0-9_./-]+$ && $(realpath "$root") == "$root" ]]
 dir=$(cd -- "$(dirname -- "$0")" && pwd -P)

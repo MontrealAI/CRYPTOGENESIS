@@ -160,3 +160,49 @@ class Measurements(TestCase):
         self.assertEqual(runner.allowed_files(a['arm'],a),runner.allowed_files(b['arm'],b))
         self.assertIn('worker.json',runner.allowed_files(b['arm'],b))
         self.assertIn('finish.json',runner.allowed_files(b['arm'],b))
+
+
+class QuorumSupplement(TestCase):
+    def test_single_registered_arm(self):
+        case='quorum'
+        limits=study.capacity(case,100*c.GIB,800*c.GIB,12)
+        self.assertGreater(limits['expected_growth'],4*17176032)
+        self.assertGreater(limits['proof'],17176032)
+        self.assertRaises(ValueError,study.capacity,case,400000000,800*c.GIB,12)
+        plan=study.freeze(case,limits)
+        self.assertEqual(plan['cells'],[list(study.cells('pair'))[25]])
+        self.assertEqual(study.profile(case),dict(n=25,heights=[8]))
+        self.assertEqual(set(plan['config']['layouts']),{'fault'})
+        self.assertFalse(plan['score_eligible'])
+        runner.admit(plan['config'])
+        self.assertEqual(c.plan_entry(plan,0)['method'],'fault')
+        self.assertRaises(ValueError,c.plan_entry,plan,1)
+        plan['cells'][0]['method']='loss'
+        self.assertRaises(ValueError,c.plan_entry,plan,0)
+
+    def test_duplicate_plan_fence(self):
+        with TemporaryDirectory() as temp:
+            root=Path(temp).resolve()
+            other=root/'measured-pair'
+            other.mkdir()
+            self.assertRaises(ValueError,study.avoid_duplicate,root,'quorum')
+            plan=other/'plan.json'
+            c.write(plan,dict(plan=dict(cells=list(study.cells('pair')))))
+            self.assertRaises(ValueError,study.avoid_duplicate,root,'quorum')
+            plan.unlink()
+            c.write(plan,dict(plan=dict(cells=[x for x in study.cells('pair') if x['method']!='fault'])))
+            study.avoid_duplicate(root,'quorum')
+            (root/'measured-quorum').mkdir()
+            self.assertRaises(ValueError,study.avoid_duplicate,root,'pair')
+            study.avoid_duplicate(root,'reads')
+
+    def test_terminal_required(self):
+        plan=study.freeze('quorum',dict(logical_cpus=8,proof=123))
+        row=dict(plan=c.pin(plan),cell=plan['cells'][0],active=25,start=1,end=2,
+            qualification='verified',score_eligible=False,height=8,terminal_escrow=0,
+            metrics=dict(finalized=3,late=0,backlog_drain=0),outage=dict(height=3),
+            settlements=dict(settled=1,refunded=1))
+        study.compare(row,[],plan,0)
+        for diff in (dict(height=7),dict(outage=None),dict(active=24),dict(terminal_escrow=1),
+                     dict(settlements=dict(settled=2,refunded=0))):
+            self.assertRaises(ValueError,study.compare,dict(row,**diff),[],plan,0)
