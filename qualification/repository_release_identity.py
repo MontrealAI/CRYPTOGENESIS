@@ -11,6 +11,8 @@ REPOSITORY = "MontrealAI/CRYPTOGENESIS"
 LEGACY_TAG = "sovereign-v1.0.0"
 LEGACY_TITLE = "SOVEREIGN Ω v1.0.0 — GENESIS ∞"
 SUCCESSOR_TITLE = "SOVEREIGN Ω vΩ.∞ — GENESIS TRANSCENDENCE ∞"
+V333_TAG = "sovereign-v3.3.3"
+V333_TITLE = "SOVEREIGN Ω v3.3.3 — GENESIS TRANSCENDENCE ∞"
 _TAG = re.compile(r"sovereign-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 _GIT = re.compile(r"[0-9a-f]{40}")
 
@@ -40,6 +42,8 @@ class RepositoryReleaseIdentity:
 
     @property
     def title(self):
+        if self.tag == V333_TAG:
+            return V333_TITLE
         return LEGACY_TITLE if self.legacy else SUCCESSOR_TITLE
 
     @property

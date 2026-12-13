@@ -218,3 +218,28 @@ class SuccessorCandidateReviewTests(TestCase):
             with self.subTest(extra=extra), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
                 candidate.main(["--source", self.source, "--output", str(self.output), *extra])
         self.collect.assert_not_called()
+
+class V333CandidateReviewTests(SuccessorCandidateReviewTests):
+    """Retain generic successor controls and exercise the requested launch identity."""
+
+    identity = RepositoryReleaseIdentity("sovereign-v3.3.3")
+
+    def test_v333_release_identity_preserves_previous_titles(self):
+        self.assertEqual(self.identity.package_version, "3.3.3")
+        self.assertEqual(self.identity.branch, "release/sovereign-v3.3.3")
+        self.assertEqual(self.identity.verification_branch, "verification/sovereign-v3.3.3")
+        self.assertEqual(self.identity.wheel, "cryptogenesis_omega-3.3.3-py3-none-any.whl")
+        self.assertEqual(self.identity.title, "SOVEREIGN Ω v3.3.3 — GENESIS TRANSCENDENCE ∞")
+        manifest = self.identity.manifest_identity(self.source, self.tree)
+        self.assertEqual(bytes.fromhex(manifest["title_utf8"]).decode("utf-8"), self.identity.title)
+        self.assertEqual(RepositoryReleaseIdentity("sovereign-v1.1.0").title,
+                         "SOVEREIGN Ω vΩ.∞ — GENESIS TRANSCENDENCE ∞")
+        self.assertEqual(LEGACY_IDENTITY.title, "SOVEREIGN Ω v1.0.0 — GENESIS ∞")
+        self.assertEqual(LEGACY_IDENTITY.package_version, "0.1.0")
+
+    def test_previous_successor_cannot_be_relabelled_v333(self):
+        self.project_version = "1.1.0"
+        with self.assertRaisesRegex(ValueError, "qualified source package"):
+            self.assemble()
+        self.collect.assert_not_called()
+        self.assertFalse(self.output.exists())

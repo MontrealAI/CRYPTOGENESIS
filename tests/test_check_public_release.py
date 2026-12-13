@@ -113,3 +113,22 @@ class PublicReleaseReadbackTests(unittest.TestCase):
               patch.object(check.repository_distribution, "fetch_published", return_value=self.receipt)):
             with self.assertRaisesRegex(ValueError, "catalog changed"):
                 check.check_live(self.state, {}, json.dumps(self.pin))
+
+class V333PublicReleaseReadbackTests(PublicReleaseReadbackTests):
+    """Synthetic catalog controls only; never assert actual publication."""
+
+    def setUp(self):
+        super().setUp()
+        self.pin["tag"] = "sovereign-v3.3.3"
+        self.successor["tag_name"] = self.pin["tag"]
+        self.receipt["tag"] = self.pin["tag"]
+
+    def test_previous_version_pin_cannot_admit_v333(self):
+        old_pin = {**self.pin, "tag": "sovereign-v1.1.0"}
+        with (patch.object(check.gateway, "api_json", self.api),
+              patch.object(check.gateway, "check_live") as frozen,
+              patch.object(check.repository_distribution, "fetch_published") as authenticate):
+            with self.assertRaises(ValueError):
+                check.check_live(self.state, {}, json.dumps(old_pin))
+            frozen.assert_not_called()
+            authenticate.assert_not_called()
