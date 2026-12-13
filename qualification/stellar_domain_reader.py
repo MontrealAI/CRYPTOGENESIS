@@ -101,6 +101,8 @@ ADDRESS_RETRY_WALLET_PROFILE = "4160eebfeca5e07a2cb8a8e1692a02a476215f9919282a36
 ADDRESS_RETRY_DOMAIN_CLOSURE = "a2c8cba7f276e68226c1cfa484f68080e7df351884b3b1dd8dc691b710a3e69f"
 SUCCESSOR_ROSTER_REPLAY_FILES = ("qualification/testnet_release_roster.py",)
 SUCCESSOR_ROSTER_DOMAIN_CLOSURE = "25684a822962d1cf6d368485f4b25e12f608c7c280f4915aff4b0e3de7c476a2"
+# v3.3.3: retain the full 100-file inventory; bind the changed release modules.
+V333_DOMAIN_CLOSURE = "6bd13f5ceafa1068d86f1a3b4ebd59724ea5d93ffbb00186fee96cfce80b9058"
 REPLAY_FILE_PROFILES = {
     ADDRESS_RETRY_DOMAIN_PROFILE,
     EXPANDED_RECOVERY_DOMAIN_PROFILE,
@@ -634,7 +636,7 @@ def verify_source_files(source, recorded, installed_root):
                     check(path.is_file(),
                           "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                     installed[name] = sha256(path.read_bytes()).hexdigest()
-                approved = sha256(canonical(installed)).hexdigest() == SUCCESSOR_ROSTER_DOMAIN_CLOSURE
+                approved = sha256(canonical(installed)).hexdigest() in {SUCCESSOR_ROSTER_DOMAIN_CLOSURE, V333_DOMAIN_CLOSURE}
             browser_closures = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
             if not approved and browser_closures is not None:
                 submission_source = installed_root / BROWSER_SUBMISSION_SOURCE

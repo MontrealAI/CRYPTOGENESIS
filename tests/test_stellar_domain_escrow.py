@@ -188,7 +188,8 @@ class PublicDomainEvidence(TestCase):
                     with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
                         verify_source_files(PRODUCER, historical, root)
                     copyfile(ROOT / name, member)
-            for name in ("qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
+            for name in ("qualification/repository_distribution.py", "qualification/repository_release_identity.py",
+                         *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
                          *SUCCESSOR_ROSTER_REPLAY_FILES,
                          "qualification/unified_network.py", "qualification/wallet_journey.py",
                          "cryptogenesis/wallet_app.py",

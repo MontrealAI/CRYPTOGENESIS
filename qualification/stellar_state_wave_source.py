@@ -137,6 +137,8 @@ PROOF_INVENTORY_STATE_CLOSURE = "cdeb03d14a9d4930e8878b2bc4cc2380cc4c34675c6cf53
 ADDRESS_RETRY_STATE_CLOSURE = "4f7d4297cf96a3cd524232282bc622f83af4c25dcc08645ba9bef2be95def333"
 SUCCESSOR_ROSTER_READER_FILES = ("qualification/testnet_release_roster.py",)
 SUCCESSOR_ROSTER_STATE_CLOSURE = "2c2397abb741ff467457d48be6af2af4fc9d4400a67ce8412f897ae16795b52d"
+# v3.3.3: exact 89-file closure; the historical writer and earlier profiles are unchanged.
+V333_STATE_CLOSURE = "faf85b2bea6c2d168f891d8f8f7444aaacf15acd607d40371d3ee2af0367ac88"
 EXTENDED_READER_PROFILES = {
     CERTIFIED_RECOVERY_STATE_PROFILE: (
         {CERTIFIED_RECOVERY_STATE_CLOSURE, PROOF_INVENTORY_STATE_CLOSURE, ADDRESS_RETRY_STATE_CLOSURE},
@@ -346,7 +348,7 @@ def verify_source(source, recorded, names, installed_root):
                     raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
                 installed[name] = sha256(path.read_bytes()).hexdigest()
             closure = sha256(canonical(installed)).hexdigest()
-            expected = {SUCCESSOR_ROSTER_STATE_CLOSURE}
+            expected = {SUCCESSOR_ROSTER_STATE_CLOSURE, V333_STATE_CLOSURE}
         if reviewed == WALLET_HANDOFF_BASE and closure == WALLET_HANDOFF_EXTENDED:
             codec = installed_root / WALLET_HANDOFF_CODEC
             if not codec.is_file():

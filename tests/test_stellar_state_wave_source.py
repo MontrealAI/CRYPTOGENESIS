@@ -58,7 +58,8 @@ class StateWaveSource(TestCase):
                 copyfile(ROOT / name, path)
             verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
             for name in ("qualification/versioned_seals.py",
-                         "qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_READER_FILES,
+                         "qualification/repository_distribution.py", "qualification/repository_release_identity.py",
+                         *SUCCESSOR_QUALIFICATION_READER_FILES,
                          *SUCCESSOR_ROSTER_READER_FILES):
                 with self.subTest(input=name):
                     member = root / name

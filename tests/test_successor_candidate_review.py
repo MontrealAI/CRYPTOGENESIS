@@ -117,7 +117,8 @@ class SuccessorCandidateReviewTests(TestCase):
 
     def test_exact_unsigned_inventory_matches_publisher_and_is_not_an_approval(self):
         self.assemble()
-        self.supplemental.assert_called_once_with(self.source, self.tree)
+        self.supplemental.assert_called_once_with(self.source, self.tree, **(
+            {"lane": distribution.successor.V333_LANE} if self.identity.tag == "sovereign-v3.3.3" else {}))
         self.recheck.assert_called_once()
         payload = self.output / "software"
         self.check_retained(payload, self.source, self.tree)
@@ -157,7 +158,8 @@ class SuccessorCandidateReviewTests(TestCase):
         self.recheck.side_effect = ValueError("supplemental evidence changed")
         with self.assertRaisesRegex(ValueError, "supplemental evidence changed"):
             self.assemble()
-        self.supplemental.assert_called_once_with(self.source, self.tree)
+        self.supplemental.assert_called_once_with(self.source, self.tree, **(
+            {"lane": distribution.successor.V333_LANE} if self.identity.tag == "sovereign-v3.3.3" else {}))
         self.assertFalse(self.output.exists())
 
     def test_require_exact_clean_successor_source_and_tree(self):
