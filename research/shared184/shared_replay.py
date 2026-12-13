@@ -87,7 +87,7 @@ def replay(root,expected=None,*,embedded=False):
     in_service = False
     service_blocks = 0
     loss = launch['kind']=='loss'
-    if loss:
+    if loss or launch['kind']=='fault':
         from common import placement
         check(p==placement(25,5,25),'wrong loss layout')
     fault = launch['kind']=='fault'
@@ -202,7 +202,7 @@ def replay(root,expected=None,*,embedded=False):
                 lost=[sum(v[0]==i for v in p['routes'].values()) for i in range(len(nodes))],
                 chain=chain.chain_id,tip=chain.tip,height=chain.height,performed=performed,included=included,
                 terminal_escrow=0,settlements=Counter(j['status'] for j in jobs.values()),
-                outage=end['fault'] if loss else None,trace=launch['trace'],recovery=end['fault'].get('recovery_ns'),metrics=metrics)
+                outage=end['fault'] if loss or fault else None,trace=launch['trace'],recovery=end['fault'].get('recovery_ns'),metrics=metrics)
 
 
 def measure(end,rows,window,records,service_blocks):
@@ -216,9 +216,9 @@ def measure(end,rows,window,records,service_blocks):
     previous = 0
     for row,heights,times in zip(rows,records,end['timings'],strict=True):
         check([t[0] for t in times]==heights,'completion binding')
-        for (_,op,_),(h,sent,final,delivery) in zip(plan.native_actions(row),times,strict=True):
-            check(all(type(t) is int for t in (h,sent,final,delivery)) and
-                  max(row['due_ns'],previous)<=sent<final<=end['service_ns'] and delivery>=0 and
+        for (_,op,_),(h,sent,final,delivery,included,verified) in zip(plan.native_actions(row),times,strict=True):
+            check(all(type(t) is int for t in (h,sent,final,delivery,included,verified)) and
+                  max(row['due_ns'],previous)<=sent<included<=verified<=final<=end['service_ns'] and delivery>=0 and
                   (delivery>0)==(op=='job_commission' and row['kind']=='paid'),'completion clock')
             previous = final+delivery
         kind = {'paid':'job','refund':'refund'}.get(row['kind'],'payment')

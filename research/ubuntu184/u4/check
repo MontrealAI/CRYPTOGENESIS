@@ -16,7 +16,7 @@ from pathlib import Path
 c.check(c.encode(batch.profiles())==(Path('plan.json').read_bytes().rstrip()),'unregistered build')
 c.pilot.dependencies()
 c.check(not c.operations._installation(),'missing installed dependencies')
-suite=unittest.defaultTestLoader.loadTestsFromNames(['test_batch','test_vote_capture','test_measured'])
+suite=unittest.defaultTestLoader.loadTestsFromNames(['test_batch','test_vote_capture','test_measured','test_prospective'])
 if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
     raise SystemExit(1)
 PY

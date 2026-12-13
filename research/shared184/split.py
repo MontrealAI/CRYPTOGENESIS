@@ -11,8 +11,9 @@ def binding(cfg,cell,launch):
     roles=sorted(launch['policies'])
     signer_pids=[s[0] for s in launch['signers']]
     node_pids=[s[1] for s in launch['initial']]
-    # Only the deliberately terminated fifth node is exempt during the signed loss drill.
-    monitored=node_pids[:4] if method=='loss' else node_pids
+    # Enforce constant residency for every signer and non-terminated node.
+    # Bind replacements to the original tip and to subsequent signatures in replay.
+    monitored=node_pids[:{'loss':4,'fault':3}.get(method,nodes)]
     check(launch['placement']==placement(25,nodes,workers) and launch['repeat']==cell['repeat']
           and launch['kind']==cell['kind'] and launch['trace']==cell['schedule']
           and launch['window']==cell['interval_s'],'wrong trace or placement')
@@ -30,7 +31,7 @@ def timeline(root,cell):
             tx,=loads(line)['body']['transactions']
             txs[h]=pin(tx)
     for r,t in zip(rows,times,strict=True):
-        r.update(sent_ns=t[0][1],final_ns=t[-1][2],heights=[x[0] for x in t],steps_ns=[x[2] for x in t],
+        r.update(sent_ns=t[0][1],included_ns=t[-1][4],verified_ns=t[-1][5],final_ns=t[-1][2],heights=[x[0] for x in t],steps_ns=[x[2] for x in t],
                  offchain_ns=sum(x[3] for x in t),txs=[txs[x[0]] for x in t])
     return rows
 
@@ -60,4 +61,4 @@ def replay(out,cfg,cell):
           result['height']==sum(len(x['heights']) for x in rows),'changed rows')
     return dict(active=25,tip=result['tip'],height=result['height'],quorum=17,rows=rows,terminal_escrow=0,
                 duties=dict(performed=result['performed'],included=result['included']),
-                outage=result['outage'],local_ipc=result['metrics']['ipc_payload'],simultaneous_seats=25)
+                settlements=result['settlements'],outage=result['outage'],local_ipc=result['metrics']['ipc_payload'],simultaneous_seats=25)

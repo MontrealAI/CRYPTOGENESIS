@@ -14,13 +14,15 @@ import contract as c
 import batch
 import runner
 import rotating
+import admission
+import outcomes
 from contract import check,read,sha,encode,pin,NS
 from host import volume
 
 SHARED=HERE.parents[1]/'shared184'
 CONTROL=HERE.parent/'u2/native.py'
 CASES={'pair':25,'reads':64}
-TOPOLOGY={'one':(1,1),'eth':(1,1),'five':(5,25),'native':(25,25),'loss':(5,25),'status':(64,64)}
+TOPOLOGY={'one':(1,1),'eth':(1,1),'five':(5,25),'native':(25,25),'loss':(5,25),'fault':(5,25),'status':(64,64)}
 
 
 def assets():
@@ -31,7 +33,7 @@ def assets():
 def config(case,limits):
     cfg=c.config(64,limits)
     n=CASES[case]
-    modes=('status',) if case=='reads' else ('one','eth','five','native','loss')
+    modes=('status',) if case=='reads' else ('one','eth','five','native','loss','fault')
     specs={}
     for method in modes:
         nodes,workers=TOPOLOGY[method]
@@ -59,9 +61,11 @@ def cells(case):
                     yield dict(arm='ethereum' if mode=='eth' else 'sovereign',kind=kind,method=mode,
                                repeat=rep,interval_s=256 if rep else 64,schedule=pin(rows),offered=len(rows),
                                category='smoke' if rep==0 else 'control' if kind=='refund' else 'diagnostic')
-    rows=[c.ladder.offer(f'flex-0-{k}',k,i,i*NS) for i,k in enumerate(c.WORK)]
-    yield dict(arm='sovereign',kind='loss',method='loss',repeat=0,interval_s=8,
-               schedule=pin(rows),offered=3,category='unscored funded outage')
+        if pair[0]=='one':
+            rows=[c.ladder.offer(f'flex-0-{k}',k,i,i*NS) for i,k in enumerate(c.WORK)]
+            for method in ('loss','fault'):
+                yield dict(arm='sovereign',kind=method,method=method,repeat=0,interval_s=8,
+                           schedule=pin(rows),offered=3,category='unscored funded outage')
 
 
 def freeze(case,limits):
@@ -83,7 +87,7 @@ def adapter(cell):
         import control
         check(control.UPSTREAM==CONTROL,'wrong integrated peer')
         return control
-    check(cell['method'] in ('one','five','loss'),'unknown native adapter')
+    check(cell['method'] in ('one','five','loss','fault'),'unknown native adapter')
     sys.path.insert(0,str(SHARED))
     import split
     return split
@@ -97,7 +101,7 @@ def profile(case):
     else:
         from plan import native_actions
         heights=[sum(len(native_actions(r)) for r in c.offers(cell['kind'],cell['repeat']))
-                 for cell in cells(case) if cell['kind']!='loss']
+                 for cell in cells(case) if cell['kind'] not in ('loss','fault')]
     return dict(n=CASES[case],heights=heights)
 
 
@@ -117,7 +121,7 @@ def compare(row,prior,plan,index):
     else:
         check(row['qualification']=='verified' and row['metrics']['late']==row['metrics']['backlog_drain']==0
               and row['metrics']['finalized']==cell['offered'],'unverified comparison')
-        if index%2:
+        if index%2 and cell['method'] not in ('loss','fault'):
             first=prior[-1]['cell']
             check(all(first[k]==cell[k] for k in ('kind','repeat','schedule','offered','interval_s'))
                   and first['method']!=cell['method'],'unpaired comparison')
@@ -127,7 +131,7 @@ def replay(run,receipt,plan,i,prior):
     cell=entry(plan,i)
     file=run/'proof.zip'
     saved=read(run/'verified.json')
-    check(sha(file)==receipt['zip']==saved['archive'] and sha(run/'verified.json')==receipt['result']
+    check(file.stat().st_size==saved['archive_bytes'] and sha(file)==receipt['zip']==saved['archive'] and sha(run/'verified.json')==receipt['result']
           and saved['prior']==receipt['prior']==prior,'substituted receipt')
     allowed=runner.allowed_files(cell['arm'],cell)|{'index.json'}
     with tempfile.TemporaryDirectory(dir=run.parent) as d:
@@ -137,7 +141,9 @@ def replay(run,receipt,plan,i,prior):
             for name in sorted(allowed):
                 with z.open(name) as src,(dest/name).open('xb') as out:
                     copyfileobj(src,out)
-        check(read(dest/'intent.json')['prior']==prior,'archive predecessor')
+        intent=read(dest/'intent.json')
+        check(intent['prior']==prior and pin(intent['plan'])==pin(plan) and intent['index']==i,
+              'archive predecessor or study mismatch')
         result=runner.replay(dest,receipt['evidence'])
         check(all(encode(saved[k])==encode(v) for k,v in result.items()),'cold readback mismatch')
     return saved
@@ -162,7 +168,9 @@ def summary(records,case,prior):
         views.append(dict(method=cell['method'],work=cell['kind'],repeat=cell['repeat'],
             node_stacks=nodes,signer_processes=workers,duty_performers=r['active'],
             independent_operators=1,sites=1,terminal=r['height'],escrow=r['terminal_escrow'],
-            metrics=r['metrics'],duty_evidence=r['duties'],evidence=r['evidence'],
+            metrics=r['metrics'],duty_evidence=r['duties'],evidence=r['evidence'],archive=r['archive'],
+            archive_bytes=r['archive_bytes'],outcomes=r['outcomes'],recovery_phases=r['recovery_phases'],
+            admission=r['admission'],host=r['host'],tip=r['tip'],settlements=r.get('settlements'),
             collector=r.get('collector'),recovery=r['restore_and_keyless_replay'],outage=r.get('outage'),
             peak_including_recovery=r['peak_including_recovery'],phases=r['phases']))
     pairs=[]
@@ -179,6 +187,8 @@ def summary(records,case,prior):
                  in_window_change=b['metrics']['timely_in_window']-a['metrics']['timely_in_window'],
                  drain_change_ns=b['phases']['drain']['ns']-a['phases']['drain']['ns']))
     return dict(observations=views,collector_pairs=pairs,terminal_receipt=prior,score=False,scale_authorized=False,
+                comparisons=outcomes.comparison(records) if case=='pair' else [],
+                collector_choice=outcomes.decision(records) if case=='reads' else None,
                 complete=len(records)==len(list(cells(case))),case=case)
 
 
@@ -213,23 +223,19 @@ def controller(root,case,terminal=None):
         run=root/f'measured-{case}-{i:03d}'
         receipt=folder/f'receipt-{i:03d}.json'
         claim=folder/f'claim-{i:03d}.json'
-        binding=dict(plan=pin(plan),index=i,prior=prior,cell=cell)
         check(run.resolve()==run and not run.is_symlink(),'redirected attempt')
         if not receipt.exists():
-            check(not terminal and not claim.exists() and not run.exists(),'unresolved dispatch, preserve original')
-            noise=quiet(root,cpus,limits,i,folder)
-            check(not (root/'STOP').exists() and volume(root)>=limits['min_free'],'preclaim hold')
-            batch.persist(claim,binding)
-            run.mkdir(mode=0o700)
-            batch.persist(run/'admitted.json',noise)
-            batch.dispatch(root,run,plan,i,prior,cpus)
+            check(not terminal,'missing receipt')
+            admission.attempt(root,plan,i,prior,cpus)
             row=read(run/'verified.json')
             compare(row,records,plan,i)
             check(row['host']['cpus']==cpus,'CPU drift')
             batch.persist(receipt,dict(result=sha(run/'verified.json'),prior=prior,zip=sha(run/'proof.zip'),
                                        evidence=row['evidence'],claim=sha(claim)))
-        check(read(claim)==binding and sha(claim)==read(receipt)['claim'],'dispatch mismatch')
+        admission.validate(read(claim),plan,i,prior)
+        check(sha(claim)==read(receipt)['claim'],'dispatch mismatch')
         row=replay(run,read(receipt),plan,i,prior)
+        check(row['admission']['claim']==pin(read(claim)),'wrong worker')
         compare(row,records,plan,i)
         check(row['host']['cpus']==cpus,'CPU drift')
         records.append(row)

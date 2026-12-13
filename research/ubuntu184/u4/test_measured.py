@@ -88,8 +88,10 @@ class Collection(TestCase):
 class Study(TestCase):
     def test_matching(self):
         rows=list(study.cells('pair'))
-        self.assertEqual(len(rows),49)
-        self.assertEqual(rows[-1]['method'],'loss')
+        self.assertEqual(len(rows),50)
+        self.assertEqual([x['method'] for x in rows[24:26]],['loss','fault'])
+        self.assertEqual(rows[24]['schedule'],rows[25]['schedule'])
+        del rows[24:26]
         for i in range(0,48,2):
             a,b=rows[i:i+2]
             self.assertEqual({a['method'],b['method']},{'one','eth'} if i<24 else {'native','five'})

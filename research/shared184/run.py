@@ -326,7 +326,9 @@ class Arm:
         request('application',{r:votes['precommit'][r] for r in subset},voters)
         seal = seal_for(a,body,votes,members,absent)
         sync(self.work/f'seal-{h}',seal)
+        self.included=now()
         states = fan([self.nodes[i] for i in live],'install',h,pin(seal))
+        self.verified=now()
         if loss:
             check(len(states)==4 and all(s[2:]==[h,tip] for s in states),'no progress during loss')
             self.fault.update(online=states.copy(),commit_ns=now()-start,closed={},stale={})
@@ -390,7 +392,7 @@ class Arm:
                 if label=='work':
                     stamp = now()-zero
                     delivery = plan.deliver(row) if step[1]=='job_commission' and row['kind']=='paid' else 0
-                    timings[i].append([h,sent,stamp,delivery])
+                    timings[i].append([h,sent,stamp,delivery,self.included-zero,self.verified-zero])
                 tape.write(encode(record)+b'\n')
                 tape.flush()
                 if zero:

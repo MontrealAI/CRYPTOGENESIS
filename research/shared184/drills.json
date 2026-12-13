@@ -1,0 +1,292 @@
+{
+  "archive": "01a777fd76156151986ca3471cd9905e1eb224bd7063dd2ff8eb0fac47301d4e",
+  "arms": {
+    "halt": {
+      "active": 25,
+      "duty_totals": {
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "performed": {
+          "application": 200,
+          "precommit": 200,
+          "prevote": 200,
+          "proposal": 8
+        }
+      },
+      "height": 8,
+      "latency": {
+        "due_to_sent": {
+          "p50_ns": 1162766975,
+          "p95_ns": 8076640939,
+          "p99_ns": 8076640939
+        },
+        "included_to_verified": {
+          "p50_ns": 208987799,
+          "p95_ns": 400877087,
+          "p99_ns": 400877087
+        },
+        "sent_to_included": {
+          "p50_ns": 1920826131,
+          "p95_ns": 7661018599,
+          "p99_ns": 7661018599
+        },
+        "verified_to_final": {
+          "p50_ns": 24018782,
+          "p95_ns": 35042426,
+          "p99_ns": 35042426
+        }
+      },
+      "metrics": {
+        "cpu_s_per_terminal": 18.617761095666665,
+        "device_read": 12288,
+        "device_write": 66990080,
+        "disk_growth": 46186496,
+        "ipc_payload": 209140670,
+        "network_payload": 0,
+        "outcomes": {
+          "job": {
+            "backlog_after": 0,
+            "backlog_cutoff": 1,
+            "finalized": 1,
+            "in_window": 0,
+            "p95_s": 9.056792155,
+            "p99_s": 9.056792155,
+            "through_drain_per_s": 0.08166334340562505,
+            "window_per_s": 0.0
+          },
+          "payment": {
+            "backlog_after": 0,
+            "backlog_cutoff": 0,
+            "finalized": 1,
+            "in_window": 1,
+            "p95_s": 2.136170089,
+            "p99_s": 2.136170089,
+            "through_drain_per_s": 0.08166334340562505,
+            "window_per_s": 0.125
+          },
+          "refund": {
+            "backlog_after": 0,
+            "backlog_cutoff": 1,
+            "finalized": 1,
+            "in_window": 0,
+            "p95_s": 10.209984745,
+            "p99_s": 10.209984745,
+            "through_drain_per_s": 0.08166334340562505,
+            "window_per_s": 0.0
+          }
+        },
+        "sampled_peak_pss": 339537920,
+        "service_cpu_s": 55.853283287,
+        "service_drain_s": 12.245396261,
+        "setup_allocated": 1314816,
+        "setup_cpu_s": 1.859066574,
+        "setup_s": 64.865610447
+      },
+      "native_receipt": "4e2fd175811b95bd2bf0dec6adfe0a6c7db8fc9baf72a54f45237bbde5f5a3dc",
+      "nodes": 5,
+      "outage": {
+        "halt_ns": 266659228,
+        "height": 3,
+        "reachable": 15,
+        "recovery_ns": 1837496032,
+        "restart_ns": 442323984
+      },
+      "replay": "71d200d3f930d1b935d2c39e2c4339ca17d3205beafbcc63b00dc457a750e256",
+      "schedule": "d6cb33e6f99f28fb4161d6d5bc20f9e842f29470249b848b800e584b7208d436",
+      "settlements": {
+        "refunded": 1,
+        "settled": 1
+      },
+      "signer_processes": 25,
+      "sites": 1,
+      "terminal_escrow": 0,
+      "tip": "a7365dce95e270a6a9f1ccfa892af4fb52216357dd1b00fd87914b8bfc70b1617a7d45ba0811f68831d5f2c9d3103574:538a341c1329b7b132ca7b8dbc4b056db44a2942ee584c3ed986f9cf75b228b84914bd2334307c56363c152023bb08ae"
+    },
+    "loss": {
+      "active": 25,
+      "duty_totals": {
+        "included": {
+          "application": 136,
+          "precommit": 136,
+          "prevote": 136,
+          "proposal": 8
+        },
+        "performed": {
+          "application": 195,
+          "precommit": 195,
+          "prevote": 195,
+          "proposal": 8
+        }
+      },
+      "height": 8,
+      "latency": {
+        "due_to_sent": {
+          "p50_ns": 117783763,
+          "p95_ns": 8856422063,
+          "p99_ns": 8856422063
+        },
+        "included_to_verified": {
+          "p50_ns": 182428048,
+          "p95_ns": 199019557,
+          "p99_ns": 199019557
+        },
+        "sent_to_included": {
+          "p50_ns": 1834306801,
+          "p95_ns": 4909153855,
+          "p99_ns": 4909153855
+        },
+        "verified_to_final": {
+          "p50_ns": 14003017,
+          "p95_ns": 4610575409,
+          "p99_ns": 4610575409
+        }
+      },
+      "metrics": {
+        "cpu_s_per_terminal": 15.673927122333334,
+        "device_read": 8179712,
+        "device_write": 65781760,
+        "disk_growth": 45346816,
+        "ipc_payload": 202568231,
+        "network_payload": 0,
+        "outcomes": {
+          "job": {
+            "backlog_after": 0,
+            "backlog_cutoff": 1,
+            "finalized": 1,
+            "in_window": 0,
+            "p95_s": 9.836532584,
+            "p99_s": 9.836532584,
+            "through_drain_per_s": 0.07745884344105132,
+            "window_per_s": 0.0
+          },
+          "payment": {
+            "backlog_after": 0,
+            "backlog_cutoff": 0,
+            "finalized": 1,
+            "in_window": 1,
+            "p95_s": 1.100259351,
+            "p99_s": 1.100259351,
+            "through_drain_per_s": 0.07745884344105132,
+            "window_per_s": 0.125
+          },
+          "refund": {
+            "backlog_after": 0,
+            "backlog_cutoff": 1,
+            "finalized": 1,
+            "in_window": 0,
+            "p95_s": 10.875204971,
+            "p99_s": 10.875204971,
+            "through_drain_per_s": 0.07745884344105132,
+            "window_per_s": 0.0
+          }
+        },
+        "sampled_peak_pss": 410150912,
+        "service_cpu_s": 47.021781367,
+        "service_drain_s": 12.910081736,
+        "setup_allocated": 1314816,
+        "setup_cpu_s": 2.531000067,
+        "setup_s": 65.300031751
+      },
+      "native_receipt": "9ac9792696b6aa89f6f9437acc877956290302f773a17c94103f33d8ef7a5907",
+      "nodes": 5,
+      "outage": {
+        "commit_ns": 901047866,
+        "height": 6,
+        "reachable": 20,
+        "recovery_ns": 5501356414
+      },
+      "replay": "3fcb8241f89ab70d8f3c902a3b4300b9447a4f7e8b6f7630576258fb16539132",
+      "schedule": "d6cb33e6f99f28fb4161d6d5bc20f9e842f29470249b848b800e584b7208d436",
+      "settlements": {
+        "refunded": 1,
+        "settled": 1
+      },
+      "signer_processes": 25,
+      "sites": 1,
+      "terminal_escrow": 0,
+      "tip": "a9734cdb18beaaa8ad078d9e5f24b2b88e2182d183fc66fe5e162f51ab2dd294e5b65db336d58bfeed9e54033ed05c13:7cca67ab02e0b9642d27531a2a528b4a0d9db5bcd80f19d6fd1e2f731219bcd94abdb72c8c62749141b6ca03bdc474ca"
+    },
+    "single": {
+      "active": 25,
+      "duty_totals": {
+        "included": {
+          "application": 578,
+          "precommit": 578,
+          "prevote": 578,
+          "proposal": 34
+        },
+        "performed": {
+          "application": 850,
+          "precommit": 850,
+          "prevote": 850,
+          "proposal": 34
+        }
+      },
+      "height": 34,
+      "latency": {
+        "due_to_sent": {
+          "p50_ns": 21321340677,
+          "p95_ns": 42144622330,
+          "p99_ns": 43386500508
+        },
+        "included_to_verified": {
+          "p50_ns": 117989018,
+          "p95_ns": 180086274,
+          "p99_ns": 199258091
+        },
+        "sent_to_included": {
+          "p50_ns": 2137274099,
+          "p95_ns": 2389164502,
+          "p99_ns": 2429815909
+        },
+        "verified_to_final": {
+          "p50_ns": 1187615,
+          "p95_ns": 2504078,
+          "p99_ns": 3937672
+        }
+      },
+      "metrics": {
+        "cpu_s_per_terminal": 1.9149817201470587,
+        "device_read": 0,
+        "device_write": 281329664,
+        "disk_growth": 195923968,
+        "ipc_payload": 102976798,
+        "network_payload": 0,
+        "outcomes": {
+          "payment": {
+            "backlog_after": 0,
+            "backlog_cutoff": 7,
+            "finalized": 34,
+            "in_window": 27,
+            "p95_s": 44.370370933,
+            "p99_s": 45.60355694,
+            "through_drain_per_s": 0.4323022976140494,
+            "window_per_s": 0.421875
+          }
+        },
+        "sampled_peak_pss": 117042176,
+        "service_cpu_s": 65.109378485,
+        "service_drain_s": 78.648668276,
+        "setup_allocated": 2129920,
+        "setup_cpu_s": 1.736523132,
+        "setup_s": 66.651678008
+      },
+      "native_receipt": "e5eb08608c6c613b8c7c21bf003d541441979c555158374e4f893527204f91bb",
+      "nodes": 1,
+      "outage": null,
+      "replay": "55938fa4db239f1e29dd19a4e4c46bc37c0e99c93cbb0ffa38edace073de1446",
+      "schedule": "90873ec8ea2597ebd72c99bcc787f378a1270212399fa81abb49e8babc925fc1",
+      "settlements": {},
+      "signer_processes": 1,
+      "sites": 1,
+      "terminal_escrow": 0,
+      "tip": "8b9a7b8f40738b85e88f8d9490c9096ba250ed806f8a7fc00957ab3c36e59e7a1dce0b8695c344c6f627f7174b5ee0d0:9b067fc53e7c32c0a9673b7d61702cc1e20abf32f910c84c08c8b6700121ec353d87cd13536b778e6f93840efb951e41"
+    }
+  },
+  "bytes": 81438341,
+  "scope": "Debian TEST adapter controls only"
+}

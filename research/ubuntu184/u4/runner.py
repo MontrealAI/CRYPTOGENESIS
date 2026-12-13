@@ -15,6 +15,8 @@ sys.path.insert(0,str(HERE))
 import contract as c
 import host
 import operations
+import admission
+import outcomes
 import pilot
 from contract import NS, SYSTEMS, check, pin, sha, read, write, loads, encode
 
@@ -132,6 +134,14 @@ def admit(cfg):
     check(cfg['n'] in (*c.RUNGS,*cfg['extend']),'unregistered milestone. Generate and review a prospective ladder first')
 
 
+def sample_host(cg,root):
+    snap=host.snapshot(cg,root)
+    devices=[dict(pair.split('=') for pair in line.split()[1:])
+             for line in (cg/'io.stat').read_text().splitlines()]
+    snap['disk_reads']=sum(int(d['rbytes']) for d in devices)
+    return snap
+
+
 def child(args):
     run=args.run
     out=run/'keyless'
@@ -139,11 +149,13 @@ def child(args):
     cfg,cell=intent['plan']['config'],intent['cell']
     check(run.parent==args.root and cell==c.plan_entry(intent['plan'],intent['index']),'wrong workspace or arm')
     admit(cfg)
+    if cfg.get('study'):
+        admission.entered(args.root,run,intent)
     cg,machine=scope(args.root,cfg['limits'],True)
     check(machine==intent['host'],'machine mismatch')
     lib=assets(args.wheel,args.bins)
     def phase(name):
-        append(out/'phases.jsonl',dict(phase=name,**host.snapshot(cg,run)))
+        append(out/'phases.jsonl',dict(phase=name,**sample_host(cg,run)))
     if cell['arm']=='sovereign':
         adapter(cfg,cell).run(run/'work',out,cfg,cell,lib,phase)
     else:
@@ -153,17 +165,18 @@ def child(args):
 
 def supervise(run,cg,cmd,limits):
     out=run/'keyless'
-    first=host.snapshot(cg,run)
+    first=sample_host(cg,run)
     append(out/'phases.jsonl',dict(phase='startup',**first))
     env=dict(os.environ,HOME=str(run),TMPDIR=str(run),NO_PROXY='127.0.0.1,localhost',
              no_proxy='127.0.0.1,localhost',PYTHONDONTWRITEBYTECODE='1')
     with (run/'private.log').open('xb') as stream:
+        check(not (run.parent/'STOP').exists(),'operator stop before spawn')
         proc=subprocess.Popen(cmd,env=env,cwd=run,stdin=subprocess.DEVNULL,stdout=stream,
                               stderr=subprocess.STDOUT,start_new_session=True)
         try:
             bound=None
             while proc.poll() is None:
-                sample=host.snapshot(cg,run)
+                sample=sample_host(cg,run)
                 if (out/'binding.json').is_file() and (out/'phases.jsonl').stat().st_size>0:
                     markers=(out/'phases.jsonl').read_bytes().splitlines()
                     if len(markers)>=2:
@@ -197,13 +210,14 @@ def supervise(run,cg,cmd,limits):
             proc.wait(timeout=15)
             raise
         finally:
-            append(out/'phases.jsonl',dict(phase='stopped',**host.snapshot(cg,run)))
+            append(out/'phases.jsonl',dict(phase='stopped',**sample_host(cg,run)))
 
 
 def allowed_files(arm,cell=None):
-    if cell and cell.get('method') in ('one','five','loss'):
-        return COMMON|{'launch.json','blocks.jsonl','finish.json'}
-    return COMMON|FILES[arm]|({'collector.jsonl'} if cell and 'width' in cell else set())
+    common=COMMON|({'worker.json'} if cell and 'method' in cell else set())
+    if cell and cell.get('method') in ('one','five','loss','fault'):
+        return common|{'launch.json','blocks.jsonl','finish.json'}
+    return common|FILES[arm]|({'collector.jsonl'} if cell and 'width' in cell else set())
 
 
 def inventory(out,arm,final=False,cell=None):
@@ -221,7 +235,7 @@ def accounting(out,cell,limits):
     start,stop = stages[0],stages[-1]
     check(start['free']>=limits['min_free'],'initial reserve')
     samples = [loads(line) for line in (out/'meter.jsonl').read_bytes().splitlines()]
-    check(samples and stop['io_devices']>0 and (stop['tx']>start['tx'] or cell.get('method') in ('one','five','loss') and stop['tx']==start['tx']) and stop['writes']>start['writes'],
+    check(samples and stop['io_devices']>0 and (stop['tx']>start['tx'] or cell.get('method') in ('one','five','loss','fault') and stop['tx']==start['tx']) and stop['writes']>start['writes'],
           'unobserved I/O')
     digest=sha(out/'binding.json')
     check(any(s.get('binding')==digest and stages[1]['ns']<=s['ns']<stages[2]['ns'] for s in samples)
@@ -236,6 +250,9 @@ def accounting(out,cell,limits):
     deltas={}
     for a,b in zip(stages,stages[1:]):
         phase = deltas[a['phase']]={k:b[k]-a[k] for k in ('ns','cpu_us','writes','tx','io_pressure_us')}
+        if 'method' in cell:
+            phase['disk_reads']=b['disk_reads']-a['disk_reads']
+            check(phase['disk_reads']>=0,'disk counter reset')
         phase['volume_growth']=a['free']-b['free']
         phase['sampled_memory_max']=max([a['memory_current'],b['memory_current']]+
                 [s['memory_current'] for s in samples if a['ns']<=s['ns']<=b['ns']])
@@ -265,6 +282,7 @@ def replay(out,digest):
     cfg=plan['config']
     admit(cfg)
     phases,peak,start,end=accounting(out,cell,cfg['limits'])
+    observed_start=admission.readback(out,intent,start,end) if cfg.get('study') else None
     if arm=='sovereign':
         verify=adapter(cfg,cell).replay
     else:
@@ -272,7 +290,7 @@ def replay(out,digest):
     result=verify(out,cfg,cell)
     cpu=sum(phases[k]['cpu_us'] for k in ('service','drain'))
     rows=result.pop('rows')
-    if cell.get('method')=='loss':
+    if cell.get('method') in ('loss','fault'):
         check(len(rows)==3 and result['outage'] and result['terminal_escrow']==0,'outage accounting')
         metrics=dict(finalized=3,backlog_drain=0,late=0,diagnostic='mixed fault drill')
     elif 'width' in cell:
@@ -293,7 +311,7 @@ def replay(out,digest):
     check(0 < max(r['final_ns'] for r in rows) <= phases['service']['ns']+phases['drain']['ns'],
           'outcome after measured interval')
     check(cpu>0 and result['active']==cfg['n'],'outcome or duty failure')
-    if 'width' not in cell and cell.get('method')!='loss':
+    if 'width' not in cell and cell.get('method') not in ('loss','fault'):
         check(metrics['finalized']==cell['offered'] and metrics['backlog_drain']==0 and metrics['late']==0,
               'outcome failure')
         check(all(r['final_ns']-r['due_ns']<=c.ladder.DEADLINES[cell['kind']]*NS for r in rows),'late control')
@@ -327,6 +345,9 @@ def replay(out,digest):
         counts['pool']=cfg['topology']['pool_count']
     metrics['normalized']={name:{k:v/count for k,v in usage.items()} for name,count in counts.items()}
     chain=identity['id'] if arm=='sovereign' else identity['identity']['el_genesis']
+    if cfg.get('study'):
+        result['admission']=observed_start
+        result['outcomes']=outcomes.report(cell,rows,metrics,phases,peak,result)
     return dict(plan=pin(plan),cell=cell,host=intent['host'],start=start,end=end,phases=phases,
                 peak_bytes=peak,metrics=metrics,chain=chain,
                 qualification='observation' if 'width' in cell else 'verified',comparison=cfg['comparison'],score_eligible=False,
@@ -343,8 +364,9 @@ def execute(root, run, plan, i, prior, wheel, bins):
     issues = operations.preflight(root, cfg)
     check(not issues, ' | '.join(issues))
     if cfg.get('study'):
-        noise=read(run/'admitted.json')
-        check(0<=time.monotonic_ns()-noise['finished_ns']<=30*NS,'stale pressure sample')
+        # All expensive scope, installation and capacity checks precede sampling.
+        run,record=admission.commit(root,run,plan,i,prior,machine)
+        noise=record['noise']
     else:
         noise = screen(machine['cpus'], limits)
     check(noise['busy_pct'] <= cfg['policy']['max_background_busy_pct'] and
@@ -353,12 +375,15 @@ def execute(root, run, plan, i, prior, wheel, bins):
     out = run/'keyless'
     out.mkdir()
     (run/'work').mkdir()
-    write(out/'intent.json', dict(plan=plan,index=i,cell=cell,host=machine,noise=noise,prior=prior))
+    intent=dict(plan=plan,index=i,cell=cell,host=machine,noise=noise,prior=prior)
+    if cfg.get('study'):
+        intent['admission']=record
+    write(out/'intent.json',intent)
     cmd = [sys.executable,'-I','-B',str(HERE/'runner.py')]
     supervise(run,cg,cmd+['worker',str(root),str(run),str(wheel),str(bins)],limits)
     write(out/'index.json',inventory(out,cell['arm'],cell=cell))
     digest = sha(out/'index.json')
-    before = host.snapshot(cg,root)
+    before = sample_host(cg,root)
     restored = run/'restore'
     # Package only the fixed public inventory. Store uncompressed for exact sizing.
     public=set(read(out/'index.json'))|{'index.json'}
@@ -367,6 +392,8 @@ def execute(root, run, plan, i, prior, wheel, bins):
     with ZipFile(run/'proof.zip','x',allowZip64=True) as z:
         for name in sorted(public):
             z.write(out/name,name)
+    packaged=sample_host(cg,root)
+    guard(before,packaged,limits)
     with ZipFile(run/'proof.zip') as z:
         check(len(z.namelist())==len(public) and set(z.namelist())==public,'invalid archive members')
         restored.mkdir()
@@ -374,17 +401,26 @@ def execute(root, run, plan, i, prior, wheel, bins):
         for name in sorted(public):
             with z.open(name) as source,(restored/name).open('xb') as dest:
                 copyfileobj(source,dest)
+    unpacked=sample_host(cg,root)
+    guard(packaged,unpacked,limits)
     with (run/'replay.log').open('xb') as log:
         result = subprocess.run(cmd+['replay',str(restored),digest,str(wheel)],cwd=restored,
             env=dict(os.environ,HOME=str(restored),TMPDIR=str(run)),check=True,
             stdout=subprocess.PIPE,stderr=log,timeout=limits['seconds'])
     row = loads(result.stdout)
-    after = host.snapshot(cg,root)
+    after = sample_host(cg,root)
+    guard(unpacked,after,limits)
     guard(before,after,limits)
     recovered = {k:after[k]-before[k] for k in ('ns','cpu_us','writes','tx')}
     recovered['volume_growth'] = before['free']-after['free']
     row.update(prior=prior,restore_and_keyless_replay=recovered,
                peak_including_recovery=after['memory_peak'],archive=sha(run/'proof.zip'))
+    if cfg.get('study'):
+        span={}
+        for label,a,b in [('package',before,packaged),('extract',packaged,unpacked),('replay',unpacked,after)]:
+            span[label]={k:b[k]-a[k] for k in ('ns','cpu_us','writes','disk_reads','tx')}
+            span[label]['free_drop']=a['free']-b['free']
+        row.update(recovery_phases=span,archive_bytes=(run/'proof.zip').stat().st_size)
     write(run/'verified.json',row)
 
 

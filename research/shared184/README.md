@@ -38,10 +38,28 @@ These are small development cases on Debian. Their timing is outside Ubuntu mete
 
 ## Original 25-peer control · separate archive
 
-Use this follow-up checkout for Native184-Control-TEST.zip. SHA-256 `14d4ffeef07296421a1bc018358b1a1313255f68b1af1cf392d5ee7f68ed2408`. The full peer stays at [the original U2 implementation](../ubuntu184/u2/native.py). The added control adapter reads the existing votes after the service window and archives signatures, never the SQLite files.
+Use [checkout 3d65d2e](https://github.com/MontrealAI/CRYPTOGENESIS/tree/3d65d2e187af0c0790f342128b1c7adfbec83507/research/shared184) for Native184-Control-TEST.zip. SHA-256 `14d4ffeef07296421a1bc018358b1a1313255f68b1af1cf392d5ee7f68ed2408`. The full peer stays at [the original U2 implementation](../ubuntu184/u2/native.py). The added control adapter reads the existing votes after the service window and archives signatures, never the SQLite files.
 
 ```bash
 "$PYTHON" -IB native_receipt.py /path/to/Native184-Control-TEST.zip
 ```
 
 A developer harness initially lacked a spawn guard and was stopped before binding. The first full control under the guarded harness certified h2, but its outbox alone could not establish work outside the exact certificate. The archive keeps both the original and supplemented tapes for this history and a fresh repetition through the corrected adapter. The independent reader requires the original failure to reproduce, checks that each original seal, state report and outbox item survived, and authenticates every additional duty. Both verified 25 active integrated peers and 152 of 152 assigned duties including 104 inclusions. Both completed one refund with zero escrow. This isolated development control says nothing about matched throughput.
+
+## Measured adapter controls · three keyless replays
+
+Use this checkout, the pinned interpreter, installed engine and provider with the separately delivered Measured184-Drills-TEST.zip. [Frozen results](drills.json) bind all 81,438,341 bytes. The reader requires precisely 15 public files. No producer, clients, private journals or original working directory are needed.
+
+```bash
+"$PYTHON" -IB drills.py /path/to/Measured184-Drills-TEST.zip
+```
+
+Expect archive SHA-256 `01a777fd76156151986ca3471cd9905e1eb224bd7063dd2ff8eb0fac47301d4e` and canonical replay SHA-256 `baef08249ce1e2fb2bdd0000d18971ba5f6a5a539a2b01e149e41887e7e5d86c`. The run checks adapter binding, offer rows, journal decisions and signed actions. The host supplies clocks and local resource measurements. In the raw development metric `setup_s`, the 64 s idle period is included. The physical runner reports idle separately.
+
+| Debian control | Performed / included duties | Terminal | Backlog at cutoff → after drain |
+|---|---:|---|---:|
+| One stack, 25 roles, one signer process | 2,584 / 1,768 | h34, 34 payments | 7 → 0 |
+| Five stacks, 25 signer processes, one stack lost | 593 / 416 | h6 paid during outage, h8 after catch-up | 2 → 0 |
+| Five stacks, 25 signer processes, two stacks lost | 608 / 416 | Held h2, recovered and reached h8 | 2 → 0 |
+
+Each h8 run closes one payment, one funded Job and one refund. All have zero escrow. The first schedule has 64 s of service and each mixed drill has 8 s. These schedules cannot be compared for speed. These adapter controls have no physical host, Ethereum, independent-site or hosted scale credit.
