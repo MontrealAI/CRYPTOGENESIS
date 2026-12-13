@@ -86,21 +86,30 @@ def restore(archive, pin, pool, *, partial=False):
     return audit
 
 
+def interrupted_rows(path, length):
+    """Consume the entire prefix without retaining every height's runtime map."""
+    require(length > 0, "empty prefix")
+    with path.open("rb") as source:
+        for height, raw in zip(range(1, length+1), source, strict=True):
+            row = json.loads(raw)
+            require(type(row["height"]) is int and row["height"] == height, "wrong prefix height")
+            yield dict(height=height, tip=row["tip"])
+
+
 def verify_pool(archive, pool, *, partial=False):
     """Also accepts an equivalent, intact native public pool supplied by the run owner."""
     audit = json.loads((archive / "public-retention.json").read_bytes())
     require(audit["campaign_body_completed"] is (not partial), "wrong completion state")
     if partial:
-        with (archive / "local-runtime-samples.jsonl").open() as source:
-            rows = [json.loads(line) for line in source]
-        require(rows and not (archive / "report.json").exists(), "expected a partial prefix")
+        require(not (archive / "report.json").exists(), "expected a partial prefix")
+        rows = interrupted_rows(archive / "local-runtime-samples.jsonl", len(audit["checkpoints"]))
     else:
         report = committee_evidence.read(archive / "report.json")
         require(report["scope"] == committee_evidence.LIVE and
                 report["shared_certified_proof_reservation_bytes"] == audit["capacity_bytes"],
                 "wrong TEST scope or reservation")
         rows = report["blocks"]
-    require(len(rows) == len(audit["checkpoints"]) > 0, "wrong prefix length")
+        require(len(rows) == len(audit["checkpoints"]) > 0, "wrong prefix length")
     genesis = wallet.read_json(archive / "genesis.json")
     require(genesis["native_asset"]["symbol"] == "TEST" and "financial_authority" not in genesis,
             "wrong TEST domain")

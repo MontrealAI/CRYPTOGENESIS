@@ -43,6 +43,22 @@ class TransportTests(TestCase):
         with self.assertRaises(FileExistsError):
             readback.restore(self.root, self.pin, self.target)
 
+    def test_interrupted_trace_is_lazy_but_length_and_order_are_exact(self):
+        path = self.root / "local-runtime-samples.jsonl"
+        data = [json.dumps(dict(height=i,tip=str(i),runtimes={"seat-0": {}}))+"\n" for i in (1,2)]
+        path.write_text("".join(data))
+        self.assertEqual(list(readback.interrupted_rows(path,2)),
+                         [dict(height=i,tip=str(i)) for i in (1,2)])
+        for n in (0,1,3):
+            with self.assertRaises(ValueError):
+                list(readback.interrupted_rows(path,n))
+        for changed in (data[0],"broken\n",data[1].replace("2","true")):
+            path.write_text(data[0]+changed)
+            rows = readback.interrupted_rows(path,2)
+            self.assertEqual(next(rows), dict(height=1,tip="1"))
+            with self.assertRaises(ValueError):
+                next(rows)
+
     def test_bad_transport(self):
         self.capture()
         first, second = sorted(self.folder.glob("*.bin"))[:2]

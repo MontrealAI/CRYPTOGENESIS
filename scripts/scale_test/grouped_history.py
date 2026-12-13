@@ -15,6 +15,7 @@ import legacy_cutover as lc
 import route_budget as budget
 import route_stage as stage
 import route_meter
+import block_writes
 from route_timing import at, events, span
 import successor_capacity as prior
 
@@ -202,6 +203,11 @@ def check(snapshot, folder, prev, branch, *, measure=False):
         with zipfile.ZipFile(folder/"verified.zip") as z:
             path.write_bytes(z.read("verified.json"))
         m = prior.from_verified(root/"public",verified=path,**prev)["measurements"]
+        profile = prior.read(root/"public"/f"stage-{n}"/"profile-summary.json")
+        proc_io = profile.get("sampled_disk_io_bytes_lower_bound") or {}
+        proc_writes = proc_io.get("write_bytes")
+        require(proc_writes is None or type(proc_writes) is int and proc_writes >= 0,
+                "invalid process write observation")
         if measure:
             reader = replay_resources(v, participation, jobs["replay"]["run_id"])
             reader["expanded_bytes"] = (m["selected_bytes"] + m["subset_bytes"]
@@ -228,6 +234,11 @@ def check(snapshot, folder, prev, branch, *, measure=False):
         rec["repair"] = repair
     if n >= 256:
         rec["staging"] = staging(p,v,meta)
+    # Original a3 has no block counters. A later reader-only repair may have them.
+    metered_reader = n >= 256 or any(body.startswith(block_writes.LABEL) for _,body in v)
+    rec["writes"] = dict(producer_sampled_process_bytes_lower_bound=proc_writes,
+                         producer=block_writes.read(p,"produce") if n >= 256 else None,
+                         verifier=block_writes.read(v,"replay") if metered_reader else None)
     # The older a3 workflow has operation clocks but no temporary disk sampler.
     # Keep missing observations explicit, never substitute an allowance.
     rec["proof_bytes"] = m["metrics"]["shared_pool_bytes"]

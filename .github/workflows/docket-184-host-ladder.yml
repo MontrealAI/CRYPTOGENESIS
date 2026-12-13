@@ -39,6 +39,7 @@ jobs:
           fetch-depth: 16
       - name: Qualify runner and verifier and match the sealed 922-file install
         run: |
+          python -IB scripts/scale_test/block_writes.py start
           bash scripts/scale_test/ladder_install.sh
           "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py inputs >> "$GITHUB_ENV"
       - name: Retrieve grouped predecessor index
@@ -121,12 +122,14 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$PLAN_SHA256"
+          python -IB scripts/scale_test/block_writes.py setup
           bash scripts/scale_test/installed.sh "stage-$N" "$N" "$EPOCHS" --coverage-first
       - name: Seal complete or adverse public inventory
         if: always() && hashFiles('scale-public/source-tree.txt') != ''
         id: seal
         run: |
           set -euo pipefail
+          python -IB scripts/scale_test/block_writes.py campaign
           index="$(python -IB scripts/scale_test/ladder_index.py scale-public)"
           echo "index=$index" | tee -a "$GITHUB_OUTPUT"
           stage="scale-public/stage-$N"
@@ -308,6 +311,9 @@ jobs:
           retention-days: 30
           if-no-files-found: error
           compression-level: 1
+      - name: Close producer write observation
+        if: always() && hashFiles('scripts/scale_test/block_writes.py') != ''
+        run: python -IB scripts/scale_test/block_writes.py delivery
   replay:
     needs: produce
     if: github.run_attempt == 1
@@ -332,6 +338,7 @@ jobs:
           fetch-depth: 16
       - name: Qualify runner and verifier and match the sealed 922-file install
         run: |
+          python -IB scripts/scale_test/block_writes.py start
           bash scripts/scale_test/ladder_install.sh
           "$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/exact_controller.py inputs >> "$GITHUB_ENV"
       - name: Retrieve pinned envelope before downloading stage
@@ -378,6 +385,7 @@ jobs:
             --source "$GITHUB_SHA" --tree "$(git rev-parse HEAD^{tree})" --stage-size "$N" \
             --plan-sha256 "$PLAN" --subset-sha256 "$SUBSETS" --draw-sha256 "$DRAW" | tee verified.json
           sha256sum verified.json
+          python -IB scripts/scale_test/block_writes.py verification
       - name: Retain verified disposition
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
@@ -385,3 +393,6 @@ jobs:
           path: verified.json
           if-no-files-found: error
           retention-days: 30
+      - name: Close clean reader write observation
+        if: always() && hashFiles('scripts/scale_test/block_writes.py') != ''
+        run: python -IB scripts/scale_test/block_writes.py receipt

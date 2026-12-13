@@ -1,0 +1,29 @@
+{
+  "archive": "05d7734ccdb008e0061c5950b07ca61d88fcabfd598d5236d478874e29536e5f",
+  "inventory": "1fedd2b242ccef6943f75cc1497e27fabe0d0fda79293e807abc4fb412ea428c",
+  "materialized": {
+    "cpu_ns": 498565800,
+    "height_tip_sha256": "74e7912091781875ec2f0a4cc3f5c29540b4d9e1c4e90e6d499bd532709e35ba",
+    "peak_rss_kib": 93644,
+    "rows": 493,
+    "wall_ns": 498644758
+  },
+  "qualification_credit": false,
+  "scope": "historical h493 trace only",
+  "streamed": {
+    "cpu_ns": 120482052,
+    "height_tip_sha256": "74e7912091781875ec2f0a4cc3f5c29540b4d9e1c4e90e6d499bd532709e35ba",
+    "peak_rss_kib": 31988,
+    "rows": 493,
+    "wall_ns": 120493076
+  },
+  "trace_bytes": 31392582,
+  "trace_sha256": "a0b5bf844f524b64b96427f5c6e92b1f770c6b22a98d3b54c4e468af24907a0f",
+  "workspace_observation": {
+    "device_written_bytes": 34516992,
+    "elapsed_ns": 182600061,
+    "phase": "extract",
+    "role": "control",
+    "unavailable": null
+  }
+}

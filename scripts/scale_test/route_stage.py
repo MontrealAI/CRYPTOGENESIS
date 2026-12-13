@@ -87,6 +87,11 @@ def value(name, key, output):
 
 
 def stamp(label):
+    import block_writes
+    boundary = {"pack-begin":"seal", "pack-end":"package", "reader-end":"setup",
+                "restore-begin":"download", "restore-end":"restore"}.get(label)
+    if boundary and "GITHUB_JOB" in os.environ:
+        block_writes.mark(boundary)
     print(f"route_event={label} ns={monotonic_ns()}",flush=True)
 
 
