@@ -1,0 +1,25 @@
+{
+  "count": 18,
+  "hosted_credit": false,
+  "inventory": "f803a37dc7cb5d5b94b8efbbf9a10b0dae5665986cbd8b87775fa3609e4278df",
+  "rejected": [
+    "h21 seat-8 changed ml-dsa-65",
+    "h21 seat-8 changed slh-dsa-sha2-128f",
+    "queued_17_test",
+    "observed_heights",
+    "successor_signed",
+    "exit_events",
+    "handoff",
+    "cold-proof-recovery.recovery_ms",
+    "cold-proof-recovery.refetched_seals",
+    "parked-restart.wallet_calls",
+    "parked-restart.unchanged_journals",
+    "parked-restart.signing_keys_loaded",
+    "public-retention.campaign_body_completed",
+    "keyless-reconstruction.native_signer",
+    "observed-refusals.retired TLS leaf",
+    "runtime.pid",
+    "runtime.active",
+    "runtime.tip"
+  ]
+}

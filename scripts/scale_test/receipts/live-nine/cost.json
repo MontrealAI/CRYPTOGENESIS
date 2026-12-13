@@ -1,0 +1,8 @@
+{
+  "child_cpu": 271.249105,
+  "driver_cpu": 17.398551,
+  "elapsed_ns": 166417995846,
+  "final_free": 5208657920,
+  "hosted_credit": false,
+  "peak_single_child_kib": 89304
+}

@@ -1,0 +1,77 @@
+{
+  "audit_sha256": "8f7609caf8be7c4325b919c815933f8e876a96a3ee85ab44c8b1d0e2fb6642ec",
+  "build": "37aacc80373b0c25c6bc535ddb18cdfa29a60dcf",
+  "certificate_inclusions": 46,
+  "certificate_performers": 8,
+  "cold_recovery_ms": 1571,
+  "disjoint_height": 15,
+  "duty_window": [
+    19,
+    30
+  ],
+  "duty_window_ms": 58173,
+  "hosted_credit": false,
+  "independent_site_credit": false,
+  "inventory": "f803a37dc7cb5d5b94b8efbbf9a10b0dae5665986cbd8b87775fa3609e4278df",
+  "outbox_only_heights": {
+    "seat-0": [],
+    "seat-1": [
+      20
+    ],
+    "seat-2": [
+      25
+    ],
+    "seat-3": [
+      24
+    ],
+    "seat-4": [],
+    "seat-5": [],
+    "seat-6": [
+      26
+    ],
+    "seat-7": [
+      19,
+      23
+    ],
+    "seat-8": [
+      21,
+      22,
+      27,
+      28,
+      29,
+      30
+    ]
+  },
+  "parked_restart_ms": 1859,
+  "performed": 58,
+  "performers": 9,
+  "prior_keys_refused": true,
+  "proof_bytes": 18250423,
+  "public_replay": {
+    "certificate-duties.json": "70b126d081ec9b86a7b5935d928f386a9dc24cf586722c1825ded70cb3cf9332",
+    "certificate-transcript-recheck.jsonl": "c58400d9185aa19539b0359b8c622e10a830ecf6b275cfd76735d42ac4a7fd89",
+    "reconciliation.json": "701f12846875ae850342000378e1927bb1d2179c42b7d6ef2769167ae6b10a94",
+    "report.json": "83055d7c6a354f80b171e37b7471e5f07b2b307e3e1586a838c4d08244bdd069"
+  },
+  "queued_payment_heights": [
+    16
+  ],
+  "queued_payment_ms": 5804,
+  "retired": "seat-4",
+  "retirement_fenced": true,
+  "reward": 12,
+  "rotated": "seat-0",
+  "runtime_samples": 33,
+  "scope": "local live TEST, nine processes on one machine",
+  "stable_duty_workers": 9,
+  "successor_signed": true,
+  "terminal": {
+    "chain_id": "d5c1a106bfdad5dbca697484725a15f170cba5b79651a7ff5d0118eca6b3e7fde8227f8153385947589a13ac0a02509a:088d8bd0b1b8412fd52d88114ce8e515671fdb2b9886f5f58f90403d27e1de99287671946d34bdaee475956c0401f00c",
+    "height": 33,
+    "state_root": "93e06e303f9950e2e85c5f9263ec2627c6fd2633c20f1a2114c1116515e4be181a2df0957940afe83e83285c1b26d94b:e45c08cac8c32fe2734d4fae0f3e3c6c5cf9809c925303925ac76909933c455fafa69a4da1f4b69979df06f3cda3afb2",
+    "tip": "5da9e5afcfd622f525f9ec9624ad83ae54c5f799a52a0da7560c391a6cbe5d8930cdec34ae818f936653924b0cf2461c:c0770840cbc4205179132f9d09f5905829d758471797bbe5ef1aea45a52c42e1b081e3dabbe8560ee8b2409fedf38cfd"
+  },
+  "test_supply": 1000,
+  "tree": "72d335c4881c4d0fd45ead3b1b33136519346fef",
+  "unchanged_journals": 7
+}

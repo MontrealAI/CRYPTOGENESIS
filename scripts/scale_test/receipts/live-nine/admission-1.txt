@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "live_nine.py", line 73, in <module>
+    run(*(Path(s).resolve() for s in sys.argv[1:]))
+  File "live_nine.py", line 50, in run
+    require(len(chosen)==4 and sum(idle[i] for i in chosen)>=3,"wait for idle cores")
+  File "exact_ladder.py", line 29, in require
+    raise ValueError(reason)
+ValueError: wait for idle cores

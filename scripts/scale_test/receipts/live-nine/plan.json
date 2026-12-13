@@ -1,0 +1,44 @@
+{
+  "application": "37aacc80373b0c25c6bc535ddb18cdfa29a60dcf",
+  "available": 7423975424,
+  "cpu_idle": {
+    "0": 0.4914,
+    "1": 0.469,
+    "2": 0.2902,
+    "3": 0.3726,
+    "4": 0.7173,
+    "5": 0.8088,
+    "6": 0.9702,
+    "7": 0.9633,
+    "8": 0.9875
+  },
+  "cpus": [
+    8,
+    6,
+    7,
+    5
+  ],
+  "dispatch": false,
+  "free": 5225660416,
+  "hosted_credit": false,
+  "nice": 8,
+  "provider": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+  "runner": "653125d7e02cdcdaf5a99dcede4e23ad05e838dcce54a8cfbde80b2487b02e7d",
+  "settings": {
+    "bounded_follower_sync": true,
+    "committee_size": 5,
+    "coverage_first": true,
+    "disjoint": true,
+    "duty_committee_size": 5,
+    "duty_epochs": 8,
+    "founding_size": 4,
+    "incremental_payees": true,
+    "operators": 9,
+    "paged_contacts": 9,
+    "parked_fault": true,
+    "public_proof_reservation": 1741886805,
+    "share_runtime_code": true,
+    "shared_public_proofs": true
+  },
+  "tree": "72d335c4881c4d0fd45ead3b1b33136519346fef"
+}
