@@ -9,6 +9,8 @@ import secrets
 import sys
 import time
 
+from . import __version__
+
 
 def emit(value):
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
@@ -133,7 +135,7 @@ def dashboard(directory, port, checkpoint=None):
             self.ledger = ledger
 
         def status(self):
-            return {"version": "0.1.0", "chain_id": ledger.chain_id, "height": ledger.height,
+            return {"version": __version__, "chain_id": ledger.chain_id, "height": ledger.height,
                     "tip": ledger.tip, "validator": "verified archive", "state": ledger.state,
                     "mode": "read-only experimental evidence", "trust": trust}
 
