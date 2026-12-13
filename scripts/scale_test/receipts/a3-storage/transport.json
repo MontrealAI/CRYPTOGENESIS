@@ -1,0 +1,62 @@
+{
+  "campaign": "failure",
+  "clean_replay_sha256": null,
+  "conclusion": "failure",
+  "decision": "HOLD",
+  "device_bytes": null,
+  "draw": "17b1a82e7019d7f619ddcb8bc8adf263799bac9d65b051011f6ebb1066fa5c5a",
+  "files": 2426,
+  "first_unsuccessful_step": "One installed chain through paid retirement and final settlement",
+  "group_manifest": "4a5826cf30124056fae5a8721741bd5131d60dd065ff4418151492763cee9e96",
+  "group_pin": "9c54ee0b870fea888954fb2e7be640bf7ae68f7fb804e40a1002a204bf2a6a4c",
+  "host": "967c1a3175854979499b2610e12e474e5ffd41eefc861a124074468d99283b73",
+  "host_zip": "33becefb63561f33952f4621da2d322b2c79b229444710985ff94706592426f8",
+  "job": 150812608997,
+  "objects": [
+    {
+      "bytes": 270767793,
+      "id": 16653888465,
+      "name": "test-group-000000.zip",
+      "sha256": "97ca366c2bf1a7760f1d80643591f22c91f8ac2ec7d642ce3355e910c6d33258"
+    },
+    {
+      "bytes": 270764752,
+      "id": 16653749082,
+      "name": "test-group-000001.zip",
+      "sha256": "5cbe2baf531f52e06e26338562b9cfd67e3b08270f984151bcd9abb39e1148c7"
+    },
+    {
+      "bytes": 261050556,
+      "id": 16653654401,
+      "name": "test-group-000002.zip",
+      "sha256": "b63fb21e924b0380742a339c7dae94eab7121ae902f3c84e05ceb6cc2984d70a"
+    }
+  ],
+  "parts": 45,
+  "pins": {
+    "index": "022e142335776467784495d3f7536f08f000004b79ab684dc77b10af6bee3723",
+    "route_pin": "4cff4c248476e77cec876f6719070891bc034ffc46263ecfafc3f2785971c60c",
+    "subsets": null
+  },
+  "producer_intervals_s": {
+    "cleanup": 4.964617,
+    "command": 20329.498437,
+    "group_inside_pack": 5.851717005,
+    "pack": 13.331025116,
+    "seal": 1.012113,
+    "segment_inside_pack": 6.876996423,
+    "upload_through_catalog": 11.917733
+  },
+  "producer_log_sha256": "4fdf06f38de1e5cf092c8e52e120baa281b47627b3036ce037c05a6008fde234",
+  "producer_staging_peak": null,
+  "qualification_credit": false,
+  "replay": "skipped",
+  "replay_job": 150914284882,
+  "route_zip": "0c7724f70f28b1831efd27a72ae65158fdc938ca8df1ba1ac26e8f1607e63650",
+  "run": 49030351092,
+  "scope": "interrupted 250 a3 only",
+  "source": "439d33f6523276afc993f60080967ae249e5d098",
+  "stream_bytes": 802574610,
+  "tree": "5f1485a9e4c0129fb79aeffeac748c670de98084",
+  "wire_bytes": 802583101
+}

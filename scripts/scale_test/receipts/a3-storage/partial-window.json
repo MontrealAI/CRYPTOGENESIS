@@ -1,0 +1,201 @@
+{
+  "additional_duty_seconds_at_observed_pace": 5411.26,
+  "assigned": 250,
+  "available_cores": 4,
+  "cause": "hosted job limit, reserve remaining minutes for adverse evidence",
+  "certificate_identities": 232,
+  "cold_limit_ms": 30000,
+  "cold_ms": 70100,
+  "decision": "HOLD",
+  "duties_finality_ms": {
+    "maximum": 64178,
+    "mean": 45408.456,
+    "n": 206,
+    "p50": 43701,
+    "p95": 59522,
+    "p99": 62141
+  },
+  "duties_outstanding": 550,
+  "duties_retention_ms": {
+    "maximum": 67194,
+    "mean": 47662.602,
+    "n": 206,
+    "p50": 45747,
+    "p95": 61801,
+    "p99": 64082
+  },
+  "duty_audit_sha256": "d688a062ced5cb92e4f34822eead442d2f964429ad50643b4a919572a9153231",
+  "duty_heights_remaining": 110,
+  "duty_totals": {
+    "certificate_included_duties": 822,
+    "performed_duties": 1028,
+    "scheduled_duties": 1028,
+    "without_matching_application_duty": 0
+  },
+  "duty_window_observed_s": 10133.815,
+  "extra_certificate_replay_sha256": "de94165bb0ea34f5a19985b9c72709826348f2896a30d1927112a74e3e30661c",
+  "first_lag_ms": 452,
+  "first_miss": [
+    498,
+    108289
+  ],
+  "gap_at_observed_pace_before_terminal_s": 5396.258,
+  "heights": {
+    "493": {
+      "operation": "commit entropy",
+      "retention_ms": 28185,
+      "verified_ms": 27078
+    },
+    "494": {
+      "operation": "rotate committee",
+      "retention_ms": 42975,
+      "verified_ms": 40251
+    },
+    "495": {
+      "operation": "resume quorum and settle the queued transfer",
+      "retention_ms": 72197,
+      "verified_ms": 71958
+    },
+    "496": {
+      "operation": "commit entropy",
+      "retention_ms": 35839,
+      "verified_ms": 34427
+    },
+    "497": {
+      "operation": "rotate committee with a queued payment",
+      "retention_ms": 99060,
+      "verified_ms": 95887
+    },
+    "498": {
+      "operation": "settle the same payment after cutover",
+      "retention_ms": 108289,
+      "verified_ms": 108101
+    },
+    "499": {
+      "operation": "settle funded TEST work while a prior signer is offline",
+      "retention_ms": 14252,
+      "verified_ms": 14008
+    },
+    "500": {
+      "operation": "settle a second payment for cold proof replay",
+      "retention_ms": 15551,
+      "verified_ms": 15241
+    },
+    "501": {
+      "operation": "commit entropy",
+      "retention_ms": 26068,
+      "verified_ms": 24963
+    },
+    "706": {
+      "operation": "rotate committee",
+      "retention_ms": 49762,
+      "verified_ms": 47504
+    }
+  },
+  "inventory": "022e142335776467784495d3f7536f08f000004b79ab684dc77b10af6bee3723",
+  "kernel_oom_delta": 0,
+  "last_lag_ms": 1401,
+  "max_sample_gap_ms": 23459,
+  "original_proof_allowance_bytes": 28114096045,
+  "performers": 250,
+  "phase_observations": {
+    "after_500_to_window": {
+      "mean_cores": 3.347,
+      "new_processes": 1,
+      "restart_process_lifetime_cpu_s_at_last_sample": [
+        31.6
+      ],
+      "retained_process_cpu_s": 375.9,
+      "samples": 107,
+      "wall_s": 112.299
+    },
+    "h497": {
+      "mean_cores": 3.62,
+      "new_processes": 2,
+      "restart_process_lifetime_cpu_s_at_last_sample": [
+        35.28,
+        37.61
+      ],
+      "retained_process_cpu_s": 347.52,
+      "samples": 67,
+      "wall_s": 95.999
+    },
+    "h498": {
+      "mean_cores": 3.923,
+      "new_processes": 0,
+      "retained_process_cpu_s": 36.63,
+      "samples": 2,
+      "wall_s": 9.337
+    },
+    "h499_500": {
+      "mean_cores": 3.841,
+      "new_processes": 0,
+      "retained_process_cpu_s": 110.56,
+      "samples": 10,
+      "wall_s": 28.785
+    },
+    "h501_706": {
+      "mean_cores": 3.875,
+      "new_processes": 0,
+      "other_profiled_cpu_s": 489.94,
+      "outside_adjacent_committees_cpu_s": 30461.77,
+      "retained_process_cpu_s": 39264.03,
+      "samples": 2188,
+      "wall_s": 10131.962,
+      "workers_cpu_s": 38774.09
+    }
+  },
+  "prefix_finality_ms": {
+    "maximum": 108101,
+    "mean": 26776.286,
+    "n": 706,
+    "p50": 21558,
+    "p95": 53256,
+    "p99": 61250
+  },
+  "prefix_retention_ms": {
+    "maximum": 108289,
+    "mean": 27827.768,
+    "n": 706,
+    "p50": 22283,
+    "p95": 55558,
+    "p99": 63821
+  },
+  "profile": {
+    "campaign_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "child_cpu_seconds": 77790.864,
+    "context_switches": 452441486,
+    "elapsed_s": 20321.301,
+    "loopback_delta": {
+      "rx_bytes": 79548078919,
+      "rx_packets": 141889026
+    },
+    "peak_sampled_process_pss_kib": 8540008,
+    "peak_sampled_workspace_growth_bytes": 8331395072,
+    "return_code": -2,
+    "safety_stop": "hosted job limit, reserve remaining minutes for adverse evidence",
+    "sampled_disk_io_bytes_lower_bound": {
+      "read_bytes": 374669312,
+      "write_bytes": 24499765248
+    },
+    "workspace_disk_floor_hit": false,
+    "workspace_free_bytes_minimum_sampled": 81036574720,
+    "workspace_free_bytes_start": 89367969792
+  },
+  "pss_envelope_kib": 13351274,
+  "qualification_credit": false,
+  "ready": 250,
+  "registered_seconds_from_plan_sample": 20232,
+  "retention_limit_ms": 100000,
+  "return_code": -2,
+  "run": 49030351092,
+  "seconds_from_plan_sample_through_h706": 20216.998,
+  "simultaneous_samples": 2188,
+  "source": "439d33f6523276afc993f60080967ae249e5d098",
+  "verified_worker_generations_sha256": "639c4a4b912c0c4312d4643ee43c977a242cf8bbd8da81854417de6033920e08",
+  "workspace_envelope": {
+    "os_floor": 8043140137,
+    "staging_replay": 22625255654,
+    "working": 58699827953
+  }
+}
