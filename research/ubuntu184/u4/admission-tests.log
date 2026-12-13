@@ -1,3 +1,5 @@
+test_absent_worker_in_zip (test_batch.Archives.test_absent_worker_in_zip) ... ok
+test_archive_only_ladder_readback (test_batch.Archives.test_archive_only_ladder_readback) ... ok
 test_foreign_archive_member (test_batch.Archives.test_foreign_archive_member) ... ok
 test_prior_receipt_changed (test_batch.Archives.test_prior_receipt_changed) ... ok
 test_serial_check (test_batch.Archives.test_serial_check) ... ok
@@ -5,13 +7,20 @@ test_all_profiles (test_batch.Controls.test_all_profiles) ... ok
 test_claim_fence (test_batch.Controls.test_claim_fence) ... ok
 test_duty_uniqueness (test_batch.Controls.test_duty_uniqueness) ... ok
 test_host_boundary (test_batch.Controls.test_host_boundary) ... ok
-test_interrupted_before_receipt (test_batch.Controls.test_interrupted_before_receipt) ... BEGIN 64 0 sovereign payment
+test_interrupted_before_receipt (test_batch.Controls.test_interrupted_before_receipt) ... PREFLIGHT 64 0 sovereign payment
 ok
 test_no_fallback (test_batch.Controls.test_no_fallback) ... ok
 test_operator_stop (test_batch.Controls.test_operator_stop) ... ok
 test_resource_scaling (test_batch.Controls.test_resource_scaling) ... ok
 test_substitution (test_batch.Controls.test_substitution) ... ok
+test_changed_stage (test_batch.LadderAdmission.test_changed_stage) ... ok
+test_early_refusal_does_not_consume_arm (test_batch.LadderAdmission.test_early_refusal_does_not_consume_arm) ... ok
+test_one_durable_claim (test_batch.LadderAdmission.test_one_durable_claim) ... ok
+test_stop_before_claim (test_batch.LadderAdmission.test_stop_before_claim) ... ok
+test_torn_record_and_missing_newline (test_batch.LadderAdmission.test_torn_record_and_missing_newline) ... ok
+test_cross_stage_overlap_or_reuse (test_batch.Restart.test_cross_stage_overlap_or_reuse) ... ok
 test_resume_all_and_recheck (test_batch.Restart.test_resume_all_and_recheck) ... ok
+test_truncated_prefix_blocks_dispatch (test_batch.Restart.test_truncated_prefix_blocks_dispatch) ... ok
 test_archive_only_predecessor_and_sample_binding (test_measured.Admission.test_archive_only_predecessor_and_sample_binding) ... ok
 test_postclaim_stop_never_spawns (test_measured.Admission.test_postclaim_stop_never_spawns) ... ok
 test_preflight_refusal_does_not_claim (test_measured.Admission.test_preflight_refusal_does_not_claim) ... ok
@@ -43,6 +52,6 @@ test_wrong_proposal_refused (test_vote_capture.Collector.test_wrong_proposal_ref
 test_wrong_round_refused (test_vote_capture.Collector.test_wrong_round_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 42 tests in 11.690s
+Ran 51 tests in 22.559s
 
 OK

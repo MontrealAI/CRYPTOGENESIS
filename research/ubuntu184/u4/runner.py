@@ -209,7 +209,7 @@ def supervise(run,cg,cmd,limits,admission=None):
 
 
 def allowed_files(arm,cell=None):
-    extra={'worker.json'} if cell and 'method' in cell else set()
+    extra={'worker.json'} if cell is not None else set()
     if cell and cell.get('method') in ('one','five','loss'):
         return COMMON|extra|{'launch.json','blocks.jsonl','finish.json'}
     return COMMON|extra|FILES[arm]|({'collector.jsonl'} if cell and 'width' in cell else set())
@@ -282,8 +282,7 @@ def replay(out,digest):
     cfg=plan['config']
     admit(cfg)
     phases,peak,start,end=accounting(out,cell,cfg['limits'])
-    if cfg.get('study'):
-        verify_boundary(intent,cfg,read(out/'worker.json'),start,end)
+    verify_boundary(intent,cfg,read(out/'worker.json'),start,end)
     if arm=='sovereign':
         verify=adapter(cfg,cell).replay
     else:
@@ -352,7 +351,7 @@ def replay(out,digest):
                 evidence=digest,**result)
 
 
-def execute(root, run, plan, i, prior, wheel, bins):
+def execute(root, run, plan, i, prior, wheel, bins, *, journal_pin=None):
     cfg = plan['config']
     cell = c.plan_entry(plan, i)
     admit(cfg)
@@ -366,7 +365,8 @@ def execute(root, run, plan, i, prior, wheel, bins):
         noise=study.reserve(root,run,plan,i,prior,machine)
         check(0<=time.monotonic_ns()-noise['finished_ns']<=30*NS,'stale pressure sample')
     else:
-        noise = screen(machine['cpus'], limits)
+        import batch
+        noise=batch.reserve(root,run,plan,i,prior,machine,journal_pin)
     check(noise['busy_pct'] <= cfg['policy']['max_background_busy_pct'] and
           noise['io_pct'] <= cfg['policy']['max_io_pressure_pct'], 'incumbent pressure')
     check(host.volume(root) >= limits['min_free'], 'retention allowance lost')
@@ -375,7 +375,7 @@ def execute(root, run, plan, i, prior, wheel, bins):
     (run/'work').mkdir()
     write(out/'intent.json', dict(plan=plan,index=i,cell=cell,host=machine,noise=noise,prior=prior))
     cmd = [sys.executable,'-I','-B',str(HERE/'runner.py')]
-    supervise(run,cg,cmd+['worker',str(root),str(run),str(wheel),str(bins)],limits,noise if cfg.get('study') else None)
+    supervise(run,cg,cmd+['worker',str(root),str(run),str(wheel),str(bins)],limits,noise)
     write(out/'index.json',inventory(out,cell['arm'],cell=cell))
     digest = sha(out/'index.json')
     before = host.snapshot(cg,root)

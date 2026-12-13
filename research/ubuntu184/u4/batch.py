@@ -49,7 +49,7 @@ def profiles():
         rows.append(dict(n=n,layouts=layouts,arms=len(cells),programme=pin(cells),heights=heights,
                          stacks=[n,1],comparison=cfg['comparison'],observed=None))
     return dict(schema=c.VERSION,source=c.sources(),builds=c.BUILDS,predecessors=U2,profiles=rows,
-                lease_seconds=LEASE,spend=0,score=False,launcher=sha(HERE/'launch'),operator=sha(HERE/'operator'),checks=sha(HERE/'check'))
+                lease_seconds=LEASE,admission='trailing-30s-stride-1s-v1',spend=0,score=False,launcher=sha(HERE/'launch'),operator=sha(HERE/'operator'),checks=sha(HERE/'check'))
 
 
 def size(profile, ram, free, cpus, previous):
@@ -135,8 +135,8 @@ def verify(root,digest):
     return read(root/'approval.json')
 
 
-def arm_receipt(run, plan, i, prior, batch):
-    out=run/'keyless'
+def arm_receipt(run, plan, i, prior, batch, restored=None):
+    out=run/'keyless' if restored is None else restored
     row=read(run/'verified.json')
     cell=plan['cells'][i]
     cfg=plan['config']
@@ -147,9 +147,9 @@ def arm_receipt(run, plan, i, prior, batch):
           and row['metrics']['finalized']==cell['offered'] and row['metrics']['backlog_drain']==0,
           'wrong or incomplete predecessor')
     check(sha(out/'index.json')==row['evidence'] and read(out/'index.json')==
-          runner.inventory(out,cell['arm'],True) and sha(run/'proof.zip')==row['archive'],
+          runner.inventory(out,cell['arm'],True,cell) and sha(run/'proof.zip')==row['archive'],
           'predecessor archive changed')
-    return dict(batch=batch,plan=pin(plan),builds=cfg['builds'],n=cfg['n'],cell=cell,
+    return dict(batch=batch,plan=pin(plan),admission=pin(intent['noise']),builds=cfg['builds'],n=cfg['n'],cell=cell,
                 prior=prior,receipt=sha(run/'verified.json'),archive=row['archive'],
                 archive_bytes=(run/'proof.zip').stat().st_size,evidence=row['evidence'],
                 observed=row['active'],duties=row['duties'],max_height=max_height(cfg),
@@ -167,6 +167,61 @@ def max_height(cfg):
                if x['arm']=='sovereign')
 
 
+def read_journal(root):
+    path=root/'dispatch.jsonl'
+    check(path.is_file() and not path.is_symlink(),'missing or redirected dispatch journal')
+    raw=path.read_bytes()
+    check(raw.endswith(b'\n') and b'\r' not in raw,'torn dispatch journal')
+    lines=raw[:-1].split(b'\n')
+    check(all(lines) and len(lines)<=1+24*len(c.RUNGS),'invalid dispatch count')
+    return lines
+
+
+def claim_row(plan,i,prior,noise):
+    index=c.RUNGS.index(plan['config']['n'])*24+i
+    return encode(dict(index=index,prior=prior,plan=pin(plan),cell=plan['cells'][i],admission=pin(noise)))
+
+
+def reserve(root,run,plan,i,prior,machine,expected):
+    """Unprivileged supervisor in the final cgroup, under the inherited exclusive lock."""
+    import study
+    cfg=plan['config']
+    index=c.RUNGS.index(cfg['n'])*24+i
+    journal=root/'dispatch.jsonl'
+    check(run==root/f'arm-{index:03}' and 0<=i<24,'unregistered ladder path')
+    while True:
+        noise=study.quiet(root,machine['cpus'],cfg,i,root)
+        study.verify_sample(noise,machine['cpus'],cfg,i)
+        c.plan_entry(plan,i)
+        approval=read(root/'approval.json')
+        check(approval['cpus']==machine['cpus'] and device(root)==approval['ssd'],'machine drift')
+        lines=read_journal(root)
+        check(len(lines)==index+1 and sha(journal)==expected and
+              lines[0]==encode(dict(approval=sha(root/'approval.json'))),'journal or approval changed')
+        stage=read(root/f"stage-{cfg['n']}.json")
+        check(stage['limits']==cfg['limits'] and (i or stage['prior']==prior),'allocation drift')
+        predecessor=root/f'receipt-{index-1:03}.json' if index else root/'approval.json'
+        check(sha(predecessor)==prior and not predecessor.is_symlink(),'predecessor changed')
+        safe_resume(run,False)
+        check(not (root/f'receipt-{index:03}.json').exists(),'orphan receipt')
+        limits=cfg['limits']
+        check(host.volume(root)>=limits['min_free'] and
+              runner.available()>=limits['memory']+limits['min_available_outside_budget'],'capacity drift')
+        check(not (root/'STOP').exists(),'operator stop')
+        age=time.monotonic_ns()-noise['finished_ns']
+        check(age>=0,'clock regression')
+        if age>30*c.NS:
+            continue
+        claim=claim_row(plan,i,prior,noise)
+        with journal.open('ab') as f:
+            f.write(claim+b'\n')
+            f.flush()
+            os.fsync(f.fileno())
+        run.mkdir(mode=0o700)
+        persist(run/'admitted.json',noise)
+        return noise
+
+
 def dispatch(root, run, plan, i, prior, cpus):
     # A fresh sibling cgroup under the transient unit. No D-Bus or sudo in the service.
     control=host.group()
@@ -182,22 +237,24 @@ def dispatch(root, run, plan, i, prior, cpus):
     (cg/'memory.max').write_text(str(limits['memory']))
     (cg/'memory.swap.max').write_text('0')
     start=host.volume(root)
+    journal_pin=None if plan['config'].get('study') else sha(root/'dispatch.jsonl')
+    attempt_ns=time.time_ns()
     pid=os.fork()
     if pid==0:
         try:
             (cg/'cgroup.procs').write_text(str(os.getpid()))
             os.sched_setaffinity(0,cpus)
-            path=root/(run.name+f'-preflight-{time.time_ns()}.log') if plan['config'].get('study') else run/'controller.log'
+            path=root/(run.name+f'-preflight-{attempt_ns}.log')
             with path.open('xb') as log:
                 os.dup2(log.fileno(),1)
                 os.dup2(log.fileno(),2)
-                runner.execute(root,run,plan,i,prior,*inputs(root))
+                runner.execute(root,run,plan,i,prior,*inputs(root),journal_pin=journal_pin)
             os._exit(0)
         except BaseException as e:
             import traceback
             traceback.print_exc()
             try:
-                error=run/'error.json' if run.is_dir() else root/(run.name+f'-preflight-{time.time_ns()}.json')
+                error=run/'error.json' if run.is_dir() else root/(run.name+f'-preflight-{attempt_ns}.json')
                 persist(error,dict(error=type(e).__name__,detail=str(e)))
             finally:
                 os._exit(1)
@@ -206,7 +263,8 @@ def dispatch(root, run, plan, i, prior, cpus):
             done,status=os.waitpid(pid,os.WNOHANG)
             if done:
                 if status:
-                    reason=read(run/'error.json') if (run/'error.json').exists() else dict(error=status)
+                    detail=run/'error.json' if run.is_dir() else root/(run.name+f'-preflight-{attempt_ns}.json')
+                    reason=read(detail) if detail.exists() else dict(error=status)
                     raise ValueError(str(reason))
                 check(not (cg/'cgroup.procs').read_text().strip(),'surviving descendants')
                 return
@@ -250,6 +308,25 @@ def controller(root, digest):
         os.close(fd)
 
 
+def check_prefix(root,count):
+    # A lost journal suffix must never turn later results into new work.
+    allowed={f'arm-{i:03}' for i in range(count)}
+    for path in root.glob('arm-*'):
+        if '-preflight-' not in path.name:
+            check(path.name in allowed,'orphan arm beyond journal')
+    receipts={f'receipt-{i:03}.json' for i in range(count)}
+    check(all(p.name in receipts for p in root.glob('receipt-*')),'orphan receipt beyond journal')
+    check(all(p.name in {f'pass-{n}.json' for n in c.RUNGS[:count//24]}
+              for p in root.glob('pass-*')),'orphan stage beyond journal')
+
+
+def advance(record,boundary):
+    end,chains=boundary
+    check(record['start']>end and record['chain'] not in chains,'cross-stage overlap or history reuse')
+    chains.add(record['chain'])
+    return record['end'],chains
+
+
 def locked(root,digest):
     private=verify(root,digest)
     bundle=read(HERE/'plan.json')
@@ -260,10 +337,13 @@ def locked(root,digest):
     if not journal.exists():
         check(not list(root.glob('arm-*')),'missing dispatch journal')
         persist(journal,dict(approval=digest))
-    lines=journal.read_bytes().splitlines()
+    lines=read_journal(root)
     check(lines[0]==encode(dict(approval=digest)),'foreign batch')
     claims=lines[1:]
     check(len(claims)<=24*len(c.RUNGS),'unexpected dispatch count')
+    check_prefix(root,len(claims))
+    boundary=(0,set())
+    prefix=lines[:1]
     index=0
     for profile in bundle['profiles']:
         n=profile['n']
@@ -284,14 +364,13 @@ def locked(root,digest):
         for i,cell in enumerate(plan['cells']):
             run=root/f'arm-{index:03}'
             receipt=root/f'receipt-{index:03}.json'
-            claim=encode(dict(index=index,prior=prior,plan=pin(plan),cell=cell))
             if index<len(claims):
-                check(claims[index]==claim,'unmatched prior dispatch')
                 safe_resume(run,True)
                 check(receipt.exists(),'unresolved prior dispatch, preserve private evidence')
             else:
                 safe_resume(run,False)
                 check(not receipt.exists(),'orphan receipt')
+                check(not (root/'STOP').exists(),'operator stop')
                 check(verify(root,digest)==private,'approval drift')
                 check(host.volume(root)>=allocation['limits']['min_free'],'insufficient free SSD for registered arm')
                 check(runner.available()>=sum(allocation['limits'][k] for k in ('memory','min_available_outside_budget')),
@@ -304,17 +383,19 @@ def locked(root,digest):
                     check(sha(previous/'proof.zip')==last['archive'] and
                           sha(previous/'verified.json')==last['receipt'] and
                           sha(previous/'keyless/index.json')==last['evidence'],'predecessor evidence drift')
-                with journal.open('ab') as f:
-                    f.write(claim+b'\n')
-                    f.flush()
-                    os.fsync(f.fileno())
-                run.mkdir(mode=0o700)
-                print(f'BEGIN {n} {index} {cell["arm"]} {cell["kind"]}',flush=True)
+                check(read_journal(root)==prefix,'changed dispatch prefix')
+                print(f'PREFLIGHT {n} {index} {cell["arm"]} {cell["kind"]}',flush=True)
                 dispatch(root,run,plan,i,prior,private['cpus'])
             result=arm_receipt(run,plan,i,prior,digest)
+            admitted=read(run/'admitted.json')
+            claim=claim_row(plan,i,prior,admitted)
+            prefix.append(claim)
+            check(pin(admitted)==result['admission'] and read_journal(root)[:index+2]==prefix,
+                  'unmatched prior dispatch')
             records.append(read(run/'verified.json'))
             check(records[-1]['host']['cpus']==private['cpus'],'CPU selection changed')
             c.ensure_serial(records,plan)
+            boundary=advance(records[-1],boundary)
             prior=checkpoint(root,receipt.name,result)
             summary.append(result)
             index+=1
@@ -352,7 +433,8 @@ def main():
         hold=dict(batch=digest,index=index,status='HOLD',replay='unverified',observed=None,
                   error=type(exc).__name__,score=False,plan=sha(HERE/'plan.json'),builds=plan['builds'],
                   n=c.RUNGS[stage] if stage<len(c.RUNGS) else None,arm=index%24,
-                  dispatched=(run/'keyless/intent.json').is_file(),outcomes=None,backlog=None,
+                  worker='spawn recorded' if (run/'keyless/worker.json').is_file() else 'unconfirmed',
+                  outcomes=None,backlog=None,
                   finality=None,duties=None,costs=None,comparison='NOT COMPARABLE')
         if (run/'keyless/phases.jsonl').is_file():
             try:

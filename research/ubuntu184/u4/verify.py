@@ -15,7 +15,7 @@ from contract import check, read, sha, pin
 
 
 def restore(archive, dest, arm):
-    expected=runner.COMMON|runner.FILES[arm]|{'index.json'}
+    expected=runner.COMMON|runner.FILES[arm]|{'index.json','worker.json'}
     with ZipFile(archive) as z:
         check(len(z.namelist())==len(expected) and set(z.namelist())==expected,'foreign archive entry')
         for name in sorted(expected):
@@ -28,6 +28,8 @@ def verify(root,approval,terminal):
           and read(HERE/'plan.json')==batch.profiles(),'approval or programme mismatch')
     batch.predecessors(root)
     runner.assets(root/'runtime.whl',None)
+    boundary=(0,set())
+    cpus=read(root/'approval.json')['cpus']
     prior=approval
     completed=[]
     history=[]
@@ -40,21 +42,24 @@ def verify(root,approval,terminal):
             stage=read(root/f'stage-{n}.json')
             profile=read(HERE/'plan.json')['profiles'][index//24]
             check(stage['prior']==prior and stage['limits']==batch.size(profile,stage['ram'],stage['free'],
-                  len(read(root/'approval.json')['cpus']),history),'changed allocation')
+                  len(cpus),history),'changed allocation')
             history=[]
             completed=[]
             plan=c.freeze(c.config(n,stage['limits']))
         run=root/f'arm-{index:03}'
         archive=run/'proof.zip'
-        check(row==batch.arm_receipt(run,plan,i,prior,approval),'receipt mismatch')
         saved=read(run/'verified.json')
+        check(saved['host']['cpus']==cpus,'CPU selection changed')
         with tempfile.TemporaryDirectory(dir=root) as tmp:
             dest=Path(tmp)
-            restore(archive,dest,row['cell']['arm'])
+            check(sha(archive)==row['archive'] and sha(run/'verified.json')==row['receipt'],'changed receipt or archive')
+            restore(archive,dest,plan['cells'][i]['arm'])
+            check(c.encode(row)==c.encode(batch.arm_receipt(run,plan,i,prior,approval,dest)),'receipt mismatch')
             got=runner.replay(dest,row['evidence'])
             check(all(c.encode(saved[k])==c.encode(v) for k,v in got.items()),'replay differs')
         completed.append(got)
         c.ensure_serial(completed,plan)
+        boundary=batch.advance(got,boundary)
         history.append(row)
         prior=sha(receipt)
         if prior==terminal:
