@@ -65,6 +65,13 @@ def _wire_intent(item, *, governed, standard=False, committee_test=False):
         limit = FEDERATION_BODY_BYTES
     if standard and committee_test and kind == SOV_DYNAMIC_ROSTER_OPERATION:
         limit = SOV_DYNAMIC_ROSTER_BODY_BYTES
+    if standard and kind == "founder_decision":
+        payload = _object(item["body"].get("payload"), label="live Founder decision")
+        if (payload.get("decision") == "amend_continuity"
+                or (payload.get("decision") == "activate_contingency" and "continuity_book" in payload)):
+            # Like roster changes, leave space for a repeated candidate and its round proofs.
+            # Preview still checks the enrolled schema, exact parent, consents and all quorums.
+            limit = SOV_DYNAMIC_ROSTER_BODY_BYTES - 4096
     if standard and kind == "admit_capability":
         from cryptogenesis import validator_compensation
 

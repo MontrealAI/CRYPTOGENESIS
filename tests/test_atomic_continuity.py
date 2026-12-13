@@ -269,6 +269,44 @@ class AtomicOffice(TestCase):
         self.assertEqual(2,f.chain.height)
         self.assertEqual("mp",self.replay().state[fa.FIELD]["identity"])
 
+    def test_live_admission_restart_and_round_seal(self):
+        from contextlib import closing
+        from tempfile import TemporaryDirectory
+        from qualification.live_admission import MAX_MIGRATION_BYTES, TransferQueue, _wire_intent
+        from qualification.wallet_journey import SealingFixture
+        from qualification.unified_network import verify_certified
+
+        f = self.f
+        tx = self.transfer("ap", "death", "u")
+        wire = _wire_intent(tx, governed=True, standard=True)
+        self.assertGreater(len(wire), MAX_MIGRATION_BYTES)
+        legacy = deepcopy(tx)
+        legacy["body"]["payload"]["decision"] = "rotate"
+        with self.assertRaisesRegex(ledger.LedgerError, "size bound"):
+            _wire_intent(legacy, governed=True, standard=True)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "queue.db"
+            with closing(TransferQueue(path, f.chain, governed=True)) as queue:
+                bad = deepcopy(tx)
+                bad["approvals"] = {}
+                with self.assertRaises(ledger.LedgerError):
+                    queue.admit(f.chain, bad)
+                self.assertEqual(queue.pending(), [])
+                self.assertTrue(queue.admit(f.chain, tx)["accepted"])
+            with closing(TransferQueue(path, f.chain, governed=True)) as queue:
+                queue.prune(f.chain)
+                self.assertEqual(codec.loads(queue.broadcast()), [tx])
+                fixture = SealingFixture(f.chain, f.validators, f.keys)
+                fixture.include(queue.pending()[0])
+                sealed = codec.canonical(fixture.seals[0])
+                self.assertLess(len(sealed), f.chain.round_envelope_budget)
+                with patch.object(crypto.OpenSSLCrypto, "sign", side_effect=AssertionError("reader signed")):
+                    resumed = verify_certified(f.chain, codec.loads(sealed))
+                self.assertEqual(resumed.state_commitment(), fixture.ledger.state_commitment())
+                self.assertEqual(resumed.state[fa.FIELD]["identity"], "ap")
+                queue.prune(resumed)
+                self.assertEqual(queue.pending(), [])
+
     def test_founding_review_then_predecessor_ratification_and_successor_rule(self):
         from tests.test_sov_constitution import ConstitutionalFoundingTests
 
@@ -323,12 +361,15 @@ class AtomicOffice(TestCase):
             bad = deepcopy(first)
             bad["proof"][role].popitem()
             f.assert_refused(bad, "quorum|validator")
+        from qualification.live_admission import _wire_intent
+        _wire_intent(first, governed=True, standard=True)
         f.certify(first)
         f.assert_refused(proposal("separate-resolution"), "continuity amendment")
         second = proposal("separate-resolution", bind=True)
         bad = deepcopy(second)
         bad["proof"]["participants"].popitem()
         f.assert_refused(bad, "exact ratifying sets")
+        _wire_intent(second, governed=True, standard=True)
         f.certify(second)
         d = self.find("qp")
         f.certify(f.continuity_decision(fc.HOLD, d, "qpw", case=None, event="death"))
