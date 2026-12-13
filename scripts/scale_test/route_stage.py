@@ -109,6 +109,37 @@ def restore(folder, parts, destination, receipt, index):
     return dict(group_readback_ns=mid-start,segment_restore_ns=end-mid,unpack_and_verify_ns=end-start)
 
 
+def reserve(directory, phase, *, host=None, **sizes):
+    if host is None:
+        # No extra CPU sampling delay on the evidence export path.
+        require(os.stat(directory).st_dev == os.stat(os.environ["RUNNER_TEMP"]).st_dev,
+                "unmeasured temporary storage")
+        fs = os.statvfs(directory)
+        host = dict(free_bytes=fs.f_bavail*fs.f_frsize)
+    result = budget.transfer_fit(host, phase, **sizes)
+    print("TEST transfer "+json.dumps(result,sort_keys=True),flush=True)
+    require(not result["missing_bytes"],
+            f"{phase} needs {result['missing_bytes']} more bytes after reserve")
+    return result
+
+
+def prior_receipt(temp, record, previous, phase):
+    """Check the pinned catalog before download and again before unpacking."""
+    meta = prior.read(temp/"prior-index/route.json",record["route_pin"])
+    plan = meta["plan"]
+    require(record["previous"] == previous and plan["inventory"] == previous["inventory_pin"]
+            and groups.group_pin(plan) == meta["pin"] and plan["groups"]
+            and [(g["bytes"],g["sha256"]) for g in plan["groups"]] ==
+            [(o["bytes"],o["sha256"]) for o in record["objects"]]
+            and meta["stream"]["stream_bytes"] == record["unpacked_public_bytes"],
+            "wrong retained groups or predecessor footprint")
+    wire = sum(budget.units(g["bytes"]) for g in plan["groups"])
+    require(phase in ("fetch","restore") and wire == record["timing"]["archive_bytes"],
+            "wrong predecessor route size")
+    reserve(temp,phase,wire=wire,raw=meta["stream"]["stream_bytes"])
+    return meta
+
+
 def sample_route(original, record):
     """Read-only predecessor calibration in a temporary directory on the actual VM."""
     inv = record["previous"]["inventory_pin"]
@@ -116,10 +147,9 @@ def sample_route(original, record):
     size = sum(p.stat().st_size for p in original.rglob("*") if p.is_file())
     require(size == record["unpacked_public_bytes"],"wrong predecessor footprint")
     h = ladder.measure(original)
-    keep = exact.POLICY["capacity"]["storage_headroom_percent"]
-    require(h["free_bytes"]*(100-keep)//100 >= 2*cfg["archive_bytes"]+2*size and
-            h["busy_fraction"]*100 <= exact.POLICY["capacity"]["max_busy_percent"],
-            "insufficient noncompeting workspace for full transfer calibration")
+    reserve(original,"calibrate",host=h,**budget.current_stream(size,cfg))
+    require(h["busy_fraction"]*100 <= exact.POLICY["capacity"]["max_busy_percent"],
+            "competing CPU during transfer calibration")
     with TemporaryDirectory(dir=original.parent) as tmp:
         d = Path(tmp)
         receipts = package(original,d/"parts",d/"groups",inv,cfg)
@@ -166,12 +196,11 @@ def execute(mode, req):
     prev = req["previous"]
     record = registered(req)
     temp = Path(os.environ["RUNNER_TEMP"])
-    if mode == "prior":
+    if mode == "before-prior":
+        prior_receipt(temp,record,prev,"fetch")
+    elif mode == "prior":
         root = temp/"prior"
-        meta = prior.read(temp/"prior-index/route.json",record["route_pin"])
-        require(meta["plan"]["groups"] and
-                [(g["bytes"],g["sha256"]) for g in meta["plan"]["groups"]] ==
-                [(o["bytes"],o["sha256"]) for o in record["objects"]], "wrong retained groups")
+        meta = prior_receipt(temp,record,prev,"restore")
         with TemporaryDirectory(dir=temp) as tmp:
             print(restore(temp/"prior-groups",Path(tmp)/"parts",root,meta,prev["inventory_pin"]))
     elif mode == "pack":
@@ -179,6 +208,9 @@ def execute(mode, req):
         plan = prior.read(root/"host.json",os.environ["PLAN_SHA256"])
         cfg = plan["host"]["route"]["geometry"]
         require(plan["request"] == req and cfg == budget.validate(record,prev), "wrong package plan")
+        if req["target"] >= 256:
+            size = sum(p.stat().st_size for p in root.rglob("*") if p.is_file())
+            reserve(root,"package",**budget.current_stream(size,cfg))
         meta = package(root,temp/"stage-parts",Path("bundles"),os.environ["INDEX"],cfg)
         stream.write(Path("route.json"),stream.encoded(meta))
         pin = ladder_index.digest(Path("route.json"))

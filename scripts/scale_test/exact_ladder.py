@@ -126,6 +126,23 @@ def assess(projection, host, seconds):
                 floor=floor, working=working, projected_seconds=needed)
 
 
+def before_workers(plan, host):
+    """Recheck consumable resources using the already committed OS reserves."""
+    original = plan["host"]
+    require(all(host[k] == original[k] for k in ("run","attempt","effective_cores","affinity"))
+            and original["sampled_at"] <= host["sampled_at"], "changed host or stale sample")
+    left = original["stop_at"]-host["sampled_at"]
+    fresh = assess(plan["projection"], host, left)
+    delta = remaining(plan,host["free_bytes"],host["available_kib"])
+    deficits = fresh["deficits"]
+    # Never shrink or raise reserves in response to ordinary drift.
+    deficits.update(additional_workspace_bytes=delta["missing_bytes"],
+                    additional_pss_kib=delta["missing_kib"])
+    delta.update(deficits=deficits, busy_fraction=host["busy_fraction"],
+                 hold=any(deficits.values()) or "competing CPU load" in fresh["hold"])
+    return delta
+
+
 def budget(request, projection, host, source, tree):
     if __package__:
         from . import host_ladder as ladder, successor_capacity as sc

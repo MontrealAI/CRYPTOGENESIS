@@ -8,6 +8,10 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from process_tree import descendants
+sys.path.pop(0)
+
 destination = Path(sys.argv[1]).resolve()
 engine, module, result, *args = sys.argv[2:]
 arguments = [result if item == "{output}" else item for item in args] if "{output}" in args else [result, *args]
@@ -82,12 +86,7 @@ def tree(pid):
         except (OSError, IndexError):
             continue
         observed[int(proc.name)] = (proc, status)
-    pending = [pid]
-    while pending:
-        item = pending.pop()
-        if item not in observed:
-            continue
-        pending.extend(child for child, (_, stat) in observed.items() if int(stat[1]) == item)
+    for item in descendants(pid,observed):
         proc, fields = observed[item]
         memory_keys = {"Pss:", "Pss_Anon:", "Pss_File:", "Pss_Shmem:", "Private_Dirty:", "SwapPss:"}
         memory = integer_fields(proc / "smaps_rollup", memory_keys)

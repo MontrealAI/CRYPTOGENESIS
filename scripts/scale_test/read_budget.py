@@ -18,16 +18,12 @@ if plan["schema"] == "docket-184-exact-v2":
             or plan["request"] != json.loads(Path(__file__).with_name("exact-request.json").read_bytes())):
         raise ValueError("stale plan or request mismatch")
     if int(n) >= 256:
-        from exact_ladder import remaining, require
+        from exact_ladder import before_workers, require
         from host_ladder import measure
         h = measure(Path(path).parent)
-        delta = remaining(plan,h["free_bytes"],h["available_kib"])
+        delta = before_workers(plan,h)
         print("TEST prelaunch "+json.dumps(delta,sort_keys=True),file=sys.stderr)
-        require(not (delta["missing_bytes"] or delta["missing_kib"]), "measured prelaunch shortfall")
-        require(h["effective_cores"] == plan["host"]["effective_cores"] and
-                h["affinity"] == plan["host"]["affinity"] and
-                100*h["busy_fraction"] <= plan["request"]["policy"]["capacity"]["max_busy_percent"],
-                "changed allocation or competing CPU")
+        require(not delta["hold"], "measured prelaunch shortfall or competing CPU")
 print(plan["runtime"]["public_proof_reservation_bytes"])
 print(plan["limits"]["minimum_workspace_free_bytes"])
 print(plan["limits"]["peak_pss_kib"])

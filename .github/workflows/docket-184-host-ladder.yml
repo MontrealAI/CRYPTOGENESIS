@@ -50,6 +50,9 @@ jobs:
           name: stage-${{ env.PRIOR }}-${{ env.PRIOR_RUN }}
           path: ${{ runner.temp }}/prior-index
           digest-mismatch: error
+      - name: Reserve the pinned predecessor download and full restoration
+        if: env.PRIOR != '100'
+        run: '"$RUNNER_TEMP/scale-env/bin/python" -IB scripts/scale_test/route_stage.py before-prior'
       - name: Retrieve every retained group for the predecessor
         if: env.PRIOR != '100'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333

@@ -39,6 +39,46 @@ def units(value):
     return value
 
 
+def transfer_fit(host, phase, wire, raw, *, parts=0):
+    """Peak additional space on the filesystem holding this TEST transfer.
+
+    A group already downloaded is charged in statvfs. During calibration the
+    source is present too. The split and reconstructed part sets coexist.
+    """
+    wire, raw = units(wire), units(raw)
+    if phase == "fetch":
+        # All downloads, all unpacked parts and a full restored public tree.
+        copies = dict(download=wire, parts=wire, restored=raw)
+    elif phase == "restore":
+        copies = dict(parts=wire, restored=raw)
+    elif phase == "calibrate":
+        copies = dict(parts=units(parts), groups=wire, unpacked_parts=parts, restored=raw)
+    elif phase == "package":
+        copies = dict(parts=units(parts), groups=wire)
+    else:
+        raise ValueError("unknown transfer phase")
+    policy = exact.POLICY["capacity"]
+    need = sum(copies.values())
+    # Cover directory allocations, partially used blocks and transfer scratch.
+    with_margin = (need * (100 + policy["projection_margin_percent"]) + 99) // 100
+    free = host["free_bytes"]
+    floor = (free * policy["storage_headroom_percent"] + 99) // 100
+    return dict(phase=phase, copies=copies, with_margin=with_margin, os_floor=floor,
+                free_bytes=free, missing_bytes=max(0, with_margin+floor-free))
+
+
+def current_stream(size, cfg):
+    """Conservative bytes for the actual input, independent of the next height."""
+    part = units(cfg["part_bytes"])
+    require(part >= 1024, "invalid segment size")
+    count = (units(size)+part-1)//part
+    pages = (count+part//65-1)//(part//65)
+    # SHA lines for parts, plus the root manifest and ZIP headers.
+    parts = size+65*count+1024
+    wire = parts+512*(count+pages+1)+128*units(cfg["slots"])
+    return dict(raw=size,parts=parts,wire=wire)
+
+
 def observed(seconds):
     require(type(seconds) in (int,float) and isfinite(seconds) and seconds > 0,
             "missing measured route interval")
