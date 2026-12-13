@@ -1,0 +1,136 @@
+"""Exercise the real adapter with synthetic status callbacks. No stage or speed credit."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import combined_readback as reader
+import combined_service as probe
+
+
+class Trace(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.directory = TemporaryDirectory()
+        cls.addClassCleanup(cls.directory.cleanup)
+        cls.root = Path(cls.directory.name)
+        cls.trace = cls.root/"combined-service.jsonl"
+        cls.pin = cls.root/"combined-service.sha256"
+        (cls.root/"native").mkdir()
+        cls.stage = reader.geometry(250)
+        cls.plan = dict(stage=cls.stage, host=dict(run=1), projection=dict(combined_trial=dict(
+            adapter=reader.TRIAL, basis_sha256=reader.PIN, parent_run=49030351092)))
+        roles = [f"seat-{i}" for i in range(250)]
+        elections = []
+        parked = roles[0]
+
+        class Peers:
+            def __init__(self):
+                self.roles = roles
+                self.peers = dict.fromkeys(roles)
+                self.chain = SimpleNamespace(height=496, tip="fixture", _state={"validators":roles[:5]})
+
+            def status(self, role):
+                return dict(height=self.chain.height, tip=self.chain.tip)
+
+            def start(self, role):
+                self.peers[role] = None
+
+            def collect(self, item, label, *, already_submitted=None):
+                self.chain.height += 1
+                h = self.chain.height
+                if h == 497 or h >= 502 and h%2 == 0:
+                    old = self.chain._state["validators"]
+                    new = roles[5:9] if h == 497 else roles[10:15] if h%4 == 2 else roles[15:20]
+                    elections.append(dict(height=h, outgoing=old, incoming=new))
+                    self.chain._state["validators"] = new
+                for role in self.peers:
+                    self.status(role)
+
+        def recover(p, role, plan):
+            p.peers.pop(role)
+            p.collect(None, "499")
+            p.collect(None, "500")
+            p.start(role)
+            p.status(role)
+
+        p = Peers()
+        campaign = SimpleNamespace(Peers=Peers, recover_with_cold_cache=recover)
+        with patch.object(probe, "placement", return_value=dict(enumerate(roles))), \
+                probe.trial(campaign, cls.stage, cls.trace):
+            motion = monotonic()
+            payment = monotonic()
+            p.collect(None, "497", already_submitted=motion)
+            p.collect(None, "498", already_submitted=payment)
+            campaign.recover_with_cold_cache(p, parked, None)
+            for h in range(501,817):
+                p.collect(None, str(h))
+        cls.receipt = dict(duty_window=dict(start_utc_ms=1,end_utc_ms=10148758,
+            start_after_height=500,end_height=816,common_synchronized=roles),
+            duty_audit=dict(verified_elections=elections))
+        cls.cold = cls.root/"native/cold-proof-recovery.json"
+        cls.cold.write_text(json.dumps(dict(checkpoint=dict(height=500),returning_role=parked,recovery_ms=30_000)))
+        cls.raw = cls.trace.read_bytes()
+        cls.blocks = [None]*496
+        for raw in cls.raw.splitlines()[:2]:
+            row = json.loads(raw)
+            cls.blocks.append(dict(height=row["height"],
+                                   submission_to_retention_ms=round(max(row["first_seen_ns"].values())/1e6)))
+
+    def check(self, data):
+        self.trace.write_bytes(data)
+        self.pin.write_text(sha256(data).hexdigest()+"  combined-service.jsonl\n")
+        return reader.verify(self.root,self.plan,self.receipt,self.blocks)
+
+    def test_round_trip(self):
+        verdict = self.check(self.raw)
+        self.assertEqual(verdict["duty_heights"],316)
+        self.assertFalse(verdict["qualification_credit"])
+        self.assertEqual(verdict["trace_sha256"],sha256(self.raw).hexdigest())
+
+    def test_duty_boundary(self):
+        with patch.dict(self.receipt["duty_window"], end_utc_ms=10148759), \
+                self.assertRaisesRegex(ValueError, "34.714"):
+            self.check(self.raw)
+
+    def test_retention_outside_trace(self):
+        with patch.dict(self.blocks[-1], submission_to_retention_ms=100001), self.assertRaises(ValueError):
+            self.check(self.raw)
+
+    def test_spent(self):
+        for run in reader.FAILED_250:
+            with patch.dict(self.plan["host"],run=run), self.assertRaises(ValueError):
+                self.check(self.raw)
+
+    def test_tampered_records_even_with_new_digest(self):
+        for index, change in [(0,dict(complete=False)), (1,dict(payment_offset_ns=-1)),
+                (2,dict(outstanding=["seat-1"])), (3,dict(first_seen_ns={})),
+                (4,dict(role="seat-99")), (4,dict(cold_seen_ns=0)),
+                (5,dict(checked_leader_masks=None)), (6,dict(follower_last_ns=0)),
+                (7,dict(adjacent=[])), (8,dict(start_ns=0)), (-1,dict(height=815))]:
+            lines = self.raw.splitlines(keepends=True)
+            lines[index] = json.dumps(json.loads(lines[index]) | change).encode()+b"\n"
+            with self.subTest(index=index, change=change), self.assertRaises(ValueError):
+                self.check(b"".join(lines))
+
+    def test_incomplete_duplicate_or_extra(self):
+        for data in (self.raw[:self.raw.rfind(b"\n",0,-1)+1],
+                     self.raw.replace(b'{',b'{"height":497,',1), self.raw+b"{}\n"):
+            with self.assertRaises(ValueError):
+                self.check(data)
+
+    def test_detached_checksum(self):
+        self.check(self.raw)
+        self.pin.write_text("0"*64+"  combined-service.jsonl\n")
+        with self.assertRaisesRegex(ValueError,"digest"):
+            reader.verify(self.root,self.plan,self.receipt,self.blocks)
+
+
+if __name__ == "__main__":
+    unittest.main()

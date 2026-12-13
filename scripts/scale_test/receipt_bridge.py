@@ -222,6 +222,9 @@ def check(stage, source, tree, diagnostic, size=None, pin=None, subset_pin=None,
                     counted = exact_duty.account(stage, plan, pin, draw_pin, report, receipt, reconciliation)
                     exact_duty.require_account(counted, plan, receipt, pin, draw_pin)
                     extra.update(draw_sha256=draw_pin, participation=counted)
+                    if operators == 250:
+                        import combined_readback
+                        extra["combined_service"] = combined_readback.verify(stage, plan, receipt, report["blocks"])
                 del reconciliation
         with phase("inflate_and_rebuild"):
             shutil.copyfile(stage / "stage-plan.json", root / "stage-plan.json")

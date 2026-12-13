@@ -129,6 +129,10 @@ def from_verified(root, *, inventory_pin, host_pin, verified, verified_pin, sour
         require(exact_duty.fp(draw) == v["binding"]["schedule"]
                 and v["participation"]["receipt_sha256"] == v["receipt_sha256"], "different original draw or receipt")
         exact_duty.require_account(v["participation"], plan, receipt, host_pin, v["draw_sha256"])
+        if n == 250:
+            import combined_readback
+            require(exact_duty.fp(v["combined_service"]) == exact_duty.fp(
+                combined_readback.verify(stage, plan, receipt, read(native/"report.json")["blocks"])), "different clean service evidence")
     profile = read(stage/"profile-summary.json")
     m = v["metrics"]
     require(profile["return_code"] == 0 and not profile["workspace_disk_floor_hit"]
