@@ -9,7 +9,7 @@ import secrets
 import sys
 import time
 
-from . import __version__
+from .reader_identity import READER_VERSION
 
 
 def emit(value):
@@ -135,7 +135,7 @@ def dashboard(directory, port, checkpoint=None):
             self.ledger = ledger
 
         def status(self):
-            return {"version": __version__, "chain_id": ledger.chain_id, "height": ledger.height,
+            return {"version": READER_VERSION, "chain_id": ledger.chain_id, "height": ledger.height,
                     "tip": ledger.tip, "validator": "verified archive", "state": ledger.state,
                     "mode": "read-only experimental evidence", "trust": trust}
 
@@ -229,7 +229,7 @@ def main(argv=None):
                 result = {key: value for key, value in result.items() if key != "block"}
             else:
                 ledger, _ = coordinator.snapshot()
-                result = {"chain_id": ledger.chain_id, "height": ledger.height, "tip": ledger.tip,
+                result = {"version": READER_VERSION, "chain_id": ledger.chain_id, "height": ledger.height, "tip": ledger.tip,
                           "retired_families": ledger.state["retired_families"],
                           "accounts": {name: {"balance": account["balance"], "nonce": account["nonce"],
                               "policy_version": account["policy"]["version"]} for name, account in ledger.state["accounts"].items()}}

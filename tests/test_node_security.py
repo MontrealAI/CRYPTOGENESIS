@@ -14,7 +14,8 @@ import tomllib
 import unittest
 from unittest import mock
 
-from cryptogenesis import __version__, cli
+from cryptogenesis import cli
+from cryptogenesis.reader_identity import READER_VERSION
 from cryptogenesis.codec import CodecError, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import (
@@ -70,8 +71,13 @@ class NodeSecurityTests(unittest.TestCase):
     def test_runtime_version_and_historical_report_are_distinct(self):
         project = Path(__file__).resolve().parents[1] / "pyproject.toml"
         expected = tomllib.loads(project.read_text(encoding="utf-8"))["project"]["version"]
-        self.assertEqual(__version__, expected)
-        self.assertEqual(self.store.status()["version"], expected)
+        self.assertEqual(READER_VERSION, expected)
+        # The enrolled replay engine keeps its own historical version.
+        self.assertEqual(self.store.status()["version"], "0.1.0")
+        with mock.patch("cryptogenesis.network.Coordinator") as coordinator, mock.patch.object(cli, "emit") as emit:
+            coordinator.return_value.snapshot.return_value = self.store.ledger, {}
+            self.assertEqual(cli.main(["status", "--directory", str(self.directory)]), 0)
+            self.assertEqual(emit.call_args.args[0]["version"], expected)
 
         # The dashboard reports its current reader without relabelling earlier evidence.
         original = {"version": "0.1.0"}
