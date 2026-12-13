@@ -108,7 +108,18 @@ def assess(projection, host, seconds):
     free, memory, cpu = host["free_bytes"], host["available_kib"], host["effective_cores"]
     keep = ceil(memory*rule["ram_headroom_percent"]/100)
     floor = ceil(free*rule["storage_headroom_percent"]/100)
-    pss, working = memory-keep, free-floor-projection["staging_replay_bytes"]
+    reserve = projection["staging_replay_bytes"]
+    if n >= 256:
+        reserve = max(reserve,host.get("route",{}).get("package_space",0))
+    pss, working = memory-keep, free-floor-reserve
+    # Price the complete projection first. Allocate only the part of the
+    # surplus that still fits with the registered uncertainty margin.
+    # Keep the immutable 250 envelope byte-compatible.
+    unallocated = 0
+    if n >= 256:
+        slack = max(0,working-projection["working_bytes"])
+        unallocated = slack - slack*100//(100+rule["projection_margin_percent"])
+        working -= unallocated
     proof = max(0, working-projection["working_bytes"]+projection["proof_bytes"])
     require(cpu > 0 and 0 <= host["busy_fraction"] <= 1, "invalid CPU measurement")
     needed = max(projection["comparable_host_seconds"],ceil(projection["projected_cpu_seconds"]/cpu))
@@ -123,6 +134,7 @@ def assess(projection, host, seconds):
     if host["busy_fraction"]*100 > rule["max_busy_percent"]:
         holds.append("competing CPU load")
     return dict(hold=holds, deficits=deficits, proof=proof, pss=pss, keep=keep,
+                unallocated=unallocated, reserve=reserve,
                 floor=floor, working=working, projected_seconds=needed)
 
 
@@ -156,7 +168,10 @@ def budget(request, projection, host, source, tree):
             and stage == expected["geometry"] and host["run"] != prev["run"]
             and all(projection["prior"][k] == v for k,v in prev.items()), "unbound projection")
     fit = assess(projection,host,host["stop_at"]-host["sampled_at"])
-    reserve = projection["staging_replay_bytes"]
+    reserve = fit["reserve"]
+    storage = dict(os_floor=fit["floor"],staging_replay=reserve,working=fit["working"])
+    if request["target"] >= 256:
+        storage["unallocated"] = fit["unallocated"]
     return dict(asset="TEST",schema=SCHEMA,stage=stage,request=request,projection=projection,
                 host=host,limits=dict(ladder.cap.LIMITS,peak_pss_kib=fit["pss"],
                     max_average_cpu_cores=host["effective_cores"],
@@ -164,7 +179,7 @@ def budget(request, projection, host, source, tree):
                 source=source,tree=tree,wheel=ladder.WHEEL,inventory=ladder.INVENTORY,
                 provider=ladder.PROVIDER,runtime=dict(ladder.cap.PLAN["runtime"],
                     public_proof_reservation_bytes=fit["proof"]),
-                storage=dict(os_floor=fit["floor"],staging_replay=reserve,working=fit["working"]),
+                storage=storage,
                 os_reserve_kib=fit["keep"],hold=fit["hold"],deficits=fit["deficits"],
                 projected_seconds=fit["projected_seconds"])
 

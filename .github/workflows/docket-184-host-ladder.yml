@@ -293,8 +293,14 @@ jobs:
           path: route.json
           if-no-files-found: error
           retention-days: 30
+      - name: Recheck every public file before adverse fallback
+        id: fallback
+        if: failure() && (steps.pack.outcome != 'success' || steps.catalog.outcome != 'success' || steps.sent.outcome != 'success') && steps.seal.outputs.index != ''
+        env:
+          INDEX: ${{ steps.seal.outputs.index }}
+        run: 'python -IB scripts/scale_test/route_stage.py fallback'
       - name: Retain complete original public files on failure
-        if: failure() && (steps.pack.outcome != 'success' || steps.catalog.outcome != 'success' || steps.sent.outcome != 'success') && hashFiles('scale-public/source-tree.txt') != ''
+        if: failure() && steps.fallback.outcome == 'success'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: adverse-${{ env.N }}-${{ github.run_id }}

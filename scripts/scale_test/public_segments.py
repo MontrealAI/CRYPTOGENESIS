@@ -44,10 +44,11 @@ def entries(raw, digest):
     for name, item in index.items():
         bits = name.split("/")
         require(name != INDEX and all(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*", p)
-                                      and p.lower() not in ("operators", "private", "journals", "signers")
+                                      and p.lower() not in ("operators", "private", "journal", "journals",
+                                                            "signer", "signers", "keys")
                                       for p in bits)
-                and not name.lower().endswith((".pem", ".key", ".db", ".sqlite", ".sqlite3", ".sqlite3-wal",
-                                               ".sqlite3-shm", ".sqlite3-journal")),
+                and not name.lower().endswith((".pem", ".key", ".p12", ".pfx", ".seed"))
+                and not re.search(r"\.(?:db|sqlite3?)(?:-wal|-shm|-journal)?$", name, re.I),
                 "unexpected public file name")
         require(type(item) is list and len(item) == 2 and type(item[0]) is int and item[0] >= 0
                 and type(item[1]) is str and PIN.fullmatch(item[1]), "invalid inventory row")
@@ -92,7 +93,7 @@ def write(path, data):
 
 
 def inventory(public, pin):
-    require(not (public / INDEX).is_symlink(), "linked inventory")
+    require(not public.is_symlink() and not (public / INDEX).is_symlink(), "linked inventory")
     raw = (public / INDEX).read_bytes()
     index = entries(raw, pin)
     ladder_index.index(public, pin)

@@ -282,5 +282,14 @@ if __name__ == "__main__":
         os.environ["EXACT_N"] = mode
     else:
         os.environ.pop("EXACT_N",None)
-    with exact_io.reader(), phase("installed_bridge"):
+    from contextlib import nullcontext
+    staging = nullcontext()
+    if mode and int(mode) >= 256:
+        import route_meter, tempfile
+        # Keep the bridge's own temporary workspace and its subset subprocess
+        # on the same filesystem that the clean VM just measured.
+        work = os.environ.get("RUNNER_TEMP", tempfile.gettempdir())
+        os.environ["TMPDIR"] = tempfile.tempdir = work
+        staging = route_meter.sample(args.stage,"bridge",work)
+    with staging, exact_io.reader(), phase("installed_bridge"):
         print(json.dumps(check(args.stage, args.source, args.tree, args.diagnostic, args.stage_size, args.plan_sha256, args.subset_sha256, args.draw_sha256), sort_keys=True, indent=2))

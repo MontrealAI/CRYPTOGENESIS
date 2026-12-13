@@ -14,6 +14,7 @@ from exact_ladder import require
 import legacy_cutover as lc
 import route_budget as budget
 import route_stage as stage
+import route_meter
 from route_timing import at, events, span
 import successor_capacity as prior
 
@@ -34,6 +35,36 @@ def grouped_objects(rows, artifacts, p, v):
     return objects
 
 
+def operation_s(events, first, last):
+    """Charge the entire operation, including final checks and receipt writes."""
+    def tick(i):
+        m = re.fullmatch(r"route_event=[a-z]+-(?:begin|end) ns=([0-9]+)",events[i][1].strip())
+        require(m is not None,"missing monotonic route clock")
+        return int(m[1])
+    elapsed = tick(last)-tick(first)
+    require(elapsed > 0, "reversed route clock")
+    return elapsed/1e9
+
+
+def staging(p,v,meta):
+    # Setup also runs offline tests, so never parse samples before these markers.
+    pack_start = at(p,"route_event=pack-begin ")
+    pack_end = at(p,"route_event=pack-end ",start=pack_start)
+    read_start = at(v,"route_event=restore-begin ")
+    read_end = at(v,"route_event=restore-end ",start=read_start)
+    producer = route_meter.one(p[pack_start:pack_end],"package")
+    restore = route_meter.one(v[read_start:read_end],"restore")
+    bridge = route_meter.one(v[read_end:],"bridge")
+    unpack, = [json.loads(body.split("=",1)[1]) for _,body in v[read_start:read_end] if body.startswith("route_restore=")]
+    require(producer == meta["staging"] and restore == unpack["staging"]
+            and producer["elapsed_ns"] >= meta["packaging_ns"] ==
+            sum(budget.units(meta[k]) for k in ("segment_ns","group_ns","readback_ns"))
+            and restore["elapsed_ns"] >= unpack["unpack_and_verify_ns"] ==
+            sum(budget.units(unpack[k]) for k in ("group_readback_ns","segment_restore_ns")),
+            "staging measurement does not match authenticated route")
+    return dict(package=producer,restore=restore,bridge=bridge)
+
+
 def durations(p, v, meta, objects, seconds):
     # Pin boundaries to actual operations rather than source lines echoed by the shell.
     command = at(p,'bash scripts/scale_test/installed.sh "stage-$N"')
@@ -49,6 +80,7 @@ def durations(p, v, meta, objects, seconds):
     replay_done = at(v,"##[group]Run actions/upload-artifact@",start=restored)
     unpack = json.loads(v[at(v,"route_restore=",start=restore,stop=restored)][1].split("=",1)[1])
     return dict(archive_bytes=sum(o["bytes"] for o in objects),
+                pack_step_s=operation_s(p,pack,upload),restore_step_s=operation_s(v,restore,restored),
                 producer_setup_to_campaign_s=span(p,at(p,"Current runner version:"),start),
                 profiled_elapsed_s=seconds, campaign_command_s=span(p,start,seal),
                 command_outside_profile_s=round(span(p,start,seal)-seconds,6),
@@ -163,6 +195,12 @@ def check(snapshot, folder, prev, branch):
                launch_authorized=False)
     if repair:
         rec["repair"] = repair
+    if n >= 256:
+        rec["staging"] = staging(p,v,meta)
+    # The older a3 workflow has operation clocks but no temporary disk sampler.
+    # Keep missing observations explicit, never substitute an allowance.
+    rec["proof_bytes"] = m["metrics"]["shared_pool_bytes"]
+    rec["subset_transport_bytes"] = m["subset_bytes"]
     budget.estimate(rec,prev)
     return rec
 

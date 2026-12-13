@@ -15,6 +15,7 @@ import host_ladder as ladder
 import ladder_index
 import public_segments as stream
 import route_budget as budget
+import route_meter
 import successor_capacity as prior
 
 RECORD = HERE/"exact-route.json"
@@ -86,27 +87,35 @@ def stamp(label):
     print(f"route_event={label} ns={monotonic_ns()}",flush=True)
 
 
-def package(public, parts, bundles, pin, cfg):
-    start = monotonic_ns()
-    root = stream.pack(public,parts,pin,cfg["part_bytes"])
-    mid = monotonic_ns()
-    plan = groups.group(parts,bundles,pin,root,cfg["payload_bytes"],cfg["slots"])
-    end = monotonic_ns()
-    return dict(plan=plan,pin=groups.group_pin(plan),segment_ns=mid-start,
-                group_ns=end-mid,packaging_ns=end-start,stream=stream.check_parts(parts,pin,root))
+def package(public, parts, bundles, pin, cfg, *, phase="package"):
+    with route_meter.sample(public,phase,parts.parent,bundles.parent) as usage:
+        start = monotonic_ns()
+        root = stream.pack(public,parts,pin,cfg["part_bytes"])
+        mid = monotonic_ns()
+        plan = groups.group(parts,bundles,pin,root,cfg["payload_bytes"],cfg["slots"])
+        grouped = monotonic_ns()
+        pin_group = groups.group_pin(plan)
+        manifest = stream.check_parts(parts,pin,root)
+        usage["output_allocated_bytes"] = route_meter.allocated(parts,bundles)
+        end = monotonic_ns()
+    return dict(plan=plan,pin=pin_group,segment_ns=mid-start,staging=usage,
+                group_ns=grouped-mid,readback_ns=end-grouped,packaging_ns=end-start,stream=manifest)
 
 
-def restore(folder, parts, destination, receipt, index):
+def restore(folder, parts, destination, receipt, index, *, phase="restore"):
     plan = receipt["plan"]
     require(plan["inventory"] == index,"wrong grouped inventory")
-    start = monotonic_ns()
-    groups.unpack(folder,parts,plan,receipt["pin"])
-    mid = monotonic_ns()
-    result = stream.restore(parts,destination,index,plan["manifest"])
-    require(result == receipt["stream"] and ladder_index.index(destination,index) == index,
-            "restored inventory changed")
-    end = monotonic_ns()
-    return dict(group_readback_ns=mid-start,segment_restore_ns=end-mid,unpack_and_verify_ns=end-start)
+    with route_meter.sample(folder,phase,parts.parent,destination.parent) as usage:
+        start = monotonic_ns()
+        groups.unpack(folder,parts,plan,receipt["pin"])
+        mid = monotonic_ns()
+        result = stream.restore(parts,destination,index,plan["manifest"])
+        require(result == receipt["stream"] and ladder_index.index(destination,index) == index,
+                "restored inventory changed")
+        usage["output_allocated_bytes"] = route_meter.allocated(parts,destination)
+        end = monotonic_ns()
+    return dict(group_readback_ns=mid-start,segment_restore_ns=end-mid,
+                unpack_and_verify_ns=end-start,staging=usage)
 
 
 def reserve(directory, phase, *, host=None, **sizes):
@@ -152,11 +161,13 @@ def sample_route(original, record):
             "competing CPU during transfer calibration")
     with TemporaryDirectory(dir=original.parent) as tmp:
         d = Path(tmp)
-        receipts = package(original,d/"parts",d/"groups",inv,cfg)
-        timing = restore(d/"groups",d/"restored-parts",d/"copy",receipts,inv)
+        with route_meter.sample(d,"calibration") as usage:
+            receipts = package(original,d/"parts",d/"groups",inv,cfg,phase="calibration_package")
+            timing = restore(d/"groups",d/"restored-parts",d/"copy",receipts,inv,phase="calibration_restore")
         return dict(bytes=size,pack_s=receipts["packaging_ns"]/1e9,
                     restore_s=timing["unpack_and_verify_ns"]/1e9,group_index=receipts["pin"],
-                    grouped_bytes=sum(o["bytes"] for o in receipts["plan"]["groups"]))
+                    grouped_bytes=sum(o["bytes"] for o in receipts["plan"]["groups"]),
+                    staging=dict(combined=usage,package=receipts["staging"],restore=timing["staging"]))
 
 
 def host_plan(req, original, projection, host_dir):
@@ -193,6 +204,11 @@ def check_reader(plan, root, restored, *, producer_run=None):
 
 
 def execute(mode, req):
+    if mode == "fallback":
+        # A packing refusal may indicate a non-public file. Never upload
+        # the raw tree until every path and byte matches the sealed index.
+        stream.inventory(Path("scale-public"),os.environ["INDEX"])
+        return
     prev = req["previous"]
     record = registered(req)
     temp = Path(os.environ["RUNNER_TEMP"])
@@ -202,7 +218,7 @@ def execute(mode, req):
         root = temp/"prior"
         meta = prior_receipt(temp,record,prev,"restore")
         with TemporaryDirectory(dir=temp) as tmp:
-            print(restore(temp/"prior-groups",Path(tmp)/"parts",root,meta,prev["inventory_pin"]))
+            print(restore(temp/"prior-groups",Path(tmp)/"parts",root,meta,prev["inventory_pin"],phase="prior_restore"))
     elif mode == "pack":
         root = Path("scale-public")
         plan = prior.read(root/"host.json",os.environ["PLAN_SHA256"])
@@ -210,7 +226,7 @@ def execute(mode, req):
         require(plan["request"] == req and cfg == budget.validate(record,prev), "wrong package plan")
         if req["target"] >= 256:
             size = sum(p.stat().st_size for p in root.rglob("*") if p.is_file())
-            reserve(root,"package",**budget.current_stream(size,cfg))
+            reserve(root,"package",os_floor=plan["storage"]["os_floor"],**budget.current_stream(size,cfg))
         meta = package(root,temp/"stage-parts",Path("bundles"),os.environ["INDEX"],cfg)
         stream.write(Path("route.json"),stream.encoded(meta))
         pin = ladder_index.digest(Path("route.json"))
@@ -229,6 +245,11 @@ def execute(mode, req):
         value("GITHUB_ENV","READER_START",os.environ["READER_START"])
     elif mode == "restore":
         meta = prior.read(temp/"stage-index/route.json",os.environ["ROUTE_PIN"])
+        if req["target"] >= 256:
+            # The clean VM has already paid for the downloads. Recheck before
+            # creating either the unpacked parts or the independent public tree.
+            reserve(Path.cwd(),"restore",wire=sum(g["bytes"] for g in meta["plan"]["groups"]),
+                    raw=meta["stream"]["stream_bytes"])
         print("route_restore="+json.dumps(restore(temp/"groups",temp/"parts",Path("downloaded"),
                                                 meta,os.environ["INDEX"]),sort_keys=True))
     else:
@@ -238,7 +259,7 @@ def execute(mode, req):
 if __name__ == "__main__":
     require(sys.flags.isolated and __debug__, "isolated route only")
     import exact_controller
-    req = exact_controller.request()
+    req = None if sys.argv[1] == "fallback" else exact_controller.request()
     if sys.argv[1] == "render":
         # Output for review only. Never creates a commit, branch, job or lease.
         cfg = budget.validate(prior.read(RECORD),req["previous"])

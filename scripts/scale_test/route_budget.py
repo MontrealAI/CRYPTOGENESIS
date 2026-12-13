@@ -39,7 +39,7 @@ def units(value):
     return value
 
 
-def transfer_fit(host, phase, wire, raw, *, parts=0):
+def transfer_fit(host, phase, wire, raw, *, parts=0, os_floor=0):
     """Peak additional space on the filesystem holding this TEST transfer.
 
     A group already downloaded is charged in statvfs. During calibration the
@@ -62,7 +62,7 @@ def transfer_fit(host, phase, wire, raw, *, parts=0):
     # Cover directory allocations, partially used blocks and transfer scratch.
     with_margin = (need * (100 + policy["projection_margin_percent"]) + 99) // 100
     free = host["free_bytes"]
-    floor = (free * policy["storage_headroom_percent"] + 99) // 100
+    floor = max(os_floor,(free * policy["storage_headroom_percent"] + 99) // 100)
     return dict(phase=phase, copies=copies, with_margin=with_margin, os_floor=floor,
                 free_bytes=free, missing_bytes=max(0, with_margin+floor-free))
 
@@ -147,6 +147,11 @@ def estimate(record, previous, sample=None):
     pack = local("pack_s",c["package"]["packaging_ns"])
     unpack = local("restore_s",c["unpack_and_verify_ns"])
     grouped = record["route_pin"] is not None
+    if grouped and "pack_step_s" in t:
+        # The a3 inner timer omitted the final complete part readback.
+        # Use its full monotonic interval as well as the fresh calibration.
+        pack = max(pack,scale("pack_step_s",f*m))
+        unpack = max(unpack,scale("restore_step_s",f*m))
     upload_key = "upload_action_s" if grouped else "zip_and_upload_action_s"
     download_key = "download_action_s" if grouped else "download_and_unpack_action_s"
     upload = scale(upload_key,wire/t["archive_bytes"]) + ceil(slots*max(c["upload_steps_ns"])*1e-9)
@@ -158,9 +163,24 @@ def estimate(record, previous, sample=None):
              cleanup_s=ceil(m*(observed(t["producer_tail_s"])+max(c["upload_steps_ns"])*1e-9)))
     v = dict(setup_s=scale("verifier_setup_s",m),download_s=download,restore_s=unpack,
              verify_s=scale("replay_and_verify_s",f*m),finish_s=scale("verifier_result_and_cleanup_s",m))
-    return dict(control=CONTROL,geometry=cfg,producer=p,verifier=v,
+    route = dict(control=CONTROL,geometry=cfg,producer=p,verifier=v,
                 producer_reserve_s=sum(p.values()), verifier_job_s=sum(v.values()),
                 verifier_download_space=2*wire+raw, calibration=sample)
+    if grouped:
+        # Pack on the producer. On the clean VM the groups remain while
+        # restoring, and both restored sets remain during native replay.
+        obs = record.get("staging",{})
+        def peak(phase):
+            # Both output trees grow monotonically until this observation.
+            # Only the bridge removes temporary files during the phase.
+            field = "peak_sampled_growth_bytes" if phase == "bridge" else "output_allocated_bytes"
+            prior = obs.get(phase,{}).get(field,0)
+            fresh = (sample or {}).get("staging",{}).get(phase,{}).get(field,0)
+            return ceil(max(prior,fresh)*f*m)
+        route["package_space"] = max(2*wire,peak("package"))
+        route["verifier_download_space"] = wire+max(wire+raw,peak("restore"))
+        route["verifier_scratch"] = peak("bridge")
+    return route
 
 
 def producer(host, projection, route, started):
@@ -172,7 +192,9 @@ def producer(host, projection, route, started):
     full = projection["staging_replay_bytes"]
     needs = route["verifier_download_space"]
     holds = {}
-    if needs > full:
+    if needs > full and "package_space" not in route:
+        # Preserve the historical envelope. Metered successors charge the
+        # actual producer copies and admit replay separately on its own VM.
         holds["missing_group_staging_bytes"] = needs-full
     if route["verifier_job_s"] > JOB_SECONDS:
         holds["missing_replay_seconds"] = route["verifier_job_s"]-JOB_SECONDS
@@ -193,9 +215,13 @@ def verifier(host, route, started, space, pss, restored=False, *, actual=None, r
     nominal = route["verifier_download_space"]
     actual = nominal if actual is None else units(actual)
     # Keep the full scratch component reserved independently of retained copies.
-    space = max(0,space-nominal)
+    baseline = nominal
+    if "package_space" in route:
+        cfg = route["geometry"]
+        baseline = 2*cfg["archive_bytes"]+cfg["public_bytes"]
+    space = max(0,space-baseline,route.get("verifier_scratch",0))
     if not restored:
-        space += actual
+        space += max(actual,nominal) if "verifier_scratch" in route else actual
         needed += ceil((v["download_s"]+v["restore_s"])*max(1,actual/nominal))
     require(0 < started <= host["sampled_at"],"wrong clean job epoch")
     remaining = started + JOB_SECONDS - host["sampled_at"]
