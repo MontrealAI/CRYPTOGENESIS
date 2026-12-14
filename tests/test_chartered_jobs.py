@@ -73,6 +73,87 @@ class CharterJobs(unittest.TestCase):
             financial_gate.verify(self.f.chain, self.t.policy, {}, release_sha="", topology_sha256="", at_unix=self.t.now)
 
     def test_accepted_liability_and_refund_across_three_changes(self):
+        self.exercise()
+
+    def test_turnover_during_notice_and_liability(self):
+        from cryptogenesis import sov_constitution
+        from tests.test_dynamic_sov_roster import DynamicSovRosterTests
+
+        f, t = self.f, self.t
+        g = f.genesis
+        role = g[fa.FIELD]
+        g[ct.FIELD].update(roster_review=True, profile=ct.EXTENDED)
+        t.policy = dict(t.policy, founder={key: role[key] for key in ("identity", "policy")},
+                        monetary_terms=dict(schema=sov_constitution.TERMS, document=f.evidence,
+                                            allocation_accounts=f.allocations))
+        g.update(validator_capacity=ledger.SOV_DYNAMIC_ROSTER_PROFILE,
+                 validator_roster_review=t.policy, financial_authority=financial_gate.policy_pin(t.policy))
+        f.keys = dict(f.keys)
+        for key in ("entrant", "new-payee"):
+            f.keys[key] = wallet.new_keys(f.crypto, ledger.PQ_ONLY_ALGORITHMS)
+        g["accounts"]["new-payee"] = dict(balance=0, policy=ledger.make_policy(f.keys["new-payee"].values()))
+        role[ac.BOOK] = t.office.make_book(ac.origin(g), "a", f.founder, 1, opening=True)
+        r = DynamicSovRosterTests()
+        r.fixture, r.keys, r.genesis, r.chain = f, f.keys, g, f.chain
+        f.authorities, f.founder_policy = t.reviewers, t.policy["founder"]
+        with self.assertRaisesRegex(ledger.LedgerError, "enrolled roster policy"):
+            ct.check_reviewer(f.chain, f.chain.state, t.reviewers[0], t.policy["authorities"][t.reviewers[1]])
+
+        def certify(item):
+            # Dynamic financial rosters remain readback-only. Rehearse their
+            # native certificates without enabling any live admission path.
+            if item["body"]["kind"] != ledger.SOV_DYNAMIC_ROSTER_OPERATION:
+                return t.seal(item)
+            from qualification.live_admission import _wire_intent
+            from qualification.unified_rules import live_intents
+            with self.assertRaisesRegex(ledger.LedgerError, "outside standard live"):
+                _wire_intent(item, standard=True, governed=True)
+            body = f.chain.prepare_block([item], timestamp=t.now)
+            live_intents(f.chain, body, standard=True, governed=True, certified_readback=True)
+            msg = f.chain.finality_message(body)
+            votes = {v: f.sign(v, msg) for v in f.validators[:f.chain.quorum]}
+            block = dict(body=body, certificate=votes)
+            f.chain.commit(block)
+            f.blocks.append(block)
+            return block
+
+        r.certify = certify
+        self.exercise(r)
+
+    def turnover(self, r):
+        f, t = self.f, self.t
+        before = dict(t.current()["pending"])
+        retired = f.validators[0]
+        r.change(r.add_scope(), incoming="entrant", payee="new-payee")
+        self.assertEqual(len(f.chain.state["validators"]), 5)
+        # The expanded roster now requires four votes. The departing signer
+        # participates in no certificate after its retirement.
+        prior = f.validators
+        keep = tuple(sorted(set(f.chain.state["validators"]) - {retired}))
+        f.validators = keep
+        r.change(r.scope(dict(kind="retire", operator=retired), keep))
+        self.assertEqual(set(f.chain.state["validators"]), set(keep))
+        self.assertIn(retired, f.chain.state["retired_validators"])
+        self.assertEqual(t.current()["pending"], before)
+        self.assertEqual(33, native.locked_supply(f.chain.state))
+        key, = before
+        t.now = before[key]["notice"]
+        f.validators = prior
+        t.reject(t.amendment("ratify", key), "unknown validator")
+        f.validators = keep
+        next_block = t.seal(t.amendment("ratify", key), commit=False)
+        under = deepcopy(next_block)
+        under["certificate"].popitem()
+        tip = f.chain.tip
+        with self.assertRaisesRegex(ledger.LedgerError, "validator approvals"):
+            f.chain.commit(under)
+        self.assertEqual(f.chain.tip, tip)
+        self.replay()
+        self.assertEqual(f.chain.tip, tip)
+        f.chain.commit(next_block)
+        f.blocks.append(next_block)
+
+    def exercise(self, roster=None):
         f, t = self.f, self.t
         for recipient in ("worker", "reviewer"):
             t.seal(f.spending_envelope(f.payment("founder", recipient, 100), committee=False))
@@ -101,15 +182,21 @@ class CharterJobs(unittest.TestCase):
         rules = [[a, b, dict(minimum=2, inputs=[0, 1])],
                  [a, b, d, dict(minimum=1, inputs=[0, 1]), dict(minimum=2, inputs=[2, 3])],
                  [b, c, dict(minimum=2, inputs=[0, 1])]]
+        if roster:
+            from tests.test_chartered_span import span_rule, proposal_terms
+            rules[1] = span_rule(t)
         for n, rule in enumerate(rules):
             voters = (a, b, c) if n < 2 else (b, c, d)
-            terms = t.terms(rule, delay=3)
+            terms = proposal_terms(t, rule, delay=7 if n == 0 else 3) if roster else t.terms(rule, delay=3)
             if n == 2:
-                t.reject(t.amendment("publish", terms), "predecessor reviewer")
+                t.reject(t.amendment("publish", terms), "predecessor (reviewer|vote)")
             t.seal(t.amendment("publish", terms, voters))
             key, = t.current()["pending"]
-            t.now = t.current()["pending"][key]["notice"]
-            t.seal(t.amendment("ratify", key, voters))
+            if roster and n == 0:
+                self.turnover(roster)
+            else:
+                t.now = t.current()["pending"][key]["notice"]
+                t.seal(t.amendment("ratify", key, voters))
             tx = t.amendment("activate", key, voters)
             if n == 0:
                 f.chain.prepare_block([tx], timestamp=t.now)

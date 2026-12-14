@@ -20,12 +20,17 @@ BINDINGS = ("instrument", "interpretation", "implementation", "migration",
 
 def configure(genesis):
     cfg = _object(genesis[FIELD], label="TEST continuity schedule")
-    optional = {"enforce_coverage", "panel_recovery"} & cfg.keys()
+    optional = {"enforce_coverage", "panel_recovery", "roster_review"} & cfg.keys()
     if cfg.get("profile") == EXTENDED and cfg.get("enforce_coverage") is True:
         optional.add("profile")
     _object(cfg, {"minimum_heights", "minimum_seconds", "legal_expiry"} | optional, "TEST continuity schedule")
     if "enforce_coverage" in cfg and cfg["enforce_coverage"] is not True:
         raise LedgerError("unknown TEST coverage rule")
+    if "roster_review" in cfg:
+        from .ledger import SOV_DYNAMIC_ROSTER_PROFILE
+        if (cfg["roster_review"] is not True or not cfg.get("enforce_coverage")
+                or genesis.get("validator_capacity") != SOV_DYNAMIC_ROSTER_PROFILE):
+            raise LedgerError("roster review requires the covered dynamic TEST profile")
     if "panel_recovery" in cfg:
         if not cfg.get("enforce_coverage"):
             raise LedgerError("panel recovery requires coverage checks")
@@ -44,6 +49,19 @@ def configure(genesis):
         if (genesis["native_compute"].get("profile") != native.FINANCIAL_PROFILE
                 or genesis["compute_admission"] == genesis["financial_authority"]):
             raise LedgerError("continuity TEST requires a distinct core Compute review")
+
+
+def check_reviewer(chain, state, name, policy):
+    if not chain._genesis[FIELD].get("roster_review"):
+        return chain._ensure_distinct_keys(state, policy)
+    from .dynamic_sov_roster import REVIEWERS
+    # Checking an already enrolled reviewer is not a second role assignment.
+    # Exclude only the identical reservation, retaining all other conflicts.
+    roster = state[REVIEWERS]
+    if roster.get(name) != policy:
+        raise LedgerError("reviewer differs from the enrolled roster policy")
+    others = {n: p for n, p in roster.items() if n != name}
+    chain._ensure_distinct_keys({**state, REVIEWERS: others}, policy)
 
 
 def initialize(current, cfg):

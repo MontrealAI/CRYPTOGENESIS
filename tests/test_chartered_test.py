@@ -45,7 +45,7 @@ class CharterTrial(TestCase):
         proposal = f.chain.prepare_block([intent], timestamp=self.now)
         live_intents(f.chain, proposal, standard=True, governed=True)
         msg = f.chain.finality_message(proposal)
-        block = dict(body=proposal, certificate={n: f.sign(n, msg) for n in f.validators[:3]})
+        block = dict(body=proposal, certificate={n: f.sign(n, msg) for n in f.validators[:f.chain.quorum]})
         if commit:
             f.chain.commit(block)
             f.blocks.append(block)

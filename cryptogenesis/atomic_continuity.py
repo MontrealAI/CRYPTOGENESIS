@@ -167,7 +167,11 @@ def _review(chain, state, authority, body, proof, purpose):
         if name in reserved or any(name in state[group] for group in ("validators", "governors", "accounts")):
             raise LedgerError("amendment reviewer requires a distinct identity")
         chain._policy(role, state["retired_families"], admitted=chain.active_algorithms)
-        chain._ensure_distinct_keys(state, role)
+        if "continuity_test" in chain._genesis:
+            from . import chartered_test
+            chartered_test.check_reviewer(chain, state, name, role)
+        else:
+            chain._ensure_distinct_keys(state, role)
         chain._unique_genesis_keys(role, used)
         if name in votes:
             fc._authorize(chain, state, role, votes[name], amendment_message(body, purpose))

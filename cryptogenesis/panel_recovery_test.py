@@ -59,7 +59,11 @@ def validate(chain, state, schedule):
             names.add(name)
             chain._policy(policy, state["retired_families"], expected_version=1,
                           admitted=chain._admitted_algorithms(state))
-            chain._ensure_distinct_keys(state, policy)
+            if label == "review":
+                from .chartered_test import check_reviewer
+                check_reviewer(chain, state, name, policy)
+            else:
+                chain._ensure_distinct_keys(state, policy)
             chain._unique_genesis_keys(policy, used)
 
 
