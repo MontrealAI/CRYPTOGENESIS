@@ -84,6 +84,10 @@ def initialize(chain, state, genesis):
     continuity = state[FIELD][fc.FIELD]
     continuity.update(revision=0, review_rule=1, separate_resolution=False,
                       instrument=continuity[fc.CHARTER])
+    if "continuity_test" in genesis:
+        from . import chartered_test
+        state["certified_time"]["activation_height"] = 1
+        chartered_test.initialize(continuity)
     _install(chain, state, genesis[FIELD][BOOK], origin(genesis))
 
 
@@ -106,6 +110,9 @@ def amend(chain, state, authority, item, height):
     bound = current["review_rule"] == 2
     fields = {"decision", "parent", "predecessor", "revision", "change", "instrument",
               "evidence", "state_root"}
+    trial = "continuity_test" in chain._genesis
+    if trial:
+        fields = (fields - {"change", "instrument"}) | {"signers", "phase", "proposal"}
     payload = _object(body["payload"], fields | ({"signers"} if bound else set()), "continuity amendment")
     fc._parent(chain, payload)
     if (authority["suspended"] or "governors" not in state or body["valid_until"] != height
@@ -113,13 +120,14 @@ def amend(chain, state, authority, item, height):
             or payload["state_root"] != chain.state_commitment()
             or type(payload["revision"]) is not int or payload["revision"] != current["revision"] + 1):
         raise LedgerError("amendment requires an active holder and exact predecessor")
-    fc._evidence(payload["instrument"])
-    fc._evidence(payload["evidence"])
-    if payload["instrument"] in (current[fc.CHARTER], current["instrument"]):
-        raise LedgerError("amendment requires a distinct prospective instrument")
-    if current["separate_resolution"] or payload["change"] != (
-            "separate-resolution" if bound else "bind-ratifiers"):
-        raise LedgerError("change outside the admitted continuity procedure")
+    if not trial:
+        fc._evidence(payload["instrument"])
+        fc._evidence(payload["evidence"])
+        if payload["instrument"] in (current[fc.CHARTER], current["instrument"]):
+            raise LedgerError("amendment requires a distinct prospective instrument")
+        if current["separate_resolution"] or payload["change"] != (
+                "separate-resolution" if bound else "bind-ratifiers"):
+            raise LedgerError("change outside the admitted continuity procedure")
 
     proof = _object(item["proof"], {"policy", "reviewers", "participants"}, "amendment proof")
     policy = _object(proof["policy"], label="review policy")
@@ -132,9 +140,9 @@ def amend(chain, state, authority, item, height):
             or len(votes) < 2 * len(reviewers) // 3 + 1):
         raise LedgerError("amendment requires independent review quorum")
     participants = _object(proof["participants"], label="participant votes")
-    if bound and payload["signers"] != {
-            "governors": sorted(item["approvals"]), "participants": sorted(participants),
-            "reviewers": sorted(votes)}:
+    signers = {"governors": sorted(item["approvals"]), "participants": sorted(participants),
+               "reviewers": sorted(votes)}
+    if bound and payload["signers"] != signers:
         raise LedgerError("amendment requires the exact ratifying sets")
     vote = founder_authority.message(body)
     fc._authorize(chain, state, authority["policy"], item["signatures"], vote)
@@ -150,5 +158,8 @@ def amend(chain, state, authority, item, height):
         chain._unique_genesis_keys(role, used)
         if name in votes:
             fc._authorize(chain, state, role, votes[name], amendment_message(body, "reviewers"))
+    if trial:
+        from . import chartered_test
+        return chartered_test.amend(chain, state, authority, item, height, reviewers, votes, signers)
     current.update(revision=payload["revision"], instrument=payload["instrument"],
                    review_rule=2, separate_resolution=bound)

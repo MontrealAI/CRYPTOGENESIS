@@ -159,7 +159,12 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
     fallback = payload["fallback_evidence"]
     if payload["displaced"] != prior or (prior and not _commitment(fallback)) or (not prior and fallback is not None):
         raise LedgerError("alternate continuity requires authenticated evidence for every higher designation")
-    _window(plan, height)
+    if "continuity_test" in ledger._genesis:
+        from . import chartered_test
+        chartered_test.activation_window(continuity, authority, payload, plan, height,
+                                         state["certified_time"]["timestamp"], ledger._genesis["continuity_test"])
+    else:
+        _window(plan, height)
     signer = authority["policy"] if event == "retirement" else plan["witness_policy"]
     _authorize(ledger, state, signer, item["signatures"], message)
     _authorize(ledger, state, plan["policy"], item["proof"], proof, possession=True)
@@ -186,6 +191,9 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
     fields = {"decision", "parent", "designation", "evidence", "case"}
     if decision == HOLD and "event" in payload:
         fields.add("event")
+    schedule = ledger._genesis.get("continuity_test")
+    if schedule and decision == RESOLVE:
+        fields.add("upheld")
     _object(payload, fields, "continuity adjudication")
     post_window = decision != HOLD and height > plan["through_height"] and POST_WINDOW_POLICY in plan
     if not post_window:
@@ -225,7 +233,14 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
                                  "case": digest("founder-continuity-dispute-v1", item["body"])}
         if "event" in payload:
             continuity["dispute"]["event"] = payload["event"]
+        if schedule:
+            from . import chartered_test
+            chartered_test.pause(continuity, authority, payload, height, state["certified_time"]["timestamp"], schedule)
     elif decision == RESOLVE:
+        if schedule:
+            from . import chartered_test
+            chartered_test.resolve(continuity, dispute, payload["upheld"], height,
+                                    state["certified_time"]["timestamp"], schedule)
         continuity["dispute"] = None
     else:
         del continuity["designations"][continuity["stewardship"]["designation"]]

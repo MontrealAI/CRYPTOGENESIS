@@ -183,6 +183,10 @@ def apply(ledger, state, genesis, governance, item, height):
     decision = payload.get("decision")
     if type(decision) is not str:
         raise LedgerError("invalid founder decision")
+    if (authority.get(founder_continuity.FIELD, {}).get("coverage_gap")
+            and decision in {"authorize", "authorize_schedule", "enroll_institution", "resume", "withdraw_veto",
+                             reserve_mandates.SET, ACTIVATE_SUCCESSOR, "amend_continuity"}):
+        raise LedgerError("restore continuity coverage before discretionary authorization")
     if decision in founder_continuity.DECISIONS:
         if founder_continuity.FIELD not in authority:
             raise LedgerError("this chain has no enrolled continuity charter")
