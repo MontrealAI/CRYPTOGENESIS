@@ -132,6 +132,13 @@ PANEL_TEST_WALLET_PROFILE = "127e51be953a120fa28de3934239fd9af30a516296a6fbeda12
 ROSTER_TEST_DOMAIN_CLOSURE = "b149d4e9d540cab04fcb21142c3b9c86c247671e125b44846d3d95079727fcce"
 PANEL_TEST_DOMAIN_CLOSURE = "e100c2ed3a23e112276051dafa7bdecd1b8f8b735dea0661f576711ff051e3e3"
 SPAN_TEST_DOMAIN_CLOSURE = "a2842b97decb7c3312ba1817ec7557b6da69c4c362ffeeb290d67912bcda894a"
+MACHINE_READER_FILES = (
+    "cryptogenesis/continuity_machine.py",
+    "sovereign_compute/isolated_vm.py",
+    "sovereign_compute/runtime.py",
+    "sovereign_compute/vm_worker.py",
+)
+MACHINE_TEST_DOMAIN_CLOSURE = "0d9c193d29a9b93b519d52e657c7a9e320fcb15029dbdcf6718aad6c4374ab7f"
 PROCEDURE_TEST_DOMAIN_CLOSURE = "98c68a5dd1cb927ed6f23eebb86e686af26379051f51407d94a8c19b2032329c"
 REPLAY_FILE_PROFILES = {
     PANEL_TEST_DOMAIN_PROFILE,
@@ -706,6 +713,13 @@ def verify_source_files(source, recorded, installed_root):
                       "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                 installed[name] = sha256(path.read_bytes()).hexdigest()
                 approved = sha256(canonical(installed)).hexdigest() == PROCEDURE_TEST_DOMAIN_CLOSURE
+                if not approved:
+                    for name in MACHINE_READER_FILES:
+                        path = installed_root / name
+                        check(path.is_file(),
+                              "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                        installed[name] = sha256(path.read_bytes()).hexdigest()
+                    approved = sha256(canonical(installed)).hexdigest() == MACHINE_TEST_DOMAIN_CLOSURE
             if not approved and wallet_profile in (ADDRESS_RETRY_WALLET_PROFILE, OVERVIEW_RETRY_WALLET_PROFILE):
                 # The successor's prerelease gate imports the job conclusion rules.
                 # Its 99-file prefix alone is never an enrolled inventory.

@@ -27,6 +27,11 @@ def configure(genesis):
             from . import chartered_procedure
             optional.add(chartered_procedure.FIELD)
             chartered_procedure.configure(genesis, cfg)
+            if "verification_handoff" in cfg:
+                from . import continuity_machine
+                optional.add(continuity_machine.FIELD)
+                if cfg[continuity_machine.FIELD] != continuity_machine.ABI:
+                    raise LedgerError("unsupported verification handoff")
     _object(cfg, {"minimum_heights", "minimum_seconds", "legal_expiry"} | optional, "TEST continuity schedule")
     if "enforce_coverage" in cfg and cfg["enforce_coverage"] is not True:
         raise LedgerError("unknown TEST coverage rule")
@@ -75,6 +80,8 @@ def initialize(current, cfg):
         if "procedure_admission" in cfg:
             from . import chartered_procedure
             current.update(verification=None, instrument=chartered_procedure.CONSTITUTION)
+            if "verification_handoff" in cfg:
+                current["verification_handoff"] = cfg["verification_handoff"]
     current.update(procedure=[], pending={}, pauses={}, windows={}, last_disposition=None,
                    separate_resolution=True, coverage_gap=False)
 
@@ -165,11 +172,14 @@ def _span(rule, reviewers, voters, unanimous):
     return _spans(masks, target)
 
 
-def _admit(current, terms, reviewers):
+def _admit(current, terms, reviewers, roles=None):
     from itertools import combinations
 
     rule = terms["procedure"]
-    if type(rule) is dict or type(current["procedure"]) is dict:
+    if "verification_handoff" in current:
+        from . import continuity_machine
+        continuity_machine.check(current, terms, roles)
+    elif type(rule) is dict or type(current["procedure"]) is dict:
         if any(terms[k] != v for k, v in transition_pins(current, rule).items()):
             raise LedgerError("vote program or migration differs from proposal")
     if type(rule) is not dict:
@@ -268,8 +278,8 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
         _integer(terms["activation"], height + 2, label="prospective activation height")
         if "profile" not in c and type(terms["procedure"]) is dict:
             raise LedgerError("vote program requires explicit TEST enrollment")
-        _admit(c, terms, reviewers)
-        if roles:
+        _admit(c, terms, reviewers, roles)
+        if roles and "verification_handoff" not in c:
             chartered_procedure.check(c, terms, roles)
         key = digest("sovereign.test.notice.v1", body)
         # Publication could have occurred just after the certified timestamp.
@@ -294,7 +304,10 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
     if roles:
         if rights != case["rights"]:
             raise LedgerError("changed rights require new notice")
-        chartered_procedure.check(c, terms, roles)
+        if "verification_handoff" in c:
+            _admit(c, terms, reviewers, roles)
+        else:
+            chartered_procedure.check(c, terms, roles)
     if now < case["notice"]:
         raise LedgerError("fourteen complete UTC days required")
     roster = digest("sovereign.test.electorates.v1", [state["validators"], state["governors"], reviewers])
@@ -310,7 +323,8 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
         raise LedgerError("wrong activation phase or boundary")
     if case["ratification"] != {"roster": roster, "evidence": evidence, "signers": signers}:
         raise LedgerError("activation requires the same current ratification")
-    _admit(c, terms, reviewers)
+    if "verification_handoff" not in c:
+        _admit(c, terms, reviewers)
     for other in list(c["pending"]):
         if other != key:
             _terminal(c, other, "superseded", height)

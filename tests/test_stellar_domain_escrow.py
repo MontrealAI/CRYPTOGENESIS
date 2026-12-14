@@ -14,6 +14,7 @@ from cryptogenesis.codec import canonical
 from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
 from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
 from qualification.stellar_domain_reader import (
+    MACHINE_READER_FILES,
     AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES,
     BROWSER_ACCESS_SOURCE,
     REPOSITORY_ADMISSION_REPLAY_FILES,
@@ -172,7 +173,7 @@ class PublicDomainEvidence(TestCase):
                          + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
                          + SUCCESSOR_QUALIFICATION_REPLAY_FILES + SUCCESSOR_ROSTER_REPLAY_FILES + SUCCESSION_REPLAY_FILES
                          + ("cryptogenesis/atomic_continuity.py", "cryptogenesis/chartered_test.py",
-                            "cryptogenesis/panel_recovery_test.py", "cryptogenesis/chartered_procedure.py"))
+                            "cryptogenesis/panel_recovery_test.py", "cryptogenesis/chartered_procedure.py", *MACHINE_READER_FILES))
             for name in (closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                          + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES
                          + successor):
@@ -185,7 +186,7 @@ class PublicDomainEvidence(TestCase):
                          "qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
                          *SUCCESSOR_ROSTER_REPLAY_FILES, *SUCCESSION_REPLAY_FILES, "cryptogenesis/atomic_continuity.py",
                          "cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py",
-                         "cryptogenesis/chartered_procedure.py"):
+                         "cryptogenesis/chartered_procedure.py", *MACHINE_READER_FILES):
                 with self.subTest(missing=name):
                     member = root / name
                     member.unlink()
@@ -196,7 +197,7 @@ class PublicDomainEvidence(TestCase):
                          *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
                          *SUCCESSOR_ROSTER_REPLAY_FILES,
                          "qualification/unified_network.py", "qualification/wallet_journey.py",
-                         "cryptogenesis/wallet_app.py", "cryptogenesis/chartered_procedure.py",
+                         "cryptogenesis/wallet_app.py", "cryptogenesis/chartered_procedure.py", *MACHINE_READER_FILES,
                          *TRANSCENDENCE_CONTINUITY_FILES, *TRANSCENDENCE_COMMITTEE_FILES,
                          *TRANSCENDENCE_MANAGED_FILES, *TRANSCENDENCE_RUNTIME_FILES):
                 with self.subTest(input=name):

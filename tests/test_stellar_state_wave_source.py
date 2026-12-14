@@ -8,6 +8,7 @@ from cryptogenesis import wallet
 from cryptogenesis.codec import canonical
 from qualification.native_account_expansion import REVIEWED
 from qualification.stellar_state_wave_source import (
+    MACHINE_READER_FILES,
     EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, REPOSITORY_ADMISSION_READER_FILES, WALLET_HANDOFF_CODEC,
     SUCCESSOR_QUALIFICATION_READER_FILES, SUCCESSOR_ROSTER_READER_FILES, SUCCESSION_READER_FILES, verify_source,
 )
@@ -51,7 +52,7 @@ class StateWaveSource(TestCase):
         _, extra_files = profile
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in (NAMES + extra_files + (WALLET_HANDOFF_CODEC, "cryptogenesis/chartered_procedure.py")
+            for name in (NAMES + extra_files + (WALLET_HANDOFF_CODEC, "cryptogenesis/chartered_procedure.py", *MACHINE_READER_FILES)
                          + REPOSITORY_ADMISSION_READER_FILES
                          + SUCCESSOR_QUALIFICATION_READER_FILES + SUCCESSOR_ROSTER_READER_FILES):
                 path = root / name
@@ -63,7 +64,7 @@ class StateWaveSource(TestCase):
                          *SUCCESSOR_QUALIFICATION_READER_FILES,
                          *SUCCESSOR_ROSTER_READER_FILES, *SUCCESSION_READER_FILES, "cryptogenesis/atomic_continuity.py",
                          "cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py",
-                         "cryptogenesis/chartered_procedure.py"):
+                         "cryptogenesis/chartered_procedure.py", *MACHINE_READER_FILES):
                 with self.subTest(input=name):
                     member = root / name
                     original = member.read_bytes()
