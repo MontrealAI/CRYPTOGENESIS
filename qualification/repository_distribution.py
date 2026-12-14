@@ -136,6 +136,19 @@ def recheck_successor(directory, source, tree, *, identity):
                                   "bytes": live[0]["size_in_bytes"]}, "canonical browser artifact changed")
 
 
+def _runtime_files(archive, prefix, identity):
+    """Compare application bytes across packaging hosts, excluding generated wheel metadata."""
+    names = [name.removeprefix(prefix) for name in archive.namelist() if name.startswith(prefix)]
+    D.checked(len(names) == len(set(names)), "duplicate desktop runtime entry")
+    files = {}
+    for name in names:
+        if not name.startswith(identity.dist_info + "/"):
+            with archive.open(prefix + name) as stream:
+                files[name] = file_digest(stream, "sha256").hexdigest()
+    D.checked("cryptogenesis/chartered_procedure.py" in files, "missing desktop continuity procedure")
+    return files
+
+
 def _verify_successor_desktop(directory, source, tree, identity):
     wheel = directory / identity.wheel
     identity.verify_wheel(wheel)
@@ -153,6 +166,13 @@ def _verify_successor_desktop(directory, source, tree, identity):
                       == (source, wheel.name, D.checksum(wheel))
                       and file_digest(binary, "sha256").hexdigest() == manifest["wheel_sha256"],
                       "Linux wallet package differs from the exact release wheel")
+    if identity.tag == V333_TAG:
+        with ZipFile(wheel) as package:
+            expected = _runtime_files(package, "", identity)
+        with ZipFile(directory / (prefix + "-macos.zip")) as archive:
+            runtime = "SOVEREIGN Wallet.app/Contents/Resources/runtime/"
+            D.checked(_runtime_files(archive, runtime, identity) == expected,
+                      "macOS runtime differs from the selected release wheel")
     with ZipFile(directory / (prefix + "-windows-x64.zip")) as archive:
         members = archive.namelist()
         D.checked(len(members) == len(set(members)), "duplicate Windows wallet package member")
@@ -164,6 +184,13 @@ def _verify_successor_desktop(directory, source, tree, identity):
         record = json.loads(archive.read(manifest))
         D.checked(record["source_commit"] == source, "Windows wallet package belongs to another source")
         identity.verify_metadata(archive.read(metadata[0]))
+        if identity.tag == V333_TAG:
+            D.checked(_runtime_files(archive, "SOVEREIGN-WALLET/wallet/", identity) == expected
+                      and record.get("schema") == "cryptogenesis.wallet.windows-install.v1"
+                      and type(record.get("files")) is dict
+                      and all(record["files"].get("wallet/" + name) == checksum
+                              for name, checksum in expected.items()),
+                      "Windows runtime or installation manifest differs from the selected release wheel")
     receipt = directory / ARM_IDENTITY
     raw = read_bounded(receipt, codec.MAX_BYTES)
     installed = codec.loads(raw)

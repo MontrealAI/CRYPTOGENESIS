@@ -51,7 +51,8 @@ class StateWaveSource(TestCase):
         _, extra_files = profile
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in (NAMES + extra_files + (WALLET_HANDOFF_CODEC,) + REPOSITORY_ADMISSION_READER_FILES
+            for name in (NAMES + extra_files + (WALLET_HANDOFF_CODEC, "cryptogenesis/chartered_procedure.py")
+                         + REPOSITORY_ADMISSION_READER_FILES
                          + SUCCESSOR_QUALIFICATION_READER_FILES + SUCCESSOR_ROSTER_READER_FILES):
                 path = root / name
                 path.parent.mkdir(exist_ok=True, parents=True)
@@ -61,7 +62,8 @@ class StateWaveSource(TestCase):
                          "qualification/repository_distribution.py", "qualification/repository_release_identity.py",
                          *SUCCESSOR_QUALIFICATION_READER_FILES,
                          *SUCCESSOR_ROSTER_READER_FILES, *SUCCESSION_READER_FILES, "cryptogenesis/atomic_continuity.py",
-                         "cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py"):
+                         "cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py",
+                         "cryptogenesis/chartered_procedure.py"):
                 with self.subTest(input=name):
                     member = root / name
                     original = member.read_bytes()

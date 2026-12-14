@@ -227,7 +227,10 @@ def amend(chain, state, authority, item, height):
                 "separate-resolution" if bound else "bind-ratifiers"):
             raise LedgerError("change outside the admitted continuity procedure")
 
-    proof = _object(item["proof"], {"policy", "reviewers", "participants"}, "amendment proof")
+    proof_fields = {"policy", "reviewers", "participants"}
+    if trial and "procedure_admission" in chain._genesis["continuity_test"]:
+        proof_fields.add("procedure_admission")
+    proof = _object(item["proof"], proof_fields, "amendment proof")
     reviewers, votes = _review(chain, state, authority, body, proof, "reviewers")
     participants = _object(proof["participants"], label="participant votes")
     signers = {"governors": sorted(item["approvals"]), "participants": sorted(participants),

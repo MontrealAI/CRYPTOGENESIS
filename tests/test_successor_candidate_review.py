@@ -46,6 +46,8 @@ class SuccessorCandidateReviewTests(TestCase):
         self.module = {"qualification/repository_distribution.py": b"exact distribution module",
                        "qualification/repository_release_identity.py": b"release ID module",
                        "qualification/successor_qualification.py": b"exact supplemental gate"}
+        if self.identity.tag == "sovereign-v3.3.3":
+            self.module.update({name: name.encode() for name in candidate.V333_CONTINUITY_MODULES})
         self.wheel_modules = dict(self.module)
         self.enterContext(patch.object(candidate.delivery, "git", side_effect=self.project))
         self.enterContext(patch.object(candidate.subprocess, "check_output", side_effect=self.git_bytes))
@@ -238,6 +240,19 @@ class V333CandidateReviewTests(SuccessorCandidateReviewTests):
                          "SOVEREIGN Ω vΩ.∞ — GENESIS TRANSCENDENCE ∞")
         self.assertEqual(LEGACY_IDENTITY.title, "SOVEREIGN Ω v1.0.0 — GENESIS ∞")
         self.assertEqual(LEGACY_IDENTITY.package_version, "0.1.0")
+
+    def test_missing_or_substituted_continuity_reader_prevents_assembly(self):
+        for name in ("cryptogenesis/chartered_procedure.py", "cryptogenesis/panel_recovery_test.py",
+                     "qualification/stellar_domain_reader.py", "qualification/stellar_state_wave_source.py"):
+            for missing in (True, False):
+                self.wheel_modules = dict(self.module)
+                if missing:
+                    del self.wheel_modules[name]
+                else:
+                    self.wheel_modules[name] = b"X" * len(self.module[name])
+                with self.subTest(module=name, missing=missing), self.assertRaisesRegex(ValueError, "wheel continuity"):
+                    self.assemble()
+                self.assertFalse(self.output.exists())
 
     def test_previous_successor_cannot_be_relabelled_v333(self):
         self.project_version = "1.1.0"

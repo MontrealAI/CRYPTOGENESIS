@@ -1,6 +1,6 @@
 """Opt-in, valueless continuity trials on the native certified ledger.
 
-Only supplemental vote predicates can change. They cannot replace any
+Supplemental vote and evidence programs can change. They cannot replace any
 signature, lower a quorum, mutate money or execute arbitrary supplied code.
 Evidence commitments identify external review inputs, not proof of their truth.
 """
@@ -23,6 +23,10 @@ def configure(genesis):
     optional = {"enforce_coverage", "panel_recovery", "roster_review"} & cfg.keys()
     if cfg.get("profile") == EXTENDED and cfg.get("enforce_coverage") is True:
         optional.add("profile")
+        if "procedure_admission" in cfg:
+            from . import chartered_procedure
+            optional.add(chartered_procedure.FIELD)
+            chartered_procedure.configure(genesis, cfg)
     _object(cfg, {"minimum_heights", "minimum_seconds", "legal_expiry"} | optional, "TEST continuity schedule")
     if "enforce_coverage" in cfg and cfg["enforce_coverage"] is not True:
         raise LedgerError("unknown TEST coverage rule")
@@ -68,6 +72,9 @@ def initialize(current, cfg):
     # Never reinterpret an existing chartered history as admitting the new rules.
     if cfg.get("profile") == EXTENDED:
         current.update(profile=EXTENDED, dispositions={})
+        if "procedure_admission" in cfg:
+            from . import chartered_procedure
+            current.update(verification=None, instrument=chartered_procedure.CONSTITUTION)
     current.update(procedure=[], pending={}, pauses={}, windows={}, last_disposition=None,
                    separate_resolution=True, coverage_gap=False)
 
@@ -231,6 +238,10 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
     now = state["certified_time"]["timestamp"]
     if c["coverage_gap"] or p["signers"] != signers:
         raise LedgerError("require coverage and exact current ratifiers")
+    roles = chain._genesis[FIELD].get("procedure_admission")
+    if roles:
+        from . import chartered_procedure
+        rights = chartered_procedure.consent(chain, state, item, roles)
     if type(c["procedure"]) is dict:
         unanimous = {role for role, roster in (("governors", "governors"), ("participants", "validators"))
                      if set(signers[role]) == state[roster].keys()}
@@ -244,16 +255,22 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
     if phase == "publish":
         if len(c["pending"]) >= 4:
             raise LedgerError("too many pending amendments")
-        terms = _object(p["proposal"], {*BINDINGS, "activation", "procedure"}, "amendment terms")
+        fields = {*BINDINGS, "activation", "procedure"}
+        if roles:
+            fields.update(("reports", "verification"))
+        terms = _object(p["proposal"], fields, "amendment terms")
         for name in BINDINGS:
             fc._evidence(terms[name])
         if (terms["instrument"] in (c[fc.CHARTER], c["instrument"])
-                or terms["procedure"] == c["procedure"]):
+                or (terms["procedure"] == c["procedure"] and
+                    (not roles or terms["verification"] == c["verification"]))):
             raise LedgerError("need a distinct prospective instrument and rule")
         _integer(terms["activation"], height + 2, label="prospective activation height")
         if "profile" not in c and type(terms["procedure"]) is dict:
             raise LedgerError("vote program requires explicit TEST enrollment")
         _admit(c, terms, reviewers)
+        if roles:
+            chartered_procedure.check(c, terms, roles)
         key = digest("sovereign.test.notice.v1", body)
         # Publication could have occurred just after the certified timestamp.
         latest = now + chain._genesis["certified_time"]["max_staleness"]
@@ -261,6 +278,8 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
                              "notice": (latest // DAY + 15) * DAY, "ratification": None}
         if "profile" in c:
             c["pending"][key]["published_evidence"] = evidence
+        if roles:
+            c["pending"][key]["rights"] = rights
         return
     key = p["proposal"]
     if type(key) is not str or key not in c["pending"]:
@@ -272,6 +291,10 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
         return
     if case.get("published_evidence", evidence) != evidence:
         raise LedgerError("changed evidence requires fresh notice")
+    if roles:
+        if rights != case["rights"]:
+            raise LedgerError("changed rights require new notice")
+        chartered_procedure.check(c, terms, roles)
     if now < case["notice"]:
         raise LedgerError("fourteen complete UTC days required")
     roster = digest("sovereign.test.electorates.v1", [state["validators"], state["governors"], reviewers])
@@ -292,6 +315,8 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
         if other != key:
             _terminal(c, other, "superseded", height)
     _terminal(c, key, "activated", height)
+    if roles:
+        c["verification"] = terms["verification"]
     c.update(procedure=terms["procedure"], instrument=terms["instrument"], revision=p["revision"])
 
 

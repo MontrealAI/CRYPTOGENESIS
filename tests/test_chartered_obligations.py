@@ -19,8 +19,13 @@ from tests import test_chartered_test as charter
 
 @unittest.skipUnless(find_spec("wasmtime") and sys.platform == "linux", "requires Linux and pinned Compute")
 class CharteredObligations(unittest.TestCase):
+    trial_type = charter.CharterTrial
+
+    def configure_origin(self, genesis):
+        pass
+
     def setUp(self):
-        class Trial(charter.CharterTrial):
+        class Trial(self.trial_type):
             pass
 
         Trial.setUpClass()
@@ -37,6 +42,7 @@ class CharteredObligations(unittest.TestCase):
             batch=dict(actions=4, bytes=ledger.MAX_NATIVE_BATCH_BYTES, fuel=10, collect_ms=1000),
             storage=dict(pages=state_pages.APP_PAGE_ENVELOPE, reserved_bytes=state_pages.APP_BYTE_ENVELOPE))
         g["compute_admission"] = digest("disposable-compute-review", g["native_compute"])
+        self.configure_origin(g)
         g[fa.FIELD][ac.BOOK] = Trial.fixture.make_book(ac.origin(g), "a", f.founder, 1, opening=True)
         with self.assertRaisesRegex(ledger.LedgerError, "cannot authorize financial"):
             financial_gate.verify(f.chain, self.trial.policy, {}, release_sha="", topology_sha256="",

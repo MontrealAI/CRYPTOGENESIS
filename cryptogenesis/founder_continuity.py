@@ -218,6 +218,11 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
         dispute = continuity["dispute"]
         if dispute is None or payload["case"] != dispute["case"]:
             raise LedgerError("resolution must identify the exact held contingency case")
+        if "review" in dispute:
+            final = dispute["review"]["final"]
+            if (not final or payload["evidence"] != final["receipt"]
+                    or payload["upheld"] != final["upheld"]):
+                raise LedgerError("resolution requires the exact appellate disposition")
         held_plan = _plan(continuity, dispute["designation"])
         if continuity.get("separate_resolution") and held_plan == plan and not post_window:
             raise LedgerError("resolution requires a separate enrolled witness")
@@ -242,7 +247,11 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
             continuity["dispute"]["event"] = payload["event"]
         if schedule:
             from . import chartered_test
-            chartered_test.pause(continuity, authority, payload, height, state["certified_time"]["timestamp"], schedule)
+            now = state["certified_time"]["timestamp"]
+            chartered_test.pause(continuity, authority, payload, height, now, schedule)
+            if "panel_recovery" in schedule:
+                from . import panel_recovery_test
+                panel_recovery_test.open_review(schedule, continuity["dispute"], now)
     elif decision == RESOLVE:
         if schedule:
             from . import chartered_test

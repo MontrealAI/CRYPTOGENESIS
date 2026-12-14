@@ -361,6 +361,78 @@ class RepositoryDistributionTests(unittest.TestCase):
                     entry.update(original)
 
 
+class ContinuityDesktopTests(unittest.TestCase):
+    """Exercise the actual Linux and macOS packagers with a miniature TEST wheel."""
+
+    source, tree = "a" * 40, "b" * 40
+    identity = RepositoryReleaseIdentity("sovereign-v3.3.3")
+    procedure = "cryptogenesis/chartered_procedure.py"
+
+    def setUp(self):
+        from qualification import wallet_package
+
+        self.output = Path(self.enterContext(TemporaryDirectory()))
+        self.wheel = self.output / self.identity.wheel
+        self.payload = {self.procedure: b"procedure", "cryptogenesis/wallet.py": b"wallet",
+                        self.identity.dist_info + "/METADATA": b"Name: cryptogenesis-omega\nVersion: 3.3.3\n"}
+        with ZipFile(self.wheel, "w") as archive:
+            for name, data in self.payload.items():
+                archive.writestr(name, data)
+        root = Path(__file__).resolve().parents[1]
+        args = root, self.wheel, self.source, 1_700_000_000, self.output
+        wallet_package.build(*args)
+        self.mac = wallet_package.build_macos(*args)
+        self.receipt = self.output / profile.ARM_IDENTITY
+        self.receipt.write_bytes(codec.canonical({
+            "schema": "sovereign.wallet.macos-installed-identity.v1", "source_commit": self.source,
+            "tree": self.tree, "architecture": "arm64", "archive": self.mac.name,
+            "archive_sha256": profile.D.checksum(self.mac), "wheel": self.wheel.name,
+            "wheel_sha256": profile.D.checksum(self.wheel), "package_version": "3.3.3",
+            "bundle_short_version": "3.3.3", "bundle_version": "3.3.3",
+        }))
+        self.windows(self.payload)
+
+    def windows(self, payload, changed_manifest=False):
+        path = self.output / f"SOVEREIGN-WALLET-{self.source[:12]}-windows-x64.zip"
+        with ZipFile(path, "w") as archive:
+            files = {}
+            for name, data in payload.items():
+                archive.writestr("SOVEREIGN-WALLET/wallet/" + name, data)
+                files["wallet/" + name] = sha256(data).hexdigest()
+            if changed_manifest:
+                files["wallet/" + self.procedure] = "0" * 64
+            archive.writestr("SOVEREIGN-WALLET/install.json", codec.canonical({
+                "schema": "cryptogenesis.wallet.windows-install.v1", "source_commit": self.source, "files": files,
+            }))
+
+    def verify(self):
+        return profile._verify_successor_desktop(self.output, self.source, self.tree, self.identity)
+
+    def test_same_payload_across_all_three_packages(self):
+        self.assertEqual(self.verify()["installed_identity"]["source_commit"], self.source)
+        self.assertFalse(self.receipt.exists())
+
+    def test_windows_manifest_and_application_bytes_are_both_required(self):
+        for payload, stale in ((self.payload, True), (self.payload | {self.procedure: b"different"}, False),
+                               (self.payload | {"cryptogenesis/extra.py": b"unreviewed"}, False)):
+            self.windows(payload, stale)
+            with self.assertRaisesRegex(ValueError, "Windows runtime"):
+                self.verify()
+            self.assertTrue(self.receipt.exists())
+
+    def test_macos_cannot_omit_the_procedure_even_with_a_new_archive_digest(self):
+        with ZipFile(self.mac) as archive:
+            kept = {name: archive.read(name) for name in archive.namelist() if not name.endswith(self.procedure)}
+        with ZipFile(self.mac, "w") as archive:
+            for name, data in kept.items():
+                archive.writestr(name, data)
+        record = codec.loads(self.receipt.read_bytes())
+        self.receipt.write_bytes(codec.canonical(record | {"archive_sha256": profile.D.checksum(self.mac)}))
+        with self.assertRaisesRegex(ValueError, "missing desktop continuity procedure"):
+            self.verify()
+        self.assertTrue(self.receipt.exists())
+
+
 class SuccessorBrowserRecheckTests(unittest.TestCase):
     source = "a" * 40
     tree = "b" * 40
