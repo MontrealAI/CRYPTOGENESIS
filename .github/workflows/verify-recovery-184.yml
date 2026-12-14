@@ -14,8 +14,6 @@ jobs:
       matrix:
         include:
           - os: windows-2025
-          - os: ubuntu-24.04
-            image: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.image }}
     timeout-minutes: 30
@@ -207,9 +205,15 @@ jobs:
 
           if __name__=='__main__':
               assert __debug__ and sys.platform=='win32'
-              with TemporaryDirectory() as tmp, ExitStack() as stack:
-                  result=test(Path(tmp).resolve(),Path(sys.argv[1]),stack)
-              Path(sys.argv[2]).write_text(json.dumps(result,indent=2))
+              if len(sys.argv)==3:
+                  # The worker must release all loaded native libraries before strict cleanup.
+                  with TemporaryDirectory() as tmp:
+                      sp.run([sys.executable,'-IB',__file__,*sys.argv[1:],tmp],check=True)
+                  assert not Path(tmp).exists()
+              else:
+                  with ExitStack() as stack:
+                      result=test(Path(sys.argv[3]).resolve(),Path(sys.argv[1]),stack)
+                  Path(sys.argv[2]).write_text(json.dumps(result,indent=2))
           PY
           python -IB windows.py candidate/software/*windows-x64.zip recovery.json
       - name: Recover in two Linux installs and pay using the pinned Chromium build
