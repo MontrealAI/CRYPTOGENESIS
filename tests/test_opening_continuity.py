@@ -135,7 +135,7 @@ class Opening(machine.MachineHandoff):
         self.claims = [s["compute"]["jobs"][k]["escrow"] for k in ("earned","unused")]+[machine.native.locked_supply(s)]
         self.assertEqual(self.claims,[17,13,30])
 
-    def events(self, prefix="b", conflict=False, gap=0):
+    def events(self, prefix="b", conflict=False, gap=0, mixed=False):
         """Two exact matters with separate panels and a common certification boundary."""
         t, f = self.trial, self.f
         origin = f.chain.chain_id
@@ -173,8 +173,8 @@ class Opening(machine.MachineHandoff):
         x.judge(second,[b] if conflict else [])
         self.assertEqual(before,x.pending(first))
         t.reject(t.office.transfer(nominee,first,"c"),"certified resolution")
-        x.judge(first,[a])
-        witness = "l" if gap else "w"
+        x.judge(first, sorted([a, b]) if mixed else [a])
+        witness = "l" if gap or mixed else "w"
         def linked(swap=False):
             rows = {}
             for event, key in ((first,b),(second,a)):
@@ -268,6 +268,8 @@ class Candidate(Opening):
             before = deepcopy(t.current()["windows"])
             self.assertEqual(before[t.office.find(backup)+"/"+second]["closed"], f.chain.height)
             self.assertIsNone(before[t.office.find(nominee)+"/"+first]["closed"])
+            if len(t.current()["linked_record"][first]["upheld"]) > 1:
+                self.assertEqual(before[t.office.find(backup)+"/"+first]["closed"], f.chain.height)
         self.assertEqual(t.current()["conflicting_dispositions"], effect["cases"])
         t.reject(t.office.transfer(nominee, first, "c"), "independent reconciliation")
         t.reject(certify(effect=second), "matching prior forum")
@@ -389,6 +391,22 @@ class ReviewBoundaries(unittest.TestCase):
 
     def test_replaced_designation_does_not_discard_original_witness(self):
         self._successive(replace=True)
+
+    def test_selected_event_preserves_a_live_primary_and_expired_alternate(self):
+        from unittest.mock import patch
+        challenge = ac.challenge
+
+        def shorter_alternate(parent, plans):
+            # Set the interval before the fixture certifies the opening book.
+            for plan in plans:
+                if plan["identity"] == "aa":
+                    plan["through_height"] = 2
+            return challenge(parent, plans)
+
+        with patch.object(ac, "challenge", shorter_alternate):
+            trial = self.fixture(delayed=True)
+        trial.events(prefix="a", conflict=True, mixed=True)
+        self.assertEqual(trial.f.chain.height, 13)
 
     def test_stewardship_hold_joins_without_extending_spending(self):
         class Trial(Opening):

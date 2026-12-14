@@ -391,11 +391,13 @@ def _reconcile(ledger, state, authority, c, item, height, message):
             if key not in c["designations"]:
                 continue  # Revoked plans have no actionable window.
             window = c["windows"][key + "/" + event]
-            surviving_plan = True
             if (window["case"] != case or window["generation"] != row["generation"]
-                    or height <= window["ruling"] or now >= window["legal_expiry"]
-                    or (event == r["effect"] and window["closed"] not in (None, height))):
+                    or height <= window["ruling"]):
                 raise LedgerError("no live adjudicated window")
+            # The binding determination selects an event, not a designation.
+            # Validate every record but count only its own live opportunities.
+            if now < window["legal_expiry"] and window["closed"] in (None, height):
+                surviving_plan = True
             # An expired losing opportunity is still part of the record.
             # Neither update its terminal height nor revive it by reconciliation.
             if event != r["effect"] and window["closed"] is None:
