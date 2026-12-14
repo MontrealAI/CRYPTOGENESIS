@@ -133,3 +133,11 @@ class InstalledWindowsBundle(TestCase):
         (self.root / "launch.py").write_bytes(b"y")
         with self.assertRaisesRegex(ValueError, "installation differ"):
             self.verify()
+
+    def test_mismatched_rendering_refused_even_with_consistent_archive(self):
+        rendered = {"WALLET-EN.md": b"x\n", "WALLET-FR.md": b"x\n"}
+        check_windows(self.root, self.archive, self.source, self.sources, rendered=rendered)
+        for name in rendered:
+            self.stage(name)
+            with self.assertRaisesRegex(ValueError, "pinned rendering"):
+                check_windows(self.root, self.archive, self.source, self.sources, rendered=rendered)

@@ -150,9 +150,37 @@ PAIRED_STATE_CLOSURE = "4fd016bdedaa35767e70fd20312a1cd13edd76146f0c360c1b8f08a7
 ATOMIC_READER_FILES = ("cryptogenesis/atomic_continuity.py",)
 ATOMIC_STATE_PROFILE = "5e2ae967071720c5e7f02675dfe2b40fb8188e324225fc100dce2ca9ea8a533c"
 ATOMIC_STATE_CLOSURE = "6227067b38cfc6a81a7b64cf413b828d9f4ec8728d85b338ac9e753b5c2a7f57"
+# PR 190 retains the same historical producer and checks the #189 merge lineage.
+WALLET_REPAIR_STATE_CLOSURE = "ec1c270219e4e02383d386c4ae549301495d747a44042243252eaf95e2df3a09"
+CHARTER_TEST_STATE_PROFILE = "aa3699dddfdccefe83221c6f4cd0adb02fd1f41543de5b4c284b9a82c9b3705a"
+CHARTER_TEST_STATE_CLOSURE = "e3f2435f6e2c62d9be0c5416939749e5d30f560cc123d8af761a0b807e81cf60"
+PANEL_TEST_STATE_PROFILE = "03676309109e8b1e9662a5b8062e1caf7a537b9d5c0a4e6c1186591f9fae7b7e"
+ROSTER_TEST_STATE_CLOSURE = "485626727084931aa5ff956e9d637de3db6f43454772db6bf55bd30d382a1060"
+PANEL_TEST_STATE_CLOSURE = "ae1b0de4beb0db72b161b5fbed1d7fb908b097fdbfaa086301e381b5b3cffd38"
+SPAN_TEST_STATE_CLOSURE = "2872844b972690aac2839d892ceca9cfd2f8d53dd6bd8d083b7f741c0157f39a"
+MACHINE_READER_FILES = (
+    "cryptogenesis/continuity_machine.py",
+    "sovereign_compute/isolated_vm.py",
+    "sovereign_compute/runtime.py",
+    "sovereign_compute/vm_worker.py",
+)
+MACHINE_TEST_STATE_CLOSURE = "c2c1a05583e97b466cd1554426c0ee665ba29642a239616677b95741f3b70d8c"
+PROCEDURE_TEST_STATE_CLOSURE = "ca2a32da61baba9bcb3b657413f6526d3bb267950c4c3fbdbe088c29c168cedc"
 EXTENDED_READER_PROFILES = {
+    PANEL_TEST_STATE_PROFILE: (
+        {PANEL_TEST_STATE_CLOSURE, SPAN_TEST_STATE_CLOSURE, ROSTER_TEST_STATE_CLOSURE},
+        TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES
+        + SUCCESSOR_ROSTER_READER_FILES + SUCCESSION_READER_FILES + ATOMIC_READER_FILES
+        + ("cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py"),
+    ),
+    CHARTER_TEST_STATE_PROFILE: (
+        {CHARTER_TEST_STATE_CLOSURE},
+        TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES
+        + SUCCESSOR_ROSTER_READER_FILES + SUCCESSION_READER_FILES + ATOMIC_READER_FILES
+        + ("cryptogenesis/chartered_test.py",),
+    ),
     ATOMIC_STATE_PROFILE: (
-        {ATOMIC_STATE_CLOSURE},
+        {ATOMIC_STATE_CLOSURE, WALLET_REPAIR_STATE_CLOSURE},
         TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES
         + SUCCESSOR_ROSTER_READER_FILES + SUCCESSION_READER_FILES + ATOMIC_READER_FILES,
     ),
@@ -361,6 +389,23 @@ def verify_source(source, recorded, names, installed_root):
                                      if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
                                      else {RECONCILED_STATE_CLOSURE, PREVIOUS_RECONCILED_STATE_CLOSURE})
         closure = sha256(canonical(installed)).hexdigest()
+        if reviewed == PANEL_TEST_STATE_PROFILE and closure not in expected:
+            # Keep the exact pre-interpreter inventories valid for historical replay.
+            name = "cryptogenesis/chartered_procedure.py"
+            path = installed_root / name
+            if not path.is_file():
+                raise ValueError("installed state reader dependency closure differs from the enrolled replay profile")
+            installed[name] = sha256(path.read_bytes()).hexdigest()
+            closure = sha256(canonical(installed)).hexdigest()
+            expected = {PROCEDURE_TEST_STATE_CLOSURE}
+            if closure not in expected:
+                for name in MACHINE_READER_FILES:
+                    path = installed_root / name
+                    if not path.is_file():
+                        raise ValueError("installed state reader dependency closure differs from the enrolled replay profile")
+                    installed[name] = sha256(path.read_bytes()).hexdigest()
+                closure = sha256(canonical(installed)).hexdigest()
+                expected = {MACHINE_TEST_STATE_CLOSURE}
         if reviewed == CERTIFIED_RECOVERY_STATE_PROFILE and closure not in expected:
             # The successor's prerelease gate requires the complete job roster.
             for name in SUCCESSOR_ROSTER_READER_FILES:

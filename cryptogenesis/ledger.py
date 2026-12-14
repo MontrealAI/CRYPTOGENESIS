@@ -413,14 +413,19 @@ class Ledger:
             fields.add("omega_reserve")
         if "evolution_registry" in genesis:
             fields.add("evolution_registry")
+        if "continuity_test" in genesis:
+            from . import chartered_test
+            fields.add(chartered_test.FIELD)
+            chartered_test.configure(genesis)
         if "certified_time" in genesis:
             from . import certified_time
             from sovereign_compute import native
 
             fields.add("certified_time")
-            if ("financial_authority" in genesis or "evolution_registry" not in genesis
-                    or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
-                    or genesis.get("native_compute", {}).get("profile") != native.STRICT_PROFILE):
+            if (genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
+                    or ("continuity_test" not in genesis and (
+                        "financial_authority" in genesis or "evolution_registry" not in genesis
+                        or genesis.get("native_compute", {}).get("profile") != native.STRICT_PROFILE))):
                 raise LedgerError("certified time requires the enrolled sustained valueless execution registry")
             certified_time.config(genesis["certified_time"])
         if "founder_authority" in genesis:
@@ -556,6 +561,9 @@ class Ledger:
             if genesis["founder_authority"]["schema"] == ATOMIC:
                 from .atomic_continuity import initialize
                 initialize(self, state, genesis)
+                if "panel_recovery" in genesis.get("continuity_test", {}):
+                    from . import panel_recovery_test
+                    panel_recovery_test.validate(self, state, genesis["continuity_test"]["panel_recovery"])
 
     @staticmethod
     def _unique_genesis_keys(policy: dict, seen: set[str]) -> None:
@@ -833,6 +841,11 @@ class Ledger:
             raise LedgerError("expandable roster certificates carry exactly one validator quorum")
         if not threshold <= len(approvals) <= len(members):
             raise LedgerError(f"{threshold} distinct {role} approvals are required")
+        if separate and "panel_recovery" in self._genesis.get("continuity_test", {}):
+            office = state["founder_authority"]["continuity"]
+            vacant = (office["dispute"] or {}).get("losses", ()) if "vacancies" not in office else office["vacancies"]
+            if any(name in approvals for name in vacant):
+                raise LedgerError("vacant governor cannot vote")
         for member, signatures in approvals.items():
             if member not in members:
                 raise LedgerError(f"unknown {role}")
@@ -1089,6 +1102,10 @@ class Ledger:
             name = _identifier(payload["governor" if rotating else "outgoing"], "governor")
             if name not in state["governors"]:
                 raise LedgerError("unknown governor")
+            if rotating and "panel_recovery" in self._genesis.get("continuity_test", {}):
+                office = state["founder_authority"]["continuity"]
+                if name in office.get("vacancies", ()):
+                    raise LedgerError("vacant governor cannot rotate")
             if not rotating:
                 incoming = _identifier(payload["incoming"], "incoming governor")
                 if (incoming == "governance" or incoming in state["governors"] or incoming in state["validators"]
@@ -1706,6 +1723,12 @@ class Ledger:
         if "omega_treasury" in self._genesis:
             treasuries.append(self._genesis["omega_treasury"]["account"])
         authority = candidate.get("founder_authority", {})
+        if "continuity_test" in self._genesis:
+            from . import chartered_test
+            if block_time is None:
+                raise LedgerError("continuity TEST requires certified time")
+            candidate["certified_time"] = block_time
+            chartered_test.advance(authority, height, block_time["timestamp"])
         for item in transactions:
             previous = {name: candidate["accounts"][name]["balance"] for name in treasuries}
             protected_balances = {name: candidate["accounts"][name]["balance"]
@@ -1740,6 +1763,8 @@ class Ledger:
                 monetary_treasury.enforce(name, balance, candidate, body, spending=name == source)
         if block_time is not None:
             candidate["certified_time"] = block_time
+        if "continuity_test" in self._genesis:
+            chartered_test.finish(authority, height)
         if self.governed_roster:
             from .dynamic_sov_roster import verify_review_identities
 

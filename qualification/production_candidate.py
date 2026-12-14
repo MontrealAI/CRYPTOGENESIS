@@ -14,10 +14,24 @@ from cryptogenesis import codec
 from qualification import production_release as release
 from qualification import testnet_prerelease as delivery
 from qualification.production_preparation import assemble_directory
-from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity
+from qualification.repository_release_identity import LEGACY_IDENTITY, RepositoryReleaseIdentity, V333_TAG
 
 
 VERIFIER_MODULE = "qualification/production_release.py"
+# Assembly checks the selected commit, including the replay readers themselves.
+# A matching name, version and workflow conclusion cannot establish these bytes.
+V333_CONTINUITY_MODULES = (
+    "cryptogenesis/ledger.py", "cryptogenesis/governance.py", "cryptogenesis/history.py",
+    "cryptogenesis/founder_authority.py", "cryptogenesis/founder_continuity.py",
+    "cryptogenesis/atomic_continuity.py", "cryptogenesis/chartered_test.py",
+    "qualification/chartered_controller.py", "qualification/chartered_recovery.py",
+    "cryptogenesis/continuity_machine.py", "sovereign_compute/isolated_vm.py",
+    "sovereign_compute/runtime.py", "sovereign_compute/vm_worker.py",
+    "sovereign_compute/native.py", "sovereign_compute/wasm_memory.py",
+    "cryptogenesis/chartered_procedure.py", "cryptogenesis/panel_recovery_test.py",
+    "cryptogenesis/wallet.py", "qualification/stellar_domain_reader.py",
+    "qualification/stellar_state_wave_source.py",
+)
 
 
 def _source_tree(source):
@@ -82,6 +96,9 @@ def _verifier(directory, source, tree, *, repository_profile=False, identity=LEG
         if not identity.legacy:
             _verified_module(package, source, "qualification/repository_release_identity.py", "release identity")
             _verified_module(package, source, "qualification/successor_qualification.py", "successor qualification")
+        if identity.tag == V333_TAG:
+            for path in V333_CONTINUITY_MODULES:
+                _verified_module(package, source, path, "continuity module " + path)
     name = f"SOVEREIGN-GENESIS-VERIFIER-{source[:12]}.zip"
     verifier_identity = {
         "schema": "sovereign.software-verifier.v1",

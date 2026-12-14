@@ -67,7 +67,11 @@ def _wire_intent(item, *, governed, standard=False, committee_test=False):
         limit = SOV_DYNAMIC_ROSTER_BODY_BYTES
     if standard and kind == "founder_decision":
         payload = _object(item["body"].get("payload"), label="live Founder decision")
-        if (payload.get("decision") == "amend_continuity"
+        if (payload.get("decision") in ("amend_continuity", "enroll_panel_plan", "panel_protective_pause",
+                                        "panel_restoration_notice", "panel_restore_governor")
+                or (payload.get("decision") == "enroll_contingency"
+                    and type(payload.get("designation")) is dict
+                    and "post_window_witness_policy" in payload["designation"])
                 or (payload.get("decision") == "activate_contingency" and "continuity_book" in payload)):
             # Like roster changes, leave space for a repeated candidate and its round proofs.
             # Preview still checks the enrolled schema, exact parent, consents and all quorums.

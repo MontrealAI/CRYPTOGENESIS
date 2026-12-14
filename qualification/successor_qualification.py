@@ -46,7 +46,11 @@ class QualificationLane:
 
 
 HISTORICAL_LANE = QualificationLane(DOCKET_PR, BASE, BRANCH)
-V333_LANE = QualificationLane(189, V333_BASE, "integration/sovereign-v3.3.3")
+MERGED_189 = QualificationLane(189, V333_BASE, "integration/sovereign-v3.3.3")
+MERGE_189 = "9d409fb61157f7b37349bff29cb7612d18437b94"
+HEAD_189 = "693efcaf37c718f2e6acad680dbc0dbad648cec8"
+TREE_189 = "bf601cd324b5e4fce761ef557785dbed082681f2"
+V333_LANE = QualificationLane(190, MERGE_189, MERGED_189.branch)
 
 
 def lane_for(identity):
@@ -329,12 +333,30 @@ def check_anchor():
 def lane_anchor(lane):
     if lane == HISTORICAL_LANE:
         return _anchor()
-    CHECK(lane == V333_LANE, "unregistered qualification lane")
+    if lane == V333_LANE:
+        return {"pull_request": 189, "source": MERGE_189, "tree": TREE_189,
+                "parents": [V333_BASE, HEAD_189]}
+    CHECK(lane == MERGED_189, "unregistered qualification lane")
     return {"pull_request": DOCKET_PR, "source": V333_BASE, "tree": V333_BASE_TREE,
             "parents": [BASE, V333_BASE_HEAD]}
 
 
 def check_lane_anchor(lane):
+    if lane == V333_LANE:
+        check_lane_anchor(MERGED_189)
+        anchor = lane_anchor(lane)
+        pull = D.api("pulls/189")
+        commit = D.api(f"git/commits/{MERGE_189}")
+        reviewed = D.api(f"git/commits/{HEAD_189}")
+        CHECK(pull["merged"] is True and pull["merge_commit_sha"] == commit["sha"] == MERGE_189
+              and pull["head"]["sha"] == reviewed["sha"] == HEAD_189
+              and pull["head"]["ref"] == MERGED_189.branch and pull["base"]["ref"] == "main"
+              and pull["base"]["sha"] == V333_BASE
+              and all(pull[key]["repo"]["full_name"] == D.REPO for key in ("base", "head"))
+              and commit["tree"]["sha"] == reviewed["tree"]["sha"] == TREE_189
+              and [parent["sha"] for parent in commit["parents"]] == anchor["parents"],
+              "PR 189 integration anchor changed")
+        return anchor
     original = check_anchor()
     if lane == HISTORICAL_LANE:
         return original

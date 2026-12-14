@@ -291,6 +291,13 @@ jobs:
           (cd dist && sha256sum -c SOVEREIGN-WALLET-*.tar.gz.sha256)
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install beside the published v1 wallet and verify vault recovery
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          python -IB scripts/check_wallet_upgrade.py "$HEAD_SHA" dist/SOVEREIGN-WALLET-*.tar.gz > qualification-output/upgrade-v1.json
+          cat qualification-output/upgrade-v1.json
       - name: Verify mnemonic recovery and chain-bound payments using the release wheel
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -326,9 +333,9 @@ jobs:
           github.event_name == 'pull_request' && ((github.event.pull_request.number == 187 &&
             github.event.pull_request.head.ref == 'repair/docket-184-stellar-roster' &&
             github.event.pull_request.base.sha == '26253db1e6ec0281b60bffbdd6e66d3dcb3f92f2') ||
-           (github.event.pull_request.number == 189 &&
+           (github.event.pull_request.number == 190 &&
             github.event.pull_request.head.ref == 'integration/sovereign-v3.3.3' &&
-            github.event.pull_request.base.sha == '55d8691a3b3eac7fdc893663ed95960fa90479b8')) &&
+            github.event.pull_request.base.sha == '9d409fb61157f7b37349bff29cb7612d18437b94')) &&
           github.event.pull_request.head.repo.full_name == github.repository
         run: cp qualification-output/commit.txt qualification-output/installed-wallet-keys.json dist/
       - name: Retain the exact successor review binaries
@@ -336,9 +343,9 @@ jobs:
           github.event_name == 'pull_request' && ((github.event.pull_request.number == 187 &&
             github.event.pull_request.head.ref == 'repair/docket-184-stellar-roster' &&
             github.event.pull_request.base.sha == '26253db1e6ec0281b60bffbdd6e66d3dcb3f92f2') ||
-           (github.event.pull_request.number == 189 &&
+           (github.event.pull_request.number == 190 &&
             github.event.pull_request.head.ref == 'integration/sovereign-v3.3.3' &&
-            github.event.pull_request.base.sha == '55d8691a3b3eac7fdc893663ed95960fa90479b8')) &&
+            github.event.pull_request.base.sha == '9d409fb61157f7b37349bff29cb7612d18437b94')) &&
           github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:

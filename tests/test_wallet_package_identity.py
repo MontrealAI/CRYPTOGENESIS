@@ -19,7 +19,7 @@ class WalletPackageIdentityTests(unittest.TestCase):
         (self.root / "docs").mkdir()
         (self.root / "deploy/wallet-macos-launcher.sh").write_bytes(b"#!/bin/sh\nexit 0\n")
         for name in WALLET_GUIDES:
-            (self.root / "docs" / name).write_text("fixture\n", encoding="utf-8")
+            (self.root / "docs" / name).write_bytes((Path(__file__).parents[1] / "docs" / name).read_bytes())
 
     def source(self, version, name="cryptogenesis-omega"):
         (self.root / "pyproject.toml").write_text(
@@ -149,3 +149,23 @@ class WalletPackageIdentityTests(unittest.TestCase):
             self.package(self.wheel("1.1.0"))
         with self.assertRaises(ValueError):
             self.package(self.wheel("3.3.3", "1.1.0"))
+
+    def test_v333_offline_guides_bind_the_build_and_reject_legacy_instructions(self):
+        self.source("3.3.3")
+        wheel = self.wheel("3.3.3")
+        with ZipFile(self.package(wheel)) as bundle:
+            for lang in ("EN", "FR"):
+                data = bundle.read(f"WALLET-{lang}.md")
+                for expected in (b"3.3.3", b"SHA-256", b"TEST", b"./install-wallet", b"Install-Wallet.cmd",
+                                 b"a" * 40, b"--verify-update"):
+                    self.assertIn(expected, data)
+                for wrong in (b"GENESIS-PARTICIPATION-", b"v1.0.0", b"SOVEREIGN-WALLET-SDK.md"):
+                    self.assertNotIn(wrong, data)
+        for lang in ("EN", "FR"):
+            path = self.root / "docs" / f"WALLET-{lang}.md"
+            good = path.read_bytes()
+            for wrong in (b"", good + b"Install v1.0.0"):
+                path.write_bytes(wrong)
+                with self.assertRaisesRegex(ValueError, "wallet guide"):
+                    self.package(wheel)
+            path.write_bytes(good)

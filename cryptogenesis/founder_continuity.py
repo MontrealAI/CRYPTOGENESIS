@@ -142,8 +142,10 @@ def _enroll(ledger, state, authority, item, height, message, possession_message)
 
 def _activate(ledger, state, authority, continuity, item, plan, height, message, proof, install):
     atomic = plan["mode"] == "succession" and ledger._genesis["founder_authority"]["schema"] == ATOMIC
+    refresh = (plan["mode"] == "recovery" and "profile" in continuity
+               and "continuity_book" in item["body"]["payload"])
     fields = {"decision", "parent", "designation", "event", "evidence", "displaced", "fallback_evidence"}
-    if atomic:
+    if atomic or refresh:
         fields.add("continuity_book")
     payload = _object(item["body"]["payload"], fields, "continuity activation")
     if continuity["dispute"] is not None:
@@ -152,6 +154,8 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
     if type(event) is not str or event not in plan["events"]:
         raise LedgerError("contingency does not cover the asserted event")
     stewardship = continuity["stewardship"]
+    if refresh and stewardship is not None:
+        raise LedgerError("recovery renewal requires an active holder outside stewardship")
     if stewardship is not None and (plan["mode"] == "stewardship" or event == "retirement"):
         raise LedgerError("continuity activation requires a restored active holder")
     prior = sorted(key for key, alternative in continuity["designations"].items()
@@ -159,7 +163,12 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
     fallback = payload["fallback_evidence"]
     if payload["displaced"] != prior or (prior and not _commitment(fallback)) or (not prior and fallback is not None):
         raise LedgerError("alternate continuity requires authenticated evidence for every higher designation")
-    _window(plan, height)
+    if "continuity_test" in ledger._genesis:
+        from . import chartered_test
+        chartered_test.activation_window(continuity, authority, payload, plan, height,
+                                         state["certified_time"]["timestamp"], ledger._genesis["continuity_test"])
+    else:
+        _window(plan, height)
     signer = authority["policy"] if event == "retirement" else plan["witness_policy"]
     _authorize(ledger, state, signer, item["signatures"], message)
     _authorize(ledger, state, plan["policy"], item["proof"], proof, possession=True)
@@ -178,6 +187,9 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
         renew(ledger, state, item, height)
     if same_holder:
         del continuity["designations"][payload["designation"]]
+        if refresh:
+            from .atomic_continuity import renew_recovery
+            renew_recovery(ledger, state, item, height, plan)
 
 
 def _adjudicate(ledger, state, authority, continuity, item, plan, height, message, proof):
@@ -186,6 +198,9 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
     fields = {"decision", "parent", "designation", "evidence", "case"}
     if decision == HOLD and "event" in payload:
         fields.add("event")
+    schedule = ledger._genesis.get("continuity_test")
+    if schedule and decision == RESOLVE:
+        fields.add("upheld")
     _object(payload, fields, "continuity adjudication")
     post_window = decision != HOLD and height > plan["through_height"] and POST_WINDOW_POLICY in plan
     if not post_window:
@@ -203,6 +218,11 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
         dispute = continuity["dispute"]
         if dispute is None or payload["case"] != dispute["case"]:
             raise LedgerError("resolution must identify the exact held contingency case")
+        if "review" in dispute:
+            final = dispute["review"]["final"]
+            if (not final or payload["evidence"] != final["receipt"]
+                    or payload["upheld"] != final["upheld"]):
+                raise LedgerError("resolution requires the exact appellate disposition")
         held_plan = _plan(continuity, dispute["designation"])
         if continuity.get("separate_resolution") and held_plan == plan and not post_window:
             raise LedgerError("resolution requires a separate enrolled witness")
@@ -225,7 +245,18 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
                                  "case": digest("founder-continuity-dispute-v1", item["body"])}
         if "event" in payload:
             continuity["dispute"]["event"] = payload["event"]
+        if schedule:
+            from . import chartered_test
+            now = state["certified_time"]["timestamp"]
+            chartered_test.pause(continuity, authority, payload, height, now, schedule)
+            if "panel_recovery" in schedule:
+                from . import panel_recovery_test
+                panel_recovery_test.open_review(schedule, continuity["dispute"], now)
     elif decision == RESOLVE:
+        if schedule:
+            from . import chartered_test
+            chartered_test.resolve(continuity, dispute, payload["upheld"], height,
+                                    state["certified_time"]["timestamp"], schedule)
         continuity["dispute"] = None
     else:
         del continuity["designations"][continuity["stewardship"]["designation"]]

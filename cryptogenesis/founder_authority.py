@@ -183,6 +183,17 @@ def apply(ledger, state, genesis, governance, item, height):
     decision = payload.get("decision")
     if type(decision) is not str:
         raise LedgerError("invalid founder decision")
+    if "panel_recovery" in genesis.get("continuity_test", {}):
+        from . import panel_recovery_test as panel
+        if decision in panel.DECISIONS:
+            panel.apply(ledger, state, authority, item, height)
+            authority["nonce"] += 1
+            canonical(authority)
+            return
+    if (authority.get(founder_continuity.FIELD, {}).get("coverage_gap")
+            and decision in {"authorize", "authorize_schedule", "enroll_institution", "resume", "withdraw_veto",
+                             reserve_mandates.SET, ACTIVATE_SUCCESSOR, "amend_continuity"}):
+        raise LedgerError("restore continuity coverage before discretionary authorization")
     if decision in founder_continuity.DECISIONS:
         if founder_continuity.FIELD not in authority:
             raise LedgerError("this chain has no enrolled continuity charter")
@@ -216,7 +227,13 @@ def apply(ledger, state, genesis, governance, item, height):
 
 
 def _apply_holder(ledger, state, genesis, governance, authority, item, payload, decision, height):
-    if decision in ROTATIONS:
+    if (decision == "authorize" and "profile" in authority.get(founder_continuity.FIELD, {})
+            and type(payload.get("action")) is dict and payload["action"].get("kind") in
+            ("replace_governor", "replace_validator", "rotate_governor", "rotate_validator")):
+        from .atomic_continuity import review_seat
+        reviewed = review_seat(ledger, state, authority, item, height)
+        _decide(ledger, genesis, governance, authority, reviewed, height)
+    elif decision in ROTATIONS:
         _rotate(ledger, state, authority, item, decision)
     elif decision == "enroll_institution":
         _enroll(ledger, state, genesis, authority, item)
@@ -470,6 +487,9 @@ def _require(authority, effect, exact, height):
     effect_id = _effect_id(effect)
     if authority["suspended"] or effect_id in authority["vetoes"]:
         raise LedgerError("the founder veto or institutional suspension is active")
+    c = authority.get(founder_continuity.FIELD, {})
+    if "legal_expiry" in c and c["coverage_gap"] and effect.get("category") != "payment":
+        raise LedgerError("restore continuity coverage before discretionary execution")
     if founder_continuity.restricted(authority) and effect.get("category") != "payment":
         raise LedgerError("continuity hold preserves payments and withholds discretionary authority")
     permit = authority["permits"].get(exact)

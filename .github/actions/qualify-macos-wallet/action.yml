@@ -63,6 +63,12 @@ runs:
           --bundle "$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app" \
           --source "$EXPECTED_HEAD" --tree "$(git rev-parse 'HEAD^{tree}')" --architecture "$EXPECTED_ARCH" \
           > qualification-output/installed-identity.json
+    - name: Install beside the published v1 wallet and verify vault recovery
+      shell: bash
+      run: |
+        set -eu
+        python -IB scripts/check_wallet_upgrade.py "$EXPECTED_HEAD" qualification-output/*-macos.zip > qualification-output/upgrade-v1.json
+        cat qualification-output/upgrade-v1.json
     - name: Exercise the installed desktop bundle against native mTLS validators
       shell: bash
       run: |

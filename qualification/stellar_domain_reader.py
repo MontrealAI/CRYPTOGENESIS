@@ -119,10 +119,30 @@ ATOMIC_REPLAY_FILES = ("cryptogenesis/atomic_continuity.py",)
 ATOMIC_DOMAIN_PROFILE = "14a1fd9ca254462aacaaf7b58f4a1c1489fc669e86268d87d9c9ef88b13f783a"
 ATOMIC_WALLET_PROFILE = "cdbcbe99596401a123f573332009f360af5398de581640546838bed4f36c282d"
 ATOMIC_DOMAIN_CLOSURE = "0c0083e7c54345fc8d2e8c6ea9dec3e714d20f55a8ea8dc60a308e4463b98b1e"
+# PR 190 retains the same historical producer and checks the #189 merge lineage.
+WALLET_REPAIR_DOMAIN_CLOSURE = "07ff1c4ac68ddc2f65abd1ab93fe0bfd53a3b8c86da92861b10b5ecd7541170a"
 PAIRED_DOMAIN_PROFILE = "d305b401956dfb6c1c5a943e6a81771362af5462accd85e7675b308e299d8647"
 PAIRED_WALLET_PROFILE = "d9b1a0be666a4df02915eaee499dcf377933da3f51669f2dd5d8417dc9a477a0"
 PAIRED_DOMAIN_CLOSURE = "1e9cc3fb65507ac8fe3984c0ac8f853ffeeb403a56abf66e1d528cf59505bc3d"
+CHARTER_TEST_DOMAIN_PROFILE = "abfa2f0bfa05252ca0bec363500bdbb7f84bd9566deaa0b80733ffc005c459d4"
+CHARTER_TEST_WALLET_PROFILE = "77dc42d4bfeb434677912b756c1252239f3253672ee1baeb7b89c4c77a0a5e11"
+CHARTER_TEST_DOMAIN_CLOSURE = "93d53b8ba25d5087869bd1bb71d2c0e66b42e967fcac09b80466a5bd1ff4d8f8"
+PANEL_TEST_DOMAIN_PROFILE = "ae42690cb7d919f4668e2de64482f597b475850e7f9cdc929660f1a4cd6351e9"
+PANEL_TEST_WALLET_PROFILE = "127e51be953a120fa28de3934239fd9af30a516296a6fbeda12df73e7f3b567f"
+ROSTER_TEST_DOMAIN_CLOSURE = "b149d4e9d540cab04fcb21142c3b9c86c247671e125b44846d3d95079727fcce"
+PANEL_TEST_DOMAIN_CLOSURE = "e100c2ed3a23e112276051dafa7bdecd1b8f8b735dea0661f576711ff051e3e3"
+SPAN_TEST_DOMAIN_CLOSURE = "a2842b97decb7c3312ba1817ec7557b6da69c4c362ffeeb290d67912bcda894a"
+MACHINE_READER_FILES = (
+    "cryptogenesis/continuity_machine.py",
+    "sovereign_compute/isolated_vm.py",
+    "sovereign_compute/runtime.py",
+    "sovereign_compute/vm_worker.py",
+)
+MACHINE_TEST_DOMAIN_CLOSURE = "0d9c193d29a9b93b519d52e657c7a9e320fcb15029dbdcf6718aad6c4374ab7f"
+PROCEDURE_TEST_DOMAIN_CLOSURE = "98c68a5dd1cb927ed6f23eebb86e686af26379051f51407d94a8c19b2032329c"
 REPLAY_FILE_PROFILES = {
+    PANEL_TEST_DOMAIN_PROFILE,
+    CHARTER_TEST_DOMAIN_PROFILE,
     ATOMIC_DOMAIN_PROFILE,
     PAIRED_DOMAIN_PROFILE,
     SUCCESSION_DOMAIN_PROFILE,
@@ -291,8 +311,10 @@ FEDERATION_TEST_WALLET_PROFILE = "b8e809f50184774471736cf5905f554c1fd7ebf82c4b7d
 FEDERATION_CUSTODY_WALLET_PROFILE = "6220c14e39ad033385fe2a0b9c004f77a2a1dee261d88a5058623dd568d073ef"
 FEDERATION_WALLET_PROFILES = (FEDERATION_TEST_WALLET_PROFILE, FEDERATION_CUSTODY_WALLET_PROFILE)
 WIDE_WALLET_REPLAY_PROFILES = {
+    PANEL_TEST_WALLET_PROFILE: {PANEL_TEST_DOMAIN_CLOSURE, SPAN_TEST_DOMAIN_CLOSURE, ROSTER_TEST_DOMAIN_CLOSURE},
+    CHARTER_TEST_WALLET_PROFILE: {CHARTER_TEST_DOMAIN_CLOSURE},
     SUCCESSION_WALLET_PROFILE: {SUCCESSION_DOMAIN_CLOSURE},
-    ATOMIC_WALLET_PROFILE: {ATOMIC_DOMAIN_CLOSURE},
+    ATOMIC_WALLET_PROFILE: {ATOMIC_DOMAIN_CLOSURE, WALLET_REPAIR_DOMAIN_CLOSURE},
     PAIRED_WALLET_PROFILE: {PAIRED_DOMAIN_CLOSURE},
     EXPANDED_RECOVERY_WALLET_PROFILE: {
         EXPANDED_RECOVERY_DOMAIN_CLOSURE, SUCCESSOR_RECEIPT_DOMAIN_CLOSURE, COALESCED_DISCOVERY_DOMAIN_CLOSURE,
@@ -406,6 +428,16 @@ _DELIVERY_REPLAY_FILES = _TRANSCENDENCE_REPLAY_FILES + TRANSCENDENCE_DELIVERY_FI
 _CONTINUITY_REPLAY_FILES = _DELIVERY_REPLAY_FILES + TRANSCENDENCE_CONTINUITY_FILES
 _COMMITTEE_REPLAY_FILES = _CONTINUITY_REPLAY_FILES + TRANSCENDENCE_COMMITTEE_FILES
 REPOSITORY_REPLAY_FILES_BY_PROFILE = {
+    PANEL_TEST_WALLET_PROFILE: (
+        _COMMITTEE_REPLAY_FILES + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
+        + SUCCESSOR_QUALIFICATION_REPLAY_FILES + SUCCESSOR_ROSTER_REPLAY_FILES + SUCCESSION_REPLAY_FILES
+        + ATOMIC_REPLAY_FILES + ("cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py")
+    ),
+    CHARTER_TEST_WALLET_PROFILE: (
+        _COMMITTEE_REPLAY_FILES + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
+        + SUCCESSOR_QUALIFICATION_REPLAY_FILES + SUCCESSOR_ROSTER_REPLAY_FILES + SUCCESSION_REPLAY_FILES
+        + ATOMIC_REPLAY_FILES + ("cryptogenesis/chartered_test.py",)
+    ),
     EXPANDED_RECOVERY_WALLET_PROFILE: (
         _COMMITTEE_REPLAY_FILES + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
         + SUCCESSOR_QUALIFICATION_REPLAY_FILES
@@ -672,6 +704,22 @@ def verify_source_files(source, recorded, installed_root):
                                      if installed["qualification/repository_distribution.py"] == SUCCESSOR_DISTRIBUTION_SHA256
                                      else {RECONCILED_DOMAIN_CLOSURE, PREVIOUS_RECONCILED_DOMAIN_CLOSURE})
             approved = sha256(canonical(installed)).hexdigest() in expected_closures
+            if not approved and wallet_profile == PANEL_TEST_WALLET_PROFILE:
+                # The panel and span readers predate the interpreter. Their full
+                # digests are the only accepted shorter inventories for this selector.
+                name = "cryptogenesis/chartered_procedure.py"
+                path = installed_root / name
+                check(path.is_file(),
+                      "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                installed[name] = sha256(path.read_bytes()).hexdigest()
+                approved = sha256(canonical(installed)).hexdigest() == PROCEDURE_TEST_DOMAIN_CLOSURE
+                if not approved:
+                    for name in MACHINE_READER_FILES:
+                        path = installed_root / name
+                        check(path.is_file(),
+                              "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                        installed[name] = sha256(path.read_bytes()).hexdigest()
+                    approved = sha256(canonical(installed)).hexdigest() == MACHINE_TEST_DOMAIN_CLOSURE
             if not approved and wallet_profile in (ADDRESS_RETRY_WALLET_PROFILE, OVERVIEW_RETRY_WALLET_PROFILE):
                 # The successor's prerelease gate imports the job conclusion rules.
                 # Its 99-file prefix alone is never an enrolled inventory.
