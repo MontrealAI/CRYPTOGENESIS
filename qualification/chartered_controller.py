@@ -109,6 +109,77 @@ def verify_host_segment(path, *, origin, tip, prior=None, prior_pin=None):
     return dict(reader=local, previous=prior_pin, start=boundary, first=first, end=end, handoff=changed)
 
 
+class HostProducer:
+    """Signer-free opening TEST producer for one predecessor-approved tenure.
+
+    Supply origin, previous segment pin and reviewed transition from the
+    operator's retained records. Never load code from a proposal. External
+    review must verify the environment and the substantive comparisons.
+    A new installation replays the old decisions but cannot approve its own
+    admission. At a handoff, retain verify_host_segment's receipt and stop.
+    """
+
+    def __init__(self, *, origin, genesis=None, path=None, prior=None,
+                 prior_pin=None, reviewed=None):
+        from cryptogenesis import archive
+
+        self._local = installed_host()
+        self._pending = None
+        if prior is None:
+            _require(path is None and prior_pin is None and reviewed is None and genesis is not None,
+                     "require only original TEST enrollment")
+            chain = StandardNativeLedger(genesis, crypto=StandardCrypto())
+        else:
+            _require(genesis is None and path is not None and
+                     digest("sovereign.test.handoff-receipt.v1", prior) == prior_pin,
+                     "require pinned predecessor receipt")
+            _require(prior["reader"] != self._local and prior["end"]["host"] == self._local,
+                     "require successor installation")
+            chain = archive.verify_archive(Path(path), expected_chain_id=origin,
+                                           expected_tip=prior["end"]["block_id"],
+                                           ledger_type=StandardNativeLedger, crypto=StandardCrypto())
+        _require(chain.chain_id == origin and chartered_test.OPENING in chain.genesis,
+                 "wrong TEST origin or profile")
+        self._chain = chain
+        boundary = self.checkpoint()
+        _require(boundary["host"] == self._local, "wrong installed producer")
+        if prior is not None:
+            last = self._continuity().get("last_handoff")
+            _require(last and last["height"] == chain.height and last == prior["handoff"]
+                     and last["transition"]["previous"] == prior["reader"]
+                     and last["transition"]["installed"] == self._local
+                     and last["transition"] == reviewed and prior["end"] == boundary,
+                     "unproved producer transition")
+
+    def _continuity(self):
+        return self._chain.state[founder_authority.FIELD][founder_continuity.FIELD]
+
+    def checkpoint(self):
+        return dict(**anchor(self._chain), root=self._chain.state_commitment(),
+                    host=self._continuity().get("admission_host"))
+
+    @property
+    def retired(self):
+        return self._continuity().get("admission_host") != self._local
+
+    def propose(self, transactions, *, parent, timestamp):
+        from .unified_rules import live_intents
+
+        _require(not self.retired and self._pending is None, "retired or awaiting certificate")
+        _require(parent == self._chain.tip, "wrong proposal parent")
+        body = self._chain.prepare_block(transactions, timestamp=timestamp)
+        live_intents(self._chain, body, standard=True, governed=True)
+        self._pending = canonical(body)
+        return body
+
+    def certify(self, block):
+        _require(self._pending is not None and canonical(block["body"]) == self._pending,
+                 "certificate must match the pending proposal")
+        self._chain.commit(block)
+        self._pending = None
+        return self.checkpoint()
+
+
 class Controller:
     """Single-writer, signer-free TEST intake. Never accepts a requested engine."""
 

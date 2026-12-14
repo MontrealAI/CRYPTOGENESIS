@@ -346,7 +346,85 @@ class ReviewBoundaries(unittest.TestCase):
             record = check()
             self.assertEqual(record["end"]["host"], new)
             self.assertEqual(record["reader"], old)
+            # Exercise the actual proposal fence, not only a retrospective reader.
+            from qualification.chartered_controller import HostProducer
+
+            worker = HostProducer(origin=f.chain.chain_id, genesis=f.genesis)
+            for block in f.blocks:
+                body = block["body"]
+                args = dict(parent=body["parent_hash"], timestamp=body["timestamp"])
+                with self.assertRaisesRegex(ledger.LedgerError, "wrong proposal parent"):
+                    worker.propose(body["transactions"], parent=None, timestamp=body["timestamp"])
+                proposal = worker.propose(body["transactions"], **args)
+                self.assertEqual(proposal, body)
+                with self.assertRaisesRegex(ledger.LedgerError, "awaiting certificate"):
+                    worker.propose(body["transactions"], **args)
+                with self.assertRaisesRegex(ledger.LedgerError, "pending proposal"):
+                    worker.certify(dict(block, body=dict(proposal, height=0)))
+                end = worker.certify(block)
+            self.assertEqual(end, record["end"])
+            self.assertTrue(worker.retired)
+            with self.assertRaisesRegex(ledger.LedgerError, "retired"):
+                worker.propose([], parent=f.chain.tip, timestamp=t.now)
+            with self.assertRaisesRegex(ledger.LedgerError, "successor installation"):
+                HostProducer(origin=f.chain.chain_id, path=tmp, prior=record,
+                             prior_pin=codec.digest("sovereign.test.handoff-receipt.v1", record),
+                             reviewed=handoff)
             # An extended fixture history cannot be qualified by the old reader.
             t.seal(t.payment())
             with self.assertRaisesRegex(ledger.LedgerError, "successor installation required"):
                 check()
+
+    def test_successive_cases_still_require_a_binding_effect(self):
+        trial = self.fixture()
+        t, f = trial.trial, trial.f
+        first, second = "death", "permanent-incapacity"
+        who = f.chain.state[fa.FIELD]["identity"]
+        x = cases.SeparateEvents()
+        x.f, x.t = f, t
+        decisions = {}
+        for event, nominee, witness in ((first, "ap", "aa"), (second, "aa", "ap")):
+            key = t.office.find(nominee)
+            t.seal(f.continuity_decision(fc.HOLD, key, nominee+"w", case=None, event=event))
+            x.judge(event, [key])
+            dispute = x.pending(event)
+            row = dict(case=dispute["case"], evidence=dispute["review"]["final"]["receipt"], upheld=[key])
+            t.seal(f.continuity_decision(fc.RESOLVE, t.office.find(witness), witness+"w", **row))
+            decisions[event] = dict(row, designation=t.office.find(witness))
+            self.assertIsNone(t.current()["dispute"])
+            if event == first:
+                self.assertNotIn("conflicting_dispositions", t.current())
+                previous = deepcopy(t.current()["windows"])
+                f.chain = t.office.replay()
+        t.reject(t.office.transfer("ap", first, "b"), "independent reconciliation")
+        self.assertEqual(t.current()["linked_record"], decisions)
+        for name, window in previous.items():
+            self.assertEqual(t.current()["windows"][name], window)
+        t.seal(t.payment())
+        trial.certify_effect(who, "ap", "aa", first, second, "w")
+        self.assertNotIn("linked_record", t.current())
+
+    def test_separate_certification_while_another_case_awaits_judgment(self):
+        trial = self.fixture()
+        t, f = trial.trial, trial.f
+        x = cases.SeparateEvents()
+        x.f, x.t = f, t
+        first, second = "death", "permanent-incapacity"
+        a, b = t.office.find("ap"), t.office.find("aa")
+        t.seal(f.continuity_decision(fc.HOLD, a, "apw", case=None, event=first))
+        t.seal(f.continuity_decision(fc.HOLD, b, "aaw", case=None, event=second))
+        pending = deepcopy(x.pending(second))
+        for event, key, witness, upheld in ((first, b, "aaw", [a]), (second, a, "apw", [])):
+            x.judge(event, upheld)
+            case = x.pending(event)
+            t.seal(f.continuity_decision(fc.RESOLVE, key, witness, case=case["case"],
+                                         evidence=case["review"]["final"]["receipt"], upheld=upheld))
+            if event == first:
+                self.assertEqual(pending, x.pending(second))
+                t.reject(t.office.transfer("ap", first, "b"), "certified resolution")
+                window = deepcopy(t.current()["windows"][a+"/"+first])
+        self.assertEqual(window, t.current()["windows"][a+"/"+first])
+        self.assertNotIn("conflicting_dispositions", t.current())
+        t.seal(t.office.transfer("ap", first, "b"))
+        self.assertEqual(f.chain.state[fa.FIELD]["identity"], "ap")
+        self.assertNotIn("linked_record", t.current())

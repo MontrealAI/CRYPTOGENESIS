@@ -193,6 +193,13 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
         renew(ledger, state, item, height)
     if same_holder:
         del continuity["designations"][payload["designation"]]
+        # A successfully consumed recovery route is no longer an outstanding
+        # claim. A credential rotation cannot retire a different disposition.
+        record = continuity.get("linked_record", {}).get(event)
+        if record and payload["designation"] in record["upheld"]:
+            del continuity["linked_record"][event]
+            if not continuity["linked_record"]:
+                del continuity["linked_record"]
         if refresh:
             from .atomic_continuity import renew_recovery
             renew_recovery(ledger, state, item, height, plan)
@@ -225,11 +232,27 @@ def _record(continuity, record):
     continuity["dispute"] = {**(active or {}), event: record}
 
 
-def _close(continuity, dispute):
+def _close(continuity, dispute, *, opening_row=None):
     if not continuity.get("event_cases"):
         continuity["dispute"] = None
         return
     del continuity["dispute"][dispute["event"]]
+    if opening_row is not None:
+        # D3.3 / D6.6: separate certification cannot erase an earlier
+        # incompatible disposition. Keep the original certifying witness,
+        # exact case and final evidence. Never recompute another case's clock.
+        if opening_row["upheld"]:
+            records = continuity.setdefault("linked_record", {})
+            event = dispute["event"]
+            if event in records:
+                raise LedgerError("event already has a retained disposition")
+            records[event] = {k: deepcopy(opening_row[k]) for k in
+                              ("case", "designation", "evidence", "upheld")}
+            if len(records) > 1:
+                continuity["conflicting_dispositions"] = {k: row["case"] for k, row in records.items()}
+        if not continuity["dispute"]:
+            continuity["dispute"] = None
+        return
     # Preserve both clocks even if the judgments conflict. No order of filing,
     # elapsed deadline or operator choice decides which event prevails.
     if dispute["review"]["final"]["upheld"]:
@@ -289,16 +312,14 @@ def _joint(ledger, state, authority, continuity, item, height, message):
     ledger._quorum(state, item["approvals"], message, governance=True)
     for dispute, upheld in checked:
         chartered_test.resolve(continuity, dispute, upheld, height, now, schedule)
-        _close(continuity, dispute)
-
-    if "candidate_text" in continuity and "conflicting_dispositions" in continuity:
-        continuity["linked_record"] = deepcopy(rows)
+        _close(continuity, dispute, opening_row=rows[dispute["event"]]
+               if chartered_test.OPENING in ledger._genesis else None)
 
 
 def _reconcile(ledger, state, authority, c, item, height, message):
     """TEST only. Certify the effect of a binding external determination.
 
-    Support only one surviving event from an exact jointly certified pair.
+    Support only one surviving event from an exact pair of certified dispositions.
     A forum whose competence is unknown must not be enrolled. Nothing here
     establishes real independence, jurisdiction or a right to take office.
     """
@@ -357,6 +378,8 @@ def _reconcile(ledger, state, authority, c, item, height, message):
     for window in affected:
         window["closed"] = height
     c["last_reconciliation"] = dict(height=height, decision=deepcopy(r), records=c.pop("linked_record"))
+    survivor = c["last_reconciliation"]["records"][r["effect"]]
+    c["linked_record"] = {r["effect"]: deepcopy(survivor)}
     del c["conflicting_dispositions"]
 
 
@@ -385,7 +408,8 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
         elif POST_WINDOW_POLICY in plan and len(plan["events"]) > 1:
             raise LedgerError("hold with post-window resolution requires an exact event")
     elif decision == RESOLVE:
-        if (chartered_test.OPENING in ledger._genesis and len(continuity["dispute"] or {}) > 1):
+        if (chartered_test.OPENING in ledger._genesis and "candidate_text" not in continuity
+                and len(continuity["dispute"] or {}) > 1):
             raise LedgerError("linked decisions require a coordinated disposition")
         dispute = _ruling(continuity, payload, plan, post_window)
     else:
@@ -417,7 +441,7 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
             from . import chartered_test
             chartered_test.resolve(continuity, dispute, payload["upheld"], height,
                                     state["certified_time"]["timestamp"], schedule)
-        _close(continuity, dispute)
+        _close(continuity, dispute, opening_row=payload if chartered_test.OPENING in ledger._genesis else None)
     else:
         del continuity["designations"][continuity["stewardship"]["designation"]]
         continuity["stewardship"] = None
@@ -482,3 +506,4 @@ def after_install(authority, *, same_holder):
     continuity = authority.get(FIELD)
     if continuity is not None and not same_holder:
         continuity.update(designations={}, stewardship=None, dispute=None)
+        continuity.pop("linked_record", None)
