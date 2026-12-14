@@ -29,6 +29,7 @@ class AtomicOffice(TestCase):
     def make_book(cls, anchor, prefix, holder, start, opening=False, omit=None):
         f = cls.source
         plans, proofs = [], []
+        duration = getattr(cls, "opening_duration", 40) if opening else 40
         roles = [("p","succession"),("a","succession"),("r","recovery"),("s","stewardship")]
         for name, mode in roles:
             if name == omit:
@@ -41,7 +42,7 @@ class AtomicOffice(TestCase):
             plans.append(dict(mode=mode, identity=holder if name == "r" else key, policy=f.policies[key],
                               events=sorted(fc.EVENTS[mode]), priority=int(name=="a"), evidence=f.evidence,
                               witness_policy=f.policies[key+"w"], post_window_witness_policy=f.policies[key+"l"],
-                              payment_intents=[],not_before=start,through_height=start+40))
+                              payment_intents=[],not_before=start,through_height=start+duration))
         root = ac.challenge(anchor,plans)
         for i, plan in enumerate(plans):
             key = prefix + ("r" if plan["mode"] == "recovery" else plan["identity"][-1])

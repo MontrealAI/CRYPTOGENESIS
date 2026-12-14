@@ -48,6 +48,9 @@ def configure(genesis):
                 or "procedure_admission" not in cfg or not cfg.get("event_cases")):
             raise LedgerError("inconsistent candidate instruments")
         optional.update({"candidate_text", "forum"})
+        if "admission_host" in cfg:
+            fc._evidence(cfg["admission_host"])
+            optional.add("admission_host")
     if cfg.get("profile") == EXTENDED and cfg.get("enforce_coverage") is True:
         optional.add("profile")
         if "procedure_admission" in cfg:
@@ -122,6 +125,8 @@ def initialize(current, cfg):
             current.update(verification=None, instrument=cfg.get("candidate_text", chartered_procedure.CONSTITUTION))
             if "candidate_text" in cfg:
                 current["candidate_text"] = cfg["candidate_text"]
+                if "admission_host" in cfg:
+                    current["admission_host"] = cfg["admission_host"]
             if "verification_handoff" in cfg:
                 current["verification_handoff"] = cfg["verification_handoff"]
     current.update(procedure=[], pending={}, pauses={}, windows={}, last_disposition=None,
@@ -310,11 +315,22 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
         fields = {*BINDINGS, "activation", "procedure"}
         if roles:
             fields.update(("reports", "verification"))
+        if "admission_host" in c and "handoff" in _object(p["proposal"]):
+            fields.add("handoff")
         terms = _object(p["proposal"], fields, "amendment terms")
+        if "handoff" in terms:
+            # No executable input. The predecessor's review, notice, consent,
+            # ratification and activation cover the exact transition together.
+            handoff = _object(terms["handoff"], {"previous", "installed", "environment",
+                                                "specification", "equivalence"}, "host handoff")
+            for value in handoff.values():
+                fc._evidence(value)
+            if handoff["previous"] != c["admission_host"] or handoff["installed"] == handoff["previous"]:
+                raise LedgerError("require the current host and a distinct successor")
         for name in BINDINGS:
             fc._evidence(terms[name])
         if (terms["instrument"] in (c[fc.CHARTER], c["instrument"])
-                or (terms["procedure"] == c["procedure"] and
+                or ("handoff" not in terms and terms["procedure"] == c["procedure"] and
                     (not roles or terms["verification"] == c["verification"]))):
             raise LedgerError("need a distinct prospective instrument and rule")
         _integer(terms["activation"], height + 2, label="prospective activation height")
@@ -373,6 +389,11 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
     _terminal(c, key, "activated", height)
     if roles:
         c["verification"] = terms["verification"]
+    if "handoff" in terms:
+        if c["admission_host"] != terms["handoff"]["previous"]:
+            raise LedgerError("admission predecessor changed")
+        c["admission_host"] = terms["handoff"]["installed"]
+        c["last_handoff"] = dict(height=height, proposal=key, transition=terms["handoff"])
     c.update(procedure=terms["procedure"], instrument=terms["instrument"], revision=p["revision"])
 
 

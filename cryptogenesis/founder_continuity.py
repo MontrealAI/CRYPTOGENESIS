@@ -343,9 +343,11 @@ def _reconcile(ledger, state, authority, c, item, height, message):
             window = c["windows"][key + "/" + event]
             if (window["case"] != case or window["generation"] != authority["generation"]
                     or height <= window["ruling"] or now >= window["legal_expiry"]
-                    or window["closed"] not in (None, height)):
+                    or (event == r["effect"] and window["closed"] not in (None, height))):
                 raise LedgerError("no live adjudicated window")
-            if event != r["effect"]:
+            # An expired losing opportunity is still part of the record.
+            # Neither update its terminal height nor revive it by reconciliation.
+            if event != r["effect"] and window["closed"] is None:
                 affected.append(window)
     if item["proof"]:
         c["forum_effect"] = deepcopy(r)

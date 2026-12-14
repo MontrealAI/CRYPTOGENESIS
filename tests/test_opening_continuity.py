@@ -1,5 +1,6 @@
 """Isolated v2 enrollment rehearsal. No activation, spending or production keys."""
 import base64
+import unittest
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -134,7 +135,7 @@ class Opening(machine.MachineHandoff):
         self.claims = [s["compute"]["jobs"][k]["escrow"] for k in ("earned","unused")]+[machine.native.locked_supply(s)]
         self.assertEqual(self.claims,[17,13,30])
 
-    def events(self, prefix="b", conflict=False):
+    def events(self, prefix="b", conflict=False, gap=0):
         """Two exact matters with separate panels and a common certification boundary."""
         t, f = self.trial, self.f
         origin = f.chain.chain_id
@@ -152,9 +153,11 @@ class Opening(machine.MachineHandoff):
         t.seal(hold(a, nominee+"w", first))
         before = deepcopy(x.pending(first))
         t.reject(hold(a, nominee+"w", first), "distinct exact event")
+        for _ in range(gap):
+            t.seal(t.payment())
         t.seal(hold(b, backup+"w", second))
         self.assertEqual(before,x.pending(first))
-        self.assertEqual(x.pending(second)["start"],start+2)
+        self.assertEqual(x.pending(second)["start"],start+2+gap)
         self.assertNotEqual(before["case"],x.pending(second)["case"])
         saved = deepcopy(t.current()["dispute"])
         if t.controller:
@@ -171,6 +174,7 @@ class Opening(machine.MachineHandoff):
         self.assertEqual(before,x.pending(first))
         t.reject(t.office.transfer(nominee,first,"c"),"certified resolution")
         x.judge(first,[a])
+        witness = "l" if gap else "w"
         def linked(swap=False):
             rows = {}
             for event, key in ((first,b),(second,a)):
@@ -183,7 +187,7 @@ class Opening(machine.MachineHandoff):
             body = f.chain.transaction(fa.KIND,who,dict(decision=fc.RESOLVE,parent=f.chain.tip,
                                                         rulings=rows),valid_for=1)
             msg = fa.message(body)
-            votes = {first:f.sign(backup+"w",msg),second:f.sign(nominee+"w",msg)}
+            votes = {first:f.sign(backup+witness,msg),second:f.sign(nominee+witness,msg)}
             return ledger.envelope(body,votes,{},f.approvals(msg))
         t.reject(linked(True),"appellate")
         weak = linked()
@@ -205,7 +209,7 @@ class Opening(machine.MachineHandoff):
             self.assertEqual(set(t.current()["conflicting_dispositions"]),{first,second})
             t.reject(t.office.transfer(nominee,first,"c"),"independent reconciliation")
             if getattr(self, "candidate", False):
-                return self.certify_effect(who, nominee, backup, first, second)
+                return self.certify_effect(who, nominee, backup, first, second, witness)
             t.seal(t.payment())
             self.assertEqual(t.office.replay().state[fa.FIELD]["identity"],who)
         else:
@@ -228,7 +232,7 @@ class Candidate(Opening):
     """Review-only proposed v3.3.3, with a synthetic competent-forum assumption."""
     candidate = True
 
-    def certify_effect(self, who, nominee, backup, first, second):
+    def certify_effect(self, who, nominee, backup, first, second, witness):
         t, f = self.trial, self.f
         before = deepcopy(t.current()["windows"])
         effect = dict(cases=t.current()["conflicting_dispositions"],
@@ -239,7 +243,7 @@ class Candidate(Opening):
             payload = dict(decision=fc.RESOLVE, parent=f.chain.tip, reconciliation=dict(effect, **changes))
             body = f.chain.transaction(fa.KIND, who, payload, valid_for=1)
             msg = fa.message(body)
-            votes = {first: f.sign(backup+"w", msg), second: f.sign(nominee+"w", msg)}
+            votes = {first: f.sign(backup+witness, msg), second: f.sign(nominee+witness, msg)}
             proof = {name: f.sign(name, panel.message(body, "forum"))
                      for name in sorted(f.genesis[ct.OPENING]["forum"])[:3]}
             if forum:
@@ -252,7 +256,13 @@ class Candidate(Opening):
         weak = certify(forum=True)
         weak["proof"].popitem()
         t.reject(weak, "full panel quorum")
+        if witness == "l":
+            t.now += 10
         t.seal(certify(forum=True))
+        if witness == "l":
+            before = deepcopy(t.current()["windows"])
+            self.assertEqual(before[t.office.find(backup)+"/"+second]["closed"], f.chain.height)
+            self.assertIsNone(before[t.office.find(nominee)+"/"+first]["closed"])
         self.assertEqual(t.current()["conflicting_dispositions"], effect["cases"])
         t.reject(t.office.transfer(nominee, first, "c"), "independent reconciliation")
         t.reject(certify(effect=second), "matching prior forum")
@@ -275,3 +285,68 @@ class Candidate(Opening):
     def test_old_wallet_verifies_escrow_and_two_distinct_closures(self):
         machine.MachineHandoff.test_old_wallet_verifies_escrow_and_two_distinct_closures(self)
         self.events(conflict=True)
+
+
+@unittest.skipUnless(machine.SUPPORTED, "isolated Linux Compute required")
+class ReviewBoundaries(unittest.TestCase):
+    def fixture(self, *, delayed=False):
+        from qualification.chartered_controller import installed_host
+
+        class Trial(Candidate):
+            def configure_origin(self, g):
+                super().configure_origin(g)
+                if delayed:
+                    self.trial.fixture.opening_duration = 5
+                    g[ct.OPENING]["minimum_heights"] = 1
+                else:
+                    g[ct.OPENING]["admission_host"] = installed_host()
+
+        trial = Trial("test_incompatible_dispositions")
+        self.addCleanup(trial.doCleanups)
+        trial.setUp()
+        return trial
+
+    def test_expired_losing_opportunity_keeps_its_own_terminal_height(self):
+        trial = self.fixture(delayed=True)
+        trial.events(prefix="a", conflict=True, gap=4)
+        self.assertEqual(trial.f.chain.height, 17)
+
+    def test_host_requires_predecessor_and_a_separate_next_reader(self):
+        from cryptogenesis import archive
+        from qualification.chartered_controller import StandardCrypto, StandardNativeLedger, verify_host_segment
+
+        trial = self.fixture()
+        f, t = trial.f, trial.trial
+        old = t.current()["admission_host"]
+        new = codec.digest("test-only-host", old)
+        vote = [t.reviewers[0]]
+        verifier = dict(vm=machine.legacy.VM, program=machine.signed.BOTH,
+                        policy=f.evidence, accept=[255, 255], refuse=[31, 240])
+        terms = t.terms(vote)
+        terms.update(verification=verifier, reports=[31, 240])
+        terms.update(machine.machine.bindings(t.current(), vote, verifier, machine.signed.ROLES))
+        handoff = dict(previous=old, installed=new, environment=f.evidence,
+                       specification=f.evidence, equivalence=f.evidence)
+        for bad in (dict(handoff, previous=new), dict(handoff, installed=old)):
+            t.reject(t.amendment("publish", dict(terms, handoff=bad)), "current host")
+        t.seal(t.amendment("publish", dict(terms, handoff=handoff)))
+        key, = t.current()["pending"]
+        t.seal(t.payment())
+        t.now = t.current()["pending"][key]["notice"]
+        t.seal(t.amendment("ratify", key))
+        self.assertEqual(t.current()["admission_host"], old)
+        t.seal(t.amendment("activate", key))
+        self.assertEqual(t.current()["admission_host"], new)
+        with TemporaryDirectory() as tmp:
+            def check():
+                path = Path(tmp) / str(f.chain.height)
+                archive.write_archive(path, f.genesis, f.blocks, crypto=StandardCrypto(),
+                                      ledger_type=StandardNativeLedger)
+                return verify_host_segment(path, origin=f.chain.chain_id, tip=f.chain.tip)
+            record = check()
+            self.assertEqual(record["end"]["host"], new)
+            self.assertEqual(record["reader"], old)
+            # An extended fixture history cannot be qualified by the old reader.
+            t.seal(t.payment())
+            with self.assertRaisesRegex(ledger.LedgerError, "successor installation required"):
+                check()

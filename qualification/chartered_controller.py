@@ -31,6 +31,84 @@ def _require(test, reason):
         raise LedgerError(reason)
 
 
+def installed_host():
+    """TEST identity of the application files, independent of the installation path.
+
+    The environment and distribution require separate external verification.
+    This is a reproducible fingerprint, never a self-attestation of authority.
+    """
+    from hashlib import sha384, sha3_384
+
+    root = Path(__file__).resolve().parents[1]
+    files = {}
+    for package in ("cryptogenesis", "qualification", "sovereign_compute"):
+        directory = root / package
+        _require(directory.is_dir() and not directory.is_symlink(), "missing installed package")
+        for path in sorted(directory.rglob("*")):
+            _require(not path.is_symlink(), "require regular installed files")
+            if not path.is_file() or "__pycache__" in path.parts:
+                continue
+            data = path.read_bytes()
+            files[path.relative_to(root).as_posix()] = sha384(data).hexdigest() + ":" + sha3_384(data).hexdigest()
+    return digest("sovereign.test.application.v1", files)
+
+
+def verify_host_segment(path, *, origin, tip, prior=None, prior_pin=None):
+    """Signer-free TEST admission under a previously authorized installation.
+
+    Pin the genesis, final tip and previous receipt independently. Replay all
+    earlier blocks, then certify only the interval assigned to this host.
+    A successor may reconstruct the boundary but cannot certify its adoption.
+    No submitted module, interpreter or installation path is executed.
+    """
+    from cryptogenesis import archive
+
+    for value in (origin, tip):
+        founder_continuity._evidence(value)
+    start = 0
+    if prior is not None:
+        _require(digest("sovereign.test.handoff-receipt.v1", prior) == prior_pin, "wrong prior receipt")
+        start = _integer(prior["end"]["height"], 1)
+    else:
+        _require(prior_pin is None, "missing prior receipt")
+    local = installed_host()
+    boundary = first = changed = None
+
+    def observe(chain, block):
+        nonlocal boundary, first, changed
+        if chain.height < start:
+            return
+        _require(changed is None, "successor installation required")
+        c = chain.state[founder_authority.FIELD][founder_continuity.FIELD]
+        host = c.get("admission_host")
+        stamp = dict(**anchor(chain), root=chain.state_commitment(), host=host)
+        if chain.height == start:
+            _require(host == local, "wrong installed admission host")
+            if prior is not None:
+                _require(stamp == prior["end"] and c.get("last_handoff")
+                         and c["last_handoff"] == prior["handoff"]
+                         and c["last_handoff"]["height"] == start
+                         and c["last_handoff"]["transition"]["previous"] == prior["reader"]
+                         and prior["reader"] != local, "unproved successor boundary")
+            boundary = stamp
+        if chain.height == start + 1:
+            _require(block["body"]["parent_hash"] == boundary["block_id"], "disconnected first result")
+            first = stamp
+        if host != local:
+            changed = c.get("last_handoff")
+            _require(changed and changed["height"] == chain.height
+                     and changed["transition"]["previous"] == local
+                     and changed["transition"]["installed"] == host, "uncertified change of host")
+
+    chain = archive.verify_archive(path, expected_chain_id=origin, expected_tip=tip,
+                                   ledger_type=StandardNativeLedger, crypto=StandardCrypto(),
+                                   observe_state=observe)
+    _require(first and boundary, "missing first successor result")
+    end = dict(**anchor(chain), root=chain.state_commitment(),
+               host=chain.state[founder_authority.FIELD][founder_continuity.FIELD]["admission_host"])
+    return dict(reader=local, previous=prior_pin, start=boundary, first=first, end=end, handoff=changed)
+
+
 class Controller:
     """Single-writer, signer-free TEST intake. Never accepts a requested engine."""
 
