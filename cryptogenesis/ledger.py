@@ -413,9 +413,9 @@ class Ledger:
             fields.add("omega_reserve")
         if "evolution_registry" in genesis:
             fields.add("evolution_registry")
-        if "continuity_test" in genesis:
+        if "continuity_test" in genesis or "opening_continuity" in genesis:
             from . import chartered_test
-            fields.add(chartered_test.FIELD)
+            fields.add(chartered_test.OPENING if chartered_test.OPENING in genesis else chartered_test.FIELD)
             chartered_test.configure(genesis)
         if "certified_time" in genesis:
             from . import certified_time
@@ -423,7 +423,7 @@ class Ledger:
 
             fields.add("certified_time")
             if (genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
-                    or ("continuity_test" not in genesis and (
+                    or ("continuity_test" not in genesis and "opening_continuity" not in genesis and (
                         "financial_authority" in genesis or "evolution_registry" not in genesis
                         or genesis.get("native_compute", {}).get("profile") != native.STRICT_PROFILE))):
                 raise LedgerError("certified time requires the enrolled sustained valueless execution registry")
@@ -561,6 +561,9 @@ class Ledger:
             if genesis["founder_authority"]["schema"] == ATOMIC:
                 from .atomic_continuity import initialize
                 initialize(self, state, genesis)
+                if "opening_continuity" in genesis:
+                    from . import panel_recovery_test
+                    panel_recovery_test.validate_opening(self, state, genesis["opening_continuity"])
                 if "panel_recovery" in genesis.get("continuity_test", {}):
                     from . import panel_recovery_test
                     panel_recovery_test.validate(self, state, genesis["continuity_test"]["panel_recovery"])
@@ -1723,7 +1726,7 @@ class Ledger:
         if "omega_treasury" in self._genesis:
             treasuries.append(self._genesis["omega_treasury"]["account"])
         authority = candidate.get("founder_authority", {})
-        if "continuity_test" in self._genesis:
+        if "continuity_test" in self._genesis or "opening_continuity" in self._genesis:
             from . import chartered_test
             if block_time is None:
                 raise LedgerError("continuity TEST requires certified time")
@@ -1763,8 +1766,11 @@ class Ledger:
                 monetary_treasury.enforce(name, balance, candidate, body, spending=name == source)
         if block_time is not None:
             candidate["certified_time"] = block_time
-        if "continuity_test" in self._genesis:
+        if "continuity_test" in self._genesis or "opening_continuity" in self._genesis:
             chartered_test.finish(authority, height)
+            if "opening_continuity" in self._genesis:
+                from . import panel_recovery_test
+                panel_recovery_test.validate_opening(self, candidate, self._genesis["opening_continuity"])
         if self.governed_roster:
             from .dynamic_sov_roster import verify_review_identities
 

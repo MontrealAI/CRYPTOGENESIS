@@ -1,0 +1,209 @@
+"""Isolated v2 enrollment rehearsal. No activation, spending or production keys."""
+import base64
+from copy import deepcopy
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from cryptogenesis import (atomic_continuity as ac, chartered_test as ct, codec, financial_gate,
+                            founder_authority as fa, founder_continuity as fc, ledger,
+                            multihost, panel_recovery_test as panel, reserve_mandates,
+                            sov_constitution, wallet)
+from qualification import founding_bootstrap as boot
+from tests import test_chartered_machine as machine, test_event_cases as cases
+
+
+class Opening(machine.MachineHandoff):
+    def configure_origin(self, g):
+        super().configure_origin(g)
+        f, t = self.f, self.trial
+        schedule = g[ct.OPENING] = g.pop(ct.FIELD)
+        holder = {k: g[fa.FIELD][k] for k in ("identity", "policy")}
+        terms = dict(schema=sov_constitution.TERMS, allocation_accounts=f.allocations,
+                     document=machine.legacy.CONSTITUTION)
+        t.policy = dict(t.policy, founder=holder, monetary_terms=terms)
+        g["financial_authority"] = financial_gate.policy_pin(t.policy)
+        courts = dict(rules=f.evidence)
+        for role in panel.COURTS:
+            courts[role] = {}
+            for i in range(4):
+                name = role + str(i)
+                f.keys[name] = wallet.new_keys(f.crypto, ledger.PQ_ONLY_ALGORITHMS)
+                courts[role][name] = ledger.make_policy(f.keys[name].values())
+        schedule.update(event_cases=True, joint_rulings=True,
+                        panel_recovery=dict(review=t.policy, adjudication=courts))
+
+    def setUp(self):
+        super().setUp()
+        f = self.f
+        self.assertNotIn(ct.FIELD, f.genesis)
+        self.assertTrue(f.chain.state[fa.FIELD][fc.FIELD]["joint_rulings"])
+        self.assertTrue(ac.covered(f.chain.state[fa.FIELD], 1))
+        with self.assertRaisesRegex(ledger.LedgerError, "ambiguous"):
+            type(f.chain)(dict(f.genesis, continuity_test={}), f.crypto)
+        bad = deepcopy(f.genesis)
+        del bad[ct.OPENING]["panel_recovery"]["adjudication"]
+        with self.assertRaises(ledger.LedgerError):
+            type(f.chain)(bad, f.crypto)
+
+    def enrollment(self, instruments, source):
+        """A separate TEST comparison and a disposable, explicitly held SOV-shaped draft."""
+        f, t = self.f, self.trial
+        g = f.genesis
+        def fresh():
+            return ledger.make_policy(wallet.new_keys(f.crypto, ledger.PQ_ONLY_ALGORITHMS).values())
+        comparison = {k:dict(balance=v["balance"],policy=fresh()) for k,v in g["accounts"].items()}
+        test = ledger.make_genesis(comparison, {k:fresh() for k in g["validators"]}, name="Disposable distinct TEST",
+                                   governors={k:fresh() for k in g["governors"]}, validator_replacement=True,
+                                   native_asset=dict(symbol="TEST", decimals=9), pq_only=True,
+                                   native_rounds=True, sustained_rounds=True, native_fees=g["native_fees"])
+        self.assertNotIn("financial_authority", test)
+        entries, peers = [], {}
+        for i, (name, policy) in enumerate(sorted(g["validators"].items())):
+            row = dict(schema=multihost.REGISTRATION_SCHEMA, validator=name, policy=policy, port=9100+i)
+            entries.append(dict(row, signatures=f.sign(name, multihost.REGISTRATION_DOMAIN+codec.canonical(row))))
+            peers[name] = dict(port=row["port"], name="localhost", address="127.0.0.1",
+                               pin=sha256(name.encode()).hexdigest())
+        opening = dict(schema=boot.ATOMIC_ENROLLMENT, ceremony="disposable", network=g["name"],
+                       allocation_accounts=f.allocations, account_policies={n:a["policy"] for n,a in g["accounts"].items()},
+                       founder=t.policy["founder"], review_authorities=t.policy["authorities"],
+                       governors=g["governors"], reserve_mandates=g[fa.FIELD][reserve_mandates.FIELD],
+                       native_fees=g["native_fees"], validator_economics=g["validator_economics"],
+                       registrations=entries, peers=peers, observer_pins=[sha256(b"observer").hexdigest()],
+                       charter=machine.legacy.CHARTER, constitution=machine.legacy.CONSTITUTION,
+                       capability_profile={"scope":"offline-review"}, test_genesis=test,
+                       continuity_book=g[fa.FIELD][ac.BOOK],
+                       native_options={k:g[k] for k in ("native_compute","compute_admission","certified_time",ct.OPENING)})
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            path = root / "input.json"
+            wallet.write_json(path, opening)
+            boot._enrollment(path, {"id":"disposable","repository_release":{"tag":"sovereign-v3.3.3"}})
+            # No immutable release ID exists. Exercise only the pre-publication readback.
+            receipt = boot._make_genesis(root, opening, {"source":source}, instruments)
+            self.assertEqual(codec.loads((root/"candidate.json").read_bytes())["genesis"], g)
+            self.assertEqual(receipt["chain_id"], f.chain.chain_id)
+            self.assertFalse(receipt["activation_checked"])
+            return receipt, test
+
+    def transitions(self):
+        f, t = self.f, self.trial
+        first = dict(vm=machine.legacy.VM, program=machine.signed.BOTH, policy=codec.digest("trial",machine.signed.BOTH),
+                     accept=[255,255], refuse=[31,240])
+        self.change([t.reviewers[0]], first, [31,240])
+        # Produce the candidate after the original wallet checkpoint. Changing this bit
+        # changes executable code, not an entry in a list of approved verifier names.
+        bit = 1 << (int(sha256(codec.canonical(self.minimum)).hexdigest()[:8],16) % 8)
+        a = 85 if bit & 85 else 170
+        good = [a,255-a]
+        expr = f"""(i32.and (i64.eq (call $r (i64.const 0)) (i64.const 2))
+            (i32.and (i64.eq (i64.or (local.get $a) (local.get $b)) (i64.const 255))
+            (i32.and (i64.eqz (i64.and (local.get $a) (local.get $b)))
+            (i32.and (i64.ne (i64.and (local.get $a) (i64.const {bit})) (i64.const 0))
+                     (i64.eq (i64.popcnt (local.get $a)) (i64.const 4))))))"""
+        new = machine.executable(expr, "full disjoint equal partition", good, [255,255])
+        self.wasm = base64.b64decode(new["program"]["module"])
+        self.assertNotIn(new["program"]["module"].encode(), codec.canonical(f.genesis))
+        self.assertFalse(machine.machine.evaluate(new, good[::-1]))
+        self.assertFalse(machine.machine.evaluate(new,[bit,255-bit]))
+        vote = machine.span_rule(t)
+        unknown = dict(new, vm="uninstalled")
+        terms = t.terms(vote, delay=7)
+        terms.update(verification=unknown, reports=[255,255])
+        terms.update(machine.machine.bindings(t.current(),vote,unknown,machine.signed.ROLES))
+        t.reject(t.amendment("publish",terms),"unknown installed")
+        self.change(vote, new, [255,255], turnover=True, counterexample=good)
+        self.assertFalse(machine.machine.evaluate(first,good))
+        self.assertTrue(machine.machine.evaluate(t.current()["verification"],good))
+        third = machine.executable(machine.CLAIMS, "both claims", [17,13,30], [17,13,29])
+        self.change([t.reviewers[1]],third,good,counterexample=[17,13,30])
+        s = f.chain.state
+        self.claims = [s["compute"]["jobs"][k]["escrow"] for k in ("earned","unused")]+[machine.native.locked_supply(s)]
+        self.assertEqual(self.claims,[17,13,30])
+
+    def events(self, prefix="b", conflict=False):
+        """Two exact matters with separate panels and a common certification boundary."""
+        t, f = self.trial, self.f
+        origin = f.chain.chain_id
+        who = f.chain.state[fa.FIELD]["identity"]
+        nominee = prefix+"p"
+        backup = prefix+"a"
+        a, b = t.office.find(nominee), t.office.find(backup)
+        first, second = "death", "permanent-incapacity"
+        x = cases.SeparateEvents()
+        x.f, x.t = f, t
+        x.ids = {first:a, second:b}
+        start = f.chain.height
+        def hold(key, witness, event):
+            return f.continuity_decision(fc.HOLD, key, witness, case=None, event=event)
+        t.seal(hold(a, nominee+"w", first))
+        before = deepcopy(x.pending(first))
+        t.reject(hold(a, nominee+"w", first), "distinct exact event")
+        t.seal(hold(b, backup+"w", second))
+        self.assertEqual(before,x.pending(first))
+        self.assertEqual(x.pending(second)["start"],start+2)
+        self.assertNotEqual(before["case"],x.pending(second)["case"])
+        saved = deepcopy(t.current()["dispute"])
+        if t.controller:
+            self.controller.close()
+            self.controller = t.controller = machine.Controller(self.db, f.genesis, self.minimum)
+            f.chain = self.controller.ledger
+        else:
+            f.chain = t.office.replay()
+        self.assertEqual(saved,t.current()["dispute"])
+        old = f.chain.state["accounts"]["founder"]["balance"]
+        t.seal(t.payment())
+        self.assertLess(f.chain.state["accounts"]["founder"]["balance"],old)
+        x.judge(second,[b] if conflict else [])
+        self.assertEqual(before,x.pending(first))
+        t.reject(t.office.transfer(nominee,first,"c"),"certified resolution")
+        x.judge(first,[a])
+        def linked(swap=False):
+            rows = {}
+            for event, key in ((first,b),(second,a)):
+                case = x.pending(event)
+                final = case["review"]["final"]
+                rows[event] = dict(case=case["case"],designation=key,
+                                   evidence=final["receipt"],upheld=final["upheld"])
+            if swap:
+                rows[first]["evidence"] = rows[second]["evidence"]
+            body = f.chain.transaction(fa.KIND,who,dict(decision=fc.RESOLVE,parent=f.chain.tip,
+                                                        rulings=rows),valid_for=1)
+            msg = fa.message(body)
+            votes = {first:f.sign(backup+"w",msg),second:f.sign(nominee+"w",msg)}
+            return ledger.envelope(body,votes,{},f.approvals(msg))
+        t.reject(linked(True),"appellate")
+        weak = linked()
+        del weak["signatures"][second]
+        t.reject(weak,"all resolution witnesses")
+        t.seal(linked())
+        h = f.chain.height
+        clocks = t.current()["windows"]
+        self.assertEqual(len(clocks),4)
+        for event, matter in saved.items():
+            for key, end in matter["eligible"].items():
+                window = clocks[key+"/"+event]
+                self.assertEqual(window["case"],matter["case"])
+                self.assertEqual(window["until_height"],h+max(2,end-matter["start"]))
+                self.assertEqual(window["until_time"], t.now+10)
+        self.assertEqual(f.chain.state[fa.FIELD]["identity"],who)
+        self.assertEqual(f.chain.chain_id,origin)
+        if conflict:
+            self.assertEqual(set(t.current()["conflicting_dispositions"]),{first,second})
+            t.reject(t.office.transfer(nominee,first,"c"),"independent reconciliation")
+            t.seal(t.payment())
+            self.assertEqual(t.office.replay().state[fa.FIELD]["identity"],who)
+        else:
+            self.assertEqual(clocks[b+"/"+second]["closed"],h)
+            tx = t.office.transfer(nominee,first,"c")
+            t.seal(tx)
+            t.reject(tx,"stale")
+            self.assertEqual(f.chain.state[fa.FIELD]["identity"],nominee)
+            self.assertTrue(ac.covered(f.chain.state[fa.FIELD],f.chain.height+1))
+
+    def test_incompatible_dispositions(self):
+        self.events(prefix="a",conflict=True)
+
+    def test_old_wallet_verifies_escrow_and_two_distinct_closures(self):
+        super().test_old_wallet_verifies_escrow_and_two_distinct_closures()
+        self.events()

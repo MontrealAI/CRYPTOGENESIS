@@ -57,7 +57,7 @@ class Controller:
 
     def __init__(self, directory, genesis, checkpoint, *, create=False):
         root = Path(directory)
-        _require(genesis.get(chartered_test.FIELD, {}).get(continuity_machine.FIELD) == continuity_machine.ABI,
+        _require((chartered_test.schedule(genesis) or {}).get(continuity_machine.FIELD) == continuity_machine.ABI,
                  "requires enrolled chartered TEST")
         db_path = root / "ledger.sqlite3"
         _require(not db_path.exists() if create else db_path.is_file(), "missing or existing controller history")

@@ -20,6 +20,8 @@ def prepare(spec, registrations):
     optional = {"validator_replacement", "native_fees", "governors", "native_rounds", "sustained_rounds",
                 "validator_economics", "financial_authority", "native_batch", "native_compute",
                 "compute_admission", "commerce_admission", "valueless_profile_progression", "evolution_registry", "founder_authority", *MONETARY_OPTIONS}
+    if type(spec) is dict and "opening_continuity" in spec:
+        optional.update({"opening_continuity", "certified_time"})
     if type(spec) is not dict or not required <= set(spec) <= required | optional:
         raise ValueError("provide network, native_asset, explicit accounts and profile")
     replacement = spec.get("validator_replacement", False)
@@ -51,6 +53,10 @@ def prepare(spec, registrations):
                            evolution_registry=spec.get("evolution_registry"),
                            founder_authority=spec.get("founder_authority"),
                            **{key: spec[key] for key in MONETARY_OPTIONS if key in spec})
+    if "opening_continuity" in spec:
+        if "certified_time" not in spec:
+            raise ValueError("opening continuity needs an enrolled time policy")
+        genesis.update(opening_continuity=spec["opening_continuity"], certified_time=spec["certified_time"])
     ledger = Ledger(genesis)
     return {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis, "chain_id": ledger.chain_id,
             "ports": ports}

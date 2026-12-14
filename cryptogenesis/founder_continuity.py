@@ -48,7 +48,9 @@ def policies(authority):
 
 def restricted(authority):
     continuity = authority.get(FIELD)
-    return continuity is not None and (continuity["stewardship"] is not None or continuity["dispute"] is not None)
+    return continuity is not None and (continuity["stewardship"] is not None
+                                       or continuity["dispute"] is not None
+                                       or "conflicting_dispositions" in continuity)
 
 
 def _parent(ledger, payload):
@@ -150,6 +152,8 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
     payload = _object(item["body"]["payload"], fields, "continuity activation")
     if continuity["dispute"] is not None:
         raise LedgerError("contested continuity requires a separate certified resolution")
+    if "conflicting_dispositions" in continuity:
+        raise LedgerError("conflicting dispositions require independent reconciliation")
     event = payload["event"]
     if type(event) is not str or event not in plan["events"]:
         raise LedgerError("contingency does not cover the asserted event")
@@ -163,10 +167,10 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
     fallback = payload["fallback_evidence"]
     if payload["displaced"] != prior or (prior and not _commitment(fallback)) or (not prior and fallback is not None):
         raise LedgerError("alternate continuity requires authenticated evidence for every higher designation")
-    if "continuity_test" in ledger._genesis:
+    if schedule(ledger._genesis) is not None:
         from . import chartered_test
         chartered_test.activation_window(continuity, authority, payload, plan, height,
-                                         state["certified_time"]["timestamp"], ledger._genesis["continuity_test"])
+                                         state["certified_time"]["timestamp"], schedule(ledger._genesis))
     else:
         _window(plan, height)
     signer = authority["policy"] if event == "retirement" else plan["witness_policy"]
@@ -192,13 +196,108 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
             renew_recovery(ledger, state, item, height, plan)
 
 
+def schedule(genesis):
+    from . import chartered_test
+    return chartered_test.schedule(genesis)
+
+
+def _pending(continuity, case):
+    active = continuity["dispute"]
+    if not active or not continuity.get("event_cases"):
+        return active
+    return next((row for row in active.values() if row["case"] == case), None)
+
+
+def _record(continuity, record):
+    # Only a separately pinned hearing TEST schedule can select the map.
+    # The null sentinel keeps all existing restrictions active until the last case closes.
+    active = continuity["dispute"]
+    if not continuity.get("event_cases"):
+        if active is not None:
+            raise LedgerError("only one unresolved continuity dispute may be active")
+        continuity["dispute"] = record
+        return
+    event = record.get("event")
+    if not event or event in (active or {}):
+        raise LedgerError("require a distinct exact event without clock reset")
+    continuity["dispute"] = {**(active or {}), event: record}
+
+
+def _close(continuity, dispute):
+    if not continuity.get("event_cases"):
+        continuity["dispute"] = None
+        return
+    del continuity["dispute"][dispute["event"]]
+    # Preserve both clocks even if the judgments conflict. No order of filing,
+    # elapsed deadline or operator choice decides which event prevails.
+    if dispute["review"]["final"]["upheld"]:
+        continuity.setdefault("upheld_group", {})[dispute["event"]] = dispute["case"]
+    if not continuity["dispute"]:
+        continuity["dispute"] = None
+        group = continuity.pop("upheld_group", {})
+        if len(group) > 1:
+            continuity.setdefault("conflicting_dispositions", {}).update(group)
+
+
+def _ruling(continuity, payload, plan, post_window):
+    dispute = _pending(continuity, payload["case"])
+    if dispute is None or payload["case"] != dispute["case"]:
+        raise LedgerError("resolution must identify the exact held contingency case")
+    if "review" in dispute:
+        final = dispute["review"]["final"]
+        if (not final or payload["evidence"] != final["receipt"]
+                or payload["upheld"] != final["upheld"]):
+            raise LedgerError("resolution requires the exact appellate disposition")
+    held_plan = _plan(continuity, dispute["designation"])
+    if continuity.get("separate_resolution") and held_plan == plan and not post_window:
+        raise LedgerError("resolution requires a separate enrolled witness")
+    events = [dispute["event"]] if "event" in dispute else held_plan["events"]
+    if (post_window and len(events) != 1) or not set(plan["events"]).intersection(events):
+        raise LedgerError("resolution requires a certified witness for the held contingency")
+    return dispute
+
+
+def _joint(ledger, state, authority, continuity, item, height, message):
+    """One enrolled TEST consent envelope. Independent decisions retain distinct clocks."""
+    from . import chartered_test
+
+    body = item["body"]
+    p = _object(body["payload"], {"decision", "parent", "rulings"}, "joint decisions")
+    active = continuity["dispute"]
+    if not active or len(active) < 2 or item["proof"] or body["valid_until"] != height:
+        raise LedgerError("joint decision requires live linked cases at the exact height")
+    rows = _object(p["rulings"], set(active), "all linked outcomes")
+    votes = _object(item["signatures"], set(active), "all resolution witnesses")
+    schedule = chartered_test.schedule(ledger._genesis)
+    now = state["certified_time"]["timestamp"]
+    checked = []
+    for event, case in sorted(active.items()):
+        row = _object(rows[event], {"designation", "case", "evidence", "upheld"}, "case disposition")
+        if case["case"] != row["case"] or case["generation"] != authority["generation"]:
+            raise LedgerError("wrong linked case or authority generation")
+        _evidence(row["evidence"])
+        plan = _plan(continuity, row["designation"])
+        late = height > plan["through_height"] and POST_WINDOW_POLICY in plan
+        if not late:
+            _window(plan, height)
+        dispute = _ruling(continuity, row, plan, late)
+        witness = plan[POST_WINDOW_POLICY] if late else plan["witness_policy"]
+        _authorize(ledger, state, witness, votes[event], message)
+        checked.append((dispute, row["upheld"]))
+    ledger._quorum(state, item["approvals"], message, governance=True)
+    for dispute, upheld in checked:
+        chartered_test.resolve(continuity, dispute, upheld, height, now, schedule)
+        _close(continuity, dispute)
+
+
 def _adjudicate(ledger, state, authority, continuity, item, plan, height, message, proof):
     payload = item["body"]["payload"]
     decision = payload["decision"]
     fields = {"decision", "parent", "designation", "evidence", "case"}
     if decision == HOLD and "event" in payload:
         fields.add("event")
-    schedule = ledger._genesis.get("continuity_test")
+    from . import chartered_test
+    schedule = chartered_test.schedule(ledger._genesis)
     if schedule and decision == RESOLVE:
         fields.add("upheld")
     _object(payload, fields, "continuity adjudication")
@@ -206,7 +305,8 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
     if not post_window:
         _window(plan, height)
     if decision == HOLD:
-        if continuity["dispute"] is not None or payload["case"] is not None:
+        if (payload["case"] is not None
+                or (not continuity.get("event_cases") and continuity["dispute"] is not None)):
             raise LedgerError("only one unresolved continuity dispute may be active")
         if "event" in payload:
             event = payload["event"]
@@ -215,20 +315,9 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
         elif POST_WINDOW_POLICY in plan and len(plan["events"]) > 1:
             raise LedgerError("hold with post-window resolution requires an exact event")
     elif decision == RESOLVE:
-        dispute = continuity["dispute"]
-        if dispute is None or payload["case"] != dispute["case"]:
-            raise LedgerError("resolution must identify the exact held contingency case")
-        if "review" in dispute:
-            final = dispute["review"]["final"]
-            if (not final or payload["evidence"] != final["receipt"]
-                    or payload["upheld"] != final["upheld"]):
-                raise LedgerError("resolution requires the exact appellate disposition")
-        held_plan = _plan(continuity, dispute["designation"])
-        if continuity.get("separate_resolution") and held_plan == plan and not post_window:
-            raise LedgerError("resolution requires a separate enrolled witness")
-        events = [dispute["event"]] if "event" in dispute else held_plan["events"]
-        if (post_window and len(events) != 1) or not set(plan["events"]).intersection(events):
-            raise LedgerError("resolution requires a certified witness for the held contingency")
+        if (chartered_test.OPENING in ledger._genesis and len(continuity["dispute"] or {}) > 1):
+            raise LedgerError("linked decisions require a coordinated disposition")
+        dispute = _ruling(continuity, payload, plan, post_window)
     else:
         stewardship = continuity["stewardship"]
         if (continuity["dispute"] is not None or stewardship is None
@@ -241,23 +330,24 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
     _authorize(ledger, state, witness, item["signatures"], message)
     ledger._quorum(state, item["approvals"], message, governance=True)
     if decision == HOLD:
-        continuity["dispute"] = {"designation": payload["designation"],
-                                 "case": digest("founder-continuity-dispute-v1", item["body"])}
+        record = {"designation": payload["designation"],
+                  "case": digest("founder-continuity-dispute-v1", item["body"])}
         if "event" in payload:
-            continuity["dispute"]["event"] = payload["event"]
+            record["event"] = payload["event"]
+        _record(continuity, record)
         if schedule:
             from . import chartered_test
             now = state["certified_time"]["timestamp"]
-            chartered_test.pause(continuity, authority, payload, height, now, schedule)
+            chartered_test.pause(continuity, authority, payload, height, now, schedule, record)
             if "panel_recovery" in schedule:
                 from . import panel_recovery_test
-                panel_recovery_test.open_review(schedule, continuity["dispute"], now)
+                panel_recovery_test.open_review(schedule, record, now)
     elif decision == RESOLVE:
         if schedule:
             from . import chartered_test
             chartered_test.resolve(continuity, dispute, payload["upheld"], height,
                                     state["certified_time"]["timestamp"], schedule)
-        continuity["dispute"] = None
+        _close(continuity, dispute)
     else:
         del continuity["designations"][continuity["stewardship"]["designation"]]
         continuity["stewardship"] = None
@@ -285,6 +375,8 @@ def apply(ledger, state, authority, item, height, message, proof, install, autho
             del continuity["designations"][payload["designation"]]
         return
     _parent(ledger, payload)
+    if decision == RESOLVE and continuity.get("joint_rulings") and "rulings" in payload:
+        return _joint(ledger, state, authority, continuity, item, height, message)
     plan = _plan(continuity, payload.get("designation"))
     _evidence(payload.get("evidence"))
     if decision == ACTIVATE:

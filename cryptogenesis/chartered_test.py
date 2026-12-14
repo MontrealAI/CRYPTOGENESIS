@@ -18,14 +18,41 @@ BINDINGS = ("instrument", "interpretation", "implementation", "migration",
             "reconstruction", "evidence_policy", "rights", "review", "rehearsal")
 
 
+OPENING = "opening_continuity"
+
+
+def schedule(genesis):
+    """No implicit upgrade. Either schedule changes the origin and its signed book."""
+    return genesis.get(OPENING, genesis.get(FIELD))
+
+
 def configure(genesis):
-    cfg = _object(genesis[FIELD], label="TEST continuity schedule")
+    cfg = _object(schedule(genesis), label="TEST continuity schedule")
+    if OPENING in genesis:
+        # Review build only. Do not expose the emergency panel installation
+        # or dynamic roster paths through the ordinary enrollment.
+        from . import continuity_machine
+        if (FIELD in genesis or cfg.get("profile") != EXTENDED
+                or cfg.get("verification_handoff") != continuity_machine.ABI
+                or cfg.get("joint_rulings") is not True or "roster_review" in cfg
+                or len(genesis.get("validators", {})) != 4):
+            raise LedgerError("incomplete or ambiguous opening continuity schedule")
+        _object(cfg.get("panel_recovery"), {"adjudication", "review"}, "opening review bodies")
     optional = {"enforce_coverage", "panel_recovery", "roster_review"} & cfg.keys()
     if cfg.get("profile") == EXTENDED and cfg.get("enforce_coverage") is True:
         optional.add("profile")
         if "procedure_admission" in cfg:
             from . import chartered_procedure
             optional.add(chartered_procedure.FIELD)
+            if "event_cases" in cfg:
+                panel = _object(cfg.get("panel_recovery"), label="TEST panel schedule")
+                if cfg["event_cases"] is not True or "adjudication" not in panel:
+                    raise LedgerError("event cases require independent TEST adjudication")
+                optional.add("event_cases")
+                if "joint_rulings" in cfg:
+                    if cfg["joint_rulings"] is not True:
+                        raise LedgerError("unknown TEST coordination rule")
+                    optional.add("joint_rulings")
             chartered_procedure.configure(genesis, cfg)
             if "verification_handoff" in cfg:
                 from . import continuity_machine
@@ -61,7 +88,7 @@ def configure(genesis):
 
 
 def check_reviewer(chain, state, name, policy):
-    if not chain._genesis[FIELD].get("roster_review"):
+    if not schedule(chain._genesis).get("roster_review"):
         return chain._ensure_distinct_keys(state, policy)
     from .dynamic_sov_roster import REVIEWERS
     # Checking an already enrolled reviewer is not a second role assignment.
@@ -77,6 +104,10 @@ def initialize(current, cfg):
     # Never reinterpret an existing chartered history as admitting the new rules.
     if cfg.get("profile") == EXTENDED:
         current.update(profile=EXTENDED, dispositions={})
+        if cfg.get("event_cases"):
+            current["event_cases"] = True
+            if cfg.get("joint_rulings"):
+                current["joint_rulings"] = True
         if "procedure_admission" in cfg:
             from . import chartered_procedure
             current.update(verification=None, instrument=chartered_procedure.CONSTITUTION)
@@ -248,7 +279,7 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
     now = state["certified_time"]["timestamp"]
     if c["coverage_gap"] or p["signers"] != signers:
         raise LedgerError("require coverage and exact current ratifiers")
-    roles = chain._genesis[FIELD].get("procedure_admission")
+    roles = schedule(chain._genesis).get("procedure_admission")
     if roles:
         from . import chartered_procedure
         rights = chartered_procedure.consent(chain, state, item, roles)
@@ -334,7 +365,7 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
     c.update(procedure=terms["procedure"], instrument=terms["instrument"], revision=p["revision"])
 
 
-def pause(c, authority, payload, height, now, cfg):
+def pause(c, authority, payload, height, now, cfg, dispute):
     event = payload.get("event")
     if not event:
         raise LedgerError("require exact event for a timed hold")
@@ -348,7 +379,7 @@ def pause(c, authority, payload, height, now, cfg):
                 and ("legal_expiry" not in c or key + "/" + event not in c["windows"])}
     if "legal_expiry" in c and payload["designation"] not in eligible:
         raise LedgerError("adjudicated designation cannot restart its clock")
-    c["dispute"].update(start=height, parent=payload["parent"], generation=authority["generation"],
+    dispute.update(start=height, parent=payload["parent"], generation=authority["generation"],
                         eligible=eligible)
 
 

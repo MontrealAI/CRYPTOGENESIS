@@ -97,11 +97,11 @@ def initialize(chain, state, genesis):
     continuity = state[FIELD][fc.FIELD]
     continuity.update(revision=0, review_rule=1, separate_resolution=False,
                       instrument=continuity[fc.CHARTER])
-    if "continuity_test" in genesis:
+    if fc.schedule(genesis) is not None:
         from . import chartered_test
         state["certified_time"]["activation_height"] = 1
-        chartered_test.initialize(continuity, genesis[chartered_test.FIELD])
-        cfg = genesis[chartered_test.FIELD]
+        chartered_test.initialize(continuity, fc.schedule(genesis))
+        cfg = fc.schedule(genesis)
         if cfg.get("enforce_coverage"):
             if cfg["legal_expiry"] <= state["certified_time"]["timestamp"]:
                 raise LedgerError("continuity schedule already expired at origin")
@@ -208,8 +208,8 @@ def amend(chain, state, authority, item, height):
     bound = current["review_rule"] == 2
     fields = {"decision", "parent", "predecessor", "revision", "change", "instrument",
               "evidence", "state_root"}
-    trial = "continuity_test" in chain._genesis
-    if trial:
+    timed = fc.schedule(chain._genesis) is not None
+    if timed:
         fields = (fields - {"change", "instrument"}) | {"signers", "phase", "proposal"}
     payload = _object(body["payload"], fields | ({"signers"} if bound else set()), "continuity amendment")
     fc._parent(chain, payload)
@@ -218,7 +218,7 @@ def amend(chain, state, authority, item, height):
             or payload["state_root"] != chain.state_commitment()
             or type(payload["revision"]) is not int or payload["revision"] != current["revision"] + 1):
         raise LedgerError("amendment requires an active holder and exact predecessor")
-    if not trial:
+    if not timed:
         fc._evidence(payload["instrument"])
         fc._evidence(payload["evidence"])
         if payload["instrument"] in (current[fc.CHARTER], current["instrument"]):
@@ -228,7 +228,7 @@ def amend(chain, state, authority, item, height):
             raise LedgerError("change outside the admitted continuity procedure")
 
     proof_fields = {"policy", "reviewers", "participants"}
-    if trial and "procedure_admission" in chain._genesis["continuity_test"]:
+    if timed and "procedure_admission" in fc.schedule(chain._genesis):
         proof_fields.add("procedure_admission")
     proof = _object(item["proof"], proof_fields, "amendment proof")
     reviewers, votes = _review(chain, state, authority, body, proof, "reviewers")
@@ -241,7 +241,7 @@ def amend(chain, state, authority, item, height):
     fc._authorize(chain, state, authority["policy"], item["signatures"], vote)
     chain._quorum(state, item["approvals"], vote, governance=True)
     chain._quorum(state, participants, amendment_message(body, "participants"))
-    if trial:
+    if timed:
         from . import chartered_test
         return chartered_test.amend(chain, state, authority, item, height, reviewers, votes, signers)
     current.update(revision=payload["revision"], instrument=payload["instrument"],
