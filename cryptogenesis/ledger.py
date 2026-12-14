@@ -561,6 +561,9 @@ class Ledger:
             if genesis["founder_authority"]["schema"] == ATOMIC:
                 from .atomic_continuity import initialize
                 initialize(self, state, genesis)
+                if "panel_recovery" in genesis.get("continuity_test", {}):
+                    from . import panel_recovery_test
+                    panel_recovery_test.validate(self, state, genesis["continuity_test"]["panel_recovery"])
 
     @staticmethod
     def _unique_genesis_keys(policy: dict, seen: set[str]) -> None:
@@ -838,6 +841,11 @@ class Ledger:
             raise LedgerError("expandable roster certificates carry exactly one validator quorum")
         if not threshold <= len(approvals) <= len(members):
             raise LedgerError(f"{threshold} distinct {role} approvals are required")
+        if separate and "panel_recovery" in self._genesis.get("continuity_test", {}):
+            office = state["founder_authority"]["continuity"]
+            vacant = (office["dispute"] or {}).get("losses", ()) if "vacancies" not in office else office["vacancies"]
+            if any(name in approvals for name in vacant):
+                raise LedgerError("vacant governor cannot vote")
         for member, signatures in approvals.items():
             if member not in members:
                 raise LedgerError(f"unknown {role}")
@@ -1094,6 +1102,10 @@ class Ledger:
             name = _identifier(payload["governor" if rotating else "outgoing"], "governor")
             if name not in state["governors"]:
                 raise LedgerError("unknown governor")
+            if rotating and "panel_recovery" in self._genesis.get("continuity_test", {}):
+                office = state["founder_authority"]["continuity"]
+                if name in office.get("vacancies", ()):
+                    raise LedgerError("vacant governor cannot rotate")
             if not rotating:
                 incoming = _identifier(payload["incoming"], "incoming governor")
                 if (incoming == "governance" or incoming in state["governors"] or incoming in state["validators"]

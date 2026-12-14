@@ -68,10 +68,23 @@ def _install(chain, state, book, parent, *, transition=None, height=0):
 
 
 def covered(authority, height):
-    plans = authority[fc.FIELD]["designations"].values()
+    c = authority[fc.FIELD]
+    if c.get("coverage_expired"):
+        return False
+
+    def available(key, event):
+        # Older books enrolled height-only coverage. A timed trial can additionally
+        # exclude denied designations before their original expiry. A dispute
+        # extension for one event is never standing coverage for the next case.
+        if "legal_expiry" not in c:
+            return True
+        window = c["windows"].get(key + "/" + event)
+        return window is None or window["closed"] is None or height <= window["closed"]
+
     for mode, events in fc.EVENTS.items():
         for event in sorted(events):
-            roles = {p["identity"] for p in plans if event in p["events"]
+            roles = {p["identity"] for key, p in c["designations"].items()
+                     if event in p["events"] and available(key, event)
                      and p["not_before"] <= height <= p["through_height"]
                      and fc.POST_WINDOW_POLICY in p
                      and (mode == "stewardship" or p["policy"]["threshold"] >= authority["policy"]["threshold"])}
@@ -88,6 +101,11 @@ def initialize(chain, state, genesis):
         from . import chartered_test
         state["certified_time"]["activation_height"] = 1
         chartered_test.initialize(continuity)
+        cfg = genesis[chartered_test.FIELD]
+        if cfg.get("enforce_coverage"):
+            if cfg["legal_expiry"] <= state["certified_time"]["timestamp"]:
+                raise LedgerError("continuity schedule already expired at origin")
+            continuity["legal_expiry"] = cfg["legal_expiry"]
     _install(chain, state, genesis[FIELD][BOOK], origin(genesis))
 
 

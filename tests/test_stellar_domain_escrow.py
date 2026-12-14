@@ -171,7 +171,7 @@ class PublicDomainEvidence(TestCase):
                          + TRANSCENDENCE_CONTINUITY_FILES + TRANSCENDENCE_COMMITTEE_FILES
                          + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
                          + SUCCESSOR_QUALIFICATION_REPLAY_FILES + SUCCESSOR_ROSTER_REPLAY_FILES + SUCCESSION_REPLAY_FILES
-                         + ("cryptogenesis/atomic_continuity.py", "cryptogenesis/chartered_test.py"))
+                         + ("cryptogenesis/atomic_continuity.py", "cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py"))
             for name in (closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                          + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES
                          + successor):
@@ -183,7 +183,7 @@ class PublicDomainEvidence(TestCase):
             for name in ("qualification/versioned_seals.py",
                          "qualification/repository_distribution.py", *SUCCESSOR_QUALIFICATION_REPLAY_FILES,
                          *SUCCESSOR_ROSTER_REPLAY_FILES, *SUCCESSION_REPLAY_FILES, "cryptogenesis/atomic_continuity.py",
-                         "cryptogenesis/chartered_test.py"):
+                         "cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py"):
                 with self.subTest(missing=name):
                     member = root / name
                     member.unlink()

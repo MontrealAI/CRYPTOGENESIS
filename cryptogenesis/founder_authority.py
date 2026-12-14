@@ -183,6 +183,13 @@ def apply(ledger, state, genesis, governance, item, height):
     decision = payload.get("decision")
     if type(decision) is not str:
         raise LedgerError("invalid founder decision")
+    if "panel_recovery" in genesis.get("continuity_test", {}):
+        from . import panel_recovery_test as panel
+        if decision in panel.DECISIONS:
+            panel.apply(ledger, state, authority, item, height)
+            authority["nonce"] += 1
+            canonical(authority)
+            return
     if (authority.get(founder_continuity.FIELD, {}).get("coverage_gap")
             and decision in {"authorize", "authorize_schedule", "enroll_institution", "resume", "withdraw_veto",
                              reserve_mandates.SET, ACTIVATE_SUCCESSOR, "amend_continuity"}):
@@ -474,6 +481,9 @@ def _require(authority, effect, exact, height):
     effect_id = _effect_id(effect)
     if authority["suspended"] or effect_id in authority["vetoes"]:
         raise LedgerError("the founder veto or institutional suspension is active")
+    c = authority.get(founder_continuity.FIELD, {})
+    if "legal_expiry" in c and c["coverage_gap"] and effect.get("category") != "payment":
+        raise LedgerError("restore continuity coverage before discretionary execution")
     if founder_continuity.restricted(authority) and effect.get("category") != "payment":
         raise LedgerError("continuity hold preserves payments and withholds discretionary authority")
     permit = authority["permits"].get(exact)

@@ -17,15 +17,29 @@ BINDINGS = ("instrument", "interpretation", "implementation", "migration",
 
 
 def configure(genesis):
-    cfg = _object(genesis[FIELD], {"minimum_heights", "minimum_seconds", "legal_expiry"},
-                  "TEST continuity schedule")
+    cfg = _object(genesis[FIELD], label="TEST continuity schedule")
+    optional = {"enforce_coverage", "panel_recovery"} & cfg.keys()
+    _object(cfg, {"minimum_heights", "minimum_seconds", "legal_expiry"} | optional, "TEST continuity schedule")
+    if "enforce_coverage" in cfg and cfg["enforce_coverage"] is not True:
+        raise LedgerError("unknown TEST coverage rule")
+    if "panel_recovery" in cfg:
+        if not cfg.get("enforce_coverage"):
+            raise LedgerError("panel recovery requires coverage checks")
+        _object(cfg["panel_recovery"], label="TEST panel recovery schedule")
     _integer(cfg["minimum_heights"], 1, 1_000_000)
     _integer(cfg["minimum_seconds"], 1, 365 * DAY)
     _integer(cfg["legal_expiry"], 1, 253_402_300_799)
     entry = _object(genesis.get("founder_authority"))
     if (entry.get("schema") != fc.ATOMIC or "certified_time" not in genesis
-            or "native_compute" in genesis or "evolution_registry" in genesis):
-        raise LedgerError("continuity TEST requires the timed atomic office alone")
+            or "evolution_registry" in genesis):
+        raise LedgerError("continuity TEST requires the timed atomic office")
+    if "native_compute" in genesis:
+        from sovereign_compute import native
+        # Retain the ledger's strict configuration and review pin requirements.
+        # This only rehearses the core profile. Financial admission still refuses.
+        if (genesis["native_compute"].get("profile") != native.FINANCIAL_PROFILE
+                or genesis["compute_admission"] == genesis["financial_authority"]):
+            raise LedgerError("continuity TEST requires a distinct core Compute review")
 
 
 def initialize(current):
@@ -69,6 +83,9 @@ def _terminal(c, key, status, height):
 def advance(authority, height, now):
     """Run on the draft of every timed block, even without a Founder intent."""
     c = authority[fc.FIELD]
+    # Expiry applies to the entering block, before any holder act or permit use.
+    if "legal_expiry" in c and now >= c["legal_expiry"]:
+        c["coverage_expired"] = c["coverage_gap"] = True
     for key, case in list(c["pending"].items()):
         if height > case["terms"]["activation"]:
             _terminal(c, key, "expired", height)
@@ -83,9 +100,11 @@ def finish(authority, height):
     from .atomic_continuity import covered
     c = authority[fc.FIELD]
     c["coverage_gap"] = not covered(authority, height + 1)
-    # The history retains prior cases. Live windows only serve this generation.
+    # In the coverage trial a credential change cannot erase rulings for the
+    # same surviving plan. Replacing the plan gives it a new designation ID.
     c["windows"] = {k: v for k, v in c["windows"].items()
-                    if v["generation"] == authority["generation"] and k.split("/")[0] in c["designations"]}
+                    if ("legal_expiry" in c or v["generation"] == authority["generation"])
+                    and k.split("/")[0] in c["designations"]}
     for key, case in list(c["pending"].items()):
         if (case["generation"] != authority["generation"] or authority["suspended"]
                 or fc.restricted(authority) or c["coverage_gap"]):
@@ -158,7 +177,10 @@ def pause(c, authority, payload, height, now, cfg):
         raise LedgerError("pause already used or legal deadline reached")
     c["pauses"][event] = authority["generation"]
     eligible = {key: plan["through_height"] for key, plan in c["designations"].items()
-                if event in plan["events"] and plan["not_before"] <= height <= plan["through_height"]}
+                if event in plan["events"] and plan["not_before"] <= height <= plan["through_height"]
+                and ("legal_expiry" not in c or key + "/" + event not in c["windows"])}
+    if "legal_expiry" in c and payload["designation"] not in eligible:
+        raise LedgerError("adjudicated designation cannot restart its clock")
     c["dispute"].update(start=height, parent=payload["parent"], generation=authority["generation"],
                         eligible=eligible)
 
@@ -184,7 +206,7 @@ def activation_window(c, authority, payload, plan, height, now, cfg):
     if now >= cfg["legal_expiry"]:
         raise LedgerError("legal deadline reached")
     window = c["windows"].get(payload["designation"] + "/" + payload["event"])
-    if not window or window["generation"] != authority["generation"]:
+    if not window or ("legal_expiry" not in c and window["generation"] != authority["generation"]):
         return fc._window(plan, height)
     if height <= window["ruling"] or window["closed"] not in (None, height):
         raise LedgerError("adjudicated opportunity closed")
