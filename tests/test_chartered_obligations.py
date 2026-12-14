@@ -162,6 +162,14 @@ class CharteredObligations(unittest.TestCase):
             issued_at=self.trial.now, valid_until=self.trial.now + 60, backend=f.crypto)
         return self.sign_checkpoint(statement, policy, keys)
 
+    def enqueue(self, journal, payment):
+        with closing(TransferQueue(journal, self.f.chain, governed=True)) as queue:
+            self.assertTrue(queue.admit(self.f.chain, payment)["accepted"])
+
+    def pending(self, journal):
+        with closing(TransferQueue(journal, self.f.chain, governed=True)) as queue:
+            return queue.pending()
+
     def test_old_wallet_verifies_escrow_and_two_distinct_closures(self):
         self.fund()
         f, t = self.f, self.trial
@@ -178,8 +186,7 @@ class CharteredObligations(unittest.TestCase):
             payout = self.job("worker", "job_settle", job="earned")
             payment = f.spending_envelope(f.payment("reviewer", "arbiter", 7, valid_for=25), committee=False)
             journal = root / "queue.sqlite"
-            with closing(TransferQueue(journal, f.chain, governed=True)) as queue:
-                self.assertTrue(queue.admit(f.chain, payment)["accepted"])
+            self.enqueue(journal, payment)
             self.transitions()
             before = f.chain.state
             with patch.object(f, "sign", wraps=f.sign) as calls:
@@ -189,11 +196,10 @@ class CharteredObligations(unittest.TestCase):
             self.assertFalse(t.current()["coverage_gap"])
             self.assertEqual(f.chain.state["accounts"], before["accounts"])
             self.assertEqual(f.chain.state["compute"], before["compute"])
-            with closing(TransferQueue(journal, f.chain, governed=True)) as queue:
-                self.assertEqual(queue.pending(), [payment])
-                t.seal(payment)
-            with closing(TransferQueue(journal, f.chain, governed=True)) as queue:
-                self.assertEqual(queue.pending(), [])
+            pending = self.pending(journal)
+            self.assertEqual(pending, [payment])
+            t.seal(pending[0])
+            self.assertEqual(self.pending(journal), [])
             self.assertEqual(f.chain.state["accounts"]["arbiter"]["balance"], 7)
             t.reject(payment, "nonce")
             self.resolve(payout)

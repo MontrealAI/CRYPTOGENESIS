@@ -4,9 +4,11 @@ All external findings and clock readings are fixtures. Use the same public
 ledger replay for old and new machines. No locally selected evaluation hook.
 """
 from base64 import b64encode
+from contextlib import closing
 from copy import deepcopy
 from importlib.util import find_spec
 from pathlib import Path
+import sqlite3
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -17,6 +19,8 @@ from cryptogenesis import (chartered_procedure as legacy, chartered_test as ct, 
                            history, ledger)
 from sovereign_compute import isolated_vm, native
 from tests import test_chartered_obligations as obligations, test_chartered_procedure as signed
+from qualification.chartered_controller import Controller, HEAD, anchor as checkpoint_anchor, verify_payment
+from tests.chartered_restart import RestartChecks
 from tests.test_chartered_span import replace_seat, span_rule
 
 SUPPORTED = sys.platform == "linux" and find_spec("wasmtime") is not None
@@ -82,8 +86,7 @@ class Decisions(unittest.TestCase):
 
 
 @unittest.skipUnless(SUPPORTED, "isolated Linux Compute required")
-class MachineHandoff(obligations.CharteredObligations):
-    trial_type = signed.SignedEvidence.trial_type
+class MachineHandoff(RestartChecks, obligations.CharteredObligations):
 
     def configure_origin(self, genesis):
         signed.SignedEvidence.configure_origin(self, genesis)
@@ -92,12 +95,13 @@ class MachineHandoff(obligations.CharteredObligations):
     def checkpoint(self, path, policy, keys):
         bundle = super().checkpoint(path, policy, keys)
         if path.name == "early":
-            self.policy, self.witness_keys = policy, keys
+            self.policy, self.witness_keys, self.initial = policy, keys, bundle
             self.old, _ = history.authenticate(policy, history.policy_digest(policy), bundle, at_unix=self.trial.now)
         return bundle
 
     def change(self, vote, successor, reports, *, turnover=False, counterexample=None):
         t, f = self.trial, self.f
+        self.expected_verifier = successor
         old = t.current()
         revision = old["revision"] + 1
         voters = list(t.reviewers[1:] if revision >= 3 else t.reviewers[:3])
@@ -181,12 +185,75 @@ class MachineHandoff(obligations.CharteredObligations):
         new = executable("(i32.and (i64.eq (call $r (i64.const 0)) (i64.const 2)) "
                          "(i64.eq (local.get $a) (local.get $b)))", "two matching observations", [7, 7], [7, 8])
         self.change(t.current()["procedure"], new, self.claims, counterexample=[7, 7])
+        self.assertEqual(self.controller.submit(self.queued), self.payment_receipt)
+        self.assertEqual(sorted(self.restart_receipts), [18, 24])
         self.assertEqual((30, 4), (f.chain.height, t.current()["revision"]))
+        self.controller.close()
+        self.controller = t.controller = Controller(self.db, f.genesis, self.minimum)
+        self.assertEqual(self.controller.ledger.tip, f.chain.tip)
+        self.assertEqual(self.controller.ledger.state, f.chain.state)
+        self.assertEqual(self.controller.submit(self.queued), self.payment_receipt)
         with TemporaryDirectory() as work:
             path = Path(work) / "onward"
             bundle = self.checkpoint(path, self.policy, self.witness_keys)
             with patch.object(crypto.OpenSSLCrypto, "sign", side_effect=AssertionError("replay signed")):
+                payment = verify_payment(path, self.policy, history.policy_digest(self.policy), self.initial,
+                                         bundle, self.payment_receipt, self.queued, at_unix=t.now, retained=self.old)
+                self.assertEqual((payment["amount"], payment["fee"], payment["nonce"]), (7, 9, 2))
+                self.assertEqual(payment["nonce"], self.queued["body"]["nonce"] + 1)
                 restored, anchor = history.verify_history(path, self.policy, history.policy_digest(self.policy),
                                                           bundle, at_unix=t.now, previous=self.old)
             self.assertEqual((restored.tip, anchor["state_root"]), (f.chain.tip, f.chain.state_commitment()))
             self.assertEqual(restored.state, f.chain.state)
+
+
+class RecoveryBoundary(signed.SignedEvidence):
+    def configure_origin(self, genesis):
+        super().configure_origin(genesis)
+        genesis[ct.FIELD][machine.FIELD] = machine.ABI
+
+    test_old_wallet_verifies_escrow_and_two_distinct_closures = None
+
+    def test_conflict_or_missing_evidence_halts_recovery(self):
+        t, f = self.trial, self.f
+        root = Path(self.enterContext(TemporaryDirectory()))
+        pin = checkpoint_anchor(f.chain)
+        a = t.seal(t.payment(), commit=False)
+        other = f.spending_envelope(f.payment(source="founder", amount=2), committee=False)
+        b = t.seal(other, commit=False)
+        for stage in ("pending", "applied"):
+            directory = root / stage
+            with closing(Controller.create(directory, f.genesis)) as ctl:
+                ctl.record(a)
+                if stage == "applied":
+                    ctl.apply()
+                minority = deepcopy(b)
+                minority["certificate"].popitem()
+                with self.assertRaises(ledger.LedgerError):
+                    ctl.record(minority)
+                with self.assertRaisesRegex(ledger.LedgerError, "conflicting certified"):
+                    ctl.record(b)
+                with self.assertRaises(ledger.LedgerError):
+                    ctl.submit(other)
+            with self.assertRaisesRegex(ledger.LedgerError, "conflicting certified"):
+                Controller(directory, f.genesis, pin)
+        path = root / "missing"
+        with closing(Controller.create(path, f.genesis)) as ctl:
+            ctl.record(a)
+        with self.assertRaisesRegex(ledger.LedgerError, "contradictory trusted"):
+            Controller(path, f.genesis, dict(pin, height=1, block_id=ledger.block_id(b["body"])))
+        with closing(sqlite3.connect(path/"ledger.sqlite3")) as db, db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM blocks").fetchone()[0], 0)
+            db.execute("DELETE FROM metadata WHERE key=?", (HEAD,))
+        with self.assertRaisesRegex(ledger.LedgerError, "missing durable certificate"):
+            Controller(path, f.genesis, pin)
+        path = root / "journal"
+        with closing(Controller.create(path, f.genesis)) as ctl:
+            ctl.submit(other)
+        with closing(sqlite3.connect(path/"payments.sqlite")) as db, db:
+            db.execute("UPDATE pending SET nonce=nonce+1")
+        with self.assertRaisesRegex(ledger.LedgerError, "inconsistent retained payment"):
+            Controller(path, f.genesis, pin)
+        (path/"payments.sqlite").unlink()
+        with self.assertRaisesRegex(ledger.LedgerError, "missing durable payment journal"):
+            Controller(path, f.genesis, pin)
