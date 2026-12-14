@@ -142,8 +142,10 @@ def _enroll(ledger, state, authority, item, height, message, possession_message)
 
 def _activate(ledger, state, authority, continuity, item, plan, height, message, proof, install):
     atomic = plan["mode"] == "succession" and ledger._genesis["founder_authority"]["schema"] == ATOMIC
+    refresh = (plan["mode"] == "recovery" and "profile" in continuity
+               and "continuity_book" in item["body"]["payload"])
     fields = {"decision", "parent", "designation", "event", "evidence", "displaced", "fallback_evidence"}
-    if atomic:
+    if atomic or refresh:
         fields.add("continuity_book")
     payload = _object(item["body"]["payload"], fields, "continuity activation")
     if continuity["dispute"] is not None:
@@ -152,6 +154,8 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
     if type(event) is not str or event not in plan["events"]:
         raise LedgerError("contingency does not cover the asserted event")
     stewardship = continuity["stewardship"]
+    if refresh and stewardship is not None:
+        raise LedgerError("recovery renewal requires an active holder outside stewardship")
     if stewardship is not None and (plan["mode"] == "stewardship" or event == "retirement"):
         raise LedgerError("continuity activation requires a restored active holder")
     prior = sorted(key for key, alternative in continuity["designations"].items()
@@ -183,6 +187,9 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
         renew(ledger, state, item, height)
     if same_holder:
         del continuity["designations"][payload["designation"]]
+        if refresh:
+            from .atomic_continuity import renew_recovery
+            renew_recovery(ledger, state, item, height, plan)
 
 
 def _adjudicate(ledger, state, authority, continuity, item, plan, height, message, proof):

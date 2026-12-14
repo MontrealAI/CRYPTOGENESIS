@@ -227,7 +227,13 @@ def apply(ledger, state, genesis, governance, item, height):
 
 
 def _apply_holder(ledger, state, genesis, governance, authority, item, payload, decision, height):
-    if decision in ROTATIONS:
+    if (decision == "authorize" and "profile" in authority.get(founder_continuity.FIELD, {})
+            and type(payload.get("action")) is dict and payload["action"].get("kind") in
+            ("replace_governor", "replace_validator", "rotate_governor", "rotate_validator")):
+        from .atomic_continuity import review_seat
+        reviewed = review_seat(ledger, state, authority, item, height)
+        _decide(ledger, genesis, governance, authority, reviewed, height)
+    elif decision in ROTATIONS:
         _rotate(ledger, state, authority, item, decision)
     elif decision == "enroll_institution":
         _enroll(ledger, state, genesis, authority, item)

@@ -1,6 +1,6 @@
 """Opt-in, valueless continuity trials on the native certified ledger.
 
-Only supplemental reviewer predicates can change. They cannot replace any
+Only supplemental vote predicates can change. They cannot replace any
 signature, lower a quorum, mutate money or execute arbitrary supplied code.
 Evidence commitments identify external review inputs, not proof of their truth.
 """
@@ -12,6 +12,8 @@ from .ledger import LedgerError, _integer, _object
 
 FIELD = "continuity_test"
 DAY = 86400
+EXTENDED = "sovereign.test.chartered-obligations.v2"
+SPAN = "sovereign.test.vote-span.gf2.v1"
 BINDINGS = ("instrument", "interpretation", "implementation", "migration",
             "reconstruction", "evidence_policy", "rights", "review", "rehearsal")
 
@@ -19,6 +21,8 @@ BINDINGS = ("instrument", "interpretation", "implementation", "migration",
 def configure(genesis):
     cfg = _object(genesis[FIELD], label="TEST continuity schedule")
     optional = {"enforce_coverage", "panel_recovery"} & cfg.keys()
+    if cfg.get("profile") == EXTENDED and cfg.get("enforce_coverage") is True:
+        optional.add("profile")
     _object(cfg, {"minimum_heights", "minimum_seconds", "legal_expiry"} | optional, "TEST continuity schedule")
     if "enforce_coverage" in cfg and cfg["enforce_coverage"] is not True:
         raise LedgerError("unknown TEST coverage rule")
@@ -42,7 +46,10 @@ def configure(genesis):
             raise LedgerError("continuity TEST requires a distinct core Compute review")
 
 
-def initialize(current):
+def initialize(current, cfg):
+    # Never reinterpret an existing chartered history as admitting the new rules.
+    if cfg.get("profile") == EXTENDED:
+        current.update(profile=EXTENDED, dispositions={})
     current.update(procedure=[], pending={}, pauses={}, windows={}, last_disposition=None,
                    separate_resolution=True, coverage_gap=False)
 
@@ -75,7 +82,85 @@ def _predicate(nodes, electorate, voters):
         raise LedgerError("predecessor reviewer circuit refused the vote")
 
 
+def transition_pins(current, rule):
+    """Bind the actual program and the single live-state migration in either direction.
+
+    The evaluator itself is part of the installed binary. Public review,
+    interpretation and rights evidence still require external verification.
+    """
+    return {
+        "implementation": digest("sovereign.test.vote-program.v1", rule),
+        "migration": digest("sovereign.test.replace-predicate.v1", [
+            current["instrument"], current["revision"], current["procedure"], rule,
+        ]),
+    }
+
+
+def _spans(masks, target):
+    """Binary elimination. Each selected row can contribute at most once."""
+    pivots = {}
+    for value in masks:
+        while value:
+            bit = value.bit_length()
+            if bit not in pivots:
+                pivots[bit] = value
+                break
+            value ^= pivots[bit]
+    while target:
+        pivot = pivots.get(target.bit_length())
+        if pivot is None:
+            return False
+        target ^= pivot
+    return True
+
+
+def _span(rule, reviewers, voters, unanimous):
+    _object(rule, {"schema", "target", "rows"}, "vote program")
+    rows = rule["rows"]
+    if rule["schema"] != SPAN or type(rows) is not list or not 1 <= len(rows) <= 48:
+        raise LedgerError("unsupported vote program")
+    target = _integer(rule["target"], 1, 2**32 - 1)
+    masks = []
+    for row in rows:
+        _object(row, label="vote row")
+        if "reviewer" in row:
+            _object(row, {"reviewer", "mask"}, "reviewer row")
+            name = row["reviewer"]
+            if type(name) is not str or name not in reviewers:
+                raise LedgerError("unknown program reviewer")
+            selected = name in voters
+        else:
+            _object(row, {"unanimous", "mask"}, "body row")
+            if row["unanimous"] not in ("governors", "participants"):
+                raise LedgerError("unknown program body")
+            selected = row["unanimous"] in unanimous
+        mask = _integer(row["mask"], 1, 2**32 - 1)
+        if selected:
+            masks.append(mask)
+    return _spans(masks, target)
+
+
+def _admit(current, terms, reviewers):
+    from itertools import combinations
+
+    rule = terms["procedure"]
+    if type(rule) is dict or type(current["procedure"]) is dict:
+        if any(terms[k] != v for k, v in transition_pins(current, rule).items()):
+            raise LedgerError("vote program or migration differs from proposal")
+    if type(rule) is not dict:
+        return _predicate(rule, reviewers, reviewers)
+    # Demonstrate both outcomes with lawful base quorums. Only the installed
+    # predecessor checks the real signatures. No candidate vote is counted.
+    # At most 21 combinations for the enrolled 4- or 7-member review body.
+    quorum = 2 * len(reviewers) // 3 + 1
+    if (not _span(rule, reviewers, reviewers, ())
+            or all(_span(rule, reviewers, subset, ()) for subset in combinations(sorted(reviewers), quorum))):
+        raise LedgerError("vote program needs a reachable acceptance and a quorate refusal")
+
+
 def _terminal(c, key, status, height):
+    if "dispositions" in c:
+        c["dispositions"][key] = {"status": status, "height": height}
     del c["pending"][key]
     c["last_disposition"] = {"proposal": key, "status": status, "height": height}
 
@@ -83,6 +168,8 @@ def _terminal(c, key, status, height):
 def advance(authority, height, now):
     """Run on the draft of every timed block, even without a Founder intent."""
     c = authority[fc.FIELD]
+    if "dispositions" in c:
+        c["dispositions"] = {}
     # Expiry applies to the entering block, before any holder act or permit use.
     if "legal_expiry" in c and now >= c["legal_expiry"]:
         c["coverage_expired"] = c["coverage_gap"] = True
@@ -99,6 +186,14 @@ def advance(authority, height, now):
 def finish(authority, height):
     from .atomic_continuity import covered
     c = authority[fc.FIELD]
+    steward = c["stewardship"]
+    if "profile" in c and steward and height == c["designations"][steward["designation"]]["through_height"]:
+        # The final actionable height is inclusive. Retain the case for a
+        # separately witnessed restoration, without carrying any spending power.
+        steward.update(remaining=[], expired_at=height)
+        for key, permit in list(authority["permits"].items()):
+            if "stewardship" in permit:
+                del authority["permits"][key]
     c["coverage_gap"] = not covered(authority, height + 1)
     # In the coverage trial a credential change cannot erase rulings for the
     # same surviving plan. Replacing the plan gives it a new designation ID.
@@ -118,7 +213,12 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
     now = state["certified_time"]["timestamp"]
     if c["coverage_gap"] or p["signers"] != signers:
         raise LedgerError("require coverage and exact current ratifiers")
-    if c["procedure"]:
+    if type(c["procedure"]) is dict:
+        unanimous = {role for role, roster in (("governors", "governors"), ("participants", "validators"))
+                     if set(signers[role]) == state[roster].keys()}
+        if not _span(c["procedure"], reviewers, votes, unanimous):
+            raise LedgerError("predecessor vote program refused the vote")
+    elif c["procedure"]:
         _predicate(c["procedure"], reviewers, votes)
     phase = p["phase"]
     evidence = p["evidence"]
@@ -133,12 +233,16 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
                 or terms["procedure"] == c["procedure"]):
             raise LedgerError("need a distinct prospective instrument and rule")
         _integer(terms["activation"], height + 2, label="prospective activation height")
-        _predicate(terms["procedure"], reviewers, reviewers)
+        if "profile" not in c and type(terms["procedure"]) is dict:
+            raise LedgerError("vote program requires explicit TEST enrollment")
+        _admit(c, terms, reviewers)
         key = digest("sovereign.test.notice.v1", body)
         # Publication could have occurred just after the certified timestamp.
         latest = now + chain._genesis["certified_time"]["max_staleness"]
         c["pending"][key] = {"terms": deepcopy(terms), "generation": authority["generation"],
                              "notice": (latest // DAY + 15) * DAY, "ratification": None}
+        if "profile" in c:
+            c["pending"][key]["published_evidence"] = evidence
         return
     key = p["proposal"]
     if type(key) is not str or key not in c["pending"]:
@@ -148,11 +252,16 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
     if phase == "withdraw":
         _terminal(c, key, "withdrawn", height)
         return
+    if case.get("published_evidence", evidence) != evidence:
+        raise LedgerError("changed evidence requires fresh notice")
     if now < case["notice"]:
         raise LedgerError("fourteen complete UTC days required")
     roster = digest("sovereign.test.electorates.v1", [state["validators"], state["governors"], reviewers])
     if phase == "ratify":
-        if case["ratification"] is not None or height >= terms["activation"]:
+        old = case["ratification"]
+        if old and old["evidence"] != evidence:
+            raise LedgerError("changed evidence requires fresh notice")
+        if (old and ("profile" not in c or old["roster"] == roster)) or height >= terms["activation"]:
             raise LedgerError("duplicate or late ratification")
         case["ratification"] = {"roster": roster, "evidence": evidence, "signers": signers}
         return
@@ -160,6 +269,7 @@ def amend(chain, state, authority, item, height, reviewers, votes, signers):
         raise LedgerError("wrong activation phase or boundary")
     if case["ratification"] != {"roster": roster, "evidence": evidence, "signers": signers}:
         raise LedgerError("activation requires the same current ratification")
+    _admit(c, terms, reviewers)
     for other in list(c["pending"]):
         if other != key:
             _terminal(c, other, "superseded", height)
