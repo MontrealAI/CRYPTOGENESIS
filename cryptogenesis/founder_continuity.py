@@ -154,6 +154,8 @@ def _activate(ledger, state, authority, continuity, item, plan, height, message,
         raise LedgerError("contested continuity requires a separate certified resolution")
     if "conflicting_dispositions" in continuity:
         raise LedgerError("conflicting dispositions require independent reconciliation")
+    if continuity.get("last_reconciliation", {}).get("height") == height:
+        raise LedgerError("reconciliation cannot activate a plan")
     event = payload["event"]
     if type(event) is not str or event not in plan["events"]:
         raise LedgerError("contingency does not cover the asserted event")
@@ -289,6 +291,72 @@ def _joint(ledger, state, authority, continuity, item, height, message):
         chartered_test.resolve(continuity, dispute, upheld, height, now, schedule)
         _close(continuity, dispute)
 
+    if "candidate_text" in continuity and "conflicting_dispositions" in continuity:
+        continuity["linked_record"] = deepcopy(rows)
+
+
+def _reconcile(ledger, state, authority, c, item, height, message):
+    """TEST only. Certify the effect of a binding external determination.
+
+    Support only one surviving event from an exact jointly certified pair.
+    A forum whose competence is unknown must not be enrolled. Nothing here
+    establishes real independence, jurisdiction or a right to take office.
+    """
+    from . import chartered_test, panel_recovery_test as panel
+
+    body = item["body"]
+    p = _object(body["payload"], {"decision", "parent", "reconciliation"}, "reconciliation")
+    r = _object(p["reconciliation"], {"cases", "generation", "effect", "evidence"}, "binding effect")
+    conflicts = c.get("conflicting_dispositions")
+    record = c.get("linked_record")
+    cfg = chartered_test.schedule(ledger._genesis)
+    if (not conflicts or len(conflicts) != 2 or not record or c["dispute"]
+            or r["cases"] != conflicts or set(record) != set(conflicts)
+            or type(r["effect"]) is not str or r["effect"] not in conflicts
+            or _integer(r["generation"]) != authority["generation"] or body["valid_until"] != height):
+        raise LedgerError("exact live conflict required")
+    _evidence(r["evidence"])
+    panel.validate_opening(ledger, state, cfg)
+    if item["proof"]:
+        if "forum_effect" in c or item["signatures"] or item["approvals"]:
+            raise LedgerError("separate binding determination required")
+        panel._vote(ledger, state, cfg["forum"], item["proof"], body, "forum")
+    elif c.get("forum_effect") != r:
+        raise LedgerError("matching prior forum effect required")
+    else:
+        votes = _object(item["signatures"], set(conflicts), "all resolution witnesses")
+    now = state["certified_time"]["timestamp"]
+    affected = []
+    for event, case in sorted(conflicts.items()):
+        row = record[event]
+        if row["case"] != case or not row["upheld"]:
+            raise LedgerError("original disposition required")
+        plan = _plan(c, row["designation"])
+        witness = plan["witness_policy"]
+        if height > plan["through_height"] and POST_WINDOW_POLICY in plan:
+            witness = plan[POST_WINDOW_POLICY]
+        else:
+            _window(plan, height)
+        if not item["proof"]:
+            _authorize(ledger, state, witness, votes[event], message)
+        for key in row["upheld"]:
+            window = c["windows"][key + "/" + event]
+            if (window["case"] != case or window["generation"] != authority["generation"]
+                    or height <= window["ruling"] or now >= window["legal_expiry"]
+                    or window["closed"] not in (None, height)):
+                raise LedgerError("no live adjudicated window")
+            if event != r["effect"]:
+                affected.append(window)
+    if item["proof"]:
+        c["forum_effect"] = deepcopy(r)
+        return
+    ledger._quorum(state, item["approvals"], message, governance=True)
+    del c["forum_effect"]
+    for window in affected:
+        window["closed"] = height
+    c["last_reconciliation"] = dict(height=height, decision=deepcopy(r), records=c.pop("linked_record"))
+    del c["conflicting_dispositions"]
+
 
 def _adjudicate(ledger, state, authority, continuity, item, plan, height, message, proof):
     payload = item["body"]["payload"]
@@ -375,6 +443,8 @@ def apply(ledger, state, authority, item, height, message, proof, install, autho
             del continuity["designations"][payload["designation"]]
         return
     _parent(ledger, payload)
+    if decision == RESOLVE and "candidate_text" in continuity and "reconciliation" in payload:
+        return _reconcile(ledger, state, authority, continuity, item, height, message)
     if decision == RESOLVE and continuity.get("joint_rulings") and "rulings" in payload:
         return _joint(ledger, state, authority, continuity, item, height, message)
     plan = _plan(continuity, payload.get("designation"))

@@ -18,9 +18,19 @@ class Opening(machine.MachineHandoff):
         super().configure_origin(g)
         f, t = self.f, self.trial
         schedule = g[ct.OPENING] = g.pop(ct.FIELD)
+        if getattr(self, "candidate", False):
+            g[fa.FIELD][fc.CHARTER] = machine.legacy.V333_CHARTER
+            # Three subsequent blocks for forum, certification, activation.
+            schedule["minimum_heights"] = 3
+            schedule["candidate_text"] = machine.legacy.V333_CONSTITUTION
+            schedule["forum"] = {}
+            for i in range(4):
+                name = "forum" + str(i)
+                f.keys[name] = wallet.new_keys(f.crypto, ledger.PQ_ONLY_ALGORITHMS)
+                schedule["forum"][name] = ledger.make_policy(f.keys[name].values())
         holder = {k: g[fa.FIELD][k] for k in ("identity", "policy")}
         terms = dict(schema=sov_constitution.TERMS, allocation_accounts=f.allocations,
-                     document=machine.legacy.CONSTITUTION)
+                     document=schedule.get("candidate_text", machine.legacy.CONSTITUTION))
         t.policy = dict(t.policy, founder=holder, monetary_terms=terms)
         g["financial_authority"] = financial_gate.policy_pin(t.policy)
         courts = dict(rules=f.evidence)
@@ -70,7 +80,7 @@ class Opening(machine.MachineHandoff):
                        governors=g["governors"], reserve_mandates=g[fa.FIELD][reserve_mandates.FIELD],
                        native_fees=g["native_fees"], validator_economics=g["validator_economics"],
                        registrations=entries, peers=peers, observer_pins=[sha256(b"observer").hexdigest()],
-                       charter=machine.legacy.CHARTER, constitution=machine.legacy.CONSTITUTION,
+                       charter=g[fa.FIELD][fc.CHARTER], constitution=t.policy["monetary_terms"]["document"],
                        capability_profile={"scope":"offline-review"}, test_genesis=test,
                        continuity_book=g[fa.FIELD][ac.BOOK],
                        native_options={k:g[k] for k in ("native_compute","compute_admission","certified_time",ct.OPENING)})
@@ -116,6 +126,9 @@ class Opening(machine.MachineHandoff):
         self.assertFalse(machine.machine.evaluate(first,good))
         self.assertTrue(machine.machine.evaluate(t.current()["verification"],good))
         third = machine.executable(machine.CLAIMS, "both claims", [17,13,30], [17,13,29])
+        if getattr(self, "candidate", False):
+            spec = dict(weights=[1, 1, -1], target=0)
+            third = dict(third, vm=machine.machine.LINEAR, program=spec, policy=codec.digest("trial", spec))
         self.change([t.reviewers[1]],third,good,counterexample=[17,13,30])
         s = f.chain.state
         self.claims = [s["compute"]["jobs"][k]["escrow"] for k in ("earned","unused")]+[machine.native.locked_supply(s)]
@@ -184,13 +197,15 @@ class Opening(machine.MachineHandoff):
             for key, end in matter["eligible"].items():
                 window = clocks[key+"/"+event]
                 self.assertEqual(window["case"],matter["case"])
-                self.assertEqual(window["until_height"],h+max(2,end-matter["start"]))
+                self.assertEqual(window["until_height"],h+max(f.genesis[ct.OPENING]["minimum_heights"],end-matter["start"]))
                 self.assertEqual(window["until_time"], t.now+10)
         self.assertEqual(f.chain.state[fa.FIELD]["identity"],who)
         self.assertEqual(f.chain.chain_id,origin)
         if conflict:
             self.assertEqual(set(t.current()["conflicting_dispositions"]),{first,second})
             t.reject(t.office.transfer(nominee,first,"c"),"independent reconciliation")
+            if getattr(self, "candidate", False):
+                return self.certify_effect(who, nominee, backup, first, second)
             t.seal(t.payment())
             self.assertEqual(t.office.replay().state[fa.FIELD]["identity"],who)
         else:
@@ -207,3 +222,56 @@ class Opening(machine.MachineHandoff):
     def test_old_wallet_verifies_escrow_and_two_distinct_closures(self):
         super().test_old_wallet_verifies_escrow_and_two_distinct_closures()
         self.events()
+
+
+class Candidate(Opening):
+    """Review-only proposed v3.3.3, with a synthetic competent-forum assumption."""
+    candidate = True
+
+    def certify_effect(self, who, nominee, backup, first, second):
+        t, f = self.trial, self.f
+        before = deepcopy(t.current()["windows"])
+        effect = dict(cases=t.current()["conflicting_dispositions"],
+                      generation=f.chain.state[fa.FIELD]["generation"], effect=first,
+                      evidence=codec.digest("test-only-binding-decision", t.current()["linked_record"]))
+
+        def certify(forum=False, **changes):
+            payload = dict(decision=fc.RESOLVE, parent=f.chain.tip, reconciliation=dict(effect, **changes))
+            body = f.chain.transaction(fa.KIND, who, payload, valid_for=1)
+            msg = fa.message(body)
+            votes = {first: f.sign(backup+"w", msg), second: f.sign(nominee+"w", msg)}
+            proof = {name: f.sign(name, panel.message(body, "forum"))
+                     for name in sorted(f.genesis[ct.OPENING]["forum"])[:3]}
+            if forum:
+                return ledger.envelope(body, {}, proof, {})
+            return ledger.envelope(body, votes, {}, f.approvals(msg))
+
+        t.reject(certify(cases={}), "exact live conflict")
+        t.reject(certify(generation=effect["generation"]+1), "exact live conflict")
+        t.reject(certify(), "matching prior forum")
+        weak = certify(forum=True)
+        weak["proof"].popitem()
+        t.reject(weak, "full panel quorum")
+        t.seal(certify(forum=True))
+        self.assertEqual(t.current()["conflicting_dispositions"], effect["cases"])
+        t.reject(t.office.transfer(nominee, first, "c"), "independent reconciliation")
+        t.reject(certify(effect=second), "matching prior forum")
+        t.reject(certify(forum=True), "separate binding")
+        weak = certify()
+        weak["signatures"].popitem()
+        t.reject(weak, "all resolution witnesses")
+        tx = certify()
+        t.seal(tx)
+        self.assertEqual(f.chain.state[fa.FIELD]["identity"], who)
+        self.assertEqual(t.current()["last_reconciliation"]["decision"], effect)
+        for k, row in before.items():
+            expected = dict(row, closed=f.chain.height) if k.endswith("/"+second) and row["closed"] is None else row
+            self.assertEqual(t.current()["windows"][k], expected)
+        t.reject(tx, "transaction has expired")
+        t.seal(t.office.transfer(nominee, first, "c"))
+        self.assertEqual(f.chain.state[fa.FIELD]["identity"], nominee)
+        self.assertTrue(ac.covered(f.chain.state[fa.FIELD], f.chain.height+1))
+
+    def test_old_wallet_verifies_escrow_and_two_distinct_closures(self):
+        machine.MachineHandoff.test_old_wallet_verifies_escrow_and_two_distinct_closures(self)
+        self.events(conflict=True)

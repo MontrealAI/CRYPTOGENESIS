@@ -39,6 +39,15 @@ def configure(genesis):
             raise LedgerError("incomplete or ambiguous opening continuity schedule")
         _object(cfg.get("panel_recovery"), {"adjudication", "review"}, "opening review bodies")
     optional = {"enforce_coverage", "panel_recovery", "roster_review"} & cfg.keys()
+    if OPENING in genesis and "candidate_text" in cfg:
+        from . import chartered_procedure
+        review = _object(cfg["panel_recovery"]["review"])
+        terms = _object(review.get("monetary_terms"))
+        if (cfg["candidate_text"] != chartered_procedure.V333_CONSTITUTION
+                or terms.get("document") != cfg["candidate_text"]
+                or "procedure_admission" not in cfg or not cfg.get("event_cases")):
+            raise LedgerError("inconsistent candidate instruments")
+        optional.update({"candidate_text", "forum"})
     if cfg.get("profile") == EXTENDED and cfg.get("enforce_coverage") is True:
         optional.add("profile")
         if "procedure_admission" in cfg:
@@ -110,7 +119,9 @@ def initialize(current, cfg):
                 current["joint_rulings"] = True
         if "procedure_admission" in cfg:
             from . import chartered_procedure
-            current.update(verification=None, instrument=chartered_procedure.CONSTITUTION)
+            current.update(verification=None, instrument=cfg.get("candidate_text", chartered_procedure.CONSTITUTION))
+            if "candidate_text" in cfg:
+                current["candidate_text"] = cfg["candidate_text"]
             if "verification_handoff" in cfg:
                 current["verification_handoff"] = cfg["verification_handoff"]
     current.update(procedure=[], pending={}, pauses={}, windows={}, last_disposition=None,

@@ -95,7 +95,10 @@ def validate_opening(chain, state, cfg):
         raise LedgerError("opening reviewers must match the exact enrolled authority")
     courts = _object(panel["adjudication"], {*COURTS, "rules"}, "opening courts")
     fc._evidence(courts["rules"])
-    _distinct(chain, state, {"review": review.get("authorities"), **{k: courts[k] for k in COURTS}})
+    rosters = {"review": review.get("authorities"), **{k: courts[k] for k in COURTS}}
+    if "candidate_text" in cfg:
+        rosters["forum"] = cfg["forum"]
+    _distinct(chain, state, rosters)
 
 
 def open_review(cfg, dispute, now):
