@@ -244,12 +244,17 @@ class Candidate(Opening):
             body = f.chain.transaction(fa.KIND, who, payload, valid_for=1)
             msg = fa.message(body)
             votes = {first: f.sign(backup+witness, msg), second: f.sign(nominee+witness, msg)}
+            if "retirement" in effect["cases"]:
+                votes["retirement"] = f.sign(nominee+witness, msg)
             proof = {name: f.sign(name, panel.message(body, "forum"))
                      for name in sorted(f.genesis[ct.OPENING]["forum"])[:3]}
             if forum:
                 return ledger.envelope(body, {}, proof, {})
             return ledger.envelope(body, votes, {}, f.approvals(msg))
 
+        if len(effect["cases"]) == 3:
+            pair = {k: effect["cases"][k] for k in (first, second)}
+            t.reject(certify(forum=True, cases=pair), "exact live conflict")
         t.reject(certify(cases={}), "exact live conflict")
         t.reject(certify(generation=effect["generation"]+1), "exact live conflict")
         t.reject(certify(), "matching prior forum")
@@ -275,7 +280,7 @@ class Candidate(Opening):
         self.assertEqual(f.chain.state[fa.FIELD]["identity"], who)
         self.assertEqual(t.current()["last_reconciliation"]["decision"], effect)
         for k, row in before.items():
-            expected = dict(row, closed=f.chain.height) if k.endswith("/"+second) and row["closed"] is None else row
+            expected = dict(row, closed=f.chain.height) if not k.endswith("/"+first) and row["closed"] is None else row
             self.assertEqual(t.current()["windows"][k], expected)
         t.reject(tx, "transaction has expired")
         t.seal(t.office.transfer(nominee, first, "c"))
@@ -289,12 +294,13 @@ class Candidate(Opening):
 
 @unittest.skipUnless(machine.SUPPORTED, "isolated Linux Compute required")
 class ReviewBoundaries(unittest.TestCase):
-    def fixture(self, *, delayed=False):
+    def fixture(self, *, delayed=False, minimum=3):
         from qualification.chartered_controller import installed_host
 
         class Trial(Candidate):
             def configure_origin(self, g):
                 super().configure_origin(g)
+                g[ct.OPENING]["minimum_heights"] = minimum
                 if delayed:
                     self.trial.fixture.opening_duration = 5
                     g[ct.OPENING]["minimum_heights"] = 1
@@ -384,15 +390,32 @@ class ReviewBoundaries(unittest.TestCase):
     def test_replaced_designation_does_not_discard_original_witness(self):
         self._successive(replace=True)
 
-    def _successive(self, *, rotate=False, replace=False):
-        trial = self.fixture()
+    def test_all_three_succession_dispositions_require_all_witnesses(self):
+        self._successive(third=True)
+
+    def _successive(self, *, rotate=False, replace=False, third=False):
+        trial = self.fixture(minimum=30 if third else 3)
         t, f = trial.trial, trial.f
         first, second = "death", "permanent-incapacity"
         who = f.chain.state[fa.FIELD]["identity"]
         x = cases.SeparateEvents()
         x.f, x.t = f, t
         decisions = {}
-        for event, nominee, witness in ((first, "ap", "aa"), (second, "replacement" if replace else "aa", "ap")):
+        sequence = [(first, "ap", "aa"), (second, "replacement" if replace else "aa", "ap")]
+        if third:
+            sequence.append(("retirement", "aa", "ap"))
+        for event, nominee, witness in sequence:
+            if event == "retirement":
+                # An earlier two-case determination is not authority over a third case.
+                earlier = dict(cases=t.current()["conflicting_dispositions"],
+                               generation=f.chain.state[fa.FIELD]["generation"], effect=first,
+                               evidence=codec.digest("test-only-binding-decision", t.current()["linked_record"]))
+                payload = dict(decision=fc.RESOLVE, parent=f.chain.tip, reconciliation=earlier)
+                body = f.chain.transaction(fa.KIND, who, payload, valid_for=1)
+                proof = {name: f.sign(name, panel.message(body, "forum"))
+                         for name in sorted(f.genesis[ct.OPENING]["forum"])[:3]}
+                t.seal(ledger.envelope(body, {}, proof, {}))
+                self.assertEqual(t.current()["forum_effect"], earlier)
             key = t.office.find(nominee)
             t.seal(f.continuity_decision(fc.HOLD, key, nominee+"w", case=None, event=event))
             x.judge(event, [key])
@@ -431,6 +454,9 @@ class ReviewBoundaries(unittest.TestCase):
                 f.chain = t.office.replay()
         t.reject(t.office.transfer("ap", first, "b"), "independent reconciliation")
         self.assertEqual(t.current()["linked_record"], decisions)
+        if third:
+            self.assertNotIn("forum_effect", t.current())
+            self.assertEqual(len(decisions), 3)
         for name, window in previous.items():
             self.assertEqual(t.current()["windows"][name], window)
         t.seal(t.payment())

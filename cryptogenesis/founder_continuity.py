@@ -239,6 +239,8 @@ def _record(continuity, record):
     event = record.get("event")
     if not event or event in (active or {}):
         raise LedgerError("require a distinct exact event without clock reset")
+    if event in continuity.get("linked_record", {}):
+        raise LedgerError("event already has a retained disposition")
     continuity["dispute"] = {**(active or {}), event: record}
 
 
@@ -266,6 +268,9 @@ def _close(continuity, dispute, *, opening_row=None):
                 k: deepcopy(plan[k]) for k in ("not_before", "through_height", "witness_policy",
                                                POST_WINDOW_POLICY) if k in plan
             }
+            # An earlier determination only covers its exact set. Preserve it
+            # in history, but require a fresh forum vote on the expanded set.
+            continuity.pop("forum_effect", None)
             if len(records) > 1:
                 continuity["conflicting_dispositions"] = {k: row["case"] for k, row in records.items()}
         if not continuity["dispute"]:
@@ -337,7 +342,7 @@ def _joint(ledger, state, authority, continuity, item, height, message):
 def _reconcile(ledger, state, authority, c, item, height, message):
     """TEST only. Certify the effect of a binding external determination.
 
-    Support only one surviving event from an exact pair of certified dispositions.
+    Support only one surviving event from the complete set of certified dispositions.
     A forum whose competence is unknown must not be enrolled. Nothing here
     establishes real independence, jurisdiction or a right to take office.
     """
@@ -349,7 +354,7 @@ def _reconcile(ledger, state, authority, c, item, height, message):
     conflicts = c.get("conflicting_dispositions")
     record = c.get("linked_record")
     cfg = chartered_test.schedule(ledger._genesis)
-    if (not conflicts or len(conflicts) != 2 or not record or c["dispute"]
+    if (not conflicts or len(conflicts) < 2 or not record or c["dispute"]
             or r["cases"] != conflicts or set(record) != set(conflicts)
             or type(r["effect"]) is not str or r["effect"] not in conflicts
             or _integer(r["generation"]) != authority["generation"] or body["valid_until"] != height):
