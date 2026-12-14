@@ -24,6 +24,29 @@ class StellarExplorerTests(unittest.TestCase):
     def setUpClass(cls):
         cls.files = publication.expected(ROOT)
 
+    def test_constitution_reading_edition_matches_the_public_bundle(self):
+        from hashlib import sha256
+        from io import BytesIO
+        from zipfile import ZipFile
+
+        prefix = 'constitution/'
+        bundle = 'Constitution-Omega-v3.3.3.zip'
+        with ZipFile(BytesIO(self.files[prefix + bundle])) as archive:
+            expected = set(publication.CONSTITUTION) - {bundle}
+            self.assertCountEqual(archive.namelist(), expected)
+            manifest = archive.read('SHA256SUMS').decode().splitlines()
+            self.assertCountEqual([line.split('  ')[1] for line in manifest], expected - {'SHA256SUMS'})
+            for name in expected:
+                self.assertEqual(archive.read(name), self.files[prefix + name])
+            for line in manifest:
+                digest, name = line.split('  ')
+                self.assertEqual(digest, sha256(archive.read(name)).hexdigest())
+        for page in ('index.html', 'fr.html'):
+            target = prefix + page
+            self.assertIn(f'href="{target}"'.encode(), self.files[page])
+            self.assertEqual(self.files[target].count(b'id="clause-'), 158)
+            self.assertNotIn(b'<script', self.files[target])
+
     def test_bilingual_routes_match_the_registered_source_and_freeze(self):
         publication.verify_links(self.files)
         edition = publication.public_edition

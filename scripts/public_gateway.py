@@ -487,11 +487,14 @@ def founding_download_section(state, lang, *, prefix='', full=False):
     results = f'<p class="stable-muted">{verified}</p>'
     # The candidate is distinct from the immutable inventory above.
     if software['tag'] == 'sovereign-v1.0.0':
-        candidate = ('SOVEREIGN Ω v3.3.3 | THE LAST GENESIS is the founding candidate under review. It is not yet published, and Financial Genesis and public SOV operation have not been authorized.' if en else
-                     'SOVEREIGN Ω v3.3.3 | THE LAST GENESIS est la version candidate de fondation en cours d’examen. Elle n’est pas encore publiée. La Genèse financière et l’ouverture publique du réseau SOV ne sont pas autorisées.')
+        candidate = ('SOVEREIGN Ω v3.3.3 | THE LAST GENESIS is the founding candidate under review. The candidate software has not been released, and Financial Genesis and public SOV operation have not been authorized.' if en else
+                     'SOVEREIGN Ω v3.3.3 | THE LAST GENESIS est la version candidate de fondation en cours d’examen. La version candidate du logiciel n’est pas encore publiée. La Genèse financière et l’ouverture publique du réseau SOV ne sont pas autorisées.')
         evidence = link(f'{REPO}/issues/188', 'Candidate status and evidence' if en else
                         'État de la version candidate et preuves')
-        results += f'<p class="stable-muted">{escape(candidate)} {evidence}</p>'
+        reader = ('constitution/' if prefix == 'ecosystem/' else '../constitution/')
+        text_link = link(reader + ('index.html' if en else 'fr.html'),
+                         'Read the proposed Constitution Ω v3.3.3' if en else 'Lire le projet de Constitution Ω v3.3.3')
+        results += f'<p class="stable-muted">{escape(candidate)} {evidence} · {text_link}</p>'
     if not full:
         return (opening + results + f'<p class="stable-actions">{link(prefix + ROUTES[lang]["downloads"], words["get_founding"], "stable-primary")} '
                 f'{link(url, words["release"], "stable-secondary")}</p></section>')
