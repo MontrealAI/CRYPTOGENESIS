@@ -464,6 +464,15 @@ def _adjudicate(ledger, state, authority, continuity, item, plan, height, messag
         if schedule:
             from . import chartered_test
             now = state["certified_time"]["timestamp"]
+            if chartered_test.OPENING in ledger._genesis and record.get("event") in EVENTS["stewardship"]:
+                # D6.1 / D6.5: record the same case metadata for joint review,
+                # but never pause or extend stewardship or its spending power.
+                event = record["event"]
+                if continuity["pauses"].get(event) == authority["generation"] or now >= schedule["legal_expiry"]:
+                    raise LedgerError("pause already used or legal deadline reached")
+                continuity["pauses"][event] = authority["generation"]
+                record.update(start=height, parent=payload["parent"],
+                              generation=authority["generation"], eligible={})
             chartered_test.pause(continuity, authority, payload, height, now, schedule, record)
             if "panel_recovery" in schedule:
                 from . import panel_recovery_test

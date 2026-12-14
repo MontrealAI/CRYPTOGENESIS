@@ -390,6 +390,42 @@ class ReviewBoundaries(unittest.TestCase):
     def test_replaced_designation_does_not_discard_original_witness(self):
         self._successive(replace=True)
 
+    def test_stewardship_hold_joins_without_extending_spending(self):
+        class Trial(Opening):
+            def configure_origin(self, g):
+                super().configure_origin(g)
+                self.trial.fixture.opening_duration = 5
+
+        trial = Trial("test_incompatible_dispositions")
+        self.addCleanup(trial.doCleanups)
+        trial.setUp()
+        t, f = trial.trial, trial.f
+        x = cases.SeparateEvents()
+        x.f, x.t = f, t
+        events = {"death": ("ap", "aa"), "temporary-incapacity": ("as", "as")}
+        for event, (name, _) in events.items():
+            t.seal(f.continuity_decision(fc.HOLD, t.office.find(name), name+"w", case=None, event=event))
+        for event in events:
+            x.judge(event, [])
+        rows = {}
+        for event, (_, witness) in events.items():
+            case = x.pending(event)
+            rows[event] = dict(case=case["case"], designation=t.office.find(witness),
+                               evidence=case["review"]["final"]["receipt"], upheld=[])
+        payload = dict(decision=fc.RESOLVE, parent=f.chain.tip, rulings=rows)
+        body = f.chain.transaction(fa.KIND, f.founder, payload, valid_for=1)
+        msg = fa.message(body)
+        votes = {event: f.sign(witness+"l", msg) for event, (_, witness) in events.items()}
+        tx = ledger.envelope(body, votes, {}, f.approvals(msg))
+        saved = deepcopy(x.pending("temporary-incapacity"))
+        self.assertGreater(f.chain.height, t.office.plans()[t.office.find("as")]["through_height"])
+        t.seal(tx)
+        self.assertIsNone(t.current()["dispute"])
+        self.assertEqual((saved["start"], saved["generation"], saved["eligible"]), (2, 1, {}))
+        self.assertFalse(any(key.endswith("/temporary-incapacity") for key in t.current()["windows"]))
+        self.assertIsNone(t.current()["stewardship"])
+        self.assertEqual(t.office.replay().state, f.chain.state)
+
     def test_all_three_succession_dispositions_require_all_witnesses(self):
         self._successive(third=True)
 
