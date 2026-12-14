@@ -39,7 +39,17 @@ def configure(entry):
 
 
 def policies(authority):
-    for plan in authority.get(FIELD, {}).get("designations", {}).values():
+    continuity = authority.get(FIELD, {})
+    plans = continuity.get("designations", {})
+    # A witness still required by a retained disposition cannot be assigned
+    # to another role if the underlying designation has since been removed.
+    for row in continuity.get("linked_record", {}).values():
+        if row["designation"] not in plans:
+            witness = row["resolution"]
+            yield witness["witness_policy"]
+            if POST_WINDOW_POLICY in witness:
+                yield witness[POST_WINDOW_POLICY]
+    for plan in plans.values():
         yield plan["policy"]
         yield plan["witness_policy"]
         if POST_WINDOW_POLICY in plan:
@@ -248,6 +258,14 @@ def _close(continuity, dispute, *, opening_row=None):
                 raise LedgerError("event already has a retained disposition")
             records[event] = {k: deepcopy(opening_row[k]) for k in
                               ("case", "designation", "evidence", "upheld")}
+            # Freeze only the adjudication capacity. The underlying nominee,
+            # activation policy and spending powers are never reinstated.
+            plan = _plan(continuity, opening_row["designation"])
+            records[event]["generation"] = dispute["generation"]
+            records[event]["resolution"] = {
+                k: deepcopy(plan[k]) for k in ("not_before", "through_height", "witness_policy",
+                                               POST_WINDOW_POLICY) if k in plan
+            }
             if len(records) > 1:
                 continuity["conflicting_dispositions"] = {k: row["case"] for k, row in records.items()}
         if not continuity["dispute"]:
@@ -352,7 +370,7 @@ def _reconcile(ledger, state, authority, c, item, height, message):
         row = record[event]
         if row["case"] != case or not row["upheld"]:
             raise LedgerError("original disposition required")
-        plan = _plan(c, row["designation"])
+        plan = row["resolution"]
         witness = plan["witness_policy"]
         if height > plan["through_height"] and POST_WINDOW_POLICY in plan:
             witness = plan[POST_WINDOW_POLICY]
@@ -360,9 +378,16 @@ def _reconcile(ledger, state, authority, c, item, height, message):
             _window(plan, height)
         if not item["proof"]:
             _authorize(ledger, state, witness, votes[event], message)
+        # The forum must act for the current generation (checked above).
+        # Each original ruling belongs to its own credential generation.
+        # A new holder retires these records in after_install.
+        surviving_plan = False
         for key in row["upheld"]:
+            if key not in c["designations"]:
+                continue  # Revoked plans have no actionable window.
             window = c["windows"][key + "/" + event]
-            if (window["case"] != case or window["generation"] != authority["generation"]
+            surviving_plan = True
+            if (window["case"] != case or window["generation"] != row["generation"]
                     or height <= window["ruling"] or now >= window["legal_expiry"]
                     or (event == r["effect"] and window["closed"] not in (None, height))):
                 raise LedgerError("no live adjudicated window")
@@ -370,6 +395,8 @@ def _reconcile(ledger, state, authority, c, item, height, message):
             # Neither update its terminal height nor revive it by reconciliation.
             if event != r["effect"] and window["closed"] is None:
                 affected.append(window)
+        if now >= cfg["legal_expiry"] or (event == r["effect"] and not surviving_plan):
+            raise LedgerError("no live adjudicated window")
     if item["proof"]:
         c["forum_effect"] = deepcopy(r)
         return

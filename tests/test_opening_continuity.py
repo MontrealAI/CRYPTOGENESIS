@@ -376,6 +376,15 @@ class ReviewBoundaries(unittest.TestCase):
                 check()
 
     def test_successive_cases_still_require_a_binding_effect(self):
+        self._successive()
+
+    def test_same_holder_rotation_preserves_prior_case_generation(self):
+        self._successive(rotate=True)
+
+    def test_replaced_designation_does_not_discard_original_witness(self):
+        self._successive(replace=True)
+
+    def _successive(self, *, rotate=False, replace=False):
         trial = self.fixture()
         t, f = trial.trial, trial.f
         first, second = "death", "permanent-incapacity"
@@ -383,17 +392,41 @@ class ReviewBoundaries(unittest.TestCase):
         x = cases.SeparateEvents()
         x.f, x.t = f, t
         decisions = {}
-        for event, nominee, witness in ((first, "ap", "aa"), (second, "aa", "ap")):
+        for event, nominee, witness in ((first, "ap", "aa"), (second, "replacement" if replace else "aa", "ap")):
             key = t.office.find(nominee)
             t.seal(f.continuity_decision(fc.HOLD, key, nominee+"w", case=None, event=event))
             x.judge(event, [key])
             dispute = x.pending(event)
             row = dict(case=dispute["case"], evidence=dispute["review"]["final"]["receipt"], upheld=[key])
             t.seal(f.continuity_decision(fc.RESOLVE, t.office.find(witness), witness+"w", **row))
-            decisions[event] = dict(row, designation=t.office.find(witness))
+            designation = t.office.find(witness)
+            plan = t.office.plans()[designation]
+            resolution = {k: deepcopy(plan[k]) for k in
+                          ("not_before", "through_height", "witness_policy", fc.POST_WINDOW_POLICY)}
+            decisions[event] = dict(row, designation=designation, generation=dispute["generation"],
+                                    resolution=resolution)
             self.assertIsNone(t.current()["dispute"])
             if event == first:
                 self.assertNotIn("conflicting_dispositions", t.current())
+                if rotate:
+                    rotation = dict(decision="rotate", identity=f.founder, evidence=f.evidence,
+                                    policy=dict(f.policies["rotated-founder"], version=2))
+                    t.seal(f.control(rotation, proof_by="rotated-founder"))
+                    self.assertEqual(f.chain.state[fa.FIELD]["generation"], 2)
+                if replace:
+                    from unittest.mock import patch
+                    old = t.office.find("aa")
+                    t.seal(f.control(dict(decision=fc.REVOKE, parent=f.chain.tip, designation=old)))
+                    for name in ("replacement", "replacementw", "replacementl"):
+                        f.keys[name] = wallet.new_keys(f.crypto, ledger.PQ_ONLY_ALGORITHMS)
+                        f.policies[name] = ledger.make_policy(f.keys[name].values())
+                    with patch.object(f, "certify", t.seal):
+                        f.new_designation("replacement", "replacementw", "succession",
+                                          sorted(fc.EVENTS["succession"]), priority=1,
+                                          post_window_witness="replacementl")
+                    self.assertNotIn(old, t.current()["designations"])
+                    with self.assertRaisesRegex(ledger.LedgerError, "reserved"):
+                        fa.protect_role_keys(f.chain.state, set(f.policies["aaw"]["keys"].values()))
                 previous = deepcopy(t.current()["windows"])
                 f.chain = t.office.replay()
         t.reject(t.office.transfer("ap", first, "b"), "independent reconciliation")
