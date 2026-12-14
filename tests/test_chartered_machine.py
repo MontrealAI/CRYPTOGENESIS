@@ -9,6 +9,7 @@ from copy import deepcopy
 from importlib.util import find_spec
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -19,6 +20,7 @@ from cryptogenesis import (chartered_procedure as legacy, chartered_test as ct, 
                            history, ledger)
 from sovereign_compute import isolated_vm, native
 from tests import test_chartered_obligations as obligations, test_chartered_procedure as signed
+from qualification import chartered_recovery as recovery
 from qualification.chartered_controller import Controller, HEAD, anchor as checkpoint_anchor, verify_payment
 from tests.chartered_restart import RestartChecks
 from tests.test_chartered_span import replace_seat, span_rule
@@ -98,6 +100,79 @@ class MachineHandoff(RestartChecks, obligations.CharteredObligations):
             self.policy, self.witness_keys, self.initial = policy, keys, bundle
             self.old, _ = history.authenticate(policy, history.policy_digest(policy), bundle, at_unix=self.trial.now)
         return bundle
+
+    def recover_activation(self, intent):
+        super().recover_activation(intent)
+        # Continue from a fresh directory with neither of the original databases.
+        # Both Jobs and the payment remain open at the certified cut.
+        f, t = self.f, self.trial
+        backup = self.root / "backup"
+        destination = self.root / "restored"
+        witness = self.checkpoint(self.root / "witness", self.policy, self.witness_keys)
+        policy_pin = history.policy_digest(self.policy)
+        with patch.object(crypto.OpenSSLCrypto, "sign", side_effect=AssertionError("restore signed")):
+            pin = recovery.export(self.controller, backup)
+            self.controller.close()
+            original = self.db.rename(self.root / "offline")
+
+            def restore(*, previous=self.old, decision=witness, expected=pin, when=t.now):
+                return recovery.restore(backup, destination, expected, self.policy, policy_pin,
+                                        decision, retained=previous, clock=lambda: when)
+
+            with self.assertRaisesRegex(ledger.LedgerError, "wrong recovery inventory"):
+                restore(expected=policy_pin)
+            with self.assertRaisesRegex(history.HistoryError, "expired"):
+                restore(when=t.now + 60)
+            with self.assertRaises(history.HistoryError):
+                restore(decision=dict(witness, approvals={}))
+            with self.assertRaisesRegex(ledger.LedgerError, "retained wallet"):
+                restore(previous=None)
+            payment = backup / "payment-0.json"
+            raw = payment.read_bytes()
+            payment.unlink()
+            with self.assertRaisesRegex(ledger.LedgerError, "incomplete"):
+                restore()
+            payment.write_bytes(codec.canonical({}))
+            with self.assertRaisesRegex(ledger.LedgerError, "payment differs"):
+                restore()
+            payment.write_bytes(raw)
+            with self.assertRaisesRegex(history.HistoryError, "witnessed commitment"):
+                restore(previous=dict(self.old, state_root=codec.digest("wrong", self.old)))
+            self.assertFalse(destination.exists())
+            self.assertTrue((original / "ledger.sqlite3").is_file())
+            # No fixture controller or signing material enters the recovery
+            # process. Supply a simulated clock just as in the ledger trial.
+            paths = [self.root / name for name in ("policy", "bundle", "wallet-anchor")]
+            for path, data in zip(paths, (self.policy, witness, self.old), strict=True):
+                path.write_bytes(codec.canonical(data))
+            child = """
+import sys
+from cryptogenesis import crypto
+def refuse(*args):
+    raise AssertionError("observer attempted to sign")
+crypto.OpenSSLCrypto.sign = refuse
+now = int(sys.argv.pop(1))
+from qualification.chartered_recovery import main
+main(clock=lambda: now)
+"""
+            result = codec.loads(subprocess.check_output([
+                sys.executable, "-B", "-c", child, str(t.now), "restore", backup, destination, *paths,
+                "--policy-pin", policy_pin, "--recovery-pin", pin]))
+            self.assertEqual(codec.loads((destination / "wallet-anchor.json").read_bytes()),
+                             history.retained_anchor(witness["statement"]))
+            self.assertEqual(result, dict(**checkpoint_anchor(f.chain),
+                                         state_root=f.chain.state_commitment(), pending=1))
+            with self.assertRaisesRegex(ledger.LedgerError, "fresh recovery"):
+                restore()
+            self.db = destination
+            self.minimum = codec.loads((destination / "checkpoint.json").read_bytes())
+            origin = codec.loads((destination / "origin.json").read_bytes())
+            self.controller = t.controller = Controller(destination, origin, self.minimum)
+            self.assertEqual(self.controller.ledger.state, f.chain.state)
+            self.assertEqual(self.controller.pending(), [self.queued])
+            self.assertTrue(self.controller.submit(self.queued)["duplicate"])
+            self.assertEqual(native.locked_supply(self.controller.ledger.state), 30)
+            f.chain = self.controller.ledger
 
     def change(self, vote, successor, reports, *, turnover=False, counterexample=None):
         t, f = self.trial, self.f

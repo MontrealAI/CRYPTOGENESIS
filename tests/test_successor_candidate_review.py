@@ -242,7 +242,8 @@ class V333CandidateReviewTests(SuccessorCandidateReviewTests):
         self.assertEqual(LEGACY_IDENTITY.package_version, "0.1.0")
 
     def test_missing_or_substituted_continuity_reader_prevents_assembly(self):
-        for name in ("qualification/chartered_controller.py", "cryptogenesis/continuity_machine.py",
+        for name in ("qualification/chartered_controller.py", "qualification/chartered_recovery.py",
+                     "cryptogenesis/continuity_machine.py",
                      "cryptogenesis/chartered_procedure.py", "cryptogenesis/panel_recovery_test.py",
                      "qualification/stellar_domain_reader.py", "qualification/stellar_state_wave_source.py"):
             for missing in (True, False):
