@@ -1,0 +1,277 @@
+name: "184 · Installed recovery of retained f1451c5"
+on:
+  push:
+    branches: [verification/recovery-f1451c5]
+    paths: [.github/workflows/verify-recovery-184.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  recovery:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+          - os: ubuntu-24.04
+            image: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.image }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        if: runner.os == 'Windows'
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Retrieve sealed review inputs without checkout or rebuild
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49353825547
+          artifact-ids: 16789633410
+          merge-multiple: true
+          path: candidate
+      - name: Authenticate every file against the 184 handoff
+        shell: bash
+        run: |
+          set -eu
+          python -IB - <<'PY'
+          import hashlib,sys,json,os,subprocess as sp
+          from pathlib import Path as P
+          assert __debug__
+          root=P('candidate/software')
+          digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          manifest=root/'repository-software-manifest.json'
+          assert digest(manifest)=='c5238c12b312d6cc92e1eb1cf92833af465931423e718a2c717dafdfe97277d1'
+          assert digest(root/'SHA256SUMS')=='40ee7f723937943cbfd95b19ff4fa570f0f4ed980c300076ce3e5a817247b36a'
+          doc=json.loads(manifest.read_bytes())
+          assert doc['source']=='f1451c5747db481977bc0b1bf2aac89130108ad7' and doc['tree']=='aec0f1238818588b9dffd60c5611fb7d378798bd'
+          assert doc['financial_activation'] is False and len(doc['files'])==12
+          sums={name:h for h,name in (r.split('  ') for r in (root/'SHA256SUMS').read_text().splitlines())}
+          assert len(sums)==14 and set(sums)=={p.name for p in root.iterdir()}-{'SHA256SUMS'}
+          assert all(digest(root/k)==v for k,v in sums.items())
+          assert all(sums[n]==row['sha256'] for n,row in doc['files'].items())
+          wheel=next(root.glob('*.whl'))
+          assert digest(wheel)=='ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff'
+          sp.run([sys.executable,'-Im','pip','install','--no-index','--no-deps',wheel],check=True)
+          print('Verified unsigned candidate',doc['source'],digest(manifest))
+          PY
+      - name: Recover from words in a second Windows installation and certify a payment
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -eu
+          cat > windows.py <<'PY'
+          """Exercise installed word recovery with ephemeral native TEST certificates."""
+          from contextlib import ExitStack, contextmanager
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from http.client import HTTPConnection
+          from urllib.parse import urlsplit
+          import json, os, secrets, shutil, subprocess as sp, sys, zipfile
+          from cryptogenesis.codec import canonical, loads
+          from cryptogenesis.sdk import native_supply
+          from qualification.sovereign_key_recovery.journey import _signed, _password
+          from qualification.wallet_journey import JourneyNetwork, PASSPHRASE, profile_pin
+
+          SOURCE = 'f1451c5747db481977bc0b1bf2aac89130108ad7'
+          # Only synthetic words cross a private pipe. Each child imports from its own installed archive.
+          WORKER = """
+          import os,sys,json
+          from pathlib import Path
+          app,store=map(Path,sys.argv[1:])
+          sys.path.insert(0,str(app/'wallet'))
+          from qualification.sovereign_key_recovery import reference as r
+          from qualification.sovereign_key_recovery.__main__ import discover,_open_test_wallet
+          from cryptogenesis import backup,wallet
+          from cryptogenesis.crypto import OpenSSLCrypto
+          from cryptogenesis.ledger import make_policy
+          from cryptogenesis.codec import canonical
+          from cryptogenesis.wallet_sdk import Vault,receive_card,inspect_receive
+          assert Path(r.__file__).resolve().is_relative_to(app.resolve())
+          d=json.load(sys.stdin)
+          ledger=_open_test_wallet(store).ledger()
+          assert ledger.chain_id==d['chain']
+          v=Vault(store/'vault',OpenSSLCrypto(memory_library=os.environ['CRYPTOGENESIS_LIBCRYPTO']))
+          words=d.get('words') or r.generate_mnemonic()
+          assert len(words.split())==24
+          r.decode_mnemonic(words)
+          keys=r.recover_keys(v.crypto,words,d['extra'],ledger.chain_id)
+          public={k:key.public_key for k,key in keys.items()}
+          assert set(public)=={'ml-dsa-65','slh-dsa-sha2-128f'}
+          owner=r.candidate_account_id(ledger.chain_id,keys)
+          matches=discover(ledger,{0:keys})
+          out={'owner':owner,'keys':public}
+          if 'words' not in d:
+              assert not matches and owner not in ledger._state['accounts']
+              out.update(words=words,card=inspect_receive(receive_card(ledger.chain_id,owner,make_policy(public)),ledger,fresh=True))
+          else:
+              assert v.list()==[] and ledger.tip==d['tip']
+              if d.get('reject'):
+                  assert not matches and owner!=d['owner'] and not v._path('account').exists()
+                  print(json.dumps({'rejected':True}))
+                  sys.exit(0)
+              assert len(matches)==1 and matches[0]['role']=='spending' and matches[0]['account']==owner==d['owner']
+              assert matches[0]['policy_version']==1
+          encrypted=backup._seal(canonical(wallet.wallet_document(keys)),d['password'])
+          assert v.restore('account',encrypted,d['password'])['keys']==public
+          print(json.dumps(out))
+          """
+
+          def derive(app,store,data):
+              env=dict(os.environ,CRYPTOGENESIS_LIBCRYPTO=str(app/'python/libcrypto-3.dll'),
+                       CRYPTOGENESIS_LIBSODIUM=str(app/'native/libsodium.dll'),OPENSSL_CONF=os.devnull)
+              return json.loads(sp.check_output([app/'python/python.exe','-IB','-c',WORKER,app,store],
+                                env=env,input=json.dumps(data).encode(),timeout=120))
+
+          @contextmanager
+          def opened(app,store,net,connect=False):
+              with sp.Popen([app/'python/python.exe','-IB',app/'launch.py','--data-dir',store,
+                             '--valueless-loopback-gateway'],stdout=sp.PIPE,text=True) as p:
+                  try:
+                      url=urlsplit(p.stdout.readline().strip())
+                      assert url.hostname=='127.0.0.1' and url.fragment
+                      def rpc(action,fields):
+                          c=HTTPConnection(url.hostname,url.port,timeout=60)
+                          try:
+                              c.request('POST','/api/'+action,canonical(fields),
+                                        {'Content-Type':'application/json','Authorization':'Bearer '+url.fragment})
+                              res=c.getresponse()
+                              result=loads(res.read())
+                              if res.status!=200: raise RuntimeError('TEST wallet refused '+action)
+                              return result
+                          finally: c.close()
+                      if connect:
+                          rpc('connect',dict(profile=net.profile,pin=profile_pin(net.profile),origin=net.origin))
+                      rpc('sync',{})
+                      yield rpc
+                  finally:
+                      p.terminate()
+                      p.wait(timeout=15)
+
+          def install(root,pkg):
+              with zipfile.ZipFile(pkg) as z: z.extractall(root)
+              bundle=root/'SOVEREIGN-WALLET'
+              sp.run([bundle/'python/python.exe','-IB',bundle/'install.py','--destination',root/'installed',
+                      '--no-shortcut'],check=True,stdout=sp.DEVNULL)
+              app=root/'installed/releases'/SOURCE
+              inventory=json.loads((bundle/'install.json').read_bytes())['files']
+              assert len(inventory)==974
+              from hashlib import sha256
+              assert all(sha256((app/k).read_bytes()).hexdigest()==v for k,v in inventory.items())
+              return app
+
+          def test(root,pkg,stack):
+              apps=[install(root/k,pkg) for k in ['A','B']]
+              a,b=apps
+              assert a!=b
+              os.environ.update(CRYPTOGENESIS_LIBCRYPTO=str(b/'python/libcrypto-3.dll'),
+                                CRYPTOGENESIS_LIBSODIUM=str(b/'native/libsodium.dll'))
+              net=JourneyNetwork(root,stack,in_process=True)
+              supply=native_supply(net.ledger)
+              sa,sb=root/'original',root/'fresh'
+              with opened(a,sa,net,True) as rpc:
+                  rpc('restore',dict(name='sponsor',backup=canonical(net.backup('sponsor')).decode(),
+                                     password=_password(PASSPHRASE)))
+              extra,pw1,pw2=[secrets.token_urlsafe(24) for _ in range(3)]
+              base=dict(chain=net.ledger.chain_id,extra=extra)
+              first=derive(a,sa,dict(base,password=pw1))
+              owner=first['owner']
+              with opened(a,sa,net) as rpc:
+                  funding=_signed(rpc,net,'sponsor_account','sponsor',
+                                  {'card':canonical(first['card']).decode(),'amount':'1000'},
+                                  (('sponsor',PASSPHRASE,'authorize'),('account',pw1,'proof')))
+              assert funding['block_id']==net.ledger.tip
+              shutil.rmtree(sa)
+              assert not sa.exists() and not sb.exists()
+              with opened(b,sb,net,True) as rpc:
+                  assert rpc('overview',{'account':owner})['vaults']==[]
+              data=dict(base,words=first['words'],owner=owner,password=pw2,tip=net.ledger.tip)
+              assert derive(b,sb,dict(data,extra=extra+'x',reject=True))=={'rejected':True}
+              restored=derive(b,sb,data)
+              assert (restored['keys'],restored['owner'])==(first['keys'],owner)
+              balances=lambda:[net.ledger._state['accounts'][k]['balance'] for k in (owner,'recipient','treasury')]
+              before=balances()
+              with opened(b,sb,net) as rpc:
+                  cert=_signed(rpc,net,'transfer',owner,{'to':'recipient','amount':'41'},(('account',pw2,'authorize'),))
+              with opened(b,sb,net) as rpc:
+                  assert rpc('verify',{'id':cert['id']})['certificate']==cert
+              assert cert['state']=='verified' and cert['block_id']==net.ledger.tip
+              assert [x-y for x,y in zip(balances(),before)]==[-50,41,9] and native_supply(net.ledger)==supply
+              return dict(source=SOURCE,scope='Installed TEST SDK recovery, native wallet launchers, in-process certificates',
+                          clean_installs=2,original_profile_removed=True,words=24,backup_imports_into_second=0,
+                          both_public_keys_equal=True,wrong_optional_secret_unmatched=True,amount=41,fee=9,
+                          height=net.ledger.height,certificate=cert,rechecked_after_restart=True,supply_conserved=True)
+
+          if __name__=='__main__':
+              assert __debug__ and sys.platform=='win32'
+              with TemporaryDirectory() as tmp, ExitStack() as stack:
+                  result=test(Path(tmp).resolve(),Path(sys.argv[1]),stack)
+              Path(sys.argv[2]).write_text(json.dumps(result,indent=2))
+          PY
+          python -IB windows.py candidate/software/*windows-x64.zip recovery.json
+      - name: Recover in two Linux installs and pay using the pinned Chromium build
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -eu
+          apt-get update -qq
+          apt-get install -y --no-install-recommends openssl libsodium23
+          python -m pip install --disable-pip-version-check playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          cat > linux.py <<'PY'
+          """Check the installed terminal-to-browser journey with Playwright's pinned Chromium."""
+          import hashlib,json,os,re,shutil,subprocess as sp,sys,tarfile,tempfile
+          from importlib.metadata import version
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          assert __debug__ and sys.platform=='linux' and version('playwright')=='1.62.0'
+          source='f1451c5747db481977bc0b1bf2aac89130108ad7'
+          wallet,wheel,output=map(lambda x:Path(x).resolve(),sys.argv[1:])
+          lib,=re.findall(r'^\s*libcrypto\.so\.3 => (/\S+) ',sp.check_output(['ldd',shutil.which('openssl')],text=True),re.M)
+          with sync_playwright() as pw:
+              browser=Path(pw.chromium.executable_path)
+              assert browser.is_file()
+              b=pw.chromium.launch(executable_path=browser)
+              build=b.version
+              b.close()
+          with tempfile.TemporaryDirectory() as tmp:
+              root=Path(tmp)
+              launchers=[]
+              for k in ['A','B']:
+                  home=root/k
+                  home.mkdir(mode=0o700)
+                  with tarfile.open(wallet) as t: t.extractall(home,filter='data')
+                  env=dict(os.environ,HOME=str(home),XDG_DATA_HOME=str(home/'data'),
+                           SOVEREIGN_INSTALL_BIN=str(home/'bin'),SOVEREIGN_PYTHON=sys.executable)
+                  sp.run([home/'SOVEREIGN-WALLET/install-wallet'],env=env,check=True,stdout=sp.DEVNULL)
+                  launcher=home/'bin/sovereign-wallet'
+                  assert source in launcher.read_text()
+                  sp.run([launcher,'--help'],env=env,check=True,stdout=sp.DEVNULL)
+                  launchers.append(launcher)
+              sp.run([sys.executable,'-IB','-m','qualification.sovereign_key_recovery.journey',
+                      '--source',source,'--wheel',wheel,'--libcrypto',lib,'--chromium',browser,
+                      '--wallet-launchers',*launchers,'--output',output],cwd=root,
+                     env=dict(os.environ,CRYPTOGENESIS_LIBCRYPTO=lib,PIP_NO_INDEX='1',SOVEREIGN_PYTHON=sys.executable),
+                     check=True)
+          q=json.loads(output.read_bytes())
+          assert q['source']==source and q['wheel_sha256']==hashlib.sha256(wheel.read_bytes()).hexdigest()
+          assert q['height']==9 and all(q['keyless_replay'][k]==q[k] for k in ('chain_id','tip','height'))
+          assert q['independent_installs']==2 and q['private_wallet_profiles']==3 and q['secret_backup_file_imports_after_original_removed']==0
+          assert all(q[k] for k in ('separate_desktop_launchers','original_wallet_directories_removed','incorrect_optional_secret_refused',
+                  'pre_rotation_words_refused','recovery_credentials_refused_for_direct_spending','consumed_recovery_words_refused',
+                  'french_restoration','english_restoration_without_optional_secret','french_browser_spend_after_terminal_restore'))
+          assert q['certificates']['rotated_recovery_spend']['block_id']==q['tip']
+          assert sum(map(int,q['balances'].values()))==int(q['supply']['total'])
+          q.update(playwright=version('playwright'),chromium=build,chromium_sha256=hashlib.sha256(browser.read_bytes()).hexdigest())
+          output.write_text(json.dumps(q,indent=2))
+          PY
+          python -IB linux.py candidate/software/SOVEREIGN-WALLET-*.tar.gz candidate/software/*.whl recovery.json
+      - name: Retain only the public TEST receipt
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: recovery-f1451c5-${{ runner.os }}-attempt-${{ github.run_attempt }}
+          path: recovery.json
+          if-no-files-found: error
