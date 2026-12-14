@@ -485,6 +485,13 @@ def founding_download_section(state, lang, *, prefix='', full=False):
                f'<p><strong>{words["sov"]}</strong> {guide_link}</p>'
                f'<p>{words["sov_access"]} {status_link}</p>')
     results = f'<p class="stable-muted">{verified}</p>'
+    # The candidate is distinct from the immutable inventory above.
+    if software['tag'] == 'sovereign-v1.0.0':
+        candidate = ('SOVEREIGN Ω v3.3.3 | THE LAST GENESIS is the founding candidate under review. It is not yet published, and Financial Genesis and public SOV operation have not been authorized.' if en else
+                     'SOVEREIGN Ω v3.3.3 | THE LAST GENESIS est la version candidate de fondation en cours d’examen. Elle n’est pas encore publiée. La Genèse financière et l’ouverture publique du réseau SOV ne sont pas autorisées.')
+        evidence = link(f'{REPO}/issues/188', 'Candidate status and evidence' if en else
+                        'État de la version candidate et preuves')
+        results += f'<p class="stable-muted">{escape(candidate)} {evidence}</p>'
     if not full:
         return (opening + results + f'<p class="stable-actions">{link(prefix + ROUTES[lang]["downloads"], words["get_founding"], "stable-primary")} '
                 f'{link(url, words["release"], "stable-secondary")}</p></section>')
