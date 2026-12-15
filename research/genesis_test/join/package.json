@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "@helia/utils": "^3.0.8",
+    "@ipld/car": "^6.2.1",
+    "blockstore-fs": "^4.0.1",
+    "datastore-fs": "^12.0.1",
+    "helia": "^7.2.1",
+    "multiformats": "^14.0.8",
+    "ws": "^8.23.2"
+  }
+}

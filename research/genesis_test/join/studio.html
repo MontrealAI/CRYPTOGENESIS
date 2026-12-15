@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' blob:; connect-src 'none'; base-uri 'none'">
+<title>SOVEREIGN Ω · Browser lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eff6fc;background:radial-gradient(ellipse at 80% 0,#143952,transparent 55%),#07111c;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:780px;padding:22px 16px;margin:auto}header,.line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{letter-spacing:.14em;font-size:13px;font-weight:650}h1{font-size:clamp(35px,7vw,53px);line-height:1.08;letter-spacing:-.05em;margin:32px 0 10px}p{color:#b3c8da;margin:10px 0 16px}
+section{border:1px solid #304759;border-radius:20px;padding:20px;background:#101f30de;margin:16px 0}
+button{font:inherit;cursor:pointer;font-weight:600;padding:12px 16px;border:1px solid #44647a;background:#1b3548;color:white;border-radius:11px}
+button:disabled{opacity:.45;cursor:default}button.primary{background:#83efd5;color:#08242d;border:0}#lang{padding:8px 12px}
+#seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}#seats div{border:1px solid #215e5e;background:#10393f;color:#96f5dc;font-size:16px;text-align:center;border-radius:12px;padding:12px 2px}#seats div.off{background:#263244;color:#9dacba;border-color:#364557}
+strong{font-size:28px;font-weight:550}small{font-size:13px;color:#a6bccc}#note{display:block;color:#ffd08c;margin-top:12px}
+code{font-size:13px;overflow-wrap:anywhere;color:#b8d5e5}#events div{padding:10px 0;border-bottom:1px solid #304759}iframe{display:none}[hidden]{display:none!important}
+</style><main><header>SOVEREIGN Ω &nbsp; / &nbsp; 3.3.3 ∞<button id="lang">FR</button></header>
+<h1 data-t="Join in browser|Rejoindre dans le navigateur"></h1>
+<p data-t="Local lab · Four validator frames in this browser. No network, no IPFS, no monetary value.|Essai local · Quatre validateurs dans ce navigateur. Sans réseau, sans IPFS, sans valeur."></p>
+<section><div class="line"><b id="head"></b><small>JOIN-1 / TEST</small></div>
+<div id="seats"><div>01</div><div>02</div><div>03</div><div>04</div></div>
+<button class="primary" id="join" data-t="Join in browser|Rejoindre dans le navigateur"></button>
+<div id="opt" hidden><p data-t="You joined as an observer. Start four disposable validators to make a local payment. Reloading ends the experiment.|Vous êtes en mode observation. Activez quatre validateurs temporaires pour un paiement local. Recharger termine l’essai."></p>
+<button id="start" class="primary" data-t="Run 4 local TEST validators|Activer 4 validateurs TEST locaux"></button></div>
+<div id="controls" hidden><div class="line"><small data-t="Your wallet|Votre portefeuille"></small><strong id="balance"></strong></div><div class="line"><small data-t="Recipient|Destinataire"></small><strong id="received"></strong></div>
+<p id="hint"></p><div class="line"><button id="action" class="primary"></button><button id="pause"></button></div></div>
+<span id="note" role="status"></span></section>
+<section id="proof" hidden><div class="line"><b data-t="Certified history|Historique certifié"></b><button id="save" data-t="Save proof|Garder la preuve"></button></div>
+<div id="events"></div><p><small data-t="Verified by a separate browser frame. The three votes on each block are checked locally.|Vérifié par un cadre distinct. Les trois votes de chaque bloc sont contrôlés localement."></small></p></section>
+<small data-t="Reduced protocol · One device controls all seats. Open the separate archive to verify the IPFS recovery trial.|Protocole réduit · Un seul appareil contrôle les sièges. Ouvrez l’archive distincte pour vérifier l’essai de récupération IPFS."></small></main>
+<script>
+const $=id=>document.getElementById(id), tr=(a,b)=>fr?b:a
+let fr=navigator.language.startsWith("fr"),peers=[],channels=[],stage=0,paused=false,busy=false
+const html=decodeURIComponent(escape(atob("APP_B64")))
+function render(){
+ document.documentElement.lang=fr?"fr":"en";$("lang").textContent=fr?"EN":"FR"
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=e.dataset.t.split("|")[+fr])
+ const x=peers[4]?.inspect(), r=peers[5]?.inspect()
+ $("head").textContent=stage===0?tr("Ready","Prêt"):stage===1?tr("Observer","Observation"):(paused?"2 / 4":"4 / 4")+"  ·  "+tr("Block ","Bloc ")+x.h
+ Array.from($("seats").children).forEach((d,i)=>{d.className=stage!==2||paused&&i>=2?"off":"";d.textContent=(d.className?"○ ":"● ")+"0"+(i+1)})
+ $("join").hidden=stage!==0;$("opt").hidden=stage!==1;$("controls").hidden=stage!==2
+ if(stage!==2)return
+ $("balance").textContent=x.amount+" TEST";$("received").textContent=r.amount+" TEST"
+ $("hint").textContent=paused?tr("Two votes cannot finalize a payment. Restore quorum to continue.","Deux votes ne suffisent pas. Rétablissez le quorum pour continuer."):
+ tr("Three votes certify each block. Pause two seats to try a payment below quorum.","Trois votes certifient chaque bloc. Suspendez deux sièges pour tester la perte du quorum.")
+ $("action").textContent=x.pending?tr("Retry same transaction","Réessayer la transaction"):x.h?tr("Send 7 TEST","Envoyer 7 TEST"):tr("Get 100 TEST","Recevoir 100 TEST")
+ $("action").disabled=busy||(!x.pending&&x.h>0&&x.amount<7)
+ $("pause").textContent=paused?tr("Restore quorum","Rétablir le quorum"):tr("Pause two seats","Suspendre deux sièges")
+ $("proof").hidden=!r.h
+ $("note").textContent=x.pending?tr("Pending · ","En attente · ")+x.pending.slice(0,16)+"…":""
+ $("events").replaceChildren()
+ for(const [k,h] of Object.entries(r.done).reverse()){
+  const item=document.createElement("div"),code=document.createElement("code")
+  item.textContent="#"+h+" · "+tr("Final","Finalisé")+" · "+(h===1?100:7)+" TEST · 3/4"
+  code.textContent=k;item.append(document.createElement("br"),code);$("events").append(item)
+ }
+}
+function handler(name,fn){$(name).onclick=async()=>{
+ if(busy)return
+ busy=true;$(name).disabled=true
+ try{await fn()}catch(e){$("note").textContent=e.message;clearInterval(refresh)}
+ finally{busy=false;$(name).disabled=false;render()}
+}}
+window.channel=(index,c)=>channels[index]=c
+window.fan=(index,s)=>{
+ if(paused&&index>=2&&index<4)return
+ channels.forEach((c,i)=>{if(i!==index&&(!paused||i<2||i>=4))setTimeout(()=>c.onmessage({data:s}),0)})
+}
+const make=i=>new Promise((resolve,reject)=>{
+ const frame=document.createElement("iframe")
+ frame.onload=()=>{const w=frame.contentWindow;w.inspect?resolve(w):reject(Error("Use a current Chromium browser"))}
+ const adapter=`<script>
+ window.WebSocket=class {
+ constructor(){this.readyState=1;parent.channel(${i},this);setTimeout(()=>this.onopen(),0)}
+ send(raw){parent.fan(${i},raw)}
+ close(){this.readyState=3}
+ }
+ window.press=async id=>{document.getElementById(id).click();await queue;const e=document.getElementById("error").textContent;if(e)throw Error(e)}
+ window.inspect=()=>({pub:seat?.pub,addr:wallet?.pub,amount:state?.bal[wallet?.pub]||0,h:state?.h||0,done:state?.done,pending:outstanding?.id})
+ window.loadStudy=cfg=>start(JSON.parse(cfg))
+ window.payLocal=addr=>{document.getElementById("to").value=addr;return window.press("pay")}
+ <\/script>`
+ frame.srcdoc=html.replace("</html>",adapter+"</html>");document.body.append(frame)
+})
+handler("join",async()=>{
+ peers=await Promise.all(Array.from({length:6},(_,i)=>make(i)))
+ for(const w of peers.slice(0,4))await w.press("prepare")
+ const g={seats:peers.slice(0,4).map(w=>w.inspect().pub),supply:100000,tag:crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-",""),network:"JOIN-1/TEST"}
+ await Promise.all(peers.map(w=>w.loadStudy(JSON.stringify({g,relays:["local"],gateways:["local"]}))))
+ stage=1
+})
+handler("start",async()=>{for(const w of peers.slice(0,4))await w.press("run");stage=2})
+handler("action",async()=>{const x=peers[4].inspect()
+ if(x.pending)await peers[4].press("retry")
+ else if(!x.h)await peers[4].press("grant")
+ else await peers[4].payLocal(peers[5].inspect().addr)})
+handler("pause",async()=>{paused=!paused;if(!paused&&peers[4].inspect().pending)await peers[4].press("retry")})
+handler("save",async()=>peers[5].press("save"))
+$("lang").onclick=()=>{fr=!fr;render()}
+const refresh=setInterval(render,500);render()
+</script></html>

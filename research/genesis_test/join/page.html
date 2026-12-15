@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>SOVEREIGN Ω · JOIN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#16334b,transparent 55%),#080f19;color:#f0f6f8;font:16px/1.45 system-ui,sans-serif;min-height:100vh}
+main{max-width:740px;margin:auto;padding:24px 18px 64px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{letter-spacing:.14em;font-weight:600;font-size:13px}h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.05em;line-height:1.05;margin:34px 0 9px}
+h2{font-size:17px;margin:0 0 14px}em,small,label{color:#aac2d5;font-style:normal}p{margin:8px 0 16px}
+section,details{margin-top:15px;padding:20px;background:#101f30df;border:1px solid #304357;border-radius:18px}
+button,input,textarea{border:1px solid #42617b;background:#182e41;color:#f6fbff;padding:12px 16px;border-radius:11px;font:inherit;max-width:100%;min-height:46px}
+button,summary{cursor:pointer;font-weight:600}button.primary{background:#91f7da;color:#062626;border:0}button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:default}
+input,textarea{width:100%;background:#091522;margin:5px 0 12px}code,output{display:block;font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:#bcd6e9}
+#balance{font-size:38px;font-weight:600;letter-spacing:-.04em}#status{color:#91f7da}#pending,#error{color:#ffcd86;overflow-wrap:anywhere}summary{padding:4px 0}
+#log{max-height:190px;overflow:auto}#log div{padding:9px 0;border-top:1px solid #304357}#lang{min-height:36px;padding:6px 11px}strong{color:#94f5dd}
+[hidden]{display:none!important}details[open] summary{margin-bottom:16px}button{overflow-wrap:anywhere}#tip{margin-top:10px}#recipients{font-size:13px}
+</style>
+<main><header>SOVEREIGN Ω &nbsp; / &nbsp; 3.3.3 ∞ <button id="lang">FR</button></header>
+<h1 data-t="Join in browser|Rejoindre dans le navigateur"></h1>
+<em data-t="Private TEST · JOIN-1 · Reduced rules · No monetary value|TEST privé · JOIN-1 · Règles réduites · Sans valeur"></em>
+<section><div class="row"><strong id="status"></strong><span id="height"></span></div>
+<code id="tip"></code><p id="network"></p><button class="primary" id="go" data-t="Join in browser|Rejoindre dans le navigateur"></button>
+<div id="error" role="alert"></div></section>
+<div id="live" hidden>
+<section><div class="row"><div><small data-t="Disposable wallet|Portefeuille temporaire"></small><div id="balance"></div></div>
+<button id="grant" class="primary" data-t="Get 100 TEST|Recevoir 100 TEST"></button></div>
+<p><small data-t="This tab only. Closing it loses access to these valueless units.|Cet onglet seulement. Sa fermeture fait perdre ces unités sans valeur."></small></p>
+<code id="address"></code><button id="copy" data-t="Copy address|Copier l’adresse"></button>
+<p id="pending"></p><button id="retry" hidden data-t="Retry same payment|Réessayer le même paiement"></button>
+</section>
+<section><h2 data-t="Pay a participant|Payer un participant"></h2>
+<label data-t="Recipient address|Adresse du destinataire"></label><input id="to" maxlength="64" autocapitalize="off" autocomplete="off">
+<label data-t="Amount in TEST|Montant en TEST"></label><input id="amount" type="number" inputmode="numeric" min="1" value="7">
+<div class="row"><button class="primary" id="pay" data-t="Send TEST|Envoyer des TEST"></button>
+<button id="hold" data-t="Reserve for later|Réserver pour plus tard"></button></div>
+<div id="holds"></div></section></div>
+<section id="proof" hidden><h2 data-t="Verified receipts|Reçus vérifiés"></h2><div id="log"></div>
+<p><small data-t="Certified at the displayed height. A later block may exist.|Certifié à la hauteur affichée. Un bloc plus récent peut exister."></small></p>
+<button id="save" data-t="Save public history|Enregistrer l’historique public"></button></section>
+<details id="admin"><summary data-t="Validator and governance|Validation et gouvernance"></summary>
+<p data-t="One-time TEST seat. Closing or reloading destroys the signer. Prepare replacements before stopping.|Siège TEST à usage unique. Fermer ou recharger détruit la clé. Préparer la relève avant l’arrêt."></p>
+<button id="prepare" data-t="Prepare a candidate|Préparer une candidature"></button><code id="candidate"></code>
+<label data-t="Authenticated trial link for a prepared candidate|Lien authentifié pour une candidature préparée"></label>
+<input id="link"><button id="bind" data-t="Load trial|Charger l’essai"></button>
+<p id="role"></p><button id="run" data-t="Run a TEST validator|Activer un validateur TEST"></button>
+<button id="off" data-t="Retire this signer|Détruire cette clé"></button>
+<p><label data-t="Replacement seat (0–3)|Siège de remplacement (0–3)"></label><input type="number" id="slot" min="0" max="3" value="0">
+<button id="enroll" data-t="Prove candidacy|Prouver la candidature"></button></p>
+<output id="joinProof"></output>
+<label data-t="Governance motion · inspect every key and version|Motion de gouvernance · vérifier les clés et la version"></label><textarea id="motion" rows="4"></textarea>
+<div class="row"><button id="propose" data-t="Propose as leader|Proposer comme responsable"></button><button id="approve" data-t="Approve displayed motion|Approuver la motion affichée"></button></div>
+<code id="gov"></code></details>
+</main><script>
+/*SNAPSHOT*/
+/*RULES*/
+/*CLIENT*/
+</script></html>
