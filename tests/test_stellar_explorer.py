@@ -571,7 +571,7 @@ class StellarExplorerTests(unittest.TestCase):
             page = files['continuity/' + home]
             self.assertEqual(page, files['continuity/' + publication.CONTINUITY_HOME[home]])
             self.assertIn(b'data-state="unchecked"', page)
-            for name in (publication.NODE_R2, 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'check-h7.js'):
+            for name in (publication.NODE_R7, publication.NODE_R2, 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'check-h7.js'):
                 self.assertIn(name.encode(), page)
                 self.assertIn(sha256(files['continuity/' + name]).hexdigest().encode(), page)
             self.assertIn(b'id="sharebox" hidden', page)
@@ -646,7 +646,7 @@ class StellarExplorerTests(unittest.TestCase):
 
     def test_continuity_refuses_changed_archive_verifier_or_node(self):
         original = publication.read_file
-        for entry in ('check-h7.js', 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'node-r2/part-02',
+        for entry in ('source/node-r7-delta.zip', 'check-h7.js', 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'node-r2/part-02',
                       'SOVEREIGN-Verify-h7-v1.html', 'SOVEREIGN-TEST-h1.json', 'replay-h7-v1.py'):
             def changed(root, path):
                 raw = original(root, path)

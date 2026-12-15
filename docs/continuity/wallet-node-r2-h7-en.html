@@ -77,36 +77,21 @@
 <p>Keep the checkpoint and verifier from steps 2 and 3 separately. If you recover the ZIP from a mirror, compare all three hashes with the separate record before opening the verifier. Never enter a recovery code on a mirror.</p></details>
 <details><summary>File hashes and full Linux replay</summary>
 <dl><dt>SOVEREIGN-TEST-h7-v1.zip</dt><dd>464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14</dd><dt>SOVEREIGN-TEST-h1.json</dt><dd>89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066</dd><dt>SOVEREIGN-Verify-h7-v1.html</dt><dd>9d4bf9a8ccd81961c83a00fc9c5219fda54b2b8e2433842678c8e1b4f28e461c</dd><dt>replay-h7-v1.py</dt><dd>85000236626ff3a6181c4458ee624227778026ecf807d4a5bb2e92f118d22624</dd></dl>
-<p>With the verified <a href="#node">NODE r2</a> installed under node, save and check the <a href="replay-h7-v1.py" download>replay helper</a>.</p>
+<p>With the verified <a href="#legacy-node">NODE r2</a> installed under node, save and check the <a href="replay-h7-v1.py" download>replay helper</a>.</p>
 <pre>node/env/bin/python -IB replay-h7-v1.py node SOVEREIGN-TEST-h7-v1.zip SOVEREIGN-TEST-h1.json</pre>
 <p>Expect VERIFIED ARCHIVE, 7 blocks and 10,000 TEST.</p></details>
 </section>
 <section class="deep">
 <h2>Keep the evidence</h2>
 <p>The browser checks the pinned ZIP, seven linked block certificates, witness signatures at issuance, the authorized handover and three receipts. It cannot establish who operated the machines, the outage duration or current availability.</p>
-<p><a href="SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip" download>Original signer-free archive (3.6 MB) ↓</a> · <a href="#node">Replay locally</a></p>
+<p><a href="SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip" download>Original signer-free archive (3.6 MB) ↓</a> · <a href="#legacy-node">Replay locally</a></p>
 <details id="pins"><summary>Exact sources, checkpoints and SHA-256 hashes</summary>
 <p>Compare with a separately retained copy of the <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">evidence record</a>.</p>
 <p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/3d49d794b4e1c2559652bfdaeede2ff63ab0ae67/research/genesis_test/community">Wallet 3d49d79</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/11bfd651b736aa95f35ba469641e29e58532a464/research/genesis_test/node">NODE 11bfd65</a> · <a download href="check-h7.js">check-h7.js</a> · <a href="notices-h7.txt">Licences</a></p>
 <dl><dt>Chain</dt><dd>1298072f00ec3986e4cb8e56b8ae4fa2bf39cb51d4e7341dc22fbedf862ab144c2586d5513879476f4adc71da5ca81d6:e72351c702b205ec5142def8e74f5ca2a8b0fc21b6c8485a2260eab754d9f1565a07fbca32ad3d6e1d5c9cfcdb8695b8</dd><dt>First checkpoint</dt><dd>89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066</dd><dt>Final checkpoint</dt><dd>f17a1fdfae7d7f08fd122821e6a1933e7a1dbdaad270afa0d289493cd8d757d8</dd><dt>04 · TX</dt><dd>fc13629f2dbd86eabc61386ef9393e9c2ef85c71dab9333a78cbb8f7e6db76da</dd><dt>04 · Receipt SHA-256</dt><dd>94f846538ee0bafe50c20eb7b33c28eb00a177672ac4cea74fd33d10f827c1c5</dd><dt>05 · TX</dt><dd>3162f8ad04d00af84c61457f5b7af915b25da5e07bc7b5101c2c957db9c5589c</dd><dt>05 · Receipt SHA-256</dt><dd>a8cb10c9e38d40b6fc1c9df903204d3ca2a33edc2aa1015f271d3a208aa65563</dd><dt>06 · TX</dt><dd>f684697ebf14931e496e201c3dba5243c67d8329fdf3c3421e36203b5d55aa5e</dd><dt>06 · Receipt SHA-256</dt><dd>ea9d13e26aa76c246abac75524291105b55e640f3c1a82cd45aa08c72895a934</dd><dt>Archive ZIP SHA-256</dt><dd>78ed3156dccd6386db92c3797131355d38e241d548aa7cbc1fb49fa9bbc5f151</dd><dt>Browser verifier SHA-256</dt><dd>650dfa07876702f4161fa080f3803b0da25880b0a4a888826759e6d737621788</dd></dl></details></section>
-<section id="health" class="band">
-<div class="eyebrow">Public TEST · Closed</div>
-<h2>Network status</h2>
-<dl class="checks"><div><dt>Wallet reachable</dt><dd>Closed<span>Never checked live</span></dd></div><div><dt>Chain finalizing</dt><dd>Unknown<span>Never checked live</span></dd></div><div><dt>Faucet available</dt><dd>Unknown<span>Never checked live</span></dd></div><div><dt>Independent discovery verified</dt><dd>Unproven<span>Never checked live</span></dd></div></dl>
-<p>This page checks an archive. No live service is queried. A gateway can respond while a payment waits for quorum. A paused faucet does not prevent receipt checks.</p>
-<a href="#help">Report a problem</a></section>
-<div class="paths">
-<section id="pay"><div class="eyebrow">02 · Pending</div>
-<h2>Try TEST</h2>
-<p>The public wallet is closed. Opening requires approval and verified payments from an outside desktop and a physical phone on cellular.</p>
-<p>When open, create a wallet, save its recovery code offline, claim free TEST and review the recipient, fee and total before signing. Keep the receipt.</p>
-<details><summary>Before sharing a receipt</summary><p>Sharing is optional. The wallet link carries a transaction ID. Anyone with it can look up public sender and recipient identifiers, amount, fee, chain and block. Never share a recovery code, key or device information.</p></details>
-<p class="sub">No rewards. No conversion to SOV. No validator admission.</p></section>
-<section id="node"><div class="eyebrow">03 · Linux x86-64</div>
-<h2>Run a node</h2>
-<p>Start read-only. No ledger signing key, validator seat or public port. Wallet users can skip this.</p>
+<details id="legacy-node"><summary>Original r2 environment for historical replay</summary>
 <p><a download href="SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip">Download NODE r2 ↓</a> · unsigned TEST · 19.9 MB</p>
-<details><summary>Verify, install and replay</summary>
+
 <p>Save NODE and the original 3.6 MB archive in one new folder. Check these hashes against the <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7728625568">node record</a> and the <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">proof record</a>.</p>
 <p>Use a regular Linux account with Python 3.12, venv, OpenSSL 3.5+, libsodium, Bash and unzip. Stop on any mismatch.</p>
 <pre id="commands">set -eu
@@ -119,10 +104,40 @@ unzip -q SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip -d proof
 (cd node &amp;&amp; bash node install)
 bash proof/verify.sh "$PWD/node"</pre>
 <p>The installer first checks a different six-block sample. The final command must report VERIFIED ARCHIVE, 7 blocks and 10,000 TEST. See RUN-EN.html in the kit for backup and recovery.</p></details>
-<details><summary>Archive, live sync or waiting?</summary><p>This page shows an archive only. On the node, “following” means the last signed checkpoint passed freshness checks. A peer connection needs separate approval and a transport credential. If required peers are unavailable, keep the last verified checkpoint and wait. Validator enrollment remains closed.</p></details></section></div>
+<section id="health" class="band">
+<div class="eyebrow">Public TEST · Closed</div>
+<h2>Network status</h2>
+<dl class="checks"><div><dt>Wallet reachable</dt><dd>Closed<span>Never checked live</span></dd></div><div><dt>Chain finalizing</dt><dd>Unknown<span>Never checked live</span></dd></div><div><dt>Faucet available</dt><dd>Unknown<span>Never checked live</span></dd></div><div><dt>Independent discovery verified</dt><dd>Unproven<span>Never checked live</span></dd></div></dl>
+<p>This page checks an archive. No live service is queried. A gateway can respond while a payment waits for quorum. A paused faucet does not prevent receipt checks.</p>
+<a href="#help">Report a problem</a></section>
+<div class="paths">
+<section id="pay"><div class="eyebrow">02 · Pending</div>
+<h2>Try TEST</h2>
+<p>The public wallet is closed. Opening requires approval, independent discovery after host loss, recovery after reboot, a verified signer move, payments from an outside desktop and a cellular phone, and independent replay.</p>
+<p>When open, create a wallet, save its recovery code offline, claim free TEST and review the recipient, fee and total before signing. Keep the receipt.</p>
+<details><summary>Before sharing a receipt</summary><p>Sharing is optional. The wallet link carries a transaction ID. Anyone with it can look up public sender and recipient identifiers, amount, fee, chain and block. Never share a recovery code, key or device information.</p></details>
+<p class="sub">No rewards. No conversion to SOV. No validator admission.</p></section>
+<section id="node"><div class="eyebrow">03 · Linux x86-64</div>
+<h2>Run a node</h2>
+<p>Start read-only. No ledger signing key, validator seat or public port. Wallet users can skip this.</p>
+<p><a id="download-node" download href="SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip">Download NODE r7 ↓</a> · unsigned TEST · 20 MB</p>
+<p>Compare the SHA-256 below with the <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7739125528">separate build record</a>. Stop on any mismatch.</p>
+<details><summary>Check and start locally</summary>
+<p>Use a new folder, a regular account, CPython 3.12, venv, OpenSSL 3.5+, libsodium, Bash and unzip.</p>
+<pre>set -eu
+umask 077
+echo '5b67a87ac725fa5f40ba2fdde3d37d629cc8c2943517ce9a917f9d1085d01bbb  SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip' | sha256sum -c -
+mkdir node-r7
+unzip -q SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip -d node-r7
+cd node-r7
+bash node install
+bash node dashboard</pre></details>
+<p>Choose Verify offline, then Move to a new machine to inspect a sample handover. This six-block example has its own history. Gateway is a separate service, off by default.</p>
+<p>Join TESTnet appears only with an approved network configuration. This download has none. If discovery is waiting, keep your checkpoint. Enrollment is closed.</p>
+</section></div>
 <section class="next"><div class="eyebrow">Next chapter · Pending</div>
 <h2>A community payment</h2>
-<p>Five separately operated machines, a returning wallet and an independent observer must repeat this on one authorized TEST history. After that, a funded AGI Job must survive an upgrade, earn independent acceptance and settle once.</p>
+<p>Five separately operated machines, a returning wallet and an independent observer must repeat this on one authorized TEST history. In a separate study, a funded AGI Job must survive an upgrade, earn independent acceptance and settle once.</p>
 <details id="help"><summary>Report a problem</summary>
 <p>Choose where you stopped. You can copy the preview into a public comment in #184. Nothing is sent automatically. Leave out keys, addresses, logs and hosting details.</p>
 <label for="where">Stage</label>

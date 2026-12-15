@@ -263,3 +263,25 @@ reprend ni le point de contrôle du navigateur ni la transaction en attente. Ne
 saisissez jamais le code de récupération sur un miroir. Vérifiez chaque copie
 depuis une machine vierge, sans le site initial ni l’autre fournisseur. Les deux
 hébergements indépendants et leurs limites gratuites restent à confirmer.
+
+## Reproduce the observer download
+
+The public staging kit has no network.json. Keep both the r2 runtime for the
+original payment and the r7 observer distribution reproducible offline.
+Use the exact source [858c6a7](https://github.com/MontrealAI/CRYPTOGENESIS/commit/858c6a71980a3b09f3f5a5a2556cf3f193f7ff07)
+and its pinned wheels to build r7. Compare the complete ZIP against
+[the separate record](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7739125528).
+The delta contains only new or changed entries, including KIT.sha256. The stage
+checks both inputs and the exact reconstructed ZIP. From the repository root,
+the following reproduces its content from an independently rebuilt r7.zip.
+
+```python
+from pathlib import Path
+from zipfile import ZipFile
+from io import BytesIO
+base = Path('docs/continuity')
+with ZipFile(BytesIO(b''.join(p.read_bytes() for p in sorted((base/'node-r2').glob('part-*'))))) as old, \
+        ZipFile('r7.zip') as new, ZipFile(base/'source/node-r7-delta.zip') as delta:
+    expected = {n: new.read(n) for n in new.namelist() if n not in old.namelist() or old.read(n) != new.read(n)}
+    assert {n: delta.read(n) for n in delta.namelist()} == expected
+```

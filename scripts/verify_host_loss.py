@@ -1,4 +1,4 @@
-"""Verify a pinned TEST-only hybrid exercise. Use the separately obtained NODE r6 and trusted pins."""
+"""Verify a pinned TEST-only hybrid exercise. Use the separately obtained NODE r6 (r7 for --guided) and trusted pins."""
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,6 +11,7 @@ import os
 import sys
 
 KIT = '0d260de1bf24a5f5ee51cf21980ea3f982fc389abe33560bcdd6005ddf0f23c4'
+GUIDED_KIT = '04d19a7509f64e3b74ae2b9837205ee0d3d3afabd4363c6611e22ad1c6b5a7d5'
 FILES = {'after.json','before.json','change.json','events.json','pins.json','profile.json',
          'head.json','history.jsonl','payment-h4.jsonl','payment-h7.jsonl',
          *(f'{i}.json' for i in range(1,8)),*(f'seal-{i}.json' for i in range(1,8))}
@@ -24,8 +25,9 @@ def pinned(path,expected):
     return raw
 
 
-def verify(node,root,first):
-    for line in pinned(node/'KIT.sha256',KIT).decode().splitlines():
+def verify(node,root,first,*,guided=False):
+    kit=GUIDED_KIT if guided else KIT
+    for line in pinned(node/'KIT.sha256',kit).decode().splitlines():
         digest,name=line.split('  ')
         pinned(node/name,digest)
     sys.path.insert(0,str(node))
@@ -111,18 +113,30 @@ def verify(node,root,first):
             ends=[x for x in notes if x['action']=='observer h7, 3 exact inclusions, no signer']
             require(len(ends)==2 and all(x['height']==7 and x['checkpoint']==points['7'] for x in ends),
                     'reported observer endpoint')
+            extra={}
+            if guided:
+                move,=n.report()['handover']
+                require(move['authorized']==5 and move['first_vote']==6 and move['transaction']==pins['change']
+                        and move['outgoing']=='seat-d' and move['incoming']=='seat-e'
+                        and move['policy']==sha(codec.canonical(bodies[5]['payload']['policy'])),
+                        'different certified move or policy')
+                for label,h in [('fresh standby and guided proof confirmed',4),
+                                ('dashboard verified incoming duty after restart',6)]:
+                    require([x['height'] for x in notes if x['action']==label]==[h],'missing guided observation')
+                extra['handover']=move
             return dict(scope='archived one-host TEST',independent_operation_proven=False,
                         chain=n.chain.chain_id,profile=pins['profile'],checkpoints=points,
                         history_sha256=pins['history'],block=n.chain.tip,state_root=n.chain.state_commitment(),
                         receipts=receipts,precommit_and_certificate=duties,returning=pins['returning'],
                         balances=dict(wallet_a=87,wallet_b=95,fees=64,sponsor=9752,recipient=2),
                         nonces=dict(wallet_a=1,wallet_b=1,fees=0,sponsor=4,recipient=0),
-                        events_sha256=sha(data(root/'events.json')),kit_manifest_sha256=KIT)
+                        events_sha256=sha(data(root/'events.json')),kit_manifest_sha256=kit,**extra)
 
 
 def main():
     os.umask(0o077)
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--guided',action='store_true')
     parser.add_argument('node',type=Path)
     parser.add_argument('bundle',type=Path)
     parser.add_argument('sha256')
@@ -135,7 +149,7 @@ def main():
             raise ValueError('unexpected proof contents')
         for name in FILES:
             (Path(tmp)/name).write_bytes(z.read(name))
-        result=verify(args.node.resolve(strict=True),Path(tmp),args.first)
+        result=verify(args.node.resolve(strict=True),Path(tmp),args.first,guided=args.guided)
         result['bundle_sha256']=args.sha256
         print(json.dumps(result,indent=2,sort_keys=True))
 

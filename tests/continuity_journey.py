@@ -174,6 +174,10 @@ def journey(browser, base, home, lang, width):
     p.select_option('#where',index=4)
     assert json.loads(p.inner_text('#preview'))==dict(report,stage='discovery',code='HELP')
     assert p.locator('#help a').get_attribute('href')=='https://github.com/MontrealAI/CRYPTOGENESIS/issues/184'
+    if width==1280 and lang=='en':
+        with p.expect_download() as kit:
+            p.click('#download-node')
+        assert sha256(kit.value.path().read_bytes()).hexdigest()=='5b67a87ac725fa5f40ba2fdde3d37d629cc8c2943517ce9a917f9d1085d01bbb'
     p.locator('#node details').first.locator('summary').click()
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert all(method == 'GET' and url.startswith(base) for method, url in requests)

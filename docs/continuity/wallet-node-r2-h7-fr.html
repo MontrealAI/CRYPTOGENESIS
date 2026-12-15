@@ -77,36 +77,21 @@
 <p>Conservez séparément le point de contrôle et le vérificateur des étapes 2 et 3. Si vous retrouvez le ZIP sur un miroir, comparez les trois empreintes au registre indépendant avant d’ouvrir le vérificateur. Ne saisissez jamais de code de récupération sur un miroir.</p></details>
 <details><summary>Empreintes et relecture complète sous Linux</summary>
 <dl><dt>SOVEREIGN-TEST-h7-v1.zip</dt><dd>464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14</dd><dt>SOVEREIGN-TEST-h1.json</dt><dd>89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066</dd><dt>SOVEREIGN-Verify-h7-v1.html</dt><dd>9d4bf9a8ccd81961c83a00fc9c5219fda54b2b8e2433842678c8e1b4f28e461c</dd><dt>replay-h7-v1.py</dt><dd>85000236626ff3a6181c4458ee624227778026ecf807d4a5bb2e92f118d22624</dd></dl>
-<p>Avec le <a href="#node">NODE r2</a> vérifié et installé dans node, enregistrez et contrôlez le <a href="replay-h7-v1.py" download>script de relecture</a>.</p>
+<p>Avec le <a href="#legacy-node">NODE r2</a> vérifié et installé dans node, enregistrez et contrôlez le <a href="replay-h7-v1.py" download>script de relecture</a>.</p>
 <pre>node/env/bin/python -IB replay-h7-v1.py node SOVEREIGN-TEST-h7-v1.zip SOVEREIGN-TEST-h1.json</pre>
 <p>Résultat attendu · ARCHIVE VÉRIFIÉE, 7 blocs et 10 000 TEST.</p></details>
 </section>
 <section class="deep">
 <h2>Conservez les preuves</h2>
 <p>Le navigateur vérifie le ZIP de référence, les certificats de sept blocs liés, les signatures des témoins à l’émission, la relève autorisée et trois reçus. Il ne peut établir qui exploitait les machines, la durée de la panne ou la disponibilité actuelle.</p>
-<p><a href="SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip" download>Archive initiale sans clés privées (3,6 Mo) ↓</a> · <a href="#node">Rejouer localement</a></p>
+<p><a href="SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip" download>Archive initiale sans clés privées (3,6 Mo) ↓</a> · <a href="#legacy-node">Rejouer localement</a></p>
 <details id="pins"><summary>Sources exactes, points de contrôle et empreintes SHA-256</summary>
 <p>Comparez ces valeurs avec une copie distincte du <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre des preuves</a>.</p>
 <p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/3d49d794b4e1c2559652bfdaeede2ff63ab0ae67/research/genesis_test/community">Wallet 3d49d79</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/11bfd651b736aa95f35ba469641e29e58532a464/research/genesis_test/node">NODE 11bfd65</a> · <a download href="check-h7.js">check-h7.js</a> · <a href="notices-h7.txt">Licences</a></p>
 <dl><dt>Chaîne</dt><dd>1298072f00ec3986e4cb8e56b8ae4fa2bf39cb51d4e7341dc22fbedf862ab144c2586d5513879476f4adc71da5ca81d6:e72351c702b205ec5142def8e74f5ca2a8b0fc21b6c8485a2260eab754d9f1565a07fbca32ad3d6e1d5c9cfcdb8695b8</dd><dt>Point de contrôle initial</dt><dd>89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066</dd><dt>Point de contrôle final</dt><dd>f17a1fdfae7d7f08fd122821e6a1933e7a1dbdaad270afa0d289493cd8d757d8</dd><dt>04 · TX</dt><dd>fc13629f2dbd86eabc61386ef9393e9c2ef85c71dab9333a78cbb8f7e6db76da</dd><dt>04 · Reçu SHA-256</dt><dd>94f846538ee0bafe50c20eb7b33c28eb00a177672ac4cea74fd33d10f827c1c5</dd><dt>05 · TX</dt><dd>3162f8ad04d00af84c61457f5b7af915b25da5e07bc7b5101c2c957db9c5589c</dd><dt>05 · Reçu SHA-256</dt><dd>a8cb10c9e38d40b6fc1c9df903204d3ca2a33edc2aa1015f271d3a208aa65563</dd><dt>06 · TX</dt><dd>f684697ebf14931e496e201c3dba5243c67d8329fdf3c3421e36203b5d55aa5e</dd><dt>06 · Reçu SHA-256</dt><dd>ea9d13e26aa76c246abac75524291105b55e640f3c1a82cd45aa08c72895a934</dd><dt>Fichier ZIP SHA-256</dt><dd>78ed3156dccd6386db92c3797131355d38e241d548aa7cbc1fb49fa9bbc5f151</dd><dt>Vérificateur Web SHA-256</dt><dd>650dfa07876702f4161fa080f3803b0da25880b0a4a888826759e6d737621788</dd></dl></details></section>
-<section id="health" class="band">
-<div class="eyebrow">TEST public · Fermé</div>
-<h2>État du réseau</h2>
-<dl class="checks"><div><dt>Portefeuille accessible</dt><dd>Fermé<span>Aucun contrôle en direct</span></dd></div><div><dt>Finalisation des blocs</dt><dd>Inconnue<span>Aucun contrôle en direct</span></dd></div><div><dt>Distribution de TEST</dt><dd>Inconnue<span>Aucun contrôle en direct</span></dd></div><div><dt>Découverte indépendante vérifiée</dt><dd>À démontrer<span>Aucun contrôle en direct</span></dd></div></dl>
-<p>Cette page vérifie une archive sans interroger de service en direct. Une passerelle peut répondre pendant qu’un paiement attend le quorum. Même si la distribution est suspendue, vous pouvez vérifier un reçu.</p>
-<a href="#help">Signaler un problème</a></section>
-<div class="paths">
-<section id="pay"><div class="eyebrow">02 · En attente</div>
-<h2>Essayer TEST</h2>
-<p>Le portefeuille public est fermé. L’ouverture exige une autorisation et des paiements vérifiés sur un ordinateur externe et un vrai téléphone sur réseau cellulaire.</p>
-<p>À l’ouverture, créez un portefeuille, conservez le code de récupération hors ligne, obtenez des TEST gratuits et vérifiez le destinataire, les frais et le total avant de signer. Gardez le reçu.</p>
-<details><summary>Avant de partager un reçu</summary><p>Le partage est facultatif. Le lien contient l’identifiant de transaction. Il permet de consulter les identifiants publics des deux parties, le montant, les frais, la chaîne et le bloc. Ne partagez jamais votre code de récupération, vos clés ou les détails de votre appareil.</p></details>
-<p class="sub">Aucune récompense, conversion en SOV ou admission comme validateur.</p></section>
-<section id="node"><div class="eyebrow">03 · Linux x86-64</div>
-<h2>Exploiter un nœud</h2>
-<p>Commencez en lecture seule. Aucune clé de signature du registre, aucun siège ni port public requis. Le portefeuille fonctionne sans nœud local.</p>
+<details id="legacy-node"><summary>Environnement r2 pour le rejeu historique</summary>
 <p><a download href="SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip">Télécharger NODE r2 ↓</a> · TEST non signé · 19,9 Mo</p>
-<details><summary>Vérifier, installer et rejouer</summary>
+
 <p>Enregistrez NODE et l’archive initiale de 3,6 Mo dans un nouveau dossier. Comparez ces empreintes au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7728625568">registre du nœud</a> et au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre de la preuve</a>.</p>
 <p>Utilisez un compte Linux ordinaire avec Python 3.12, venv, OpenSSL 3.5+, libsodium, Bash et unzip. Arrêtez en cas d’écart.</p>
 <pre id="commands">set -eu
@@ -119,10 +104,40 @@ unzip -q SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip -d proof
 (cd node &amp;&amp; bash node install)
 bash proof/verify.sh "$PWD/node"</pre>
 <p>L’installation contrôle d’abord un autre exemple de six blocs. La dernière commande doit indiquer ARCHIVE VÉRIFIÉE, 7 blocs et 10 000 TEST. Consultez RUN-FR.html pour la sauvegarde et la reprise.</p></details>
-<details><summary>Archive, synchronisation ou attente ?</summary><p>Cette page présente une archive. Sur le nœud, « Suivi en cours » indique que le dernier point de contrôle signé est valide au moment du relevé. La connexion à un pair exige une autorisation et un accès de transport. Si les pairs requis sont indisponibles, gardez le dernier point vérifié et attendez. Les admissions de validateurs restent fermées.</p></details></section></div>
+<section id="health" class="band">
+<div class="eyebrow">TEST public · Fermé</div>
+<h2>État du réseau</h2>
+<dl class="checks"><div><dt>Portefeuille accessible</dt><dd>Fermé<span>Aucun contrôle en direct</span></dd></div><div><dt>Finalisation des blocs</dt><dd>Inconnue<span>Aucun contrôle en direct</span></dd></div><div><dt>Distribution de TEST</dt><dd>Inconnue<span>Aucun contrôle en direct</span></dd></div><div><dt>Découverte indépendante vérifiée</dt><dd>À démontrer<span>Aucun contrôle en direct</span></dd></div></dl>
+<p>Cette page vérifie une archive sans interroger de service en direct. Une passerelle peut répondre pendant qu’un paiement attend le quorum. Même si la distribution est suspendue, vous pouvez vérifier un reçu.</p>
+<a href="#help">Signaler un problème</a></section>
+<div class="paths">
+<section id="pay"><div class="eyebrow">02 · En attente</div>
+<h2>Essayer TEST</h2>
+<p>Le portefeuille public est fermé. L’ouverture exige une autorisation, la découverte indépendante après la perte de l’hôte, la reprise après redémarrage, la relève vérifiée, des paiements sur ordinateur externe et téléphone cellulaire et un rejeu indépendant.</p>
+<p>À l’ouverture, créez un portefeuille, conservez le code de récupération hors ligne, obtenez des TEST gratuits et vérifiez le destinataire, les frais et le total avant de signer. Gardez le reçu.</p>
+<details><summary>Avant de partager un reçu</summary><p>Le partage est facultatif. Le lien contient l’identifiant de transaction. Il permet de consulter les identifiants publics des deux parties, le montant, les frais, la chaîne et le bloc. Ne partagez jamais votre code de récupération, vos clés ou les détails de votre appareil.</p></details>
+<p class="sub">Aucune récompense, conversion en SOV ou admission comme validateur.</p></section>
+<section id="node"><div class="eyebrow">03 · Linux x86-64</div>
+<h2>Exploiter un nœud</h2>
+<p>Commencez en lecture seule. Aucune clé de signature du registre, aucun siège ni port public requis. Le portefeuille fonctionne sans nœud local.</p>
+<p><a id="download-node" download href="SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip">Télécharger NODE r7 ↓</a> · TEST non signé · 20 Mo</p>
+<p>Comparez l’empreinte SHA-256 ci-dessous au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7739125528">registre de compilation distinct</a>. Arrêtez en cas d’écart.</p>
+<details><summary>Vérifier et démarrer en local</summary>
+<p>Utilisez un nouveau dossier, un compte ordinaire, CPython 3.12, venv, OpenSSL 3.5+, libsodium, Bash et unzip.</p>
+<pre>set -eu
+umask 077
+echo '5b67a87ac725fa5f40ba2fdde3d37d629cc8c2943517ce9a917f9d1085d01bbb  SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip' | sha256sum -c -
+mkdir node-r7
+unzip -q SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip -d node-r7
+cd node-r7
+bash node install
+bash node dashboard</pre></details>
+<p>Choisissez Vérifier hors ligne, puis Passer à un nouvel ordinateur pour examiner une relève. Cet exemple de six blocs a son propre historique. La passerelle est un service distinct, désactivé par défaut.</p>
+<p>Rejoindre le réseau TEST exige une configuration approuvée, absente de ce téléchargement. Si la découverte est en attente, conservez votre point de contrôle. L’admission est fermée.</p>
+</section></div>
 <section class="next"><div class="eyebrow">Prochain chapitre · En attente</div>
 <h2>Un paiement de la communauté</h2>
-<p>Cinq machines sous administrations distinctes, un portefeuille restauré et un observateur indépendant devront reproduire ce parcours sur un même historique TEST autorisé. Ensuite, une tâche AGI financée devra survivre à une mise à niveau, être acceptée indépendamment et réglée une seule fois.</p>
+<p>Cinq machines sous administrations distinctes, un portefeuille restauré et un observateur indépendant devront reproduire ce parcours sur un même historique TEST autorisé. En parallèle, une tâche AGI financée devra survivre à une mise à niveau, être acceptée indépendamment et réglée une seule fois.</p>
 <details id="help"><summary>Signaler un problème</summary>
 <p>Indiquez l’étape où vous avez bloqué. Vous pouvez copier l’aperçu dans un commentaire public du billet nº 184. Aucun envoi automatique. Omettez clés, adresses, journaux et détails d’hébergement.</p>
 <label for="where">Étape</label>
