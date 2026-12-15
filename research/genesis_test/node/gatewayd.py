@@ -71,7 +71,14 @@ def decision(root):
         check(b['issuer'] is None and b['grants_per_day']==0)
     key=(root/"tls.key").lstat()
     check(stat.S_ISREG(key.st_mode) and key.st_uid==a["edge"] and not key.st_mode & 0o077)
-    check(sha(protected(root/'fullchain.pem'))==a['certificate'])
+    current=sha(protected(root/'fullchain.pem'))
+    if current!=a['certificate']:
+        # Only the enrolled renewal agent can publish this root-owned handoff.
+        # The original approval still pins hostname, authority, operator and expiry.
+        check(a.get('managed') is True)
+        renewal=json.loads(protected(root/'renewal.json'))
+        check(renewal==dict(approval=sha(raw),certificate=current))
+    a['loaded_certificate']=current
     return sha(raw),a,b
 
 
@@ -95,7 +102,7 @@ def authenticated_tls(edge,root,a,ca=None):
                 peer=c.getpeercert()
             except ValueError:
                 continue
-            check(sha(protected(root/'fullchain.pem'))==a['certificate'])
+            check(sha(protected(root/'fullchain.pem'))==a['loaded_certificate'])
             return ctx,ssl.cert_time_to_seconds(peer['notAfter'])
     raise ValueError('TLS')
 
@@ -132,7 +139,7 @@ class Manager:
             self.pid=None
         try:
             pin,a,b=decision(self.root)
-            if self.pid and (pin!=self.active or time.time()>=self.expiry or time.monotonic()>=self.limit):
+            if self.pid and (pin!=self.active or a['loaded_certificate']!=self.cert or time.time()>=self.expiry or time.monotonic()>=self.limit):
                 self.stop()
             return pin,a,b
         except Exception:
@@ -149,7 +156,9 @@ class Manager:
             check(not self.pid and msg['approval']==pin and msg['chain']==a['chain'] and msg['first']==a['first'])
             preflight(self.edge,self.worker,a,msg['checkpoint'])
             tls,expires=authenticated_tls(self.edge,self.root,a,self.ca)
-            check(self.refresh()[0]==pin)
+            same,again,_=self.refresh()
+            check(same==pin and again['loaded_certificate']==a['loaded_certificate'])
+            self.cert=a['loaded_certificate']
             self.expiry=min(expires,a['until'])
             self.limit=time.monotonic()+self.expiry-time.time()
             self.active=pin
@@ -174,7 +183,9 @@ class Manager:
         else:
             check(op=='status')
         return dict(state='listening' if self.pid else 'off',approval=pin,role=a['role'],
-                    gateway=a['gateway'],chain=a['chain'],first=a['first'],until=a['until'])
+                    gateway=a['gateway'],chain=a['chain'],first=a['first'],until=a['until'],
+                    managed=a.get('managed') is True,certificate=a['loaded_certificate'],
+                    tls_until=int(self.expiry) if self.pid else None)
 
 
 def serve(root=CONFIG,control=CONTROL,worker=WORK,ca=None):

@@ -39,3 +39,6 @@ TasksMax=24
 MemoryMax=256M
 Restart=on-failure
 RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

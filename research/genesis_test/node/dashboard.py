@@ -43,7 +43,7 @@ class Console:
             current=Node.load(db)
             require(current.floor()==floor,'state changed')
         options=[]
-        if not current.identity['archive']:
+        if not current.identity['archive'] and 'discovery' not in current.identity:
             options=['--source',os.fsdecode(data(ctl.HOME/'source',4096)),*self.peer]
             for directory in ctl.sources.configured(ctl.HOME):
                 options+=['--mirror',directory]
@@ -60,11 +60,12 @@ class Console:
     def execute(self,action,approval=None):
         receipt=None
         if action=='gateway-off':
-            gateway.request('disable')
+            gateway.manage('disable')
         elif action=='gateway-on':
-            state=read(ctl.HOME/'status.json')
-            state['writer']=ctl.running()
-            gateway.request('enable',state,approval)
+            gateway.manage('enable',approval)
+        elif action=='join':
+            require(not self.peer and not ctl.HOME.exists(),'new observer only')
+            self.run('join')
         elif action=='setup':
             require(not self.peer and not ctl.HOME.exists(),'new archive only')
             self.run('setup')
@@ -78,7 +79,11 @@ class Console:
             require(action=='status','unknown action')
         if not ctl.HOME.exists():
             require(not self.peer and not ctl.HOME.is_symlink(),'configure live handoff first')
-            return dict(stage='new',writer=False,gateway=gateway.status())
+            try:
+                ready=ctl.discovery.configured() is not None
+            except (ValueError,KeyError,TypeError,OSError):
+                ready=False
+            return dict(stage='new',writer=False,join=ready,gateway=gateway.status())
         private(ctl.HOME)
         state=read(ctl.HOME/'status.json')
         state['writer']=ctl.running()
@@ -88,6 +93,8 @@ class Console:
         if state['stage']!='refused' and not state.get('archive') and time.time()>=state.get('expires',float('inf')):
             state['stage']='stale'
         state['gateway']=gateway.status()
+        consent=ctl.HOME/'gateway-consent'
+        state['restart_enabled']=consent.is_file() and consent.stat().st_size==64
         if receipt:
             state['recovery']=receipt
         return state
@@ -124,7 +131,7 @@ class Handler(BaseHTTPRequestHandler):
             self.headers.get_all('Origin')!=['http://'+self.server.host] or
             self.headers.get_all('Content-Length')!=['0'] or 'Transfer-Encoding' in self.headers or
             self.headers.get_all('X-Local')!=[self.server.access] or
-            self.path not in ('/setup','/status','/start','/stop','/backup','/gateway-on','/gateway-off')):
+            self.path not in ('/join','/setup','/status','/start','/stop','/backup','/gateway-on','/gateway-off')):
             return self.reply(403)
         try:
             body=json.dumps(self.server.console.execute(self.path[1:],self.headers.get('X-Approval'))).encode()

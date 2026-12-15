@@ -18,6 +18,7 @@ from engine import (Node, Peers, NoPeer, Stale, codec, connect, data, digest, ke
                     migrate, private, read, require, sha, validate_archive, wallet)
 from panel import render
 import sources
+import discovery
 
 HOME=Path(os.environ.get('OMEGA_HOME',Path.home()/'.omega-test-node'))
 BASE=HOME/'verified.sqlite'
@@ -151,18 +152,80 @@ def install(a):
     show()
 
 
+def join():
+    policy=discovery.configured()
+    require(policy is not None,'no approved TEST network in this kit')
+    health={}
+    with staging() as stage:
+        with closing(connect(stage/'verified.sqlite',True)) as db:
+            node=discovery.sync(db,None,policy,health)
+            require(node.floor()==Node.load(db).floor(),'cold validation')
+        write(stage/'network',digest(policy).encode())
+        write(stage/'status.json',codec.canonical(dict(node.report(),stage='stopped',
+              updated=int(time.time()),discovery=True,feeds=health)))
+    reconnect()
+
+
+def reconnect():
+    # The user service starts at user-manager startup. A host with lingering
+    # enabled can start before graphical login. No privilege changes here.
+    import re
+    policy=discovery.configured()
+    require(policy and data(HOME/'network')==digest(policy).encode(),'different join policy')
+    require(all(re.fullmatch(r'[a-zA-Z0-9_./ -]+',str(p)) for p in (HOME,ROOT)),'installation path')
+    directory=Path.home()/'.config/systemd/user'
+    unit='omega-observer-'+sha(os.fsencode(HOME))[:16]+'.service'
+    service=directory/unit
+    content=f"""[Unit]
+Description=SOVEREIGN TEST observer (no signer)
+ConditionPathExists={HOME}/network
+ConditionPathExists=!{HOME}/STOP
+
+[Service]
+Environment="OMEGA_HOME={HOME}"
+ExecStart=/bin/bash "{ROOT}/node" resume
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target
+""".encode()
+    if Path('/run/systemd/system').is_dir():
+        directory.mkdir(mode=0o700,parents=True,exist_ok=True)
+        if service.exists():
+            require(data(service)==content,'review previous service before replacing')
+        else:
+            with service.open('xb') as dest:
+                dest.write(content)
+        (HOME/'STOP').unlink(missing_ok=True)
+        subprocess.run(['systemctl','--user','daemon-reload'],check=True)
+        subprocess.run(['systemctl','--user','enable','--now',unit],check=True)
+        return
+    # Containers without a user manager must arrange explicit supervision.
+    startup(argparse.Namespace(peer=None))
+
+
 def follow(a):
     with exclusive(),closing(connect(BASE)) as db:
         display('checking')
         try:
             node=Node.load(db)
             peers=transport(a,node)
-            feed=Path(os.fsdecode(data(HOME/'source',4096)))
-            paths=sources.sources(feed,sources.configured(HOME))
+            network=node.identity.get('discovery')
+            if network:
+                require(not peers and data(HOME/'network')==network.encode(),'missing discovery pins')
+            else:
+                feed=Path(os.fsdecode(data(HOME/'source',4096)))
+                paths=sources.sources(feed,sources.configured(HOME))
         except Exception:
             display('refused')
             raise
-        (HOME/'STOP').unlink(missing_ok=True)
+        if a.cmd=='resume':
+            require(network,'only joined observers may resume')
+        elif a.cmd=='follow':
+            (HOME/'STOP').unlink(missing_ok=True)
         while True:
             if (HOME/'STOP').exists():
                 display('stopped',node)
@@ -173,7 +236,12 @@ def follow(a):
             def progress(h,n):
                 display('syncing',None,peers,current=h,target=n,**retained)
             try:
-                sources.sync(node,paths,peers=peers,progress=progress,health=health)
+                if network:
+                    policy=discovery.configured()
+                    require(policy and digest(policy)==network,'changed network')
+                    discovery.sync(db,node,policy,health,progress)
+                else:
+                    sources.sync(node,paths,peers=peers,progress=progress,health=health)
             except NoPeer:
                 failure='peer unavailable'
             except Stale:
@@ -185,7 +253,10 @@ def follow(a):
             if failure:
                 node=Node.load(db)
             display(failure or ('archive' if node.identity['archive'] else
-                    'following' if a.cmd=='follow' else 'stopped'),node,peers,feeds=health)
+                    'following' if a.cmd!='sync' else 'stopped'),node,peers,feeds=health,discovery=bool(network))
+            if not failure and a.cmd!='sync' and not node.identity['archive']:
+                import gateway
+                gateway.resume(HOME)
             if a.cmd=='sync':
                 require(not failure,failure)
                 return
@@ -243,6 +314,15 @@ def restore(a):
         with closing(connect(stage/'verified.sqlite')) as db:
             node=Node.load(db)
             require(node.floor()==a.floor,'backup older than external floor or different history')
+            if 'discovery' in node.identity:
+                policy=discovery.configured()
+                require(policy and not (a.source or a.peer or a.mirror),'original network required')
+                discovery.sync(db,node,policy,{})
+                require(node.floor()==Node.load(db).floor(),'restore readback failed')
+                write(stage/'network',digest(policy).encode())
+                write(stage/'status.json',codec.canonical(dict(node.report(),stage='stopped',
+                    updated=int(time.time()),discovery=True)))
+                return
             source=SAMPLE if node.identity['archive'] else a.source
             require(source is not None,'matching current feed required')
             source=source.resolve(strict=not getattr(a,'mirror',[]))
@@ -260,10 +340,10 @@ def restore(a):
 def cli():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest='cmd',required=True)
-    for name in ['keys','verify','status','stop','setup','start','sync','follow','backup','restore','upgrade',
+    for name in ['join','resume','keys','verify','status','stop','setup','start','sync','follow','backup','restore','upgrade',
                  'receipt','relay','seat','possession']:
         q=sub.add_parser(name)
-        if name in ('start','follow','sync','setup','upgrade','restore','possession','relay'):
+        if name in ('resume','start','follow','sync','setup','upgrade','restore','possession','relay'):
             q.add_argument('--peer',nargs=2,metavar=('ENROLLED_DIRECTORY','TOPOLOGY_SHA256'))
         if name in ('setup','restore','upgrade'):
             q.add_argument('--source',type=Path)
@@ -305,13 +385,19 @@ def cli():
         print(json.dumps(dict(report,balances=balances),indent=2))
     elif a.cmd in ('setup','upgrade'):
         install(a)
+    elif a.cmd=='join':
+        join()
     elif a.cmd=='start':
-        startup(a)
+        if (HOME/'network').exists():
+            require(not a.peer,'network already pinned')
+            reconnect()
+        else:
+            startup(a)
     elif a.cmd=='status':
         private(HOME)
         if show() not in ('archive','following','stopped','syncing','checking','starting'):
             sys.exit(1)
-    elif a.cmd in ('follow','sync'):
+    elif a.cmd in ('resume','follow','sync'):
         follow(a)
     elif a.cmd=='stop':
         private(HOME)

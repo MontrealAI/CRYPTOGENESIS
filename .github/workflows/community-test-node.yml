@@ -41,7 +41,7 @@ jobs:
           python -Im pip download --only-binary=:all: --no-deps --require-hashes -r /tmp/runtime.txt -d /tmp/wheels
           sha256sum -c evidence.sha256
           python -IB pack.py /tmp/wheels /tmp/kit.zip
-          echo '537a73b35565510128b98f4e89124aabf75bf0edfa888751a89de6f3174ff5ec  /tmp/kit.zip' | sha256sum -c -
+          echo '1947bd15d6ce15c2983b9b85f94487a5b6b8d775f4b10c082a99cbfb3eaa5b39  /tmp/kit.zip' | sha256sum -c -
           python -Im zipfile -e /tmp/kit.zip /tmp/kit
           useradd --create-home observer
           chown -R observer:observer /tmp/kit
@@ -51,6 +51,8 @@ jobs:
           runuser -u observer -- bash node install
           runuser -u observer -- bash smoke.sh
           runuser -u observer -- env/bin/python -B test_registration.py
+          runuser -u observer -- env/bin/python -B test_discovery.py
+          runuser -u observer -- env/bin/python -B test_managed.py
       - name: Check enrolled transport on disposable loopback TLS
         run: |
           cd /tmp/kit
@@ -122,13 +124,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir /tmp/node-download
-          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r5-linux-x86_64.zip
+          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r6-linux-x86_64.zip
           cp /tmp/kit.zip "/tmp/node-download/$name"
           cd /tmp/node-download
-          echo "537a73b35565510128b98f4e89124aabf75bf0edfa888751a89de6f3174ff5ec  $name" | sha256sum -c -
+          echo "1947bd15d6ce15c2983b9b85f94487a5b6b8d775f4b10c082a99cbfb3eaa5b39  $name" | sha256sum -c -
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: NODE-TEST-unsigned-linux-x86_64
-          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r5-linux-x86_64.zip
+          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r6-linux-x86_64.zip
           if-no-files-found: error
           retention-days: 14

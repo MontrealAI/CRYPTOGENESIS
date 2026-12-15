@@ -2,6 +2,8 @@
 
 Unsigned Linux x86-64 TEST observer. No value, no SOV conversion, no rewards and no admission by installing. Wallet and faucet remain in their own lane. The independent pilot is pending. No production or founding action.
 
+[Join TESTnet · Rejoindre le réseau TEST](JOIN.md) — The staging package has no live network record.
+
 **Gateway is optional and off by default.** For separate-service setup and shutdown see [Gateway · EN / FR](GATEWAY.md). No public hostname is provisioned by this package.
 
 Open **RUN-EN.html** or **RUN-FR.html** locally. Separate enrollment guides are **VALIDATE-EN.html** and **VALIDATE-FR.html**. Verify the downloaded ZIP digest from #188 before extraction. In a fresh private folder as an ordinary user with CPython 3.12, OpenSSL 3.5+, libsodium and venv, run the following commands.

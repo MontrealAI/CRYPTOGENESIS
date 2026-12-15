@@ -200,13 +200,13 @@ class Node:
                 self.last['issued_at']<=tip['issued_at'],'terminal commitment')
         self.head,self.anchor=head,tip
 
-    def sync(self,feed,*,expected=None,peers=None,progress=None,observations=()):
+    def sync(self,feed,*,expected=None,peers=None,progress=None,observations=(),fetch=read,before_commit=None):
         archive=self.identity['archive']
         enrolled=self.identity.get('peer')
         if enrolled is not None:
             require(peers is not None and peers.topology==enrolled,'original peer topology required')
         binding=peers is not None and enrolled is None
-        head=read(feed/'head.json')
+        head=fetch(feed/'head.json')
         if expected is not None:
             require(digest(head)==expected,'wrong checkpoint pin')
         if archive:
@@ -216,14 +216,14 @@ class Node:
             if head['statement']['valid_until']<=int(time.time()):
                 raise Stale('expired signed checkpoint')
             self.authenticate(head,archived=False)
-        require(read(feed/'profile.json')==self.identity['profile'],'changed profile')
+        require(fetch(feed/'profile.json')==self.identity['profile'],'changed profile')
         if self.chain.height:
-            require(read(feed/'1.json')==codec.loads(self.db.execute(
+            require(fetch(feed/'1.json')==codec.loads(self.db.execute(
                 'SELECT cp FROM blocks WHERE height=1').fetchone()[0]),'changed first checkpoint')
             h=self.chain.height
             cp,seal=self.db.execute('SELECT cp,seal FROM blocks WHERE height=?',(h,)).fetchone()
-            require(codec.canonical(read(feed/f'{h}.json'))==cp and
-                    codec.canonical(read(feed/f'seal-{h}.json'))==seal,'retained boundary changed')
+            require(codec.canonical(fetch(feed/f'{h}.json'))==cp and
+                    codec.canonical(fetch(feed/f'seal-{h}.json'))==seal,'retained boundary changed')
         else:
             history._observes_history(keys)(self.chain,None)
         # Check a peer even when the witness renewed the same tip. Never
@@ -231,6 +231,8 @@ class Node:
         if peers and self.chain.height and tip['height']==self.chain.height:
             peers.fetch(h,self.chain.round_envelope_budget,codec.loads(seal))
         def compare():
+            if before_commit:
+                before_commit()
             for height,a in observations:
                 row=self.db.execute('SELECT cp FROM blocks WHERE height=?',(height,)).fetchone()
                 require(row is not None,'missing common prefix')
@@ -239,7 +241,7 @@ class Node:
                         'conflicting historical commitment')
         if self.head==head and not binding:
             compare()
-            require(head==read(feed/'head.json'),'head changed during peer check')
+            require(head==fetch(feed/'head.json'),'head changed during peer check')
             if not archive:
                 self.authenticate(head,archived=False)
             return
@@ -248,15 +250,15 @@ class Node:
             for h in range(self.chain.height+1,tip['height']+1):
                 if progress:
                     progress(h-1,tip['height'])
-                cp=read(feed/f'{h}.json')
-                seal=read(feed/f'seal-{h}.json')
+                cp=fetch(feed/f'{h}.json')
+                seal=fetch(feed/f'seal-{h}.json')
                 if peers:
                     seal=peers.fetch(h,self.chain.round_envelope_budget,seal)
                 self.advance(h,cp,seal,keys)
                 raw=codec.canonical(seal)
                 self.nbytes+=len(raw)
                 self.db.execute('INSERT INTO blocks VALUES (?,?,?)',(h,codec.canonical(cp),raw))
-            require(head==read(feed/'head.json'),'head changed during sync')
+            require(head==fetch(feed/'head.json'),'head changed during sync')
             if not archive:
                 self.authenticate(head,archived=False)
             compare()
@@ -272,6 +274,8 @@ class Node:
         # Preserve the exact recovery pin for existing unbound v2 volumes.
         if 'peer' in self.identity:
             fields['peer']=self.identity['peer']
+        if 'discovery' in self.identity:
+            fields['discovery']=self.identity['discovery']
         return digest(fields)
 
     def report(self):

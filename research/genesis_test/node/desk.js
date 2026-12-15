@@ -35,14 +35,20 @@ function render(){
     (on||off?' '+g.gateway+' · '+(g.role==='payments'?t('Grants paused','Distribution suspendue'):t('Primary','Principale'))+
     ' · '+t('Until ','Jusqu’au ')+new Date(g.until*1000).toLocaleString(fr?'fr-CA':'en-CA')+' · SHA-256 '+g.approval:'')
   $('gateway-on').hidden=busy||!off||s.stage!=='following'||!s.writer||s.archive||s.chain!==g.chain||s.first!==g.first
-  $('gateway-off').hidden=busy||!on
-  $('gateway-on').textContent=t('Activate this gateway','Activer cette passerelle')
-  $('gateway-off').textContent=t('Shut down gateway','Arrêter la passerelle')
+  $('gateway-off').hidden=busy||(!on&&!s.restart_enabled)
+  if(g.tls_until)$('gs').textContent+=' · TLS '+new Date(g.tls_until*1000).toLocaleString(fr?'fr-CA':'en-CA')
+  $('gateway-on').textContent=g.managed?t('Activate and restart automatically while approved','Activer avec redémarrage automatique pendant la validité de l’autorisation'):t('Activate this gateway','Activer cette passerelle')
+  $('gateway-off').textContent=s.restart_enabled?t('Stop and disable restart','Arrêter et désactiver le redémarrage'):t('Shut down gateway','Arrêter la passerelle')
   const label=stages[s.stage]||stages.refused
-  $('stage').textContent=t(...label)
-  $('hint').textContent=s.stage==='new'?
-    t('Start with the bundled TEST archive. No keys or live peers required.',
-      'Commencez par l’archive TEST fournie. Aucune clé ni connexion requise.'):
+  $('stage').textContent=s.join?t('Join TESTnet','Rejoindre le réseau TEST'):t(...label)
+  $('join').hidden=s.stage!=='new'||!s.join
+  $('join').textContent=t('Join TESTnet','Rejoindre le réseau TEST')
+  $('hint').textContent=s.join?
+    t('Connect to approved peers and verify every block. No signing. Your observer reconnects when your user service starts.',
+      'Connexion aux pairs approuvés et vérification de chaque bloc. Sans signature. Reconnexion au démarrage du service utilisateur.'):
+    s.stage==='new'?
+    t('Public joining is closed. Try the included TEST archive offline.',
+      'Accès public fermé. Essayez l’archive TEST fournie hors ligne.'):
     s.stage==='offline'?t('Open the installed menu shortcut again. Check local setup if this persists.',
       'Rouvrez le raccourci installé. Si le problème persiste, vérifiez la configuration locale.'):
     s.archive?t('One host · archived only. Starting the observer repeats local checks.',
@@ -86,7 +92,7 @@ function render(){
     metric(t('Observer process','Processus local'),s.writer?t('On','Actif'):t('Off','Arrêté'))
     row(t('Last check','Contrôle'),utc(s.updated))
     row(t('Peer check','Contrôle des pairs'),utc(s.last_peer_check))
-    row(t('Peer required','Pair requis'),s.peer_required?t('Yes','Oui'):t('No','Non'))
+    row(t('Enrolled mTLS required','Connexion mTLS inscrite requise'),s.peer_required?t('Yes','Oui'):t('No','Non'))
     const words={'matched':'concordance','conflict':'divergence','no response':'sans réponse',
       selected:'sélectionnée',unavailable:'indisponible',unverified:'non vérifiée',
       expired:'expirée',signed:'signée',behind:'en retard'}

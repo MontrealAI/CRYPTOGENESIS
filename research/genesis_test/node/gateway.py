@@ -37,6 +37,49 @@ def status():
         return dict(state='unavailable')
 
 
+def manage(action,approval=None):
+    """Persist only the operator's explicit choice for one managed approval."""
+    import control as ctl
+    import fcntl
+    ctl.private(ctl.HOME)
+    file=ctl.HOME/'gateway-consent'
+    with (ctl.HOME/'gateway-lock').open('ab') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if action=='disable':
+            ctl.write(file,b'')
+            return request('disable')
+        state=ctl.read(ctl.HOME/'status.json')
+        state['writer']=ctl.running()
+        if action=='resume':
+            if not file.exists() or not file.stat().st_size:
+                return
+            approval=ctl.data(file,64).decode('ascii')
+            try:
+                current=request()
+            except (ValueError,KeyError):
+                # A reachable manager rejected the approval. Require fresh consent.
+                ctl.write(file,b'')
+                return
+            if current['approval']!=approval or not current.get('managed'):
+                ctl.write(file,b'')
+                return
+            if current['state']=='listening':
+                return
+        result=request('enable',state,approval)
+        if action=='enable':
+            ctl.write(file,approval.encode('ascii') if result.get('managed') else b'')
+        return result
+
+
+def resume(home):
+    if (home/'gateway-consent').exists():
+        try:
+            manage('resume')
+        except (OSError,ValueError,TypeError,KeyError):
+            # Gateway service failure must never stop the observer.
+            pass
+
+
 if __name__=='__main__':
     sys.path.insert(0,str(Path(__file__).resolve().parent))
     import control
@@ -44,11 +87,9 @@ if __name__=='__main__':
     if args==['status']:
         result=status()
     elif args==['disable']:
-        result=request('disable')
+        result=manage('disable')
     elif len(args)==2 and args[0]=='enable':
-        state=control.read(control.HOME/'status.json')
-        state['writer']=control.running()
-        result=request('enable',state,args[1])
+        result=manage('enable',args[1])
     else:
         sys.exit('gateway status | enable APPROVAL_SHA256 | disable')
     print(json.dumps(result))
