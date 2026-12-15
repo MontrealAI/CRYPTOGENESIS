@@ -51,3 +51,18 @@ jobs:
           runuser -u observer -- bash node install
           runuser -u observer -- bash smoke.sh
           runuser -u observer -- env/bin/python -B test_registration.py
+      - name: Isolate only the reproduced unsigned TEST ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir /tmp/node-download
+          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-linux-x86_64.zip
+          cp /tmp/kit.zip "/tmp/node-download/$name"
+          cd /tmp/node-download
+          echo "f1a4aafb2a8682132bb3cbe254f3d21c49f244e72a662d60aca710155c5d16aa  $name" | sha256sum -c -
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: NODE-TEST-unsigned-linux-x86_64
+          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-linux-x86_64.zip
+          if-no-files-found: error
+          retention-days: 14
