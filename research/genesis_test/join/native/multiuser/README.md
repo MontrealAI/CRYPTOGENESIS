@@ -65,3 +65,15 @@ The offline native control used Wasmtime 51.0.0, different synthetic role keys a
 3. On interruption, query the original ID and replay certified history. Renew a grant only after authenticating absence and the new sponsor state. Preserve any unresolved signed intent. Suspend admission if a storage, signer, certificate or history check fails.
 4. Before a persistent opening, demonstrate independent backup retention, authenticated restore to an empty reader, and monotonic exclusive signer continuity or already certified replacement. Halt if those controls fail. Never copy live authorities or promote an old browser profile. A cold reader can prove receipt history while live finality stays paused. A new certified transfer after complete shutdown is still required.
 5. At expiry close the room and all disposable signers. Check denial and preserve only redacted evidence. Team-run tests do not authorize production, opening, real funds or the separate independent field exercise.
+
+## Inspect other payments without a signing process
+
+The reporting command takes an arbitrary raw block directory, content root and externally authenticated JOIN-1 anchor. It has no fixed recipient, amount, balance, transaction ID, order, or participant count. It checks receipt blocks, both signature families through native replay, and the selected anchor. A supplied trusted tip must match the actual final tip. The optional account filter shows a balance and nonce together with incoming and outgoing activity. Before/after columns are block boundaries. The default 64 MiB read budget is local and can be lowered or raised up to 256 MiB. This tool does not change the live wallet history limit.
+
+```sh
+python3 -B multiuser/payment_report.py "$RAW_DIRECTORY" "$ROOT_CID" "$TRUSTED_ANCHOR" --transaction "$ID" --trusted-tip "$TIP"
+python3 -B multiuser/payment_report.py "$RAW_DIRECTORY" "$ROOT_CID" "$TRUSTED_ANCHOR" --account "$ADDRESS"
+python3 -B multiuser/test_report.py
+```
+
+An ID missing at an earlier height is reported as unknown at that head. It can still finalize later. The report never recommends resending, infers current availability, or treats a provider as an authority. The reader covers native transfers and sponsored registration. It does not interpret Job settlement as a transfer.
