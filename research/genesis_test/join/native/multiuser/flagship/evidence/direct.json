@@ -1,0 +1,36 @@
+{
+  "direct": {
+    "tip": "485ee88dace742c907b13ee26ba0fb2b02b3966fc2f68ce0f6c8fd4c3067f8c93226bf071afe2f9d1f6023ad08a431b6:988a9693516d08e632324a37f55806f49a22f1f15b9892457b834eb6acd181439f5f5fe713931a063fc291b94a0545da",
+    "bytes": 0,
+    "chunkRx": 604080,
+    "chunkTx": 0,
+    "packetsTx": 0,
+    "packetsRx": 0,
+    "failed": 0,
+    "selected": [
+      {
+        "candidates": [
+          "srflx",
+          "srflx"
+        ],
+        "path": "direct",
+        "received": 644632,
+        "sent": 17068
+      }
+    ],
+    "signalRx": 3141,
+    "signalTx": 3867
+  },
+  "fallback": {
+    "tip": "485ee88dace742c907b13ee26ba0fb2b02b3966fc2f68ce0f6c8fd4c3067f8c93226bf071afe2f9d1f6023ad08a431b6:988a9693516d08e632324a37f55806f49a22f1f15b9892457b834eb6acd181439f5f5fe713931a063fc291b94a0545da",
+    "bytes": 604080,
+    "chunkRx": 604080,
+    "chunkTx": 0,
+    "packetsTx": 0,
+    "packetsRx": 0,
+    "failed": 1,
+    "selected": [],
+    "signalRx": 3141,
+    "signalTx": 3867
+  }
+}

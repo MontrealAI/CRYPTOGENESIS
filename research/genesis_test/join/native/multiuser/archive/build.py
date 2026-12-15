@@ -101,7 +101,7 @@ def build(out):
             catalog[kind] = pin
             print(kind, root, pin["expected"], result["fees"], len(result["probes"]), flush=True)
     # Publish only the certified 21-block prefix, before any guest Wasm.
-    evidence = BASE/"inherit"/"evidence"
+    evidence = BASE/"flagship"/"evidence"
     descriptor = read(evidence/"continuity.json")
     with zipfile.ZipFile(evidence/"blocks.zip") as z:
         def read_block(key):

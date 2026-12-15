@@ -11,7 +11,7 @@
 <label for="pass" data-i="password"></label><input type="password" id="pass" autocomplete="off">
 <label for="code" data-i="legacy"></label><input type="password" id="code" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button id="importNow" class="primary" data-i="restore"></button></div></section>
-<section id="home" hidden><div id="hero" class="hero" hidden><p id="origin"></p><small data-i="balance"></small><h1><span id="balance">—</span> <em>TEST</em></h1>
+<section id="home" hidden><div class="hero"><small data-i="balance"></small><h1><span id="balance">—</span> <em>TEST</em></h1>
 <div id="account">•••</div><p id="expiry"></p></div>
 <nav><button id="get" disabled data-i="get"></button><button id="pay" disabled data-i="send"></button><button id="receive" disabled data-i="receive"></button><button id="verify" disabled data-i="verify"></button></nav></section>
 <p role="status" id="status"></p><div id="pendingid"></div><button id="resume" hidden data-i="resume"></button>
@@ -19,17 +19,6 @@
 <div id="peers"></div><label for="amount" data-i="amount"></label><input id="amount" inputmode="numeric" placeholder="7" autocomplete="off"><p id="cost"></p><button class="primary" id="send" disabled data-i="send"></button></section>
 <section id="address" hidden><small data-i="receive"></small><p id="dest"></p><button id="copy" data-i="copy"></button></section>
 <section id="proof" hidden><small id="outcome"></small><h2 id="sum"></h2><p id="who"></p><p id="cert"></p><button id="check" data-i="check"></button> <button id="link" data-i="link"></button><details><summary data-i="details"></summary><p id="ref"></p></details></section>
-<section id="jobs" hidden>
-<h2 data-i="jobsTitle"></h2><p data-i="rules"></p>
-<div id="obligations"></div>
-<label for="action" data-i="action"></label>
-<select id="action" style="display:block;width:100%;font-size:16px;min-height:44px"></select>
-<label for="terms" data-i="terms"></label>
-<textarea id="terms" rows="6" spellcheck="false" autocomplete="off" style="width:100%;font-size:16px"></textarea>
-<button id="previewJob" data-i="preview"></button>
-<pre id="review" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
-<button class="primary" id="signJob" data-i="approve" hidden></button>
-</section>
 <section id="history" hidden><div class="line"><h3 data-i="history"></h3><button id="refresh" data-i="refresh"></button></div><div id="events"></div></section>
 <details id="recovery" hidden><summary data-i="recovery"></summary><p data-i="warning"></p>
 <label for="savePass" data-i="password"></label><input type="password" id="savePass" autocomplete="new-password">

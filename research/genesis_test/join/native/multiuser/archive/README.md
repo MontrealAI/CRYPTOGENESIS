@@ -8,7 +8,7 @@ Read-only. No account, wallet, key, relay, authorization link or running signer 
 
 ## One chain · two Jobs
 
-[Open the rehearsal](https://sovereign-receipts.montrealai.chatgpt.site/#continuity). This is the 21-block prefix of the [24-block private browser history](../inherit/README.md). Reproduce the last three blocks, including guest execution, using the private audit tools. The verifier replays the original certified inputs and recomputes the work reports before displaying the receipts.
+[Open the rehearsal](https://sovereign-receipts.montrealai.chatgpt.site/#continuity). This is the 21-block prefix of the [24-block private browser history](../flagship/README.md). Reproduce the last three blocks, including guest execution, using the private audit tools. The verifier replays the original certified inputs and recomputes the work reports before displaying the receipts.
 
 | Select | What the history shows |
 |---|---|
@@ -17,7 +17,7 @@ Read-only. No account, wallet, key, relay, authorization link or running signer 
 | [Block 14](https://sovereign-receipts.montrealai.chatgpt.site/#receipt/bafkreigw5z5ed77mau7wnssqbvdvk476tfok6ckfen2d4ytddqa2oz5vna/009201aa1b597013911975a4d52604298e0f04566942ce6c95630598bc015738) | 40 less a 3 fee. The report covers six blocks. |
 | [Block 21](https://sovereign-receipts.montrealai.chatgpt.site/#receipt/bafkreigw5z5ed77mau7wnssqbvdvk476tfok6ckfen2d4ytddqa2oz5vna/fce6e5730d394e91e7f21028c0d90b7291b347529d356a8c21a94c9f8d5accfa) | Another worker receives 5 less a 3 fee. The second report covers 16 blocks including the later replacement. |
 
-The reports reconcile grants, visitor payments and fees. They do not establish economic value. See [capability register and ownership gaps](../inherit/CAPABILITIES.md).
+The reports reconcile grants, visitor payments and fees. They do not establish economic value. See [capability register and ownership gaps](../flagship/CAPABILITIES.md).
 
 **Une chaîne, deux mandats.** Au bloc 3, vérifiez le paiement. Au bloc 11, les 40 TEST demeurent en dépôt. Aux blocs 14 et 21, vérifiez les versements et le rapprochement des comptes. Le navigateur recalcule les deux rapports. Aucun paiement en direct.
 
