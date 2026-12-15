@@ -1,0 +1,223 @@
+{
+  "engine": "chromium",
+  "pins": {
+    "height": 1,
+    "cid": "bafkreigg4btqr4nsqs4xh7vedxo4d55cccoogdh47i6ydryhxvjde5uyra",
+    "tip": "442f29d0d0f99533729a9e618e82c7c7d307ad66499974aae0c671be9bf52cdbbbe89145664250c7748b4ef5dcc0a837:aa6c800b15714dc977adcd06ad75dd404b20e0b5af4d050a0fc88153c2f28efd972d1ce1a3120c0a56c219b792169b9c",
+    "head": "095878483dce1938c84f19be6093bffb44ae31c04830eaea50428f51f529b457",
+    "chain": "4227732c90d0b7c0c7e264b347f1a3020ac8a1fdf6c77413fd31e392a67021894ceba8b6ea2ca619cbb5598724df07ee:8f07b1f4eb2c08f9a7f7751f1596758113a1a5bb95c3d6d306ba052c2bab27e63b1a8d8e81397f9651242da31b12fe30",
+    "pin": "78c08e52b71503cf89203240bd33632224cac0a505b456afab9a35a2fd5bdefaf03543088f02803a6a9edbe4a47cfe54:2c744bdf4dc66af79ada86a904acea1477e9bd99657ac41148330fca71c8e660d5ba73afff429118347be3e37b7ff06d",
+    "id": "4f4e44552f1772e107766734246b90094e416d54512c2ce6e13d7288d485cfb4",
+    "settlement": "434d8143773a72ddda965ff7958bdbe16536bf2b7d607267ed1f57f0c8a75f75",
+    "balance": 9788,
+    "nonce": 1
+  },
+  "blocks": 96,
+  "root": "bafkreiguw54fsd4hiqy2wp3h2oweom6owd3dhbepsk2kpdws3z7qi3e2d4",
+  "version": "158.0.8127.0",
+  "cut": {
+    "error": "Error: Provider failed",
+    "metrics": {
+      "height": 46,
+      "prefix": "672759b8ad9a002e6cfb8b64f8df500dfff7e4632c454befb4f24f54a6740ae3",
+      "bytes": 26034396,
+      "maxBatch": 805612,
+      "requests": 141,
+      "ms": 19745,
+      "heap": [
+        [
+          16,
+          36306944
+        ],
+        [
+          32,
+          36306944
+        ]
+      ]
+    }
+  },
+  "resumed": {
+    "height": 64,
+    "tip": "7f7efbdf1edc56c08fe7fe930df761f38d3a23c12290ae3bbc94a29ff25c12c8d080c35781fa0d06adfe49dbf9106896:d6639857a2cba4b06545c21eab6c449caf984561bd333b2991e7ec07834cf4ccc304d27fcbf390d9109d24cdc5108668",
+    "head": "279510f3094b80aa8d181ec2e7ad0a10f8634ddc5c1007451d379438a62cffa1",
+    "address": "sponsor",
+    "known": true,
+    "balance": 9042,
+    "nonce": 63,
+    "found": {
+      "id": "669b6788287b2f848096465fdf20161a8e4b05f04cece6a72b32b0b6593bbbe7",
+      "height": 5,
+      "signed": 3,
+      "kind": "transfer",
+      "amount": 1,
+      "to": "alice",
+      "sender": "sponsor",
+      "fee": 9,
+      "settlement": "177a296f7be1c7c92bb65e3e0d264dc5638fb6fb4fe114685fe73beee17bc117"
+    },
+    "fee": 9,
+    "validators": [
+      "seat-a",
+      "seat-b",
+      "seat-c",
+      "seat-e"
+    ],
+    "seen": 64,
+    "metrics": {
+      "height": 64,
+      "prefix": "c3bf40722fec5cd9cf42aa690f0299a3430afd734b15dade4e3324791df55e5f",
+      "bytes": 35982571,
+      "maxBatch": 805612,
+      "requests": 196,
+      "ms": 25820,
+      "heap": [
+        [
+          16,
+          36306944
+        ],
+        [
+          32,
+          36306944
+        ],
+        [
+          48,
+          36306944
+        ],
+        [
+          64,
+          36306944
+        ]
+      ]
+    }
+  },
+  "extended": {
+    "height": 96,
+    "tip": "f14f4f51f63da17b9873e15b57f7ced59d6abf02dd15708657909ac095dfee5887a96afddfa0eb3de7c45a7de49d0c93:3b637284f7379eba692ab37c853c9a3bf5d013b4b359ec3b1d168d6b0d904eb55d435a0a17ed17b8612f3d46a29b64ad",
+    "head": "78df3dfd7c334074d4e2f6ff8b7b681b92fdf4b7b108769b07b22d3f60cfbf22",
+    "address": "sponsor",
+    "known": true,
+    "balance": 8675,
+    "nonce": 94,
+    "found": {
+      "id": "669b6788287b2f848096465fdf20161a8e4b05f04cece6a72b32b0b6593bbbe7",
+      "height": 5,
+      "signed": 3,
+      "kind": "transfer",
+      "amount": 1,
+      "to": "alice",
+      "sender": "sponsor",
+      "fee": 9,
+      "settlement": "177a296f7be1c7c92bb65e3e0d264dc5638fb6fb4fe114685fe73beee17bc117"
+    },
+    "fee": 9,
+    "validators": [
+      "seat-a",
+      "seat-b",
+      "seat-e",
+      "seat-f"
+    ],
+    "seen": 96,
+    "metrics": {
+      "height": 96,
+      "prefix": "0514bdca4442b36abff59a530a7e060faf8791e28352c24edefe8ab429984ce7",
+      "bytes": 53918398,
+      "maxBatch": 805612,
+      "requests": 293,
+      "ms": 36869,
+      "heap": [
+        [
+          16,
+          36306944
+        ],
+        [
+          32,
+          36306944
+        ],
+        [
+          48,
+          36306944
+        ],
+        [
+          64,
+          36306944
+        ],
+        [
+          80,
+          36306944
+        ],
+        [
+          96,
+          36306944
+        ]
+      ]
+    }
+  },
+  "cold": {
+    "height": 96,
+    "tip": "f14f4f51f63da17b9873e15b57f7ced59d6abf02dd15708657909ac095dfee5887a96afddfa0eb3de7c45a7de49d0c93:3b637284f7379eba692ab37c853c9a3bf5d013b4b359ec3b1d168d6b0d904eb55d435a0a17ed17b8612f3d46a29b64ad",
+    "head": "78df3dfd7c334074d4e2f6ff8b7b681b92fdf4b7b108769b07b22d3f60cfbf22",
+    "address": "sponsor",
+    "known": true,
+    "balance": 8675,
+    "nonce": 94,
+    "found": {
+      "id": "669b6788287b2f848096465fdf20161a8e4b05f04cece6a72b32b0b6593bbbe7",
+      "height": 5,
+      "signed": 3,
+      "kind": "transfer",
+      "amount": 1,
+      "to": "alice",
+      "sender": "sponsor",
+      "fee": 9,
+      "settlement": "177a296f7be1c7c92bb65e3e0d264dc5638fb6fb4fe114685fe73beee17bc117"
+    },
+    "fee": 9,
+    "validators": [
+      "seat-a",
+      "seat-b",
+      "seat-e",
+      "seat-f"
+    ],
+    "seen": 96,
+    "metrics": {
+      "height": 96,
+      "prefix": "0514bdca4442b36abff59a530a7e060faf8791e28352c24edefe8ab429984ce7",
+      "bytes": 53563596,
+      "maxBatch": 805612,
+      "requests": 290,
+      "ms": 38292,
+      "heap": [
+        [
+          16,
+          36306944
+        ],
+        [
+          32,
+          36306944
+        ],
+        [
+          48,
+          36306944
+        ],
+        [
+          64,
+          36306944
+        ],
+        [
+          80,
+          36306944
+        ],
+        [
+          96,
+          36306944
+        ]
+      ]
+    }
+  },
+  "refused": [
+    "rollback",
+    "different prefix",
+    "wrong receipt with valid raw CID"
+  ],
+  "bundle": "48c2e672e1123a2d07d1a8dc34f3332f32a63d4386f17e8c3f294974a3fd0e2c"
+}
