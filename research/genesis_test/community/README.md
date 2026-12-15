@@ -43,6 +43,8 @@ python3 -B test_membership.py "$WEB/app.js" --chromium "$CHROMIUM"
 python3 -B test_edge.py "$WEB/app.js" --chromium "$CHROMIUM"
 python3 -B test_intake.py "$WEB/app.js"
 python3 -B test_browser.py "$WEB/app.js" --chromium "$CHROMIUM"
+# Extended real-time regression, with a disposable signed history
+python3 -B test_long_history.py "$WEB/app.js" --chromium "$CHROMIUM"
 unset PYTHONPATH
 ```
 
@@ -66,6 +68,8 @@ python3 -B test_lasting.py "$NEW_WEB/app.js"
 ```
 
 The last command uses the development environment specified above. It exercises 101 signed blocks and 17 grants, refuses the next reservation against an explicitly selected daily budget, and tests renewal under a simulated clock. Use TEST_SOCKETPAIR=1 only for local development where named sockets are unavailable. It is never used by either service or the Linux isolation job.
+
+The extended regression runs a fresh and returning receipt reader against each TLS worker at height 652. It checks all 163 pages in order, the original transaction, the retained signed tip, peak real 60-second windows and refusals. The alternate reader simulates primary loss. Both use one host and a fixed signed tip. This is a browser and traffic test only. Historical block bodies are downloaded again on each scan. Measure that cost at the intended field height before permitting an external trial.
 
 The public contract is limited to GET /profile, /anchor, /availability, /head, /proof/{id}, /bodies/{end}/{count}?certified=1 for count 1–4, plus POST /accounts, /quote, /fund and /send and their preflights. The edge checks Host, browser Origin, body type and size. Current limits per process are 12 handlers, 128 KiB in, 2 MiB out, 480 requests/minute total, 160 per IP and eight combined quote/fund POSTs per IP. Restart clears these traffic counters. The worker separately enforces durable daily grants, one reservation per address, ledger balance and nonce rules. No proxy trust. Keep operator controls private.
 

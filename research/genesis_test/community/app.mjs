@@ -293,7 +293,7 @@ async function report(){
 }
 function showHead(note){
   const when=lastHead && new Date(Number(lastHead.issued_at)*1000).toISOString().replace('T',' ').slice(0,19)
-  progress.textContent=t('Chain finalizing · ','Finalisation · ')+(lastHead ? t('Locally verified #','Vérifié ici · nº ')+lastHead.height+
+  progress.textContent=t('Checkpoint · ','Point de contrôle · ')+(lastHead ? t('Locally verified #','Vérifié ici · nº ')+lastHead.height+
     ' · '+when+' UTC · ' : '')+note+
     (checkedHead?t(' · Checked ',' · Vérifié le ')+checkedHead:'')
 }
@@ -355,8 +355,39 @@ addEventListener('offline',()=>{
   $('state').textContent=t('Offline · Finality unavailable.','Hors ligne · Finalité indisponible.')
 })
 
-async function api(path, body) {
+// Share the page budget across tabs and reloads on this wallet origin.
+// Only request times are stored. They confer no authority over history.
+// Reserve room for status, preflights and payment traffic at each edge.
+async function pageSlot(endpoint,head){
+  const key='sovereign-test:pages:'+endpoint
+  for(;;){
+    const delay=await navigator.locks.request(key,()=>{
+      const at=Date.now()
+      let times
+      try{times=JSON.parse(localStorage.getItem(key))}catch{}
+      if(!Array.isArray(times))times=[]
+      times=times.filter(t=>Number.isSafeInteger(t) && t<=at && t>at-61000).sort((a,b)=>a-b)
+      if(times.length>=136)return times[0]+61000-at
+      localStorage.setItem(key,JSON.stringify([...times,at]))
+      return 0
+    })
+    if(!delay)break
+    await pauseRead(delay,head)
+  }
+  freshCheckpoint(net,head,now())
+}
+async function pauseRead(delay,head){
+  check(navigator.onLine!==false,'unavailable')
+  check(BigInt(Math.ceil((Date.now()+delay)/1000))<head.valid_until,'freshness')
+  $('state').textContent=t('Checking history · Resuming automatically in ','Vérification de l’historique · Reprise automatique dans ')+Math.ceil(delay/1000)+' s'
+  await new Promise(resolve=>setTimeout(resolve,delay))
+  freshCheckpoint(net,head,now())
+  check(navigator.onLine!==false,'unavailable')
+}
+
+async function api(path, body, scan, retried=false) {
   const endpoint=gateway
+  if(scan)await pageSlot(endpoint,scan)
   const grant=path==='/fund'||path==='/quote'
   if(grant && endpoint!==primary)throw Error('paused')
   const request={credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',
@@ -373,11 +404,17 @@ async function api(path, body) {
       clearReport()
       access.textContent=t('Primary unavailable · Checking alternate','Passerelle principale indisponible · Vérification du secours')
       if(grant)throw Error('paused')
-      if(path!=='/send')return api(path,body)
+      if(path!=='/send')return api(path,body,scan,retried)
     }
     throw Error('unavailable')
   }
   reach(endpoint,response.ok)
+  // Other clients can share the same IP. Keep the verified prefix in
+  // this invocation and retry only this read, at most once per page.
+  if(response.status===429 && scan && !body && !retried){
+    await pauseRead(61000,scan)
+    return api(path,body,scan,true)
+  }
   if(response.status===429)throw Error('limit')
   check(response.ok)
   return parseWire(await response.text())
@@ -494,7 +531,7 @@ async function authority(head,bundle,proof,certificate,copy) {
     const end=start+3n<head.height?start+3n:head.height
     const count=Number(end-start+1n)
     if(start>1n)$('state').textContent=t('Checking block ','Vérification du bloc ')+start+' / '+head.height
-    const page=await api('/bodies/'+end+'/'+count+'?certified=1')
+    const page=await api('/bodies/'+end+'/'+count+'?certified=1',undefined,head)
     check(Array.isArray(page) && page.length===count)
     let height=start
     for(const block of page.reverse()){
@@ -816,7 +853,7 @@ help.append(element('summary','problem',t('Report a problem','Signaler un probl�
 strip.append(help)
 let stage='open', reason='UNSPECIFIED'
 function diagnostic(){
-  preview.textContent=JSON.stringify({build:'wallet-3.3.3-test-r7',stage,code:reason})
+  preview.textContent=JSON.stringify({build:'wallet-3.3.3-test-r8',stage,code:reason})
 }
 help.ontoggle=diagnostic
 const actions={create:()=>openWallet(false), recover:()=>openWallet(true), fund:()=>grant(),send,retry,

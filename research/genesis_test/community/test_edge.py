@@ -348,6 +348,38 @@ def archived(d, js, chromium):
             en.route('**/bodies/7/**',tamper)
             open_receipt(en,6,refuse=True)
             en.unroute('**/bodies/7/**')
+        # Speed up only the retry timer here. test_long_history.py uses
+        # real wall time and the actual 160/IP limit on both TLS paths.
+        limited = page()
+        limited.add_init_script("""{
+          const original = window.setTimeout
+          window.setTimeout = (fn, ms, ...args) => original(fn, ms===61000 ? 1 : ms, ...args)
+        }""")
+        attempts = []
+        def once(route):
+            attempts.append(route.request.url)
+            if len(attempts)==1:
+                route.fulfill(status=429,headers={'Access-Control-Allow-Origin':site})
+            else:
+                route.continue_()
+        limited.route('**/bodies/7/**',once)
+        open_receipt(limited,4)
+        check(len(attempts)==2 and attempts[0]==attempts[1], 'wrong read retry')
+        limited.unroute('**/bodies/7/**')
+        attempts.clear()
+        def always(route):
+            attempts.append(route.request.url)
+            route.fulfill(status=429,headers={'Access-Control-Allow-Origin':site})
+        limited.route('**/bodies/7/**',always)
+        limited.reload()
+        limited.get_by_text('Service limit reached.',exact=False).wait_for()
+        check(len(attempts)==2 and not limited.is_visible('#receipt'), 'retry limit')
+        limited.clock.set_fixed_time(datetime.fromtimestamp(head(7)['statement']['valid_until']-30,timezone.utc))
+        attempts.clear()
+        limited.goto('about:blank')
+        open_receipt(limited,4,refuse=True)
+        check(len(attempts)==1, 'waited beyond expiry')
+        print('PASS single identical page retry, persistent limit and expiry refused')
         expired = page()
         expired.clock.set_fixed_time(datetime.fromtimestamp(t+3700,timezone.utc))
         open_receipt(expired,4,refuse=True)
