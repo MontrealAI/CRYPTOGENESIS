@@ -64,7 +64,7 @@ du navigateur et ne prouve pas la disponibilité actuelle du réseau.
 a7841b660c49ba9e499d4be70685974c234245e6e4ab1336795c3b49d5b62d1c  verify-payment.html
 1774b27b31d333df10d179a49f4ac5b09b17c46c3f6151ffee831e71c3dc1ddf  receipt.json
 c22b74438da2b0cbf9db2906fd13ed321835f124ae06248c9dbd4a802e3366db  SOVEREIGN-HOST-LOSS-TEST-h7.zip
-2bd9fa4e0a97ff3822bc7fd89465286b790b0da4954f018d369dd8f7305b4644  verify_host_loss.py
+4f7c5b8d220dca35aa24d5946464670277a8d0b7a22ebed7d60eed37d5d5553b  ../../../../scripts/verify_host_loss.py
 ```
 
 ## Optional offline CAR · Archive CAR facultative
