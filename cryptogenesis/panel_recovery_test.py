@@ -85,6 +85,22 @@ def _distinct(chain, state, rosters):
             chain._unique_genesis_keys(policy, used)
 
 
+def validate_opening(chain, state, cfg):
+    """Separate decision bodies. No governor replacement or emergency grant."""
+    from . import financial_gate
+    panel = cfg["panel_recovery"]
+    review = _object(panel["review"], label="opening reviewer policy")
+    if (review.get("schema") != financial_gate.DYNASTY_POLICY
+            or financial_gate.policy_pin(review) != chain._genesis["financial_authority"]):
+        raise LedgerError("opening reviewers must match the exact enrolled authority")
+    courts = _object(panel["adjudication"], {*COURTS, "rules"}, "opening courts")
+    fc._evidence(courts["rules"])
+    rosters = {"review": review.get("authorities"), **{k: courts[k] for k in COURTS}}
+    if "candidate_text" in cfg:
+        rosters["forum"] = cfg["forum"]
+    _distinct(chain, state, rosters)
+
+
 def open_review(cfg, dispute, now):
     if "adjudication" in cfg.get("panel_recovery", {}):
         dispute["review"] = dict(received=now, status=now, assigned=False, ruling=None, final=None)
@@ -142,7 +158,7 @@ def _review(chain, state, item, height, cfg, dispute, now):
 def apply(chain, state, authority, item, height):
     from . import chartered_test as ct
 
-    cfg = chain._genesis[ct.FIELD]
+    cfg = ct.schedule(chain._genesis)
     schedule = cfg["panel_recovery"]
     body = item["body"]
     p = body["payload"]
@@ -151,7 +167,7 @@ def apply(chain, state, authority, item, height):
     now = state["certified_time"]["timestamp"]
     fc._parent(chain, p)
     if decision == REVIEW:
-        return _review(chain, state, item, height, cfg, c["dispute"], now)
+        return _review(chain, state, item, height, cfg, fc._pending(c, p.get("case")), now)
     fields = {"decision", "parent", "designation", "event", "evidence"}
     if decision in (HOLD, NOTICE, INSTALL):
         fields |= {"losses", "alternates_exhausted", "eligibility"}
@@ -205,14 +221,18 @@ def apply(chain, state, authority, item, height):
     fc._authorize(chain, state, plan["witness_policy"], item["signatures"], message(body, "event"))
     if decision == HOLD:
         fc._window(plan, height)
-        if c["dispute"] is not None or item["proof"]:
+        if (not c.get("event_cases") and c["dispute"] is not None) or item["proof"]:
             raise LedgerError("protective pause cannot appoint or decide")
-        c["dispute"] = {"designation": designation, "event": p["event"],
-                        "case": digest("panel-pause", body), "losses": deepcopy(losses)}
-        ct.pause(c, authority, p, height, now, cfg)
-        open_review(cfg, c["dispute"], now)
+        record = {"designation": designation, "event": p["event"],
+                  "case": digest("panel-pause", body), "losses": deepcopy(losses)}
+        fc._record(c, record)
+        if c.get("event_cases"):
+            # The quorum reader must see both vacancies even with other cases open.
+            c["vacancies"] = sorted(losses)
+        ct.pause(c, authority, p, height, now, cfg, record)
+        open_review(cfg, record, now)
         return
-    case = c["dispute"]
+    case = fc._pending(c, p["case"])
     if (not case or case.get("losses") != losses or p["case"] != case["case"]
             or designation != case["designation"] or case["generation"] != authority["generation"]):
         raise LedgerError("restoration requires the exact pending protective case")

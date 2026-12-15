@@ -24,9 +24,17 @@ CONSTITUTION = ("a1f329d2cc81689873f0ea8362b48566e2c09c04d952605771477e04c6128ee
                 "7ec75f2a90cfd62387a688dccf5fc900ac80c0176336171af7c352fe3f8d27bbe5d58fe5bb17903154ffdbe40bf9b132")
 
 
+# Unsigned review commitments. Never change the prior replay constants.
+V333_CHARTER = "0a10e3bbb3eef1dc6f17dc738d4d6a5f53376d5080b5f7c4d6cc5125fa2553fd3d24303d531514c27a5e4301ed8c0ad4:f3a492f6603daf830c178db9856b623f20d138eb0aa5c94d4825926ebc03279ffdcbf4ae0ee269559918878b6860e12a"
+V333_CONSTITUTION = "5ebd319a8e8f1a4008e187a1b220c5884b9c0b15483338c0dd52d2ec894cf3668eb4af6dac841738bd4889223c14ec55:0bfb305593aff958caffb580cc0e8adc4675f3b5eab201b0cd4e212bf3ebc409ed019cbb1eb90adcf720c46399fcf1cb"
+
+
 def configure(genesis, schedule):
     roles = _object(schedule[FIELD], {"operators", "owners"}, "procedure roles")
-    if _object(genesis.get("founder_authority")).get(fc.CHARTER) != CHARTER:
+    expected = V333_CHARTER if schedule.get("candidate_text") == V333_CONSTITUTION else CHARTER
+    if _object(genesis.get("founder_authority")).get(fc.CHARTER) != expected:
+        if expected == V333_CHARTER:
+            raise LedgerError("wrong candidate Charter")
         raise LedgerError("procedure trial requires the prospective Edition 2.4 Charter")
     if not schedule.get("enforce_coverage"):
         raise LedgerError("procedure admission requires effective coverage")

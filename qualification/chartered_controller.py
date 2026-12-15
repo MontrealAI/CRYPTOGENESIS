@@ -31,6 +31,155 @@ def _require(test, reason):
         raise LedgerError(reason)
 
 
+def installed_host():
+    """TEST identity of the application files, independent of the installation path.
+
+    The environment and distribution require separate external verification.
+    This is a reproducible fingerprint, never a self-attestation of authority.
+    """
+    from hashlib import sha384, sha3_384
+
+    root = Path(__file__).resolve().parents[1]
+    files = {}
+    for package in ("cryptogenesis", "qualification", "sovereign_compute"):
+        directory = root / package
+        _require(directory.is_dir() and not directory.is_symlink(), "missing installed package")
+        for path in sorted(directory.rglob("*")):
+            _require(not path.is_symlink(), "require regular installed files")
+            if not path.is_file() or "__pycache__" in path.parts:
+                continue
+            data = path.read_bytes()
+            files[path.relative_to(root).as_posix()] = sha384(data).hexdigest() + ":" + sha3_384(data).hexdigest()
+    return digest("sovereign.test.application.v1", files)
+
+
+def verify_host_segment(path, *, origin, tip, prior=None, prior_pin=None):
+    """Signer-free TEST admission under a previously authorized installation.
+
+    Pin the genesis, final tip and previous receipt independently. Replay all
+    earlier blocks, then certify only the interval assigned to this host.
+    A successor may reconstruct the boundary but cannot certify its adoption.
+    No submitted module, interpreter or installation path is executed.
+    """
+    from cryptogenesis import archive
+
+    for value in (origin, tip):
+        founder_continuity._evidence(value)
+    start = 0
+    if prior is not None:
+        _require(digest("sovereign.test.handoff-receipt.v1", prior) == prior_pin, "wrong prior receipt")
+        start = _integer(prior["end"]["height"], 1)
+    else:
+        _require(prior_pin is None, "missing prior receipt")
+    local = installed_host()
+    boundary = first = changed = None
+
+    def observe(chain, block):
+        nonlocal boundary, first, changed
+        if chain.height < start:
+            return
+        _require(changed is None, "successor installation required")
+        c = chain.state[founder_authority.FIELD][founder_continuity.FIELD]
+        host = c.get("admission_host")
+        stamp = dict(**anchor(chain), root=chain.state_commitment(), host=host)
+        if chain.height == start:
+            _require(host == local, "wrong installed admission host")
+            if prior is not None:
+                _require(stamp == prior["end"] and c.get("last_handoff")
+                         and c["last_handoff"] == prior["handoff"]
+                         and c["last_handoff"]["height"] == start
+                         and c["last_handoff"]["transition"]["previous"] == prior["reader"]
+                         and prior["reader"] != local, "unproved successor boundary")
+            boundary = stamp
+        if chain.height == start + 1:
+            _require(block["body"]["parent_hash"] == boundary["block_id"], "disconnected first result")
+            first = stamp
+        if host != local:
+            changed = c.get("last_handoff")
+            _require(changed and changed["height"] == chain.height
+                     and changed["transition"]["previous"] == local
+                     and changed["transition"]["installed"] == host, "uncertified change of host")
+
+    chain = archive.verify_archive(path, expected_chain_id=origin, expected_tip=tip,
+                                   ledger_type=StandardNativeLedger, crypto=StandardCrypto(),
+                                   observe_state=observe)
+    _require(first and boundary, "missing first successor result")
+    end = dict(**anchor(chain), root=chain.state_commitment(),
+               host=chain.state[founder_authority.FIELD][founder_continuity.FIELD]["admission_host"])
+    return dict(reader=local, previous=prior_pin, start=boundary, first=first, end=end, handoff=changed)
+
+
+class HostProducer:
+    """Signer-free opening TEST producer for one predecessor-approved tenure.
+
+    Supply origin, previous segment pin and reviewed transition from the
+    operator's retained records. Never load code from a proposal. External
+    review must verify the environment and the substantive comparisons.
+    A new installation replays the old decisions but cannot approve its own
+    admission. At a handoff, retain verify_host_segment's receipt and stop.
+    """
+
+    def __init__(self, *, origin, genesis=None, path=None, prior=None,
+                 prior_pin=None, reviewed=None):
+        from cryptogenesis import archive
+
+        self._local = installed_host()
+        self._pending = None
+        if prior is None:
+            _require(path is None and prior_pin is None and reviewed is None and genesis is not None,
+                     "require only original TEST enrollment")
+            chain = StandardNativeLedger(genesis, crypto=StandardCrypto())
+        else:
+            _require(genesis is None and path is not None and
+                     digest("sovereign.test.handoff-receipt.v1", prior) == prior_pin,
+                     "require pinned predecessor receipt")
+            _require(prior["reader"] != self._local and prior["end"]["host"] == self._local,
+                     "require successor installation")
+            chain = archive.verify_archive(Path(path), expected_chain_id=origin,
+                                           expected_tip=prior["end"]["block_id"],
+                                           ledger_type=StandardNativeLedger, crypto=StandardCrypto())
+        _require(chain.chain_id == origin and chartered_test.OPENING in chain.genesis,
+                 "wrong TEST origin or profile")
+        self._chain = chain
+        boundary = self.checkpoint()
+        _require(boundary["host"] == self._local, "wrong installed producer")
+        if prior is not None:
+            last = self._continuity().get("last_handoff")
+            _require(last and last["height"] == chain.height and last == prior["handoff"]
+                     and last["transition"]["previous"] == prior["reader"]
+                     and last["transition"]["installed"] == self._local
+                     and last["transition"] == reviewed and prior["end"] == boundary,
+                     "unproved producer transition")
+
+    def _continuity(self):
+        return self._chain.state[founder_authority.FIELD][founder_continuity.FIELD]
+
+    def checkpoint(self):
+        return dict(**anchor(self._chain), root=self._chain.state_commitment(),
+                    host=self._continuity().get("admission_host"))
+
+    @property
+    def retired(self):
+        return self._continuity().get("admission_host") != self._local
+
+    def propose(self, transactions, *, parent, timestamp):
+        from .unified_rules import live_intents
+
+        _require(not self.retired and self._pending is None, "retired or awaiting certificate")
+        _require(parent == self._chain.tip, "wrong proposal parent")
+        body = self._chain.prepare_block(transactions, timestamp=timestamp)
+        live_intents(self._chain, body, standard=True, governed=True)
+        self._pending = canonical(body)
+        return body
+
+    def certify(self, block):
+        _require(self._pending is not None and canonical(block["body"]) == self._pending,
+                 "certificate must match the pending proposal")
+        self._chain.commit(block)
+        self._pending = None
+        return self.checkpoint()
+
+
 class Controller:
     """Single-writer, signer-free TEST intake. Never accepts a requested engine."""
 
@@ -57,7 +206,7 @@ class Controller:
 
     def __init__(self, directory, genesis, checkpoint, *, create=False):
         root = Path(directory)
-        _require(genesis.get(chartered_test.FIELD, {}).get(continuity_machine.FIELD) == continuity_machine.ABI,
+        _require((chartered_test.schedule(genesis) or {}).get(continuity_machine.FIELD) == continuity_machine.ABI,
                  "requires enrolled chartered TEST")
         db_path = root / "ledger.sqlite3"
         _require(not db_path.exists() if create else db_path.is_file(), "missing or existing controller history")
