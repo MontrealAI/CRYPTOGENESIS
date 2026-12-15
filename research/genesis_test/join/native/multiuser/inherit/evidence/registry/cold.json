@@ -1,0 +1,41 @@
+{
+  "roots": 19,
+  "blocks": 77,
+  "bytes": 12039210,
+  "old": {
+    "blocks": 17,
+    "checking": true,
+    "receipt": {
+      "id": "6827dcdf2a70b6dd517a09fde147c7cbdbcb61ab8684e0afb1117e5972c9cd3a",
+      "height": 5,
+      "tip": "a8852ef8aae41c80cf3d9264fd2b9e3fe65805e4c95497d2be656d5125cf2e4f6af837da7ba155e76a097be1b4f29004:59636258844426eb712f29a6e879fc28683d6bf0c7ea6ae5604204d34a7013cb326ae8fec30e7a0f39c7a7d369dea788",
+      "settlement": "42e3ffeb87c1f57ada2b0d89d66f608855243e233f7c125e0ac5ff916c734222",
+      "amount": 5,
+      "to": "guest-7c1dd5ffe6dbc6cd1bd3",
+      "sender": "guest-1a2d58313c8635184b30",
+      "fee": 9,
+      "signed": 3,
+      "cid": "bafkreih4qgi2tdlcxrih343j4c56tex6etuyqfaxjvyouxw4cwctv4r3rq"
+    },
+    "noDB": true,
+    "noRelay": true
+  },
+  "new": {
+    "blocks": 59,
+    "checking": true,
+    "receipt": {
+      "id": "699c756de3e8153a5c4f6ec5134b43580bd9aa68bf44d6ad9a705068693ba25a",
+      "height": 19,
+      "tip": "d8c7a5ddf39f3652a1b6284ba2383d38c026ba212dcb10b4a8609b5742a0a12571cdb59dad9fe0353a94e9e279a6d31c:9c6f245c4b572bc535ba1c98f9602f457f6db69e2c2897d2a70a2dacc3c1313798dd329fd393502cba5e423a20b7b582",
+      "settlement": "a0730c4f6a087fb760cd703aae4274cf067c6938082cb1c57f9d1cf46b256271",
+      "amount": 2,
+      "to": "bob",
+      "sender": "sponsor",
+      "fee": 9,
+      "signed": 3,
+      "cid": "bafkreife2tfw4pwtsjh7boajfq3alsqb5hanzw27xsqkw7hcfolufybjqi"
+    },
+    "noDB": true,
+    "noRelay": true
+  }
+}

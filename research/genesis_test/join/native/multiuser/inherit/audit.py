@@ -41,7 +41,10 @@ def inspect(archive):
     require(seen.count('job_settle')==1 and seen.count('replace_validator')==2,'sequence')
     require(held==list(range(seen.index('job_commission')+1,seen.index('job_settle')+1)),'escrow interval')
     require([t['stage'] for t in check.state['profile_reviews']]==['compute','commerce'],'admission')
-    require(len(archive['checks'])==5 and all(len(x)==2 for x in archive['checks']),'rejection evidence')
+    if 'admit_capability' in seen:
+        require(seen[-2:] == ['admit_capability','transfer'], 'post-change use')
+        require(check.state['compute']['storage']['pages']==81 and states[-1]['storage']==check.state['compute']['storage'],'storage did not change')
+    require(len(archive['checks'])==5+2*seen.count('admit_capability') and all(len(x)==2 for x in archive['checks']),'rejection evidence')
     return dict(chain=chain.chain_id,genesis=digest(data['genesis']),pin=data['pin'],head=digest(data['checkpoints'][0]),
                 tip=chain.tip,state=chain.state_commitment(),height=chain.height,steps=seen,escrowHeights=held,
                 fees=sum(x['fees'] for x in rows),votes=min(len(x['certificate']) for x in rows))

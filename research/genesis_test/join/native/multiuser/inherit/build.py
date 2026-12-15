@@ -1,5 +1,5 @@
 """Construct a new private loopback kit, never edit the pinned phone2 kit."""
-import hashlib, json, shutil, subprocess, sys, tempfile
+import hashlib, json, os, shutil, subprocess, sys
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -13,6 +13,8 @@ def build(out):
                 f.write(b'\n'+(here/path).read_bytes()+b'\n')
     shutil.copy(here/'strict.py',out)
     append('field.py','../candidate/extension.py','operations.py')
+    if os.getenv('JOIN_REGISTRY')=='1':
+        append('field.py','progression.py')
     network = out/'network.js'
     bus = (base/'web/network.js').read_text().split('class Bus{')[1].split('async function pinHistory')[0]
     transport = network.read_text().replace("'wss://'+location.host", "endpoint(location.origin).replace(/^http/,'ws')+''")
@@ -21,7 +23,7 @@ def build(out):
     network.write_text(transport+'\nclass Bus{'+bus)
     mesh = out/'mesh.js'
     mesh.write_text(mesh.read_text().replace("credentials:'same-origin'","credentials:'omit'"))
-    worker = out/'worker.js' 
+    worker = out/'worker.js'
     content=worker.read_text().replace("  py.runPython(await(await fetch('field.py'))",
         "  py.runPython(await(await fetch('strict.py')).text())\n  py.runPython(await(await fetch('field.py'))")
     worker.write_text("""function runStrict(raw,readOnly,args){

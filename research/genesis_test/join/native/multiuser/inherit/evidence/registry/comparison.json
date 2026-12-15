@@ -1,0 +1,478 @@
+{
+  "chain": "5f18d81deeb03d15ed5c5ec34d3dc89c9a39a002b2afb20110b77944ea247f630d591e22a69b28cc86017d08a7d456d5:f35cf879c825666f08575b1b490c5b0ddcc6443d864770a1388932feb4e2a5010558ae9ffdee2b3dec864d3b4ff6d337",
+  "genesis": "082b83f887c6d96add06035fb03f9a55a1d03c098e71861a46dcb45f31eda8f1",
+  "pin": "a91ddc0b6bc2f27e5ecb24fe7a2d2dec6520534cd6c025501cda63dda2909a0c139590301eb8b260d6c7ae377a1e54ce:cb98f8ac2a997df8bc187515d6b96e90be149ae6c3adc32d170e59fe14f322345a3b9e32178c280b2b7282dbdeeed712",
+  "head": "28670c12bc3723cb4b57ebfa3eac876546b6115d04855f75fa48803df2d22943",
+  "tip": "d8c7a5ddf39f3652a1b6284ba2383d38c026ba212dcb10b4a8609b5742a0a12571cdb59dad9fe0353a94e9e279a6d31c:9c6f245c4b572bc535ba1c98f9602f457f6db69e2c2897d2a70a2dacc3c1313798dd329fd393502cba5e423a20b7b582",
+  "state": "1398ccec6b060622f8b32ed6fcf7c2a8f470b922e120f39d1af8f9e9bb4244dc436f1467ce5ab98ad227326794e959e4:41c7974cab2defd2822dac121fd0013c857f7fd9811082d545c1b50f0b05fd5a447a61dde255d0d1412edaf65e8610ba",
+  "height": 19,
+  "steps": [
+    "transfer",
+    "sponsor_account",
+    "transfer",
+    "sponsor_account",
+    "transfer",
+    "advance_profile",
+    "job_commission",
+    "job_submit",
+    "replace_validator",
+    "advance_profile",
+    "job_review",
+    "job_accept",
+    "job_settle",
+    "replace_validator",
+    "transfer",
+    "deploy",
+    "invoke",
+    "admit_capability",
+    "transfer"
+  ],
+  "escrowHeights": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "fees": 154,
+  "votes": 3,
+  "browser": "158.0.8127.0",
+  "wasmtime": "51.0.0",
+  "queries": [
+    [
+      "deploy",
+      {
+        "contract": 2,
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADfAs="
+      }
+    ],
+    [
+      "deploy",
+      {
+        "contract": 2,
+        "module": "AA=="
+      }
+    ],
+    [
+      "deploy",
+      {
+        "contract": 2,
+        "module": "AGFzbQEAAAA="
+      }
+    ],
+    [
+      "deploy",
+      {
+        "contract": 2,
+        "module": "bad!"
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 0
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 1
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 2
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 3
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 4
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 250000
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 250001
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            -8,
+            5,
+            1
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            1,
+            2
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            "bad",
+            1,
+            0
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 2,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADfgs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            6,
+            7,
+            0
+          ],
+          "fuel": 4
+        }
+      }
+    ],
+    [
+      "job_settle",
+      {
+        "job": "join-qualification"
+      }
+    ]
+  ],
+  "results": [
+    {
+      "height": 20,
+      "action": "deploy",
+      "status": "committed",
+      "fee": 59,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    {
+      "error": "LedgerError",
+      "message": "module rejected by the isolated Compute profile"
+    },
+    {
+      "error": "LedgerError",
+      "message": "module rejected by the isolated Compute profile"
+    },
+    {
+      "error": "CryptoError",
+      "message": "Invalid encoded cryptographic material"
+    },
+    {
+      "error": "LedgerError",
+      "message": "invalid Compute fuel"
+    },
+    {
+      "height": 20,
+      "action": "invoke",
+      "status": "reverted",
+      "fee": 4,
+      "result": -1,
+      "fuel_used": null,
+      "events": []
+    },
+    {
+      "height": 20,
+      "action": "invoke",
+      "status": "committed",
+      "fee": 5,
+      "result": 17,
+      "fuel_used": 2,
+      "events": []
+    },
+    {
+      "height": 20,
+      "action": "invoke",
+      "status": "committed",
+      "fee": 6,
+      "result": 17,
+      "fuel_used": 3,
+      "events": []
+    },
+    {
+      "height": 20,
+      "action": "invoke",
+      "status": "committed",
+      "fee": 7,
+      "result": 17,
+      "fuel_used": 4,
+      "events": []
+    },
+    {
+      "height": 20,
+      "action": "invoke",
+      "status": "committed",
+      "fee": 8,
+      "result": 17,
+      "fuel_used": 4,
+      "events": []
+    },
+    {
+      "error": "LedgerError",
+      "message": "insufficient native balance for Compute fee"
+    },
+    {
+      "error": "LedgerError",
+      "message": "invalid Compute fuel"
+    },
+    {
+      "height": 20,
+      "action": "invoke",
+      "status": "reverted",
+      "fee": 8,
+      "result": -1,
+      "fuel_used": null,
+      "events": []
+    },
+    {
+      "error": "LedgerError",
+      "message": "Compute invocation requires three word arguments"
+    },
+    {
+      "error": "LedgerError",
+      "message": "invalid Compute argument"
+    },
+    {
+      "height": 20,
+      "action": "invoke",
+      "status": "committed",
+      "fee": 8,
+      "result": 0,
+      "fuel_used": 4,
+      "events": []
+    },
+    {
+      "error": "LedgerError",
+      "message": "contract differs from the signed code and epoch"
+    },
+    {
+      "height": 20,
+      "action": "upgrade",
+      "status": "committed",
+      "fee": 63,
+      "result": 42,
+      "fuel_used": 4,
+      "events": []
+    },
+    {
+      "error": "LedgerError",
+      "message": "Job escrow already resolved"
+    }
+  ],
+  "gap": [
+    "deploy",
+    {
+      "contract": 2,
+      "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnkL"
+    }
+  ],
+  "refusedLocally": true,
+  "replayDigest": "6f0ff3c1c7dadc4d8637be42513b0b0787bc8ce08134b690e1ba7f0abab79421",
+  "historySHA256": "6115a8561e66c17d5b7ca1b108e8a5ca359c2b667cd9044898517288b5723b10",
+  "replayBuild": "ecbda2e8e645c25dad7e3be18ba897a6d701e4b8e9ac1b28aebb23c259cce582",
+  "originalBuild": "ecbda2e8e645c25dad7e3be18ba897a6d701e4b8e9ac1b28aebb23c259cce582"
+}

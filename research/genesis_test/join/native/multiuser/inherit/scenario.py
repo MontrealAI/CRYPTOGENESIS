@@ -181,6 +181,10 @@ async def campaign(browser,base,relay,root,out):
     raw=program('200220037c')
     await certify("block(await wallets[0]('contract','deploy',value))",dict(contract=1,module=raw))
     await certify("block(await wallets[0]('contract','invoke',value))",invocation(raw,4))
+    if os.getenv('JOIN_REGISTRY')=='1':
+        await ev("async()=>{window.growth=await gov('grow');checks.push(await gov('reject',{...growth,proof:{}}))}")
+        await certify('block(growth)')
+        await ev("async()=>{checks.push(await gov('reject',growth))}")
     await certify("block(await wallets[0]('payment','bob',2))")
     await archive('trial.json')
     await browser.close()
