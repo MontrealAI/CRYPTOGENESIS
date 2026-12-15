@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>La preuve de continuité ∞ · TEST 01–07 · SOVEREIGN Ω</title>
+<meta name="description" content="Suivez un paiement sur sept blocs certifiés, avant et après la relève sur un seul ordinateur.">
+<link rel="canonical" href="https://montrealai.github.io/CRYPTOGENESIS/continuity/wallet-node-r2-h7-fr.html">
+<link rel="alternate" hreflang="en" href="https://montrealai.github.io/CRYPTOGENESIS/continuity/wallet-node-r2-h7-en.html">
+<link rel="stylesheet" href="journey-h7.css">
+<script src="journey-h7.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#verify">Vérifier le reçu</a>
+<header><a class="brand" href="../fr.html">Ω &nbsp; SOVEREIGN</a>
+<a lang="en" href="wallet-node-r2-h7-en.html">English</a></header>
+<main>
+<nav aria-label="Participation">
+<a href="#receipt">01 &nbsp; Vérifier un paiement</a>
+<a href="#pay">02 &nbsp; Essayer TEST <small>Fermé</small></a>
+<a href="#node">03 &nbsp; Exploiter un nœud</a>
+</nav>
+<div class="hero" id="receipt">
+<div class="story"><div class="eyebrow">La preuve de continuité ∞</div>
+<h1>Un paiement.<br>Un nouveau validateur. <em>Vérifiez le reçu.</em></h1>
+<p>Suivez un paiement sur sept blocs certifiés, avant et après la relève sur un seul ordinateur.</p>
+<p class="sub">TEST sans valeur · 3,6 Mo · Sans portefeuille ni installation.</p></div>
+<section class="ticket" aria-labelledby="payment">
+<div class="line"><strong>TEST ARCHIVÉ</strong><span>R2 / BLOC 04</span></div>
+<h2 id="payment">7 TEST</h2>
+<div class="line"><span>A → B</span><span>Frais &nbsp; 9 TEST</span></div>
+<div class="tear"></div>
+<div class="line mono"><span>TX</span> <a href="#pins">fc13629f2d…e6db76da</a></div>
+<button id="verify" disabled>Vérifier le reçu</button>
+<p id="result" role="status" aria-live="polite" data-state="unchecked">Non vérifié</p>
+<p class="sub" id="scope">Vérifie les signatures historiques et l’inclusion. Les soldes et les frais exigent une relecture locale.</p>
+<p id="fallback">Si la vérification ne démarre pas, utilisez la relecture locale ci-dessous.</p>
+<details><summary>Revérifier le ZIP initial de 3,6 Mo</summary>
+<label>Archive TEST d’origine uniquement. Le fichier reste sur cet appareil.<input type="file" id="saved" accept=".zip" disabled></label></details>
+<div id="sharebox" hidden><p><strong>Le réseau a changé. Votre reçu reste vérifiable.</strong></p><p><a href="#portable">Emportez la preuve ↓</a></p><p>Ce lien ouvre l’archive publique. Il contient seulement le chapitre, la langue et la section du reçu. Chaque lecteur lance sa vérification.</p>
+<a href="#readback">Qu’ai-je vérifié ?</a> · <a id="permanent" href="wallet-node-r2-h7-fr.html#receipt">Lien permanent de l’archive</a>
+<button id="copy" class="ghost">Copier le lien</button><span id="copied" role="status"></span></div>
+</section></div>
+<section class="band" aria-labelledby="ledger"><div class="line"><h2 id="ledger">Un registre continu</h2><span class="eyebrow">TEST · 01—07</span></div>
+<div class="line mono"><span>01 &nbsp; 89ef04df74…</span><span>07 &nbsp; f17a1fdfae…</span></div>
+<svg viewBox="0 0 700 162" width="700" height="162" fill="none" aria-hidden="true"><path d="M62 8V123" stroke="#8396ac" opacity=".19"/><path d="M158 8V123" stroke="#8396ac" opacity=".19"/><path d="M254 8V123" stroke="#8396ac" opacity=".19"/><path d="M350 8V123" stroke="#8396ac" opacity=".19"/><path d="M446 8V123" stroke="#8396ac" opacity=".19"/><path d="M542 8V123" stroke="#8396ac" opacity=".19"/><path d="M638 8V123" stroke="#8396ac" opacity=".19"/><path d="M12 50.0 H350 C401 50.0 405 132 446 82 S522 28.0 561 50.0 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 53.3 H350 C401 53.3 405 128 446 82 S522 31.3 561 53.3 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 56.6 H350 C401 56.6 405 124 446 82 S522 34.6 561 56.6 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 59.9 H350 C401 59.9 405 120 446 82 S522 37.9 561 59.9 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 63.2 H350 C401 63.2 405 116 446 82 S522 41.2 561 63.2 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 66.5 H350 C401 66.5 405 112 446 82 S522 44.5 561 66.5 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 69.8 H350 C401 69.8 405 108 446 82 S522 47.8 561 69.8 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 73.1 H350 C401 73.1 405 104 446 82 S522 51.1 561 73.1 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 76.4 H350 C401 76.4 405 100 446 82 S522 54.400000000000006 561 76.4 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 79.7 H350 C401 79.7 405 96 446 82 S522 57.7 561 79.7 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 83.0 H350 C401 83.0 405 92 446 82 S522 61.0 561 83.0 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 86.3 H350 C401 86.3 405 88 446 82 S522 64.3 561 86.3 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 89.6 H350 C401 89.6 405 84 446 82 S522 67.6 561 89.6 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 92.9 H350 C401 92.9 405 80 446 82 S522 70.9 561 92.9 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 96.2 H350 C401 96.2 405 76 446 82 S522 74.19999999999999 561 96.2 H688" stroke="#74ddca" stroke-width=".95" opacity=".2"/><path d="M12 55H355C402 55 400 17 446 17" stroke="#f7ca82" stroke-width="2"/><path d="M446 17C490 17 492 55 540 55H688" stroke="#79edcc" stroke-width="2"/><path d="M12 82H688" stroke="#defbef" stroke-width="2"/><circle cx="62" cy="82" r="13" stroke="#83e6d0" fill="#0a1c25"/><circle cx="62" cy="82" r="5" fill="#e8faf4"/><text x="62" y="146" text-anchor="middle" font-size="20" font-family="monospace" fill="#d6e2e8">01</text><circle cx="158" cy="82" r="5" fill="#e8faf4"/><text x="158" y="146" text-anchor="middle" font-size="20" font-family="monospace" fill="#d6e2e8">02</text><circle cx="254" cy="82" r="5" fill="#e8faf4"/><text x="254" y="146" text-anchor="middle" font-size="20" font-family="monospace" fill="#d6e2e8">03</text><circle cx="350" cy="82" r="13" stroke="#83e6d0" fill="#0a1c25"/><circle cx="350" cy="82" r="5" fill="#e8faf4"/><text x="350" y="146" text-anchor="middle" font-size="20" font-family="monospace" fill="#d6e2e8">04</text><path d="M446 66L462 82L446 98L430 82Z" stroke="#f8cb88" fill="#102633"/><circle cx="446" cy="82" r="5" fill="#e8faf4"/><text x="446" y="146" text-anchor="middle" font-size="20" font-family="monospace" fill="#d6e2e8">05</text><circle cx="542" cy="82" r="13" stroke="#83e6d0" fill="#0a1c25"/><circle cx="542" cy="82" r="5" fill="#e8faf4"/><text x="542" y="146" text-anchor="middle" font-size="20" font-family="monospace" fill="#d6e2e8">06</text><circle cx="638" cy="82" r="13" stroke="#83e6d0" fill="#0a1c25"/><circle cx="638" cy="82" r="5" fill="#e8faf4"/><text x="638" y="146" text-anchor="middle" font-size="20" font-family="monospace" fill="#d6e2e8">07</text><g font-family="monospace" font-size="21"><text x="350" y="32" fill="#ffd491">D</text><text x="528" y="32" fill="#8cf0ce">E</text></g></svg>
+<div class="events"><article><span class="eyebrow">04 · Paiement</span><h3>7 TEST · A → B</h3><p>La réponse a été perdue. Le portefeuille a renvoyé la même instruction signée.</p></article><article><span class="eyebrow">05 · Relève</span><h3>D → E</h3><p>Le groupe en place a certifié le remplacement. Le nombre de sièges est resté à quatre.</p></article><article><span class="eyebrow">06 · Paiement de retour</span><h3>3 TEST · B → A</h3><p>E a signé le paiement suivant. Le reçu initial est resté identique après la reprise.</p></article></div>
+<p>Cet essai local relevait d’un seul exploitant pour les validateurs et les témoins. L’écran du téléphone était simulé. Les TEST sont sans valeur monétaire.</p>
+<p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/999c29019c18e0ef55d9dc3741de697887bc4223/docs/continuity/source/hybrid-h7">Explorer l’essai distinct à deux passerelles</a> · Chaîne TEST distincte. Utilisez son propre point de contrôle.</p>
+<p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">Consulter les preuves et les essais interrompus</a></p>
+</section>
+<section id="readback" hidden>
+<h2>Qu’avez-vous vérifié ?</h2>
+<p>Une question pour vous. Aucune réponse ni donnée d’identification ne quitte cette page.</p>
+<div id="answers">
+<button class="ghost" data-choice="scope">Le paiement archivé et la relève signée de D par E</button>
+<button class="ghost" data-choice="live">Que le réseau public fonctionne en ce moment</button>
+<button class="ghost" data-choice="ledger">Tous les soldes et frais</button></div>
+<p id="answer" role="status"></p>
+</section>
+<section id="portable" class="deep">
+<div class="eyebrow">Gardez une copie · TEST v1</div>
+<h2>Emportez la preuve</h2>
+<p>Gardez trois fichiers dès maintenant. Vous pourrez vérifier ce paiement même si le site disparaît.</p>
+<p><strong>Avant de partager</strong> · Le ZIP contient les sept blocs TEST, les adresses publiques, montants, frais, clés publiques de vérification, signatures et dates. Aucun code de récupération, clé privée, renseignement sur l’appareil ou suivi. Le partage est facultatif.</p>
+<p><a id="take" href="SOVEREIGN-TEST-h7-v1.zip" download>1 · Enregistrer les preuves du paiement ↓</a> · 4,8 Mo</p>
+<p><a href="SOVEREIGN-TEST-h1.json" download>2 · Enregistrer le point de contrôle distinct ↓</a></p>
+<p><a href="SOVEREIGN-Verify-h7-v1.html" download>3 · Enregistrer le vérificateur hors ligne ↓</a></p>
+<p>Comparez les trois empreintes SHA-256 à une copie de confiance du <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre distinct</a>. Ne vous fiez jamais uniquement aux empreintes fournies par l’expéditeur. Ouvrez le fichier HTML enregistré dans un navigateur, choisissez le point de contrôle et le ZIP, puis vérifiez hors ligne. Le résultat porte sur le passé.</p>
+<details id="mirror"><summary>Conserver une copie avec IPFS</summary>
+<p>Ce fichier facultatif contient le même ZIP de données. Cette page ne publie rien sur IPFS. L’identifiant de contenu (CID) désigne les octets du ZIP. Il ne garantit ni leur provenance, ni leur disponibilité, ni le fonctionnement actuel du réseau TEST.</p>
+<p><a href="SOVEREIGN-TEST-h7-v1.car" download>Enregistrer le reçu au format CAR ↓</a></p>
+<dl><dt>ZIP · CIDv1</dt><dd>bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym</dd>
+<dt>CAR · SHA-256</dt><dd>0a9914b0f145da8c57edabec7b444ba24620d113af6f3e3b59f4ef6e92a2b47c</dd></dl>
+<p>Conservez séparément le point de contrôle et le vérificateur des étapes 2 et 3. Si vous retrouvez le ZIP sur un miroir, comparez les trois empreintes au registre indépendant avant d’ouvrir le vérificateur. Ne saisissez jamais de code de récupération sur un miroir.</p></details>
+<details><summary>Empreintes et relecture complète sous Linux</summary>
+<dl><dt>SOVEREIGN-TEST-h7-v1.zip</dt><dd>464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14</dd><dt>SOVEREIGN-TEST-h1.json</dt><dd>89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066</dd><dt>SOVEREIGN-Verify-h7-v1.html</dt><dd>9d4bf9a8ccd81961c83a00fc9c5219fda54b2b8e2433842678c8e1b4f28e461c</dd><dt>replay-h7-v1.py</dt><dd>85000236626ff3a6181c4458ee624227778026ecf807d4a5bb2e92f118d22624</dd></dl>
+<p>Avec le <a href="#legacy-node">NODE r2</a> vérifié et installé dans node, enregistrez et contrôlez le <a href="replay-h7-v1.py" download>script de relecture</a>.</p>
+<pre>node/env/bin/python -IB replay-h7-v1.py node SOVEREIGN-TEST-h7-v1.zip SOVEREIGN-TEST-h1.json</pre>
+<p>Résultat attendu · ARCHIVE VÉRIFIÉE, 7 blocs et 10 000 TEST.</p></details>
+</section>
+<section class="deep">
+<h2>Conservez les preuves</h2>
+<p>Le navigateur vérifie le ZIP de référence, les certificats de sept blocs liés, les signatures des témoins à l’émission, la relève autorisée et trois reçus. Il ne peut établir qui exploitait les machines, la durée de la panne ou la disponibilité actuelle.</p>
+<p><a href="SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip" download>Archive initiale sans clés privées (3,6 Mo) ↓</a> · <a href="#legacy-node">Rejouer localement</a></p>
+<details id="pins"><summary>Sources exactes, points de contrôle et empreintes SHA-256</summary>
+<p>Comparez ces valeurs avec une copie distincte du <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre des preuves</a>.</p>
+<p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/3d49d794b4e1c2559652bfdaeede2ff63ab0ae67/research/genesis_test/community">Wallet 3d49d79</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/11bfd651b736aa95f35ba469641e29e58532a464/research/genesis_test/node">NODE 11bfd65</a> · <a download href="check-h7.js">check-h7.js</a> · <a href="notices-h7.txt">Licences</a></p>
+<dl><dt>Chaîne</dt><dd>1298072f00ec3986e4cb8e56b8ae4fa2bf39cb51d4e7341dc22fbedf862ab144c2586d5513879476f4adc71da5ca81d6:e72351c702b205ec5142def8e74f5ca2a8b0fc21b6c8485a2260eab754d9f1565a07fbca32ad3d6e1d5c9cfcdb8695b8</dd><dt>Point de contrôle initial</dt><dd>89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066</dd><dt>Point de contrôle final</dt><dd>f17a1fdfae7d7f08fd122821e6a1933e7a1dbdaad270afa0d289493cd8d757d8</dd><dt>04 · TX</dt><dd>fc13629f2dbd86eabc61386ef9393e9c2ef85c71dab9333a78cbb8f7e6db76da</dd><dt>04 · Reçu SHA-256</dt><dd>94f846538ee0bafe50c20eb7b33c28eb00a177672ac4cea74fd33d10f827c1c5</dd><dt>05 · TX</dt><dd>3162f8ad04d00af84c61457f5b7af915b25da5e07bc7b5101c2c957db9c5589c</dd><dt>05 · Reçu SHA-256</dt><dd>a8cb10c9e38d40b6fc1c9df903204d3ca2a33edc2aa1015f271d3a208aa65563</dd><dt>06 · TX</dt><dd>f684697ebf14931e496e201c3dba5243c67d8329fdf3c3421e36203b5d55aa5e</dd><dt>06 · Reçu SHA-256</dt><dd>ea9d13e26aa76c246abac75524291105b55e640f3c1a82cd45aa08c72895a934</dd><dt>Fichier ZIP SHA-256</dt><dd>78ed3156dccd6386db92c3797131355d38e241d548aa7cbc1fb49fa9bbc5f151</dd><dt>Vérificateur Web SHA-256</dt><dd>650dfa07876702f4161fa080f3803b0da25880b0a4a888826759e6d737621788</dd></dl></details></section>
+<details id="legacy-node"><summary>Environnement r2 pour le rejeu historique</summary>
+<p><a download href="SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip">Télécharger NODE r2 ↓</a> · TEST non signé · 19,9 Mo</p>
+
+<p>Enregistrez NODE et l’archive initiale de 3,6 Mo dans un nouveau dossier. Comparez ces empreintes au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7728625568">registre du nœud</a> et au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre de la preuve</a>.</p>
+<p>Utilisez un compte Linux ordinaire avec Python 3.12, venv, OpenSSL 3.5+, libsodium, Bash et unzip. Arrêtez en cas d’écart.</p>
+<pre id="commands">set -eu
+umask 077
+echo '66c3e1a8b9f2cd1fc60f50048a9d88232040be845309c55e627e682ed3b423f0  SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip' | sha256sum -c -
+echo '78ed3156dccd6386db92c3797131355d38e241d548aa7cbc1fb49fa9bbc5f151  SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip' | sha256sum -c -
+mkdir node proof
+unzip -q SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip -d node
+unzip -q SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip -d proof
+(cd node &amp;&amp; bash node install)
+bash proof/verify.sh "$PWD/node"</pre>
+<p>L’installation contrôle d’abord un autre exemple de six blocs. La dernière commande doit indiquer ARCHIVE VÉRIFIÉE, 7 blocs et 10 000 TEST. Consultez RUN-FR.html pour la sauvegarde et la reprise.</p></details>
+<section id="health" class="band">
+<div class="eyebrow">TEST public · Fermé</div>
+<h2>État du réseau</h2>
+<dl class="checks"><div><dt>Portefeuille accessible</dt><dd>Fermé<span>Aucun contrôle en direct</span></dd></div><div><dt>Finalisation des blocs</dt><dd>Inconnue<span>Aucun contrôle en direct</span></dd></div><div><dt>Distribution de TEST</dt><dd>Inconnue<span>Aucun contrôle en direct</span></dd></div><div><dt>Découverte indépendante vérifiée</dt><dd>À démontrer<span>Aucun contrôle en direct</span></dd></div></dl>
+<p>Cette page vérifie une archive sans interroger de service en direct. Une passerelle peut répondre pendant qu’un paiement attend le quorum. Même si la distribution est suspendue, vous pouvez vérifier un reçu.</p>
+<a href="#help">Signaler un problème</a></section>
+<div class="paths">
+<section id="pay"><div class="eyebrow">02 · En attente</div>
+<h2>Essayer TEST</h2>
+<p>Le portefeuille public est fermé. L’ouverture exige une autorisation, la découverte indépendante après la perte de l’hôte, la reprise après redémarrage, la relève vérifiée, des paiements sur ordinateur externe et téléphone cellulaire et un rejeu indépendant.</p>
+<p>À l’ouverture, créez un portefeuille, conservez le code de récupération hors ligne, obtenez des TEST gratuits et vérifiez le destinataire, les frais et le total avant de signer. Gardez le reçu.</p>
+<details><summary>Avant de partager un reçu</summary><p>Le partage est facultatif. Le lien contient l’identifiant de transaction. Il permet de consulter les identifiants publics des deux parties, le montant, les frais, la chaîne et le bloc. Ne partagez jamais votre code de récupération, vos clés ou les détails de votre appareil.</p></details>
+<p class="sub">Aucune récompense, conversion en SOV ou admission comme validateur.</p></section>
+<section id="node"><div class="eyebrow">03 · Linux x86-64</div>
+<h2>Exploiter un nœud</h2>
+<p>Commencez en lecture seule. Aucune clé de signature du registre, aucun siège ni port public requis. Le portefeuille fonctionne sans nœud local.</p>
+<p><a id="download-node" download href="SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip">Télécharger NODE r7 ↓</a> · TEST non signé · 20 Mo</p>
+<p>Comparez l’empreinte SHA-256 ci-dessous au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7739125528">registre de compilation distinct</a>. Arrêtez en cas d’écart.</p>
+<details><summary>Vérifier et démarrer en local</summary>
+<p>Utilisez un nouveau dossier, un compte ordinaire, CPython 3.12, venv, OpenSSL 3.5+, libsodium, Bash et unzip.</p>
+<pre>set -eu
+umask 077
+echo '5b67a87ac725fa5f40ba2fdde3d37d629cc8c2943517ce9a917f9d1085d01bbb  SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip' | sha256sum -c -
+mkdir node-r7
+unzip -q SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip -d node-r7
+cd node-r7
+bash node install
+bash node dashboard</pre></details>
+<p>Choisissez Vérifier hors ligne, puis Passer à un nouvel ordinateur pour examiner une relève. Cet exemple de six blocs a son propre historique. La passerelle est un service distinct, désactivé par défaut.</p>
+<p>Rejoindre le réseau TEST exige une configuration approuvée, absente de ce téléchargement. Si la découverte est en attente, conservez votre point de contrôle. L’admission est fermée.</p>
+</section></div>
+<section class="next"><div class="eyebrow">Prochain chapitre · En attente</div>
+<h2>Un paiement de la communauté</h2>
+<p>Cinq machines sous administrations distinctes, un portefeuille restauré et un observateur indépendant devront reproduire ce parcours sur un même historique TEST autorisé. En parallèle, une tâche AGI financée devra survivre à une mise à niveau, être acceptée indépendamment et réglée une seule fois.</p>
+<details id="help"><summary>Signaler un problème</summary>
+<p>Indiquez l’étape où vous avez bloqué. Vous pouvez copier l’aperçu dans un commentaire public du billet nº 184. Aucun envoi automatique. Omettez clés, adresses, journaux et détails d’hébergement.</p>
+<label for="where">Étape</label>
+<select id="where"><option>Vérifier le reçu</option><option>Enregistrer ou rouvrir</option><option>Essayer TEST</option><option>Installer NODE</option><option>Trouver des pairs</option><option>Synchroniser</option><option>Déménager</option></select>
+<pre id="preview" aria-live="polite"></pre>
+<button id="copy-report" class="ghost">Copier le diagnostic facultatif</button> <span id="report-state" role="status"></span>
+<p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/184" rel="noreferrer">Ouvrir la discussion publique sur GitHub</a></p></details></section>
+</main>
+<footer><a href="552b04f-h41-fr.html">← Preuve précédente · 41 blocs</a> <span>Une genèse. Une évolution infinie.</span></footer>
+</body></html>

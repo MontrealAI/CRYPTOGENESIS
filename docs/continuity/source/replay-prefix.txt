@@ -1,0 +1,38 @@
+"""Pinned historical TEST replay. Run under the separately checked, installed NODE r2."""
+from pathlib import Path
+from hashlib import sha256
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+from io import BytesIO
+import sys
+
+
+def checked(path, size, digest):
+    with path.open('rb') as stream:
+        data = stream.read(size+1)
+    if len(data) != size or sha256(data).hexdigest() != digest:
+        raise SystemExit('Could not verify / Vérification impossible · ' + path.name)
+    return data
+
+
+def replay(node, proof, anchor):
+    first = checked(anchor, 55537, '89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066')
+    data = checked(proof, 4813899, '464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14')
+    manifest = checked(node/'KIT.sha256', 3567, 'acff88bc8d2c8e76eafe4e4be6c94b25fbe22938cf365c6d5c78d57ca23c4160')
+    for row in manifest.decode().splitlines():
+        pin, name = row.split('  ', 1)
+        if sha256((node/name).read_bytes()).hexdigest() != pin:
+            raise SystemExit('NODE r2 mismatch / Empreinte incorrecte')
+    with TemporaryDirectory() as directory, ZipFile(BytesIO(data)) as archive:
+        root = Path(directory)
+        for name in archive.namelist():
+            if Path(name).name != name or not name.endswith(('.json', '.jsonl')) or name == '1.json':
+                raise SystemExit('Unexpected member / Fichier inattendu')
+            (root/name).write_bytes(archive.read(name))
+        (root/'1.json').write_bytes(first+b'\n')
+        run_archive(node, root)
+
+
+def run_archive(node, root):
+    from contextlib import closing
+    import os

@@ -12,12 +12,14 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
+import portable_test
 import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from docs.continuity.source import mirror
 DOCS = 'docs/stellar-genesis/'
 LAB = 'qualification/stellar_genesis/'
 STATIC = ('model-en.html', 'model-fr.html', 'model-theme.css', 'model-ui.js', 'capacity-en.png',
@@ -34,8 +36,13 @@ DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
 DISCOVERY_SOURCE = 'qualification/discovery_transcendence/studio/'
 CONTINUITY_SOURCE = 'docs/continuity/'
 CONTINUITY = ('552b04f-h41-en.html', '552b04f-h41-fr.html', '552b04f-h41.bin',
-              'replay-552b04f.py', 'verify-552b04f.js', 'chapter-1.css', 'card-552b04f.png')
-CONTINUITY_HOME = {'index.html': '552b04f-h41-en.html', 'fr.html': '552b04f-h41-fr.html'}
+              'replay-552b04f.py', 'verify-552b04f.js', 'chapter-1.css', 'card-552b04f.png',
+              'wallet-node-r2-h7-en.html', 'wallet-node-r2-h7-fr.html', 'journey-h7.js',
+              'journey-h7.css', 'check-h7.js', 'notices-h7.txt', portable_test.ARCHIVE,
+              portable_test.VERIFIER, portable_test.CHECKPOINT, 'replay-h7-v1.py')
+NODE_R2 = 'SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip'
+NODE_R7 = 'SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r7-linux-x86_64.zip'
+CONTINUITY_HOME = {'index.html': 'wallet-node-r2-h7-en.html', 'fr.html': 'wallet-node-r2-h7-fr.html'}
 GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt', 'release.json',
            'genesis-dawn-720.webp', 'genesis-dawn-1024.webp', 'genesis-dawn.webp',
            '02_Manifesto.pdf', '02_Manifesto.docx', 'Strategic_Vision.pdf',
@@ -45,7 +52,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
-SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME)
+SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
@@ -364,9 +371,48 @@ def deployment_center(page, lang, links, software):
     return page[:start] + current + '<p>' + page[first:]
 
 
+def observer_kit(original, delta):
+    # Reproduce the uncommissioned #198 build from 858c6a7. Keep r2 intact.
+    # Only the changed entries are stored again. No extraction or execution.
+    from io import BytesIO
+    from zipfile import ZipFile, ZipInfo
+    if (sha256(original).hexdigest() != '66c3e1a8b9f2cd1fc60f50048a9d88232040be845309c55e627e682ed3b423f0'
+            or sha256(delta).hexdigest() != '85a0c8660bae73fccbcc08ec9746d4cb9c85ab58c683ae081f16bea701924ba4'):
+        raise ValueError('continuity digest mismatch for NODE inputs')
+    out = BytesIO()
+    with ZipFile(BytesIO(original)) as old, ZipFile(BytesIO(delta)) as updated, ZipFile(out, 'w') as kit:
+        for name in sorted(set(old.namelist()) | set(updated.namelist())):
+            item = ZipInfo(name)
+            item.create_system = 3
+            item.external_attr = 0o100600 << 16
+            kit.writestr(item, (updated if name in updated.NameToInfo else old).read(name))
+    return out.getvalue()
+
+
 def continuity_pages(root):
     # Keep chapter URLs and verifier bytes stable. Only the homepage aliases advance.
     files = {name: read_file(root, CONTINUITY_SOURCE + name) for name in CONTINUITY}
+    portable = portable_test.export(files[portable_test.ARCHIVE])
+    files[portable_test.PROOF] = portable[portable_test.PROOF]
+    proof_cid, files[mirror.CAR] = mirror.export({mirror.PROOF:files[portable_test.PROOF]})
+    if proof_cid != 'bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym':
+        raise ValueError('continuity digest mismatch for proof CID')
+    files[NODE_R2] = b''.join(read_file(root, CONTINUITY_SOURCE + f'node-r2/part-{i:02d}') for i in range(6))
+    files[NODE_R7] = observer_kit(files[NODE_R2], read_file(root, CONTINUITY_SOURCE + 'source/node-r7-delta.zip'))
+    pins = {
+        NODE_R7: '5b67a87ac725fa5f40ba2fdde3d37d629cc8c2943517ce9a917f9d1085d01bbb',
+        portable_test.PROOF: '464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14',
+        mirror.CAR: '0a9914b0f145da8c57edabec7b444ba24620d113af6f3e3b59f4ef6e92a2b47c',
+        portable_test.CHECKPOINT: portable_test.FIRST,
+        portable_test.VERIFIER: '9d4bf9a8ccd81961c83a00fc9c5219fda54b2b8e2433842678c8e1b4f28e461c',
+        'replay-h7-v1.py': '85000236626ff3a6181c4458ee624227778026ecf807d4a5bb2e92f118d22624',
+        NODE_R2: '66c3e1a8b9f2cd1fc60f50048a9d88232040be845309c55e627e682ed3b423f0',
+        'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip': '78ed3156dccd6386db92c3797131355d38e241d548aa7cbc1fb49fa9bbc5f151',
+        'check-h7.js': '650dfa07876702f4161fa080f3803b0da25880b0a4a888826759e6d737621788',
+    }
+    for name, pin in pins.items():
+        if sha256(files[name]).hexdigest() != pin:
+            raise ValueError(f'continuity digest mismatch for {name}')
     for home, chapter in CONTINUITY_HOME.items():
         files[home] = files[chapter]
     return {'continuity/' + name: raw for name, raw in files.items()}
@@ -649,7 +695,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = ['explorer', CONTINUITY_SOURCE, 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+    paths = ['explorer', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode

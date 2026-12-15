@@ -571,8 +571,90 @@ class StellarExplorerTests(unittest.TestCase):
             page = files['continuity/' + home]
             self.assertEqual(page, files['continuity/' + publication.CONTINUITY_HOME[home]])
             self.assertIn(b'data-state="unchecked"', page)
+            for name in (publication.NODE_R7, publication.NODE_R2, 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'check-h7.js'):
+                self.assertIn(name.encode(), page)
+                self.assertIn(sha256(files['continuity/' + name]).hexdigest().encode(), page)
+            self.assertIn(b'id="sharebox" hidden', page)
+            self.assertNotIn(b'<form', page)
+            previous = '552b04f-h41-' + ('en' if home == 'index.html' else 'fr') + '.html'
+            self.assertIn(previous.encode(), page)
+            page = files['continuity/' + previous]
+            self.assertIn(b'data-state="unchecked"', page)
             self.assertIn(sha256(files['continuity/replay-552b04f.py']).hexdigest().encode(), page)
             self.assertIn(meta['payment-receipt']['transaction_id'].encode(), page)
+
+    def test_portable_archive_requires_separate_checkpoint(self):
+        export = publication.portable_test
+        files = self.files
+        with ZipFile(BytesIO(files['continuity/' + export.PROOF])) as z:
+            self.assertNotIn('1.json', z.namelist())
+            self.assertTrue(all(name.endswith(('.json', '.jsonl')) for name in z.namelist()))
+            manifest = loads(z.read('manifest.json'))
+            self.assertEqual(manifest['schema'], 'sovereign.test.receipt.v1')
+            self.assertEqual(manifest['checkpoint_sha256'], export.FIRST)
+            self.assertEqual(set(manifest['sha256']), set(z.namelist()) - {'manifest.json'})
+            for name, pin in manifest['sha256'].items():
+                self.assertEqual(sha256(z.read(name)).hexdigest(), pin)
+        for lang in ('index', 'fr'):
+            page = files[f'continuity/{lang}.html']
+            for name in (export.PROOF, export.CHECKPOINT, export.VERIFIER, 'replay-h7-v1.py'):
+                self.assertIn(f'href="{name}"'.encode(), page)
+                self.assertIn(sha256(files['continuity/'+name]).hexdigest().encode(), page)
+
+    def test_hybrid_archive_uses_its_own_root_and_separate_verifier(self):
+        m = publication.mirror
+        src = ROOT/'docs/continuity/source/hybrid-h7'
+        files = {m.HYBRID:(src/m.HYBRID).read_bytes()}
+        cid, raw = m.export(files, hybrid=True)
+        self.assertEqual(cid, 'bafybeiefzcltv3jnhpikcdqetsmww67257cognca5kcmzacvuafwk5dqoa')
+        self.assertEqual(m.restore(raw,cid,hybrid=True),files)
+        with self.assertRaises(ValueError):
+            m.restore(raw,cid)
+        with self.assertRaises(ValueError):
+            m.restore(raw[:-1],cid,hybrid=True)
+        with ZipFile(BytesIO(files[m.HYBRID])) as z:
+            self.assertNotIn('trust.json',z.namelist())
+            self.assertNotIn('verify-payment.html',z.namelist())
+            for height in (4,7):
+                self.assertEqual(z.read(f'payment-h{height}.jsonl').splitlines()[1],z.read('before.json'))
+        for name,pin in [('trust.json','cdaad12744b85c95fcfa61eaec9d74948c0e98a4e2a1fa817cad1f60f5b0950b'),
+                         ('verify-payment.html','b8c509ba0e35fb528a6efef9a9981c1059d8f0cc1dd99e65198bbe3e13728888')]:
+            self.assertEqual(sha256((src/name).read_bytes()).hexdigest(),pin)
+
+    def test_community_car_round_trip_and_refusals(self):
+        mirror = publication.mirror
+        # UnixFS spec §5.2.6 links-first directory fixture, with one raw hello.txt.
+        self.assertEqual(mirror.pack({'hello.txt':b'hello\n'},True)[0],
+                         'bafybeigdcg7pksx2zk5336vrfsktjodlr4rbfz37qr3koc5xboxe5ekv24')
+        cid = 'bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym'
+        car = self.files['continuity/' + mirror.CAR]
+        recovered = mirror.restore(car, cid)
+        self.assertEqual(recovered, {mirror.PROOF:self.files['continuity/' + mirror.PROOF]})
+        self.assertEqual(mirror.export(recovered), (cid,car))
+        for lang in ('index','fr'):
+            page = self.files['continuity/'+lang+'.html']
+            for item in (mirror.CAR, cid, sha256(car).hexdigest()):
+                self.assertIn(item.encode(), page)
+        for raw,root in ((car,'other'),(car[:-1],cid),(car+b'junk',cid),
+                         (car[:100]+bytes([car[100]^1])+car[101:],cid)):
+            with self.assertRaises(ValueError):
+                mirror.restore(raw, root)
+        with self.assertRaises(ValueError):
+            mirror.export({**recovered,'backup.json':b'never public'})
+        with self.assertRaises(ValueError):
+            mirror.restore(car,cid,{})
+
+    def test_continuity_refuses_changed_archive_verifier_or_node(self):
+        original = publication.read_file
+        for entry in ('source/node-r7-delta.zip', 'check-h7.js', 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'node-r2/part-02',
+                      'SOVEREIGN-Verify-h7-v1.html', 'SOVEREIGN-TEST-h1.json', 'replay-h7-v1.py'):
+            def changed(root, path):
+                raw = original(root, path)
+                return raw[:-1] if path == publication.CONTINUITY_SOURCE + entry else raw
+
+            with self.subTest(entry=entry), patch.object(publication, 'read_file', changed):
+                with self.assertRaisesRegex(ValueError, 'continuity digest mismatch'):
+                    publication.continuity_pages(ROOT)
 
     def test_stage_refuses_missing_extra_replaced_or_linked_public_entries(self):
         with TemporaryDirectory() as tmp:

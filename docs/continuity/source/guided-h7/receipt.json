@@ -1,0 +1,95 @@
+{
+  "balances": {
+    "fees": 64,
+    "recipient": 2,
+    "sponsor": 9752,
+    "wallet_a": 87,
+    "wallet_b": 95
+  },
+  "block": "2f6330ebdc2afc14485ec324f246c5ef5109d34997be9bf28daab80e829193f61d08292190fa7c042b8675507787b4d4:1483fb779647ea60795721691e46f1dc0c16c0215d50b92535eb2553bc5b42c0026d459a9f7d83debd966ffaebda4a68",
+  "bundle_sha256": "b12dcfec4d36d9400a93f5d39827a6b2cba44526eea0e9843ab5fb7ef0d16669",
+  "chain": "794cca52ac9dac651a8937fb0915aaf7e2be8c5403a49be98e7cf0a82fbf7a0dbd5d7ce70e01736f9e374d047c6de838:7468b073a50c78a3708b2160334a96a34637a7107a45d3b3cd53fcce360010be7bc2a2ea64b88d1520cf063f57196200",
+  "checkpoints": {
+    "1": "1f5056b672f8826cd24ae8e8faa0f6bb85ab692f5505c6ecd1519add931d8c88",
+    "2": "778860260bd313c11d844744b3b229dd1d806dded4aeb284356db0b541b69c4d",
+    "3": "69f528d18415b6d76b0b8510dd9261e2eaeb460d7b1bc782f73120c18022e2df",
+    "4": "6f0d6b215a595584d02ad18e51889bc61d4d28a4504ba9dbf13d0fd1735f8fcf",
+    "5": "7547a4a4de6c1030c2f2fb2fbf6d1bcfbdeac3c90efd5f34666c8091cf5c836f",
+    "6": "3e865ab1d78319091336bf2fe064504fc045b9ba200e01b321686769a8576919",
+    "7": "c8c7d4b94803d985e07fbc30f4feeb3a6ce1b606c9080b0d07f49053b141684e"
+  },
+  "events_sha256": "372501efb585a8fdbc6b835ca27e307f8ab3573b2b1a5f86634c8464797d0f23",
+  "handover": {
+    "authorized": 5,
+    "first_vote": 6,
+    "incoming": "seat-e",
+    "outgoing": "seat-d",
+    "policy": "ca3eccef4e0818e2f72bb8d64c3825ad37a0140ea8a5f6c6c958f2e3cac848ce",
+    "request": "25c07be3636898e47757d1517ea6a6c3acf285932b615ef7d2d001bb0513969f",
+    "transaction": "d1304fe13156e786dfb285d97ce9997177496a5057399b5a0ac392c6b52bdc5e"
+  },
+  "history_sha256": "35de05f3c5a5a78d217ef304b89d9d18ec071b34a56d7682835bb225f6ba9325",
+  "independent_operation_proven": false,
+  "kit_manifest_sha256": "04d19a7509f64e3b74ae2b9837205ee0d3d3afabd4363c6611e22ad1c6b5a7d5",
+  "nonces": {
+    "fees": 0,
+    "recipient": 0,
+    "sponsor": 4,
+    "wallet_a": 1,
+    "wallet_b": 1
+  },
+  "precommit_and_certificate": {
+    "seat-a": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "seat-b": [
+      1,
+      2,
+      3,
+      7
+    ],
+    "seat-c": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "seat-d": [
+      4,
+      5
+    ],
+    "seat-e": [
+      6,
+      7
+    ]
+  },
+  "profile": "f9b9cf331d82390f64472bfae46e4b4b02e790831ea56e9ec3f40a2eea8f1b4f496eb6feb0d430b9593ff449af6242fd:aa55779286c49131ca6aba61680ff60d4b08afadd9dece28caf744a75305b7f25e17731ff565099b20e178993e5eaee0",
+  "receipts": {
+    "after": {
+      "height": 6,
+      "receipt_sha256": "c5fa9242ab71746e545da9adb95e3b314e7a4143d79ec12fd1d095c7f1ac7d31",
+      "transaction": "63abfd9ecee45c44b9310f802486af74101fb563a1056c9c2f91af52325420a6"
+    },
+    "before": {
+      "height": 4,
+      "receipt_sha256": "edea11c3329d4b1a84c1f3555b7a5bfd75d104b32a8755988e1836c1beefa3a6",
+      "transaction": "f813e6b26b11b7711cf1c591caf8a6772642f602671e94658c56d632fd860468"
+    },
+    "change": {
+      "height": 5,
+      "receipt_sha256": "ef01c6f4e6c10c05b5dc178409388978809439c58451c3e0828a99eebba9eff1",
+      "transaction": "d1304fe13156e786dfb285d97ce9997177496a5057399b5a0ac392c6b52bdc5e"
+    }
+  },
+  "returning": "seat-b",
+  "scope": "archived one-host TEST",
+  "state_root": "6228e8dc47850c3ebe920de717d5b0d901dd7fcb8fb2d3787cc9bb8f2a084c9bd9297a2832100c5e33e0ef0094a542d1:1782390308f8def1721e9637544f0365e5b5e52de9488d051aaf5f0673731893b673b815f2d380785a0efb9103eb0adf"
+}
