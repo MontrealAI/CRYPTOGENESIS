@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#102f2d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SOVEREIGN Ω · TEST</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong><b>Ω</b> SOVEREIGN</strong><button id="language">FR</button></header>
+<main>
+<section class="hero">
+<svg viewBox="0 0 340 320" fill="none" aria-hidden="true"><g stroke="#cde8c2" stroke-width=".9">
+<ellipse cx="178" cy="152" rx="165" ry="63" transform="rotate(-36 178 152)"/>
+<ellipse cx="178" cy="152" rx="160" ry="70" transform="rotate(35 178 152)"/>
+<ellipse cx="178" cy="152" rx="80" ry="142" transform="rotate(27 178 152)"/>
+<circle cx="178" cy="152" r="102"/><circle cx="178" cy="152" r="78"/>
+</g><g fill="#ffdc8b"><circle cx="178" cy="152" r="8"/><circle cx="250" cy="80" r="5"/><circle cx="91" cy="205" r="5"/></g></svg>
+<div class="flag"><i></i> TEST <span data-label="history"></span></div>
+<h1 data-label="title"></h1>
+<p data-label="intro"></p>
+<button class="primary" id="try" data-label="try"></button>
+</section>
+<div class="notice"><div><strong data-label="state"></strong><p data-label="limits"></p></div></div>
+<section id="verifier" hidden>
+<small data-label="check"></small>
+<h2 id="status" role="status"></h2>
+<progress id="progress" value="0"></progress>
+<div id="result" hidden><p id="summary"></p><dl id="info"></dl>
+<button id="copy" class="primary" data-label="copy"></button></div>
+</section>
+<section class="receipts">
+<div class="line"><h2 data-label="explore"></h2><small><span id="height"></span> <span data-label="blocks"></span></small></div>
+<div id="list"></div>
+<details><summary data-label="more"></summary><div id="additional"></div></details>
+</section>
+<section class="about">
+<h2 data-label="chain"></h2><code id="chain"></code>
+<p data-label="method"></p><a href="SHA256SUMS" data-label="inventory"></a>
+</section>
+<footer><a href="https://sovereign-receipts.montrealai.chatgpt.site/#continuity" data-label="earlier"></a>
+<a href="https://github.com/MontrealAI/CRYPTOGENESIS/pull/200" data-label="source"></a></footer>
+</main>
+<script src="catalog.js"></script><script src="runtime.js"></script><script src="network.js"></script><script src="mesh.js"></script><script src="stream.js"></script><script src="main.js"></script>
+</body></html>

@@ -1,0 +1,30 @@
+:root{font:16px/1.5 system-ui,-apple-system,sans-serif;color:#123c36;background:#f6f6ef}
+*{box-sizing:border-box}
+body{margin:0}header,main{width:min(100% - 32px,720px);margin:auto}
+header,.line,footer,.item,.flag{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:16px 0}
+header strong{letter-spacing:.15em;font-size:.9rem}b{font:32px Georgia;vertical-align:middle;margin-right:7px}
+button,summary,a{cursor:pointer;color:inherit;touch-action:manipulation}
+button{font:inherit;font-weight:620;border-radius:14px;border:1px solid #d2ded5;min-height:46px;padding:10px 16px;background:white}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #bd7a37;outline-offset:3px}
+button:hover{filter:brightness(.96)}
+.hero{padding:clamp(24px,6vw,46px);border-radius:27px;background:radial-gradient(circle at 89% 28%,#367665,transparent 58%),#103733;color:white;position:relative;overflow:hidden;isolation:isolate}
+svg{position:absolute;width:56%;right:-9%;top:-20px;opacity:.48;z-index:-1}
+.flag,small{font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;font-weight:bold}
+.flag{justify-content:flex-start;color:#f5da97}i{width:7px;height:7px;background:currentColor;border-radius:50%}
+h1{font:normal clamp(2.6rem,7vw,4.25rem)/1.02 Georgia,serif;letter-spacing:-.045em;max-width:440px;margin:30px 0 20px;text-wrap:balance}
+.hero p{max-width:390px;color:#e2efdf}
+.primary{border:0;background:#f8dc9c;color:#183e35;padding:13px 21px;margin-top:10px}
+.notice{padding:20px 3px 7px}.notice p,.about p{margin:3px 0 8px;color:#54635b;font-size:.925rem}
+h2{font-size:1.25rem;letter-spacing:-.03em}
+.item{width:100%;text-align:left;margin:8px 0;background:white;line-height:1.4;padding:17px}
+.item span{flex:1}.item small,.line small{color:#42645b}
+.item em{font-style:normal;font-size:20px}
+summary{padding:12px 2px;font-weight:600}
+#verifier{background:#fff;border:1px solid #c4d6c9;border-radius:22px;padding:24px;margin:14px 0;scroll-margin:20px}
+#status{margin:8px 0}progress{width:100%;accent-color:#276950}
+dt{font-weight:bold;margin-top:12px}dd,code{margin:0;font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.about{border-top:1px solid #d9dfd4;margin-top:16px;padding-top:6px}
+footer{padding:24px 0 45px;flex-wrap:wrap}a{font-size:.9rem;text-underline-offset:4px}
+[hidden]{display:none!important}
+@media(max-width:540px){svg{width:78%;opacity:.19;right:-23%}.hero{border-radius:20px}.hero button{width:100%}.item{padding:14px}.item small{letter-spacing:0}}
