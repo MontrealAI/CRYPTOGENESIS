@@ -1,0 +1,73 @@
+name: Private TEST payment staging kit
+on:
+  pull_request:
+    paths:
+      - 'research/genesis_test/**'
+      - '.github/workflows/test-payment-kit.yml'
+permissions: {}
+jobs:
+  offline-kit:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.pull_request.number == 195 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/first-payment-333'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 ca-certificates
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: '16789633410'
+          run-id: '49353825547'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/prepared
+      - name: Verify products and build the offline TEST kit
+        working-directory: research/genesis_test
+        shell: bash
+        run: |
+          set -euo pipefail
+          build="$RUNNER_TEMP/prepared"
+          here="$PWD"
+          sha256sum --check SHA256SUMS
+          cd "$build/software"
+          echo '40ee7f723937943cbfd95b19ff4fa570f0f4ed980c300076ce3e5a817247b36a  SHA256SUMS' | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          tar -xzf CRYPTOGENESIS-SOVEREIGN-f1451c5747db.tar.gz --strip-components=2 -C "$build" CRYPTOGENESIS-SOVEREIGN/wallet-adapters/browser
+          cd "$build/browser"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node_modules/.bin/esbuild --bundle --platform=browser --minify --outfile="$build/app.js" < "$here/app.mjs"
+          cd "$here"
+          echo 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' > "$build/runtime.txt"
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r "$build/runtime.txt" -d "$build"
+          python -IB pack_linux.py "$build" SOVEREIGN-TEST-linux-x86_64.zip
+          echo 'd1fc3575b0ea20af1040bb66dcb75b8e65d92e95eec823eabc0bf8414221f74c  SOVEREIGN-TEST-linux-x86_64.zip' | sha256sum -c -
+      - name: Run the kit as an unprivileged user in a disposable directory
+        working-directory: research/genesis_test
+        run: |
+          set -eu
+          useradd --create-home kitcheck
+          cp SOVEREIGN-TEST-linux-x86_64.zip test_operator_kit.py /home/kitcheck/
+          chmod 644 /home/kitcheck/SOVEREIGN-TEST-linux-x86_64.zip /home/kitcheck/test_operator_kit.py
+          cd /home/kitcheck
+          runuser -u kitcheck -- python -IB test_operator_kit.py SOVEREIGN-TEST-linux-x86_64.zip
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: private-TEST-kit-linux-x86_64
+          path: research/genesis_test/SOVEREIGN-TEST-linux-x86_64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
