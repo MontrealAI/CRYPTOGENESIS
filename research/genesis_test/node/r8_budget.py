@@ -4,7 +4,8 @@ Run python -B r8_budget.py WALLET_ZIP NODE_ZIP for the h652 example.
 All byte allowances must refer to the same interval. Model the worst case
 where B serves all planned scans, including redirected A work. Charge every
 service for retries, using aggregate allowances AFTER other usage and reserves.
-Use separate limits for each gateway even when sharing a billing pool.
+Either gateway may serve both NODE joins. Reserve both syncs and their
+retries on each route, counting the transfers once in the shared pool.
 Measure burst limits separately. The 141 calls/min observed at h652 is a
 stress estimate, never a guarantee of availability or free service.
 """
@@ -49,6 +50,9 @@ def estimate(a):
     # Non-body reserves are for the full interval including all retries.
     extra_a = required('extra_a')
     extra_b = required('extra_b')
+    # Alternative routing scenarios, not simultaneous copies of each join.
+    needed_a = per_edge + sync + extra_a
+    needed_b = 2 * per_edge + sync + extra_b
     total = known + sync + extra_a + extra_b + required('backup') + required('other')
     a_limit = required('free_a')
     b_limit = required('free_b')
@@ -66,13 +70,14 @@ def estimate(a):
         short.append('edge requests/60s')
     if shared > 160:
         short.append('shared IP requests/60s')
-    if a_limit and per_edge + extra_a > a_limit:
+    if a_limit and needed_a > a_limit:
         short.append('A')
-    if b_limit and 2 * per_edge + extra_b > b_limit:
+    if b_limit and needed_b > b_limit:
         short.append('B after A loss')
     if pooled and total > pooled:
         short.append('aggregate')
     return dict(packages='matched r8', body_per_edge=per_edge, body_after_loss=2*per_edge,
+                sync_bytes=sync, required_a=needed_a, required_b_after_loss=needed_b,
                 installer_bytes=installers, aggregate_lower_bound=total,
                 concurrent_calls_60s=peak, same_ip_calls_60s=shared,
                 missing=missing, over_budget=short,
