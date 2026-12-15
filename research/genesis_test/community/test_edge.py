@@ -162,6 +162,7 @@ def archived(d, js, chromium):
         except (ConnectionError,ssl.SSLError):
             pass  # permitted early close before consuming an oversized request
         check(packet(gateway,leaf1,'/head')[0]==200,'service after refusal')
+        check(codec.loads(packet(gateway,leaf1,'/availability')[1])['faucet']=='paused','read-only status')
         pw = stack.enter_context(sync_playwright())
         browser = pw.chromium.launch(executable_path=chromium,args=['--ignore-certificate-errors-spki-list='+','.join(pins)])
         stack.callback(browser.close)

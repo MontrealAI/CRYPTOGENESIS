@@ -79,3 +79,21 @@ Use the pinned EN and FR pages on the approved origin. Keep the recovery code of
 2. Verify the complete destination, amount, 9 TEST fee, total and resulting balance. Cancel once and confirm no payment was submitted. Then approve one transfer of 7 TEST from a wallet with 100 TEST. Expect 84 TEST left and a 7 TEST increase for the recipient.
 3. If acknowledgement is interrupted, preserve the browser data and use Retry on the original browser. Never issue a second payment to test the first. Verify the original transaction, exact receipt, balances and fee after restart and again after restore. Test an offline read and an expired head. Neither may show a verified result.
 4. Open the copied receipt link in a fresh browser with no wallet. Expand the block details, compare the full transaction ID and certified block and check the matching native seals with signer-free replay. Retain only public TEST evidence. Distinguish browser checks from ledger execution.
+
+### Wallet status | État du portefeuille
+
+Page loaded means the client ran. Check status verifies signed history locally on demand.
+The UTC time is the witness issue time. Advancement requires two different verified
+heights in this tab. A same-height renewal is not advancement. Keep the last known
+height visible on failure. A historical receipt cannot establish current uptime.
+GET /availability is an advisory report of the intake switch, daily reservations
+and sponsor balance. It discloses no counts or addresses. It is unsigned, clears
+after 30 seconds and cannot guarantee admission, funding or finality. No polling.
+Use a public transaction ID under Verify a receipt without creating a wallet.
+
+La page chargée confirme seulement le démarrage du navigateur. Vérifier l’état
+contrôle l’historique signé localement. L’heure UTC est celle de l’attestation.
+La progression exige deux hauteurs vérifiées différentes. En cas d’échec, gardez
+la dernière hauteur connue. Le distributeur déclare son état pendant 30 secondes.
+Ce renseignement non signé ne garantit ni versement ni finalité. Vérifiez un
+reçu avec l’identifiant public, sans créer de portefeuille.

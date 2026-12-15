@@ -64,6 +64,7 @@ def sustain(feed, chain, keys, roles, first, c, wp, witnesses, stmt, srv):
             pass
         else:
             raise ValueError('budget exceeded')
+        check(local.backend.request('/availability', b'')['faucet']=='limited', 'grant limit status')
         print('PASS 17 unique grants, durable daily allowance and identical retry',flush=True)
         while chain.height<101:
             tx = chain.transaction('transfer','sponsor',{'to':'recipient','amount':1})

@@ -1,4 +1,5 @@
 """Synthetic adapter contract. Disposable local certificates, no native peers or pilot credit."""
+from datetime import datetime, timezone
 from pathlib import Path
 import argparse
 import os
@@ -68,6 +69,18 @@ def journey(chromium, feed, chain, keys, roles, first, c, wp, witnesses, stateme
 
         # Obtain two quotes against the same sponsor nonce. Delay the
         # second POST until another wallet has claimed that nonce.
+        # Status is read-only. A paused faucet cannot imply a halted chain or vice versa.
+        reader = open_page()
+        reader.get_by_text('Faucet reports · accepting requests').wait_for()
+        check('Not checked' in reader.inner_text('#progress'), 'page load implied progress')
+        click('update',reader)
+        check('#1' in reader.inner_text('#progress'), 'first reading')
+        pause = local.backend.state/'PAUSE'
+        pause.touch()
+        click('update',reader)
+        reader.get_by_text('Faucet reports · paused').wait_for()
+        check('Same height' in reader.inner_text('#progress'), 'same height')
+        pause.unlink()
         other = open_page(True)
         click('create',other)
         other.check('#saved')
@@ -145,6 +158,18 @@ def journey(chromium, feed, chain, keys, roles, first, c, wp, witnesses, stateme
               chain.state['accounts']['fees']['balance']==46 and chain.height==4,'settlement')
         check(code not in p.evaluate('JSON.stringify(localStorage)'),'backup persisted')
         link = p.locator('#share').evaluate('a=>a.href')
+        click('update',reader)
+        check('#4' in reader.inner_text('#progress') and 'Advanced' in reader.inner_text('#progress'),
+              'missed progress')
+        reader.click('#openProof')
+        reader.fill('#tx',paid)
+        reader.click('#inspect')
+        reader.wait_for_selector('#receipt:visible')
+        check(reader.locator('#share').evaluate('a=>a.href')==site+'/index.html#'+paid, 'receipt lookup')
+        reader.clock.set_fixed_time(datetime.fromtimestamp(time.time()+3700, timezone.utc))
+        reader.evaluate('window.dispatchEvent(new Event("pageshow"))')
+        check('Stale' in reader.inner_text('#progress') and not reader.is_visible('#receipt'), 'expired')
+        print('PASS page, advisory faucet pause, same height, progress, receipt lookup and stale refusal')
         fresh = open_page(True)
         fresh.goto(link)
         fresh.wait_for_selector('#receipt:visible')
@@ -160,6 +185,8 @@ def journey(chromium, feed, chain, keys, roles, first, c, wp, witnesses, stateme
         click('refresh',fresh)
         check(fresh.is_disabled('#send') and not fresh.is_visible('#receipt')
               and 'indisponible' in fresh.inner_text('#state'),'offline')
+        check('inconnue' in fresh.inner_text('#progress') and '4' in fresh.inner_text('#progress'),
+              'last verified checkpoint missing')
         print('PASS EN review, cancel, 7 + 9 TEST, lost POST acknowledgment, FR identical retry after restart')
         print('PASS shared receipt, fresh mobile recovery, no saved secret, offline refusal')
         browser.close()

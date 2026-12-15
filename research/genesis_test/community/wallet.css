@@ -42,3 +42,10 @@ dialog h2{line-height:1.2}
 #steps span{display:block;color:#90f6da;border-top:2px solid #387572;padding-top:.32rem;font-weight:bold;margin-bottom:.15rem}
 #receipt:focus,#state:focus{outline:none}
 #expand{font-variant-numeric:tabular-nums}
+#network{font-size:.87rem;line-height:1.45;border-block:1px solid #344962;padding:.6rem 0;color:#d0e3f3}
+#loaded{color:#90f6da}
+#network button,#network summary{font-size:.9rem;min-height:44px}
+#network summary{display:list-item;line-height:44px}
+#network button{padding:.5rem .8rem;width:auto}
+#lookup:not([open]){display:inline-block}
+#disclose{font-size:.91rem;color:#d0e3f3}

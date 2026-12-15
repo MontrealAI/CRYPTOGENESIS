@@ -54,7 +54,7 @@ jobs:
           "$py" -Im pip install --no-index --no-deps /tmp/wheels/*.whl
           "$py" -Im pip install --only-binary=:all: --no-deps h11==0.16.0
           "$py" -IB pack.py /tmp/wheels "$build/browser" /tmp/web/app.js /tmp/adapter.zip
-          echo '96556bb4847151cf36b47a3421b8563ab96b66b385d541d4dad05ea3d1841d68  /tmp/adapter.zip' | sha256sum -c -
+          echo '1b21595acd3b4446afc65d81004061cb2768ce096f50d512ff190d7a9a7e56b2  /tmp/adapter.zip' | sha256sum -c -
           useradd --create-home checkkit
           mkdir /opt/kit
           python -Im zipfile -e /tmp/adapter.zip /opt/kit

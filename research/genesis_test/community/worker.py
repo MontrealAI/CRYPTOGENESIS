@@ -27,7 +27,7 @@ from qualification.unified_rules import StandardNativeLedger
 HERE = Path(__file__).resolve().parent
 WHEEL = 'ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff'
 SOURCE = 'f1451c5747db481977bc0b1bf2aac89130108ad7'
-APP = '04fb3d2b615cb67fbf8512e9d38df819ef121f87595388227facc5873937af70'
+APP = '4e0cd28b7adde65dc6696c2f8dbd03bb4441c57ecf30cb59df3acbbd07af7da9'
 CRYPTO = StandardCrypto()
 MAX_INTEGER = 2**63-1
 
@@ -315,6 +315,19 @@ class Backend:
             return self.first
         self.refresh()
         if not raw:
+            if route == '/availability':
+                # Informational only. No quote, grant reservation or new signer call.
+                status = 'paused'
+                if not self.read_only and not (self.state/'PAUSE').exists():
+                    conn = self.broker._connect()
+                    try:
+                        left, = conn.execute('SELECT daily - (SELECT COUNT(*) FROM grants '
+                                             'WHERE day>=unixepoch()/86400) FROM allowance').fetchone()
+                    finally:
+                        conn.close()
+                    balance = self.chain.state['accounts']['sponsor']['balance']
+                    status = 'accepting' if left > 0 and balance >= 114 else 'limited'
+                return dict(faucet=status, chain=self.chain.chain_id)
             if route == '/head':
                 return self.head
             m = re.fullmatch(r'/bodies/([1-9][0-9]{0,18})/([1-4])\?certified=1', route)

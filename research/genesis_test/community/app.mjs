@@ -85,6 +85,8 @@ function copyControl(after,id,label,value){
   $(after).after(button)
 }
 copyControl('address','copyAddress',t('Copy address','Copier l’adresse'),()=>$('address').value)
+$('share').before(element('p','disclose',t('Optional link · The public ID lets anyone see addresses, amount, fee and block.',
+  'Lien facultatif · L’identifiant public révèle les adresses, le montant, les frais et le bloc.')))
 copyControl('proof','copyReceipt',t('Copy receipt link','Copier le lien du reçu'),()=>$('share').href)
 const technical=element('details','technical','')
 $('block').before(technical)
@@ -133,6 +135,104 @@ function controls(){
 addEventListener('storage',event=>{
   if(slot && (event.key===slot || event.key===null))controls()
 })
+// A page load, an operator's intake report and certified progress are separate facts.
+const strip=element('aside','network','')
+const readings=element('div','readings','')
+readings.setAttribute('role','status')
+readings.setAttribute('aria-atomic','true')
+const progress=element('div','progress',t('Chain · Not checked','Chaîne · Non vérifiée'))
+const faucet=element('div','faucet','')
+readings.append(progress,faucet)
+const update=element('button','update',t('Check status','Vérifier l’état'))
+update.className='secondary'
+const lookup=element('details','lookup','')
+const tx=element('input','tx','')
+tx.autocomplete='off'
+tx.autocapitalize='none'
+tx.spellcheck=false
+tx.maxLength=64
+const promptId=element('label','promptId',t('Public transaction ID · 64 characters','Identifiant public de transaction · 64 caractères'))
+promptId.htmlFor='tx'
+const inspect=element('button','inspect',t('Check receipt','Vérifier le reçu'))
+lookup.append(element('summary','openProof',t('Verify a receipt','Vérifier un reçu')),promptId,tx,inspect)
+strip.append(element('strong','loaded',t('TEST only · Page loaded','TEST seulement · Page chargée')),readings,update,lookup)
+$('steps').after(strip)
+let lastHead, headTimer, reportTimer, revision=0, reportUntil=0
+function clearReport(){
+  ++revision
+  clearTimeout(reportTimer)
+  reportUntil=0
+  faucet.textContent=t('Faucet · Unknown','Distributeur · État inconnu')
+}
+clearReport()
+async function report(){
+  clearReport()
+  const current=revision
+  try{
+    const result=await api('/availability')
+    fields(result,['faucet','chain'])
+    check(result.chain===net.chain)
+    const state=new Map([
+      ['paused',t('paused','en pause')],['limited',t('limit reached','plafond atteint')],
+      ['accepting',t('accepting requests','demandes acceptées')]
+    ]).get(result.faucet)
+    if(state && current===revision && !document.hidden){
+      faucet.textContent=t('Faucet reports · ','Distributeur déclaré · ')+state
+      reportUntil=Date.now()+30000
+      reportTimer=setTimeout(clearReport,30000)
+    }
+  }catch{ /* An advisory read cannot authorize or interrupt a payment. */ }
+}
+function showHead(note){
+  const when=lastHead && new Date(Number(lastHead.issued_at)*1000).toISOString().replace('T',' ').slice(0,19)
+  progress.textContent=(lastHead ? t('Locally verified #','Vérifié ici · nº ')+lastHead.height+
+    ' · '+when+' UTC · ' : '')+note
+}
+function observed(head){
+  const prior=lastHead
+  lastHead=head
+  showHead(!prior ? t('First reading','Première lecture') :
+    head.height>prior.height ? t('Advanced since last check','Avancée depuis la dernière vérification') :
+      t('Same height','Hauteur inchangée'))
+  clearTimeout(headTimer)
+  headTimer=setTimeout(expire,Number(head.valid_until)*1000-Date.now()+1)
+}
+function unavailable(){
+  clearReport()
+  showHead(lastHead && now()>=lastHead.valid_until ?
+    t('Stale checkpoint','Point de contrôle périmé') :
+    t('Current progress unknown','Progression inconnue'))
+}
+update.onclick=()=>run(async()=>{
+  const bundle=await api('/head')
+  const head=verifyWitness(net,bundle,now(),previous)
+  await authority(head,bundle)
+  previous=head
+  $('state').textContent=t('Checkpoint verified here. No uptime guarantee.',
+    'Point de contrôle vérifié ici. Disponibilité non garantie.')
+  report()
+})
+inspect.onclick=()=>{
+  const id=tx.value.trim()
+  if(!transactionPattern.test(id)){
+    tx.setCustomValidity(t('Enter a 64-character transaction ID.','Entrez un identifiant de 64 caractères.'))
+    tx.reportValidity()
+    return
+  }
+  if(location.hash==='#'+id) followReceipt()
+  else location.hash=id
+}
+tx.oninput=()=>tx.setCustomValidity('')
+addEventListener('offline',()=>{
+  unavailable()
+  balanceUntil=undefined
+  $('balance').textContent='— TEST'
+  controls()
+  $('receipt').hidden=true
+  $('state').dataset.kind='error'
+  $('state').textContent=t('Offline · Finality unavailable.','Hors ligne · Finalité indisponible.')
+})
+
 async function api(path, body) {
   const response = await fetch(gateway+path,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000),cache:'no-store',
     ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:canonical(body)}:{})}).catch(()=>{throw new Error('unavailable')})
@@ -276,6 +376,8 @@ async function authority(head,bundle,proof,certificate) {
   freshCheckpoint(net,head,now())
   await remember(bundle,verified)
   freshCheckpoint(net,head,now())
+  check(navigator.onLine!==false,'unavailable')
+  observed(head)
   return tracker.changes
 }
 async function liveHead(proof,certificate) {
@@ -288,6 +390,8 @@ async function liveHead(proof,certificate) {
 }
 let navigation=0, expiryTimer, shownUntil
 function expire(){
+  if(reportUntil && (Date.now()>=reportUntil || document.hidden))clearReport()
+  if(lastHead && now()>=lastHead.valid_until)unavailable()
   if(balanceUntil && now()>=balanceUntil){
     balanceUntil=undefined
     $('balance').textContent='— TEST'
@@ -340,7 +444,7 @@ async function verify(id, request, funded) {
     $('block').textContent='TEST '+net.chain+'\nTX '+id+'\n#'+proof.height+' '+proof.block+
       '\n'+t('Validator epoch','Époque des validateurs')+' '+block.epoch+
       changes.map(c=>'\n#'+c.height+' '+c.outgoing+' → '+c.incoming).join('')
-    $('share').href='#'+id
+    $('share').href=location.origin+location.pathname+'#'+id
     $('proof').href=gateway+'/proof/'+id
     if(tx.kind==='sponsor_account'){
       $('summary').textContent=t('Free TEST grant · The faucet paid the fee.','Versement gratuit · Le distributeur a payé les frais.')
@@ -374,6 +478,7 @@ async function submit(raw) {
 async function settled(raw){
   if(raw!==null)await replacePending(raw,null)
   try{await balance()}catch{
+    unavailable()
     $('state').textContent=t('Receipt verified. Balance unavailable.','Reçu vérifié. Solde indisponible.')
   }
 }
@@ -389,6 +494,7 @@ async function retry(){
   await submit(raw)
 }
 async function grant(before=null){
+  clearReport()
   const q=await api('/quote',{card})
   if(q.id){
     await verify(q.id,before===null?null:parseWire(before).data.request.transaction,card.account)
@@ -512,8 +618,9 @@ async function run(action) {
       ['destination',t('Use a different funded TEST address on this chain.','Utilisez une autre adresse TEST financée sur cette chaîne.')],
       ['funds',t('Allow 9 TEST for the fee. Reduce the amount.','Prévoyez 9 TEST de frais. Réduisez le montant.')]
     ])
-    const unavailable=error.message==='unavailable'
-    const failure=unavailable?t('Service unavailable. Could not verify. Please retry later.','Service indisponible. Vérification impossible. Réessayez plus tard.'):
+    if(!messages.has(error.message) || error.message==='limit')unavailable()
+    const offline=error.message==='unavailable'
+    const failure=offline?t('Service unavailable. Could not verify. Please retry later.','Service indisponible. Vérification impossible. Réessayez plus tard.'):
       t('Could not verify. Check the network, address or balance.','Vérification impossible. Vérifiez le réseau, l’adresse ou le solde.')
     $('state').textContent=(slot && localStorage.getItem(slot)?pending+' ':'')+(messages.get(error.message)??failure)
   }finally{
@@ -521,6 +628,7 @@ async function run(action) {
     $('to').readOnly=$('amount').readOnly=false
     if($('saved'))$('saved').disabled=false
     busy=false
+    inspect.disabled=update.disabled=!anchor || !previous
     controls()
     if(!$('receipt').hidden || $('state').dataset.kind==='error'){
       const result=$('receipt').hidden?$('state'):$('receipt')
@@ -581,5 +689,6 @@ run(async()=>{
   $('chain').textContent=net.chain+'\n'+pin+'\nSHA-256 '+anchorHash
   $('start').hidden=false
   $('state').textContent=t('Keys stay in your browser.','Vos clés restent dans votre navigateur.')
+  report()
   if(location.hash) await verify(location.hash.slice(1))
 })
