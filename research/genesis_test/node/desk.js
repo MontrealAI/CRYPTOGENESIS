@@ -214,6 +214,6 @@ function renderMove(s){
     hints[m?.phase]||t('Check an existing move or prepare a new one in an unused folder.','Vérifiez une relève en cours ou préparez-en une dans un nouveau dossier.')
   $('problem').textContent=t('Report a problem','Signaler un problème')
   $('privacy').textContent=t('Optional preview for GitHub #184. Copy only this line. No automatic upload.','Aperçu facultatif pour le billet GitHub nº 184. Copiez uniquement cette ligne. Aucun envoi automatique.')
-  $('diagnostic').textContent=JSON.stringify({build:'node-3.3.3-test-r10',stage:m?'move':s.join?'join':s.archive?'archive':s.stage==='new'?'install':'sync',
+  $('diagnostic').textContent=JSON.stringify({build:'node-3.3.3-test-r11',stage:m?'move':s.join?'join':s.archive?'archive':s.stage==='new'?'install':'sync',
     code:error?'REFUSED':({'peer unavailable':'PEER','feed unavailable':'SOURCE',stale:'STALE',offline:'OFFLINE',refused:'UNVERIFIED','no heartbeat':'SILENT'})[s.stage]||'HELP'})
 }

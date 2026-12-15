@@ -9,7 +9,7 @@ from gatewayd import APP, WORKER, EDGE, origin
 
 SOURCE='f1451c5747db481977bc0b1bf2aac89130108ad7'
 WHEEL='ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff'
-WALLET='b8ab0735b7ed104b495961cdf9b5d7498ea4a11ee64be89ba2467d998fba15cc'
+WALLET='45803e8ca4df95c1865ccc2cd1f7597500dff3ea1650918a14159731635fdae3'
 ASSETS={'app.js','fr.html','index.html','style.css','trust.json','verify-payment.html'}
 ROLES = 'seat1 seat2 seat3 seat4 incoming newcomer1 newcomer2 shutdown desktop cellular payer recipient gateway1 gateway2 witness'.split()
 
