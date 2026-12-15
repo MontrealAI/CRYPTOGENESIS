@@ -1,0 +1,53 @@
+name: Community TEST node · offline package
+on:
+  pull_request:
+    paths:
+      - 'research/genesis_test/node/**'
+      - '.github/workflows/community-test-node.yml'
+permissions: {}
+jobs:
+  node-replay:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/community-node'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 ca-certificates
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: '16789633410'
+          run-id: '49353825547'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/prepared
+      - name: Reproduce pinned TEST kit
+        shell: bash
+        working-directory: research/genesis_test/node
+        run: |
+          set -euo pipefail
+          mkdir /tmp/wheels /tmp/kit
+          cp "$RUNNER_TEMP"/prepared/software/cryptogenesis_omega-*.whl /tmp/wheels/
+          echo 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' >/tmp/runtime.txt
+          python -Im pip download --only-binary=:all: --no-deps --require-hashes -r /tmp/runtime.txt -d /tmp/wheels
+          sha256sum -c evidence.sha256
+          python -IB pack.py /tmp/wheels /tmp/kit.zip
+          echo 'f1a4aafb2a8682132bb3cbe254f3d21c49f244e72a662d60aca710155c5d16aa  /tmp/kit.zip' | sha256sum -c -
+          python -Im zipfile -e /tmp/kit.zip /tmp/kit
+          useradd --create-home observer
+          chown -R observer:observer /tmp/kit
+      - name: Unprivileged offline install, replay, restore and refusal checks
+        run: |
+          cd /tmp/kit
+          runuser -u observer -- bash node install
+          runuser -u observer -- bash smoke.sh
+          runuser -u observer -- env/bin/python -B test_registration.py

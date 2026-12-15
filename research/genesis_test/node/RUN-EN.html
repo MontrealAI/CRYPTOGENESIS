@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Run a node · SOVEREIGN Ω</title>
+<style>
+:root{font:17px/1.56 system-ui;color:#ecf4ff;background:#070f1d}body{margin:0;background:radial-gradient(ellipse at 90% 0,#143455,transparent 42%)}main{max-width:44rem;margin:auto;padding:2rem 5vw;overflow-wrap:anywhere}
+header,nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}header{letter-spacing:.08em}
+a,small{color:#93f5da}a,summary{padding:.5rem 0;cursor:pointer}a:focus-visible,summary:focus-visible{outline:3px solid #ffd183}
+h1{font:400 clamp(2.1rem,6vw,3.7rem)/1.06 Georgia;margin:1.2rem 0}h2{font-size:1.32rem;margin:1.8rem 0 .3rem}
+aside{border-left:.18rem solid #ffd183;padding:.8rem 1rem;background:#131f34;margin:1rem 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#abf8dd;background:#102438;border:1px solid #3a5c73;padding:1rem;border-radius:.65rem;font:.92rem/1.6 monospace}
+details{border-top:1px solid #344664;margin:1rem 0;padding:.55rem 0}summary{color:#a6f1db;font-weight:600}
+@media print{*{background:white!important;color:black!important}details>*{display:block!important}}
+</style><main><header>Ω SOVEREIGN NODE <a href="RUN-FR.html">Français</a></header>
+<small>v3.3.3 ∞ · TEST · NO MONETARY VALUE</small>
+<h1>Run a node</h1><aside>Start with a six-block archive. No keys, open ports or approval required. Wallet users can skip this installation.</aside><h2>1 · Check your download</h2><p>Linux x86-64, CPython 3.12 with venv, OpenSSL 3.5+, libsodium, Bash, unzip and coreutils. Use a regular account. Compare the complete SHA-256 with the independent receipt in #188 before extracting. Stop on any difference.</p><pre>umask 077
+kit=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-linux-x86_64.zip
+sha256sum &quot;$kit&quot;</pre><h2>2 · Replay the six blocks</h2><pre>mkdir omega-test
+unzip -q &quot;$kit&quot; -d omega-test
+cd omega-test
+bash node install
+bash node setup
+bash node start
+bash node status</pre><p>The offline installer replays both native round seals and the ledger. Expect 6 blocks, 10,000 TEST, Alice 87, Bob 95, fees 45, seat D retired and seat E in the roster. Use bash node verify to repeat.</p><h2>3 · Open the local panel</h2><p>Open the file address printed by status. Use the language link and refresh for the latest snapshot. Close the browser at any time. The observer continues in your user session. No remote setup, auto-start at boot or browser command interface.</p><pre>bash node seat seat-d
+bash node stop</pre><details><summary>Follow an approved witness feed</summary><p>Use a new private state directory. Obtain the absolute folder and all three pins from an independent, authorized witness. Never copy a trust root from the feed alone. The feed contains profile.json, head.json, N.json and seal-N.json for every height.</p><pre>export OMEGA_HOME=&quot;$HOME/.omega-test-follow&quot;
+bash node setup --source &quot;$FEED&quot; --profile &quot;$PROFILE_PIN&quot; --first &quot;$FIRST_SHA&quot; --head &quot;$HEAD_SHA&quot;
+bash node start
+bash node status
+bash node stop</pre><p>The node polls every five seconds. Syncing means evidence is being checked. Stale means the attestation expired. Feed unavailable means files cannot be read. Refused means the history could not be verified. Stop and report discrepancies privately. Keep the last trusted floor.</p></details><details><summary>Connect to enrolled peers</summary><p>Only after transport enrollment. Replace the ordinary start command with the following. Supply a private folder containing topology.json, ca.pem, observer.pem and observer-key.pem. The final argument is the independently approved topology digest. No ledger keys.</p><pre>bash node start --peer &quot;$TRANSPORT&quot; &quot;$TOPOLOGY_SHA&quot;</pre><p>Peer unavailable means no matching reply. Inspect the last contact time. An idle tip alone cannot prove a network outage. A fresh height requires matching peer evidence. Use relay only for an authorized private handoff to a new folder under a private parent. The node opens no listener.</p><pre>bash node relay &quot;$PRIVATE_PARENT/new-feed&quot;</pre></details><details><summary>Backup, recovery and upgrades</summary><p>Stop first. Retain the printed SHA256 and FLOOR separately off-host after each backup. Restore only into a new directory with the latest independently retained floor. For a live feed add --source "$FEED" to restore. Never use this backup for a validator.</p><pre>bash node stop
+mkdir -m 700 &quot;$HOME/omega-cold&quot;
+bash node backup &quot;$HOME/omega-cold/node.sqlite&quot;
+export OMEGA_HOME=&quot;$HOME/.omega-restored&quot;
+bash node restore &quot;$HOME/omega-cold/node.sqlite&quot; &quot;$SHA256&quot; &quot;$FLOOR&quot;
+bash node status</pre><p>For a compatible package upgrade, verify the new ZIP and install side by side, then restore as above. To migrate the native observer journal with a watched transfer, follow README.md. Stop on unknown versions or obsolete evidence.</p></details><nav><a href="VALIDATE-EN.html">Become a TEST validator →</a></nav>
+<p>No rewards or conversion to SOV. The public wallet works separately.</p></main></html>
