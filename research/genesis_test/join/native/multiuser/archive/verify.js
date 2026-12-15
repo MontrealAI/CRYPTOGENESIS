@@ -24,7 +24,7 @@ async function load(path, limit, expected) {
   return raw
 }
 function select(all, request){
-  if(Object.hasOwn(all,request))return [all[request],request==='jobs'?8:request==='prior'?4:3]
+  if(Object.hasOwn(all,request))return [all[request],request==='continuity'?13:request==='jobs'?8:request==='prior'?4:3]
   const match=/^receipt\/(bafkrei[a-z2-7]{52})\/([a-f0-9]{64})$/.exec(request)
   if(match){
     for(const pin of Object.values(all)){
@@ -58,7 +58,7 @@ async function run(request){
   py.unpackArchive(await load('core.zip',3000000,'61831e8a5c3da034da613a8f90c169a5fc2c7cb1d94197ba2fe6c3791e80a2cd'),'zip')
   for(const name of ['port.py','reader.py'])py.FS.writeFile(name,new Uint8Array(await load(name,65536)))
   py.runPython('import reader')
-  if(pin.kind==='jobs')py.runPython('reader.historical_jobs_only()')
+  if(['jobs','continuity'].includes(pin.kind))py.runPython('reader.historical_jobs_only()')
   postMessage({phase:'replay',count:pin.height})
   py.globals.set('packet',JSON.stringify({pin,parts}))
   const result=JSON.parse(py.runPython('reader.decode(packet)'))

@@ -5,6 +5,10 @@ const words={
  archive:['Read-only archive','Archives en lecture seule'], test:['TEST · No monetary value','TEST · Sans valeur monétaire'],
  title:['Verify a receipt','Vérifier un reçu'],
  intro:['Explore a payment or follow a Job from funding to payout. Your browser checks the signed history. The live network is closed.','Examinez un paiement ou suivez un mandat du financement au versement. Votre navigateur vérifie l’historique signé. Le réseau est fermé.'],
+ continuity:['One chain · two Jobs','Une chaîne · deux mandats'],
+ continuityScope:['21 blocks from one browser rehearsal. The wallet that sent 7 TEST at block 3 funded both Jobs. Select a block to check what changed. All roles ran on one machine.','21 blocs d’un essai dans le navigateur. Le portefeuille qui a envoyé 7 TEST au bloc 3 a financé les deux mandats. Sélectionnez un bloc pour examiner les changements. Tous les rôles étaient sur un seul appareil.'],
+ artifact:['Reconciled history','Historique vérifié'],charges:['Fees in report','Frais du rapport'],grants:['Grants in report','Attributions du rapport'],sent:['Visitor payments','Paiements des visiteurs'],
+ worker:['Worker','Prestataire'],sponsor:['Sponsor','Commanditaire'],workName:['Job ID','Identifiant du mandat'],
  overlap:['Payments','Paiements'],prior:['Earlier trial','Essai précédent'],jobs:['Job escrow','Mandat et dépôt'],
  paymentScope:['Seven blocks from the overlapping grant trial. This temporary chain has no Compute.','Sept blocs de l’essai avec demandes simultanées. Cette chaîne temporaire ne prend pas en charge Compute.'],
  priorScope:['Eight blocks from a separate payment trial. Balances belong only to this history.','Huit blocs d’un essai de paiement distinct. Les soldes appartiennent uniquement à cet historique.'],
@@ -50,9 +54,9 @@ function render(){
   $('lang').textContent=fr?'EN':'FR'
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t))
   const {phase,pin,result,at,done,count,receipts}=state
-  const active=pin?.kind || (['overlap','prior','jobs'].includes(request)?request:null)
+  const active=pin?.kind || (['continuity','overlap','prior','jobs'].includes(request)?request:null)
   document.querySelectorAll('[data-run]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.run===active))
-  $('scope').textContent=active?t(active==='jobs'?'jobScope':active==='prior'?'priorScope':'paymentScope'):''
+  $('scope').textContent=active?t(active==='continuity'?'continuityScope':active==='jobs'?'jobScope':active==='prior'?'priorScope':'paymentScope'):''
   $('verified').hidden=phase!=='verified'
   $('loading').hidden=phase==='verified'
   $('notice').textContent=''
@@ -67,36 +71,45 @@ function render(){
     return
   }
   const e=result.events[at], paid=e.kind==='job_settle', funded=e.kind==='job_commission'
-  const amount=paid||funded?result.job.amount:e.amount
+  const job=pin.kind==='continuity'?e.work:result.job
+  const amount=paid||funded?job.amount:e.amount
   $('status').textContent=t('verified')
   $('coverage').textContent=pin.height+' '+t('coverage')
   $('event').textContent=amount==null?t('history'):t(e.kind)
   $('height').textContent=t('block')+' '+e.height
   $('amount').textContent=amount==null?t(e.kind):amount+' TEST'
   $('flow').textContent=e.to?short(e.actor)+' → '+short(e.to):
-    (paid||funded?result.job.sponsor+' → '+result.job.worker:t('actor')+' · '+e.actor)
+    (paid||funded?short(job.sponsor)+' → '+short(job.worker):t('actor')+' · '+e.actor)
   const facts=$('facts'),ids=$('ids')
   facts.replaceChildren();ids.replaceChildren()
   pair(facts,'fee',e.fee+' TEST')
   if(e.amount!=null||funded)pair(facts,'debit',(amount+e.fee)+' TEST')
   if(paid)pair(facts,'net',(amount-e.fee)+' TEST')
-  if(result.job)pair(facts,'escrow',e.escrow+' TEST')
+  if(job)pair(facts,'escrow',e.escrow+' TEST')
   pair(facts,'votes',e.votes)
-  for(const [k,v] of Object.entries({tx:e.id,from:e.actor,destination:e.to,evidence:result.job&&e.height>=4?result.job.evidence:null,verdict:result.job&&e.height>=7?result.job.verdict:null,settlement:e.settlement,receipt:receipts?.[at],state:e.state,root:pin.root,chain:pin.chain,genesis:pin.genesis,native:pin.expected})){
+  for(const [k,v] of Object.entries({tx:e.id,from:e.actor,destination:e.to,sponsor:job?.sponsor,worker:job?.worker,evidence:job?.evidence,verdict:job?.verdict,settlement:e.settlement,receipt:receipts?.[at],state:e.state,root:pin.root,chain:pin.chain,genesis:pin.genesis,native:pin.expected})){
     if(v)pair(ids,k,v)
+  }
+  if(pin.kind==='continuity'&&job)pair(facts,'workName',e.height>=17?'join-followup':'join-qualification')
+  if(e.artifact){
+    pair(facts,'artifact',e.artifact.blocks+(fr?' blocs':' blocks'))
+    pair(facts,'grants',e.artifact.grants)
+    pair(facts,'sent',e.artifact.sent+' TEST')
+    pair(facts,'charges',e.artifact.fees+' TEST')
   }
   $('timeline').replaceChildren(...result.events.map((event,i)=>{
     const b=document.createElement('button'),n=document.createElement('span')
     b.setAttribute('aria-current',i===at)
     n.textContent=String(event.height).padStart(2,'0')
-    b.append(n,t(event.kind)+(event.amount==null?'':' · '+event.amount+' TEST'))
+    const quantity=event.amount??(['job_commission','job_settle'].includes(event.kind)?(event.work||result.job)?.amount:null)
+    b.append(n,t(event.kind)+(quantity==null?'':' · '+quantity+' TEST'))
     b.onclick=()=>{history.pushState(null,'',urlFor(i));state.at=i;render();$('line').scrollIntoView({block:'nearest'})}
     return b
   }))
 }
 function openReceipt(){
   clearTimeout(timer);worker?.terminate()
-  request=location.hash.slice(1)||'overlap'
+  request=location.hash.slice(1)||'continuity'
   state={phase:'start'};render()
   function fail(){worker?.terminate();clearTimeout(timer);state={phase:'failed'};render()}
   try{

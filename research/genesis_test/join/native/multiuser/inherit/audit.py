@@ -24,26 +24,67 @@ def inspect(archive):
     seen=[]
     check=StandardNativeLedger(data['genesis'],c)
     held=[]
+    intervals={}
+    settled={}
+    initial=None
+    guests=[]
+    payments=[]
     for i,(seal,row) in enumerate(zip(data['seals'],rows,strict=True),1):
         check=verify_certified(check,seal)
         item=seal['native_block']['body']['transactions'][0]['body']
         step=item['payload'].get('action',item['kind'])
         job=check.state.get('compute',{}).get('jobs',{}).get('join-qualification')
-        escrow=job['escrow'] if job else 0
+        jobs=check.state.get('compute',{}).get('jobs',{})
+        escrow=sum(v['escrow'] for v in jobs.values())
+        for key,record in jobs.items():
+            if record['escrow']:
+                intervals.setdefault(key,[]).append(i)
+        if step=='sponsor_account':
+            who=item['payload']['account']
+            require(who not in guests and row['accounts'][who]==[100,0],'one grant')
+            guests.append(who)
+        if step=='transfer' and item['actor'] in guests:
+            payer=item['actor']
+            before=rows[i-2]['accounts'][payer]
+            require(row['accounts'][payer]==[before[0]-item['payload']['amount']-row['fees'],before[1]+1],'payment')
+            payments.append([i,item['payload']['amount'],row['fees'],*row['accounts'][payer]])
+        if step=='job_commission':
+            require(item['actor']==guests[0],'restored sponsor')
+            if initial is None:
+                initial=item['actor']
+        if step=='job_accept':
+            require(item['actor']==initial,'sponsor acceptance')
         if escrow:
             held.append(i)
         require(job==states[i]['job'] and check.tip==states[i]['tip'],'browser state')
         require(sum(a[0] for a in row['accounts'].values())+escrow==sum(FUNDS.values()),'supply')
         require(len(row['certificate'])>=3 and all(set(v)==set(PREFIX) for v in seal['native_block']['certificate'].values()),'vote')
         if step=='job_settle':
-            require(rows[i-2]['accounts']['alice'][0]+40-row['fees']==row['accounts']['alice'][0],'payout')
+            key=item['payload']['input']['job']
+            require(key not in settled and jobs[key]['status']=='settled' and jobs[key]['escrow']==0,'one payout')
+            worker=jobs[key]['worker']
+            require(worker==item['actor'],'worker settlement')
+            amount=jobs[key]['amount']
+            require(rows[i-2]['accounts'][worker][0]+amount-row['fees']==row['accounts'][worker][0],'payout')
+            settled[key]=[i,amount,row['fees'],row['ids'][0],row['settlements'][0]]
         seen.append(step)
-    require(seen.count('job_settle')==1 and seen.count('replace_validator')==2,'sequence')
-    require(held==list(range(seen.index('job_commission')+1,seen.index('job_settle')+1)),'escrow interval')
+    require(len(guests)==2 and len(set(guests))==2 and seen.count('replace_validator')==2,'sequence')
+    require(payments==[[3,7,9,84,1],[5,5,9,70,2],[6,1,9,60,3]],'returning wallet')
+    require(intervals=={'join-qualification':list(range(8,14)), 'join-followup':list(range(17,21))},'escrow interval')
+    require(len(settled)==2 and jobs['join-followup']['worker']==guests[1],'followup')
+    require(jobs['join-qualification']['evidence']!=jobs['join-followup']['evidence'],'reuse')
+    require(rows[-1]['accounts'][guests[0]]==[3,7] and rows[-1]['accounts'][guests[1]]==[104,2],'guest accounting')
+    for key in jobs:
+        try:
+            preview(chain,jobs[key]['worker'],'job_settle',dict(job=key))
+        except ledger.LedgerError as exc:
+            require('already resolved' in str(exc),'wrong refusal')
+        else:
+            raise AssertionError('duplicate payout')
     require([t['stage'] for t in check.state['profile_reviews']]==['compute','commerce'],'admission')
     require(len(archive['checks'])==5 and all(len(x)==2 for x in archive['checks']),'rejection evidence')
     return dict(chain=chain.chain_id,genesis=digest(data['genesis']),pin=data['pin'],head=digest(data['checkpoints'][0]),
-                tip=chain.tip,state=chain.state_commitment(),height=chain.height,steps=seen,escrowHeights=held,
+                tip=chain.tip,state=chain.state_commitment(),height=chain.height,steps=seen,escrowHeights=intervals,settled=settled,payments=payments,
                 fees=sum(x['fees'] for x in rows),votes=min(len(x['certificate']) for x in rows))
 
 async def compare(out,root):

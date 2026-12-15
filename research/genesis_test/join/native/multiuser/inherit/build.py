@@ -13,6 +13,12 @@ def build(out):
                 f.write(b'\n'+(here/path).read_bytes()+b'\n')
     shutil.copy(here/'strict.py',out)
     append('field.py','../candidate/extension.py','operations.py')
+    field = out/'field.py'
+    line = '    self._fresh()\n    accounts=current.state["accounts"]'
+    source = field.read_text()
+    if source.count(line) != 1:
+        raise ValueError("unexpected wallet adapter")
+    field.write_text(source.replace(line, '    self.rows=rows\n'+line))
     network = out/'network.js'
     bus = (base/'web/network.js').read_text().split('class Bus{')[1].split('async function pinHistory')[0]
     transport = network.read_text().replace("'wss://'+location.host", "endpoint(location.origin).replace(/^http/,'ws')+''")

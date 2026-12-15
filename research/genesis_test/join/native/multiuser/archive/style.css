@@ -54,3 +54,4 @@ aside button[aria-current=true]{color:var(--accent);background:#163638;border-co
 .help{margin-top:2rem}
 footer.wrap{padding:2rem 0 3rem;gap:1.4rem}footer span{margin-right:auto}
 @media(max-width:760px){.columns{grid-template-columns:1fr}.tools span{display:none}.hero div{max-width:none}.hero p:last-child{font-size:1rem;max-width:95%}#orbit{opacity:.25;right:-10%;top:35%;width:64%}nav button{padding:.6rem;font-size:.89rem}nav{gap:.3rem}.actions button{flex:1;font-size:.94rem}#facts{font-size:.94rem}.bar{padding:.7rem 0}footer.wrap{gap:.85rem}}
+@media(min-width:761px) and (min-height:750px){article:not(:has(details[open])){position:sticky;top:1rem}}

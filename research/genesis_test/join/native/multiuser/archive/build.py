@@ -100,6 +100,30 @@ def build(out):
                 require(pin["prefixes"][-1] == root, "prefix")
             catalog[kind] = pin
             print(kind, root, pin["expected"], result["fees"], len(result["probes"]), flush=True)
+    # Publish only the certified 21-block prefix, before any guest Wasm.
+    evidence = BASE/"inherit"/"evidence"
+    descriptor = read(evidence/"continuity.json")
+    with zipfile.ZipFile(evidence/"blocks.zip") as z:
+        def read_block(key):
+            raw = z.read(key)
+            require(put(raw) == key, "continuity block")
+            return json.loads(raw)
+        root = descriptor["roots"][20]
+        manifest = read_block(root)
+        data = read_block(manifest["profile"])
+        for key in ("seals","checkpoints","receipts"):
+            data[key] = [read_block(k) for k in manifest[key]]
+        pin = {k:descriptor["anchor"][k] for k in ("chain","pin","head","tip")}
+        pin.update(kind="continuity",height=21,root=root,genesis=descriptor["genesis"],
+                   last=descriptor["tip21"],prefixes=descriptor["roots"][:21])
+        result = check(data,pin)
+        pin["ids"] = [e["id"] for e in result["events"]]
+        for i, prefix in enumerate(pin["prefixes"],1):
+            require(cid(canonical({k:(v[:i] if isinstance(v,list) else v)
+                                    for k,v in manifest.items()})) == prefix, "prefix")
+        pin["expected"] = port.digest(result)
+        catalog["continuity"] = pin
+        print("continuity", root, pin["expected"], result["fees"], flush=True)
     (out/"catalog.json").write_bytes(canonical(catalog))
     (out/"verify.js").write_text((out/"verify.js").read_text().replace("CATALOG_SHA",sha(canonical(catalog))))
     sums = "".join(sha(f.read_bytes())+"  "+f.relative_to(out).as_posix()+"\n"

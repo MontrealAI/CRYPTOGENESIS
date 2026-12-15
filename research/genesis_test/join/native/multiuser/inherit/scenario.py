@@ -156,19 +156,45 @@ async def campaign(browser,base,relay,root,out):
         backup.write_bytes(file.read_bytes())
         stats=await a.evaluate("async()=>directPeer?await directPeer.report():null")
         await a.close()
-        await b.close()
+        # B remains the second worker.
         restored=await client(backup=(backup,phrase))
         require(await address(restored)==first and await restored.evaluate('view.balance===70 && view.nonce===2'),'wallet restore')
-        await restored.close()
+        await restored.click('#verify')
+        await wait(restored,'!busy && checking')
+        require(await restored.evaluate('receipt.id')==link.split('/')[-1],'restored payment')
+        a=restored
+        await pay('bob',1,60)
         save(out/'wallet.json',dict(distinct=True,restore=True,overlap=True,balance=70,nonce=2,transport=stats))
     await ev('root=>reconcile(root)',relay.index['current']['cid'])
+    assessment=await ev('work')
+    save(out/'first-report.json',assessment)
+    async def act(client,action,terms):
+        await wait(client,'!busy')
+        await client.click('#refresh')
+        await wait(client,'!busy && view.enabled')
+        await client.select_option('#action',action)
+        await client.fill('#terms',json.dumps(terms))
+        await client.click('#previewJob')
+        await wait(client,'!busy && (quote || msg==="refused")')
+        require(await client.evaluate('!!quote'),'quote refused '+action)
+        await client.click('#signJob')
+        intent=await pending('intent')
+        require(intent['body']['payload']['action']==action,'wrong intent')
+        record=await certify('block(value)',intent)
+        await wait(client,'!busy && !pending')
+        require(await client.evaluate('receipt.id')==record['ids'][0],'job receipt')
+        return record
+    def terms(job,report):
+        return dict(job=job,**{k:report[k] for k in ('spec','evidence','verdict')})
     await certify("upgrade('compute')")
-    for i,action in [(0,'job_commission'),(1,'job_submit')]:
-        await certify(f"block(await wallets[{i}]('operation','{action}'))")
+    job='join-qualification'
+    await act(a,'job_commission',dict(job=job,worker='alice',reviewer='bob',arbiter='recipient',
+        amount=40,expires=32,spec=assessment['spec']))
+    await certify("block(await wallets[1]('operation','job_submit'))")
     await certify('change(3,4,seats)')
     await certify("upgrade('commerce')")
     await certify("block(await wallets[2]('operation','job_review'))")
-    await certify("block(await wallets[0]('operation','job_accept'))")
+    await act(a,'job_accept',terms(job,assessment))
     await ev("async()=>{window.last=await wallets[1]('operation','job_settle')}")
     await certify("block(last,true)")
     await ev("async()=>{checks.push(await gov('reject',last))}")
@@ -177,6 +203,31 @@ async def campaign(browser,base,relay,root,out):
     async def archive(name):
         (out/name).write_text(await ev('JSON.stringify({history:doc,checks,states,work})'))
     await archive('job.json')
+    # Reuse the reconciliation function on the longer, post-change history.
+    await ev('root=>reconcile(root)',relay.index['current']['cid'])
+    follow=await ev('work')
+    await b.click('#refresh')
+    await wait(b,'!busy && view.enabled')
+    # B receives the public inputs and reruns the tool in its own wallet worker.
+    source=await ev('root=>({history:doc,anchor:pins,tip:states.at(-1).tip,root})',relay.index['current']['cid'])
+    actual=await b.evaluate("v=>worker('reconcile_work',v)",source)
+    require(actual==follow and follow['evidence']!=assessment['evidence'],'independent worker output')
+    save(out/'followup-report.json',actual)
+    job='join-followup'
+    await act(a,'job_commission',dict(job=job,worker=second,reviewer='bob',arbiter='recipient',
+        amount=5,expires=40,spec=follow['spec']))
+    await act(b,'job_submit',dict(job=job,spec=actual['spec'],evidence=actual['evidence']))
+    await certify("block(await wallets[2]('review_followup',value))",dict(**terms(job,follow),approve=True))
+    await act(a,'job_accept',terms(job,follow))
+    receipt=await act(b,'job_settle',dict(job=job))
+    independent=await browser.new_page()
+    await independent.goto(base+'/proof/#receipt/'+receipt['cid']+'/'+receipt['ids'][0])
+    await wait(independent,'checking && !busy')
+    require(await independent.evaluate('receipt.action==="job_settle" && !db'),'signer-free settlement')
+    await independent.close()
+    await a.close()
+    await b.close()
+    await archive('two.json')
     from vectors import program,invocation
     raw=program('200220037c')
     await certify("block(await wallets[0]('contract','deploy',value))",dict(contract=1,module=raw))

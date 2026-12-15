@@ -73,15 +73,16 @@ def check(data, pin):
     require(data["chain"] == pin["chain"] and data["pin"] == pin["pin"]
             and port.digest(data["checkpoints"][0]) == pin["head"]
             and port.digest(data["genesis"]) == pin["genesis"], "wrong archive")
-    jobs = pin["kind"] == "jobs"
+    double = pin["kind"] == "continuity"
+    jobs = double or pin["kind"] == "jobs"
     require(len(data["seals"]) == pin["height"] == len(data["checkpoints"]), "wrong length")
-    if not jobs:
+    if not jobs or double:
         require(len(data["receipts"]) == pin["height"], "missing receipts")
     for seal in data["seals"]:
         tx, = seal["native_block"]["body"]["transactions"]
         body = tx["body"]
         if jobs:
-            require(body["kind"] in ("transfer", "replace_validator", "advance_profile") or
+            require(body["kind"] in ("transfer", "replace_validator", "advance_profile", "sponsor_account") or
                     (body["kind"] == "compute" and body["payload"]["action"] in
                      ("job_commission", "job_submit", "job_review", "job_accept", "job_settle")),
                     "unsupported Job history")
@@ -107,16 +108,51 @@ def check(data, pin):
             require(cursor.state_commitment() == row["receipt"]["state_root"], "state mismatch")
             compute = cursor.state.get("compute", {})
             require(not compute.get("contracts"), "guest program not supported")
-            job = compute.get("jobs", {}).get(work, {})
-            escrow = job.get("escrow", 0)
-            require(escrow == (40 if 3 <= h <= 8 else 0), "escrow")
-            trials.extend(probes(cursor, work, h))
+            records = compute.get("jobs", {})
+            job = records.get("join-followup" if double and h >= 17 else work, {})
+            escrow = sum(j["escrow"] for j in records.values())
+            if double:
+                require(escrow == (40 if 8 <= h <= 13 else 5 if 17 <= h <= 20 else 0), "escrow")
+            else:
+                require(escrow == (40 if 3 <= h <= 8 else 0), "escrow")
+                trials.extend(probes(cursor, work, h))
             require(sum(a[0] for a in row["accounts"].values()) + escrow == 10000, "supply")
         result.append(dict(height=h, id=row["ids"][0], settlement=row["settlements"][0],
                            state=row["receipt"]["state_root"], kind=kind, actor=tx["actor"],
                            to=payload.get("to", payload.get("account")), fee=row["fees"],
                            amount=payload.get("amount"), votes=len(row["certificate"]), escrow=escrow))
-    if jobs:
+        if double:
+            result[-1]["work"] = job or None
+    if double:
+        require(len(rows) == 21 and len(records) == 2, "unexpected history")
+        sponsor = result[2]["actor"]
+        require(sponsor == result[4]["actor"] == result[5]["actor"] and
+                rows[4]["accounts"][sponsor] == [70,2] and rows[5]["accounts"][sponsor] == [60,3],
+                "returning address")
+        require([r["height"] for r in result if r["kind"]=="job_settle"] == [14,21], "payouts")
+        for h in (14,21):
+            paid = result[h-1]["work"]
+            worker = paid["worker"]
+            require(paid["sponsor"] == sponsor and paid["status"] == "settled", "same sponsor")
+            require(rows[h-1]["accounts"][worker][0]-rows[h-2]["accounts"][worker][0]
+                    == paid["amount"] - rows[h-1]["fees"], "payout")
+        require(result[13]["work"]["worker"] != result[20]["work"]["worker"], "different workers")
+        for until, end in ((6,14),(16,21)):
+            prefix = result[:until]
+            grants = [event["to"] for event in prefix if event["kind"]=="sponsor_account"]
+            require(len(grants) == len(set(grants)) == 2, "grant count")
+            report = dict(grants=len(grants), blocks=until, fees=sum(e["fee"] for e in prefix),
+                          sent=sum(e["amount"] for e in prefix if e["kind"]=="transfer" and e["actor"] in grants))
+            spec = dict(chain=pin["chain"], root=pin["prefixes"][until-1],
+                        tip=rows[until-1]["receipt"]["block_hash"],
+                        task="reconcile visitor grants, transfers and all ledger fees through the pinned tip")
+            a = digest("join-check-spec-1", spec)
+            b = digest("join-check-result-1", [a,report])
+            paid = result[end-1]["work"]
+            require(paid["spec"]==a and paid["evidence"]==b and
+                    paid["verdict"]==digest("join-review-1",[a,b,True]), "Job artifact")
+            result[end-1]["artifact"] = report
+    elif jobs:
         require(job["status"] == "settled" and len(trials) == 9 and
                 [x["height"] for x in result if x["kind"] == "job_settle"] == [9], "payout")
         require(rows[8]["accounts"]["alice"][0] - rows[7]["accounts"]["alice"][0]
@@ -128,7 +164,7 @@ def check(data, pin):
 
 def decode(text):
     # The transport wraps canonical raw blocks as strings. Decode each block below.
-    require(len(text) <= 12*1024*1024, "transport budget")
+    require(len(text) <= 20*1024*1024, "transport budget")
     bundle = json.loads(text)
     parts = bundle["parts"]
     data = loads(parts["profile"])

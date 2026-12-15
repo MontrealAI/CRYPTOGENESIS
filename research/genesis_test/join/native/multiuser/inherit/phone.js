@@ -3,6 +3,17 @@ const $=id=>document.getElementById(id)
 let fr=navigator.language.startsWith('fr')
 const tr=(a,b)=>fr?b:a
 const dictionary={
+ jobsTitle:['Fund or manage a Job','Financer ou gérer un mandat'],
+ rules:['Private TEST · Review the parties, terms and fee before signing. Use public commitments only.','Essai privé · Vérifiez les parties, les conditions et les frais avant de signer. Engagements publics uniquement.'],
+ action:['Action','Action'],terms:['Native terms · JSON','Conditions natives · JSON'],
+ preview:['Review Job','Vérifier le mandat'],approve:['Sign this action','Signer cette opération'],
+ refused:['Check the terms, roles and current block. Nothing signed.','Vérifiez les conditions, les rôles et le bloc actuel. Aucune signature.'],
+ fresh:['New wallet','Nouveau portefeuille'],absent:['Address not found at this verified block. Check your backup and chain.','Adresse absente de ce bloc vérifié. Vérifiez la sauvegarde et la chaîne.'],
+ existing:['Returning wallet','Portefeuille existant'],
+ job_commission:['Fund a Job','Financer un mandat'],job_submit:['Submit work','Remettre le travail'],
+ job_review:['Review evidence','Évaluer les preuves'],job_dispute:['Dispute','Contester'],
+ job_accept:['Accept work','Accepter le travail'],job_settle:['Settle','Régler'],
+ job_cancel:['Cancel','Annuler'],job_refund:['Refund','Rembourser'],
  balance:['Your balance','Votre solde'],get:['Get TEST','Obtenir des TEST'],send:['Send','Envoyer'],receive:['Receive','Recevoir'],verify:['Verify','Vérifier'],
  to:['Recipient address','Adresse du destinataire'],amount:['Amount in TEST','Montant en TEST'],copy:['Copy address','Copier l’adresse'],
  history:['Activity','Activité'],refresh:['Refresh','Actualiser'],link:['Copy receipt link','Copier le lien du reçu'],check:['Verify receipt','Vérifier le reçu'],details:['Payment proof','Preuve de paiement'],
@@ -44,12 +55,21 @@ function store(key,value,mode='put'){
   tx.oncomplete=()=>ok(req.result);tx.onabort=tx.onerror=()=>no(Error('Storage'))
  })
 }
-async function vault(seed){
+let source='existing',quote=null
+async function vault(seed,mode,id=''){
  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
  const iv=random(12)
  const box=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(slot)},key,seed)
- await store('vault',{key,iv,box},'add')
- seed.fill(0)
+ try{
+  await new Promise((ok,no)=>{
+   const tx=db.transaction('keys','readwrite',{durability:'strict'})
+   tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(Error('Storage'))
+   const keys=tx.objectStore('keys')
+   keys.add({key,iv,box,mode},slot+':vault')
+   if(id)keys.add({id,lookupOnly:true},slot+':pending')
+  })
+  source=mode
+ }finally{seed.fill(0)}
 }
 async function unlock(){
  const {key,iv,box}=await store('vault')
@@ -70,8 +90,8 @@ let pending=null
 function showProof(p,ok=false){
  receipt=p;checking=ok;$('proof').hidden=false
  $('outcome').textContent=t(ok?'checked':'final')
- $('sum').textContent=p.amount+' TEST'
- $('who').textContent=p.sender+' → '+p.to+' · '+tr('Fee ','Frais ')+p.fee+' TEST'
+ $('sum').textContent=p.kind==='job'?t(p.action):p.amount+' TEST'
+ $('who').textContent=p.sender+' → '+(p.job||p.to)+' · '+tr('Fee ','Frais ')+p.fee+' TEST'
  $('cert').textContent=tr('Block ','Bloc ')+p.height+' · '+p.signed+tr(' validator signatures',' signatures de validation')
  $('ref').textContent=p.id+' · '+p.settlement+(p.cid?' · '+p.cid:'')
  $('check').hidden=ok; $('link').hidden=!ok||!p.cid
@@ -82,14 +102,17 @@ function draw(){
  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i))
  say(msg)
  if(receipt)showProof(receipt,checking)
- $('home').hidden=readonly||!view
+ $('home').hidden=readonly||!db
+ $('hero').hidden=!view
+ if(!view)for(const id of ['get','pay','receive','verify'])$(id).disabled=true
  $('choice').hidden=readonly||!!view||!db
  for(const id of ['create','restore','importNow'])$(id).disabled=busy
  $('resume').hidden=busy||readonly||(!pending&&msg!=='fail'&&msg!=='stuck')
  if(!pending)$('resume').textContent=t('retry')
  $('pendingid').textContent=pending?.id?t('pending')+' · '+pending.id:''
  if(!view)return
- $('balance').textContent=view.balance;$('account').textContent=view.address
+ $('origin').textContent=t(source)+' · #'+view.height
+ $('balance').textContent=view.known?view.balance:'—';$('account').textContent=view.address
  $('expiry').textContent=tr('Private trial · Session ends ','Essai privé · Fin de séance ')+new Date(cfg.expiry).toLocaleTimeString(fr?'fr-CA':'en-CA',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})
  $('get').disabled=busy||view.known||!!pending
  $('pay').disabled=busy||!!pending||!view.known||view.balance<=view.fee
@@ -104,6 +127,16 @@ function draw(){
  $('peers').replaceChildren(...peers.map(x=>{
   const b=document.createElement('button');b.textContent=short(x);b.title=x;b.onclick=()=>{$('to').value=x;cost()};return b
  }))
+ $('jobs').hidden=!view.enabled||!view.known
+ $('previewJob').disabled=$('signJob').disabled=busy||!!pending
+ $('action').disabled=$('terms').disabled=busy
+ for(const option of $('action').options)option.textContent=t(option.value)
+ $('obligations').replaceChildren(...Object.entries(view.jobs).filter(([,j])=>[j.sponsor,j.worker,j.reviewer,j.arbiter].includes(view.address)).map(([id,j])=>{
+  const d=document.createElement('details'),title=document.createElement('summary'),details=document.createElement('p')
+  title.textContent=id+' · '+j.status+' · '+j.escrow+' TEST'
+  details.style.overflowWrap='anywhere';details.textContent=JSON.stringify(j);d.append(title,details);return d
+ }))
+ if(quote?.tip!==view.tip)resetQuote()
  const events=$('events');events.replaceChildren()
  const payments=view.activity.filter(p=>p.kind==='transfer').reverse()
  $('verify').disabled=busy||!payments.length
@@ -111,9 +144,9 @@ function draw(){
   const incoming=p.to===view.address,grant=p.kind==='sponsor_account'
   const b=document.createElement(grant?'div':'button');b.className='row'
   const l=document.createElement('span'),r=document.createElement('span'),detail=document.createElement('small')
-  l.textContent=grant?t('get'):short(incoming?p.sender:p.to)
+  l.textContent=p.kind==='job'?t(p.action)+' · '+p.job:grant?t('get'):short(incoming?p.sender:p.to)
   detail.textContent=t('final')+' · #'+p.height;l.append(detail)
-  r.textContent=(incoming?'+':'−')+p.amount+' TEST'+(grant?'':'  ›')
+  r.textContent=p.kind==='job'?'#'+p.height+' ›':(incoming?'+':'−')+p.amount+' TEST'+(grant?'':'  ›')
   b.append(l,r)
   if(!grant){b.disabled=busy;b.onclick=()=>{showProof(p);$('proof').scrollIntoView({block:'nearest'})}}
   events.append(b)
@@ -189,7 +222,7 @@ async function open(){
  await worker('open_wallet',await read(cfg.pins.cid),cfg.pins)
  root=null;await sync()
  if(pending)say('stuck')
- else if(msg==='start')say(view.known?'':'ready')
+ else if(msg==='start')say(view.known?'':source==='saved'?'absent':'ready')
 }
 async function verify(p){
  if(!p||busy)return
@@ -209,7 +242,7 @@ $('get').onclick=()=>run(async()=>{
  pending={grant:true};await store('pending',pending,'add');await resume()
 })
 $('refresh').onclick=$('resume').onclick=()=>run(async()=>{
- say('start');await sync();if(pending)await resume();else if(msg==='start')say(view.known?'':'ready')
+ say('start');await sync();if(pending)await resume();else if(msg==='start')say(view.known?'':source==='saved'?'absent':'ready')
 })
 $('pay').onclick=()=>{$('address').hidden=true;$('form').hidden=false;$('proof').hidden=true;receipt=null;cost();$('to').focus()}
 $('to').oninput=$('amount').oninput=cost
@@ -285,15 +318,14 @@ $('importNow').onclick=()=>run(async()=>{
  allow(!view&&!await store('vault')&&!await store('pending')&&!await store('anchor'))
  let restored
  try{restored=await recoverSeed()}catch{return say('invalid')}
- await vault(restored.seed)
- if(restored.id)await store('pending',{lookupOnly:true,id:restored.id},'add')
+ await vault(restored.seed,'saved',restored.id)
  await open()
- say(pending?'stuck':'saved')
+ say(pending?'stuck':view.known?'saved':'absent')
 })
 $('create').onclick=()=>run(async()=>{
  allow(!view&&!await store('vault')&&!await store('anchor')&&!await store('pending'))
  clearPrivate()
- await vault(random(32))
+ await vault(random(32),'fresh')
  await open()
  say('ready')
 })
@@ -327,7 +359,8 @@ async function boot(){
  slot=cfg.pins.chain+':'+(sessionStorage.getItem('join-wallet')||'primary')
  slot=await store('pointer')||slot
  await access(async()=>{
-  if(await store('vault'))await open()
+  const stored=await store('vault')
+  if(stored){source=stored.mode||'existing';await open()}
   else{allow(!await store('anchor')&&!await store('pending'));say('')}
  })
  busy=false;draw()
@@ -341,4 +374,38 @@ async function boot(){
  }
  expire()
 }
+const examples={
+ job_commission:{job:'',worker:'',reviewer:'',arbiter:'',amount:1,expires:0,spec:''},
+ job_submit:{job:'',spec:'',evidence:''},job_review:{job:'',spec:'',evidence:'',verdict:'',approve:false},
+ job_dispute:{job:'',challenge:''},job_accept:{job:'',spec:'',evidence:'',verdict:''},
+ job_settle:{job:''},job_cancel:{job:''},job_refund:{job:''}
+}
+for(const k of Object.keys(examples))$('action').add(new Option(t(k),k))
+function resetQuote(){quote=null;$('review').textContent='';$('signJob').hidden=true}
+$('terms').oninput=resetQuote
+$('action').onchange=()=>{resetQuote();$('terms').value=JSON.stringify(examples[$('action').value],null,2)}
+$('action').onchange()
+$('previewJob').onclick=()=>run(async()=>{
+ resetQuote();say('start');await sync()
+ if(pending)return say('stuck')
+ let terms
+ try{terms=JSON.parse($('terms').value)}catch{return say('refused')}
+ const action=$('action').value
+ quote=await worker('quote_job',action,terms,null)
+ if(!quote)return say('refused')
+ const {fee,input}=quote.body.payload
+ const debit=fee+(action==='job_commission'?input.amount:0)
+ $('review').textContent=t(action)+' · '+tr('Fee ','Frais ')+fee+' TEST · Total '+debit+' TEST'+String.fromCharCode(10)+JSON.stringify(quote,null,2)
+ $('signJob').hidden=false;say('')
+})
+$('signJob').onclick=()=>run(async()=>{
+ const selected=quote
+ resetQuote();await sync()
+ if(pending||!selected||selected.tip!==view.tip)return say(pending?'stuck':'refused')
+ const {action,input}=selected.body.payload
+ const signed=await worker('sign_job',action,input,selected)
+ if(!signed)return say('refused')
+ allow(canon(signed.item.body)===canon(selected.body))
+ pending=signed;await store('pending',pending,'add');await resume()
+})
 boot().catch(()=>{busy=true;say(cfg?.expiry<Date.now()?'closed':'fail');draw();$('resume').hidden=false;$('resume').onclick=()=>location.reload()})
