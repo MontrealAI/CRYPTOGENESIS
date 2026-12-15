@@ -69,7 +69,23 @@ python3 -B test_lasting.py "$NEW_WEB/app.js"
 
 The last command uses the development environment specified above. It exercises 101 signed blocks and 17 grants, refuses the next reservation against an explicitly selected daily budget, and tests renewal under a simulated clock. Use TEST_SOCKETPAIR=1 only for local development where named sockets are unavailable. It is never used by either service or the Linux isolation job.
 
-The extended regression runs a fresh and returning receipt reader against each TLS worker at height 652. It checks all 163 pages in order, the original transaction, the retained signed tip, peak real 60-second windows and refusals. The alternate reader simulates primary loss. Both use one host and a fixed signed tip. This is a browser and traffic test only. Historical block bodies are downloaded again on each scan. Measure that cost at the intended field height before permitting an external trial.
+The longer regression uses two local HTTPS workers, one clock and one host. Both
+empty Chromium profiles encounter a real 429, retry the same page and stop at
+128. Restart each browser on the opposite API with the same origin. Require all
+272 successful pages exactly once per profile through block 1,088, the block 1
+receipt and the same signed tip. Reopen each profile and require zero history
+requests. Report API response counts and body bytes separately from browser
+navigation time. The preload, failed connections, TLS and static site are
+outside those byte counts. No independent operation or native round claim.
+
+To keep this fixture for signer-free replay, add `--export history.zip` to the
+extended regression. Keep the printed SHA-256 separately. From the authenticated
+source and installed pinned dependencies, run
+`python3 -B replay_pages.py history.zip "$EXPECTED_SHA256"` offline.
+The versioned archive contains public certified blocks, profile, first and last
+checkpoints and a receipt identifier. Replay checks native transitions at the
+historical witness time. It requires neither the original website nor keys.
+The browser's 16 MiB portable export limit is unchanged.
 
 The public contract is limited to GET /profile, /anchor, /availability, /head, /proof/{id}, /bodies/{end}/{count}?certified=1 for count 1–4, plus POST /accounts, /quote, /fund and /send and their preflights. The edge checks Host, browser Origin, body type and size. Current limits per process are 12 handlers, 128 KiB in, 2 MiB out, 480 requests/minute total, 160 per IP and eight combined quote/fund POSTs per IP. Restart clears these traffic counters. The worker separately enforces durable daily grants, one reservation per address, ledger balance and nonce rules. No proxy trust. Keep operator controls private.
 

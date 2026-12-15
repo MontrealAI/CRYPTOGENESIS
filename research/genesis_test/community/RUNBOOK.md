@@ -49,7 +49,7 @@ Only the files in static/ can be considered for a subsequent approved Pages publ
 
 Compare the resolved origin and certificate chain, hashes of both pages, JS and CSS, GET /profile, /anchor, /head and one original /proof/{transaction-id} against independently accepted records. Check the four private tips, payment ID, balances and fees. Use the keyless publisher command without --feed against the matching signed evidence. A 200 response alone is insufficient. Historical inspection of an expired archived snapshot requires --historical, cannot publish and never asserts current freshness.
 
-Watch the certified height and wall clock, pending queue age, actual completed verifications, payout reservations, failures, disk, transfer, certificate and witness expiry. Keep all blocks, signed statements and seals. Each client rechecks from the bound checkpoint, with a locally retained floor. Browser cost grows with history. Budget for a complete read on every verification, including return visits. Each tab shares a limit of 136 history pages per 61 seconds with other tabs on the same origin for that API. A rate-limited page may wait 61 seconds and repeat once if the signed checkpoint remains fresh. A blocked or expired read cannot establish finality. A saved checkpoint constrains verification but never replaces the ancestry scan. This is a finite qualification. Neither service capacity nor indefinite uptime has been established. Pause before storage or transfer limits. Preserve the chain. Never truncate history or use a reset to restore availability.
+Watch the certified height and wall clock, pending queue age, actual completed verifications, payout reservations, failures, disk, transfer, certificate and witness expiry. Keep all blocks, signed statements and seals. Each client rechecks from the bound checkpoint, with a locally retained floor. Browser cost grows with history. Budget for a full initial download, local revalidation and possible cache eviction. Each tab shares a limit of 136 history pages per 61 seconds with other tabs on the same origin for that API. A rate-limited page may wait 61 seconds and repeat once if the signed checkpoint remains fresh. A blocked or expired read cannot establish finality. A saved checkpoint constrains verification but never replaces the ancestry scan. This is a finite qualification. Neither service capacity nor indefinite uptime has been established. Pause before storage or transfer limits. Preserve the chain. Never truncate history or use a reset to restore availability.
 
 Renew witnessed head.json at least 60 seconds before expiry under the same policy, including at an unchanged tip. Signers stay outside these services. An expired head stops proof and intake. Reverify a fresh successor against the old floor and do not rewrite original per-height statements. For TLS rotation verify the new chain, hostname, validity, key pairing, trusted CA and costs privately. Drain and restart only the TLS process on the same service socket. Recheck the served fingerprint, both locales and byte-identical old receipt. Roll back only to a trusted unexpired certificate. Otherwise keep the listener closed.
 
@@ -97,6 +97,21 @@ La progression exige deux hauteurs vérifiées différentes. En cas d’échec, 
 la dernière hauteur connue. Le distributeur déclare son état pendant 30 secondes.
 Ce renseignement non signé ne garantit ni versement ni finalité. Vérifiez un
 reçu avec l’identifiant public, sans créer de portefeuille.
+
+The browser stores complete public pages in IndexedDB, scoped to this origin,
+path, network profile and original checkpoint. On restart, it rechecks saved
+certificates and parent links locally and requests missing pages from either
+approved API. The last partial page can be fetched again. Only a fresh, fully
+verified head updates the signed floor. If storage is unavailable, a warning
+appears and verification can continue online. Never clear wallet data to free
+space while a signed payment is pending.
+
+Le navigateur enregistre les pages publiques complètes dans IndexedDB. Après
+redémarrage, il vérifie localement les certificats et les liens entre blocs.
+Il récupère les pages manquantes auprès de la passerelle autorisée disponible.
+Seul un point de contrôle récent et vérifié peut faire avancer le repère signé.
+Si le stockage est indisponible, un avertissement apparaît. Ne supprimez pas les
+données du portefeuille lorsqu’un paiement signé est en attente.
 
 ### Take the proof with you | Emportez la preuve
 

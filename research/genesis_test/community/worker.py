@@ -27,7 +27,7 @@ from qualification.unified_rules import StandardNativeLedger
 HERE = Path(__file__).resolve().parent
 WHEEL = 'ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff'
 SOURCE = 'f1451c5747db481977bc0b1bf2aac89130108ad7'
-APP = '7ece55802f873e3b46cc4e396aed556fd8eeba790136175ca56a15df4947c964'
+APP = '71fea0f482a681f0ba2ccb55f80345f68827de48ff7fcb8121da571ce4d4cd65'
 CHECKER = '19c7edc5e8be9b47eb150acdba2e1e5533cc141cad3068cc6f29a48e1fc17578'
 CRYPTO = StandardCrypto()
 MAX_INTEGER = 2**63-1

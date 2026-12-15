@@ -327,6 +327,32 @@ def archived(d, js, chromium):
         for h in (4,5,6,7):
             open_receipt(fr,h,True)
         print('PASS worker reopen, new TLS leaf and unchanged h4 bytes',flush=True)
+        # The same-origin disk cache is an untrusted source. A corrupt
+        # signature must fail closed and leave the signed floor intact.
+        before = en.evaluate("""() => localStorage.getItem(Object.keys(localStorage)
+            .find(k=>k.startsWith('sovereign-test:head:')))""")
+        en.evaluate("""() => new Promise((resolve,reject)=>{
+            const req=indexedDB.open('sovereign-test:certified-pages:v1')
+            req.onerror=()=>reject(req.error)
+            req.onsuccess=()=>{
+                const db=req.result, tx=db.transaction('pages','readwrite')
+                const cursor=tx.objectStore('pages').openCursor()
+                cursor.onsuccess=()=>{
+                    const row=cursor.result
+                    if(!row){reject(Error('missing cached page'));return}
+                    const blocks=JSON.parse(row.value)
+                    blocks[0].certificate={}
+                    row.update(JSON.stringify(blocks))
+                }
+                tx.oncomplete=()=>{db.close();resolve()}
+                tx.onabort=()=>reject(tx.error)
+            }
+        })""")
+        open_receipt(en,4,refuse=True)
+        check(before and en.evaluate("""() => localStorage.getItem(Object.keys(localStorage)
+            .find(k=>k.startsWith('sovereign-test:head:')))""")==before,'floor changed')
+        open_receipt(en,4)
+        print('PASS untrusted cached quorum refused, floor preserved, missing page recovered')
         en.route('**/head',lambda r:r.fulfill(json=head(4),headers={'Access-Control-Allow-Origin':site}))
         open_receipt(en,4,refuse=True)
         en.unroute('**/head')

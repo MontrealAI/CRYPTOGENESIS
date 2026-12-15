@@ -457,6 +457,41 @@ async function balance() {
   showBalance(cp)
   $('fund').hidden=true
 }
+// Only public, complete four-block pages. Neither a cursor nor a roster from
+// disk is trusted. The signed floor remains in its original, separate store.
+// Each IndexedDB commit survives independently of the tab or selected API.
+const historyDB='sovereign-test:certified-pages:v1'
+const cacheNotice=element('div','historyCache','')
+readings.append(cacheNotice)
+async function openPages(){
+  const scope=[storeKey,pin,anchorHash]
+  const db=await new Promise((resolve,reject)=>{
+    const request=indexedDB.open(historyDB,1)
+    request.onupgradeneeded=()=>request.result.createObjectStore('pages')
+    request.onerror=()=>reject(request.error)
+    request.onsuccess=()=>resolve(request.result)
+  })
+  db.onversionchange=()=>db.close()
+  function access(end,mode,action){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('pages',mode)
+      const request=action(tx.objectStore('pages'),[...scope,String(end)])
+      tx.oncomplete=()=>resolve(request.result)
+      tx.onabort=()=>reject(tx.error)
+    })
+  }
+  return {
+    get:end=>access(end,'readonly',(s,k)=>s.get(k)),
+    put:(end,wire)=>access(end,'readwrite',(s,k)=>s.put(wire,k)),
+    remove:end=>access(end,'readwrite',(s,k)=>s.delete(k)),
+    close:()=>db.close()
+  }
+}
+function storageWarning(){
+  cacheNotice.textContent=t('Browser storage unavailable. Unsaved pages will need to be downloaded again.',
+    'Stockage du navigateur indisponible. Les pages non enregistrées devront être téléchargées à nouveau.')
+}
+
 // Strictly the four-seat, fixed-cardinality TEST profile. The server never
 // supplies a trusted roster. Rebuild from the pinned genesis even on recovery.
 function membership(network) {
@@ -646,15 +681,13 @@ async function authority(head,bundle,proof,certificate,copy) {
   const verified=new Map()
   const tracker=membership(net)
   check(head.height>=1n)
-  let parent=net.chain
-  for(let start=1n;start<=head.height;start+=4n){
-    const end=start+3n<head.height?start+3n:head.height
-    const count=Number(end-start+1n)
-    if(start>1n)$('state').textContent=t('Checking block ','Vérification du bloc ')+start+' / '+head.height
-    const page=await api('/bodies/'+end+'/'+count+'?certified=1',undefined,head)
+  let parent=net.chain, pages
+  cacheNotice.textContent=''
+  try{pages=await openPages()}catch{storageWarning()}
+  function validate(page,start,count){
     check(Array.isArray(page) && page.length===count)
     let height=start
-    for(const block of page.reverse()){
+    for(const block of page.toReversed()){
       const voters=tracker.advance(block,height,parent)
       copy?.add(block)
       parent=digest('block',block.body)
@@ -673,6 +706,32 @@ async function authority(head,bundle,proof,certificate,copy) {
       height++
     }
   }
+  try{
+    for(let start=1n;start<=head.height;start+=4n){
+      const end=start+3n<head.height?start+3n:head.height
+      const count=Number(end-start+1n)
+      freshCheckpoint(net,head,now())
+      let cached
+      if(count===4 && pages){
+        try{cached=await pages.get(end)}catch{storageWarning()}
+      }
+      if(cached!==undefined){
+        $('state').textContent=t('Rechecking saved block ','Revérification du bloc enregistré ')+start+' / '+head.height
+        try{validate(parseWire(cached),start,count)}catch(error){
+          // Never continue with a partially mutated roster or a corrupt page.
+          try{await pages.remove(end)}catch{storageWarning()}
+          throw error
+        }
+        continue
+      }
+      $('state').textContent=t('Checking block ','Vérification du bloc ')+start+' / '+head.height
+      const page=await api('/bodies/'+end+'/'+count+'?certified=1',undefined,head)
+      validate(page,start,count)
+      if(count===4 && pages){
+        try{await pages.put(end,canonical(page))}catch{storageWarning()}
+      }
+    }
+  }finally{pages?.close()}
   freshCheckpoint(net,head,now())
   await remember(bundle,verified)
   freshCheckpoint(net,head,now())
@@ -954,7 +1013,8 @@ async function run(action) {
       ['funds',t('Allow 9 TEST for the fee. Reduce the amount.','Prévoyez 9 TEST de frais. Réduisez le montant.')]
     ])
     reason=messages.has(error.message)?error.message.toUpperCase():error.message==='unavailable'?'UNAVAILABLE':'UNVERIFIED'
-    if(!messages.has(error.message) || error.message==='limit')unavailable()
+    if(error.message==='freshness')showHead(t('Stale or out-of-window checkpoint','Point de contrôle périmé ou hors période'))
+    else if(!messages.has(error.message) || error.message==='limit')unavailable()
     const offline=error.message==='unavailable'
     const failure=offline?t('Service unavailable. Could not verify. Please retry later.','Service indisponible. Vérification impossible. Réessayez plus tard.'):
       t('Could not verify. Check the network, address or balance.','Vérification impossible. Vérifiez le réseau, l’adresse ou le solde.')
@@ -984,7 +1044,7 @@ help.append(element('summary','problem',t('Report a problem','Signaler un probl�
 strip.append(help)
 let stage='open', reason='UNSPECIFIED'
 function diagnostic(){
-  preview.textContent=JSON.stringify({build:'wallet-3.3.3-test-r8',stage,code:reason})
+  preview.textContent=JSON.stringify({build:'wallet-3.3.3-test-r10',stage,code:reason})
 }
 help.ontoggle=diagnostic
 const actions={create:()=>openWallet(false), recover:()=>openWallet(true), fund:()=>grant(),send,retry,
