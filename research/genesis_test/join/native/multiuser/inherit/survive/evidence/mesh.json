@@ -1,0 +1,264 @@
+{
+  "qualification": "single Linux host, browser panels and relay, isolated routes",
+  "chromium": "158.0.8127.0",
+  "blocks": [
+    {
+      "chain": "54e96a05ec955b82e4b17465f90bd63ec9ee854fe7c8c9d72037a130f0c0ada01652e81d7b32fc8bfaefd67d9dca24de:11d74b84d951a15ec0e624bd19c0e9c2cbf58784fa8e27f6a84a8e9a14b2a926e18f80f3db2f21f273c5b989629b481d",
+      "height": 1,
+      "cid": "bafkreiaehrr4gtdptwj7nlrv64pruv7hl2zsqmyd5meakjkh7wy7ffjpqq",
+      "ids": [
+        "af92c9e231de43ef37ffabd4c2c4dafda2c57a271d013fb30359a4b4a081c906"
+      ],
+      "requests": [
+        "36ac762d0dafb6d47e2ba64de8134aed9210b7066208b0561a841c60c616c139"
+      ],
+      "head": "24873953a49bb85adfc2ac735ec9ea52414d81035c07f9a8c6829f75d9ba2b8e",
+      "tip": "a74c5fbf1e56392354cc5bbca12aa34ac1794c78bcd379098ffe10875601d846e5081a1e3e7a67526d7a72ac5cea7b13:5d5bb4f39b67a7cab562405c9bf990bc5623497fe9437eaaa8cbd39b7a71d26c2e369c3ab4372be0cf6914b99c20c65f",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "online": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "retained": [
+        {
+          "pinned": 5,
+          "height": 1
+        },
+        {
+          "pinned": 5,
+          "height": 1
+        }
+      ],
+      "settlement": "932a41d991abfb6677feb6e8583b0620f651883285a92a4a125885cde7d45722"
+    },
+    {
+      "chain": "54e96a05ec955b82e4b17465f90bd63ec9ee854fe7c8c9d72037a130f0c0ada01652e81d7b32fc8bfaefd67d9dca24de:11d74b84d951a15ec0e624bd19c0e9c2cbf58784fa8e27f6a84a8e9a14b2a926e18f80f3db2f21f273c5b989629b481d",
+      "height": 2,
+      "cid": "bafkreia3swerhncviwp5srr4fkd4nyeffqh3vi6ki6dtp7rjwk4dkewiq4",
+      "ids": [
+        "ff3a2c9d8402863de7288e370f73895c45ecd785f017adf92ccb23fbe07e293f"
+      ],
+      "requests": [
+        "d501c29af94691e1bf6aab6eec1db4575b90e5a565bc36ee7d0e83876993c377"
+      ],
+      "head": "adc98ddf2a54fef906b5f7c46f3ea598a93f0b9ee63d522b2aa5115ee0aec8f8",
+      "tip": "476338bf1d6d5a3986972a3f81123b970ef7b543eaf827179b1b185e8b1c50a638880498718a94f91edd001cee49a2af:82511fae6547f5e94abb6465677638212da32d0ce5a5181c79669800c99da23b712a958b3b7f58b5cd96c802ab109c6e",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "online": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "retained": [
+        {
+          "pinned": 8,
+          "height": 2
+        },
+        {
+          "pinned": 8,
+          "height": 2
+        }
+      ],
+      "settlement": "eb212da89cff4352fa56d2647a8aa1ebb19e3591ea1cf356a5a4f50dbea1c8e3"
+    },
+    {
+      "chain": "54e96a05ec955b82e4b17465f90bd63ec9ee854fe7c8c9d72037a130f0c0ada01652e81d7b32fc8bfaefd67d9dca24de:11d74b84d951a15ec0e624bd19c0e9c2cbf58784fa8e27f6a84a8e9a14b2a926e18f80f3db2f21f273c5b989629b481d",
+      "height": 3,
+      "cid": "bafkreie4i5n77mrlni3gc6vf3eso5ywjl5ghbxxi3eqie57u2upwiiboba",
+      "ids": [
+        "4975e2f20e60e54f80674b54955ef5dc3ab84734e3ee83e779870925b274426c"
+      ],
+      "requests": [
+        "e403e1d07e2bed84ff56752c63a86e630c1d1b9014c3077e13fe7a2e3081bd5b"
+      ],
+      "head": "6621b1a3ceb0711905c31d28e327e3b190f12c7e6a82072658245fd8f96130f0",
+      "tip": "d7dbd7e1714bf48bdf4648222b6c53870dc7b237d8b17fbee73f4a1f53b3391207ef0673c9c9b4a75ef218525983cfa8:cbbce1dfcb22842ffc836a87cdb1c25c3ade7572bd16eb5f40702c59d02e11689f5aacee94c41e6abd194294162e0dd8",
+      "votes": [
+        "seat-a",
+        "seat-c",
+        "seat-d"
+      ],
+      "online": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "retained": [
+        {
+          "pinned": 11,
+          "height": 3
+        },
+        {
+          "pinned": 11,
+          "height": 3
+        }
+      ],
+      "settlement": "12e2a3fe4ce80c585f7cd9c99d5dbd47de82e56295f9d5b4eba2476f660ef108"
+    },
+    {
+      "chain": "54e96a05ec955b82e4b17465f90bd63ec9ee854fe7c8c9d72037a130f0c0ada01652e81d7b32fc8bfaefd67d9dca24de:11d74b84d951a15ec0e624bd19c0e9c2cbf58784fa8e27f6a84a8e9a14b2a926e18f80f3db2f21f273c5b989629b481d",
+      "height": 4,
+      "cid": "bafkreih2aqtf62etkdr6t7fwcqmpm7ybqfag3menr2eysbzdshuv2jgvya",
+      "ids": [
+        "deeccad2c947fc9995568a7ec0ac0ba3b6f7f7e0fb784da276030fe2a5976c85"
+      ],
+      "requests": [
+        "eeb3ded0f82e84da08b134613d8fb2d046c8842e20a1439a1beeb0259c758d9d"
+      ],
+      "head": "70f8684d0b3ae4883942eefe6ed92dfe6369739d82ad728e8db82c23babca6f7",
+      "tip": "0d7afd45085bb40edc42355347bb39025ef25f784a26cb5630bb6ea8468dedab5ef1cf60602fcc6261f76f01a1e23c18:83a05433020a6aeed901952194abacf93591d030279ace4266115e7c89f1e60ba3ab5d15e91ba8e129cfc6b49169cabd",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "online": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "retained": [
+        {
+          "pinned": 14,
+          "height": 4
+        }
+      ],
+      "settlement": "f83c8c52d464cee514c40d7fd10865417743254111a63a81932a5cb907fb9d28"
+    }
+  ],
+  "beforeB": {
+    "isolated": false,
+    "reads": 0,
+    "ready": 7,
+    "counts": {
+      "intent": 4,
+      "round": 36,
+      "sealed": 9,
+      "partial": 3,
+      "cert": 4,
+      "notice": 6
+    },
+    "submissions": 0
+  },
+  "partition": {
+    "isolated": true,
+    "reads": 26,
+    "ready": 9,
+    "counts": {
+      "intent": 5,
+      "round": 48,
+      "sealed": 12,
+      "partial": 3,
+      "cert": 4,
+      "notice": 6,
+      "request": 1
+    }
+  },
+  "webkit": "26.5",
+  "before": {
+    "height": 3,
+    "tip": "d7dbd7e1714bf48bdf4648222b6c53870dc7b237d8b17fbee73f4a1f53b3391207ef0673c9c9b4a75ef218525983cfa8:cbbce1dfcb22842ffc836a87cdb1c25c3ade7572bd16eb5f40702c59d02e11689f5aacee94c41e6abd194294162e0dd8",
+    "head": "6621b1a3ceb0711905c31d28e327e3b190f12c7e6a82072658245fd8f96130f0",
+    "address": "guest-2d728212770e8050ce41",
+    "balance": 84,
+    "nonce": 1
+  },
+  "restored": {
+    "height": 3,
+    "tip": "d7dbd7e1714bf48bdf4648222b6c53870dc7b237d8b17fbee73f4a1f53b3391207ef0673c9c9b4a75ef218525983cfa8:cbbce1dfcb22842ffc836a87cdb1c25c3ade7572bd16eb5f40702c59d02e11689f5aacee94c41e6abd194294162e0dd8",
+    "head": "6621b1a3ceb0711905c31d28e327e3b190f12c7e6a82072658245fd8f96130f0",
+    "address": "guest-2d728212770e8050ce41",
+    "balance": 84,
+    "nonce": 1
+  },
+  "restoreMs": 11985,
+  "restoreRawBytes": 3585384,
+  "after": {
+    "height": 4,
+    "tip": "0d7afd45085bb40edc42355347bb39025ef25f784a26cb5630bb6ea8468dedab5ef1cf60602fcc6261f76f01a1e23c18:83a05433020a6aeed901952194abacf93591d030279ace4266115e7c89f1e60ba3ab5d15e91ba8e129cfc6b49169cabd",
+    "head": "70f8684d0b3ae4883942eefe6ed92dfe6369739d82ad728e8db82c23babca6f7",
+    "address": "guest-2d728212770e8050ce41",
+    "balance": 70,
+    "nonce": 2
+  },
+  "proofs": [
+    {
+      "id": "4975e2f20e60e54f80674b54955ef5dc3ab84734e3ee83e779870925b274426c",
+      "height": 3,
+      "signed": 3,
+      "kind": "transfer",
+      "amount": 7,
+      "to": "bob",
+      "sender": "guest-2d728212770e8050ce41",
+      "fee": 9,
+      "settlement": "12e2a3fe4ce80c585f7cd9c99d5dbd47de82e56295f9d5b4eba2476f660ef108",
+      "cid": "bafkreie4i5n77mrlni3gc6vf3eso5ywjl5ghbxxi3eqie57u2upwiiboba"
+    },
+    {
+      "id": "deeccad2c947fc9995568a7ec0ac0ba3b6f7f7e0fb784da276030fe2a5976c85",
+      "height": 4,
+      "signed": 3,
+      "kind": "transfer",
+      "amount": 5,
+      "to": "alice",
+      "sender": "guest-2d728212770e8050ce41",
+      "fee": 9,
+      "settlement": "f83c8c52d464cee514c40d7fd10865417743254111a63a81932a5cb907fb9d28",
+      "cid": "bafkreih2aqtf62etkdr6t7fwcqmpm7ybqfag3menr2eysbzdshuv2jgvya"
+    }
+  ],
+  "coldReadback": true,
+  "original": {
+    "isolated": true,
+    "reads": 26,
+    "ready": 9,
+    "counts": {
+      "intent": 5,
+      "round": 48,
+      "sealed": 12,
+      "partial": 3,
+      "cert": 4,
+      "notice": 6,
+      "request": 1
+    },
+    "submissions": 2
+  },
+  "survivor": {
+    "isolated": false,
+    "reads": 66,
+    "ready": 8,
+    "counts": {
+      "intent": 5,
+      "round": 77,
+      "sealed": 12,
+      "partial": 4,
+      "cert": 12,
+      "notice": 8
+    },
+    "submissions": 1
+  },
+  "panelSources": {
+    "role.html": "a91af9e3b8509511e2f07575d2ee7ec0a981dae9f41a3c930607ab82b09790e3",
+    "role.js": "d6f888e31b1c0629faf73ba729710ab72ad9afd6881cdda99f58aa6e0d658ba7",
+    "network.js": "c5cb4981b8d05e23f30cc09f91c9b45a321a77c047cb043842f607003d71c50b",
+    "worker.js": "5f4fe0265db6fe6fdac8d7168740ba7b3c112fb9de60ec62dfcfc3da09218825",
+    "field.py": "dec33f6d94eb0495160a94c2ce4e91c41ae5f149dce725d1fc3e7aa0362ea57c",
+    "port.py": "571e97474f06a323c29d12a55d6ecead173b8bea59ed4c05edca20669c3e2bd1"
+  },
+  "isolatedSeatHeight": 3,
+  "nativeRows": "d67a7e37ddce57be4ca1f6677c6d2b677aa5a3cfb7ef03b90e1d24047c7911c1",
+  "policy": "f099074d39dd23048849ef23daf1cab60e8e243dd345b8ad8e8ce31c6e0245bbdb86e1118bb3f80635edaa967b308697:7fbc00b357393594592c2cfe4ff89619dcd72e656823f9d8477e6e7079c26e0713b99aa2f0a3af04353ea9fb2b9cc1dc",
+  "bundle": "48c2e672e1123a2d07d1a8dc34f3332f32a63d4386f17e8c3f294974a3fd0e2c"
+}

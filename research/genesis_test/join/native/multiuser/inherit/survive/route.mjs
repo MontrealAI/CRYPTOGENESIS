@@ -41,7 +41,18 @@ const server=http.createServer(async(req,res)=>{
   res.end(bytes)
  }catch{res.writeHead(503);res.end()}
 })
-const sockets=new WebSocketServer({noServer:true,maxPayload:524288})
+const sockets=new WebSocketServer({noServer:true,maxPayload:2097152})
+let prefix=''
+const counts={}
+function fanout(sender,topic,data){
+ if(!prefix||!topic.startsWith(prefix))return
+ const key=topic.slice(prefix.length)
+ if(!['request','intent','round','sealed','partial','cert','notice','lookup'].includes(key))return
+ counts[key]=(counts[key]||0)+1
+ for(const peer of sockets.clients){
+  if(peer!==sender&&peer.topics?.has(topic)&&peer.readyState===1)peer.send(JSON.stringify([topic,data]))
+ }
+}
 server.on('upgrade',(req,socket,head)=>{
  if(isolated||req.url!='/mesh'){socket.destroy();return}
  sockets.handleUpgrade(req,socket,head,ws=>{
@@ -50,10 +61,19 @@ server.on('upgrade',(req,socket,head)=>{
    try{
     const req=JSON.parse(data)
     if(isolated)return
+    if(Array.isArray(req)){
+     const [topic,data]=req
+     if(topic==='listen'&&Array.isArray(data)){
+      ws.topics=new Set(data)
+      ws.send('["ready",{}]')
+     }else if(ws.topics&&typeof topic==='string')fanout(ws,topic,data)
+     return
+    }
     if(index.has(req.id))ws.send(JSON.stringify(index.get(req.id)))
     else if(req.item&&/^[0-9a-f]{64}$/.test(req.id)&&!seen.has(req.id)){
      seen.add(req.id)
      send({submission:req})
+     if(prefix&&['intent','request'].includes(req.key))fanout(ws,prefix+req.key,{value:req.item,tag:crypto.randomUUID()})
      ws.send(JSON.stringify({queued:req.id}))
     }
    }catch{ws.close()}
@@ -65,11 +85,14 @@ server.on('upgrade',(req,socket,head)=>{
 server.listen(0,'127.0.0.1',()=>send({port:server.address().port}))
 for await(const line of createInterface({input:process.stdin})){
  const record=JSON.parse(line)
- if(record.isolate){
+ if(record.attach){
+  prefix=record.attach+'/'
+  send({ok:true})
+ }else if(record.isolate){
   isolated=true
   for(const ws of sockets.clients)ws.terminate()
-  send({isolated,reads,ready})
- }else if(record.stats)send({isolated,reads,ready,submissions:seen.size})
+  send({isolated,reads,ready,counts})
+ }else if(record.stats)send({isolated,reads,ready,counts,submissions:seen.size})
  else{
   if(isolated)throw Error('Unavailable route')
   async function pin(name){

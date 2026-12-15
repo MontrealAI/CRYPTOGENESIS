@@ -1,6 +1,7 @@
 """One controller, one computer. Simulated route partition, no host power control."""
 from history_test import serve,launch,put,http,async_playwright
-from kit import build,here
+from kit import build,here,web
+from mesh_trial import Panel
 from port import digest,SEATS,replay
 from pathlib import Path
 import tempfile,time,asyncio,json,hashlib,secrets,sys,os
@@ -30,69 +31,78 @@ class Route:
         await self.proc.wait()
 
 
-async def trial(p,kit,work,entry,a,b,blocks):
+async def trial(p,kit,work,entry,a,b,blocks,mesh):
     chrome=await launch(p,'chromium')
     other=await launch(p,'chromium')
-    operators={}
-    names=[*SEATS,'witness-1','witness-2','witness-3','sponsor']
-    async def setup(browser,roles):
-        page=await browser.new_page()
-        await page.goto(entry+'/runtime.js')
-        await page.add_script_tag(url=entry+'/runtime.js')
-        await page.evaluate('names=>window.roles=Object.fromEntries(names.map(n=>[n,role()]))',roles)
-        for name in roles:
-            operators[name]=page
-    await setup(chrome,[n for n in names if n!='seat-d'])
-    await setup(other,['seat-d'])
-    async def call(name,*args):
-        return await operators[name].evaluate('([n,...args])=>roles[n](...args)',[name,*args])
-
-    roster=dict(zip(names,await asyncio.gather(*(call(n,'enroll_role',n) for n in names)),strict=True))
-    commission=await operators['seat-a'].evaluate("""async r=>{
-       const w=role();try{return await w('commission',r)}finally{w.close()}
-    }""",roster)
-    profile=commission['profile']
-    await asyncio.gather(*(call(n,'bind_roster',roster,commission['digest']) for n in names))
-    print('enrolled',flush=True)
-    docs=dict(profile,seals=[],checkpoints=[],receipts=[])
-    manifest=dict(schema='join-native-history-1',profile=put(blocks,profile),seals=[],checkpoints=[],receipts=[])
-    results=dict(qualification='single Linux host, isolated lab routes only',chromium=chrome.version,blocks=[])
-    async def certify(item):
-        seats=[n for n in SEATS if n in operators]
-        offers=await asyncio.gather(*(call(n,'admit',item) for n in seats))
-        assert all(x['accepted'] and not x['duplicate'] for x in offers)
-        await asyncio.sleep(.85)
-        frames=[]
-        for _ in range(140):
-            responses=await asyncio.gather(*(call(n,'poll',[f for j,f in enumerate(frames) if j!=i])
-                                           for i,n in enumerate(seats)))
-            frames=[r['frame'] for r in responses]
-            seal=next((r['seal'] for r in responses if r['seal']),None)
-            if seal:
-                break
-            await asyncio.sleep(.25)
-        else:
-            raise RuntimeError('No quorum')
-        votes=sorted(seal['native_block']['certificate'])
-        assert len(votes)>=3 and set(votes)<=set(seats)
-        one=await call('witness-1','attest',seal)
-        two=await call('witness-2','attest',seal,one)
-        replies=await asyncio.gather(*(call(n,'accept',seal,[one,two]) for n in operators))
-        cp=replies[0]
-        assert all(r==cp for r in replies)
-        for k,v in [('seals',seal),('checkpoints',cp['checkpoint']),('receipts',cp['receipts'])]:
-            docs[k].append(v)
-            manifest[k].append(put(blocks,v))
-        row=dict(chain=profile['chain'],height=cp['height'],cid=put(blocks,manifest),ids=cp['ids'],
-                 requests=[digest(item['body'])])
-        pins=[await route.ask(row) for route in ([a,b] if len(seats)==4 else [b])]
-        assert all(r['pinned']==2+3*cp['height'] for r in pins)
-        results['blocks'].append(dict(row,head=cp['head'],tip=cp['tip'],votes=votes,
-                                      online=seats,retained=pins,settlement=digest(cp['receipts'][0])))
-        print('certified',row['height'],votes,flush=True)
-        return results['blocks'][-1]
-
-    first=await certify(await call('sponsor','permit'))
+    if mesh:
+        panel=Panel(entry,a,b,blocks)
+        profile=await panel.enroll(chrome,other)
+        results=dict(qualification='single Linux host, browser panels and relay, isolated routes',chromium=chrome.version,blocks=[])
+        async def certify(item):
+            row=await panel.next()
+            results['blocks'].append(row)
+            return row
+    else:
+        operators={}
+        names=[*SEATS,'witness-1','witness-2','witness-3','sponsor']
+        async def setup(browser,roles):
+            page=await browser.new_page()
+            await page.goto(entry+'/runtime.js')
+            await page.add_script_tag(url=entry+'/runtime.js')
+            await page.evaluate('names=>window.roles=Object.fromEntries(names.map(n=>[n,role()]))',roles)
+            for name in roles:
+                operators[name]=page
+        await setup(chrome,[n for n in names if n!='seat-d'])
+        await setup(other,['seat-d'])
+        async def call(name,*args):
+            return await operators[name].evaluate('([n,...args])=>roles[n](...args)',[name,*args])
+    
+        roster=dict(zip(names,await asyncio.gather(*(call(n,'enroll_role',n) for n in names)),strict=True))
+        commission=await operators['seat-a'].evaluate("""async r=>{
+           const w=role();try{return await w('commission',r)}finally{w.close()}
+        }""",roster)
+        profile=commission['profile']
+        await asyncio.gather(*(call(n,'bind_roster',roster,commission['digest']) for n in names))
+        print('enrolled',flush=True)
+        docs=dict(profile,seals=[],checkpoints=[],receipts=[])
+        manifest=dict(schema='join-native-history-1',profile=put(blocks,profile),seals=[],checkpoints=[],receipts=[])
+        results=dict(qualification='single Linux host, isolated lab routes only',chromium=chrome.version,blocks=[])
+        async def certify(item):
+            seats=[n for n in SEATS if n in operators]
+            offers=await asyncio.gather(*(call(n,'admit',item) for n in seats))
+            assert all(x['accepted'] and not x['duplicate'] for x in offers)
+            await asyncio.sleep(.85)
+            frames=[]
+            for _ in range(140):
+                responses=await asyncio.gather(*(call(n,'poll',[f for j,f in enumerate(frames) if j!=i])
+                                               for i,n in enumerate(seats)))
+                frames=[r['frame'] for r in responses]
+                seal=next((r['seal'] for r in responses if r['seal']),None)
+                if seal:
+                    break
+                await asyncio.sleep(.25)
+            else:
+                raise RuntimeError('No quorum')
+            votes=sorted(seal['native_block']['certificate'])
+            assert len(votes)>=3 and set(votes)<=set(seats)
+            one=await call('witness-1','attest',seal)
+            two=await call('witness-2','attest',seal,one)
+            replies=await asyncio.gather(*(call(n,'accept',seal,[one,two]) for n in operators))
+            cp=replies[0]
+            assert all(r==cp for r in replies)
+            for k,v in [('seals',seal),('checkpoints',cp['checkpoint']),('receipts',cp['receipts'])]:
+                docs[k].append(v)
+                manifest[k].append(put(blocks,v))
+            row=dict(chain=profile['chain'],height=cp['height'],cid=put(blocks,manifest),ids=cp['ids'],
+                     requests=[digest(item['body'])])
+            pins=[await route.ask(row) for route in ([a,b] if len(seats)==4 else [b])]
+            assert all(r['pinned']==2+3*cp['height'] for r in pins)
+            results['blocks'].append(dict(row,head=cp['head'],tip=cp['tip'],votes=votes,
+                                          online=seats,retained=pins,settlement=digest(cp['receipts'][0])))
+            print('certified',row['height'],votes,flush=True)
+            return results['blocks'][-1]
+    
+    first=await certify(None if mesh else await call('sponsor','permit'))
     pins={k:first[k] for k in ('height','head','tip','cid','chain')}
     pins.update(pin=profile['pin'])
     config=dict(pins=pins,providers=[a.url,b.url],relays=[a.url,b.url],direct=False,
@@ -136,7 +146,7 @@ async def trial(p,kit,work,entry,a,b,blocks):
     await w.click('#get')
     req=(await a.read())['submission']
     assert req['key']=='request'
-    await certify(await call('sponsor','permit',req['item']))
+    await certify(None if mesh else await call('sponsor','permit',req['item']))
     await wait(w,'!busy && view.balance===100')
     old=await pay(w,a,'bob',7,84)
     before=await w.evaluate('checkpoint(view)')
@@ -151,7 +161,11 @@ async def trial(p,kit,work,entry,a,b,blocks):
     assert json.loads(file.read_bytes())['version']==2
     await w.close()
     # Exclude d from every later admission, poll and acceptance. Both lab processes stay up.
-    del operators['seat-d']
+    if mesh:
+        panel.cut=True
+        results['beforeB']=await b.ask(dict(stats=True))
+    else:
+        del operators['seat-d']
     results['partition']=await a.ask(dict(isolate=True))
     assert results['partition']['reads']>0 and results['partition']['ready']>0
     async def unavailable():
@@ -197,6 +211,8 @@ async def trial(p,kit,work,entry,a,b,blocks):
     assert results['original']['reads']==results['partition']['reads']
     assert results['survivor']['submissions']==1 and results['original']['submissions']==2
     assert results['survivor']['reads']>=2*(11+14)
+    if mesh:
+        docs=await panel.finish(results)
     native=replay(docs,False)
     assert native['tip']==after['tip'] and native['rows'][-1]['accounts'][before['address']]==[70,2]
     results['nativeRows']=digest(native['rows'])
@@ -204,7 +220,7 @@ async def trial(p,kit,work,entry,a,b,blocks):
     return results
 
 
-async def run(work):
+async def run(work,mesh):
     kit=work/'kit'
     blocks=work/'blocks'
     blocks.mkdir()
@@ -217,12 +233,14 @@ async def run(work):
         return http.FileResponse(kit/name)
     app.router.add_get('/v/{scope:[0-9a-f]+}/{name:.*}',asset)
     app.router.add_get('/proof/{name:.*}',asset)
+    if mesh:
+        app.router.add_static('/panel/',web)
     app.router.add_static('/',kit)
     runner,entry=await serve(app)
     a,b=await asyncio.gather(*(Route().start(work/n,blocks) for n in ['A','B']))
     try:
         async with async_playwright() as p:
-            result=await trial(p,kit,work,entry,a,b,blocks)
+            result=await trial(p,kit,work,entry,a,b,blocks,mesh)
             result['bundle']=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
             return result
     finally:
@@ -231,6 +249,6 @@ async def run(work):
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp:
-        result=asyncio.run(run(Path(tmp)))
+        result=asyncio.run(run(Path(tmp),'--mesh' in sys.argv))
         Path(sys.argv[1]).write_text(json.dumps(result,indent=2)+'\n')
         print('PASS local route isolation',result['bundle'])
