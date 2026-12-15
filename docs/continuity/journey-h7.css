@@ -81,3 +81,8 @@ pre{white-space:pre-wrap;word-break:break-word}
  .hero{gap:.8rem}
  .ticket .line,.ticket strong{font-size:.8rem}
 }
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.75rem}
+.checks div{padding:1rem;border:1px solid var(--edge);border-radius:.55rem;display:flex;flex-direction:column;justify-content:space-between}
+.checks dd{background:none;margin:.75rem 0 0;padding:0;color:var(--gold);font:1.4rem Georgia,serif}
+.checks span{display:block;margin-top:.4rem;color:var(--muted);font:.88rem system-ui}
+#help select{min-height:44px;font:inherit;max-width:100%;padding:.4rem}

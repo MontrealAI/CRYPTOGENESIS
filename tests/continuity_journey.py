@@ -166,6 +166,14 @@ def journey(browser, base, home, lang, width):
     raw[len(raw)//2] ^= 1
     p.locator('#saved').set_input_files(dict(name=PROOF, mimeType='application/zip', buffer=bytes(raw)))
     state(p, 'failed')
+    assert p.locator('#health dt').count()==4 and p.locator('#health dd span').count()==4
+    p.click('#help summary')
+    p.click('#copy-report')
+    report=json.loads(p.evaluate('navigator.clipboard.readText()'))
+    assert report==dict(build='continuity-h7-v1.1',stage='receipt',code='UNVERIFIED')
+    p.select_option('#where',index=4)
+    assert json.loads(p.inner_text('#preview'))==dict(report,stage='discovery',code='HELP')
+    assert p.locator('#help a').get_attribute('href')=='https://github.com/MontrealAI/CRYPTOGENESIS/issues/184'
     p.locator('#node details').first.locator('summary').click()
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert all(method == 'GET' and url.startswith(base) for method, url in requests)

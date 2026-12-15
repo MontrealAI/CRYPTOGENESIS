@@ -101,3 +101,25 @@ document.querySelector('a[href="#pins"]').onclick = () => { byId('pins').open = 
 window.addEventListener('pagehide', reset)
 verify.disabled = saved.disabled = false
 byId('fallback').hidden = true
+
+// The diagnostic never reads file names, URLs, error messages or wallet state.
+function previewReport(){
+  const index=byId('where').selectedIndex
+  const stages=['receipt','offline','wallet','install','discovery','sync','move']
+  const code=index===0 && result.dataset.state==='failed'?'UNVERIFIED':
+    index===2?'CLOSED':'HELP'
+  byId('preview').textContent=JSON.stringify({build:'continuity-h7-v1.1',stage:stages[index]||'receipt',code})
+  byId('report-state').textContent=''
+}
+byId('help').ontoggle=byId('where').onchange=previewReport
+new MutationObserver(previewReport).observe(result,{attributes:true,attributeFilter:['data-state']})
+byId('copy-report').onclick=async()=>{
+  previewReport()
+  try{
+    await navigator.clipboard.writeText(byId('preview').textContent)
+    byId('report-state').textContent=say('Copied','Copié')
+  }catch{
+    byId('report-state').textContent=say('Select the preview to copy it.','Sélectionnez l’aperçu pour le copier.')
+  }
+}
+previewReport()
