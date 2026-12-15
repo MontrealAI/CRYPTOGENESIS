@@ -1,8 +1,8 @@
 import { makeWords, deriveKeys } from './keys.mjs'
-import { verifyProfile, verifyCheckpoint } from './checkpoint.mjs'
+import { verifyProfile, verifyCheckpoint, verifyWitness, freshCheckpoint } from './checkpoint.mjs'
 import { verifySettlement, transactionPattern } from './settlement.mjs'
 import { verifyQuorum } from './authority.mjs'
-import { canonical, check, parseWire, transcript, shaHex, encode } from './wire.mjs'
+import { canonical, check, parseWire, transcript, shaHex, encode, digest } from './wire.mjs'
 import { receivingCard, address, reviewRegistration, authorizeRegistration,
   reviewTransfer, authorizeTransfer, findAccount } from './wallet.mjs'
 
@@ -11,6 +11,8 @@ const fr = document.documentElement.lang === 'fr'
 const t = (en, french) => fr ? french : en
 const now = () => BigInt(Math.floor(Date.now()/1000))
 const pin = document.querySelector('meta[name=profile]').content
+const gateway = document.querySelector('meta[name=gateway]').content
+const first = document.querySelector('meta[name=first]').content
 const pending = t('Pending · Finality unverified.','En attente · Finalité non vérifiée.')
 const labels = {
   lang: ['Français','English'],
@@ -32,17 +34,17 @@ const labels = {
   retry: ['Retry the same request','Réessayer la même demande'],
   proof: ['Proof (JSON)','Preuve (JSON)'],
   share: ['Receipt link','Lien du reçu'],
-  meaning: ['This browser checked transaction inclusion, the validator quorum and the witness checkpoint at issuance. Full history requires offline replay.',
-    'Ce navigateur a vérifié l’inclusion, le quorum des validateurs et l’attestation des témoins à son émission. L’historique complet exige une vérification hors ligne.'],
+  meaning: ['This browser checked transaction inclusion, the validator quorum and the original checkpoint and its link to a fresh witnessed head. Full history requires offline replay.',
+    'Ce navigateur a vérifié l’inclusion, le quorum des validateurs l’attestation initiale et son lien avec un bloc de tête attesté et récent. L’historique complet exige une vérification hors ligne.'],
   details: ['TEST chain and profile pin','Chaîne TEST et empreinte du profil'],
   policy: ['Local rehearsal only. May stop or reset without notice. One grant per address, 16 maximum. Intake ends at block 64. No rewards, SOV conversion or validator admission.',
     'Essai local seulement. Arrêt ou remise à zéro possible sans préavis. Un versement par adresse, 16 au maximum. Fin des demandes au bloc 64. Aucune récompense, conversion en SOV ou admission de validateurs.']
 }
 for(const [id, pair] of Object.entries(labels)) $(id).textContent=t(...pair)
-$('lang').href=(fr?'/index.html':'/fr.html')+location.hash
+$('lang').href=(fr?'./index.html':'./fr.html')+location.hash
 let net, keys, card, slot, previous
 async function api(path, body) {
-  const response = await fetch(path,{signal:AbortSignal.timeout(15000),cache:'no-store',
+  const response = await fetch(gateway+path,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000),cache:'no-store',
     ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:canonical(body)}:{})})
   check(response.ok)
   return parseWire(await response.text())
@@ -58,7 +60,36 @@ async function balance() {
   $('balance').textContent=cp.accounts[card.account].balance+' TEST'
   $('fund').hidden=true
 }
+// A historical receipt alone cannot establish a current result. Follow signed
+// parent commitments back to the payment, in bounded pages, even beyond 12 blocks.
+async function liveHead(proof) {
+  const head=verifyWitness(net,await api('/head'),now(),previous)
+  let height=head.height, expected=head.block_id
+  check(height>=proof.height && head.issued_at>=proof.statement.issued_at)
+  let matched=false
+  while(height>1n){
+    const count=Number(height>5n?4n:height-1n)
+    const bodies=await api('/bodies/'+height+'/'+count)
+    check(Array.isArray(bodies) && bodies.length===count)
+    for(const body of bodies){
+      check(body.height===height && body.chain_id===net.chain && digest('block',body)===expected)
+      if(height===head.height)check(body.state_root===head.state_root)
+      if(height===proof.height){
+        check(expected===proof.block && body.state_root===proof.statement.state_root)
+        matched=true
+      }
+      expected=body.parent_hash
+      height-=1n
+    }
+  }
+  check(expected===first && (matched || (proof.height===1n && proof.block===first)))
+  if(head.height===1n)check(head.state_root===proof.statement.state_root)
+  freshCheckpoint(net,head,now())
+  previous=head
+}
+let navigation=0, expiryTimer
 async function verify(id, request, funded) {
+  const reading=navigation
   check(transactionPattern.test(id))
   for(let i=0;i<24;i++){
     const {packet,certificate}=await api('/proof/'+id)
@@ -77,12 +108,21 @@ async function verify(id, request, funded) {
     check(tx.chain_id===net.chain && ['transfer','sponsor_account'].includes(tx.kind))
     if(funded)check(tx.kind==='sponsor_account' && tx.payload.account===funded && tx.payload.amount===100n)
     if(request)check(canonical(tx)===canonical(request))
+    await liveHead(proof)
+    check(reading===navigation)
+    clearTimeout(expiryTimer)
+    expiryTimer=setTimeout(()=>{
+      if(!$('receipt').hidden){
+        $('receipt').hidden=true
+        $('state').textContent=t('Checkpoint expired. Reopen the receipt.', 'Attestation expirée. Rouvrez le reçu.')
+      }
+    },Number(previous.valid_until-now())*1000)
     $('result').textContent=t('Finalized','Finalisé')+' · '+tx.payload.amount+' TEST'
     $('summary').textContent=t('Recipient','Destinataire')+' · '+(tx.payload.to??tx.payload.account)+
       ' · '+t('Fee','Frais')+' '+tx.payload.fee+' TEST'
     $('block').textContent='TEST '+net.chain+'\nTX '+id+'\n#'+proof.height+' '+proof.block
     $('share').href='#'+id
-    $('proof').href='/proof/'+id
+    $('proof').href=gateway+'/proof/'+id
     $('receipt').hidden=false
     $('state').textContent=t('Verified receipt','Reçu vérifié')
     return
@@ -147,7 +187,20 @@ async function openWallet(recover){
   if(localStorage.getItem(slot)) $('state').textContent=pending
   else if(recover) await balance()
 }
+let busy=false, changed=false
+function followReceipt(){
+  $('lang').href=(fr?'./index.html':'./fr.html')+location.hash
+  if(location.hash)run(()=>verify(location.hash.slice(1)))
+  else $('state').textContent=t('No receipt selected.','Aucun reçu sélectionné.')
+}
+addEventListener('hashchange',()=>{
+  navigation++
+  $('receipt').hidden=true
+  if(busy)changed=true
+  else followReceipt()
+})
 async function run(action) {
+  busy=true
   const buttons=document.querySelectorAll('button')
   buttons.forEach(b=>b.disabled=true)
   $('receipt').hidden=true
@@ -163,12 +216,15 @@ async function run(action) {
     buttons.forEach(b=>b.disabled=false)
     $('retry').hidden=!(slot && localStorage.getItem(slot))
     $('send').disabled=$('fund').disabled=!$('retry').hidden
+    busy=false
+    if(changed){changed=false;followReceipt()}
   }
 }
 const actions={create:()=>openWallet(false), recover:()=>openWallet(true), fund,send,retry,
   refresh:async()=>{await balance();$('state').textContent=t('Balance verified','Solde vérifié')}}
 for(const [id,fn] of Object.entries(actions)) $(id).onclick=()=>run(fn)
 run(async()=>{
+  check(new URL(gateway).origin===gateway && gateway.startsWith('https://'))
   net=verifyProfile(await api('/profile'),pin)
   check(net.symbol==='TEST' && net.decimals===0)
   $('chain').textContent=net.chain+'\n'+pin

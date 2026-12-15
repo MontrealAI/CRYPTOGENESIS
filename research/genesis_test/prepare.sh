@@ -20,4 +20,4 @@ cd "$out/browser"
 npm ci --ignore-scripts --no-audit --no-fund
 node_modules/.bin/esbuild --bundle --platform=browser --minify --outfile="$out/app.js" < "$here/app.mjs"
 cd "$out"
-echo '4e749e62f33342a5ec7f106696abcccd35cc029aab48e6e441e34c123cb0f919  app.js' | sha256sum -c -
+echo '37d047d1a3a66619147dd7c4e1f116cdd7ac3b3ce127a9565795b3ca4340ab08  app.js' | sha256sum -c -
