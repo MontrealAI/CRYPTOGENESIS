@@ -41,7 +41,7 @@ jobs:
           python -Im pip download --only-binary=:all: --no-deps --require-hashes -r /tmp/runtime.txt -d /tmp/wheels
           sha256sum -c evidence.sha256
           python -IB pack.py /tmp/wheels /tmp/kit.zip
-          echo 'f2cf9c0316949cb98c8e9006f18ffa30afa4bc6eee51286b46d6511c27d578b8  /tmp/kit.zip' | sha256sum -c -
+          echo '537a73b35565510128b98f4e89124aabf75bf0edfa888751a89de6f3174ff5ec  /tmp/kit.zip' | sha256sum -c -
           python -Im zipfile -e /tmp/kit.zip /tmp/kit
           useradd --create-home observer
           chown -R observer:observer /tmp/kit
@@ -64,8 +64,8 @@ jobs:
           runuser -u observer -- /opt/browser/bin/python -IB test_dashboard.py "$(command -v chromium-headless-shell)"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 2c425115c171fe3790780b39731552194511852f
-          path: wallet-r5
+          ref: dc8168a5f562cc56782f58bf2f81f54e22cb8baa
+          path: wallet-r6
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -73,7 +73,7 @@ jobs:
           package-manager-cache: false
       - name: Verify pinned TEST software and rebuild the wallet
         shell: bash
-        working-directory: wallet-r5/research/genesis_test/community
+        working-directory: wallet-r6/research/genesis_test/community
         run: |
           set -euo pipefail
           build="$RUNNER_TEMP/prepared"
@@ -91,7 +91,7 @@ jobs:
           "$py" -Im pip install --no-index --no-deps /tmp/wheels/*.whl
           "$py" -Im pip install --only-binary=:all: --no-deps h11==0.16.0
           "$py" -IB pack.py /tmp/wheels "$build/browser" /tmp/web/app.js /tmp/adapter.zip
-          echo '0a9be16503e51368aa7964f6bf610f607dcfb4b81340f888bc992fee7e995019  /tmp/adapter.zip' | sha256sum -c -
+          echo '17f8ee3b13aefbe4f207afa2184f546043a2d6f8232e99f8b15e4bd8df68c1bf  /tmp/adapter.zip' | sha256sum -c -
           useradd --create-home checkkit
           mkdir /opt/kit
           python -Im zipfile -e /tmp/adapter.zip /opt/kit
@@ -122,13 +122,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir /tmp/node-download
-          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r4-linux-x86_64.zip
+          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r5-linux-x86_64.zip
           cp /tmp/kit.zip "/tmp/node-download/$name"
           cd /tmp/node-download
-          echo "f2cf9c0316949cb98c8e9006f18ffa30afa4bc6eee51286b46d6511c27d578b8  $name" | sha256sum -c -
+          echo "537a73b35565510128b98f4e89124aabf75bf0edfa888751a89de6f3174ff5ec  $name" | sha256sum -c -
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: NODE-TEST-unsigned-linux-x86_64
-          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r4-linux-x86_64.zip
+          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r5-linux-x86_64.zip
           if-no-files-found: error
           retention-days: 14

@@ -1,4 +1,4 @@
-"""Extend the pinned r5 Linux fixture in a disposable CI copy. No production overrides."""
+"""Extend the pinned r6 Linux fixture in a disposable CI copy. No production overrides."""
 from pathlib import Path
 import hashlib
 import sys
@@ -6,7 +6,7 @@ import sys
 def prepare(folder):
     fixture=folder/'test_linux.py'
     text=fixture.read_text()
-    if hashlib.sha256(text.encode()).hexdigest()!='993c9e3e69d076db39f2b3c76656efe9fd28dee27d7ae21a1a9e7c48841428af':
+    if hashlib.sha256(text.encode()).hexdigest()!='90661742aa77a5dfceb08b4a3e860a44c8975e6288c182337cd4f3da5209fac8':
         raise ValueError('different wallet fixture')
     # Keep the native validators, authenticated feeds, workers and API assertions.
     # Replace only the two direct listener launches and extend through a fourth block.
@@ -20,7 +20,7 @@ def prepare(folder):
 """+text[right:]
     text=text.replace("    stop(front)", """    a.compare(txid,proof)
     a.disable()
-    stop(a.manager)
+    # Keep the disabled manager for a later explicit failback.
     a.node('stop')
     require(not opened(port),'primary still listening')""")
     left=text.index('    launch(ALT,')
@@ -66,7 +66,7 @@ HARNESS="""
             self.record['from']=int(time.time())-10
             self.setup(binding)
             for uid in (edge,work,user):
-                for f in (node/'private'/ROLES[0],self.file):
+                for f in [*(node/'private'/v for v in ROLES),self.file]:
                     flag='R_OK' if f!=self.file else 'W_OK'
                     require(run(uid,'-c','import os,sys; print(os.access(sys.argv[1],os.'+flag+'))',f)=='False','keys or approval accessible')
             require(run(user,'-c','import os,sys; print(os.access(sys.argv[1],os.R_OK))',config/'tls.key')=='False','TLS custody')
@@ -75,9 +75,15 @@ HARNESS="""
                 config,self.control,channel,certs/'ca.pem')
             wait(lambda:self.control.is_socket() and self.manager.poll() is None)
             self.refuse()
+            self.approve(approved=False)
+            self.refuse()
             self.approve(until=int(time.time())-1)
             self.refuse()
             self.approve(gateway='https://wrong.invalid')
+            self.refuse()
+            self.approve(certificate='f'*64)
+            self.refuse()
+            self.approve(binding='f'*64)
             self.refuse()
             self.approve(validator=edge)
             self.refuse()
@@ -162,6 +168,23 @@ EXTRA="""
     b.enable()
     require(api('/proof/'+tx2)==next_proof,'restart receipt')
     b.disable()
+    require(not opened(port2),'alternate still listening')
+    (home/'state/PAUSE_GRANTS').touch()
+    credential(home/'state/PAUSE_GRANTS',WORK)
+    restored_primary=start()
+    a.node('start')
+    a.enable()
+    port,ctx=a.port,ssl.create_default_context(cafile=str(d/'ca.pem'))
+    wait(lambda:api('/head'))
+    require(api('/availability')['faucet']=='paused','failback grants')
+    require(api('/send',env)['id']==tx2 and api('/proof/'+tx2)==next_proof and
+            api('/proof/'+txid)==proof,'failback receipt or retry')
+    a.compare(tx2,next_proof)
+    for h in range(1,5):
+        require(api('/round/'+str(h))['seal']==wallet.read_json(raw/f'seal-{h}.json'),'public seal')
+    a.disable()
+    stop(restored_primary)
+    print('PASS A to B to A, grants paused, old and new receipt bytes and 4 public seals',flush=True)
     print('PASS revocation, no automatic reactivation, fresh consent, old receipt, explicit stop',flush=True)
 """
 

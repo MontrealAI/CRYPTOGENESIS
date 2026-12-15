@@ -13,10 +13,10 @@ import sys
 import time
 from urllib.parse import urlsplit
 
-EDGE = '7f7be4fdbdc852adaea89e328fd7132e7e6e33b1e82899a35aa6bfa39ce1fbfe'
-WORKER = '9ebecc8e3f4e63a4de8b87b1505fac3204e9c88ff99514b311c8d384e8e5a203'
+EDGE = 'bcf7fadfb44f4a719294a2fb88582bf9c2f1eed8001e5f1138e83308a05a5e68'
+WORKER = '9c8b70ea468f3ed0370154cc069d2ed2320acbdb00de7c4a24aa4bbed67c8b91'
 APP = '026c5221f096e7af9ef4038d855250aa38c555e46a2b9593241b81d66dd6d79e'
-KIT = 'f9e94c56e1b0132819dcbfa37757022d5f299d6c633f9b44403bdeb961d3efd3'
+KIT = '4b2c34a91e76ef4e7c26437e73f1e98558b8be00eb8676a8b0bec7d61957681c'
 CONFIG = Path('/etc/omega-gateway')
 CONTROL = Path('/run/omega-gateway/control')
 WORK = Path('/run/omega-wallet/worker')
@@ -54,7 +54,7 @@ def decision(root):
     a=json.loads(raw)
     check(a['scope']=='TEST-wallet-https-v1' and a['approved'] is True)
     check(all(re.fullmatch('[a-zA-Z0-9._-]{1,100}',a[k]) for k in ('decision','operator','infrastructure')))
-    check(a['from']<=time.time()<a['until'] and type(a['until']) is int)
+    check(type(a['from']) is int and type(a['until']) is int and a['from']<=time.time()<a['until'])
     ids=[a[k] for k in ('observer','edge','worker','validator')]
     check(all(type(i) is int and i>0 for i in ids) and len(set(ids))==4 and a['edge']==os.getuid())
     check(type(a['port']) is int and 1024<=a['port']<=65535)
@@ -63,7 +63,9 @@ def decision(root):
     b=json.loads(wire)
     check(b['schema']=='community-test-2' and b['edge']==EDGE and b['worker']==WORKER and b['assets']['app.js']==APP)
     check(all(a[k]==b[k] for k in ('gateway','origin','chain','first','profile')))
-    check(origin(b['gateway'])!=origin(b['origin']))
+    origin(b['gateway'])
+    origin(b['origin'])
+    check(b['gateway']!=b['origin'])
     check(a['role']==('payments' if b.get('payments_only') else 'primary'))
     if a['role']=='payments':
         check(b['issuer'] is None and b['grants_per_day']==0)
@@ -93,6 +95,7 @@ def authenticated_tls(edge,root,a,ca=None):
                 peer=c.getpeercert()
             except ValueError:
                 continue
+            check(sha(protected(root/'fullchain.pem'))==a['certificate'])
             return ctx,ssl.cert_time_to_seconds(peer['notAfter'])
     raise ValueError('TLS')
 
@@ -205,7 +208,9 @@ def serve(root=CONFIG,control=CONTROL,worker=WORK,ca=None):
                         check(len(raw)<=2048)
                         result=m.command(edge.uid(client),json.loads(raw))
                         client.sendall(json.dumps(result).encode())
-                    except Exception:
+                    except Exception as exc:
+                        # No bodies, paths, UIDs, account data or hostnames in logs.
+                        print('Gateway control refused',type(exc).__name__,file=sys.stderr,flush=True)
                         continue
         finally:
             m.stop()
