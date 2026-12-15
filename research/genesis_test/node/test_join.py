@@ -78,7 +78,8 @@ START="""
 """
 STOP="""
             for info in observers:
-                run(info,'sync')
+                run(info,'start')
+                run(info,'stop')
                 inst,env,state=info
                 st=wallet.read_json(state/'status.json')
                 check(st['height']==7 and st['block']==net.ledger.tip and st['retired']==[old],'observer mismatch')
