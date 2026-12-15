@@ -35,7 +35,7 @@ NAME = "SOVEREIGN 3.3.3 / private payment TEST / no value"
 CRYPTO = StandardCrypto()
 SOURCE = "f1451c5747db481977bc0b1bf2aac89130108ad7"
 WHEEL = "ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff"
-APP = "37d047d1a3a66619147dd7c4e1f116cdd7ac3b3ce127a9565795b3ca4340ab08"
+APP = "71dff94019453fa4b383821e88b7f8b483b8ae8c312879f8a1dc438c13589be6"
 
 
 def sha(raw):
@@ -375,11 +375,12 @@ class Handler(BaseHTTPRequestHandler):
             except (OSError, ValueError, KeyError, TypeError):
                 return self.reply({}, code=503)
             return self.reply(app.bundle)
-        link = re.fullmatch(r"/bodies/([1-9][0-9]{0,3})/([1-4])", self.path)
+        link = re.fullmatch(r"/bodies/([1-9][0-9]{0,3})/([1-4])(\?certified=1)?", self.path)
         if link:
-            height, count = map(int, link.groups())
+            height, count = map(int, link.group(1, 2))
             if count <= height <= app.bundle["statement"]["height"]:
-                return self.reply([app.blocks[h-1]["body"] for h in range(height, height-count, -1)])
+                page = [app.blocks[h-1] for h in range(height, height-count, -1)]
+                return self.reply(page if link.group(3) else [b["body"] for b in page])
         if re.fullmatch("/proof/[0-9a-f]{64}", self.path):
             return self.reply(app.proof(self.path[7:]))
         return self.reply({}, code=404)

@@ -246,7 +246,7 @@ def run(args):
                 def mismatch(route):
                     response = route.fetch()
                     blocks = response.json()
-                    blocks[0]["parent_hash"] = blocks[0]["chain_id"]
+                    blocks[0]["body"]["parent_hash"] = blocks[0]["body"]["chain_id"]
                     route.fulfill(response=response, json=blocks)
                 restored.route("**/bodies/**", mismatch)
                 restored.goto("about:blank")

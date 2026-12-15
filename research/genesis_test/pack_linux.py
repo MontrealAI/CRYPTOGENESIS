@@ -11,7 +11,7 @@ WASM = 'wasmtime-51.0.0-py3-none-manylinux1_x86_64.whl'
 PINS = {
     WHEEL: 'ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff',
     WASM: 'cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c',
-    'app.js': '37d047d1a3a66619147dd7c4e1f116cdd7ac3b3ce127a9565795b3ca4340ab08',
+    'app.js': '71dff94019453fa4b383821e88b7f8b483b8ae8c312879f8a1dc438c13589be6',
 }
 
 
@@ -30,7 +30,7 @@ def main():
         if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9._-]+', name) or sha((HERE / name).read_bytes()) != digest:
             raise ValueError('adapter integrity')
     for name in ('service.py', 'index.html', 'style.css', 'replay.py', 'operator_check.py', 'stage-linux',
-                 'STAGING.md', 'payment-h5.zip', 'catchup-h6.zip'):
+                 'STAGING.md', 'payment-h5.zip', 'catchup-h6.zip', 'seat-h7.zip'):
         files[name] = (HERE / name).read_bytes()
     for name, path in ((WHEEL, args.build / 'software' / WHEEL), (WASM, args.build / WASM),
                        ('app.js', args.build / 'app.js')):
@@ -42,12 +42,18 @@ def main():
         files['notices/' + package.replace('/', '-') + '.txt'] = path.read_bytes()
     files['notices/WALLET-LICENCE.md'] = (HERE.parents[1] / 'docs' / 'WALLET-LICENCE.md').read_bytes()
     lines = []
-    for name in ('payment-h5.zip', 'catchup-h6.zip'):
+    for name in ('payment-h5.zip', 'catchup-h6.zip', 'seat-h7.zip'):
         cmd = next(x for x in (HERE / 'README.md').read_text().splitlines() if ' replay.py ' in x and f' {name} ' in x)
-        digest, pin, tx = cmd.split()[-3:]
+        if name == 'seat-h7.zip':
+            digest, pin, tx, mode = cmd.split()[-4:]
+            if not re.fullmatch(r'--after=[a-f0-9]{64}', mode):
+                raise ValueError('missing post-handover receipt ID')
+        else:
+            digest, pin, tx = cmd.split()[-3:]
+            mode = '--catchup' if name.startswith('catchup') else ''
         if digest != sha(files[name]):
             raise ValueError('wrong receipt archive')
-        lines.append(f'{name} {digest} {pin} {tx}' + (' --catchup' if name.startswith('catchup') else ''))
+        lines.append(f'{name} {digest} {pin} {tx} {mode}'.rstrip())
     files['REPLAYS'] = ('\n'.join(lines) + '\n').encode()
     files['KIT.sha256'] = ''.join(f'{sha(files[k])}  {k}\n' for k in sorted(files)).encode()
     with zipfile.ZipFile(args.output, 'x') as output:

@@ -4,6 +4,60 @@
 
 **Essai privé terminé. Service public fermé.** Les unités TEST sont sans valeur et non convertibles en SOV. Aucune récompense et aucune admission de validateurs. Le reçu archivé reste vérifiable hors ligne. Il ne donne accès à aucun réseau public.
 
+## A payment on each side of a governed seat change
+
+**Local, valueless TEST.** Both wallets, four active validator processes, one incoming validator, governors and witnesses ran under one administrator. [Download this separate seven-block history](seat-h7.zip). All rows below belong to that one chain. The [driver](replace_peer.py) uses the installed peer protocol and a test-only launch configuration. It never exposes membership controls to the browser. No general validator enrollment, roster expansion or independent operator claim.
+
+**TEST local sans valeur.** Deux portefeuilles, quatre sièges actifs, un remplaçant et une seule administration. Le validateur sortant a signé le premier paiement et le remplacement. Son successeur a signé le paiement de retour. Après redémarrage, le portefeuille a renvoyé exactement les mêmes octets. Chaque virement et ses frais ont été comptés une fois. La relecture ci-dessous fonctionne sans clé privée. Aucune ouverture publique, rémunération ou conversion en SOV.
+
+| Block | Event | A | B | Fees collected |
+| --- | --- | ---: | ---: | ---: |
+| 1–3 | Bootstrap and two 100 TEST grants | 100 | 100 | 37 |
+| 4 | A sends 7 to B, fee 9. Validators 0, 1 and 3 certify | 84 | 107 | 46 |
+| 5 | Governors 0, 1 and 2 approve. Validators 0, 1 and 3 certify replacement of 3 by 4 | 84 | 107 | 46 |
+| 6 | B returns 3, fee 9. Validators 0, 1 and 4 certify. Acknowledgment dropped | 87 | 95 | 55 |
+| 7 | After restart and identical retry, A sends 2, fee 9 | 76 | 97 | 64 |
+
+The sponsor retains 9,762 and the demo account 1 throughout h3–7. All 10,000 TEST remain accounted for. The browser verified the h4 receipt before replacement. After recovery it verified h4 and h6 again on fresh EN/FR pages. The disconnected spare validator synced to h6 and all four tips matched before shutdown. The old and new receipt packets remained identical. Retry, process interruption and recovery are observations from [the browser exercise](seat_journey.py). The archive proves certified history, duties, transaction identities and effects. It cannot prove physical separation, network failure or current uptime.
+
+### Replay without signing · Relecture sans signature
+
+Use the pinned source in a clean checkout, Python 3.12+, OpenSSL 3.5+ and libsodium. Run from this directory. Compare the ZIP digest, profile pin and transaction IDs independently. The replay authenticates all seven checkpoints at their signed issuance times and executes every block. Expected last line ends with `A=76 B=97 fees=64 supply=10000`.
+
+```bash
+sha256sum --check SHA256SUMS
+src=$(mktemp -d)
+git worktree add --detach "$src/source" f1451c5747db481977bc0b1bf2aac89130108ad7
+PYTHONPATH="$src/source" python3 -P -B -S replay.py seat-h7.zip ff996f8a32c4fb0895e0dbe1550b5af57a729a9bc577428a13031ceb6c679b61 9e58b715fab8bb8f404ed15f2d6a1d5f344f631ef1ae665dbeab9a5f949403ce9b6557e1406d39aecd4890edc5a42ac2:0c4cd08a83714b98dbc2724679136de1f63dd21bed508eafa5cea40056ccb42ce7a6f6cf8c56c8bc581010e44258fef1 0cf6cbcef6e6c1eaebc999adfcf3885640bcbdabcfbb90c1936c558881a693c2 --after=d7841de6dd52a3ce70111be77fa14699f8054e28c931451dbded4517f6602f76
+```
+
+| Pin | Value |
+| --- | --- |
+| Chain ID | `5740db287789d9f29fb81eab85e5211f9528ca1364433dee55aa5a0ac477e95b74c1bacc73fd91933bf4041c794f8bcf:baa149fb592cda9ee30c0bcc183c5dc3f25cacc42985ce062f48ac5feadb76cbd181afbb904840f4bc23f9950d17cd55` |
+| First block | `eeebc6695c985f6efab99703dbef95f3553b8221b330ad63acd95b8247cf60bcdc51f8f1ccc84c9220f5bc4ea27a0741:cf0da1db898aa48f153d207ee58f5df73a0817c694f995fec8e026185d09db83a6ff025cc52e1e2ca8e92fe194e3357b` |
+| Handover h5 | `48150a2e297848f3fd67f74ba2bc3b03abac0940eb612a2ecfbf2dad839665fd93ddc07936384c5a5382794d11698c21:9ee3e9e50b40391ebbfcf6e31658c92364d9d7a5b00f5b147bec7b08ac365ee35542157c5834cddf99072fd5083d2b3c` |
+| Terminal h7 | `c01f7177e74845d5702b3f48932095fc5c0fe6d375cc635c58db70a58a3dba6d9d40d26e3256fd1e8e7a73e4dac253a9:3a94d0ab77587d5f689c7296d3db934fdca6d4faec3a10f409defe0ab12a61b900484fdd55f0a93db434214a1d0d99ac` |
+| Terminal state root | `e83d2b6ff53df929bd15982547be723ee760cfad5acae2e8da4ce39b658466641e69354c87491346a9fd9aac7fc578c3:f33a150f2a1bdbf19c4ad09d8f1b7e626a67d755707962e8c224c7be57a6b0de32e498171fbb48243055250baf657e43` |
+| Terminal witness file SHA-256 | `a6c6a98def6b4125e78b5d06c4d06686d6044b2f79d964456ad411a3af644cb2` |
+| ZIP SHA-256 | `ff996f8a32c4fb0895e0dbe1550b5af57a729a9bc577428a13031ceb6c679b61` |
+| Browser JS SHA-256 | `71dff94019453fa4b383821e88b7f8b483b8ae8c312879f8a1dc438c13589be6` |
+| Gateway SHA-256 | `5cadff61f602bdee3c72ddb1b5fa8cf180c2c20aa58d12b09480b1d2f0b28b99` |
+
+### Browser verification boundary
+
+The wallet requests `/bodies/{height}/{count}?certified=1` on the existing read route. Missing certificates, missing pages, an invalid witness head, unexpected epochs or unsupported operations fail closed. The legacy body-only response remains available without the query. Each account view and receipt rechecks the chain of certified parents from genesis, the pinned first block and any prior session head. The current private browser bound is 64 blocks and four per page. The browser verifies both signature families for three of four current validators, three of four distinct governors and both entrant keys. A replacement takes effect at the next block. Previously used identities and authority keys stay reserved in this strict profile. The browser checks transaction inclusion and account proofs. Native replay additionally executes all ledger rules and checks accounting.
+
+### Reproduce the browser observations
+
+After the preparation below, use a separate development Python with Playwright and Chromium. Supply `--chromium /path/to/chromium` if necessary. The first command generates a new disposable history and prints its own pins. The second uses synthetic, newly signed fixtures to isolate membership checks, with no live peers. The ordinary launcher has no replacement control. The driver exercises a stopped and reopened local signer store, not production certificate rotation or multi-site custody.
+
+```bash
+python3 seat_journey.py "$build/env/bin/python" "$build/app.js" "$lab/seats" "$lab/seats.zip"
+PYTHONPATH="$src/source" python3 -PB test_membership.py "$build/app.js"
+```
+
+The browser test refuses nine missing or altered evidence cases. The isolated test requires a valid control and rejects two governors, validators substituted for governors, wrong possession, one missing signature family, a stale nonce, reused keys, early incoming votes and late retired votes. Test origins are distinct and never combined.
+
 ## Check the original payment
 
 The [six-block catch-up test](#catch-up-and-renewal) below is a separate history. The original five-block ZIP is byte-for-byte unchanged. Its [original adapter and instructions](https://github.com/MontrealAI/CRYPTOGENESIS/tree/318b360402a519446fd1804a0a52c94b3b836207/research/genesis_test) remain available.
@@ -47,14 +101,14 @@ The [verifier](replay.py) disables key generation and signing, authenticates the
 
 ## Build a new private session
 
-The [unsigned candidate](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/49353825547/artifacts/16789633410) and [prior installed acceptance](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7709283210) are inputs. The history above was created here. Use the original downloaded ZIP. Repacking changes its digest. Actions downloads may require GitHub access.
+The [unsigned candidate](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/49353825547/artifacts/16789633410) and [prior installed acceptance](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7709283210) are inputs. The two earlier archives were created with earlier adapters. [PR #195 at merge](https://github.com/MontrealAI/CRYPTOGENESIS/tree/16b083992aa5f9bfd5c8b5949bad96aadb51f4a1/research/genesis_test) retains their verifier and build instructions. Use the original downloaded ZIP. Repacking changes its digest. Actions downloads may require GitHub access.
 
 | Input or output | SHA-256 |
 | --- | --- |
 | Candidate ZIP | `bd169d00519f657dc831eba16ab9d5940a71ce0870384da8d0dd956c41141550` |
 | Source tar | `8ca330ab6f0f75ecac92ff8732cec425d553c14743d4acb48e81f06599c66239` |
 | Unchanged 3.3.3 wheel | `ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff` |
-| Updated browser adapter bundle | `37d047d1a3a66619147dd7c4e1f116cdd7ac3b3ce127a9565795b3ca4340ab08` |
+| Updated browser adapter bundle | `71dff94019453fa4b383821e88b7f8b483b8ae8c312879f8a1dc438c13589be6` |
 
 The service uses the wheel's wallet, sponsored enrollment journal, durable transaction pool, native peer relay and four standard validator processes with mutual TLS. The browser entry point bundles unchanged wallet modules from that source with a new interface. The candidate's standalone wallet HTML and standalone Linux executable were not used as the service. No changes to the candidate itself. The new service, page, build, tests and replay are pinned in the manifest.
 
@@ -72,7 +126,7 @@ Keep the profile pin printed after READY separately. Each init requires a new di
 
 1. Create a wallet and keep the private TEST recovery code offline. Use disposable browser profiles only. Never enter a real wallet phrase. Open another profile and repeat.
 2. Get 100 TEST in each. Paste the second funded address into the first wallet, check the destination, amount and fee, then sign and send. The default address is the demo recipient.
-3. Copy the receipt link into a fresh profile. The browser checks the network profile, payment inclusion, three-of-four dual-family validator approvals and the two-of-three witnessed checkpoint at issuance. The browser assumes the fixed validator roster of this fixture. It also requires a fresh signed head and checks the intervening block hashes back to the pinned first block. Use the offline replay for ledger execution.
+3. Copy the receipt link into a fresh profile. The browser checks the network profile, payment inclusion, three-of-four dual-family validator approvals and the two-of-three witnessed checkpoint at issuance. It derives the four seats at each height from the pinned genesis and certified replacements. It also requires a fresh signed head and checks the intervening block hashes back to the pinned first block. Use the offline replay for ledger execution.
 4. On a lost acknowledgment, retry the identical request. The browser stores a pending signed request under the chain and account in local storage. It never persists the recovery code there. Recovery in a fresh profile restores keys and balance only. If a request remains uncertain, reconcile the original ID before another payment. A stale quote or exhausted budget can require operator review.
 
 En français, créez deux portefeuilles dans deux profils distincts. Notez chaque code TEST hors ligne. Obtenez 100 TEST dans chacun. Collez l’adresse du second dans le premier et vérifiez les frais avant de signer. Ouvrez le lien du reçu dans un profil vierge. En cas de doute, réessayez la même demande. Le navigateur vérifie les signatures et l’inclusion. La commande ci-dessus vérifie tout le registre archivé.
@@ -92,7 +146,7 @@ Run replay.py against the new ZIP using its new SHA-256, printed PIN and TX. Do 
 
 [Review 4923940819](https://github.com/MontrealAI/CRYPTOGENESIS/pull/195#discussion_r4923940819) identified a missing receipt when the gateway advanced by more than one height. The fix retains a separate signed checkpoint for every observed height, including intermediate blocks, before reconciling the pool. A single verified replay collects the commitments for the batch. A restart checks saved checkpoints against the certified blocks and fills gaps from verified history. No receipt is pruned during the lifetime of this disposable volume. Preserve exported archives separately after retirement.
 
-**Live check.** The receipt JSON keeps its original issuance-time witness, transaction and validator certificate. A browser also needs a two-of-three witnessed head valid against its own clock. It walks pages of up to four block bodies from that head back to the pinned first block, checking heights, chain, parent commitments and the target block. An expired, missing or inconsistent live head cannot certify a wallet result. The browser hides an expired result and rechecks changes to the receipt fragment. This small-volume check costs more as history grows. The session stops new intake at height 64.
+**Live check.** The receipt JSON keeps its original issuance-time witness, transaction and validator certificate. A browser also needs a two-of-three witnessed head valid against its own clock. It authenticates pages of up to four certified blocks from the pinned first block through that head, checking heights, chain, parent commitments and the target block. An expired, missing or inconsistent live head cannot certify a wallet result. The browser hides an expired result and rechecks changes to the receipt fragment. This small-volume check costs more as history grows. The session stops new intake at height 64.
 
 **Renewal.** The gateway refreshes the live checkpoint when 60 seconds or less remain, or when a new height arrives. Following downtime the previous signed evidence is authenticated at its recorded verification time solely as a lower bound for replay. The gateway verifies the peer history and retained anchor, authenticates new witness signatures and advances protected state before serving. Never set the system clock or extend an existing signature. Mismatched history, invalid signatures, missing protected state and clock rollback must stop recovery. The simulated clock volume used by the test is disposable.
 
@@ -145,7 +199,7 @@ Expect `A=76 B=97 fees=64 supply=10000`. For a fresh trial substitute its ZIP pa
 
 [Operator runbook](STAGING.md) · [offline kit builder](pack_linux.py) · [cold restart test](test_operator_kit.py)
 
-The operator ZIP packages the original unsigned TEST wheel, pinned wasmtime wheel, unchanged adapter, browser bundle, public evidence, notices and loopback-only commands. It contains no initialized volume. Keep the ZIP and hash privately after downloading. It is a staging artifact, with no release tag, public service or founding authority.
+The operator ZIP packages the original unsigned TEST wheel, pinned wasmtime wheel, revised adapter, browser bundle, public evidence, notices and loopback-only commands. It contains no initialized volume. Keep the ZIP and hash privately after downloading. It is a staging artifact, with no release tag, public service or founding authority.
 
 To reproduce it, use the prepared directory above. From this directory run the following in a clean checkout on Linux x86-64.
 
@@ -155,4 +209,4 @@ python3 -IB pack_linux.py "$build" "$lab/SOVEREIGN-TEST-linux-x86_64.zip"
 python3 -IB test_operator_kit.py "$lab/SOVEREIGN-TEST-linux-x86_64.zip"
 ```
 
-Expected inner ZIP SHA-256 `d1fc3575b0ea20af1040bb66dcb75b8e65d92e95eec823eabc0bf8414221f74c`. Check this before unpacking. The smoke test initializes a separate disposable volume, checks TLS, static assets, signed head and replay, refuses a live backup, stops all peers, restores a cold copy and verifies the same tip. It also refuses an incorrect backup digest and an unexpected restored tip. The original five- and six-block archives are separate from the smoke test.
+Expected inner ZIP SHA-256 `6f0fdba3ff683c817842c696167b7d357305c1f15eeff98283455a630c170840`. Check this before unpacking. The smoke test initializes a separate disposable volume, checks TLS, static assets, signed head and replay, refuses a live backup, stops all peers, restores a cold copy and verifies the same tip. It also refuses an incorrect backup digest and an unexpected restored tip. The five-, six- and seven-block archives are separate from the smoke test. The PR #195 staging artifact remains pinned to its original build.
