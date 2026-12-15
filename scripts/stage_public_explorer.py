@@ -34,8 +34,11 @@ DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
 DISCOVERY_SOURCE = 'qualification/discovery_transcendence/studio/'
 CONTINUITY_SOURCE = 'docs/continuity/'
 CONTINUITY = ('552b04f-h41-en.html', '552b04f-h41-fr.html', '552b04f-h41.bin',
-              'replay-552b04f.py', 'verify-552b04f.js', 'chapter-1.css', 'card-552b04f.png')
-CONTINUITY_HOME = {'index.html': '552b04f-h41-en.html', 'fr.html': '552b04f-h41-fr.html'}
+              'replay-552b04f.py', 'verify-552b04f.js', 'chapter-1.css', 'card-552b04f.png',
+              'wallet-node-r2-h7-en.html', 'wallet-node-r2-h7-fr.html', 'journey-h7.js',
+              'journey-h7.css', 'check-h7.js', 'notices-h7.txt', 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip')
+NODE_R2 = 'SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip'
+CONTINUITY_HOME = {'index.html': 'wallet-node-r2-h7-en.html', 'fr.html': 'wallet-node-r2-h7-fr.html'}
 GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt', 'release.json',
            'genesis-dawn-720.webp', 'genesis-dawn-1024.webp', 'genesis-dawn.webp',
            '02_Manifesto.pdf', '02_Manifesto.docx', 'Strategic_Vision.pdf',
@@ -45,7 +48,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
-SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME)
+SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
@@ -367,6 +370,15 @@ def deployment_center(page, lang, links, software):
 def continuity_pages(root):
     # Keep chapter URLs and verifier bytes stable. Only the homepage aliases advance.
     files = {name: read_file(root, CONTINUITY_SOURCE + name) for name in CONTINUITY}
+    files[NODE_R2] = b''.join(read_file(root, CONTINUITY_SOURCE + f'node-r2/part-{i:02d}') for i in range(6))
+    pins = {
+        NODE_R2: '66c3e1a8b9f2cd1fc60f50048a9d88232040be845309c55e627e682ed3b423f0',
+        'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip': '78ed3156dccd6386db92c3797131355d38e241d548aa7cbc1fb49fa9bbc5f151',
+        'check-h7.js': '650dfa07876702f4161fa080f3803b0da25880b0a4a888826759e6d737621788',
+    }
+    for name, pin in pins.items():
+        if sha256(files[name]).hexdigest() != pin:
+            raise ValueError(f'continuity digest mismatch for {name}')
     for home, chapter in CONTINUITY_HOME.items():
         files[home] = files[chapter]
     return {'continuity/' + name: raw for name, raw in files.items()}

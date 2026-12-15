@@ -571,8 +571,28 @@ class StellarExplorerTests(unittest.TestCase):
             page = files['continuity/' + home]
             self.assertEqual(page, files['continuity/' + publication.CONTINUITY_HOME[home]])
             self.assertIn(b'data-state="unchecked"', page)
+            for name in (publication.NODE_R2, 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'check-h7.js'):
+                self.assertIn(name.encode(), page)
+                self.assertIn(sha256(files['continuity/' + name]).hexdigest().encode(), page)
+            self.assertIn(b'id="sharebox" hidden', page)
+            self.assertNotIn(b'<form', page)
+            previous = '552b04f-h41-' + ('en' if home == 'index.html' else 'fr') + '.html'
+            self.assertIn(previous.encode(), page)
+            page = files['continuity/' + previous]
+            self.assertIn(b'data-state="unchecked"', page)
             self.assertIn(sha256(files['continuity/replay-552b04f.py']).hexdigest().encode(), page)
             self.assertIn(meta['payment-receipt']['transaction_id'].encode(), page)
+
+    def test_continuity_refuses_changed_archive_verifier_or_node(self):
+        original = publication.read_file
+        for entry in ('check-h7.js', 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'node-r2/part-02'):
+            def changed(root, path):
+                raw = original(root, path)
+                return raw[:-1] if path == publication.CONTINUITY_SOURCE + entry else raw
+
+            with self.subTest(entry=entry), patch.object(publication, 'read_file', changed):
+                with self.assertRaisesRegex(ValueError, 'continuity digest mismatch'):
+                    publication.continuity_pages(ROOT)
 
     def test_stage_refuses_missing_extra_replaced_or_linked_public_entries(self):
         with TemporaryDirectory() as tmp:
