@@ -1,0 +1,73 @@
+{
+  "root": "bafkreia7fueu2ad5qwa6rt22me6sds7cirsum6lbgliktszcrskyu355ym",
+  "blocks": 26,
+  "bytes": 4734334,
+  "height": 8,
+  "tip": "88eb2a503daddb44c9e822c00721b6d7ba7c9f8c4df16e19339f44e391c9477a0a21f1e02aa878bbc36372bf7aa6fc32:139dc912299884a7d8c847b87a947aba6e00542acde00e6c30701debed95caae4b01cc2725e335cdd44f4e555895c9e0",
+  "commitment": "b7e77ccc7464880afa1bec117e204bfb3ae5f1a877339daed4f78c92b854482e22acebc0217fba6f89092d722ba55276:06a552387ac44adac63a2b54ff492da9645dd5c6a2999259df3ea4684d29bce0cff7e8bee903e9dd9b231da538612bf1",
+  "grant_count": 3,
+  "transfers": [
+    {
+      "height": 1,
+      "id": "4860e108d3ed781f42fa7059b974b9ce53157839cf600923f28f213e518e6ce4",
+      "amount": 1,
+      "fee": 9,
+      "nonce": 0,
+      "signatures": 3,
+      "settlement": "eb60b40bb6e941a7db113535414316940d3557544a54cb33336570c7a1f4aa3b",
+      "receipt": "bafkreihhksuafadkx3cuh4cdjhxqhmtjkajfctfyncztiw354j2yfys52i"
+    },
+    {
+      "height": 5,
+      "id": "389d6c5c07072f44b8ddd88b6a6ff9414c7442f6f50c8222fab7babadb222046",
+      "amount": 5,
+      "fee": 9,
+      "nonce": 0,
+      "signatures": 3,
+      "settlement": "981ddbbbd614939aa480e89d504c8c0ebe0cb8919fbb1812d979d902036ceb0c",
+      "receipt": "bafkreicdepwmtpxseq7po6fzwnjzftp4dnuuhlatpr6gsm3xcl3k2vikom"
+    },
+    {
+      "height": 6,
+      "id": "0bca23a7829be962f4d741db97fbbb2834556d28b4ac91a01e45a49fb6b260f1",
+      "amount": 7,
+      "fee": 9,
+      "nonce": 0,
+      "signatures": 3,
+      "settlement": "901eb8865bdf67d4c83aed2a515b4cfb0ac48bd5e731f7830e876bf516604f75",
+      "receipt": "bafkreieznt5hc6vemm7pkvvkrchky5dbcharnlearcaaxjtonyrpbfi3kq"
+    },
+    {
+      "height": 7,
+      "id": "ba9165d7a46aadc7c583805a33f1be8aa1eb426a4b84c0f64e0a153ebf9c124c",
+      "amount": 3,
+      "fee": 9,
+      "nonce": 0,
+      "signatures": 3,
+      "settlement": "9dee972558538ee1cb6e7bc7ad53508bc5324b5e44329624a8a58e78d8444c95",
+      "receipt": "bafkreify7t6fcxwxhweuuligmkhmjdkhtifowxqdtukgsrna23z6n4ytmq"
+    },
+    {
+      "height": 8,
+      "id": "a2e523c35690fbdd4bd4315aea9c38b36f456653a46158c305f84ff8bec51687",
+      "amount": 4,
+      "fee": 9,
+      "nonce": 1,
+      "signatures": 3,
+      "settlement": "36900eb1c5621398b6a246a1a3ea01c3ac6b2c6b6bbf7dc3d0eefdd1fe252cbb",
+      "receipt": "bafkreibz5wkrjf42obeeyxuwmsdrolw564lvdhrym4zchsllacpbeu44f4"
+    }
+  ],
+  "capabilities": {
+    "compute": false,
+    "replacement": true,
+    "expansion": false,
+    "governed_profile": false,
+    "capability_admission": false
+  },
+  "native_refusals": {
+    "job_commission": "native Compute is disabled at this genesis",
+    "advance_profile": "no further profile is authorized by this genesis",
+    "admit_capability": "capability admission was not opted into at genesis"
+  }
+}

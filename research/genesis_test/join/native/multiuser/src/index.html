@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f5f5ef"><title>SOVEREIGN Ω · TEST</title><link rel="stylesheet" href="phone.css"></head>
+<body><main>
+<header><strong><b>Ω</b> SOVEREIGN</strong><button id="lang">FR</button></header>
+<section id="home"><div class="hero"><small data-i="balance"></small><h1><span id="balance">—</span> <em>TEST</em></h1>
+<div id="account">•••</div><p id="expiry"></p></div>
+<nav><button id="get" disabled data-i="get"></button><button id="pay" disabled data-i="send"></button><button id="receive" disabled data-i="receive"></button><button id="verify" disabled data-i="verify"></button></nav></section>
+<p role="status" id="status"></p><button id="resume" hidden data-i="resume"></button>
+<section id="form" hidden><label for="to" data-i="to"></label><input id="to" autocapitalize="off" spellcheck="false" autocomplete="off" list="accounts" placeholder="guest-…"><datalist id="accounts"></datalist>
+<div id="peers"></div><label for="amount" data-i="amount"></label><input id="amount" inputmode="numeric" placeholder="7" autocomplete="off"><p id="cost"></p><button class="primary" id="send" disabled data-i="send"></button></section>
+<section id="address" hidden><small data-i="receive"></small><p id="dest"></p><button id="copy" data-i="copy"></button></section>
+<section id="proof" hidden><small id="outcome"></small><h2 id="sum"></h2><p id="who"></p><p id="cert"></p><button id="check" data-i="check"></button> <button id="link" data-i="link"></button><details><summary data-i="details"></summary><p id="ref"></p></details></section>
+<section id="history" hidden><div class="line"><h3 data-i="history"></h3><button id="refresh" data-i="refresh"></button></div><div id="events"></div></section>
+<details id="recovery" hidden><summary data-i="recovery"></summary><p data-i="warning"></p>
+<button id="backup" data-i="backup"></button><input type="password" id="code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="TEST recovery"><button id="restore" data-i="restore"></button></details>
+<details id="network"><summary data-i="network"></summary><p id="stats"></p></details><footer data-i="note"></footer>
+</main><script src="runtime.js"></script><script src="network.js"></script><script src="mesh.js"></script><script src="phone.js"></script></body></html>

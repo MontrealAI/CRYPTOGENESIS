@@ -1,0 +1,186 @@
+{
+  "chain": "1b6242dd79c2961cca43cfa79c654a97e94c90cd4550cc31d73e3f610ea78b3977615db51342e1930a92fba45a8896f2:fc8ad976bb92e7a26b82d38eacdc19e33dc7b47f3615069a7bac2a062f8dac1619f3dac1b5ed7422ef96cfa516f9b569",
+  "genesis": "4d3d7b0c035470b0a47bddf8823879229af62dfc55c0a2b6788341c5367c3174",
+  "pin": "edf0458e4475d6ff1156a5f2ece543a2bc3c5cd049d531f5b5da5e659a3c6e92d87cc55163b4993559bea6f2f842ba0d:408e21e5e1083cd6da3e315a001111b1b7744f4ad9aaa382987941526975a9e1728c12f3484ee14d6b7935e784a6174a",
+  "checkpoint1": "69b6a89adea57a99c3016d901d9413bdcf90ebc2551a3a47f7fdcdc11e115fbb",
+  "tip": "27f3dedba8b272d359908ec9d841d2b725803d0fb81be0d7fab8fbe5c2a4b8d306c27e5cb339604d09b780c326496069:98f22898418d2baa55d18a74fbfca666bbf69182652b1c36f64f91753fe2806ee547c8a3acda6ee45998a250bf4dcc38",
+  "covered": [
+    {
+      "height": 1,
+      "kind": "transfer",
+      "fees": 9,
+      "status": null,
+      "escrow": 0,
+      "transaction": "6258eb0875fab2e3762063163f731b0810a7ab9b58304c795b02919038030a1d",
+      "settlement": "ef90d4c8634ded2daf08679a494f271edaad595864e1ed5a01e36273debbdb9a",
+      "state": "f6e60a7347466fea4dc93c59523197171bb5e598d5ed7f9ac88e5d764b46820ab3df1261cd2d783d553687f0037aa7af:bdf95a5447c7be81d717dbae68109f1f51e651bee3e13a4779535a23d92d9d6ccbfb477de1839d073321378be73d28bc",
+      "votes": 3
+    },
+    {
+      "height": 2,
+      "kind": "advance_profile",
+      "fees": 0,
+      "status": null,
+      "escrow": 0,
+      "transaction": "ca6aaa9d46c156ef05bf6e401b7195d93388af5ff3346ff5848452d92eacca70",
+      "settlement": "442f920e391e404893be0d3bcb69448b3159368064a8faa3a675d4ec207c3eac",
+      "state": "cfbdc7dbfbd393a4cf590610a4afc3dc5fc188ecf04bfc5e73887af383c5b1cff070260e127b08fabdf9e067bf40cf3a:709349cad79952b9e23d77f1a82b4f3c4afdcf16aa49d4afde9810c99f92acea5f028e803583f9cff558f44059b16596",
+      "votes": 3
+    },
+    {
+      "height": 3,
+      "kind": "job_commission",
+      "fees": 3,
+      "status": "open",
+      "escrow": 40,
+      "transaction": "166ecbaa4825d62618b4a6aa8a793316740c73625c2b50184665946549d64b96",
+      "settlement": "c30590a8cbe38fcb78d9a5e0e009cbda8802342c2b6710a3e1d2d4e92e67b74e",
+      "state": "4529e54bf0e2dcf9561b26d9706c10abd0c3fb268b3e8454c43098bcb32a92c93d357a27763cfe837f9182121d5672a4:b444a49ced30e0a50bf63615e3aa73827cb19a3420360a241030795e0459f91d0f207ca1cc871e3e7f398c74a4baf3e1",
+      "votes": 3
+    },
+    {
+      "height": 4,
+      "kind": "job_submit",
+      "fees": 3,
+      "status": "submitted",
+      "escrow": 40,
+      "transaction": "7d0fd369bf6664ba5dfef1dc97743da451887fd82cccba7966025e9eb8303049",
+      "settlement": "19d8b953a5aa0a6adb6c372096a25d80c55ae33f247a9f44fd885fe8a85fa20b",
+      "state": "ed23139b38534e7f62dbe41c0219b3218f45cfdba49dc730e5b7d08a9a6892ac08553110b48bb19139e3fa000d8200bc:9c13bd2b2dbdffb54503e9025fef0cb099acaddcc3fa68b5ed80d7b971632ac673bf9e19348c418a17c23c1a509af02d",
+      "votes": 3
+    },
+    {
+      "height": 5,
+      "kind": "replace_validator",
+      "fees": 0,
+      "status": "submitted",
+      "escrow": 40,
+      "transaction": "ab24082fbda9c213df2c52546df9f3124580cff37221a93e226c28c8ac53ad14",
+      "settlement": "8d93fb0b1849e9ede4db5c7dc7596d0fc1f0177713786837ed6998d3e9c1d05c",
+      "state": "21953f75f12e4ac1557a064f762cccc56d5e9c29c8ab50b6e07d63c8e4dc283be6ffccfba584fd90ece606123cda1197:bde1c695096af2ea6debbbea5933b898330ba7f88798656fbf12397db2f2aaab531e5bf3459fd632ee381193902c6ad4",
+      "votes": 3
+    },
+    {
+      "height": 6,
+      "kind": "advance_profile",
+      "fees": 0,
+      "status": "submitted",
+      "escrow": 40,
+      "transaction": "a7e7700d2221d7b2b6083ef178b1d80eb5a2124cd307f51cf975d4f956603ece",
+      "settlement": "97051762e2dda268aecc815a138bf0bbdb422b1b394d353914cd420e525639d9",
+      "state": "b0dd15a302b6353855322ed4f2ba24e386845fb13fc2c7a75544e21701dbd447ffb934dd87fef374b9506e9f1cf018b0:09319188bd24db1e2ac8e02dae706e7e7911719557d94b38faf2afb930215c868a33caba6c1f5d682a2f254befdfc7d3",
+      "votes": 3
+    },
+    {
+      "height": 7,
+      "kind": "job_review",
+      "fees": 3,
+      "status": "approved",
+      "escrow": 40,
+      "transaction": "c3542b0803c8a53f19fd81e9230b1d89f89261e15f74fb432a644a0edc30d84a",
+      "settlement": "6a0bdbe2030466fff3cc278ec3eaebff93135d6cc689730f594663e1b918b0d7",
+      "state": "32ad61af65794a34c464760faac792a30d98c3bd4b0ecc6bfbfa27e255c136d3d424d916467586a774054a8346dd8c84:b59850fa5bc3f5b5afb3399e76d82168baab96724baf1f4193d6a925c1dd013a033609bec970c67252f7dc6e77bdec17",
+      "votes": 3
+    },
+    {
+      "height": 8,
+      "kind": "job_accept",
+      "fees": 3,
+      "status": "accepted",
+      "escrow": 40,
+      "transaction": "a5ef9afe4053072e9c0966301d4831198dcff9e260ffbe03a8a28aaf48efbd12",
+      "settlement": "e2e936331970045cc699c1c90ac2bfd14b2089cb6c3dc558e7a7d96f61f997fa",
+      "state": "c996379db722fc8af482110ae87b9ce674c13de2f1d8c887fc79593d479328739857b71f85e112d268131892a5cac055:f0fba8c7f94e92caa80360014176e0a1841796d85c3c0352b1f37bd3543c1eb91346272cd8d29c23281a9fbd31281229",
+      "votes": 3
+    },
+    {
+      "height": 9,
+      "kind": "job_settle",
+      "fees": 3,
+      "status": "settled",
+      "escrow": 0,
+      "transaction": "45d95505b3be10d76c737507f17307baca4f8a6f9fb7fa9646de338a8f2d4c48",
+      "settlement": "bd03f2c180e546a519237cfe2d7056270ce2c29c89897312d40595846c0f26f2",
+      "state": "30b4840ac65336a983457749ee55e9ea36334dd7927c0e46eeb89c526bd2afb9a5d627e0e26b4da515d0f08386a5d1a6:b5d9c9a36d80311e6a124780e942e87e5ce7a5b341ce66b400e6c6e7b93c89d72f6d3e2845e555ae79579d4da9dfd474",
+      "votes": 3
+    },
+    {
+      "height": 10,
+      "kind": "replace_validator",
+      "fees": 0,
+      "status": "settled",
+      "escrow": 0,
+      "transaction": "4ffd0c94f4524e4d5bbe639f5fcd9a0fa4f443702b322cd5accdc43e436bf701",
+      "settlement": "c77590236b356f339c0606038a7cdff73c5f5a9fecc00ba2d32a47d086a562ef",
+      "state": "a2f8e7cb23bb8eb2dd4ef21c578e01139064802a2c567d88f77efe9ad046537bcb0e097c9cd3b371346e405f4ddd2ae7:8b145870967c8066ed7e374240f80c1742b71b991998841cd4919a944fae5bb551d9ecf6bed3078a37c567ad9c503a8e",
+      "votes": 3
+    },
+    {
+      "height": 11,
+      "kind": "transfer",
+      "fees": 9,
+      "status": "settled",
+      "escrow": 0,
+      "transaction": "89b287a48bf865c60ad7c227b58100e818610509ec84d644a24d2353e70f8b98",
+      "settlement": "82ab655e9e824cb42084ad2b22380f7cbe168b2d2dcd5c47e6bd8098f2af9bc2",
+      "state": "979ca3c2e3f146e87bcd9f60f3c0fb9a602a43a51ae214b32bcbb73749b5d8209a3293d2be358e742a8419e8ae19e6f1:2c5f900dee75b5a90fc759efffd3aea45d568cb762a3260d3dcb430164013e297408d182be58e1eed7fe2d84230fbce3",
+      "votes": 3
+    }
+  ],
+  "final": {
+    "alice": [
+      127,
+      3
+    ],
+    "bob": [
+      102,
+      1
+    ],
+    "fees": [
+      33,
+      0
+    ],
+    "sponsor": [
+      9737,
+      3
+    ],
+    "recipient": [
+      1,
+      0
+    ]
+  },
+  "refusals": [
+    [
+      "LedgerError",
+      "proof of possession requires every new key"
+    ],
+    [
+      "LedgerError",
+      "transaction has expired"
+    ],
+    [
+      "LedgerError",
+      "proof of possession requires every new key"
+    ],
+    [
+      "LedgerError",
+      "transaction has expired"
+    ],
+    [
+      "LedgerError",
+      "transaction has expired"
+    ]
+  ],
+  "work": {
+    "spec": "e38d833b0f76072081dfab950ba4ad9e4e683cbbc4892cc688bf0453b816cc479943901783887f3f71e2ca3ca1e61e63:e1b2eb7e4e78b61cea3c65d954abb8bb1f774290cbee0d9c752c726f0030a745a9619a2d33235bbb4cd7d64b326f627c",
+    "evidence": "024eb5aac12cd36e8074ac37904503198ddd8d2d791c3fc5b4ddc57558a6566a0ef60eab0b07242743cbb53dbf54d976:dc205eb15de1daecdae985d1dbdf004d3602a10361702295b679a0a942af348ffdd64d6955d020013482ae2870fe1b23",
+    "verdict": "ba5f31790caedf9890a546fa995b49e295e0c1cd9da57d4d0735381bb0670caba471157234e567e2aadf7b3a9fbdaa12:7a641a4ce7b7ae62abf7c127528f12a97a758b97c6e8d45ab1aa21583519025b1faa6d59642f57f5efd5d8f8967dd8f2",
+    "report": {
+      "grants": 3,
+      "sent": 15,
+      "fees": 78,
+      "blocks": 7
+    }
+  },
+  "native_only": true
+}

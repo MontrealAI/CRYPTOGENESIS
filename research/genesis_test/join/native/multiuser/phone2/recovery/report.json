@@ -1,0 +1,56 @@
+{
+  "chain": "688c4c93f0ec837708cafd000ceb4b12175fe02ce8e21c637324917eea069b3b5866c312dd84eb86366a41832e293dbe:8e68f7005d359d4a0d895fa18b03b65e74eee22c13dc3a3860e19a423151c703a9f5474d7b54399bf8c6543842ead7d0",
+  "tip": "ba4ad3f0079f27fd63a75ca93a30ddbf3baf0284b6ae8d6eb43ba908ec0509be0cfad460baf9e52363d1390e59fd5607:019a5247dd1abab1e9ce81ac5f4dc5d090af9f6e25b24f2ece31f9cd2c554a48e1ed0e6afe352ab22b397feed2a19ec9",
+  "anchors": {
+    "chain": "688c4c93f0ec837708cafd000ceb4b12175fe02ce8e21c637324917eea069b3b5866c312dd84eb86366a41832e293dbe:8e68f7005d359d4a0d895fa18b03b65e74eee22c13dc3a3860e19a423151c703a9f5474d7b54399bf8c6543842ead7d0",
+    "pin": "3df6ff97c17612e3186993e7e32dd53e8ea64824774f75b597657617867ceeb98386bebb308774d6d1be58b049640842:828162e2f8c1b2d9aa1d5408a592a64f6492f903dbdcf9d8a8aefc77e4021b58783985f04227084b326af2072c0af50e",
+    "head": "43553fc22fc19ab23d10ee567bb71535858ff29d98a1b6d9e0f4edebd4ac0a04",
+    "height": 1,
+    "tip": "ba04a53c06272289b1da4b9a7fcaaf9879f6b23aa00878bf45364603e6f0b71de46eefc60a2c9040a227926c4be50d50:1ed475a9a5570f90ccb134d82d954e9271c7359678797c665aa597cf02302ea1089d5b11711cf66644e28fabe575332c"
+  },
+  "source": "browser-recovery-local",
+  "payments": [
+    "ff5dff3f1ed33b297f635ad6d69a9824ac39e7225efc8412c6f462a226decaa9",
+    "571f1923ea385842e9260774418f70eb735041ddfe6b15a9a433741b426f59a2"
+  ],
+  "settlement": "5a329c945b43be16b442de1560006f1c7661c91f90507c2df18a236630ed76e1",
+  "balances": [
+    100,
+    84,
+    70
+  ],
+  "columns": [
+    "balance",
+    "nonce"
+  ],
+  "observed": [
+    [
+      100,
+      0
+    ],
+    [
+      84,
+      1
+    ],
+    [
+      70,
+      2
+    ]
+  ],
+  "matching_blocks": 4,
+  "matching_refusals": [
+    "application",
+    "conflict",
+    "duplicate",
+    "expired",
+    "ml-dsa-65",
+    "precommits",
+    "prevotes",
+    "proposal",
+    "rollback",
+    "slh-dsa-sha2-128f",
+    "stale",
+    "state",
+    "witness"
+  ]
+}

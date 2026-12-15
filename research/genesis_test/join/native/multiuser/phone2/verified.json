@@ -1,0 +1,63 @@
+{
+  "root": "bafkreig5atsi4k5y7f7f26me3iz3rjyvlchzuvvlk2pmk3sc66hq2vddcq",
+  "blocks": 23,
+  "bytes": 4182035,
+  "height": 7,
+  "tip": "da729996f100c206d51d00d821eb5c3bcfe2c93cf8c24c5e64dec061d0853bf26db88a811725b0cdfad9370c0bdf0ceb:80268b95196b27121f6b6d726b436e3982485df2a8d5ccacb6bea94e4df15e65d9022a731d1965d9e73b149996d2669f",
+  "commitment": "c267c7bc8000e88c5c467e2ae1f79f3728aecd87c9d7eb87e389e7ead467735544dcf78d89f0ed8b1a94afedf5760fb3:f60ee85063061dce0aacf40d4b608e7b49b273845fb20d51d9e7d09d514c2aa5481ee6a2d5bcf5e5c87b30f0f3d0d086",
+  "grant_count": 3,
+  "transfers": [
+    {
+      "height": 1,
+      "id": "355091d8b60989aeeecbfbe24a75587597afad098e839425a6e99bd7b07ee693",
+      "amount": 1,
+      "fee": 9,
+      "nonce": 0,
+      "signatures": 3,
+      "settlement": "58e8fab2d93641ab6872c3d461cdbcb191355d2196142f8c7bde945e5a4212c2",
+      "receipt": "bafkreibslwnzzww4bzj5mam2iaa5vidaumrxznbkxaohmlcuyj3dd7mct4"
+    },
+    {
+      "height": 4,
+      "id": "9c709339f01fea29a4923a2d9051f2c7eb361b6dd68562f6a82ffe1d6789a241",
+      "amount": 7,
+      "fee": 9,
+      "nonce": 0,
+      "signatures": 3,
+      "settlement": "ffbfc1eb1181ebdc5e55bb53750ba4938bcb86e663b45d3fcdab9a1244cbd968",
+      "receipt": "bafkreicccrbzf4ili3jshzdms45zujxprbtqew2hamlmesik7j6sb3i7fm"
+    },
+    {
+      "height": 6,
+      "id": "1f3c9a505392aead390dfcb69127052bf2be9e29c45992c175801ff1af8ddef5",
+      "amount": 5,
+      "fee": 9,
+      "nonce": 0,
+      "signatures": 3,
+      "settlement": "a0206f2ee75beebb9ce7193634d0c6f95f9f09758984f93bb4bd629620922bc4",
+      "receipt": "bafkreicv6lny3cbabc5ahfswae33loy3hzsmcpskny66mcqludv2zeuxqa"
+    },
+    {
+      "height": 7,
+      "id": "412ba28570e3c93dfafd3d8bc82882661ece7cd6f354e0aadd960a2f6c99f473",
+      "amount": 3,
+      "fee": 9,
+      "nonce": 0,
+      "signatures": 3,
+      "settlement": "311e0da056850ba8c9ba11cb954d6fcb0e49577ce8f0b5122f97a2f70fe9313a",
+      "receipt": "bafkreidxx67mgaxilbmnrguailubewbhbm2sdlbnirjxygxr5mqswp45hy"
+    }
+  ],
+  "capabilities": {
+    "compute": false,
+    "replacement": true,
+    "expansion": false,
+    "governed_profile": false,
+    "capability_admission": false
+  },
+  "native_refusals": {
+    "job_commission": "native Compute is disabled at this genesis",
+    "advance_profile": "no further profile is authorized by this genesis",
+    "admit_capability": "capability admission was not opted into at genesis"
+  }
+}
