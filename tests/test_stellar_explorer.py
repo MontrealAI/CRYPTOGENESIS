@@ -583,9 +583,28 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn(sha256(files['continuity/replay-552b04f.py']).hexdigest().encode(), page)
             self.assertIn(meta['payment-receipt']['transaction_id'].encode(), page)
 
+    def test_portable_archive_requires_separate_checkpoint(self):
+        export = publication.portable_test
+        files = self.files
+        with ZipFile(BytesIO(files['continuity/' + export.PROOF])) as z:
+            self.assertNotIn('1.json', z.namelist())
+            self.assertTrue(all(name.endswith(('.json', '.jsonl')) for name in z.namelist()))
+            manifest = loads(z.read('manifest.json'))
+            self.assertEqual(manifest['schema'], 'sovereign.test.receipt.v1')
+            self.assertEqual(manifest['checkpoint_sha256'], export.FIRST)
+            self.assertEqual(set(manifest['sha256']), set(z.namelist()) - {'manifest.json'})
+            for name, pin in manifest['sha256'].items():
+                self.assertEqual(sha256(z.read(name)).hexdigest(), pin)
+        for lang in ('index', 'fr'):
+            page = files[f'continuity/{lang}.html']
+            for name in (export.PROOF, export.CHECKPOINT, export.VERIFIER, 'replay-h7-v1.py'):
+                self.assertIn(f'href="{name}"'.encode(), page)
+                self.assertIn(sha256(files['continuity/'+name]).hexdigest().encode(), page)
+
     def test_continuity_refuses_changed_archive_verifier_or_node(self):
         original = publication.read_file
-        for entry in ('check-h7.js', 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'node-r2/part-02'):
+        for entry in ('check-h7.js', 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'node-r2/part-02',
+                      'SOVEREIGN-Verify-h7-v1.html', 'SOVEREIGN-TEST-h1.json', 'replay-h7-v1.py'):
             def changed(root, path):
                 raw = original(root, path)
                 return raw[:-1] if path == publication.CONTINUITY_SOURCE + entry else raw

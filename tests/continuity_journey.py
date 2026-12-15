@@ -4,6 +4,10 @@ from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+import json
+from tempfile import TemporaryDirectory
+from time import monotonic
+from zipfile import ZipFile, ZipInfo
 import os
 import sys
 
@@ -23,6 +27,90 @@ def state(p, name):
     if name != 'verified':
         assert p.locator('#sharebox').is_hidden()
         assert p.locator('#readback').is_hidden()
+
+
+def portable(browser, page, lang, width):
+    # One fresh offline context sees local files only. No site cache or relay.
+    with TemporaryDirectory() as folder:
+        root = Path(folder)
+        paths = {}
+        page.click('#sharebox a[href="#portable"]')
+        for name in ('SOVEREIGN-TEST-h1.json', 'SOVEREIGN-TEST-h7-v1.zip', 'SOVEREIGN-Verify-h7-v1.html'):
+            with page.expect_download() as download:
+                page.click(f'#portable a[href="{name}"]')
+            download.value.save_as(root/name)
+            paths[name] = root/name
+        anchor, proof, verifier = paths.values()
+        context = browser.new_context(offline=True, locale=lang, viewport=dict(width=width, height=820),
+                                      is_mobile=width < 600, has_touch=width < 600)
+        p = context.new_page()
+        requests = []
+        context.on('request', lambda r: requests.append(r.url))
+        p.goto(verifier.as_uri())
+        assert p.locator('html').get_attribute('lang') == lang
+        assert p.is_disabled('#verify')
+        p.set_input_files('#proof', proof)
+        assert p.is_disabled('#verify')
+        p.set_input_files('#anchor', anchor)
+        start = monotonic()
+        p.click('#verify')
+        p.wait_for_selector('#state[data-state="verified"]')
+        elapsed = monotonic()-start
+        assert 'fc13629f2dbd86eabc61386ef9393e9c2ef85c71dab9333a78cbb8f7e6db76da' in p.inner_text('#receipt')
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        print(lang, width, 'offline historical verification seconds', round(elapsed, 3), flush=True)
+
+        def refuse(control, path):
+            with p.expect_file_chooser() as chooser:
+                p.click(control)
+            assert p.is_hidden('#receipt') and p.is_disabled('#verify')
+            chooser.value.set_files(path)
+            assert p.is_hidden('#receipt') and p.get_attribute('#state', 'data-state') == 'unchecked'
+            p.click('#verify')
+            p.wait_for_selector('#state[data-state="failed"]')
+            assert p.is_hidden('#receipt')
+
+        bad = root/'wrong.json'
+        bad.write_bytes(anchor.read_bytes()[:-1]+b'!')
+        refuse('#anchor', bad)
+        p.set_input_files('#anchor', anchor)
+        broken = root/'wrong.zip'
+        raw = proof.read_bytes()
+        broken.write_bytes(raw[:-10])
+        refuse('#proof', broken)
+        broken.write_bytes(raw[:10000]+bytes([raw[10000]^1])+raw[10001:])
+        refuse('#proof', broken)
+        # Recompute the ZIP CRC and sizes for each modified manifest.
+        with ZipFile(proof) as z:
+            members = {name: z.read(name) for name in z.namelist()}
+            assert '1.json' not in members
+            assert all(name.endswith(('.json', '.jsonl')) for name in members)
+        manifest = json.loads(members['manifest.json'])
+        for key, value in [('chain', '0'*len(manifest['chain'])), ('schema', 'sovereign.test.receipt.v2')]:
+            with ZipFile(broken, 'w') as z:
+                for name, data in members.items():
+                    if name == 'manifest.json':
+                        data = json.dumps({**manifest, key:value}, separators=(',', ':'), sort_keys=True).encode()
+                    item = ZipInfo(name)
+                    item.create_system = 3
+                    item.external_attr = 0o100644 << 16
+                    z.writestr(item, data)
+            assert broken.stat().st_size == proof.stat().st_size
+            refuse('#proof', broken)
+        with ZipFile(broken, 'w') as z:
+            for name, data in members.items():
+                if name != 'change.json':
+                    z.writestr(name, data)
+        refuse('#proof', broken)
+        p.set_input_files('#proof', proof)
+        p.click('#verify')
+        p.wait_for_selector('#state[data-state="verified"]')
+        with p.expect_file_chooser() as chooser:
+            p.click('#proof')
+        chooser.value.set_files([])
+        assert p.is_hidden('#receipt') and p.is_disabled('#verify')
+        assert all(url.startswith(('file:', 'blob:')) for url in requests)
+        context.close()
 
 
 def journey(browser, base, home, lang, width):
@@ -53,8 +141,9 @@ def journey(browser, base, home, lang, width):
     p.click('#copy')
     permanent = base + f'continuity/wallet-node-r2-h7-{lang}.html#receipt'
     assert p.evaluate('navigator.clipboard.readText()') == permanent
+    portable(browser, p, lang, width)
     with p.expect_download() as download:
-        p.click('#sharebox a[download]')
+        p.click(f'a[download][href="{PROOF}"]')
     saved = download.value.path()
     assert sha256(saved.read_bytes()).hexdigest() == DIGEST
     p.goto(permanent)

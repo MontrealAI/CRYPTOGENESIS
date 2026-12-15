@@ -37,9 +37,9 @@
 <p id="result" role="status" aria-live="polite" data-state="unchecked">Non vérifié</p>
 <p class="sub" id="scope">Vérifie les signatures historiques et l’inclusion. Les soldes et les frais exigent une relecture locale.</p>
 <p id="fallback">Si la vérification ne démarre pas, utilisez la relecture locale ci-dessous.</p>
-<details><summary>Vérifier un ZIP enregistré</summary>
+<details><summary>Revérifier le ZIP initial de 3,6 Mo</summary>
 <label>Archive TEST d’origine uniquement. Le fichier reste sur cet appareil.<input type="file" id="saved" accept=".zip" disabled></label></details>
-<div id="sharebox" hidden><p><a href="SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip" download>Enregistrer le reçu et la preuve (ZIP)</a></p><p>Ce lien ouvre l’archive publique. Il contient seulement le chapitre, la langue et la section du reçu. Chaque lecteur lance sa vérification.</p>
+<div id="sharebox" hidden><p><a href="#portable">Emportez la preuve ↓</a></p><p>Ce lien ouvre l’archive publique. Il contient seulement le chapitre, la langue et la section du reçu. Chaque lecteur lance sa vérification.</p>
 <a href="#readback">Qu’ai-je vérifié ?</a> · <a id="permanent" href="wallet-node-r2-h7-fr.html#receipt">Lien permanent de l’archive</a>
 <button id="copy" class="ghost">Copier le lien</button><span id="copied" role="status"></span></div>
 </section></div>
@@ -59,10 +59,25 @@
 <button class="ghost" data-choice="ledger">Tous les soldes et frais</button></div>
 <p id="answer" role="status"></p>
 </section>
+<section id="portable" class="deep">
+<div class="eyebrow">Gardez une copie · TEST v1</div>
+<h2>Emportez la preuve</h2>
+<p>Gardez trois fichiers dès maintenant. Vous pourrez vérifier ce paiement même si le site disparaît.</p>
+<p><strong>Avant de partager</strong> · Le ZIP contient les sept blocs TEST, les adresses publiques, montants, frais, clés publiques de vérification, signatures et dates. Aucun code de récupération, clé privée, renseignement sur l’appareil ou suivi. Le partage est facultatif.</p>
+<p><a id="take" href="SOVEREIGN-TEST-h7-v1.zip" download>1 · Enregistrer les preuves du paiement ↓</a> · 4,8 Mo</p>
+<p><a href="SOVEREIGN-TEST-h1.json" download>2 · Enregistrer le point de contrôle distinct ↓</a></p>
+<p><a href="SOVEREIGN-Verify-h7-v1.html" download>3 · Enregistrer le vérificateur hors ligne ↓</a></p>
+<p>Comparez les trois empreintes SHA-256 à une copie de confiance du <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre distinct</a>. Ne vous fiez jamais uniquement aux empreintes fournies par l’expéditeur. Ouvrez le fichier HTML enregistré dans un navigateur, choisissez le point de contrôle et le ZIP, puis vérifiez hors ligne. Le résultat porte sur le passé.</p>
+<details><summary>Empreintes et relecture complète sous Linux</summary>
+<dl><dt>SOVEREIGN-TEST-h7-v1.zip</dt><dd>464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14</dd><dt>SOVEREIGN-TEST-h1.json</dt><dd>89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066</dd><dt>SOVEREIGN-Verify-h7-v1.html</dt><dd>9d4bf9a8ccd81961c83a00fc9c5219fda54b2b8e2433842678c8e1b4f28e461c</dd><dt>replay-h7-v1.py</dt><dd>85000236626ff3a6181c4458ee624227778026ecf807d4a5bb2e92f118d22624</dd></dl>
+<p>Avec le <a href="#node">NODE r2</a> vérifié et installé dans node, enregistrez et contrôlez le <a href="replay-h7-v1.py" download>script de relecture</a>.</p>
+<pre>node/env/bin/python -IB replay-h7-v1.py node SOVEREIGN-TEST-h7-v1.zip SOVEREIGN-TEST-h1.json</pre>
+<p>Résultat attendu · ARCHIVE VÉRIFIÉE, 7 blocs et 10 000 TEST.</p></details>
+</section>
 <section class="deep">
 <h2>Conservez les preuves</h2>
 <p>Le navigateur vérifie le ZIP de référence, les certificats de sept blocs liés, les signatures des témoins à l’émission, la relève autorisée et trois reçus. Il ne peut établir qui exploitait les machines, la durée de la panne ou la disponibilité actuelle.</p>
-<p><a href="SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip" download>Télécharger la preuve sans clés ↓</a> · <a href="#node">Rejouer localement</a></p>
+<p><a href="SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip" download>Archive initiale sans clés privées (3,6 Mo) ↓</a> · <a href="#node">Rejouer localement</a></p>
 <details id="pins"><summary>Sources exactes, points de contrôle et empreintes SHA-256</summary>
 <p>Comparez ces valeurs avec une copie distincte du <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre des preuves</a>.</p>
 <p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/3d49d794b4e1c2559652bfdaeede2ff63ab0ae67/research/genesis_test/community">Wallet 3d49d79</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/tree/11bfd651b736aa95f35ba469641e29e58532a464/research/genesis_test/node">NODE 11bfd65</a> · <a download href="check-h7.js">check-h7.js</a> · <a href="notices-h7.txt">Licences</a></p>
@@ -79,7 +94,7 @@
 <p>Commencez en lecture seule. Aucune clé de signature du registre, aucun siège ni port public requis. Le portefeuille fonctionne sans nœud local.</p>
 <p><a download href="SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip">Télécharger NODE r2 ↓</a> · TEST non signé · 19,9 Mo</p>
 <details><summary>Vérifier, installer et rejouer</summary>
-<p>Enregistrez les deux ZIP dans un nouveau dossier. Comparez ces empreintes au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7728625568">registre du nœud</a> et au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre de la preuve</a>.</p>
+<p>Enregistrez NODE et l’archive initiale de 3,6 Mo dans un nouveau dossier. Comparez ces empreintes au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7728625568">registre du nœud</a> et au <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre de la preuve</a>.</p>
 <p>Utilisez un compte Linux ordinaire avec Python 3.12, venv, OpenSSL 3.5+, libsodium, Bash et unzip. Arrêtez en cas d’écart.</p>
 <pre id="commands">set -eu
 umask 077

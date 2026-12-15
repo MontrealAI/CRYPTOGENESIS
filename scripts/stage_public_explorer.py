@@ -12,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
+import portable_test
 import public_edition
 import public_gateway
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
@@ -36,7 +37,8 @@ CONTINUITY_SOURCE = 'docs/continuity/'
 CONTINUITY = ('552b04f-h41-en.html', '552b04f-h41-fr.html', '552b04f-h41.bin',
               'replay-552b04f.py', 'verify-552b04f.js', 'chapter-1.css', 'card-552b04f.png',
               'wallet-node-r2-h7-en.html', 'wallet-node-r2-h7-fr.html', 'journey-h7.js',
-              'journey-h7.css', 'check-h7.js', 'notices-h7.txt', 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip')
+              'journey-h7.css', 'check-h7.js', 'notices-h7.txt', portable_test.ARCHIVE,
+              portable_test.VERIFIER, portable_test.CHECKPOINT, 'replay-h7-v1.py')
 NODE_R2 = 'SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip'
 CONTINUITY_HOME = {'index.html': 'wallet-node-r2-h7-en.html', 'fr.html': 'wallet-node-r2-h7-fr.html'}
 GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt', 'release.json',
@@ -48,7 +50,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
-SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2)
+SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, portable_test.PROOF)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
@@ -370,8 +372,14 @@ def deployment_center(page, lang, links, software):
 def continuity_pages(root):
     # Keep chapter URLs and verifier bytes stable. Only the homepage aliases advance.
     files = {name: read_file(root, CONTINUITY_SOURCE + name) for name in CONTINUITY}
+    portable = portable_test.export(files[portable_test.ARCHIVE])
+    files[portable_test.PROOF] = portable[portable_test.PROOF]
     files[NODE_R2] = b''.join(read_file(root, CONTINUITY_SOURCE + f'node-r2/part-{i:02d}') for i in range(6))
     pins = {
+        portable_test.PROOF: '464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14',
+        portable_test.CHECKPOINT: portable_test.FIRST,
+        portable_test.VERIFIER: '9d4bf9a8ccd81961c83a00fc9c5219fda54b2b8e2433842678c8e1b4f28e461c',
+        'replay-h7-v1.py': '85000236626ff3a6181c4458ee624227778026ecf807d4a5bb2e92f118d22624',
         NODE_R2: '66c3e1a8b9f2cd1fc60f50048a9d88232040be845309c55e627e682ed3b423f0',
         'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip': '78ed3156dccd6386db92c3797131355d38e241d548aa7cbc1fb49fa9bbc5f151',
         'check-h7.js': '650dfa07876702f4161fa080f3803b0da25880b0a4a888826759e6d737621788',
@@ -661,7 +669,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = ['explorer', CONTINUITY_SOURCE, 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+    paths = ['explorer', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
