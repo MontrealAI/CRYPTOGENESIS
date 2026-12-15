@@ -43,6 +43,7 @@ python3 -B test_membership.py "$WEB/app.js" --chromium "$CHROMIUM"
 python3 -B test_edge.py "$WEB/app.js" --chromium "$CHROMIUM"
 python3 -B test_intake.py "$WEB/app.js"
 python3 -B test_browser.py "$WEB/app.js" --chromium "$CHROMIUM"
+python3 -B test_return.py "$WEB/app.js" --chromium "$CHROMIUM"
 # Extended real-time regression, with a disposable signed history
 python3 -B test_long_history.py "$WEB/app.js" --chromium "$CHROMIUM"
 unset PYTHONPATH
@@ -68,6 +69,21 @@ python3 -B test_lasting.py "$NEW_WEB/app.js"
 ```
 
 The last command uses the development environment specified above. It exercises 101 signed blocks and 17 grants, refuses the next reservation against an explicitly selected daily budget, and tests renewal under a simulated clock. Use TEST_SOCKETPAIR=1 only for local development where named sockets are unavailable. It is never used by either service or the Linux isolation job.
+
+The returning-wallet check covers a signed change at block 13, cold verification
+at 36, and extension to 40. It changes one signature at a time in each family
+and checks that the signed floor survives rejection and one-page repair. It
+also exercises serial fallback, rollback and expiry. The longer test measures
+reopening the browser separately from checking again within the same tab.
+
+The integrity-pinned browser bundle includes the worker source. On return, up
+to eight workers check cached certificates and block digests with the locked
+Wallet implementation. Each has at most one four-block page in flight. The
+main thread checks results in height order against the current roster, parent,
+receipt and witnessed state. It drains pending checks and verifies any page
+containing a validator replacement serially. Missing worker support, a blocked
+start or a worker timeout selects full serial verification. Invalid signatures
+fail the operation. Worker replies and memory entries are never saved to disk.
 
 The longer regression uses two local HTTPS workers, one clock and one host. Both
 empty Chromium profiles encounter a real 429, retry the same page and stop at

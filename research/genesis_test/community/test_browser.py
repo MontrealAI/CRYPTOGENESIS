@@ -79,7 +79,7 @@ def journey(chromium, feed, chain, keys, roles, first, c, wp, witnesses, stateme
               and 'Unverified' in reader.inner_text('#discovery'), 'evidence scope')
         reader.click('#problem')
         reader.wait_for_selector('#diagnostic:visible')
-        check(reader.inner_text('#diagnostic')=='{"build":"wallet-3.3.3-test-r10","stage":"status","code":"UNSPECIFIED"}',
+        check(reader.inner_text('#diagnostic')=='{"build":"wallet-3.3.3-test-r11","stage":"status","code":"UNSPECIFIED"}',
               'diagnostic allowlist')
         reader.click('#problem')
         pause = local.backend.state/'PAUSE'

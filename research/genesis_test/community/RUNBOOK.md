@@ -113,6 +113,18 @@ Seul un point de contrôle récent et vérifié peut faire avancer le repère si
 Si le stockage est indisponible, un avertissement apparaît. Ne supprimez pas les
 données du portefeuille lorsqu’un paiement signé est en attente.
 
+On a new page load, every saved certificate is verified again. During the
+same tab session, completed checks for identical pages may be reused only
+when the SHA-384 of the exact page and parent validator roster matches.
+A new head and receipt are still verified. Slow devices and browsers that
+block workers may take longer. Keep the existing site policy in place.
+
+À chaque chargement, le navigateur vérifie de nouveau les certificats conservés.
+Dans le même onglet, il peut réutiliser un résultat si l’empreinte SHA-384 de
+la page exacte et du groupe de validateurs précédent concorde. Le contrôle du
+reçu et du point de contrôle récent reste obligatoire. Le mode séquentiel peut
+être plus lent. Conservez la politique de sécurité du site.
+
 ### Take the proof with you | Emportez la preuve
 
 1. Before opening a verifier, authenticate the SHA-256 of **both** static/verify-payment.html

@@ -492,6 +492,64 @@ function storageWarning(){
     'Stockage du navigateur indisponible. Les pages non enregistrées devront être téléchargées à nouveau.')
 }
 
+// Fast results are never persisted. Each entry belongs to this loaded
+// application only. Bind every byte of the page AND the parent electorate.
+// A new tab or process checks both signature families again from scratch.
+let recentFinality=new Map()
+async function pageIdentity(roster,wire){
+  const input=encode(canonical(roster)+'\n'+wire)
+  const sum=await crypto.subtle.digest('SHA-384',input)
+  return String.fromCharCode(...new Uint8Array(sum))
+}
+
+// Parallelize only the independent certificate and digest computations.
+// One outstanding page per worker. A worker cannot admit a new validator,
+// change a checkpoint, publish a receipt, access signing state or select an API.
+function certificatePool(height){
+  const slots=[], cancel=new Set()
+  const width=height>=32n && typeof Worker==='function' ?
+    Math.min(8,Math.max(1,(navigator.hardwareConcurrency||2)-1)) : 0
+  let url, cursor=0
+  function run(roster,page,known){
+    const i=cursor++%width
+    if(known)return known
+    if(slots[i]===undefined){
+      try{
+        url??=URL.createObjectURL(new Blob([FINALITY_SOURCE],{type:'text/javascript'}))
+        slots[i]=new Worker(url)
+      }catch{slots[i]=null}
+    }
+    const worker=slots[i]
+    if(!worker)return undefined
+    return new Promise(resolve=>{
+      const finish=ids=>{
+        if(!cancel.delete(failed))return
+        clearTimeout(timer)
+        worker.onmessage=worker.onerror=worker.onmessageerror=null
+        resolve(ids)
+      }
+      const failed=()=>{
+        worker.terminate()
+        slots[i]=null
+        finish(undefined)
+      }
+      cancel.add(failed)
+      const timer=setTimeout(failed,30000)
+      worker.onerror=worker.onmessageerror=failed
+      worker.onmessage=e=>finish(e.data)
+      try{worker.postMessage({roster,page})}catch{failed()}
+    })
+  }
+  return {
+    width,run,
+    close(){
+      for(const abort of cancel)abort()
+      for(const worker of slots)worker?.terminate()
+      if(url)URL.revokeObjectURL(url)
+    }
+  }
+}
+
 // Strictly the four-seat, fixed-cardinality TEST profile. The server never
 // supplies a trusted roster. Rebuild from the pinned genesis even on recovery.
 function membership(network) {
@@ -628,7 +686,7 @@ function membership(network) {
     credit(g.native_fees.collector,p.fee)
     a.nonce++
   }
-  function advance(block,height,parent) {
+  function advance(block,height,parent,checked) {
     fields(block,['body','certificate'])
     const {body,certificate}=block
     fields(body,['chain_id','epoch','height','parent_hash','protocol','state_root','transactions'])
@@ -636,7 +694,8 @@ function membership(network) {
       body.parent_hash===parent && body.epoch===epoch && matches(body.state_root,commitmentPattern))
     // The electorate is the parent state, including for the handover itself.
     const prior=validators
-    verifyQuorum(prior,certificate,3n,transcript('CRYPTOGENESIS/finality/v1',body))
+    if(checked)check(checked.roster===prior && checked.block===block)
+    else verifyQuorum(prior,certificate,3n,transcript('CRYPTOGENESIS/finality/v1',body))
     const items=body.transactions
     check(Array.isArray(items) && items.length>=1 && items.length<=4)
     for(const item of items){
@@ -672,7 +731,7 @@ function membership(network) {
     }
     return prior
   }
-  return {advance,changes,operations}
+  return {advance,changes,operations,voters:()=>validators}
 }
 
 // Read certified pages in height order, checking every parent, including
@@ -684,13 +743,14 @@ async function authority(head,bundle,proof,certificate,copy) {
   let parent=net.chain, pages
   cacheNotice.textContent=''
   try{pages=await openPages()}catch{storageWarning()}
-  function validate(page,start,count){
+  function validate(page,start,count,batch){
     check(Array.isArray(page) && page.length===count)
     let height=start
-    for(const block of page.toReversed()){
-      const voters=tracker.advance(block,height,parent)
+    for(let i=count-1;i>=0;i--){
+      const block=page[i]
+      const voters=tracker.advance(block,height,parent,batch && {roster:batch.roster,block:batch.page[i]})
       copy?.add(block)
-      parent=digest('block',block.body)
+      parent=batch?batch.ids[i]:digest('block',block.body)
       verified.set(height,parent)
       if(height===1n){
         check(parent===first)
@@ -706,6 +766,30 @@ async function authority(head,bundle,proof,certificate,copy) {
       height++
     }
   }
+  const pool=certificatePool(head.height)
+  const pending=[], next=new Map()
+  async function drain(keep=0){
+    while(pending.length>keep){
+      const {start,end,page,roster,key,result}=pending.shift()
+      const ids=await result
+      try{
+        freshCheckpoint(net,head,now())
+        if(ids===undefined){
+          validate(page,start,4)
+        }else{
+          check(Array.isArray(ids) && ids.length===4 && ids.every(id=>matches(id,commitmentPattern)))
+          validate(page,start,4,{roster,page,ids})
+          if(next.size<4096)next.set(key,ids)
+        }
+      }catch(error){
+        if(error.message!=='freshness')await discard(end)
+        throw error
+      }
+    }
+  }
+  async function discard(end){
+    try{await pages.remove(end)}catch{storageWarning()}
+  }
   try{
     for(let start=1n;start<=head.height;start+=4n){
       const end=start+3n<head.height?start+3n:head.height
@@ -717,25 +801,51 @@ async function authority(head,bundle,proof,certificate,copy) {
       }
       if(cached!==undefined){
         $('state').textContent=t('Rechecking saved block ','Revérification du bloc enregistré ')+start+' / '+head.height
-        try{validate(parseWire(cached),start,count)}catch(error){
-          // Never continue with a partially mutated roster or a corrupt page.
-          try{await pages.remove(end)}catch{storageWarning()}
-          throw error
+        let page
+        try{
+          page=parseWire(cached)
+          check(Array.isArray(page) && page.length===4)
+        }catch(error){await discard(end);throw error}
+        // Drain the previous electorate before a handover. Rebuild all role
+        // changes synchronously, including the outgoing quorum on that page.
+        const stable=page.every(b=>Array.isArray(b?.body?.transactions) &&
+          b.body.transactions.every(tx=>tx?.body?.kind!=='replace_validator'))
+        if(stable && pool.width){
+          const roster=tracker.voters()
+          const key=await pageIdentity(roster,cached)
+          // Only dispatch a new task after the matching slot has drained.
+          // A memory hit must consume the same slot in the rotation.
+          await drain(pool.width-1)
+          const result=pool.run(roster,page,recentFinality.get(key))
+          pending.push({start,end,page,roster,key,result})
+        }else{
+          await drain()
+          try{validate(page,start,count)}catch(error){await discard(end);throw error}
         }
         continue
       }
+      await drain()
       $('state').textContent=t('Checking block ','Vérification du bloc ')+start+' / '+head.height
       const page=await api('/bodies/'+end+'/'+count+'?certified=1',undefined,head)
       validate(page,start,count)
       if(count===4 && pages){
-        try{await pages.put(end,canonical(page))}catch{storageWarning()}
+        try{
+          const wire=canonical(page)
+          await pages.put(end,wire)
+          if(next.size<4096 && page.every(b=>b.body.transactions.every(tx=>tx.body.kind!=='replace_validator'))){
+            const key=await pageIdentity(tracker.voters(),wire)
+            next.set(key,page.map(b=>verified.get(b.body.height)))
+          }
+        }catch{storageWarning()}
       }
     }
-  }finally{pages?.close()}
+    await drain()
+  }finally{pool.close();pages?.close()}
   freshCheckpoint(net,head,now())
   await remember(bundle,verified)
   freshCheckpoint(net,head,now())
   check(navigator.onLine!==false,'unavailable')
+  recentFinality=next
   observed(head)
   return {changes:tracker.changes,job:tracker.operations.get(proof?.id)}
 }
@@ -1044,7 +1154,7 @@ help.append(element('summary','problem',t('Report a problem','Signaler un probl�
 strip.append(help)
 let stage='open', reason='UNSPECIFIED'
 function diagnostic(){
-  preview.textContent=JSON.stringify({build:'wallet-3.3.3-test-r10',stage,code:reason})
+  preview.textContent=JSON.stringify({build:'wallet-3.3.3-test-r11',stage,code:reason})
 }
 help.ontoggle=diagnostic
 const actions={create:()=>openWallet(false), recover:()=>openWallet(true), fund:()=>grant(),send,retry,

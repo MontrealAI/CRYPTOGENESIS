@@ -155,6 +155,21 @@ def qualify(d, feed, js, chromium):
                     print('COMBINED', 'AB'[i]+' to '+'AB'[gateway], len(sessions[i]),
                           'API responses', sum(r[2] for r in sessions[i]), 'bytes',
                           round(elapsed[i],3), 'active seconds', flush=True)
+                if phase=='return':
+                    # Same-tab reuse stays memory-only. No history reads, and
+                    # both receipt and checkpoint must still come from the API.
+                    rows.clear()
+                    page.click('#openProof')
+                    started = time.monotonic()
+                    page.click('#inspect')
+                    page.wait_for_function("""() => !document.querySelector('#receipt').hidden ||
+                        document.querySelector('#state').dataset.kind==='error'""")
+                    check(page.is_visible('#receipt') and txid in page.text_content('#block')
+                          and str(HEIGHT) in page.inner_text('#progress'), 'same-tab verification')
+                    check([r[0] for r in rows]==[api+'/proof/'+txid, api+'/head'], 'same-tab reads')
+                    print('PASS same tab', 'AB'[gateway], 'API responses', len(rows),
+                          'bytes', sum(r[2] for r in rows), 'seconds', round(time.monotonic()-started,3),
+                          flush=True)
                 context.close()
         check(len(peaks)==2 and max(peaks.values())<=160 and len(refused)==retries>=2, 'traffic limit')
         print('peak calls in 60s', sorted(peaks.values()), 'refused', len(refused), flush=True)
