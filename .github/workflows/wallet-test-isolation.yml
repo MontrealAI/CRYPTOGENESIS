@@ -48,9 +48,21 @@ jobs:
           python -I -m venv /opt/test-runtime
           py=/opt/test-runtime/bin/python
           echo 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' >/tmp/runtime.txt
-          "$py" -Im pip install --only-binary=:all: --require-hashes -r /tmp/runtime.txt
+          mkdir /tmp/wheels
+          "$py" -Im pip download --only-binary=:all: --no-deps --require-hashes -r /tmp/runtime.txt -d /tmp/wheels
+          cp "$build"/software/cryptogenesis_omega-*.whl /tmp/wheels/
+          "$py" -Im pip install --no-index --no-deps /tmp/wheels/*.whl
           "$py" -Im pip install --only-binary=:all: --no-deps h11==0.16.0
-          "$py" -Im pip install --no-index --no-deps "$build/software/cryptogenesis_omega-3.3.3-py3-none-any.whl"
+          "$py" -IB pack.py /tmp/wheels "$build/browser" /tmp/web/app.js /tmp/adapter.zip
+          echo '0d2f5653e4c6760a1f9c5aa996659398ec696f5ad38c1075ba5fbb4ab55ad54b  /tmp/adapter.zip' | sha256sum -c -
+          useradd --create-home checkkit
+          mkdir /opt/kit
+          python -Im zipfile -e /tmp/adapter.zip /opt/kit
+          chown -R checkkit:checkkit /opt/kit
+          (cd /opt/kit; runuser -u checkkit -- bash install-linux)
+          cp test_linux.py /opt/kit/community/
+          chown -R root:root /opt/kit
+          chmod -R a+rX /opt/kit
           mkdir /tmp/test-adapter
           cp -r "$here" /tmp/test-adapter/community
           cp ../index.html ../style.css ../seat-h7.zip /tmp/test-adapter
@@ -61,4 +73,11 @@ jobs:
       - name: Run four isolated Linux identities, native peers, private sockets and TLS
         run: |
           cd /tmp/test-adapter/community
-          /opt/test-runtime/bin/python -IB test_linux.py /tmp/web/app.js
+          /opt/kit/env/bin/python -IB /opt/kit/community/test_linux.py /opt/kit/app.js
+      - name: Save only public TEST proof and signed witness statements
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: wallet-TEST-isolated-rounds
+          path: /tmp/ci-wallet-evidence/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,72 @@
+# SOVEREIGN Ω · Ubuntu x86-64 · TEST wallet adapter
+
+**Private staging only. No public service is authorized.** Valueless TEST. No rewards, SOV conversion, validator enrollment or release action. The installer has no listener, host configuration, key generation or network access. Neither the #195 nor #196 volume can be used with this adapter. Never proxy a lab port.
+
+## Verify and install
+
+Dotty stages on a new, isolated guest at no incremental cost. Keep host mounts, login agents, production state, personal wallets and real assets outside it. Require Linux x86-64, CPython 3.12 with venv, libsodium, OpenSSL 3.5 or newer, Bash and coreutils. Use only the approved protected paths. Compare the whole ZIP against the independently supplied SHA-256 before extraction. In a new private directory, as a dedicated unprivileged installation owner.
+
+```bash
+umask 077
+sha256sum -c KIT.sha256
+bash install-linux
+```
+
+Install in its final path. The installer verifies the wheel identity, the pinned h11 sources and an archived seven-block history at its historical time. This opens no service. The administrator must give the service accounts read and execute access to the installed code and interpreter only, with no write access. No key or state files belong in the package. Set PY to the absolute installed env/bin/python. Paths below are placeholders for private records, never credentials on a command line.
+
+## Private input and binding
+
+Use one confirmed, separate TEST genesis and independently distributed profile pin, issuer policy SHA-256 and first checkpoint SHA-256. App, runtime, API and Pages origin are bound once. Keep site and gateway distinct, canonical HTTPS origins without paths or default port suffix. Do not accept an origin or checkpoint from the public relay. Never reinitialize when resuming.
+
+1. **Native service.** Validators remain on private authenticated transport. The enrolled intake process runs under the owner of its private native mailbox. Launch the installed `qualification.intake_bridge` with `--role-directory`, absolute `--socket` and `--relay-uid` for the worker only. Keep signing and control interfaces separate. No public peer ports. The kit provisions no chain, signers, witness secrets or approved DNS.
+2. **Publisher.** A separate read-only observer obtains the common profile.json, full native seal-1.json through seal-N.json, original signed 1.json through N.json and a fresh signed head.json. Require a stable snapshot and an independently authenticated head digest. The publisher has no keys. Use a dedicated output directory owned by the publisher with setgid and worker read access (2750). Run the command below on each complete update, including idle renewals. Replacement of head.json is last. Keep previous inputs. Each checkpoint digest is SHA-256 of canonical JSON without a trailing newline.
+3. **Worker.** Dedicated UID, new mode-0700 private storage, mode-0600 sponsor and issuer TEST wallets outside that volume. Require an explicitly reviewed daily grant allowance between 1 and 10,000. Every successful reservation costs the sponsor 100 TEST plus a 14 TEST fee. The daily counter is durable by UTC day. Payouts also require available TEST balances. There is no issuance or automatic refill. Stop intake before depletion. Lost acknowledgments use the identical signed request.
+4. **HTTPS edge.** Fourth UID and a separate runtime directory for each socket. Restrict each parent to its owner plus the adjacent client group (2710 with setgid). Sockets use 0660 and Linux peer UID checks. Recreate the directories via the supervisor after shutdown. Never delete a live socket. The TLS account gets the certificate, key, public binding, code and worker socket only. The API accepts HTTP/1.1 over TLS 1.2+ and the exact permitted browser origin. It has no wallet, node or admin access.
+
+```bash
+"$PY" -IB community/publish.py "$SOURCE" "$PROFILE_PIN" "$FIRST_SHA" "$HEAD_SHA" --feed "$FEED"
+
+# Once, as the worker. Verify and retain the printed binding hash separately.
+"$PY" -IB community/worker.py bind --feed "$FEED" --profile-pin "$PROFILE_PIN" \
+  --anchor-sha256 "$FIRST_SHA" --issuer-sha256 "$ISSUER_SHA" --site "$SITE_ORIGIN" \
+  --gateway "$API_ORIGIN" --grants-per-day "$DAILY" --js "$PWD/app.js" --out "$NEW_BINDING"
+
+common=(--feed "$FEED" --binding "$NEW_BINDING/binding.json" --binding-sha256 "$BINDING_SHA" \
+        --keys "$FAUCET_KEYS" --state "$STATE")
+"$PY" -IB community/worker.py init "${common[@]}"
+"$PY" -IB community/worker.py serve "${common[@]}" --socket "$WORKER_SOCKET" \
+  --intake "$INTAKE_SOCKET" --edge-uid "$EDGE_UID" --intake-uid "$INTAKE_UID"
+
+# Only via a service manager supplying one listening socket as FD 3.
+# Stage on loopback only. The edge gets a read-only copy of binding.json.
+"$PY" -IB community/edge.py --binding "$EDGE_BINDING" --binding-sha256 "$BINDING_SHA" \
+  --cert "$TLS_FULLCHAIN" --key "$TLS_KEY" --worker "$WORKER_SOCKET" --worker-uid "$WORKER_UID"
+```
+
+Only the files in static/ can be considered for a subsequent approved Pages publication. Never publish private storage, the binding directory, certificates or backup paths. Do not expose the workstation. A public hostname, listener, operator and cost envelope need an explicit deployment record before external qualification.
+
+## Health, retention and renewal
+
+Compare the resolved origin and certificate chain, hashes of both pages, JS and CSS, GET /profile, /anchor, /head and one original /proof/{transaction-id} against independently accepted records. Check the four private tips, payment ID, balances and fees. Use the keyless publisher command without --feed against the matching signed evidence. A 200 response alone is insufficient. Historical inspection of an expired archived snapshot requires --historical, cannot publish and never asserts current freshness.
+
+Watch the certified height and wall clock, pending queue age, actual completed verifications, payout reservations, failures, disk, transfer, certificate and witness expiry. Keep all blocks, signed statements and seals. Each client rechecks from the bound checkpoint, with a locally retained floor. Browser cost grows with history. This is a finite qualification. Neither service capacity nor indefinite uptime has been established. Pause before storage or transfer limits. Preserve the chain. Never truncate history or use a reset to restore availability.
+
+Renew witnessed head.json at least 60 seconds before expiry under the same policy, including at an unchanged tip. Signers stay outside these services. An expired head stops proof and intake. Reverify a fresh successor against the old floor and do not rewrite original per-height statements. For TLS rotation verify the new chain, hostname, validity, key pairing, trusted CA and costs privately. Drain and restart only the TLS process on the same service socket. Recheck the served fingerprint, both locales and byte-identical old receipt. Roll back only to a trusted unexpired certificate. Otherwise keep the listener closed.
+
+## Pause, cold backup, restore and shutdown
+
+As worker, create the private PAUSE file. New submissions stop while known retries, queue reconciliation and proof reads continue. Drain pending work and stop clients. Retain the certified tip and the latest journal identity outside the host. Stop the socket unit and edge, then the worker and intake. Verify each writer has stopped. Use the supervisor to stop private peers only under their own custody procedures. Back up the immutable witness source and feed, deployment pins, TLS material and faucet keys separately under their respective owners. The following command copies only worker state. Both source and destination parents must be private. Use absolute paths and encrypted destinations.
+
+```bash
+touch "$STATE/PAUSE"
+# After drain and shutdown
+"$PY" -IB community/volume.py backup "$STATE" "$COLD" "$BINDING_SHA" "$TIP"
+# Store the printed digest off-host. Fence the previous writer.
+"$PY" -IB community/volume.py restore "$COLD" "$NEW_STATE" "$BINDING_SHA" "$TIP" --expected "$COLD_SHA"
+```
+
+Use only the newest verified consistent backup. A good checksum cannot establish freshness by itself. Stop on any divergence, stale custody record or uncertain outstanding transaction. Do not clone or roll back a validator journal. Recreate the service arguments with STATE set to NEW_STATE and use serve, never init. Keep PAUSE through fresh head verification, journal reconciliation, original receipt comparison and a signer-free replay. Remove PAUSE only after the operator approves resumption. Never publish backup data.
+
+## External acceptance still required
+
+Obtain one consolidated decision in #184. Confirm the exact host, route, accountable operator and C$0 monitoring, transfer, backup and TLS coverage. Verify the actual production certificate and external access. Use a fresh desktop on an outside connection and a physical phone over cellular. Cover EN and FR, local backup and recovery, two addresses, free funding, payment, lost acknowledgment, exact retry, independent receipt, restart and cold restore on that history. No links until this passes. The separately governed five-operator exercise in community/PILOT.md proceeds independently unless the specific deployment decision says otherwise.

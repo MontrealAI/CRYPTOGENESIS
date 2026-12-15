@@ -152,21 +152,23 @@ def exercise(d, js, stack):
     def run(uid,*cmd):
         return subprocess.check_output([PY,'-IB',*cmd],cwd='/',**isolate(uid),timeout=120).decode().strip()
     network = launch(NODE,HERE/'test_linux.py','--peers',node)
-    def observe(h):
+    def observe(h,renew=False):
         nonlocal chain
         def ready():
             require(network.poll() is None,'peer process stopped')
             return (node/f'seal-{h}.json').exists()
         wait(ready)
         seal = wallet.read_json(node/f'seal-{h}.json')
-        chain = verify_certified(chain,seal)
+        if not renew:
+            chain = verify_certified(chain,seal)
         share(raw/f'seal-{h}.json',seal)
         t = int(time.time())
         statement = dict(schema=history.STATEMENT,chain_id=chain.chain_id,policy_digest=profile['witness_pin'],
                          policy_version=1,height=h,block_id=chain.tip,state_root=chain.state_commitment(),
-                         issued_at=t,valid_until=t+3600)
+                         issued_at=t,valid_until=t+(20 if h==3 and not renew else 3600))
         cp = history.assemble([history._sign(n,wk[n],statement,wp,C) for n in list(wk)[:2]])
-        share(raw/f'{h}.json',cp)
+        if not renew:
+            share(raw/f'{h}.json',cp)
         share(raw/'head.json',cp)
         cmd = (HERE/'publish.py',raw,wallet_network.profile_pin(profile),digest(wallet.read_json(raw/'1.json')),digest(cp))
         print(run(PUBLISH,*cmd,'--feed',d/'post'),flush=True)
@@ -232,18 +234,40 @@ def exercise(d, js, stack):
     replay = observe(3)
     proof = api('/proof/'+txid)
     require(proof['packet']['id']==txid,'settlement')
+    old = wallet.read_json(raw/'3.json')['statement']
+    time.sleep(max(0,old['valid_until']+1-time.time()))
+    try:
+        api('/proof/'+txid)
+    except RuntimeError as e:
+        require(e.args[0][1]==503,'expired service status')
+    else:
+        raise RuntimeError('expired proof was served')
+    replay = observe(3,renew=True)
+    require(api('/proof/'+txid)==proof,'freshness renewal changed receipt')
+    print('PASS real elapsed expiry, service unavailable, renewed same tip and original proof',flush=True)
+    (home/'state/PAUSE').touch()
+    credential(home/'state/PAUSE',WORK)
+    time.sleep(2)
     stop(service)
-    backup = d/'cold'
-    shutil.copytree(home/'state',backup,copy_function=shutil.copy2)
+    backup = home/'cold'
+    cold = run(WORK,HERE/'volume.py','backup',home/'state',backup,pin,chain.tip)
     shutil.move(home/'state',home/'fenced')
-    shutil.copytree(backup,home/'state')
-    for f in [home/'state',*(home/'state').rglob('*')]:
-        os.chown(f,WORK,WORK)
+    restored = run(WORK,HERE/'volume.py','restore',backup,home/'state',pin,chain.tip,'--expected',cold)
+    require(cold==restored,'cold digest')
     start()
     require(api('/send',signed)['id']==txid and api('/proof/'+txid)==proof,'restore or duplicate')
     require(chain.state['accounts'][account]['balance']==84 and chain.state['accounts']['fees']['balance']==32
             and chain.state['accounts']['recipient']['balance']==8,'settlement')
     require(chain.tip in run(PUBLISH,*replay),'signer-free replay')
+    public = Path('/tmp/ci-wallet-evidence')
+    public.mkdir()
+    for name in ('profile.json','head.json','1.json','2.json','3.json','seal-1.json','seal-2.json','seal-3.json'):
+        shutil.copyfile(raw/name,public/name)
+    (public/'receipt.json').write_bytes(codec.canonical(proof))
+    (public/'pins.txt').write_text(' '.join(replay[2:])+'\n')
+    files = sorted(public.iterdir())
+    (public/'SHA256SUMS').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in files))
+    print('Evidence manifest SHA-256',hashlib.sha256((public/'SHA256SUMS').read_bytes()).hexdigest())
     (node/'finish').touch()
     require(network.wait(30)==0,'peer stop')
     print('PASS four Linux UIDs, private Unix sockets, activated TLS, native rounds, witness feed, cold restore, identical retry',txid)

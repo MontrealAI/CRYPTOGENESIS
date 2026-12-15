@@ -27,7 +27,7 @@ def publish(path, value, replace=False):
     path.chmod(0o640)
 
 
-def replay(source, profile_pin, first, expected, destination=None):
+def replay(source, profile_pin, first, expected, destination=None, historical=False):
     profile = wallet.read_json(source/'profile.json')
     check(wallet_network.inspect_profile(profile,profile_pin)=='research','TEST profile')
     backend = StandardCrypto()
@@ -37,7 +37,8 @@ def replay(source, profile_pin, first, expected, destination=None):
     policy, pin = profile['witness_policy'],profile['witness_pin']
     head = wallet.read_json(source/'head.json')
     check(expected==digest(head),'head digest')
-    now = int(time.time())
+    check(not (destination and historical),"no historical publication")
+    now = head["statement"]["issued_at"] if historical else int(time.time())
     tip,keys = history.authenticate(policy,pin,head,at_unix=now,minimum_height=1)
     previous = None
     checked = []
@@ -85,11 +86,12 @@ if __name__=='__main__':
     parser.add_argument('profile_pin')
     parser.add_argument('first')
     parser.add_argument('head')
-    parser.add_argument('--feed',type=Path)
+    parser.add_argument("--historical",action="store_true")
+    parser.add_argument("--feed",type=Path)
     args = parser.parse_args()
     StandardCrypto.sign = crypto.OpenSSLCrypto.sign = crypto.OpenSSLCrypto.generate = deny
     if args.feed:
         lock = (args.feed/'.writer').open('a')
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-    final = replay(args.source,args.profile_pin,args.first,args.head,args.feed)
-    print('VERIFIED TEST',final.chain_id,final.height,final.tip,final.state_commitment())
+    final = replay(args.source,args.profile_pin,args.first,args.head,args.feed,args.historical)
+    print("ARCHIVED TEST at issuance" if args.historical else "VERIFIED TEST",final.chain_id,final.height,final.tip,final.state_commitment())
