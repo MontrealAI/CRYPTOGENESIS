@@ -1,0 +1,107 @@
+{
+  "chain": "0bf4ba173af161beebb0165715747526c96c8e14a4830bfdebaceb7187b72f817b727538c60df61a0786ee9421610708:0b48b20f0800aadf5bfd50693fbb3f67b6d50b1a8464cd37413281e770e61846093e0bd4f3b5647b9667c712d108a275",
+  "pin": "a3c9b55b02c66bd93a65bfd0d43aa722d41b33d64c8ad035590b275fc2197c229447e26f05d3dd7acd9f5074c5abb834:a20fae3e2a1da667eebc0c336a50b5ff826139d8ea1fe00926bb1e881dbe2b1aab5ae9c9ceb7b244c63e10e562d72e76",
+  "escrow": 40,
+  "fees": 35,
+  "accounts": {
+    "alice": [
+      90,
+      1
+    ],
+    "bob": [
+      92,
+      1
+    ],
+    "fees": [
+      35,
+      0
+    ],
+    "sponsor": [
+      9642,
+      2
+    ],
+    "recipient": [
+      1,
+      0
+    ],
+    "guest-cf16765b10e4af39505e": [
+      100,
+      0
+    ]
+  },
+  "events": [
+    {
+      "height": 1,
+      "block": "48b07b7442c462d7d1e2065e58e99e85926b7e3c6366f1a7c44b268e21167b94ff302e99bb0bdd7c84e0a667983b1cb7:4f841f9eb9786c7ba6d72597bfd14b0691a6f66c88e765595b7c2cd14545d576fcf38af9aaecf4d7c297903025fddd99",
+      "tx": "746a1b6442bd07b734ae6ddf5f26da27595ca0a63c7c1fe83ce2455fe16c1921",
+      "settlement": "12d2a03e652376541781e6d21b4a54a7ed7ed0fdd74117abd68140ad2cda33c0",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "action": "compute",
+      "fees": 0,
+      "job": null
+    },
+    {
+      "height": 2,
+      "block": "ae65942ea137523196f9ce8a94bb59e773e541495ca2f0e525fe142d35485166ce6d38fa603eaf3ba7f0f48c00a63aeb:69b4c61eebefa4c76326a6be676b2ba40bca3bd294f35bec9a70d32a215776981cae6f9aecb04e533b0752cd41455f72",
+      "tx": "62476851c760468e65dc2115661bd8cb4f5e01962ceda33975bd5ddf2bd2b99c",
+      "settlement": "8d61736e8fe1cc22fa1bb6e1ffb3422fed991c9a4fcc74ec63b8241b36c0f5b3",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "action": "sponsor_account",
+      "fees": 14,
+      "job": null
+    },
+    {
+      "height": 3,
+      "block": "c1d16d8c06abf2aca5c4fd6b474e1138376e0923c88b24c24188cdb519b5892d8c578cb41e73940116e906c819b1a14d:464b04b8fc7a088653babd2a73a6a54cb36920264ee2e9af51858f2c62ee1f8de4dfcda540522fb64adb1ec59cb53376",
+      "tx": "b0691c3fb19e36064c0b02516db714e78276481fd858cd080c946d1da5722c52",
+      "settlement": "f1ab007568fd18cea62b27a32c65d9d19fdfe02932297d6868e0dc1398a994c9",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "action": "transfer",
+      "fees": 9,
+      "job": null
+    },
+    {
+      "height": 4,
+      "block": "7086fa21d4d2e930247810e710386ddb198abd78bce9eb647407de78e2117704fc8d09ddc533d6f3e6f4c8f5805b3f8e:45c67343ca0cf4d13934facaf89bdf4f5df63afd4f171099f78c19ee703f0574ec99005dd652e8480326bac1b92074e5",
+      "tx": "4e09559abd9fc4e17ab354ae0caddc49d5062a72d8a91ddbac79144e23e33f5c",
+      "settlement": "ef9c0178929b681b03a978c8742447e7f360c8ac384eea2371804f6a271acc5a",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "action": "transfer",
+      "fees": 9,
+      "job": null
+    },
+    {
+      "height": 5,
+      "block": "42b5f64d897929c39b8ef265752ee60133ad4c4407248914c7a1b8a0ae8e662e04074b0a660f85643b0e774f061842c0:86ff7622c17471ad718b73cc438f146c27017d51eee4d146938b481105cdf87ebb976d206b7a2f2aa11fba3bc0cd089a",
+      "tx": "56a1e68e71f30304ec7011cdd67a22da65f8830f5316e5bd0c403ad6dfa1bfaa",
+      "settlement": "3ea3955f1a6982e7e27376afb550e32c1722b63600be57112b9afcf60fe39be9",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "action": "job_commission",
+      "fees": 3,
+      "job": [
+        "open",
+        40
+      ]
+    }
+  ]
+}
