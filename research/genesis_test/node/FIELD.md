@@ -56,3 +56,60 @@ Vérifier les empreintes des téléchargements et les points de contrôle hors s
 
 Bind each observation privately to one trial, ordered times, chain, subject and supporting digest. Record any intervention,
 ambiguous timing, conflicting pin or outage in witness coverage. A replay alone cannot establish physical independence.
+
+## One private field window / Une plage commune
+
+From the reviewed NODE **source** directory, Site Operations can run
+`"$KIT/env/bin/python" -B commission.py PRIVATE_DIR EXPECTED_SHA256`
+without starting any listener. KIT is an absolute path to the authenticated
+installed r8 observer. The source-only helper leaves its ZIP unchanged.
+Run the historical controls with
+`"$KIT/env/bin/python" -B test_commission.py "$KIT/sample"` first. Use the SHA-256
+of window.json obtained through the protected decision process, separately from
+the files. Do not place these records in the distribution. The original
+operator acceptances, no-overage controls, independent witness publication
+and decision must be authenticated outside this program.
+
+Le responsable des opérations obtient séparément l’empreinte de window.json
+par le processus protégé. Le contrôle local calcule l’intervalle commun et
+vérifie les empreintes et les signatures des points de contrôle. Conserver
+les engagements et les noms d’hôtes en privé. Le résultat ne constitue ni
+une autorisation, ni une preuve d’indépendance physique.
+
+Use JSON with integer UTC seconds. The exact private input layout follows.
+
+- window.json includes schema `omega-test-window-v1`, incremental_cents 0,
+  overage false, roster, and SHA-256 commitments named network, binding,
+  payments (exact bytes of network.json, binding.json and payments.json),
+  decision (same as network.json), infrastructure (approved C$0 caps and
+  route responsibilities) and witness_path (accepted off-host publication).
+- roster has seat1 through seat4, incoming, newcomer1, newcomer2, shutdown,
+  desktop, cellular, payer, recipient, gateway1, gateway2 and witness. Each
+  records from, until, operator and acceptance. Use consistent pseudonymous
+  operator commitments and accepted reservation digests, 64 lowercase hex.
+  Keep original physical site and connection details outside the record.
+- Include profile.json, 1.json and the numbered pre-outage checkpoint.
+  The checker authenticates historical statements at issuance. A successful
+  result reports only the overlap and floor and always leaves field_pass false.
+
+Confirm the time still suffices, every participant can attend, independent
+witness availability, actual TLS and route ownership, fresh head and complete
+replay before the trial. If any item changes, recheck the approved inputs.
+Only the subsequent witnessed outage, both clean joins, physical reboots,
+cellular settlement, interruption and signer-free recovery can establish
+field results. Opening requires a separate decision.
+
+### Wallet read limits / Plafonds des lectures
+
+For the source-only transport regression use Python with the verified r8
+Wallet dependencies and Chromium. Put the matching #197 community source
+directory on PYTHONPATH. Run `python -B test_shared_ip.py /path/to/app.js /path/to/chromium`.
+The short test spends 152 ordinary requests per gateway before the browser
+scan to force a real 429 inside it. The same page must succeed once after the
+pause, with every certified page checked in order. Add `--long` for the
+unloaded 641-block boundary. All addresses and identities are disposable
+loopback fixtures. No live endpoint accepts this test as qualification.
+
+Ces contrôles locaux utilisent deux passerelles temporaires. Chaque page
+doit être vérifiée même après une interruption. Seul le constat indépendant
+permet de qualifier le réseau réel.
