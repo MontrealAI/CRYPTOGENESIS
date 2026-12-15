@@ -6,7 +6,9 @@
 
 [**SOVEREIGN Ω v1.0.0 — GENESIS ∞**](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-v1.0.0) est la version officielle qui prend en charge le **SOV, la monnaie native de SOVEREIGN Ω**. Elle comprend la chaîne de blocs, le logiciel de validation et les portefeuilles. Vous pouvez signer sur votre appareil et vérifier vous-même le règlement.
 
-**Version candidate de fondation :** SOVEREIGN Ω v3.3.3 | THE LAST GENESIS est la version candidate de fondation en cours d’examen. Elle n’est pas encore publiée. La Genèse financière et l’ouverture publique du réseau SOV ne sont pas autorisées. [État de la version candidate et preuves](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188)
+**Version candidate de fondation :** SOVEREIGN Ω v3.3.3 | THE LAST GENESIS est la version candidate de fondation en cours d’examen. La version candidate du logiciel n’est pas encore publiée. La Genèse financière et l’ouverture publique du réseau SOV ne sont pas autorisées. [État de la version candidate et preuves](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188)
+
+**[Constitution Ω v3.3.3 · Projet non signé](https://montrealai.github.io/CRYPTOGENESIS/constitution/fr.html)** · [PDF français](docs/constitution/v3.3.3/Constitution-Omega-v3.3.3-FR.pdf) · [Tout télécharger](https://montrealai.github.io/CRYPTOGENESIS/constitution/Constitution-Omega-v3.3.3.zip)
 
 **[État du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)** · Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.
 

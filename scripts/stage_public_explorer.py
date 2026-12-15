@@ -50,7 +50,12 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
            'Architecture_of_Possibility_EN.md', 'Architecture_of_Possibility_FR.md',
            'SOVEREIGN_OMEGA_Public_Vision_Kit.zip')
 GENESIS_SOURCE = 'docs/genesis-premier/'
-SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
+CONSTITUTION_SOURCE = 'docs/constitution/v3.3.3/'
+CONSTITUTION = ('index.html', 'fr.html', 'README.md', 'SHA256SUMS',
+                '01-Constitution.md', '02-Dynasty-Charter.md', '03-Adoption-and-Assurance.md',
+                '04-Constitution-et-Charte-FR.md', 'Constitution-Omega-v3.3.3-THE-LAST-GENESIS.pdf',
+                'Constitution-Omega-v3.3.3-FR.pdf', 'Constitution-Omega-v3.3.3.zip')
+SECTIONS = {'constitution': CONSTITUTION, 'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, NODE_R7, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
@@ -637,6 +642,9 @@ def expected(root=ROOT):
     files.update({'ecosystem/' + name: raw for name, raw in
                   public_gateway.consumer_archives(root, read_file, state['founding_software']).items()})
     public_gateway.validate_readback(release, files['ecosystem/rc14-download-readback.json'])
+    # Publish only the enumerated unsigned reading edition, never a working directory.
+    for name in CONSTITUTION:
+        files['constitution/' + name] = read_file(root, CONSTITUTION_SOURCE + name)
     return files
 
 
@@ -697,6 +705,7 @@ def stage(output, files):
 def current_inputs(root, previous, candidate):
     paths = ['explorer', CONTINUITY_SOURCE, 'scripts/portable_test.py', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
+             CONSTITUTION_SOURCE, 'scripts/public_gateway.py',
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
 
