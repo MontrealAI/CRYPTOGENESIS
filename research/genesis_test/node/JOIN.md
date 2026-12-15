@@ -12,6 +12,11 @@ the roster and the status of each path. A blank staging package offers **Verify
 offline** only. A historical demo never switches itself to a connected installation.
 Use a separate account or fresh observer home for the commissioned package.
 
+The console polls while Join verifies history. Keep the browser open to follow progress.
+After a rate limit, the observer tries an equally current approved route or waits
+one minute and retries the same numbered round once. A short remaining window,
+expired evidence or unavailable proof stops the attempt. No partial chain is admitted.
+
 A systemd user service starts with the user manager. On a normal desktop this may
 require login. For unattended startup the site administrator must already have
 enabled a persistent user manager. Containers without systemd require a supervisor
@@ -30,6 +35,10 @@ Dans une trousse autorisée, choisissez **Rejoindre le réseau TEST**. Vous pouv
 fermer l’onglet. Rouvrez le raccourci pour confirmer la hauteur, l’échéance et
 les sources vérifiées. La trousse de préparation offre uniquement **Vérifier hors
 ligne**. Ne remplacez jamais les données précédentes. Utilisez un dossier séparé.
+La console affiche la vérification pendant la connexion. Si une limite est atteinte,
+l’observateur tente une autre route approuvée à la même hauteur ou attend une minute
+avant de redemander le même bloc une fois. Si le délai restant est trop court ou
+la preuve périmée ou indisponible, la tentative échoue sans accepter de chaîne partielle.
 Le service repart au démarrage du gestionnaire systemd de l’utilisateur, parfois à
 la connexion. Un redémarrage sans connexion exige un gestionnaire persistant déjà
 autorisé. Vérifiez-le sur chaque ordinateur. Aucune signature, aucun vote.
@@ -58,7 +67,7 @@ The JSON object contains exactly the following fields.
 
 Require separately administered direct and relay endpoints. The address list has
 no power to replace the chain, witness policy or floor. Operator hashes cannot
-establish real independence. Each peer or relay needs the reviewed r7 read API
+establish real independence. Each peer or relay needs the reviewed r8 read API
 on a current, independently maintained publisher feed. No redirects, snapshots
 or native validator connections. Verify a fresh signed head, the complete prefix,
 each consensus round, every authority change and the retained boundary locally.
@@ -68,9 +77,9 @@ backup against a separately retained current floor. Policy changes require
 an explicitly reviewed migration. Keep all retained originals.
 
 To reproduce the joined local exercise use the two exact source trees and
-installed packages. Generate the driver with `python3 test_join.py PATH_TO_R6/test_hybrid.py DRIVER.py`.
-Set APP to the installed r7 app.js, OBSERVER to the installed NODE root,
-CHROMIUM to a compatible Chromium executable and PYTHONPATH to the r7 community
+installed packages. Generate the driver with `python3 test_join.py PATH_TO_R8/test_hybrid.py DRIVER.py`.
+Set APP to the installed r8 app.js, OBSERVER to the installed NODE root,
+CHROMIUM to a compatible Chromium executable and PYTHONPATH to the r8 community
 source and its installed packages. In a disposable non-root Linux environment with
 Playwright run `python3 DRIVER.py NEW_PRIVATE_OUTPUT`. The loopback-only socket-pair
 fixture can use TEST_SOCKETPAIR=1 when filesystem Unix sockets are unavailable.

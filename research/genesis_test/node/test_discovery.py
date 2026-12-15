@@ -11,6 +11,43 @@ from engine import Node, connect, digest, keyless, read, require, sha
 from test_node import fail
 
 
+def budget():
+    # Simulated reads only. The normal exercise below verifies real signatures.
+    now=[1000]
+    reads=[]
+    def wait(seconds):
+        now[0]+=seconds
+    def answer(origin,path):
+        if len(reads)>=160 and now[0]-reads[-160][0]<60:
+            raise discovery.RateLimited()
+        reads.append((now[0],path))
+        return dict(checkpoint=path,seal=path)
+    def feed(expires=2000):
+        return discovery.Feed([('2','https://relay.invalid')],None,
+            {'statement':{'valid_until':expires}},{'expires':2000},{})
+    with patch('time.time',side_effect=lambda:now[0]),patch('time.sleep',wait),patch.object(discovery,'get',answer):
+        source=feed()
+        for h in range(1,653):
+            require(source.fetch(Path(f'{h}.json'))==source.fetch(Path(f'seal-{h}.json'))==f'/round/{h}','gap')
+        require(len(reads)==652 and now[0]==1244,'rate windows')
+        with patch.object(discovery,'get',side_effect=discovery.RateLimited) as get:
+            try:
+                feed(1300).fetch(Path('1.json'))
+            except discovery.Stale:
+                pass
+            else:
+                raise AssertionError('expired read')
+            require(get.call_count==1 and now[0]==1244,'waited beyond validity')
+            try:
+                feed().fetch(Path('1.json'))
+            except OSError:
+                pass
+            else:
+                raise AssertionError('accepted missing round')
+            require(get.call_count==3 and now[0]==1305,'unbounded retry')
+    print('PASS simulated 652-height relay budget, expiry and retry ceiling')
+
+
 def exercise(sample):
     keyless()
     pins=read(sample/'pins.json')
@@ -65,4 +102,5 @@ def exercise(sample):
 
 if __name__=='__main__':
     os.umask(0o077)
+    budget()
     exercise(Path(__file__).resolve().parent/'sample')

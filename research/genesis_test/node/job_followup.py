@@ -9,7 +9,7 @@ import json
 
 from cryptogenesis import application_storage as storage, evolution_constitution as constitution
 from cryptogenesis import evolution_registry as registry, evolution_archive, ledger, wallet, sdk
-from cryptogenesis.codec import digest, loads
+from cryptogenesis.codec import canonical, digest, loads
 from qualification.unified_network import verify_certified, StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
@@ -36,6 +36,17 @@ def gaps(rows):
 
 def intervals(heights):
     return [[a,b] for a,b in zip(heights,heights[1:]) if b>a+1]
+
+
+def retained_asset(path,rights,reviewed):
+    # Only public rows may be reused. Verify against accepted terms and
+    # independently recomputed data, never against a self-declared digest.
+    expected=dict(schema='omega-test-duty-table-v1',rights=rights,
+                  spec=digest('duty-table-v1',rights),rows=reviewed,
+                  evidence=digest('deliverable-v1',reviewed))
+    raw=path.read_bytes()
+    require(raw==canonical(expected)+b'\n','asset differs from accepted output or rights')
+    return loads(raw)['rows']
 
 
 def exercise(folder):
@@ -88,7 +99,7 @@ def exercise(folder):
     rights=dict(owner='sponsor-0',permission='reuse the public duty table for TEST audits',archive=pin)
     spec=digest('duty-table-v1',rights)
     submit('job_commission',0,spec)
-    before=snapshot()
+    before=loads(canonical(snapshot()))
     require(before['verification-0']['escrow']==jobs.REWARD,'missing escrow')
     chain=fixture.ledger
     old=chain.compute_config()['storage']
@@ -107,6 +118,19 @@ def exercise(folder):
                    if s in seal['precommits']['signatures']))
                 for h in range(1,7) for seal in [read(folder/f'seal-{h}.json')]]
     finish(0,spec,rows,review)
+    asset=ROOT/'duty-table.TEST.json'
+    rows=retained_asset(asset,rights,review())
+    for field in ('rights','rows'):
+        changed=read(asset)
+        changed[field]=[] if field=='rows' else dict(rights,owner='sponsor-1')
+        wrong=folder/(field+'.json')
+        wallet.write_json(wrong,changed)
+        try:
+            retained_asset(wrong,rights,review())
+        except ValueError:
+            pass
+        else:
+            raise ValueError('changed asset accepted')
     # A different task. Charge index creation to reuse and recheck the answer from
     # raw certificates each time. Both arms have the original authenticated inputs.
     spec2=digest('duty-gaps-v1',dict(rights=rights,task='find gaps between certified duties'))
@@ -152,8 +176,12 @@ def exercise(folder):
     recovery=perf_counter_ns()-started
     ordinary,retained=[median(series)+recovery for series in times]
     print(json.dumps(dict(scope='local, common admin, no independent decision',blocks=replay.height,
+        asset_sha256=sha256(asset.read_bytes()).hexdigest(),asset_bytes=asset.stat().st_size,
+        spec=spec,evidence=digest('deliverable-v1',rows),rights_and_rows_tampering_refused=True,
         escrow=jobs.REWARD,settlements=2,duplicates_refused=2,archive=pin,tip=replay.tip,
         measurement='saved rows vs seat index, warm reads + review + common final replay, full index creation',
+        index_bytes=index.stat().st_size,build_ns=build,
+        adoption='undecided, independent review and full operating costs outstanding',
         ordinary_ns=ordinary,retained_ns=retained,recovery_ns=recovery,samples_ns=times,
         result='tie' if ordinary==retained else 'loss' if retained>ordinary else 'lower median'),indent=2))
 

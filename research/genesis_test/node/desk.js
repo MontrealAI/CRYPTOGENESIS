@@ -8,6 +8,7 @@ const stages={
   new:['Verify your first six blocks','Vérifiez vos six premiers blocs'],
   archive:['Historical replay','Relecture historique'],
   stopped:['Observer stopped','Observateur arrêté'],
+  joining:['Verifying TEST history','Vérification de l’historique TEST'],
   starting:['Starting','Démarrage'],
   checking:['Checking','Vérification'],
   following:['Following signed history','Suivi du registre signé'],
@@ -47,6 +48,9 @@ function render(){
   $('hint').textContent=s.join?
     t('Connect to approved peers and verify every block. No signing. Your observer reconnects when your user service starts.',
       'Connexion aux pairs approuvés et vérification de chaque bloc. Sans signature. Reconnexion au démarrage du service utilisateur.'):
+    s.stage==='joining'?
+    t('Checking every block. A long history can take several minutes. This page updates automatically.',
+      'Vérification de chaque bloc. Un long historique peut prendre plusieurs minutes. Cette page se met à jour automatiquement.'):
     s.stage==='new'?
     t('Public joining is closed. Try the included TEST archive offline.',
       'Accès public fermé. Essayez l’archive TEST fournie hors ligne.'):
@@ -65,7 +69,7 @@ function render(){
   $('stop').textContent=t('Stop observer','Arrêter l’observateur')
   $('backup').textContent=t('Back up and test restore','Sauvegarder et tester la reprise')
   $('setup').hidden=s.stage!=='new'
-  $('start').hidden=!last||s.stage==='new'||s.writer
+  $('start').hidden=!last||['new','joining'].includes(s.stage)||s.writer
   $('stop').hidden=!s.writer
   $('backup').hidden=!s.height||s.writer
   $('notice').textContent=error?t('Action refused. Check the feed, original peer requirement and backup space.',
@@ -98,7 +102,7 @@ function render(){
     row(t('Peer check','Contrôle des pairs'),utc(s.last_peer_check))
     row(t('Enrolled mTLS required','Connexion mTLS inscrite requise'),s.peer_required?t('Yes','Oui'):t('No','Non'))
     const words={'matched':'concordance','conflict':'divergence','no response':'sans réponse',
-      selected:'sélectionnée',unavailable:'indisponible',unverified:'non vérifiée',
+      selected:'sélectionnée',limited:'limite atteinte',unavailable:'indisponible',unverified:'non vérifiée',
       expired:'expirée',signed:'signée',behind:'en retard'}
     for(const [name,v] of Object.entries(s.peers||{}))row(name,fr?words[v]:v)
     for(const [n,v] of Object.entries(s.feeds||{}))row(t('Feed ','Source ')+n,fr?words[v]:v)
@@ -136,8 +140,9 @@ async function act(action){
     last=await r.json()
     if(last.recovery)backup=last.recovery
   }catch{
+    const joining=last?.stage==='joining'
     last=null
-    error=action!=='status'
+    error=action!=='status'||error||joining
   }finally{
     busy=false
     render()
@@ -209,6 +214,6 @@ function renderMove(s){
     hints[m?.phase]||t('Check an existing move or prepare a new one in an unused folder.','Vérifiez une relève en cours ou préparez-en une dans un nouveau dossier.')
   $('problem').textContent=t('Report a problem','Signaler un problème')
   $('privacy').textContent=t('Optional preview for GitHub #184. Copy only this line. No automatic upload.','Aperçu facultatif pour le billet GitHub nº 184. Copiez uniquement cette ligne. Aucun envoi automatique.')
-  $('diagnostic').textContent=JSON.stringify({build:'node-3.3.3-test-r7',stage:m?'move':s.join?'join':s.archive?'archive':s.stage==='new'?'install':'sync',
+  $('diagnostic').textContent=JSON.stringify({build:'node-3.3.3-test-r8',stage:m?'move':s.join?'join':s.archive?'archive':s.stage==='new'?'install':'sync',
     code:error?'REFUSED':({'peer unavailable':'PEER','feed unavailable':'SOURCE',stale:'STALE',offline:'OFFLINE',refused:'UNVERIFIED','no heartbeat':'SILENT'})[s.stage]||'HELP'})
 }

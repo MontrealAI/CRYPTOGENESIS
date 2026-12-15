@@ -53,12 +53,18 @@ def configured():
     return validate(codec.loads(raw))
 
 
+class RateLimited(OSError):
+    pass
+
+
 def get(origin,path):
     u=urlsplit(origin)
     try:
         with closing(HTTPSConnection(u.hostname,u.port,timeout=5,context=ssl.create_default_context())) as conn:
             conn.request('GET',path,headers={'Accept':'application/json','Connection':'close'})
             response=conn.getresponse()
+            if response.status==429:
+                raise RateLimited('read budget exhausted')
             if response.status!=200:
                 raise OSError('feed unavailable')
             require(response.getheader('Content-Type')=='application/json' and
@@ -117,9 +123,25 @@ class Feed:
             return self.head
         height=int(key.stem.removeprefix('seal-'))
         if self.height!=height:
+            self.load_round(height)
+        return self.record['seal' if key.name.startswith('seal-') else 'checkpoint']
+
+    def load_round(self,height):
+        # A new observer may need hundreds of rounds from one surviving
+        # edge. Keep this transaction private and retry the same height once
+        # after a full rate window. Never wait past either signed deadline.
+        deadline=min(self.policy['expires'],self.head['statement']['valid_until'])
+        for attempt in range(2):
+            limited=False
             for index,origin in self.origins:
+                if time.time()>=deadline:
+                    raise Stale('discovery or checkpoint expired')
                 try:
                     row=get(origin,'/round/'+str(height))
+                except RateLimited:
+                    limited=True
+                    self.health[index]='limited'
+                    continue
                 except OSError:
                     self.health[index]='unavailable'
                     continue
@@ -127,10 +149,13 @@ class Feed:
                 self.record=row
                 self.height=height
                 self.health[index]='selected'
-                break
-            else:
+                return
+            if not limited or attempt:
                 raise OSError('missing certified round')
-        return self.record['seal' if key.name.startswith('seal-') else 'checkpoint']
+            if time.time()+61>=deadline:
+                raise Stale('insufficient time for another read window')
+            time.sleep(61)
+
 
 
 def sync(db,node,policy,health,progress=None):

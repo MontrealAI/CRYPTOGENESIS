@@ -20,6 +20,7 @@ from engine import Node, connect, data, keyless, private, read, require
 
 class Console:
     def __init__(self,peer,standby=None):
+        self.joining=None
         self.standby=standby
         self.move=None
         self.peer=['--peer',*peer] if peer else []
@@ -61,6 +62,16 @@ class Console:
 
     def execute(self,action,approval=None):
         receipt=None
+        # A first sync can span multiple read windows. Return promptly and
+        # let the existing status poll report completion. Never start a
+        # second operation against a directory being commissioned.
+        if self.joining is not None:
+            code=self.joining.poll()
+            if code is None:
+                require(action=='status','join in progress')
+                return dict(stage='joining',writer=False)
+            self.joining=None
+            require(code==0,'join refused')
         if action in ('prepare','inspect','prove'):
             require(self.standby and not self.peer,'standby disabled')
             self.move=None
@@ -72,7 +83,10 @@ class Console:
             gateway.manage('enable',approval)
         elif action=='join':
             require(not self.peer and not ctl.HOME.exists(),'new observer only')
-            self.run('join')
+            self.joining=subprocess.Popen([sys.executable,'-IB',ROOT/'control.py','join'],
+                cwd=ROOT,env=dict(os.environ,OMEGA_HOME=str(ctl.HOME)),
+                stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            return dict(stage='joining',writer=False)
         elif action=='setup':
             require(not self.peer and not ctl.HOME.exists(),'new archive only')
             self.run('setup')
