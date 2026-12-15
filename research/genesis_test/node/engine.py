@@ -70,6 +70,7 @@ class Peers:
         require(certificate_pin(leaf) in topo.observer_pins,'observer enrollment')
         require(not key.is_symlink() and key.stat().st_uid==os.getuid() and
                 not key.stat().st_mode & 0o077,'private transport key')
+        self.topology=pin
         self.client=PeerClient(Credentials(directory/'ca.pem',leaf,key))
         self.members=topo.endpoints
         self.health={}
@@ -94,7 +95,10 @@ class Peers:
                     continue
                 self.received+=len(codec.canonical(obj))
                 # Require the same sealed evidence as the operator-approved publication.
-                require(obj==expected,'conflicting peer evidence')
+                if obj!=expected:
+                    self.checked=int(time.time())
+                    self.health[name]='conflict'
+                    raise ValueError('conflicting peer evidence')
                 self.health[name]='matched'
                 chosen=obj
         self.checked=int(time.time())
@@ -135,12 +139,13 @@ def scope(profile,pin):
 class Node:
     def __init__(self,db,identity,watch=None):
         self.db=db
-        self.identity=identity
+        self.identity=dict(identity)
         profile=identity['profile']
         self.chain=scope(profile,identity['pin'])
         self.policy=profile['witness_policy']
         self.pin=profile['witness_pin']
         self.seen={}
+        self.recent=[]
         self.watch=watch
         self.anchor=None
         self.last=None
@@ -173,10 +178,20 @@ class Node:
         chain=verify_certified(self.chain,seal,witness_keys=keys)
         require(anchor['height']==chain.height==h and chain.tip==anchor['block_id'] and
                 chain.state_commitment()==anchor['state_root'],'seal and witness disagree')
+        actions=[]
         for item in seal['native_block']['body']['transactions']:
             tx=submission.transaction_id(item)
             require(tx not in self.seen,'duplicate settlement')
             self.seen[tx]=h
+            body=item['body']
+            entry=dict(kind=body['kind'],tx=tx)
+            if body['kind']=='transfer':
+                entry.update(amount=body['payload']['amount'],fee=body['payload'].get('fee',0))
+            if body['kind']=='replace_validator':
+                entry.update(outgoing=body['payload']['outgoing'],incoming=body['payload']['incoming'])
+            if len(actions)<4:
+                actions.append(entry)
+        self.recent=(self.recent+[dict(height=h,items=actions)])[-6:]
         self.chain,self.last=chain,anchor
 
     def finish(self,head,tip):
@@ -187,6 +202,10 @@ class Node:
 
     def sync(self,feed,*,expected=None,peers=None,progress=None):
         archive=self.identity['archive']
+        enrolled=self.identity.get('peer')
+        if enrolled is not None:
+            require(peers is not None and peers.topology==enrolled,'original peer topology required')
+        binding=peers is not None and enrolled is None
         head=read(feed/'head.json')
         if expected is not None:
             require(digest(head)==expected,'wrong checkpoint pin')
@@ -207,9 +226,12 @@ class Node:
                     codec.canonical(read(feed/f'seal-{h}.json'))==seal,'retained boundary changed')
         else:
             history._observes_history(keys)(self.chain,None)
-        if self.head==head:
-            if peers:
-                peers.fetch(h,self.chain.round_envelope_budget,codec.loads(seal))
+        # Check a peer even when the witness renewed the same tip. Never
+        # accept a new binding until actual certified bytes have matched.
+        if peers and self.chain.height and tip['height']==self.chain.height:
+            peers.fetch(h,self.chain.round_envelope_budget,codec.loads(seal))
+        if self.head==head and not binding:
+            require(head==read(feed/'head.json'),'head changed during peer check')
             if not archive:
                 self.authenticate(head,archived=False)
             return
@@ -230,17 +252,24 @@ class Node:
             if not archive:
                 self.authenticate(head,archived=False)
             self.finish(head,tip)
+            if binding:
+                self.identity['peer']=peers.topology
             self.db.execute('INSERT OR REPLACE INTO config VALUES (1,?,?,?)',
                 tuple(map(codec.canonical,(self.identity,head,self.watch))))
 
     def floor(self):
-        return digest(dict(profile=self.identity['pin'],first=self.identity['first'],head=digest(self.head),
-                           watch=self.watch,archive=self.identity['archive'],chain=self.chain.chain_id))
+        fields=dict(profile=self.identity['pin'],first=self.identity['first'],head=digest(self.head),
+                           watch=self.watch,archive=self.identity['archive'],chain=self.chain.chain_id)
+        # Preserve the exact recovery pin for existing unbound v2 volumes.
+        if 'peer' in self.identity:
+            fields['peer']=self.identity['peer']
+        return digest(fields)
 
     def report(self):
         chain=self.chain
         state=chain.state
-        return dict(chain=chain.chain_id,height=chain.height,block=chain.tip,root=chain.state_commitment(),
+        return dict(peer_required='peer' in self.identity,recent=self.recent,
+                    chain=chain.chain_id,height=chain.height,block=chain.tip,root=chain.state_commitment(),
                     checkpoint=digest(self.head),expires=self.head['statement']['valid_until'],floor=self.floor(),
                     eligible=sorted(state['validators']),retired=sorted(state['retired_validators']),
                     epoch=state['epoch'],archive=self.identity['archive'],signing=False,watch=self.watch,

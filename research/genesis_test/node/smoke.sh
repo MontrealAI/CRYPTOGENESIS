@@ -16,7 +16,8 @@ bash node stop
 bash node backup "$temp/backup" >"$temp/pins"
 read -r label digest label floor <"$temp/pins"
 if OMEGA_HOME="$temp/wrong" bash node restore "$temp/backup" "$digest" bad >/dev/null 2>&1;then exit 1;fi
-export OMEGA_HOME="$temp/restored"
+test ! -e "$temp/wrong"
+export OMEGA_HOME="$temp/wrong"
 bash node restore "$temp/backup" "$digest" "$floor" >"$temp/result"
 grep -q "$floor" "$temp/result"
 tx=$(env/bin/python -IB -c 'import json;print(json.load(open("sample/pins.json"))["before"])')

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 import subprocess
+import shutil
 import sys
 import tempfile
 import time
@@ -71,12 +72,45 @@ def show():
     state=read(HOME/'status.json')
     state['writer']=running()
     now=int(time.time())
-    if not state.get('archive') and 'expires' in state and now>=state['expires']:
-        state['stage']='stale'
-    elif state['stage']=='following' and (not state['writer'] or now-state['updated']>45):
+    if state['stage'] in ('following','checking','syncing','starting') and (
+            not state['writer'] or not 0<=now-state['updated']<=45):
         state['stage']='no heartbeat'
+    if state['stage']!='refused' and not state.get('archive') and 'expires' in state and now>=state['expires']:
+        state['stage']='stale'
     print(json.dumps(state,indent=2))
     print((HOME/'index.html').as_uri())
+    return state['stage']
+
+
+@contextmanager
+def staging():
+    # Build out of sight. A failed verification leaves the requested path
+    # available for retry and cannot replace an existing state directory.
+    require(HOME.is_absolute() and HOME.resolve()==HOME and not HOME.exists()
+            and not HOME.is_symlink(),'choose a new absolute state directory')
+    stage=Path(tempfile.mkdtemp(prefix='.omega-build-',dir=HOME.parent))
+    try:
+        yield stage
+        require(not HOME.exists() and not HOME.is_symlink(),'destination already exists')
+        os.rename(stage,HOME)
+        parent=os.open(HOME.parent,os.O_DIRECTORY)
+        try:
+            os.fsync(parent)
+        finally:
+            os.close(parent)
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
+
+
+def transport(a,node):
+    pin=node.identity.get('peer')
+    if pin is not None:
+        require(a.peer and a.peer[1]==pin,'supply --peer with the original approved topology')
+    if not a.peer:
+        return None
+    require(not node.identity['archive'],'archive cannot connect')
+    return Peers(Path(a.peer[0]),a.peer[1],node.chain.chain_id)
 
 
 def install(a):
@@ -90,39 +124,40 @@ def install(a):
         require(all((a.source,a.profile,a.first,a.head)),'source + three independent pins required')
         first,pin,head=a.first,a.profile,a.head
         feed=a.source.resolve(strict=True)
-    HOME.mkdir(mode=0o700)
-    with exclusive():
+    with staging() as stage:
         profile=read(feed/'profile.json')
         identity=dict(profile=profile,pin=pin,first=first,archive=sample,origin=head)
-        with closing(connect(HOME/'building',True)) as db:
+        with closing(connect(stage/'verified.sqlite',True)) as db:
             node=Node(db,identity,getattr(a,'tx',None))
-            node.sync(feed,expected=head,progress=lambda h,n:display('syncing',current=h,target=n))
+            peers=transport(a,node)
+            node.sync(feed,expected=head,peers=peers)
             if a.cmd=='upgrade':
                 migrate(node,a.journal,a.journal_sha,a.pending,a.tx)
             require(node.floor()==Node.load(db).floor(),'cold validation')
-        write(HOME/'source',os.fsencode(feed))
-        os.replace(HOME/'building',BASE)
-        display('archive' if sample else 'stopped',node)
+        write(stage/'source',os.fsencode(feed))
+    display('archive' if sample else 'stopped',node,peers)
     show()
 
 
 def follow(a):
     with exclusive(),closing(connect(BASE)) as db:
-        if a.cmd=='sync':
-            (HOME/'STOP').unlink(missing_ok=True)
         display('checking')
-        node=Node.load(db)
-        if node.identity['archive']:
-            require(not a.peer,'archives never connect')
-        peers=Peers(Path(a.peer[0]),a.peer[1],node.chain.chain_id) if a.peer else None
-        feed=Path(os.fsdecode(data(HOME/'source',4096)))
+        try:
+            node=Node.load(db)
+            peers=transport(a,node)
+            feed=Path(os.fsdecode(data(HOME/'source',4096)))
+        except Exception:
+            display('refused')
+            raise
+        (HOME/'STOP').unlink(missing_ok=True)
         while True:
             if (HOME/'STOP').exists():
                 display('stopped',node)
                 return
             failure=None
+            retained=node.report()
             def progress(h,n):
-                display('syncing',None,peers,current=h,target=n)
+                display('syncing',None,peers,current=h,target=n,**retained)
             try:
                 node.sync(feed,peers=peers,progress=progress)
             except NoPeer:
@@ -157,9 +192,10 @@ def startup(a):
     process=subprocess.Popen(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL,start_new_session=True)
     for _ in range(600):
-        require(process.poll() is None,'start failed')
+        require(process.poll() is None,'start failed. Check the feed and supply the original --peer if enrolled')
         if read(HOME/'status.json')['stage'] not in ('starting','checking','syncing'):
-            show()
+            state=show()
+            require(state in ('archive','following'),'observer running but verification unavailable')
             return
         time.sleep(.1)
     raise ValueError('check status for progress')
@@ -169,30 +205,38 @@ def backup(dest):
     private(dest.parent)
     with exclusive(),closing(connect(BASE)) as db:
         node=Node.load(db)
+        require(BASE.stat().st_size<=256*1024**2,'backup exceeds restore limit')
         require(not dest.exists() and not dest.is_symlink(),'choose a new backup path')
-        with dest.open('xb') as f:
-            f.write(BASE.read_bytes())
-            f.flush()
-            os.fsync(f.fileno())
+        with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+            saved=Path(tmp)/'verified.sqlite'
+            with closing(sqlite3.connect(saved)) as copy:
+                db.backup(copy)
+                require(Node.load(copy).floor()==node.floor(),'backup readback failed')
+            os.link(saved,dest)
+            parent=os.open(dest.parent,os.O_DIRECTORY)
+            try:
+                os.fsync(parent)
+            finally:
+                os.close(parent)
         print('SHA256',sha(dest.read_bytes()),'FLOOR',node.floor())
 
 
 def restore(a):
     raw=data(a.file,256*1024**2)
     require(sha(raw)==a.sha256,'backup digest')
-    HOME.mkdir(mode=0o700)
-    with exclusive():
-        write(HOME/'building',raw)
-        with closing(connect(HOME/'building')) as db:
+    with staging() as stage:
+        write(stage/'verified.sqlite',raw)
+        with closing(connect(stage/'verified.sqlite')) as db:
             node=Node.load(db)
             require(node.floor()==a.floor,'backup older than external floor or different history')
             source=SAMPLE if node.identity['archive'] else a.source
             require(source is not None,'matching current feed required')
             source=source.resolve(strict=True)
-            node.sync(source)
-        write(HOME/'source',os.fsencode(source))
-        os.replace(HOME/'building',BASE)
-        display('archive' if node.identity['archive'] else 'stopped',node)
+            peers=transport(a,node)
+            node.sync(source,peers=peers)
+            require(node.floor()==Node.load(db).floor(),'restore readback failed')
+        write(stage/'source',os.fsencode(source))
+    display('archive' if node.identity['archive'] else 'stopped',node,peers)
     show()
 
 
@@ -202,7 +246,7 @@ def cli():
     for name in ['keys','verify','status','stop','setup','start','sync','follow','backup','restore','upgrade',
                  'receipt','relay','seat','possession']:
         q=sub.add_parser(name)
-        if name in ('start','follow','sync'):
+        if name in ('start','follow','sync','setup','upgrade','restore','possession','relay'):
             q.add_argument('--peer',nargs=2,metavar=('ENROLLED_DIRECTORY','TOPOLOGY_SHA256'))
         if name in ('setup','restore','upgrade'):
             q.add_argument('--source',type=Path)
@@ -247,7 +291,8 @@ def cli():
         startup(a)
     elif a.cmd=='status':
         private(HOME)
-        show()
+        if show() not in ('archive','following','stopped','syncing','checking','starting'):
+            sys.exit(1)
     elif a.cmd in ('follow','sync'):
         follow(a)
     elif a.cmd=='stop':
@@ -281,7 +326,11 @@ def cli():
                 print('At verified height',node.chain.height,label,'· signing disabled')
             else:
                 require(not node.identity['archive'],'offline sample only')
-                node.authenticate(node.head,archived=False)
+                source=Path(os.fsdecode(data(HOME/'source',4096)))
+                peers=transport(a,node)
+                require(not peers or 'peer' in node.identity,'enable peer checks with sync first')
+                # Never export or prove against a locally cached but superseded tip.
+                node.sync(source,expected=digest(node.head),peers=peers)
                 if a.cmd=='relay':
                     private(a.file.parent)
                     a.file.mkdir(mode=0o700)
@@ -289,7 +338,7 @@ def cli():
                     for h,cp,seal in db.execute('SELECT height,cp,seal FROM blocks'):
                         write(a.file/f'{h}.json',cp)
                         write(a.file/f'seal-{h}.json',seal)
-                    node.authenticate(node.head,archived=False)
+                    node.sync(source,expected=digest(node.head),peers=peers)
                     wallet.write_json(a.file/'head.json',node.head)
                 else:
                     from enrollment import prove
