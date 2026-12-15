@@ -340,7 +340,7 @@ def restore(a):
 def cli():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest='cmd',required=True)
-    for name in ['join','resume','keys','verify','status','stop','setup','start','sync','follow','backup','restore','upgrade',
+    for name in ['move','join','resume','keys','verify','status','stop','setup','start','sync','follow','backup','restore','upgrade',
                  'receipt','relay','seat','possession']:
         q=sub.add_parser(name)
         if name in ('resume','start','follow','sync','setup','upgrade','restore','possession','relay'):
@@ -356,6 +356,10 @@ def cli():
             q.add_argument('journal_sha')
             q.add_argument('pending',type=Path)
             q.add_argument('tx')
+        if name=='move':
+            q.add_argument('directory',type=Path)
+            q.add_argument('step',choices=['prepare','inspect','prove'])
+            q.add_argument('confirmation',nargs='?')
         if name=='keys':
             q.add_argument('directory',type=Path)
         if name=='seat':
@@ -373,6 +377,12 @@ def cli():
             q.add_argument('sha256')
             q.add_argument('floor')
     a=p.parse_args()
+    if a.cmd=='move':
+        from handover import guided
+        if a.step=='inspect':
+            keyless()
+        print(json.dumps(guided(a)))
+        return
     if a.cmd=='keys':
         from enrollment import keys
         require(not a.directory.is_relative_to(ROOT) and not a.directory.is_relative_to(HOME),'separate key custody')

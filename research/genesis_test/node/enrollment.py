@@ -22,7 +22,7 @@ def keys(path):
     print('Public policy / Politique publique · SHA256',sha(public.read_bytes()))
 
 
-def prove(a,node):
+def review(a,node):
     private(a.directory)
     wire=data(a.proposal)
     require(sha(wire)==a.proposal_sha and node.floor()==a.floor,'proposal or floor pin')
@@ -37,6 +37,16 @@ def prove(a,node):
     require(body==chain.transaction('replace_validator','governance',p,
                                     valid_for=body['valid_until']-chain.height),'wrong request')
     chain._quorum(chain.state,request['approvals'],ledger.tx_message(body),governance=True)
+    require(p['policy']==codec.loads(data(a.directory/'policy-public.json')),'different public policy')
+    node.authenticate(node.head,archived=False)
+    return request
+
+
+def prove(a,node):
+    request=review(a,node)
+    chain=node.chain
+    body=request['body']
+    p=body['payload']
     pair=wallet.load_wallet(a.directory/'wallet-1.json',chain.crypto)
     require(p['policy']==ledger.make_policy(pair.values()),'wrong entrant keys')
     node.authenticate(node.head,archived=False)

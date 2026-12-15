@@ -1,4 +1,4 @@
-"""Explicit local-only TEST observer console. No signer, shell, file picker or enrollment route."""
+"""Explicit local-only TEST observer console. No validator voting or key import. Separate standby opt-in."""
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
@@ -19,7 +19,9 @@ from engine import Node, connect, data, keyless, private, read, require
 
 
 class Console:
-    def __init__(self,peer):
+    def __init__(self,peer,standby=None):
+        self.standby=standby
+        self.move=None
         self.peer=['--peer',*peer] if peer else []
 
     def run(self,*args,home=ctl.HOME):
@@ -59,7 +61,12 @@ class Console:
 
     def execute(self,action,approval=None):
         receipt=None
-        if action=='gateway-off':
+        if action in ('prepare','inspect','prove'):
+            require(self.standby and not self.peer,'standby disabled')
+            self.move=None
+            args=[approval] if action=='prove' and approval else []
+            self.move=json.loads(self.run('move',self.standby,action,*args))
+        elif action=='gateway-off':
             gateway.manage('disable')
         elif action=='gateway-on':
             gateway.manage('enable',approval)
@@ -92,6 +99,9 @@ class Console:
             state['stage']='no heartbeat'
         if state['stage']!='refused' and not state.get('archive') and time.time()>=state.get('expires',float('inf')):
             state['stage']='stale'
+        state['standby']=bool(self.standby and state.get('discovery') and not self.peer)
+        if state['standby'] and self.move and self.move['checkpoint']==state.get('checkpoint'):
+            state['move']=self.move
         state['gateway']=gateway.status()
         consent=ctl.HOME/'gateway-consent'
         state['restart_enabled']=consent.is_file() and consent.stat().st_size==64
@@ -131,7 +141,7 @@ class Handler(BaseHTTPRequestHandler):
             self.headers.get_all('Origin')!=['http://'+self.server.host] or
             self.headers.get_all('Content-Length')!=['0'] or 'Transfer-Encoding' in self.headers or
             self.headers.get_all('X-Local')!=[self.server.access] or
-            self.path not in ('/join','/setup','/status','/start','/stop','/backup','/gateway-on','/gateway-off')):
+            self.path not in ('/prepare','/inspect','/prove','/join','/setup','/status','/start','/stop','/backup','/gateway-on','/gateway-off')):
             return self.reply(403)
         try:
             body=json.dumps(self.server.console.execute(self.path[1:],self.headers.get('X-Approval'))).encode()
@@ -140,12 +150,12 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200,body)
 
 
-def serve(peer,open_local):
+def serve(peer,open_local,standby=None):
     keyless()
     with HTTPServer(('127.0.0.1',0),Handler) as service:
         service.host='127.0.0.1:'+str(service.server_port)
         service.access=secrets.token_hex(32)
-        service.console=Console(peer)
+        service.console=Console(peer,standby)
         service.timeout=1
         open_local('http://'+service.host+'/#'+service.access)
         deadline=time.monotonic()+1800
@@ -177,7 +187,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('mode',choices=['dashboard','shortcut'])
     parser.add_argument('--peer',nargs=2)
+    parser.add_argument('--standby',type=Path)
     opt=parser.parse_args()
+    if opt.standby and (opt.mode!='dashboard' or opt.peer):
+        parser.error('standby requires a commissioned dashboard')
     if opt.mode=='shortcut':
         shortcut(opt.peer)
     else:
@@ -187,4 +200,4 @@ if __name__=='__main__':
                 page=Path(directory)/'local.html'
                 page.write_text('<meta http-equiv="refresh" content="0;url='+url+'">')
                 require(webbrowser.open(page.as_uri()),'local browser required')
-            serve(opt.peer,launch)
+            serve(opt.peer,launch,opt.standby)

@@ -24,6 +24,7 @@ function render(){
   $('lang').textContent=t('Français','English')
   $('scope').textContent=t('LOCAL OBSERVER · VALUELESS TEST · SIGNING OFF','OBSERVATEUR LOCAL · TEST SANS VALEUR · SIGNATURE DÉSACTIVÉE')
   const s=last||{stage:'offline'}
+  renderMove(s)
   const g=s.gateway||{}
   $('role').textContent=t('Gateway · optional','Passerelle · facultative')
   const on=g.state==='listening', off=g.state==='off'
@@ -53,7 +54,10 @@ function render(){
       'Rouvrez le raccourci installé. Si le problème persiste, vérifiez la configuration locale.'):
     s.archive?t('One host · archived only. Starting the observer repeats local checks.',
       'Un seul hôte · archive seulement. Le démarrage répète les contrôles locaux.'):
-    s.stage==='syncing'?s.current+' / '+s.target:
+    ['peer unavailable','feed unavailable','stale','no heartbeat','refused'].includes(s.stage)?
+    t('Keep the last verified checkpoint. Check approved sources and expiry, then retry. Stop if histories disagree.',
+      'Gardez le dernier point vérifié. Vérifiez les sources autorisées et l’échéance, puis réessayez. Arrêtez en cas de divergence.'):
+    s.stage==='syncing'?s.current+' / '+s.target+t(' · Wait for verification.',' · Attendez la vérification.'):
     t('Only the last verified block is shown. An unchanged height alone cannot prove an outage.',
       'Seul le dernier bloc vérifié est affiché. Une hauteur inchangée ne prouve pas une panne.')
   $('setup').textContent=t('Verify offline','Vérifier hors ligne')
@@ -126,7 +130,7 @@ async function act(action){
     render()
   }
   try{
-    const r=await fetch('/'+action,{method:'POST',headers:{'X-Local':token,...(action==='gateway-on'?{'X-Approval':last.gateway.approval}:{})},
+    const r=await fetch('/'+action,{method:'POST',headers:{'X-Local':token,...(action==='gateway-on'?{'X-Approval':last.gateway.approval}:action==='prove'?{'X-Approval':last.move.proposal}:{})},
       cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(120000)})
     if(!r.ok)throw Error()
     last=await r.json()
@@ -158,3 +162,53 @@ document.addEventListener('visibilitychange',()=>{
     act('status')
   }
 })
+function renderMove(s){
+  const fresh=s.stage==='following' && s.writer && s.discovery && s.standby
+  const m=fresh?s.move:null
+  const record=m||(s.archive?s.handover?.[0]:null)
+  $('move-label').textContent=t('Move to a new machine','Passer à un nouvel ordinateur')
+  $('move-guide').textContent=t('Observer · Join again on a clean installation or verify a backup. Neither gives you a seat. Validator · Use a fresh local policy. Never copy a signer or activate a disk image.',
+    'Observateur · Rejoignez le réseau sur une installation neuve ou vérifiez une sauvegarde. Aucun siège ne vous est attribué. Validateur · Créez de nouvelles clés locales. Ne copiez jamais les clés en service et n’activez aucune image disque.')
+  $('prepare').hidden=!fresh||!!m
+  $('inspect').hidden=!fresh
+  $('prove').hidden=m?.phase!=='review'
+  $('prepare').textContent=t('Create fresh local keys','Créer de nouvelles clés locales')
+  $('inspect').textContent=t('Check the move','Vérifier la relève')
+  $('prove').textContent=t('Confirm this seat and prove possession','Confirmer ce siège et prouver la possession')
+  const steps=[
+    [t('Prepared','Préparé'),record?.prepared],
+    [t('Authorized by the prior roster','Autorisé par le groupe sortant'),record?.authorized],
+    [t('Active in the certified roster','Actif dans le groupe certifié'),record?.authorized],
+    [t('First certified vote','Premier vote certifié'),record?.first_vote]]
+  $('steps').replaceChildren()
+  for(const [label,height] of steps){
+    const item=document.createElement('li')
+    item.textContent=label+' · '+(height?'#'+height:t('No evidence','Sans preuve'))
+    $('steps').append(item)
+  }
+  $('evidence').hidden=!record
+  $('evidence').textContent=record?[
+    s.archive?t('ARCHIVE ONLY','ARCHIVE SEULEMENT'):t('TEST · Verify before confirming','TEST · Vérifiez avant de confirmer'),
+    record.outgoing?record.outgoing+' → '+record.incoming:'',
+    t('Key policy SHA-256','Empreinte SHA-256 des clés')+'\n'+record.policy,
+    record.proposal?t('Proposal','Proposition')+' SHA-256\n'+record.proposal:''
+  ].filter(Boolean).join('\n'):''
+  const hints={
+    prepared:t('Send only policy-public.json through approved governance. Place the returned proposal.json in the standby folder, then check again.',
+      'Transmettez uniquement policy-public.json par la voie autorisée. Placez la réponse proposal.json dans le dossier de relève et revérifiez.'),
+    review:t('Compare both seats and both fingerprints with your independent record. A possession proof cannot activate a validator.',
+      'Comparez les deux sièges et les deux empreintes à votre registre indépendant. La preuve de possession ne peut activer un validateur.'),
+    awaiting:t('Submit only the public possession proof through the authorized intake. Wait for certification. Keep the new signer stopped.',
+      'Transmettez uniquement la preuve publique de possession au service autorisé. Attendez la certification. Le nouveau signataire doit rester arrêté.'),
+    active:t('Check retirement and exclusive custody in the approved validator service. Then check again for the first counted vote.',
+      'Vérifiez le retrait et la garde exclusive dans le service de validation autorisé. Revérifiez ensuite le premier vote comptabilisé.'),
+    counted:t('Both the precommit and the block certificate include the incoming seat.','Le préengagement et le certificat du bloc incluent le nouveau siège.')}
+  $('next').textContent=s.archive?t('Historical example only. Enrollment is closed.','Exemple historique uniquement. Admission fermée.'):
+    !fresh?t('Keep signing off. Join and sync a commissioned observer first. Only a dedicated standby session can prepare a move. See MOVE.md.',
+      'Laissez la signature désactivée. Synchronisez un observateur autorisé. Seule une session de relève dédiée peut préparer le changement. Voir MOVE.md.'):
+    hints[m?.phase]||t('Check an existing move or prepare a new one in an unused folder.','Vérifiez une relève en cours ou préparez-en une dans un nouveau dossier.')
+  $('problem').textContent=t('Report a problem','Signaler un problème')
+  $('privacy').textContent=t('Optional preview for GitHub #184. Copy only this line. No automatic upload.','Aperçu facultatif pour le billet GitHub nº 184. Copiez uniquement cette ligne. Aucun envoi automatique.')
+  $('diagnostic').textContent=JSON.stringify({build:'node-3.3.3-test-r7',stage:m?'move':s.join?'join':s.archive?'archive':s.stage==='new'?'install':'sync',
+    code:error?'REFUSED':({'peer unavailable':'PEER','feed unavailable':'SOURCE',stale:'STALE',offline:'OFFLINE',refused:'UNVERIFIED','no heartbeat':'SILENT'})[s.stage]||'HELP'})
+}

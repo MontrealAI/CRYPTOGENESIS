@@ -1,4 +1,4 @@
-"""Extend the pinned r6 Linux fixture in a disposable CI copy. No production overrides."""
+"""Extend the pinned r7 Linux fixture in a disposable CI copy. No production overrides."""
 from pathlib import Path
 import hashlib
 import sys

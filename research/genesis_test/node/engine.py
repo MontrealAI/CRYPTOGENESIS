@@ -146,6 +146,7 @@ class Node:
         self.pin=profile['witness_pin']
         self.seen={}
         self.recent=[]
+        self.moves={}
         self.watch=watch
         self.anchor=None
         self.last=None
@@ -178,6 +179,17 @@ class Node:
         chain=verify_certified(self.chain,seal,witness_keys=keys)
         require(anchor['height']==chain.height==h and chain.tip==anchor['block_id'] and
                 chain.state_commitment()==anchor['state_root'],'seal and witness disagree')
+        # Only the verified pre-state can attribute a counted vote. A block
+        # authorizing a replacement cannot be the entrant's first duty.
+        pre=set(seal['precommits']['signatures'])
+        cert=set(seal['native_block']['certificate'])
+        prior=self.chain.state
+        require(not set(prior['retired_validators']) & (pre|cert),'retired vote')
+        for seat in pre & cert:
+            move=self.moves.get(seat)
+            if move and move['first_vote'] is None:
+                require(move['policy']==digest(prior['validators'][seat]),'changed entrant policy')
+                move['first_vote']=h
         actions=[]
         for item in seal['native_block']['body']['transactions']:
             tx=submission.transaction_id(item)
@@ -188,7 +200,11 @@ class Node:
             if body['kind']=='transfer':
                 entry.update(amount=body['payload']['amount'],fee=body['payload'].get('fee',0))
             if body['kind']=='replace_validator':
-                entry.update(outgoing=body['payload']['outgoing'],incoming=body['payload']['incoming'])
+                p=body['payload']
+                entry.update(outgoing=p['outgoing'],incoming=p['incoming'])
+                self.moves[p['incoming']]=dict(incoming=p['incoming'],outgoing=p['outgoing'],
+                    policy=digest(p['policy']),authorized=h,transaction=tx,first_vote=None,
+                    request=digest(dict(body=body,approvals=item['approvals'])))
             if len(actions)<4:
                 actions.append(entry)
         self.recent=(self.recent+[dict(height=h,items=actions)])[-6:]
@@ -281,7 +297,7 @@ class Node:
     def report(self):
         chain=self.chain
         state=chain.state
-        return dict(peer_required='peer' in self.identity,recent=self.recent,
+        return dict(handover=list(self.moves.values())[-1:] or [],peer_required='peer' in self.identity,recent=self.recent,
                     first=self.identity['first'],chain=chain.chain_id,height=chain.height,block=chain.tip,root=chain.state_commitment(),
                     checkpoint=digest(self.head),expires=self.head['statement']['valid_until'],floor=self.floor(),
                     eligible=sorted(state['validators']),retired=sorted(state['retired_validators']),

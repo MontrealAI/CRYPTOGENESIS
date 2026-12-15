@@ -37,8 +37,10 @@ and link private. Never forward the local port. The browser discards the URL fra
 and holds temporary authority in memory. Close the tab to discard it. Open the menu
 again to reconnect. The detached observer keeps following after the browser closes.
 Log out, suspend and boot behavior depend on the local operating system.
-The console cannot enroll a validator, import files, change the configured peers,
-access signing keys or instruct a remote computer. Signing stays disabled.
+The default console cannot enroll a validator, import files, access signing keys
+or change peers. The optional [Move to a new machine](MOVE.md) session can
+request fresh standby keys and an exact possession proof in a local helper.
+The observer and Gateway never vote.
 
 For an approved live observer, configure the private source and pins using the
 one-time setup procedure. Use `--mirror /absolute/path` on setup, upgrade or restore

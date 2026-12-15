@@ -1,4 +1,4 @@
-"""Run against a disposable copy of Wallet r6's pinned one-host TEST exercise.
+"""Run against a disposable copy of Wallet r7's pinned one-host TEST exercise.
 
 Generate the combined driver offline. Keep original evidence and all kit files
 unchanged. Only test bindings, temporary CA roots and loopback ports are used.
@@ -102,6 +102,56 @@ HALT="""
             check(new in finish(tx,'after',queued=True),'entrant duty')
 """
 
+
+GUIDE="""
+            # Standby opts in locally. Nothing here is supplied through HTTP.
+            standby=net.root/new
+            def guide(phase):
+                info=observers[0]
+                inst,env,state=info
+                run(info,'start')
+                script=('import sys;from pathlib import Path;sys.path.insert(0,".");'
+                        'import dashboard;dashboard.serve(None,lambda u:print(u,flush=True),Path(sys.argv[1]))')
+                session=subprocess.Popen(['env/bin/python','-IB','-c',script,str(standby)],cwd=inst,
+                                         env=env,stdout=subprocess.PIPE,text=True)
+                try:
+                    p=browser.new_page(locale='en-CA',viewport={'width':360,'height':840})
+                    p.set_default_timeout(120000)
+                    p.goto(session.stdout.readline().strip())
+                    p.click('#move-label')
+                    if phase=='prepare':
+                        p.click('#prepare')
+                        p.get_by_text('Prepared · #4',exact=True).wait_for()
+                    else:
+                        p.click('#inspect')
+                        if phase=='prove':
+                            p.wait_for_selector('#prove:visible')
+                            check('seat-d → seat-e' in p.inner_text('#evidence') and
+                                  sha((standby/'proposal.json').read_bytes()) in p.inner_text('#evidence'),'request')
+                            p.click('#prove')
+                            p.get_by_text('Submit only the public possession',exact=False).wait_for()
+                        else:
+                            p.get_by_text('Authorized by the prior roster · #5',exact=True).wait_for()
+                            p.get_by_text('First certified vote · #6',exact=True).wait_for()
+                            check(sha(codec.canonical(entrant)) in p.inner_text('#evidence'),'policy drift')
+                    check(p.evaluate('document.body.scrollWidth<=innerWidth'),'move layout')
+                    p.close()
+                finally:
+                    session.terminate()
+                    session.wait()
+                    run(info,'stop')
+            guide('prepare')
+            entrant=wallet.read_json(standby/'policy-public.json')
+            replacement=net.ledger.transaction('replace_validator','governance',dict(incoming=new,outgoing=old,policy=entrant))
+            approvals={n:wallet.sign_message(c,keys[n],ledger.tx_message(replacement)) for n in gov[:3]}
+            wallet.write_json(standby/'proposal.json',dict(body=replacement,approvals=approvals))
+            guide('prove')
+            pin=sha((standby/'proposal.json').read_bytes())
+            proof=wallet.read_json(standby/('possession-'+pin+'.json'))['proof']
+            item=ledger.envelope(replacement,proof=proof,approvals=approvals)
+            event('fresh standby and guided proof confirmed',height=4)
+"""
+
 def build(path):
     source=path.read_bytes()
     if sha256(source).hexdigest()!=WALLET_TEST:
@@ -119,6 +169,21 @@ def build(path):
     i=text.index("            cli(active,'sync')")
     j=text.index("            state=d/'payments'",i)
     text=text[:i]+STOP+text[j:]
+    text=text.replace('def exercise(out):', """class FreshNetwork(LiveNetwork):
+    def stage_wallet(self,name,version,keys):
+        if name!='seat-e':
+            super().stage_wallet(name,version,keys)
+
+
+def exercise(out):""")
+    text=text.replace(' LiveNetwork(Path(tmp)', ' FreshNetwork(Path(tmp)')
+    text=text.replace('(*seats,new,*gov', '(*seats,*gov').replace('{n:keys[n] for n in (*seats,new)}',
+        '{**{n:keys[n] for n in seats},new:None}')
+    i=text.index('            replacement=net.ledger.transaction')
+    j=text.index('            check(old in finish(item',i)
+    text=text[:i]+GUIDE+text[j:]
+    text=text.replace('policy(new)','entrant').replace('            for info in observers:',
+        "            guide('counted')\n            event('dashboard verified incoming duty after restart',height=6)\n            for info in observers:")
     return text.replace('duty_heights=[1,2,7]','duty_heights=[1,4,7]')
 
 if __name__=='__main__':
