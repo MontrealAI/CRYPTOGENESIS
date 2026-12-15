@@ -24,10 +24,13 @@ def exercise(browser,tmp):
         page.set_default_timeout(90000)
         page.goto(url)
         page.wait_for_selector('#setup:visible')
+        page.click("#role")
+        assert "Off by default" in page.inner_text("#gs") and page.is_hidden("#gateway-on")
         assert '#' not in page.url and not home.exists()
         assert page.evaluate("async()=> (await fetch('/setup',{method:'POST'})).status")==403
         assert not home.exists()
         page.click('#lang')
+        assert "par défaut" in page.inner_text("#gs")
         page.focus('#setup')
         page.keyboard.press('Enter')
         page.wait_for_selector('#start:enabled')

@@ -14,6 +14,7 @@ import webbrowser
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
 import control as ctl
+import gateway
 from engine import Node, connect, data, keyless, private, read, require
 
 
@@ -56,9 +57,15 @@ class Console:
                 require(ctl.codec.loads(tip[0])['statement']['block_id']==current.chain.tip,'different block')
                 return dict(file='recovery/'+name,sha=digest,floor=floor,height=restored.chain.height)
 
-    def execute(self,action):
+    def execute(self,action,approval=None):
         receipt=None
-        if action=='setup':
+        if action=='gateway-off':
+            gateway.request('disable')
+        elif action=='gateway-on':
+            state=read(ctl.HOME/'status.json')
+            state['writer']=ctl.running()
+            gateway.request('enable',state,approval)
+        elif action=='setup':
             require(not self.peer and not ctl.HOME.exists(),'new archive only')
             self.run('setup')
         elif action=='start':
@@ -71,7 +78,7 @@ class Console:
             require(action=='status','unknown action')
         if not ctl.HOME.exists():
             require(not self.peer and not ctl.HOME.is_symlink(),'configure live handoff first')
-            return dict(stage='new',writer=False)
+            return dict(stage='new',writer=False,gateway=gateway.status())
         private(ctl.HOME)
         state=read(ctl.HOME/'status.json')
         state['writer']=ctl.running()
@@ -80,6 +87,7 @@ class Console:
             state['stage']='no heartbeat'
         if state['stage']!='refused' and not state.get('archive') and time.time()>=state.get('expires',float('inf')):
             state['stage']='stale'
+        state['gateway']=gateway.status()
         if receipt:
             state['recovery']=receipt
         return state
@@ -116,10 +124,10 @@ class Handler(BaseHTTPRequestHandler):
             self.headers.get_all('Origin')!=['http://'+self.server.host] or
             self.headers.get_all('Content-Length')!=['0'] or 'Transfer-Encoding' in self.headers or
             self.headers.get_all('X-Local')!=[self.server.access] or
-            self.path not in ('/setup','/status','/start','/stop','/backup')):
+            self.path not in ('/setup','/status','/start','/stop','/backup','/gateway-on','/gateway-off')):
             return self.reply(403)
         try:
-            body=json.dumps(self.server.console.execute(self.path[1:])).encode()
+            body=json.dumps(self.server.console.execute(self.path[1:],self.headers.get('X-Approval'))).encode()
         except Exception:
             return self.reply(409)
         self.reply(200,body)

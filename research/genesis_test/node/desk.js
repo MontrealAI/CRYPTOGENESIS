@@ -24,6 +24,20 @@ function render(){
   $('lang').textContent=t('Français','English')
   $('scope').textContent=t('LOCAL OBSERVER · VALUELESS TEST · SIGNING OFF','OBSERVATEUR LOCAL · TEST SANS VALEUR · SIGNATURE DÉSACTIVÉE')
   const s=last||{stage:'offline'}
+  const g=s.gateway||{}
+  $('role').textContent=t('Gateway · optional','Passerelle · facultative')
+  const on=g.state==='listening', off=g.state==='off'
+  $('gs').textContent=(on?t('Local TLS listener active. Public access and finality unknown.',
+    'Écoute TLS locale active. Accès public et finalité inconnus.'):off?
+    t('Off. Activation requires a synchronized TEST observer.','Désactivée. Un observateur TEST synchronisé est requis.') :
+    t('Off by default. Service or approval unavailable. Check the host before assuming shutdown.',
+      'Désactivée par défaut. Service ou autorisation indisponible. Confirmez l’arrêt sur l’hôte.'))+
+    (on||off?' '+g.gateway+' · '+(g.role==='payments'?t('Grants paused','Distribution suspendue'):t('Primary','Principale'))+
+    ' · '+t('Until ','Jusqu’au ')+new Date(g.until*1000).toLocaleString(fr?'fr-CA':'en-CA')+' · SHA-256 '+g.approval:'')
+  $('gateway-on').hidden=busy||!off||s.stage!=='following'||!s.writer||s.archive||s.chain!==g.chain||s.first!==g.first
+  $('gateway-off').hidden=busy||!on
+  $('gateway-on').textContent=t('Activate this gateway','Activer cette passerelle')
+  $('gateway-off').textContent=t('Shut down gateway','Arrêter la passerelle')
   const label=stages[s.stage]||stages.refused
   $('stage').textContent=t(...label)
   $('hint').textContent=s.stage==='new'?
@@ -106,7 +120,7 @@ async function act(action){
     render()
   }
   try{
-    const r=await fetch('/'+action,{method:'POST',headers:{'X-Local':token},
+    const r=await fetch('/'+action,{method:'POST',headers:{'X-Local':token,...(action==='gateway-on'?{'X-Approval':last.gateway.approval}:{})},
       cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(120000)})
     if(!r.ok)throw Error()
     last=await r.json()

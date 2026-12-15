@@ -278,7 +278,7 @@ class Node:
         chain=self.chain
         state=chain.state
         return dict(peer_required='peer' in self.identity,recent=self.recent,
-                    chain=chain.chain_id,height=chain.height,block=chain.tip,root=chain.state_commitment(),
+                    first=self.identity['first'],chain=chain.chain_id,height=chain.height,block=chain.tip,root=chain.state_commitment(),
                     checkpoint=digest(self.head),expires=self.head['statement']['valid_until'],floor=self.floor(),
                     eligible=sorted(state['validators']),retired=sorted(state['retired_validators']),
                     epoch=state['epoch'],archive=self.identity['archive'],signing=False,watch=self.watch,
