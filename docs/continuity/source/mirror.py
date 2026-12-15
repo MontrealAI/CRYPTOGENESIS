@@ -15,6 +15,8 @@ CHUNK = 262144
 CAR = 'SOVEREIGN-TEST-h7-v1.car'
 PROOF = 'SOVEREIGN-TEST-h7-v1.zip'
 ZIP_SHA = '464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14'
+HYBRID = 'SOVEREIGN-HYBRID-TEST-h7.zip'
+HYBRID_SHA = '6804d3297c89f08c44a08022cff8c596c7d418ce41997a7207e052701e73414b'
 ASSETS = {'index.html', 'fr.html', 'app.js', 'style.css', 'trust.json', 'verify-payment.html'}
 RAW, PB = b'\x01\x55\x12\x20', b'\x01\x70\x12\x20'
 # DAG-CBOR {roots:[tag42(bytes(0x00 || CIDv1))],version:1}.
@@ -123,7 +125,7 @@ def children(block, kind):
     return children
 
 
-def restore(raw, expected, wallet=None):
+def restore(raw, expected, wallet=None, *, hybrid=False):
     """Check every section and the externally pinned root, then require an exact rebuild."""
     stream = BytesIO(raw)
     head = read_frame(stream)
@@ -149,9 +151,11 @@ def restore(raw, expected, wallet=None):
 
     require(root in blocks)
     if wallet is None:
-        files = {PROOF: content(root)}
-        require(digest(files[PROOF]) == ZIP_SHA)
+        filename, pin = (HYBRID, HYBRID_SHA) if hybrid else (PROOF, ZIP_SHA)
+        files = {filename: content(root)}
+        require(digest(files[filename]) == pin)
     else:
+        require(not hybrid)
         files = {}
         for name, key, size in children(blocks[root], b'\x01'):
             require(name in ASSETS and name not in files and size <= 3*1024**2)
@@ -204,13 +208,14 @@ def read(path, limit):
     return path.read_bytes()
 
 
-def export(files, wallet=None):
+def export(files, wallet=None, *, hybrid=False):
     if wallet is None:
-        require(set(files) == {PROOF} and digest(files[PROOF]) == ZIP_SHA)
+        filename, pin = (HYBRID, HYBRID_SHA) if hybrid else (PROOF, ZIP_SHA)
+        require(set(files) == {filename} and digest(files[filename]) == pin)
     else:
         check_wallet(files, wallet)
     root, raw = pack(files, wallet is not None)
-    require(restore(raw, root, wallet) == files)
+    require(restore(raw, root, wallet, hybrid=hybrid) == files)
     return root, raw
 
 
@@ -222,7 +227,9 @@ def main():
     parser.add_argument('--cid', help='independently authenticated root required to restore')
     parser.add_argument('--wallet', type=Path, help='separate approved inventory for wallet mode')
     parser.add_argument('--inventory-sha256')
+    parser.add_argument('--hybrid',action='store_true',help='select the separate wallet r5 + NODE r3 archive')
     args = parser.parse_args()
+    require(not (args.hybrid and args.wallet))
     require(not args.target.exists() and not args.target.is_symlink())
     wallet = None
     if args.wallet is not None:
@@ -237,18 +244,18 @@ def main():
         require(args.inventory_sha256 is None)
     if args.mode == 'pack':
         if wallet is None:
-            files = {PROOF:read(args.source, 5_000_000)}
+            files = {(HYBRID if args.hybrid else PROOF):read(args.source, 8*1024**2)}
         else:
             require(not args.source.is_symlink() and {p.name for p in args.source.iterdir()} == ASSETS)
             files = {name:read(args.source/name, 2*1024**2) for name in ASSETS}
-        root, raw = export(files, wallet)
+        root, raw = export(files, wallet, hybrid=args.hybrid)
         require(not args.cid or args.cid == root)
         with args.target.open('xb') as out:
             out.write(raw)
     else:
         root = args.cid
         raw = read(args.source, 16*1024**2)
-        files = restore(raw, root, wallet)
+        files = restore(raw, root, wallet, hybrid=args.hybrid)
         args.target.mkdir(mode=0o700)
         for name,data in files.items():
             with (args.target/name).open('xb') as out:

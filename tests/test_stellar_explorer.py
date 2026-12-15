@@ -601,6 +601,26 @@ class StellarExplorerTests(unittest.TestCase):
                 self.assertIn(f'href="{name}"'.encode(), page)
                 self.assertIn(sha256(files['continuity/'+name]).hexdigest().encode(), page)
 
+    def test_hybrid_archive_uses_its_own_root_and_separate_verifier(self):
+        m = publication.mirror
+        src = ROOT/'docs/continuity/source/hybrid-h7'
+        files = {m.HYBRID:(src/m.HYBRID).read_bytes()}
+        cid, raw = m.export(files, hybrid=True)
+        self.assertEqual(cid, 'bafybeiefzcltv3jnhpikcdqetsmww67257cognca5kcmzacvuafwk5dqoa')
+        self.assertEqual(m.restore(raw,cid,hybrid=True),files)
+        with self.assertRaises(ValueError):
+            m.restore(raw,cid)
+        with self.assertRaises(ValueError):
+            m.restore(raw[:-1],cid,hybrid=True)
+        with ZipFile(BytesIO(files[m.HYBRID])) as z:
+            self.assertNotIn('trust.json',z.namelist())
+            self.assertNotIn('verify-payment.html',z.namelist())
+            for height in (4,7):
+                self.assertEqual(z.read(f'payment-h{height}.jsonl').splitlines()[1],z.read('before.json'))
+        for name,pin in [('trust.json','cdaad12744b85c95fcfa61eaec9d74948c0e98a4e2a1fa817cad1f60f5b0950b'),
+                         ('verify-payment.html','b8c509ba0e35fb528a6efef9a9981c1059d8f0cc1dd99e65198bbe3e13728888')]:
+            self.assertEqual(sha256((src/name).read_bytes()).hexdigest(),pin)
+
     def test_community_car_round_trip_and_refusals(self):
         mirror = publication.mirror
         # UnixFS spec §5.2.6 links-first directory fixture, with one raw hello.txt.

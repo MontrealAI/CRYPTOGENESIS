@@ -56,7 +56,7 @@ def _replay(node, proof, anchor):
             raise ValueError("incomplete replay")
 
 
-def _tally(archive, first):
+def _tally(archive, first, proof_digest=PROOF, anchor_digest=ANCHOR):
     """Use only after cryptographic replay. Exclude intent, uptime and event logs."""
     pins = json.loads(archive.read("pins.json"))
     active = set(json.loads(archive.read("profile.json"))["genesis"]["validators"])
@@ -86,8 +86,8 @@ def _tally(archive, first):
                 active.add(change["incoming"])
     returns = [dict(seat=seat, previous=a, next=b)
                for seat, hs in sorted(heights.items()) for a, b in zip(hs, hs[1:]) if b > a + 1]
-    return dict(schema="sovereign.test.certified-duties.v1", proof_sha256=PROOF,
-                chain=pins["chain"], first_sha256=ANCHOR, terminal_sha256=pins["head"],
+    return dict(schema="sovereign.test.certified-duties.v1", proof_sha256=proof_digest,
+                chain=pins["chain"], first_sha256=anchor_digest, terminal_sha256=pins["head"],
                 scope="Archived one-host TEST. A gap cannot establish outage or independent recovery.",
                 rule="One per seat and height with both final precommit and block certificate",
                 blocks=blocks, heights=heights, after_gap=returns, total=sum(map(len, heights.values())),
@@ -111,13 +111,39 @@ def audit(node, source, checkpoint, claim=None):
         return _render(_tally(proof, first), claim)
 
 
+def hybrid(node, source, checkpoint, helper, claim=None):
+    """Separate r5 + NODE r3 history, with an independently obtained #197 verifier."""
+    digest = "6804d3297c89f08c44a08022cff8c596c7d418ce41997a7207e052701e73414b"
+    anchor = "e50e18e66352b3fc066a57241ebdeb48c135e2ad69289964cec44d00cee4eb6f"
+    archive = _pinned(source, 6729893, digest)
+    trusted = _pinned(checkpoint, 95824, "cdaad12744b85c95fcfa61eaec9d74948c0e98a4e2a1fa817cad1f60f5b0950b")
+    first = json.dumps(json.loads(trusted)["first"],sort_keys=True,separators=(",",":")).encode()
+    if sha256(first).hexdigest()!=anchor:
+        raise ValueError("wrong first checkpoint")
+    code = _pinned(helper, 16384, "1affd24197451c520a0384a9ae1c944b9a4c2b5971bfae16c55cd7b048802768")
+    with TemporaryDirectory() as tmp:
+        runner, bundle = Path(tmp)/"replay.py", Path(tmp)/"archive.zip"
+        runner.write_bytes(code)
+        bundle.write_bytes(archive)
+        result = subprocess.run([sys.executable,"-IB",runner,node.resolve(strict=True),bundle,digest,anchor],
+                                cwd=tmp,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,check=True)
+        if not result.stdout.strip() or not result.stdout.splitlines()[-1].startswith(b"VERIFIED ARCHIVE /"):
+            raise ValueError("incomplete replay")
+    with ZipFile(BytesIO(archive)) as proof:
+        return _render(_tally(proof, first, digest, anchor), claim)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("node", "proof", "checkpoint", "--check"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--hybrid-verifier",type=Path,help="Pinned replay_hybrid.py from #197, requires NODE r3 and trust.json")
     args = parser.parse_args()
     try:
-        result = audit(args.node, args.proof, args.checkpoint, args.check)
+        if args.hybrid_verifier:
+            result = hybrid(args.node,args.proof,args.checkpoint,args.hybrid_verifier,args.check)
+        else:
+            result = audit(args.node, args.proof, args.checkpoint, args.check)
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         raise SystemExit("Could not verify / Vérification impossible") from exc
     if args.check:
