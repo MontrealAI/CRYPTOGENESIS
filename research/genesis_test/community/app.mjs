@@ -40,15 +40,16 @@ const labels = {
   meaning: ['This browser verified inclusion, validator certificates and any governed seat changes from the pinned origin to a fresh witnessed head. Full ledger execution requires offline replay.',
     'Ce navigateur a vérifié l’inclusion, les certificats et les remplacements de sièges depuis l’origine épinglée jusqu’à une tête récente attestée. La relecture hors ligne vérifie toute l’exécution du registre.'],
   details: ['TEST chain and profile pin','Chaîne TEST et empreinte du profil'],
-  policy: ['Local rehearsal only. May stop or reset without notice. One grant per address, 16 maximum. Intake ends at block 64. No rewards, SOV conversion or validator admission.',
-    'Essai local seulement. Arrêt ou remise à zéro possible sans préavis. Un versement par adresse, 16 au maximum. Fin des demandes au bloc 64. Aucune récompense, conversion en SOV ou admission de validateurs.']
+  policy: ['Valueless TEST. One grant per address, subject to daily availability. No rewards, SOV conversion or validator admission.',
+    'TEST sans valeur. Un versement par adresse, sous réserve du plafond quotidien. Aucune récompense, conversion en SOV ou admission de validateurs.']
 }
 for(const [id, pair] of Object.entries(labels)) $(id).textContent=t(...pair)
 $('lang').href=(fr?'./index.html':'./fr.html')+location.hash
 let net, keys, card, slot, previous
 async function api(path, body) {
   const response = await fetch(gateway+path,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000),cache:'no-store',
-    ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:canonical(body)}:{})})
+    ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:canonical(body)}:{})}).catch(()=>{throw new Error('unavailable')})
+  if([429,503].includes(response.status))throw new Error('unavailable')
   check(response.ok)
   return parseWire(await response.text())
 }
@@ -158,11 +159,12 @@ function membership(network) {
 async function authority(head,bundle,proof,certificate) {
   const verified=new Map()
   const tracker=membership(net)
-  check(head.height>=1n && head.height<=64n)
+  check(head.height>=1n)
   let parent=net.chain
   for(let start=1n;start<=head.height;start+=4n){
     const end=start+3n<head.height?start+3n:head.height
     const count=Number(end-start+1n)
+    if(start>1n)$('state').textContent=t('Checking block ','Vérification du bloc ')+start+' / '+head.height
     const page=await api('/bodies/'+end+'/'+count+'?certified=1')
     check(Array.isArray(page) && page.length===count)
     let height=start
@@ -300,7 +302,17 @@ async function openWallet(recover){
   card=receivingCard(net.chain,keys)
   slot='pending:'+address(net.chain,card.account)
   $('backup').open=!recover
-  $('words').textContent=code
+  if(!recover){
+    const note=document.createElement('label')
+    const box=document.createElement('input')
+    box.id='saved'
+    box.type='checkbox'
+    box.onchange=()=>{ $('fund').disabled=!box.checked; if(box.checked)$('backup').open=false }
+    note.append(box,t(' I saved my TEST recovery code offline.',' J’ai sauvegardé mon code TEST hors ligne.'))
+    $('backup').after(note)
+  }
+  $('words').textContent=recover?'':code
+  $('backup').hidden=recover
   $('address').value=address(net.chain,card.account)
   $('to').value=address(net.chain,'recipient')
   $('start').hidden=true
@@ -330,14 +342,17 @@ async function run(action) {
   if(keys) $('balance').textContent='— TEST'
   try {
     await action()
-  }catch{
+  }catch(error){
     $('receipt').hidden=true
-    $('state').textContent=!location.hash && slot && localStorage.getItem(slot)?pending+t(' Could not verify.',' Vérification impossible.'):
+    const unavailable=error.message==='unavailable'
+    const failure=unavailable?t('Service unavailable. Could not verify. Please retry later.','Service indisponible. Vérification impossible. Réessayez plus tard.'):
       t('Could not verify. Check the network, address or balance.','Vérification impossible. Vérifiez le réseau, l’adresse ou le solde.')
+    $('state').textContent=(!location.hash && slot && localStorage.getItem(slot)?pending+' ':'')+failure
   }finally{
     buttons.forEach(b=>b.disabled=false)
     $('retry').hidden=!(slot && localStorage.getItem(slot))
-    $('send').disabled=$('fund').disabled=!$('retry').hidden
+    $('send').disabled=!$('retry').hidden
+    $('fund').disabled=!$('retry').hidden || Boolean($('saved')&&!$('saved').checked)
     busy=false
     if(changed){changed=false;followReceipt()}
   }
@@ -359,9 +374,6 @@ run(async()=>{
     previous=retained()
     savedAtOpen=seenRecord
     $('scope').textContent=t('TEST · NO MONETARY VALUE','TEST · SANS VALEUR MONÉTAIRE')
-    $('policy').textContent=t(
-      'Valueless TEST. One grant per address, up to 16. Pilot limit 64 blocks. No rewards, SOV conversion or validator admission.',
-      'TEST sans valeur. Un versement par adresse, 16 au maximum. Pilote limité à 64 blocs. Aucune récompense, conversion en SOV ou admission de validateurs.')
     const notice=document.createElement('p')
     notice.id='trust'
     notice.textContent=savedAtOpen?t('Returning from checkpoint #','Reprise au point de contrôle nº ')+previous.height:

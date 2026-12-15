@@ -50,7 +50,6 @@ def audit(root, pins, now):
     require(sha(codec.canonical(head))==pins['head'] and
             sha(codec.canonical(read('1.json')))==pins['first'],'checkpoint')
     tip, keys = history.authenticate(wp,digest,head,at_unix=now,minimum_height=3)
-    require(tip['height']<=64,'height')
     anchors = []
     for h in range(1,tip['height']+1):
         cp = read(f'{h}.json')
@@ -184,7 +183,7 @@ if __name__=='__main__':
         binding = (root/'binding.json').read_bytes()
         require(sha(binding)==pins['binding'],'binding')
         config = codec.loads(binding)
-        require(config['schema']=='community-test-1' and
+        require(config['schema']=='community-test-2' and
                 config['source']=='f1451c5747db481977bc0b1bf2aac89130108ad7' and
                 config['wheel']=='ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff' and
                 config['assets']['app.js']==(HERE/'APP.sha256').read_text().split()[0] and

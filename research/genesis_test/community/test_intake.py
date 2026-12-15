@@ -15,7 +15,7 @@ from test_edge import check, packet, servers
 from worker import sha
 
 
-def exercise(d, js, browser=None):
+def exercise(d, js, browser=None, daily=100):
     c = StandardCrypto()
     roles = ('a','b','c','d')
     governors = ('g1','g2','g3','g4')
@@ -45,6 +45,7 @@ def exercise(d, js, browser=None):
     profile = dict(schema=wallet_network.PROFILE,chain_id=chain.chain_id,genesis=g,
                    witness_policy=wp,witness_pin=history.policy_digest(wp),minimum_height=1)
     wallet.write_json(feed/'profile.json',profile)
+    wallet.write_json(feed/'block-1.json',first)
     archive.write_archive(feed/'history.jsonl',g,[first])
     now = int(time.time())
     stmt = dict(schema=history.STATEMENT,chain_id=chain.chain_id,policy_digest=profile['witness_pin'],
@@ -56,7 +57,7 @@ def exercise(d, js, browser=None):
     for name in ('sponsor','issuer'):
         wallet.save_wallet(d/name,keys[name])
     issuer = sha(codec.canonical(policy('issuer')))
-    with servers(d,feed,js,issuer,read_only=False,keys=d) as srv:
+    with servers(d,feed,js,issuer,read_only=False,keys=d,daily=daily) as srv:
         local, _, site, gateway, _, leaf, _, _, restart = srv
         if browser:
             return browser(feed,chain,keys,roles,first,c,wp,witnesses,stmt,srv)

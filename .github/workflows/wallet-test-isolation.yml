@@ -1,0 +1,64 @@
+name: Wallet TEST adapter · Linux isolation
+on:
+  pull_request:
+    paths:
+      - 'research/genesis_test/community/**'
+      - '.github/workflows/wallet-test-isolation.yml'
+permissions: {}
+jobs:
+  linux-service:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/community-wallet-pilot-prep'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 ca-certificates
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: '16789633410'
+          run-id: '49353825547'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/prepared
+      - name: Verify pinned TEST software and rebuild the wallet
+        shell: bash
+        working-directory: research/genesis_test/community
+        run: |
+          set -euo pipefail
+          build="$RUNNER_TEMP/prepared"
+          here="$PWD"
+          (cd "$build/software"; echo '40ee7f723937943cbfd95b19ff4fa570f0f4ed980c300076ce3e5a817247b36a  SHA256SUMS' | sha256sum -c -; sha256sum -c SHA256SUMS)
+          tar -xzf "$build/software/CRYPTOGENESIS-SOVEREIGN-f1451c5747db.tar.gz" --strip-components=2 -C "$build" CRYPTOGENESIS-SOVEREIGN/wallet-adapters/browser
+          (cd "$build/browser"; npm ci --ignore-scripts --no-audit --no-fund)
+          bash build.sh "$build" /tmp/web
+          python -I -m venv /opt/test-runtime
+          py=/opt/test-runtime/bin/python
+          echo 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' >/tmp/runtime.txt
+          "$py" -Im pip install --only-binary=:all: --require-hashes -r /tmp/runtime.txt
+          "$py" -Im pip install --only-binary=:all: --no-deps h11==0.16.0
+          "$py" -Im pip install --no-index --no-deps "$build/software/cryptogenesis_omega-3.3.3-py3-none-any.whl"
+          mkdir /tmp/test-adapter
+          cp -r "$here" /tmp/test-adapter/community
+          cp ../index.html ../style.css ../seat-h7.zip /tmp/test-adapter
+          chmod -R a+rX /tmp/test-adapter
+          cd /tmp/test-adapter/community
+          "$py" -IB audit.py --historical
+          "$py" -B test_cohort.py
+      - name: Run four isolated Linux identities, native peers, private sockets and TLS
+        run: |
+          cd /tmp/test-adapter/community
+          /opt/test-runtime/bin/python -IB test_linux.py /tmp/web/app.js

@@ -17,7 +17,7 @@ import h11
 
 H11 = 'e577fb0742b14b529fbe10157e88e7bdacf59c9dfa8982e6082a20ff8202f2e8'
 POST = frozenset(('/accounts', '/quote', '/fund', '/send'))
-READ = re.compile(r'/(?:profile|anchor|head|proof/[0-9a-f]{64}|bodies/[1-9][0-9]?/[1-4]\?certified=1)')
+READ = re.compile(r'/(?:profile|anchor|head|proof/[0-9a-f]{64}|bodies/[1-9][0-9]{0,18}/[1-4]\?certified=1)')
 MAX_IN, MAX_OUT = 131072, 2**21
 
 
@@ -221,7 +221,7 @@ if __name__ == '__main__':
     wire = args.binding.read_bytes()
     require(sha(wire) == args.binding_sha256)
     binding = json.loads(wire)
-    require(binding['schema'] == 'community-test-1' and binding['edge'] == sha(Path(__file__).read_bytes()))
+    require(binding['schema'] == 'community-test-2' and binding['edge'] == sha(Path(__file__).read_bytes()))
     require(os.getuid() != 0 and args.worker_uid not in (0, os.getuid()) and args.worker.is_absolute())
     require(int(os.environ['LISTEN_FDS']) == 1 and int(os.environ['LISTEN_PID']) == os.getpid())
     sock = socket.socket(fileno=3)

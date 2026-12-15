@@ -12,12 +12,11 @@ import socket
 import socketserver
 import sqlite3
 import struct
-import tempfile
 import time
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 
-from cryptogenesis import archive, browser_access, codec, history, history_renewal as renewal
+from cryptogenesis import browser_access, codec, history, history_renewal as renewal
 from cryptogenesis import ledger, submission, wallet, wallet_network, wallet_sdk, wallet_enrollment as enrollment
 from cryptogenesis.wallet_storage import private_directory
 from qualification.intake_bridge import IntakeClient
@@ -28,9 +27,9 @@ from qualification.unified_rules import StandardNativeLedger
 HERE = Path(__file__).resolve().parent
 WHEEL = 'ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff'
 SOURCE = 'f1451c5747db481977bc0b1bf2aac89130108ad7'
-APP = '876620807add911e04385d8e4c57102ea5201532435790ae82bfdf9876330e0a'
+APP = '9adf8273fd8c922cea43155c16ee329f5a9d1e3c94d7f68910b2d9db1d09564e'
 CRYPTO = StandardCrypto()
-MAX_HEIGHT = 64
+MAX_INTEGER = 2**63-1
 
 
 def check(ok, reason):
@@ -74,9 +73,10 @@ def identified(feed, pin, first_hash):
     return profile, first
 
 
-def bind(feed, pin, first_hash, gateway, site, bundle, issuer, out):
+def bind(feed, pin, first_hash, gateway, site, bundle, issuer, out, daily=100):
     runtime()
     profile, first = identified(feed, pin, first_hash)
+    check(type(daily) is int and 1<=daily<=10000,'grant allowance')
     check(re.fullmatch('[0-9a-f]{64}',issuer), 'issuer digest')
     check(origin(gateway) != origin(site), 'separate the API and site')
     js = bundle.read_bytes()
@@ -96,8 +96,8 @@ def bind(feed, pin, first_hash, gateway, site, bundle, issuer, out):
                   .replace('PRIVATE TEST','TEST').replace('TEST PRIVÉ','TEST'))
         check('name="checkpoint"' in markup and 'integrity="sha256-' in markup, 'template')
         (static/file).write_text(markup)
-    record = dict(schema='community-test-1', source=SOURCE, wheel=WHEEL, chain=profile['chain_id'],
-                  first=first_hash, profile=pin, origin=site, gateway=gateway, issuer=issuer,
+    record = dict(schema='community-test-2', source=SOURCE, wheel=WHEEL, chain=profile['chain_id'],
+                  first=first_hash, profile=pin, grants_per_day=daily, origin=site, gateway=gateway, issuer=issuer,
                   wallet_source=sha((HERE/'app.mjs').read_bytes()),
                   worker=sha(Path(__file__).read_bytes()), edge=sha((HERE/'edge.py').read_bytes()),
                   assets={f.name:sha(f.read_bytes()) for f in static.iterdir()})
@@ -111,7 +111,7 @@ class Backend:
         wire = binding.read_bytes()
         check(sha(wire) == pin, 'binding')
         b = codec.loads(wire)
-        check(b['schema']=='community-test-1' and b['worker']==sha(Path(__file__).read_bytes())
+        check(b['schema']=='community-test-2' and b['worker']==sha(Path(__file__).read_bytes())
               and b['source']==SOURCE and b['wheel']==WHEEL and b['assets']['app.js']==APP
               and b['edge']==sha((HERE/'edge.py').read_bytes())
               and b['wallet_source']==sha((HERE/'app.mjs').read_bytes()), 'deployment')
@@ -137,8 +137,6 @@ class Backend:
             self.faucet(keys,b)
         self.head = None
         self.refresh(init=init)
-        if not init:
-            renewal.audit(self.trust,self.state/'history.jsonl',self.profile['witness_pin'])
         if init:
             wallet.write_json(state/'identity.json', {'binding':pin,'read_only':read_only})
 
@@ -149,87 +147,147 @@ class Backend:
         issuer = ledger.make_policy(self.keys['issuer'].values())
         check(sha(codec.canonical(issuer)) == b['issuer'], 'issuer')
         policy = dict(schema=enrollment.POLICY, chain_id=b['chain'], sponsor='sponsor', issuer=issuer,
-                      amount=100, fee_limit=14, budget=16*114, valid_until=MAX_HEIGHT)
+                      amount=100, fee_limit=14, budget=MAX_INTEGER, valid_until=MAX_INTEGER)
         self.broker = enrollment.SponsoredEnrollment(self.state/'faucet', policy, enrollment.policy_pin(policy),
                                                     self.pool, self.fragments)
+
+        # Count new reservations atomically with enrollment, including across
+        # restart. The signed sponsor still needs its actual TEST balance.
+        conn = self.broker._connect()
+        try:
+            conn.executescript('''
+                CREATE TABLE IF NOT EXISTS grants(account TEXT PRIMARY KEY, day INTEGER NOT NULL);
+                CREATE INDEX IF NOT EXISTS grants_by_day ON grants(day);
+                CREATE TABLE IF NOT EXISTS allowance(daily INTEGER NOT NULL);
+                CREATE TRIGGER IF NOT EXISTS reserve_daily AFTER INSERT ON enrollment
+                BEGIN
+                    SELECT CASE WHEN (SELECT COUNT(*) FROM grants WHERE day>=unixepoch()/86400)
+                         >= (SELECT daily FROM allowance)
+                         THEN RAISE(ABORT,'daily TEST allowance reached') END;
+                    INSERT INTO grants VALUES (NEW.account,unixepoch()/86400);
+                END;
+            ''')
+            conn.execute('INSERT INTO allowance SELECT ? WHERE NOT EXISTS (SELECT 1 FROM allowance)',
+                         (b['grants_per_day'],))
+            check([v[0] for v in conn.execute('SELECT daily FROM allowance')]==[b['grants_per_day']]
+                  and not conn.execute('SELECT account FROM enrollment EXCEPT SELECT account FROM grants').fetchone(),
+                  'grant accounting')
+        finally:
+            conn.close()
 
     def fragments(self, chain, request, approved):
         return [wallet_sdk._fragment(chain, request, approved, key, 'authorize')
                 for key in self.keys['sponsor'].values()]
 
+    def audit_retained(self, record):
+        # Verify every persisted head against the independently replayed block at
+        # that height. Walk backwards, with constant proof memory, even after
+        # many same-tip renewals. This adapter never changes witness policy.
+        digest = record['evidence_digest']
+        newer = None
+        when = record['last_verified_at']
+        renewal._verify_record_evidence(self.trust,record,when,CRYPTO)
+        while digest is not None:
+            row = renewal._read_evidence(self.trust,digest)
+            check(row['policy']==record['policy'] and row['renewal'] is None and
+                  row['verified_at']<=when, 'unexpected witness revision')
+            when = row['verified_at']
+            a,_ = history.authenticate(row['policy'],self.profile['witness_pin'],row['checkpoint'],
+                                        at_unix=when,minimum_height=1)
+            check(a['height']<=self.chain.height and
+                  self.original[a['height']-1]['statement']['block_id']==a['block_id'] and
+                  self.original[a['height']-1]['statement']['state_root']==a['state_root'],'retained ancestry')
+            if newer is None:
+                check(a==record['anchor'],'retained head')
+            else:
+                history._check_previous(newer,a)
+            newer = a
+            digest = row['prior_evidence']
+        check(newer is not None,'no history')
+
     def refresh(self, *, init=False):
         head = wallet.read_json(self.feed/'head.json')
-        now = int(time.time())
         if self.head == head:
             self.current()
             return
         policy, witness = self.profile['witness_policy'], self.profile['witness_pin']
-        tip, keys = history.authenticate(policy, witness, head, at_unix=now, minimum_height=1)
-        check(tip['height'] <= MAX_HEIGHT, 'pilot height limit')
-        old_height = 0
-        if not init:
-            current = renewal._read_state(self.trust/renewal.STATE_NAME, CRYPTO)
-            check(current['policy']==policy, 'trust policy changed')
-            old_height = current['anchor']['height']
-            check(tip['height']>=old_height, 'rollback')
-        anchors, bundles = [], []
-        for h in range(1, tip['height']+1):
+        now = int(time.time())
+        old = None if init else renewal._read_state(self.trust/renewal.STATE_NAME,CRYPTO)
+        if old:
+            check(old['policy']==policy and old['last_verified_at']<=now,'policy or clock rollback')
+            if self.head:
+                check(history.retained_anchor(self.head['statement'])==old['anchor'],'changed protected floor')
+        tip, keys = history.authenticate(policy,witness,head,at_unix=now,
+                previous=old['anchor'] if old else None,minimum_height=1)
+        cold = self.head is None
+        if cold:
+            chain = StandardNativeLedger(self.profile['genesis'],CRYPTO)
+            history._observes_history(keys)(chain,None)
+            blocks, bundles, index = [], [], {}
+        else:
+            chain = self.chain.fork()
+            blocks, bundles, index = self.blocks.copy(), self.original.copy(), self.index.copy()
+        start = chain.height
+        floor = old['anchor']['height'] if old else 0
+        previous = history.retained_anchor(bundles[-1]['statement']) if bundles else None
+        for h in range(start+1,tip['height']+1):
             record = wallet.read_json(self.feed/f'{h}.json')
-            a, _ = history.authenticate(policy, witness, record, at_unix=record['statement']['issued_at'],
-                                        previous=anchors[-1] if anchors else None, minimum_height=h)
-            check(a['height'] == h and a['issued_at'] <= tip['issued_at'], 'incorrect receipt time or height')
-            dest = self.state/'retained'/f'{h}.json'
-            if h <= old_height or dest.exists():
-                check(record == wallet.read_json(dest), 'original receipt changed')
-            bundles.append(record)
-            anchors.append(a)
-        check(bundles[0]==self.first and anchors[-1]['block_id']==tip['block_id'] and
-              anchors[-1]['state_root']==tip['state_root'], 'wrong witnessed branch')
-        blocks, index = [], {}
-        observe = history._observes_history(keys, *anchors)
-        def visit(chain, block):
-            observe(chain, block)
-            if block is None:
-                return
+            block = wallet.read_json(self.feed/f'block-{h}.json')
+            a,_ = history.authenticate(policy,witness,record,at_unix=record['statement']['issued_at'],
+                                        previous=previous,minimum_height=h)
+            check(a['height']==h and a['issued_at']<=tip['issued_at'],'invalid receipt height or time')
+            if h==1:
+                check(record==self.first,'changed initial checkpoint')
+            for name, value in ((f'{h}.json',record),(f'block-{h}.json',block)):
+                dest = self.state/'retained'/name
+                if h<=floor or dest.exists():
+                    check(wallet.read_json(dest)==value,'missing or altered original')
+            chain.commit(block)
+            history._observes_history(keys,a)(chain,block)
             items = block['body']['transactions']
-            check(1 <= len(items) <= 4, 'unsupported batch')
+            check(1<=len(items)<=4,'unsupported batch')
             for tx in items:
                 kind = tx['body']['kind']
                 check(kind in ('transfer','sponsor_account') or
-                      (kind == 'replace_validator' and len(items)==1), 'unsupported operation')
+                      (kind=='replace_validator' and len(items)==1),'unsupported operation')
                 ident = submission.transaction_id(tx)
-                check(ident not in index, 'duplicate identity')
-                index[ident] = chain.height
-            retained = self.state/'retained'/f'block-{chain.height}.json'
-            if chain.height <= old_height or retained.exists():
-                check(block == wallet.read_json(retained), 'retained block changed')
+                check(ident not in index,'duplicate transaction')
+                index[ident] = h
             blocks.append(block)
-
-        # Copy once. Replay and protected advancement must see exactly the same bytes.
-        with tempfile.TemporaryDirectory(dir=self.state) as tmp:
-            archive_file = Path(tmp)/'history.jsonl'
-            with (self.feed/'history.jsonl').open('rb') as stream:
-                data = stream.read(64*1024*1024+1)
-            check(len(data)<=64*1024*1024, 'oversize history')
-            archive_file.write_bytes(data)
-            chain = archive.verify_archive(archive_file, expected_chain_id=self.profile['chain_id'],
-                expected_tip=tip['block_id'], observe_state=visit, crypto=CRYPTO)
-            check(chain.height == tip['height'] and chain.state_commitment()==tip['state_root'], 'tip')
-            for i, bundle in enumerate(bundles,1):
-                dest = self.state/'retained'/f'{i}.json'
-                block = self.state/'retained'/f'block-{i}.json'
-                if not block.exists():
-                    wallet.write_json(block,blocks[i-1])
+            bundles.append(record)
+            previous = a
+        check(chain.height==tip['height'] and chain.tip==tip['block_id'] and
+              chain.state_commitment()==tip['state_root'],'conflicting head')
+        if old:
+            check(bundles[floor-1]['statement']['block_id']==old['anchor']['block_id'],'different branch')
+        # Flush originals before publishing a new trust record. A torn write is
+        # recoverable only with identical authenticated bytes.
+        for h in range(start+1,tip['height']+1):
+            for name,value in ((f'{h}.json',bundles[h-1]),(f'block-{h}.json',blocks[h-1])):
+                dest = self.state/'retained'/name
                 if not dest.exists():
-                    wallet.write_json(dest, bundle)
+                    wallet.write_json(dest,value)
+        if cold and old:
+            self.chain,self.original = chain,bundles
+            self.audit_retained(old)
+        verified = int(time.time())
+        check(now<=verified<head['statement']['valid_until'],'checkpoint expired during read')
+        with renewal._state_lock(self.trust) as directory:
+            path = directory/renewal.STATE_NAME
             if init:
-                renewal.bootstrap(self.trust, archive_file, policy, witness, head, at_unix=int(time.time()))
+                check(not path.exists(),'already initialized')
+                evidence = renewal._evidence(policy,head,None,verified,None)
+                record = renewal._record(policy,tip,1,verified,head['statement']['valid_until'],
+                    codec.digest('history-verification-evidence',evidence))
             else:
-                # A cold restart at the identical checkpoint consumes no renewal slot.
-                if current['anchor']!=tip or current['valid_until']!=head['statement']['valid_until']:
-                    renewal.advance(self.trust, archive_file, head, at_unix=int(time.time()))
-            os.replace(archive_file, self.state/'history.jsonl')
-        self.chain, self.blocks, self.index, self.original, self.head = chain, blocks, index, bundles, head
+                check(renewal._read_state(path,CRYPTO)==old,'concurrent trust change')
+                record,evidence,_,_,_ = renewal._prepare_advance(directory,head,CRYPTO,
+                    at_unix=verified,new_policy=None,renewal=None,minimum_height=None)
+            check(record['anchor']==tip,'anchor mismatch')
+            if init or old['anchor']!=tip or old['valid_until']!=record['valid_until']:
+                check(renewal._save_evidence(directory,evidence)==record['evidence_digest'],'evidence')
+                wallet.write_json(path,record,replace=not init)
+        self.chain,self.blocks,self.index,self.original,self.head = chain,blocks,index,bundles,head
         self.current()
 
     def current(self):
@@ -246,6 +304,10 @@ class Backend:
             return self.chain,self.blocks
         return self.pool.drive_native(snapshot, intake.offer, self.trust)
 
+    def open_intake(self):
+        if (self.state/'PAUSE').exists():
+            raise submission.StaleView('operator paused new intake')
+
     def request(self, route, raw):
         if route == '/profile' and not raw:
             return self.profile
@@ -255,7 +317,7 @@ class Backend:
         if not raw:
             if route == '/head':
                 return self.head
-            m = re.fullmatch(r'/bodies/([1-9][0-9]?)/([1-4])\?certified=1', route)
+            m = re.fullmatch(r'/bodies/([1-9][0-9]{0,18})/([1-4])\?certified=1', route)
             if m:
                 height, n = map(int,m.groups())
                 check(n <= height <= self.chain.height, 'page')
@@ -282,23 +344,30 @@ class Backend:
             prior = self.pool.receipt(submission.transaction_id(data))
             if prior:
                 return prior
-            check(self.chain.height < MAX_HEIGHT, 'session complete')
+            self.open_intake()
             return self.pool.submit(data,self.chain)
         check(route in ('/fund','/quote'), 'unknown route')
         ledger._object(data, {'card'} if route=='/quote' else {'card','request','proofs'})
         card = data['card']
         keys = {n:SimpleNamespace(algorithm=n,public_key=v) for n,v in card['policy']['keys'].items()}
         check(candidate_account_id(self.chain.chain_id,keys)==card['account'], 'address')
-        check(self.chain.height < MAX_HEIGHT or card['account'] in self.chain.state['accounts'], 'session complete')
+
         grant = dict(schema=enrollment.GRANT, policy=self.broker.pin, card=card['fingerprint'],
-                     valid_until=MAX_HEIGHT)
+                     valid_until=MAX_INTEGER)
         signed = dict(statement=grant, signatures=wallet.sign_message(
             CRYPTO,self.keys['issuer'],enrollment.grant_message(grant)))
-        if route == '/fund':
-            return self.broker.enroll(self.chain,card,signed,data['request'],data['proofs'])
+
         prior = self.broker.resume(self.chain,card,signed)
         if prior:
             return prior
+        self.open_intake()
+        if route == '/fund':
+            try:
+                return self.broker.enroll(self.chain,card,signed,data['request'],data['proofs'])
+            except sqlite3.IntegrityError as exc:
+                if 'daily TEST allowance' in str(exc):
+                    raise submission.QueueFull('grant allowance') from exc
+                raise
         return {'request':self.broker.prepare(self.chain,card,signed)['request'],
                 'view':submission.browser_checkpoint(self.chain,self.head,['sponsor'])}
 
@@ -347,6 +416,7 @@ def main():
     b = commands.add_parser('bind')
     for name in ('feed','js','out'):
         b.add_argument('--'+name,type=Path,required=True)
+    b.add_argument('--grants-per-day',type=int,required=True)
     for name in ('profile-pin','anchor-sha256','issuer-sha256','gateway','site'):
         b.add_argument('--'+name,required=True)
     for mode in ('init','serve'):
@@ -362,7 +432,7 @@ def main():
     a = p.parse_args()
     check(os.getuid()!=0,'unprivileged service account required')
     if a.cmd == 'bind':
-        print(bind(a.feed,a.profile_pin,a.anchor_sha256,a.gateway,a.site,a.js,a.issuer_sha256,a.out))
+        print(bind(a.feed,a.profile_pin,a.anchor_sha256,a.gateway,a.site,a.js,a.issuer_sha256,a.out,a.grants_per_day))
         return
     backend = Backend(a.feed,a.state,a.keys,a.binding,a.binding_sha256,init=a.cmd=='init')
     if a.cmd == 'init':

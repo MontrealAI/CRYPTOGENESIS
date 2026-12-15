@@ -80,14 +80,14 @@ def packet(gateway, certfile, path, *, method='GET', origin=None, data=None):
 
 
 @contextmanager
-def servers(d, feed, js, issuer, *, read_only=True, keys=None):
+def servers(d, feed, js, issuer, *, read_only=True, keys=None, daily=100):
     listener = socket.create_server((IP,0))
     static = ThreadingHTTPServer((IP,0),functools.partial(Static,directory=str(d/'binding/static')))
     gateway = f'https://{IP}:{listener.getsockname()[1]}'
     site = f'https://{IP}:{static.server_port}'
     profile = wallet.read_json(feed/'profile.json')
     pin = worker.bind(feed,wallet_network.profile_pin(profile),worker.sha(codec.canonical(
-        wallet.read_json(feed/'1.json'))),gateway,site,js,issuer,d/'binding')
+        wallet.read_json(feed/'1.json'))),gateway,site,js,issuer,d/'binding',daily)
     file = d/'binding/binding.json'
     config = wallet.read_json(file)
     ctx1, spki1, leaf1 = cert(d,'one')
@@ -135,6 +135,8 @@ def archived(d, js, chromium):
         for name in ['profile.json',*(f'{h}.json' for h in range(1,8))]:
             (feed/name).write_bytes(z.read(name))
         lines = z.read('history.jsonl').splitlines()
+        for i in range(1,8):
+            wallet.write_json(feed/f'block-{i}.json',codec.loads(lines[i]))
     def head(h):
         return wallet.read_json(feed/f'{h}.json')
     def select(h):
