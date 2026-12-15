@@ -19,6 +19,7 @@ from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from docs.continuity.source import mirror
 DOCS = 'docs/stellar-genesis/'
 LAB = 'qualification/stellar_genesis/'
 STATIC = ('model-en.html', 'model-fr.html', 'model-theme.css', 'model-ui.js', 'capacity-en.png',
@@ -50,7 +51,7 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
-SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, portable_test.PROOF)
+SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME, NODE_R2, portable_test.PROOF, mirror.CAR)
 STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
@@ -374,9 +375,13 @@ def continuity_pages(root):
     files = {name: read_file(root, CONTINUITY_SOURCE + name) for name in CONTINUITY}
     portable = portable_test.export(files[portable_test.ARCHIVE])
     files[portable_test.PROOF] = portable[portable_test.PROOF]
+    proof_cid, files[mirror.CAR] = mirror.export({mirror.PROOF:files[portable_test.PROOF]})
+    if proof_cid != 'bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym':
+        raise ValueError('continuity digest mismatch for proof CID')
     files[NODE_R2] = b''.join(read_file(root, CONTINUITY_SOURCE + f'node-r2/part-{i:02d}') for i in range(6))
     pins = {
         portable_test.PROOF: '464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14',
+        mirror.CAR: '0a9914b0f145da8c57edabec7b444ba24620d113af6f3e3b59f4ef6e92a2b47c',
         portable_test.CHECKPOINT: portable_test.FIRST,
         portable_test.VERIFIER: '9d4bf9a8ccd81961c83a00fc9c5219fda54b2b8e2433842678c8e1b4f28e461c',
         'replay-h7-v1.py': '85000236626ff3a6181c4458ee624227778026ecf807d4a5bb2e92f118d22624',

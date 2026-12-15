@@ -19,7 +19,7 @@
 <main>
 <nav aria-label="Participation">
 <a href="#receipt">01 &nbsp; Verify a proof</a>
-<a href="#pay">02 &nbsp; Make a TEST payment <small>Pending</small></a>
+<a href="#pay">02 &nbsp; Use TEST <small>Closed</small></a>
 <a href="#node">03 &nbsp; Run a node</a>
 </nav>
 <div class="hero" id="receipt">
@@ -68,6 +68,12 @@
 <p><a href="SOVEREIGN-TEST-h1.json" download>2 · Save the separate checkpoint ↓</a></p>
 <p><a href="SOVEREIGN-Verify-h7-v1.html" download>3 · Save the offline verifier ↓</a></p>
 <p>Compare the three SHA-256 hashes with a trusted copy of the <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">separate record</a>. Never rely solely on hashes from the sender. Open the saved HTML in a browser, select the checkpoint and ZIP, then verify offline. The result is historical.</p>
+<details id="mirror"><summary>Keep a copy with IPFS</summary>
+<p>This optional file contains the same data ZIP. No upload occurs here. A content ID (CID) identifies the ZIP bytes. It cannot tell you who vouches for them, whether anyone hosts them or whether TEST is live.</p>
+<p><a href="SOVEREIGN-TEST-h7-v1.car" download>Save the receipt as a CAR file ↓</a></p>
+<dl><dt>ZIP · CIDv1</dt><dd>bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym</dd>
+<dt>CAR · SHA-256</dt><dd>0a9914b0f145da8c57edabec7b444ba24620d113af6f3e3b59f4ef6e92a2b47c</dd></dl>
+<p>Keep the checkpoint and verifier from steps 2 and 3 separately. If you recover the ZIP from a mirror, compare all three hashes with the separate record before opening the verifier. Never enter a recovery code on a mirror.</p></details>
 <details><summary>File hashes and full Linux replay</summary>
 <dl><dt>SOVEREIGN-TEST-h7-v1.zip</dt><dd>464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14</dd><dt>SOVEREIGN-TEST-h1.json</dt><dd>89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066</dd><dt>SOVEREIGN-Verify-h7-v1.html</dt><dd>9d4bf9a8ccd81961c83a00fc9c5219fda54b2b8e2433842678c8e1b4f28e461c</dd><dt>replay-h7-v1.py</dt><dd>85000236626ff3a6181c4458ee624227778026ecf807d4a5bb2e92f118d22624</dd></dl>
 <p>With the verified <a href="#node">NODE r2</a> installed under node, save and check the <a href="replay-h7-v1.py" download>replay helper</a>.</p>

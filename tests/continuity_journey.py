@@ -13,6 +13,9 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from docs.continuity.source import mirror
+
 PROOF = 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip'
 DIGEST = '78ed3156dccd6386db92c3797131355d38e241d548aa7cbc1fb49fa9bbc5f151'
 
@@ -41,6 +44,15 @@ def portable(browser, page, lang, width):
             download.value.save_as(root/name)
             paths[name] = root/name
         anchor, proof, verifier = paths.values()
+        page.click('#mirror summary')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        with page.expect_download() as download:
+            page.click(f'#mirror a[href="{mirror.CAR}"]')
+        car = download.value.path().read_bytes()
+        recovered = mirror.restore(car, 'bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym')
+        assert recovered == {mirror.PROOF:proof.read_bytes()}
+        proof.unlink()
+        proof.write_bytes(recovered[mirror.PROOF])
         context = browser.new_context(offline=True, locale=lang, viewport=dict(width=width, height=820),
                                       is_mobile=width < 600, has_touch=width < 600)
         p = context.new_page()

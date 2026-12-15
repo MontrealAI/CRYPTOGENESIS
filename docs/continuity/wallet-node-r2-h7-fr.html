@@ -19,7 +19,7 @@
 <main>
 <nav aria-label="Participation">
 <a href="#receipt">01 &nbsp; Vérifier une preuve</a>
-<a href="#pay">02 &nbsp; Payer en TEST <small>En attente</small></a>
+<a href="#pay">02 &nbsp; Utiliser TEST <small>Fermé</small></a>
 <a href="#node">03 &nbsp; Exploiter un nœud</a>
 </nav>
 <div class="hero" id="receipt">
@@ -68,6 +68,12 @@
 <p><a href="SOVEREIGN-TEST-h1.json" download>2 · Enregistrer le point de contrôle distinct ↓</a></p>
 <p><a href="SOVEREIGN-Verify-h7-v1.html" download>3 · Enregistrer le vérificateur hors ligne ↓</a></p>
 <p>Comparez les trois empreintes SHA-256 à une copie de confiance du <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421">registre distinct</a>. Ne vous fiez jamais uniquement aux empreintes fournies par l’expéditeur. Ouvrez le fichier HTML enregistré dans un navigateur, choisissez le point de contrôle et le ZIP, puis vérifiez hors ligne. Le résultat porte sur le passé.</p>
+<details id="mirror"><summary>Conserver une copie avec IPFS</summary>
+<p>Ce fichier facultatif contient le même ZIP de données. Cette page ne publie rien sur IPFS. L’identifiant de contenu (CID) désigne les octets du ZIP. Il ne garantit ni leur provenance, ni leur disponibilité, ni le fonctionnement actuel du réseau TEST.</p>
+<p><a href="SOVEREIGN-TEST-h7-v1.car" download>Enregistrer le reçu au format CAR ↓</a></p>
+<dl><dt>ZIP · CIDv1</dt><dd>bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym</dd>
+<dt>CAR · SHA-256</dt><dd>0a9914b0f145da8c57edabec7b444ba24620d113af6f3e3b59f4ef6e92a2b47c</dd></dl>
+<p>Conservez séparément le point de contrôle et le vérificateur des étapes 2 et 3. Si vous retrouvez le ZIP sur un miroir, comparez les trois empreintes au registre indépendant avant d’ouvrir le vérificateur. Ne saisissez jamais de code de récupération sur un miroir.</p></details>
 <details><summary>Empreintes et relecture complète sous Linux</summary>
 <dl><dt>SOVEREIGN-TEST-h7-v1.zip</dt><dd>464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14</dd><dt>SOVEREIGN-TEST-h1.json</dt><dd>89ef04df7478db6be467184225c595a666880a8887a625aa695e1a0cd3630066</dd><dt>SOVEREIGN-Verify-h7-v1.html</dt><dd>9d4bf9a8ccd81961c83a00fc9c5219fda54b2b8e2433842678c8e1b4f28e461c</dd><dt>replay-h7-v1.py</dt><dd>85000236626ff3a6181c4458ee624227778026ecf807d4a5bb2e92f118d22624</dd></dl>
 <p>Avec le <a href="#node">NODE r2</a> vérifié et installé dans node, enregistrez et contrôlez le <a href="replay-h7-v1.py" download>script de relecture</a>.</p>

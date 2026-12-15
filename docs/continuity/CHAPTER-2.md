@@ -179,3 +179,87 @@ a way to skip certificate verification. If growth harms real use, compare
 an authenticated prefix with full replay, preserving the chain, roster, epoch,
 prior checkpoint and continuity of transitions. Reject divergent prefixes.
 This measurement is independent of the founding release.
+
+## Keep the evidence on independent mirrors · Copies indépendantes
+
+The historical sample starts from [the archived TEST proof](https://github.com/MontrealAI/CRYPTOGENESIS/tree/09c30faf5328b51a20beb132896ab4dae37c2f78/docs/continuity)
+and the same h4 payment. Save **only the data ZIP** as the IPFS file. The optional
+CAR on each chapter page transports that ZIP. The authenticated checkpoint,
+verifier and Linux tool remain separate. No provider, public gateway or account
+is required to build or restore a copy. No upload occurs.
+
+| Object | Independent reference to retain |
+|---|---|
+| UnixFS file CIDv1 | `bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym` |
+| CAR SHA-256 · 4,815,696 bytes | `0a9914b0f145da8c57edabec7b444ba24620d113af6f3e3b59f4ef6e92a2b47c` |
+| Recovered ZIP SHA-256 · 4,813,899 bytes | `464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14` |
+
+Compare these pins against an authenticated record held separately from the
+mirror. From the reviewed checkout and a new working folder run the following.
+The restore command also accepts the exact CAR downloaded from the chapter.
+
+```bash
+set -eu
+mirror=docs/continuity/source/mirror.py
+cid=bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym
+python3 -IB scripts/portable_test.py ../local
+python3 -IB "$mirror" pack ../local/SOVEREIGN-TEST-h7-v1.zip ../copy.car --cid "$cid"
+python3 -IB "$mirror" restore ../copy.car ../saved --cid "$cid"
+cmp ../saved/SOVEREIGN-TEST-h7-v1.zip ../local/SOVEREIGN-TEST-h7-v1.zip
+```
+
+Disconnect. Use the previous offline verification steps with the restored ZIP.
+To check balances and fees, use the signer-free replay. A file's CID identifies
+bytes only. It establishes no chain authority, current availability or finality.
+
+Le CAR facultatif ne transporte que le ZIP de données. Conservez les empreintes,
+le premier point de contrôle et le vérificateur par une voie authentifiée distincte.
+La commande de restauration contrôle chaque bloc et rétablit les octets du ZIP.
+Hors connexion, vérifiez ce ZIP avec le vérificateur et le point de contrôle déjà
+authentifiés. Rejouez le registre pour vérifier les soldes et les frais. Le CID seul
+ne confirme ni l’identité de la chaîne, ni sa disponibilité actuelle, ni la finalité.
+Aucun envoi automatique. Aucun service payant requis.
+
+### Operator scope · Exploitation
+
+The transport profile uses [CARv1](https://ipld.io/specs/transport/car/carv1/)
+and [UnixFS](https://specs.ipfs.tech/unixfs/) with SHA2-256 CIDv1, raw 256 KiB
+chunks, links-first DAG-PB, one file level and optional flat directory. No mtime,
+modes, executable extraction or dynamic paths. A valid IPFS export can be reordered.
+This narrow offline restorer accepts only the exact deterministic CAR here.
+If another tool retrieves just the ZIP by CID, use the ZIP hash and offline verifier.
+
+**Wallet distribution is separate and closed.** Only after independent approval
+of the exact public assets, obtain a reviewed JSON inventory and its SHA-256 over a
+separate authenticated channel. The JSON object has exactly seven fields.
+Use `schema` = `sovereign.test.wallet-mirror.v1`, `commit` = reviewed 40-hex wallet
+source, plus `origin`, `chain`, `first`, `profile` and the `assets` digest map from the
+same approved binding. The allowed files are index.html, fr.html, style.css, app.js,
+trust.json and verify-payment.html. Review the files and all embedded public endpoints
+before authorizing any public copy. Keep the binding, private routes, operator records,
+signing material, backups, browser storage and recovery data out. The CLI checks pins.
+It cannot establish who approved them.
+
+```bash
+python3 -IB "$mirror" pack "$STATIC" ../wallet.car --wallet "$INVENTORY" --inventory-sha256 "$APPROVED_SHA"
+python3 -IB "$mirror" restore ../wallet.car ../recovered --cid "$APPROVED_CID" --wallet "$INVENTORY" --inventory-sha256 "$APPROVED_SHA"
+```
+
+Preserve the approved wallet origin during failover. Restoring static assets
+cannot move browser checkpoints or pending retries to a new origin. Never enter
+a wallet recovery code at an IPFS mirror. A separate wallet CID is required for
+each changed asset set.
+
+For an authorized pin exercise, use two independently administered IPFS stores
+with documented zero-cost limits. Import and retain the approved root in each.
+Isolate the original site and the first store, retrieve by root from the second
+on a clean machine, compare every approved hash and verify the payment offline.
+Reverse the roles. Record both receipts, actual transfer, storage and owner
+acceptances before claiming availability. This checkout makes no pinning claim.
+
+Le portefeuille reste fermé. Les six fichiers publics exigent une approbation
+distincte du déploiement et des empreintes. Une copie sur une autre origine ne
+reprend ni le point de contrôle du navigateur ni la transaction en attente. Ne
+saisissez jamais le code de récupération sur un miroir. Vérifiez chaque copie
+depuis une machine vierge, sans le site initial ni l’autre fournisseur. Les deux
+hébergements indépendants et leurs limites gratuites restent à confirmer.

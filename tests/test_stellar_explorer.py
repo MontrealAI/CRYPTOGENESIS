@@ -601,6 +601,29 @@ class StellarExplorerTests(unittest.TestCase):
                 self.assertIn(f'href="{name}"'.encode(), page)
                 self.assertIn(sha256(files['continuity/'+name]).hexdigest().encode(), page)
 
+    def test_community_car_round_trip_and_refusals(self):
+        mirror = publication.mirror
+        # UnixFS spec §5.2.6 links-first directory fixture, with one raw hello.txt.
+        self.assertEqual(mirror.pack({'hello.txt':b'hello\n'},True)[0],
+                         'bafybeigdcg7pksx2zk5336vrfsktjodlr4rbfz37qr3koc5xboxe5ekv24')
+        cid = 'bafybeihprdjdsgj22ygveqou3wcwcs74gx3wbeqb542j2q4spr3lbi27ym'
+        car = self.files['continuity/' + mirror.CAR]
+        recovered = mirror.restore(car, cid)
+        self.assertEqual(recovered, {mirror.PROOF:self.files['continuity/' + mirror.PROOF]})
+        self.assertEqual(mirror.export(recovered), (cid,car))
+        for lang in ('index','fr'):
+            page = self.files['continuity/'+lang+'.html']
+            for item in (mirror.CAR, cid, sha256(car).hexdigest()):
+                self.assertIn(item.encode(), page)
+        for raw,root in ((car,'other'),(car[:-1],cid),(car+b'junk',cid),
+                         (car[:100]+bytes([car[100]^1])+car[101:],cid)):
+            with self.assertRaises(ValueError):
+                mirror.restore(raw, root)
+        with self.assertRaises(ValueError):
+            mirror.export({**recovered,'backup.json':b'never public'})
+        with self.assertRaises(ValueError):
+            mirror.restore(car,cid,{})
+
     def test_continuity_refuses_changed_archive_verifier_or_node(self):
         original = publication.read_file
         for entry in ('check-h7.js', 'SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip', 'node-r2/part-02',
