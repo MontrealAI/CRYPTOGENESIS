@@ -1,3 +1,7 @@
+> **Historical reduced protocol only.** Preserved at `0ca8c2b8`. Never use this prototype for a field invitation. [Current native TEST work](native/README.md) runs the pinned v3.3.3 core in browser workers. Field qualification remains open.
+>
+> **Prototype réduit archivé.** Ne jamais utiliser cette version pour une invitation. [Essais du protocole natif](native/README.md). La qualification sur le terrain reste ouverte.
+
 # SOVEREIGN Ω · Join in browser
 ## Private JOIN-1 experiment • Valueless TEST
 

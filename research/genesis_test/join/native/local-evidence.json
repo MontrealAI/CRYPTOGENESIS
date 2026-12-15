@@ -1,0 +1,78 @@
+{
+  "scope": "Local single-host TEST only. No independent observations.",
+  "source": "e555d866a85fbebf918fcf0761ec62bbf0dba388",
+  "chromium": "158.0.8127.0",
+  "app_cid": "bafkreiapkm4uqqlhpmb7lh5yxu2ih3vsoprrkksekakqjb4rad3ukwg5zi",
+  "app_bytes": 19287549,
+  "app_car_sha256": "493e3515e7a498e614ae2178cd37c7f5b6161102214d3d76a44fa35fb3af5243",
+  "chain": "aa4b7bb64a0881600cc78b693383ed47789d87cc2b25ff531457250e3565b07f9d9d0f6ed8acf060fea4c9d3f1271559:37d53064177f1b8b0d6623e8a3f495bdb6a706e08015667f49f4392a778d321f86d5356f94a53e99420ca8247269824b",
+  "genesis_sha256": "2411451765f19cc1e835b51e6911ba525b99958ff2b4bd99ec91411b16c536d4",
+  "history_roots": [
+    {
+      "height": 3,
+      "cid": "bafkreifpvjm5rog74wcr3kf73jb5fup4edrphr5apg6otcyae2dwe4s3si",
+      "checkpoint_sha256": "545627bea2f359479c3fb4bfe17ba0fd7260b2dfc71ee11d59edc9a2e0a00f3b",
+      "car_sha256": "5f86105a8493ed30d0e39eede3472f9e13fbc464e4d6d81706524d385813337f"
+    },
+    {
+      "height": 5,
+      "cid": "bafkreifrwxkog23urmih7ai7bu7nxo4tkvx7o7dlduq4acpdphcmoqmomq",
+      "checkpoint_sha256": "a2eed6b3be47be137f53dbb95270f35c17a257425c93d81c616b039dfecdd665",
+      "car_sha256": "daa88b6d8b6e454273250ccd52b7d2902a8ab2bca86a81f486319afabbcdb3e2"
+    }
+  ],
+  "recovery_payloads": [
+    {
+      "height": 3,
+      "bytes": 1374069,
+      "ms": 5843
+    },
+    {
+      "height": 5,
+      "bytes": 2288763,
+      "ms": 8257
+    }
+  ],
+  "newcomer_websocket_inbound_bytes": 12763552,
+  "test_history": {
+    "height": 5,
+    "tip": "be0881aa92cda53c3c22a582917401072437634c05a17f92a197713ac8d33c9e2011a8b45000480bea3401a23aa18880:3f83e989e1d35ba3acb98d48cd882fe588e7013d6e3ae851dfc6a605de6d9cd73ffe360ce225d2e2557826682fdf85c5",
+    "state": "32c9e02cfd4a4baf129b369de98901c246ef2ce008b864524619dc8b83e30ce4fe3256708a547c1b3811791cf5f37065:27df4c826995f19112263d00c6f2f2b98ee636a5eeba600140d057b5cf577b259c360ccd23121445179e5b52f0b86be2",
+    "fees": [
+      9,
+      0,
+      9,
+      14,
+      9
+    ],
+    "visitor_balance": 84,
+    "recipient_balance": 8,
+    "proposal_rounds": [
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "settlement_sha256": "b1c55e4ff11280bd0f60fa0e8e119cbbc17c3af39d875f97678242efe4e6dcf2"
+  },
+  "field": "unproven",
+  "inputs": {
+    "browser.json": {
+      "sha256": "366cd590c8d59816447108258a01c5bbe75ed8d4b605b6529c0c69007f9b41c2",
+      "heights": 5,
+      "matching_refusals": 13
+    },
+    "native.json": {
+      "sha256": "2625d004afa632b5f040cb1ccb4cf313a65053de789a3171763f84fca8184af2",
+      "heights": 4,
+      "matching_refusals": 13
+    },
+    "six.json": {
+      "sha256": "255c48a5584c828892d87bc7c328f5117a1dee8e227fa9bd884969f70123eed1",
+      "heights": 6,
+      "matching_refusals": 13
+    }
+  },
+  "parity_sha256": "5b045dfe68e87d3c0e6c452ae1d9805b038f7506696ddc58d4169c9d14afaa82"
+}

@@ -1,0 +1,171 @@
+{
+  "root": "bafkreiapkm4uqqlhpmb7lh5yxu2ih3vsoprrkksekakqjb4rad3ukwg5zi",
+  "files": {
+    "core.zip": {
+      "bytes": 2585109,
+      "sha256": "61831e8a5c3da034da613a8f90c169a5fc2c7cb1d94197ba2fe6c3791e80a2cd",
+      "chunks": [
+        "bafkreifr336ukkqcv2aoinfywn4h5v5rl2fo37zhxmvacsxgtcmazdmroq",
+        "bafkreib56xvd6gkuvgz7xb2hv54wwkr4j6j67avnfvxsxho4hgtrpdxjoa",
+        "bafkreifguzfp7m4tigsc7rk5b64dentri6kuhpanpd4rbvq6ipbiq4n2ma",
+        "bafkreiag5v263fxwifjtr2ettsar5veynpsiwceodpokrvl7vfeur5umde",
+        "bafkreif4zsrhutu7vfvgfxnz2hunyaixbrnhdzm3syrdwzgfj5tsa6buxy"
+      ]
+    },
+    "index.html": {
+      "bytes": 2182,
+      "sha256": "bc9150a3980760831a8586195af1fd641dcf69ce23ee8dc340e936a7e07abc43",
+      "chunks": [
+        "bafkreif4sfikhgahmcbrvbmgdfnpd7ledxhwttrd52g4gqhjg2t6a6v4im"
+      ]
+    },
+    "journal.js": {
+      "bytes": 1572,
+      "sha256": "87e2074439160a38f991abd23c4ac270435cd62d42321ac3a9e82f9610500730",
+      "chunks": [
+        "bafkreieh4iduioiwbi4ptenl2i6evqtqinonmlkcginmhkpif6lbauahga"
+      ]
+    },
+    "lab.js": {
+      "bytes": 5004,
+      "sha256": "952dddd15aec292b459f1c6d17733db75523a3453b82af99815870e9a798a4f1",
+      "chunks": [
+        "bafkreievfxo5cwxmfevulhy4nulxgpnxkur2grj3qkxztakyodu2pgfe6e"
+      ]
+    },
+    "mesh.js": {
+      "bytes": 2923,
+      "sha256": "e31c3f790950bcab9f7ba7094e4a00ff130af2b1750cc85e7da2633cd2e5f2d8",
+      "chunks": [
+        "bafkreihddq7xsckqxsvz665hbfheuah7cmfpfmlvbtef47ncmm6nfzps3a"
+      ]
+    },
+    "port.py": {
+      "bytes": 19228,
+      "sha256": "24f7649748b491b72a1a1925f8e35e7bf617a21c8d01802adfa921cb7491001c",
+      "chunks": [
+        "bafkreibe65sjosfusg3sugqzex4ogxt36yl2ehenagacvx5jehfxjeiadq"
+      ]
+    },
+    "pq.js": {
+      "bytes": 78272,
+      "sha256": "8890b03cb783a349e86d1eea02dea89fc3ea7370abc3de0515eff055971befc8",
+      "chunks": [
+        "bafkreieiscydzn4dune6q3i65ibn5ke7ypvhg4flyppakfpp6bkzog7pza"
+      ]
+    },
+    "py/hashlib-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+      "bytes": 11179,
+      "sha256": "4a6971a70bf547ad93f011e121392803ce1595e62e8b3ca719ffa3ec91384722",
+      "chunks": [
+        "bafkreicknfy2oc7vi6wzh4ar4eqtskadzykzlzrorm6kogp7upwjcochei"
+      ]
+    },
+    "py/lzma-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+      "bytes": 75355,
+      "sha256": "51b77233960d4353deee46bd23b39ebfd53039835693f7dc2fa8858c88e8eee8",
+      "chunks": [
+        "bafkreicrw5zdhfqninj553sgxur3hhv72uydta2wsp35yl5iqwgir2ho5a"
+      ]
+    },
+    "py/openssl-1.1.1w.zip": {
+      "bytes": 2025919,
+      "sha256": "20b92cd9b9adb1a739af9f93772b60c084203aacf63ae1b2353951bd80c97f08",
+      "chunks": [
+        "bafkreid46gvg6e4llecrd6iinf4yjx4si63iz2ucyssp5tl2gh4yqt4c7i",
+        "bafkreich7zdtbxzmbclx2mnqtelk2yr7iq7lu46eeh7yqcarazek4xbgdq",
+        "bafkreifivsczji3vhvggy5jan57jrzrt4y4sbdhc22em3seyakf4yvn4lu",
+        "bafkreibbf2acn6tudykkgl6dg326hqyry4bk3pvc2deznofwmr4gibwcbq"
+      ]
+    },
+    "py/pyodide-lock.json": {
+      "bytes": 112205,
+      "sha256": "9c45b916001a750f4102fc287494f3eab215909c7535c626a20db80fd6333e2c",
+      "chunks": [
+        "bafkreie4iw4rmaa2ouhucax4fb2jj47kwikzbhdvgxdcniqnxah5mmz6fq"
+      ]
+    },
+    "py/pyodide.asm.js": {
+      "bytes": 1255688,
+      "sha256": "6b4c90de5b7172873f04f21884d0e9d2274e305fe32116558fe3e4fbe3618d51",
+      "chunks": [
+        "bafkreidtayvlz73gkobwjbmbsofj2hziqmhbrivu2xkbpdnmbgjuuuu4vq",
+        "bafkreigk6gqc5dfutbr6j5xk2il3bue73hi5mxlqrgypiacle5ueb7mspq",
+        "bafkreifbnev556lyfmihdusojzlrcxymq24tbwlt3g4c7snj7ija4rwb6y"
+      ]
+    },
+    "py/pyodide.asm.wasm": {
+      "bytes": 10105545,
+      "sha256": "a50dd1843f805a0b7c45b61037ee0d7b26dfe85efe0e18ef95a34ad24e401f5f",
+      "chunks": [
+        "bafkreig3mc4ens445bjwcraodckrdwyzusptiy72yrqdb4hdugjr5u3ab4",
+        "bafkreidrxpxoyqfwbpj66j2mxs527sypmjy3kvba2zwwzick3jbjbeyfcm",
+        "bafkreiameosiyi5ctk6zafd57omwpvwj2ukslk7dghled3is22o4dpuzom",
+        "bafkreigg7xd35umzslhv3eike6ilvdgyr7alxdpxfbdy2ti3b2vcgfm3gm",
+        "bafkreibuvyfoqlycwp47lxgrpm42v3762qcihc7sgx4bfyzwyhv3x2kyae",
+        "bafkreicadp6bpaa6fyyke22bbc4lgkeggqc2rn73waizt2okc75ghnpes4",
+        "bafkreidsexejhkn2wzbnttvgx44iyuwhs5fsfcu3p6q46ecs2n5ksixasy",
+        "bafkreidhr6rumizse5nap2bd5x5uzcwmnmy5vnhdtpd523dvuthqkotawm",
+        "bafkreics2f5erxqlzbs76gqmbcnoldkoat3qw5u3fch2lcaseyhifl4jfu",
+        "bafkreide7cvvqw3iyt4lkmn45ycnj5mnrl2kwvcmoi4aora2g2yu4fjr3e",
+        "bafkreih4t57shkwzqzgfnq5duhdecwmqjc6kr2rxl4o3ppxolc53vqng5i",
+        "bafkreidvhv7hlqrr3i7ukpjdja4pum7rv2evjsoqny73tunhoam3v7yi7u",
+        "bafkreihmkghjwzje7w26uucxuqgam3wcwjpevgdrdjy7wylyxj3mlj7gpq",
+        "bafkreiaxzvn2sel33daih2igaa6fita7wfa72vudlqhxismobk5rplknli",
+        "bafkreihl2xvrumyzlcsejv2wjoct3burk7zddllyga7hjgbzggr5lfcqhy",
+        "bafkreihya52waebmacjwv4u3lqxr4aczshhms7n2djbzjbnude364n2dtq",
+        "bafkreiaubcymv6r6jw4h2ojef7nlbgwnnczdbkdamltv2xmarhkeomcfse",
+        "bafkreig42twhhmouayv53khqefpr4p574wvre5cpnmdort7kbsilkisekq",
+        "bafkreig6bs6efuegjwzddymoqbiux6edwtm4zqxxsmqnfaljmum7xqkzim",
+        "bafkreigo4pooxtckr2rv6nfwujspzfseuedmpplhqpimocu7svilufb5cy"
+      ]
+    },
+    "py/pyodide.js": {
+      "bytes": 14913,
+      "sha256": "b4cb23a53aba19c221659b9fb40a2f18281d685691dc06647fb0afd0681baf98",
+      "chunks": [
+        "bafkreifuzmr2kov2dhbcczm3t62aulyyfaowqvur3qdgi75qv7igqg5pta"
+      ]
+    },
+    "py/python_stdlib.zip": {
+      "bytes": 2360737,
+      "sha256": "16611534726e5d8ac2bd8f926410b2dcb8d6f49aa24913463533b457a2115c16",
+      "chunks": [
+        "bafkreiadehe4xniv667vyiidnmkeal4k7cbist3iwgfbopf3wbfnnlgqru",
+        "bafkreihck3nev7e5ov5wc7noywt5gcbkns7wir23v6wpxb6jjmxu6valkq",
+        "bafkreif7tgsjdbm5umqepf6n3reuukxuoqjxnihmsvwj75tckslpyrjctq",
+        "bafkreigmdxjugf4zpuaxq6qimommjku4rzxynmpbmvhksforpgwmabsjla",
+        "bafkreieladg2psfm4ul2utki2k2cvmlhjrpzmq2p4zhkwtt2l6fjcq6w44"
+      ]
+    },
+    "py/sqlite3-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+      "bytes": 563076,
+      "sha256": "43061928762b03482676a1e11dcef99a003148e59fe914b6a3e41180c382cfc3",
+      "chunks": [
+        "bafkreib4bwbt4hchv7vdb3cxns5jbk2irehlpi3wwkr5yiphczorc7ndq4",
+        "bafkreiav5r5sjllzi7ft3kvroxrm6ctvtkdbszxjq7nnydslotjozxqfne"
+      ]
+    },
+    "py/ssl-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+      "bytes": 63630,
+      "sha256": "1af0b011a3043331a8a2a358832dcee736deff73a55ad0393222ea533942094a",
+      "chunks": [
+        "bafkreia26cybdiyegmy2rivdlcbs3txhg3pp645fllidsmrc5jjtsqqjji"
+      ]
+    },
+    "ui.js": {
+      "bytes": 3658,
+      "sha256": "49ffaa0bf1deed9ff2f29f8799665eba35930890acb8266db25c8b10774eccd8",
+      "chunks": [
+        "bafkreicj76vax4o65wp7f4u7q6mwmxv2gwjqrefmxatg3ms4rmihotwm3a"
+      ]
+    },
+    "worker.js": {
+      "bytes": 1354,
+      "sha256": "3c2382bc14ed0134b9f4925c736683235d7b0298e031f0a4df5d9f7ec79b48be",
+      "chunks": [
+        "bafkreib4eoblyfhnae2lt5eslrzwnazdlv5qfghaghykjx25t57mpg2ixy"
+      ]
+    }
+  }
+}

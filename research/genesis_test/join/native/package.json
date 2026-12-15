@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@noble/post-quantum": "^0.5.4",
+    "esbuild": "^0.25.12",
+    "pyodide": "^0.27.7"
+  }
+}
