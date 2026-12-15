@@ -14,9 +14,9 @@ import time
 from urllib.parse import urlsplit
 
 EDGE = 'bcf7fadfb44f4a719294a2fb88582bf9c2f1eed8001e5f1138e83308a05a5e68'
-WORKER = '1ff576dd191f413f5a50e2f74f9d58173ee3856093438343def14b844732d81b'
-APP = '5690afdea309f4a4ceb3c4dca3ded4227cbde4e6493f7bcb0806ed3bcfc607d8'
-KIT = '6710d6cbd37bb5779bdc10ff3c2de1f315ae39429baa42e1a5436836f403e8eb'
+WORKER = 'a7f2e254a547a747f8be120fc488edc1a2cf41a7ed5fe90b9a17d081b4dc0002'
+APP = '7ece55802f873e3b46cc4e396aed556fd8eeba790136175ca56a15df4947c964'
+KIT = '68428008162d52632a417e7e82b358ded6caaed7b88e5e252d072f1c4e6c506a'
 CONFIG = Path('/etc/omega-gateway')
 CONTROL = Path('/run/omega-gateway/control')
 WORK = Path('/run/omega-wallet/worker')

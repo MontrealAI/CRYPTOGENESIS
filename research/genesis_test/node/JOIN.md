@@ -67,7 +67,7 @@ The JSON object contains exactly the following fields.
 
 Require separately administered direct and relay endpoints. The address list has
 no power to replace the chain, witness policy or floor. Operator hashes cannot
-establish real independence. Each peer or relay needs the reviewed r8 read API
+establish real independence. Each peer or relay needs the reviewed r9 read API
 on a current, independently maintained publisher feed. No redirects, snapshots
 or native validator connections. Verify a fresh signed head, the complete prefix,
 each consensus round, every authority change and the retained boundary locally.
@@ -78,8 +78,8 @@ an explicitly reviewed migration. Keep all retained originals.
 
 To reproduce the joined local exercise use the two exact source trees and
 installed packages. Generate the driver with `python3 test_join.py PATH_TO_R8/test_hybrid.py DRIVER.py`.
-Set APP to the installed r8 app.js, OBSERVER to the installed NODE root,
-CHROMIUM to a compatible Chromium executable and PYTHONPATH to the r8 community
+Set APP to the installed r9 app.js, OBSERVER to the installed NODE root,
+CHROMIUM to a compatible Chromium executable and PYTHONPATH to the r9 community
 source and its installed packages. In a disposable non-root Linux environment with
 Playwright run `python3 DRIVER.py NEW_PRIVATE_OUTPUT`. The loopback-only socket-pair
 fixture can use TEST_SOCKETPAIR=1 when filesystem Unix sockets are unavailable.

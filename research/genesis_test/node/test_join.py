@@ -1,4 +1,4 @@
-"""Run against a disposable copy of Wallet r8's pinned one-host TEST exercise.
+"""Run against a disposable copy of Wallet r9's pinned one-host TEST exercise.
 
 Generate the combined driver offline. Keep original evidence and all kit files
 unchanged. Only test bindings, temporary CA roots and loopback ports are used.
