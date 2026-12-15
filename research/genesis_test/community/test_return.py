@@ -40,7 +40,7 @@ def trial(feed, chain, keys, roles, first, c, wp, witnesses, stmt, srv):
         wallet.write_json(feed/'head.json', wallet.read_json(feed/f'{h}.json'), replace=True)
         srv[0].backend.refresh()
 
-    select(36)
+    select(32)
     txid = submission.transaction_id(first['body']['transactions'][0])
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium,
@@ -62,7 +62,7 @@ def trial(feed, chain, keys, roles, first, c, wp, witnesses, stmt, srv):
             check(page.get_attribute('#state','data-kind')!='error' if valid else
                   page.get_attribute('#state','data-kind')=='error', page.inner_text('#state'))
             if valid:
-                check(str(h) in page.inner_text('#progress'), 'wrong tip')
+                check(f'#{h} ' in page.inner_text('#progress')+' ', 'wrong tip')
                 if reload:
                     check(page.is_visible('#receipt') and txid in page.text_content('#block')
                           and 'c → new' in page.text_content('#block'), 'receipt or transition')
@@ -70,14 +70,27 @@ def trial(feed, chain, keys, roles, first, c, wp, witnesses, stmt, srv):
                 check(not page.is_visible('#receipt'), 'exposed unverified receipt')
             check(reads==[gateway+f'/bodies/{i}/4?certified=1' for i in expected], reads)
 
-        check_receipt(36, range(4,37,4), True)
+        # Advance the actual feed while the first history GET is held. Finish
+        # the originally signed target. Never infer the newer tip from a body.
+        changed=[]
+        def advance_during_sync(route):
+            select(36)
+            changed.append(True)
+            route.continue_()
+        page.route('**/bodies/4/4?certified=1', advance_during_sync)
+        check_receipt(32, range(4,33,4), True)
+        check(changed==[True], 'missed mid-sync tip change')
+        page.unroute('**/bodies/4/4?certified=1')
+        print('PASS tip advanced during download, only the captured checkpoint displayed')
+        # Cold reload starts with the saved 32 and must verify the new page.
+        check_receipt(36, [36], True)
         check_receipt(36, [], True)
         check(workers, 'no certificate workers')
         count=len(workers)
         select(40)
         check_receipt(40, [40])
         check(len(workers)==count, 'same-tab replay missed memory')
-        print('PASS roster change at 13, reload at 36 and only the new page at 40')
+        print('PASS roster change at 13, one new page each on cold and warm continuation')
 
         def damage(algorithm):
             page.evaluate("""algorithm => new Promise((resolve,reject)=>{
@@ -110,6 +123,16 @@ def trial(feed, chain, keys, roles, first, c, wp, witnesses, stmt, srv):
             check_receipt(40, [32])
             count=len(workers)
             print('PASS changed',family,'refused, floor intact, repaired just page 32')
+
+        # Evict the entire public page store while keeping the verified floor.
+        page.evaluate("""() => new Promise((resolve,reject)=>{
+          const req=indexedDB.deleteDatabase('sovereign-test:certified-pages:v1')
+          req.onsuccess=()=>resolve()
+          req.onerror=req.onblocked=()=>reject(Error('eviction failed'))
+        })""")
+        check_receipt(40, range(4,41,4), True)
+        check(page.evaluate(floor)==before, 'eviction changed the certified floor')
+        print('PASS full eviction recovered all ten pages and the historical receipt')
 
         # A worker startup error must fall back to full verification.
         page.add_init_script("""window.Worker=class {constructor(){throw Error('disabled')}}""")
