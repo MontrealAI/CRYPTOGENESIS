@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Private, single-owner rehearsal. Always run in the unpacked kit.
+set -euo pipefail
+umask 077
+cd -- "$(dirname -- "$0")"
+test "$(uname -sm)" = "Linux x86_64"
+if [[ $EUID -eq 0 ]]; then echo "Run as a dedicated, unprivileged TEST user" >&2; exit 1; fi
+sha256sum --quiet --check KIT.sha256
+unset PYTHONPATH PYTHONHOME CRYPTOGENESIS_BUNDLED_LIBCRYPTO CRYPTOGENESIS_LIBSODIUM
+python="$PWD/env/bin/python"
+case "${1:-}" in
+  install)
+    test ! -e env
+    python3 -IB -c 'import sys, ctypes.util; sys.exit(0 if sys.version_info >= (3,12) and ctypes.util.find_library("sodium") else "Need Python 3.12+ and libsodium")'
+    python3 -I -m venv env
+    "$python" -IB -m pip --isolated install --no-index --no-deps --disable-pip-version-check wheels/*.whl
+    "$python" -IB -c 'from qualification.unified_network import StandardCrypto; print(StandardCrypto().version)'
+    bash stage-linux replay
+    ;;
+  replay)
+    while read -r archive digest pin payment mode; do
+      "$python" -IB replay.py "$archive" "$digest" "$pin" "$payment" ${mode:+"$mode"}
+    done < REPLAYS
+    ;;
+  init|resume)
+    test -n "${2:-}" && [[ "$2" == /* ]] || { echo "Use an absolute private volume path" >&2; exit 2; }
+    if [[ $1 == init ]]; then mode=(--init); else mode=(--pin "${3:?retained profile pin required}"); fi
+    exec "$python" -IB service.py "$2" "$PWD/app.js" --port 8543 --preview-port 8544 "${mode[@]}"
+    ;;
+  health|backup|restore)
+    exec "$python" -IB operator_check.py "$@"
+    ;;
+  *) echo "Use install, replay, init, resume, health, backup or restore. Stop the foreground service with Ctrl+C." >&2; exit 2;;
+esac

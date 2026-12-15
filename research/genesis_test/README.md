@@ -140,3 +140,19 @@ Expect `A=76 B=97 fees=64 supply=10000`. For a fresh trial substitute its ZIP pa
 - **Recovery** · Stop with SIGTERM or Ctrl+C and wait for all peers to exit. Keep one private, access-controlled cold backup of the complete volume, including journals, peer stores, keys, witness floor and relay pool. Never run two copies. Restore only the latest known consistent volume under the same owner. For the default single origin restart with `"$build/env/bin/python" -IB service.py "$lab/volume" "$build/app.js" --pin "$pin"` using the separately retained pin. Check the known receipt, height, balances and tip before intake. A stopped copy passed local TLS readback of both pages and returned the original receipt and identical history. Wrong pin refused.
 - **Incident or reset** · Stop intake on inconsistent history, compromised TEST material, unresolved payment identity or exhausted resources. Preserve evidence, post a sanitized status in #184 and reconcile offline. Live checkpoints expire after one hour. Session certificates last two days. Use the authenticated recovery procedure above. Missing trust or failed renewal stops service. Never silently initialize over a volume. Announce any approved reset as a separate TEST origin and preserve verifiable receipts. No TEST carryover to SOV. This run did not exercise an upgrade.
 - **Before public use** · Do not forward this fixture or expose a workstation. The infrastructure owner and Deployment Authority must approve a dedicated C$0 HTTPS runtime, limits on CPU, memory, disk and egress, retention and a named duty owner. That owner covers uptime, budget cutoff, backup, recovery, incident response and public status. Separate peer and faucet custody, isolate ingress, provide trusted TLS, publish independent pins and status, qualify the resulting exact adapter, then repeat on external desktop and physical mobile networks. Public links on the homepage and Continuity Proof await that evidence and publication authorization. Archived Continuity Proof and this separate experiment remain distinct.
+
+## Private Linux handoff
+
+[Operator runbook](STAGING.md) · [offline kit builder](pack_linux.py) · [cold restart test](test_operator_kit.py)
+
+The operator ZIP packages the original unsigned TEST wheel, pinned wasmtime wheel, unchanged adapter, browser bundle, public evidence, notices and loopback-only commands. It contains no initialized volume. Keep the ZIP and hash privately after downloading. It is a staging artifact, with no release tag, public service or founding authority.
+
+To reproduce it, use the prepared directory above. From this directory run the following in a clean checkout on Linux x86-64.
+
+```bash
+"$build/env/bin/python" -IB -m pip download --only-binary=:all: --no-deps --require-hashes -r "$build/runtime.txt" -d "$build"
+python3 -IB pack_linux.py "$build" "$lab/SOVEREIGN-TEST-linux-x86_64.zip"
+python3 -IB test_operator_kit.py "$lab/SOVEREIGN-TEST-linux-x86_64.zip"
+```
+
+Expected inner ZIP SHA-256 `d1fc3575b0ea20af1040bb66dcb75b8e65d92e95eec823eabc0bf8414221f74c`. Check this before unpacking. The smoke test initializes a separate disposable volume, checks TLS, static assets, signed head and replay, refuses a live backup, stops all peers, restores a cold copy and verifies the same tip. It also refuses an incorrect backup digest and an unexpected restored tip. The original five- and six-block archives are separate from the smoke test.
