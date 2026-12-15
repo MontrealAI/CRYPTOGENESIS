@@ -1,0 +1,431 @@
+{
+  "build": {
+    "app": "bafkreibtrx2wyqnrwpsr7vbpkycmn7tl7rswqnbnnppzh7dnxgxvqfab4y",
+    "bootstrap": {
+      "index.html": "982cc37abf3bb0daf0923ca1f67a937f2b0e20bfaa5bf6bb1872b8d3c93f1b18",
+      "start.js": "d1c8e5c4546bb4859b41286b4a3795d966fe21180e5db291201c51b49275189b",
+      "sw.js": "c60cb0e971266675268e9eaa3314ce9143c475989657801ce3a55ad3c4e746ea"
+    },
+    "dependencies": "b06a07e67e33142491f09356714b19fd5c10bb06196528441bd4b90f2c684ffd",
+    "launch": "pq-only-valueless-v1",
+    "primitive": "8890b03cb783a349e86d1eea02dea89fc3ea7370abc3de0515eff055971befc8",
+    "rounds": "standard-dual-pq-rounds-v2",
+    "source": "e555d866a85fbebf918fcf0761ec62bbf0dba388"
+  },
+  "core_sha256": "61831e8a5c3da034da613a8f90c169a5fc2c7cb1d94197ba2fe6c3791e80a2cd",
+  "engines": {
+    "engines": {
+      "chromium": {
+        "replay": "pass",
+        "version": "158.0.8127.0"
+      },
+      "firefox": {
+        "replay": "pass",
+        "version": "153.0"
+      },
+      "webkit": {
+        "replay": "pass",
+        "version": "26.5"
+      }
+    },
+    "input_sha256": "822be43e5b8a427e291b5ee57dbf4efe6d6b9b0a5a6119f88932791d58977da9"
+  },
+  "halt": {
+    "changed": true,
+    "idle": true,
+    "journalRows": 1,
+    "noTransport": true,
+    "refused": true,
+    "stopped": true
+  },
+  "isolation": {
+    "after": {
+      "chunkRx": 3585390,
+      "chunkTx": 0,
+      "failed": 0,
+      "packetsRx": 0,
+      "packetsTx": 0,
+      "selected": [
+        {
+          "candidates": [
+            "srflx",
+            "srflx"
+          ],
+          "path": "direct",
+          "received": 4029244,
+          "sent": 100331
+        }
+      ],
+      "signalRx": 3122,
+      "signalTx": 3043
+    },
+    "after_setup": {
+      "chunkRx": 1792695,
+      "chunkTx": 0,
+      "failed": 0,
+      "packetsRx": 0,
+      "packetsTx": 0,
+      "selected": [
+        {
+          "candidates": [
+            "srflx",
+            "srflx"
+          ],
+          "path": "direct",
+          "received": 1902130,
+          "sent": 43845
+        }
+      ],
+      "signalRx": 3122,
+      "signalTx": 3043
+    },
+    "before": {
+      "chunkRx": 0,
+      "chunkTx": 0,
+      "failed": 0,
+      "packetsRx": 0,
+      "packetsTx": 0,
+      "selected": [
+        {
+          "candidates": [
+            "srflx",
+            "srflx"
+          ],
+          "path": "direct",
+          "received": 1558,
+          "sent": 1421
+        }
+      ],
+      "signalRx": 2361,
+      "signalTx": 2282
+    },
+    "cold": {
+      "ipfs": 1792695,
+      "ms": 6297,
+      "settlement": "786b1a259356d24a62d4a53c30c3e83d771e0de1ebbf3d15939d17dab977e70e",
+      "txid": "0137794a46796fdeee40017448787e6ab9b2a763885225b349b1adb399cd415c"
+    },
+    "engine": "26.5",
+    "initial": {
+      "ipfs": 0,
+      "ms": 6287,
+      "settlement": "786b1a259356d24a62d4a53c30c3e83d771e0de1ebbf3d15939d17dab977e70e",
+      "txid": "0137794a46796fdeee40017448787e6ab9b2a763885225b349b1adb399cd415c"
+    },
+    "isolated": {
+      "ipfs": 0,
+      "ms": 6019,
+      "settlement": "786b1a259356d24a62d4a53c30c3e83d771e0de1ebbf3d15939d17dab977e70e",
+      "txid": "0137794a46796fdeee40017448787e6ab9b2a763885225b349b1adb399cd415c"
+    },
+    "root": {
+      "cid": "bafkreiglv6wtuopik4tbgb3eo4cup6p6adginnqomwu324alksmvnetzha",
+      "copies": 2
+    },
+    "scope": "local Linux only"
+  },
+  "loss": [
+    "Historical receipt 1 598124",
+    "Historical receipt 3 1792695",
+    "Lost local state. Read-only lookups 3 submissions 0"
+  ],
+  "overlap": {
+    "app": "bafkreib4johbrumssxiekd3xgjmiqrd5tgtwbp4huctypbcmuc2jyymmcy",
+    "codes": {
+      "one": -15,
+      "two": -15
+    },
+    "events": [
+      [
+        0.0,
+        "start"
+      ],
+      [
+        28.71,
+        "overlap"
+      ],
+      [
+        40.83,
+        "stop at memory reserve"
+      ]
+    ],
+    "initial": 7427469312,
+    "kernel_oom_delta": 0,
+    "max_sample_gap": 0.842,
+    "minimum": 2058940416,
+    "peak_process_count": 99,
+    "peak_total_pss": 5324873728,
+    "reserve": 2090280550,
+    "samples": 79,
+    "shm_min": 5225701376,
+    "total": 10451402752
+  },
+  "parent": "6b2441f796f370d529c8b424cb5ccaf589a2df4e",
+  "parity": {
+    "blocks": 24,
+    "refusals": 78
+  },
+  "prior_failures": [
+    {
+      "cause": "unresolved",
+      "observed": "Playwright Target crashed while reading operator status",
+      "phase": "after wallet reload before completion",
+      "private_log_sha256": "63f02093fdd4fd16a7cd11fa58f92ccb58476395001d2b49aeea54e3721a51af"
+    },
+    {
+      "cause": "unresolved",
+      "observed": "Playwright Target crashed while reading operator status",
+      "phase": "while waiting for grant",
+      "private_log_sha256": "508da92d9eb99c7f09c850c5acad780283919315698b379d76b5d05ace6c6603"
+    }
+  ],
+  "provider_lock_sha256": "ff6527def8fa3fce964c78bffb61ade4bc99b43600363b4c815df5f8a0fadf43",
+  "retry": {
+    "initial": "49cfc19328ebf3cd2060cae2ca85554f18cb4e3c5a5c6e4c5749cd729aa02875",
+    "reopened": "49cfc19328ebf3cd2060cae2ca85554f18cb4e3c5a5c6e4c5749cd729aa02875",
+    "wallet_ws_out": 28562
+  },
+  "scope": "Local scripted Linux only. No external trial. No independently witnessed observations.",
+  "sha256": {
+    "app.car": "c3ba244e472fe9dc014bcc9ce7b31507cd404d0bfc945942e08e215107896834",
+    "app.json": "782e40f18b5cc41bceea9081b14b382e10d558873d843ae6e41ac9d07aa2cb27",
+    "evidence/browser.json": "c31d4d483d3bc632b7c75712d5d4f4296446f42af6e20fc3e282ffa0fad226be",
+    "evidence/engines.json": "051308dbf35661f29b230396d3c8f0b646e79feb0c3c1130631b43a3d1da9d94",
+    "evidence/halt.json": "208eeafd7bef413ab5b12b82a03a16893d4f0772de89c5f14de1e767c061e4ba",
+    "evidence/native.json": "2625d004afa632b5f040cb1ccb4cf313a65053de789a3171763f84fca8184af2",
+    "evidence/old-browser.json": "366cd590c8d59816447108258a01c5bbe75ed8d4b605b6529c0c69007f9b41c2",
+    "evidence/overlap-memory.jsonl": "96fce247210d005a145791aa5161c80aff699a28f5c6b011d69487b10028ed22",
+    "evidence/parity.json": "0b362450946b8dbd53c7eb61386684493224fc0e2ac2eee66df62611c18c25d2",
+    "evidence/peers.json": "15d75fac562aa0099b1c02f6eea65521c8724740332b8cf8345c0c0f1c3bf7eb",
+    "evidence/retry.json": "df162223de0031460c6dab989f35be0428348e967282efd23793ad356dba7835",
+    "evidence/six.json": "255c48a5584c828892d87bc7c328f5117a1dee8e227fa9bd884969f70123eed1",
+    "evidence/terminated-first.car": "e8f70eb621f8fa8df50de75299af6c7b4b3357f686978861254a5139182a8d6f",
+    "evidence/terminated-last.car": "b0b020ee56f863b2c22cea51650d799ebc5f8c0874f27a754ce6ea2e490394b4",
+    "evidence/terminated-memory.jsonl": "0af3a0b5508f3d69ca9afa53698f34b9dfcbfc772b5acc5e8573c7ecd9bc31d1",
+    "evidence/terminated.json": "822be43e5b8a427e291b5ee57dbf4efe6d6b9b0a5a6119f88932791d58977da9",
+    "evidence/transport-first.car": "a6b150725c1c0f355bc83fac99293a820fc96a0e9de3b88b114451d1d61c24dd",
+    "evidence/transport-last.car": "20a510cbca65ac438501bd160bc3db027876c726ca5b9c3bc5ca49d580367558",
+    "evidence/transport-memory.jsonl": "c738f56b1dd0420dcd0c85ec7ee1cdb7b952d0d93922b19661da98193c6603f3",
+    "evidence/transport.json": "e051d22d43bd59f5a0844f73a86efbf185f64493ef749f6044e5529eb647d4c4"
+  },
+  "storage": {
+    "engine": "158.0.8127.0",
+    "tests": {
+      "corruptBytes": true,
+      "duplicateTab": true,
+      "noResend": true,
+      "oneWinner": true,
+      "otherChain": true,
+      "otherPayment": true,
+      "otherScope": true,
+      "recoverable": true,
+      "unrelatedReceipt": true
+    }
+  },
+  "terminated": {
+    "diagnostic": {
+      "app": "bafkreibtrx2wyqnrwpsr7vbpkycmn7tl7rswqnbnnppzh7dnxgxvqfab4y",
+      "codes": {
+        "one": 0
+      },
+      "events": [
+        [
+          0.0,
+          "start"
+        ]
+      ],
+      "initial": 7156686848,
+      "kernel_oom_delta": 0,
+      "max_sample_gap": 0.659,
+      "minimum": 3855638528,
+      "peak_process_count": 57,
+      "peak_total_pss": 3319289856,
+      "reserve": 2090280550,
+      "samples": 230,
+      "shm_min": 5225701376,
+      "total": 10451402752
+    },
+    "events": [
+      {
+        "event": "start",
+        "kind": "harness",
+        "t": 0.002
+      },
+      {
+        "event": "wallet_open",
+        "kind": "harness",
+        "t": 29.05
+      },
+      {
+        "event": "pending",
+        "kind": "harness",
+        "t": 41.461
+      },
+      {
+        "event": "kill_after_admission",
+        "kind": "harness",
+        "t": 47.236
+      },
+      {
+        "event": "retry_after_restart",
+        "kind": "harness",
+        "t": 50.039
+      },
+      {
+        "event": "final",
+        "kind": "harness",
+        "t": 62.542
+      },
+      {
+        "event": "receipt_only_return",
+        "kind": "harness",
+        "t": 75.307
+      },
+      {
+        "event": "restored_signer_refused",
+        "kind": "harness",
+        "t": 81.677
+      }
+    ],
+    "metrics": {
+      "app_payload_bytes": 19357863,
+      "cold_app_script_ms": 1314,
+      "cold_history_bytes": 1792695,
+      "cold_receipt_ms": 11856,
+      "first_screen_script_ms": 745,
+      "funded_ms": 11783,
+      "history_ipfs_bytes": 3631281,
+      "history_ms": 4433,
+      "interruption_inclusive_ms": 21168,
+      "second_app_payload_bytes": 19357863,
+      "ws_in": 7170,
+      "ws_out": 209359
+    },
+    "payment": {
+      "authority": "f801414173a8be17c18ba12783c0e640adbd640b0b684018cbf7ada5288ef6da52b2601ea755a63912dbe72aea9d700f:e773336be1b48bf34b7dc138da16d76b7e046afba55ca342fdb71061a11a0e44846c3462d2c021d18aaf3a5dde6d4fed",
+      "chain": "847322f22e87df60a6b18391102176e9cc676a3080388937445961deb18b350bf83f277e8c4b5e0e5156cf5ce521988a:14234d0544602058e01d82d6e2991c1cd0f5a5de549bd6ef50f7644d8f63e9fe48f1d4e9ad9ce4a0f0a22518cf67fc84",
+      "checkpoint_sha256": "fcb70e6e64ffd3ffa8495e35e305ecce9b2e662e0ba1e9843cf9b753cf6857af",
+      "credit": 11,
+      "debit": 20,
+      "fee": 9,
+      "first_cid": "bafkreifdy6rcgjmnzoqztb2y57c4qkczg27wbmqk234zzmont3pnbimfze",
+      "first_id": "49239f917562877b9806801c57d5e97442d9e79259c6be48ce93752b97ef51b1",
+      "first_receipt": "77d79810acf529343ea0db72ec2987dd806b99cc02a0ba10a13326baaa612408",
+      "genesis_sha256": "e1c252d0c94fc03ada2ed646c581fecadae02e623834d02b7b175e544baebe1a",
+      "last_cid": "bafkreicsehmn2ozqdkccl2gdyeilwenexhtwg4q2lmprd66epuuyjk3qr4",
+      "last_id": "49cfc19328ebf3cd2060cae2ca85554f18cb4e3c5a5c6e4c5749cd729aa02875",
+      "last_receipt": "722f1580b52c82fb8a0c642e94df63d8f9926499536300fe32dc9adf8242568f",
+      "nonce_delta": 1,
+      "settlements": 1,
+      "signatures": 3
+    }
+  },
+  "transport": {
+    "diagnostic": {
+      "app": "bafkreibtrx2wyqnrwpsr7vbpkycmn7tl7rswqnbnnppzh7dnxgxvqfab4y",
+      "codes": {
+        "one": 0
+      },
+      "events": [
+        [
+          0.02,
+          "start"
+        ]
+      ],
+      "initial": 7224688640,
+      "kernel_oom_delta": 0,
+      "max_sample_gap": 0.566,
+      "minimum": 3577679872,
+      "peak_process_count": 51,
+      "peak_total_pss": 3783789568,
+      "reserve": 2090280550,
+      "samples": 191,
+      "shm_min": 5225701376,
+      "total": 10451402752
+    },
+    "direct": {
+      "chunkRx": 1240462,
+      "chunkTx": 0,
+      "failed": 0,
+      "packetsRx": 0,
+      "packetsTx": 110864,
+      "selected": [
+        {
+          "candidates": [
+            "srflx",
+            "srflx"
+          ],
+          "path": "direct",
+          "received": 1335396,
+          "sent": 91413
+        },
+        {
+          "candidates": [
+            "srflx",
+            "srflx"
+          ],
+          "path": "direct",
+          "received": 2822,
+          "sent": 60412
+        }
+      ],
+      "signalRx": 6933,
+      "signalTx": 5326
+    },
+    "events": [
+      {
+        "event": "start",
+        "kind": "harness",
+        "t": 0.0
+      },
+      {
+        "event": "wallet_open",
+        "kind": "harness",
+        "t": 32.06
+      },
+      {
+        "event": "pending",
+        "kind": "harness",
+        "t": 48.002
+      },
+      {
+        "event": "final",
+        "kind": "harness",
+        "t": 63.653
+      }
+    ],
+    "metrics": {
+      "app_payload_bytes": 19357863,
+      "cold_app_script_ms": 2232,
+      "cold_history_bytes": 1792695,
+      "cold_receipt_ms": 7154,
+      "first_screen_script_ms": 937,
+      "funded_ms": 15102,
+      "history_ipfs_bytes": 2390819,
+      "history_ms": 5610,
+      "interruption_inclusive_ms": 15769,
+      "second_app_payload_bytes": 0,
+      "ws_in": 5982,
+      "ws_out": 153213
+    },
+    "payment": {
+      "authority": "57e8e1ee7bd5207baccb6b287c3059ac222dc10d74ce5538931e68612547b1256c66e00341ceb4055e501ffc4e4edb0c:90b44e09088316be2be595a4f0dd2a4717725c1322037f478d28348ed7e439e26b3eeef8243b49124f4bc12cce0b5d7e",
+      "chain": "5cf4cfc01de95ec4cbd0006562dc271576eaeab02b999c0ac36daa783ca09dabe88f62874e1dd6649cc5e05630433b24:96d6d3e0afb0b925cb1616f1365a69379662e027e65ef8cc21c665145149263b591300e8cb760bda432974ec70f04587",
+      "checkpoint_sha256": "bbb530659cc88e8935605f27e4037b66f9d9fa083eb272d0c905d6c849f88892",
+      "credit": 11,
+      "debit": 20,
+      "fee": 9,
+      "first_cid": "bafkreibyunv3xn2244fo7ezxd7qkdqoulvdbgsatab45lkiqoo3ueoswti",
+      "first_id": "be29d8bbd64fe849a794d04aef44a988936d7ae13e859bbbce5dd5508c147cb8",
+      "first_receipt": "554ba52588982b6f59a99ad648575e30e9399fb8b57b55d0e0c6c4d750efde19",
+      "genesis_sha256": "46f2e646c1626b4b29bc064f3a75e2600a4bf7c22ab08501520c0e8f48fc9bc1",
+      "last_cid": "bafkreiglv6wtuopik4tbgb3eo4cup6p6adginnqomwu324alksmvnetzha",
+      "last_id": "0137794a46796fdeee40017448787e6ab9b2a763885225b349b1adb399cd415c",
+      "last_receipt": "786b1a259356d24a62d4a53c30c3e83d771e0de1ebbf3d15939d17dab977e70e",
+      "nonce_delta": 1,
+      "settlements": 1,
+      "signatures": 3
+    }
+  },
+  "worker_safety": "158.0.8127.0 {'duplicate': True, 'loss': True, 'stopped': True}"
+}

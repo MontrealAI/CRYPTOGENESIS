@@ -50,8 +50,26 @@ with ExitStack() as stack:
         z.set_default_timeout(80000)
         z.goto('http://127.0.0.1:%s/#'%server.server_port+sha(session)+'/receipt/'+pins['cid']+'/'+pins['ids'][0])
         z.locator('#outcome').wait_for()
-        z.wait_for_function('verified')
+        z.wait_for_function("verified&&state==='final'")
         if z.locator('#sum').inner_text()!=amount or pins['ids'][0] not in z.locator('#identity').text_content():
             raise ValueError(('Wrong receipt',z.locator('#sum').inner_text(),z.evaluate('paid.id'),pins['ids'][0]))
         print('Historical receipt',pins['height'],z.evaluate('metrics.ipfs'),flush=True)
         b.close()
+    # A new profile with only the payment ID cannot construct a new transfer.
+    import json
+    b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    z=b.new_page()
+    topics=[]
+    def observe(socket):
+        socket.on('framesent',lambda raw:topics.append(json.loads(raw)[0].split('/')[-1]))
+    z.on('websocket',observe)
+    z.goto('http://127.0.0.1:%s/#'%server.server_port+sha(session)+'/payment/'+last['ids'][0])
+    z.locator('#outcome').wait_for()
+    z.wait_for_function("message==='absent'&&state==='pending'")
+    z.wait_for_timeout(6200)
+    if (not z.locator('#send').is_hidden() or not z.locator('#copy').is_hidden()
+        or 'Do not send again' not in z.locator('#message').inner_text()
+        or 'lookup' not in topics or set(topics)-{'listen','lookup'}):
+        raise ValueError('Missing state did not remain read only')
+    print('Lost local state. Read-only lookups',topics.count('lookup'),'submissions',topics.count('intent'))
+    b.close()

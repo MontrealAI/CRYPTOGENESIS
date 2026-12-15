@@ -10,6 +10,8 @@ if(scope){
    Object.assign(metrics,{appBytes:prep.bytes,usableMs:Date.now()-prep.started})
 }
 const copy={
+ returning:['Already sent? Open your saved payment or receipt link. Don’t send again.','Déjà envoyé ? Ouvrez votre lien de paiement ou de reçu. Ne renvoyez rien.'],
+ storage:['Payment paused. Reopen this invitation to check the original payment. Do not send again.','Paiement suspendu. Rouvrez cette invitation pour vérifier le paiement initial. Ne renvoyez rien.'],
  get:['Get TEST','Obtenir des TEST'],send:['Send','Envoyer'],verify:['Verify','Vérifier'],
  intro:['Try a payment','Essayer un paiement'],
  sub:['Start with 100 TEST in this tab.','Commencez avec 100 TEST dans cet onglet.'],
@@ -56,7 +58,7 @@ function draw(){
    if(i===step)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current')
  })
  for(const k of ['welcome','form','payment'])$(k).hidden=stage!==k
- $('get').disabled=busy||!!retry||message==='absent'
+ $('get').disabled=busy||!!retry||message==='absent'||message==='storage'
  if(busy&&stage==='welcome')$('get').textContent=t(proof?'funding':'preparing')
  if(stage==='form'){
    $('funds').textContent=balance+' TEST'
@@ -226,10 +228,15 @@ async function send(){
  try{
    const item=await reader('send',recipient,amount)
    txid=await reader('identify',item)
-   history.replaceState(null,'',route('payment/'+txid))
    if(scope){
-     try{sessionStorage.setItem('signed-'+txid,canon(item))}catch{}
+     try{await reservePayment(scope,cfg.pins.chain,txid,item)}
+     catch{
+       reader.close();stage='payment';state='bad'
+       fail('storage',()=>location.reload())
+       return
+     }
    }
+   history.replaceState(null,'',route('payment/'+txid))
    state='pending';stage='payment';draw()
    metrics.intent=performance.now()
    if(cfg.format==='field-1')await fieldSend(item)
@@ -242,7 +249,7 @@ async function send(){
    paid={...result,fee:terms.fee}
    }
    history.replaceState(null,'',route('receipt/'+rootCID+'/'+txid))
-   if(scope)sessionStorage.removeItem('signed-'+txid)
+   await rememberReceipt(scope,txid,rootCID)
    state='final';busy=false;draw()
  }catch{fail(txid?'later':'lost',()=>location.reload())}
  finally{channel?.close();reader?.close()}
@@ -255,14 +262,17 @@ async function verify(){
    if(!cfg)cfg=await config()
    if(!directPeer&&cfg.format==='field-1')enablePeers(cfg,'observer')
    let cid=rootCID||cfg.latest
+   if(!cid&&scope){
+     const local=await paymentSlot(scope).catch(()=>null)
+     if(local?.id===txid&&/^bafkrei[a-z2-7]{52}$/.test(local.cid))cid=local.cid
+   }
    if(!cid&&cfg.format==='field-1'){
      channel=subscribe(cfg)
      try{
        await channel.connected()
        // Retry only the exact already-authorized public envelope, after a lookup.
-       const raw=sessionStorage.getItem('signed-'+txid)
-       let item=null
-       if(raw&&await shaHex(enc.encode(raw))===txid)item=JSON.parse(raw)
+       const item=await storedIntent(scope,cfg.pins.chain,txid).catch(()=>null)
+       if(!item){message='absent';draw()}
        channel.send('lookup',txid)
        await delay(1200)
        cid=await channel.find(txid,item?'intent':null,item,60000)
@@ -280,16 +290,15 @@ async function verify(){
    }
    const row=await check('receipt',parts,cfg.pins,txid)
    if(!safe.test(row.to)||row.id!==txid||paid&&row.settlement!==paid.settlement)throw Error('Different receipt')
-   if(scope)sessionStorage.removeItem('signed-'+txid)
    await retainHistory(proof)
    metrics.verified=performance.now()
-   paid=row;amount=row.amount;recipient=row.to;verified=true;rootCID=cid
+   message='';paid=row;amount=row.amount;recipient=row.to;verified=true;rootCID=cid
    history.replaceState(null,'',route('receipt/'+rootCID+'/'+txid))
-   if(scope)sessionStorage.removeItem('signed-'+txid)
+   await rememberReceipt(scope,txid,rootCID)
    state='final';busy=false;draw()
  }catch{
    if(!rootCID)cfg=null
-   fail(state==='pending'?(scope&&!sessionStorage.getItem('signed-'+txid)?'absent':'later'):'unavailable',state==='final'?null:verify)
+   fail(state==='pending'?(message==='absent'?'absent':'later'):'unavailable',state==='final'?null:verify)
  }finally{check.close()}
 }
 async function copyLink(){
@@ -311,7 +320,23 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&state==='pending'&&!busy)verify()
 })
 addEventListener('hashchange',()=>location.reload())
-if(location.hash){
+async function resume(){
+ if(scope&&!location.hash){
+   busy=true;draw()
+   try{
+     const saved=await paymentSlot(scope)
+     if(saved!==undefined){
+       if(!/^[a-f0-9]{64}$/.test(saved?.id)||saved.cid!==undefined&&!/^bafkrei[a-z2-7]{52}$/.test(saved.cid))throw Error('Unreadable payment record')
+       const path=saved.cid?'receipt/'+saved.cid+'/'+saved.id:'payment/'+saved.id
+       history.replaceState(null,'',route(path))
+     }
+   }catch{
+     busy=false;message='storage';retry=()=>location.reload();draw()
+     return
+   }
+   busy=false
+ }
+ if(location.hash){
  stage='payment'
  const receipt=/^#receipt\/(bafkrei[a-z2-7]{52})\/([a-f0-9]{64})$/.exec(location.hash)
  const pending=/^#payment\/([a-f0-9]{64})$/.exec(location.hash)
@@ -319,8 +344,10 @@ if(location.hash){
    shared=true;rootCID=receipt?.[1];txid=receipt?.[2]||pending[1]
    state=receipt?'verifyWait':'pending';verify()
  }else{state='bad';message='absent'}
+ }
+ draw()
 }
-draw()
+resume()
 
 $('direct').onclick=()=>{
  if(directPeer){

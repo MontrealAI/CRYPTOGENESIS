@@ -50,3 +50,4 @@ select,.amount,#fallback{border:1px solid #ccd3e2;background:#fcfcff;border-radi
 @media(max-width:365px){body{padding-left:10px;padding-right:10px}nav{font-size:12px;gap:3px}}
 
 .amount{gap:12px}.amount input{min-width:0}#privacy{font-size:13px}button[hidden]{display:none}
+#returning{font-size:13px;margin:16px 0 0}

@@ -4,6 +4,54 @@
 
 **Résultats locaux seulement. Qualification sur le terrain en attente.** Le prototype réduit est archivé. Aucune invitation pour ces laboratoires. Essai indépendant du lancement. Les fonds TEST sont sans valeur.
 
+## Interrupted payment / Paiement interrompu
+
+**Valueless TEST. Local evidence only.** The current measurements and exact hashes are in [interruption.json](interruption.json). The parent commit 6b2441f796f370d529c8b424cb5ccaf589a2df4e and [qualification.json](qualification.json) preserve the earlier results and failures. Its app CID does not identify this build. Authenticate every new session separately. No participant invitation or network address is part of this record.
+
+**Retour après interruption.** Un seul paiement est enregistré par invitation et par profil. Le navigateur conserve localement la transaction publique déjà signée, sans clé privée. À la réouverture, il recherche le reçu avant de retransmettre exactement la même transaction si nécessaire. Sans cette copie, il peut rechercher la preuve publique à partir d’un lien conservé. Ne renvoyez jamais un paiement à l’aveugle. La perte des clés de validation impose un arrêt si aucun remplacement autorisé n’est possible.
+
+The browser stores one public transfer envelope per authenticated invitation before network submission. A strict IndexedDB transaction refuses an existing slot and a read-back confirms the exact bytes. No signing key, backup, peer address or signing journal is in this record. Return through the same invitation in the same profile. Look up the original ID first. Only retry locally retained canonical bytes after rechecking their transaction ID, transfer type and chain. A native-verified receipt replaces the envelope with its ID and CID. Even an old pending link can then reopen the receipt with no live lookup. A fresh profile cannot discover an unknown prior payment from a generic invitation. It needs the saved payment or receipt link. This is a single-payment trial per profile and invitation. A retained signed envelope authorizes that original submission, so protect local profile access.
+
+The termination regression admits a signed wallet transfer at two voters, confirms Pending and kills only that test wallet browser process. A fresh process opens the original invitation from the same temporary profile. It must recover and retry the identical ID before a third voter reconnects. After finality, open the saved pending link and then the original invitation in a further process. Verify the same settlement with no submission. The offline auditor checks the entire account map before and after, including the sender nonce and fee collector. Receipt digests are SHA-256 over the canonical settlement packet and native certificate.
+
+The signer test closes all browser roles, then restores the original validator profile at its original local origin with its journal still present. A new worker must be idle. Its fresh enrollment must differ from the former public identity. Binding that new identity to the old commission must fail, stop the worker and leave transport unopened. This is a safe halt. No restored signing authority, full-network restart or live successor is claimed.
+
+### Crash record / Registre des arrêts
+
+Both original Playwright failures were operator target crashes while checking progress. One occurred in grant waiting, the other after a wallet reload. Original private log hashes are preserved. Neither trace identifies a kernel kill, a runtime exception, a specific engine or an exact root cause. The instrumented overlap used the parent app with two local broker pairs on distinct ports. The jobs reached 99 processes and 5,324,873,728 bytes of combined proportional set size. Available memory fell from 7,427,469,312 to 2,058,940,416 bytes. The diagnostic stopped both at its 20% host reserve. No new kernel OOM event or target crash was observed before that stop. The earlier crashes remain unresolved. Memory pressure is plausible. This measurement cannot distinguish the original failures conclusively.
+
+The Python harness records aggregate process counts, CPU, threads, RSS, PSS, major faults, free shared memory, available RAM, kernel OOM event deltas and browser crash, disconnect and script-error events. PSS covers a complete local harness process tree. It is neither per-device memory nor a phone estimate. A nonblocking Linux file lock now prevents accidental simultaneous field_test.py fixtures. The intentionally overlapping diagnostic reserves the slot for both children and watches host memory. This safeguard is local to the lab. Never use its infrastructure in a field run.
+
+Two development runs on an intermediate app settled the payment but an old pending link briefly showed a missing-wallet warning. The harness treated the warning as terminal. The current client also checks the saved receipt CID before contacting live peers and clears interim text after successful verification. Recheck exact bytes on each run.
+
+For the additional Linux diagnostics use Python psutil and unique output directories. Run sequentially. Keep all fixture logs private. The optional overlap mode is a stress diagnostic for a dedicated lab machine only.
+
+```sh
+python3 -B test_lab_lock.py
+python3 -B diagnose.py run-kill --terminate-wallet
+python3 -B receipt_test.py run-kill/one
+python3 -B recovery_test.py run-kill/one/browser.json
+python3 -B diagnose.py run-direct --direct
+python3 -B peer_test.py run-direct/one
+```
+
+### Local measurements for the interruption build
+
+| Linux fixture | Chromium process killed, WebSocket | WebKit wallet, direct then reload with fallback |
+| --- | ---: | ---: |
+| First screen script from launch | 745 ms | 937 ms |
+| App bytes on first cold load | 19,357,863 | 19,357,863 |
+| Initial history verified from app navigation | 4,433 ms | 5,610 ms |
+| Funded from app navigation | 11,783 ms | 15,102 ms |
+| Intent to verified result including deliberate interruption | 21,168 ms | 15,769 ms |
+| History IPFS payload through recovery | 3,631,281 B | 2,390,819 B |
+| Wallet WebSocket data in / out | 7,170 / 209,359 B | 5,982 / 153,213 B |
+| Additional signaling sampled in / out | 0 / 0 B | 6,933 / 5,326 B |
+| Direct public bytes received / intent bytes sent | 0 / 0 B | 1,240,462 / 110,864 B |
+| Peak harness process tree PSS | 3,319,289,856 B | 3,783,789,568 B |
+
+These are different failure tests with separate disposable genesis blocks. Each payment stayed on its own chain. In the killed process case, reopening through the launcher required another 19,357,863 app bytes. In the WebKit case, the reload reused the verified local app. Timings include different client and interruption costs. They cannot establish a transport speedup. Bytes cover application payloads and exclude transport overhead. The selected ICE measurements for isolated replay are separate from the wallet run. WebSocket duplicates mean the wallet run cannot prove exclusive direct delivery. No external transport, device memory or cellular performance is inferred. Firefox participates only in the additional signer-free replay.
+
 ## Fixed target / Cible
 
 - Native commit `e555d866a85fbebf918fcf0761ec62bbf0dba388`, Git tree `c9b99aa3a7310a58aede60b46272f4d7eaf24dd8`. See pyproject.toml and cryptogenesis/reader_identity.py. A different wheel carrying the same version was excluded because source blobs differed.
@@ -42,14 +90,14 @@ The single-host tests create disposable keys and different histories on every ru
 
 ## Evidence / Preuves
 
-See qualification.json for the current local build, measurements, exact histories and failures. The original local-evidence.json applies only to 739a1d3. Its 15 blocks and 39 refusal checks remain a regression set. The six-block history originated in earlier NODE tooling. The four-block native history came from the pinned offline reference. The original five-block and new three-block histories came from browsers. Replay compares every row, including account balances and nonces, fees, certified commitments, receipts, validator lists and governance nonce. Conflicting input tests mutate an anchor or proposal. They do not demonstrate independently certified forks.
+See interruption.json for this build. The earlier qualification.json is the 6b2441f record. The original local-evidence.json applies only to 739a1d3. Its 15 blocks and 39 refusal checks remain a regression set. The six-block history originated in earlier NODE tooling. The four-block native history came from the pinned offline reference. The original five-block and new three-block histories came from browsers. Replay compares every row, including account balances and nonces, fees, certified commitments, receipts, validator lists and governance nonce. Conflicting input tests mutate an anchor or proposal. They do not demonstrate independently certified forks.
 
 For the private evidence kit, check its SHA-256 through a separate trusted channel before extracting. From its root, use the included web directory, extract web/core.zip as above and set PYTHONPATH. No signing or network access is needed for the first command.
 
 ```sh
-python3 -B check_kit.py
-python3 -B parity.py evidence/native.json evidence/six.json evidence/old-browser.json evidence/browser.json
-python3 -B browser_matrix.py evidence/browser.json engines.json
+python3 -B audit_recovery.py
+python3 -B parity.py evidence/native.json evidence/six.json evidence/old-browser.json evidence/browser.json evidence/terminated.json evidence/transport.json
+python3 -B browser_matrix.py evidence/terminated.json engines.json
 ```
 
 A receipt proves historical inclusion. Historical replay checks the signed checkpoints at issuance. Live enrollment also checks current validity. A stale link cannot establish the current head. Finalized requires a verified native certificate and settlement for that exact ID. A saved receipt link remains read-only. A pending link looks up its original ID and can retry only the retained signed envelope. Lost tab keys cannot be recovered from IPFS. Do not repeat a payment just because a response is missing.
@@ -77,7 +125,7 @@ Direct peers serve verified public chunks first, then the client tries IPFS on a
 - Un seul hôte Linux. Les résultats locaux ne démontrent ni l’indépendance des opérateurs ni une reprise après arrêt complet. Aucun essai sur appareil physique ou réseau cellulaire n’est validé. Le relais reste nécessaire pour la découverte et les attestations. Ne jamais renvoyer un paiement à l’aveugle.
 - The worker holds an exclusive Web Lock. Strict IndexedDB writes protect private journal snapshots before results leave the worker. Missing or altered state halts that session. Secret keys stay in memory. Same-worker reopening does not prove a process restart. Native daemon APIs, OpenSSL internals and OS process isolation are outside the browser port. The tests do not prove exhaustive equivalence, durable custody or public-network hardening.
 
-## Measured local runs / Mesures locales
+## Historical local runs at 6b2441f / Mesures locales antérieures
 
 Linux, one machine, separate Playwright processes. No participant data. These are individual observations under varying host load. Direct and disabled runs used separate disposable genesis blocks. Each outage and payment stayed on its own continuous chain. The isolated transfer repeated the same three-block history in another pair of browsers.
 
