@@ -2,6 +2,8 @@
 
 Dotty stages inside an isolated, disposable guest under a dedicated non-root account. The operator controls approvals, availability, data retention, recovery, incident response and shutdown. Keep the guest off the LAN, without workstation folders, wallets, SSH agents, production state, GPU access or public ingress. Use an encrypted private volume and separately protected backup destination. Allow no unbudgeted charges. This kit never configures a firewall, DNS, services or automatic startup.
 
+The updated browser checks four-seat replacement from certified history. The normal staging launcher still starts its original four roles. No administrative endpoint was added. The separate seven-block rehearsal uses a test-only local driver that is excluded from this kit. Never reuse a previous kit’s volume with changed deployment hashes. Use the archived adapter for that volume.
+
 ## First start and check
 
 Require Linux x86-64, Python 3.12+ with venv, OpenSSL CLI 3.5+, libsodium, Bash and coreutils. Use the guest's packages. Never replace the host OpenSSL. Confirm the operator ZIP hash against #184 before extracting into a new private directory. In the extracted directory run the following. Installation uses the bundled wheels offline and verifies both public histories without signing.
@@ -49,6 +51,6 @@ This is a short rehearsal. The two-day loopback TLS certificate, height-64 intak
 
 ## Future interface, currently closed
 
-Only one approved TEST HTTPS API origin on port 443 may face the wallet. Static EN/FR files belong on Pages. The reviewed gateway contract is GET /profile, /head, /proof/{64 lowercase hex transaction ID}, /bodies/{height}/{count 1–4}, plus POST /accounts, /quote, /fund, /send and OPTIONS for those POST routes. Limit JSON submissions to 128 KiB. Allow only the approved Pages origin in the browser, without credentials. Enforce independent server-side quotas and abuse controls. No peer ports, raw signing, key management, recovery, status consoles or admin interfaces on the public route. Wallet keys stay in the browser.
+Only one approved TEST HTTPS API origin on port 443 may face the wallet. Static EN/FR files belong on Pages. The reviewed gateway contract is GET /profile, /head, /proof/{64 lowercase hex transaction ID}, /bodies/{height}/{count 1–4}?certified=1 (preserve the query string for full public blocks), plus POST /accounts, /quote, /fund, /send and OPTIONS for those POST routes. Limit JSON submissions to 128 KiB. Allow only the approved Pages origin in the browser, without credentials. Enforce independent server-side quotas and abuse controls. No peer ports, raw signing, key management, recovery, status consoles or admin interfaces on the public route. Wallet keys stay in the browser.
 
 Do not proxy this lab or forward workstation ports. A separate, approved HTTPS ingress and qualified public adapter are required. Verify from a fresh external desktop and a physical phone over cellular, including recovery, receipt after restart and same-history replay, before normal Pages publication. Stop if costs, custody or host isolation are uncertain.

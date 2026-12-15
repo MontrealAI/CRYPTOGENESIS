@@ -1,8 +1,8 @@
 import { makeWords, deriveKeys } from './keys.mjs'
 import { verifyProfile, verifyCheckpoint, verifyWitness, freshCheckpoint } from './checkpoint.mjs'
 import { verifySettlement, transactionPattern } from './settlement.mjs'
-import { verifyQuorum } from './authority.mjs'
-import { canonical, check, parseWire, transcript, shaHex, encode, digest } from './wire.mjs'
+import { dualKeys, verifyQuorum } from './authority.mjs'
+import { canonical, check, fields, matches, accountPattern, commitmentPattern, parseWire, transcript, shaHex, encode, digest } from './wire.mjs'
 import { receivingCard, address, reviewRegistration, authorizeRegistration,
   reviewTransfer, authorizeTransfer, findAccount } from './wallet.mjs'
 
@@ -34,8 +34,8 @@ const labels = {
   retry: ['Retry the same request','Réessayer la même demande'],
   proof: ['Proof (JSON)','Preuve (JSON)'],
   share: ['Receipt link','Lien du reçu'],
-  meaning: ['This browser checked transaction inclusion, the validator quorum and the original checkpoint and its link to a fresh witnessed head. Full history requires offline replay.',
-    'Ce navigateur a vérifié l’inclusion, le quorum des validateurs l’attestation initiale et son lien avec un bloc de tête attesté et récent. L’historique complet exige une vérification hors ligne.'],
+  meaning: ['This browser verified inclusion, validator certificates and any governed seat changes from the pinned origin to a fresh witnessed head. Full ledger execution requires offline replay.',
+    'Ce navigateur a vérifié l’inclusion, les certificats et les remplacements de sièges depuis l’origine épinglée jusqu’à une tête récente attestée. La relecture hors ligne vérifie toute l’exécution du registre.'],
   details: ['TEST chain and profile pin','Chaîne TEST et empreinte du profil'],
   policy: ['Local rehearsal only. May stop or reset without notice. One grant per address, 16 maximum. Intake ends at block 64. No rewards, SOV conversion or validator admission.',
     'Essai local seulement. Arrêt ou remise à zéro possible sans préavis. Un versement par adresse, 16 au maximum. Fin des demandes au bloc 64. Aucune récompense, conversion en SOV ou admission de validateurs.']
@@ -49,43 +49,115 @@ async function api(path, body) {
   check(response.ok)
   return parseWire(await response.text())
 }
-function view(packet) {
+async function view(packet) {
   const cp=verifyCheckpoint(net,packet,now(),previous)
+  await authority(cp.statement)
   previous=cp.statement
   return cp
 }
 async function balance() {
-  const cp=view(await api('/accounts',{accounts:[card.account]}))
+  const cp=await view(await api('/accounts',{accounts:[card.account]}))
   check(findAccount(cp,keys)===card.account)
   $('balance').textContent=cp.accounts[card.account].balance+' TEST'
   $('fund').hidden=true
 }
-// A historical receipt alone cannot establish a current result. Follow signed
-// parent commitments back to the payment, in bounded pages, even beyond 12 blocks.
-async function liveHead(proof) {
-  const head=verifyWitness(net,await api('/head'),now(),previous)
-  let height=head.height, expected=head.block_id
-  check(height>=proof.height && head.issued_at>=proof.statement.issued_at)
-  let matched=false
-  while(height>1n){
-    const count=Number(height>5n?4n:height-1n)
-    const bodies=await api('/bodies/'+height+'/'+count)
-    check(Array.isArray(bodies) && bodies.length===count)
-    for(const body of bodies){
-      check(body.height===height && body.chain_id===net.chain && digest('block',body)===expected)
-      if(height===head.height)check(body.state_root===head.state_root)
-      if(height===proof.height){
-        check(expected===proof.block && body.state_root===proof.statement.state_root)
-        matched=true
+// Strictly the four-seat, fixed-cardinality TEST profile. The server never
+// supplies a trusted roster. Rebuild from the pinned genesis even on recovery.
+function membership(network) {
+  const g=network.genesis
+  check(g.protocol===1n && g.validator_membership==='fixed-cardinality-replacement-v1')
+  const used=new Set(network.witnessKeys), names=new Set(['governance'])
+  const admit=(name,policy)=>{
+    check(matches(name,accountPattern) && !names.has(name))
+    fields(policy,['keys','version','threshold'])
+    check(policy.version===1n && policy.threshold===2n)
+    dualKeys(policy.keys,used)
+    names.add(name)
+    return policy.keys
+  }
+  for(const [name,a] of Object.entries(g.accounts))admit(name,a.policy)
+  const group=policies=>{
+    check(Object.keys(policies).length===4)
+    return Object.fromEntries(Object.entries(policies).map(([n,p])=>[n,admit(n,p)]))
+  }
+  let validators=group(g.validators), epoch=0n
+  const governors=group(g.governors), changes=[]
+  function advance(block,height,parent) {
+    fields(block,['body','certificate'])
+    const {body,certificate}=block
+    fields(body,['chain_id','epoch','height','parent_hash','protocol','state_root','transactions'])
+    check(body.chain_id===network.chain && body.protocol===1n && body.height===height &&
+      body.parent_hash===parent && body.epoch===epoch && matches(body.state_root,commitmentPattern))
+    // The electorate is the parent state, including for the handover itself.
+    const prior=validators
+    verifyQuorum(prior,certificate,3n,transcript('CRYPTOGENESIS/finality/v1',body))
+    const items=body.transactions
+    check(Array.isArray(items) && items.length>=1 && items.length<=4)
+    for(const item of items){
+      fields(item,['body','approvals','proof','signatures'])
+      const tx=item.body
+      fields(tx,['actor','chain_id','kind','nonce','payload','policy_version','protocol','valid_until'])
+      check(tx.chain_id===network.chain && tx.protocol===1n && typeof tx.valid_until==='bigint' &&
+        tx.valid_until>=height)
+      if(tx.kind==='transfer' || tx.kind==='sponsor_account'){
+        check(tx.actor!=='governance')
+        fields(item.approvals,[])
+        if(tx.kind==='sponsor_account')admit(tx.payload.account,tx.payload.policy)
+        continue
       }
-      expected=body.parent_hash
-      height-=1n
+      check(items.length===1 && tx.kind==='replace_validator' && tx.actor==='governance' &&
+        tx.policy_version===epoch && tx.nonce===epoch)
+      fields(item.signatures,[])
+      fields(tx.payload,['incoming','outgoing','policy'])
+      const {incoming,outgoing,policy}=tx.payload
+      check(matches(outgoing,accountPattern) && Object.hasOwn(prior,outgoing))
+      verifyQuorum(governors,item.approvals,3n,transcript('CRYPTOGENESIS/transaction/v1',tx))
+      const keys=admit(incoming,policy)
+      verifyQuorum({[incoming]:keys},{[incoming]:item.proof},1n,transcript('CRYPTOGENESIS/possession/v1',tx))
+      validators={...prior,[incoming]:keys}
+      delete validators[outgoing]
+      epoch++
+      changes.push({height,incoming,outgoing})
+    }
+    return prior
+  }
+  return {advance,changes}
+}
+
+// Read certified pages in height order, checking every parent, including
+// the prior trusted head when advancing. Abort on gaps or unsupported rules.
+async function authority(head,proof,certificate) {
+  const tracker=membership(net)
+  check(head.height>=1n && head.height<=64n)
+  let parent=net.chain
+  for(let start=1n;start<=head.height;start+=4n){
+    const end=start+3n<head.height?start+3n:head.height
+    const count=Number(end-start+1n)
+    const page=await api('/bodies/'+end+'/'+count+'?certified=1')
+    check(Array.isArray(page) && page.length===count)
+    let height=start
+    for(const block of page.reverse()){
+      const voters=tracker.advance(block,height,parent)
+      parent=digest('block',block.body)
+      if(height===1n)check(parent===first)
+      if(height===previous?.height)check(parent===previous.block_id)
+      if(height===proof?.height){
+        check(parent===proof.block && block.body.state_root===proof.statement.state_root)
+        verifyQuorum(voters,certificate,3n,transcript('CRYPTOGENESIS/finality/v1',block.body))
+      }
+      if(height===head.height)check(parent===head.block_id && block.body.state_root===head.state_root)
+      height++
     }
   }
-  check(expected===first && (matched || (proof.height===1n && proof.block===first)))
-  if(head.height===1n)check(head.state_root===proof.statement.state_root)
   freshCheckpoint(net,head,now())
+  return tracker.changes
+}
+async function liveHead(proof,certificate) {
+  const head=verifyWitness(net,await api('/head'),now(),previous)
+  check(head.height>=proof.height && head.issued_at>=proof.statement.issued_at)
+  const changes=await authority(head,proof,certificate)
   previous=head
+  return changes
 }
 let navigation=0, expiryTimer
 async function verify(id, request, funded) {
@@ -101,14 +173,11 @@ async function verify(id, request, funded) {
     const proof=verifySettlement(net,packet,id,packet.checkpoint.statement.issued_at)
     const [block]=packet.blocks
     check(packet.blocks.length===1)
-    const roster=Object.fromEntries(Object.entries(net.genesis.validators).map(([n,p])=>[n,p.keys]))
-    check(Object.keys(roster).length===4)
-    verifyQuorum(roster,certificate,3n,transcript('CRYPTOGENESIS/finality/v1',block))
     const tx=block.transactions.find(e=>shaHex(encode(canonical(e)))===id).body
     check(tx.chain_id===net.chain && ['transfer','sponsor_account'].includes(tx.kind))
     if(funded)check(tx.kind==='sponsor_account' && tx.payload.account===funded && tx.payload.amount===100n)
     if(request)check(canonical(tx)===canonical(request))
-    await liveHead(proof)
+    const changes=await liveHead(proof,certificate)
     check(reading===navigation)
     clearTimeout(expiryTimer)
     expiryTimer=setTimeout(()=>{
@@ -120,7 +189,9 @@ async function verify(id, request, funded) {
     $('result').textContent=t('Finalized','Finalisé')+' · '+tx.payload.amount+' TEST'
     $('summary').textContent=t('Recipient','Destinataire')+' · '+(tx.payload.to??tx.payload.account)+
       ' · '+t('Fee','Frais')+' '+tx.payload.fee+' TEST'
-    $('block').textContent='TEST '+net.chain+'\nTX '+id+'\n#'+proof.height+' '+proof.block
+    $('block').textContent='TEST '+net.chain+'\nTX '+id+'\n#'+proof.height+' '+proof.block+
+      '\n'+t('Validator epoch','Époque des validateurs')+' '+block.epoch+
+      changes.map(c=>'\n#'+c.height+' '+c.outgoing+' → '+c.incoming).join('')
     $('share').href='#'+id
     $('proof').href=gateway+'/proof/'+id
     $('receipt').hidden=false
@@ -153,7 +224,7 @@ async function fund(){
     await balance()
     return
   }
-  const cp=view(q.view)
+  const cp=await view(q.view)
   const review=reviewRegistration(net,cp,keys,q.request,now())
   check(review.body.payload.amount===100n && review.body.actor==='sponsor')
   const proofs=authorizeRegistration(net,cp,keys,q.request,review.id,now())
@@ -163,7 +234,7 @@ async function send(){
   const prefix=address(net.chain,'')
   const to=$('to').value.trim()
   check(to.startsWith(prefix) && /^[1-9][0-9]{0,4}$/.test($('amount').value))
-  const cp=view(await api('/accounts',{accounts:[card.account,to.slice(prefix.length)]}))
+  const cp=await view(await api('/accounts',{accounts:[card.account,to.slice(prefix.length)]}))
   const review=reviewTransfer(net,cp,keys,to,BigInt($('amount').value),now())
   check(review.fee===9n)
   const signed=authorizeTransfer(net,cp,keys,review,now())
