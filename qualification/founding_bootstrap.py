@@ -67,7 +67,12 @@ def _enrollment(path, ceremony):
     if type(value["registrations"]) is not list or len(value["registrations"]) != 4:
         raise ValueError("enroll the four opening validation seats")
     options = ledger._object(value["native_options"], label="admitted native options")
-    if not options.keys() <= NATIVE_OPTIONS:
+    allowed = NATIVE_OPTIONS
+    if atomic and "opening_continuity" in options:
+        if "certified_time" not in options:
+            raise ValueError("opening continuity needs an enrolled time policy")
+        allowed = allowed | {"opening_continuity", "certified_time"}
+    if not options.keys() <= allowed:
         raise ValueError("the enrollment may not override constitutional Genesis controls")
     return value
 

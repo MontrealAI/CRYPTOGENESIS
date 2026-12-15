@@ -12,6 +12,7 @@ from .ledger import LedgerError, _integer, _object
 
 FIELD = "verification_handoff"
 ABI = "sovereign.test.readonly-evidence.v1"
+LINEAR = "sovereign.test.exact-linear.v1"
 FUEL = 250_000
 MAX_WORDS = 128
 
@@ -31,6 +32,19 @@ def evaluate(descriptor, reports):
     if descriptor is None or descriptor["vm"] == legacy.VM:
         legacy._reports(reports)
         return descriptor is None or legacy.accepts(descriptor["program"], reports)
+    if descriptor["vm"] == LINEAR:
+        # A separate exact arithmetic engine. No conversion through Wasm or floats.
+        spec = _object(descriptor["program"], {"weights", "target"}, "linear predicate")
+        weights = spec["weights"]
+        if type(weights) is not list or not 1 <= len(weights) <= MAX_WORDS:
+            raise LedgerError("invalid linear arity")
+        for w in weights:
+            _integer(w, -65535, 65535, "linear coefficient")
+        target = _integer(spec["target"])
+        if type(reports) is not list or not 1 <= len(reports) <= MAX_WORDS:
+            raise LedgerError("invalid evidence word count")
+        values = [_integer(x, label="evidence word") for x in reports]
+        return len(values) == len(weights) and sum(w*x for w, x in zip(weights, values)) == target
     if descriptor["vm"] != ABI:
         raise LedgerError("unknown installed verifier adapter")
     code = _object(descriptor["program"], {"module", "language", "input_format"}, "verifier implementation")
@@ -64,6 +78,8 @@ def check(current, terms, roles):
         raise LedgerError("predecessor refused reported coverage")
     successor = _object(terms["verification"], {"vm", "program", "policy", "accept", "refuse"},
                         "replacement verifier")
+    if successor["vm"] == LINEAR and current.get("candidate_text") != legacy.V333_CONSTITUTION:
+        raise LedgerError("unknown installed verifier adapter")
     fc._evidence(successor["policy"])
     expected = bindings(current, terms["procedure"], successor, roles)
     if any(terms[name] != value for name, value in expected.items()):

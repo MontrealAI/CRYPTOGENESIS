@@ -183,8 +183,12 @@ def apply(ledger, state, genesis, governance, item, height):
     decision = payload.get("decision")
     if type(decision) is not str:
         raise LedgerError("invalid founder decision")
-    if "panel_recovery" in genesis.get("continuity_test", {}):
+    if ("panel_recovery" in genesis.get("continuity_test", {})
+            or "opening_continuity" in genesis):
         from . import panel_recovery_test as panel
+        if ("opening_continuity" in genesis and decision in panel.DECISIONS
+                and decision != panel.REVIEW):
+            raise LedgerError("opening review cannot replace governors")
         if decision in panel.DECISIONS:
             panel.apply(ledger, state, authority, item, height)
             authority["nonce"] += 1

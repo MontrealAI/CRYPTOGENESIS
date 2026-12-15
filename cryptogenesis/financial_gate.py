@@ -234,6 +234,8 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
             compute_review=None, commerce_review=None, founding_package=None,
             repository_release=None, repository_policy_pin=None):
     genesis = ledger.genesis
+    if "opening_continuity" in genesis:
+        raise LedgerError("unqualified opening review cannot authorize financial operation")
     if "continuity_test" in genesis:
         raise LedgerError("continuity TEST cannot authorize financial operation")
     if genesis.get("validator_capacity") == SOV_DYNAMIC_ROSTER_PROFILE:
