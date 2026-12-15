@@ -215,14 +215,26 @@ readings.setAttribute('aria-atomic','true')
 const progress=element('div','progress',t('Chain · Not checked','Chaîne · Non vérifiée'))
 const faucet=element('div','faucet','')
 const access=element('div','access',t('Gateway · Not checked','Passerelle · Non vérifiée'))
-readings.append(access,progress,faucet)
+const discovery=element('div','discovery',t(
+  'Independent discovery · Unverified · No witnessed test',
+  'Découverte indépendante · Non vérifiée · Aucun essai attesté'))
+const stamp=()=>new Date().toISOString().slice(0,19).replace('T',' ')+' UTC'
+let checkedHead='', checkedFaucet='', accessUntil=0
+readings.append(access,progress,faucet,discovery)
+function expireAccess(){
+  if(accessUntil && (Date.now()>=accessUntil || document.hidden)){
+    accessUntil=0
+    access.textContent+=' · '+t('Stale','Périmé')
+  }
+}
 let grantsPaused=false
 function reach(endpoint,ok){
   if(endpoint!==gateway)return
   clearTimeout(gatewayTimer)
   const which=gateway===primary?t('Primary gateway','Passerelle principale'):t('Alternate gateway','Passerelle de secours')
-  access.textContent=which+(ok?t(' · Responded',' · Réponse reçue'):t(' · Unavailable',' · Indisponible'))
-  if(ok)gatewayTimer=setTimeout(()=>{access.textContent=which+t(' · Unchecked',' · À vérifier')},30000)
+  access.textContent=t('Wallet API · ','API du portefeuille · ')+which+(ok?t(' · Responded',' · Réponse reçue'):t(' · Unavailable',' · Indisponible'))+' · '+stamp()
+  accessUntil=Date.now()+30000
+  gatewayTimer=setTimeout(expireAccess,30001)
 }
 const update=element('button','update',t('Check status','Vérifier l’état'))
 update.className='secondary'
@@ -242,10 +254,12 @@ let lastHead, headTimer, reportTimer, revision=0, reportUntil=0
 function clearReport(){
   ++revision
   clearTimeout(reportTimer)
+  const expired=reportUntil && Date.now()>=reportUntil
   reportUntil=0
   grantsPaused=gateway!==primary
   faucet.textContent=grantsPaused?t('Faucet paused · Payments only','Distributeur en pause · Paiements seulement'):
     t('Faucet · Unknown','Distributeur · État inconnu')
+  if(!grantsPaused && checkedFaucet)faucet.textContent+=(expired?t(' · Stale',' · Périmé'):'')+' · '+checkedFaucet
   controls()
 }
 clearReport()
@@ -261,23 +275,32 @@ async function report(){
       ['paused',t('paused','en pause')],['limited',t('limit reached','plafond atteint')],
       ['accepting',t('accepting requests','demandes acceptées')]
     ]).get(result.faucet)
-    if(state && current===revision && !document.hidden){
+    check(state)
+    if(current===revision && !document.hidden){
       grantsPaused=result.faucet!=='accepting'
       controls()
-      faucet.textContent=t('Faucet reports · ','Distributeur déclaré · ')+state
+      checkedFaucet=stamp()
+      faucet.textContent=t('Faucet reports · ','Distributeur déclaré · ')+state+' · '+checkedFaucet
       reportUntil=Date.now()+30000
       reportTimer=setTimeout(clearReport,30000)
     }
-  }catch{ /* An advisory read cannot authorize or interrupt a payment. */ }
+  }catch{
+    if(current===revision){
+      checkedFaucet=stamp()
+      clearReport()
+    }
+  }
 }
 function showHead(note){
   const when=lastHead && new Date(Number(lastHead.issued_at)*1000).toISOString().replace('T',' ').slice(0,19)
-  progress.textContent=(lastHead ? t('Locally verified #','Vérifié ici · nº ')+lastHead.height+
-    ' · '+when+' UTC · ' : '')+note
+  progress.textContent=t('Chain finalizing · ','Finalisation · ')+(lastHead ? t('Locally verified #','Vérifié ici · nº ')+lastHead.height+
+    ' · '+when+' UTC · ' : '')+note+
+    (checkedHead?t(' · Checked ',' · Vérifié le ')+checkedHead:'')
 }
 function observed(head){
   const prior=lastHead
   lastHead=head
+  checkedHead=stamp()
   showHead(!prior ? t('First reading','Première lecture') :
     head.height>prior.height ? t('Advanced since last check','Avancée depuis la dernière vérification') :
       t('Same height','Hauteur inchangée'))
@@ -285,12 +308,12 @@ function observed(head){
   headTimer=setTimeout(expire,Number(head.valid_until)*1000-Date.now()+1)
 }
 function unavailable(){
-  clearReport()
   showHead(lastHead && now()>=lastHead.valid_until ?
     t('Stale checkpoint','Point de contrôle périmé') :
     t('Current progress unknown','Progression inconnue'))
 }
 update.onclick=()=>run(async()=>{
+  stage='status'
   const bundle=await api('/head')
   const head=verifyWitness(net,bundle,now(),previous)
   await authority(head,bundle)
@@ -300,6 +323,7 @@ update.onclick=()=>run(async()=>{
   report()
 })
 inspect.onclick=()=>{
+  stage='receipt'
   const id=tx.value.trim()
   if(!transactionPattern.test(id)){
     tx.setCustomValidity(t('Enter a 64-character transaction ID.','Entrez un identifiant de 64 caractères.'))
@@ -321,6 +345,7 @@ tx.oninput=()=>{
 addEventListener('offline',()=>{
   $('review')?.close()
   reach(gateway,false)
+  clearReport()
   unavailable()
   balanceUntil=undefined
   $('balance').textContent='— TEST'
@@ -344,6 +369,7 @@ async function api(path, body) {
     // could have changed the ledger. Retry uses the durable original bytes.
     if(alternate && endpoint===primary && path!=='/availability' && navigator.onLine!==false){
       gateway=alternate
+      accessUntil=0
       clearReport()
       access.textContent=t('Primary unavailable · Checking alternate','Passerelle principale indisponible · Vérification du secours')
       if(grant)throw Error('paused')
@@ -351,7 +377,7 @@ async function api(path, body) {
     }
     throw Error('unavailable')
   }
-  reach(endpoint,true)
+  reach(endpoint,response.ok)
   if(response.status===429)throw Error('limit')
   check(response.ok)
   return parseWire(await response.text())
@@ -508,6 +534,7 @@ async function liveHead(proof,certificate,copy) {
 }
 let navigation=0, expiryTimer, shownUntil
 function expire(){
+  expireAccess()
   if(reportUntil && (Date.now()>=reportUntil || document.hidden))clearReport()
   if(lastHead && now()>=lastHead.valid_until)unavailable()
   if(balanceUntil && now()>=balanceUntil){
@@ -742,6 +769,7 @@ async function run(action) {
     $('balance').textContent='— TEST'
   }
   try {
+    reason="UNSPECIFIED"
     await action()
   }catch(error){
     clearPayment(); $('receipt').hidden=true
@@ -757,12 +785,14 @@ async function run(action) {
       ['destination',t('Use a different funded TEST address on this chain.','Utilisez une autre adresse TEST financée sur cette chaîne.')],
       ['funds',t('Allow 9 TEST for the fee. Reduce the amount.','Prévoyez 9 TEST de frais. Réduisez le montant.')]
     ])
+    reason=messages.has(error.message)?error.message.toUpperCase():error.message==='unavailable'?'UNAVAILABLE':'UNVERIFIED'
     if(!messages.has(error.message) || error.message==='limit')unavailable()
     const offline=error.message==='unavailable'
     const failure=offline?t('Service unavailable. Could not verify. Please retry later.','Service indisponible. Vérification impossible. Réessayez plus tard.'):
       t('Could not verify. Check the network, address or balance.','Vérification impossible. Vérifiez le réseau, l’adresse ou le solde.')
     $('state').textContent=(slot && localStorage.getItem(slot)?pending+' ':'')+(messages.get(error.message)??failure)
   }finally{
+    diagnostic()
     buttons.forEach(b=>b.disabled=false)
     tx.readOnly=$('to').readOnly=$('amount').readOnly=false
     if($('saved'))$('saved').disabled=false
@@ -777,6 +807,18 @@ async function run(action) {
     if(changed){changed=false;followReceipt()}
   }
 }
+// No free-form data, URL, account, exception text or automatic reporting.
+const help=element('details','reportProblem','')
+const preview=element('p','diagnostic','')
+help.append(element('summary','problem',t('Report a problem','Signaler un problème')),
+  element('p','privacy',t('Optional. Copy only this preview to issue #184. Nothing is sent automatically.',
+    'Facultatif. Copiez uniquement cet aperçu dans le billet nº 184. Aucun envoi automatique.')),preview)
+strip.append(help)
+let stage='open', reason='UNSPECIFIED'
+function diagnostic(){
+  preview.textContent=JSON.stringify({build:'wallet-3.3.3-test-r7',stage,code:reason})
+}
+help.ontoggle=diagnostic
 const actions={create:()=>openWallet(false), recover:()=>openWallet(true), fund:()=>grant(),send,retry,
   refresh:async()=>{await balance();$('state').textContent=t('Balance verified','Solde vérifié')}}
 for(const [id,fn] of Object.entries(actions)) $(id).onclick=()=>{
@@ -784,6 +826,7 @@ for(const [id,fn] of Object.entries(actions)) $(id).onclick=()=>{
     history.replaceState(null,'',location.pathname+location.search)
     $('lang').href=fr?'./index.html':'./fr.html'
   }
+  stage=id
   run(fn)
 }
 $('lang').onclick=event=>{

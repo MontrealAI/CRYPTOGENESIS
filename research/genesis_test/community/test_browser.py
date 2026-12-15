@@ -75,6 +75,13 @@ def journey(chromium, feed, chain, keys, roles, first, c, wp, witnesses, stateme
         check('Not checked' in reader.inner_text('#progress'), 'page load implied progress')
         click('update',reader)
         check('#1' in reader.inner_text('#progress'), 'first reading')
+        check('UTC' in reader.inner_text('#access') and 'Checked' in reader.inner_text('#progress')
+              and 'Unverified' in reader.inner_text('#discovery'), 'evidence scope')
+        reader.click('#problem')
+        reader.wait_for_selector('#diagnostic:visible')
+        check(reader.inner_text('#diagnostic')=='{"build":"wallet-3.3.3-test-r7","stage":"status","code":"UNSPECIFIED"}',
+              'diagnostic allowlist')
+        reader.click('#problem')
         pause = local.backend.state/'PAUSE'
         pause.touch()
         click('update',reader)
