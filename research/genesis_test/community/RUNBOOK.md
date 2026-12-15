@@ -97,3 +97,89 @@ La progression exige deux hauteurs vérifiées différentes. En cas d’échec, 
 la dernière hauteur connue. Le distributeur déclare son état pendant 30 secondes.
 Ce renseignement non signé ne garantit ni versement ni finalité. Vérifiez un
 reçu avec l’identifiant public, sans créer de portefeuille.
+
+### Take the proof with you | Emportez la preuve
+
+1. Before opening a verifier, authenticate the SHA-256 of **both** static/verify-payment.html
+   and static/trust.json against an independently retained record. The operator compares
+   them to the assets in the pinned binding and publishes both hashes through a separate
+   authenticated channel with the chain, profile and height-one checkpoint. Retain these
+   versions across upgrades. Without that record, stop. Never open a verifier supplied
+   only by the receipt sender. The template inside the kit is an unbound build input.
+2. For a verified transfer, expand **Take the proof with you**. Read the disclosure,
+   save the .jsonl file and keep your transaction ID separately. The file includes the
+   public ledger prefix. Share it only by choice. Never share a recovery code.
+3. Disconnect. Open the authenticated HTML locally in Chromium, choose trust.json and
+   the payment. To compare after a handover, verify the same transaction again online,
+   save the newer file and select it second, the earlier copy third. Press **Verify offline**.
+   Compare the full ID, addresses, amount, fee and checked heights. A historical result
+   proves neither a fresh head nor balance accounting. Use the separate native replay.
+   If local HTML or workers are unavailable, transfer the files to a supported browser.
+
+1. Avant d’ouvrir le vérificateur, authentifiez séparément les empreintes SHA-256
+   de verify-payment.html et de trust.json. L’exploitant les compare aux fichiers
+   de référence du déploiement et les publie par une voie authentifiée distincte,
+   avec la chaîne, le profil et le premier point de contrôle. Conservez ces versions.
+   Sans référence indépendante, arrêtez. N’utilisez jamais le modèle non configuré.
+2. Après un paiement vérifié, ouvrez **Emportez la preuve**. Lisez les renseignements
+   divulgués, enregistrez le fichier .jsonl et gardez l’identifiant à part. Le fichier
+   contient l’historique public. Le partage reste facultatif. Gardez le code secret.
+3. Hors connexion, ouvrez le HTML authentifié dans Chromium. Sélectionnez trust.json,
+   puis le reçu. Pour comparer après la relève, revérifiez le même paiement en ligne
+   et enregistrez une nouvelle copie. Utilisez la nouvelle en deuxième et l’ancienne en
+   troisième. Cliquez sur **Vérifier hors ligne**. Comparez l’identifiant complet, les
+   adresses, le montant, les frais et les hauteurs. Un succès historique ne confirme
+   ni la disponibilité actuelle ni les soldes. Rejouez le registre séparément.
+
+### Two private gateways | Deux passerelles privées
+
+The integrated drill requires a single approved HTTPS **wallet origin** with the same
+path, and two independently operated HTTPS **API origins**. No default public values.
+Use a fresh binding and fresh private volumes. Do not overwrite a previous deployment.
+At bind time add `--alternate "$API_B"` alongside `--gateway "$API_A"`. Authenticate
+the first output digest for binding.json and the second for payments.json independently.
+Both identify identical static wallet bytes, profile and starting checkpoint. Distribute
+only payments.json, the verified software, the alternate’s own TLS configuration and
+its authenticated public feed to B. Keep issuer and sponsor custody exclusively on A.
+Use separate process users, storage and peer intake on each host. No administrative
+interfaces cross the public boundary. No router changes. Rehearse on loopback only.
+
+On B use the same private supervisor and socket layout described above with its own
+accounts. Omit --keys. Bind the edge to the same payments.json and B digest. Example
+worker arguments after validating the B feed against the original independent pins
+
+```bash
+secondary=(--feed "$FEED_B" --binding "$PAYMENTS_BINDING" --binding-sha256 "$B_SHA" --state "$STATE_B")
+"$PY" -IB community/worker.py init "${secondary[@]}"
+"$PY" -IB community/worker.py serve "${secondary[@]}" --socket "$SOCKET_B" \
+  --intake "$INTAKE_B" --edge-uid "$EDGE_B_UID" --intake-uid "$NODE_B_UID"
+```
+
+1. Prefund two TEST addresses. Drain outstanding grants. Create PAUSE_GRANTS in A’s
+   worker state and verify both /availability reports say paused and both reject /fund
+   and /quote. B can never issue grants. PAUSE separately stops new payments.
+2. Stop the primary API. Keep the original wallet origin and path. Verify the same
+   stored checkpoint on B. A network failure or 502/503/504 can switch a read to B.
+   A malformed, stale or conflicting successful response must fail verification.
+   No automatic payment resubmission. Use Retry on the original browser with the
+   original bytes. If the original grant ID was received, B can prove that grant.
+   If the ID never arrived, keep the request pending for A. Never replace the grant.
+3. For B backups and restores use the cold procedure above with B’s own digest and
+   --payments-only on both commands. Confirm the same receipts, chain and floor
+   before resuming. Restore A separately, keep PAUSE_GRANTS, reconcile its original
+   durable reservations against certified history and prove single custody. Only the
+   authorized operator may unpause A. Reload at the original origin to reselect A.
+4. Each API has its own rate counters. Plan for both caps together and bound total
+   transfer, disk, TLS and backup costs externally. Stop intake before exhaustion.
+   IPFS copies are for recovery of bytes. Never restore wallet secrets at a mirror.
+   Local evidence cannot establish independent hosting, route approval or zero overages.
+
+Gardez la même origine Web et le même chemin pour le portefeuille. Configurez deux
+API autorisées. A reste l’unique détenteur des clés du distributeur. B utilise
+payments.json, son propre flux vérifié et son propre stockage, sans clés du distributeur.
+Provisionnez les deux adresses, videz la file et créez PAUSE_GRANTS sur A. Arrêtez A.
+Vérifiez le dernier point de contrôle sur B. En cas de réponse perdue, réessayez dans
+le navigateur d’origine avec la même transaction. Une demande de TEST sans identifiant
+attend le retour de A. Sauvegardez et restaurez B avec --payments-only. Contrôlez les
+reçus et le registre avant la reprise. Seul l’exploitant autorisé réactive A après
+rapprochement des réservations. N’entrez jamais de code de récupération sur un miroir.

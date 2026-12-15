@@ -149,6 +149,8 @@ class Wallet(socketserver.BaseRequestHandler):
         if method not in ('GET','POST','OPTIONS') or not (
                 READ.fullmatch(route) if method == 'GET' else route in POST):
             return self.reply(404)
+        if self.server.payments_only and route in ('/quote','/fund'):
+            return self.reply(503)
         if not self.server.limits.take(self.client_address[0], method == 'POST' and route in ('/quote','/fund')):
             return self.reply(429)
         if method == 'OPTIONS':
@@ -188,6 +190,7 @@ class Ingress(socketserver.ThreadingMixIn, socketserver.TCPServer):
         runtime()
         socketserver.BaseServer.__init__(self, listener.getsockname(), Wallet)
         self.socket = listener
+        self.payments_only = binding.get('payments_only',False)
         self.host = binding['gateway'].removeprefix('https://').lower()
         self.origin = binding['origin'].encode('ascii')
         self.worker, self.owner, self.context = worker, owner, context

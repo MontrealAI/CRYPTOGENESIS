@@ -27,7 +27,8 @@ from qualification.unified_rules import StandardNativeLedger
 HERE = Path(__file__).resolve().parent
 WHEEL = 'ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff'
 SOURCE = 'f1451c5747db481977bc0b1bf2aac89130108ad7'
-APP = '4e0cd28b7adde65dc6696c2f8dbd03bb4441c57ecf30cb59df3acbbd07af7da9'
+APP = '026c5221f096e7af9ef4038d855250aa38c555e46a2b9593241b81d66dd6d79e'
+CHECKER = '909fc9ef4379b9a80e1f394ee94fc768448ef9cdcfe0f6026ce887352ffd1797'
 CRYPTO = StandardCrypto()
 MAX_INTEGER = 2**63-1
 
@@ -51,7 +52,7 @@ def runtime():
 def origin(url):
     parsed = urlsplit(url)
     check(re.fullmatch(r'https://[a-z0-9.-]+(?::[1-9][0-9]{0,4})?', url)
-          and parsed.hostname and parsed.port != 0, 'exact HTTPS origin required')
+          and parsed.hostname and not parsed.hostname.endswith(".") and parsed.port not in (0,443), 'exact HTTPS origin required')
     return url
 
 
@@ -73,24 +74,35 @@ def identified(feed, pin, first_hash):
     return profile, first
 
 
-def bind(feed, pin, first_hash, gateway, site, bundle, issuer, out, daily=100):
+def bind(feed, pin, first_hash, gateway, site, bundle, issuer, out, daily=100, alternate=None):
     runtime()
     profile, first = identified(feed, pin, first_hash)
     check(type(daily) is int and 1<=daily<=10000,'grant allowance')
     check(re.fullmatch('[0-9a-f]{64}',issuer), 'issuer digest')
     check(origin(gateway) != origin(site), 'separate the API and site')
+    if alternate:
+        check(origin(alternate) not in (site,gateway), 'distinct backup origin')
     js = bundle.read_bytes()
     check(sha(js) == APP, 'unexpected browser JS')
+    checker = bundle.with_name('checker-template.html').read_bytes()
+    check(sha(checker) == CHECKER, 'unexpected offline verifier')
+    trust = codec.canonical(dict(profile=profile, first=first))
+    check(len(trust) <= 2**21, 'checkpoint file size')
     static = out/'static'
     out.mkdir(mode=0o700)
     static.mkdir()
     (static/'app.js').write_bytes(js)
+    (static/'trust.json').write_bytes(trust)
+    verifier = checker.decode().replace('@@TRUST@@', sha(trust)).replace('@@PROFILE@@', pin)
+    (static/'verify-payment.html').write_text(verifier)
     (static/'style.css').write_bytes((HERE.parent/'style.css').read_bytes()+b'\n'+(HERE/'wallet.css').read_bytes())
     sri = base64.b64encode(hashlib.sha256(js).digest()).decode()
     for file, lang in [('index.html','en'), ('fr.html','fr')]:
         template = (HERE.parent/'index.html').read_text()
         markup = (template.replace('@lang',lang).replace('@pin',pin).replace('@gateway',gateway)
                   .replace('@first',first['statement']['block_id'])
+                  .replace('<title>', f'<meta name="wallet-origin" content="{site}">\n'
+                           f'<meta name="alternate" content="{alternate or ""}">\n<title>')
                   .replace('<title>', f'<meta name="checkpoint" content="{first_hash}">\n<title>')
                   .replace('<script defer',f'<script integrity="sha256-{sri}" defer')
                   .replace('PRIVATE TEST','TEST').replace('TEST PRIVÉ','TEST'))
@@ -101,6 +113,12 @@ def bind(feed, pin, first_hash, gateway, site, bundle, issuer, out, daily=100):
                   wallet_source=sha((HERE/'app.mjs').read_bytes()),
                   worker=sha(Path(__file__).read_bytes()), edge=sha((HERE/'edge.py').read_bytes()),
                   assets={f.name:sha(f.read_bytes()) for f in static.iterdir()})
+    if alternate:
+        # Same static assets and trust roots. Distinct worker, volume, API and role.
+        record['alternate'] = alternate
+        backup = dict(record, gateway=alternate, alternate=None, payments_only=True,
+                      issuer=None, grants_per_day=0)
+        wallet.write_json(out/'payments.json',backup)
     wallet.write_json(out/'binding.json', record)
     return sha((out/'binding.json').read_bytes())
 
@@ -115,12 +133,17 @@ class Backend:
               and b['source']==SOURCE and b['wheel']==WHEEL and b['assets']['app.js']==APP
               and b['edge']==sha((HERE/'edge.py').read_bytes())
               and b['wallet_source']==sha((HERE/'app.mjs').read_bytes()), 'deployment')
+        self.payments_only = b.get('payments_only',False)
+        if self.payments_only:
+            check(keys is None and b['issuer'] is None and b['grants_per_day']==0,'no sponsor on alternate')
         self.pin = pin
         self.feed = feed
         self.profile, self.first = identified(feed, b['profile'], b['first'])
         check(b['chain'] == self.profile['chain_id'], 'chain')
         self.state = state
         self.trust = state/'trust'
+        if not read_only and not self.payments_only:
+            check(keys is not None, 'primary needs sponsor custody')
         if init:
             state.mkdir(mode=0o700)
             (state/'retained').mkdir(mode=0o700)
@@ -128,12 +151,12 @@ class Backend:
         self.lock = (state/'lock').open('a')
         fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if not init:
-            for path in ['pool/pool.sqlite','retained/1.json','trust/trust.json'] + ([] if read_only else ['faucet/enrollment.sqlite']):
+            for path in ['pool/pool.sqlite','retained/1.json','trust/trust.json'] + ([] if read_only or self.payments_only else ['faucet/enrollment.sqlite']):
                 check((state/path).is_file(), 'incomplete volume')
             check(wallet.read_json(state/'identity.json') == {'binding':pin,'read_only':read_only}, 'state binding')
         self.pool = submission.TransactionPool(state/'pool', b['chain'])
         self.read_only = read_only
-        if not read_only:
+        if not read_only and not self.payments_only:
             self.faucet(keys,b)
         self.head = None
         self.refresh(init=init)
@@ -308,6 +331,9 @@ class Backend:
         if (self.state/'PAUSE').exists():
             raise submission.StaleView('operator paused new intake')
 
+    def grants_paused(self):
+        return self.payments_only or (self.state/'PAUSE_GRANTS').exists() or (self.state/'PAUSE').exists()
+
     def request(self, route, raw):
         if route == '/profile' and not raw:
             return self.profile
@@ -318,7 +344,7 @@ class Backend:
             if route == '/availability':
                 # Informational only. No quote, grant reservation or new signer call.
                 status = 'paused'
-                if not self.read_only and not (self.state/'PAUSE').exists():
+                if not self.read_only and not self.grants_paused():
                     conn = self.broker._connect()
                     try:
                         left, = conn.execute('SELECT daily - (SELECT COUNT(*) FROM grants '
@@ -354,12 +380,19 @@ class Backend:
         if route == '/send':
             check(data['body']['kind']=='transfer' and data['approvals']=={} and data['proof']=={}
                   and data['body']['actor'] != 'sponsor' and 'fee_sponsor' not in data['body']['payload'], 'transfer')
-            prior = self.pool.receipt(submission.transaction_id(data))
+            txid = submission.transaction_id(data)
+            # A second gateway may have no local submission record. Never enqueue
+            # a certified transfer again. Clients still verify its full receipt.
+            if txid in self.index:
+                return dict(id=txid,state='included')
+            prior = self.pool.receipt(txid)
             if prior:
                 return prior
             self.open_intake()
             return self.pool.submit(data,self.chain)
         check(route in ('/fund','/quote'), 'unknown route')
+        if self.grants_paused():
+            raise submission.StaleView('grants paused')
         ledger._object(data, {'card'} if route=='/quote' else {'card','request','proofs'})
         card = data['card']
         keys = {n:SimpleNamespace(algorithm=n,public_key=v) for n,v in card['policy']['keys'].items()}
@@ -429,12 +462,14 @@ def main():
     b = commands.add_parser('bind')
     for name in ('feed','js','out'):
         b.add_argument('--'+name,type=Path,required=True)
+    b.add_argument('--alternate')
     b.add_argument('--grants-per-day',type=int,required=True)
     for name in ('profile-pin','anchor-sha256','issuer-sha256','gateway','site'):
         b.add_argument('--'+name,required=True)
     for mode in ('init','serve'):
         s = commands.add_parser(mode)
-        for name in ('feed','state','keys','binding'):
+        s.add_argument('--keys',type=Path)
+        for name in ('feed','state','binding'):
             s.add_argument('--'+name,type=Path,required=True)
         s.add_argument('--binding-sha256',required=True)
         if mode == 'serve':
@@ -445,7 +480,9 @@ def main():
     a = p.parse_args()
     check(os.getuid()!=0,'unprivileged service account required')
     if a.cmd == 'bind':
-        print(bind(a.feed,a.profile_pin,a.anchor_sha256,a.gateway,a.site,a.js,a.issuer_sha256,a.out,a.grants_per_day))
+        print(bind(a.feed,a.profile_pin,a.anchor_sha256,a.gateway,a.site,a.js,a.issuer_sha256,a.out,a.grants_per_day,a.alternate))
+        if a.alternate:
+            print('payments-only',sha((a.out/'payments.json').read_bytes()))
         return
     backend = Backend(a.feed,a.state,a.keys,a.binding,a.binding_sha256,init=a.cmd=='init')
     if a.cmd == 'init':

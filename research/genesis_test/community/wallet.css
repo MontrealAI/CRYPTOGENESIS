@@ -49,3 +49,7 @@ dialog h2{line-height:1.2}
 #network button{padding:.5rem .8rem;width:auto}
 #lookup:not([open]){display:inline-block}
 #disclose{font-size:.91rem;color:#d0e3f3}
+#take{border-top:1px solid #476875;margin-top:1rem;padding-top:.5rem}
+#take p{font-size:.94rem;color:#d2e6f2}
+#take a:not([hidden]){display:block;line-height:1.4;padding:.7rem 0;min-height:44px;box-sizing:border-box}
+#take #savePayment:not([hidden]){background:#90f6da;color:#05241f;border-radius:.5rem;text-align:center;font-weight:650;text-decoration:none}

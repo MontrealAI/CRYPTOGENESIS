@@ -23,6 +23,7 @@ from qualification.unified_rules import StandardNativeLedger
 HERE = Path(__file__).resolve().parent
 PY = sys.executable
 NODE, PUBLISH, WORK, EDGE = 24101,24102,24103,24104
+PAY, ALT = 24105,24106
 ROLES = tuple('validator-'+str(i) for i in range(4))
 SITE = 'https://wallet.invalid'
 C = StandardCrypto()
@@ -78,7 +79,7 @@ def credential(path,uid):
     path.chmod(0o600)
 
 
-def certificate(d):
+def certificate(d,owner=EDGE):
     def run(*cmd):
         subprocess.run(['openssl',*cmd],cwd=d,check=True,stderr=subprocess.DEVNULL)
     run('req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:P-256','-nodes','-days','1',
@@ -89,7 +90,7 @@ def certificate(d):
     run('x509','-req','-in','edge.csr','-CA','ca.pem','-CAkey','ca.key','-CAcreateserial','-days','1',
         '-out','edge.pem','-extfile','ext')
     for name in ('edge.key','edge.pem'):
-        credential(d/name,EDGE)
+        credential(d/name,owner)
 
 
 def setup(d):
@@ -141,6 +142,9 @@ def exercise(d, js, stack):
     public_js = d/'app.js'
     shutil.copyfile(js,public_js)
     public_js.chmod(0o644)
+    checker = d/'checker-template.html'
+    shutil.copyfile(Path(js).with_name(checker.name),checker)
+    checker.chmod(0o644)
     def stop(proc):
         if proc.poll() is None:
             proc.terminate()
@@ -177,10 +181,15 @@ def exercise(d, js, stack):
     listener = stack.enter_context(socket.create_server(('127.0.0.1',0)))
     port = listener.getsockname()[1]
     gateway = f'https://127.0.0.1:{port}'
+    second = stack.enter_context(socket.create_server(('127.0.0.1',0)))
+    port2 = second.getsockname()[1]
     bind = home/'binding'
     pin = run(WORK,HERE/'worker.py','bind','--feed',d/'post','--js',public_js,'--out',bind,
-        '--site',SITE,'--gateway',gateway,'--profile-pin',wallet_network.profile_pin(profile),
+        '--site',SITE,'--gateway',gateway,'--alternate',f'https://127.0.0.1:{port2}','--profile-pin',wallet_network.profile_pin(profile),
         '--anchor-sha256',digest(wallet.read_json(raw/'1.json')),'--issuer-sha256',issuer,'--grants-per-day','30')
+    pin,other = pin.splitlines()
+    label,pin2 = other.split()
+    require(label=='payments-only','missing binding')
     conf = d/'binding.json'
     shutil.copyfile(bind/'binding.json',conf)
     conf.chmod(0o644)
@@ -199,7 +208,7 @@ def exercise(d, js, stack):
         wait(lambda:channel.is_socket())
         return service
     service = start()
-    launch(EDGE,HERE/'test_linux.py','--activate',str(listener.fileno()),'--binding',conf,'--binding-sha256',pin,
+    front = launch(EDGE,HERE/'test_linux.py','--activate',str(listener.fileno()),'--binding',conf,'--binding-sha256',pin,
            '--cert',d/'edge.pem','--key',d/'edge.key','--worker',channel,'--worker-uid',str(WORK),
            pass_fds=(listener.fileno(),))
     for uid,private in ((EDGE,home/'sponsor'),(EDGE,intake),(WORK,node/'private'/ROLES[0]),(PUBLISH,home/'issuer')):
@@ -254,11 +263,52 @@ def exercise(d, js, stack):
     shutil.move(home/'state',home/'fenced')
     restored = run(WORK,HERE/'volume.py','restore',backup,home/'state',pin,chain.tip,'--expected',cold)
     require(cold==restored,'cold digest')
-    start()
+    resumed = start()
     require(api('/send',signed)['id']==txid and api('/proof/'+txid)==proof,'restore or duplicate')
     require(chain.state['accounts'][account]['balance']==84 and chain.state['accounts']['fees']['balance']==32
             and chain.state['accounts']['recipient']['balance']==8,'settlement')
     require(chain.tip in run(PUBLISH,*replay),'signer-free replay')
+    # Stop both primary processes before activating a separate, sponsorless API.
+    stop(front)
+    listener.close()
+    stop(resumed)
+    other = directory('standby',PAY)
+    directory('post2',PUBLISH,PAY,0o2750)
+    directory('bridge2',NODE,PAY,0o2710)
+    directory('ipc2',PAY,ALT,0o2710)
+    certs = directory('cert2',ALT,mode=0o711)
+    certificate(certs,ALT)
+    conf2 = d/'payments.json'
+    shutil.copyfile(bind/'payments.json',conf2)
+    conf2.chmod(0o644)
+    run(PUBLISH,*replay,'--feed',d/'post2')
+    common2 = ('--feed',d/'post2','--binding',conf2,'--binding-sha256',pin2,'--state',other/'state')
+    run(PAY,HERE/'worker.py','init',*common2)
+    bridge2,channel2 = d/'bridge2/intake', d/'ipc2/worker'
+    launch(NODE,'-m','qualification.intake_bridge','--role-directory',node/'roles'/ROLES[1],
+           '--socket',bridge2,'--relay-uid',str(PAY))
+    wait(lambda:bridge2.is_socket())
+    launch(PAY,HERE/'worker.py','serve',*common2,'--socket',channel2,
+           '--intake',bridge2,'--edge-uid',str(ALT),'--intake-uid',str(NODE))
+    wait(lambda:channel2.is_socket())
+    launch(ALT,HERE/'test_linux.py','--activate',str(second.fileno()),'--binding',conf2,'--binding-sha256',pin2,
+           '--cert',certs/'edge.pem','--key',certs/'edge.key','--worker',channel2,'--worker-uid',str(PAY),
+           pass_fds=(second.fileno(),))
+    port,ctx = port2,ssl.create_default_context(cafile=str(certs/'ca.pem'))
+    wait(lambda:api('/head'))
+    require(api('/availability')['faucet']=='paused' and not (other/'state/faucet').exists(),'extra writer')
+    require(api('/send',signed)['id']==txid and api('/proof/'+txid)==proof,'alternate retry')
+    for uid in (PAY,ALT):
+        for name in ('issuer','sponsor'):
+            require(run(uid,'-c','import os,sys; print(os.access(sys.argv[1],os.R_OK))',home/name)=='False','custody')
+    for route in ('/quote','/fund'):
+        try:
+            api(route,dict(card=card))
+        except RuntimeError as e:
+            require(e.args[0]==(route,503),'alternate grant status')
+        else:
+            raise RuntimeError('unexpected grant service')
+    print('PASS primary stopped, independent UIDs, alternate intake, original bytes and grants paused',flush=True)
     public = Path('/tmp/ci-wallet-evidence')
     public.mkdir()
     for name in ('profile.json','head.json','1.json','2.json','3.json','seal-1.json','seal-2.json','seal-3.json'):
@@ -270,7 +320,7 @@ def exercise(d, js, stack):
     print('Evidence manifest SHA-256',hashlib.sha256((public/'SHA256SUMS').read_bytes()).hexdigest())
     (node/'finish').touch()
     require(network.wait(30)==0,'peer stop')
-    print('PASS four Linux UIDs, private Unix sockets, activated TLS, native rounds, witness feed, cold restore, identical retry',txid)
+    print('PASS six Linux UIDs, private Unix sockets, activated TLS, native rounds, witness feed, cold restore, identical retry',txid)
 
 
 if __name__=='__main__':

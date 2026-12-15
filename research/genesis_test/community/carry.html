@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-@@SCRIPT@@'; worker-src blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="trust" content="@@TRUST@@"><meta name="profile" content="@@PROFILE@@">
+<title>SOVEREIGN Ω · TEST · Offline v1 / Hors ligne v1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:1.25rem;max-width:46rem;background:#091923;color:#f9f6ed;font:1.02rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #40555e;padding-bottom:1rem;letter-spacing:.1em}
+h1{font:normal clamp(2.3rem,7vw,3.7rem)/1.04 Georgia,serif;letter-spacing:-.03em;margin:.45em 0}
+small,summary{color:#9aedcf}small{display:block;margin-top:1.6rem;font-weight:600;letter-spacing:.08em}
+section{padding:1.2rem;background:#faf5e7;color:#0a1b21;border-radius:10px;margin:1.2rem 0}
+label{font-weight:650}
+input,button,summary{font:inherit;cursor:pointer;min-height:44px}
+input{width:100%;display:block;margin:.6rem 0 1rem;font-size:.92rem}
+input::file-selector-button{border:1px solid #557575;border-radius:4px;background:white;color:#143d41;padding:.65rem}
+button{padding:.6rem 1rem;border-radius:6px;border:0;background:#94efd2;color:#10252a;font-weight:650}
+#verify{width:100%;background:#04554e;color:white}
+#verify:disabled{opacity:.6}
+#state{font-weight:650;margin-bottom:0}
+[data-state="failed"]{color:#921c24}
+[data-state="verified"]{color:#00594b}
+code,pre{white-space:pre-wrap;font-size:.86rem;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #dd9717;outline-offset:3px}
+</style></head><body>
+<header><strong>Ω SOVEREIGN</strong><button id="toggle">Français</button></header>
+<small id="label"></small><h1 id="title"></h1><p id="intro"></p>
+<section>
+<label for="anchor" id="anchorLabel"></label><input type="file" id="anchor" accept=".json">
+<label for="proof" id="proofLabel"></label><input type="file" id="proof" accept=".jsonl">
+<label for="original" id="oldLabel"></label><input type="file" id="original" accept=".jsonl">
+<button id="verify" disabled></button>
+<p id="state" role="status" aria-live="polite" data-state="unchecked"></p>
+<code id="receipt" hidden></code>
+<noscript>JavaScript required / JavaScript requis</noscript>
+</section>
+<p id="scope"></p>
+<details><summary id="pins"></summary>
+<p>TEST · SHA-256</p><code>@@TRUST@@</code></details><details><summary>Licences</summary><pre>@@NOTICES@@</pre></details>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+let fr=navigator.language.startsWith('fr'), worker, timer, url, generation=0
+const t=(e,f)=>fr?f:e
+function stop(){
+  generation++
+  worker?.terminate()
+  worker=null
+  if(url)URL.revokeObjectURL(url)
+  url=null
+  clearTimeout(timer)
+  $('receipt').hidden=true
+  $('receipt').textContent=''
+  $('verify').disabled=!$('anchor').files.length || !$('proof').files.length
+}
+function state(kind,text){
+  $('state').dataset.state=kind
+  $('state').textContent=text
+}
+function reset(){
+  stop()
+  state('unchecked',t('Not checked','Non vérifié'))
+}
+function render(){
+  document.documentElement.lang=fr?'fr':'en'
+  $('toggle').textContent=t('Français','English')
+  $('label').textContent=t('TEST PAYMENT · NO VALUE · OFFLINE V1','PAIEMENT TEST · SANS VALEUR · HORS LIGNE V1')
+  $('title').textContent=t('Check the receipt you kept.','Vérifiez votre reçu conservé.')
+  $('intro').textContent=t('Check the verifier and checkpoint against the operator’s independently authenticated hashes first. Select your receipt. Add an earlier copy to compare the same payment across a change. Files stay here.',
+    'Comparez d’abord les empreintes du vérificateur et du point de contrôle aux références authentifiées de l’exploitant. Choisissez votre reçu. Ajoutez une copie antérieure pour comparer le même paiement après un changement. Les fichiers restent ici.')
+  $('anchorLabel').textContent=t('01 · Trusted starting point','01 · Point de départ de confiance')+' · trust.json'
+  $('proofLabel').textContent=t('02 · Payment receipt (.jsonl)','02 · Reçu de paiement (.jsonl)')
+  $('oldLabel').textContent=t('03 · Earlier copy (optional)','03 · Copie antérieure (facultatif)')
+  $('verify').textContent=t('Verify offline','Vérifier hors ligne')
+  $('scope').textContent=t('Compare the full transaction ID with your own record. This verifies inclusion, historical certificates and validator changes. It cannot establish current availability or balances. For settlement accounting, replay the ledger separately.',
+    'Comparez l’identifiant complet avec votre propre relevé. Le contrôle vérifie l’inclusion, les certificats historiques et la relève des validateurs. Il ne prouve ni disponibilité actuelle ni soldes. Rejouez le registre pour vérifier les écritures.')
+  $('pins').textContent=t('Expected checkpoint file hash','Empreinte attendue du fichier de confiance')
+  reset()
+}
+function fail(){
+  stop()
+  state('failed',t('Could not verify. Check the files, order and network identity.',
+    'Vérification impossible. Contrôlez les fichiers, leur ordre et le réseau choisi.'))
+}
+$('verify').onclick=()=>{
+  stop()
+  const current=generation
+  $('verify').disabled=true
+  state('checking',t('Checking certificates…','Vérification des certificats…'))
+  try{
+    url=URL.createObjectURL(new Blob([Uint8Array.from(atob('@@WORKER@@'),c=>c.charCodeAt(0))],{type:'text/javascript'}))
+    worker=new Worker(url)
+    worker.onerror=worker.onmessageerror=()=>{if(current===generation)fail()}
+    worker.onmessage=({data})=>{
+      if(current!==generation)return
+      if(data.phase==='checking'){
+        state('checking',t('Checking block ','Bloc en cours ')+data.height)
+        return
+      }
+      if(data.phase!=='verified')return fail()
+      stop()
+      const v=data.result
+      const compared=data.compared ? t(' · Same receipt ',' · Même reçu ')+data.compared+' → '+v.head.height : ''
+      state('verified',t('Historically verified','Historique vérifié')+compared)
+      $('receipt').textContent=v.amount+' TEST · '+t('Fee ','Frais ')+v.fee+' TEST\n'+v.from+' → '+v.to+
+        '\nTX '+v.id+'\n'+t('Included at ','Inclusion au bloc ')+v.height+' · '+t('checked through ','vérifié jusqu’au bloc ')+v.head.height+
+        v.changes.map(c=>'\n#'+c.height+' '+c.outgoing+' → '+c.incoming).join('')+
+        '\nSHA-256 · '+v.receipt+'\nTEST · '+v.chain
+      $('receipt').hidden=false
+    }
+    timer=setTimeout(fail,120000)
+    worker.postMessage({trusted:document.querySelector('[name=trust]').content,
+      profile:document.querySelector('[name=profile]').content,
+      proof:$('proof').files[0],anchor:$('anchor').files[0],original:$('original').files[0]})
+  }catch{fail()}
+}
+for(const input of document.querySelectorAll('input')){
+  input.onclick=()=>{input.value='';reset()}
+  input.oncancel=input.onchange=reset
+}
+$('toggle').onclick=()=>{fr=!fr;render()}
+window.addEventListener('pagehide',reset)
+render()
+</script></body></html>

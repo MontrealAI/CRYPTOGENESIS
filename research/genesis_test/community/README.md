@@ -48,7 +48,7 @@ unset PYTHONPATH
 
 The archived test freezes time only in its test processes. It uses local TLS and pin-specific test certificates, EN Chromium and FR touch emulation. A returning browser checks its retained h4 against the h7 ancestry and reopens the original payment. The worker verifies all intermediate receipts even on a single h4 → h7 refresh. Missing originals, altered pages, wrong anchor, rollback, expiry and corrupt storage fail closed. The membership test re-signs outer certificates around eight incorrect changes. Separate synthetic tests exercise faucet and payment admission, an interrupted response, exact retry, rate limits, same-tip renewal after expiry, wallet recovery and pending-only behavior. The adapter tests are not pilot evidence.
 
-The restricted development environment required `TEST_SOCKETPAIR=1` for the local TLS tests. That test switch uses same-UID anonymous Unix socket pairs. It does not affect either service. Re-run without this variable on Linux, then separately verify distinct service users, private socket permissions, the actual intake service, independent peer transport and socket activation. The dedicated Linux PR job exercises four service identities, real native rounds, private sockets, TLS with a disposable test CA, authenticated checkpoint publication and cold recovery. This is a single runner. Production hostname and external deployment qualification remain open.
+The restricted development environment required `TEST_SOCKETPAIR=1` for the local TLS tests. That test switch uses same-UID anonymous Unix socket pairs. It does not affect either service. Re-run without this variable on Linux, then separately verify distinct service users, private socket permissions, the actual intake service, independent peer transport and socket activation. The dedicated Linux PR job exercises six service identities, real native rounds, private sockets, TLS with a disposable test CA, authenticated checkpoint publication and cold recovery. This is a single runner. Production hostname and external deployment qualification remain open.
 
 ## Private Linux operator build
 
@@ -72,3 +72,84 @@ The public contract is limited to GET /profile, /anchor, /availability, /head, /
 For the CI evidence, verify the SHA256SUMS digest out of band before extracting trusted values. In the evidence directory run `sha256sum -c SHA256SUMS`, read the profile, first and head digests from pins.txt, and run `"$PY" -IB "$ADAPTER/publish.py" "$PWD" "$PROFILE_PIN" "$FIRST_SHA" "$HEAD_SHA" --historical`. Compare the certified block, transaction and receipt to the reported pins. Only the final head uses historical time for this offline command. Public deployment requires fresh evidence.
 
 The browser contract test uses a separate disposable four-block fixture. Two addresses request funding against the same sponsor state. The second wallet must recover its obsolete quote from a newer certified checkpoint. The test exercises review and cancellation before signing, drops the successful payment POST reply, reopens the worker, switches to French, retries byte for byte, verifies the receipt without a wallet, recovers on a fresh browser profile and checks refusal while offline. It neither enrolls independent operators nor establishes physical phone results.
+
+### Portable transfer v1
+
+See the bilingual [offline guide](RUNBOOK.md). Binding emits two static assets beside the wallet.
+No additional API or wallet storage is required. The wallet builds a data-only copy from
+the exact certified blocks already checked. A file is canonical UTF-8 JSON Lines with LF
+after every record. Record 1 pins format, verifier version, chain, reference to the first
+checkpoint, transaction, inclusion height, last height, SHA-256 of the canonical receipt
+without LF and SHA-256 of all remaining bytes including LF. Then come the receipt
+(packet and certificate), witnessed head and certified blocks from 1 through that head.
+A digest alone supplies no authority. Authenticate the verifier and trust file separately.
+The local worker checks historical statements at issuance, dual certificate quorums,
+parent links, replacement authorizations and unique inclusion. A pair must have identical
+receipt hashes and extend the earlier certified prefix. No fetch, analytics or signing.
+A receipt need not be the latest one. Check the transaction against an independent record.
+
+This format carries the entire prefix, with a 16 MiB and 16,384 block copy limit and
+a two-minute offline check timeout. These are browser export constraints only. Beyond
+them keep the full signer-free archive. Do not infer phone performance or general
+protocol support. Keep the deployment-specific files and trusted digests together
+in an independently maintained archive. A new binding changes the service identity.
+Never point it at live or restored state belonging to an older binding.
+
+Reproduce the archived example without a running wallet. Save the [original seven-block
+r2 ZIP](https://github.com/MontrealAI/CRYPTOGENESIS/blob/09c30faf5328b51a20beb132896ab4dae37c2f78/docs/continuity/SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip?raw=true)
+as r2.zip. Use the template from the above build or the verified r5 kit.
+
+```bash
+python3 -IB reproduce_payment.py r2.zip "$NEW_WEB/checker-template.html" ../example
+```
+
+Compare both trust files against [the independent record](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421)
+before opening verify-payment.html. Select trust.json, h7, then h4. Expect the same
+7 TEST payment, 9 TEST fee and seat-d → seat-e at 5. Historical re-export only.
+Pour l’exemple archivé, contrôlez les empreintes, puis sélectionnez trust.json,
+la copie h7 et la copie h4. Attendez-vous à un seul paiement de 7 TEST, à des frais
+de 9 TEST et à la relève au bloc 5. Cet exemple local ne prouve aucune activité en direct.
+
+### Reproduce the private two-gateway exercise
+
+The wallet and the returned payment stay at the original site origin. B has no faucet
+keys, grant pool or grant API. After one grant on each of two wallets the operator
+pauses new grants. The browser persists the original signed payment and verifies old
+and new receipts against the same TEST origin. Pending at two seats means no certified
+inclusion was observed. A browser alone cannot diagnose why a network stopped.
+
+Use the disposable environment above, the installed [NODE r3](https://github.com/MontrealAI/CRYPTOGENESIS/commit/74526394c9a289dd4e9a7d3597152d15469205d6)
+and an absolute path to its kit. Check the NODE ZIP SHA-256
+`6523b5a97e3d58c9fcc234f96b9bd6e5430bc5744c4374479b9d2c529fc75d7a`.
+Use the private staging kit only. All keys in this exercise are newly generated
+fixtures. Never use an operator home, a live route or real credentials here.
+
+```bash
+export APP="$WEB/app.js" OBSERVER CHROMIUM
+export PYTHONPATH=$("$PY" -IB -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+python3 -B test_hybrid.py ../new-test-history
+unset PYTHONPATH
+python3 -B pack_hybrid.py ../new-test-history ../history.zip
+```
+
+A fresh run has fresh pins. The active peer set and both listeners are on one
+machine. The two feed directories use the same witness fixture. The local harness
+calls native admission directly. Separate Linux CI exercises private worker sockets.
+Use the recorded ZIP digest and first checkpoint digest from a separate trusted
+source. Authenticate the NODE kit and this replay tool independently of the ZIP.
+
+```bash
+"$OBSERVER/env/bin/python" -IB replay_hybrid.py "$OBSERVER" ../history.zip "$ZIP_SHA" "$FIRST_SHA"
+```
+
+Expect seven blocks with a 7 TEST transfer at 4, replacement at 5, 3 TEST transfer
+at 6, fees of 9 on each transfer and all 10,000 TEST accounted for. The replay
+compares both wallet copies byte for byte with the certified prefix and checks
+precommit and block signatures. Event timing and operator independence cannot
+be inferred from the archive. A sender cannot supply the verifier's trust root.
+
+Pour la reprise autonome, vérifiez séparément la trousse NODE r3, le programme,
+l’empreinte ZIP et le premier point de contrôle. Exécutez la dernière commande hors
+ligne. Attendez sept blocs, deux paiements de 7 et 3 TEST, des frais de 9 TEST chacun,
+la relève au bloc 5 et un total de 10 000 TEST. Exercice local, sans preuve
+d’indépendance des exploitants ni de disponibilité actuelle.

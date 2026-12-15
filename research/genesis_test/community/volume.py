@@ -33,7 +33,7 @@ def tree_digest(root):
     return result.hexdigest()
 
 
-def cold(source, destination, binding, tip, expected):
+def cold(source, destination, binding, tip, expected, payments_only=False):
     private_directory(source,'private volume',create=False)
     parent = destination.parent.resolve(strict=True)
     private_directory(parent,'private destination parent',create=False)
@@ -46,7 +46,9 @@ def cold(source, destination, binding, tip, expected):
         record = renewal._read_state(source/'trust'/renewal.STATE_NAME,StandardCrypto())
         renewal._verify_record_evidence(source/'trust',record,record['last_verified_at'],StandardCrypto())
         check(record['anchor']['block_id']==tip,'unexpected tip')
-        for name in ('pool/pool.sqlite','faucet/enrollment.sqlite'):
+        if payments_only:
+            check(not (source/'faucet').exists(),'unexpected sponsor state')
+        for name in (['pool/pool.sqlite'] if payments_only else ['pool/pool.sqlite','faucet/enrollment.sqlite']):
             db = sqlite3.connect((source/name).as_uri()+'?mode=ro',uri=True)
             try:
                 check(db.execute('PRAGMA integrity_check').fetchall()==[('ok',)],'database')
@@ -82,8 +84,9 @@ if __name__=='__main__':
     p.add_argument('destination',type=Path)
     p.add_argument('binding')
     p.add_argument('tip')
+    p.add_argument('--payments-only',action='store_true')
     p.add_argument('--expected')
     args = p.parse_args()
     check(os.getuid()!=0 and args.source.is_absolute() and args.destination.is_absolute(),'private user, absolute paths')
     check(bool(args.expected)==(args.operation=='restore'),'restore needs external cold digest')
-    print(cold(args.source,args.destination,args.binding,args.tip,args.expected))
+    print(cold(args.source,args.destination,args.binding,args.tip,args.expected,args.payments_only))

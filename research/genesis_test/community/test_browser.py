@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from playwright.sync_api import sync_playwright
 from cryptogenesis import archive, history, ledger, submission, wallet
-from test_edge import check, packet
+from test_edge import check, offline, packet, save_payment
 from test_intake import exercise
 
 
@@ -173,9 +173,18 @@ def journey(chromium, feed, chain, keys, roles, first, c, wp, witnesses, stateme
         fresh = open_page(True)
         fresh.goto(link)
         fresh.wait_for_selector('#receipt:visible')
+        with tempfile.TemporaryDirectory() as temp:
+            saved = Path(temp)/'payment'
+            save_payment(fresh,saved)
+            check(all(code.encode() not in file.read_bytes() for file in saved.iterdir()),'private export')
+            offline(browser,saved,paid)
         fresh.click("#expand")
         check('Finalisé' in fresh.inner_text('#result') and paid in fresh.inner_text('#block'),'share')
         fit(fresh)
+        check(fresh.input_value('#tx')==paid,'incorrect transaction in lookup')
+        fresh.click('#openProof')
+        fresh.fill('#tx','invalid')
+        check(fresh.is_hidden('#receipt') and not fresh.get_attribute('#savePayment','href'),'stale result')
         fresh.click('#restore')
         fresh.fill('#secret',code)
         fresh.check('#fromOrigin')

@@ -40,6 +40,8 @@ def build(a):
                         ('seat-h7.zip','ff996f8a32c4fb0895e0dbe1550b5af57a729a9bc577428a13031ceb6c679b61')]:
         members[name] = verify((HERE.parent/name).read_bytes(),digest)
     members['app.js'] = verify(a.js.read_bytes(),(HERE/'APP.sha256').read_text().split()[0])
+    members['checker-template.html'] = verify(a.js.with_name('checker-template.html').read_bytes(),
+        (HERE/'CHECKER.sha256').read_text().split()[0])
     for package in ('@noble/ciphers','@noble/curves','@noble/hashes','@noble/post-quantum','@scure/bip39'):
         members['notices/'+package.replace('/','-')+'.txt'] = (a.browser/'node_modules'/package/'LICENSE').read_bytes()
     members['notices/WALLET-LICENCE.md'] = verify((HERE.parents[2]/'docs/WALLET-LICENCE.md').read_bytes(),

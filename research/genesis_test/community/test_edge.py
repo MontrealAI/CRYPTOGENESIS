@@ -80,14 +80,18 @@ def packet(gateway, certfile, path, *, method='GET', origin=None, data=None):
 
 
 @contextmanager
-def servers(d, feed, js, issuer, *, read_only=True, keys=None, daily=100):
+def servers(d, feed, js, issuer, *, read_only=True, keys=None, daily=100, other_feed=None):
     listener = socket.create_server((IP,0))
     static = ThreadingHTTPServer((IP,0),functools.partial(Static,directory=str(d/'binding/static')))
     gateway = f'https://{IP}:{listener.getsockname()[1]}'
     site = f'https://{IP}:{static.server_port}'
+    alternate = None
+    if other_feed:
+        second = socket.create_server((IP,0))
+        alternate = f'https://{IP}:{second.getsockname()[1]}'
     profile = wallet.read_json(feed/'profile.json')
     pin = worker.bind(feed,wallet_network.profile_pin(profile),worker.sha(codec.canonical(
-        wallet.read_json(feed/'1.json'))),gateway,site,js,issuer,d/'binding',daily)
+        wallet.read_json(feed/'1.json'))),gateway,site,js,issuer,d/'binding',daily,alternate)
     file = d/'binding/binding.json'
     config = wallet.read_json(file)
     ctx1, spki1, leaf1 = cert(d,'one')
@@ -97,15 +101,17 @@ def servers(d, feed, js, issuer, *, read_only=True, keys=None, daily=100):
     def backend(init=False):
         return worker.Backend(feed,d/'state',keys,file,pin,init=init,read_only=read_only)
     with ExitStack() as setup:
+        endpoints = {}
         if os.getenv('TEST_SOCKETPAIR') == '1':
             print('TEST transport: anonymous Unix socket pairs, same UID', flush=True)
             local = SimpleNamespace(backend=backend(True),owner=os.getuid())
             serial = threading.Lock()
             def pair_query(path,owner,route,body):
+                owner_local = endpoints[path]
                 client,server = socket.socketpair()
                 with serial, client, server:
                     client.settimeout(12)
-                    t = threading.Thread(target=worker.Requests,args=(server,None,local))
+                    t = threading.Thread(target=worker.Requests,args=(server,None,owner_local))
                     t.start()
                     try:
                         return edge.exchange(client,owner,route,body)
@@ -114,6 +120,24 @@ def servers(d, feed, js, issuer, *, read_only=True, keys=None, daily=100):
             setup.enter_context(patch.object(edge,'query',pair_query))
         else:
             local = setup.enter_context(serve(worker.Local(path,backend(True),os.getuid())))
+        endpoints[path] = local
+        if alternate:
+            b = d/'binding/payments.json'
+            role = wallet.read_json(b)
+            def standby(init=False):
+                return worker.Backend(other_feed,d/'payments',None,b,worker.sha(b.read_bytes()),init=init)
+            path2 = d/'payments.sock'
+            if os.getenv('TEST_SOCKETPAIR')=='1':
+                peer = SimpleNamespace(backend=standby(True),owner=os.getuid())
+            else:
+                peer = setup.enter_context(serve(worker.Local(path2,standby(True),os.getuid())))
+            endpoints[path2] = peer
+            setup.callback(lambda:peer.backend.lock.close())
+            setup.enter_context(serve(edge.Ingress(second,role,ctx2,path2,os.getuid())))
+            def recover():
+                peer.backend.lock.close()
+                peer.backend = standby()
+            local.other = (peer,alternate,recover)
         ingress = edge.Ingress(listener,config,ctx1,path,os.getuid())
         def restart():
             local.backend.lock.close()
@@ -124,6 +148,85 @@ def servers(d, feed, js, issuer, *, read_only=True, keys=None, daily=100):
                 yield local, ingress, site, gateway, [spki1,spki2], leaf1, leaf2, ctx2, restart
         finally:
             local.backend.lock.close()
+
+
+def save_payment(p, directory):
+    directory.mkdir()
+    p.click('#takeTitle')
+    for selector, name in [('savePayment','proof.jsonl'), ('saveTrust','trust.json'),
+                           ('saveVerifier','verify-payment.html')]:
+        with p.expect_download() as download:
+            p.click('#'+selector)
+        download.value.save_as(directory/name)
+    p.click('#takeTitle')
+    return directory/'proof.jsonl'
+
+
+def offline(browser, directory, txid, earlier=None, different=None):
+    proof, anchor = directory/'proof.jsonl', directory/'trust.json'
+    ctx = browser.new_context(offline=True, locale='fr-CA', viewport={'width':360,'height':800},
+                              is_mobile=True,has_touch=True)
+    calls = []
+    ctx.on('request', lambda req: calls.append(req.url))
+    p = ctx.new_page()
+    p.goto((directory/'verify-payment.html').resolve().as_uri())
+    check(p.is_disabled('#verify') and p.locator('html').get_attribute('lang')=='fr','initial state')
+
+    def run(file, old=None, trusted=anchor, success=False):
+        p.set_input_files('#anchor',trusted)
+        p.set_input_files('#proof',file)
+        p.set_input_files('#original',old or [])
+        check(p.is_hidden('#receipt') and p.get_attribute('#state','data-state')=='unchecked','stale success')
+        p.focus('#verify')
+        p.keyboard.press('Enter')
+        p.wait_for_selector('#state[data-state=verified],#state[data-state=failed]')
+        check(p.is_visible('#receipt')==success and p.get_attribute('#state','data-state')==
+              ('verified' if success else 'failed'),p.inner_text('#state'))
+        if success:
+            check(txid in p.inner_text('#receipt') and '9 TEST' in p.inner_text('#receipt') and
+                  p.evaluate('document.body.scrollWidth<=innerWidth'),'offline result')
+
+    run(proof,success=True)
+    check('Historique vérifié' in p.inner_text('#state'),'historical label')
+    p.click('#toggle')
+    if earlier:
+        run(proof,earlier,success=True)
+        check('Same receipt 4 → 7' in p.inner_text('#state') and
+              'validator-3 → validator-4' in p.inner_text('#receipt'),'handover comparison')
+        run(earlier,proof)
+        run(proof,different)
+        # A valid post-handover payment still passes individually.
+        txid = codec.loads(different.read_bytes().splitlines()[0])['id']
+        run(different,success=True)
+        txid = codec.loads(proof.read_bytes().splitlines()[0])['id']
+        for mode in ('missing','mismatched'):
+            lines = proof.read_bytes().splitlines()
+            if mode=='missing':
+                del lines[7]
+            else:
+                block = codec.loads(lines[8])
+                block['certificate'] = codec.loads(lines[6])['certificate']
+                lines[8] = codec.canonical(block)
+            body = b'\n'.join(lines[1:])+b'\n'
+            bad = directory/(mode+'.jsonl')
+            bad.write_bytes(codec.canonical(dict(codec.loads(lines[0]),sha256=worker.sha(body)))+b'\n'+body)
+            run(bad)
+    bad = directory/'anchor.json'
+    bad.write_bytes(anchor.read_bytes()+b' ')
+    run(proof,trusted=bad)
+    line, body = proof.read_bytes().split(b'\n',1)
+    for name,data in [('chain',codec.canonical(dict(codec.loads(line),chain='0'*64))+b'\n'+body),
+                      ('version',line.replace(b'payment.v1',b'payment.v9')+b'\n'+body),
+                      ('truncated',proof.read_bytes()[:-10]), ('altered',line+b'\n'+body+b'\n')]:
+        bad = directory/(name+'.jsonl')
+        bad.write_bytes(data)
+        run(bad)
+    run(proof,earlier,success=True)
+    p.set_input_files('#anchor',[])
+    check(p.is_disabled('#verify') and p.is_hidden('#receipt'),'missing checkpoint')
+    check(all(x.startswith(('blob:','file:')) for x in calls),'network request')
+    ctx.close()
+    print('PASS portable payment, offline EN/FR, invalid evidence refused, paired =',bool(earlier),flush=True)
 
 
 def archived(d, js, chromium):
@@ -185,6 +288,7 @@ def archived(d, js, chromium):
                     check('siège' in p.inner_text('#result') if fr else 'seat' in p.inner_text('#result'),'handover label')
         en = page()
         open_receipt(en,4)
+        early = save_payment(en,d/'early')
         first = packet(gateway,leaf1,'/proof/'+txs[4])[1]
         binding = d/'binding/binding.json'
         verifier = worker.Backend(feed,d/'audit',None,binding,worker.sha(binding.read_bytes()),
@@ -194,6 +298,7 @@ def archived(d, js, chromium):
         open_receipt(fr,5,True)
         select(6)
         open_receipt(fr,6,True)
+        different = save_payment(fr,d/'different')
         select(7)
         verifier.refresh()
         for h in (4,5,6,7):
@@ -206,6 +311,9 @@ def archived(d, js, chromium):
         print('PASS archived h4 → h5 → h6 → h7 · older wallet advanced, both languages',flush=True)
         restart()
         ingress.context = ctx2
+        open_receipt(en,4)
+        save_payment(en,d/'later')
+        offline(browser,d/'later',txs[4],early,different)
         check(packet(gateway,leaf2,'/proof/'+txs[4])[1] == first,'rotation changed receipt')
         try:
             packet(gateway,leaf1,'/head')
