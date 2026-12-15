@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ω NODE · TEST</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 85% 0,#163456,transparent 58%),#070f1d;color:#ecf4ff;font:17px/1.52 system-ui}
+main{max-width:48rem;margin:auto;padding:1.5rem 5vw;overflow-wrap:anywhere}
+header,nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+small,b,dt{color:#89f4d5}h1{font:400 clamp(2.1rem,7vw,3.4rem)/1.06 Georgia;margin:.6em 0}
+#facts,aside,pre{border:1px solid #395570;background:#0f233a;padding:1.1rem;border-radius:1rem}
+#facts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+dd,pre{margin:0;font:1rem/1.5 monospace;white-space:pre-wrap}dd+dt{margin-top:.8rem}
+strong{display:block;font:2.3rem Georgia;color:#89f4d5}
+button,summary{cursor:pointer;min-height:46px;font:inherit;padding:.55rem .95rem}
+button{background:#89f4d5;border-radius:.6rem;border:0;color:#10233b;font-weight:600}
+button:disabled{opacity:.5}button:focus-visible,summary:focus-visible{outline:3px solid #ffd183}
+#lang,#stop{color:#deedff;background:#163456;border:1px solid #49657a}
+#notice{color:#ffd183}summary{padding-left:0;color:#89f4d5}details{margin:1rem 0;border-top:1px solid #395570}
+footer{font-size:.94rem;color:#afc7de}aside{margin:1rem 0}
+</style></head>
+<body><main><header>Ω SOVEREIGN NODE <button id="lang">Français</button></header>
+<small id="scope"></small><h1 id="stage" role="status">…</h1>
+<p id="hint"></p><div id="facts" hidden></div><p id="notice" role="alert"></p>
+<nav><button id="setup" hidden></button><button id="start" hidden></button><button id="stop" hidden></button><button id="backup" hidden></button></nav>
+<aside id="result" hidden><p id="save"></p><pre id="pins"></pre></aside>
+<details id="details"><summary id="more"></summary><dl id="rows"></dl></details>
+<footer id="faq"></footer></main><script src="/desk.js"></script></body></html>

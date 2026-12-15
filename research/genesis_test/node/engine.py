@@ -200,7 +200,7 @@ class Node:
                 self.last['issued_at']<=tip['issued_at'],'terminal commitment')
         self.head,self.anchor=head,tip
 
-    def sync(self,feed,*,expected=None,peers=None,progress=None):
+    def sync(self,feed,*,expected=None,peers=None,progress=None,observations=()):
         archive=self.identity['archive']
         enrolled=self.identity.get('peer')
         if enrolled is not None:
@@ -230,7 +230,15 @@ class Node:
         # accept a new binding until actual certified bytes have matched.
         if peers and self.chain.height and tip['height']==self.chain.height:
             peers.fetch(h,self.chain.round_envelope_budget,codec.loads(seal))
+        def compare():
+            for height,a in observations:
+                row=self.db.execute('SELECT cp FROM blocks WHERE height=?',(height,)).fetchone()
+                require(row is not None,'missing common prefix')
+                b=codec.loads(row[0])['statement']
+                require((a['block_id'],a['state_root'])==(b['block_id'],b['state_root']),
+                        'conflicting historical commitment')
         if self.head==head and not binding:
+            compare()
             require(head==read(feed/'head.json'),'head changed during peer check')
             if not archive:
                 self.authenticate(head,archived=False)
@@ -251,6 +259,7 @@ class Node:
             require(head==read(feed/'head.json'),'head changed during sync')
             if not archive:
                 self.authenticate(head,archived=False)
+            compare()
             self.finish(head,tip)
             if binding:
                 self.identity['peer']=peers.topology

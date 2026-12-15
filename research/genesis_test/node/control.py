@@ -17,6 +17,7 @@ sys.path.insert(0,str(ROOT))
 from engine import (Node, Peers, NoPeer, Stale, codec, connect, data, digest, keyless,
                     migrate, private, read, require, sha, validate_archive, wallet)
 from panel import render
+import sources
 
 HOME=Path(os.environ.get('OMEGA_HOME',Path.home()/'.omega-test-node'))
 BASE=HOME/'verified.sqlite'
@@ -123,18 +124,29 @@ def install(a):
     else:
         require(all((a.source,a.profile,a.first,a.head)),'source + three independent pins required')
         first,pin,head=a.first,a.profile,a.head
-        feed=a.source.resolve(strict=True)
+        feed=a.source.resolve(strict=not getattr(a,'mirror',[]))
+    mirrors=getattr(a,'mirror',[])
+    require(not sample or not mirrors,'sample has no mirrors')
+    paths=sources.sources(feed,mirrors)
     with staging() as stage:
-        profile=read(feed/'profile.json')
+        for directory in paths:
+            try:
+                profile=read(directory/'profile.json')
+                break
+            except OSError:
+                continue
+        else:
+            raise FileNotFoundError('no profile')
         identity=dict(profile=profile,pin=pin,first=first,archive=sample,origin=head)
         with closing(connect(stage/'verified.sqlite',True)) as db:
             node=Node(db,identity,getattr(a,'tx',None))
             peers=transport(a,node)
-            node.sync(feed,expected=head,peers=peers)
+            sources.sync(node,paths,expected=head,peers=peers)
             if a.cmd=='upgrade':
                 migrate(node,a.journal,a.journal_sha,a.pending,a.tx)
             require(node.floor()==Node.load(db).floor(),'cold validation')
         write(stage/'source',os.fsencode(feed))
+        write(stage/'mirrors.json',codec.canonical(list(map(str,mirrors))))
     display('archive' if sample else 'stopped',node,peers)
     show()
 
@@ -146,6 +158,7 @@ def follow(a):
             node=Node.load(db)
             peers=transport(a,node)
             feed=Path(os.fsdecode(data(HOME/'source',4096)))
+            paths=sources.sources(feed,sources.configured(HOME))
         except Exception:
             display('refused')
             raise
@@ -155,11 +168,12 @@ def follow(a):
                 display('stopped',node)
                 return
             failure=None
+            health={}
             retained=node.report()
             def progress(h,n):
                 display('syncing',None,peers,current=h,target=n,**retained)
             try:
-                node.sync(feed,peers=peers,progress=progress)
+                sources.sync(node,paths,peers=peers,progress=progress,health=health)
             except NoPeer:
                 failure='peer unavailable'
             except Stale:
@@ -171,7 +185,7 @@ def follow(a):
             if failure:
                 node=Node.load(db)
             display(failure or ('archive' if node.identity['archive'] else
-                    'following' if a.cmd=='follow' else 'stopped'),node,peers)
+                    'following' if a.cmd=='follow' else 'stopped'),node,peers,feeds=health)
             if a.cmd=='sync':
                 require(not failure,failure)
                 return
@@ -231,11 +245,14 @@ def restore(a):
             require(node.floor()==a.floor,'backup older than external floor or different history')
             source=SAMPLE if node.identity['archive'] else a.source
             require(source is not None,'matching current feed required')
-            source=source.resolve(strict=True)
+            source=source.resolve(strict=not getattr(a,'mirror',[]))
             peers=transport(a,node)
-            node.sync(source,peers=peers)
+            mirrors=getattr(a,'mirror',[])
+            require(not node.identity['archive'] or not mirrors,'archive has no mirrors')
+            sources.sync(node,sources.sources(source,mirrors),peers=peers)
             require(node.floor()==Node.load(db).floor(),'restore readback failed')
         write(stage/'source',os.fsencode(source))
+        write(stage/'mirrors.json',codec.canonical(list(map(str,mirrors))))
     display('archive' if node.identity['archive'] else 'stopped',node,peers)
     show()
 
@@ -250,6 +267,7 @@ def cli():
             q.add_argument('--peer',nargs=2,metavar=('ENROLLED_DIRECTORY','TOPOLOGY_SHA256'))
         if name in ('setup','restore','upgrade'):
             q.add_argument('--source',type=Path)
+            q.add_argument('--mirror',type=Path,action='append',default=[])
         if name in ('setup','upgrade'):
             for option in ('profile','first','head'):
                 q.add_argument('--'+option)

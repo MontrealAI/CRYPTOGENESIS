@@ -5,6 +5,7 @@ import os
 import shutil
 import tempfile
 from unittest.mock import patch
+import sources
 from engine import (Node, Stale, codec, connect, data, digest, keyless, read, require,
                     validate_archive, wallet)
 
@@ -65,6 +66,31 @@ def test(sample):
             with patch('time.time',return_value=n.report()['expires']):
                 fail('expiry',lambda: n.sync(feed),(Stale,))
             require(n.report()['retired']==['seat-d'],'retired seat')
+            alt=d/'second'
+            shutil.copytree(feed,alt)
+            with closing(connect(d/'multi.sqlite',True)) as multi:
+                fresh=Node(multi,identity,pins['before'])
+                paths=sources.sources(feed,[alt])
+                select(2)
+                shutil.copyfile(alt/'2.json',alt/'head.json')
+                health={}
+                sources.sync(fresh,paths,expected=digest(read(feed/'head.json')),health=health)
+                require(fresh.chain.height==2 and health['1']=='selected','bootstrap')
+                shutil.copyfile(alt/'6.json',alt/'head.json')
+                (feed/'head.json').unlink()
+                fresh=Node.load(multi)
+                sources.sync(fresh,paths,health=health)
+                require(health=={'1':'unavailable','2':'selected'} and fresh.floor()==n.floor(),'second feed')
+                require(fresh.receipt(pins['before'])==data(sample/'before.json'),'payment carried forward')
+                select(2)
+                sources.sync(fresh,paths,health=health)
+                require(health=={'1':'behind','2':'selected'},'lagging feed')
+                select(6)
+                (feed/'head.json').write_bytes(b'{}')
+                fail('malformed source alongside healthy feed',lambda:sources.sync(fresh,paths),(KeyError,ValueError))
+                require(Node.load(multi).floor()==n.floor(),'failed read altered floor')
+                select(6)
+            print('PASS cold failover h2 to h6 across handover, offline and lagging sources, identical receipt')
             db.execute('PRAGMA user_version=99')
         fail('unsupported database',lambda: connect(dbpath))
         print('PASS signer-free catch-up, rollback refusal, historical receipt bytes and retired roster')

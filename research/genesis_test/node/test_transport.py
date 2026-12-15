@@ -35,19 +35,19 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def exercise(root,server,tls):
+def exercise(root,server,second,tls):
     transport=root/'transport'
     transport.mkdir(mode=0o700)
     cred=tls.credentials[OBSERVER]
     for path,name in [(cred.ca,'ca.pem'),(cred.certificate,'observer.pem'),(cred.key,'observer-key.pem')]:
         shutil.copy(path,transport/name)
     feed=control.SAMPLE
-    addr=tls.endpoints['seat-a']
     pins=read(feed/'pins.json')
     head=read(feed/'head.json')['statement']
     path=transport/'topology.json'
     wallet.write_json(path,dict(format='cryptogenesis.peer-topology.v1',chain_id=head['chain_id'],
-        peers={'seat-a':dict(address=addr.address,port=addr.port,name=addr.name,pin=addr.pin)},
+        peers={key:dict(address=addr.address,port=addr.port,name=addr.name,pin=addr.pin)
+               for key,addr in tls.endpoints.items()},
         observer_pins=[certificate_pin(cred.certificate)]))
     pair=[str(transport),sha(data(path))]
     a=SimpleNamespace(cmd='setup',source=feed,first=pins['first'],profile=pins['profile'],
@@ -58,9 +58,11 @@ def exercise(root,server,tls):
     with patch('time.time',return_value=head['issued_at']+1),patch.object(control,'HOME',home),\
             patch.object(control,'BASE',home/'verified.sqlite'):
         server.mode='conflict'
+        second.mode='valid'
         fail('disagreeing peer on initial sync',lambda:control.install(a))
         require(not home.exists(),'published an unverified store')
         server.mode='valid'
+        second.mode='offline'
         server.heights.clear()
         with redirect_stdout(out):
             control.install(a)
@@ -71,6 +73,12 @@ def exercise(root,server,tls):
             require(n.identity.get('peer')==pair[1],'lost enrollment binding')
             fail('peer omitted on cold restart',lambda:n.sync(feed))
             server.mode='offline'
+            second.mode='valid'
+            alternate=control.transport(a,n)
+            n.sync(feed,peers=alternate)
+            require(alternate.health=={'seat-a':'no response','seat-b':'matched'},'fallback')
+            print('PASS alternate outbound TLS peer after primary stopped serving')
+            second.mode='offline'
             fail('unavailable peer',lambda:n.sync(feed,peers=control.transport(a,n)),(NoPeer,))
             server.mode='conflict'
             fail('conflict at retained tip',lambda:n.sync(feed,peers=control.transport(a,n)))
@@ -86,7 +94,8 @@ def exercise(root,server,tls):
             fail('changed topology on restore',lambda:control.restore(a))
             require(not target.exists(),'failed restore left state')
             a.peer=pair
-            server.mode='valid'
+            server.mode='offline'
+            second.mode='valid'
             with redirect_stdout(out):
                 control.restore(a)
             with closing(connect(control.BASE)) as db:
@@ -98,15 +107,21 @@ def exercise(root,server,tls):
 if __name__=='__main__':
     keyless()
     os.umask(0o077)
-    with tempfile.TemporaryDirectory() as tmp,socket.socket() as sock:
-        sock.bind(('127.0.0.1',0))
-        tls=lab_transport(Path(tmp)/'tls',{'seat-a':sock.getsockname()[1]})
-        with tls.server('seat-a',sock,Handler) as server:
-            server.heights=[]
-            thread=threading.Thread(target=server.serve_forever,daemon=True)
-            thread.start()
+    with tempfile.TemporaryDirectory() as tmp,socket.socket() as a,socket.socket() as b:
+        a.bind(('127.0.0.1',0))
+        b.bind(('127.0.0.1',0))
+        tls=lab_transport(Path(tmp)/'tls',{'seat-a':a.getsockname()[1],'seat-b':b.getsockname()[1]})
+        with tls.server('seat-a',a,Handler) as server,tls.server('seat-b',b,Handler) as second:
+            threads=[]
+            for peer in (server,second):
+                peer.heights=[]
+                thread=threading.Thread(target=peer.serve_forever,daemon=True)
+                thread.start()
+                threads.append(thread)
             try:
-                exercise(Path(tmp),server,tls)
+                exercise(Path(tmp),server,second,tls)
             finally:
                 server.shutdown()
-                thread.join()
+                second.shutdown()
+                for thread in threads:
+                    thread.join()

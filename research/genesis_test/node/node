@@ -17,6 +17,7 @@ install)
   "$py" -Im pip --isolated install --disable-pip-version-check --no-index --no-deps wheels/*.whl
   "$py" -IB -m qualification.live_peer run --help >/dev/null
   exec "$py" -IB control.py verify ;;
+dashboard|shortcut) exec "$py" -IB dashboard.py "$@" ;;
 verify) exec "$py" -IB control.py verify ;;
 *) exec "$py" -IB control.py "$@" ;;
 esac

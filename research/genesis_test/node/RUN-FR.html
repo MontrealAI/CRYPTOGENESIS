@@ -13,15 +13,30 @@ details{border-top:1px solid #344664;margin:1rem 0;padding:.55rem 0}summary{colo
 </style><main><header>Ω SOVEREIGN NODE <a href="RUN-EN.html">English</a></header>
 <small>v3.3.3 ∞ · TEST · SANS VALEUR MONÉTAIRE</small>
 <h1>Exploiter un nœud</h1><aside>Commencez par une archive de six blocs. Aucune clé, aucun port ouvert, aucune autorisation. Le portefeuille ne nécessite pas cette installation.</aside><h2>1 · Vérifiez le téléchargement</h2><p>Linux x86-64, CPython 3.12 avec venv, OpenSSL 3.5+, libsodium, Bash, unzip et coreutils. Utilisez un compte ordinaire. Avant extraction, comparez le SHA-256 complet avec le reçu indépendant du dossier nº 188. Arrêtez en cas de différence.</p><pre>umask 077
-kit=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip
+kit=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r3-linux-x86_64.zip
 sha256sum &quot;$kit&quot;</pre><h2>2 · Rejouez les six blocs</h2><pre>mkdir omega-test
 unzip -q &quot;$kit&quot; -d omega-test
 cd omega-test
 bash node install
-bash node setup
+bash node shortcut</pre>
+<h2>3 · Ouvrez Observateur SOVEREIGN TEST</h2>
+<p>Choisissez l’application dans le menu Linux ou lancez <code>bash node dashboard</code>.
+Gardez le lien privé. La console écoute uniquement sur cette machine pendant environ 30 minutes.
+Choisissez <b>Vérifier hors ligne</b> puis <b>Démarrer l’observateur</b>. Vérifiez les 6 blocs,
+le retrait de D et l’admission de E à cette hauteur. L’installation rejoue aussi 10 000 TEST,
+dont 87 pour Alice, 95 pour Bob et 45 de frais.</p>
+<p>Fermez l’onglet. L’observateur reste actif pendant votre session. Rouvrez l’application
+pour voir le dernier bloc vérifié, les réponses des pairs et les sièges.
+Choisissez <b>Arrêter l’observateur</b> puis <b>Sauvegarder et tester la reprise</b>.
+Conservez le nouveau fichier hors de la machine et les deux empreintes à part. La console
+restaure une copie temporaire. Suivez les instructions ci-dessous pour rétablir le nœud dans
+un nouveau répertoire. La signature et les inscriptions demeurent fermées.</p>
+<details><summary>Utiliser la ligne de commande sans ouvrir de port local</summary>
+<pre>bash node setup
 bash node start
-bash node status</pre><p>L’installation hors ligne vérifie les preuves de tours et rejoue le registre. Résultat attendu de 6 blocs et 10 000 TEST. Alice détient 87 TEST, Bob 95 et le compte de frais 45. D est retiré et E siège. Relancez avec bash node verify.</p><h2>3 · Ouvrez le tableau local</h2><p>Ouvrez le fichier indiqué par status. Choisissez la langue puis actualisez pour afficher le dernier relevé. Fermer le navigateur laisse le nœud actif dans votre session. Aucun démarrage automatique, contrôle à distance ou commande dans le navigateur.</p><p>Le relevé indique la dernière hauteur vérifiée. Dépliez chaque opération pour voir son identifiant. Après 45 secondes, actualisez un relevé actif. Vérifiez l’heure même si les scripts sont désactivés. Confirmez le fonctionnement avec bash node status.</p><pre>bash node seat seat-d
-bash node stop</pre><details><summary>Suivre une source attestée approuvée</summary><p>Utilisez un nouveau répertoire privé. Obtenez son chemin absolu et les trois empreintes auprès d’un témoin indépendant autorisé. Ne faites jamais confiance à la seule source de données. Il faut profile.json, head.json, N.json et seal-N.json à chaque hauteur.</p><pre>export OMEGA_HOME=&quot;$HOME/.omega-test-follow&quot;
+bash node status
+bash node seat seat-d
+bash node stop</pre><p>Ouvrez l’adresse de fichier indiquée et actualisez le relevé.</p></details><details><summary>Suivre une source attestée approuvée</summary><p>Utilisez un nouveau répertoire privé. Obtenez son chemin absolu et les trois empreintes auprès d’un témoin indépendant autorisé. Ne faites jamais confiance à la seule source de données. Il faut profile.json, head.json, N.json et seal-N.json à chaque hauteur.</p><pre>export OMEGA_HOME=&quot;$HOME/.omega-test-follow&quot;
 bash node setup --source &quot;$FEED&quot; --profile &quot;$PROFILE_PIN&quot; --first &quot;$FIRST_SHA&quot; --head &quot;$HEAD_SHA&quot;
 bash node start
 bash node status
@@ -30,5 +45,5 @@ mkdir -m 700 &quot;$HOME/omega-cold&quot;
 bash node backup &quot;$HOME/omega-cold/node.sqlite&quot;
 export OMEGA_HOME=&quot;$HOME/.omega-restored&quot;
 bash node restore &quot;$HOME/omega-cold/node.sqlite&quot; &quot;$SHA256&quot; &quot;$FLOOR&quot;
-bash node status</pre><p>Pour une mise à niveau compatible, vérifiez le nouveau ZIP, installez-le séparément et restaurez comme ci-dessus. Pour migrer le journal natif avec un paiement suivi, consultez README.md. Refusez toute version inconnue ou preuve périmée.</p></details><nav><a href="VALIDATE-FR.html">Devenir validateur TEST →</a></nav>
+bash node status</pre><p>Pour une mise à niveau compatible, vérifiez le nouveau ZIP, installez-le séparément et restaurez comme ci-dessus. Pour migrer le journal natif avec un paiement suivi, consultez README.md. Refusez toute version inconnue ou preuve périmée.</p></details><details><summary>Plusieurs sources autorisées</summary><p>Lors de la configuration initiale et de la reprise, ajoutez <code>--mirror /chemin/absolu</code> pour chaque source locale supplémentaire autorisée, au plus trois. Utilisez des répertoires distincts alimentés par des exploitants autorisés. Le nœud choisit la plus haute attestation fraîche et signée. Toute divergence bloque la vérification. Après inscription, ajoutez les mêmes options --peer à shortcut ou dashboard. Les pairs approuvés répondent aux demandes sortantes. Aucun port entrant requis.</p></details><nav><a href="VALIDATE-FR.html">Devenir validateur TEST →</a></nav>
 <p>Aucune récompense ni conversion en SOV. Le portefeuille est distinct du nœud.</p></main></html>

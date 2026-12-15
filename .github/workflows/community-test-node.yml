@@ -41,7 +41,7 @@ jobs:
           python -Im pip download --only-binary=:all: --no-deps --require-hashes -r /tmp/runtime.txt -d /tmp/wheels
           sha256sum -c evidence.sha256
           python -IB pack.py /tmp/wheels /tmp/kit.zip
-          echo '66c3e1a8b9f2cd1fc60f50048a9d88232040be845309c55e627e682ed3b423f0  /tmp/kit.zip' | sha256sum -c -
+          echo '6523b5a97e3d58c9fcc234f96b9bd6e5430bc5744c4374479b9d2c529fc75d7a  /tmp/kit.zip' | sha256sum -c -
           python -Im zipfile -e /tmp/kit.zip /tmp/kit
           useradd --create-home observer
           chown -R observer:observer /tmp/kit
@@ -55,18 +55,25 @@ jobs:
         run: |
           cd /tmp/kit
           runuser -u observer -- env/bin/python -B test_transport.py
+      - name: Check the installed observer from a local browser
+        run: |
+          apt-get install -y --no-install-recommends chromium-headless-shell
+          python -Im venv /opt/browser
+          /opt/browser/bin/python -Im pip install --only-binary=:all: playwright==1.56.0
+          cd /tmp/kit
+          runuser -u observer -- /opt/browser/bin/python -IB test_dashboard.py "$(command -v chromium-headless-shell)"
       - name: Isolate only the reproduced unsigned TEST ZIP
         shell: bash
         run: |
           set -euo pipefail
           mkdir /tmp/node-download
-          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip
+          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r3-linux-x86_64.zip
           cp /tmp/kit.zip "/tmp/node-download/$name"
           cd /tmp/node-download
-          echo "66c3e1a8b9f2cd1fc60f50048a9d88232040be845309c55e627e682ed3b423f0  $name" | sha256sum -c -
+          echo "6523b5a97e3d58c9fcc234f96b9bd6e5430bc5744c4374479b9d2c529fc75d7a  $name" | sha256sum -c -
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: NODE-TEST-unsigned-linux-x86_64
-          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r2-linux-x86_64.zip
+          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r3-linux-x86_64.zip
           if-no-files-found: error
           retention-days: 14

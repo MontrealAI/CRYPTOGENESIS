@@ -80,6 +80,10 @@ def render(state,fr):
             t('Evidence valid until','Expiration de l’attestation'),when(state['expires']))
         row(t('Peer observation','Observation des pairs'),when(state['last_peer_check']) if
             state['last_peer_check'] else t('No peer measurement','Aucune mesure des pairs'))
+        for n,status in state.get('feeds',{}).items():
+            row(t('Witness feed ','Source témoin ')+n,status if not fr else
+                {'selected':'sélectionnée','unavailable':'indisponible','unverified':'non vérifiée',
+                 'expired':'expirée','signed':'signée','behind':'en retard'}[status])
         for name,health in state['peers'].items():
             row(name,health if not fr else {'matched':'concordance','conflict':'divergence','no response':'sans réponse'}[health])
         for key,en,french in [('chain','Chain','Chaîne'),('block','Block','Bloc'),
