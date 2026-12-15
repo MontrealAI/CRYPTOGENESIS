@@ -77,3 +77,15 @@ python3 -B multiuser/test_report.py
 ```
 
 An ID missing at an earlier height is reported as unknown at that head. It can still finalize later. The report never recommends resending, infers current availability, or treats a provider as an authority. The reader covers native transfers and sponsored registration. It does not interpret Job settlement as a transfer.
+
+## Returning to a retained chain
+
+The offline continuity reader accepts a trusted bootstrap and a previous verified report. It requires that exact retained checkpoint inside every newer history. It rejects a different genesis, rollback, substituted witness policy, mismatched state or invalid certificate. History remains verifiable when the checkpoint is too old for a live client. The reader checks the current validity interval separately and never grants signing rights. It reports Compute as absent, staged or active based on replayed native rules, along with held ordinary Job escrow. It does not infer complete browser support from admission on a different runtime.
+
+```sh
+python3 -B multiuser/continuity.py "$RAW_DIRECTORY" "$ROOT_CID" "$TRUSTED_ANCHOR" > earlier.json
+python3 -B multiuser/continuity.py "$RAW_DIRECTORY" "$LATER_CID" "$TRUSTED_ANCHOR" --prior-report earlier.json
+python3 -B multiuser/test_continuity.py
+```
+
+For community operation retain a stable participant origin and chain identity separately from authentication lifetimes. Rotate short-lived sessions, browser-access grants and operator credentials independently. Route renewal must preserve the authenticated witness anchor, wallet origin, genesis and pending IDs. Keep a keyless history reader available during outages. Never place an expiring private invitation in a permanent directory. The TEST branch is engineering evidence only. No community URL or continuous service is commissioned.
