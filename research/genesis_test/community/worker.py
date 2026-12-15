@@ -27,8 +27,8 @@ from qualification.unified_rules import StandardNativeLedger
 HERE = Path(__file__).resolve().parent
 WHEEL = 'ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff'
 SOURCE = 'f1451c5747db481977bc0b1bf2aac89130108ad7'
-APP = '5690afdea309f4a4ceb3c4dca3ded4227cbde4e6493f7bcb0806ed3bcfc607d8'
-CHECKER = '909fc9ef4379b9a80e1f394ee94fc768448ef9cdcfe0f6026ce887352ffd1797'
+APP = '7ece55802f873e3b46cc4e396aed556fd8eeba790136175ca56a15df4947c964'
+CHECKER = '19c7edc5e8be9b47eb150acdba2e1e5533cc141cad3068cc6f29a48e1fc17578'
 CRYPTO = StandardCrypto()
 MAX_INTEGER = 2**63-1
 
@@ -66,6 +66,15 @@ def identified(feed, pin, first_hash):
           and len(g['validators']) == len(g['governors']) == 4 and profile['minimum_height'] == 1
           and g['native_fees']['transfer'] == 9 and g['native_fees']['registration'] == 14
           and {'sponsor','recipient'} <= set(g['accounts']), 'unsupported TEST profile')
+    if 'native_compute' in g:
+        # Only the native ordinary Job profile mirrored by the browser. No
+        # admission of VM calls, delegated operations or sponsored fees.
+        check(set(g)=={'protocol','accounts','validators','governors','retirement_rule','round_protocol',
+                       'name','validator_membership','launch_profile','native_asset','native_fees','native_compute'}
+              and set(g['native_fees'])=={'collector','transfer','registration'}
+              and set(g['native_compute'])=={'profile','base_fee','fuel_price'}
+              and g['native_compute']['profile']=='sovereign-native-compute-valueless-v1',
+              'unsupported Job profile')
     first = wallet.read_json(feed/'1.json')
     check(sha(codec.canonical(first)) == first_hash, 'wrong initial checkpoint')
     a, _ = history.authenticate(profile['witness_policy'], profile['witness_pin'], first,
@@ -271,8 +280,18 @@ class Backend:
             check(1<=len(items)<=4,'unsupported batch')
             for tx in items:
                 kind = tx['body']['kind']
-                check(kind in ('transfer','sponsor_account') or
-                      (kind=='replace_validator' and len(items)==1),'unsupported operation')
+                # chain.commit above verified authority, fees and all native transitions.
+                # This is read-only history admission. /send stays transfer-only.
+                if kind=='compute':
+                    payload=tx['body']['payload']
+                    check('native_compute' in self.profile['genesis'] and
+                          set(payload)=={'action','input','fee'} and
+                          payload['action'] in {'job_commission','job_submit','job_review','job_dispute',
+                                                'job_accept','job_settle','job_cancel','job_refund'},
+                          'unsupported Job action')
+                else:
+                    check(kind in ('transfer','sponsor_account') or
+                          (kind=='replace_validator' and len(items)==1),'unsupported operation')
                 ident = submission.transaction_id(tx)
                 check(ident not in index,'duplicate transaction')
                 index[ident] = h

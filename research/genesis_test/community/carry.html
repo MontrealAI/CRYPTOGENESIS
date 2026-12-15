@@ -66,12 +66,12 @@ function reset(){
 function render(){
   document.documentElement.lang=fr?'fr':'en'
   $('toggle').textContent=t('Français','English')
-  $('label').textContent=t('TEST PAYMENT · NO VALUE · OFFLINE V1','PAIEMENT TEST · SANS VALEUR · HORS LIGNE V1')
+  $('label').textContent=t('TEST RECEIPT · NO VALUE · OFFLINE V1','REÇU TEST · SANS VALEUR · HORS LIGNE V1')
   $('title').textContent=t('Check the receipt you kept.','Vérifiez votre reçu conservé.')
-  $('intro').textContent=t('Check the verifier and checkpoint against the operator’s independently authenticated hashes first. Select your receipt. Add an earlier copy to compare the same payment across a change. Files stay here.',
-    'Comparez d’abord les empreintes du vérificateur et du point de contrôle aux références authentifiées de l’exploitant. Choisissez votre reçu. Ajoutez une copie antérieure pour comparer le même paiement après un changement. Les fichiers restent ici.')
+  $('intro').textContent=t('Check the verifier and checkpoint against the operator’s independently authenticated hashes first. Select your receipt. Add an earlier copy to compare the same transaction across a change. Files stay here.',
+    'Comparez d’abord les empreintes du vérificateur et du point de contrôle aux références authentifiées de l’exploitant. Choisissez votre reçu. Ajoutez une copie antérieure pour comparer la même transaction après un changement. Les fichiers restent ici.')
   $('anchorLabel').textContent=t('01 · Trusted starting point','01 · Point de départ de confiance')+' · trust.json'
-  $('proofLabel').textContent=t('02 · Payment receipt (.jsonl)','02 · Reçu de paiement (.jsonl)')
+  $('proofLabel').textContent=t('02 · Payment or Job receipt (.jsonl)','02 · Reçu de paiement ou de mission (.jsonl)')
   $('oldLabel').textContent=t('03 · Earlier copy (optional)','03 · Copie antérieure (facultatif)')
   $('verify').textContent=t('Verify offline','Vérifier hors ligne')
   $('scope').textContent=t('Compare the full transaction ID with your own record. This verifies inclusion, historical certificates and validator changes. It cannot establish current availability or balances. For settlement accounting, replay the ledger separately.',
@@ -104,7 +104,10 @@ $('verify').onclick=()=>{
       const v=data.result
       const compared=data.compared ? t(' · Same receipt ',' · Même reçu ')+data.compared+' → '+v.head.height : ''
       state('verified',t('Historically verified','Historique vérifié')+compared)
-      $('receipt').textContent=v.amount+' TEST · '+t('Fee ','Frais ')+v.fee+' TEST\n'+v.from+' → '+v.to+
+      $('receipt').textContent=(v.job?t('Contract amount ','Montant convenu '):'')+v.amount+' TEST · '+t('Fee ','Frais ')+v.fee+' TEST\n'+(v.job ? t('Check reviewer independence separately.','Vérifiez séparément l’indépendance de l’évaluateur.')+'\n'+v.job.job+' · '+v.job.action+' · '+v.job.status+'\n'+
+          t('Escrow ','Séquestre ')+v.job.escrow+' TEST · '+t('Job fees ','Frais de mission ')+v.job.fees+' TEST\n'+
+          t('Sponsor ','Commanditaire ')+v.job.sponsor+' → '+v.job.worker+' · '+t('Reviewer ','Évaluateur ')+v.job.reviewer+
+          '\n'+[v.job.spec,v.job.evidence,v.job.verdict].filter(Boolean).join('\n') : v.from+' → '+v.to)+
         '\nTX '+v.id+'\n'+t('Included at ','Inclusion au bloc ')+v.height+' · '+t('checked through ','vérifié jusqu’au bloc ')+v.head.height+
         v.changes.map(c=>'\n#'+c.height+' '+c.outgoing+' → '+c.incoming).join('')+
         '\nSHA-256 · '+v.receipt+'\nTEST · '+v.chain

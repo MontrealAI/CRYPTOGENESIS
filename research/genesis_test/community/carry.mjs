@@ -23,7 +23,8 @@ async function inspect(file,trust,prior){
   check(nl>0 && nl<2048 && raw.endsWith('\n'))
   const m=record(raw.slice(0,nl)), body=raw.slice(nl+1)
   fields(m,['format','verifier','chain','anchor','id','height','through','receipt','sha256'])
-  check(m.format==='sovereign.test.payment.v1' && m.verifier==='payment-v1' && m.chain===trust.network.chain &&
+  const isJob=m.format==='sovereign.test.job.v1' && m.verifier==='job-v1'
+  check((isJob || m.format==='sovereign.test.payment.v1' && m.verifier==='payment-v1') && m.chain===trust.network.chain &&
     m.anchor===trust.pin && matches(m.id,transactionPattern) && integer(m.height,1n)<=integer(m.through,1n) &&
     m.through<=16384n && shaHex(encode(body))===m.sha256)
   if(prior)check(m.receipt===prior.receipt && m.id===prior.id && m.through>=prior.head.height)
@@ -61,7 +62,14 @@ async function inspect(file,trust,prior){
     if(h===tip.height)check(parent===tip.block_id && block.body.state_root===tip.state_root)
     if(h%4n===0n)postMessage({phase:'checking',height:String(h)})
   }
-  check(it.next().done && count===1 && payment.kind==='transfer')
+  check(it.next().done && count===1)
+  if(isJob){
+    const job=tracker.operations.get(m.id)
+    check(payment.kind==='compute' && job && job.height===m.height)
+    return {id:m.id,receipt:m.receipt,chain:m.chain,height:m.height,head:tip,
+      job,amount:job.amount,fee:job.fee,changes:tracker.changes}
+  }
+  check(payment.kind==='transfer')
   fields(payment.payload,['amount','fee','to'])
   const {amount,fee,to}=payment.payload
   integer(amount,1n)

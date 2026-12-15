@@ -2,7 +2,7 @@ import { makeWords, deriveKeys } from './keys.mjs'
 import { verifyProfile, verifyCheckpoint, verifyWitness, freshCheckpoint } from './checkpoint.mjs'
 import { verifySettlement, transactionPattern } from './settlement.mjs'
 import { dualKeys, verifyQuorum } from './authority.mjs'
-import { canonical, check, fields, matches, accountPattern, commitmentPattern, parseWire, transcript, shaHex, encode, digest } from './wire.mjs'
+import { integer, canonical, check, fields, matches, accountPattern, commitmentPattern, parseWire, transcript, shaHex, encode, digest } from './wire.mjs'
 import { receivingCard, address, reviewRegistration, authorizeRegistration,
   reviewTransfer, authorizeTransfer, findAccount } from './wallet.mjs'
 
@@ -109,11 +109,11 @@ function collection(){
         else lines.push(line)
       }catch{lines=null}
     },
-    finish(id,height,through){
+    finish(id,height,through,isJob){
       if(!lines || through>16384n)return null
       try{
         const body=lines.join('')
-        const m={format:'sovereign.test.payment.v1',verifier:'payment-v1',chain:net.chain,anchor:anchorHash,
+        const m={format:isJob?'sovereign.test.job.v1':'sovereign.test.payment.v1',verifier:isJob?'job-v1':'payment-v1',chain:net.chain,anchor:anchorHash,
           id,height,through,receipt:shaHex(encode(lines[0].slice(0,-1))),sha256:shaHex(encode(body))}
         const header=canonical(m)+'\n'
         if(encode(header).length+size>limit)return null
@@ -478,6 +478,121 @@ function membership(network) {
   }
   let validators=group(g.validators), epoch=0n
   const governors=group(g.governors), changes=[]
+  // One explicit valueless profile. Check the original actor signatures and
+  // project ordinary Jobs from the certified prefix, never API status fields.
+  const book=new Map(), accounts=new Map(), operations=new Map()
+  const compute=Object.hasOwn(g,'native_compute')
+  if(compute){
+    fields(g,['protocol','accounts','validators','governors','retirement_rule','round_protocol','name',
+              'validator_membership','launch_profile','native_asset','native_fees','native_compute'])
+    fields(g.native_compute,['profile','base_fee','fuel_price'])
+    fields(g.native_fees,['registration','transfer','collector'])
+    check(g.native_compute.profile==='sovereign-native-compute-valueless-v1' &&
+          g.native_asset.symbol==='TEST' && g.native_asset.decimals===0n &&
+          g.native_fees.registration===14n && g.native_fees.transfer===9n)
+    integer(g.native_compute.base_fee,1n,(2n**63n-1n)/2n)
+    integer(g.native_compute.fuel_price,1n,(2n**63n-1n)/500000n)
+    for(const [name,a] of Object.entries(g.accounts)){
+      fields(a,['balance','policy'])
+      accounts.set(name,{keys:a.policy.keys,nonce:0n,balance:integer(a.balance)})
+    }
+    check(accounts.has(g.native_fees.collector))
+  }
+  function debit(a,n){check(a.balance>=n);a.balance-=n}
+  function credit(name,n){
+    const a=accounts.get(name)
+    check(a!==undefined)
+    a.balance=integer(a.balance+n)
+  }
+  function applyJob(tx,height){
+    const {actor,payload}=tx
+    fields(payload,['action','input','fee'])
+    const {action,input:x,fee}=payload
+    check(fee===g.native_compute.base_fee && matches(x.job,accountPattern))
+    const a=accounts.get(actor)
+    debit(a,fee)
+    let j=book.get(x.job)
+    if(action==='job_commission'){
+      fields(x,['job','worker','reviewer','arbiter','amount','spec','expires'])
+      const roles=new Set([actor,x.worker,x.reviewer,x.arbiter])
+      check(!j && book.size<256 && roles.size===4 && [...roles].every(name=>accounts.has(name)))
+      check(matches(x.spec,commitmentPattern))
+      integer(x.expires,height+3n,height+100000n)
+      debit(a,integer(x.amount,1n))
+      j={...x,sponsor:actor,escrow:x.amount,status:'open',fees:0n}
+      book.set(x.job,j)
+    }else{
+      check(j && j.escrow>0n)
+      const sponsor=actor===j.sponsor, worker=actor===j.worker
+      if(action==='job_submit'){
+        fields(x,['job','spec','evidence'])
+        check(worker && j.status==='open' && height<=j.expires && x.spec===j.spec &&
+              matches(x.evidence,commitmentPattern))
+        j.evidence=x.evidence;j.status='submitted'
+      }else if(action==='job_review'){
+        fields(x,['job','spec','evidence','approve','verdict'])
+        check((j.status==='submitted' && actor===j.reviewer || j.status==='disputed' && actor===j.arbiter) &&
+              height<=j.expires && x.spec===j.spec && x.evidence===j.evidence &&
+              matches(x.verdict,commitmentPattern) && x.verdict!==j.verdict && typeof x.approve==='boolean')
+        j.verdict=x.verdict;j.status=x.approve?'approved':'rejected'
+      }else if(action==='job_dispute'){
+        fields(x,['job','challenge'])
+        check((worker||sponsor) && ['submitted','approved','rejected'].includes(j.status) &&
+              height<j.expires && !j.challenge && matches(x.challenge,commitmentPattern))
+        j.challenge=x.challenge;j.status='disputed'
+      }else if(action==='job_accept'){
+        fields(x,['job','spec','evidence','verdict'])
+        check(sponsor && height<=j.expires && j.status==='approved' && x.spec===j.spec &&
+              x.evidence===j.evidence && x.verdict===j.verdict)
+        j.status='accepted'
+      }else{
+        fields(x,['job'])
+        check(worker||sponsor)
+        if(action==='job_settle'){
+          check(j.status==='accepted')
+          credit(j.worker,j.escrow);j.status='settled'
+        }else{
+          check((action==='job_cancel' && worker && j.status==='open') ||
+                (action==='job_refund' && height>j.expires && j.status!=='accepted'))
+          credit(j.sponsor,j.escrow);j.status='refunded'
+        }
+        j.escrow=0n
+      }
+    }
+    j.fees+=fee
+    return j
+  }
+  function signedAction(item,height){
+    const tx=item.body,a=accounts.get(tx.actor),p=tx.payload
+    fields(item.approvals,[])
+    check(a && tx.nonce===a.nonce && tx.policy_version===1n)
+    const verify=(who,keys,sigs,domain)=>verifyQuorum({[who]:keys},{[who]:sigs},1n,
+      transcript('CRYPTOGENESIS/'+domain+'/v1',tx))
+    verify(tx.actor,a.keys,item.signatures,'transaction')
+    if(tx.kind==='sponsor_account'){
+      fields(p,['amount','account','fee','policy'])
+      check(!accounts.has(p.account) && p.fee===14n)
+      verify(p.account,p.policy.keys,item.proof,'possession')
+      debit(a,integer(p.amount)+p.fee)
+      accounts.set(p.account,{keys:p.policy.keys,balance:p.amount,nonce:0n})
+    }else{
+      fields(item.proof,[])
+      if(tx.kind==='transfer'){
+        fields(p,['amount','to','fee'])
+        check(p.fee===9n)
+        debit(a,integer(p.amount,1n)+p.fee);credit(p.to,p.amount)
+      }else{
+        check(tx.kind==='compute')
+        const j=applyJob(tx,height)
+        const id=shaHex(encode(canonical(item)))
+        check(!operations.has(id))
+        // Snapshot at this inclusion. Never label a commission as settlement.
+        operations.set(id,{...j,action:p.action,fee:p.fee,height})
+      }
+    }
+    credit(g.native_fees.collector,p.fee)
+    a.nonce++
+  }
   function advance(block,height,parent) {
     fields(block,['body','certificate'])
     const {body,certificate}=block
@@ -495,6 +610,11 @@ function membership(network) {
       fields(tx,['actor','chain_id','kind','nonce','payload','policy_version','protocol','valid_until'])
       check(tx.chain_id===network.chain && tx.protocol===1n && typeof tx.valid_until==='bigint' &&
         tx.valid_until>=height)
+      if(compute && tx.kind!=='replace_validator'){
+        signedAction(item,height)
+        if(tx.kind==='sponsor_account')admit(tx.payload.account,tx.payload.policy)
+        continue
+      }
       if(tx.kind==='transfer' || tx.kind==='sponsor_account'){
         check(tx.actor!=='governance')
         fields(item.approvals,[])
@@ -517,7 +637,7 @@ function membership(network) {
     }
     return prior
   }
-  return {advance,changes}
+  return {advance,changes,operations}
 }
 
 // Read certified pages in height order, checking every parent, including
@@ -558,7 +678,7 @@ async function authority(head,bundle,proof,certificate,copy) {
   freshCheckpoint(net,head,now())
   check(navigator.onLine!==false,'unavailable')
   observed(head)
-  return tracker.changes
+  return {changes:tracker.changes,job:tracker.operations.get(proof?.id)}
 }
 async function liveHead(proof,certificate,copy) {
   const bundle=await api('/head')
@@ -605,18 +725,26 @@ async function verify(id, request, funded) {
     check(packet.blocks.length===1)
     const tx=block.transactions.find(e=>shaHex(encode(canonical(e)))===id).body
     const handover=tx.kind==='replace_validator'
-    check(tx.chain_id===net.chain && (handover || ['transfer','sponsor_account'].includes(tx.kind)))
-    if(handover)check(!funded && !request)
+    const isJob=tx.kind==='compute'
+    check(tx.chain_id===net.chain && (handover || isJob || ['transfer','sponsor_account'].includes(tx.kind)))
+    if(handover || isJob)check(!funded && !request)
     if(funded)check(tx.kind==='sponsor_account' && tx.payload.account===funded && tx.payload.amount===100n)
     if(request)check(canonical(tx)===canonical(request))
-    const copy=tx.kind==='transfer' ? collection() : null
+    const copy=(tx.kind==='transfer'||isJob) ? collection() : null
     copy?.add({packet,certificate})
-    const changes=await liveHead(proof,certificate,copy)
+    const {changes,job}=await liveHead(proof,certificate,copy)
     check(reading===navigation && previous.valid_until>now())
     clearTimeout(expiryTimer)
     shownUntil=previous.valid_until
     expiryTimer=setTimeout(expire,Number(shownUntil)*1000-Date.now()+1)
-    if(handover){
+    if(isJob){
+      check(job && job.height===proof.height && job.job===tx.payload.input.job)
+      $('result').textContent=t('Certified Job action','Action de mission certifiée')+' · '+job.action
+      $('summary').textContent=job.job+' · '+job.status+' · '+t('Contract amount','Montant convenu')+' '+job.amount+' TEST · '+
+        t('Escrow','Séquestre')+' '+job.escrow+' TEST · '+t('Fee','Frais')+' '+job.fee+' TEST · '+
+        t('The ledger records the decision. Verify reviewer independence separately.',
+          'Le registre consigne la décision. Vérifiez séparément l’indépendance de l’évaluateur.')
+    }else if(handover){
       check(changes.some(c=>c.height===proof.height && c.incoming===tx.payload.incoming &&
         c.outgoing===tx.payload.outgoing))
       $('result').textContent=t('Certified seat change','Remplacement de siège certifié')
@@ -628,7 +756,7 @@ async function verify(id, request, funded) {
     }
     $('block').textContent='TEST '+net.chain+'\nTX '+id+'\n#'+proof.height+' '+proof.block+
       '\n'+t('Validator epoch','Époque des validateurs')+' '+block.epoch+
-      changes.map(c=>'\n#'+c.height+' '+c.outgoing+' → '+c.incoming).join('')
+      (job?'\n'+canonical(job):'')+changes.map(c=>'\n#'+c.height+' '+c.outgoing+' → '+c.incoming).join('')
     $('share').href=location.origin+location.pathname+'#'+id
     $('proof').href=gateway+'/proof/'+id
     if(tx.kind==='sponsor_account'){
@@ -637,7 +765,10 @@ async function verify(id, request, funded) {
     $('expand').textContent=t('Block','Bloc')+' '+proof.height+' · TX '+id.slice(0,8)+'…'+id.slice(-8)
     $('technical').open=false
     $('state').dataset.kind='verified'
-    if(copy)offerPayment(copy.finish(id,proof.height,previous.height),id,previous.height)
+    if(copy){
+      fileLink.textContent=isJob?t('Save Job receipt','Enregistrer le reçu de mission'):t('Save this payment','Enregistrer ce paiement')
+      offerPayment(copy.finish(id,proof.height,previous.height,isJob),id,previous.height)
+    }
     check(reading===navigation && previous.valid_until>now())
     $('tx').value=id
     $('receipt').hidden=false

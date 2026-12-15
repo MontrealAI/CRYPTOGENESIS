@@ -157,3 +157,40 @@ l’empreinte ZIP et le premier point de contrôle. Exécutez la dernière comma
 ligne. Attendez sept blocs, deux paiements de 7 et 3 TEST, des frais de 9 TEST chacun,
 la relève au bloc 5 et un total de 10 000 TEST. Exercice local, sans preuve
 d’indépendance des exploitants ni de disponibilité actuelle.
+
+## Native Job receipts · Reçus de mission
+
+This private reader supports ordinary fee-paying Jobs on the four-seat valueless
+Compute v1 profile only. Its read path checks certified history, action signatures,
+accounts, deadlines, escrow and resolution. A receipt reports the action at
+inclusion. Only settled Jobs paid the worker. Reviewer identity on the ledger
+does not establish independent custody or human acceptance. Full native replay
+also checks state roots and round votes. No new write endpoint or public service.
+Earlier payment-only histories retain their original genesis and receipts.
+
+Le lecteur privé vérifie les missions ordinaires du profil Compute v1 sans
+valeur. Le reçu décrit l’action à son bloc. Seul l’état « settled » confirme le
+versement. Une signature ne prouve pas l’indépendance de l’évaluateur. La
+relecture intégrale vérifie aussi les racines d’état et les votes des validateurs.
+Aucun service public, aucun droit de signature.
+
+For this reproducible private exercise use the installed pinned Wallet Python
+dependencies, Playwright and Chromium. Put the matching NODE source directory
+on PYTHONPATH. LAB is the [reviewed input revision](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/tree/dffa7f463a3f5fbf89324643fb439a7c787d21b5/experiments/continuity_receipts)
+with its rebuilt verify.html. CASES contains A and B. REFS contains the two
+separately authenticated TEST1 lines in [A then B order](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7739645253).
+Use empty output paths. The first command creates a new isolated fixture with
+volatile keys and simulated judgments. Skip it to verify existing evidence.
+
+```sh
+python -B test_job_cycle.py history "$LAB" "$CASES" "$CHROMIUM" "$REFS"
+python -B test_job_replay.py history "$LAB" "$CASES" "$EXTERNAL_HISTORY_PIN"
+python -B test_job_wallet.py history "$WALLET/app.js" "$CHROMIUM" copies
+```
+
+The external pin is SHA-256 of the canonical object with profile, first and
+head. Authenticate it separately. The last command uses disposable loopback
+TLS and the archive clock. Two distinct historical payment cases are work
+inputs. All commissions, reviews, acceptances, resolutions, handover and the
+last payment use a single separate Compute history. No conversion or imported
+balances. No real operator independence, field trial, savings or revenue claim.
