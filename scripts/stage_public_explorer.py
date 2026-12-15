@@ -32,6 +32,10 @@ VALIDATION = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'escrow.mjs')
 VALIDATION_SOURCE = 'qualification/validation_intelligence/studio/'
 DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
 DISCOVERY_SOURCE = 'qualification/discovery_transcendence/studio/'
+CONTINUITY_SOURCE = 'docs/continuity/'
+CONTINUITY = ('552b04f-h41-en.html', '552b04f-h41-fr.html', '552b04f-h41.bin',
+              'replay-552b04f.py', 'verify-552b04f.js', 'chapter-1.css', 'card-552b04f.png')
+CONTINUITY_HOME = {'index.html': '552b04f-h41-en.html', 'fr.html': '552b04f-h41-fr.html'}
 GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt', 'release.json',
            'genesis-dawn-720.webp', 'genesis-dawn-1024.webp', 'genesis-dawn.webp',
            '02_Manifesto.pdf', '02_Manifesto.docx', 'Strategic_Vision.pdf',
@@ -41,6 +45,8 @@ GENESIS = ('index.html', 'fr.html', 'theme.css', 'home.css', 'manifesto-en.txt',
 GENESIS_SOURCE = 'docs/genesis-premier/'
 SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY, 'genesis': GENESIS, 'ecosystem': public_gateway.FILES}
 STATIC_PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
+SECTIONS['continuity'] = (*CONTINUITY, *CONTINUITY_HOME)
+STATIC_PUBLIC_FILES.update('continuity/' + name for name in SECTIONS['continuity'])
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
 ECONOMIC_COPY = {
@@ -194,6 +200,8 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
         label = 'Download GENESIS ∞' if lang == 'en' else 'Télécharger GENESIS ∞'
         new_actions = (f'<a class="button primary" href="{stable_release}">{label}</a>'
                        f'<a class="button secondary" href="genesis/{home}">{read}</a>')
+    verify = 'Verify SOVEREIGN yourself' if lang == 'en' else 'Vérifiez SOVEREIGN vous-même'
+    new_actions += f'<a class="button secondary" href="continuity/{home}">{verify}</a>'
     check(page.count(old_actions) == 1, 'expected the opening vision actions')
     page = page.replace(old_actions, new_actions, 1)
     archived_title = ('SOVEREIGN Ω Blockchain — A Civilization of Possibility' if lang == 'en'
@@ -356,6 +364,14 @@ def deployment_center(page, lang, links, software):
     return page[:start] + current + '<p>' + page[first:]
 
 
+def continuity_pages(root):
+    # Keep chapter URLs and verifier bytes stable. Only the homepage aliases advance.
+    files = {name: read_file(root, CONTINUITY_SOURCE + name) for name in CONTINUITY}
+    for home, chapter in CONTINUITY_HOME.items():
+        files[home] = files[chapter]
+    return {'continuity/' + name: raw for name, raw in files.items()}
+
+
 def expected(root=ROOT):
     root = Path(root)
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
@@ -511,6 +527,7 @@ def expected(root=ROOT):
     files.update({'validation/' + name: read_file(root, VALIDATION_SOURCE + name) for name in VALIDATION})
     files.update({'discovery/' + name: read_file(root, DISCOVERY_SOURCE + name) for name in DISCOVERY})
     files.update({'genesis/' + name: read_file(root, GENESIS_SOURCE + name) for name in GENESIS})
+    files.update(continuity_pages(root))
     for lang, words in public_gateway.COPY.items():
         name = f'genesis/{words["home"]}'
         routes = public_gateway.ROUTES[lang]
@@ -632,7 +649,7 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = ['explorer', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+    paths = ['explorer', CONTINUITY_SOURCE, 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
              'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE, GENESIS_SOURCE,
              *public_gateway.INPUTS, public_gateway.READBACK, *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
