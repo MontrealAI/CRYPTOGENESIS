@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
-from time import perf_counter_ns
+from time import perf_counter_ns, process_time_ns
 from zipfile import ZipFile
 import json
 
@@ -49,7 +49,11 @@ def retained_asset(path,rights,reviewed):
     return loads(raw)['rows']
 
 
-def exercise(folder):
+def exercise(folder, output=None):
+    started_wall, started_cpu = perf_counter_ns(), process_time_ns()
+    if output is not None:
+        output.mkdir(mode=0o700)
+
     pack=ROOT/'node-test-evidence.zip'
     pin='1d65b5909a121646dc80a7b93d056e9feaaafd919d726f39904f6d7d3c651a11'
     require(sha256(pack.read_bytes()).hexdigest()==pin,'archive')
@@ -76,6 +80,8 @@ def exercise(folder):
         if 'verdict' in fields:
             fields['verdict']=digest('local-check-v1',dict(deliverable=proof,spec=spec))
         chain=fixture.ledger
+        if phase=='job_commission':
+            fields['expires']=chain.height+1+250
         payload=native_sdk.proposal(chain,actor,phase,fields)['payload']
         body=chain.transaction('compute',actor,payload,valid_for=1)
         fixture.include(ledger.envelope(body,wallet.sign_message(crypto,keys[actor],ledger.tx_message(body))))
@@ -89,6 +95,15 @@ def exercise(folder):
         for phase in jobs.PHASES[2:]:
             submit(phase,i,spec,proof)
         settled=fixture.ledger.tip
+        settled_state=fixture.ledger.state_commitment()
+        identical=fixture.seals[-1]['native_block']['body']['transactions'][0]
+        try:
+            fixture.ledger.prepare_block([identical])
+        except ledger.LedgerError as error:
+            require('expired' in str(error) or 'nonce' in str(error),'unexpected identical retry refusal')
+        else:
+            raise ValueError('identical settlement accepted twice')
+        require(fixture.ledger.state_commitment()==settled_state,'retry changed state')
         try:
             submit('job_settle',i,spec)
         except ledger.LedgerError as error:
@@ -175,7 +190,29 @@ def exercise(folder):
             and sdk.native_supply(replay)['job_escrow']=='0','replay mismatch')
     recovery=perf_counter_ns()-started
     ordinary,retained=[median(series)+recovery for series in times]
-    print(json.dumps(dict(scope='local, common admin, no independent decision',blocks=replay.height,
+    fees=sum(seal['native_block']['body']['transactions'][0]['body']['payload'].get('fee',0)
+             for seal in fixture.seals)
+    balances={actor:data['balance'] for actor,data in replay.state['accounts'].items()}
+    require(fees==30 and balances['collector']==fees,'fee mismatch')
+    for i in (0,1):
+        require([balances[f'{role}-{i}'] for role in ('sponsor','worker','reviewer')]
+                ==[19979,20009,19997],'unexpected net balances')
+    if output is not None:
+        # Only public fixture material leaves the process. Never serialize keys.
+        pins=dict(format='omega.test.jobs.v1',chain=replay.chain_id,tip=replay.tip,
+                  root=replay.state_commitment(),height=replay.height,balances=balances)
+        (output/'pins.json').write_bytes(canonical(pins))
+        with (output/'jobs.jsonl').open('xb') as stream:
+            for record in [g,read(asset),*[s['native_block'] for s in fixture.seals]]:
+                stream.write(canonical(record)+b'\n')
+        with (output/'rounds.jsonl').open('xb') as stream:
+            for seal in fixture.seals:
+                stream.write(canonical(seal)+b'\n')
+    report=dict(chain=replay.chain_id,root=replay.state_commitment(),fees=fees,balances=balances,
+        identical_retries_refused=2,wall_ns=perf_counter_ns()-started_wall,cpu_ns=process_time_ns()-started_cpu,
+        reuse_comparisons=['tie' if x==y else 'loss' if y>x else 'win' for x,y in zip(*times)],
+        unmeasured=['independent reviewer time','external operations','long-term maintenance','beneficiary value'],
+        scope='local, common admin, no independent decision',blocks=replay.height,
         asset_sha256=sha256(asset.read_bytes()).hexdigest(),asset_bytes=asset.stat().st_size,
         spec=spec,evidence=digest('deliverable-v1',rows),rights_and_rows_tampering_refused=True,
         escrow=jobs.REWARD,settlements=2,duplicates_refused=2,archive=pin,tip=replay.tip,
@@ -183,9 +220,16 @@ def exercise(folder):
         index_bytes=index.stat().st_size,build_ns=build,
         adoption='undecided, independent review and full operating costs outstanding',
         ordinary_ns=ordinary,retained_ns=retained,recovery_ns=recovery,samples_ns=times,
-        result='tie' if ordinary==retained else 'loss' if retained>ordinary else 'lower median'),indent=2))
+        result='tie' if ordinary==retained else 'loss' if retained>ordinary else 'lower median')
+    if output is not None:
+        (output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps(report,indent=2))
 
 
 if __name__=='__main__':
+    from argparse import ArgumentParser
+    parser=ArgumentParser()
+    parser.add_argument('--export',type=Path,help='new directory for public TEST materials')
+    args=parser.parse_args()
     with TemporaryDirectory() as folder:
-        exercise(Path(folder))
+        exercise(Path(folder),args.export)

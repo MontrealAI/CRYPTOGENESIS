@@ -62,7 +62,7 @@ ambiguous timing, conflicting pin or outage in witness coverage. A replay alone 
 From the reviewed NODE **source** directory, Site Operations can run
 `"$KIT/env/bin/python" -B commission.py PRIVATE_DIR EXPECTED_SHA256`
 without starting any listener. KIT is an absolute path to the authenticated
-installed r9 observer. The source-only helper leaves its ZIP unchanged.
+installed r10 observer. The source-only helper leaves its ZIP unchanged.
 Run the historical controls with
 `"$KIT/env/bin/python" -B test_commission.py "$KIT/sample"` first. Use the SHA-256
 of window.json obtained through the protected decision process, separately from
@@ -101,7 +101,7 @@ field results. Opening requires a separate decision.
 
 ### Wallet read limits / Plafonds des lectures
 
-For the source-only transport regression use Python with the verified r9
+For the source-only transport regression use Python with the verified r10
 Wallet dependencies and Chromium. Put the matching #197 community source
 directory on PYTHONPATH. Run `python -B test_shared_ip.py /path/to/app.js /path/to/chromium`.
 The short test spends 152 ordinary requests per gateway before the browser

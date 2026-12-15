@@ -6,6 +6,7 @@ import tempfile
 import os
 import time
 
+import control
 import discovery
 from engine import Node, connect, digest, keyless, read, require, sha
 from test_node import fail
@@ -58,8 +59,11 @@ def exercise(sample):
            first=pins['first'],chain=pins['chain'],profile=pins['profile'],
            floor_height=2,floor_sha256=digest(read(sample/'2.json')),decision=sha(b'fixture'))
     def answer(origin,path):
-        if origin==paths[0]['origin'] and (offline or path.startswith('/round/')):
-            raise OSError('offline')
+        if origin==paths[0]['origin']:
+            if offline:
+                raise OSError('offline')
+            if path.startswith('/round/'):
+                raise discovery.RateLimited()
         if path=='/head':
             return read(sample/f'{tip}.json')
         if path=='/profile':
@@ -92,8 +96,16 @@ def exercise(sample):
             fail('changed round',lambda:discovery.sync(db,Node.load(db),p,{}))
             require(Node.load(db).floor()==old,'partial advance')
             damage=None
-            node=discovery.sync(db,Node.load(db),p,{})
+            health={}
+            node=discovery.sync(db,Node.load(db),p,health)
             require(node.chain.height==6 and node.floor()==Node.load(db).floor(),'restart')
+            require(health=={'1':'limited','2':'selected'},'limited donor')
+            with patch.object(control,'HOME',Path(tmp)):
+                control.display('following',node,feeds=health)
+                require('limited' in (Path(tmp)/'index.html').read_text(),'English snapshot')
+                french=(Path(tmp)/'fr.html').read_text()
+                require('limite atteinte' in french and 'sélectionnée' in french,'French snapshot')
+            print('PASS both snapshots after a 429 and successful relay catch-up')
             calls.clear()
             discovery.sync(db,node,p,{})
             require(not calls,'redownloaded stable rounds')

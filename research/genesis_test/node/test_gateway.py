@@ -1,4 +1,4 @@
-"""Extend the pinned r9 Linux fixture in a disposable CI copy. No production overrides."""
+"""Extend the pinned r10 Linux fixture in a disposable CI copy. No production overrides."""
 from pathlib import Path
 import hashlib
 import sys
@@ -149,6 +149,7 @@ except (OSError,ValueError):
 
 EXTRA="""
     b.compare(txid,proof)
+    prior_checkpoint=digest(wallet.read_json(raw/'head.json'))
     next_tx=chain.transaction('transfer',account,dict(to='recipient',amount=3))
     env=ledger.envelope(next_tx,wallet.sign_message(C,keys['applicant'],ledger.tx_message(next_tx)))
     tx2=submission.transaction_id(env)
@@ -167,19 +168,24 @@ EXTRA="""
     require(b.call()['state']=='off','renewal reused consent')
     b.enable()
     require(api('/proof/'+tx2)==next_proof,'restart receipt')
-    b.disable()
-    require(not opened(port2),'alternate still listening')
+    # B remains available until A has caught up. Neither route can issue grants.
     (home/'state/PAUSE_GRANTS').touch()
     credential(home/'state/PAUSE_GRANTS',WORK)
     restored_primary=start()
     a.node('start')
+    a.compare(tx2,next_proof)
+    a.refuse('enable',tip=prior_checkpoint)
+    require(api('/proof/'+tx2)==next_proof and api('/availability')['faucet']=='paused',
+            'alternate unavailable during primary recovery')
     a.enable()
     port,ctx=a.port,ssl.create_default_context(cafile=str(d/'ca.pem'))
     wait(lambda:api('/head'))
     require(api('/availability')['faucet']=='paused','failback grants')
     require(api('/send',env)['id']==tx2 and api('/proof/'+tx2)==next_proof and
             api('/proof/'+txid)==proof,'failback receipt or retry')
-    a.compare(tx2,next_proof)
+    b.disable()
+    require(not opened(port2),'alternate still listening')
+    print('PASS primary h3 refused, h4 verified before failback, payments-only alternate available throughout recovery',flush=True)
     for h in range(1,5):
         require(api('/round/'+str(h))['seal']==wallet.read_json(raw/f'seal-{h}.json'),'public seal')
     a.disable()

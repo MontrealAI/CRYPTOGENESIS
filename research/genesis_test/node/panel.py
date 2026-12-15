@@ -83,7 +83,8 @@ def render(state,fr):
         for n,status in state.get('feeds',{}).items():
             row(t('Witness feed ','Source témoin ')+n,status if not fr else
                 {'selected':'sélectionnée','unavailable':'indisponible','unverified':'non vérifiée',
-                 'expired':'expirée','signed':'signée','behind':'en retard'}[status])
+                 'expired':'expirée','signed':'signée','behind':'en retard',
+                 'limited':'limite atteinte'}.get(status,'état inconnu'))
         for name,health in state['peers'].items():
             row(name,health if not fr else {'matched':'concordance','conflict':'divergence','no response':'sans réponse'}[health])
         for key,en,french in [('chain','Chain','Chaîne'),('block','Block','Bloc'),
