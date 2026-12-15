@@ -17,6 +17,8 @@ PROOF = 'SOVEREIGN-TEST-h7-v1.zip'
 ZIP_SHA = '464c929f59d206f8088e0bb8ecc79d603b9618734180b1e9d860c4bbc5775e14'
 HYBRID = 'SOVEREIGN-HYBRID-TEST-h7.zip'
 HYBRID_SHA = '6804d3297c89f08c44a08022cff8c596c7d418ce41997a7207e052701e73414b'
+HOST_LOSS = 'SOVEREIGN-HOST-LOSS-TEST-h7.zip'
+HOST_LOSS_SHA = 'c22b74438da2b0cbf9db2906fd13ed321835f124ae06248c9dbd4a802e3366db'
 ASSETS = {'index.html', 'fr.html', 'app.js', 'style.css', 'trust.json', 'verify-payment.html'}
 RAW, PB = b'\x01\x55\x12\x20', b'\x01\x70\x12\x20'
 # DAG-CBOR {roots:[tag42(bytes(0x00 || CIDv1))],version:1}.
@@ -125,7 +127,14 @@ def children(block, kind):
     return children
 
 
-def restore(raw, expected, wallet=None, *, hybrid=False):
+def archive_pin(hybrid, host_loss):
+    require(not (hybrid and host_loss))
+    if host_loss:
+        return HOST_LOSS, HOST_LOSS_SHA
+    return (HYBRID, HYBRID_SHA) if hybrid else (PROOF, ZIP_SHA)
+
+
+def restore(raw, expected, wallet=None, *, hybrid=False, host_loss=False):
     """Check every section and the externally pinned root, then require an exact rebuild."""
     stream = BytesIO(raw)
     head = read_frame(stream)
@@ -151,11 +160,11 @@ def restore(raw, expected, wallet=None, *, hybrid=False):
 
     require(root in blocks)
     if wallet is None:
-        filename, pin = (HYBRID, HYBRID_SHA) if hybrid else (PROOF, ZIP_SHA)
+        filename, pin = archive_pin(hybrid, host_loss)
         files = {filename: content(root)}
         require(digest(files[filename]) == pin)
     else:
-        require(not hybrid)
+        require(not hybrid and not host_loss)
         files = {}
         for name, key, size in children(blocks[root], b'\x01'):
             require(name in ASSETS and name not in files and size <= 3*1024**2)
@@ -208,14 +217,14 @@ def read(path, limit):
     return path.read_bytes()
 
 
-def export(files, wallet=None, *, hybrid=False):
+def export(files, wallet=None, *, hybrid=False, host_loss=False):
     if wallet is None:
-        filename, pin = (HYBRID, HYBRID_SHA) if hybrid else (PROOF, ZIP_SHA)
+        filename, pin = archive_pin(hybrid, host_loss)
         require(set(files) == {filename} and digest(files[filename]) == pin)
     else:
         check_wallet(files, wallet)
     root, raw = pack(files, wallet is not None)
-    require(restore(raw, root, wallet, hybrid=hybrid) == files)
+    require(restore(raw, root, wallet, hybrid=hybrid, host_loss=host_loss) == files)
     return root, raw
 
 
@@ -228,8 +237,9 @@ def main():
     parser.add_argument('--wallet', type=Path, help='separate approved inventory for wallet mode')
     parser.add_argument('--inventory-sha256')
     parser.add_argument('--hybrid',action='store_true',help='select the separate wallet r5 + NODE r3 archive')
+    parser.add_argument('--host-loss', action='store_true', help='select the isolated r6 relay exercise')
     args = parser.parse_args()
-    require(not (args.hybrid and args.wallet))
+    require(sum((args.hybrid, args.host_loss, args.wallet is not None)) <= 1)
     require(not args.target.exists() and not args.target.is_symlink())
     wallet = None
     if args.wallet is not None:
@@ -244,18 +254,18 @@ def main():
         require(args.inventory_sha256 is None)
     if args.mode == 'pack':
         if wallet is None:
-            files = {(HYBRID if args.hybrid else PROOF):read(args.source, 8*1024**2)}
+            files = {archive_pin(args.hybrid, args.host_loss)[0]:read(args.source, 8*1024**2)}
         else:
             require(not args.source.is_symlink() and {p.name for p in args.source.iterdir()} == ASSETS)
             files = {name:read(args.source/name, 2*1024**2) for name in ASSETS}
-        root, raw = export(files, wallet, hybrid=args.hybrid)
+        root, raw = export(files, wallet, hybrid=args.hybrid, host_loss=args.host_loss)
         require(not args.cid or args.cid == root)
         with args.target.open('xb') as out:
             out.write(raw)
     else:
         root = args.cid
         raw = read(args.source, 16*1024**2)
-        files = restore(raw, root, wallet, hybrid=args.hybrid)
+        files = restore(raw, root, wallet, hybrid=args.hybrid, host_loss=args.host_loss)
         args.target.mkdir(mode=0o700)
         for name,data in files.items():
             with (args.target/name).open('xb') as out:

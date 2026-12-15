@@ -66,3 +66,20 @@ a7841b660c49ba9e499d4be70685974c234245e6e4ab1336795c3b49d5b62d1c  verify-payment
 c22b74438da2b0cbf9db2906fd13ed321835f124ae06248c9dbd4a802e3366db  SOVEREIGN-HOST-LOSS-TEST-h7.zip
 2bd9fa4e0a97ff3822bc7fd89465286b790b0da4954f018d369dd8f7305b4644  verify_host_loss.py
 ```
+
+## Optional offline CAR · Archive CAR facultative
+
+Compare the CID below with the independently retained root before restoring.
+Comparez cet identifiant à la copie indépendante avant la restauration.
+
+```bash
+root=bafybeigwst2ohuo23v64mj72xc3hjqxlyn6qv4gstoecv2pwj6hxlqlecy
+python3 -IB ../mirror.py pack SOVEREIGN-HOST-LOSS-TEST-h7.zip proof.car --host-loss --cid "$root"
+python3 -IB ../mirror.py restore proof.car recovered --host-loss --cid "$root"
+cmp SOVEREIGN-HOST-LOSS-TEST-h7.zip recovered/SOVEREIGN-HOST-LOSS-TEST-h7.zip
+```
+
+Use a new output path each time. The CAR carries only the pinned ZIP.
+Retain the verifier and trust files separately. No pinning provider is required.
+Utilisez une nouvelle destination. Le CAR contient uniquement le ZIP. Conservez
+séparément les fichiers de vérification. Aucun fournisseur imposé.
