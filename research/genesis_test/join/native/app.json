@@ -1,5 +1,5 @@
 {
-  "root": "bafkreiapkm4uqqlhpmb7lh5yxu2ih3vsoprrkksekakqjb4rad3ukwg5zi",
+  "root": "bafkreib4johbrumssxiekd3xgjmiqrd5tgtwbp4huctypbcmuc2jyymmcy",
   "files": {
     "core.zip": {
       "bytes": 2585109,
@@ -12,11 +12,18 @@
         "bafkreif4zsrhutu7vfvgfxnz2hunyaixbrnhdzm3syrdwzgfj5tsa6buxy"
       ]
     },
-    "index.html": {
-      "bytes": 2182,
-      "sha256": "bc9150a3980760831a8586195af1fd641dcf69ce23ee8dc340e936a7e07abc43",
+    "field.py": {
+      "bytes": 9500,
+      "sha256": "dec33f6d94eb0495160a94c2ce4e91c41ae5f149dce725d1fc3e7aa0362ea57c",
       "chunks": [
-        "bafkreif4sfikhgahmcbrvbmgdfnpd7ledxhwttrd52g4gqhjg2t6a6v4im"
+        "bafkreig6ym7w3fhlaskrmcuuylhe5eoedls7cso444s5d7b6pkqdmlvfpq"
+      ]
+    },
+    "index.html": {
+      "bytes": 4178,
+      "sha256": "878c78320df890a77349f165a3e3f62d1adcb02c82f118047b94732385f25a15",
+      "chunks": [
+        "bafkreiehrr4dedpysctxgsprmwr6h5rndlolalec6emai64uomryl4s2cu"
       ]
     },
     "journal.js": {
@@ -27,24 +34,66 @@
       ]
     },
     "lab.js": {
-      "bytes": 5004,
-      "sha256": "952dddd15aec292b459f1c6d17733db75523a3453b82af99815870e9a798a4f1",
+      "bytes": 4513,
+      "sha256": "e428252173c9d640118f9a1ad8215301bdbbdc3d8f2a87ae113b153d46f2567f",
       "chunks": [
-        "bafkreievfxo5cwxmfevulhy4nulxgpnxkur2grj3qkxztakyodu2pgfe6e"
+        "bafkreihefassc46j2zabdd42dlmccuybxw55ypmpfkd24ej3cu6un4swp4"
       ]
     },
     "mesh.js": {
-      "bytes": 2923,
-      "sha256": "e31c3f790950bcab9f7ba7094e4a00ff130af2b1750cc85e7da2633cd2e5f2d8",
+      "bytes": 3754,
+      "sha256": "44c5960bff7c95860a740ec7d97c7be1d3df5cf9be6a2649918831e58d829c35",
       "chunks": [
-        "bafkreihddq7xsckqxsvz665hbfheuah7cmfpfmlvbtef47ncmm6nfzps3a"
+        "bafkreiceywlax734swdau5aoy7mxy67b2ppvz6n6nitetemighsy3au4gu"
+      ]
+    },
+    "network.js": {
+      "bytes": 5122,
+      "sha256": "c5cb4981b8d05e23f30cc09f91c9b45a321a77c047cb043842f607003d71c50b",
+      "chunks": [
+        "bafkreigfzneydogqlyr7gdgat6i4tnc2ginhpqchzmcdqqxwa4ad24ofbm"
+      ]
+    },
+    "operators.html": {
+      "bytes": 2256,
+      "sha256": "2ab78e6dca00f3ee59e76240de84a2a227a6e69b67c83f33b31677593d945239",
+      "chunks": [
+        "bafkreibkw6hg3sqa6pxftz3cidpijivce6tong3hza7thmywo5mt3fcshe"
+      ]
+    },
+    "operators.js": {
+      "bytes": 3658,
+      "sha256": "49ffaa0bf1deed9ff2f29f8799665eba35930890acb8266db25c8b10774eccd8",
+      "chunks": [
+        "bafkreicj76vax4o65wp7f4u7q6mwmxv2gwjqrefmxatg3ms4rmihotwm3a"
+      ]
+    },
+    "peers.js": {
+      "bytes": 10434,
+      "sha256": "58c8806e0dc806b7d4e90d590bf3a1148a613c05a1a1d7ae41984057cb9b2fed",
+      "chunks": [
+        "bafkreicyzcag4doia235j2inlef7hiiurjqtybnbuhl24qmyibl4xgzp5u"
+      ]
+    },
+    "phone.css": {
+      "bytes": 3626,
+      "sha256": "8b0ae1ed0b78bc658a43081bea237229b3129bb97757e1785ac9d3306b07e7bf",
+      "chunks": [
+        "bafkreielblq62c3yxrsyuqyidpvcg4rjwmjjxolxk7qxqwwj2mygwb7hx4"
+      ]
+    },
+    "phone.js": {
+      "bytes": 15191,
+      "sha256": "9c2718d0441f89b19f1877612db3d995cc3f1a5ca0589a41b69500942f2151ce",
+      "chunks": [
+        "bafkreie4e4mnara7rgyz6gdxmew3hwmvzq7ruxfalcnednuvackc6ikrzy"
       ]
     },
     "port.py": {
-      "bytes": 19228,
-      "sha256": "24f7649748b491b72a1a1925f8e35e7bf617a21c8d01802adfa921cb7491001c",
+      "bytes": 21806,
+      "sha256": "571e97474f06a323c29d12a55d6ecead173b8bea59ed4c05edca20669c3e2bd1",
       "chunks": [
-        "bafkreibe65sjosfusg3sugqzex4ogxt36yl2ehenagacvx5jehfxjeiadq"
+        "bafkreicxd2luotygumr4fhisuvow5tvnc45yx2sz5vgal3okebtjyprl2e"
       ]
     },
     "pq.js": {
@@ -153,18 +202,32 @@
         "bafkreia26cybdiyegmy2rivdlcbs3txhg3pp645fllidsmrc5jjtsqqjji"
       ]
     },
-    "ui.js": {
-      "bytes": 3658,
-      "sha256": "49ffaa0bf1deed9ff2f29f8799665eba35930890acb8266db25c8b10774eccd8",
+    "role.html": {
+      "bytes": 1361,
+      "sha256": "a91af9e3b8509511e2f07575d2ee7ec0a981dae9f41a3c930607ab82b09790e3",
       "chunks": [
-        "bafkreicj76vax4o65wp7f4u7q6mwmxv2gwjqrefmxatg3ms4rmihotwm3a"
+        "bafkreifjdl46hocqsui6f4dvoxjo47wavga5v2pudi6jgbqhvoblbf4q4m"
+      ]
+    },
+    "role.js": {
+      "bytes": 6341,
+      "sha256": "d6f888e31b1c0629faf73ba729710ab72ad9afd6881cdda99f58aa6e0d658ba7",
+      "chunks": [
+        "bafkreigw7ceoggy4ayu7v5z3u4uxccvxflm27vuidto2th2yvjxa2zmlu4"
+      ]
+    },
+    "runtime.js": {
+      "bytes": 491,
+      "sha256": "4b3cab685367b8f99bd6f86a2dbe01a45d38568040ac53f7a6e1347cc13c3f93",
+      "chunks": [
+        "bafkreiclhsvwqu3hxd4zxvxyniw34anelu4fnacavrj7pjxbgr6mcpb7sm"
       ]
     },
     "worker.js": {
-      "bytes": 1354,
-      "sha256": "3c2382bc14ed0134b9f4925c736683235d7b0298e031f0a4df5d9f7ec79b48be",
+      "bytes": 1433,
+      "sha256": "5f4fe0265db6fe6fdac8d7168740ba7b3c112fb9de60ec62dfcfc3da09218825",
       "chunks": [
-        "bafkreib4eoblyfhnae2lt5eslrzwnazdlv5qfghaghykjx25t57mpg2ixy"
+        "bafkreic7j7qcmxnw7zx5vsgxc2dubot3hqis7oo6mdwgfx6pypnasimieu"
       ]
     }
   }

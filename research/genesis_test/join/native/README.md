@@ -13,53 +13,97 @@
 
 ## Reproduce locally / Reproduction locale
 
-Run from this directory on a clean checkout of the TEST branch. Use Node 24, CPython 3.12.16 with zlib 1.4 and OpenSSL 3.5, curl, Playwright for Python and an existing Chromium executable. Set CHROMIUM to its path if needed. Dependency retrieval is build-time only. Use an empty working output directory per run. All listener addresses are loopback.
+Run from this directory on a clean checkout of the TEST branch. Set PINNED_NATIVE_CHECKOUT to a clean source export of the native commit above. Use Node 24, CPython 3.12.16 with zlib 1.4 and OpenSSL 3.5, curl, Playwright for Python and an existing Chromium executable plus Playwright WebKit and Firefox. Set CHROMIUM to its path if needed. Dependency retrieval is build-time only. Use an empty working output directory per run. All listener addresses are loopback.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund --prefix ..
 npm ci --ignore-scripts --no-audit --no-fund
 python3 packages.py
 node_modules/.bin/esbuild pq.js --bundle --platform=browser --outfile=web/pq.js
-python3 bundle.py ../../../..
+python3 bundle.py "$PINNED_NATIVE_CHECKOUT"
 node app-car.mjs
 git diff --exit-code -- app.json
 mkdir run-ref
 python3 -m zipfile -e web/core.zip run-ref
 export PYTHONPATH="$PWD/run-ref:$PWD/web"
 python3 -B reference.py
-python3 -B mesh.py run-local
+python3 -B field_test.py run-local --direct
+python3 -B peer_test.py run-local
+python3 -B receipt_test.py run-local
+python3 -B field_test.py run-off --webkit --repeat
+python3 -B browser_matrix.py run-local/browser.json run-local/engines.json
 python3 -B verify.py run-local/browser.json native.json
 python3 -B parity.py native.json run-local/browser.json
 python3 -B safety.py
 python3 -B smoke.py run-local/browser.json
 ```
 
-For the private evidence kit, use the included web directory and skip the build. Extract web/core.zip as above. Run `python3 -B verify.py evidence/browser.json evidence/native.json evidence/six.json` for offline replay. Check the digests against the published record and compare each result against evidence/parity.json. The included six-block NODE sample is supplementary. Generate this input from an existing NODE sample directory with `python3 sample.py PATH`. Never run reference.py as a service. It creates a fresh fixture offline only. A rerun produces different keys and tips. Compare the two runtimes on identical inputs within each run.
+The single-host tests create disposable keys and different histories on every run. Compare both runtimes on identical inputs within a run. The older mesh.py and operators.html exercises are separate lab tools. The wallet does not load the lab orchestrator. Never run reference.py as a service.
 
-For the bilingual interface serve web/ on loopback with `python3 -m http.server 8090 --bind 127.0.0.1 --directory web`. Open the local origin. By default there are no keys. Verify a public history file or explicitly opt into local validators. The interactive lab uses worker messages on one device. The separate mesh.py exercise uses WebSockets and IPFS. A public file can establish internal consistency only. Historical replay uses issuance time. Fresh signing additionally checks the current clock. A CID cannot authenticate currentness or select a chain.
+## Evidence / Preuves
 
-En mode lecture seule, importer un historique public pour vérifier les signatures et les soldes. Pour lancer les validateurs locaux, ouvrir le laboratoire puis choisir « Lancer les validateurs TEST locaux ». La fermeture détruit les clés. Les anciennes attestations sont vérifiées à leur date d’émission. Une invitation réelle exige une authentification externe du réseau et du point de contrôle.
+See qualification.json for the current local build, measurements, exact histories and failures. The original local-evidence.json applies only to 739a1d3. Its 15 blocks and 39 refusal checks remain a regression set. The six-block history originated in earlier NODE tooling. The four-block native history came from the pinned offline reference. The original five-block and new three-block histories came from browsers. Replay compares every row, including account balances and nonces, fees, certified commitments, receipts, validator lists and governance nonce. Conflicting input tests mutate an anchor or proposal. They do not demonstrate independently certified forks.
 
-## What the exercise measures
+For the private evidence kit, check its SHA-256 through a separate trusted channel before extracting. From its root, use the included web directory, extract web/core.zip as above and set PYTHONPATH. No signing or network access is needed for the first command.
 
-1. A static origin serves bytes. Four dedicated browser workers generate disposable dual-family validator identities. A fifth worker stages a replacement. A separate lab worker owns test accounts, governors and fixture witnesses. The controller supplies inputs, relays frames and collects certified outputs. The Python driver manages processes, transports and outages. It never receives signing material or executes a live transition.
-2. Two seats submit a payment and remain pending. Reopen native SQLite stores and the round journals in the same workers, retry the identical envelope, then restore quorum. Replace a validator under governance. Carry a previously signed payment across this change. Reopen three stores at height two. Require the incoming seat to certify height three.
-3. Load the same history into two Helia stores. Stop origin A, provider A and relay A while the validator workers remain loaded. The fresh Chromium process loads from origin B. The local driver supplies fixture pins separately. The reader fetches raw blocks from B, checks each CID and replays native seals, checkpoints, validator changes and settlement packets. The newcomer authorizes a sponsored account, receives 100 TEST and signs a 7 TEST payment. Withdraw the scheduled proposer so the three remaining validators need a native timeout and round change. Verify the exact payment under the same chain ID.
-4. Terminate all browsers. A third browser retrieves from B and checks the last receipt without keys. A complete loss of ephemeral keys is a safe halt. No automatic signer recovery. A same-worker store reopen does not prove a full process restart.
-5. Compare both runtimes per height, including block receipts, certified state commitments, governance nonce, roster, every account balance and nonce, fees and canonical wallet settlement SHA-256. Test stale, conflicting, malformed and insufficient evidence. Inspect parity.json for exact verdicts. Cases involving conflicts mutate an anchor or proposal. They do not demonstrate two independently signed forks.
+```sh
+python3 -B check_kit.py
+python3 -B parity.py evidence/native.json evidence/six.json evidence/old-browser.json evidence/browser.json
+python3 -B browser_matrix.py evidence/browser.json engines.json
+```
 
-The driver uses explicit loopback routing. Port 18963 serves A and 18964 serves B, with GET /ipfs/{cid}?format=raw and the separate /mesh WebSocket fan-out. The parent provider utility also has a legacy landing page which the exercise never loads. No transaction API, native validator, native signer or server ordering. The driver switches the configured route. Loss of both relays stops live messaging. No NAT traversal, cellular discovery, autonomous peer failover or independent control has been shown. Pin app.car in a fresh local provider directory and run `python3 app-check.py PORT` to compare every static file by CID. Local pins do not establish external availability.
+A receipt proves historical inclusion. Historical replay checks the signed checkpoints at issuance. Live enrollment also checks current validity. A stale link cannot establish the current head. Finalized requires a verified native certificate and settlement for that exact ID. A saved receipt link remains read-only. A pending link looks up its original ID and can retry only the retained signed envelope. Lost tab keys cannot be recovered from IPFS. Do not repeat a payment just because a response is missing.
 
-## Limits / Limites
+## Operator runbook / Fiche opérateur
 
-- Each worker holds an exclusive origin Web Lock. MEMFS uses an exclusive descriptor adapter. A private IndexedDB snapshot of the SQLite journals must complete before outbound results. Missing or altered storage stops the worker. No secret keys are serialized. A new page starts read-only. Never import journals to revive signing. Retire lost signers by native governance while lawful quorum exists, otherwise halt. No all-browser restart claim.
-- The browser host APIs, native OpenSSL provider internals, POSIX process isolation and native HTTP daemon are outside the protocol port. No substitute consensus or quorum rule is selected. Only the stated TEST profile and measured cases are covered. No exhaustive equivalence, independently commissioned witness policy, live verifier upgrade or full-device restart is claimed.
-- Hold external testing until Site Coordination confirms a single protected C$0 window covering independent operators, actual provider pins, routes, authenticated checkpoints, the surviving HTTPS entry and permitted outage. Field admission and distribution remain separate from this operator lab. No public deployment.
+1. **Hold / Attendre.** Site Coordination must confirm one private C$0 window, independent custody for the four validators, witness and grant roles, two independently retained IPFS copies, two signaling and fallback paths, surviving HTTPS launcher and exact permitted outage. Bind source, package locks, crypto provider, bootstrap, app, genesis and checkpoint via the existing protected process. No public endpoint. No use of hybrid authorization.
+2. **Enroll / Inscrire.** Each accepted role independently verifies the app bytes against the approved app.json before opening role.html on a protected origin. Create one disposable role in a separate browser profile. Send only the public policy export through protected intake. Keep the tab open. Collect seat-a through seat-d, witness-1 through witness-3 and sponsor in a private directory outside web and launch. Roles are separate from wallet users. A self-declared role grants no authority.
+3. **Bind / Authentifier.** Place routes.json there with providers and relays arrays of distinct approved HTTPS origins, approvers naming two witness roles, direct as a boolean and ice as approved STUN URLs or an empty list. Run python3 -B commission.py PRIVATE_DIR offline. Authenticate the roster and resulting digest separately. Each operator loads commission.json and that digest. All browsers derive and check the same genesis. The sponsor submits the first payment. Both approvers verify the native seal and assemble the checkpoint. Save their matching head and CID as pins.json from the public checkpoint output.
+4. **Check copies / Vérifier les copies.** Pin app.car including every raw block. For approved private writers only, distribute.mjs uses raw CID PUT. Witness browsers also require protected writes. Readback uses GET /ipfs/{cid}?format=raw. Run python3 -B readback.py PRIVATE_DIR and python3 -B commission.py PRIVATE_DIR --checkpoint. These check the app and public history, authenticate the witness policy, replay native evidence and bind the session. They cannot establish operator independence or authorize a window. Recheck approved copies independently. Never copy a wallet, signing journal, roster intake, session file, network trace or invitation to IPFS.
+5. **Qualify / Qualifier.** The isolated trusted HTTPS origin serves launch and the protected session.json. Authenticate the launcher and session digest independently. The invitation carries the latter in its fragment. The service worker checks every app file before use. A compromised launcher is outside this trust model. Match all hashes to the approved deployment. Only at the agreed outage and window, check the surviving route, a cold retrieval of the original certified receipt, current quorum and no native roles. No lab driver or preloaded archive in a field run. Keep the first attempt uncoached.
+6. **Pause / Suspendre.** Disconnect two voters. Keep Pending until three lawfully participate again. Use the same signed intent. Check a single ID, nonce, fee and settlement. Close all signers, retrieve public history from the surviving provider and record live finality paused. This implementation destroys keys on exit. Record a safe halt if authority is gone. Never restore a signer from a copied profile. A real restart, live governed replacement, interrupted verifier upgrade and further successor action remain open.
 
-## Reading the evidence
+## What carries the data / Transport
 
-See local-evidence.json for the selected input and artifact hashes. A second browser and the offline reference must both agree for parity.py to emit a report. Compare result fields because timings change. The sample exported as six.json was produced by the earlier NODE tooling. Its independent verification on the pinned source is additional regression coverage. Only native.json is newly produced on the pinned reference. Only browser.json is used for the outage exercise.
+Only browsers sign, propose, vote, execute and check finality. A sponsor browser signs grants. Two designated witness browsers publish certified history. Discovery and delivery use topic subscriptions on the approved WebSocket /mesh routes. Browsers reconnect with backoff. The relay sees topics and public envelopes. It can delay or suppress messages. Its hints cannot establish finality. Both routes lost means cold discovery, grants, checkpoint announcements and live completion stop. Existing DataChannels can still serve verified chunks. Both storage providers lost means cold installation and new checkpoint publication fail. The loopback-only relay.mjs combines Helia stores and a WebSocket broker solely for tests. Never expose its unauthenticated writer. Field provisioning requires independent access control, transport protection and operational acceptance.
 
-The measured recovery interval starts before the CID requests and includes reader initialization and verification. It excludes loading the landing page, installation of providers, human interaction and network setup. Bytes for IPFS mean response payloads only. The separate socket count covers inbound UTF-8 ASCII frames observed by the newcomer, including traffic it does not use. Neither figure includes transport overhead. There were no independent trials, commercial pins, production services or field timings.
+WebRTC is optional. Disable direct in the commission or under Network & tools. The browser probes for candidates before advertising. Signed ephemeral P-256 signaling and a DataChannel challenge bind the anonymous session to the TEST chain. They prove possession of that ephemeral key only. Native dual-PQ checks remain mandatory. STUN may help with NAT. Direct peers and signaling infrastructure may learn network addresses, timing, requested public CIDs and public transaction data. Keep connection details private. There is no bundled TURN service. Count TURN and WebSocket as relayed. Without a confirmed selected candidate pair, mark the path unknown.
 
-Development findings included differing sources under a matching version string, no native fcntl or OpenSSL PQ implementation in the WebAssembly environment, and an unsupported direct ZIP import for the native namespace packages. Reconstruct the core from the pinned modules, use the browser adapters, and extract the verified ZIP on the offline reference. A verifier returning agreement on these fixtures cannot establish every possible protocol execution. Preserve the original reduced-study results separately.
+Direct peers serve verified public chunks first, then the client tries IPFS on a miss. The cache holds up to 64 entries or 8 MiB. Three peer slots, three fragment assemblies per peer, ten outstanding requests, a nominal 16 MiB per peer per minute and bounded outgoing queues limit work. Native intents and round messages use available validator channels with delayed WebSocket duplication for coverage. Deduplicate by message tag, then apply native checks. Certificates, witness traffic, lookups and grants still depend on WebSockets. This is a hybrid transport. The 16-height retrieval limit, serialized grant flow and 1 MiB raw-block limit restrict this build to a small private experiment.
+
+## Scope / Portée
+
+- WebKit and Chromium on Linux exercised the wallet and roles on one host. Firefox coverage is measured separately. The phone viewport is emulated. No iPhone, iPad, Android, physical desktop pair, cellular link, NAT traversal, blocked network, screen lock, independent newcomer observation or physical host outage is established. No field PASS.
+- Un seul hôte Linux. Les résultats locaux ne démontrent ni l’indépendance des opérateurs ni une reprise après arrêt complet. Aucun essai sur appareil physique ou réseau cellulaire n’est validé. Le relais reste nécessaire pour la découverte et les attestations. Ne jamais renvoyer un paiement à l’aveugle.
+- The worker holds an exclusive Web Lock. Strict IndexedDB writes protect private journal snapshots before results leave the worker. Missing or altered state halts that session. Secret keys stay in memory. Same-worker reopening does not prove a process restart. Native daemon APIs, OpenSSL internals and OS process isolation are outside the browser port. The tests do not prove exhaustive equivalence, durable custody or public-network hardening.
+
+## Measured local runs / Mesures locales
+
+Linux, one machine, separate Playwright processes. No participant data. These are individual observations under varying host load. Direct and disabled runs used separate disposable genesis blocks. Each outage and payment stayed on its own continuous chain. The isolated transfer repeated the same three-block history in another pair of browsers.
+
+| Wallet observation | Direct enabled, then off on reload | Disabled throughout |
+| --- | ---: | ---: |
+| Initial app bytes via raw IPFS, manifest included | 19,354,129 | 19,354,129 |
+| Launcher start to first screen script | 602 ms | 1,078 ms |
+| App navigation to verified initial history | 4,987 ms | 7,757 ms |
+| App navigation to funded wallet | 12,918 ms | 19,017 ms |
+| Signed intent to verified result, including deliberate pause and reload | 15,878 ms | 16,087 ms |
+| History bytes via IPFS through reload | 2,390,819 | 3,631,281 |
+| History bytes via direct peers | 1,240,462 | 0 |
+| Wallet WebSocket application payload down / up | 5,982 / 153,213 | 5,982 / 181,123 |
+| Additional sampled signaling down / up | 7,633 / 5,323 | 0 / 0 |
+| Signed intent copies sent on direct channels | 110,864 bytes | 0 |
+| Cold recipient verification from app navigation | 9,836 ms | 9,140 ms |
+
+Topic filtering keeps round traffic off the wallet socket. The older unfiltered study recorded 12,763,552 inbound bytes over a different journey. The new history totals show a shift of 1,240,462 bytes onto peers. Direct mode adds signaling and safety duplicates. This does not establish an overall bandwidth or latency advantage. Payload counters exclude connection setup, subscription writes, failed requests, protocol framing, provider-side traffic and traffic after the sampled interval. Direct sends include fan-out. Check selected-pair byte counters separately. No iPhone timings.
+
+| Linux browser | Native replay on new history | Live local use |
+| --- | --- | --- |
+| WebKit 26.5 | Pass | Wallet, two validator tabs in separate processes, direct and fallback |
+| Chromium 158.0.8127.0 | Pass | Validator and witness roles, sponsor, cold recipient, fallback |
+| Firefox 153.0 | Pass | Wallet and direct pairs untested |
+| iOS and iPadOS Safari, Android Chrome, macOS, Windows and physical Linux devices | Untested | All mixed physical pairs and networks untested |
+
+The selected non-relay ICE pair received 1,899,286 additional bytes during the isolated repeat, including transport overhead. It carried 1,792,695 bytes of public content. The sender and receiver had exchanged signaling through a local WebSocket, with loopback STUN. After stopping the signaling and fallback process, neither signaling counter moved and the recipient fetched zero IPFS bytes. A fresh browser recovered the same settlement from the second Helia store after both peers closed. The stores were temporary. There is no current availability claim for any CID.
+
+**Failures retained.** Candidate gathering failed in a local Chromium probe despite WebRTC support. Peers now probe before advertising. Two overlapping stress runs lost a browser target during the exercise. Cause unconfirmed. The recorded direct run completed the payment, reload, cold recipient and changed-ID refusal, then an extra test read the original receipt screen before initialization. The test now waits for the page. A separate check of both receipts in fresh Chromium processes used the same archived bytes and a repopulated local store. The extra check first used rendered text from a collapsed panel, then passed using the actual DOM text and exact IDs. The fallback run also opened the original link in another clean browser and granted 100 TEST at height four after refreshing the verified prefix. Its height-four CID is an observation only. The retained fallback replay ends at height three. The controlled interruption exercises reload and lookup. It does not establish recovery from real device suspension or loss of the signer profile.

@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="phone.css"><title>Ω · Operator</title></head>
+<body><main><article><h1>TEST · Opérateur</h1>
+<p>Only accepted participants. Disposable keys live in this tab. Closing destroys them.</p>
+<p>Accès autorisé seulement. Fermer cet onglet détruit les clés.</p>
+<select id="name" aria-label="Role"></select>
+<button class="primary" id="create">Create public enrollment · Créer</button>
+<a id="export" hidden download="public-role.json">Public policy · Politique publique</a>
+<label for="input">Approved public roster · Registre approuvé</label>
+<input type="file" id="input">
+<label for="pin">Protected digest · Empreinte protégée</label>
+<input id="pin" size="25">
+<button id="activate" class="secondary">Join · Participer</button>
+<button id="seed" class="secondary" hidden>First TEST payment · Premier paiement</button>
+<button id="pause" hidden>Disconnect · Déconnecter</button><p id="status" role="status"></p>
+<textarea id="anchor" readonly hidden aria-label="Public checkpoint"></textarea>
+</article></main>
+<script src="runtime.js"></script><script src="mesh.js"></script><script src="network.js"></script><script src="peers.js"></script><script src="role.js"></script>
+</body></html>

@@ -1,6 +1,7 @@
 from client import browser
 import sys
 with browser() as (page,version):
+    page.goto(page.url+"operators.html")
     page.set_viewport_size({"width":390,"height":844})
     page.get_by_text("Join in browser").wait_for()
     page.locator("#lang").click()

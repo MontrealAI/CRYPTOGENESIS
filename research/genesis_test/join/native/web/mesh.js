@@ -32,28 +32,47 @@ async function rawCID(buffer){
  }
  return out+(bits?abc[v<<(5-bits)&31]:"")
 }
-async function recover(reader,base,pins){
+async function fetchParts(base,cid,expected){
  let bytes=0
  async function get(cid){
    if(!/^bafkrei[a-z2-7]{52}$/.test(cid))throw Error('Invalid CID')
-   const r=await fetch(base+'/ipfs/'+cid+'?format=raw',{cache:'no-store',redirect:'error',credentials:'omit'})
+   if(typeof directPeer!=='undefined'&&directPeer){
+     const text=await directPeer.get(cid)
+     if(text&&await rawCID(enc.encode(text))===cid)return text
+   }
+   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),25000)
+   try{
+   const r=await fetch(base+'/ipfs/'+cid+'?format=raw',{signal:controller.signal,cache:'no-store',redirect:'error',credentials:'omit'})
    if(!r.ok)throw Error('Missing IPFS block')
    const raw=await r.arrayBuffer()
    if(raw.byteLength>1048576||await rawCID(raw)!==cid)throw Error('CID mismatch')
    bytes+=raw.byteLength
    return new TextDecoder('utf-8',{fatal:true}).decode(raw)
+   }finally{clearTimeout(timer)}
  }
- const start=performance.now(), root=JSON.parse(await get(pins.cid))
- if(root.schema!=='join-native-history-1'||root.seals.length!==pins.height||
-     root.checkpoints.length!==pins.height)throw Error('Manifest')
+ const root=JSON.parse(await get(cid))
+ if(root.schema!=='join-native-history-1'||!Array.isArray(root.seals)||!Array.isArray(root.checkpoints)||
+     root.seals.length!==root.checkpoints.length||root.seals.length>16||
+     (expected && root.seals.length!==expected))throw Error('Manifest')
  const profile=await get(root.profile)
  const seals=await Promise.all(root.seals.map(get)),checkpoints=await Promise.all(root.checkpoints.map(get))
- const rows=await reader('recover',{profile,seals,checkpoints},pins)
- return {rows,bytes,ms:Math.round(performance.now()-start)}
+ const parts={profile,seals,checkpoints}
+ if(root.receipts){
+   if(!Array.isArray(root.receipts)||root.receipts.length!==seals.length)throw Error('Receipt list')
+   parts.receipts=await Promise.all(root.receipts.map(get))
+ }
+ return {parts,root,bytes}
+}
+async function recover(reader,base,pins){
+ const start=performance.now()
+ const {parts,root,bytes}=await fetchParts(base,pins.cid,pins.height)
+ const rows=await reader('recover',parts,pins)
+ return {rows,bytes,ms:Math.round(performance.now()-start),root,parts}
 }
 async function newcomer(base,pins){
  const reader=role()
  const recovered=await recover(reader,base,pins)
+ delete recovered.parts;delete recovered.root
  const channel=await socket(base.replace('http','ws')+'/mesh')
  try{
    channel.send('policy',await reader('create'))

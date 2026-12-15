@@ -142,6 +142,10 @@ def replay(data, tests=True, *, recover=False):
             packet = submission.browser_settlement(advanced, cp, lambda h:block["body"],txid,
                 advanced.height, at_unix=when)
             settlements.append(digest(dict(packet=packet,certificate=block["certificate"])))
+        if "receipts" in data:
+            if (len(data["receipts"])!=len(data["seals"]) or
+                    [digest(r) for r in data["receipts"][len(rows)]]!=settlements):
+                raise ValueError("Receipt differs from the native settlement proof")
         rows.append(dict(receipt=receipt, accounts={n:[a["balance"],a["nonce"]] for n,a in accounts.items()},
                          ids=ids, settlements=settlements, epoch=advanced.state["epoch"],
                          fees=accounts["fees"]["balance"]-current.state["accounts"]["fees"]["balance"],
@@ -377,10 +381,28 @@ class Reader:
             raise ValueError("Wrong registration")
         return wallet.sign_message(c,self.keys,ledger.proof_message(tx))
 
-    def send(self):
+    def send(self,to="recipient",amount=7):
         self._fresh()
-        tx = self.current.transaction("transfer","visitor",dict(to="recipient",amount=7))
-        return ledger.envelope(tx,wallet.sign_message(c,self.keys,ledger.tx_message(tx)))
+        tx = self.current.transaction("transfer",getattr(self,"owner","visitor"),dict(to=to,amount=amount))
+        if hasattr(self, "payment"):
+            if self.payment["body"] != tx:
+                raise ValueError("Payment already requested in this session")
+            return self.payment
+        item = ledger.envelope(tx,wallet.sign_message(c,self.keys,ledger.tx_message(tx)))
+        certified_time.preview_at_head(self.current,[item])
+        self.payment = item
+        return item
+
+    def terms(self):
+        self._fresh()
+        return dict(fee=self.current.genesis["native_fees"]["transfer"],
+            recipients=[n for n in ("recipient","alice","bob") if n in self.current.state["accounts"]])
+
+    def identify(self, item):
+        if item != getattr(self,"payment",None):
+            raise ValueError("Not the selected payment")
+        return transaction_id(item)
+
 
     def include(self, seal, cp, requested):
         anchor, keys = history.authenticate(self.wp,self.pin,cp,at_unix=int(time.time()),
@@ -393,21 +415,54 @@ class Reader:
         packet = submission.browser_settlement(advanced,cp,lambda h:block["body"],
             transaction_id(requested),advanced.height)
         self.current,self.last,self.anchor = advanced,cp,anchor
-        return dict(height=advanced.height,tip=advanced.tip,balance=advanced.state["accounts"]["visitor"]["balance"],
+        return dict(id=transaction_id(requested),height=advanced.height,tip=advanced.tip,balance=advanced.state["accounts"]["visitor"]["balance"],
                     settlement=digest(dict(packet=packet,certificate=block["certificate"])))
+
+def decode_parts(parts):
+    data = loads(parts["profile"])
+    data["seals"] = [loads(s) for s in parts["seals"]]
+    data["checkpoints"] = [loads(s) for s in parts["checkpoints"]]
+    if "receipts" in parts:
+        data["receipts"] = [loads(s) for s in parts["receipts"]]
+    return data
+
+def payment_receipt(parts,pins,txid):
+    # Authenticate the initial trust point separately from the untrusted link.
+    data = decode_parts(parts)
+    if data["chain"] != pins["chain"] or data["pin"] != pins["pin"]:
+        raise ValueError("Uncommissioned chain or authority")
+    h = pins["height"]
+    if not 1 <= h <= len(data["seals"]) or digest(data["checkpoints"][h-1]) != pins["head"]:
+        raise ValueError("Wrong checkpoint or incomplete history")
+    rows = replay(data,False)["rows"]
+    if rows[h-1]["receipt"]["block_hash"] != pins["tip"]:
+        raise ValueError("Conflicting parent")
+    for index in range(len(rows)):
+        row = rows[index]
+        if txid not in row["ids"]:
+            continue
+        pos = row["ids"].index(txid)
+        tx = data["seals"][index]["native_block"]["body"]["transactions"][pos]["body"]
+        if tx["kind"] != "transfer":
+            raise ValueError("This transaction is not a payment")
+        return dict(id=txid, height=index+1,tip=row["receipt"]["block_hash"],
+            settlement=row["settlements"][pos], amount=tx["payload"]["amount"],
+            to=tx["payload"]["to"], sender=tx["actor"], fee=tx["payload"]["fee"],
+            signed=len(row["certificate"]))
+    raise ValueError("Payment not certified in this history")
 
 actor = None
 def command(op, *args):
     global actor
+    if op == "receipt" and actor is None:
+        return payment_receipt(*args)
     if op == "inspect":
         return replay(archive(args[0]),False)
     if op == "replay":
         return replay(*args)
     if op == "recover" and actor is None:
         parts,pins = args
-        data = loads(parts["profile"])
-        data["seals"] = [loads(s) for s in parts["seals"]]
-        data["checkpoints"] = [loads(s) for s in parts["checkpoints"]]
+        data = decode_parts(parts)
         actor = Reader(data,pins)
         return actor.rows
     if op == "seat" and actor is None and args[0] in [*SEATS,"seat-e"]:
@@ -416,6 +471,6 @@ def command(op, *args):
     if op == "genesis" and actor is None:
         actor = LabWallet(*args)
         return actor.profile()
-    if op in ("pay","create","consent","send","include","sponsor","enroll","motion","approve","advance","prove","bind","start","step","finish","catchup","reopen","retry"):
+    if op in ("pay","create","consent","terms","send","identify","include","sponsor","enroll","motion","approve","advance","prove","bind","start","step","finish","catchup","reopen","retry"):
         return getattr(actor, op)(*args)
     raise ValueError("Unavailable role operation")

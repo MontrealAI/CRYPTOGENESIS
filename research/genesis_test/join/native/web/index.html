@@ -1,18 +1,66 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>SOVEREIGN Ω · TEST 3.3.3</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 73% 0,#142646,transparent 54%),#080e19;color:#f6f5ef;font:16px/1.55 system-ui,sans-serif;min-height:100vh}main{width:min(660px,92vw);margin:auto;padding:32px 0}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{letter-spacing:.13em;font-size:14px}header b{color:#ffdc92}h1{font:normal clamp(34px,7vw,52px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:45px 0 12px}p,small{color:#bac9dc}article{background:#121d30;border:1px solid #2d425c;padding:22px;border-radius:18px;margin:26px 0}button,label,a{cursor:pointer;background:#ffdf99;color:#162034;border:none;border-radius:10px;padding:13px 17px;font:600 15px system-ui;text-decoration:none;display:inline-block}button{color:#dae5f6;background:#243752}button:disabled{opacity:.5}summary{cursor:pointer;color:#c8d5ea}output{font-size:19px;display:block;color:#96eed3;overflow-wrap:anywhere;margin:12px 0}pre{overflow:auto;font:13px/1.7 ui-monospace,monospace;color:#c6daf4}a[hidden],input{display:none}#lang{padding:10px 16px}strong{color:#9fe8d1;letter-spacing:.08em;font-size:12px}details{margin:20px 0}footer{border-top:1px solid #334459;padding:18px 0;font-size:13px;color:#a5bbd2}
-</style></head>
-<body><main>
-<header><b>SOVEREIGN Ω</b><span>3.3.3 · TEST</span><button id="lang">FR</button></header>
-<h1 id="title"></h1><p id="intro"></p>
-<article><strong id="mode"></strong><output id="state" aria-live="polite"></output>
-<pre id="receipt"></pre>
-<div class="row"><label id="fileLabel" for="archive" tabindex="0"></label><input type="file" id="archive" accept=".json"><a hidden id="save" download="history.json"></a></div>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f8f9fc">
+<title>SOVEREIGN Ω · TEST</title>
+<link rel="stylesheet" href="phone.css">
+</head>
+<body>
+<header><div class="brand"><span>Ω</span> SOVEREIGN <small>TEST</small></div><button id="lang" aria-label="Français">FR</button></header>
+<main>
+<nav aria-label="Steps"><b id="one" data-i="get"></b><i>→</i><b id="two" data-i="send"></b><i>→</i><b id="three" data-i="verify"></b></nav>
+<article>
+<section id="welcome">
+<svg class="token" viewBox="0 0 300 185" aria-hidden="true">
+<defs>
+ <linearGradient id="rim" x2="0.9" y2="1"><stop stop-color="#f6cc67"/><stop offset=".26" stop-color="#fff6c9"/><stop offset=".52" stop-color="#d2892f"/><stop offset=".8" stop-color="#ffdc7f"/><stop offset="1" stop-color="#bc7619"/></linearGradient>
+ <linearGradient id="disc" x2=".8" y2="1"><stop stop-color="#ffec9f"/><stop offset=".29" stop-color="#ffe191"/><stop offset=".48" stop-color="#fff3c1"/><stop offset=".73" stop-color="#ffce64"/><stop offset="1" stop-color="#efd077"/></linearGradient>
+ <linearGradient id="letter" x2=".2" y2="1"><stop stop-color="#8a4c0c"/><stop offset="1" stop-color="#bd7214"/></linearGradient>
+ <radialGradient id="shadow"><stop stop-color="#755317" stop-opacity=".2"/><stop offset="1" stop-color="#8f6a27" stop-opacity="0"/></radialGradient>
+ <path id="star" d="M0 -9 Q1 -1 8 0 Q1 1 0 9 Q-1 1 -8 0 Q-1 -1 0 -9" fill="#c8952c"/>
+</defs>
+<ellipse cx="150" cy="166" rx="79" ry="9" fill="url(#shadow)"/>
+<g fill="none" stroke="#cacff4"><ellipse cx="150" cy="89" rx="126" ry="41" transform="rotate(-19 150 89)"/><ellipse cx="150" cy="89" rx="121" ry="38" transform="rotate(20 150 89)" stroke-dasharray="2 5"/></g>
+<g transform="rotate(-9 150 86)"><circle cx="150" cy="90" r="68" fill="#c18528"/><circle cx="150" cy="86" r="68" fill="url(#rim)"/><circle cx="150" cy="86" r="60" stroke="#b87923" fill="url(#disc)"/><circle cx="150" cy="86" r="56" fill="none" stroke="#d59b41" stroke-width="2.3" stroke-dasharray="1 5"/>
+<text x="150" y="111" text-anchor="middle" font-family="Georgia,serif" font-size="80" fill="url(#letter)" stroke="#f4c366" stroke-width="1">Ω</text></g>
+<path d="M33 132 Q81 154 219 91 Q270 66 270 48" fill="none" stroke="#919cf0" stroke-width="1.3"/>
+<use href="#star" x="66" y="43"/><use href="#star" x="234" y="126"/><circle r="4" fill="#786de2" cx="244" cy="78"/><circle r="3" fill="#786de2" cx="68" cy="135"/>
+</svg>
+<h1 data-i="intro"></h1>
+<p data-i="sub"></p>
+<button class="primary" id="get" data-i="get"></button>
+</section>
+<section id="form" hidden>
+<p class="eyebrow" data-i="balance"></p>
+<h1 id="funds"></h1>
+<label for="to" data-i="to"></label><select id="to"></select>
+<label for="amount" data-i="amount"></label>
+<div class="amount"><input id="amount" value="7" inputmode="numeric" maxlength="5" autocomplete="off"><b>TEST</b></div>
+<p id="cost" aria-live="polite"></p>
+<button id="send" class="primary"></button>
+</section>
+<section id="payment" hidden>
+<div id="symbol" aria-hidden="true">✓</div>
+<h1 id="outcome" role="status"></h1>
+<h2 id="sum"></h2><p id="who"></p>
+<div id="actions" hidden>
+<button class="primary" id="verify" data-i="check"></button>
+<button class="secondary" id="copy" data-i="copy"></button>
+<input hidden readonly id="fallback" aria-label="Receipt link">
+</div>
+<div id="proof" hidden><strong data-i="verified"></strong><p id="details"></p></div>
+</section>
+<div id="message" aria-live="polite"></div>
+<button class="secondary" id="retry" hidden data-i="retry"></button>
 </article>
-<details><summary id="local"></summary><p id="scope"></p><button id="start"></button></details>
-<footer id="limits"></footer>
-</main><script src="lab.js"></script><script src="mesh.js"></script><script src="ui.js"></script></body></html>
+<aside data-i="note"></aside>
+<details><summary data-i="network"></summary>
+<p id="privacy"></p><button class="secondary" id="direct" hidden></button><p id="path"></p><p id="connection"></p><p id="stats"></p><p id="identity"></p>
+<a href="operators.html" data-i="operator"></a>
+</details>
+</main>
+<script src="runtime.js"></script><script src="network.js"></script><script src="peers.js"></script><script src="mesh.js"></script><script src="phone.js"></script>
+</body></html>
