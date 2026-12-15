@@ -183,3 +183,19 @@ le navigateur d’origine avec la même transaction. Une demande de TEST sans id
 attend le retour de A. Sauvegardez et restaurez B avec --payments-only. Contrôlez les
 reçus et le registre avant la reprise. Seul l’exploitant autorisé réactive A après
 rapprochement des réservations. N’entrez jamais de code de récupération sur un miroir.
+
+### Community observer · Observateur communautaire
+
+The verified publisher now copies each public seal before updating the head.
+GET /round/N returns the original witness checkpoint and full consensus seal
+for one certified height. A reader must verify both against its own profile,
+first checkpoint, retained floor and prior roster. Keep the publisher source,
+issuer, signer, storage and control interfaces private. Only approved hosts
+may serve this API. Recheck byte and request budgets with catch-up traffic.
+A relay can expose the same read routes from an independent verified feed.
+Use a fresh isolated staging volume for this revision. Retain earlier bindings.
+
+Le lecteur vérifie chaque bloc, les votes et les attestations selon ses propres
+empreintes. Ne publiez jamais le répertoire de travail des validateurs.
+Conservez la même origine Web pour le portefeuille. Une copie IPFS ne reçoit
+ni son historique local ni ses opérations en attente.

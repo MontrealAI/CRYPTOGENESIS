@@ -228,6 +228,8 @@ def exercise(d, js, stack):
         finally:
             conn.close()
     wait(lambda:api('/head'))
+    require(api('/round/1') == dict(seal=wallet.read_json(raw/'seal-1.json'),
+                                    checkpoint=wallet.read_json(raw/'1.json')), 'observer round')
     account = candidate_account_id(chain.chain_id,keys['applicant'])
     card = wallet_sdk.receive_card(chain.chain_id,account,ledger.make_policy(keys['applicant'].values()))
     request = api('/quote',dict(card=card))['request']
@@ -296,6 +298,7 @@ def exercise(d, js, stack):
            pass_fds=(second.fileno(),))
     port,ctx = port2,ssl.create_default_context(cafile=str(certs/'ca.pem'))
     wait(lambda:api('/head'))
+    require(api('/round/3')['seal']==wallet.read_json(raw/'seal-3.json'), 'standby observer round')
     require(api('/availability')['faucet']=='paused' and not (other/'state/faucet').exists(),'extra writer')
     require(api('/send',signed)['id']==txid and api('/proof/'+txid)==proof,'alternate retry')
     for uid in (PAY,ALT):

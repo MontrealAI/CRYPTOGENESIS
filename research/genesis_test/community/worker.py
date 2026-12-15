@@ -354,6 +354,15 @@ class Backend:
                     balance = self.chain.state['accounts']['sponsor']['balance']
                     status = 'accepting' if left > 0 and balance >= 114 else 'limited'
                 return dict(faucet=status, chain=self.chain.chain_id)
+            match = re.fullmatch(r'/round/([1-9][0-9]{0,18})', route)
+            if match:
+                # Public material only. Require the exact native block this worker
+                # accepted. Observers still verify all phase and witness signatures.
+                height = int(match[1])
+                check(height <= self.chain.height, 'round not witnessed')
+                seal = wallet.read_json(self.feed/f'seal-{height}.json')
+                check(seal['native_block'] == self.blocks[height-1], 'round differs')
+                return dict(seal=seal, checkpoint=self.original[height-1])
             if route == '/head':
                 return self.head
             m = re.fullmatch(r'/bodies/([1-9][0-9]{0,18})/([1-4])\?certified=1', route)

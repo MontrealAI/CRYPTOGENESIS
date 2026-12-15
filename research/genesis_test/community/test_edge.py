@@ -258,6 +258,9 @@ def archived(d, js, chromium):
         stack.enter_context(patch('time.time',return_value=t))
         srv = stack.enter_context(servers(d,feed,js,'0'*64))
         local, ingress, site, gateway, pins, leaf1, leaf2, ctx2, restart = srv
+        for path in ('/round/0','/round/-1','/round/01','/round/1?x','/round/1/key'):
+            check(packet(gateway,leaf1,path)[0]==404,'round namespace')
+        check(packet(gateway,leaf1,'/round/5')[0]==400,'unwitnessed round')
         check(packet(gateway,leaf1,'/admin')[0]==404 and packet(gateway,leaf1,'/profile')[0]==200,'routes')
         check(packet(gateway,leaf1,'/fund',method='POST',origin='https://wrong.invalid',data=b'{}')[0]==403,'CORS')
         try:

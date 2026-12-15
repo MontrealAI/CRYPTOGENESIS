@@ -71,6 +71,8 @@ def replay(source, profile_pin, first, expected, destination=None, historical=Fa
             check(checked[h-1]==(digest(cp),digest(seal)),'inputs changed during replay')
             publish(destination/f'{h}.json',cp)
             publish(destination/f'block-{h}.json',seal['native_block'])
+            # Explicit public projection only. Never expose the native source directory.
+            publish(destination/f'seal-{h}.json',seal)
         history.authenticate(policy,pin,head,at_unix=int(time.time()),minimum_height=1)
         publish(destination/'head.json',head,replace=True)
     return chain
