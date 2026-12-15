@@ -548,6 +548,32 @@ class StellarExplorerTests(unittest.TestCase):
                 self.assertIn(f'href="{tool}-{lang}.html"'.encode(), self.files[f'tokenogenesis/{home}'])
             self.assertIn(b'href="construction.json"', self.files[f'tokenogenesis/foundry-{lang}.html'])
 
+    def test_continuity_chapter_pins_and_bilingual_routes(self):
+        from gzip import decompress
+        files = self.files
+        bundle = files['continuity/552b04f-h41.bin']
+        digest = 'cd38c3b006d2d273c05de34aeac719528845cd6c9f8bd76124f91dfa2d66a2fc'
+        self.assertEqual(sha256(bundle).hexdigest(), digest)
+        header, history = decompress(bundle).split(b'\n', 1)
+        self.assertEqual(sha256(history).hexdigest(),
+                         '805eae5f65f2e3485631533fa776f4ddacada6f4ef85c07b41213c410727f755')
+        meta = loads(header)
+        self.assertEqual(meta['schema'], 'sovereign.continuity.v1')
+        self.assertEqual(meta['source'], '552b04f417dc5202360b0850f0b0db3ae6efc437')
+        self.assertEqual(meta['initial']['statement']['height'], 7)
+        self.assertEqual(meta['final']['statement']['block_id'], loads(history.splitlines()[-1])['tip'])
+        self.assertEqual(meta['payment-receipt']['height'], 24)
+        for verifier in ('verify-552b04f.js', 'replay-552b04f.py'):
+            self.assertIn(digest.encode(), files['continuity/' + verifier])
+        for home, label in [('index.html', 'Verify SOVEREIGN yourself'),
+                            ('fr.html', 'Vérifiez SOVEREIGN vous-même')]:
+            self.assertIn(f'href="continuity/{home}">{label}</a>'.encode(), files[home])
+            page = files['continuity/' + home]
+            self.assertEqual(page, files['continuity/' + publication.CONTINUITY_HOME[home]])
+            self.assertIn(b'data-state="unchecked"', page)
+            self.assertIn(sha256(files['continuity/replay-552b04f.py']).hexdigest().encode(), page)
+            self.assertIn(meta['payment-receipt']['transaction_id'].encode(), page)
+
     def test_stage_refuses_missing_extra_replaced_or_linked_public_entries(self):
         with TemporaryDirectory() as tmp:
             output = Path(tmp)/'site'
