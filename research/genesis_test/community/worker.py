@@ -27,7 +27,7 @@ from qualification.unified_rules import StandardNativeLedger
 HERE = Path(__file__).resolve().parent
 WHEEL = 'ddc362a25a0e2c180ce6591ddffa03506b5bedab456c450f81e862fdd58aaaff'
 SOURCE = 'f1451c5747db481977bc0b1bf2aac89130108ad7'
-APP = '9adf8273fd8c922cea43155c16ee329f5a9d1e3c94d7f68910b2d9db1d09564e'
+APP = '04fb3d2b615cb67fbf8512e9d38df819ef121f87595388227facc5873937af70'
 CRYPTO = StandardCrypto()
 MAX_INTEGER = 2**63-1
 
@@ -85,7 +85,7 @@ def bind(feed, pin, first_hash, gateway, site, bundle, issuer, out, daily=100):
     out.mkdir(mode=0o700)
     static.mkdir()
     (static/'app.js').write_bytes(js)
-    (static/'style.css').write_bytes((HERE.parent/'style.css').read_bytes())
+    (static/'style.css').write_bytes((HERE.parent/'style.css').read_bytes()+b'\n'+(HERE/'wallet.css').read_bytes())
     sri = base64.b64encode(hashlib.sha256(js).digest()).decode()
     for file, lang in [('index.html','en'), ('fr.html','fr')]:
         template = (HERE.parent/'index.html').read_text()

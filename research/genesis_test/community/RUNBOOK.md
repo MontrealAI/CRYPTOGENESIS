@@ -70,3 +70,12 @@ Use only the newest verified consistent backup. A good checksum cannot establish
 ## External acceptance still required
 
 Obtain one consolidated decision in #184. Confirm the exact host, route, accountable operator and C$0 monitoring, transfer, backup and TLS coverage. Verify the actual production certificate and external access. Use a fresh desktop on an outside connection and a physical phone over cellular. Cover EN and FR, local backup and recovery, two addresses, free funding, payment, lost acknowledgment, exact retry, independent receipt, restart and cold restore on that history. No links until this passes. The separately governed five-operator exercise in community/PILOT.md proceeds independently unless the specific deployment decision says otherwise.
+
+## Wallet acceptance on each device
+
+Use the pinned EN and FR pages on the approved origin. Keep the recovery code offline. Save neither a screenshot nor a recording of it. Verify the network identifier before recovering. A new browser has no later checkpoint saved and must explicitly acknowledge recovery from the original pin. Only the signed request and the public verification checkpoint are retained for retry. A new device needs the original public receipt link for historical verification.
+
+1. Start two new TEST wallets. Confirm send stays unavailable before backup and funding. Claim once per address. If a competing claim has advanced the sponsor, retry the same grant. A fresh quote must still be for the same address and 100 TEST.
+2. Verify the complete destination, amount, 9 TEST fee, total and resulting balance. Cancel once and confirm no payment was submitted. Then approve one transfer of 7 TEST from a wallet with 100 TEST. Expect 84 TEST left and a 7 TEST increase for the recipient.
+3. If acknowledgement is interrupted, preserve the browser data and use Retry on the original browser. Never issue a second payment to test the first. Verify the original transaction, exact receipt, balances and fee after restart and again after restore. Test an offline read and an expired head. Neither may show a verified result.
+4. Open the copied receipt link in a fresh browser with no wallet. Expand the block details, compare the full transaction ID and certified block and check the matching native seals with signer-free replay. Retain only public TEST evidence. Distinguish browser checks from ledger execution.

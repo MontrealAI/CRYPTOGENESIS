@@ -177,6 +177,7 @@ def archived(d, js, chromium):
               /Could not verify|Vérification impossible/.test(document.querySelector('#state').textContent)""")
             check(p.is_visible('#receipt')!=refuse, (h,refuse,p.inner_text('#state')))
             if not refuse:
+                p.click("#expand")
                 check(txs[h] in p.inner_text('#block') and p.evaluate('document.body.scrollWidth<=innerWidth'),'receipt')
                 check(('validator-3 → validator-4' in p.inner_text('#block')) == (local.backend.chain.height>=5),'transition')
                 if h==5:

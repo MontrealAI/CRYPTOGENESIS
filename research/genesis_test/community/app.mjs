@@ -33,23 +33,111 @@ const labels = {
   payee: ['Recipient · use the demo address or paste a funded TEST address',
     'Destinataire · adresse de démonstration ou adresse TEST déjà financée'],
   quantity: ['Amount in TEST · fee 9 TEST','Montant en TEST · frais de 9 TEST'],
-  send: ['Sign and send','Signer et envoyer'],
+  send: ['Review payment','Vérifier le paiement'],
   retry: ['Retry the same request','Réessayer la même demande'],
   proof: ['Proof (JSON)','Preuve (JSON)'],
   share: ['Receipt link','Lien du reçu'],
-  meaning: ['This browser verified inclusion, validator certificates and any governed seat changes from the pinned origin to a fresh witnessed head. Full ledger execution requires offline replay.',
-    'Ce navigateur a vérifié l’inclusion, les certificats et les remplacements de sièges depuis l’origine épinglée jusqu’à une tête récente attestée. La relecture hors ligne vérifie toute l’exécution du registre.'],
+  meaning: ['This browser checked inclusion in the block, validator certificates and seat changes through a fresh witnessed checkpoint. Full ledger verification requires offline replay.',
+    'Ce navigateur a vérifié la transaction dans son bloc, les certificats et les changements de validateurs jusqu’au dernier point de contrôle attesté. La vérification complète du registre exige une relecture hors ligne.'],
   details: ['TEST chain and profile pin','Chaîne TEST et empreinte du profil'],
   policy: ['Valueless TEST. One grant per address, subject to daily availability. No rewards, SOV conversion or validator admission.',
     'TEST sans valeur. Un versement par adresse, sous réserve du plafond quotidien. Aucune récompense, conversion en SOV ou admission de validateurs.']
 }
 for(const [id, pair] of Object.entries(labels)) $(id).textContent=t(...pair)
 $('lang').href=(fr?'./index.html':'./fr.html')+location.hash
-let net, keys, card, slot, previous
+document.title=t('TEST wallet','Portefeuille TEST')+' · SOVEREIGN Ω'
+function element(tag,id,text){
+  const node=document.createElement(tag)
+  node.id=id
+  node.textContent=text
+  return node
+}
+const steps=element('ol','steps','')
+for(const [i,step] of (fr?['Sauvegarder','Obtenir des TEST','Payer et vérifier']:
+  ['Back up','Get free TEST','Pay and verify']).entries()){
+  const item=element('li','step'+i,step)
+  item.prepend(element('span','num'+i,String(i+1)))
+  steps.append(item)
+}
+$('title').after(steps)
+for(const id of ['secret','to']){
+  $(id).autocapitalize='none'
+  $(id).setAttribute('autocorrect','off')
+}
+$('secret').translate=false
+$('words').translate=false
+$('refresh').className='secondary'
+const copyStatus=element('div','copyStatus','')
+copyStatus.setAttribute('role','status')
+$('state').after(copyStatus)
+function copyControl(after,id,label,value){
+  const button=element('button',id,label)
+  button.className='secondary'
+  button.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(value())
+      copyStatus.textContent=t('Copied.','Copié.')
+    }catch{
+      copyStatus.textContent=t('Select and copy manually.','Sélectionnez et copiez manuellement.')
+    }
+    button.after(copyStatus)
+  }
+  $(after).after(button)
+}
+copyControl('address','copyAddress',t('Copy address','Copier l’adresse'),()=>$('address').value)
+copyControl('proof','copyReceipt',t('Copy receipt link','Copier le lien du reçu'),()=>$('share').href)
+const technical=element('details','technical','')
+$('block').before(technical)
+technical.append(element('summary','expand',t('Transaction and block','Transaction et bloc')),$('block'))
+// Keep the full public TEST address and total visible before local signing.
+function confirmPayment(to,amount,available){
+  return new Promise(resolve=>{
+    const dialog=element('dialog','review','')
+    dialog.setAttribute('aria-labelledby','reviewTitle')
+    const cancel=element('button','cancel',t('Cancel','Annuler'))
+    const confirm=element('button','confirm',t('Sign and send','Signer et envoyer'))
+    cancel.className='secondary'
+    cancel.onclick=()=>dialog.close()
+    confirm.onclick=()=>dialog.close('confirmed')
+    dialog.append(element('h2','reviewTitle',t('Review payment','Vérifier le paiement')),
+      element('p','destination',t('Recipient','Destinataire')+(to===address(net.chain,'recipient')?t(' · Demo',' · Démo'):'')),
+      element('code','target',to),element('p','debit',amount+' TEST + 9 TEST '+t('fee','de frais')),
+      element('strong','total','Total · '+(amount+9n)+' TEST'),
+      element('p','remaining',t('Balance after payment','Solde après le paiement')+' · '+(available-amount-9n)+' TEST'),
+      element('p','testOnly',t('No monetary value.','Sans valeur monétaire.')),cancel,confirm)
+    dialog.onclose=()=>{
+      dialog.remove()
+      resolve(dialog.returnValue==='confirmed')
+    }
+    document.body.append(dialog)
+    dialog.showModal()
+  })
+}
+let net, keys, card, slot, previous, balanceUntil, balanceTimer
+function showBalance(cp){
+  balanceUntil=cp.statement.valid_until
+  clearTimeout(balanceTimer)
+  $('balance').textContent=cp.accounts[card.account].balance+' TEST'
+  balanceTimer=setTimeout(expire,Number(balanceUntil)*1000-Date.now()+1)
+}
+function backupReady(){
+  return !$('saved') || $('saved').checked
+}
+function controls(){
+  if(busy)return
+  const waiting=Boolean(slot && localStorage.getItem(slot))
+  $('retry').hidden=!waiting
+  $('send').disabled=waiting || !backupReady() || !balanceUntil || now()>=balanceUntil
+  $('fund').disabled=waiting || !backupReady()
+}
+addEventListener('storage',event=>{
+  if(slot && (event.key===slot || event.key===null))controls()
+})
 async function api(path, body) {
   const response = await fetch(gateway+path,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000),cache:'no-store',
     ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:canonical(body)}:{})}).catch(()=>{throw new Error('unavailable')})
-  if([429,503].includes(response.status))throw new Error('unavailable')
+  if(response.status===429)throw new Error('limit')
+  if(response.status===503)throw new Error('unavailable')
   check(response.ok)
   return parseWire(await response.text())
 }
@@ -88,7 +176,7 @@ async function view(packet) {
 async function balance() {
   const cp=await view(await api('/accounts',{accounts:[card.account]}))
   check(findAccount(cp,keys)===card.account)
-  $('balance').textContent=cp.accounts[card.account].balance+' TEST'
+  showBalance(cp)
   $('fund').hidden=true
 }
 // Strictly the four-seat, fixed-cardinality TEST profile. The server never
@@ -200,8 +288,16 @@ async function liveHead(proof,certificate) {
 }
 let navigation=0, expiryTimer, shownUntil
 function expire(){
+  if(balanceUntil && now()>=balanceUntil){
+    balanceUntil=undefined
+    $('balance').textContent='— TEST'
+    controls()
+    if(!busy && $('receipt').hidden && $('retry').hidden)
+      $('state').textContent=t('Check your balance for a fresh checkpoint.','Vérifiez votre solde pour actualiser le point de contrôle.')
+  }
   if(!$('receipt').hidden && now()>=shownUntil){
     $('receipt').hidden=true
+    $('state').dataset.kind='error'
     $('state').textContent=t('Checkpoint expired. Reopen the receipt.', 'Attestation expirée. Rouvrez le reçu.')
   }
 }
@@ -246,58 +342,106 @@ async function verify(id, request, funded) {
       changes.map(c=>'\n#'+c.height+' '+c.outgoing+' → '+c.incoming).join('')
     $('share').href='#'+id
     $('proof').href=gateway+'/proof/'+id
+    if(tx.kind==='sponsor_account'){
+      $('summary').textContent=t('Free TEST grant · The faucet paid the fee.','Versement gratuit · Le distributeur a payé les frais.')
+    }
+    $('expand').textContent=t('Block','Bloc')+' '+proof.height+' · TX '+id.slice(0,8)+'…'+id.slice(-8)
+    $('technical').open=false
+    $('state').dataset.kind='verified'
     $('receipt').hidden=false
     $('state').textContent=t('Verified receipt','Reçu vérifié')
     return
   }
   throw Error()
 }
-async function retry() {
-  const item=parseWire(localStorage.getItem(slot))
+// A stale tab must never replace or clear another tab's signed request.
+async function replacePending(before,after){
+  await navigator.locks.request(slot,()=>{
+    check(localStorage.getItem(slot)===before)
+    if(after===null)localStorage.removeItem(slot)
+    else localStorage.setItem(slot,after)
+  })
+}
+async function submit(raw) {
+  const item=parseWire(raw)
   const funding=item.path==='/fund'
   check(funding || item.path==='/send')
   const result=await api(item.path,item.data)
   if(!funding)check(result.id===shaHex(encode(canonical(item.data))))
   await verify(result.id,funding?item.data.request.transaction:item.data.body)
-  localStorage.removeItem(slot)
+  await settled(raw)
+}
+async function settled(raw){
+  if(raw!==null)await replacePending(raw,null)
   try{await balance()}catch{
     $('state').textContent=t('Receipt verified. Balance unavailable.','Reçu vérifié. Solde indisponible.')
   }
 }
-async function commit(path,data) {
-  check(!localStorage.getItem(slot))
-  localStorage.setItem(slot,canonical({path,data}))
-  await retry()
+async function commit(path,data,before=null) {
+  const raw=canonical({path,data})
+  await replacePending(before,raw)
+  await submit(raw)
 }
-async function fund(){
+async function retry(){
+  const raw=localStorage.getItem(slot)
+  const item=parseWire(raw)
+  if(item.path==='/fund')return grant(raw)
+  await submit(raw)
+}
+async function grant(before=null){
   const q=await api('/quote',{card})
   if(q.id){
-    await verify(q.id,null,card.account)
-    await balance()
+    await verify(q.id,before===null?null:parseWire(before).data.request.transaction,card.account)
+    await settled(before)
     return
   }
   const cp=await view(q.view)
   const review=reviewRegistration(net,cp,keys,q.request,now())
   check(review.body.payload.amount===100n && review.body.actor==='sponsor')
+  if(before!==null){
+    // Another claimant can advance the sponsor nonce before our POST.
+    // Replace only an obsolete faucet request, never a signed payment.
+    const old=parseWire(before)
+    check(old.path==='/fund' && canonical(old.data.card)===canonical(card))
+    if(canonical(old.data.request)===canonical(q.request))return submit(before)
+    check(cp.statement.height>old.data.request.anchor.height)
+  }
   const proofs=authorizeRegistration(net,cp,keys,q.request,review.id,now())
-  await commit('/fund',{card,request:q.request,proofs})
+  await commit('/fund',{card,request:q.request,proofs},before)
 }
 async function send(){
+  const reading=navigation
   const prefix=address(net.chain,'')
-  const to=$('to').value.trim()
-  check(to.startsWith(prefix) && /^[1-9][0-9]{0,4}$/.test($('amount').value))
-  const cp=await view(await api('/accounts',{accounts:[card.account,to.slice(prefix.length)]}))
-  const review=reviewTransfer(net,cp,keys,to,BigInt($('amount').value),now())
-  check(review.fee===9n)
+  const to=$('to').value.trim(), input=$('amount').value
+  const name=to.slice(prefix.length)
+  check(backupReady() && !localStorage.getItem(slot))
+  check(to.startsWith(prefix) && matches(name,accountPattern) && name!==card.account,'destination')
+  check(/^[1-9][0-9]{0,4}$/.test(input),'amount')
+  const amount=BigInt(input)
+  balanceUntil=undefined
+  $('balance').textContent='— TEST'
+  const cp=await view(await api('/accounts',{accounts:[card.account,name]}))
+  check(findAccount(cp,keys)===card.account)
+  showBalance(cp)
+  const review=reviewTransfer(net,cp,keys,to,amount,now())
+  check(review.fee===9n && navigation===reading)
+  if(!await confirmPayment(to,amount,cp.accounts[card.account].balance)){
+    $('state').textContent=t('Cancelled. Nothing was signed.','Annulé. Rien n’a été signé.')
+    return
+  }
+  check(navigation===reading && $('to').value.trim()===to && $('amount').value===input)
   const signed=authorizeTransfer(net,cp,keys,review,now())
+  balanceUntil=undefined
+  $('balance').textContent='— TEST'
   await commit('/send',signed.envelope)
 }
 async function openWallet(recover){
-  if(recover && !savedAtOpen)check($('fromOrigin').checked)
+  if(recover && !savedAtOpen)check($('fromOrigin').checked,'origin')
   const prefix='TEST-'+net.chain.slice(0,16)+' '
   const code=recover?$('secret').value.trim():prefix+makeWords()
-  check(code.startsWith(prefix))
-  keys=deriveKeys(code.slice(prefix.length),'',net.chain)
+  check(code.startsWith(prefix),'recovery')
+  try{keys=deriveKeys(code.slice(prefix.length),'',net.chain)}
+  catch{throw new Error('recovery')}
   $('secret').value=''
   card=receivingCard(net.chain,keys)
   slot='pending:'+address(net.chain,card.account)
@@ -307,7 +451,12 @@ async function openWallet(recover){
     const box=document.createElement('input')
     box.id='saved'
     box.type='checkbox'
-    box.onchange=()=>{ $('fund').disabled=!box.checked; if(box.checked)$('backup').open=false }
+    box.onchange=()=>{
+      controls()
+      $('backup').open=!box.checked
+      $('state').textContent=box.checked?t('Ready to get free TEST.','Vous pouvez obtenir des TEST.'):
+        t('Back up your code first.','Sauvegardez votre code d’abord.')
+    }
     note.append(box,t(' I saved my TEST recovery code offline.',' J’ai sauvegardé mon code TEST hors ligne.'))
     $('backup').after(note)
   }
@@ -329,44 +478,84 @@ function followReceipt(){
 }
 addEventListener('hashchange',()=>{
   navigation++
+  $('review')?.close()
   $('receipt').hidden=true
   if(busy)changed=true
   else followReceipt()
 })
 async function run(action) {
+  if(busy)return
   busy=true
+  copyStatus.textContent=''
+  $('state').dataset.kind='checking'
+  $('to').readOnly=$('amount').readOnly=true
+  if($('saved'))$('saved').disabled=true
   const buttons=document.querySelectorAll('button')
   buttons.forEach(b=>b.disabled=true)
   $('receipt').hidden=true
   $('state').textContent=pending
-  if(keys) $('balance').textContent='— TEST'
+  if(keys && action!==send){
+    balanceUntil=undefined
+    $('balance').textContent='— TEST'
+  }
   try {
     await action()
   }catch(error){
     $('receipt').hidden=true
+    $('state').dataset.kind='error'
+    const messages=new Map([
+      ['unsupported',t('Open in a secure browser with Web Locks enabled.','Utilisez un navigateur sécurisé qui prend en charge Web Locks.')],
+      ['origin',t('Confirm recovery from the first checkpoint.','Confirmez la reprise depuis le premier point de contrôle.')],
+      ['recovery',t('Check the TEST code and the order of its words.','Vérifiez le code TEST et l’ordre des mots.')],
+      ['limit',t('Service limit reached. Try again later.','Limite de service atteinte. Réessayez plus tard.')],
+      ['amount',t('Enter a whole number above zero.','Entrez un nombre entier supérieur à zéro.')],
+      ['destination',t('Use a different funded TEST address on this chain.','Utilisez une autre adresse TEST financée sur cette chaîne.')],
+      ['funds',t('Allow 9 TEST for the fee. Reduce the amount.','Prévoyez 9 TEST de frais. Réduisez le montant.')]
+    ])
     const unavailable=error.message==='unavailable'
     const failure=unavailable?t('Service unavailable. Could not verify. Please retry later.','Service indisponible. Vérification impossible. Réessayez plus tard.'):
       t('Could not verify. Check the network, address or balance.','Vérification impossible. Vérifiez le réseau, l’adresse ou le solde.')
-    $('state').textContent=(!location.hash && slot && localStorage.getItem(slot)?pending+' ':'')+failure
+    $('state').textContent=(slot && localStorage.getItem(slot)?pending+' ':'')+(messages.get(error.message)??failure)
   }finally{
     buttons.forEach(b=>b.disabled=false)
-    $('retry').hidden=!(slot && localStorage.getItem(slot))
-    $('send').disabled=!$('retry').hidden
-    $('fund').disabled=!$('retry').hidden || Boolean($('saved')&&!$('saved').checked)
+    $('to').readOnly=$('amount').readOnly=false
+    if($('saved'))$('saved').disabled=false
     busy=false
+    controls()
+    if(!$('receipt').hidden || $('state').dataset.kind==='error'){
+      const result=$('receipt').hidden?$('state'):$('receipt')
+      result.tabIndex=-1
+      result.focus()
+    }
     if(changed){changed=false;followReceipt()}
   }
 }
-const actions={create:()=>openWallet(false), recover:()=>openWallet(true), fund,send,retry,
+const actions={create:()=>openWallet(false), recover:()=>openWallet(true), fund:()=>grant(),send,retry,
   refresh:async()=>{await balance();$('state').textContent=t('Balance verified','Solde vérifié')}}
-for(const [id,fn] of Object.entries(actions)) $(id).onclick=()=>run(fn)
+for(const [id,fn] of Object.entries(actions)) $(id).onclick=()=>{
+  if(location.hash){
+    history.replaceState(null,'',location.pathname+location.search)
+    $('lang').href=fr?'./index.html':'./fr.html'
+  }
+  run(fn)
+}
+$('lang').onclick=event=>{
+  if(busy || !backupReady()){
+    event.preventDefault()
+    if(!busy){
+      $('backup').open=true
+      $('state').textContent=t('Save your code before switching languages.','Sauvegardez votre code avant de changer de langue.')
+      $('saved').focus()
+    }
+  }
+}
 run(async()=>{
   check(new URL(gateway).origin===gateway && gateway.startsWith('https://'))
   check(/^[a-f0-9]{64}$/.test(anchorHash))
   net=verifyProfile(await api('/profile'),pin)
   check(net.symbol==='TEST' && net.decimals===0)
   {
-    check(navigator.locks && self.isSecureContext)
+    check(navigator.locks && self.isSecureContext,'unsupported')
     const initial=await api('/anchor')
     check(shaHex(encode(canonical(initial)))===anchorHash)
     anchor=verifyWitness(net,initial,initial.statement.issued_at)
@@ -377,7 +566,7 @@ run(async()=>{
     const notice=document.createElement('p')
     notice.id='trust'
     notice.textContent=savedAtOpen?t('Returning from checkpoint #','Reprise au point de contrôle nº ')+previous.height:
-      t('No saved head here. Checking from the pinned first checkpoint.','Aucune tête enregistrée ici. Vérification depuis le premier point de contrôle épinglé.')
+      t('No checkpoint saved here. Verification starts at the trusted first checkpoint.','Aucun point de contrôle enregistré ici. La vérification part du premier point de contrôle de confiance.')
     $('chain').parentElement.before(notice)
     if(!savedAtOpen){
       const label=document.createElement('label')

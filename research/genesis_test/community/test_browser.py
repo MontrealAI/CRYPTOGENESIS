@@ -43,41 +43,125 @@ def journey(chromium, feed, chain, keys, roles, first, c, wp, witnesses, stateme
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium,args=['--ignore-certificate-errors-spki-list='+pins[0]])
-        p = browser.new_page()
-        p.set_default_timeout(30000)
-        def click(name):
-            p.click('#'+name)
-            p.wait_for_selector('#refresh:enabled',state='attached')
-        def prepare(name):
-            p.route('**/proof/*',lambda route:route.abort())
-            click(name)
-            check(p.is_visible('#retry') and not p.is_visible('#receipt') and
-                  'Pending' in p.inner_text('#state'),'ack gap on '+name+': '+p.inner_text('#state'))
-            p.unroute('**/proof/*')
-            return include()
-        p.goto(site+'/index.html')
+        def open_page(fr=False):
+            page = browser.new_page(viewport={'width':360 if fr else 1280,'height':812},
+                                    reduced_motion='reduce',has_touch=fr,is_mobile=fr)
+            page.set_default_timeout(45000)
+            page.goto(site+('/fr.html' if fr else '/index.html'))
+            page.wait_for_selector('#create:enabled')
+            return page
+
+        def fit(page):
+            check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),'horizontal overflow')
+
+        def click(name, page=None):
+            page = page or p
+            page.click('#'+name)
+            page.wait_for_selector('#refresh:enabled',state='attached')
+            fit(page)
+
+        def pending(page):
+            check(page.is_visible('#retry') and not page.is_visible('#receipt') and
+                  page.is_disabled('#send') and page.is_disabled('#fund') and
+                  ('Pending' in page.inner_text('#state') or 'En attente' in page.inner_text('#state')),
+                  'pending behavior '+page.inner_text('#state'))
+
+        # Obtain two quotes against the same sponsor nonce. Delay the
+        # second POST until another wallet has claimed that nonce.
+        other = open_page(True)
+        click('create',other)
+        other.check('#saved')
+        other.route('**/fund',lambda route:route.abort())
+        click('fund',other)
+        pending(other)
+        other.unroute('**/fund')
+        p = open_page()
         click('create')
         code = p.inner_text('#words')
-        check(p.is_disabled('#fund'),'backup first')
+        check(p.is_disabled('#fund') and p.is_disabled('#send'),'backup first')
+        p.click('#lang')
+        check(p.inner_text('#words')==code and p.url.endswith('/index.html'),'lost unsaved backup')
         p.check('#saved')
-        funded = prepare('fund')
+        check(p.is_disabled('#send'),'fund before payment')
+        p.route('**/proof/*',lambda route:route.abort())
+        click('fund')
+        pending(p)
+        p.unroute('**/proof/*')
+        funded = include()
         click('retry')
+        p.click("#expand")
         check(p.inner_text('#balance')=='100 TEST' and funded in p.inner_text('#block'),'grant recovery')
-        paid = prepare('send')
+        other.route('**/proof/*',lambda route:route.abort())
+        click('retry',other)
+        pending(other)
+        other.unroute('**/proof/*')
+        second = include()
+        click('retry',other)
+        other.click("#expand")
+        check(other.inner_text('#balance')=='100 TEST' and second in other.inner_text('#block'),'stale grant')
+        print('PASS two simultaneous grant quotes, delayed submission, authenticated refresh, both funded once')
+        posted = []
+        def lose_ack(route):
+            posted.append(route.request.post_data_buffer)
+            # Deliver the entire payment. Drop the response before the page sees it.
+            status,_ = packet(gateway,leaf,'/send',method='POST',origin=site,data=posted[-1])
+            check(status==200,'payment not accepted')
+            route.abort()
+        p.route('**/send',lose_ack)
+        p.fill('#amount','92')
+        click('send')
+        check('9 TEST' in p.inner_text('#state') and not posted,'unaffordable fee')
+        p.fill('#amount','7')
+        p.click('#send')
+        p.wait_for_selector('#review:visible')
+        check(p.inner_text('#total')=='Total · 16 TEST' and '84 TEST' in p.inner_text('#remaining')
+              and p.inner_text('#target')==p.input_value('#to') and p.evaluate(
+                  'document.querySelector("#amount").readOnly && document.querySelector("#to").readOnly'),
+              'payment details')
+        p.keyboard.press('Escape')
+        p.wait_for_selector('#send:enabled')
+        check(not posted and not p.is_visible('#retry'),'cancelled payment')
+        p.click('#send')
+        click('confirm')
+        pending(p)
+        check(len(posted)==1,'unexpected post count')
+        paid = include()
         before = packet(gateway,leaf,'/proof/'+paid)
         restart()
+        p.unroute('**/send')
+        p.route('**/send',lambda route:(posted.append(route.request.post_data_buffer),route.continue_()))
         p.goto(site+'/fr.html')
         p.click('#restore')
         p.fill('#secret',code)
         click('recover')
-        check('En attente' in p.inner_text('#state') and p.is_visible('#retry'),'returning wallet')
+        pending(p)
         click('retry')
+        check(len(posted)==2 and posted[0]==posted[1],'payment retry bytes')
+        p.click("#expand")
         check(p.is_visible('#receipt') and paid in p.inner_text('#block')
               and p.inner_text('#balance')=='84 TEST' and before[0]==200
               and before==packet(gateway,leaf,'/proof/'+paid),'same payment after recovery')
         check(chain.state['accounts']['recipient']['balance']==8 and
-              chain.state['accounts']['fees']['balance']==32 and chain.height==3,'settlement')
-        print('PASS synthetic browser contract. EN grant, 7 + 9 TEST, interrupted read, FR recovery, same proof')
+              chain.state['accounts']['fees']['balance']==46 and chain.height==4,'settlement')
+        check(code not in p.evaluate('JSON.stringify(localStorage)'),'backup persisted')
+        link = p.locator('#share').evaluate('a=>a.href')
+        fresh = open_page(True)
+        fresh.goto(link)
+        fresh.wait_for_selector('#receipt:visible')
+        fresh.click("#expand")
+        check('Finalisé' in fresh.inner_text('#result') and paid in fresh.inner_text('#block'),'share')
+        fit(fresh)
+        fresh.click('#restore')
+        fresh.fill('#secret',code)
+        fresh.check('#fromOrigin')
+        click('recover',fresh)
+        check(fresh.inner_text('#balance')=='84 TEST' and not fresh.is_visible('#receipt'),'new context')
+        fresh.route('**/accounts',lambda route:route.abort())
+        click('refresh',fresh)
+        check(fresh.is_disabled('#send') and not fresh.is_visible('#receipt')
+              and 'indisponible' in fresh.inner_text('#state'),'offline')
+        print('PASS EN review, cancel, 7 + 9 TEST, lost POST acknowledgment, FR identical retry after restart')
+        print('PASS shared receipt, fresh mobile recovery, no saved secret, offline refusal')
         browser.close()
 
 

@@ -28,7 +28,7 @@ def build(a):
     for line in (HERE/'SHA256SUMS').read_text().splitlines():
         digest,name = line.split()
         verify((HERE/name).read_bytes(),digest)
-    for name in ('edge.py','worker.py','publish.py','volume.py','audit.py','cohort.py','app.mjs','APP.sha256',
+    for name in ('edge.py','worker.py','publish.py','volume.py','audit.py','cohort.py','wallet.css','app.mjs','APP.sha256',
                  'h7-rounds.zip','PILOT.md'):
         members['community/'+name] = (HERE/name).read_bytes()
     for name in ('install-linux','RUNBOOK.md'):
