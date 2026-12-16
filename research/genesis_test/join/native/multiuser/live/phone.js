@@ -4,7 +4,7 @@ let fr=navigator.language.startsWith('fr')
 const tr=(a,b)=>fr?b:a
 const dictionary={
  jobsTitle:['Fund or manage a Job','Financer ou gérer un mandat'],
- rules:['Private TEST · Review the parties, terms and fee before signing. Use public commitments only.','Essai privé · Vérifiez les parties, les conditions et les frais avant de signer. Engagements publics uniquement.'],
+ rules:['Private TEST · Agree on public digests with the other parties. Never enter files, passwords or recovery codes.','Essai privé · Convenez des empreintes publiques avec les autres parties. Gardez vos fichiers, mots de passe et codes de récupération privés.'],
  action:['Action','Action'],terms:['Native terms · JSON','Conditions natives · JSON'],
  preview:['Review Job','Vérifier le mandat'],approve:['Sign this action','Signer cette opération'],
  refused:['Check the terms, roles and current block. Nothing signed.','Vérifiez les conditions, les rôles et le bloc actuel. Aucune signature.'],
@@ -112,6 +112,9 @@ function draw(){
  $('pendingid').textContent=pending?.id?t('pending')+' · '+pending.id:''
  if(!view)return
  $('origin').textContent=t(source)+' · #'+view.height
+ $('networkChain').hidden=false
+ $('chain').textContent=tr('Chain ','Chaîne ')+short(cfg.pins.chain)
+ $('chainId').textContent=cfg.pins.chain
  $('balance').textContent=view.known?view.balance:'—';$('account').textContent=view.address
  $('expiry').textContent=tr('Private trial · Session ends ','Essai privé · Fin de séance ')+new Date(cfg.expiry).toLocaleTimeString(fr?'fr-CA':'en-CA',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})
  $('get').disabled=busy||view.known||!!pending
@@ -129,14 +132,18 @@ function draw(){
  }))
  $('jobs').hidden=!view.enabled||!view.known
  $('previewJob').disabled=$('signJob').disabled=busy||!!pending
- $('action').disabled=$('terms').disabled=busy
+ $('action').disabled=$('jobFields').disabled=busy
+ labelTerms()
+ $('jobList').replaceChildren(...Object.keys(view.jobs).map(x=>new Option(x,x)))
+ $('fund').hidden=$('jobs').hidden
+ $('fund').disabled=busy||!!pending
  for(const option of $('action').options)option.textContent=t(option.value)
  $('obligations').replaceChildren(...Object.entries(view.jobs).filter(([,j])=>[j.sponsor,j.worker,j.reviewer,j.arbiter].includes(view.address)).map(([id,j])=>{
   const d=document.createElement('details'),title=document.createElement('summary'),details=document.createElement('p')
   title.textContent=id+' · '+j.status+' · '+j.escrow+' TEST'
   details.style.overflowWrap='anywhere';details.textContent=JSON.stringify(j);d.append(title,details);return d
  }))
- if(quote?.tip!==view.tip)resetQuote()
+ if(quote?.tip!==view.tip)resetQuote();else renderReview()
  const events=$('events');events.replaceChildren()
  const payments=view.activity.filter(p=>p.kind==='transfer').reverse()
  $('verify').disabled=busy||!payments.length
@@ -261,6 +268,13 @@ $('copy').onclick=()=>copy(view.address)
 $('verify').onclick=()=>verify(view.activity.filter(x=>x.kind==='transfer').at(-1))
 $('check').onclick=()=>verify(receipt)
 $('link').onclick=()=>copy(location.origin+'/proof/#receipt/'+receipt.cid+'/'+receipt.id)
+$('fund').onclick=()=>{
+ if($('action').value!=='job_commission'){
+  $('action').value='job_commission';$('action').onchange()
+ }
+ $('jobs').scrollIntoView({block:'start'})
+ $('term-job').focus({preventScroll:true})
+}
 $('lang').onclick=()=>{fr=!fr;draw()}
 async function codeFor(seed,id=''){
  const s=hex(seed)+(id?'-'+id:'')
@@ -381,25 +395,91 @@ const examples={
  job_settle:{job:''},job_cancel:{job:''},job_refund:{job:''}
 }
 for(const k of Object.keys(examples))$('action').add(new Option(t(k),k))
-function resetQuote(){quote=null;$('review').textContent='';$('signJob').hidden=true}
-$('terms').oninput=resetQuote
-$('action').onchange=()=>{resetQuote();$('terms').value=JSON.stringify(examples[$('action').value],null,2)}
+const jobFields={
+ job:['Job ID','Identifiant du mandat'],worker:['Worker address','Adresse du prestataire'],
+ reviewer:['Reviewer address','Adresse de la personne qui évalue'],arbiter:['Arbiter address','Adresse de l’arbitre'],
+ amount:['Escrow in TEST','Dépôt en TEST'],expires:['Expiry block','Bloc d’expiration'],
+ spec:['Specification digest','Empreinte du cahier des charges'],evidence:['Work digest','Empreinte du travail'],
+ verdict:['Review digest','Empreinte de l’évaluation'],challenge:['Dispute digest','Empreinte de la contestation'],
+ approve:['Decision','Décision']
+}
+const keysForJob=()=>Object.keys(examples[$('action').value])
+function renderTerms(){
+ const labels=$('jobFields')
+ labels.replaceChildren()
+ for(const key of keysForJob()){
+  const label=document.createElement('label'),field=document.createElement(key==='approve'?'select':'input')
+  label.htmlFor=field.id='term-'+key
+  field.autocomplete='off';field.spellcheck=false;field.autocapitalize='off'
+  field.required=true
+  if(key==='approve')field.add(new Option('','')),field.add(new Option('','yes')),field.add(new Option('','no'))
+  if(['amount','expires'].includes(key))field.inputMode='numeric'
+  if(['worker','reviewer','arbiter'].includes(key))field.setAttribute('list','accounts')
+  if(key==='job'&&$('action').value!=='job_commission')field.setAttribute('list','jobList')
+  field.oninput=field.onchange=resetQuote
+  labels.append(label,field)
+ }
+ labelTerms()
+}
+function labelTerms(){
+ for(const k of keysForJob()){
+  const field=$('term-'+k)
+  field.previousElementSibling.textContent=tr(...jobFields[k])
+  if(k==='approve'){
+   const choices=[tr('Choose…','Choisir…'),tr('Approve','Approuver'),tr('Reject','Refuser')]
+   choices.forEach((v,i)=>field.options[i].textContent=v)
+  }
+ }
+}
+function readTerms(){
+ const fields={}
+ for(const key of keysForJob()){
+  const field=$('term-'+key)
+  let value=field.value.trim()
+  if(!value){field.focus();return null}
+  if(['amount','expires'].includes(key)){
+   if(!/^[1-9][0-9]*$/.test(value)||!Number.isSafeInteger(Number(value))){field.focus();return null}
+   value=Number(value)
+  }
+  fields[key]=key==='approve'?value==='yes':value
+ }
+ return fields
+}
+function renderReview(){
+ const {action,input,fee}=quote.body.payload
+ const debit=fee+(action==='job_commission'?input.amount:0)
+ const lines=[t(action),...Object.entries(input).map(([k,v])=>{
+  const name=jobFields[k]?tr(...jobFields[k]):k
+  return name+' · '+(k==='approve'?(v?tr('Approve','Approuver'):tr('Reject','Refuser')):v)
+ })]
+ lines.push(tr('Fee ','Frais ')+fee+' TEST',tr('Total debit ','Débit total ')+debit+' TEST')
+ $('review').textContent=lines.join('\n')
+ $('terms').textContent=JSON.stringify(quote,null,2)
+}
+function resetQuote(){
+ quote=null;$('review').textContent='';$('terms').textContent=''
+ $('signJob').hidden=$('nativeTerms').hidden=true
+}
+$('action').onchange=()=>{resetQuote();renderTerms()}
 $('action').onchange()
 $('previewJob').onclick=()=>run(async()=>{
  resetQuote();say('start');await sync()
  if(pending)return say('stuck')
- let terms
- try{terms=JSON.parse($('terms').value)}catch{return say('refused')}
+ const terms=readTerms()
+ if(!terms)return say('refused')
  const action=$('action').value
  quote=await worker('quote_job',action,terms,null)
  if(!quote)return say('refused')
- const {fee,input}=quote.body.payload
- const debit=fee+(action==='job_commission'?input.amount:0)
- $('review').textContent=t(action)+' · '+tr('Fee ','Frais ')+fee+' TEST · Total '+debit+' TEST'+String.fromCharCode(10)+JSON.stringify(quote,null,2)
+ renderReview()
+ $('nativeTerms').hidden=false
  $('signJob').hidden=false;say('')
 })
 $('signJob').onclick=()=>run(async()=>{
  const selected=quote
+ if(!selected||selected.body.payload.action!==$('action').value||
+    canon(readTerms())!==canon(selected.body.payload.input)){
+  resetQuote();return say('refused')
+ }
  resetQuote();await sync()
  if(pending||!selected||selected.tip!==view.tip)return say(pending?'stuck':'refused')
  const {action,input}=selected.body.payload

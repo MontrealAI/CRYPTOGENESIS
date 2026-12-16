@@ -43,6 +43,10 @@ def kit(dest):
     shutil.copy(base/'survive/stream.js',dest)
     edit(dest/'stream.js',"   if((i+1)%16===0)state.heap.push([i+1,await w('heap_bytes')])","")
     edit(dest/'stream.js',"   for(const ref of refs)batch.push(await get(ref))","   batch.push(...await Promise.all(refs.map(get)))")
+    # The timeline uses the exact manifest already authenticated by streamTo.
+    edit(dest/'stream.js',"selected=null,progress}","selected=null,progress,onManifest}")
+    edit(dest/'stream.js',"  return await w('finish_stream',n,prior)",
+         "  const result=await w('finish_stream',n,prior)\n  onManifest?.(m)\n  return result")
     for name in ['phone.js','index.html']:
         shutil.copy(here/name,dest/('wallet.html' if name=='index.html' else name))
     edit(dest/'phone.js',r'/\/v\/([a-f0-9]{64})\/$/.exec(location.pathname)?.[1]',"location.hash.slice(1)")
@@ -58,8 +62,11 @@ def kit(dest):
     edit(dest/'phone.js',"'use strict'", """'use strict'
 document.getElementById('back').href='/'+location.search+'#room/'+location.hash.slice(1)""")
     edit(dest/'phone.js'," allow(cfg.expiry>Date.now()", """ const lease=await jsonRead('/feed/'+scope)
- if(lease.closed||lease.online<3||Math.abs(Date.now()-lease.beat)>45000){say('closed');return}
- cfg.expiry=lease.until||cfg.expiry
+ if(lease.closed!==false||!Number.isInteger(lease.online)||lease.online<3||lease.online>4||
+    !Number.isSafeInteger(lease.beat)||Math.abs(Date.now()-lease.beat)>45000||
+    !Number.isSafeInteger(lease.until)||lease.until<=Date.now()||
+    !Array.isArray(lease.entries)||!lease.entries.length||lease.entries.length>=40){say('closed');return}
+ cfg.expiry=lease.until
  allow(cfg.expiry>Date.now()""")
     edit(dest/'phone.js','Private trial · Session ends ','TEST · Refresh access by ')
     edit(dest/'phone.js','Essai privé · Fin de séance ','TEST · Renouveler l’accès avant ')

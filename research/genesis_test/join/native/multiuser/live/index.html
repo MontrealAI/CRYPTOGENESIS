@@ -13,7 +13,7 @@
 <button id="importNow" class="primary" data-i="restore"></button></div></section>
 <section id="home" hidden><div id="hero" class="hero" hidden><p id="origin"></p><small data-i="balance"></small><h1><span id="balance">—</span> <em>TEST</em></h1>
 <div id="account">•••</div><p id="expiry"></p></div>
-<nav><button id="get" disabled data-i="get"></button><button id="pay" disabled data-i="send"></button><button id="receive" disabled data-i="receive"></button><button id="verify" disabled data-i="verify"></button></nav></section>
+<nav><button id="get" disabled data-i="get"></button><button id="pay" disabled data-i="send"></button><button id="receive" disabled data-i="receive"></button><button id="verify" disabled data-i="verify"></button></nav><button id="fund" data-i="job_commission" hidden></button><details id="networkChain" hidden><summary id="chain"></summary><p style="overflow-wrap:anywhere" id="chainId"></p></details></section>
 <p role="status" id="status"></p><div id="pendingid"></div><button id="resume" hidden data-i="resume"></button>
 <section id="form" hidden><label for="to" data-i="to"></label><input id="to" autocapitalize="off" spellcheck="false" autocomplete="off" list="accounts" placeholder="guest-…"><datalist id="accounts"></datalist>
 <div id="peers"></div><label for="amount" data-i="amount"></label><input id="amount" inputmode="numeric" placeholder="7" autocomplete="off"><p id="cost"></p><button class="primary" id="send" disabled data-i="send"></button></section>
@@ -24,11 +24,12 @@
 <div id="obligations"></div>
 <label for="action" data-i="action"></label>
 <select id="action" style="display:block;width:100%;font-size:16px;min-height:44px"></select>
-<label for="terms" data-i="terms"></label>
-<textarea id="terms" rows="6" spellcheck="false" autocomplete="off" style="width:100%;font-size:16px"></textarea>
+<fieldset id="jobFields" style="margin:0;padding:0;border:0;min-inline-size:0"></fieldset>
+<datalist id="jobList"></datalist>
 <button id="previewJob" data-i="preview"></button>
 <pre id="review" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
-<button class="primary" id="signJob" data-i="approve" hidden></button>
+<details id="nativeTerms" hidden><summary data-i="terms"></summary><pre id="terms" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+<button class="primary" id="signJob"  data-i="approve" hidden></button>
 </section>
 <section id="history" hidden><div class="line"><h3 data-i="history"></h3><button id="refresh" data-i="refresh"></button></div><div id="events"></div></section>
 <details id="recovery" hidden><summary data-i="recovery"></summary><p data-i="warning"></p>

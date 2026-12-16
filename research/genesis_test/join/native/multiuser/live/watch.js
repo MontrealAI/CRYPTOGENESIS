@@ -24,7 +24,10 @@ const paused=t('Finality paused','Finalité suspendue')
 const offline=t('Stale feed · ','Flux périmé · ')+paused
 const closed=t('Finality paused · Read only','Finalité suspendue · Lecture seule')
 const loading=t('Catching up','Synchronisation')
+const checking=t('Checking the network…','Vérification du réseau…')
 const waiting=t('Waiting for a session','En attente d’une séance')
+const unavailable=t('Connection interrupted · Retrying','Connexion interrompue · Nouvelle tentative')
+const idle=t('Blocks advance when a request is certified.','Chaque requête certifiée fait avancer la chaîne.')
 const verified=t('Finalized','Finalisé')
 const notice=t('TEST preview · No monetary value or guaranteed persistence. Four browser validators share one host. Only verified certificates advance the feed.','Aperçu TEST · Sans valeur monétaire ni garantie de conservation. Quatre validateurs de navigateur sur un même hôte. Seuls les certificats vérifiés font avancer le flux.')
 const fail=t('Verification stopped. Keep the last verified block and check the connection.','Vérification suspendue. Conservez le dernier bloc vérifié et vérifiez la connexion.')
@@ -39,36 +42,71 @@ text('label',t('Latest verified block','Dernier bloc vérifié'))
 text('heading',t('Shared timeline','Fil partagé'))
 text('info',notice)
 text('archive',t('Read-only archive','Archives en lecture seule'))
-text('latest',waiting)
+text('latest',checking)
 text('time',t('No activity is simulated.','Aucune activité simulée.'))
-status(waiting)
+status(checking)
 window.addEventListener('hashchange',()=>location.reload())
 function show(e){
  const p=el('proof');p.hidden=false;p.replaceChildren()
  line(p,'h2',t('Receipt verified','Reçu vérifié')+' · #'+e.height)
  line(p,'p',title(e)+' · '+detail(e))
+ if(e.action==='transfer'){
+  line(p,'small',t('From','De'));line(p,'code',e.who)
+  line(p,'small',t('To','À'));line(p,'code',e.dest)
+  line(p,'strong',t('Total debit · ','Débit total · ')+(BigInt(e.amount)+BigInt(e.fee))+' TEST')
+ }
  for(const [label,value] of [[t('Transaction','Transaction'),e.txid],[t('Block','Bloc'),e.block],[t('Settlement proof','Preuve de règlement'),e.proof],[t('State','État'),e.state],[t('Signers','Signataires'),e.signed.join(', ')],[t('History CID','CID de l’historique'),proof]]){
   line(p,'small',label);line(p,'code',typeof value==='string'?value:JSON.stringify(value))
  }
  const copy=line(p,'button',t('Copy receipt link','Copier le lien'))
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);copy.textContent=t('Copied','Copié')}catch{prompt('URL',location.href)}}
 }
-let lastBeat=0,latestRoot,stopped=false,seen=new Set(),syncing=false
+let latestRoot,seen=new Set(),lease
+function disable(label){
+ status(label)
+ el('join').hidden=true
+ el('pending').hidden=true
+ lease=null
+}
+function availability(f){
+ const now=Date.now()
+ if(f.closed!==false||!Number.isSafeInteger(f.until)||now>=f.until||f.entries.length>=40)return closed
+ if(!Number.isSafeInteger(f.beat)||Math.abs(now-f.beat)>45000)return offline
+ if(!Number.isInteger(f.online)||f.online<3||f.online>4)return paused
+ return null
+}
 const state=cursor()
 async function launch(){
- if(!valid){
-  if(location.hash)throw Error('Wrong link')
-  status(paused)
-  text('latest',t('No active session','Aucune séance active'))
-  text('info',t('This address stays the same. Join when validators are online. Historical receipts remain available below.','Cette adresse reste la même. Participez lorsque les validateurs sont en ligne. Les reçus historiques restent accessibles ci-dessous.'))
+ if(location.hash){
+  const parts=location.hash.slice(1).split('/')
+  requireStream(valid&&(receipt?parts.length===4&&/^bafkrei[a-z2-7]{52}$/.test(proof)&&/^[a-f0-9]{64}$/.test(id):mode==='room'&&parts.length===2),'Wrong link')
+ }else{
   for(;;){
-   try{room=(await jsonRead('/current')).room;if(/^[0-9a-f]{64}$/.test(room))break}catch{}
+   try{
+    const pointer=await jsonRead('/current')
+    if(/^[0-9a-f]{64}$/.test(pointer.room)){room=pointer.room;break}
+    requireStream(!Object.keys(pointer).length,'Unexpected session')
+    status(waiting)
+    text('latest',t('No active session','Aucune séance active'))
+   }catch{
+    status(unavailable)
+    text('latest',t('Session status unknown','État de la séance inconnu'))
+   }
    await delay(12000)
   }
-  text('info',notice)
  }
+ text('latest',t('Checking certified history…','Vérification de l’historique certifié…'))
  status(loading)
- const raw=await (await fetch('/session/'+room,{cache:'no-store',redirect:'error',credentials:'omit'})).arrayBuffer()
+ const storageKey='join-watch-v1:'+room
+ const standingKey='join-standing-v1'
+ const standing=!location.hash
+ if(standing){
+  const previous=localStorage.getItem(standingKey)
+  requireStream(!previous||previous===room,'Standing room changed')
+ }
+ const prior=receipt?null:JSON.parse(localStorage.getItem(storageKey))
+ if(prior)requireStream(Number.isSafeInteger(prior.height)&&prior.height>0&&typeof prior.tip==='string','Invalid anchor')
+ const raw=await (await fetch('/session/'+room,{cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15000)})).arrayBuffer()
  requireStream(await shaHex(raw)===room,'Different room')
  const cfg=JSON.parse(new TextDecoder().decode(raw))
  requireStream(cfg.providers.length===1&&cfg.providers[0]===location.origin&&cfg.pins.height===1,'Route')
@@ -77,9 +115,9 @@ async function launch(){
  let events=[]
  async function advance(root){
   if(latestRoot===root)return
-  status(loading);syncing=true
-  const manifest=JSON.parse(await blockText(location.origin,root,state))
-  await streamTo(w,state,cfg,root,{progress:(h,n)=>status(loading+' · '+h+' / '+n)})
+  disable(loading)
+  let manifest
+  await streamTo(w,state,cfg,root,{prior,onManifest:m=>manifest=m,progress:(h,n)=>status(loading+' · '+h+' / '+n)})
   events=await w('events')
   const last=events.at(-1)
   if(receipt){const e=events.find(e=>e.txid===id);requireStream(e,'Missing transaction');show(e)}
@@ -99,7 +137,7 @@ async function launch(){
   text('height','#'+last.height);text('latest',title(last))
   text('time',t('Certified ','Certifié le ')+when(last)+' · '+last.signed.length+t(' signatures',' signatures'))
   text('count',seen.size+t(' verified',' vérifiées'))
-  latestRoot=root;syncing=false
+  latestRoot=root
  }
  if(receipt){
   try{await advance(proof);status(t('Verified history','Historique vérifié'),true)}
@@ -107,23 +145,46 @@ async function launch(){
   return
  }
  el('join').href='/wallet.html'+t('?en','?fr')+'#'+room
- setInterval(()=>{if(!stopped&&lastBeat&&Date.now()-lastBeat>45000){status(offline);el('join').hidden=true}},2000)
+ setInterval(()=>{
+  if(lease){
+   const reason=availability(lease)
+   if(reason)disable(reason)
+  }
+ },1000)
  for(;;){
   let f
-  try{f=await jsonRead('/feed/'+room)}catch{status(offline);el('join').hidden=true;await delay(3500);continue}
-  lastBeat=f.beat
-  const pending=f.pending
-  el('pending').hidden=!pending||seen.has(pending)
-  if(pending)text('pending',t('Pending · ','En attente · ')+pending)
+  try{f=await jsonRead('/feed/'+room)}
+  catch{disable(offline);await delay(3500);continue}
+  requireStream(Array.isArray(f.entries)&&f.entries.length>0&&f.entries.length<=40,'Unexpected feed')
   await advance(f.entries.at(-1).cid)
-  el('pending').hidden=!pending||seen.has(pending)
-  stopped=f.closed||Date.now()>=(f.until||cfg.expiry)
-  const stale=Math.abs(Date.now()-lastBeat)>45000
-  const ready=!stopped&&!stale&&f.online>=3&&f.entries.length<40
-  status(stopped?closed:stale?offline:ready?t('Connected','Connecté'):paused,ready)
-  el('join').hidden=!ready
-  if(stopped){await delay(12000);continue}
-  await delay(document.hidden?7000:1800)
+  requireStream(events.length===f.entries.length&&events.every((e,i)=>{
+   const row=f.entries[i]
+   return row.height===e.height&&row.ids.length===1&&row.ids[0]===e.txid
+  }),'Feed does not match certified history')
+  // Keep only public pin data. A receipt may intentionally be older.
+  const stored=JSON.parse(localStorage.getItem(storageKey))
+  if(stored)requireStream(events[stored.height-1]?.block===stored.tip,'Stored history conflict')
+  if(standing){
+   const pointer=localStorage.getItem(standingKey)
+   requireStream(!pointer||pointer===room,'Standing room conflict')
+   localStorage.setItem(standingKey,room)
+  }
+  if(stored?.height!==events.length)
+   localStorage.setItem(storageKey,JSON.stringify({height:events.length,tip:events.at(-1).block}))
+  const reason=availability(f)
+  if(reason){
+   disable(reason)
+   text('info',notice)
+  }else{
+   lease=f
+   status(t('Connected','Connecté'),true)
+   el('join').hidden=false
+   const pending=f.pending
+   el('pending').hidden=!/^[0-9a-f]{64}$/.test(pending)||seen.has(pending)
+   if(!el('pending').hidden)text('pending',t('Pending · ','En attente · ')+pending)
+   text('info',idle+' '+notice)
+  }
+  await delay(reason===closed?12000:document.hidden?7000:1800)
  }
 }
-launch().catch(()=>{status(paused);text('info',fail);el('join').hidden=true})
+launch().catch(()=>{disable(paused);text('info',fail);if(!latestRoot)text('latest',t('History unavailable','Historique indisponible'))})
