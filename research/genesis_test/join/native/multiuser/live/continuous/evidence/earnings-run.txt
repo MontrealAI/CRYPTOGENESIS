@@ -1,0 +1,30 @@
+chromium 158.0.8127.0
+reopened seat-a 11
+reopened seat-b 11
+reopened seat-c 11
+Ready on original TEST tip 11
+Renewed 11 1797433667 bafkreifhfl3jf54p47wbvvqc2gfhe5lrwl5hei3mamyem7qaripalfy4jy
+worker fr Portefeuille existant · #11 134
+Verified Bloc 11 · 3 signatures de validation f70c8b6cd04a10f03e03dfdd9a9100093d9e51373ed021b37d39e4e683c209dc
+Pending dc6c7993583d1dfe33d484015819ac5535bc0a2ccdadaf3628a4914e1e5736a1
+Renewed 12 1797433732 bafkreibwk2uwzla32mkuto3hnczbwgjqksm55ytlaway6b3kwoqkwjef4m
+Verified Bloc 12 · 3 signatures de validation dc6c7993583d1dfe33d484015819ac5535bc0a2ccdadaf3628a4914e1e5736a1
+drained 12
+drained 12
+drained 12
+Clean 12 bafkreibo4cuv2pneuobj5nnal5ywpahneymep5xu53eua7bycqsckihidi
+chromium 158.0.8127.0
+reopened seat-a 12
+reopened seat-b 12
+reopened seat-c 12
+Ready on original TEST tip 12
+Renewed 12 1797433817 bafkreieqqfrcgnpzrwobise5dujnlj2vrpjuam7jfb7nkp22zwd4mufbpe
+Verified Block 12 · 3 validator signatures dc6c7993583d1dfe33d484015819ac5535bc0a2ccdadaf3628a4914e1e5736a1
+Pending 8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455
+Renewed 13 1797433853 bafkreihw2pzcqdsuvkjm35hbue4senjowoah3ohojndxhw47wxaekv7g5i
+Verified Block 13 · 3 validator signatures 8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455
+Watcher caught up from 11 to 13
+drained 13
+drained 13
+drained 13
+Clean 13 bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy

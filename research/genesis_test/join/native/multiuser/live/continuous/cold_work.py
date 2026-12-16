@@ -14,9 +14,15 @@ from ingress import configure,pinned
 from work_trial import ORIGIN
 
 
-async def inspect(client,chrome,path,tmp):
-    data=read(path)
-    report=audit(data)
+async def inspect(client,chrome,path,tmp,*,earnings=False):
+    if earnings:
+        from check_earned import payments,load
+        data=load(path)
+        report=payments(data)
+        require(len(report['events'])==13,'Incomplete post-settlement trial')
+    else:
+        data=read(path)
+        report=audit(data)
     pins=report['pins']
     room=sha(descriptor(pins,ORIGIN))
     out=tmp/'out'
@@ -47,7 +53,10 @@ async def inspect(client,chrome,path,tmp):
             b=await driver.chromium.launch(executable_path=chrome,env={**os.environ,'HOME':str(home)},
                                            args=['--disable-gpu','--disk-cache-size=1048576'])
             try:
-                for h,lang in [(3,'fr'),(6,'en'),(len(roots),'fr')]:
+                selection=[(3,'fr'),(6,'en'),(len(roots),'fr')]
+                if earnings:
+                    selection=[(9,'en'),(10,'fr'),(11,'en'),(12,'fr'),(13,'en')]
+                for h,lang in selection:
                     r=report['events'][h-1]
                     route=f"/?{lang}#receipt/{room}/{r['root']}/{r['tx']}"
                     page=await b.new_page(viewport={'width':390,'height':844})
@@ -61,7 +70,9 @@ async def inspect(client,chrome,path,tmp):
                     proof=await page.locator('#proof').text_content()
                     require(all(r[k] in proof for k in ('tx','root','block','settlement')),'Receipt mismatch')
                     require(await page.locator('#join').is_hidden() and len(seen)==2+h*3,'Provider mismatch')
-                    if h>=6:
+                    if r['action']=='transfer':
+                        require(str(r['amount'])+' TEST' in proof and '9 TEST' in proof,'Payment mismatch')
+                    elif h>=6:
                         row=await page.locator('#events .row').first.inner_text()
                         require(JOB in row and ('Escrow ' if lang=='en' else 'Entiercement ')+
                                 str(r['escrow'])+' TEST' in row,'Wrong Job escrow')
@@ -80,5 +91,12 @@ async def inspect(client,chrome,path,tmp):
 
 
 if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--earnings',action='store_true')
+    for name in ('client','chrome','proof'):
+        parser.add_argument(name,type=Path)
+    args=parser.parse_args()
     with TemporaryDirectory() as scratch:
-        print(json.dumps(asyncio.run(inspect(*map(Path,sys.argv[1:]),Path(scratch))),indent=2))
+        result=asyncio.run(inspect(args.client,args.chrome,args.proof,Path(scratch),earnings=args.earnings))
+        print(json.dumps(result,indent=2))

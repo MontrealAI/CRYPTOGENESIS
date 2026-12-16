@@ -261,3 +261,34 @@ python continuous/check_payout.py "$A/work-bounded.json.xz" | grep '"payouts": 0
 ~~~
 
 **Résultat privé.** Le travailleur a reçu un seul paiement au bloc 11. Les 40 TEST ont été libérés après l’acceptation. Le solde est passé de 97 à 134 TEST après déduction de 3 TEST de frais. La même demande signée a renvoyé le même identifiant. La salle publique demeure en lecture seule.
+
+## Pay from the settled balance and restore
+
+[Same-chain payment test](earned.py) · [process observations](evidence/earnings-run.txt) · [all 13 receipts](evidence/earnings.json) · [eight additional public objects](evidence/earnings-tail.json.xz)
+
+Continue only the completed, stopped 11-block qualification above. Use its own private trial directory, unchanged kit, browser, origin, trust store and wallet profiles. Do not use the published proof set as a live directory. The presence of earnings-trial prevents a repeat invocation. If the process fails, keep it stopped, reconcile known IDs against the verified history and never remove that marker to force another payment. The two TEST payments go to the synthetic Bob account.
+
+~~~sh
+umask 077
+python -u continuous/earned.py "$D/trial" "$CHROMIUM"
+python restart/service.py verify "$D/trial/kit" "$D/trial/state" "$CHROMIUM"
+xz -2c "$D/trial/state/reader.json" >"$D/extended.json.xz"
+python continuous/check_earned.py "$D/extended.json.xz"
+python continuous/cold_work.py --earnings "$D/trial/site/client" "$CHROMIUM" "$D/extended.json.xz"
+~~~
+
+The worker verified the settlement in French. A 7 TEST payment and 9 TEST fee left 118 at block 12. The browser downloaded an encrypted backup and the original wallet context closed. The service stopped cleanly and authenticated the same chain at 12. A fresh English browser context restored the same account and checked the old payment ID and three signatures before paying 5 plus 9 to leave 104 at block 13. The offline watcher returned from 11, found both payment links and verified the same room without a page reload. The service drained at 13. This was desktop automation on one machine. Only the signing service restarted at 12. The separate relay remained running. No invitation, recovery secret, profile or signing state is required to reproduce the public proof check.
+
+For the recorded result, the extension SHA-256 is 8d2f5a10378392157eab8387315fcc6444af37f13027b4817964a3830d474d80. The verifier requires the original settled root and refuses replacement of any prior object. Rebuild the participant client as above. The following commands require no commissioning.
+
+~~~sh
+set -eo pipefail
+A=continuous/evidence
+python continuous/check_earned.py "$A/earnings-tail.json.xz" | cmp - "$A/earnings.json"
+python continuous/cold_work.py --earnings "$D/work/client" "$CHROMIUM" "$A/earnings-tail.json.xz" | cmp - "$A/earnings-cold.json"
+(cd continuous && python -m unittest test_earned)
+~~~
+
+**Même portefeuille, même chaîne.** Le paiement au bloc 12 a laissé 118 TEST. Après le redémarrage du service de signature, un nouveau contexte de navigation a restauré le portefeuille chiffré et vérifié le reçu initial. Le second paiement a laissé 104 TEST au bloc 13. Le témoin a retrouvé les deux blocs sans recharger la page. La reprise sur un téléphone physique et la perte de l’hôte restent à démontrer.
+
+[Cold verification](evidence/earnings-cold.json) used a new local Helia store with 53 objects, removed the import source, and opened fresh browser contexts without a primary proof store or signing service. The review, acceptance, settlement and two payment receipts at 9–13 required 29, 32, 35, 38 and 41 replica reads. All five checked their transaction, block, proof and history references. No independent off-host copy or public route was tested.
