@@ -17,7 +17,7 @@ LOAD = [
 ]
 
 
-async def run(kit, out):
+async def run(kit, out, *, minimum=False):
     if not __debug__ or LOAD in (PILOT, SHOW):
         raise RuntimeError("Use the distinct preflight with checks enabled")
     out.mkdir(mode=0o700)
@@ -28,7 +28,18 @@ async def run(kit, out):
         ev = page.evaluate
         # Leave C outside the voting round for one post-replacement block.
         # All four must still validate and install the certificate.
-        await ev("""() => {
+        if minimum:
+            await ev("""() => {
+                const previous = block
+                block = tx => previous(tx, tx.body.payload.amount === 31)
+                execute = async tx => {
+                    const record = await block(tx)
+                    root = record.cid
+                    return record
+                }
+            }""")
+        else:
+            await ev("""() => {
             // Remove the old context before allocating E. The remaining
             // three seats must certify replacement on the previous roster.
             const normalPrepare = prepare
@@ -60,6 +71,8 @@ async def run(kit, out):
         }""")
         retry = None
         for h, step in enumerate(["compute", *LOAD], 1):
+            if minimum and h == 5:
+                await ev('async () => { await active.pop().close() }')
             item = await ev("prepare", step)
             identity = sha(raw(item))
             record = await asyncio.wait_for(ev("execute", item), 120)
@@ -76,7 +89,15 @@ async def run(kit, out):
                     await validators[4]('bind', {genesis, seals})
                     active.push(validators[4])
                 }""")
-            assert await ev("ping()") == 4
+                if minimum:
+                    await ev('async () => { await active.splice(2,1)[0].close() }')
+            if minimum and h >= 5:
+                await ev("""async () => {
+                    const tips = await call(active,'ping_seat')
+                    need(tips.length===3 && tips.every(t=>t===states.at(-1).tip))
+                }""")
+            else:
+                assert await ev("ping()") == 4
             print(h, step, identity, flush=True)
             if step == "1 bob 6":
                 before = await ev("gov('status')")
@@ -89,4 +110,9 @@ async def run(kit, out):
 
 
 if __name__ == "__main__":
-    asyncio.run(run(*map(Path, sys.argv[1:])))
+    import argparse
+    args = argparse.ArgumentParser()
+    args.add_argument('kit', type=Path)
+    args.add_argument('out', type=Path)
+    args.add_argument('--minimum', action='store_true')
+    asyncio.run(run(**vars(args.parse_args())))
