@@ -1,19 +1,63 @@
-name: Check existing TEST demo lineage
+name: Publish only the guest-verified private TEST demo
 on:
   push:
     branches: [test/demo-install-13]
-permissions:
-  contents: read
-concurrency:
-  group: demo-test-13
-  cancel-in-progress: true
+permissions: {}
+concurrency: isolated-join1-demo-kit
 jobs:
-  lineage:
+  publish:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: read
+      issues: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      API: repos/MontrealAI/CRYPTOGENESIS
+      TAG: join1-demo-test-v0.1.0-pre.1
+      ID: '485079602'
+      SOURCE: 6148808897128d703144285a454a35f3af4f4765
     steps:
-      - name: Check original TEST foundation and existing assembly branch
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Match successful guest job, issue record and exact asset bytes
+        shell: bash
         run: |
-          gh api repos/MontrealAI/CRYPTOGENESIS/commits/8d7e14b3f2ab0dc49b14444bafe8bae867526b79 --jq '.parents[0].sha' | grep -x c90efb3ab0f0bb7a89e2908f559776d210834e67
+          set -euo pipefail
+          gh api "$API/actions/runs/49839369348" | jq -e '
+            .head_sha=="6148808897128d703144285a454a35f3af4f4765" and .run_attempt==1 and .event=="push" and
+            .path==".github/workflows/join1-demo-kit.yml" and .conclusion=="success"'
+          gh api "$API/actions/runs/49839369348/attempts/1/jobs" | jq -e '
+            [.jobs[]|select(.name=="package" and .conclusion=="success")|.steps[]|
+            select(.name=="Offline install and real guest reboot from downloaded files" and .conclusion=="success")]|length==1'
+          gh api "$API/issues/comments/7777432079" | jq -e '
+            (.issue_url|endswith("/issues/188")) and (.body|contains("49839369348")) and (.body|contains("6148808897128d703144285a454a35f3af4f4765"))'
+          gh api "$API/releases/$ID" > release.json
+          jq -e --arg src "$SOURCE" --arg tag "$TAG" '
+            .draft and .prerelease and .tag_name==$tag and .target_commitish==$src and
+            (.assets|length)==5 and all(.assets[];.state=="uploaded")' release.json
+          cat > expected <<'SUMS'
+          3c295d8b0e8444cdcac9d8997d30dfd4dd8357724d5ee7c0aac1d34cbbb16501  Private-Linux-amd64.tar.gz
+          7f9f6b28fcd8b0c6ee99256d689ffc84a1d4566eddc1216741c5342660484a34  Proof-Mirror-amd64.tar.gz
+          440958b63e6bb876e781b509960879afeda3e4968e8db0579c24b91fdedb292c  SHA256SUMS
+          132fb1a9099d756b8162a210e610c4d346fe01921206fee312bd33ef30711744  START-HERE.md
+          5c39a4c04967db8935f3d536795cd9a1bbb9e8004b380d8278e20fa157324290  Website.zip
+          SUMS
+          mkdir verify
+          while read -r hash name; do
+            asset=$(jq -er --arg n "$name" --arg d "sha256:$hash" '.assets[]|select(.name==$n and .digest==$d)|.id' release.json)
+            gh api -H 'Accept: application/octet-stream' "$API/releases/assets/$asset" > "verify/$name"
+          done < expected
+          (cd verify && sha256sum -c ../expected && sha256sum -c SHA256SUMS)
+          cp verify/START-HERE.md notes
+          printf '\n\n**Orderly reboot** · Run `./control reboot` as root. Wait for the three journal checks. Leave signing stopped on any refusal. The Ubuntu incident and ordinary host shutdown are outside this qualification.\n\n**Essai privé sans valeur.** Sur Debian 13, utilisez `./control reboot` pour redémarrer. En cas de refus, gardez la signature suspendue. Aucune ouverture publique.\n' >> notes
+          printf '\n\n[Guest reboot and payment evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7777432079)\n\n### SHA-256\n\n~~~text\n' >> notes
+          cat expected >> notes
+          echo '~~~' >> notes
+          gh api "$API/releases/$ID" > fresh.json
+          snapshot() {
+            jq -S '[.draft,.prerelease,.tag_name,.target_commitish,(.assets | map([.id,.name,.digest,.size,.state]))]' "$1"
+          }
+          diff -u <(snapshot release.json) <(snapshot fresh.json)
+          gh api "$API/git/matching-refs/tags/$TAG" | jq -e --arg t "refs/tags/$TAG" --arg sha "$SOURCE" 'all(.[]; .ref!=$t or .object.sha==$sha)'
+          jq -n --rawfile body notes '{draft:false,prerelease:true,make_latest:"false",body:$body}' | gh api -X PATCH "$API/releases/$ID" --input - --jq .html_url
