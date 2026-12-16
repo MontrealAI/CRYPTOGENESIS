@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from drill import laboratory, drain, HERE
 from intake import consume
+from exchange import Exchange
 from exercise import cid, raw, sha
 from port import c, digest, history, replay
 from pins import check as verify_sources
@@ -93,11 +94,13 @@ def validate_renewal(saved, bundle, previous, now):
     return anchor
 
 
-async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=None):
+async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=None, exchange=None):
     previous=history.retained_anchor(saved['doc']['checkpoints'][-1]['statement'])
     tip=previous['block_id']
     issued=[]
     while not stop.is_set():
+        if (folder/'STOP').exists():
+            break
         tips=await asyncio.wait_for(page.evaluate("call(active,'ping_seat')"),30)
         require(tips==[tip]*3,'Quorum unavailable or stale')
         if not issued or time.time()>=issued[-1]+(1 if probe else 1200):
@@ -114,7 +117,21 @@ async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=Non
                     print('Expired renewal refused',flush=True)
                     return
                 raise ValueError('Accepted expired renewal')
-        if not probe and (folder/'inbox').exists():
+        if exchange:
+            exchange.ready(saved,bundle)
+            if exchange.take():
+                def publish_result(path,data):
+                    write(path,data)
+                    if path.name=='response':
+                        exchange.respond(data)
+                changed=await consume(page,saved,folder,feed,blocks,rebuild,publish_result)
+                exchange.inbox.unlink()
+                if changed:
+                    previous=history.retained_anchor(saved['doc']['checkpoints'][-1]['statement'])
+                    tip=previous['block_id']
+                    issued.clear()
+                    continue
+        elif not probe and (folder/'inbox').exists():
             if await consume(page,saved,folder,feed,blocks,rebuild,write):
                 previous=history.retained_anchor(saved['doc']['checkpoints'][-1]['statement'])
                 tip=previous['block_id']
@@ -130,6 +147,9 @@ def check_kit(kit):
     expected=json.loads((HERE/'evidence/r4/kit.json').read_bytes())
     actual={str(p.relative_to(kit)):sha(p.read_bytes()) for p in kit.rglob('*') if p.is_file()}
     service=json.loads((HERE/'evidence/r4/service-kit.json').read_bytes())
+    idle=json.loads((HERE.parent/'continuous/evidence/idle.json').read_bytes())
+    if actual==idle:
+        return 'idle'
     require(actual in (expected,service),'Unexpected TEST runtime')
     return 'service' if actual==service else 'recovery'
 
@@ -140,9 +160,15 @@ async def operate(args):
     build=check_kit(args.kit)
     verify_sources(args.kit)
     if args.action in ('resume','probe'):
-        require(build=='service','Freshness capability unavailable on this build')
+        require(build in ('idle','service'),'Freshness capability unavailable on this build')
     folder=args.state.resolve()
     require(not folder.is_relative_to(args.kit.resolve()),'State must be outside the kit')
+    exchange=None
+    if args.action=='resume':
+        require(not (folder/'STOP').exists(),'Service paused')
+    if args.exchange:
+        require(args.action=='resume' and not (folder/'inbox').exists(),'Unresolved mailbox')
+        exchange=Exchange(args.exchange,folder,write)
     new=args.action=='commission'
     if new:
         folder.mkdir(mode=0o700)
@@ -173,7 +199,7 @@ async def operate(args):
         for sig in (signal.SIGTERM,signal.SIGINT):
             loop.add_signal_handler(sig,stop.set)
         async with laboratory(args.kit.resolve(),args.chromium,folder/'seats',
-                              port=port,handoff=handoff) as lab:
+                              port=port,handoff=handoff,compact=build=='idle') as lab:
             page,panels,_,url,feed,blocks,*_=lab
             if new:
                 steps=['compute','job_commission']
@@ -191,7 +217,12 @@ async def operate(args):
             else:
                 steps=[]
                 print('Ready on original TEST tip',handoff[1]['height'],flush=True)
-                await maintain(page,handoff[0],stop,folder,probe=args.action=='probe',feed=feed,blocks=blocks)
+                try:
+                    await maintain(page,handoff[0],stop,folder,probe=args.action=='probe',
+                                   feed=feed,blocks=blocks,exchange=exchange)
+                finally:
+                    if exchange:
+                        exchange.close()
             for step in steps:
                 tx=await page.evaluate('prepare',step)
                 result=await page.evaluate('execute',tx)
@@ -224,4 +255,5 @@ if __name__=='__main__':
     parser.add_argument('kit',type=Path)
     parser.add_argument('state',type=Path)
     parser.add_argument('chromium')
+    parser.add_argument('--exchange',type=Path)
     asyncio.run(operate(parser.parse_args()))

@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 
 
 @asynccontextmanager
-async def laboratory(kit, chromium=None, profile=None, *, port=0, handoff=None):
+async def laboratory(kit, chromium=None, profile=None, *, port=0, handoff=None, compact=False):
     app = web.Application()
     feed,blocks={},{}
     async def head(request):
@@ -29,6 +29,9 @@ async def laboratory(kit, chromium=None, profile=None, *, port=0, handoff=None):
         async with async_playwright() as p:
             driver = p.chromium if chromium and chromium != "webkit" else p.webkit
             options = {'executable_path': chromium} if driver.name=="chromium" else {}
+            if compact and driver.name=='chromium':
+                options['args']=['--disable-gpu','--disk-cache-size=1048576',
+                                 '--js-flags=--optimize-for-size --no-wasm-tier-up']
             b = await driver.launch(**options)
             seat_browser = None
             control = None

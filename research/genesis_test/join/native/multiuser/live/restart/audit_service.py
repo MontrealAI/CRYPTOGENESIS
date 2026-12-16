@@ -6,7 +6,7 @@ import sys
 from service import cid, raw, rebuild, replay, require
 
 
-def audit(path):
+def audit(path, *, expected_height=9):
     opener=lzma.open if path.suffix=='.xz' else open
     with opener(path,'rb') as f:
         data=f.read(24*1024*1024+1)
@@ -25,9 +25,9 @@ def audit(path):
     chain,_,rows=replay(doc,False,recover=True)
     saved=dict(doc=doc,pins=reader['pins'],manifest=m,root=reader['root'],states=[dict(tip=chain.tip)])
     require(rebuild(saved)[2]==blocks,'Proof set mismatch')
-    require(chain.height==9 and len(rows)==9,'Expected nine blocks')
+    require(expected_height in (8,9) and chain.height==len(rows)==expected_height,'Unexpected length')
     steps=['compute','job_commission','job_submit','job_review','job_accept','job_settle',
-           'sponsor_account','transfer','transfer']
+           'sponsor_account','transfer','transfer'][:expected_height]
     events=[]
     total=0
     for h,(seal,row,step) in enumerate(zip(doc['seals'],rows,steps,strict=True),1):
