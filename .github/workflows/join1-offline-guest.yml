@@ -6,13 +6,10 @@ permissions:
   contents: read
 jobs:
   guest:
+    name: Verify pending payment on pinned draft 485079602
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        trial: [reboot, pending]
     defaults:
       run:
         working-directory: research/genesis_test/join/native/multiuser/live/demo-kit
@@ -20,14 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: 6148808897128d703144285a454a35f3af4f4765
           persist-credentials: false
       - name: Assemble TEST files without publishing
         run: |
           test -c /dev/kvm
           python3 -m unittest test_shutdown
           bash fetch.sh
-          python3 build.py work downloads "$GITHUB_SHA"
+          python3 build.py work downloads "$(git rev-parse HEAD)"
           cat downloads/SHA256SUMS
-          sha256sum downloads/SHA256SUMS
+          echo '440958b63e6bb876e781b509960879afeda3e4968e8db0579c24b91fdedb292c  downloads/SHA256SUMS' | sha256sum -c -
+          (cd downloads && sha256sum -c SHA256SUMS)
       - name: Exercise installed services in an isolated guest
-        run: bash vm.sh "${{ matrix.trial }}"
+        run: bash vm.sh pending
