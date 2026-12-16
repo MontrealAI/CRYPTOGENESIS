@@ -36,3 +36,7 @@ systemctl restart join-room
 ~~~
 
 A new origin changes the room digest. Keep both origins stable after commissioning. The loopback certificate expires after 365 days. Rotate it while stopped, update trusted fingerprints and restart the relay. No public TLS, public hosting or operating account is supplied. CORS does not authenticate participants. Restrict access to an isolated TEST environment.
+
+## Checking a saved receipt while the relay is offline
+
+Keep a copy of the extracted website, your receipt link and the public JSON file from Save proof. Serve the website at an isolated static root, for example with `python3 -m http.server 8092 --bind 127.0.0.1 --directory /opt/join-test/client`. Open `http://127.0.0.1:8092/` with the original receipt fragment starting at `#receipt/`. Verify the room digest against the original independent record. Choose Verify a receipt and select the saved public proof. Compare the locally verified transaction ID with the original. Never select an encrypted wallet backup here. You can also click Verify sample #13 without a room or backup. The sample has its own archive under /archive/ and never connects to the active chain.

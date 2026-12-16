@@ -39,6 +39,7 @@ def verify(folder,source=None):
         prefix=dict(m,**{k:m[k][:i] for k in parts})
         if (objects[e['root']]!=prefix or (i==1 and e['root']!=pins['cid']) or e['height']!=i
             or e['block']!=r['receipt']['block_hash'] or e['receipt']!=m['receipts'][i-1]
+            or r['settlements']!=[e['settlement']] or r['fees']!=e['fee']
             or r['ids']!=[e['tx']] or len(r['certificate'])<3 or r['certificate']!=e['signers']):
             raise ValueError('Incorrect receipt')
         used.add(e['root'])

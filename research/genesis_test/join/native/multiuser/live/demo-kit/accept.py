@@ -39,13 +39,15 @@ async def main(chrome,step):
         try:
             p=await b.new_page(viewport={'width':390 if step=='after' else 1250,'height':844})
             p.set_default_timeout(200000)
-            if step=='sample':
-                await p.goto('http://127.0.0.1:8092/?fr')
-                await p.wait_for_function("!document.querySelector('#join').hasAttribute('href') && document.querySelector('#status').textContent.length>0")
+            if step in ('sample','shared'):
+                await p.goto(('http://127.0.0.1:8092' if step=='sample' else origin)+'/?fr')
+                if step=='sample':
+                    await p.wait_for_function("!document.querySelector('#join').hasAttribute('href') && document.querySelector('#status').textContent==='Finalité suspendue'")
                 await p.click('#sample')
                 await p.locator('#proof h2').wait_for()
                 require('13' in await p.locator('#proof h2').text_content(),'Archive')
-                print('SAMPLE-VERIFIED',await p.locator('#proof h2').text_content())
+                require('8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455' in await p.locator('#proof').text_content(),'Sample transaction')
+                print('SAMPLE-VERIFIED' if step=='sample' else 'SHARED-VERIFIED',await p.locator('#proof h2').text_content())
                 return
             require(step in ('before','after'),'Step')
             await p.goto(origin+'/?en')
@@ -81,7 +83,7 @@ async def main(chrome,step):
                 print('PAY-ONE',rows[-1]['cid'],tx,'balance=84')
             else:
                 first=json.loads((home/'first').read_bytes())
-                require(first['boot']!=boot or os.getenv('PROCESS_ONLY')=='1','No guest reboot')
+                require(first['boot']!=boot,'No guest reboot')
                 require(room==first['room'] and first['entries']==entries and len(entries)==3,'Wrong history')
                 await p.goto(origin+href.replace('?en','?fr'))
                 await p.click('#restore')
@@ -99,6 +101,10 @@ async def main(chrome,step):
                 (home/'wallet.json').unlink()
                 print('PAY-TWO',rows[-1]['cid'],tx,'balance=70')
                 print('CHAIN',rows[-1]['chain'])
-        finally:await b.close()
+        finally:
+            await b.close()
+            group=Path('/proc/self/cgroup').read_text().strip().removeprefix('0::/')
+            peak=Path('/sys/fs/cgroup')/group/'memory.peak'
+            if group and peak.is_file():print('CLIENT-PEAK-BYTES',step,int(peak.read_text()))
 
 if __name__=='__main__':asyncio.run(main(*sys.argv[1:]))

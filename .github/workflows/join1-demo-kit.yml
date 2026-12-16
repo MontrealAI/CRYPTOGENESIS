@@ -6,7 +6,7 @@ permissions:
   contents: read
 concurrency:
   group: isolated-join1-demo-kit
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   package:
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false

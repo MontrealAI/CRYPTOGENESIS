@@ -32,3 +32,11 @@ if(new URL(BACKEND).origin!==BACKEND||!BACKEND.startsWith('https://'))throw Erro
  if(!current.tx){try{localStorage.setItem('room:'+api,STANDING)}catch{}}"""),
          ("el('pilot').hidden=true","if(sample)el('watch').href=el('brand').href=base\n el('pilot').hidden=true"),
          ("const response=await fetch(api+'/session/'","if(!tx)status(paused)\n const response=await fetch(api+'/session/'"))
+    # The bundled relay owns /session and /ipfs. Never ask the live room
+    # for the historical sample, including on the default shared origin.
+    archive=site/'archive'
+    archive.mkdir()
+    for folder in ('session','ipfs'):
+        (site/folder).rename(archive/folder)
+    edit('watch.js',("fetch(api+'/session/'","fetch(api+(sample?'/archive/session/':'/session/')"))
+    edit('stream.js',("endpoint(base)+'/ipfs/'","endpoint(base)+(sample?'/archive/ipfs/':'/ipfs/')"))

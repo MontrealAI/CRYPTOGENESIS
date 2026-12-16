@@ -50,6 +50,6 @@ trap - EXIT
 timeout 2200 sudo qemu-system-x86_64 -enable-kvm -cpu host -m 8192 -smp 4 -nic none -display none -monitor none -serial stdio \
  -drive file=guest.img,format=raw,if=virtio -kernel kernel -initrd initrd \
  -append 'root=/dev/vda rw rootwait console=ttyS0 quiet systemd.show_status=false panic=-1' |tee serial.log
-for mark in SAMPLE-VERIFIED PAY-ONE REQUESTING-ORDERLY-REBOOT PAY-TWO GUEST-TEST-PASSED;do grep -q "^$mark" serial.log;done
+for mark in SAMPLE-VERIFIED SHARED-VERIFIED PAY-ONE REQUESTING-ORDERLY-REBOOT PAY-TWO GUEST-TEST-PASSED;do grep -q "^$mark" serial.log;done
 test "$(awk '/^BOOT /{print $2}' serial.log|sort -u|wc -l)" -eq 2
 test "$(awk '/^BOOT /{print $4}' serial.log|sort -u|wc -l)" -eq 1

@@ -29,6 +29,7 @@ if [[ ! -e /boot-one ]];then
   runuser -u participant -- mkdir -p /home/participant/.pki/nssdb
   runuser -u participant -- certutil -N -d sql:/home/participant/.pki/nssdb --empty-password
   runuser -u participant -- certutil -A -d sql:/home/participant/.pki/nssdb -n loopback -t C,, -i localhost.pem
+  runuser -u participant -- "$K/run" test shared
   phase=before
 else
   test "$(cat /boot-one)" != "$(cat /proc/sys/kernel/random/boot_id)"
