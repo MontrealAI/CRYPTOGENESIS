@@ -1,0 +1,17 @@
+{
+  "full15": {
+    "chain": "5b731113a7d59c842865ff3ab0552ab309c059f7e615bd50f9871e6be46f7110a70e64dc2d7a99014c8d253f8e110126:616b5470b57e5fa82d41fdc8944df7b1a48a10cb1a37f0282c9a6d9cfa23154f4f54a58cf0d0720f76c1d70f16c2e7f4",
+    "genesis": "cef93226909fe832134a78e7f9f63b4a1349f006e2a6b7c7b3aefef60ee2f18d",
+    "height": 18,
+    "checkpoint": "fdb67e8a6c36d9eb98a80294498318e8d28c6316dc8a07b508ead9bd01ca435e",
+    "tip": "8e242475212e560e86558bfc01713bfb99724b36b36ed27751368eb27fe1dfcedd88003706176daa8bdf30b57d31769f:208f2fe0c35780516c25a7e2cd54574aaa86220ae8b8bceb3cc119990d2027f9bd889d38cd54b9a5e94724277551ead8",
+    "root": "bafkreids7xe5p3534h5gfl5us4m5ic6orgmxax4vv5pp7ehqe2d5hy6hoy",
+    "blocks": 73,
+    "fees": 94,
+    "accountTotal": 9995,
+    "outstanding": {
+      "join-followup": 5
+    },
+    "authorityToResume": false
+  }
+}

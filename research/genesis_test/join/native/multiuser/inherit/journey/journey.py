@@ -37,20 +37,28 @@ async def wait(page,condition):
         raise
 
 
-async def trial(p,root,out,entry,a,b,blocks):
+async def trial(p,root,out,entry,a,b,blocks,isolated=False):
     chrome=await launch(p,'chromium')
-    page=await chrome.new_page()
+    if isolated:
+        from panels import bind
+        operators=await launch(p,'webkit')
+        page=await bind(operators,entry,out)
+    else:
+        page=await chrome.new_page()
     page.on('console',lambda m:print(m.text,flush=True) if m.text.startswith('CHECK') else None)
-    await page.goto(entry+'/lab.html')
+    if not isolated:
+        await page.goto(entry+'/lab.html')
     reference='--native-reference' in sys.argv
-    if reference:
+    if isolated:
+        assert not reference
+    elif reference:
         from control import Control
         await Control(root).bind(page)
     else:
         await page.evaluate("()=>{window.proxySeat=()=>role()}")
     ev=page.evaluate
     records=[]
-    report=dict(chromium=chrome.version,blocks=records,operators='Linux native reference' if reference else 'Chromium workers')
+    report=dict(chromium=chrome.version,blocks=records,operators='WebKit panels' if isolated else 'Linux native reference' if reference else 'Chromium workers')
     current=a
     async def certify(js,arg=None):
         raw=await ev('async value=>'+js,arg)
@@ -75,7 +83,7 @@ async def trial(p,root,out,entry,a,b,blocks):
     save(out/'anchor.json',pin)
     url=entry+'/v/'+hashlib.sha256((root/'session.json').read_bytes()).hexdigest()+'/'
     async def open_wallet(browser,locale='en-CA',restore=None):
-        w=await browser.new_page() if browser is y_context else await browser.new_page(locale=locale,viewport={'width':390,'height':844})
+        w=await browser.new_page() if browser is y_context or not hasattr(browser,'new_context') else await browser.new_page(locale=locale,viewport={'width':390,'height':844})
         await w.goto(url)
         await w.locator('#create').wait_for()
         assert await w.evaluate('!view')
@@ -94,7 +102,8 @@ async def trial(p,root,out,entry,a,b,blocks):
         assert req['key']==key
         return req
 
-    y_context=await chrome.new_context(locale='fr-CA',viewport={'width':390,'height':844})
+    other=await launch(p,'webkit') if isolated else chrome
+    y_context=await other.new_context(locale='fr-CA',viewport={'width':390,'height':844})
     x,y=await asyncio.gather(open_wallet(chrome),open_wallet(y_context,'fr-CA'))
     first,second=await x.evaluate('view.address'),await y.evaluate('view.address')
     assert first!=second
@@ -144,12 +153,16 @@ async def trial(p,root,out,entry,a,b,blocks):
     await ev('()=>{active=active.slice(0,3)}')
     await ev('()=>validators[3].close()')
     await y.close()
+    if isolated:
+        await chrome.close()
+        report['secondEngine']=other.version
     report['cut']=await a.ask({'isolate':True})
     report['renewals']=a.renewals
     current=b
     fresh=await launch(p,'webkit')
     report['webkit']=fresh.version
-    x=await open_wallet(fresh,'fr-CA',(file,phrase))
+    replacement=await fresh.new_context(locale='fr-CA',viewport={'width':390,'height':844}) if isolated else fresh
+    x=await open_wallet(replacement,'fr-CA',(file,phrase))
     file.unlink()
     report['after']=await x.evaluate('({...checkpoint(view),activity:view.activity})')
     assert before==report['after'] and await x.evaluate('checking && !receiptGate && receipt.id')==old['ids'][0]
@@ -207,8 +220,17 @@ async def trial(p,root,out,entry,a,b,blocks):
     await ev("async()=>{window.last=await wallets[1]('operation','job_settle')}")
     settled=await certify('block(last,true)')
     assert (await ev("gov('reject',last)"))
+    # Retain the first visitor's encrypted device store, not its active worker.
+    if isolated:
+        await x.close()
     await certify('change(2,5,seats)')
     await certify("block(await wallets[1]('payment','bob',5))")
+    if isolated:
+        x=await replacement.new_page()
+        await x.goto(url)
+        await wait(x,'!busy && view?.known')
+        assert await x.evaluate('view.address')==first
+        report['returnHeight']=await x.evaluate('view.height')
     y=await y_context.new_page()
     await y.goto(url)
     await wait(y,'!busy && view?.known')
@@ -225,6 +247,9 @@ async def trial(p,root,out,entry,a,b,blocks):
     followup=await act(y,'job_settle',dict(job=job))
     await act(y,'job_commission',task('join-return',first,4,16))
     await act(x,'job_cancel',dict(job='join-return'))
+    if isolated:
+        await replacement.close()
+        await other.close()
     raw=program('200250047e42010542000b')
     await certify("block(await wallets[0]('contract','deploy',value))",dict(contract=1,module=raw))
     await certify("block(await wallets[0]('contract','invoke',value))",invocation(raw,6))
@@ -233,10 +258,14 @@ async def trial(p,root,out,entry,a,b,blocks):
     assert await ev("gov('reject',up)")
     await certify("block(await wallets[0]('payment','bob',2))")
     (out/'trial.json').write_text(await ev('JSON.stringify({history:doc,checks,states,work})'))
-    await x.close()
-    await y.close()
+    if not isolated:
+        await x.close()
+        await y.close()
     await page.close()
-    await chrome.close()
+    if isolated:
+        await operators.close()
+    if not isolated:
+        await other.close()
     for row in [old,settled,followup]:
         reader=await fresh.new_page()
         await reader.goto(entry+'/proof/#receipt/'+row['cid']+'/'+row['ids'][0])
@@ -252,7 +281,7 @@ async def trial(p,root,out,entry,a,b,blocks):
     print('verified three receipts with signers stopped',flush=True)
 
 
-async def run(out,work):
+async def run(out,work,isolated=False):
     root=work/'kit'
     blocks=out/'blocks'
     blocks.mkdir()
@@ -271,7 +300,7 @@ async def run(out,work):
     a,b=await asyncio.gather(*(GrantRoute().start(work/n,blocks) for n in ['A','B']))
     try:
         async with async_playwright() as p:
-            await trial(p,root,out,entry,a,b,blocks)
+            await trial(p,root,out,entry,a,b,blocks,isolated)
     finally:
         await asyncio.gather(a.close(),b.close(),runner.cleanup())
 

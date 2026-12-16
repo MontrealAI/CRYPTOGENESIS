@@ -5,7 +5,7 @@ from compose import build,here
 from reconcile import reconstruct
 
 
-def prepare(folder,target):
+def prepare(folder,target,builder=build):
     run,doc,n=reconstruct(folder)
     pins=json.loads((folder/'anchor.json').read_bytes())
     catalog=[]
@@ -28,7 +28,7 @@ def prepare(folder,target):
     assert len(list(blocks.iterdir()))==n
     with tempfile.TemporaryDirectory() as tmp:
         src=Path(tmp)
-        built=build(src)
+        built=builder(src)
         used=json.loads((folder/'build.json').read_bytes())
         assert built==used, 'Different installed kit'
         for name in ['strict.py','core.zip','pq.js','runtime.js','stream.js','mesh.js']:

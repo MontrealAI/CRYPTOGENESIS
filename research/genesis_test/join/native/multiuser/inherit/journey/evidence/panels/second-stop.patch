@@ -1,0 +1,67 @@
+--- a/journey.py
++++ b/journey.py
+@@ -83,7 +83,7 @@
+     save(out/'anchor.json',pin)
+     url=entry+'/v/'+hashlib.sha256((root/'session.json').read_bytes()).hexdigest()+'/'
+     async def open_wallet(browser,locale='en-CA',restore=None):
+-        w=await browser.new_page() if browser is y_context or not hasattr(browser,'new_context') else await browser.new_page(locale=locale,viewport={'width':390,'height':844})
++        w=await browser.new_page() if browser is y_context else await browser.new_page(locale=locale,viewport={'width':390,'height':844})
+         await w.goto(url)
+         await w.locator('#create').wait_for()
+         assert await w.evaluate('!view')
+@@ -161,8 +161,7 @@
+     current=b
+     fresh=await launch(p,'webkit')
+     report['webkit']=fresh.version
+-    replacement=await fresh.new_context(locale='fr-CA',viewport={'width':390,'height':844}) if isolated else fresh
+-    x=await open_wallet(replacement,'fr-CA',(file,phrase))
++    x=await open_wallet(fresh,'fr-CA',(file,phrase))
+     file.unlink()
+     report['after']=await x.evaluate('({...checkpoint(view),activity:view.activity})')
+     assert before==report['after'] and await x.evaluate('checking && !receiptGate && receipt.id')==old['ids'][0]
+@@ -220,17 +219,8 @@
+     await ev("async()=>{window.last=await wallets[1]('operation','job_settle')}")
+     settled=await certify('block(last,true)')
+     assert (await ev("gov('reject',last)"))
+-    # Retain the first visitor's encrypted device store, not its active worker.
+-    if isolated:
+-        await x.close()
+     await certify('change(2,5,seats)')
+     await certify("block(await wallets[1]('payment','bob',5))")
+-    if isolated:
+-        x=await replacement.new_page()
+-        await x.goto(url)
+-        await wait(x,'!busy && view?.known')
+-        assert await x.evaluate('view.address')==first
+-        report['returnHeight']=await x.evaluate('view.height')
+     y=await y_context.new_page()
+     await y.goto(url)
+     await wait(y,'!busy && view?.known')
+@@ -247,9 +237,6 @@
+     followup=await act(y,'job_settle',dict(job=job))
+     await act(y,'job_commission',task('join-return',first,4,16))
+     await act(x,'job_cancel',dict(job='join-return'))
+-    if isolated:
+-        await replacement.close()
+-        await other.close()
+     raw=program('200250047e42010542000b')
+     await certify("block(await wallets[0]('contract','deploy',value))",dict(contract=1,module=raw))
+     await certify("block(await wallets[0]('contract','invoke',value))",invocation(raw,6))
+@@ -258,14 +245,12 @@
+     assert await ev("gov('reject',up)")
+     await certify("block(await wallets[0]('payment','bob',2))")
+     (out/'trial.json').write_text(await ev('JSON.stringify({history:doc,checks,states,work})'))
+-    if not isolated:
+-        await x.close()
+-        await y.close()
++    await x.close()
++    await y.close()
+     await page.close()
+     if isolated:
+         await operators.close()
+-    if not isolated:
+-        await other.close()
++    await other.close()
+     for row in [old,settled,followup]:
+         reader=await fresh.new_page()
+         await reader.goto(entry+'/proof/#receipt/'+row['cid']+'/'+row['ids'][0])
