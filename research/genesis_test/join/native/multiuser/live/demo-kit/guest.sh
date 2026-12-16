@@ -6,7 +6,10 @@ diag(){
   echo "FAILED AT $1"
   systemctl is-active join-room-signer join-room || :
   journalctl -u join-room-signer -u join-room -n 40 --no-pager |grep -E 'Error|Failed|Clean |Renewed |drained|reopened|Verified |Permission denied|No such file|Ready on original' || :
-  systemctl poweroff --no-block
+  echo 'HOLD: Preserve guest and all journals. Do not reinitialize.'
+  if [[ -x "$K/control" && -e /var/lib/join-test/chain/identity ]];then
+    "$K/control" stop || echo 'Checkpoint not verified'
+  fi
 }
 trap 'diag $LINENO' ERR
 cd /downloads
@@ -34,6 +37,7 @@ if [[ ! -e /boot-one ]];then
 else
   test "$(cat /boot-one)" != "$(cat /proc/sys/kernel/random/boot_id)"
   phase=after
+  echo REBOOT-DETECTED "$(cat /boot-one)" "$(cat /proc/sys/kernel/random/boot_id)"
 fi
 systemctl is-enabled join-room join-room-signer
 for i in {1..420};do
@@ -50,8 +54,7 @@ for unit in join-room-signer join-room;do systemctl show "$unit" -p Id -p Memory
 if [[ "$phase" == before ]];then
   cat /proc/sys/kernel/random/boot_id > /boot-one
   sync
-  echo REQUESTING-ORDERLY-REBOOT
-  systemctl reboot --no-block
+  "$K/control" reboot
 else
   "$K/control" stop
   echo GUEST-TEST-PASSED

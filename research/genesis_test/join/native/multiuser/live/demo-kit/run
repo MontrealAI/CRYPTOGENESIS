@@ -8,6 +8,8 @@ P=/usr/bin/python3
 S=${JOIN_DATA:-/var/lib/join-test}
 X=${JOIN_SPOOL:-/var/lib/join-room}
 case "$1" in
+wait) exec "$P" -u "$K/shutdown.py" wait "$X";;
+sealed) exec "$P" -u "$K/shutdown.py" sealed "$S/chain" "$X";;
 commission-room|verify) exec "$P" -u "$L/restart/service.py" "$1" "$K/kit" "$S/chain" "$K/chromium";;
 resume) exec "$P" -u "$L/restart/service.py" resume "$K/kit" "$S/chain" "$K/chromium" --exchange "$X";;
 identity) exec "$P" "$L/continuous/ingress.py" identify "$2" "$X/out/pins";;

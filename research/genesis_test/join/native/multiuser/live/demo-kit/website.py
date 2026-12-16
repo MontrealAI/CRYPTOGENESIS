@@ -40,3 +40,13 @@ if(new URL(BACKEND).origin!==BACKEND||!BACKEND.startsWith('https://'))throw Erro
         (site/folder).rename(archive/folder)
     edit('watch.js',("fetch(api+'/session/'","fetch(api+(sample?'/archive/session/':'/session/')"))
     edit('stream.js',("endpoint(base)+'/ipfs/'","endpoint(base)+(sample?'/archive/ipfs/':'/ipfs/')"))
+    # Expose only the verification stage. Keep every signature and freshness check.
+    for before,stage in [
+        ("const candidate=(await jsonRead('/current')).room",'discovery'),
+        ("const response=await fetch(api+(sample?",'session'),
+        ("const cfg=await validateSession(session,room)",'anchor'),
+        ("const f=await jsonRead('/feed/'+room)",'feed'),
+        ("await check(f.entries.at(-1).cid,f)",'history'),
+        ("deadline=1000*await w('renew_room'",'renewal'),
+        ("lease=f\n",'health')]:
+        edit('watch.js',(before,"document.documentElement.dataset.joinCheck='"+stage+"';"+before))

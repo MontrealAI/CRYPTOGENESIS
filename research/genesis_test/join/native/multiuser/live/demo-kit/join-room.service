@@ -13,6 +13,9 @@ UMask=0077
 WorkingDirectory=/opt/join-test/repo/research/genesis_test/join/native/multiuser/live/continuous
 Environment=PYTHONDONTWRITEBYTECODE=1
 ExecStart=/opt/join-test/run serve
+# Stop accepting connections first. Keep the signer alive during the last offer.
+ExecStopPost=/opt/join-test/run wait
+TimeoutStopSec=360
 ProtectSystem=strict
 ReadWritePaths=/var/lib/join-room/in
 InaccessiblePaths=/var/lib/join-test

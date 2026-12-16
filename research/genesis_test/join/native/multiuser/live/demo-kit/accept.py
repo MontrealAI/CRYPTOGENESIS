@@ -50,8 +50,24 @@ async def main(chrome,step):
                 print('SAMPLE-VERIFIED' if step=='sample' else 'SHARED-VERIFIED',await p.locator('#proof h2').text_content())
                 return
             require(step in ('before','after'),'Step')
-            await p.goto(origin+'/?en')
-            await p.wait_for_function("document.querySelector('#join').hasAttribute('href')")
+            observed={}
+            def mark(r):
+                route=r.url.split('?')[0].split('/')[3]
+                if route in ('current','session','feed','ipfs'):
+                    observed[route]=r.status
+            p.on('response',mark)
+            try:
+                await p.goto(origin+'/?en')
+                await p.wait_for_function("document.querySelector('#join').hasAttribute('href')")
+            except Exception:
+                print('JOIN-UNAVAILABLE',boot,observed,flush=True)
+                if not p.is_closed():
+                    print('JOIN-CHECK',await p.evaluate("""()=>({
+                      stage:document.documentElement.dataset.joinCheck || 'page',
+                      height:document.querySelector('#height')?.textContent,
+                      signal:typeof lease!=='undefined'&&lease?health(lease,Date.now(),deadline):'none'
+                    })"""),flush=True)
+                raise
             href=await p.locator('#join').get_attribute('href')
             room=href.split('#')[1]
             async def feed():
@@ -94,6 +110,7 @@ async def main(chrome,step):
                 require(first['account']==await p.locator('#account').text_content(),'Different wallet')
                 old=entries[-1]['ids'][0]
                 await proof(p,3,old)
+                print('RESTORED-RECEIPT',entries[-1]['cid'],old,flush=True)
                 tx=await pay(p,5,70,4)
                 rows=await feed()
                 require(rows[:-1]==entries and rows[-1]['ids']==[tx] and tx!=old,'Unexpected extension')

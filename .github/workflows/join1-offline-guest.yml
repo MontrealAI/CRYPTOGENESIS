@@ -1,0 +1,29 @@
+name: JOIN-1 offline TEST guest only
+on:
+  push:
+    branches: [test/join1-guest-shutdown]
+permissions:
+  contents: read
+jobs:
+  guest:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: research/genesis_test/join/native/multiuser/live/demo-kit
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Assemble TEST files without publishing
+        run: |
+          test -c /dev/kvm
+          python3 -m unittest test_shutdown
+          bash fetch.sh
+          python3 build.py work downloads "$GITHUB_SHA"
+          cat downloads/SHA256SUMS
+          sha256sum downloads/SHA256SUMS
+      - name: Install from archives and check both kernel boots
+        run: bash vm.sh

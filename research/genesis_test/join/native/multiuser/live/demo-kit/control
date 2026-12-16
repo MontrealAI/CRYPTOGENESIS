@@ -10,7 +10,20 @@ check() {
   runuser -u join-test -- "$K/run" verify
 }
 case "$1" in
-stop) systemctl stop join-room join-room-signer; check;;
+stop|reboot|poweroff)
+ # A failed check must never fall through to a guest shutdown.
+ systemctl stop join-room
+ [[ $(systemctl show join-room -p ActiveState --value) == inactive ]]
+ runuser -u join-room -- "$K/run" wait
+ systemctl stop join-room-signer
+ [[ $(systemctl show join-room-signer -p ActiveState --value) == inactive ]]
+ runuser -u join-test -- "$K/run" sealed
+ sync
+ if [[ "$1" != stop ]];then
+   echo "REQUESTING-ORDERLY-${1^^}"
+   systemctl "$1" --no-block
+ fi
+ ;;
 start) check; systemctl start join-room-signer join-room;;
 backup)
  check

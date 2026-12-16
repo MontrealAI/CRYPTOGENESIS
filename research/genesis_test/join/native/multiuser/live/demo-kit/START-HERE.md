@@ -18,7 +18,7 @@ cd /opt/join-test
 
 **2 · Open the wallet.** Setup prints a SHA-256 fingerprint. Verify it against /opt/join-test/localhost.pem before trusting that exact localhost certificate in an isolated TEST browser. From another desktop use an existing private SSH connection with `ssh -NT -L 8765:127.0.0.1:8765 user@guest`. Open **https://localhost:8765/?en** or **/?fr** there. No build or hosting account. For separate static hosting, upload Website.zip contents and set just BACKEND in config.js. See OPERATIONS.md for the relay allowlist.
 
-**3 · Make a payment.** Watch live → Join with a wallet → Create → Get 100 TEST → Send 7 to bob → Verify. Expect 9 TEST in fees, **84 TEST remaining**, block 3 and three signatures on an otherwise unused room. Save the proof and encrypted wallet backup separately. After orderly reboot, restore into an empty profile, verify the identical receipt, then send 5 plus 9 for **70 TEST**. Never blindly resend a pending payment.
+**3 · Make a payment.** Watch live → Join with a wallet → Create → Get 100 TEST → Send 7 to bob → Verify. Expect 9 TEST in fees, **84 TEST remaining**, block 3 and three signatures on an otherwise unused room. Save the proof and encrypted wallet backup separately. After running `./control reboot` as root, restore into an empty profile, verify the identical receipt, then send 5 plus 9 for **70 TEST**. Never blindly resend a pending payment.
 
 **4 · Verify independently.** On a second Debian 13 amd64 machine extract Proof-Mirror-amd64.tar.gz, enter mirror and run `python3 -B mirror.py`. Expect 13 blocks and 53 objects. Follow README.md to retrieve from the second provider with the primary offline. The website also verifies sample #13 while paused.
 
