@@ -1,0 +1,33 @@
+name: Check isolated public image pulls
+on:
+  push:
+    branches: [test/community-oci-qualification]
+permissions: {}
+jobs:
+  initialize:
+    runs-on: ubuntu-24.04
+    container: mirror.gcr.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: python --version
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - name: Read public inputs with an empty temporary Docker configuration
+        shell: bash
+        run: |
+          set -eu
+          export DOCKER_CONFIG
+          DOCKER_CONFIG="$(mktemp -d)"
+          ref=python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+          docker pull "$ref"
+          docker image inspect --format '{{.Os}}/{{.Architecture}} {{.Id}} {{json .RepoDigests}}' "$ref"
+          printf 'FROM docker.io/library/%s\nRUN python --version\n' "$ref" | docker buildx build --load -
+          if [ "$(uname -m)" = x86_64 ]; then
+            docker buildx create --use --driver docker-container
+            docker buildx inspect --bootstrap
+          fi
