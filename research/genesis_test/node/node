@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd -- "$(dirname -- "$0")"
+if [[ $EUID -eq 0 || $(uname -sm) != 'Linux x86_64' ]]; then
+  echo 'Linux x86-64 · use an unprivileged account / compte sans privilèges' >&2
+  exit 1
+fi
+sha256sum --quiet --check KIT.sha256
+unset PYTHONPATH PYTHONHOME CRYPTOGENESIS_BUNDLED_LIBCRYPTO CRYPTOGENESIS_LIBSODIUM
+py="$PWD/env/bin/python"
+case "${1:-verify}" in
+install)
+  [[ ! -e env && ! -L env ]] || { echo 'Use a new folder / Nouveau répertoire requis' >&2; exit 1; }
+  python3 -IB -c 'import ctypes.util,ssl,sys; sys.exit(0 if sys.version_info[:2]==(3,12) and ssl.OPENSSL_VERSION_INFO>=(3,5) and ctypes.util.find_library("sodium") else "CPython 3.12 + OpenSSL 3.5+ + libsodium")'
+  python3 -I -m venv env
+  "$py" -Im pip --isolated install --disable-pip-version-check --no-index --no-deps wheels/*.whl
+  "$py" -IB -m qualification.live_peer run --help >/dev/null
+  exec "$py" -IB control.py verify ;;
+gateway) shift; exec "$py" -IB gateway.py "$@" ;;
+dashboard|shortcut) exec "$py" -IB dashboard.py "$@" ;;
+verify) exec "$py" -IB control.py verify ;;
+*) exec "$py" -IB control.py "$@" ;;
+esac

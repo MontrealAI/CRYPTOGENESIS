@@ -1,0 +1,49 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Exploiter un nœud · SOVEREIGN Ω</title>
+<style>
+:root{font:17px/1.56 system-ui;color:#ecf4ff;background:#070f1d}body{margin:0;background:radial-gradient(ellipse at 90% 0,#143455,transparent 42%)}main{max-width:44rem;margin:auto;padding:2rem 5vw;overflow-wrap:anywhere}
+header,nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}header{letter-spacing:.08em}
+a,small{color:#93f5da}a,summary{padding:.5rem 0;cursor:pointer}a:focus-visible,summary:focus-visible{outline:3px solid #ffd183}
+h1{font:400 clamp(2.1rem,6vw,3.7rem)/1.06 Georgia;margin:1.2rem 0}h2{font-size:1.32rem;margin:1.8rem 0 .3rem}
+aside{border-left:.18rem solid #ffd183;padding:.8rem 1rem;background:#131f34;margin:1rem 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#abf8dd;background:#102438;border:1px solid #3a5c73;padding:1rem;border-radius:.65rem;font:.92rem/1.6 monospace}
+details{border-top:1px solid #344664;margin:1rem 0;padding:.55rem 0}summary{color:#a6f1db;font-weight:600}
+@media print{*{background:white!important;color:black!important}details>*{display:block!important}}
+</style><main><header>Ω SOVEREIGN NODE <a href="RUN-EN.html">English</a></header>
+<small>v3.3.3 ∞ · TEST · SANS VALEUR MONÉTAIRE</small>
+<h1>Exploiter un nœud</h1><aside>Commencez par une archive de six blocs. Aucune clé, aucun port ouvert, aucune autorisation. Le portefeuille ne nécessite pas cette installation.</aside><h2>1 · Vérifiez le téléchargement</h2><p>Linux x86-64, CPython 3.12 avec venv, OpenSSL 3.5+, libsodium, Bash, unzip et coreutils. Utilisez un compte ordinaire. Avant extraction, comparez le SHA-256 complet avec le reçu indépendant du dossier nº 188. Arrêtez en cas de différence.</p><pre>umask 077
+kit=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r3-linux-x86_64.zip
+sha256sum &quot;$kit&quot;</pre><h2>2 · Rejouez les six blocs</h2><pre>mkdir omega-test
+unzip -q &quot;$kit&quot; -d omega-test
+cd omega-test
+bash node install
+bash node shortcut</pre>
+<h2>3 · Ouvrez Observateur SOVEREIGN TEST</h2>
+<p>Choisissez l’application dans le menu Linux ou lancez <code>bash node dashboard</code>.
+Gardez le lien privé. La console écoute uniquement sur cette machine pendant environ 30 minutes.
+Choisissez <b>Vérifier hors ligne</b> puis <b>Démarrer l’observateur</b>. Vérifiez les 6 blocs,
+le retrait de D et l’admission de E à cette hauteur. L’installation rejoue aussi 10 000 TEST,
+dont 87 pour Alice, 95 pour Bob et 45 de frais.</p>
+<p>Fermez l’onglet. L’observateur reste actif pendant votre session. Rouvrez l’application
+pour voir le dernier bloc vérifié, les réponses des pairs et les sièges.
+Choisissez <b>Arrêter l’observateur</b> puis <b>Sauvegarder et tester la reprise</b>.
+Conservez le nouveau fichier hors de la machine et les deux empreintes à part. La console
+restaure une copie temporaire. Suivez les instructions ci-dessous pour rétablir le nœud dans
+un nouveau répertoire. La signature et les inscriptions demeurent fermées.</p>
+<details><summary>Utiliser la ligne de commande sans ouvrir de port local</summary>
+<pre>bash node setup
+bash node start
+bash node status
+bash node seat seat-d
+bash node stop</pre><p>Ouvrez l’adresse de fichier indiquée et actualisez le relevé.</p></details><details><summary>Suivre une source attestée approuvée</summary><p>Utilisez un nouveau répertoire privé. Obtenez son chemin absolu et les trois empreintes auprès d’un témoin indépendant autorisé. Ne faites jamais confiance à la seule source de données. Il faut profile.json, head.json, N.json et seal-N.json à chaque hauteur.</p><pre>export OMEGA_HOME=&quot;$HOME/.omega-test-follow&quot;
+bash node setup --source &quot;$FEED&quot; --profile &quot;$PROFILE_PIN&quot; --first &quot;$FIRST_SHA&quot; --head &quot;$HEAD_SHA&quot;
+bash node start
+bash node status
+bash node stop</pre><p>Le nœud vérifie toutes les cinq secondes. Synchronisation indique une vérification en cours. Une attestation expirée est périmée. Une source indisponible empêche la lecture. En cas de refus, arrêtez et signalez la divergence en privé. Conservez la dernière empreinte de reprise fiable.</p></details><details><summary>Communiquer avec des pairs inscrits</summary><p>Uniquement après inscription au transport. Remplacez le démarrage ordinaire par la commande suivante. Le répertoire privé contient topology.json, ca.pem, observer.pem et observer-key.pem. Le dernier argument est l’empreinte approuvée de la topologie. Aucune clé du registre.</p><p>Pour exiger une confirmation dès le premier bloc, ajoutez les mêmes options --peer à setup ou upgrade. Pour un nœud existant, arrêtez-le puis lancez sync avec --peer. Seules les hauteurs consultées à partir de ce moment sont comparées. Vérifiez que peer_required vaut true et conservez une nouvelle sauvegarde et son empreinte FLOOR. Utilisez ensuite les mêmes options pour start, follow, sync, restore, relay et possession. Les accès restent séparés de la sauvegarde. Ne revenez pas à une ancienne version.</p><pre>bash node start --peer &quot;$TRANSPORT&quot; &quot;$TOPOLOGY_SHA&quot;</pre><p>Une absence de réponse du pair ne suffit pas à prouver une panne du réseau. Consultez la dernière observation. Toute nouvelle hauteur doit être confirmée par un pair. Utilisez relay uniquement pour un transfert autorisé vers un nouveau dossier sous un répertoire privé. Aucun port en écoute.</p><pre>bash node relay &quot;$PRIVATE_PARENT/new-feed&quot; --peer &quot;$TRANSPORT&quot; &quot;$TOPOLOGY_SHA&quot;</pre></details><details><summary>Sauvegarde, reprise et mise à niveau</summary><p>Arrêtez le nœud. Conservez séparément SHA256 et FLOOR hors du poste après chaque sauvegarde. Restaurez uniquement dans un nouveau dossier avec la dernière empreinte de reprise indépendante. Pour le suivi actif, ajoutez --source "$FEED" à restore. Ne restaurez jamais un validateur avec cette sauvegarde.</p><pre>bash node stop
+mkdir -m 700 &quot;$HOME/omega-cold&quot;
+bash node backup &quot;$HOME/omega-cold/node.sqlite&quot;
+export OMEGA_HOME=&quot;$HOME/.omega-restored&quot;
+bash node restore &quot;$HOME/omega-cold/node.sqlite&quot; &quot;$SHA256&quot; &quot;$FLOOR&quot;
+bash node status</pre><p>Pour une mise à niveau compatible, vérifiez le nouveau ZIP, installez-le séparément et restaurez comme ci-dessus. Pour migrer le journal natif avec un paiement suivi, consultez README.md. Refusez toute version inconnue ou preuve périmée.</p></details><details><summary>Plusieurs sources autorisées</summary><p>Lors de la configuration initiale et de la reprise, ajoutez <code>--mirror /chemin/absolu</code> pour chaque source locale supplémentaire autorisée, au plus trois. Utilisez des répertoires distincts alimentés par des exploitants autorisés. Le nœud choisit la plus haute attestation fraîche et signée. Toute divergence bloque la vérification. Après inscription, ajoutez les mêmes options --peer à shortcut ou dashboard. Les pairs approuvés répondent aux demandes sortantes. Aucun port entrant requis.</p></details><nav><a href="VALIDATE-FR.html">Devenir validateur TEST →</a></nav>
+<p>Aucune récompense ni conversion en SOV. Le portefeuille est distinct du nœud.</p></main></html>

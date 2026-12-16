@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Become a TEST validator · SOVEREIGN Ω</title>
+<style>
+:root{font:17px/1.56 system-ui;color:#ecf4ff;background:#070f1d}body{margin:0;background:radial-gradient(ellipse at 90% 0,#143455,transparent 42%)}main{max-width:44rem;margin:auto;padding:2rem 5vw;overflow-wrap:anywhere}
+header,nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}header{letter-spacing:.08em}
+a,small{color:#93f5da}a,summary{padding:.5rem 0;cursor:pointer}a:focus-visible,summary:focus-visible{outline:3px solid #ffd183}
+h1{font:400 clamp(2.1rem,6vw,3.7rem)/1.06 Georgia;margin:1.2rem 0}h2{font-size:1.32rem;margin:1.8rem 0 .3rem}
+aside{border-left:.18rem solid #ffd183;padding:.8rem 1rem;background:#131f34;margin:1rem 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#abf8dd;background:#102438;border:1px solid #3a5c73;padding:1rem;border-radius:.65rem;font:.92rem/1.6 monospace}
+details{border-top:1px solid #344664;margin:1rem 0;padding:.55rem 0}summary{color:#a6f1db;font-weight:600}
+@media print{*{background:white!important;color:black!important}details>*{display:block!important}}
+</style><main><header>Ω SOVEREIGN NODE <a href="VALIDATE-FR.html">Français</a></header>
+<small>v3.3.3 ∞ · TEST · NO MONETARY VALUE</small>
+<h1>Become a TEST validator</h1><aside>Enrollment is closed. A policy, proof or running observer grants no vote. Four active seats, one standby.</aside><h2>1 · Verify before joining</h2><p>Follow Run a node. Await approval for your independently administered host, governed intake, private transport and witness. A standby can follow the authenticated feed without a ledger key.</p><h2>2 · Create keys locally</h2><pre>umask 077
+mkdir -m 700 &quot;$HOME/omega-custody&quot;
+bash node keys &quot;$HOME/omega-custody/seat&quot;</pre><p>Keep wallet-1.json and all recovery material private. Submit only policy-public.json and its SHA-256 through the approved private intake. Never post either key material or site details to GitHub.</p><h2>3 · Prove possession</h2><p>Use the current live observer state. Review the exact outgoing and incoming names, public policy, chain, nonce, fee rules, expiry and three governor approvals. Independently confirm both the file hash and the observer floor. The approved proposal contains body and approvals only.</p><p>Sync first. If peer_required is true, add --peer "$TRANSPORT" "$TOPOLOGY_SHA" to the command.</p><pre>bash node possession &quot;$HOME/omega-custody/seat&quot; &quot;$PROPOSAL&quot; &quot;$PROPOSAL_SHA&quot; &quot;$FLOOR&quot;</pre><p>Return only the resulting possession file via the approved channel. The old roster certifies the replacement. The new operator becomes eligible for subsequent heights only after the change is certified and synchronized.</p><h2>4 · Protect the vote journal</h2><pre>bash node seat &quot;$SEAT&quot;
+env/bin/python -IB -m qualification.live_peer run --help</pre><p>Only the separately commissioned native peer may vote. Require one signer per seat, an exclusive state lock, the latest durable vote and round journals, approved topology, transport credentials, genesis possession and an independently confirmed restart floor. Stop and fence the old writer before restoring. Never clone keys into a second active process or roll back a journal.</p><p>After removal, stop the service, revoke its transport access and preserve the journal. Refuse any restart with a retired identity, uncertain last vote or stale checkpoint. Ask the private coordinator to reconcile missing evidence.</p><nav><a href="RUN-EN.html">Run a node →</a></nav>
+<p>No rewards or conversion to SOV. The public wallet works separately.</p></main></html>
