@@ -52,6 +52,24 @@ start_relay(){
   return 1
 }
 wallet(){ python -u continuous/work_trial.py "$R/home" "$CHROMIUM" "$room" "$@"; }
+clear_trial_code_cache(){
+  # Only this runner's own temporary browser compilation cache. Never IndexedDB.
+  python - "$R/state" "$1" <<'PYTHON'
+import fcntl,shutil,sys
+from pathlib import Path
+sys.path.insert(0,'restart')
+from service import authenticate,require
+root=Path(sys.argv[1]).resolve()
+with (root/'lock').open('a') as lock:
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    state=authenticate(root)
+    require(state['saved']['states'][-1]['height']==int(sys.argv[2]),'Wrong clean height')
+    for profile in ('seats','private-witness-profile'):
+        path=root/profile/'Default'/'Code Cache'
+        if path.is_dir() and path.resolve()==path:
+            shutil.rmtree(path)
+PYTHON
+}
 service commission-room
 start_signer 1
 room=$(python continuous/ingress.py identify "$origin" "$R/spool/out/pins")
@@ -59,6 +77,7 @@ start_relay
 wallet enroll
 wallet job_commission
 stop_signer 6
+clear_trial_code_cache 6
 parent=$(awk '/^Verified 6 /{print $3}' "$R/verify-6.log")
 python -u continuous/check_pause.py "$R/home" "$room" &
 observer=$!
@@ -66,6 +85,7 @@ service trial-commerce --parent "$parent" --exchange "$R/spool"
 wait "$observer"
 observer=
 service verify
+clear_trial_code_cache 7
 python continuous/check_work.py "$R/state/reader.json" >"$R/open.json"
 start_signer 7
 wallet complete

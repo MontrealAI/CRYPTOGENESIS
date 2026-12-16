@@ -1,0 +1,24 @@
+{
+  "store": {
+    "roots": 10,
+    "blocks": 41,
+    "bytes": 6630191
+  },
+  "receipts": [
+    {
+      "height": 3,
+      "path": "/?fr#receipt/6143958d72963b2e05701db1bcba19d3c1350e37159c8f8fbd85f3e33ccaf70a/bafkreide3izwts634hectg3zq2y3bun6grvsgymynq4iw64lt2gz5gazcm/4a0476a4e2679fa5758ac3ca2524200c033cb1ee17f2aaeeac53b5ea696d409b",
+      "verified_reads": 11
+    },
+    {
+      "height": 6,
+      "path": "/?en#receipt/6143958d72963b2e05701db1bcba19d3c1350e37159c8f8fbd85f3e33ccaf70a/bafkreieq2heslz6x72x4ibt6wrcyqn5iqlliyzfbiof3gtqkomwml36vre/c6718f26095838b56b60e8f60ee80e5cc2853e09dbfc1d81204eb96ba3f1f52b",
+      "verified_reads": 20
+    },
+    {
+      "height": 10,
+      "path": "/?fr#receipt/6143958d72963b2e05701db1bcba19d3c1350e37159c8f8fbd85f3e33ccaf70a/bafkreibuh7vwp7g56xlz2prxt54hqzz2z4qtwortylswwyqn7afz55ltau/813a3aeb0fc978b9cae6a81772d54397647bbd6ec95540ac04413b5100582450",
+      "verified_reads": 32
+    }
+  ]
+}

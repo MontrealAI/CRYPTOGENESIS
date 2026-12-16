@@ -116,7 +116,7 @@ bash continuous/run_work.sh "$R/qualification"
 
 The local ingress option --work-ui selects the [pinned participant build](evidence/work-client.json). The earlier client is retained for its original recovery test. The new client lets participants verify sponsored grants from wallet activity. A watcher derives Job status and escrow from the Job identified by the certified transaction. The public code cannot initiate governance. The private trial-commerce action is a one-time qualification step and is never used on boot. It checks the exact expected history CID, height, open Job and current stage. It drains the third active signer at rest, confirms two identical remaining tips, then tests rejection of a mismatched journal stamp before reopening the original member. The TLS probe requires 503 on submission and successful retrieval of the old receipt object while the relay is paused. This is planned maintenance, distinct from unexpected signer failure detection.
 
-After all three tips agree, the private council exercises the native TEST Commerce progression and checks that the Job record is unchanged. The next service process recovers the original quorum and replays the advanced chain. The worker submits the grant reconciliation, a reviewer signs approval and the sponsor signs acceptance. The worker settles, verifies the receipt and repeats the same signed envelope. The known ID must be returned with no new block. The verifier reconstructs all CIDs, re-executes certified history and checks roles, evidence, escrow, fees and final balances. The text in the trial is a fixed example checked against the actual grant records. Human evaluation and an independently useful deliverable are outside this automated test.
+After all three tips agree, the private council exercises the native TEST Commerce progression and checks that the Job record is unchanged. The next service process recovers the original quorum and replays the advanced chain. The worker submits the grant reconciliation, a reviewer signs approval and the sponsor signs acceptance. To pass, the worker must then settle, verify the receipt and repeat the same signed envelope. No participant run below reached that step. The known ID must be returned with no new block. The verifier reconstructs all CIDs, re-executes certified history and checks roles, evidence, escrow, fees and final balances. The text in the trial is a fixed example checked against the actual grant records. Human evaluation and an independently useful deliverable are outside this automated test.
 
 A clean deployment starts only the existing resume service. Never commission during boot or use the trial as an automatic reset script. On loss of a heartbeat the signer-side projection retains the most recent independently replayed proof before the next witness renewal. A paused or stale relay can extend its displayed prefix only when every earlier entry matches. This projection grants no write authority. A crash before a durable projection, permanent custody loss or rollback of a whole disk is still outside the guarantee.
 
@@ -124,21 +124,28 @@ The initial sponsor has 9,799 TEST. A grant consumes 100 TEST plus a 14 TEST fee
 
 ### Preserved failures
 
-Two isolated trial chains stopped at different heights. Do not restart either from the projection. Each failed the clean-checkpoint test after a Chromium target crash during the signer heartbeat. No root cause has been established. The first participant driver also had a connection refusal before wallet creation when the local relay ran in a different execution namespace. Binding the relay and driver inside the same loopback environment fixed that setup error.
+Three isolated trial chains stopped at two different heights. Never restart from a projection. Each failed the clean-checkpoint test after a Chromium target crash during the signer heartbeat. No root cause has been established. The first participant driver also had a connection refusal before wallet creation when the local relay ran in a different execution namespace. Binding the relay and driver inside the same loopback environment fixed that setup error.
 
 | Native replay | Last change | Escrow | Relay |
 |---|---|---:|---|
 | [First run](evidence/work-interrupted.json) | #8 worker submission | 40 TEST | The last renewed feed remained at 7. The independently verified public projection reached 8. |
 | [Second run](evidence/work-accepted.json) | #10 sponsor acceptance | 40 TEST | The closed feed retained 10 and the participant verified the acceptance. No settlement. |
+| [Bounded kit](evidence/work-bounded.json) | #10 sponsor acceptance | 40 TEST | The closed feed retained 10. No settlement was submitted. |
 
 The first used the earlier client and concurrent signer calls. The second used the work client and serialized signer calls on the same idle kit build. The certified projection handoff was added between the second run's first six blocks and its next service start. The versioned runner now selects the [separate bounded kit](evidence/bounded.json). It serializes journal-heavy calls per host and requests garbage collection after checks in private workers. This is an experiment in memory use, with no change to native rules or quorum and no migration of earlier profiles. It provides no hard memory limit or crash-recovery guarantee.
 
-To reproduce either result from Git without signing material, run the following in live. The cold test uses a new local trust directory, a freshly populated local Helia store and the new client. No private key, invitation, remote gateway or grant is needed for offline replay. A mismatch is a failed test.
+To reproduce all three results from Git without signing material, run the following in live. The cold test uses a new local trust directory, a freshly populated local Helia store and the new client. No private key, invitation, remote gateway or grant is needed for offline replay. A mismatch is a failed test.
 
 ~~~sh
-for name in work-interrupted work-accepted
+for name in work-interrupted work-accepted work-bounded
 do
   python continuous/check_work.py "continuous/evidence/$name.json.xz" | cmp - "continuous/evidence/$name.json"
 done
-python continuous/cold_work.py "$R/qualification/site/client" "$CHROMIUM" continuous/evidence/work-accepted.json.xz
+python continuous/cold_work.py "$R/qualification/site/client" "$CHROMIUM" continuous/evidence/work-bounded.json.xz | cmp - continuous/evidence/work-cold.json
 ~~~
+
+### Bounded kit observations
+
+The [third trial log](evidence/work-run.txt) records the same failure after acceptance with the bounded kit. The signing and participant code was 851f8a0c688326d685d194d5d9742a22c06cfed0. At clean stops 6 and 7 the test also cleared the temporary Chromium compilation cache under exclusive lock. The runner now includes this step. It never clears IndexedDB, the signing journal or a crash marker. The host had 9,967 MiB total memory, a memory-backed test directory and no swap. A system-wide out-of-memory kill was observed around the failure. The victim and cause remain unknown. Run on isolated disk-backed storage with per-service memory measurements before drawing a conclusion. Keep the rejected state offline. Never reissue a settlement to compensate for an unconfirmed result.
+
+After shutdown, native replay recovered 41 public objects and 10 roots. With no primary provider or signer, [three new browser contexts](evidence/work-cold.json) verified the French grant at 3, English funding at 6 and French acceptance at 10 from a new local Helia store. Each route is relative to the private origin. The last two receipts showed 40 TEST in escrow. This proves local cold verification only. It confers no authority to resume. Off-host IPFS replication, independent retention, public HTTPS and physical phones remain open.
