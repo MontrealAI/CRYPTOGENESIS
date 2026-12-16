@@ -41,3 +41,31 @@ sleep(){
             code,room=self.exercise(scenario)
             self.assertNotEqual(code,0)
             self.assertIsNone(room)
+
+class FailedGuest(unittest.TestCase):
+    def test_failure_never_resumes_qualification(self):
+        source=Path(__file__).with_name('guest.sh').read_text().split('cd /downloads')[0]
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            stub=root/'control'
+            stub.write_text('#!/bin/bash\necho "CONTROL $1"\nexit 1\n')
+            stub.chmod(0o755)
+            for state in ('absent','existing'):
+                if state=='existing':
+                    (root/'chain').mkdir()
+                    (root/'chain/identity').touch()
+                probe=source.replace('/opt/join-test',directory).replace('/var/lib/join-test',directory)
+                probe+="""
+systemctl(){ echo "SYSTEM $1"; }
+journalctl(){ :; }
+false
+echo CONTINUED
+"""
+                result=subprocess.run(['bash','-c',probe],capture_output=True,text=True,timeout=5)
+                self.assertNotEqual(result.returncode,0)
+                self.assertIn('FAILED AT',result.stdout)
+                self.assertNotIn('CONTINUED',result.stdout)
+                self.assertNotIn('SYSTEM reboot',result.stdout)
+                if state=='existing':
+                    self.assertIn('CONTROL stop',result.stdout)
+                    self.assertNotIn('SYSTEM poweroff',result.stdout)

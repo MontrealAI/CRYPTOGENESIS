@@ -9,10 +9,12 @@ diag(){
   systemctl is-active join-room-signer join-room || :
   journalctl -u join-room-signer -u join-room -n 40 --no-pager |grep -E 'Error|Failed|Clean |Renewed |drained|reopened|Verified |Permission denied|No such file|Ready on original' || :
   echo 'HOLD: No publication, no reinitialization.'
-  if [[ ! -d /var/lib/join-test/chain ]];then systemctl poweroff --no-block; return; fi
+  if [[ ! -d /var/lib/join-test/chain ]];then systemctl poweroff --no-block; exit 1; fi
   if [[ -x "$K/control" && -e /var/lib/join-test/chain/identity ]];then
-    if "$K/control" stop;then sync; systemctl poweroff --no-block; else echo 'Checkpoint not verified'; fi
+    if "$K/control" stop && sync;then systemctl poweroff --no-block; else echo 'Checkpoint not verified'; fi
   fi
+  # Do not resume the trial with errexit disabled after a refused shutdown.
+  exit 1
 }
 trap 'diag $LINENO' ERR
 cd /downloads
