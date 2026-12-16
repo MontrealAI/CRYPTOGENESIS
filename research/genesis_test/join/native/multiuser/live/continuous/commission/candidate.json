@@ -1,0 +1,80 @@
+{
+  "admission": {
+    "authority": "one fenced native inbox shared by every edge",
+    "controller_failure": "pause",
+    "derived_from": "d0e84abec452a58fcd9c9fb2bbc52447931df90b",
+    "fixed_kit_seats": [
+      "seat-a",
+      "seat-b",
+      "seat-c"
+    ]
+  },
+  "chain_binding": null,
+  "debian": {
+    "assets": [
+      {
+        "bytes": 176809891,
+        "name": "Private-Linux-amd64.tar.gz",
+        "sha256": "3c295d8b0e8444cdcac9d8997d30dfd4dd8357724d5ee7c0aac1d34cbbb16501"
+      },
+      {
+        "bytes": 18468403,
+        "name": "Proof-Mirror-amd64.tar.gz",
+        "sha256": "7f9f6b28fcd8b0c6ee99256d689ffc84a1d4566eddc1216741c5342660484a34"
+      },
+      {
+        "bytes": 343,
+        "name": "SHA256SUMS",
+        "sha256": "440958b63e6bb876e781b509960879afeda3e4968e8db0579c24b91fdedb292c"
+      },
+      {
+        "bytes": 3382,
+        "name": "START-HERE.md",
+        "sha256": "132fb1a9099d756b8162a210e610c4d346fe01921206fee312bd33ef30711744"
+      },
+      {
+        "bytes": 16041643,
+        "name": "Website.zip",
+        "sha256": "5c39a4c04967db8935f3d536795cd9a1bbb9e8004b380d8278e20fa157324290"
+      }
+    ],
+    "commit": "6148808897128d703144285a454a35f3af4f4765",
+    "release": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/join1-demo-test-v0.1.0-pre.1"
+  },
+  "independent_review": null,
+  "installed_digest": null,
+  "integration": {
+    "NODE.md": "4484960c1d2c94dda891499b2f71cebf681292af4cc5c3977ba553b6a5d04a27",
+    "admission.py": "ede0369cda0435f900550790dbe8dea1feafd3e4c2d1188f61f5b6dd20a21410",
+    "build.py": "0c0a4b49a77be6322515fc634c910f8427707c403f3d1129781b35f3ef66b205",
+    "edges.mjs": "b72ca78fcdee17a142d8a67e869cb7ee473cd2fd3a74b7abe3ab77c472151315",
+    "evidence/client.json": "50aab49844d9512df60a463416ddf3598a7e2b3bee1e96246076a9617f0027ca",
+    "pack_node.py": "0f7081b16a4a452d2b43bd3a9d428fee35d7075d42beb83683d0f337f2746b6b",
+    "route_check.mjs": "362fd8804ae2f12867cecc1d8a9c7846fc7875bf8760910bae39c0dd50f7d427",
+    "segments/SHA256SUMS": "4005a104b35edef7651b67c7593120a6759e55155136b5d9710063609f736e69",
+    "turn.js": "2c8de2ef06c5f3be2ee392c09d24a8cf133b1445e3cde9f0691e549106fcc4f4",
+    "verify.py": "7c352a0ddf9a9dd17909fbd8c405b891063b8c4414c5036f6d0fd470b984f881"
+  },
+  "node": {
+    "archive_manifest": "4005a104b35edef7651b67c7593120a6759e55155136b5d9710063609f736e69",
+    "base_commit": "984043f98f8d76cfba275bf1b22c1f1f26f797db",
+    "base_sha256": "eec6027551ea68394626b349924be85366d86da32ec4ac0743255648a440163d",
+    "bundle": "SOVEREIGN-NODE-TEST-pages1.zip",
+    "bundle_sha256": "0a1a94e87a202f1e58d28c5db43caf97fa43ba2f28b0f2b108c6543d72743830"
+  },
+  "operating_record": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7780378300",
+  "participant": {
+    "base": {
+      "commit": "c5c8ea94ad1867b2ee6aa38001a46d532fe09f87",
+      "file_count": 30,
+      "manifest": "app.json",
+      "sha256": "f802c41a321f5cd5aae8837ebf0e62ada9e67e9805ea4e07c44cbf2feab004a5"
+    },
+    "count": 30,
+    "sha256": "50aab49844d9512df60a463416ddf3598a7e2b3bee1e96246076a9617f0027ca"
+  },
+  "public_writes": false,
+  "schema": "sovereign-test-candidate-1",
+  "scope": "Private TEST only",
+  "status": "HOLD"
+}

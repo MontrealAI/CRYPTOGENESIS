@@ -1,0 +1,16 @@
+{
+  "scope": "Historical TEST only",
+  "height": 13,
+  "root": "bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy",
+  "page_size": 16,
+  "flat_bytes": 8375472,
+  "page_count": 1,
+  "fetched": 40,
+  "tip": "daf1bdcb6f831be73c574189f0054866255d8bc9eb6cd5d6e46b7722a0188dc675933f9af9649b0cb7a8fff976b814a2:ce88dbe50ede77c98c585793be96af6a129d20bea3d11aa9cc0f4909bf91afeb41a22cba03c680cf88c5bfc03fdef313",
+  "moves": {},
+  "first_import_s": 5.208,
+  "archive_bytes": 6344704,
+  "cold_replay_s": 5.459,
+  "identical_objects": 53,
+  "peak_rss_kib": 60636
+}

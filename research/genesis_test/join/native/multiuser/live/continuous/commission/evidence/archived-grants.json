@@ -1,0 +1,33 @@
+{
+  "scope": "Historical accounting only. Separate wallet tap and overlap evidence required.",
+  "chain": "cf1d752ec87b022bf15a3048cf788c4ebc5a4fae12bdfb166cd898f8ee000e66951dd3c062403e6ed895122e2ab9537b:3600d828d81cc2db2b15f5e54f9c95b76c4680a59b2ded1a24def46477fc1fe96bb19fe35dfccd19d14d6e7322616881",
+  "root": "bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy",
+  "grants": [
+    {
+      "request": "e385b8c282b5dde255e9b7c5469c50801d78449e3ff51c6cd0c8507f3a75ea93",
+      "tx": "e72ba241697c0af244a6efe86cc4a69e2095739d81df754f1420990ff5dcd3ac",
+      "height": 2,
+      "receipt": "bafkreiha2jlvxjmmm4j5xcvqcxm4r32jrn4s2dryv64ar7kv5oqvww7qiu",
+      "sponsor_nonce": 0,
+      "settlement": "a72982a44121961e3692dc923df3959698b19ef3e6298b5c2fe9edabb03364c0"
+    },
+    {
+      "request": "5d3ed28c17ad96d7ff11da76058fad09f1a6ed2dfe33d4e5719c6ac618207728",
+      "tx": "6882927a61875a44acbffa7d243f4daa739ee278e9e0ec4101703a198d57c66d",
+      "height": 3,
+      "receipt": "bafkreig53jkfskymff5nokil7yync6u6fxuy64siumtxmrcrwt7ifmu2tm",
+      "sponsor_nonce": 1,
+      "settlement": "46c49897878580237be470be2dc01a820ce4744a5057f7b45aaf8de283c1bb42"
+    },
+    {
+      "request": "5b669c18e4e6f33290e8a703f891c2ad65a385dbcb1e9859733c1c2f742da012",
+      "tx": "267e3c9c3c7b993a0bca1d84ae1cd0759d72bcb78e60971e17352918c82d5e5e",
+      "height": 4,
+      "receipt": "bafkreihkki75iqyuwo2sbyp2mkzgo767hnqjasv37mxdb2uct2hwdeaef4",
+      "sponsor_nonce": 2,
+      "settlement": "a0a45906b6a10d9e4c3eb892420c4066e9f40f22f1b100c8c0b08d423d690a00"
+    }
+  ],
+  "credited": 300,
+  "sponsor_fees": 42
+}

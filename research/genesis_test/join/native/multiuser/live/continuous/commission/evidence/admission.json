@@ -1,0 +1,1 @@
+{"certifiedGrants": 0, "contenders": 3, "distinctQueued": 3, "duplicate": "known", "headChange": 409, "initial": [200, 429, 429], "publisherLoss": 503, "quorumLoss": 503, "scope": "In-memory HTTP contract only", "secondAllocator": "blocked"}
