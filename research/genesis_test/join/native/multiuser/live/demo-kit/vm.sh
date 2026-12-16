@@ -15,7 +15,7 @@ DOCKER
 docker build -t join1-test-guest - <Dockerfile >build.log || { tail -40 build.log;exit 1; }
 id=$(docker create join1-test-guest)
 mkdir disk
-truncate -s 7G guest.img
+truncate -s 12G guest.img
 mkfs.ext4 -q -F guest.img
 sudo mount -o loop guest.img disk
 trap 'sudo umount disk || true' EXIT
@@ -50,6 +50,7 @@ trap - EXIT
 timeout 2200 sudo qemu-system-x86_64 -enable-kvm -cpu host -m 8192 -smp 4 -nic none -display none -monitor none -serial stdio \
  -drive file=guest.img,format=raw,if=virtio -kernel kernel -initrd initrd \
  -append 'root=/dev/vda rw rootwait console=ttyS0 quiet systemd.show_status=false panic=-1' |tee serial.log
+! grep -q '^FAILED AT' serial.log || exit 1
 for mark in SAMPLE-VERIFIED SHARED-VERIFIED PAY-ONE INTAKE-CLOSED CHECKPOINT-VERIFIED REQUESTING-ORDERLY-REBOOT REBOOT-DETECTED RESTORED-RECEIPT PAY-TWO GUEST-TEST-PASSED;do grep -q "^$mark" serial.log;done
 test "$(awk '/^BOOT /{print $2}' serial.log|sort -u|wc -l)" -eq 2
 test "$(awk '/^BOOT /{print $4}' serial.log|sort -u|wc -l)" -eq 1

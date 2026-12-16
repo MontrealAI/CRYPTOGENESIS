@@ -27,9 +27,11 @@ jobs:
       - name: Verify native and browser pins and assemble offline kits
         run: |
           test -c /dev/kvm
+          python3 -m unittest test_shutdown
           bash fetch.sh
           python3 build.py work dist "$GITHUB_SHA"
           cat dist/SHA256SUMS
+          sha256sum dist/SHA256SUMS
       - name: Create separate TEST draft only
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,6 +51,7 @@ jobs:
             gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "downloads/$f"
             cmp "downloads/$f" "dist/$f"
           done
-          (cd downloads && sha256sum -c SHA256SUMS)
+          (cd downloads && sha256sum -c SHA256SUMS && sha256sum *)
+          jq -e '.assets|length==5' release.json
       - name: Offline install and real guest reboot from downloaded files
         run: bash vm.sh

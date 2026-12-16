@@ -6,13 +6,17 @@ diag(){
   echo "FAILED AT $1"
   systemctl is-active join-room-signer join-room || :
   journalctl -u join-room-signer -u join-room -n 40 --no-pager |grep -E 'Error|Failed|Clean |Renewed |drained|reopened|Verified |Permission denied|No such file|Ready on original' || :
-  echo 'HOLD: Preserve guest and all journals. Do not reinitialize.'
+  echo 'HOLD: No publication, no reinitialization.'
+  if [[ ! -d /var/lib/join-test/chain ]];then systemctl poweroff --no-block; return; fi
   if [[ -x "$K/control" && -e /var/lib/join-test/chain/identity ]];then
-    "$K/control" stop || echo 'Checkpoint not verified'
+    if "$K/control" stop;then sync; systemctl poweroff --no-block; else echo 'Checkpoint not verified'; fi
   fi
 }
 trap 'diag $LINENO' ERR
 cd /downloads
+cat /etc/os-release | grep PRETTY_NAME
+uname -m
+ls /sys/class/net
 sha256sum -c SHA256SUMS
 if [[ ! -e /boot-one ]];then
   tar -xzf Private-Linux-amd64.tar.gz -C /opt
@@ -32,6 +36,18 @@ if [[ ! -e /boot-one ]];then
   runuser -u participant -- mkdir -p /home/participant/.pki/nssdb
   runuser -u participant -- certutil -N -d sql:/home/participant/.pki/nssdb --empty-password
   runuser -u participant -- certutil -A -d sql:/home/participant/.pki/nssdb -n loopback -t C,, -i localhost.pem
+  python3 - <<'READY'
+import json, ssl, time, urllib.request
+ctx=ssl.create_default_context(cafile='localhost.pem')
+for attempt in range(60):
+    try:
+        with urllib.request.urlopen('https://localhost:8765/current',context=ctx,timeout=3) as response:
+            assert json.load(response)['room']==open('/var/lib/join-room/room').read().strip()
+        break
+    except OSError:
+        if attempt==59: raise
+        time.sleep(1)
+READY
   runuser -u participant -- "$K/run" test shared
   phase=before
 else
@@ -40,6 +56,7 @@ else
   echo REBOOT-DETECTED "$(cat /boot-one)" "$(cat /proc/sys/kernel/random/boot_id)"
 fi
 systemctl is-enabled join-room join-room-signer
+systemctl show join-room join-room-signer -p Id -p User -p PrivateNetwork -p KillMode -p TimeoutStopUSec
 for i in {1..420};do
   if grep -q '"closed":false' /var/lib/join-room/out/feed 2>/dev/null && systemctl is-active --quiet join-room;then break;fi
   systemctl is-active --quiet join-room-signer
