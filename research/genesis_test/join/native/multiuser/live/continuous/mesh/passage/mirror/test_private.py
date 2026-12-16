@@ -73,6 +73,10 @@ def main():
     build=runpy.run_path(str(HERE/'start.py'))['inputs']()
     assert build['BEACON']=='8e862ea67804f44df086e7b6ad62d0e9d4843a29c77bf5e430b696fe0456d539'
     print('mirror2 overlay files verified · unsigned',flush=True)
+    # The external installer and archive witness do not change the mirror2 ZIP.
+    trial = HERE.parents[2]/'commission/archive_trial'
+    subprocess.run([sys.executable,'-I','-B',trial/'check_release.py'],check=True,timeout=20)
+    subprocess.run(['node',trial/'check_routes.mjs'],check=True,timeout=20)
     for source in ('panel.js','mirror.mjs','storage.mjs','resources.mjs','check_survival.mjs'):
         subprocess.run(['node','--check',HERE/source],check=True)
     for check_name in ('test_survival.mjs','test_resources.mjs'):
