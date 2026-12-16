@@ -1,0 +1,136 @@
+{
+  "first": "bafkreidsfpibj25cpivfe2roehn6poovv3qm5qq4ie5lbqh6offtbldjwe",
+  "height": 13,
+  "root": "bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy",
+  "runtime": "v24.24.0",
+  "trials": [
+    {
+      "mode": "direct",
+      "gossip": true,
+      "disk_bytes": 8375472,
+      "first": "bafkreidsfpibj25cpivfe2roehn6poovv3qm5qq4ie5lbqh6offtbldjwe",
+      "root": "bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy",
+      "height": 13,
+      "objects": 53,
+      "direct": 34,
+      "relay": 0,
+      "https": 0,
+      "reused": 7,
+      "failures": 2,
+      "payload": 6142905,
+      "sync_ms": 9676,
+      "browser": {
+        "height": 11,
+        "lang": "fr",
+        "version": "158.0.8127.0",
+        "reads": 35,
+        "tx": "f70c8b6cd04a10f03e03dfdd9a9100093d9e51373ed021b37d39e4e683c209dc",
+        "elapsed_ms": 9581
+      }
+    },
+    {
+      "mode": "relay",
+      "gossip": true,
+      "disk_bytes": 8375472,
+      "first": "bafkreidsfpibj25cpivfe2roehn6poovv3qm5qq4ie5lbqh6offtbldjwe",
+      "root": "bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy",
+      "height": 13,
+      "objects": 53,
+      "direct": 0,
+      "relay": 41,
+      "https": 0,
+      "reused": 0,
+      "failures": 2,
+      "payload": 8359224,
+      "sync_ms": 10506,
+      "browser": {
+        "height": 13,
+        "lang": "en",
+        "version": "158.0.8127.0",
+        "reads": 41,
+        "tx": "8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455",
+        "elapsed_ms": 11649
+      }
+    }
+  ],
+  "changes": [],
+  "profile_pin": "5c80277b170b503e819c18ae5de39645148f3365a8a78daff558ba4c9bf5ca65657917702f9917c2df671ac8534f3e87:75fb8874d9ed854c5fe4893410d3ed519c7fcb080d4044ef63c2ebf38dd873eda079ce0e00cf5522caa325914cfe9ad8",
+  "wallet197": "refused v4",
+  "cold_browser": {
+    "height": 12,
+    "lang": "en",
+    "version": "158.0.8127.0",
+    "reads": 38,
+    "tx": "dc6c7993583d1dfe33d484015819ac5535bc0a2ccdadaf3628a4914e1e5736a1",
+    "elapsed_ms": 10029
+  },
+  "cold": [
+    {
+      "height": 1,
+      "tx": "e9dbcc06589d369e0fd7d1791bd6084d5285e38f51315e3b5153797bcb0770b2",
+      "receipt": "bafkreienp3mpzwiadzppp4qfgeyhkmmgvou647e76oojiabkjx4uxyckfq",
+      "settlement": "c9e30fbd3624838d52fcd56c5150dbf75f140ec0d660a1bfc4672fb363935e15"
+    },
+    {
+      "height": 11,
+      "tx": "f70c8b6cd04a10f03e03dfdd9a9100093d9e51373ed021b37d39e4e683c209dc",
+      "receipt": "bafkreiaqeg4mghgzcyknhykyjfgr3id56owuvx36yjstd6kvhnxtprgsxe",
+      "settlement": "10a5411f3497eafaee50a4458e27467b2af09bf4f46201e6a8615cf39ea70361"
+    },
+    {
+      "height": 12,
+      "tx": "dc6c7993583d1dfe33d484015819ac5535bc0a2ccdadaf3628a4914e1e5736a1",
+      "receipt": "bafkreic3nbbsjoch2z7xtpmt665if4dlmtya25kht2lkcvlbxofd5smhmi",
+      "settlement": "03ae1d730fff5596e072e5287e16449ce13193f9bf46abe07d707b74773ffe29"
+    },
+    {
+      "height": 13,
+      "tx": "8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455",
+      "receipt": "bafkreif4qvb6enu3iyt2p7zzxzmgr47lklodsd4ean2wzgguxpjbu2id6e",
+      "settlement": "576ecfb76bb145041b80e0a2ceb2b111620c343f50daaae3620629843fd37630"
+    }
+  ],
+  "last": [
+    "8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455"
+  ],
+  "fees": 89,
+  "accounts": {
+    "alice": [
+      100,
+      0
+    ],
+    "bob": [
+      112,
+      0
+    ],
+    "fees": [
+      89,
+      0
+    ],
+    "recipient": [
+      1,
+      0
+    ],
+    "sponsor": [
+      9343,
+      4
+    ],
+    "guest-0ae76b3c2e2b1f4339ef": [
+      54,
+      2
+    ],
+    "guest-1fc5530ca40550821e68": [
+      104,
+      4
+    ],
+    "guest-c627cd79262c1d018cd3": [
+      97,
+      1
+    ],
+    "guest-1ce35b207e076951ed11": [
+      100,
+      0
+    ]
+  },
+  "max_rss_kib_node": 112224
+}

@@ -1,0 +1,111 @@
+{
+  "first": "bafkreigg4btqr4nsqs4xh7vedxo4d55cccoogdh47i6ydryhxvjde5uyra",
+  "height": 96,
+  "root": "bafkreiguw54fsd4hiqy2wp3h2oweom6owd3dhbepsk2kpdws3z7qi3e2d4",
+  "runtime": "v24.24.0",
+  "trials": [
+    {
+      "mode": "relay",
+      "gossip": true,
+      "disk_bytes": 54425531,
+      "first": "bafkreigg4btqr4nsqs4xh7vedxo4d55cccoogdh47i6ydryhxvjde5uyra",
+      "root": "bafkreiguw54fsd4hiqy2wp3h2oweom6owd3dhbepsk2kpdws3z7qi3e2d4",
+      "height": 96,
+      "objects": 385,
+      "direct": 0,
+      "relay": 290,
+      "https": 0,
+      "reused": 0,
+      "failures": 2,
+      "payload": 53563596,
+      "sync_ms": 49517
+    }
+  ],
+  "changes": [
+    {
+      "incoming": "seat-e",
+      "outgoing": "seat-d",
+      "policy": "56c9f6066bcd7f34c4c726a1d9c0220f4f4b12e022e4c2416614b4654da512d6",
+      "authorized": 43,
+      "transaction": "a80eea3bc632d63e49910d2342bd286b449174e89073e0ff7213728e71a824d8",
+      "first_vote": 80,
+      "request": "a139d318cb9ea8566c0d9233a3ea8db41727234ca70230e9bbe412b8d5a1a62f"
+    },
+    {
+      "incoming": "seat-f",
+      "outgoing": "seat-c",
+      "policy": "a7f9bcc107a2562fa07bbf4c432c35dd7c88a7ad5797a86547b7fd6137033cb4",
+      "authorized": 79,
+      "transaction": "1362ce93a03e055937a3c6029dba87cb746339f753435a4454c3ca8a0369ee9f",
+      "first_vote": null,
+      "request": "e30a852990c7c287e9ffd558cd8194ca678869f47ffc6d270e91916274422399"
+    }
+  ],
+  "profile_pin": "6e3266a710c6f2020f52d4f1ac14edb4db368b5451a28087fa982bb88f2de4a93f52a100b2dd81e0c194a616c1da419c:75ea0384c36816f72a4513d312dc978775630a777811c325a8d7da9ee642192dc2be09f49fc4ecc63b0b485b3ab47a58",
+  "wallet197": "profile recognized",
+  "cold": [
+    {
+      "height": 1,
+      "tx": "4f4e44552f1772e107766734246b90094e416d54512c2ce6e13d7288d485cfb4",
+      "receipt": "bafkreifgj722ghthk6udpf64eyr5egl2zam6dhdtpuxgrryfl5u2vpv3mm",
+      "settlement": "434d8143773a72ddda965ff7958bdbe16536bf2b7d607267ed1f57f0c8a75f75"
+    },
+    {
+      "height": 41,
+      "tx": "8d83c0eebda2bd1f0da88dec2bcfa5a7ef4956db9648ed66fe575796c6203695",
+      "receipt": "bafkreihzrfjcexmtmwf32xcdeieof3ua3rj4ypbglu22bxmdim3vq7d7ae",
+      "settlement": "bdfcc0bb3b4ce63bce987d42e7987bfb26ce360375e10e3caeccd2b6020c6f82"
+    },
+    {
+      "height": 43,
+      "tx": "a80eea3bc632d63e49910d2342bd286b449174e89073e0ff7213728e71a824d8",
+      "receipt": "bafkreicwrcetlaelokr66tzkfoprupqccsgy6ngdiq64xc7zk4sacyq3za",
+      "settlement": "aa57fabfca5cf46a631130c232c543b4971ddc2adb73dc24107d6d5e250fe46e"
+    },
+    {
+      "height": 79,
+      "tx": "1362ce93a03e055937a3c6029dba87cb746339f753435a4454c3ca8a0369ee9f",
+      "receipt": "bafkreier4f3mngz2obyazfr2w763ujbd23nsvwyjaisd4mynewbbjodq6m",
+      "settlement": "6770ffca8c46070921a03dd4d0836b6537caa17922ea79eca95986b6393cdb77"
+    },
+    {
+      "height": 80,
+      "tx": "df903ba65894112213ddab2ace5bb2bfd0eadf82b8c3170c1149fc7c925b8786",
+      "receipt": "bafkreib7oczxqcgomm3jgxynphgadwuqpip7pjtmv2scuvwqkx6o2meo2e",
+      "settlement": "8f0f7fcbf97fc4352337c0280b536cab6d8dcb53dff7e8533dc4f996d3e38d4c"
+    },
+    {
+      "height": 96,
+      "tx": "0201a88e2381ed1239bf7f7b52bd27d9a03ee88a7dc7d5d00f2447b65407686d",
+      "receipt": "bafkreialejzsc5cknoghdkfpps26kvn5g657wsi5lvrlzhlfs77crcdzbm",
+      "settlement": "a9fd2eef1a52cda02ebcaec2dcf126e89ddf4972a4b56d29b0e39e07ebdadd2e"
+    }
+  ],
+  "last": [
+    "0201a88e2381ed1239bf7f7b52bd27d9a03ee88a7dc7d5d00f2447b65407686d"
+  ],
+  "fees": 846,
+  "accounts": {
+    "alice": [
+      233,
+      0
+    ],
+    "bob": [
+      245,
+      0
+    ],
+    "fees": [
+      846,
+      0
+    ],
+    "recipient": [
+      1,
+      0
+    ],
+    "sponsor": [
+      8675,
+      94
+    ]
+  },
+  "max_rss_kib_node": 127960
+}
