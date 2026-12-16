@@ -33,3 +33,9 @@ The signer reported ready at height 1 at 15:19:09 and renewed at 15:19:10. The r
 In qualification navigate once, keep the page alive and record JOIN-TRACE before wallet creation on each boot. The trace reports elapsed milliseconds, visible status transitions, verification stage, HTTP outcomes by route class, and sanitized error categories only. Compare with timing_test.py only in a separate loopback experiment. Never use the reload experiment in the guest acceptance path.
 
 **Reproduced in separate local browser contexts on one fresh block 1.** [Timing trace](join-timing.json) for a463ea3, Chromium 158.0.8127.0. Each of five short waits ended while checking history after two proof responses. One uninterrupted navigation progressed through renewal to Connected in 4.761 seconds with six proof responses. All observed HTTP responses were 200. No console errors were captured. Repeated reloads interrupted proof verification in the reproduction. The original Ubuntu logs support this explanation but cannot exclude a second fault. Never enable Join based only on the relay's heartbeat.
+
+## Publication and separate slow-start finding
+
+GitHub recorded the two receipts in #188 at 16:11:40 UTC. [TEST pre-release 485079602](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/join1-demo-test-v0.1.0-pre.1) was published at 16:12:22 UTC. All five downloaded files matched the recorded hashes. The service remains private.
+
+In an additional software-emulated Debian guest on a463ea3, setup exhausted its 360 polls before the original signer finished reopening. It tried to derive a room from missing pins and stopped before serving participants. This was separate from the Ubuntu reload loop. The follow-up installer keeps the relay closed until the signer publishes both pins and an open feed. It reports progress and refuses to write an empty room if the signer exits or the digest is invalid. This change is outside the published archives.
