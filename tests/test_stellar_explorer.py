@@ -24,6 +24,29 @@ class StellarExplorerTests(unittest.TestCase):
     def setUpClass(cls):
         cls.files = publication.expected(ROOT)
 
+    def test_retired_room_remains_read_only_and_bound_to_the_fifth_payment(self):
+        for home, lang, notice in [('index.html', 'en', 'Read only'), ('fr.html', 'fr', 'Lecture seule')]:
+            page = self.files[home].decode()
+            self.assertEqual(page.count('id="test-room"'), 1)
+            self.assertIn('href="#test-room"', page)
+            card = page.split('id="test-room"', 1)[1].split('</section>', 1)[0]
+            self.assertIn(notice, card)
+            self.assertIn('Community TESTnet' if lang == 'en' else 'Réseau TEST communautaire', card)
+            self.assertIn('Live participation is paused' if lang == 'en' else
+                          'La participation en direct est suspendue', card)
+            for value in ['100', '7 + 9', '84']:
+                self.assertIn(f'<dd>{value}</dd>', card)
+            self.assertLess(page.index('id="test-room"'), page.index('id="get-started"'))
+            self.assertNotIn('wallet.html', card)
+            self.assertNotIn('<script', card)
+            origin = f'https://sovereign-room.montrealai.chatgpt.site/?{lang}#'
+            anchor = 'de26b7c66b902a963454ce3c52a9e0f5dfd4debaa57a2829bc28e322209221a8'
+            self.assertIn(origin + 'room/' + anchor + '"', card)
+            self.assertIn(origin + 'receipt/' + anchor +
+                          '/bafkreihbr2knjdmplkm4pp75wv7jmjweci4hshs5pob4ds66faejsgieai/'
+                          'e05659c9eb12283feaf7d7e07f50d73a1016c581c62ecf67898114329e0d864c"', card)
+            self.assertIn(f'href="continuity/{home}"', page)
+
     def test_bilingual_routes_match_the_registered_source_and_freeze(self):
         publication.verify_links(self.files)
         edition = publication.public_edition
