@@ -116,7 +116,7 @@ bash continuous/run_work.sh "$R/qualification"
 
 The local ingress option --work-ui selects the [pinned participant build](evidence/work-client.json). The earlier client is retained for its original recovery test. The new client lets participants verify sponsored grants from wallet activity. A watcher derives Job status and escrow from the Job identified by the certified transaction. The public code cannot initiate governance. The private trial-commerce action is a one-time qualification step and is never used on boot. It checks the exact expected history CID, height, open Job and current stage. It drains the third active signer at rest, confirms two identical remaining tips, then tests rejection of a mismatched journal stamp before reopening the original member. The TLS probe requires 503 on submission and successful retrieval of the old receipt object while the relay is paused. This is planned maintenance, distinct from unexpected signer failure detection.
 
-After all three tips agree, the private council exercises the native TEST Commerce progression and checks that the Job record is unchanged. The next service process recovers the original quorum and replays the advanced chain. The worker submits the grant reconciliation, a reviewer signs approval and the sponsor signs acceptance. To pass, the worker must then settle, verify the receipt and repeat the same signed envelope. No participant run below reached that step. The known ID must be returned with no new block. The verifier reconstructs all CIDs, re-executes certified history and checks roles, evidence, escrow, fees and final balances. The text in the trial is a fixed example checked against the actual grant records. Human evaluation and an independently useful deliverable are outside this automated test.
+After all three tips agree, the private council exercises the native TEST Commerce progression and checks that the Job record is unchanged. The next service process recovers the original quorum and replays the advanced chain. The worker submits the grant reconciliation, a reviewer signs approval and the sponsor signs acceptance. To pass, the worker must then settle, verify the receipt and repeat the same signed envelope. The three early interrupted runs did not reach that step. The later disk-backed trial did. The known ID must be returned with no new block. The verifier reconstructs all CIDs, re-executes certified history and checks roles, evidence, escrow, fees and final balances. The text in the trial is a fixed example checked against the actual grant records. Human evaluation and an independently useful deliverable are outside this automated test.
 
 A clean deployment starts only the existing resume service. Never commission during boot or use the trial as an automatic reset script. On loss of a heartbeat the signer-side projection retains the most recent independently replayed proof before the next witness renewal. A paused or stale relay can extend its displayed prefix only when every earlier entry matches. This projection grants no write authority. A crash before a durable projection, permanent custody loss or rollback of a whole disk is still outside the guarantee.
 
@@ -230,7 +230,7 @@ xz -2c "$D/trial/state/reader.json" >"$D/public.json.xz"
 python continuous/check_payout.py "$D/public.json.xz" >"$D/payout.json"
 grep '"payouts": 1' "$D/payout.json"
 python continuous/cold_work.py "$D/trial/site/client" "$CHROMIUM" "$D/public.json.xz"
-(cd continuous && TEST_ROOM_CLIENT="$D/trial/site/client" python -m unittest test_trial_usage)
+(cd continuous && python -m unittest test_trial_usage)
 (cd restart && python -m unittest test_scripts)
 ~~~
 
@@ -241,3 +241,23 @@ A default run without JOIN_TRIAL_RECYCLE continues to test uninterrupted operati
 * The controller requires both restart/client.js and sequence.js with matching digests before starting any signing process. A previous incomplete test checkout lacked the replay script and failed after marking its checkpoint active. Keep that history stopped. For a future failure before activation, repair the software from the exact source, verify the original clean checkpoint and confirm exclusive custody before resuming. An active marker must never be edited into a clean one.
 
 **Essai privé.** L’évaluation ne libère aucun fonds. Après un arrêt planifié, les trois signataires doivent retrouver le même historique avant l’acceptation. Le versement doit être unique, même si le portefeuille présente de nouveau la même demande signée. Un arrêt brutal exige une vérification distincte.
+
+### Measured settlement after review
+
+The [participant run](evidence/work-settled-run.txt) on commit 916b4847894a4b10daadbecdc71bc314c23ca691 used both flags on an isolated Linux desktop with Chromium 158.0.8127.0 and disk-backed private storage. The four fresh wallets and trial decisions were automated. This is a new private qualification history. It cannot replace the original public chain.
+
+* [Native events](evidence/work-settled.json) and [per-stage accounting](evidence/work-payout.json) show 40 TEST in escrow from funding through acceptance. The planned two-signer pause at 6 returned HTTP 503 for writes and preserved the receipt. The original quorum returned. The governed Commerce change at 7 preserved the Job. After review the signer service shut down at 9. The new service reopened the same three voters and recovered the certified prefix. Acceptance at 10 left 40 locked. At 11, the worker went from 97 to 134 after the payout and a 3 TEST fee. Escrow fell to zero. The identical HTTP retry returned the original ID and the final clean checkpoint stayed at 11.
+* [Measured process groups](evidence/work-usage.json) peaked at a sampled 1,854,142 KiB PSS for 29 processes, about 1.77 GiB before the separate relay and participant costs. A one-GiB host is below this observed sample. The trial used a quiet machine with 9,967 MiB total memory. It does not isolate the effect of the restart from the change in available resources.
+* Additional failed attempts before this run included a signing target crash while processing a grant after block 2, a lost execution environment with four confirmed grants and an unresolved funding request, and a recovery attempt with a missing browser script after block 1. None was resumed from a projection. No lost submission is counted. The two-script preflight was added after the third failure.
+
+Reproduce from the [signed public objects](evidence/work-settled.json.xz) alone. SHA-256 is 8cce60370670f528026549149519e1529e0875424545d973328c312839f1e618. A keyless replay verifies the chain and duplicate lookup. The process observations remain a separate test record.
+
+~~~sh
+set -eo pipefail
+A=continuous/evidence
+python continuous/check_work.py "$A/work-settled.json.xz" | cmp - "$A/work-settled.json"
+python continuous/check_payout.py "$A/work-settled.json.xz" | cmp - "$A/work-payout.json"
+python continuous/check_payout.py "$A/work-bounded.json.xz" | grep '"payouts": 0'
+~~~
+
+**Résultat privé.** Le travailleur a reçu un seul paiement au bloc 11. Les 40 TEST ont été libérés après l’acceptation. Le solde est passé de 97 à 134 TEST après déduction de 3 TEST de frais. La même demande signée a renvoyé le même identifiant. La salle publique demeure en lecture seule.

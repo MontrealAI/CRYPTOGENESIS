@@ -1,0 +1,102 @@
+Participant app verified bafkreie2injtcav3ema4m6vmscensgi7ma23ua2pwdv2kzhuohy3rafzbi
+Build f42c85f38cf5208c9c71cf61a5e0ae2e47a7c7aab21f38e452b1dc9638d262f9
+Window bb1ef34043b1669b24b198e9a8f2538e0f7e605cb39d3b84960592f451bfe10d
+Client ab32bfe2bc4a3f7af14c5d217338d5f5dad477f1927de4e4b0582b8d6c50d8a3
+Participant client 4f29ceeb76ea72c6b05ce7963b12dc1bfea5eb6bebb1733c4754521780719989
+chromium 158.0.8127.0
+compute 1 bafkreidsfpibj25cpivfe2roehn6poovv3qm5qq4ie5lbqh6offtbldjwe
+drained 1
+drained 1
+drained 1
+Clean 1 bafkreidsfpibj25cpivfe2roehn6poovv3qm5qq4ie5lbqh6offtbldjwe
+sponsor en New wallet · #2 100
+worker fr Nouveau portefeuille · #3 100
+reviewer en New wallet · #4 100
+arbiter fr Nouveau portefeuille · #5 100
+sponsor en Returning wallet · #5 100
+job_commission fee 3
+Pending 97451a68da04b2e3cf2a90402f4480e235932ba8463d5b1065daf98bf8a0ca9f
+Verified Block 6 · 3 validator signatures 57
+Verified 6 bafkreia2hhblkuhegz3t4jfqz6th46ow4z4szexrdocbtj7daojlv7fgey
+chromium 158.0.8127.0
+reopened seat-a 6
+reopened seat-b 6
+reopened seat-c 6
+drained 6
+Two signers at original tip, writes closed bafkreia2hhblkuhegz3t4jfqz6th46ow4z4szexrdocbtj7daojlv7fgey
+Two online, submission 503, block 6 receipt readable bafkreia35p4nvjp4j3l342pumkmsjv2yfqo5kxkbbgudwapuqpvgyjqobi
+reopened seat-c 6
+All three original tips matched after stale pin refusal
+commerce 7 bafkreiawxencdnbptscv22xelgopywpr4bin4a5xdr3wj2riooybzx5rgu
+drained 7
+drained 7
+drained 7
+Clean 7 bafkreiawxencdnbptscv22xelgopywpr4bin4a5xdr3wj2riooybzx5rgu
+Verified 7 bafkreiawxencdnbptscv22xelgopywpr4bin4a5xdr3wj2riooybzx5rgu
+worker fr Portefeuille existant · #7 100
+Verified grant in French Bloc 3 · 3 signatures de validation
+job_submit fee 3
+Pending 0c3a62d2662af256abc5101ba2e6901a3c65265f093113c3a32095c6f39cfcab
+Verified Bloc 8 · 3 signatures de validation 97
+reviewer en Returning wallet · #8 100
+job_review fee 3
+Pending dcf6f227dcbc7b4713f6205e012da0c05e3087f943f5d63621f1ab9173a62b73
+Verified Block 9 · 3 validator signatures 97
+Verified 9 bafkreigcugb3mw6gbd76efo7f2f6wush6mrtk2ov6wlx2bt5r4tusdpheu
+  "state": "approved",
+sponsor en Returning wallet · #9 57
+job_accept fee 3
+Pending 3285b16f49c0bb514550c2dfbb5d7e096fb6e5d057e5848d0c0adf7fefc0601b
+Verified Block 10 · 3 validator signatures 54
+worker fr Portefeuille existant · #10 97
+job_settle fee 3
+Pending f70c8b6cd04a10f03e03dfdd9a9100093d9e51373ed021b37d39e4e683c209dc
+Verified Bloc 11 · 3 signatures de validation 134
+Identical settlement retry known f70c8b6cd04a10f03e03dfdd9a9100093d9e51373ed021b37d39e4e683c209dc
+Verified 11 bafkreigw6xhm7upao7a4jyqag3dhzt3fueajb2nczxadsnaqrcgmzigs5u
+  "state": "settled",
+
+Service from block 1
+chromium 158.0.8127.0
+reopened seat-a 1
+reopened seat-b 1
+reopened seat-c 1
+Ready on original TEST tip 1
+Renewed 1 1797433094 bafkreicg4wmyfar5rf2v3aucmqj2czhqssv2jio7hjwjbu2mvowkbu3k2e
+Renewed 2 1797433113 bafkreic4dl3vqr7vyfct3fz4x6rrmuooeyinoabwdvrtj2u6cwuypeo4hi
+Renewed 3 1797433132 bafkreial6wc226tkijlle7m73a2pv4qphnzpxxwejsy3ibbbfhn77wfwjq
+Renewed 4 1797433172 bafkreihtnc7cv5f3zezad5edk4owhcl3dftbnwuj2qxa45e2tg7rngxbfe
+Renewed 5 1797433193 bafkreidr4w3cutvlxxz7fxxkzraknlrkkr2fnziscpo3ixrcherivlfnje
+Renewed 6 1797433215 bafkreibeclvnslueakjdjylyzgybktsjz3cgz35nwuosqi5yz7hekb3h4y
+drained 6
+drained 6
+drained 6
+Clean 6 bafkreia2hhblkuhegz3t4jfqz6th46ow4z4szexrdocbtj7daojlv7fgey
+
+Service from block 7
+chromium 158.0.8127.0
+reopened seat-a 7
+reopened seat-b 7
+reopened seat-c 7
+Ready on original TEST tip 7
+Renewed 7 1797433336 bafkreibj2o6kltp6nud6duugyt7j2cbkbmzs4atniqhsj5s4ttyfc725vi
+Renewed 8 1797433378 bafkreig456tkldf54zh76lzdj5ajo7jpeqkgsh725sobzcx5pgzyupotde
+Renewed 9 1797433404 bafkreiceasdzu5gelh7w2c5b5kkav7x5lyqzdtersafo56ewbjeg2jbgoa
+drained 9
+drained 9
+drained 9
+Clean 9 bafkreigcugb3mw6gbd76efo7f2f6wush6mrtk2ov6wlx2bt5r4tusdpheu
+
+Service from block 9
+chromium 158.0.8127.0
+reopened seat-a 9
+reopened seat-b 9
+reopened seat-c 9
+Ready on original TEST tip 9
+Renewed 9 1797433471 bafkreihx5psehsey2xn2qlcve3ja5x2ix7skkkfvh6cl7vaivpos3f2aje
+Renewed 10 1797433497 bafkreifcfnpb35inimmzgr3n73fi3am6zmmzmiejkvqhq7e33g2cpm35yq
+Renewed 11 1797433537 bafkreiamiov6jymc2factwc7mm2mi5xd5k6euu4kbm3eph4nhvvetifiua
+drained 11
+drained 11
+drained 11
+Clean 11 bafkreigw6xhm7upao7a4jyqag3dhzt3fueajb2nczxadsnaqrcgmzigs5u
