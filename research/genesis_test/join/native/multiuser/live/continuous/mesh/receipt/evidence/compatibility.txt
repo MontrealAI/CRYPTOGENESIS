@@ -1,0 +1,1 @@
+Beacon1 base 30 assets matched. Changed app and changed manifest both refused.
