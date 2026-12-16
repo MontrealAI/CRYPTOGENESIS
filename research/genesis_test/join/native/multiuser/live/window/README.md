@@ -31,3 +31,16 @@ Use a second terminal to check the independent wallet. After DONE and final visi
 For an authorized viewing use the same session command once with a fresh view directory and no --preflight. Supply the digest link after the first certificate and a fresh health check. Confirm the entire twenty-minute window fits. Only after the viewer confirms watching, create WATCHING inside that running view directory. The original controller checks four seats, both deadlines and reserved capacity. At completion run `python window/audit.py "$D/view"` and cold retrieval as above. A successful audit confirms the script, not human attendance. Keep the observer connected and quorum monitored through the agreed end. Archive each history independently, including incomplete runs. Never reuse a stopped signer, change the pointer, or migrate old balances.
 
 Ongoing service still requires a separate operating decision in #184, exclusive durable signer journals, redundant hosted and IPFS copies, cost limits and incident coverage. A successor must verify the pinned software, reconstruct from surviving copies and qualify same-chain continuation before inviting reliance. An expired session leaves proofs readable.
+
+## Offline reconstruction without a relay
+
+Use [the independent pilot digest and receipt list](evidence/preflight.json), [compressed public evidence](evidence/preflight.json.xz) and [recover.py](recover.py) from the pinned commit. SHA-256 of the compressed file is `13be6e94bfba8a3c64785de9de38758625722a7cfde34e51654c2d591ab83efd`. No invitation, wallet, controller, local validator database or browser storage is needed. With the same native Python environment, run from live/ into a new directory.
+
+~~~sh
+python window/recover.py "$D/reconstructed"
+roots=$(python -c 'import json;print(" ".join(e["root"] for e in json.load(open("window/evidence/preflight.json"))["events"]))')
+node ../inherit/retain.mjs pin "$D/new-store" "$D/reconstructed" $roots
+node ../inherit/retain.mjs check "$D/new-store" $roots
+~~~
+
+The compressed file contains 44 objects. Rebuilding the intermediate manifests should yield 57 unique objects, 14 roots, 9,007,751 bytes. Each root must match its original receipt link. The local IPFS store can be restarted for reading. It cannot sign or resume the chain.
