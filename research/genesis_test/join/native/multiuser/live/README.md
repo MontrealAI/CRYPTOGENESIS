@@ -1,5 +1,7 @@
 # SOVEREIGN Ω ∞ · Shared TEST room / Salle TEST
 
+[Paused preview and independent recovery / Aperçu suspendu et vérification indépendante](standing/RECOVERY.md)
+
 **Preview only.** No monetary value or promise of continuous operation. The canonical archive remains separate. The first certificate activates Compute on an isolated staged rehearsal and is outside the requested twenty. A hosted session does not qualify a durable community genesis. No emergency authority to reset a history, clone a signer or replace a missing balance.
 
 **Aperçu seulement.** TEST n’a aucune valeur monétaire. Le lien reste le même lorsque la finalité est suspendue. Les reçus se vérifient sans portefeuille. Les validateurs de cet essai dépendent encore du même hôte. Ne comptez pas sur la conservation du solde.
