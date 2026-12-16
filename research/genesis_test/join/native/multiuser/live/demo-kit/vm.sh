@@ -25,6 +25,9 @@ sudo cp disk/boot/initrd.img-* initrd
 sudo chmod 644 kernel initrd
 sudo cp -r downloads disk/downloads
 sudo install -m755 guest.sh disk/guest.sh
+if [[ ${1:-} == pending ]];then
+  sudo install -m755 pending-guest.sh disk/pending-guest.sh
+fi
 sudo truncate -s0 disk/etc/machine-id
 echo '127.0.0.1 localhost' |sudo tee disk/etc/hosts >/dev/null
 echo 'join1-guest'|sudo tee disk/etc/hostname >/dev/null
@@ -51,6 +54,11 @@ timeout 2200 sudo qemu-system-x86_64 -enable-kvm -cpu host -m 8192 -smp 4 -nic n
  -drive file=guest.img,format=raw,if=virtio -kernel kernel -initrd initrd \
  -append 'root=/dev/vda rw rootwait console=ttyS0 quiet systemd.show_status=false panic=-1' |tee serial.log
 ! grep -q '^FAILED AT' serial.log || exit 1
+if [[ ${1:-} == pending ]];then
+  for mark in ACCEPTED-PENDING INTAKE-CLOSED CHECKPOINT-VERIFIED DRAIN-VERIFIED PENDING-TEST-PASSED;do grep -q "^$mark" serial.log;done
+  test "$(grep -c '^drained 3' serial.log)" -eq 3
+  exit 0
+fi
 for mark in SAMPLE-VERIFIED SHARED-VERIFIED PAY-ONE INTAKE-CLOSED CHECKPOINT-VERIFIED REQUESTING-ORDERLY-REBOOT REBOOT-DETECTED RESTORED-RECEIPT PAY-TWO GUEST-TEST-PASSED;do grep -q "^$mark" serial.log;done
 test "$(awk '/^BOOT /{print $2}' serial.log|sort -u|wc -l)" -eq 2
 test "$(awk '/^BOOT /{print $4}' serial.log|sort -u|wc -l)" -eq 1

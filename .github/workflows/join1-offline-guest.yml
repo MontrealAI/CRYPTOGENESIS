@@ -25,5 +25,5 @@ jobs:
           python3 build.py work downloads "$GITHUB_SHA"
           cat downloads/SHA256SUMS
           sha256sum downloads/SHA256SUMS
-      - name: Install from archives and check both kernel boots
-        run: bash vm.sh
+      - name: Check installed services with a payment in flight
+        run: bash vm.sh pending

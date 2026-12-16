@@ -66,6 +66,10 @@ grep -q '"closed":false' /var/lib/join-room/out/feed
 test ! -r /nonexistent
 if runuser -u join-room -- test -r /var/lib/join-test/chain/identity;then exit 1;fi
 for unit in join-room-signer join-room;do systemctl show "$unit" -p Id -p MemoryCurrent -p MemoryPeak;done
+if [[ -f /pending-guest.sh ]];then
+  source /pending-guest.sh
+  exit 0
+fi
 systemd-run --quiet --wait --pipe --unit="client-$phase" --uid=participant --setenv=HOME=/home/participant "$K/run" test "$phase"
 for unit in join-room-signer join-room;do systemctl show "$unit" -p Id -p MemoryPeak;done
 if [[ "$phase" == before ]];then
