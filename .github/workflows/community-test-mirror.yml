@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/community-test-mirror.yml'
       - 'research/genesis_test/join/native/multiuser/live/continuous/mesh/passage/retention/**'
+      - 'research/genesis_test/join/native/multiuser/live/continuous/mesh/passage/mirror/**'
 permissions: {}
 jobs:
   mirror:
@@ -27,8 +28,7 @@ jobs:
           ref: ${{ env.EXPECTED_HEAD }}
           persist-credentials: false
           sparse-checkout: |
-            research/genesis_test/join/native/multiuser/live/continuous/mesh/passage/retention
-            research/genesis_test/join/native/multiuser/live/continuous/mesh/beacon/evidence
+            research/genesis_test/join/native/multiuser/live/continuous/mesh
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24.24.0'
@@ -47,3 +47,15 @@ jobs:
           PINS
           npm ci --ignore-scripts --no-audit --no-fund
           python3 -I -B check_socket.py . ../../beacon/evidence/h11.json.xz
+      - name: Check the optional mirror dashboard, signed discovery, GossipSub and both loopback paths
+        run: |
+          set -eu
+          cd "$MESH"
+          export BEACON_MESH="$PWD"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node prepare.mjs
+          cd passage/mirror
+          cp ../retention/archive.mjs ../retention/operator.mjs .
+          ln -s ../retention/node_modules node_modules
+          ln -s ../../beacon beacon
+          python3 -I -B test_private.py

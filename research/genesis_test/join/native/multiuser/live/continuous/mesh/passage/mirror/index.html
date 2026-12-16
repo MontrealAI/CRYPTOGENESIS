@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOVEREIGN Ω · NODE ∞ · Proof Mirror</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;color:#edf3ff;background:#080e19}
+*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:22px clamp(16px,4vw,44px) 40px;background:radial-gradient(ellipse at 90% 8%,#142e42,transparent 49%)}
+header,section,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #324259}header b{letter-spacing:.13em;font-size:.83rem}header i{font:700 1.6rem Georgia;color:#8be5d7;margin-right:10px}
+h1{font-size:clamp(1.8rem,5vw,3rem);letter-spacing:-.045em;line-height:1.09;margin:.45em 0 .35em}h2,legend{font-size:1.1rem;font-weight:650}
+p,footer,label,dt{color:#b3c5db}p{margin:.45rem 0;max-width:65ch}small{font-size:.74rem;letter-spacing:.15em;color:#8be5d7;font-weight:700}
+section{padding:28px 0}section>div{flex:1 1 350px}
+svg{width:134px;color:#8be5d7}article,form{padding:22px;border:1px solid #2d4055;border-radius:18px;background:#101c2af2;margin-bottom:16px}
+strong{display:inline-flex;align-items:center;gap:9px;color:#ffd490}strong:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+strong[data-on=true]{color:#8be5d7}dl,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:0}
+dl{grid-template-columns:repeat(3,minmax(0,1fr))}dt{font-size:.84rem}dd{margin:4px 0 0;font-variant-numeric:tabular-nums;font-weight:580;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit;border-radius:10px;background:#0a1523;border:1px solid #3f5269;padding:10px 14px}input[type=number]{margin-top:7px;width:100%}
+input[type=radio]{accent-color:#78ddd0;margin:0 10px 0 0}button{cursor:pointer;font-weight:650}button:disabled,input:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #a0dbff;outline-offset:3px}
+#start{color:#0a202a;background:#8be5d7;border:0}#lang{font-size:.82rem;padding:6px 12px}
+fieldset{padding:0;border:0;margin:0 0 16px;min-width:0}legend{padding:0;margin-bottom:10px}.choice{display:block;cursor:pointer;border:1px solid #3a5069;padding:13px;border-radius:12px}.choice:has(input:checked){border-color:#8be5d7;background:#12363c}
+form p{font-size:.89rem;margin:12px 0 20px}footer{font-size:.85rem}#error{color:#ffd490}#explain{font-size:.9rem}
+@media(max-width:620px){svg{display:none}dl{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}form,article{padding:16px}header b{font-size:.7rem}section{padding:22px 0}button:not(#lang){width:100%}}
+</style>
+<header><b><i>Ω</i>SOVEREIGN  /  NODE ∞</b><button id="lang">FR</button></header>
+<section><div><small data-word="kicker"></small><h1 data-word="title"></h1><p data-word="intro"></p></div>
+<svg viewBox="0 0 140 140" aria-hidden="true"><g stroke="currentColor" fill="none"><circle opacity=".25" cx="70" cy="70" r="65"/><circle opacity=".42" cx="70" cy="70" r="50"/><path d="M70 20 113 95 27 95Z M70 120 27 45 113 45Z" opacity=".45"/><path d="m70 44 24 13v26L70 96 46 83V57ZM46 57l24 13 24-13M70 70v26"/><g fill="currentColor"><circle cx="70" cy="20" r="4"/><circle cx="27" cy="95" r="4"/><circle cx="113" cy="95" r="4"/></g></g></svg></section>
+<article><div class="row"><strong id="phase" role="status">—</strong><small>IPFS · TEST</small></div><p id="explain"></p><dl id="metrics"></dl></article>
+<form id="form"><fieldset><legend data-word="coverage"></legend><div class="grid">
+<label class="choice"><input id="full" name="mode" type="radio" checked><span data-word="full"></span></label>
+<label class="choice"><input id="select" name="mode" type="radio"><span data-word="selected"></span></label></div>
+<p id="modeHelp"></p><label id="pick" hidden><span data-word="height"></span><input type="number" min="1" step="1" id="height" value="2"></label></fieldset>
+<div class="grid"><label><span data-word="disk"></span><input type="number" id="disk" min="1" required value="512"></label>
+<label><span data-word="traffic"></span><input type="number" id="traffic" min="1" required value="1024"></label></div>
+<p data-word="limits"></p><div class="row"><button id="start" disabled data-word="start"></button><button type="button" id="stop" disabled data-word="stop"></button></div><p id="error" role="alert"></p></form>
+<footer><span data-word="local"></span><span data-word="wallet"></span></footer>
+<script src="panel.js"></script></html>
