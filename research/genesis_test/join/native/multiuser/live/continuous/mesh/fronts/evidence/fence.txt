@@ -1,0 +1,4 @@
+PASS second allocator refused before binding
+PASS after abrupt process stop, unresolved item blocks restart and remains unchanged
+PASS pending projection blocks restart with an empty inbox
+PASS same room, same inbox available after clean reconciliation, no signing or payments

@@ -1,0 +1,28 @@
+8e862ea67804f44df086e7b6ad62d0e9d4843a29c77bf5e430b696fe0456d539  SOVEREIGN-NODE-TEST-beacon1.zip
+START-HERE.md: OK
+check_projection.py: OK
+controls.py: OK
+follow.py: OK
+inventory.json: OK
+observer.service: OK
+peer/README.md: OK
+peer/checks.mjs: OK
+peer/loop.mjs: OK
+peer/observer.mjs: OK
+peer/pipe.mjs: OK
+peer/provider.mjs: OK
+peer/swarm.mjs: OK
+prefix.py: OK
+project.py: OK
+qualify.py: OK
+run.sh: OK
+stream/START-HERE.md: OK
+stream/STREAM.sha256: OK
+stream/install_stream.py: OK
+stream/reader.py: OK
+stream/station1.zip: OK
+stream/stream.sh: OK
+stream/watch.py: OK
+Installed stream2. Original station1 in station1/. Services stopped.
+837eaa0af1b315bc3289f071f359cb8e6fba918ba92d0d4252ed1c2b9b3aa009
+service unit syntax OK

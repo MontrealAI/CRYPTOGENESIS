@@ -1,0 +1,14 @@
+✔ trust, scope, expiry and operator-private IP policy (6.866036ms)
+✔ persisted route floor, directory conflicts and unavailable peer data (12.833376ms)
+✔ independent role, placement and transport identity pins (0.633115ms)
+✔ field proxy requests a real reservation on a separate loopback relay (98.633102ms)
+✔ h515 export of historical public CIDs excludes uncommitted objects (2707.811521ms)
+✔ GossipSub coalescing, forced relay fallback and direct replacement (3396.071643ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6709.741217

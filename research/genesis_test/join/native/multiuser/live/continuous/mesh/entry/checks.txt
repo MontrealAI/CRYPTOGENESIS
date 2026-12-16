@@ -1,0 +1,28 @@
+Main generator at fa6165b29350eb8f82581a0e58bdfc2724d74d62 matched both homepage outputs and 4 related portals
+Main verify_links on local staging tree: all links resolved, 106/109 files unchanged
+index.html d880cc64a6a32ad99e0cb1effce8794177d95a7f9c51b2174e832a85db2b1516 108 original hrefs
+fr.html b3d16f36cb91f99c92ee6f34b9d46d549c977c04524197fe5c310d98daf5cb0d 108 original hrefs
+test_projection (__main__.Entry.test_projection) ... ok
+test_record (__main__.Entry.test_record) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.025s
+
+OK
+Offline Chromium 158.0.8127.0
+closed index.html 320 390 768 1280 OK
+closed fr.html 320 390 768 1280 OK
+handoff fixture index.html 320 390 768 1280 OK
+handoff fixture fr.html 320 390 768 1280 OK
+
+Scope, 16 December 2026
+Local Debian amd64 with Python 3.12.16. The main generator's portal loop
+produced the same six portal files as the local staging copy at f668b251.
+Compared both rendered homepage files, not a network response. Git tree
+matches for explorer, docs/genesis-premier and docs/publications, plus
+matching public state, ecosystem, gateway and edition inputs. Local staging
+used expected() and stage(). The ancillary immutable worldwide guide check
+in the standalone CLI needed b90c87c1a7534d33c690a37e4621ab735b231508,
+absent from the local checkout. No full publishing workflow pass claimed.
+The offline handoff fixture only tested rendering. No endpoint was followed.
+No physical mobile check, public deployment or launch authorization.

@@ -1,0 +1,25 @@
+[Unit]
+Description=SOVEREIGN NODE TEST private proof observer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sovereign-observer
+WorkingDirectory=/opt/sovereign/beacon
+EnvironmentFile=/etc/sovereign/observer.env
+ExecStart=/bin/sh /opt/sovereign/beacon/run.sh ${STORE} ${PINS} ${PIN} --quota ${BYTES} --observe ${TRUST} ${TRUST_SHA256}
+UMask=0077
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/sovereign-observer
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target
