@@ -1,0 +1,21 @@
+{
+  "scope": "One Linux host, new Helia process, previous store, no import source",
+  "bytes": 5562797,
+  "verified": 37,
+  "unknownRefused": true,
+  "recovered": {
+    "chain": "22cf79fd3115d94c881995ac963c5606ab8adf617a3410afbf1f4abfb35e166777bbafb635a3540652fd8a42fedbf489:d73638555fccdcee6a0da5187dd2e5600a6554338c1db9d9fc5dd95259d91cfd05f12192aa182a5678ecc773444f6033",
+    "genesis": "d0296f18217f879f51c9b59dc5535f9e12393ab401c7a7f0c8509a17b060630e",
+    "height": 9,
+    "checkpoint": "28121777582f1f913e3ff186f4c26d13edb33dc673a24da033fc4930ec3a36d2",
+    "tip": "2e74cb4a6b3df45dc2b4c345cd07b15b4611d77168f9e03e4267f380f961cb95becf59d79764ddf2e2f6fd1cd88867ef:4a6cb1139a2931c3f20fafae19847195730dbb20300c843219949c794baf5221ff89221215191e1d73cef0308dfb715b",
+    "root": "bafkreihqxzrovnbk43dfjol6mfltah7grp4cmtaqvzb52byxj4ur4cacqu",
+    "blocks": 37,
+    "fees": 70,
+    "accountTotal": 9960,
+    "outstanding": {
+      "join-qualification": 40
+    },
+    "authorityToResume": false
+  }
+}

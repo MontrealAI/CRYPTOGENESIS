@@ -130,5 +130,20 @@
     "accountTotal": 10000,
     "outstanding": {},
     "authorityToResume": false
+  },
+  "full14": {
+    "chain": "d28299c90f1a231f330433189331a0fc4e123b81f748382b409e9a63345690fe13fd7139e976efc2a121b77337501f97:93e3fdf8d1b0467baab9ce88e5a6e258800437789a1e7e646179e15fedfad6a7fe679cbdf5399d0430d97ee9350bb536",
+    "genesis": "e42be3a170adb35fa1323211829411d645d279ae62a2d0fd0d64ba128abeed6a",
+    "height": 10,
+    "checkpoint": "108eb7dd7f2fc688d221715963c300a46517599461473670f862fe8a0d73a5c7",
+    "tip": "05434c9118e7fc8999beffaece80159a3cfa4f8750f6c8c2ed0df3e1264030e6bf0202dd22447ddd6e4e82fcde36940d:44978968ef7ff4da7dc3791ffb43baf58b6b5686abd0a9c967dc8dea1f660e2dce7549b689562ab5a9c3d4f6b33a0798",
+    "root": "bafkreieytinrr62vola4eys7bcvsf5yyidztxuckc3vocgkazhkelqgpxm",
+    "blocks": 41,
+    "fees": 70,
+    "accountTotal": 9960,
+    "outstanding": {
+      "join-qualification": 40
+    },
+    "authorityToResume": false
   }
 }
