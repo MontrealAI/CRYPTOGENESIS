@@ -11,7 +11,7 @@ env:
 jobs:
   certify:
     runs-on: ubuntu-24.04
-    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    container: ${{ github.event_name == 'pull_request' && 'mirror.gcr.io/library/' || '' }}python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
     timeout-minutes: 18
     steps:
       - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates libseccomp2 libsodium23 openssl
@@ -88,7 +88,7 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
-    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    container: ${{ github.event_name == 'pull_request' && 'mirror.gcr.io/library/' || '' }}python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
     timeout-minutes: 18
     steps:
       - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates libseccomp2 libsodium23 openssl
