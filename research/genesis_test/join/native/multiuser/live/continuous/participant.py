@@ -36,7 +36,7 @@ async def run(client,spool,chrome,control):
         print('Submitted',await p.locator('#pendingid').inner_text(),flush=True)
         await wait(p,f"document.querySelector('#balance').textContent==='{expected}' && !document.querySelector('#verify').disabled")
         await p.locator('#verify').click()
-        await wait(p,"!document.querySelector('#link').hidden")
+        await p.locator('#proof #link').wait_for(state='visible',timeout=120000)
         print('Verified payment',expected,await p.locator('#cert').inner_text(),flush=True)
         return (await p.locator('#ref').text_content()).split()[0]
     server=await start()
@@ -105,7 +105,7 @@ async def run(client,spool,chrome,control):
                 await p.locator('#importNow').click()
                 await wait(p,"document.querySelector('#balance').textContent==='84' && !document.querySelector('#verify').disabled")
                 await p.locator('#verify').click()
-                await wait(p,"!document.querySelector('#link').hidden")
+                await p.locator('#proof #link').wait_for(state='visible',timeout=120000)
                 assert (await p.locator('#ref').text_content()).startswith(tx)
                 print('Restored and verified original ID',tx,flush=True)
                 second=await send(p,5,70)

@@ -26,7 +26,7 @@ python restart/prepare_idle.py "$D/base" "$D/kit" > "$D/kit.json"
 cmp continuous/evidence/idle.json "$D/kit.json"
 python continuous/assemble_room.py "$D/base" "$D/site"
 cmp continuous/evidence/client.json "$D/site/build.json"
-(cd continuous && python -m unittest test_gateway test_exchange)
+(cd continuous && python -m unittest test_gateway test_exchange test_replica)
 (cd restart && python -m unittest test_restart test_service test_intake)
 python continuous/verify.py | cmp - continuous/evidence/extension.json
 mkdir -p "$D/spool/in" "$D/spool/out"
@@ -56,3 +56,25 @@ The signer uses a private network namespace. The relay binds only to loopback. A
 ## Public commissioning
 
 This build rejects external origins. An authorized always-on runtime with a provider-enforced C$0 ceiling and independent proof retention is still required. Before public admission, qualify the HTTPS origin and broker, service isolation, real boot, resource limits, finite grant policy, provider failover, physical cellular restore, recovery under load and long-idle renewal. Keep every prior receipt route and its own genesis digest unchanged. The existing Pages entry must remain read-only pending those checks.
+
+## Measured results on the isolated chain
+
+[Flow](evidence/flow.json) maps every native transaction ID to its block, settlement proof, certified history CID, signers, fees and outstanding escrow. [Service observations](evidence/observations.txt) collate the process and browser outputs in separate sections. They are test observations. The independent replay below checks the actual signed objects. The controller, relay and clients came from 3ee1f79deef48fd57518387c37cd7df814082427. The second attempt used the visibility wait in participant.py from this revision. Test wallets and validator aliases are synthetic. Never import the directory as signing authority.
+
+* The funded fixture locked 40 TEST in block 2, stopped, reopened with the same escrow and settled once in block 6. Participants previewed terms without signing a second Job. There is no independent public work trial here.
+* At heights 7 and 8 the first wallet claimed 100 TEST and paid Bob 7 plus 9 in fees. The first test read a restored receipt ID without waiting for its parent panel to become visible. It failed the ID assertion and stopped cleanly at 8. This is preserved in the count. There was no rollback.
+* A new wallet on the same chain crossed a 20-second access expiry and repeated those two actions at 9 and 10. The watcher caught up from 8 to 10 after going offline. Losing the relay disabled Join. All three active signing browsers drained and the controller exited. The reopened service had the same prefix and room. In a new French Chromium context, encrypted restore showed 84 TEST and verified the original transaction ID from block 10. Paying 5 plus 9 then left 70 at block 11. The saved checkpoint verified after clean shutdown. A phone-sized viewport is desktop automation.
+* The fresh procedure above has one participant and finishes at 9. The preserved two-participant evidence has 11 distinct actions. Full device loss, abrupt restart and reliable 24-hour availability remain unqualified. Earlier browser failures and the long-idle test on other chains are recorded [separately](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7762802302).
+
+## Verify after shutdown without signing material
+
+Use the same client from the build above and the Node and Helia dependencies in the [retention runbook](../../inherit/RUNBOOK.md). Close the private relay first so port 8764 is free. No commission, signing profile, grant or live service is needed for this test.
+
+~~~sh
+python continuous/check_room.py | cmp - continuous/evidence/flow.json
+python continuous/cold_receipts.py "$D/site/client" "$CHROMIUM" "$D/helia" | cmp - continuous/evidence/cold.json
+~~~
+
+The [cold test](evidence/cold.json) uses public pins, starts with an empty provider store, pins all 45 raw objects, removes the temporary import directory and reopens the store in separate processes. The new relay has no primary blocks, signing profiles or live feed. Fresh browsers verified the settlement at 6 and payments at 10 and 11 with 20, 32 and 35 fallback reads. Losing both copies returned HTTP 503 for the missing block. These relative links identify loopback receipts only. The Helia store was on the same machine. An off-site source copy cannot establish independent IPFS uptime.
+
+To use the optional local replica, supply a running Helia raw reader's loopback port as the last argument to python continuous/replica.py "$D/site/client" "$D/spool" "$HELIA_PORT" in place of gateway.py. Only raw CID reads can fall back. Replicas have no role in issuing sessions, submitting intents or voting. The reader checks each response size and CID and disallows redirects. The operator of a deployed storage service would still need to replicate subsequent proofs continuously and qualify retrieval with the primary host isolated.
