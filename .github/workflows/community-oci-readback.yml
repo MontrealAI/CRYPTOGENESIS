@@ -1,0 +1,29 @@
+name: Check pinned public qualification images
+on:
+  push:
+    branches: [test/community-oci-readback]
+permissions: {}
+jobs:
+  readback:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 7
+    steps:
+      - name: Verify public OCI mirrors by immutable digest
+        shell: bash
+        run: |
+          set -eu
+          for registry in mirror.gcr.io/library public.ecr.aws/docker/library registry-1.docker.io/library; do
+            for digest in sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016; do
+              ref="$registry/python@$digest"
+              echo "Checking $ref on $(uname -m)"
+              if timeout 45 docker pull "$ref"; then
+                docker image inspect --format '{{.Os}}/{{.Architecture}} {{.Id}} {{json .RepoDigests}}' "$ref"
+              else
+                echo "::warning::Unavailable $ref on $(uname -m)"
+              fi
+            done
+          done
