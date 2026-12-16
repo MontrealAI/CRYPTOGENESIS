@@ -6,6 +6,14 @@ import { pathToFileURL } from 'node:url'
 import { isIPv4 } from 'node:net'
 
 export const profiles = Object.freeze({
+  linked1: Object.freeze({
+    source: '2c92ad80734846b5c1154835e7e7b14908f39f37',
+    candidate: '368e6225e2d1b5fbe39e0b7f3f2096c0d0fff0e10d97ca4f23de24afdb98141c',
+    node: '8e862ea67804f44df086e7b6ad62d0e9d4843a29c77bf5e430b696fe0456d539',
+    bytes: 56512142,
+    inventory: 'd9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348',
+    package: 'SOVEREIGN-NODE-TEST-beacon1.zip'
+  }),
   pages1: Object.freeze({
     source: 'a7c7bbc07073243f6267ef4918412de6300d5b77',
     candidate: '909760b719e0769e8f5a7554bd244c4dcbea5a0204c54a582f1f716415aacff4',
@@ -51,7 +59,7 @@ export function statement(id) {
   const p=profile(id)
   return Buffer.from(JSON.stringify({
     scope:'MontrealAI/CRYPTOGENESIS/TEST-distribution-v1', source:p.source,
-    candidate_sha256:p.candidate, package:'SOVEREIGN-NODE-TEST-'+id+'.zip',
+    candidate_sha256:p.candidate, package:p.package ?? 'SOVEREIGN-NODE-TEST-'+id+'.zip',
     bytes:p.bytes, package_sha256:p.node, participant_inventory_sha256:p.inventory
   },null,2)+'\n')
 }
@@ -73,7 +81,7 @@ function inventoryFiles(id, inventory) {
   const b=read(inventory,65536)
   need(sha(b)===profile(id).inventory,'Browser inventory mismatch')
   const doc=json(b)
-  const files=id==='pages1' ? doc : Object.fromEntries(
+  const files=id==='pages1' ? doc : id==='linked1' ? doc.files : Object.fromEntries(
     Object.entries(doc.files).filter(([name])=>name.startsWith('web/')).map(([name,h])=>[name.slice(4),h]))
   return files
 }
@@ -165,19 +173,61 @@ export async function readback(id, inventory, url, trust, request=fetch) {
   return {responses:entries.length,decoded_bytes:received}
 }
 
+// For linked1 only. The prior profiles keep their original bytes and verification rules.
+export function linkedInputs(candidate,archive,root,fronts,inventory,app,assets) {
+  inspect('linked1',candidate,archive)
+  const m=pinned(read(candidate,65536),profiles.linked1.candidate)
+  const base=join(fronts,'FRONTS.json')
+  const f=pinned(read(base,65536),m.fronts_sha256)
+  need(f.files['relay.py']===m.shared_admission.sha256 && m.shared_admission.inboxes===1 &&
+    m.shared_admission.write_fronts===2,'Different admission')
+  for (const [dir,files] of [[root,m.source_sha256],[fronts,f.files],[assets,m.release_inputs]]) {
+    for (const [name,digest] of Object.entries(files)) {
+      need(read(join(dir,name),256*1024*1024,true).hash===digest,'Assembly input mismatch')
+    }
+  }
+  need(pinned(read(inventory),m.browser_sha256).fronts===m.fronts_sha256,'Different browser base')
+  return {assets:participant('linked1',inventory,app),fronts:Object.keys(f.files).length,
+    source_files:Object.keys(m.source_sha256).length,release_files:Object.keys(m.release_inputs).length,
+    software_sha256:profiles.linked1.candidate,status:'HOLD',public_writes:false}
+}
+
+// The independently pinned policy files and accepted placement identify this installation.
+// No endpoints or operator data are printed. A digest alone cannot commission a network.
+export function deployment(candidate,pins,browser,peer,placement) {
+  const spec=pinned(read(candidate,65536),profiles.linked1.candidate)
+  binding(pins,browser,peer)
+  const p=json(pins[0])
+  need(p.cid!==spec.closed_fixture_first && p.chain!==spec.closed_fixture_chain,'Retired browser experiment')
+  need(placement[0].length>0 && sha(placement[0])===placement[1],'Placement digest mismatch')
+  const record={scope:'MontrealAI/CRYPTOGENESIS/linked1-deployment',software_sha256:profiles.linked1.candidate,
+    chain:p.chain,first:p.cid,pins_sha256:pins[1],browser_sha256:browser[1],peer_sha256:peer[1],
+    placement_sha256:placement[1]}
+  return {...record,fingerprint:sha(Buffer.from(JSON.stringify(record)))}
+}
+
 async function run([action,id,...args]) {
   const record={source:profile(id).source, public_writes:false, status:'HOLD'}
   if(action==='inspect' && args.length===2) return process.stdout.write(inspect(id,...args))
+  if (action==='assembly' && id==='linked1' && args.length===7) {
+    return console.log(JSON.stringify(linkedInputs(...args)))
+  }
   const url=action==='readback' ? args.pop() : undefined
   if(action==='readback') { need(url,'URL required'); action='site' }
   need(['release','site'].includes(action) &&
-    args.length===(action==='release'?4:id==='pages1'?10:12),'Arguments')
-  const [candidate,archive,sig,key,inventory,app,p,pin,t,trust,n,peer]=args
+    args.length===(action==='release'?4:id==='pages1'?10:id==='linked1'?17:12),'Arguments')
+  const [candidate,archive,sig,key,inventory,app,p,pin,t,trust,n,peer,location,placement,root,fronts,assets]=args
   inspect(id,candidate,archive)
   signature(id,read(sig,64),key)
   if(action==='site') {
-    record.assets=participant(id,inventory,app)
-    binding([read(p),pin],[read(t),trust],id==='pages1'?null:[read(n),peer])
+    if (id==='linked1') {
+      record.assembly=linkedInputs(candidate,archive,root,fronts,inventory,app,assets)
+      record.assets=record.assembly.assets
+      record.deployment=deployment(candidate,[read(p),pin],[read(t),trust],[read(n),peer],[read(location,1048576),placement])
+    } else {
+      record.assets=participant(id,inventory,app)
+      binding([read(p),pin],[read(t),trust],id==='pages1'?null:[read(n),peer])
+    }
     record.policy_match=true
     if(url) record.https=await readback(id,inventory,url,trust)
   }
