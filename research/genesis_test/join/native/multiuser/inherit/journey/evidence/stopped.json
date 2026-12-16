@@ -1,0 +1,77 @@
+{
+  "trials": [
+    {
+      "trial": 1,
+      "limit": "Grant renewal interleaved with writer acknowledgement at h4. Only h1 through h3 indexed.",
+      "recorded": 3,
+      "rawHeight": 4,
+      "rawRoot": "bafkreicntbyieid3lye5jbut63fwyxzuywilppn2cslhn7q5i2lazs7i2u",
+      "rawFiles": 17,
+      "build": "1b8ebc57c63fe190f00c88dbf335caba0a5e4607621255d7dcd2915db95dce49"
+    },
+    {
+      "trial": 2,
+      "limit": "Chromium controller renderer exited while commissioning at h17.",
+      "recorded": 16,
+      "rawHeight": 16,
+      "rawRoot": "bafkreig2vdtxie36y3ahxpve2psnnt3mcjduoozvbmrk22snhv2ec5gq5u",
+      "rawFiles": 65,
+      "build": "1b8ebc57c63fe190f00c88dbf335caba0a5e4607621255d7dcd2915db95dce49"
+    },
+    {
+      "trial": 3,
+      "limit": "Playwright locale supplied twice. No participant action completed.",
+      "recorded": 1,
+      "rawHeight": 1,
+      "rawRoot": "bafkreifxnjwekpk5p6y56k7oxpyk2kxfgpakoy5zmqnmz6yhyo2xocohbq",
+      "rawFiles": 5,
+      "build": "1b8ebc57c63fe190f00c88dbf335caba0a5e4607621255d7dcd2915db95dce49"
+    },
+    {
+      "trial": 4,
+      "limit": "Chromium controller renderer exited after h7.",
+      "recorded": 7,
+      "rawHeight": 7,
+      "rawRoot": "bafkreifcpktrh7jjrpek3uapzagnpg2rngecaejgoqphgch2mrhbhkjoeu",
+      "rawFiles": 29,
+      "build": "1b8ebc57c63fe190f00c88dbf335caba0a5e4607621255d7dcd2915db95dce49"
+    },
+    {
+      "trial": 5,
+      "limit": "Chromium controller renderer exited before h1.",
+      "recorded": 0,
+      "rawHeight": 0,
+      "rawRoot": null,
+      "rawFiles": 0,
+      "build": "6572410c5b971811067264f2c9dd58c3832524994cfb05bea60c7551f8e577dc"
+    },
+    {
+      "trial": 6,
+      "limit": "Chromium controller exited at the second seat change. A console event for h15 preceded the crash. Only h14 persisted.",
+      "recorded": 14,
+      "rawHeight": 14,
+      "rawRoot": "bafkreidayvbk2aqg657thv7x6gmqb2z5shh7ok2wve635tsez7m2hsoyde",
+      "rawFiles": 57,
+      "build": "53cfb13a1a2e56a36e59b0d217dc391b9be8461eae96051db0b85c117aa4adbf"
+    },
+    {
+      "trial": 7,
+      "limit": "Chromium controller with restricted compilation exited during h8.",
+      "recorded": 7,
+      "rawHeight": 7,
+      "rawRoot": "bafkreibvoziou7dgkmgtj6rv7kenpeckyzc5wd3ddwh5x5ig3ad7bongna",
+      "rawFiles": 29,
+      "build": "53cfb13a1a2e56a36e59b0d217dc391b9be8461eae96051db0b85c117aa4adbf"
+    },
+    {
+      "trial": 8,
+      "limit": "Chromium controller with combined fixture party worker exited during h2.",
+      "recorded": 1,
+      "rawHeight": 1,
+      "rawRoot": "bafkreicqgx5bnczllxmcezynb7xv5hqpyra3jf23eqpqvl6glik2v2glka",
+      "rawFiles": 5,
+      "build": "a9c696f558942256d902c4fabfc89948559851d6081bc5dd24d4cdcb268470cd"
+    }
+  ],
+  "archive": "fe32c93ab19458d27f7a50f4e97896919ffa0cba36db89fb4d77420200f68e0e"
+}

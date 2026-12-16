@@ -15,7 +15,7 @@ def prepare(folder,target):
         if tx['kind']=='transfer' or (tx['kind']=='compute' and tx['payload']['action'].startswith('job_')):
             catalog.append(dict(h=i+1,cid=row['cid'],id=row['ids'][0]))
     height=run['blocks'][-1]['height']
-    assert height>=3 and n==1+4*height
+    assert height==27 and n==109, 'Incomplete trial. Keep the prefix offline.'
     shutil.copytree(here/'public',target)
     (target/'catalog.js').write_text('const chain='+json.dumps(dict(height=height,pins=pins,receipts=catalog))+'\n')
     blocks=target/'ipfs'
@@ -30,7 +30,7 @@ def prepare(folder,target):
         src=Path(tmp)
         built=build(src)
         used=json.loads((folder/'build.json').read_bytes())
-        assert all(built[name]==used[name] for name in built if name!='lab.js')
+        assert built==used, 'Different installed kit'
         for name in ['strict.py','core.zip','pq.js','runtime.js','stream.js','mesh.js']:
             shutil.copy(src/name,target)
         shutil.copytree(src/'py',target/'py')

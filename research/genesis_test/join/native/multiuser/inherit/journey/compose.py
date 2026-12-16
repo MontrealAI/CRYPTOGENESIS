@@ -32,6 +32,7 @@ def build(root):
         worker.write_text(header+worker.read_text())
         edit(worker,"  py.runPython(await(await fetch('field.py'))",
             "  py.runPython(await(await fetch('strict.py')).text())\n  py.runPython(await(await fetch('field.py'))")
+    edit(root/'lab.js',' validators[i].close()', " if(i!==3)await validators[i].close()")
     # Don't initialize signing workers for future replacements at genesis.
     edit(root/'lab.js','for(const n of roster)validators.push(role())',
          'for(const n of roster.slice(0,4))validators.push(proxySeat(n))')

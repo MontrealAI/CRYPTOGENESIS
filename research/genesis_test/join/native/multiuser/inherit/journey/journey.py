@@ -42,29 +42,15 @@ async def trial(p,root,out,entry,a,b,blocks):
     page=await chrome.new_page()
     page.on('console',lambda m:print(m.text,flush=True) if m.text.startswith('CHECK') else None)
     await page.goto(entry+'/lab.html')
-    # Independent browser worker per seat. Split the renderer workload. The
-    # local harness forwards public protocol objects, never keys or snapshots.
-    chambers={}
-    async def invoke(name,args):
-        if name not in chambers:
-            if args[0]!='seat':
-                raise ValueError('Not enrolled')
-            chamber=await chrome.new_page()
-            await chamber.goto(entry+'/lab.html')
-            await chamber.evaluate('()=>{window.seatWorker=role()}')
-            chambers[name]=chamber
-        return await chambers[name].evaluate('args=>seatWorker(...args)',args)
-    await page.expose_function('seatCall',invoke)
-    await page.evaluate("""()=>{
-      window.proxySeat=name=>{
-        const fn=(...args)=>seatCall(name,args)
-        fn.close=()=>{}
-        return fn
-      }
-    }""")
+    reference='--native-reference' in sys.argv
+    if reference:
+        from control import Control
+        await Control(root).bind(page)
+    else:
+        await page.evaluate("()=>{window.proxySeat=()=>role()}")
     ev=page.evaluate
     records=[]
-    report=dict(chromium=chrome.version,blocks=records)
+    report=dict(chromium=chrome.version,blocks=records,operators='Linux native reference' if reference else 'Chromium workers')
     current=a
     async def certify(js,arg=None):
         raw=await ev('async value=>'+js,arg)
@@ -156,7 +142,7 @@ async def trial(p,root,out,entry,a,b,blocks):
     await x.close()
     # The fourth validator stays excluded. Drop only temporary test resources.
     await ev('()=>{active=active.slice(0,3)}')
-    await chambers['seat-d'].close()
+    await ev('()=>validators[3].close()')
     await y.close()
     report['cut']=await a.ask({'isolate':True})
     report['renewals']=a.renewals
@@ -222,7 +208,6 @@ async def trial(p,root,out,entry,a,b,blocks):
     settled=await certify('block(last,true)')
     assert (await ev("gov('reject',last)"))
     await certify('change(2,5,seats)')
-    await chambers['seat-c'].close()
     await certify("block(await wallets[1]('payment','bob',5))")
     y=await y_context.new_page()
     await y.goto(url)
@@ -292,7 +277,7 @@ async def run(out,work):
 
 
 if __name__=='__main__':
-    out=Path(sys.argv[1])
+    out=Path(sys.argv[1]).resolve()
     out.mkdir(mode=0o700)
     with tempfile.TemporaryDirectory() as temp:
         asyncio.run(run(out,Path(temp)))
