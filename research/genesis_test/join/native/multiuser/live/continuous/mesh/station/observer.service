@@ -1,0 +1,18 @@
+[Unit]
+Description=SOVEREIGN private TEST proof observer
+StartLimitIntervalSec=300
+StartLimitBurst=4
+
+[Service]
+Type=simple
+UMask=0077
+EnvironmentFile=%h/sovereign/observer.env
+ExecStart=/bin/sh %h/sovereign/current/station.sh observe %h/sovereign/proofs %h/sovereign/trust.json ${TRUST_PIN}
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=20
+TimeoutStopSec=360
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

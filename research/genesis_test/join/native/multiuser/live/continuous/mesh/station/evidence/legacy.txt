@@ -1,0 +1,5 @@
+Historical TEST only • 4 native blocks • 1 grant • 100 → 107 → 93 TEST
+Claim 04ca016313e3f5a0b64d96dce195b7a1f4c0102ae75f7c09868b9dc0fd7db671
+Payment 506f0f5b18db2ecae343a6e375bc1981e42ff0f6efe832a167bce1800aec768d
+Root bafkreidft7lpsd2qik6ywx45f6wrvnjexkpn763k4mitvjd6i3tpxj5cwe
+{"code": 0, "elapsed": 3.52, "max_individual_RSS_KiB": 57872}
