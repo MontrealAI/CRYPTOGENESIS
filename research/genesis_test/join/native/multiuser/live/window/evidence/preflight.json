@@ -1,0 +1,294 @@
+{
+  "scope": "pilot",
+  "room": "1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952",
+  "chain": "88b2cbbd5fb68f55200a694fd8c687bb5d36cb49d0c3c55852f7ae2dc5ee66ea59eebe7100846759779d2f447a2a076f:de977c0b5faed17bbddab04bb36895141768dfb23b608570dfa0b91f69040f8be6254022235f23b7c0f12ee90156f36c",
+  "height": 14,
+  "scripted": 11,
+  "watched": 0,
+  "escrow": 0,
+  "total": 10000,
+  "fees": 70,
+  "retry": "827dd606cbc5586a90d477c1df488acb34ce2d7dab8076d69434f9744aa9706b",
+  "events": [
+    {
+      "height": 1,
+      "track": "bootstrap",
+      "block": "ad094a67cdef2b0514157b70f1e20148efcc1f14da5b418bdb7eeaaa9061ed07c3ba08276868b9b3018bf9d1e1b70c41:54a30e26c13e6a45c9d922cc9b353e05627603c9cb7fcc821b3bc8cb8b73cda87cd6f15e3fbf717c167371042fc84e50",
+      "issued": 1797398100,
+      "action": "compute",
+      "sender": "governance",
+      "destination": null,
+      "amount": null,
+      "fee": 0,
+      "transaction": "e0443066d174360b1c16f0e710b587f84508605ba16b4f43f5afc9ed07e512ee",
+      "settlement": "ec14922ca4e0a96393b13b72967b8de23920962655576f3563f7daa626126923",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreigc33x3e6iyvk4nzemnwby4bml55lfgt6a7hjlvcfpjsdtu3ka2bm",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreigc33x3e6iyvk4nzemnwby4bml55lfgt6a7hjlvcfpjsdtu3ka2bm/e0443066d174360b1c16f0e710b587f84508605ba16b4f43f5afc9ed07e512ee"
+    },
+    {
+      "height": 2,
+      "track": "pilot",
+      "block": "0f9b7cf3662f9a8070e440bffe86ac7a1fc86d9acb41dd4facef733dac2acdea1aaf210f5419926174dd9d9747306098:2b5f239091f1d1542a693580f065903822d324e2f13d28199c8bc4ba249b6359e9b8f17c2738c6af1031e0c1f9e217c7",
+      "issued": 1797398121,
+      "action": "sponsor_account",
+      "sender": "sponsor",
+      "destination": "guest-89102e35296518b50de5",
+      "amount": 100,
+      "fee": 14,
+      "transaction": "2edc8010f57b2aeb3dfe23ffa621cafb78ea9f0a68faf2c8a914e25d66ba7b99",
+      "settlement": "57d2c17dfa01c62fcd212aeb2d4f25064f2b887a79592f473c9c8932fc90918d",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreihqfckpirs4fwdvgxogyc6xbuagau6krs7z7kznlb3zfuojtrtkzq",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreihqfckpirs4fwdvgxogyc6xbuagau6krs7z7kznlb3zfuojtrtkzq/2edc8010f57b2aeb3dfe23ffa621cafb78ea9f0a68faf2c8a914e25d66ba7b99"
+    },
+    {
+      "height": 3,
+      "track": "pilot",
+      "block": "2742e4a4c41a930dfa621419cbf9e33e79edcd4f92a7208d6ad53f1a8f772a0978e840e379733d1874e59577d1fc11c5:ca936bc486ef7d42b548c560b99f37cb25ff9b79b287a0d2575999b2248a59736ccd8adb84209ae0631c37ee10b13097",
+      "issued": 1797398129,
+      "action": "transfer",
+      "sender": "alice",
+      "destination": "bob",
+      "amount": 5,
+      "fee": 9,
+      "transaction": "827dd606cbc5586a90d477c1df488acb34ce2d7dab8076d69434f9744aa9706b",
+      "settlement": "47d37d4f4ba7f6a5d6b3dc0830bd9040f80f256360bd5f8480724099ab6879ee",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreih7rd65mefenvt3monx2wrfi4cbt4pune3th3g3ashlrlx76rgwfq",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreih7rd65mefenvt3monx2wrfi4cbt4pune3th3g3ashlrlx76rgwfq/827dd606cbc5586a90d477c1df488acb34ce2d7dab8076d69434f9744aa9706b"
+    },
+    {
+      "height": 4,
+      "track": "pilot",
+      "block": "b6e3507f732f38c9f8ed456100c7c976a9d19d9a85a3555070fb0a70d84b905bc3bcd54799a9d3870eba52f0f44b5df3:e96b074d47fd649f9264f10195381638283ff73b270f8537667fdb21bc51fdce04c880acd8f301e5e30a656bce82aecd",
+      "issued": 1797398136,
+      "action": "transfer",
+      "sender": "bob",
+      "destination": "alice",
+      "amount": 4,
+      "fee": 9,
+      "transaction": "b2e9ba37025ad3600489affb93df44956f5fdcaa82c2df0d3e92efbfa726530f",
+      "settlement": "f91f30446d21648c161729b287817fda2ef689d0cc414315488e2d60f4baa92a",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreif2a6ee32hhhk44cnjy5he7v4453h4ihgo4jhhnqdgheqnsrstfju",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreif2a6ee32hhhk44cnjy5he7v4453h4ihgo4jhhnqdgheqnsrstfju/b2e9ba37025ad3600489affb93df44956f5fdcaa82c2df0d3e92efbfa726530f"
+    },
+    {
+      "height": 5,
+      "track": "pilot",
+      "block": "eb8dac9f6edf40da76edfa7eb7c448cc8543100b519433b8fe4e1e3188d8fe9cc98fdc49cfe12d9ae92f237ba1f2369e:a884d4998198ce63fb99e89fa8884b91ac0794df199642968b5f59e9557f35e27adf1904074edc6a76c3ddf74468c19b",
+      "issued": 1797398145,
+      "action": "job_commission",
+      "sender": "sponsor",
+      "destination": "join-qualification",
+      "amount": 40,
+      "fee": 3,
+      "transaction": "6d0f6048d37a4e0f5ffe563e6cfdaefa88e5b78215cecf8f49f693f8ec13239a",
+      "settlement": "8ecdeb0d33538621b8846af8231bd0c97dd3cf916fb763d902e5dc6030f7535c",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreiarpt3cj4hs5jbkofrkppjgavi7ew2hsgltrjvcjhugp4hmawgzsq",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreiarpt3cj4hs5jbkofrkppjgavi7ew2hsgltrjvcjhugp4hmawgzsq/6d0f6048d37a4e0f5ffe563e6cfdaefa88e5b78215cecf8f49f693f8ec13239a"
+    },
+    {
+      "height": 6,
+      "track": "pilot",
+      "block": "e0629148bba0b047a23a8f08840da099eb2b2c978762129da9451b2369835db675f049e807fe25de6256c5704a495f82:17a9cb08fb7e32e9a92cd5bb61e4350c68c2b424e6749f66615e9f0262136c109d88f15400f30b25f41a1ebf07059855",
+      "issued": 1797398153,
+      "action": "job_submit",
+      "sender": "alice",
+      "destination": "join-qualification",
+      "amount": null,
+      "fee": 3,
+      "transaction": "aa1385e8e8b040f2e5adc3c57dd3cacf7328a07a9ca87fd084b6b6d1a3ba8f7b",
+      "settlement": "83bc9f02e978608fe9bfe00f85c340a51612ec53e70a477bb9429cc0ab36c3f6",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreiarlwg4yn5wafmnzv6woi5pskyuowklarn2ehrfk35asgj4zhuu3q",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreiarlwg4yn5wafmnzv6woi5pskyuowklarn2ehrfk35asgj4zhuu3q/aa1385e8e8b040f2e5adc3c57dd3cacf7328a07a9ca87fd084b6b6d1a3ba8f7b"
+    },
+    {
+      "height": 7,
+      "track": "pilot",
+      "block": "178650476f8dcb2855c1e35b25f6dcf350eae5419ab86a1a6310aacf9606327237265cfaddc3cd1ab0f5dc5398ea9616:5e1683341bc5c0732b3cf15e1128646f2de9b555723ba4fde6175a580bf061d165865a3d9aafeed5d2c0b9b416269123",
+      "issued": 1797398167,
+      "action": "replace_validator",
+      "sender": "governance",
+      "destination": null,
+      "amount": null,
+      "fee": 0,
+      "transaction": "434afe1f14d11dba36ce3987fa03711740e64a3c2758099d95d497674a6fbd76",
+      "settlement": "5c684a678a71688c6caa14f23dfe8177d2b5f9ffa778abf1407c781f967d9c31",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreibyvt73v5oql5o7kn7ra7lhkffvnsspbadlvvuwiwd62z3qdeeitq",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreibyvt73v5oql5o7kn7ra7lhkffvnsspbadlvvuwiwd62z3qdeeitq/434afe1f14d11dba36ce3987fa03711740e64a3c2758099d95d497674a6fbd76"
+    },
+    {
+      "height": 8,
+      "track": "pilot",
+      "block": "4db77c828e462143007606b20628d0147f68d45a8bc19c8768bfee67ca346a5f5fb7b72281ea9d703852e5dfbe272f91:ae1bbf44ee54216639151ad1001d829344e37d96e5ead6b210f65c652e2ee6e791123686db0f06febcd4f578b61d1351",
+      "issued": 1797398180,
+      "action": "commerce",
+      "sender": "governance",
+      "destination": null,
+      "amount": null,
+      "fee": 0,
+      "transaction": "d9d82a9fa6cdd6ecd1c030e6fb2b6c838b788ea73e921274757d1dad66731fd8",
+      "settlement": "95931daa9070980a3881fa594fe9ef9f1137e30f667d8f689618465066af7f75",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreig32odc6wkeo576porp6mxm43hmdpkau7ddicpzzyji77vyw5x4oi",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreig32odc6wkeo576porp6mxm43hmdpkau7ddicpzzyji77vyw5x4oi/d9d82a9fa6cdd6ecd1c030e6fb2b6c838b788ea73e921274757d1dad66731fd8"
+    },
+    {
+      "height": 9,
+      "track": "pilot",
+      "block": "607036a68aeea4ca8940902aad14e174c5808cd2eb4f9efb9210969bc71882c7994d1d33671845296d3a230ea51ec33f:4013b3e7a1435fa632c6398bd8803cb5d26f123f0ef7ee79004f6e7226b6df6e6a3a185a97907909e2262965fa4f2356",
+      "issued": 1797398188,
+      "action": "job_review",
+      "sender": "bob",
+      "destination": "join-qualification",
+      "amount": null,
+      "fee": 3,
+      "transaction": "fe97182b870876a39f2feee55d2bf91cf5f5553e894749135c3e097b0182825c",
+      "settlement": "9acc746a1df57eb28d7b1854a8645692f3c02d7ec1b6719e59c245266cd31795",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreige7byrxi2qe6rp2tptshyit2hligyiwchaemblw7ucwjcwlg6hrm",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreige7byrxi2qe6rp2tptshyit2hligyiwchaemblw7ucwjcwlg6hrm/fe97182b870876a39f2feee55d2bf91cf5f5553e894749135c3e097b0182825c"
+    },
+    {
+      "height": 10,
+      "track": "pilot",
+      "block": "75cc2b0476387a69b4229942c4907b40a9c5ea5530301b3fc274e84b89139b3a78ff9eae00b721e0beab0adc0c14f12b:80e01c2d9d0764ed5f343e28d51e720920e7ab5b46f0d7cb7b654a6672b88ada228d69cc93801cf531cddaf9547faa63",
+      "issued": 1797398196,
+      "action": "job_accept",
+      "sender": "sponsor",
+      "destination": "join-qualification",
+      "amount": null,
+      "fee": 3,
+      "transaction": "8f004ba27ca5f6b342c31396f7c53aa919898dfcdac226fe1e3db53e01dd2670",
+      "settlement": "7215d2d75582f5de7d057261bda47d856bc27b9b8ebc24965e1da5fd6f26806a",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreigfodofl36klb554yzq5qgbmypabyvq2ifxeoykxrefet2brj2oom",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreigfodofl36klb554yzq5qgbmypabyvq2ifxeoykxrefet2brj2oom/8f004ba27ca5f6b342c31396f7c53aa919898dfcdac226fe1e3db53e01dd2670"
+    },
+    {
+      "height": 11,
+      "track": "pilot",
+      "block": "fa208c094e2e5458397c9f5a04b2c530c738056719ed94f0a953d9fe36aaad3bf9891cc288a2ea125e6d98a348e84ce2:ea3c6f1e788a86f85f766d1dde67e5f50c5d01181d1e181e18e9fd6bd36075ecd448cbd1ff5dd9cf306da4ed4e7a1eb4",
+      "issued": 1797398204,
+      "action": "job_settle",
+      "sender": "alice",
+      "destination": "join-qualification",
+      "amount": null,
+      "fee": 3,
+      "transaction": "d55828e75c60b2ed0e015ee11f7d876bc2a64d3c2740964b0e4664e7956a81aa",
+      "settlement": "7a708d52d92b24d1ab15bbb6859e5ac863f49308520938fc8ab7bfb1eb176707",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreia6a244s6yebfvft2m66i7x53mizo5orj4s6lxurmlody3xtgdrg4",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreia6a244s6yebfvft2m66i7x53mizo5orj4s6lxurmlody3xtgdrg4/d55828e75c60b2ed0e015ee11f7d876bc2a64d3c2740964b0e4664e7956a81aa"
+    },
+    {
+      "height": 12,
+      "track": "pilot",
+      "block": "69c442dcd2d8303e5ebe30aa22a77740f1cfdb06dce40429575655caa5ddb3c494cdad6cca9d2822d1bce8738e6abeb4:4499051d7fbdac5fb44598efd18a5c3d2e249344d7e6baef8b63754867fce5af5ecb2fe87770b3a369713e4ecdafe70d",
+      "issued": 1797398214,
+      "action": "admit_capability",
+      "sender": "governance",
+      "destination": null,
+      "amount": null,
+      "fee": 0,
+      "transaction": "8b8c1fc258db9f0c8481d7e85acb3f8c6d6ab1e5838817517b8cef80239fbd94",
+      "settlement": "20d8fa089369fc682d76b893b5089ea6298bfd8e9e281b8e7f28b1fe31a4fc90",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreib6rliqddau43j7abzacgyqvtgdwmgmraplwtm2aqr6u3efetx4nu",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreib6rliqddau43j7abzacgyqvtgdwmgmraplwtm2aqr6u3efetx4nu/8b8c1fc258db9f0c8481d7e85acb3f8c6d6ab1e5838817517b8cef80239fbd94"
+    },
+    {
+      "height": 13,
+      "track": "visitor",
+      "block": "e8e33f4918a046901ad80bf9c802ea944f1ae9f846ae5e85aee41cbdcd6a7cb8d98b79d3a6f3a6afe1774a7aefb1f21e:3ed7ca198b484395191a3bc29015ab5e9feec63344798d7a04033b00cda1a9031e658add3d5c4ab329b22a282e2897e3",
+      "issued": 1797398224,
+      "action": "sponsor_account",
+      "sender": "sponsor",
+      "destination": "guest-8171245b86998988a9ba",
+      "amount": 100,
+      "fee": 14,
+      "transaction": "6984c46ab92bd5954369d1691d0e4e629f2e80fd21df724d935b90d806910e0b",
+      "settlement": "761c75f72467dc166b5c27ab3a2a70c2ba6f7678ad9a037ee4b7117c95e77f5a",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreiegzbzpmz43p52jmtmgdmyseramjmsya4guuuxtkhic4o5ligrmbu",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreiegzbzpmz43p52jmtmgdmyseramjmsya4guuuxtkhic4o5ligrmbu/6984c46ab92bd5954369d1691d0e4e629f2e80fd21df724d935b90d806910e0b"
+    },
+    {
+      "height": 14,
+      "track": "visitor",
+      "block": "f0d282bf75450dd83d71a588a102c69c24833b04ac755a9f653a258c9861624b4e5b565d0f7e449772376455d086ed4c:a23b8e93b6feba925bec52688507ecc42ffe6aa89383ebd5df64a848e33b23f1d1b0d6ee4846455442bf0285d9fc1bfc",
+      "issued": 1797398260,
+      "action": "transfer",
+      "sender": "guest-8171245b86998988a9ba",
+      "destination": "guest-89102e35296518b50de5",
+      "amount": 7,
+      "fee": 9,
+      "transaction": "6d617dad252c73b4315dda90b383695439bfe9f18820f606aa7f6dd4630a5fab",
+      "settlement": "9b5c1aa65e9534c030ab704d2c942fcc7e0935a760fd52657cef40499f39d0c7",
+      "signers": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "root": "bafkreiffqnhj5swqz5dfimjw23xklevaoqaddrho3gcgdin6d6oic24wp4",
+      "receipt": "https://sovereign-room.montrealai.chatgpt.site/#receipt/1aef648f49bc57d7ee509cc1bcd8d77562795e26b6d835c9b35fc2044690a952/bafkreiffqnhj5swqz5dfimjw23xklevaoqaddrho3gcgdin6d6oic24wp4/6d617dad252c73b4315dda90b383695439bfe9f18820f606aa7f6dd4630a5fab"
+    }
+  ]
+}
