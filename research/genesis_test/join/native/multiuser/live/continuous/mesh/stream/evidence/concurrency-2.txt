@@ -1,0 +1,29 @@
+CHECKPOINT-VERIFIED 1 bafkreifuzfjqeaxuo6j6ceowxbullz4bgf2yvj7azwdkx2knmgzdisovia journals=3 pending=0
+Verified 1 bafkreifuzfjqeaxuo6j6ceowxbullz4bgf2yvj7azwdkx2knmgzdisovia
+Renewed 1 1797444232 bafkreiecle6v6i7emadtze3cm4jm75cy6j7f6ljt6nqtkyi37pce34swbi
+READY 0
+READY 1
+READY 2
+POST 2 request 200 409033fc4394eeb9aaa13f13261a105eef5bb213a962a91d2b6fef138587aed3
+Renewed 2 1797444273 bafkreie7gzcuiqwqye6ykfn3pgn6pfwwyur2swkm4npl2o7szsnq6x4xu4
+POST 1 request 200 34bcea9df937b62343c5e07dabfc9a06a3adab493e9c886c4510abaa9bf5089c
+Renewed 3 1797444287 bafkreigoksqgub5l4jovcxzhiiwn7nukzjztfj56g2bm62edlexfzod5jy
+POST 0 request 200 1ac7478a8c1894f7fab12b90ae9fbd60499a3cf76dba787e225d12820c3213cc
+Renewed 4 1797444321 bafkreieaebt46mkfnwy5hpydbnmcmgux6rjal3mhqkcbzcwgtnjvj24ssa
+ALL-GRANTS 3
+ROOM cad8ee2e7d9e80e6a3a744ab6fa8cca900d019014e93f909a5ad08b119baae77
+CHAIN c650216bae14a8c5edd023eedb42c7e79ce57c344fab4f75226780b5d3555bf90fab37b118634a500c151aab8598e548:818fae4da0b844c9ea794adfdade0db7e556c50aeee34665ef90aac14e44d06930005d443520ed7fa3f0935008a7a4d4
+QUOTE 1 Frais 9 TEST · Total 15 TEST
+QUOTE 0 Fee 9 TEST · Total 14 TEST
+QUOTE 2 Fee 9 TEST · Total 16 TEST
+POST 2 intent 200 c509b89880e589f0bbbc936a3892c3fee4561fb33300175fcd11e45c8179aabb
+Renewed 5 1797444340 bafkreifwrlhdqe75n5wkjv64uzxqyrqpx4w6he7vw2ihbtjfure2z7wqzq
+POST 1 intent 200 ca7a7e46966d77c7c0e8832bce70f0b27d3654c4cca1e9d7d473670510529734
+Renewed 6 1797444354 bafkreievzeh5eroly4gisfqqzvzbl3pcz3jzskgckig45pftraam3jsegy
+POST 0 intent 200 6522de09cd73e0f1c8c3451dcc872fa7fc19a024f95cd15ab75130d25f55fcbb
+Renewed 7 1797444369 bafkreibgickwufcnghse6nfgyw2skbfzwavcsswyoxkwegih2gj6jy76bq
+ALL-PAYMENTS 3
+CATCH-UP 4 7 no-reload proof HTTP [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+AssertionError: [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+Clean 7 bafkreiblxhby52zjujkh33o6pfw3eypg7h4qu24yne3rnjgwxzbcn4z3zm
+CHECKPOINT-VERIFIED 7 bafkreiblxhby52zjujkh33o6pfw3eypg7h4qu24yne3rnjgwxzbcn4z3zm journals=3 pending=0

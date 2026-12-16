@@ -1,0 +1,4 @@
+SOVEREIGN-NODE-TEST-stream2.zip OK
+SOVEREIGN-Payments-TEST-integration1.zip OK
+2062 raw CIDs, 284551591 bytes
+SOVEREIGN-TEST-h515-proofs.zip OK
