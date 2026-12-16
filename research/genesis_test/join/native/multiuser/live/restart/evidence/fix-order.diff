@@ -1,0 +1,24 @@
+@@ -151,8 +151,6 @@
+                     log['restored']=dict(holder=restored['holder'],proof=restored['proof'])
+                 if h==4:
+                     await holder.close()
+-            if h==5:
+-                await viewer.context.set_offline(True)
+             if h in (6,7):
+                 assert await viewer.evaluate("""async()=>{
+                   try{await jsonRead('/tip');return false}catch{return state.height===5}
+@@ -160,11 +158,14 @@
+                 if h==6:
+                     continue
+                 await viewer.context.set_offline(False)
++                await viewer.wait_for_function('navigator.onLine')
+             report=initial if h==1 else await viewer.evaluate('observe()')
+             assert report['pageID']==initial['pageID'] and report['height']==h
+             assert report['added']==[e['tx'] for e in log['events'][-(2 if h==7 else 1):]]
+             assert (await viewer.locator('body').inner_text()).count('Finalized')==h
+             assert not (await viewer.evaluate('observe()'))['added']
++            if h==5:
++                await viewer.context.set_offline(True)
+             log['viewer'].append(dict(height=h,added=report['added'],last=report['last']))
+             (out/'observations.json').write_bytes(raw(log))
+         assert (await page.evaluate('states.at(-1).job.status'))=='settled'

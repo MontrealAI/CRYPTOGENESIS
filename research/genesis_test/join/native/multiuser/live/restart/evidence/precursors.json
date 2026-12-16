@@ -1,0 +1,46 @@
+[
+  {
+    "kit": "35c9026c36947b16b319468f040cf9e0164df38460abf48c4ef0d93154747aab",
+    "chain": "f297a73a7dc0b27e57e78e0f37f20b916f6ed85e8ccfd5fbddfc6849ae688e2401a664322bb0ff6525652595bc143381:25ee088fe2456b9d9e9e4180a44c9573b69bc1e781cf3ac4e147a6f9eb3869eaebf9a987d64c552776fc721051dbde5d",
+    "receipts": [
+      {
+        "height": 1,
+        "cid": "bafkreidpi7uxt64q4orwvopywdkdo3egjangohqdre4twi7t4gkasmypmq",
+        "tx": "73a49531428becdb90b5f417a2fc1f9464c16063eebdb112b81e7919a510eae9",
+        "settlement": "88bd21a1e484a96c1b8665230e70fce04bfba2fead6dc9ede0b07976543f1e6c"
+      },
+      {
+        "height": 2,
+        "cid": "bafkreie2vrxnj6f3xemh6rv4vzem7k7zhba7vt67hzqhmh64uv2uqyrjca",
+        "tx": "d21e30296d043272babbb54df162e121b443c7dd8337f91fa655f41a9cd90c57",
+        "settlement": "36d43e93155f7e351b4edb249d730146f99c5ce7059c7de30c057c9ff10eb62f"
+      }
+    ],
+    "outcome": "halted at h2 on native directory permission check"
+  },
+  {
+    "kit": "22b4b7b7810b5e564d92dd9e441de3b99172f446287b03aeaa8131a4b3f7cd3b",
+    "chain": "2425068cf2a7b117afb176bca441dabafc9c1f8ca2eed0ebc2a599c908ffee77777dd4c6c0bd421014556a4a10ae48fb:2d9184cc34fe430bb6695e51758329d1a74ea7dd6d30c000eb8af08ae3c883277ec463d7d3093a2df419467ba3994e88",
+    "receipts": [
+      {
+        "height": 1,
+        "cid": "bafkreid6kuce76ze24fq56gpyt7xhf6s3kl2qaxnsjvognccli4rmdxqby",
+        "tx": "83657ba4d08dbbeb8515f8c24c0c2d8341fdb504c2e0d3cd2dae2123b6fa56bd",
+        "settlement": "7e4dde2239549ff76630fee1a26d587a1f91882b7be091425c6437a9a673daed"
+      },
+      {
+        "height": 2,
+        "cid": "bafkreiboet5v6u3jlmocj6kljcvukc5cibswfaw7jhvtxonuf3uan25sra",
+        "tx": "d92875d4cdc49ea790e0b4bdc9bee136727ed0a17c81201a4087248e18c4f48a",
+        "settlement": "090cfcad8cefcca500db4896c354a888da8f2de9e563c0babdc3c5f72bd29378"
+      },
+      {
+        "height": 3,
+        "cid": "bafkreiahkyqmh63f5izikb3huw5bmeltibveaae4jqiiqfjxecw6eibgmm",
+        "tx": "094f519f685683c5089fb1e17b0f8713738e4681f8754008f14b3b6456e947c7",
+        "settlement": "7d01a34464b98e88f1619b0c478f4cd2e6766526a2531985c0abea784778aae5"
+      }
+    ],
+    "outcome": "clean h2 worker restart and h3 certified"
+  }
+]
