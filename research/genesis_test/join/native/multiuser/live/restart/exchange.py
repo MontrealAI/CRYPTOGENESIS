@@ -71,7 +71,21 @@ class Exchange:
                 buf=value.encode()
                 if key!=cid(buf):
                     raise ValueError('Invalid object')
-                if not (self.out/key).exists():
+                path=self.out/key
+                if self.head is None:
+                    # A crash can leave the public copy damaged while replay
+                    # still has the correct bytes. Do this once per cold boot.
+                    try:
+                        info=path.lstat()
+                    except FileNotFoundError:
+                        self.emit(key,buf)
+                        continue
+                    if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1:
+                        raise ValueError('Unexpected projected proof file')
+                    if (info.st_size!=len(buf) or stat.S_IMODE(info.st_mode)!=0o640
+                            or path.read_bytes()!=buf):
+                        self.emit(key,buf)
+                elif not path.exists():
                     self.emit(key,buf)
             entries=[]
             for h,seal in enumerate(doc['seals'],1):

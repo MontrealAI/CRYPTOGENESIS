@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { Archive, cid } from './archive.mjs'
 import { offer, serve } from './mirror.mjs'
-import { Meter } from './storage.mjs'
+import { Meter, Contribution } from './storage.mjs'
 import { Subscriber, encode, protocol, publish, start } from './beacon/peer/swarm.mjs'
 
 const [root,receipt,link]=process.argv.slice(2)
@@ -28,7 +28,7 @@ const directory=createServer((req,res)=>{
 })
 const store=await Archive.open(dir,32*2**20)
 const meter=new Meter(store.db,16*2**20)
-const transport={store,async serve(k) {
+const transport={store,contribution:new Contribution(store.db),async serve(k) {
   const data=await store.get(k)
   meter.charge('out',data.length)
   return data
@@ -84,6 +84,12 @@ try {
     } finally { await sub.close() }
   }
   assert(meter.usage().outbound>0)
+  for(let i=0;i<50 && transport.contribution.summary().relay<2;i++) await delay(50)
+  const totals=transport.contribution.summary()
+  assert.equal(totals.direct,2)
+  assert.equal(totals.relay,2)
+  assert.equal(totals.bytes,392670)
+  console.log('Completed peer streams only',totals.direct,totals.relay,totals.bytes)
 } finally {
   if (server) await close(server)
   if (directory.listening) await close(directory)

@@ -16,11 +16,34 @@ const max = 1048576
 export const sha = b => createHash('sha256').update(b).digest('hex')
 export const positive = n => Number.isSafeInteger(n) && n > 0
 
+export class Contribution {
+  constructor(db) {
+    this.db=db
+    db.exec("CREATE TABLE IF NOT EXISTS delivered(route TEXT PRIMARY KEY, reads INTEGER, bytes INTEGER, at INTEGER)")
+  }
+  record(route,n) {
+    need(['direct','relay'].includes(route) && positive(n) && n<=max,'Invalid contribution')
+    this.db.prepare(`INSERT INTO delivered VALUES(?,1,?,?) ON CONFLICT(route) DO UPDATE SET
+      reads=reads+1,bytes=bytes+excluded.bytes,at=excluded.at`).run(route,n,Date.now())
+  }
+  summary() {
+    const result={direct:0,relay:0,bytes:0,last:null}
+    for(const r of this.db.prepare('SELECT * FROM delivered ORDER BY at').all()) {
+      need(['direct','relay'].includes(r.route) && positive(r.bytes) && positive(r.reads),'Invalid contribution')
+      result[r.route]=r.reads
+      result.bytes+=r.bytes
+      result.last={route:r.route,at:r.at}
+    }
+    return result
+  }
+}
+
 export class Meter {
   constructor(db, cap) {
     need(positive(cap),'Traffic allowance')
     this.db = db
     this.cap = cap
+    db.exec('CREATE TABLE IF NOT EXISTS denied(dir TEXT PRIMARY KEY, day INTEGER, cap INTEGER)')
     db.exec('CREATE TABLE IF NOT EXISTS traffic(day INTEGER PRIMARY KEY, inbound INTEGER DEFAULT 0, outbound INTEGER DEFAULT 0)')
   }
   usage() {
@@ -29,10 +52,20 @@ export class Meter {
     need(!last || day >= last.day, 'Check clock')
     return last?.day === day ? last : {day,inbound:0,outbound:0}
   }
+  limits() {
+    const {day,inbound,outbound}=this.usage()
+    const refused=this.db.prepare('SELECT dir FROM denied WHERE day=? AND cap>=?').all(day,this.cap)
+    const full=inbound+outbound>=this.cap
+    return {full,partial:!full && refused.some(r=>r.dir==='out'),
+      intake:full || inbound>=Math.floor(this.cap*0.75) || refused.some(r=>r.dir==='in')}
+  }
   charge(dir, n) {
     const {day,inbound,outbound} = this.usage()
-    need(positive(n) && ['in','out'].includes(dir) && n <= this.cap-inbound-outbound &&
-      (dir==='out' || inbound+n <= Math.floor(this.cap*0.75)), 'Traffic quota')
+    need(positive(n) && ['in','out'].includes(dir),'Invalid traffic charge')
+    if(n>this.cap-inbound-outbound || (dir==='in' && inbound+n>Math.floor(this.cap*0.75))) {
+      this.db.prepare('INSERT OR REPLACE INTO denied VALUES(?,?,?)').run(dir,day,this.cap)
+      throw Error('Traffic quota')
+    }
     this.db.prepare('INSERT OR REPLACE INTO traffic VALUES(?,?,?)').run(day,
       inbound+(dir==='in'?n:0),outbound+(dir==='out'?n:0))
   }
@@ -93,6 +126,7 @@ export class Mirror {
     m.store=await Archive.open(opts.dir,opts.disk)
     try {
       m.meter=new Meter(m.store.db,opts.traffic)
+      m.contribution=new Contribution(m.store.db)
       m.blocks=new FsBlockstore(join(opts.dir,'blocks'))
       m.store.db.exec('CREATE TABLE IF NOT EXISTS policy(id INTEGER PRIMARY KEY, pin TEXT, selection INTEGER)')
       const row=m.store.db.prepare('SELECT pin,selection FROM policy WHERE id=1').get()
@@ -125,6 +159,7 @@ export class Mirror {
     }
     const space=await statfs(a.dir)
     need(space.bavail*space.bsize > 16777216+limit,'Disk reserve')
+    this.opts.space?.reserve(prior?.size || limit)
     const b=await this.pull(k,prior?.size || limit)
     if (!prior) {
       need(a.bytes+b.length<=a.quota,'Payload quota')
@@ -220,6 +255,7 @@ export class Mirror {
       throw e
     }
     need(this.available,'Mirror offline')
+    this.opts.guard?.()
     this.meter.charge('out',b.length)
     return b
   }

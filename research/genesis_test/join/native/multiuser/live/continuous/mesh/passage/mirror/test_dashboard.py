@@ -24,8 +24,8 @@ def test(app, state):
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.environ.get('TEST_CHROMIUM') or shutil.which('chromium'))
             for lang, title, translated, width in (
-                ('en-CA', 'Help preserve the network', 'Aidez à préserver le réseau', 1280),
-                ('fr-CA', 'Aidez à préserver le réseau', 'Help preserve the network', 375)):
+                ('en-CA', 'Help preserve the network', 'Aider à préserver le réseau', 1280),
+                ('fr-CA', 'Aider à préserver le réseau', 'Help preserve the network', 375)):
                 page = browser.new_page(locale=lang, viewport=dict(width=width, height=850))
                 errors = []
                 page.on('pageerror', lambda e: errors.append(str(e)))
@@ -48,11 +48,18 @@ def test(app, state):
                 expect(page.locator('#traffic')).to_have_value('256')
                 expect(page.locator('#start')).to_be_disabled()
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                if width==375:
+                    page.locator('#draft').click()
+                    expect(page.locator('#error')).to_have_text('Saved locally. Sharing stays off.')
+                    expect(page.locator('#phase')).to_have_text('Off')
                 assert not errors
                 print('Off ·', lang, width, browser.version, 'PASS')
                 page.close()
             browser.close()
-        assert not (state/'settings.json').exists()
+        import json
+        assert json.loads((state/'settings.json').read_bytes())==dict(
+            disk=128*2**20,traffic=256*2**20,through=8,enabled=False)
+        assert not (state/'transport.key').exists()
     finally:
         launch.terminate()
         launch.wait(timeout=20)

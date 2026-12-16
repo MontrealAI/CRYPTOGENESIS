@@ -6,6 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { anchor, file, need, valid } from './archive.mjs'
 import { local } from './operator.mjs'
+import { Space, HostTraffic } from './resources.mjs'
 import { Mirror, sha } from './storage.mjs'
 import { trust, openSubscriber } from './beacon/peer/observer.mjs'
 import { placement } from './beacon/peer/provider.mjs'
@@ -25,8 +26,10 @@ export async function offer(peer,m) {
       const key=Buffer.from((await io.read(opts)).subarray()).toString()
       need(valid(key),'CID required')
       const route=connection.remoteAddr.toString().includes('/p2p-circuit')?'relay':'direct'
-      await io.write(await m.serve(key,route),opts)
+      const body=await m.serve(key,route)
+      await io.write(body,opts)
       await stream.close(opts)
+      m.contribution?.record(route,body.length)
       m.delivery={at:Date.now(),route}
     } catch (e) { stream.abort(e) } finally { active-- }
   },{maxInboundStreams:6,runOnLimitedConnection:true})
@@ -66,13 +69,17 @@ async function run(home,approval) {
   const own=await identity(p('transport.key'))
   const {config,policy}=placement(await file(p('placement.json'),16384),cfg.placement,'provider',own.id)
   need(policy.first===floor.first && policy.chain===floor.chain,'Placement chain')
+  const space=new Space(home,prefs.disk)
   const sub=await openSubscriber(t,p('routes'))
+  let blocked
   const fetch=async k=>{
+    if(blocked) throw blocked
     const r=await sub.get(k)
     return {bytes:Buffer.from(r.data,'base64'),path:r.path}
   }
   const m=await Mirror.open({dir:p('ipfs'),temp:p('work'),pins:p('pins.json'),digest:cfg.pins,
-    disk:prefs.disk,through:prefs.through,traffic:prefs.traffic,fetch})
+    disk:prefs.disk,through:prefs.through,traffic:prefs.traffic,fetch,space,guard:()=>{if(blocked) throw blocked}})
+  const host=new HostTraffic(m.store.db)
   let peer,server,timer,announce,phase='replay',synced=null,stopping=false
   m.store.db.exec('CREATE TABLE IF NOT EXISTS sync(id INTEGER PRIMARY KEY, at INTEGER, height INTEGER)')
   const last=m.store.db.prepare('SELECT at,height FROM sync WHERE id=1').get()
@@ -87,22 +94,43 @@ async function run(home,approval) {
   const report=()=>{
     const use=m.meter.usage()
     const head=m.available?m.store.head:null
-    const recent=m.delivery && Date.now()>=m.delivery.at && Date.now()-m.delivery.at<120000
+    const contribution=m.contribution.summary()
+    const recent=contribution.last && Date.now()>=contribution.last.at && Date.now()-contribution.last.at<120000
+    const budget=m.meter.limits()
+    const network=host.sample(use.day)
+    if(network.bytes>=prefs.traffic) throw Error('Traffic quota')
+    if(Date.now()-space.at>30000) space.refresh()
     process.stdout.write(JSON.stringify({phase:m.available?phase:phase==='replay'?'replay':'repair',
       through:prefs.through,verified:head?.height??null,retained:m.store.head?.height??null,
       synced,disk:m.store.bytes,...use,paths:m.paths,repaired:m.repaired,
-      reachable:head && recent ? m.delivery.route : null,serving:!!(server && head),
-      trafficLimited:use.inbound+use.outbound>=prefs.traffic,
-      lastDelivery:m.delivery?.at??null,signer:false,writes:false})+'\n')
+      contribution,allocated:space.measured.bytes,backup:space.measured.backup,
+      hostBytes:network.bytes,hostGap:!!network.gap,
+      reachable:head && recent && !budget.full ? contribution.last.route : null,
+      serving:!!(server && head && !budget.full),trafficLimited:budget.full,
+      partial:budget.partial,intakeLimited:budget.intake,signer:false,writes:false})+'\n')
   }
   const announceHead=async()=>{
     if (m.available && !prefs.through && !stopping) await publish(peer,m.store.head,t).catch(()=>{})
   }
   try {
     report()
-    timer=setInterval(report,3000)
+    // Stop networking on the observed host ceiling or unreadable counters.
+    // A fresh process rechecks the durable meter before starting any sockets.
+    timer=setInterval(()=>{
+      try { report() } catch(e) {
+        blocked=e
+        m.available=false
+        clearInterval(timer)
+        stopping=true
+        // Abort further transport while the native child unwinds.
+        sub.close().catch(()=>{})
+        peer?.node.stop().catch(()=>{})
+      }
+    },3000)
     await m.boot(floor)
     if (stopping) return
+    space.refresh()
+    report()
     peer=await connect({pins:{cid:t.first}},config,own.key,false,()=>{})
     await offer(peer,m)
     server=await serve(m,p('run'))
@@ -161,10 +189,14 @@ async function run(home,approval) {
     }
   } finally {
     clearInterval(timer);clearInterval(announce)
-    if(server) await new Promise(resolve=>server.close(resolve))
-    if(peer) await peer.node.stop()
-    await sub.close()
-    await m.close()
+    try {
+      if(server) await new Promise(resolve=>server.close(resolve))
+      if(peer) await peer.node.stop()
+      await sub.close()
+    } finally {
+      await m.close()
+      if(blocked) throw blocked
+    }
   }
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {

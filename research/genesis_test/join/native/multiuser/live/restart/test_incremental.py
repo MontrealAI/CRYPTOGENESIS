@@ -138,3 +138,49 @@ class Incremental(unittest.TestCase):
         self.assertEqual(log,[('pending',saved(self.fixture,10)['root']),
                               ('verified',updated['root']),('verified',updated['root'])])
         self.assertEqual(blocks,rebuild(updated)[2])
+
+    def test_restart_repairs_only_damaged_projected_copies(self):
+        saved,blocks=self.prime(2)
+        first,second=saved['manifest']['receipts']
+        original={k:(self.ex.out/k).stat().st_ino for k in blocks}
+        def boot():
+            cold=Exchange(self.ex.path,self.folder,write)
+            cold.project(saved)
+            return cold
+        def proof(k):
+            return self.ex.out/k
+        proof(first).write_bytes(blocks[first][:-1].encode())
+        proof(second).write_bytes(b'!' + blocks[second].encode()[1:])
+        self.assertEqual(boot().head,saved['root'])
+        for k,b in blocks.items():
+            self.assertEqual(proof(k).read_bytes(),b.encode())
+            if k not in (first,second):
+                self.assertEqual(proof(k).stat().st_ino,original[k])
+        proof(first).unlink()
+        proof(second).chmod(0o600)
+        boot()
+        self.assertEqual(proof(first).read_bytes(),blocks[first].encode())
+        self.assertEqual(proof(second).stat().st_mode&0o777,0o640)
+        proof(first).unlink()
+        proof(first).symlink_to(proof(second))
+        with self.assertRaisesRegex(ValueError,'projected proof'):
+            boot()
+
+    def test_restart_repair_must_finish_before_head(self):
+        saved,blocks=self.prime(2)
+        key=saved['manifest']['checkpoints'][0]
+        (self.ex.out/key).write_bytes(b'')
+        def fail(path,data):
+            if path.name==key:
+                raise OSError('interrupted repair')
+            write(path,data)
+        cold=Exchange(self.ex.path,self.folder,fail)
+        old=(self.ex.out/'certified').read_bytes()
+        with self.assertRaisesRegex(OSError,'interrupted repair'):
+            cold.certified(saved)
+        self.assertIsNone(cold.head)
+        self.assertIsNone(cold.pulse)
+        self.assertEqual((self.ex.out/'certified').read_bytes(),old)
+        cold.write=write
+        cold.certified(saved)
+        self.assertEqual((self.ex.out/key).read_bytes(),blocks[key].encode())

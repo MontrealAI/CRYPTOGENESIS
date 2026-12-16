@@ -1,6 +1,6 @@
 # NODE ∞ · Proof Mirror · Miroir de preuves
 
-**Unsigned TEST candidate · Candidat TEST non signé.** [Start a Proof Mirror / Démarrer un miroir de preuves](START-HERE.md) · [ZIP checksum](ZIP.sha256) · [Measured results](evidence.json) · [Placement](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) · [Evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188)
+**mirror2 · Unsigned TEST candidate · Candidat TEST non signé.** [Start a Proof Mirror / Démarrer un miroir de preuves](START-HERE.md) · [New review inputs](review.json) · [Earlier mirror1 checksum](ZIP.sha256) · [Earlier mirror1 measurements](evidence.json) · [Placement](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) · [Evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188)
 
 The optional private service stores the original public raw CIDs in Helia 7.2.1. It uses the NODE proof protocol over libp2p and Circuit Relay v2. It offers an operator-only Unix socket for an approved HTTPS gateway. It does not join a public IPFS DHT, advertise arbitrary pins or accept uploads. Keep the private dashboard separate. Wallet users install nothing.
 
@@ -15,6 +15,14 @@ Le service privé facultatif conserve les CID publics d’origine avec Helia 7.2
 
 Les annonces indiquent où chercher. La vérification native précède toute publication. Après redémarrage, le processus vérifie de nouveau les données locales. Ensuite, il applique uniquement les nouveaux blocs. Les preuves choisies incluent le préfixe nécessaire. Si le stockage est plein, les lectures restent possibles dans la limite du budget quotidien. La présence du service ne garantit pas l’accès par Internet.
 
+## Availability under a host loss / Perte d’un hôte
+
+Run `node test_survival.mjs` for synthetic controls. Run `node check_survival.mjs /private/plan.json` only on a redacted local placement inventory. Use the [test schema](test_survival.mjs). Each host has anonymous host, operator, power and network labels, seats and a fullMirror flag. List every required intermediary in a path, with the full proof copy last for direct and relay paths. Include storage and shared admission dependencies. Only list alternate admission paths if exclusive fencing and authorized failover are established. Test every host and each shared domain. Exit 2 indicates uncovered losses.
+
+The linked1 profile accepts only the fixed three-seat voting set. Its single-seat losses cannot all pass. A scenario can describe hypothetical alternatives, never approve changed rules. An omitted dependency or mistaken independence can invalidate any result. Do not treat the output as acceptance. For each real outage, observe certified payment, old CID by direct and relayed paths, fresh discovery, cold wallet verification and recovery after restoration. Record the exact build and redacted observations in #188. Never auto-stop an operating host.
+
+Le calcul retire tour à tour chaque hôte, opérateur, alimentation et réseau. Le profil linked1 exige ses trois sièges. Toute autre hypothèse reste une simulation. Après autorisation, vérifier chaque arrêt physique, le reçu d’origine et un nouveau paiement certifié avant de conclure à la continuité.
+
 ## Rebuild / Reconstruire
 
 Use Debian 13 amd64, Python 3.12.16 with zlib 1.4, Node 24.24.0 and npm 11.21.3. In this folder, BEACON is the authenticated [Beacon 1](../../beacon/README.md) ZIP. Use an approved local npm cache. The deterministic builder checks the Beacon ZIP, four retention source hashes and a manifest of 8,531 dependency files. It omits npm-generated metadata and links. The archive includes the lockfile and 287 platform packages plus Beacon's own inventory. No install script or paid service is needed to assemble it.
@@ -24,10 +32,12 @@ Partir de l’archive authentifiée Beacon 1 et du cache npm local approuvé. Le
 ~~~sh
 set -eu
 umask 077
-ZIP=SOVEREIGN-NODE-TEST-mirror1-UNSIGNED.zip
+ZIP=SOVEREIGN-NODE-TEST-mirror2-UNSIGNED.zip
 (cd ../retention && npm ci --offline --ignore-scripts --no-audit --no-fund)
 python -I -B build.py "$BEACON" ../retention "$ZIP"
-sha256sum -c ZIP.sha256
+python -I -B build.py "$BEACON" ../retention "second-$ZIP"
+cmp "$ZIP" "second-$ZIP"
+sha256sum "$ZIP"
 ~~~
 
 The unsigned mirror is a separate role. Its digest is outside the existing payment distribution statement. Changing that statement or authorizing a deployment requires a separate decision. The signing and operating roles remain unassigned.
@@ -54,7 +64,7 @@ sh test_repair.sh "$APP" "$FIXTURE"
 sh test_recovery.sh "$APP" "$FIXTURE"
 ~~~
 
-The local suite interrupted intake after a quota pause, resumed from reserved CIDs, audited 516 blocks, tested two repair failures, copied the stopped store to a clean location, removed the temporary original, and reverified from the backup. The zero-space test injects a filesystem reading. The performance counters cover the entire local recovery suite, including the backup, second replay and negative tests. Maximum child RSS is the largest single process reported by getrusage. These times measure native work in this environment.
+The following measurements apply only to [mirror1 at 2e47547](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7786519924). The local suite interrupted intake after a quota pause, resumed from reserved CIDs, audited 516 blocks, tested two repair failures, copied the stopped store to a clean location, removed the temporary original, and reverified from the backup. The zero-space test injects a filesystem reading. The performance counters cover the entire local recovery suite, including the backup, second replay and negative tests. Maximum child RSS is the largest single process reported by getrusage. These times measure native work in this environment.
 
 The installed peer test used a signed directory served over loopback HTTP. It started a fresh subscriber for each route, stopped the source peer, read nine objects directly, reopened the retained history with all source reads refused and recovered the same nine objects through a relay. A separate native verification process checked each set. The test harness invokes the installed modules. It does not test an assigned HTTPS operator, physical outage, a real reboot or a newly produced block.
 

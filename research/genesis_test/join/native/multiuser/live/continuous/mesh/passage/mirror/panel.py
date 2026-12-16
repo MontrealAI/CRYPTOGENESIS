@@ -74,7 +74,7 @@ class Control:
 
     def change(self,v):
         settings(v)
-        require(not v['enabled'] or self.approval!='off')
+        require(not v['enabled'] or self.view()['authorized'])
         if (self.root/'ipfs/custody.sqlite').exists():
             require(v['through']==self.prefs['through'])
         require(not v['enabled'] or v['disk']>=self.status.get('disk',0))
@@ -119,7 +119,11 @@ class Control:
         data=self.status
         if self.last and monotonic()-self.last>15 and self.proc:
             data=dict(phase='paused',serving=False)
-        return dict(settings=self.prefs,authorized=self.approval!='off',status=data,
+        files=('pins.json','target.json','trust.json','placement.json','policy.json','transport.key')
+        ready=all((self.root/name).is_file() and not (self.root/name).is_symlink() for name in files)
+        volume=os.statvfs(self.root)
+        return dict(settings=self.prefs,authorized=self.approval!='off' and ready,status=data,
+                    filesPresent=ready,free=volume.f_bavail*volume.f_frsize,
                     fixed=(self.root/'ipfs/custody.sqlite').exists())
 
 class Panel(BaseHTTPRequestHandler):

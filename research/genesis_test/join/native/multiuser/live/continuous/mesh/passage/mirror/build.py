@@ -14,7 +14,7 @@ SOURCE={
     'package-lock.json':'edf91d3cddc11e811db52a39c0248e9d1bb2095b535f3ad018c6b8b6a5f6dab1',
     'package.json':'434319671ac2186f7bd887e5b28e7af8edb0e291d2ab2b06d0810797ffe11cd4',
 }
-FILES='START-HERE.md storage.mjs mirror.mjs native.py panel.py panel.js index.html verify.py run.sh proof-mirror.service check.mjs'.split()
+FILES='START-HERE.md resources.mjs survival.mjs check_survival.mjs storage.mjs mirror.mjs native.py panel.py panel.js index.html verify.py run.sh proof-mirror.service check.mjs'.split()
 
 def digest(b):
     return sha256(b).hexdigest()
@@ -41,7 +41,11 @@ def build(beacon,retention,output):
         files[key]=data
     manifest=''.join(v+'  '+k+'\n' for k,v in deps.items()).encode()
     require(digest(manifest)==DEPS and len(deps)==8531)
-    inventory=dict(role='proof-mirror-1',test_only=True,default_enabled=False,
+    package(files,output)
+
+
+def package(files,output):
+    inventory=dict(role='proof-mirror-2',test_only=True,default_enabled=False,
         signer=False,wallet=False,release_signature=False,beacon=BEACON,ipfs=DEPS,
         js=json.loads(files['package.json'])['dependencies'],sources=SOURCE,
         node='24.24.0',python='3.12.16',platform='Debian 13 amd64')

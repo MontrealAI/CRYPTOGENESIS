@@ -44,12 +44,15 @@ def panel(path):
                     conn.close()
 
             assert b'id="start" disabled' in call(200, '/', '')
-            for label in ('Help preserve the network', 'Aidez à préserver le réseau'):
+            for label in ('Help preserve the network', 'Aider à préserver le réseau'):
                 assert label.encode() in call(200, '/panel.js', '')
             call(403, token='')
             state = json.loads(call(200))
             assert state['status'] == {'phase':'off', 'serving':False}
             assert not state['settings']['enabled'] and not state['authorized']
+            assert not state['filesPresent'] and state['free'] > 0
+            assert b'id="draft"' in call(200, '/', '')
+            assert b'id="setup"' in call(200, '/', '')
             prefs = dict(state['settings'], disk=64*2**20, through=2)
             call(403, update=prefs, origin='https://example.invalid')
             call(409, update=dict(prefs, enabled=True))
@@ -67,6 +70,13 @@ def panel(path):
 def main():
     assert __debug__
     os.umask(0o077)
+    build=runpy.run_path(str(HERE/'start.py'))['inputs']()
+    assert build['BEACON']=='8e862ea67804f44df086e7b6ad62d0e9d4843a29c77bf5e430b696fe0456d539'
+    print('mirror2 overlay files verified · unsigned',flush=True)
+    for source in ('panel.js','mirror.mjs','storage.mjs','resources.mjs','check_survival.mjs'):
+        subprocess.run(['node','--check',HERE/source],check=True)
+    for check_name in ('test_survival.mjs','test_resources.mjs'):
+        subprocess.run(['node',HERE/check_name],check=True,timeout=30)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         panel(root/'panel')

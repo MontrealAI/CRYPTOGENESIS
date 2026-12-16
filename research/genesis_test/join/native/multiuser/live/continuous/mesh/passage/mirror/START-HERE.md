@@ -1,12 +1,28 @@
 # Start a Proof Mirror · Démarrer un miroir de preuves
 
-**SOVEREIGN Ω NODE ∞ · mirror1 · UNSIGNED TEST REVIEW ONLY / ESSAI NON SIGNÉ**
+**SOVEREIGN Ω NODE ∞ · mirror2 · UNSIGNED TEST REVIEW ONLY / ESSAI NON SIGNÉ**
 
 Public writes are closed. A Proof Mirror preserves public proof bytes. It cannot submit transactions, certify blocks, hold a signing seat or determine a wallet balance. A wallet verifies its own receipts. Participants need no installation. No hosted IPFS account is required.
 
 Les écritures publiques sont fermées. Le miroir conserve les preuves publiques. Il ne soumet aucune transaction, ne vote pas et ne détermine aucun solde. Chaque portefeuille vérifie ses reçus. Les participants n’ont rien à installer. Aucun compte infonuagique requis.
 
-## 1 · Verify and install privately / Vérifier et installer en privé
+## Guided setup · Configuration guidée
+
+**Private review only.** With the prerequisites below, use an independently authenticated checkout of this revision and the original unsigned mirror1 archive. From this folder run the command below with a new destination. It checks the base and the review inventory in the source folder, rebuilds the candidate locally, checks the installation and starts only the private dashboard. No service, wallet, signing seat or network identity is created. Open the link in the new folder’s `state/dashboard.url` on this computer. Choose coverage and limits and select **Save preferences · stay offline**. Stop with Ctrl+C. Keep the original installation intact.
+
+**Examen privé uniquement.** Vérifiez la révision par une voie indépendante et préparez les prérequis ci-dessous. Dans ce dossier, indiquez l’archive mirror1 d’origine et un nouveau dossier. Le programme vérifie les fichiers, construit la nouvelle version et ouvre seulement le tableau de bord local. Ouvrez le lien de `state/dashboard.url` sur cet ordinateur, choisissez les preuves et les limites puis cliquez sur **Enregistrer hors ligne**. Ctrl+C pour arrêter. Aucun service ni siège de validation n’est créé.
+
+~~~sh
+python -I -B start.py /path/to/SOVEREIGN-NODE-TEST-mirror1-UNSIGNED.zip ./node-review
+~~~
+
+To reopen / Pour rouvrir
+
+~~~sh
+sh node-review/app/run.sh panel "$PWD/node-review/state" off
+~~~
+
+## 1 · Manual installation / Installation manuelle
 
 This candidate is for isolated evaluation. Before operational use, require an independent review, authorized TEST distribution signature and authenticated chain and placement records. Never use a validator key. A digest alone checks bytes. No public endpoint or approved deployment is supplied.
 
@@ -36,13 +52,21 @@ Ouvrir sur la même machine le lien privé du fichier STATE/dashboard.url. Il co
 
 ## 2 · Choose coverage / Choisir la couverture
 
-With approved placement, open **Help preserve the network**. Choose **Full history** to follow new certified blocks, or **Selected proofs** and the receipt block to retain the minimum continuous prefix from block 1 through that block. The receipt height must be within the independently approved target. Selected mode does not announce a complete head. Changing coverage requires a new empty store. Set proof storage and daily transfer budgets, then **Start proof mirror**. The disk limit is a retained payload allowance including incomplete reservations. A full allowance pauses intake without eviction. The daily transfer meter reserves up to 75% for inbound proof payloads, leaving room for serving. At the total transfer ceiling, reads also pause until 00:00 UTC. Failed downloads may keep their reservation.
+With approved placement, open **Help preserve the network**. Choose **Full history** to follow new certified blocks, or **Selected proofs** and the receipt block to retain the minimum continuous prefix from block 1 through that block. The receipt height must be within the independently approved target. Selected mode does not announce a complete head. Changing coverage requires a new empty store. Set proof storage and daily transfer budgets, then **Start proof mirror**. The disk setting limits reserved payload and gates intake against measured local allocation. Allow room for working files. A full allowance pauses intake without eviction. The daily transfer meter reserves up to 75% for inbound proof payloads, leaving room for serving. At the total transfer ceiling, reads also pause until 00:00 UTC. Failed downloads may keep their reservation.
 
-Avec une affectation approuvée, ouvrir **Aidez à préserver le réseau**. Choisir **Historique complet** pour suivre les nouveaux blocs certifiés. Pour **Preuves choisies**, indiquer le bloc du reçu. Le miroir conserve le préfixe nécessaire du premier bloc jusqu’au reçu, sans annoncer une couverture complète. Pour changer de couverture, utiliser une archive vide. Régler les limites puis choisir **Démarrer le miroir**. Le quota inclut les réservations incomplètes. Il suspend la réception sans effacer les preuves. Les téléchargements utilisent au maximum 75 % du budget quotidien. Au plafond total, les lectures attendent 0 h UTC. Une tentative interrompue peut conserver sa réservation.
+Avec une affectation approuvée, ouvrir **Aider à préserver le réseau**. Choisir **Historique complet** pour suivre les nouveaux blocs certifiés. Pour **Preuves choisies**, indiquer le bloc du reçu. Le miroir conserve le préfixe nécessaire du premier bloc jusqu’au reçu, sans annoncer une couverture complète. Pour changer de couverture, utiliser une archive vide. Régler les limites puis choisir **Démarrer le miroir**. Le quota inclut les réservations incomplètes. Il suspend la réception sans effacer les preuves. Les téléchargements utilisent au maximum 75 % du budget quotidien. Au plafond total, les lectures attendent 0 h UTC. Une tentative interrompue peut conserver sa réservation.
 
 Budget filesystem blocks, IPFS pin metadata, SQLite, temporary indexes and backup space separately. Require hard C$0 account limits and an OS volume quota with free space for recovery. The application counts proof payloads. It does not meter TLS, discovery, gossip, relay framing, retries inside the transport or other host traffic. Never infer a zero-cost provider contract from these counters.
 
 Prévoir l’espace physique, les métadonnées IPFS, SQLite, les index et les sauvegardes. Exiger un plafond C$0 effectif et un quota du volume laissant assez d’espace pour la reprise. Le compteur couvre les preuves. Le trafic de découverte, TLS, GossipSub, les trames et les autres activités réseau exigent une limite externe.
+
+### Read the dashboard · Lire le tableau de bord
+
+- Direct and relayed counts measure completed outbound peer streams, including repeat reads. They persist through restarts of this store. A private socket read, announcement or failed stream adds no contribution. The last route is recent for two minutes. These counts do not identify people or prove independent reachability. To check that, have a separate reader verify an early CID with the original host off.
+- Local allocation counts allocated file blocks under STATE, including scratch, metadata and STATE/backups. Keep these on one filesystem without links. New intake reserves headroom before pulling an object. Samples can lag. Off-host backups, software, filesystem overhead and other applications need separate hard limits.
+- Observed network bytes include other traffic on all non-loopback interfaces in the Linux network namespace, so dedicate the host or namespace. The first partial day, missing counters or resets are labelled partial. The meter samples about every three seconds. Reaching its ceiling stops networking. A payload refusal can leave room for smaller reads. External controls must enforce the actual hard ceiling even during outages and before setup.
+
+Les compteurs cumulent les envois directs et relayés terminés, y compris les répétitions. Ils ne prouvent ni la réception par des personnes distinctes ni l’accès Internet. Faites vérifier un ancien CID par un lecteur indépendant après l’arrêt de la source. L’occupation locale inclut les fichiers de travail, les index et STATE/backups sur le même volume. Les copies distantes exigent leur propre plafond. Le trafic observé inclut les autres usages des interfaces hors boucle locale. Une mesure incomplète est signalée. Prévoir des limites externes effectives, car les mesures sont périodiques.
 
 ## 3 · Authorized operators only / Exploitants autorisés seulement
 
