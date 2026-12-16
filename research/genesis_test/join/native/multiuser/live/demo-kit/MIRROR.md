@@ -1,6 +1,6 @@
 # SOVEREIGN Ω ∞ · Proof mirror
 
-Use a separate Debian 13 amd64 machine with Python 3.13 and OpenSSL 3.5. The archive contains public proofs for the original 13-block TEST run. Never place wallet backups, signing profiles, checkpoints from the private disk or TLS keys on a mirror.
+Use a separate Debian 13 amd64 machine with Python 3.13, libsodium23 and OpenSSL 3.5. The archive contains public proofs for the original 13-block TEST run. Never place wallet backups, signing profiles, checkpoints from the private disk or TLS keys on a mirror.
 
 1. Check the downloaded tarball against the published checksum. Extract it. In the mirror directory run `sha256sum -c --quiet CONTENTS.sha256` and `python3 -B mirror.py`. Confirm 13 blocks and 53 objects.
 2. Copy **only ipfs/** to a second static provider under its web root. Serve the raw bytes without redirects or transformations. For a local exercise run `python3 -m http.server 8091 --bind 127.0.0.1 --directory .` on the second machine. From the verifier machine use `ssh -NT -L 8091:127.0.0.1:8091 user@second-provider` or use the second provider's existing HTTPS origin.

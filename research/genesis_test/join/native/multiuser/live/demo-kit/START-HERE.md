@@ -2,7 +2,7 @@
 
 **Valueless TEST only.** This demo creates a fresh private four-seat room with three active signers on one host. The included 13-block history is a separate, read-only sample. No public network, signing profile or recovery secret is supplied.
 
-**One machine for the demo.** Use an isolated Debian 13 x86-64 guest with systemd, private persistent disk, a correct clock, 8 GiB RAM and 8 GiB free space. Include Python 3.13, OpenSSL 3.5, libnss3-tools, libexpat1, libstdc++6, fonts-dejavu-core, coreutils, util-linux, tar, gzip, passwd and unzip in the base OS. Application dependencies are included. Use a dedicated Chromium desktop profile. The packaged headless Chromium 158 is the tested engine. Physical phones remain unqualified.
+**One machine for the demo.** Use an isolated Debian 13 x86-64 guest with systemd, private persistent disk, a correct clock, 8 GiB RAM and 8 GiB free space. Include Python 3.13, OpenSSL 3.5, libsodium23, dbus, libnss3-tools, libexpat1, libstdc++6, fonts-dejavu-core, coreutils, util-linux, tar, gzip, passwd and unzip in the base OS. Application dependencies are included. Use a dedicated Chromium desktop profile. The packaged headless Chromium 158 is the tested engine. Physical phones remain unqualified.
 
 **1 · Download all five assets** into one empty directory. Compare the SHA-256 of SHA256SUMS with the release notes. This manifest lists the four remaining files. As root, run the following on the guest.
 
@@ -20,7 +20,7 @@ cd /opt/join-test
 
 **3 · Make a payment.** Watch live → Join with a wallet → Create → Get 100 TEST → Send 7 to bob → Verify. Expect 9 TEST in fees, **84 TEST remaining**, block 3 and three signatures on an otherwise unused room. Save the proof and encrypted wallet backup separately. After running `./control reboot` as root, restore into an empty profile, verify the identical receipt, then send 5 plus 9 for **70 TEST**. Never blindly resend a pending payment.
 
-**4 · Verify independently.** On a second Debian 13 amd64 machine extract Proof-Mirror-amd64.tar.gz, enter mirror and run `python3 -B mirror.py`. Expect 13 blocks and 53 objects. Follow README.md to retrieve from the second provider with the primary offline. The website also verifies sample #13 while paused.
+**4 · Verify independently.** On a second Debian 13 amd64 machine with Python 3.13, libsodium23 and OpenSSL 3.5, extract Proof-Mirror-amd64.tar.gz, enter mirror and run `python3 -B mirror.py`. Expect 13 blocks and 53 objects. Follow README.md to retrieve from the second provider with the primary offline. The website also verifies sample #13 while paused.
 
 **Limits and recovery.** Across both payment phases, the largest two-second PSS samples were 1,621,965 KiB for the signer tree including validator browsers, 46,876 KiB for the relay and 407,050 KiB for one desktop wallet with its driver. These observations are not ceilings. Guided Jobs are experimental. Public governance, arbitrary contracts, crash and host-loss recovery are unqualified. Stop with `./control stop`, start with `./control start`. Roll back compatible software only, retaining the latest signed disk. If uncertain, pause. See /opt/join-test/OPERATIONS.md before backup or restore. Never rewind signing journals, clear a refusal marker or replace keys.
 

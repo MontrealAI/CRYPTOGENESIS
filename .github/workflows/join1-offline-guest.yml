@@ -8,7 +8,11 @@ jobs:
   guest:
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [reboot, pending]
     defaults:
       run:
         working-directory: research/genesis_test/join/native/multiuser/live/demo-kit
@@ -25,5 +29,5 @@ jobs:
           python3 build.py work downloads "$GITHUB_SHA"
           cat downloads/SHA256SUMS
           sha256sum downloads/SHA256SUMS
-      - name: Watch one uninterrupted Join and verify the guest reboot
-        run: bash vm.sh
+      - name: Exercise installed services in an isolated guest
+        run: bash vm.sh "${{ matrix.trial }}"

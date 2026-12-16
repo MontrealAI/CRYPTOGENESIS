@@ -10,6 +10,7 @@ X=/var/lib/join-room
 grep -qx 'VERSION_ID="13"' /etc/os-release
 grep -qx 'ID=debian' /etc/os-release
 /usr/bin/python3 -c 'import sys; assert sys.version_info[:2]==(3,13)'
+/usr/bin/python3 -c 'import ctypes,ctypes.util,sys; lib=ctypes.util.find_library("sodium") or sys.exit("Missing libsodium23 in base OS"); ctypes.CDLL(lib).sodium_init() >= 0 or sys.exit("libsodium initialization failed")'
 for cmd in openssl systemctl certutil runuser;do command -v "$cmd";done
 sha256sum --check --quiet CONTENTS.sha256
 (cd client && sha256sum --check --quiet CONTENTS.sha256)
