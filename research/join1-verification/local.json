@@ -1,0 +1,210 @@
+{
+  "scope": "Local Linux only, before GitHub release readback",
+  "versions": [
+    "Python 3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "v24.24.0"
+  ],
+  "website": [
+    "158.0.8127.0 fr Reçu vérifié · #3Paiem 5fd220ac14ea6474d431fc21f354c3f2b213583298026a5f03503bac1461664c bafkreieq5re5cjzfndrodxeoubcauj23bng4d7s4yleeledjqkzlnxx2ha 1983263b32fb90c87a8ef70e943429862d89a0b2f86a2e83704af1c5d56558f0",
+    "158.0.8127.0 en Receipt verified · #7P bb65a60408e0f6455fbe8c2bbfce52c0ceb56a92568a462958243ae4acc73272 bafkreidlbule62g2fia435hbqecqtor7kxueyuipj2a77jx7a3ea3kav5y 3c4faf731c44767621e01b2e93caf50351b437275071c116bd42e4f31bdc47cb"
+  ],
+  "gateway": "Gateway role selection, network pin, session, raw proof, origin and malformed intake PASS",
+  "observations": [
+    {
+      "mode": "direct",
+      "metrics": {
+        "direct": 34,
+        "relay": 0,
+        "https": 0,
+        "reused": 7,
+        "failures": 2,
+        "payload": 6142905
+      },
+      "root": "bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy",
+      "tip": "daf1bdcb6f831be73c574189f0054866255d8bc9eb6cd5d6e46b7722a0188dc675933f9af9649b0cb7a8fff976b814a2:ce88dbe50ede77c98c585793be96af6a129d20bea3d11aa9cc0f4909bf91afeb41a22cba03c680cf88c5bfc03fdef313",
+      "fees": 89
+    },
+    {
+      "mode": "relay",
+      "metrics": {
+        "direct": 0,
+        "relay": 41,
+        "https": 0,
+        "reused": 0,
+        "failures": 2,
+        "payload": 8359224
+      },
+      "root": "bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy",
+      "tip": "daf1bdcb6f831be73c574189f0054866255d8bc9eb6cd5d6e46b7722a0188dc675933f9af9649b0cb7a8fff976b814a2:ce88dbe50ede77c98c585793be96af6a129d20bea3d11aa9cc0f4909bf91afeb41a22cba03c680cf88c5bfc03fdef313",
+      "fees": 89
+    },
+    {
+      "state": "Historical TEST only",
+      "writes": false,
+      "signer": false,
+      "height": 96,
+      "root": "bafkreiguw54fsd4hiqy2wp3h2oweom6owd3dhbepsk2kpdws3z7qi3e2d4",
+      "legacy": "profile recognized",
+      "objects": 385,
+      "first": "bafkreigg4btqr4nsqs4xh7vedxo4d55cccoogdh47i6ydryhxvjde5uyra",
+      "changes": [
+        {
+          "incoming": "seat-e",
+          "outgoing": "seat-d",
+          "policy": "56c9f6066bcd7f34c4c726a1d9c0220f4f4b12e022e4c2416614b4654da512d6",
+          "authorized": 43,
+          "transaction": "a80eea3bc632d63e49910d2342bd286b449174e89073e0ff7213728e71a824d8",
+          "first_vote": 80,
+          "request": "a139d318cb9ea8566c0d9233a3ea8db41727234ca70230e9bbe412b8d5a1a62f"
+        },
+        {
+          "incoming": "seat-f",
+          "outgoing": "seat-c",
+          "policy": "a7f9bcc107a2562fa07bbf4c432c35dd7c88a7ad5797a86547b7fd6137033cb4",
+          "authorized": 79,
+          "transaction": "1362ce93a03e055937a3c6029dba87cb746339f753435a4454c3ca8a0369ee9f",
+          "first_vote": null,
+          "request": "e30a852990c7c287e9ffd558cd8194ca678869f47ffc6d270e91916274422399"
+        }
+      ]
+    },
+    {
+      "room": "69e1e1a03e067709024a5d009937cf95f329a83ad2de2c6c14a9e7c0e0a65c1e",
+      "height": 41,
+      "root": "bafkreiat66jssmqfcvy4h7f232j24kwtekvvjpljjnymzmxhq2em6zjfoq",
+      "objects": 165,
+      "added": 165,
+      "fetched": 125,
+      "stored_bytes": 22844100
+    },
+    {
+      "room": "69e1e1a03e067709024a5d009937cf95f329a83ad2de2c6c14a9e7c0e0a65c1e",
+      "height": 96,
+      "root": "bafkreiguw54fsd4hiqy2wp3h2oweom6owd3dhbepsk2kpdws3z7qi3e2d4",
+      "objects": 385,
+      "added": 220,
+      "fetched": 166,
+      "stored_bytes": 54425531
+    },
+    {
+      "height": 96,
+      "root": "bafkreiguw54fsd4hiqy2wp3h2oweom6owd3dhbepsk2kpdws3z7qi3e2d4",
+      "objects": 385,
+      "tip": "f14f4f51f63da17b9873e15b57f7ced59d6abf02dd15708657909ac095dfee5887a96afddfa0eb3de7c45a7de49d0c93:3b637284f7379eba692ab37c853c9a3bf5d013b4b359ec3b1d168d6b0d904eb55d435a0a17ed17b8612f3d46a29b64ad",
+      "chain": "4227732c90d0b7c0c7e264b347f1a3020ac8a1fdf6c77413fd31e392a67021894ceba8b6ea2ca619cbb5598724df07ee:8f07b1f4eb2c08f9a7f7751f1596758113a1a5bb95c3d6d306ba052c2bab27e63b1a8d8e81397f9651242da31b12fe30",
+      "last": [
+        "0201a88e2381ed1239bf7f7b52bd27d9a03ee88a7dc7d5d00f2447b65407686d"
+      ],
+      "certificate": [
+        "seat-a",
+        "seat-b",
+        "seat-e"
+      ]
+    }
+  ],
+  "cold_receipts": [
+    [
+      "direct",
+      "1",
+      "e9dbcc06589d369e0fd7d1791bd6084d5285e38f51315e3b5153797bcb0770b2",
+      "bafkreienp3mpzwiadzppp4qfgeyhkmmgvou647e76oojiabkjx4uxyckfq",
+      "c9e30fbd3624838d52fcd56c5150dbf75f140ec0d660a1bfc4672fb363935e15"
+    ],
+    [
+      "direct",
+      "11",
+      "f70c8b6cd04a10f03e03dfdd9a9100093d9e51373ed021b37d39e4e683c209dc",
+      "bafkreiaqeg4mghgzcyknhykyjfgr3id56owuvx36yjstd6kvhnxtprgsxe",
+      "10a5411f3497eafaee50a4458e27467b2af09bf4f46201e6a8615cf39ea70361"
+    ],
+    [
+      "direct",
+      "12",
+      "dc6c7993583d1dfe33d484015819ac5535bc0a2ccdadaf3628a4914e1e5736a1",
+      "bafkreic3nbbsjoch2z7xtpmt665if4dlmtya25kht2lkcvlbxofd5smhmi",
+      "03ae1d730fff5596e072e5287e16449ce13193f9bf46abe07d707b74773ffe29"
+    ],
+    [
+      "direct",
+      "13",
+      "8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455",
+      "bafkreif4qvb6enu3iyt2p7zzxzmgr47lklodsd4ean2wzgguxpjbu2id6e",
+      "576ecfb76bb145041b80e0a2ceb2b111620c343f50daaae3620629843fd37630"
+    ],
+    [
+      "relay",
+      "1",
+      "e9dbcc06589d369e0fd7d1791bd6084d5285e38f51315e3b5153797bcb0770b2",
+      "bafkreienp3mpzwiadzppp4qfgeyhkmmgvou647e76oojiabkjx4uxyckfq",
+      "c9e30fbd3624838d52fcd56c5150dbf75f140ec0d660a1bfc4672fb363935e15"
+    ],
+    [
+      "relay",
+      "11",
+      "f70c8b6cd04a10f03e03dfdd9a9100093d9e51373ed021b37d39e4e683c209dc",
+      "bafkreiaqeg4mghgzcyknhykyjfgr3id56owuvx36yjstd6kvhnxtprgsxe",
+      "10a5411f3497eafaee50a4458e27467b2af09bf4f46201e6a8615cf39ea70361"
+    ],
+    [
+      "relay",
+      "12",
+      "dc6c7993583d1dfe33d484015819ac5535bc0a2ccdadaf3628a4914e1e5736a1",
+      "bafkreic3nbbsjoch2z7xtpmt665if4dlmtya25kht2lkcvlbxofd5smhmi",
+      "03ae1d730fff5596e072e5287e16449ce13193f9bf46abe07d707b74773ffe29"
+    ],
+    [
+      "relay",
+      "13",
+      "8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455",
+      "bafkreif4qvb6enu3iyt2p7zzxzmgr47lklodsd4ean2wzgguxpjbu2id6e",
+      "576ecfb76bb145041b80e0a2ceb2b111620c343f50daaae3620629843fd37630"
+    ]
+  ],
+  "mirror_receipts": [
+    [
+      "1",
+      "bafkreigg4btqr4nsqs4xh7vedxo4d55cccoogdh47i6ydryhxvjde5uyra",
+      "bafkreifgj722ghthk6udpf64eyr5egl2zam6dhdtpuxgrryfl5u2vpv3mm",
+      "4f4e44552f1772e107766734246b90094e416d54512c2ce6e13d7288d485cfb4"
+    ],
+    [
+      "41",
+      "bafkreiat66jssmqfcvy4h7f232j24kwtekvvjpljjnymzmxhq2em6zjfoq",
+      "bafkreihzrfjcexmtmwf32xcdeieof3ua3rj4ypbglu22bxmdim3vq7d7ae",
+      "8d83c0eebda2bd1f0da88dec2bcfa5a7ef4956db9648ed66fe575796c6203695"
+    ],
+    [
+      "96",
+      "bafkreiguw54fsd4hiqy2wp3h2oweom6owd3dhbepsk2kpdws3z7qi3e2d4",
+      "bafkreialejzsc5cknoghdkfpps26kvn5g657wsi5lvrlzhlfs77crcdzbm",
+      "0201a88e2381ed1239bf7f7b52bd27d9a03ee88a7dc7d5d00f2447b65407686d"
+    ]
+  ],
+  "failures_refused": [
+    "PASS · missing checkpoint rejected with head intact",
+    "ValueError: Damaged archived object"
+  ],
+  "browser_cold": [
+    "158.0.8127.0 direct 11 fr CIDs 36 f70c8b6cd04a10f03e03dfdd9a9100093d9e51373ed021b37d39e4e683c209dc bafkreiaqeg4mghgzcyknhykyjfgr3id56owuvx36yjstd6kvhnxtprgsxe 10a5411f3497eafaee50a4458e27467b2af09bf4f46201e6a8615cf39ea70361",
+    "158.0.8127.0 relay 13 en CIDs 41 8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455 bafkreif4qvb6enu3iyt2p7zzxzmgr47lklodsd4ean2wzgguxpjbu2id6e 576ecfb76bb145041b80e0a2ceb2b111620c343f50daaae3620629843fd37630"
+  ],
+  "browser_paths": [
+    "Receipt verified · #3 {'version': 1, 'gateway': None, 'lastProof': 'HTTPS', 'room': 'b0633520e51db382e6fb1529773a37ae124943cccc570cdad2049aee272eb2b4'}",
+    "Receipt verified · #3 {'version': 1, 'gateway': None, 'lastProof': 'HTTPS', 'room': 'b0633520e51db382e6fb1529773a37ae124943cccc570cdad2049aee272eb2b4'}",
+    "ICE {'chunkRx': 0, 'chunkTx': 0, 'packetsTx': 0, 'packetsRx': 0, 'failed': 0, 'selected': [{'candidates': ['srflx', 'srflx'], 'path': 'direct', 'received': 3442, 'sent': 3514}], 'signalRx': 3058, 'signalTx': 3869}",
+    "ICE {'chunkRx': 0, 'chunkTx': 0, 'packetsTx': 0, 'packetsRx': 0, 'failed': 0, 'selected': [{'candidates': ['srflx', 'srflx'], 'path': 'direct', 'received': 3514, 'sent': 3442}], 'signalRx': 3884, 'signalTx': 3043}",
+    "Direct native replay 11 5fd220ac14ea6474d431fc21f354c3f2b213583298026a5f03503bac1461664c",
+    "Provider object absent bafkreialvdjewzouztxsml6csaoljmwbxvtt36gg33tepejefi6jtcqhqa ['direct', 165782] {'chunkRx': 2233036, 'chunkTx': 0, 'packetsTx': 0, 'packetsRx': 0, 'failed': 0, 'selected': [{'candidates': ['srflx', 'srflx'], 'path': 'direct', 'received': 2377286, 'sent': 58722}], 'signalRx': 4645, 'signalTx': 3804}",
+    "Peer gone, HTTPS native replay bafkreialvdjewzouztxsml6csaoljmwbxvtt36gg33tepejefi6jtcqhqa ['HTTPS', 165782]",
+    "Refused rollback",
+    "Refused expired",
+    "Refused equivocation",
+    "Refused wrong checkpoint",
+    "Refused wrong chain",
+    "Refused bad signature",
+    "Refused missing route",
+    "Refused unrelated session and write from proof reader",
+    "PASS · transport and directory checks"
+  ]
+}
