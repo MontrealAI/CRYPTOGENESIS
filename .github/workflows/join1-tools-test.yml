@@ -1,0 +1,40 @@
+name: Qualify JOIN-1 TEST downloads
+on:
+  push:
+    branches: [test/join1-proof-tools-rc1]
+    paths: [research/join1-download/**, .github/workflows/join1-tools-test.yml]
+permissions: {}
+concurrency: join1-proof-tools-rc1
+jobs:
+  downloads:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: research/join1-download
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: research/join1-download
+      - name: Stage exact ZIPs and read back all seven draft assets
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash stage.sh download
+      - name: Install dependencies in a clean Linux image
+        run: docker build -t join1-qa - < Dockerfile
+      - name: Verify downloaded kits offline and record receipts
+        run: |
+          docker run --rm --network none --shm-size=1g -v "$RUNNER_TEMP/download:/downloads:ro" -v "$PWD:/checks:ro" join1-qa bash /checks/qualify.sh /downloads | tee "$RUNNER_TEMP/report"
+          grep -q '^PASS .*staged TEST downloads' "$RUNNER_TEMP/report"
+          { echo '### Downloaded TEST kits · single runner'; echo '~~~'; cat "$RUNNER_TEMP/report"; echo '~~~'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare assets again and publish only this TEST pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.draft.outputs.release }}
+        run: bash stage.sh publish "$ID"

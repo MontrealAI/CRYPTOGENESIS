@@ -1,0 +1,30 @@
+{
+  "SOVEREIGN-NODE-TEST-mesh1.zip": {
+    "bytes": 56414008,
+    "files": 4170,
+    "inventory": "SHA256SUMS",
+    "inventory_sha256": "d204d9521592e786040becbbc12ff2f0bc3abb13da1347ed622006cf457b06c2",
+    "sha256": "997de417378a08b5ab05085020ccef6288bdbb8454e1e580de8ccb3deafe59e4"
+  },
+  "SOVEREIGN-TEST-Gateway-Node-r1.zip": {
+    "bytes": 16379,
+    "files": 8,
+    "inventory": "SHA256SUMS",
+    "inventory_sha256": "73e2335ff720cfaed36046428aa6e39718e894466a1750ad675da8d228b99bf7",
+    "sha256": "2916aff79171daab29c4a47556585c4199b7355c6b8b14921df7519f8535c803"
+  },
+  "SOVEREIGN-TEST-Proof-Mirror-r1.zip": {
+    "bytes": 38294102,
+    "files": 13,
+    "inventory": "SHA256SUMS",
+    "inventory_sha256": "90b66cf02262a62ffc3eda4866e3a235a665052df6b032caef5457158cb46376",
+    "sha256": "b2573297590acc2dedf7cb6622422b676c6ce2abce24279b09097df24f90c15e"
+  },
+  "SOVEREIGN-TEST-Website-r1.zip": {
+    "bytes": 12481263,
+    "files": 41,
+    "inventory": "SHA256SUMS",
+    "inventory_sha256": "b857a934e9443e2003ce4b2d62c8041f4d4ff61796d8e676fd05c311dd3586d5",
+    "sha256": "e8fd94ad6627edf78d2a42e3bb40b8d1eefb93229bd08823c5ffe8a727062755"
+  }
+}
