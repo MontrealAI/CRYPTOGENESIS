@@ -4,15 +4,51 @@ on:
     branches: [test/join1-demo-kit-01]
 permissions:
   contents: read
+concurrency:
+  group: isolated-join1-demo-kit
+  cancel-in-progress: false
 jobs:
-  guest-preflight:
+  package:
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 54
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: research/genesis_test/join/native/multiuser/live/demo-kit
+        shell: bash
+    env:
+      TAG: join1-demo-test-v0.1.0-pre.1
     steps:
-      - name: Check guest prerequisites
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify native and browser pins and assemble offline kits
         run: |
-          gh version
-          df -h /tmp
           test -c /dev/kvm
-          test -x /usr/bin/apt-get
+          bash fetch.sh
+          python3 build.py work dist "$GITHUB_SHA"
+          cat dist/SHA256SUMS
+      - name: Create separate TEST draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "SOVEREIGN Ω ∞ · Private TEST demo · 0.1.0 pre.1" --notes-file dist/START-HERE.md dist/*
+      - name: Download GitHub release assets directly into fresh guest staging area
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir downloads
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -er --arg tag "$TAG" --arg sha "$GITHUB_SHA" '.[] | select(.draft and .prerelease and .tag_name==$tag and .target_commitish==$sha) | .id' > release-id
+          test "$(wc -l <release-id)" -eq 1
+          echo "TEST draft ID $(cat release-id)"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$(cat release-id)" > release.json
+          for f in Website.zip Private-Linux-amd64.tar.gz Proof-Mirror-amd64.tar.gz START-HERE.md SHA256SUMS;do
+            id=$(jq -er --arg f "$f" '.assets[]|select(.name==$f)|.id' release.json)
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "downloads/$f"
+            cmp "downloads/$f" "dist/$f"
+          done
+          (cd downloads && sha256sum -c SHA256SUMS)
+      - name: Offline install and real guest reboot from downloaded files
+        run: bash vm.sh

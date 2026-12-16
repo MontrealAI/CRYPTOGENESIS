@@ -1,0 +1,31 @@
+[Unit]
+Description=SOVEREIGN private TEST participant relay
+After=local-fs.target
+After=join-room-signer.service
+ConditionPathExists=/opt/join-test/client/index.html
+ConditionPathExists=/var/lib/join-room/out/pins
+
+[Service]
+Type=simple
+User=join-room
+Group=join-room
+UMask=0077
+WorkingDirectory=/opt/join-test/repo/research/genesis_test/join/native/multiuser/live/continuous
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/join-test/run serve
+ProtectSystem=strict
+ReadWritePaths=/var/lib/join-room/in
+InaccessiblePaths=/var/lib/join-test
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

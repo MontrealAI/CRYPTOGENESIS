@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+K=/opt/join-test
+X=/var/lib/join-room
+S=/var/lib/join-test
+check() {
+  ! systemctl is-active --quiet join-room-signer || exit 1
+  [[ ! -e $X/in/offer && ! -e $S/chain/inbox ]]
+  runuser -u join-test -- "$K/run" verify
+}
+case "$1" in
+stop) systemctl stop join-room join-room-signer; check;;
+start) check; systemctl start join-room-signer join-room;;
+backup)
+ check
+ [[ ! -e "$2" && "$2" == /* && ! -e $X/in/offer ]]
+ if systemctl is-active --quiet join-room;then exit 1;fi
+ tar -C /var/lib -cf "$2" join-test join-room
+ sha256sum "$2"
+ ;;
+restore)
+ [[ "$3" == --exclusive-latest && ! -e "$S/chain" && ! -e "$X/room" ]]
+ if systemctl is-active --quiet join-room join-room-signer;then exit 1;fi
+ tar -C /var/lib --same-owner -xf "$2" join-test join-room
+ install -m644 "$X/tls/test.pem" "$K/localhost.pem"
+ check
+ [[ $("$K/run" identity "$(cat "$X/origin")") == "$(cat "$X/room")" ]]
+ echo 'Compare verified height and root with the independent latest record before enabling services.'
+ ;;
+*) exit 2;;
+esac

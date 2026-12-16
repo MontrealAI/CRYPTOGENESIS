@@ -1,0 +1,51 @@
+#!/bin/bash
+# Fresh destination only. Never boot into a second genesis.
+set -euo pipefail
+umask 022
+K=/opt/join-test
+S=/var/lib/join-test
+X=/var/lib/join-room
+[[ $EUID == 0 && $PWD == "$K" && ! -e $S && ! -e $X && $(uname -m) == x86_64 ]]
+[[ ! -e /etc/systemd/system/join-room.service && ! -e /etc/systemd/system/join-room-signer.service ]]
+grep -qx 'VERSION_ID="13"' /etc/os-release
+grep -qx 'ID=debian' /etc/os-release
+/usr/bin/python3 -c 'import sys; assert sys.version_info[:2]==(3,13)'
+for cmd in openssl systemctl certutil runuser;do command -v "$cmd";done
+sha256sum --check --quiet CONTENTS.sha256
+(cd client && sha256sum --check --quiet CONTENTS.sha256)
+./run check
+./chromium --version
+for user in join-test join-room;do
+ if id "$user" >/dev/null 2>&1;then exit 1;fi
+ useradd --system --user-group --home-dir /var/lib/"$user" --no-create-home --shell /usr/sbin/nologin "$user"
+done
+usermod -a -G join-room join-test
+install -d -m700 -o join-test -g join-test "$S"
+install -d -m750 -o root -g join-room "$X" "$X/tls"
+install -d -m2770 -o join-room -g join-room "$X/in"
+install -d -m2750 -o join-test -g join-room "$X/out"
+umask 077
+openssl req -x509 -newkey rsa:3072 -nodes -subj /CN=localhost -addext subjectAltName=DNS:localhost -days 365 -keyout "$X/tls/test.key" -out "$X/tls/test.pem" 2>/dev/null
+chown root:join-room "$X"/tls/test.*
+chmod 640 "$X"/tls/test.*
+install -m644 "$X/tls/test.pem" "$K/localhost.pem"
+install -m644 join-room*.service /etc/systemd/system/
+systemctl daemon-reload
+umask 022
+echo https://localhost:8765 > "$X/origin"
+echo https://localhost:8765 > "$X/site"
+if [[ ${1:-} == --restore-only ]];then exit;fi
+[[ $# == 0 ]]
+runuser -u join-test -- "$K/run" commission-room
+runuser -u join-test -- "$K/run" verify
+systemctl start join-room-signer
+for i in {1..360};do
+ if [[ -s $X/out/pins ]];then break;fi
+ systemctl is-active --quiet join-room-signer || exit 1
+ sleep 1
+done
+"$K/run" identity "$(cat "$X/origin")" > "$X/room"
+systemctl enable join-room-signer join-room
+systemctl start join-room
+echo 'Private TEST only. HTTPS certificate fingerprint'
+openssl x509 -in localhost.pem -fingerprint -sha256 -noout
