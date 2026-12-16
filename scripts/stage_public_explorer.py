@@ -193,6 +193,42 @@ def describe_page(page, description):
                   lambda match: match[1] + escape(description), page)
 
 
+def test_room(lang):
+    """Permanent entry point for an explicitly identified, retired TEST history."""
+    en = lang == 'en'
+    room = 'de26b7c66b902a963454ce3c52a9e0f5dfd4debaa57a2829bc28e322209221a8'
+    root = 'bafkreihbr2knjdmplkm4pp75wv7jmjweci4hshs5pob4ds66faejsgieai'
+    tx = 'e05659c9eb12283feaf7d7e07f50d73a1016c581c62ecf67898114329e0d864c'
+    base = f'https://sovereign-room.montrealai.chatgpt.site/?{lang}#'
+    status = 'Browser TESTnet · Read only' if en else 'Réseau TEST dans le navigateur · Lecture seule'
+    title = 'SOVEREIGN Ω · Community TESTnet' if en else 'SOVEREIGN Ω · Réseau TEST communautaire'
+    subtitle = 'Follow a payment from start to finish' if en else 'Suivez un paiement de bout en bout'
+    opening = ('Live participation is paused. The original room and its receipts remain available.'
+               if en else 'La participation en direct est suspendue. La salle initiale et ses reçus restent accessibles.')
+    labels = (('TEST received', 'Payment + fee', 'TEST remaining') if en else
+              ('TEST reçus', 'Paiement + frais', 'TEST restants'))
+    figures = ''.join(f'<div><dt>{label}</dt><dd>{amount}</dd></div>'
+                      for label, amount in zip(labels, (100, '7 + 9', 84)))
+    copy = ('A wallet received 100 TEST, sent 7 to Bob and paid a fee of 9. The remaining balance was 84 TEST. '
+            'Check all three validator signatures in your browser. No account or download required.'
+            if en else
+            'Un portefeuille a reçu 100 TEST, puis a envoyé 7 TEST à Bob et payé 9 TEST de frais. Solde final de 84 TEST. '
+            'Vérifiez les trois signatures de validation dans votre navigateur, sans compte ni installation.')
+    warning = ('This single-host room stopped at block 5. Joining and payments are closed. TEST has no monetary value.'
+               if en else
+               'Cette salle sur un seul hôte s’est arrêtée au bloc 5. Les inscriptions et les paiements sont fermés. Les TEST n’ont aucune valeur monétaire.')
+    verify = 'Verify block 5' if en else 'Vérifier le bloc 5'
+    history = 'Explore all five blocks' if en else 'Explorer les cinq blocs'
+    return (f'<section id="test-room" class="vision-card" aria-labelledby="test-room-title">'
+            f'<p class="eyebrow">{status}</p><h2 id="test-room-title">{title}</h2>'
+            f'<p>{opening}</p><h3>{subtitle}</h3>'
+            f'<dl class="vision-release-metrics" aria-label="TEST">{figures}</dl>'
+            f'<p>{copy}</p><div class="actions">'
+            f'<a class="button primary" rel="noreferrer" href="{base}receipt/{room}/{root}/{tx}">{verify}</a>'
+            f'<a class="button secondary" rel="noreferrer" href="{base}room/{room}">{history}</a>'
+            f'</div><p>{warning}</p></section>')
+
+
 def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     """Apply the current publication to the live hero while retaining the archived release page."""
     try_test = 'Try the valueless testnet' if lang == 'en' else 'Essayer le réseau d’essai sans valeur'
@@ -209,6 +245,8 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
                        f'<a class="button secondary" href="genesis/{home}">{read}</a>')
     verify = 'Verify SOVEREIGN yourself' if lang == 'en' else 'Vérifiez SOVEREIGN vous-même'
     new_actions += f'<a class="button secondary" href="continuity/{home}">{verify}</a>'
+    room_label = 'Community TESTnet' if lang == 'en' else 'Réseau TEST communautaire'
+    new_actions += f'<a class="button secondary" href="#test-room">{room_label}</a>'
     check(page.count(old_actions) == 1, 'expected the opening vision actions')
     page = page.replace(old_actions, new_actions, 1)
     archived_title = ('SOVEREIGN Ω Blockchain — A Civilization of Possibility' if lang == 'en'
@@ -241,6 +279,7 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
                    f'<figure class="vision-art">{image}</figure><div class="home-reading">'
                    f'{match["tagline"]}<div class="actions">{match["actions"]}</div></div>'
                    f'<div class="home-support">{match["support"]}</div></div>')
+    replacement += test_room(lang)
     page = page[:match.start()] + replacement + page[match.end():]
     page = page.replace('<link rel="stylesheet" href="style.css">',
                         '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="genesis/home.css">', 1)
