@@ -1,0 +1,172 @@
+{
+  "backupRefusals": 4,
+  "coldReader": {
+    "height": 9,
+    "proof": "acf33059e8e022536bb19a87c1f205c13ed0ac5173ff9939cf6e046ed7a6f377",
+    "receipt": "a915090bcc939cc1622952ae81282db00f8002c23678cb74e3ebcf39cb683b1f",
+    "scope": "controller, signer and original viewer browsers closed; loopback proof server retained"
+  },
+  "controllerRecovery": {
+    "height": 3,
+    "root": "bafkreiar3vycmjtynvfdpac3dcyeaosdwjxbz4mgu6jgrfmmzs6bo3brmu",
+    "scope": "controller, three validators and witness fixture re-opened after complete signing shutdown"
+  },
+  "engine": "158.0.8127.0",
+  "events": [
+    {
+      "cid": "bafkreihi7hx66ncohdqhanmym2iqk4n55yf3llpbtol2ktzpemgjjbakh4",
+      "height": 1,
+      "step": "compute",
+      "tx": "929c7e7a932b2db19196685ef527bc9e6cdf7ad6540d7671fc573f54a362c771"
+    },
+    {
+      "cid": "bafkreibgqufwkp3352gfxrurbduwxoqz2ltf2suv65lzgjfrjgububfhwe",
+      "height": 2,
+      "sawPending": true,
+      "step": "grant",
+      "tx": "c4e5f9743d5d4877b1ccd0bd5f788028bf63346c9e98bb2974e4273dbfcd1d48"
+    },
+    {
+      "cid": "bafkreiar3vycmjtynvfdpac3dcyeaosdwjxbz4mgu6jgrfmmzs6bo3brmu",
+      "height": 3,
+      "sawPending": true,
+      "step": "first",
+      "tx": "a915090bcc939cc1622952ae81282db00f8002c23678cb74e3ebcf39cb683b1f"
+    },
+    {
+      "cid": "bafkreicxwu6fos4hbwro6jvxoyzlgfofs3v3eavls2p43qhavwvlqgm5de",
+      "height": 4,
+      "sawPending": true,
+      "step": "second",
+      "tx": "5eb2722f7862b4c3fbaec41120559a206dfdc4cc934b19ab5172296f8f047174"
+    },
+    {
+      "cid": "bafkreieakigc7p6eypzctitnget2ry5eormwgs5j4kwfeyzvtngr6qi6sa",
+      "height": 5,
+      "sawPending": true,
+      "step": "job_commission",
+      "tx": "ae0df216a0abe9dbf6a2ec8a0044c689f56657687650aa111c710fcee5dfd7ff"
+    },
+    {
+      "cid": "bafkreiepkx3ryxobmwxwz63rflrnyodo3q5p44jrjjigx23pqyzffuivse",
+      "height": 6,
+      "step": "job_submit",
+      "tx": "fc856c8734b04e4fcbed8d908b2fcb7b79e18e68473221bd0fb102f6000fd826"
+    },
+    {
+      "cid": "bafkreie4zc562avbg7gcvc2yhj46lartvlt4ormgow26j5qyfykyyu2bwa",
+      "height": 7,
+      "step": "job_review",
+      "tx": "4be1319366399ce1dc2f6585ffe497a9d479e9b367ee534b1c432199062c7f5b"
+    },
+    {
+      "cid": "bafkreifx3zxgvce2ypkqxtnu4bkeuuebmlolx4uk77clky36z25vvlwaqe",
+      "height": 8,
+      "sawPending": true,
+      "step": "job_accept",
+      "tx": "a89567e6556a0b4053ffb5d09c1c954082e27d46aa9e1baf1f2b4349f62e309c"
+    },
+    {
+      "cid": "bafkreifqvdrhica6qqz76w6wpco5rao2zfy46vznld7kpefybevskowzc4",
+      "height": 9,
+      "sawPending": true,
+      "step": "job_settle",
+      "tx": "bd9e39055d8ef6b8bd3b8ebce680aa6aedf07139ffc1895e396c79c5bc717fd6"
+    }
+  ],
+  "first": {
+    "address": "guest-5341968cffa5d1f4805b",
+    "balance": 84,
+    "nonce": 1
+  },
+  "grant": {
+    "address": "guest-5341968cffa5d1f4805b",
+    "balance": 100,
+    "nonce": 0
+  },
+  "recoveryScope": "controller, signing quorum and witness fixture browsers closed and reopened on original certified TEST chain",
+  "restart": {
+    "boundary": {
+      "chain": "1147d60591409870e3f946d4f4b0ce3e79d6e4954fd4d30ff4ea031acb0be4674e313d09f7634dc4d0937dc2630de7db:4d8d310a5599df47458c236deea1e70a8c8aafe97cd0a9f980ff551053bb296b4788705e03d7c17f21351aeeb4d28425",
+      "height": 3,
+      "member": "seat-a",
+      "policy": "f6af716dbb11fea6e790f912dc1ee13c78c4068ff99ed9b558db92128986b875",
+      "state": "4c1641f0f0f03c007ecfc1eb2921244426f771e753324fe4d73e8d1013417ebc8f750b4089c62f1a30c7984f0bcc01af:0a71a28735497d5fe07dba90bfa3596258acb4207d38ee678becce18d8d6f67f0a2d0a7e79ada1748c39755e1f14d6d2",
+      "tip": "062c4992d3d8819aaf4bca6652af989d83888dcf8275a25099be683b85f5088a0da076908715a6b28cd90bb428e5cd49:c174fc1a0bd0e09f3aef2eb236bfa88e8914a440e8a9b0eb847011f44428323eb6b1d6736486fbe7af0f43fcf8aeb763"
+    }
+  },
+  "restored": {
+    "holder": {
+      "address": "guest-5341968cffa5d1f4805b",
+      "balance": 84,
+      "nonce": 1
+    },
+    "proof": "acf33059e8e022536bb19a87c1f205c13ed0ac5173ff9939cf6e046ed7a6f377"
+  },
+  "second": {
+    "address": "guest-5341968cffa5d1f4805b",
+    "balance": 70,
+    "nonce": 2
+  },
+  "transport": "loopback",
+  "viewer": [
+    {
+      "added": [
+        "929c7e7a932b2db19196685ef527bc9e6cdf7ad6540d7671fc573f54a362c771"
+      ],
+      "height": 1,
+      "last": "70685114de5871439056856b00f2fe88f3eed191349e682ea73f4fa39db7bdaa"
+    },
+    {
+      "added": [
+        "c4e5f9743d5d4877b1ccd0bd5f788028bf63346c9e98bb2974e4273dbfcd1d48"
+      ],
+      "height": 2,
+      "last": "705a50f909ce67cce8f70abf06411483f776c4b990cdae3cc98e420eba35df81"
+    },
+    {
+      "added": [
+        "a915090bcc939cc1622952ae81282db00f8002c23678cb74e3ebcf39cb683b1f"
+      ],
+      "height": 3,
+      "last": "acf33059e8e022536bb19a87c1f205c13ed0ac5173ff9939cf6e046ed7a6f377"
+    },
+    {
+      "added": [
+        "5eb2722f7862b4c3fbaec41120559a206dfdc4cc934b19ab5172296f8f047174"
+      ],
+      "height": 4,
+      "last": "fbad10816e73af2d16eddb6520730cd9fe63ac3366c1cc3a2391b2e4ba065446"
+    },
+    {
+      "added": [
+        "ae0df216a0abe9dbf6a2ec8a0044c689f56657687650aa111c710fcee5dfd7ff"
+      ],
+      "height": 5,
+      "last": "efe44c6ad49cd882738fad16c373e3b17ed6efe8e03e915197b5e97836dcaf88"
+    },
+    {
+      "added": [
+        "fc856c8734b04e4fcbed8d908b2fcb7b79e18e68473221bd0fb102f6000fd826",
+        "4be1319366399ce1dc2f6585ffe497a9d479e9b367ee534b1c432199062c7f5b"
+      ],
+      "height": 7,
+      "last": "66a1532e7eb1c203ab8cbdab237be36385bf6710910d7c3397833f17eeb31f62"
+    },
+    {
+      "added": [
+        "a89567e6556a0b4053ffb5d09c1c954082e27d46aa9e1baf1f2b4349f62e309c"
+      ],
+      "height": 8,
+      "last": "3fc8a90fb54794b313b7c19cba552f83f04a87b8bcf769f0274a94a66e51c2fb"
+    },
+    {
+      "added": [
+        "bd9e39055d8ef6b8bd3b8ebce680aa6aedf07139ffc1895e396c79c5bc717fd6"
+      ],
+      "height": 9,
+      "last": "4ba24381a98dcda68188c1ecf2ad9f517f8e08c4253546b9423e7db15c306ff5"
+    }
+  ],
+  "walletRecoveryScope": "old guest context closed; encrypted export imported into separate clean context"
+}

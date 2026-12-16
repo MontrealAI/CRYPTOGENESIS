@@ -1,0 +1,26 @@
+{
+  "commit": "0ff0333f0d40d7dc917d8c3fd8796a3247ed76b2",
+  "version": "3.3.3",
+  "wasmtime": "51.0.0",
+  "admission_reference": "e555d866a85fbebf918fcf0761ec62bbf0dba388",
+  "git_blobs": {
+    "pyproject.toml": "f631e8ae92f957d9b3f95f356d819bd3d94444f2",
+    "cryptogenesis/ledger.py": "06c4931003e8a59b1adc74e852ff7d5d1518a87a",
+    "cryptogenesis/codec.py": "a4581bc7dbb4a2f4dd63da0ad1ecd1080094a599",
+    "cryptogenesis/history.py": "6a40f0166fad07121515f8fe21f1c2c1bc02eef9",
+    "qualification/unified_rules.py": "b42ef5177f4a08619553b84d3cd72a4e968140a7",
+    "qualification/unified_network.py": "aa63e3aa474692df99d7c391399b6904be88098e",
+    "sovereign_compute/native.py": "a0897adb0fafee48644449803b7ca47e5d012c38",
+    "sovereign_compute/runtime.py": "f076e05dd554acff80ff748a4c8c4c842574f959",
+    "sovereign_compute/native_jobs.py": "09ad1695500bd03f1246a3d247ffa45ec78b881f",
+    "cryptogenesis/certified_time.py": "4d09324a7bbb114e0ae9ba58cd1d4ae922c3c4f3",
+    "cryptogenesis/profile_progression.py": "108db47efc87d5407eaa3a17a77759e59f213b06",
+    "cryptogenesis/crypto.py": "54945197b83fce56b5cc524e0df1f83ee03b4740",
+    "cryptogenesis/history_renewal.py": "eb4ea1afd0aa9343a3c2df60b75ebb9c85dee47f",
+    "cryptogenesis/application_storage.py": "fe355b456f0e2adc0caa74300a70775668907244",
+    "cryptogenesis/evolution_registry.py": "1417781fcd91570e93be533b29c41be4796f36a2",
+    "cryptogenesis/submission.py": "aac26804443f45a6a7c41e857a0fa88dbf55257b",
+    "qualification/live_admission.py": "ae45661f248e0c53c9826aec452fad5c5af63e6a",
+    "sovereign_compute/native_sdk.py": "bf992f1b0fb449d86749bb35d02d5b6e9e80be05"
+  }
+}

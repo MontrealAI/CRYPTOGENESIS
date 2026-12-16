@@ -1,6 +1,6 @@
 # Private TEST fixture only. A round in progress cannot be handed over.
 def boundary():
-    if (not isinstance(actor, Seat) or actor.identity != 'seat-a' or
+    if (not isinstance(actor, Seat) or actor.identity not in ("seat-a", "seat-b", "seat-c") or
             actor.db is not None or actor.ledger.height < 1 or
             actor.ledger.state['validators'].get(actor.identity) != policy(actor.keys) or
             not browser_access.test_network(actor.ledger)):
@@ -18,7 +18,7 @@ def stop_member():
 
 
 def restart_member(genesis, expected, files):
-    if actor.identity != 'seat-a' or actor.store is not None:
+    if actor.identity not in ("seat-a", "seat-b", "seat-c") or actor.store is not None:
         raise ValueError('Already bound')
     data = bytes(files)
     names = set()

@@ -55,6 +55,23 @@ def audit(folder):
                 tx['payload']['to']=='recipient' and events[i]['fees']==9,'transfer')
     require([e['job'][1] for e in events[4:]]==[40,40,40,40,0] and
             events[-1]['job'][0]=='settled','escrow')
+    if 'recoveryScope' in notes:
+        require(notes['recoveryScope'] ==
+            'controller, signing quorum and witness fixture browsers closed and reopened on original certified TEST chain',
+            'seat recovery scope')
+        require(notes.get('walletRecoveryScope') ==
+            'old guest context closed; encrypted export imported into separate clean context',
+            'wallet recovery scope')
+        require(notes.get('backupRefusals') == 4, 'encrypted backup refusal controls')
+        require(notes.get('controllerRecovery') == dict(
+            height=3, root=events[2]['cid'],
+            scope='controller, three validators and witness fixture re-opened after complete signing shutdown'),
+            'controller restart evidence')
+
+        require(notes.get('coldReader') == dict(
+            height=9, receipt=events[2]['tx'], proof=events[2]['settlement'],
+            scope='controller, signer and original viewer browsers closed; loopback proof server retained'),
+            'cold receipt after browser shutdown')
     return report
 
 

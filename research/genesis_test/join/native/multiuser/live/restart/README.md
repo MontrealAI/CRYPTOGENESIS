@@ -1,3 +1,36 @@
+# JOIN-1 · Full signing recovery · isolated TEST
+
+The current drill includes the clean-stop recovery changes from the supplied TEST patch. Its 42-file kit matched [the manifest](evidence/r4/kit.json). The earlier one-worker findings below are historical. Do not deploy these fixtures to the retired room. See [the room decision](../community/README.md).
+
+**Essai local de reprise.** Le contrôleur, les trois signataires actifs et le navigateur témoin ont été fermés puis rouverts sur le même ordinateur. Le portefeuille a été restauré dans un nouveau contexte à partir d’une sauvegarde chiffrée. Une panne brutale ou la perte de l’hôte n’est pas couverte.
+
+From this directory, use Python 3.12, the prerequisites in [live](../README.md), Wasmtime 51.0.0 and Chromium with persistent profiles. The successful local browser was 158.0.8127.0. Use an isolated private directory with space for browser profiles and SQLite. CHROMIUM is the absolute path to the executable. No wallet recovery, browser profiles, or signing state belong in public files.
+
+~~~sh
+umask 077
+export PYTHONPATH="$PWD/..:$PWD/../..:$PWD/../../../web:$(git rev-parse --show-toplevel)"
+D=$(mktemp -d)
+python ../standing/assemble.py "$D/base"
+python prepare.py "$D/base" "$D/r4" > "$D/kit.json"
+cmp evidence/r4/kit.json "$D/kit.json"
+python pins.py "$D/r4"
+python -m unittest test_restart
+python drill.py "$D/r4" "$D/run" --chromium-process "$CHROMIUM"
+python audit.py "$D/run"
+mkdir "$D/replay"
+xz -dc evidence/r4/trial.json.xz > "$D/replay/trial.json"
+cp evidence/r4/observations.json "$D/replay/"
+python audit.py "$D/replay" | cmp - evidence/r4/native.json
+~~~
+
+The 770 files in core.zip match the native source files. [Source pins](evidence/r4/native-pins.json) record the package, selected native Git blobs and the older profile admission reference. The partial browser execution adapter remains restricted. Signatures, admission, certificate verification, state changes and settlements are independently replayed. Recovery and viewer observations are harness measurements. The evidence contains only the public signed history and the state fields used in the audit. Each new fixture generates new identities.
+
+The first two Chromium attempts crashed before or during the first grant. A persistent WebKit attempt stopped after the grant. The successful isolated Chromium rerun closed the controller, witness and three signer browsers after block 3, refused invalid journal pins, and authenticated the original tip before signing. It restored the 84 TEST balance and original receipt with four negative backup checks. The next 5 TEST payment plus 9 TEST fee left 70. Funding locked 40 TEST. The observer missed blocks 6 and 7 and recovered both. Settlement at 9 cleared escrow. A fresh reader reverified the old payment after every prior browser closed. The loopback proof server stayed up for that drill.
+
+## Earlier one-worker revision
+
+The original instructions and manifests below belong to commit 512832fe8f5897bed0aadecdeb68af6b5f3c02e1.
+
 # JOIN-1 · Private WebKit validator restart
 
 This directory is an isolated regression for valueless TEST. No public service is started. No secrets, profiles or balances come from the [retired original](../standing/retired/README.md). Do not deploy this kit. A new test fixture cannot restore a community wallet.

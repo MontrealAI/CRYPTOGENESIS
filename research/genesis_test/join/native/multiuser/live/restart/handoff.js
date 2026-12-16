@@ -1,5 +1,5 @@
-// Only loaded by the disposable seat-a worker. The original preview is never imported.
-let custodyKey,drained=false
+// Only loaded by the disposable controlled TEST validator worker. The original preview is never imported.
+let custodyKey,drained=false,memberId=null
 const utf8=new TextEncoder()
 async function identity(key){
  const seeds=new Map()
@@ -16,6 +16,7 @@ async function newIdentity(){
  await identity(custodyKey)
 }
 async function transition(op,record){
+ if(!/^seat-[abc]$/.test(memberId??''))throw Error('Invalid private TEST seat')
  const db=await new Promise((ok,no)=>{
   const r=indexedDB.open('private-seat-a-clean-stop-v1',1)
   r.onupgradeneeded=()=>r.result.createObjectStore('boundary')
@@ -26,17 +27,17 @@ async function transition(op,record){
   return await new Promise((ok,no)=>{
    const tx=db.transaction('boundary','readwrite',{durability:'strict'})
    if(tx.durability!=='strict'){tx.abort();no(Error('Strict persistence unavailable'));return}
-   const table=tx.objectStore('boundary'),read=table.get('seat-a')
+   const table=tx.objectStore('boundary'),read=table.get(memberId)
    let result
    tx.oncomplete=()=>ok(result)
    tx.onabort=()=>no(Error('Invalid transition'))
    read.onsuccess=()=>{
     const saved=read.result
-    if(op==='enroll'&&!saved)table.add({active:true},'seat-a')
-    else if(op==='drain'&&saved?.active)table.put(record,'seat-a')
+    if(op==='enroll'&&!saved)table.add({active:true},memberId)
+    else if(op==='drain'&&saved?.active)table.put(record,memberId)
     else if(op==='resume'&&saved?.stamp===record.stamp&&saved?.key&&!saved.active){
      result=saved
-     table.put({active:true},'seat-a')
+     table.put({active:true},memberId)
     }else tx.abort()
    }
   })
@@ -62,7 +63,8 @@ async function resumeSeat(py,pin,genesis){
  if(saved.key.extractable||await stamp(saved.files)!==pin.stamp)throw Error('Journal mismatch')
  custodyKey=saved.key
  await identity(custodyKey)
- py.runPython("dispatch('seat','seat-a')")
+ py.globals.set('recoveredSeat',memberId)
+ py.runPython("dispatch('seat',recoveredSeat)")
  py.globals.set('handover',JSON.stringify([genesis,pin.boundary]))
  py.globals.set('saved_files',saved.files)
  const result=JSON.parse(py.runPython('json.dumps(restart_member(*json.loads(handover), saved_files.to_py()))'))
