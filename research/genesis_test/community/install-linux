@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Install only inside this verified directory. No network, service, key or host configuration.
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+umask 077
+[[ $EUID -ne 0 && $(uname -sm) == 'Linux x86_64' && ! -e env && ! -L env ]]
+sha256sum --quiet -c KIT.sha256
+unset PYTHONPATH PYTHONHOME CRYPTOGENESIS_BUNDLED_LIBCRYPTO CRYPTOGENESIS_LIBSODIUM
+python3 -IB -c 'import ctypes.util,sys; sys.exit(0 if sys.version_info>=(3,12) and ctypes.util.find_library("sodium") else "Python 3.12+ and libsodium required")'
+python3 -I -m venv env
+env/bin/python -IB -m pip --isolated install --no-index --no-deps --disable-pip-version-check wheels/*.whl
+loc=$(env/bin/python -IB -c 'import sysconfig;print(sysconfig.get_path("purelib"))')
+cp -r vendor/h11 "$loc/"
+env/bin/python -IB - <<'PY'
+import runpy
+for name in ('worker','edge'):
+    runpy.run_path('community/'+name+'.py')['runtime']()
+PY
+env/bin/python -IB community/audit.py --historical
+echo 'Verified offline installation only. No listener or wallet has been started.'
