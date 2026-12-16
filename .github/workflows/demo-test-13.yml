@@ -1,28 +1,19 @@
-name: Stage isolated 13-block TEST demo
+name: Check existing TEST demo lineage
 on:
   push:
     branches: [test/demo-install-13]
-permissions: {}
-concurrency: demo-test-13
+permissions:
+  contents: read
+concurrency:
+  group: demo-test-13
+  cancel-in-progress: true
 jobs:
-  draft:
-    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+  lineage:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    timeout-minutes: 5
+    timeout-minutes: 3
     steps:
-      - name: Reserve a distinct draft only
+      - name: Check original TEST foundation and existing assembly branch
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: MontrealAI/CRYPTOGENESIS
-          TAG: sovereign-omega-demo-test-13.1
         run: |
-          set -euo pipefail
-          if gh release view "$TAG" --json isDraft,isPrerelease > status.json; then
-            jq -e '.isDraft and .isPrerelease' status.json
-          else
-            gh release create "$TAG" --draft --prerelease --target c90efb3ab0f0bb7a89e2908f559776d210834e67 \
-              --title 'SOVEREIGN Ω ∞ · Private TEST demo 13.1' \
-              --notes 'Draft. Installation and guest reboot qualification pending. Valueless TEST only. No public service.'
-          fi
+          gh api repos/MontrealAI/CRYPTOGENESIS/commits/8d7e14b3f2ab0dc49b14444bafe8bae867526b79 --jq '.parents[0].sha' | grep -x c90efb3ab0f0bb7a89e2908f559776d210834e67
