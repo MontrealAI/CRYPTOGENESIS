@@ -3,6 +3,10 @@ from pathlib import Path
 import base64, hashlib, json, sys, urllib.request, os
 here=Path(__file__).resolve().parent
 sys.path[:0]=[str(here/'lib'),str(here/'repo')]
+sodium=here/'lib/libsodium.so.23'
+if hashlib.sha256(sodium.read_bytes()).hexdigest()!='85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505':
+    raise ValueError('Native library digest mismatch')
+os.environ['CRYPTOGENESIS_LIBSODIUM']=str(sodium)
 from port import replay,digest
 
 def cid(b):

@@ -4,6 +4,7 @@ K=$(dirname "$(readlink -f "$0")")
 L=$K/repo/research/genesis_test/join/native/multiuser/live
 export PYTHONPATH="$K/lib:$K/repo:$L:$L/continuous:$L/restart"
 export PYTHONDONTWRITEBYTECODE=1
+export CRYPTOGENESIS_LIBSODIUM="$K/lib/libsodium.so.23"
 P=/usr/bin/python3
 S=${JOIN_DATA:-/var/lib/join-test}
 X=${JOIN_SPOOL:-/var/lib/join-room}
@@ -14,7 +15,7 @@ commission-room|verify) exec "$P" -u "$L/restart/service.py" "$1" "$K/kit" "$S/c
 resume) exec "$P" -u "$L/restart/service.py" resume "$K/kit" "$S/chain" "$K/chromium" --exchange "$X";;
 identity) exec "$P" "$L/continuous/ingress.py" identify "$2" "$X/out/pins";;
 serve) exec "$P" -u "$K/relay.py" "$K/client" "$X" "$X/tls" "$(cat "$X/site")" "$(cat "$X/origin")" "$(cat "$X/room")";;
-check) exec "$P" "$L/restart/pins.py" "$K/kit";;
+check) "$P" -c 'from port import replay'; exec "$P" "$L/restart/pins.py" "$K/kit";;
 test) shift; exec "$P" -u "$K/accept.py" "$K/chromium" "$@";;
 *) exit 2;;
 esac

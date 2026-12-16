@@ -64,7 +64,11 @@ def main(work,dist,commit):
                      direct=False,ice=[],purpose='continuous-test'))
     put(site/'session'/sha(session),session)
     website(site,sha(session),index['events'][-1])
+    sodium=(HERE/'libsodium.so.23').read_bytes()
+    assert sha(sodium)=='85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505'
     for dest in [host,mirror]:
+        put(dest/'lib/libsodium.so.23',sodium)
+        put(dest/'lib/libsodium-copyright',(HERE/'libsodium-copyright').read_bytes())
         with zipfile.ZipFile(site/'core.zip') as z:z.extractall(dest/'repo')
         put(dest/'repo/port.py',(LIVE/'../../web/port.py').read_bytes())
         put(dest/'repo/pyproject.toml',(REPO/'pyproject.toml').read_bytes())

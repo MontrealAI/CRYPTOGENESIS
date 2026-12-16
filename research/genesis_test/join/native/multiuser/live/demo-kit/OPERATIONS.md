@@ -1,6 +1,6 @@
 # Single-host TEST operations · Debian 13 amd64
 
-Use an isolated disposable guest with private encrypted persistent storage. The system image must already include systemd, Python 3.13, OpenSSL 3.5, libsodium23, dbus, libnss3-tools, libexpat1, libstdc++6, fonts-dejavu-core, coreutils, util-linux, tar, gzip, passwd and unzip. All application dependencies are in the archives. The kit uses Chromium 158.0.8127.0, Playwright 1.62.0, Wasmtime 51.0.0 and aiohttp 3.14.5. Check wheels.lock for upstream hashes and CONTENTS.sha256 for expanded files. Use the binaries only with the bundled application in the isolated guest. No sandbox guarantee or production hardening is implied.
+Use an isolated disposable guest with private encrypted persistent storage. The system image must already include systemd, Python 3.13, OpenSSL 3.5, dbus, libnss3-tools, libexpat1, libstdc++6, fonts-dejavu-core, coreutils, util-linux, tar, gzip, passwd and unzip. Both offline kits include Debian amd64 libsodium.so.23 with its licence in lib/. The native input check loads it before any signing state is created. The kit uses Chromium 158.0.8127.0, Playwright 1.62.0, Wasmtime 51.0.0 and aiohttp 3.14.5. Check wheels.lock for upstream hashes and CONTENTS.sha256 for expanded files. Use the binaries only with the bundled application in the isolated guest. No sandbox guarantee or production hardening is implied.
 
 ## Services
 

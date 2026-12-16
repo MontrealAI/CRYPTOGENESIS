@@ -9,7 +9,7 @@ sudo apt-get install -y --no-install-recommends qemu-system-x86 >/dev/null
 cat > Dockerfile <<'DOCKER'
 FROM debian:trixie-slim
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends systemd-sysv dbus libsodium23 udev kmod initramfs-tools python3 libnss3-tools libexpat1 libstdc++6 openssl unzip fonts-dejavu-core procps util-linux passwd ca-certificates linux-image-cloud-amd64 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends systemd-sysv dbus udev kmod initramfs-tools python3 libnss3-tools libexpat1 libstdc++6 openssl unzip fonts-dejavu-core procps util-linux passwd ca-certificates linux-image-cloud-amd64 && rm -rf /var/lib/apt/lists/*
 RUN echo virtio_blk >> /etc/initramfs-tools/modules && echo virtio_pci >> /etc/initramfs-tools/modules && update-initramfs -u -k all
 DOCKER
 docker build -t join1-test-guest - <Dockerfile >build.log || { tail -40 build.log;exit 1; }
