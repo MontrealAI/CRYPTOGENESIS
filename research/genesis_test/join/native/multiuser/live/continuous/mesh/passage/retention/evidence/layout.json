@@ -1,0 +1,10 @@
+{
+  "scope": "h516 proof bytes in Debian v1 serialization. No measured host workload.",
+  "v1_object_count": 2065,
+  "v1_object_payload_bytes": 310142134,
+  "all_v1_manifest_bytes": 24884616,
+  "final_reader_json_bytes": 311363214,
+  "prior_reader_json_bytes": 310711121,
+  "public_payload_plus_two_atomic_reader_versions": 932216469,
+  "logical_bytes_if_reader_written_once_per_height": 78395035167
+}

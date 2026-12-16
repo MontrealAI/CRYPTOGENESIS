@@ -1,0 +1,3 @@
+PASS native archived TEST grant verified from 9 retrieved objects, height 2, amount 100
+Receipt bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri transaction 2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680
+Votes ['seat-a', 'seat-b', 'seat-c'] current balance unavailable
