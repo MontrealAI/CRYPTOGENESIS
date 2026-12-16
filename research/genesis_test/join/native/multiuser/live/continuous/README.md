@@ -215,3 +215,29 @@ An optional systemd environment setting JOIN_TEST_DRAIN_BYTES accepts a positive
 Under pressure between actions the controller closes the projection to writes, drains all three signers, checks their tips and native replay, closes the browsers and persists the authenticated clean checkpoint. Only after certified progress and a successful handoff check can exit 75 request a fresh resume process. The existing start rate limit still applies. A high baseline with no progress, an administrative stop, a failed handoff or a crash cannot schedule a clean turnover. No commissioning command is invoked. The next process authenticates and checks the original identity, journals and quorum again. Recheck outstanding transaction IDs before making decisions about pending work.
 
 The pressure tests use synthetic cgroup counters and simulated controller calls. They do not demonstrate that an actual signing browser can finish on the target host. Repeat the participant trial there through one settlement and its identical retry. Record the resource peak, exit reason, original and resumed tip, receipt and escrow. Leave Jobs closed until that succeeds.
+
+## Reviewed work across a full process stop
+
+Use the pinned inputs and the original participant procedure above. In a disposable, isolated Linux environment with private local storage, enable the deterministic stop at block 9. It exercises the existing orderly service shutdown path after the reviewer verifies approval and before the sponsor accepts. The TEST runner waits for the original process to exit and verifies the authenticated checkpoint. It checks the public Job state, starts a fresh resume process, and only then opens the sponsor wallet. No operator signal or time window is needed. This is a harness-managed restart. It does not exercise a cgroup threshold, systemd boot, power loss or physical host recovery.
+
+~~~sh
+set -eu
+umask 077
+D=$(mktemp -d)
+export JOIN_TRIAL_PSS=1 JOIN_TRIAL_RECYCLE=1
+bash continuous/run_work.sh "$D/trial"
+xz -2c "$D/trial/state/reader.json" >"$D/public.json.xz"
+python continuous/check_payout.py "$D/public.json.xz" >"$D/payout.json"
+grep '"payouts": 1' "$D/payout.json"
+python continuous/cold_work.py "$D/trial/site/client" "$CHROMIUM" "$D/public.json.xz"
+(cd continuous && TEST_ROOM_CLIENT="$D/trial/site/client" python -m unittest test_trial_usage)
+(cd restart && python -m unittest test_scripts)
+~~~
+
+A default run without JOIN_TRIAL_RECYCLE continues to test uninterrupted operation between blocks 7 and 11. Run only one trial per origin at a time. Never commission at boot or use a second independent trial as evidence of recovery of a former identity.
+
+* The [replay check](check_payout.py) reconstructs each certified prefix from funding to the final available action. It checks all four balances and nonces, the unchanged Job across Commerce admission, the locked amount until settlement and the exact net credit after fees. For each signed Job action it passes the original transaction through duplicate lookup without any signer, both at its own height and at the last available tip. A ten-block accepted history must report zero payouts. The participant runner separately checks the identical HTTP settlement retry.
+* Optional [memory samples](trial_usage.py) contain Unix seconds, observed process count and KiB of proportional set size for the controller and its descendants. They exclude the relay, participant, independent replay, other system usage and private files on disk. The sample interval is two seconds. Short peaks can be missed. No provider quota, spend cap or minimum production machine is implied. Treat missing data as unmeasured.
+* The controller requires both restart/client.js and sequence.js with matching digests before starting any signing process. A previous incomplete test checkout lacked the replay script and failed after marking its checkpoint active. Keep that history stopped. For a future failure before activation, repair the software from the exact source, verify the original clean checkpoint and confirm exclusive custody before resuming. An active marker must never be edited into a clean one.
+
+**Essai privé.** L’évaluation ne libère aucun fonds. Après un arrêt planifié, les trois signataires doivent retrouver le même historique avant l’acceptation. Le versement doit être unique, même si le portefeuille présente de nouveau la même demande signée. Un arrêt brutal exige une vérification distincte.

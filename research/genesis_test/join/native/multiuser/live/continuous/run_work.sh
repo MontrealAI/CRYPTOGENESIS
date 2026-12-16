@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run from live in a disposable, isolated TEST directory. Never run at boot.
-set -eu
+set -euo pipefail
 umask 077
 : "${CHROMIUM:?set CHROMIUM to an absolute executable}"
 R=${1:?new private trial directory required}
@@ -27,6 +27,9 @@ service(){ python -u restart/service.py "$1" "$R/kit" "$R/state" "$CHROMIUM" "${
 start_signer(){
   python -u restart/service.py resume "$R/kit" "$R/state" "$CHROMIUM" --exchange "$R/spool" >"$R/service-$1.log" 2>&1 &
   signer=$!
+  if [[ ${JOIN_TRIAL_PSS:-0} == 1 ]]; then
+    python continuous/trial_usage.py "$signer" >"$R/usage-$1.log" &
+  fi
   for i in {1..240}; do
     if grep -q "^Renewed $1 " "$R/service-$1.log"; then return 0;fi
     kill -0 "$signer";sleep 1
@@ -88,7 +91,18 @@ service verify
 clear_trial_code_cache 7
 python continuous/check_work.py "$R/state/reader.json" >"$R/open.json"
 start_signer 7
-wallet complete
+if [[ ${JOIN_TRIAL_RECYCLE:-0} == 1 ]]; then
+  wallet job_submit
+  wallet job_review
+  stop_signer 9
+  python continuous/check_work.py "$R/state/reader.json" >"$R/reviewed.json"
+  grep '"state": "approved"' "$R/reviewed.json"
+  start_signer 9
+  wallet job_accept
+  wallet job_settle
+else
+  wallet complete
+fi
 stop_signer 11
 python continuous/check_work.py "$R/state/reader.json" >"$R/final.json"
 grep '"state": "settled"' "$R/final.json"

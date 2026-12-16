@@ -157,6 +157,15 @@ async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=Non
             pass
 
 
+def verify_controller(root):
+    # Both scripts are loaded by path, outside the browser kit. Refuse
+    # incomplete installations before consuming a clean signing handoff.
+    for relative,expected in [('restart/client.js', '3483b3ebf2c89397fa8319c032c15f5988cd7eceac83a876be7ee74db8316b11'), ('sequence.js', 'a9381f5e31d22c0a262cae1ec07598cb1bee332ea4a12a866db3d39be97f05fb')]:
+        f=root/relative
+        require(f.is_file() and not f.is_symlink() and sha(f.read_bytes())==expected,
+                'Missing or changed controller script '+relative)
+
+
 def check_kit(kit):
     expected=json.loads((HERE/'evidence/r4/kit.json').read_bytes())
     actual={str(p.relative_to(kit)):sha(p.read_bytes()) for p in kit.rglob('*') if p.is_file()}
@@ -175,6 +184,8 @@ async def operate(args):
     require(__debug__,'Assertions required')
     build=check_kit(args.kit)
     verify_sources(args.kit)
+    if args.action!='verify':
+        verify_controller(HERE.parent)
     trial=args.action=='trial-commerce'
     if trial and not args.exchange:
         raise ValueError('Trial requires paused projection')
