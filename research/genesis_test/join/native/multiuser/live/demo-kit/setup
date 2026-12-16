@@ -39,12 +39,22 @@ if [[ ${1:-} == --restore-only ]];then exit;fi
 runuser -u join-test -- "$K/run" commission-room
 runuser -u join-test -- "$K/run" verify
 systemctl start join-room-signer
-for i in {1..360};do
- if [[ -s $X/out/pins ]];then break;fi
- systemctl is-active --quiet join-room-signer || exit 1
+# A slow signer can still be opening its original journals after 360 polls.
+# Never publish an empty identity or commission again on timeout.
+polls=0
+while ! [[ -s "$X/out/pins" && -s "$X/out/feed" ]] || ! grep -q '"closed":false' "$X/out/feed";do
+ if ! systemctl is-active --quiet join-room-signer;then
+   echo 'Signer stopped before first renewal. Preserve the disk and inspect the service journal.' >&2
+   exit 1
+ fi
+ if (( polls % 30 == 0 ));then echo 'Waiting for the original signer and first renewal. Relay remains closed.' >&2;fi
+ polls=$((polls+1))
  sleep 1
 done
-"$K/run" identity "$(cat "$X/origin")" > "$X/room"
+room=$("$K/run" identity "$(cat "$X/origin")")
+[[ $room =~ ^[a-f0-9]{64}$ ]]
+systemctl is-active --quiet join-room-signer
+printf '%s\n' "$room" > "$X/room"
 systemctl enable join-room-signer join-room
 systemctl start join-room
 echo 'Private TEST only. HTTPS certificate fingerprint'

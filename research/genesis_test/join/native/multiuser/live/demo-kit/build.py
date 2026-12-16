@@ -84,7 +84,7 @@ def main(work,dist,commit):
                  'restart/evidence/r4/service-kit.json restart/evidence/r4/native-pins.json continuous/gateway.py '
                  'continuous/ingress.py continuous/evidence/idle.json continuous/evidence/bounded.json').split():
         put(inside/name,(LIVE/name).read_bytes())
-    for name in ('run','setup','control','shutdown.py','RELEASE-CHECKLIST.md','relay.py','accept.py','wheels.lock','OPERATIONS.md','join-room.service'):
+    for name in ('run','setup','control','shutdown.py','RELEASE-CHECKLIST.md','relay.py','accept.py','observe_join.py','wheels.lock','OPERATIONS.md','join-room.service'):
         put(host/name,(HERE/name).read_bytes())
     put(host/"join-room-signer.service",("\n".join("ExecStart=/opt/join-test/run resume" if s.startswith("ExecStart=") else s for s in (LIVE/"continuous/join-room-signer.service").read_text().splitlines())+"\n").encode())
     put(mirror/'mirror.py',(HERE/'mirror.py').read_bytes())

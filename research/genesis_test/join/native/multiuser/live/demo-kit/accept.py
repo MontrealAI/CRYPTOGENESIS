@@ -50,24 +50,8 @@ async def main(chrome,step):
                 print('SAMPLE-VERIFIED' if step=='sample' else 'SHARED-VERIFIED',await p.locator('#proof h2').text_content())
                 return
             require(step in ('before','after'),'Step')
-            observed={}
-            def mark(r):
-                route=r.url.split('?')[0].split('/')[3]
-                if route in ('current','session','feed','ipfs'):
-                    observed[route]=r.status
-            p.on('response',mark)
-            try:
-                await p.goto(origin+'/?en')
-                await p.wait_for_function("document.querySelector('#join').hasAttribute('href')")
-            except Exception:
-                print('JOIN-UNAVAILABLE',boot,observed,flush=True)
-                if not p.is_closed():
-                    print('JOIN-CHECK',await p.evaluate("""()=>({
-                      stage:document.documentElement.dataset.joinCheck || 'page',
-                      height:document.querySelector('#height')?.textContent,
-                      signal:typeof lease!=='undefined'&&lease?health(lease,Date.now(),deadline):'none'
-                    })"""),flush=True)
-                raise
+            from observe_join import observe
+            require(await observe(p,lambda:p.goto(origin+'/?en'),label=step),'Join unavailable')
             href=await p.locator('#join').get_attribute('href')
             room=href.split('#')[1]
             async def feed():

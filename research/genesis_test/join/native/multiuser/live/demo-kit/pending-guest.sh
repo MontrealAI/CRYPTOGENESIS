@@ -4,6 +4,7 @@ set -Eeuo pipefail
 test "$phase" == before
 X=/var/lib/join-room
 systemd-run --quiet --wait --pipe --unit=client-pending --uid=participant --setenv=HOME=/home/participant "$K/run" test before > /run/participant-log 2>&1 &
+# Preserve the sanitized Join trace even when the browser loses the relay.
 client=$!
 # Observe the wallet acknowledgement AND the signer's pending record for the same ID.
 python3 - <<'PY'
@@ -26,6 +27,7 @@ for _ in range(6000):
 else:
     raise RuntimeError('Did not observe pending payment. No inference from a final receipt')
 PY
+grep "^JOIN-TRACE " /run/participant-log
 "$K/control" stop
 python3 - <<'PY'
 import json,socket

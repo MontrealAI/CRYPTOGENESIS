@@ -1,0 +1,150 @@
+{
+  "scope": "Private localhost Linux processes. Separate from both guest histories.",
+  "source": "a463ea34823b7997439c446607beb0f7475b6165",
+  "chromium": "158.0.8127.0",
+  "manifest": "6b5a7fd7a9d67df10671c1e61a88d4d0c45f1c493c7925c4121c0e15a2d870b9",
+  "height": 1,
+  "root": "bafkreigo3qtwoyj6ix6sos64wtvh24yk3ibkfbmsvdiimo6xdl5nicucna",
+  "checks": [
+    {
+      "errors": {},
+      "http": {
+        "discovery/200": 1,
+        "feed/200": 1,
+        "proof/200": 2,
+        "session/200": 1
+      },
+      "mode": "short-wait",
+      "ms": 1645,
+      "ready": false,
+      "visible": [
+        [
+          159,
+          "Finality paused",
+          "feed"
+        ],
+        [
+          212,
+          "Checking proofs",
+          "history"
+        ]
+      ]
+    },
+    {
+      "errors": {},
+      "http": {
+        "feed/200": 1,
+        "proof/200": 2,
+        "session/200": 1
+      },
+      "mode": "short-wait",
+      "ms": 1566,
+      "ready": false,
+      "visible": [
+        [
+          75,
+          "Checking proofs",
+          "history"
+        ]
+      ]
+    },
+    {
+      "errors": {},
+      "http": {
+        "feed/200": 1,
+        "proof/200": 2,
+        "session/200": 1
+      },
+      "mode": "short-wait",
+      "ms": 1567,
+      "ready": false,
+      "visible": [
+        [
+          50,
+          "Checking proofs",
+          "history"
+        ]
+      ]
+    },
+    {
+      "errors": {},
+      "http": {
+        "feed/200": 1,
+        "proof/200": 2,
+        "session/200": 1
+      },
+      "mode": "short-wait",
+      "ms": 1590,
+      "ready": false,
+      "visible": [
+        [
+          49,
+          "Finality paused",
+          "session"
+        ],
+        [
+          103,
+          "Checking proofs",
+          "history"
+        ]
+      ]
+    },
+    {
+      "errors": {},
+      "http": {
+        "feed/200": 1,
+        "proof/200": 2,
+        "session/200": 1
+      },
+      "mode": "short-wait",
+      "ms": 1582,
+      "ready": false,
+      "visible": [
+        [
+          60,
+          "Finality paused",
+          "feed"
+        ],
+        [
+          114,
+          "Checking proofs",
+          "history"
+        ]
+      ]
+    },
+    {
+      "errors": {},
+      "http": {
+        "discovery/200": 1,
+        "feed/200": 1,
+        "proof/200": 6,
+        "session/200": 1
+      },
+      "mode": "single",
+      "ms": 4761,
+      "ready": true,
+      "visible": [
+        [
+          87,
+          "Finality paused",
+          "session"
+        ],
+        [
+          140,
+          "Checking proofs",
+          "history"
+        ],
+        [
+          4653,
+          "Catching up \u00b7 1 / 1",
+          "renewal"
+        ],
+        [
+          4760,
+          "Connected",
+          "health"
+        ]
+      ]
+    }
+  ]
+}
