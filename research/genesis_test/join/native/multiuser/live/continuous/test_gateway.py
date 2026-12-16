@@ -1,5 +1,8 @@
 """Local HTTP acceptance. No signer or financial capability."""
+import fcntl
 import json
+import subprocess
+import sys
 from pathlib import Path
 import socket
 import tempfile
@@ -23,6 +26,12 @@ class Gateway(unittest.IsolatedAsyncioTestCase):
         self.pins=dict(chain='TEST',cid=cid(b'first'))
         (self.out/'pins').write_bytes(raw(self.pins))
         self.entries=[dict(chain='TEST',cid=cid(b'first'),ids=[],requests=[])]
+        self.generation='a'*32
+        self.holder=(self.out/'publisher').open('w+b')
+        self.addCleanup(self.holder.close)
+        self.holder.write(self.generation.encode())
+        self.holder.flush()
+        fcntl.flock(self.holder,fcntl.LOCK_EX|fcntl.LOCK_NB)
         self.publish()
         sock=socket.socket()
         sock.bind(('127.0.0.1',0))
@@ -43,7 +52,7 @@ class Gateway(unittest.IsolatedAsyncioTestCase):
 
     def publish(self,**kw):
         now=int(time.time()*1000)
-        feed=dict(entries=self.entries,beat=now,until=now+3600000,online=3,closed=False,pending=None)
+        feed=dict(entries=self.entries,publisher=self.generation,beat=now,until=now+3600000,online=3,closed=False,pending=None)
         feed.update(kw)
         (self.out/'feed').write_bytes(raw(feed))
 
@@ -114,3 +123,41 @@ class Gateway(unittest.IsolatedAsyncioTestCase):
         newer[0]=dict(newer[0],chain='OTHER')
         path.write_bytes(raw(dict(entries=newer)))
         self.assertEqual((await self.get(self.url))['entries'],self.entries)
+
+    async def test_killed_publisher_cannot_renew_a_recent_feed(self):
+        self.holder.close()
+        code = '''import fcntl,sys
+with open(sys.argv[1],"r+b") as f:
+    fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    print("locked",flush=True)
+    sys.stdin.read()
+'''
+        proc=subprocess.Popen([sys.executable,'-c',code,self.out/'publisher'],
+                              stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+        try:
+            self.assertEqual(proc.stdout.readline().strip(),b'locked')
+            self.publish(pending='a'*64)
+            first=await self.get(self.url)
+            self.assertFalse(first['closed'])
+            self.assertNotIn('publisher',first)
+        finally:
+            proc.kill()
+            proc.wait(timeout=5)
+            proc.stdin.close()
+            proc.stdout.close()
+        self.assertEqual(await self.submit(),503)
+        self.assertFalse((self.path/'in/offer').exists())
+        paused=await self.get(self.url)
+        self.assertTrue(paused['closed'])
+        self.assertEqual(paused['online'],0)
+        self.assertIsNone(paused['pending'])
+        key=cid(b'old proof')
+        (self.out/key).write_bytes(b'old proof')
+        self.assertEqual(await (await self.client.get('/ipfs/'+key)).read(),b'old proof')
+        with (self.out/'publisher').open('r+b') as fresh:
+            fresh.write(b'b'*32)
+            fresh.flush()
+            fcntl.flock(fresh,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            self.assertEqual(await self.submit(),503)
+            self.publish(publisher='b'*32)
+            self.assertEqual(await self.submit(),200)

@@ -1,5 +1,6 @@
 """Private TEST relay. Serve the public projection only, never the signer tree."""
 import argparse
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,21 @@ from exercise import raw, sha, cid
 
 RAW=re.compile(r'bafkrei[a-z2-7]{52}')
 HEX=re.compile(r'[a-f0-9]{64}')
+
+
+def publisher_present(out, generation):
+    """Local filesystem only. A controller exit drops its lock even on SIGKILL."""
+    if not isinstance(generation,str) or not re.fullmatch('[a-f0-9]{32}',generation):
+        return False
+    try:
+        with (out/'publisher').open('rb') as stream:
+            try:
+                fcntl.flock(stream,fcntl.LOCK_SH|fcntl.LOCK_NB)
+            except BlockingIOError:
+                return stream.read(33)==generation.encode()
+    except OSError:
+        pass
+    return False
 
 
 def check_origin(origin):
@@ -55,6 +71,9 @@ def gateway(client, spool, origin, seconds=120, *, expected_room=None):
         data['until']=min(data['until'],now+seconds*1000)
         if data['entries'][0]['cid']!=pins['cid'] or data['entries'][0]['chain']!=pins['chain']:
             raise web.HTTPConflict()
+        generation=data.pop('publisher',None)
+        if not data['closed'] and not publisher_present(out,generation):
+            data.update(online=0,closed=True,pending=None,until=0,renewal=None)
         if data['online']!=3 or abs(now-data['beat'])>45000 or now>=data['until']:
             data.update(closed=True,pending=None)
         if data['closed'] and (out/'certified').is_file():

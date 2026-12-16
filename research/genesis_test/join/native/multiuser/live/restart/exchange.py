@@ -1,9 +1,11 @@
 """Signer side of the private TEST spool. No network listener or custody export."""
+import fcntl
 import json
 import os
 from pathlib import Path
 import stat
 import time
+import tempfile
 
 from exercise import raw, sha, cid
 
@@ -23,6 +25,35 @@ class Exchange:
             raise ValueError('Only the publisher may write output')
         self.head=None
         self.pulse=None
+        self.publisher=None
+
+    def bind(self):
+        # Lock a new generation only after the controller has checked quorum.
+        # The generation isn't secret. A new lock must never revive the old feed.
+        if self.publisher is not None:
+            return self.generation
+        owner=os.open(self.out/'owner',os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
+        try:
+            fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            self.generation=os.urandom(16).hex()
+            # Never lock the stale publisher inode, even for an instant.
+            stamp=tempfile.NamedTemporaryFile(dir=self.out,delete=False)
+            try:
+                stamp.write(self.generation.encode())
+                stamp.flush()
+                os.fchmod(stamp.fileno(),0o640)
+                fcntl.flock(stamp,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                os.replace(stamp.name,self.out/'publisher')
+            except BaseException:
+                stamp.close()
+                Path(stamp.name).unlink(missing_ok=True)
+                raise
+        except BaseException:
+            os.close(owner)
+            raise
+        self.publisher=stamp
+        self.owner=owner
+        return self.generation
 
     def emit(self, name, data):
         p=self.out/name
@@ -69,14 +100,20 @@ class Exchange:
         key=cid(renewed)
         if not (self.out/key).exists():
             self.emit(key,renewed)
-        self.pulse=dict(entries=self.entries,renewal=key,online=3,closed=False,
+        self.pulse=dict(entries=self.entries,renewal=key,online=3,closed=False,publisher=self.bind(),
                         until=bundle['statement']['valid_until']*1000,
                         beat=int(time.time()*1000),pending=None)
         self.emit('feed',raw(self.pulse))
 
     def close(self):
-        if self.pulse:
-            self.emit('feed',raw(dict(self.pulse,online=0,closed=True,pending=None)))
+        try:
+            if self.pulse:
+                self.emit('feed',raw(dict(self.pulse,online=0,closed=True,pending=None)))
+        finally:
+            if self.publisher is not None:
+                self.publisher.close()
+                os.close(self.owner)
+                self.publisher=None
 
     def take(self):
         if not self.inbox.exists():

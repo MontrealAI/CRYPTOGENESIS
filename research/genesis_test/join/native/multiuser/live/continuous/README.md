@@ -149,3 +149,51 @@ python continuous/cold_work.py "$R/qualification/site/client" "$CHROMIUM" contin
 The [third trial log](evidence/work-run.txt) records the same failure after acceptance with the bounded kit. The signing and participant code was 851f8a0c688326d685d194d5d9742a22c06cfed0. At clean stops 6 and 7 the test also cleared the temporary Chromium compilation cache under exclusive lock. The runner now includes this step. It never clears IndexedDB, the signing journal or a crash marker. The host had 9,967 MiB total memory, a memory-backed test directory and no swap. A system-wide out-of-memory kill was observed around the failure. The victim and cause remain unknown. Run on isolated disk-backed storage with per-service memory measurements before drawing a conclusion. Keep the rejected state offline. Never reissue a settlement to compensate for an unconfirmed result.
 
 After shutdown, native replay recovered 41 public objects and 10 roots. With no primary provider or signer, [three new browser contexts](evidence/work-cold.json) verified the French grant at 3, English funding at 6 and French acceptance at 10 from a new local Helia store. Each route is relative to the private origin. The last two receipts showed 40 TEST in escrow. This proves local cold verification only. It confers no authority to resume. Off-host IPFS replication, independent retention, public HTTPS and physical phones remain open.
+
+## Loss of the local publisher
+
+Install gateway.py and ../restart/exchange.py together. Use the same local Linux filesystem for the signer and relay spool, with the ownership above and working flock semantics. Never put this lock on an object store or copy it into a recovery profile. The new publisher owns an exclusive lock and replaces the previous generation stamp with a newly locked inode after the controller checks the original quorum and witness renewal. The relay requires a matching, locked stamp on every live feed and submission check. It strips the local generation from the HTTP feed. Legacy feeds without this stamp remain readable with admission closed.
+
+A controller exit releases the OS lock without waiting for the last heartbeat to age out. A surviving controller with a failed browser still relies on its quorum probes, closure path and the freshness bound. Losing the lock cannot cancel an already submitted intent. Resolve the original ID before acting. A local process lock is an availability signal only. It cannot validate a certificate or turn an unclean checkpoint into a resumable one.
+
+The forced-stop test kills a disposable lock holder while its synthetic heartbeat is fresh. It checks that the next submission fails, an old CID stays readable and a replacement holder cannot reuse a previous generation. This test does not kill a signing browser, restore a crashed signer or emulate a lost disk.
+
+## Automatic signer-free proof mirror
+
+[Puller and read-only source](proof_mirror.py) · [Helia pin and cold check](pin_history.mjs) · [service](join-proof-mirror.service) · [timer](join-proof-mirror.timer)
+
+Use a separate, already funded host for proof retention. It needs HTTPS access to the approved origin and a single private output directory. Do not mount any controller, wallet, journal, relay spool or signing volume. Use the public checkout and the native dependencies above. Install the Node packages in continuous or an ancestor using the versions below. The mirror does not require a running browser. Its only network inputs are public session bytes, the feed and raw CIDs. A room digest must be authenticated independently before initial use. Never point it at a retired room or replace a saved head to force a resync.
+
+### Reproduce without an external host
+
+From live, with PYTHONPATH as above and a new D containing the assembled base, install the pinned Node dependencies in an isolated checkout. Use Node 24.24.0. The two client builds must be distinct. The origin in this test is local HTTPS with a temporary certificate scoped to the test. No OS trust changes or public requests are needed once dependencies are present.
+
+~~~sh
+set -eu
+(cd continuous && npm install --ignore-scripts --no-audit --no-fund --no-save helia@7.2.1 blockstore-fs@4.0.1 datastore-fs@12.0.1 multiformats@14.0.8)
+python continuous/assemble_room.py "$D/base" "$D/standard"
+python continuous/assemble_work.py "$D/base" "$D/work"
+cmp "$D/standard/build.json" continuous/evidence/client.json
+cmp "$D/work/build.json" continuous/evidence/work-client.json
+(cd continuous && TEST_ROOM_CLIENT="$D/standard/client" TEST_WORK_CLIENT="$D/work/client" TEST_HELIA=1 python -m unittest -v test_gateway test_exchange test_replica test_work test_ingress test_proof_mirror)
+(cd restart && python -m unittest -v test_restart test_service test_intake)
+systemd-analyze verify continuous/join-proof-mirror.service continuous/join-proof-mirror.timer
+~~~
+
+The HTTPS test uses the existing [signed 11-block history](evidence/flow.json) and two separate directories on one machine. It imports 25 objects through height 6. With a missing receipt, height 6 remains the last complete head. After recovery it fetches 16 new objects and reconstructs four additional intermediate manifests for a total of 45 objects and 6,756,790 raw bytes. An unchanged pull fetches no new CID objects. Full native historical replay still runs. A stale source, a mismatched room, a too-small budget and a CID-correct but incorrect receipt must fail. A fresh process checks the Helia pins with the original HTTPS process stopped. A second local relay with only public pins fetches all 45 objects from the raw mirror. It rejects the wrong room and returns 503 on its own uncommissioned feed and submission path. Corruption of the sole remaining receipt source also returns 503.
+
+### Commission only on allocated C$0 infrastructure
+
+1. Verify hard provider limits covering compute, storage, requests, traffic and overages before enabling the service. A byte budget here counts raw CID payloads only. It excludes file metadata, temporary space, Helia's second copy, indexes, memory, requests and egress. Set separate disk and service limits and reserve headroom. These scripts cannot enforce a cloud billing ceiling.
+2. On the proof host, use the read-only code and venv layout in the units. Create an unprivileged join-proof account. Give it exclusive access to /var/lib/join-proof. Set ORIGIN to the canonical HTTPS origin without a trailing slash, ROOM to the independent 64-hex digest and RAW_BYTES to an integer in a root-owned /etc/join-proof.conf. Use one assignment per line. No credentials belong in that file.
+3. Install the service and timer in /etc/systemd/system. Reload systemd and start the service once. Check its exit status and compare its root against the independent wallet receipt. Enable the timer only after that test passes. It runs after boot and five minutes after each completion. It never launches a signer. A failed pin leaves the last raw head distinct from the last successful Helia check. Alert on failed runs or a lagging root. A newly issued receipt can be ahead of the last copy.
+4. Stop the timer and wait for any active copy to exit before opening that Helia store separately. With the primary source unavailable, run the following from continuous as join-proof, using the independently observed latest archived root. Compare the root, height and count. Re-enable the timer after the drill. A successful cold check authenticates object bytes. The native replay during pull establishes certificate and receipt validity at issuance.
+
+~~~sh
+node pin_history.mjs check /var/lib/join-proof/helia "$EXPECTED_ROOT"
+python proof_mirror.py read /var/lib/join-proof/raw 8770
+~~~
+
+The second command serves only raw CID objects on loopback. On that proof host, a separate local reader can use port 8770 with the existing replica adapter. It offers no public route or signing authority. Qualify routing to the surviving provider and a fresh browser receipt at the approved public origin before claiming public failover. Missing or damaged data requires recovery from a verified source. Never restore a key or permission to vote from IPFS.
+
+**État des essais.** La copie des preuves et la relecture à froid ont réussi sur une seule machine. Le relais refuse les nouvelles demandes lorsque le processus de publication s’arrête. La reprise après une panne brutale, la conservation hors site et l’accès public sur téléphone restent à vérifier.

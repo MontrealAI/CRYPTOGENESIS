@@ -31,12 +31,18 @@ class Origin(unittest.TestCase):
 @unittest.skipUnless(os.environ.get('TEST_ROOM_CLIENT'),'Set TEST_ROOM_CLIENT to the assembled client')
 class LocalTLS(unittest.IsolatedAsyncioTestCase):
     async def test_rollover(self):
+        await self.rollover(Path(os.environ['TEST_ROOM_CLIENT']), False)
+
+    @unittest.skipUnless(os.environ.get('TEST_WORK_CLIENT'), 'Set TEST_WORK_CLIENT for Job TLS')
+    async def test_work_rollover(self):
+        await self.rollover(Path(os.environ['TEST_WORK_CLIENT']), True)
+
+    async def rollover(self,client,work_ui):
         directory=tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         work=Path(directory.name)
         out=work/'out'
         out.mkdir()
-        client=Path(os.environ['TEST_ROOM_CLIENT'])
         data=read(HERE/'evidence/flow.json.xz')
         origin='https://room.test'
         digest=sha(descriptor(data['pins'],origin))
@@ -45,13 +51,15 @@ class LocalTLS(unittest.IsolatedAsyncioTestCase):
         manifest=json.loads(data['blocks'][root])
         key=manifest['receipts'][-1]
         (out/key).write_bytes(data['blocks'][key].encode())
-        with self.assertRaisesRegex(ValueError,'Unexpected TEST chain'):
-            pinned(client,work,'https://second.test',digest)
         with self.assertRaisesRegex(ValueError,'Unexpected participant'):
-            pinned(out,work,origin,digest)
+            pinned(client,work,origin,digest,work_ui=not work_ui)
+        with self.assertRaisesRegex(ValueError,'Unexpected TEST chain'):
+            pinned(client,work,'https://second.test',digest,work_ui=work_ui)
+        with self.assertRaisesRegex(ValueError,'Unexpected participant'):
+            pinned(out,work,origin,digest,work_ui=work_ui)
         (out/'pins').write_bytes(raw(dict(data['pins'],chain='changed')))
         with self.assertRaisesRegex(ValueError,'Unexpected TEST chain'):
-            pinned(client,work,origin,digest)
+            pinned(client,work,origin,digest,work_ui=work_ui)
         (out/'pins').write_bytes(raw(data['pins']))
         fingerprints=[]
         sessions=[]
@@ -62,7 +70,7 @@ class LocalTLS(unittest.IsolatedAsyncioTestCase):
                 '-subj','/CN=room.test','-addext','subjectAltName=DNS:room.test',
                 '-days','1','-keyout',secret,'-out',cert],check=True,stderr=subprocess.DEVNULL)
             fingerprints.append(sha(cert.read_bytes()))
-            app=pinned(client,work,origin,digest)
+            app=pinned(client,work,origin,digest,work_ui=work_ui)
             server=web.AppRunner(app,access_log=None)
             await server.setup()
             try:

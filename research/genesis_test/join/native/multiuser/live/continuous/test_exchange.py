@@ -69,3 +69,19 @@ class Spool(unittest.TestCase):
         self.assertTrue(after['closed'])
         self.assertIsNone(after['renewal'])
         self.assertEqual(after['until'],0)
+
+    def test_only_current_process_can_publish(self):
+        from gateway import publisher_present
+        first=self.bridge.bind()
+        self.addCleanup(self.bridge.close)
+        other=Exchange(self.spool,self.private,write)
+        self.addCleanup(other.close)
+        self.assertTrue(publisher_present(self.bridge.out,first))
+        with self.assertRaises(BlockingIOError):
+            other.bind()
+        self.bridge.close()
+        self.assertFalse(publisher_present(self.bridge.out,first))
+        second=other.bind()
+        self.assertNotEqual(first,second)
+        self.assertFalse(publisher_present(self.bridge.out,first))
+        self.assertTrue(publisher_present(self.bridge.out,second))
