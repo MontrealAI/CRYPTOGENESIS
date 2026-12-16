@@ -57,6 +57,13 @@ def gateway(client, spool, origin, seconds=120, *, expected_room=None):
             raise web.HTTPConflict()
         if data['online']!=3 or abs(now-data['beat'])>45000 or now>=data['until']:
             data.update(closed=True,pending=None)
+        if data['closed'] and (out/'certified').is_file():
+            candidate=json.loads((out/'certified').read_bytes())
+            old=data['entries']
+            rows=candidate['entries']
+            if len(rows)>len(old) and rows[:len(old)]==old:
+                # A projection can extend read access only. Never trust its liveness.
+                data.update(entries=rows,online=0,closed=True,pending=None,until=0,renewal=None)
         return data
 
     @web.middleware

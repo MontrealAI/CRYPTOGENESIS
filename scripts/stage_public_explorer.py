@@ -194,7 +194,14 @@ def test_room(lang):
     tx = 'e05659c9eb12283feaf7d7e07f50d73a1016c581c62ecf67898114329e0d864c'
     base = f'https://sovereign-room.montrealai.chatgpt.site/?{lang}#'
     status = 'Browser TESTnet · Read only' if en else 'Réseau TEST dans le navigateur · Lecture seule'
-    title = 'Follow a payment from start to finish' if en else 'Suivez un paiement de bout en bout'
+    title = 'SOVEREIGN Ω · Community TESTnet' if en else 'SOVEREIGN Ω · Réseau TEST communautaire'
+    subtitle = 'Follow a payment from start to finish' if en else 'Suivez un paiement de bout en bout'
+    opening = ('Live participation is paused. The original room and its receipts remain available.'
+               if en else 'La participation en direct est suspendue. La salle initiale et ses reçus restent accessibles.')
+    labels = (('TEST received', 'Payment + fee', 'TEST remaining') if en else
+              ('TEST reçus', 'Paiement + frais', 'TEST restants'))
+    figures = ''.join(f'<div><dt>{label}</dt><dd>{amount}</dd></div>'
+                      for label, amount in zip(labels, (100, '7 + 9', 84)))
     copy = ('A wallet received 100 TEST, sent 7 to Bob and paid a fee of 9. The remaining balance was 84 TEST. '
             'Check all three validator signatures in your browser. No account or download required.'
             if en else
@@ -207,6 +214,8 @@ def test_room(lang):
     history = 'Explore all five blocks' if en else 'Explorer les cinq blocs'
     return (f'<section id="test-room" class="vision-card" aria-labelledby="test-room-title">'
             f'<p class="eyebrow">{status}</p><h2 id="test-room-title">{title}</h2>'
+            f'<p>{opening}</p><h3>{subtitle}</h3>'
+            f'<dl class="vision-release-metrics" aria-label="TEST">{figures}</dl>'
             f'<p>{copy}</p><div class="actions">'
             f'<a class="button primary" rel="noreferrer" href="{base}receipt/{room}/{root}/{tx}">{verify}</a>'
             f'<a class="button secondary" rel="noreferrer" href="{base}room/{room}">{history}</a>'
@@ -229,7 +238,7 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
                        f'<a class="button secondary" href="genesis/{home}">{read}</a>')
     verify = 'Verify SOVEREIGN yourself' if lang == 'en' else 'Vérifiez SOVEREIGN vous-même'
     new_actions += f'<a class="button secondary" href="continuity/{home}">{verify}</a>'
-    room_label = 'TEST room' if lang == 'en' else 'Salle TEST'
+    room_label = 'Community TESTnet' if lang == 'en' else 'Réseau TEST communautaire'
     new_actions += f'<a class="button secondary" href="#test-room">{room_label}</a>'
     check(page.count(old_actions) == 1, 'expected the opening vision actions')
     page = page.replace(old_actions, new_actions, 1)

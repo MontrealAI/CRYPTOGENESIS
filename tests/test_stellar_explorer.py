@@ -31,6 +31,12 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn('href="#test-room"', page)
             card = page.split('id="test-room"', 1)[1].split('</section>', 1)[0]
             self.assertIn(notice, card)
+            self.assertIn('Community TESTnet' if lang == 'en' else 'Réseau TEST communautaire', card)
+            self.assertIn('Live participation is paused' if lang == 'en' else
+                          'La participation en direct est suspendue', card)
+            for value in ['100', '7 + 9', '84']:
+                self.assertIn(f'<dd>{value}</dd>', card)
+            self.assertLess(page.index('id="test-room"'), page.index('id="get-started"'))
             self.assertNotIn('wallet.html', card)
             self.assertNotIn('<script', card)
             origin = f'https://sovereign-room.montrealai.chatgpt.site/?{lang}#'

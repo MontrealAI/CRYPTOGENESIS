@@ -127,6 +127,7 @@ async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=Non
                 changed=await consume(page,saved,folder,feed,blocks,rebuild,publish_result)
                 exchange.inbox.unlink()
                 if changed:
+                    exchange.certified(saved)
                     previous=history.retained_anchor(saved['doc']['checkpoints'][-1]['statement'])
                     tip=previous['block_id']
                     issued.clear()
@@ -148,6 +149,8 @@ def check_kit(kit):
     actual={str(p.relative_to(kit)):sha(p.read_bytes()) for p in kit.rglob('*') if p.is_file()}
     service=json.loads((HERE/'evidence/r4/service-kit.json').read_bytes())
     idle=json.loads((HERE.parent/'continuous/evidence/idle.json').read_bytes())
+    if actual==json.loads((HERE.parent/'continuous/evidence/bounded.json').read_bytes()):
+        return 'bounded'
     if actual==idle:
         return 'idle'
     require(actual in (expected,service),'Unexpected TEST runtime')
@@ -159,17 +162,20 @@ async def operate(args):
     require(__debug__,'Assertions required')
     build=check_kit(args.kit)
     verify_sources(args.kit)
-    if args.action in ('resume','probe'):
-        require(build in ('idle','service'),'Freshness capability unavailable on this build')
+    trial=args.action=='trial-commerce'
+    if trial and not args.exchange:
+        raise ValueError('Trial requires paused projection')
+    if args.action in ('resume','probe','trial-commerce'):
+        require(build in ('idle','service','bounded'),'Freshness capability unavailable on this build')
     folder=args.state.resolve()
     require(not folder.is_relative_to(args.kit.resolve()),'State must be outside the kit')
     exchange=None
-    if args.action=='resume':
+    if args.action=='resume' or trial:
         require(not (folder/'STOP').exists(),'Service paused')
     if args.exchange:
-        require(args.action=='resume' and not (folder/'inbox').exists(),'Unresolved mailbox')
+        require((args.action=='resume' or trial) and not (folder/'inbox').exists(),'Unresolved mailbox')
         exchange=Exchange(args.exchange,folder,write)
-    new=args.action=='commission'
+    new=args.action in ('commission','commission-room')
     if new:
         folder.mkdir(mode=0o700)
     require(folder.stat().st_mode&0o077==0 and folder.stat().st_uid==os.getuid(),'Private state required')
@@ -188,6 +194,11 @@ async def operate(args):
             handoff=rebuild(body['saved'])
             if args.action=='finish-fixture':
                 require(handoff[1]['height']==2,'Fixture sequence already advanced')
+            if trial:
+                from room_trial import gap,validate_parent
+                original=replay(handoff[0]['doc'],False,recover=True)[0]
+                locked=validate_parent(handoff[0],args.parent,original)
+                require(not exchange.inbox.exists(),'Unresolved TEST intent')
             if args.action=='verify':
                 print('Verified',handoff[1]['height'],handoff[1]['cid'])
                 return
@@ -199,10 +210,13 @@ async def operate(args):
         for sig in (signal.SIGTERM,signal.SIGINT):
             loop.add_signal_handler(sig,stop.set)
         async with laboratory(args.kit.resolve(),args.chromium,folder/'seats',
-                              port=port,handoff=handoff,compact=build=='idle') as lab:
+                              port=port,handoff=handoff,compact=build in ('idle','bounded'),bounded=build=='bounded') as lab:
             page,panels,_,url,feed,blocks,*_=lab
             if new:
-                steps=['compute','job_commission']
+                steps=['compute'] if args.action=='commission-room' else ['compute','job_commission']
+            elif trial:
+                await gap(page,panels,handoff[0],exchange)
+                steps=['commerce']
             elif args.action=='finish-fixture':
                 require(handoff[1]['height']==2,'Fixture sequence already advanced')
                 # Recompute the assignment from the certified pre-funding prefix.
@@ -242,6 +256,10 @@ async def operate(args):
                 write(folder/'identity',raw(identity))
             require(identity['pins']==saved['pins'],'Changed chain')
             require(all(x['boundary']['tip']==check['tip'] for x in seats.values()),'Stale signer')
+            if trial:
+                changed=replay(saved['doc'],False,recover=True)[0]
+                require(changed.height==7 and changed.state['compute']['jobs']['fee-audit']==locked
+                        and saved['states'][-1]['stages']==['compute','commerce'],'Escrow changed')
             if args.action=='finish-fixture':
                 require(saved['states'][-1]['job']['status']=='settled','Settlement failed')
         # Every browser and the local proof server have closed before the clean marker.
@@ -251,9 +269,10 @@ async def operate(args):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('action',choices=['commission','resume','probe','finish-fixture','verify'])
+    parser.add_argument('action',choices=['commission','commission-room','trial-commerce','resume','probe','finish-fixture','verify'])
     parser.add_argument('kit',type=Path)
     parser.add_argument('state',type=Path)
     parser.add_argument('chromium')
+    parser.add_argument('--parent')
     parser.add_argument('--exchange',type=Path)
     asyncio.run(operate(parser.parse_args()))

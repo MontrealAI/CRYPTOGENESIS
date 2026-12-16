@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Run from live in a disposable, isolated TEST directory. Never run at boot.
+set -eu
+umask 077
+: "${CHROMIUM:?set CHROMIUM to an absolute executable}"
+R=${1:?new private trial directory required}
+mkdir -m 700 "$R"
+mkdir -p "$R/spool/in" "$R/spool/out"
+origin=https://localhost:8765
+parent=
+signer=
+relay=
+observer=
+cleanup(){
+  if [[ -n $observer ]]; then kill -TERM "$observer" 2>/dev/null || true;wait "$observer" || true;fi
+  if [[ -n $relay ]]; then kill -TERM "$relay" 2>/dev/null || true;wait "$relay" || true;fi
+  if [[ -n $signer ]]; then kill -TERM "$signer" 2>/dev/null || true;wait "$signer" || true;fi
+}
+trap cleanup EXIT
+python standing/assemble.py "$R/base"
+python restart/prepare_bounded.py "$R/base" "$R/kit" >"$R/kit.json"
+cmp "$R/kit.json" continuous/evidence/bounded.json
+python continuous/assemble_work.py "$R/base" "$R/site"
+cmp "$R/site/build.json" continuous/evidence/work-client.json
+sh continuous/local_tls.sh "$R/home"
+service(){ python -u restart/service.py "$1" "$R/kit" "$R/state" "$CHROMIUM" "${@:2}"; }
+start_signer(){
+  python -u restart/service.py resume "$R/kit" "$R/state" "$CHROMIUM" --exchange "$R/spool" >"$R/service-$1.log" 2>&1 &
+  signer=$!
+  for i in {1..240}; do
+    if grep -q "^Renewed $1 " "$R/service-$1.log"; then return 0;fi
+    kill -0 "$signer";sleep 1
+  done
+  return 1
+}
+stop_signer(){
+  kill -TERM "$signer"
+  wait "$signer"
+  signer=
+  service verify | tee "$R/verify-$1.log"
+  grep -q "^Verified $1 " "$R/verify-$1.log"
+}
+start_relay(){
+  python -u continuous/ingress.py serve --work-ui "$origin" "$room" "$R/site/client" "$R/spool" \
+      "$R/home/test.pem" "$R/home/test.key" >"$R/relay.log" 2>&1 &
+  relay=$!
+  for i in {1..30};do
+    kill -0 "$relay"
+    if curl --silent --fail --noproxy '*' --cacert "$R/home/test.pem" "$origin/current" | grep -q "$room";then return 0;fi
+    sleep 1
+  done
+  return 1
+}
+wallet(){ python -u continuous/work_trial.py "$R/home" "$CHROMIUM" "$room" "$@"; }
+service commission-room
+start_signer 1
+room=$(python continuous/ingress.py identify "$origin" "$R/spool/out/pins")
+start_relay
+wallet enroll
+wallet job_commission
+stop_signer 6
+parent=$(awk '/^Verified 6 /{print $3}' "$R/verify-6.log")
+python -u continuous/check_pause.py "$R/home" "$room" &
+observer=$!
+service trial-commerce --parent "$parent" --exchange "$R/spool"
+wait "$observer"
+observer=
+service verify
+python continuous/check_work.py "$R/state/reader.json" >"$R/open.json"
+start_signer 7
+wallet complete
+stop_signer 11
+python continuous/check_work.py "$R/state/reader.json" >"$R/final.json"
+grep '"state": "settled"' "$R/final.json"

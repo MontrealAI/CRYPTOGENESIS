@@ -99,3 +99,46 @@ python continuous/ingress.py serve "$ORIGIN" "$EXPECTED_ROOM" "$D/site/client" "
 ~~~
 
 The authority for this rehearsal is limited to a private origin. The deployment must retain the original Host header and isolate the relay from signer files. Keep the public entry closed until a qualified service and the physical device results exist. Do not substitute a historical digest on a different origin.
+
+## Participant-funded work on local HTTPS
+
+The separate [work trial](run_work.sh) starts with Compute alone at block 1. It has no pre-funded demonstration Job. Four distinct wallets claim 100 TEST each using the English and French controls over TLS. The sponsor locks 40 TEST for reconciling grants. The worker, reviewer and arbiter have independent browser profiles. All roles use one machine and automated test decisions. The controller and witness still use private synthetic authority. This is a reproducible integration test, with no public admission.
+
+Use the prerequisites above plus Bash, curl, OpenSSL and NSS certutil. Start from live with PYTHONPATH as above. Export CHROMIUM as an absolute Chromium executable. Supply a new private directory on local storage. The test creates its own private browser home and short-lived TLS certificate for localhost. Never serve the home, state, signing kit or spool as a website. Port 8765 is loopback only. Retain the state after a failure and never point the script at a prior identity.
+
+~~~sh
+umask 077
+R=$(mktemp -d)
+bash continuous/run_work.sh "$R/qualification"
+(cd continuous && TEST_ROOM_CLIENT="$D/site/client" python -m unittest test_gateway test_exchange test_replica test_ingress test_work)
+(cd restart && python -m unittest test_restart test_service test_intake)
+~~~
+
+The local ingress option --work-ui selects the [pinned participant build](evidence/work-client.json). The earlier client is retained for its original recovery test. The new client lets participants verify sponsored grants from wallet activity. A watcher derives Job status and escrow from the Job identified by the certified transaction. The public code cannot initiate governance. The private trial-commerce action is a one-time qualification step and is never used on boot. It checks the exact expected history CID, height, open Job and current stage. It drains the third active signer at rest, confirms two identical remaining tips, then tests rejection of a mismatched journal stamp before reopening the original member. The TLS probe requires 503 on submission and successful retrieval of the old receipt object while the relay is paused. This is planned maintenance, distinct from unexpected signer failure detection.
+
+After all three tips agree, the private council exercises the native TEST Commerce progression and checks that the Job record is unchanged. The next service process recovers the original quorum and replays the advanced chain. The worker submits the grant reconciliation, a reviewer signs approval and the sponsor signs acceptance. The worker settles, verifies the receipt and repeats the same signed envelope. The known ID must be returned with no new block. The verifier reconstructs all CIDs, re-executes certified history and checks roles, evidence, escrow, fees and final balances. The text in the trial is a fixed example checked against the actual grant records. Human evaluation and an independently useful deliverable are outside this automated test.
+
+A clean deployment starts only the existing resume service. Never commission during boot or use the trial as an automatic reset script. On loss of a heartbeat the signer-side projection retains the most recent independently replayed proof before the next witness renewal. A paused or stale relay can extend its displayed prefix only when every earlier entry matches. This projection grants no write authority. A crash before a durable projection, permanent custody loss or rollback of a whole disk is still outside the guarantee.
+
+The initial sponsor has 9,799 TEST. A grant consumes 100 TEST plus a 14 TEST fee. This allows at most 85 grants before replenishment, assuming no other sponsor activity. Neither a new genesis nor a balance rewrite is an acceptable replenishment mechanism. A permanent public grant policy must address exhaustion and abuse within the qualified rules.
+
+### Preserved failures
+
+Two isolated trial chains stopped at different heights. Do not restart either from the projection. Each failed the clean-checkpoint test after a Chromium target crash during the signer heartbeat. No root cause has been established. The first participant driver also had a connection refusal before wallet creation when the local relay ran in a different execution namespace. Binding the relay and driver inside the same loopback environment fixed that setup error.
+
+| Native replay | Last change | Escrow | Relay |
+|---|---|---:|---|
+| [First run](evidence/work-interrupted.json) | #8 worker submission | 40 TEST | The last renewed feed remained at 7. The independently verified public projection reached 8. |
+| [Second run](evidence/work-accepted.json) | #10 sponsor acceptance | 40 TEST | The closed feed retained 10 and the participant verified the acceptance. No settlement. |
+
+The first used the earlier client and concurrent signer calls. The second used the work client and serialized signer calls on the same idle kit build. The certified projection handoff was added between the second run's first six blocks and its next service start. The versioned runner now selects the [separate bounded kit](evidence/bounded.json). It serializes journal-heavy calls per host and requests garbage collection after checks in private workers. This is an experiment in memory use, with no change to native rules or quorum and no migration of earlier profiles. It provides no hard memory limit or crash-recovery guarantee.
+
+To reproduce either result from Git without signing material, run the following in live. The cold test uses a new local trust directory, a freshly populated local Helia store and the new client. No private key, invitation, remote gateway or grant is needed for offline replay. A mismatch is a failed test.
+
+~~~sh
+for name in work-interrupted work-accepted
+do
+  python continuous/check_work.py "continuous/evidence/$name.json.xz" | cmp - "continuous/evidence/$name.json"
+done
+python continuous/cold_work.py "$R/qualification/site/client" "$CHROMIUM" continuous/evidence/work-accepted.json.xz
+~~~

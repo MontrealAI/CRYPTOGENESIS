@@ -99,3 +99,18 @@ class Gateway(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await (await self.client.get('/ipfs/'+key)).read(),b'proof')
         (self.out/key).write_bytes(b'changed')
         self.assertEqual((await self.client.get('/ipfs/'+key)).status,409)
+
+    async def test_stale_feed_can_extend_read_only(self):
+        newer=self.entries+[dict(chain='TEST',cid=cid(b'next'),ids=[],requests=[])]
+        path=self.out/'certified'
+        path.write_bytes(raw(dict(entries=newer,closed=False,online=3)))
+        self.assertEqual((await self.get(self.url))['entries'],self.entries)
+        self.publish(beat=0)
+        data=await self.get(self.url)
+        self.assertEqual(data['entries'],newer)
+        self.assertTrue(data['closed'])
+        self.assertIsNone(data['renewal'])
+        self.assertEqual(await self.submit(),503)
+        newer[0]=dict(newer[0],chain='OTHER')
+        path.write_bytes(raw(dict(entries=newer)))
+        self.assertEqual((await self.get(self.url))['entries'],self.entries)

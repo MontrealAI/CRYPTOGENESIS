@@ -29,7 +29,7 @@ class Exchange:
         self.write(p,data)
         p.chmod(0o640)
 
-    def ready(self, saved, bundle):
+    def project(self, saved):
         root=saved['root']
         if root!=self.head:
             doc=saved['doc']
@@ -54,6 +54,17 @@ class Exchange:
             self.emit('pins',raw(saved['pins']))
             self.entries=entries
             self.head=root
+
+    def certified(self, saved):
+        # A new verified receipt must survive loss of the next heartbeat.
+        # Do not grant write access until its own witness renewal and roster check.
+        self.project(saved)
+        self.pulse=dict(entries=self.entries,renewal=None,online=0,closed=True,
+                        until=0,beat=int(time.time()*1000),pending=None)
+        self.emit('certified',raw(self.pulse))
+
+    def ready(self, saved, bundle):
+        self.project(saved)
         renewed=raw(bundle)
         key=cid(renewed)
         if not (self.out/key).exists():

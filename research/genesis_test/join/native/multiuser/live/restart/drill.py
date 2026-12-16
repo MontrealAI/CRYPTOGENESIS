@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 
 
 @asynccontextmanager
-async def laboratory(kit, chromium=None, profile=None, *, port=0, handoff=None, compact=False):
+async def laboratory(kit, chromium=None, profile=None, *, port=0, handoff=None, compact=False, bounded=False):
     app = web.Application()
     feed,blocks={},{}
     async def head(request):
@@ -32,6 +32,8 @@ async def laboratory(kit, chromium=None, profile=None, *, port=0, handoff=None, 
             if compact and driver.name=='chromium':
                 options['args']=['--disable-gpu','--disk-cache-size=1048576',
                                  '--js-flags=--optimize-for-size --no-wasm-tier-up']
+            if bounded:
+                options['args'][-1]+=' --expose-gc'
             b = await driver.launch(**options)
             seat_browser = None
             control = None
@@ -70,7 +72,16 @@ async def laboratory(kit, chromium=None, profile=None, *, port=0, handoff=None, 
                     witness_browser=None
                     fixture=None
 
+                # A seat still signs and verifies its own votes. Avoid materializing
+                # three large journal images concurrently on one physical machine.
+                journal_turn=asyncio.Lock()
                 async def call(i,args):
+                    if compact and args[0] not in ('seat','close'):
+                        async with journal_turn:
+                            return await invoke(i,args)
+                    return await invoke(i,args)
+
+                async def invoke(i,args):
                     if i not in range(4):
                         raise ValueError('unknown seat')
                     if i not in panels:

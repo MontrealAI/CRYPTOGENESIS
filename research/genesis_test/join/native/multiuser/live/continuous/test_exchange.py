@@ -48,3 +48,24 @@ class Spool(unittest.TestCase):
         self.assertEqual(read()['pending'],'a'*64)
         self.bridge.close()
         self.assertEqual(read(),dict(online=0,closed=True,pending=None,entries=[{'height':1}]))
+
+    def test_new_proof_survives_missing_next_heartbeat(self):
+        from exercise import cid
+        manifest=dict(seals=['a','b'],receipts=['c','d'],checkpoints=['e','f'])
+        data=raw(manifest)
+        root=cid(data)
+        projection=dict(root=root,pins={'chain':'T'},blocks={root:data.decode()})
+        tx=dict(body={'kind':'transfer'})
+        seal=dict(native_block=dict(body=dict(transactions=[tx])))
+        saved=dict(root=root,pins=projection['pins'],manifest=manifest,
+                   doc=dict(chain='T',seals=[seal,seal]))
+        (self.private/'reader.json').write_bytes(raw(projection))
+        self.bridge.pulse=dict(entries=[{'height':1}],online=3,closed=False)
+        self.bridge.certified(saved)
+        self.bridge.close()
+        after=json.loads((self.spool/'out/feed').read_bytes())
+        self.assertEqual(after['entries'][-1]['cid'],root)
+        self.assertEqual((self.spool/'out'/root).read_bytes(),data)
+        self.assertTrue(after['closed'])
+        self.assertIsNone(after['renewal'])
+        self.assertEqual(after['until'],0)
