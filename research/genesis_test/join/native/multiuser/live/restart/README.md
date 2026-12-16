@@ -1,5 +1,7 @@
 # JOIN-1 · Full signing recovery · isolated TEST
 
+See [process restart, boot and recovery](OPERATIONS.md) for the separate single-host service exercise.
+
 The current drill includes the clean-stop recovery changes from the supplied TEST patch. Its 42-file kit matched [the manifest](evidence/r4/kit.json). The earlier one-worker findings below are historical. Do not deploy these fixtures to the retired room. See [the room decision](../community/README.md).
 
 **Essai local de reprise.** Le contrôleur, les trois signataires actifs et le navigateur témoin ont été fermés puis rouverts sur le même ordinateur. Le portefeuille a été restauré dans un nouveau contexte à partir d’une sauvegarde chiffrée. Une panne brutale ou la perte de l’hôte n’est pas couverte.

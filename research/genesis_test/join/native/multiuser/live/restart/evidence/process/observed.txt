@@ -1,0 +1,61 @@
+chromium 158.0.8127.0
+compute 1 bafkreiaodgclf22soow6vy45n433o5hiztvnx2jczvirvlujk3e4pzfgfi
+job_commission 2 bafkreiank5o2f6tqyhg4gfn5f5xedq6lhel5jbtigvalpu7vdmezg7qtya
+drained 2
+drained 2
+drained 2
+Clean 2 bafkreiank5o2f6tqyhg4gfn5f5xedq6lhel5jbtigvalpu7vdmezg7qtya
+Verified 2 bafkreiank5o2f6tqyhg4gfn5f5xedq6lhel5jbtigvalpu7vdmezg7qtya
+chromium 158.0.8127.0
+reopened seat-a 2
+reopened seat-b 2
+reopened seat-c 2
+Ready on original TEST tip 2
+Renewed 2 1797399761 bafkreig2qxk2chou37rqrkz2zyneph4y5xfhplwuyglbez2qzy3jmjiyei
+Renewed 2 1797399764 bafkreidve3vxffozpjhqgikrhejz7fafizu774kopgmfx6nixs3umev5k4
+Expired renewal refused
+drained 2
+drained 2
+drained 2
+Clean 2 bafkreiank5o2f6tqyhg4gfn5f5xedq6lhel5jbtigvalpu7vdmezg7qtya
+Verified 2 bafkreiank5o2f6tqyhg4gfn5f5xedq6lhel5jbtigvalpu7vdmezg7qtya
+chromium 158.0.8127.0
+reopened seat-a 2
+reopened seat-b 2
+reopened seat-c 2
+job_submit 3 bafkreif7asr6tboi4tdjepn4vdmyqxxo5xyess7v7nhw7dnhzevhwdrgfy
+job_review 4 bafkreiaipq5eoh6ree6muyktzysou2khnby2yph6llzasayelu5wa3ngze
+job_accept 5 bafkreicdckpfgrapvipobycuxajklfl6mdbjcg2e5rghrfisidcp6oqxzy
+job_settle 6 bafkreibn3sazvpa3ppvovc2enve52rxvjzm2rrtzf3zv5sfbn6svy63bnm
+drained 6
+drained 6
+drained 6
+Clean 6 bafkreibn3sazvpa3ppvovc2enve52rxvjzm2rrtzf3zv5sfbn6svy63bnm
+Verified 6 bafkreibn3sazvpa3ppvovc2enve52rxvjzm2rrtzf3zv5sfbn6svy63bnm
+chromium 158.0.8127.0
+reopened seat-a 6
+reopened seat-b 6
+reopened seat-c 6
+Ready on original TEST tip 6
+Renewed 6 1797399902 bafkreiawxnnkprai6muui44atbgs3xyg6bqizsdaclpmxajxoei55u6k5y
+Grant {'height': 7, 'id': '7d3127e413c66e4c247e8ca609773c46066a1749df5e4fa002b803e21c6a7301', 'status': 'verified', 'tx': 'e8315240edde7918424287c89c025fcc1525dc7ef80dff6c07dc5223723c1ddd'}
+Payment {'height': 8, 'id': '975d86ae39a99e3e98871b741093bdee1c29cc02098dfda9d00b15544a39d638', 'status': 'verified', 'tx': '975d86ae39a99e3e98871b741093bdee1c29cc02098dfda9d00b15544a39d638'} 84
+Renewed 7 1797399917 bafkreihwgpruyrmywycbqckj6ih37pq6khjn4dfzjgiapt4pmxblfut3xa
+Renewed 8 1797399948 bafkreibnkjzyeivzpqno3qrwq3crcipkvfvyehb23stx4qbmghcttj2b24
+drained 8
+drained 8
+drained 8
+Clean 8 bafkreidiothlljo42bb4pctceqt6nxfzqaatnuuav7tqkueuczfbimmpja
+chromium 158.0.8127.0
+reopened seat-a 8
+reopened seat-b 8
+reopened seat-c 8
+Ready on original TEST tip 8
+Renewed 8 1797399997 bafkreigblxlbns7krqqucv4fiwcb6tddweiutiryzybij7ug3ml74wjj5m
+Restored old receipt and recognized identical retry 975d86ae39a99e3e98871b741093bdee1c29cc02098dfda9d00b15544a39d638
+Payment {'height': 9, 'id': '0a46e0944242adaef0d06a630280697a0b1bccd0a6dfb9821bea76abcdce2fed', 'status': 'verified', 'tx': '0a46e0944242adaef0d06a630280697a0b1bccd0a6dfb9821bea76abcdce2fed'} 70
+Renewed 9 1797400015 bafkreielrxcl3qpmmbljduosrpc2ramvclkglawj6wm45b5x3evvyremzy
+drained 9
+drained 9
+drained 9
+Clean 9 bafkreicil254m7qwhc2osfoca2sftrpuivkyqfuodacfcanmqqxv4yaoaq
