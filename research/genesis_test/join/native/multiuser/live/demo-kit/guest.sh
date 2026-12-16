@@ -86,6 +86,7 @@ if [[ "$phase" == before ]];then
   "$K/control" reboot
 else
   "$K/control" stop
+  journalctl -b -u join-room-signer -o cat --no-pager |grep -E '^(drained [0-9]+$|Clean [0-9]+ |reopened seat-)'
   echo GUEST-TEST-PASSED
   systemctl poweroff --no-block
 fi

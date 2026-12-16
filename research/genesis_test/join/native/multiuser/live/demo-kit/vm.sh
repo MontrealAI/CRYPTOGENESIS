@@ -63,6 +63,7 @@ if [[ ${1:-} == pending ]];then
   test "$(grep -c '^drained 3' serial.log)" -eq 3
   exit 0
 fi
+test "$(grep -c '^JOIN-TRACE .*"ready": true' serial.log)" -eq 2
 for mark in SAMPLE-VERIFIED SHARED-VERIFIED PAY-ONE INTAKE-CLOSED CHECKPOINT-VERIFIED REQUESTING-ORDERLY-REBOOT REBOOT-DETECTED RESTORED-RECEIPT PAY-TWO GUEST-TEST-PASSED;do grep -q "^$mark" serial.log;done
 test "$(awk '/^BOOT /{print $2}' serial.log|sort -u|wc -l)" -eq 2
 test "$(awk '/^BOOT /{print $4}' serial.log|sort -u|wc -l)" -eq 1
