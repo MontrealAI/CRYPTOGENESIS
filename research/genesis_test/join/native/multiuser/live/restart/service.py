@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from drill import laboratory, drain, HERE
 from intake import consume
+from memory_watch import configured
 from exchange import Exchange
 from exercise import cid, raw, sha
 from port import c, digest, history, replay
@@ -94,13 +95,25 @@ def validate_renewal(saved, bundle, previous, now):
     return anchor
 
 
-async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=None, exchange=None):
+async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=None, exchange=None, watch=None):
     previous=history.retained_anchor(saved['doc']['checkpoints'][-1]['statement'])
     tip=previous['block_id']
+    initial=previous['height']
     issued=[]
     while not stop.is_set():
         if (folder/'STOP').exists():
             break
+        # Never interrupt execute(), replay or journal writes. The next probe
+        # runs only between intents, including just after a certified projection.
+        if watch:
+            try:
+                high=watch.sample('ready',previous['height'])
+            except ValueError:
+                print('Signer memory counters lost, draining without restart',flush=True)
+                return False
+            if high:
+                # An oversized baseline must stay paused instead of looping at boot.
+                return previous['height'] > initial
         tips=await asyncio.wait_for(page.evaluate("call(active,'ping_seat')"),30)
         require(tips==[tip]*3,'Quorum unavailable or stale')
         if not issued or time.time()>=issued[-1]+(1 if probe else 1200):
@@ -167,6 +180,8 @@ async def operate(args):
         raise ValueError('Trial requires paused projection')
     if args.action in ('resume','probe','trial-commerce'):
         require(build in ('idle','service','bounded'),'Freshness capability unavailable on this build')
+    watch=configured() if args.action=='resume' and args.exchange else None
+    rotate=False
     folder=args.state.resolve()
     require(not folder.is_relative_to(args.kit.resolve()),'State must be outside the kit')
     exchange=None
@@ -192,6 +207,8 @@ async def operate(args):
             require(type(port) is int and 1024<=port<=65535,'Wrong port')
             require(identity['pins']==body['saved']['pins'],'Session mismatch')
             handoff=rebuild(body['saved'])
+            if watch and watch.sample('preflight',handoff[1]['height']):
+                raise ValueError('Insufficient memory headroom before starting signers')
             if args.action=='finish-fixture':
                 require(handoff[1]['height']==2,'Fixture sequence already advanced')
             if trial:
@@ -232,8 +249,8 @@ async def operate(args):
                 steps=[]
                 print('Ready on original TEST tip',handoff[1]['height'],flush=True)
                 try:
-                    await maintain(page,handoff[0],stop,folder,probe=args.action=='probe',
-                                   feed=feed,blocks=blocks,exchange=exchange)
+                    rotate=await maintain(page,handoff[0],stop,folder,probe=args.action=='probe',
+                                          feed=feed,blocks=blocks,exchange=exchange,watch=watch)
                 finally:
                     if exchange:
                         exchange.close()
@@ -265,6 +282,19 @@ async def operate(args):
         # Every browser and the local proof server have closed before the clean marker.
         publish(folder,dict(phase='clean',identity=identity,saved=saved))
         print('Clean',check['height'],check['cid'],flush=True)
+        if rotate:
+            return planned_restart(folder,identity,check,stop)
+
+
+def planned_restart(folder,identity,check,stop):
+    # Exit 75 is reserved for the service manager's clean turnover path.
+    if stop.is_set() or (folder/'STOP').exists():
+        return 0
+    body=authenticate(folder)
+    require(body['identity']==identity and body['saved']['root']==check['cid']
+            and body['saved']['pins']==check['pins'],'Unexpected clean handoff')
+    require(not (folder/'inbox').exists(),'Unresolved controller request')
+    return 75
 
 
 if __name__=='__main__':
@@ -275,4 +305,4 @@ if __name__=='__main__':
     parser.add_argument('chromium')
     parser.add_argument('--parent')
     parser.add_argument('--exchange',type=Path)
-    asyncio.run(operate(parser.parse_args()))
+    raise SystemExit(asyncio.run(operate(parser.parse_args())))

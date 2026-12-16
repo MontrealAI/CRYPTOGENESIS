@@ -197,3 +197,21 @@ python proof_mirror.py read /var/lib/join-proof/raw 8770
 The second command serves only raw CID objects on loopback. On that proof host, a separate local reader can use port 8770 with the existing replica adapter. It offers no public route or signing authority. Qualify routing to the surviving provider and a fresh browser receipt at the approved public origin before claiming public failover. Missing or damaged data requires recovery from a verified source. Never restore a key or permission to vote from IPFS.
 
 **État des essais.** La copie des preuves et la relecture à froid ont réussi sur une seule machine. Le relais refuse les nouvelles demandes lorsque le processus de publication s’arrête. La reprise après une panne brutale, la conservation hors site et l’accès public sur téléphone restent à vérifier.
+
+## Signer memory and planned restarts
+
+The [signer unit](join-room-signer.service) enables cgroup v2 measurement of the whole service, including its browser children. It samples between actions and logs counters at a new height or after 30 seconds. Read current, anonymous, file-backed and shared bytes separately. Shared memory is already counted in file-backed memory. Compare the service's oom and oom_kill counters with the kernel and systemd records. Sampled current bytes can miss an in-flight peak. An unavailable dedicated cgroup is reported as unavailable. Never use a host-wide kill count to identify a victim.
+
+Start with measurement only on isolated disk storage. Check the process group, high-water mark and service logs before and after a private trial. Keep operational logs private.
+
+~~~sh
+systemctl show join-room-signer.service -p ControlGroup -p MemoryCurrent -p MemoryPeak -p Result -p NRestarts
+journalctl -u join-room-signer.service --grep='Signer memory|Clean |Renewed |cgroup counters'
+(cd restart && python -m unittest -v test_memory_watch)
+~~~
+
+An optional systemd environment setting JOIN_TEST_DRAIN_BYTES accepts a positive decimal byte count. Choose it from measured idle, execution, verification and shutdown peaks on the allocated machine. Leave capacity for the largest operation and a full journal drain. The threshold is disabled by default. It cannot enforce a hard RAM or cost cap. A missing mandatory counter prevents startup or requests a graceful pause without restart during service.
+
+Under pressure between actions the controller closes the projection to writes, drains all three signers, checks their tips and native replay, closes the browsers and persists the authenticated clean checkpoint. Only after certified progress and a successful handoff check can exit 75 request a fresh resume process. The existing start rate limit still applies. A high baseline with no progress, an administrative stop, a failed handoff or a crash cannot schedule a clean turnover. No commissioning command is invoked. The next process authenticates and checks the original identity, journals and quorum again. Recheck outstanding transaction IDs before making decisions about pending work.
+
+The pressure tests use synthetic cgroup counters and simulated controller calls. They do not demonstrate that an actual signing browser can finish on the target host. Repeat the participant trial there through one settlement and its identical retry. Record the resource peak, exit reason, original and resumed tip, receipt and escrow. Leave Jobs closed until that succeeds.

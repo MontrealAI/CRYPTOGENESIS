@@ -22,7 +22,11 @@ Environment=PYTHONPATH=/opt/join-test/repo:/opt/join-test/repo/research/genesis_
 ExecStart=/usr/bin/env /opt/join-test/venv/bin/python -u service.py resume /opt/join-test/kit /var/lib/join-test/chain /opt/join-test/chromium --exchange /var/lib/join-room
 KillMode=mixed
 TimeoutStopSec=300
+MemoryAccounting=yes
+Environment=JOIN_TEST_MEMORY_WATCH=1
 Restart=no
+RestartForceExitStatus=75
+RestartSec=5
 PrivateNetwork=yes
 PrivateTmp=yes
 NoNewPrivileges=yes
