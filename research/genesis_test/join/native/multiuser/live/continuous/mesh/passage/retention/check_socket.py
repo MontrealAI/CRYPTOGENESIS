@@ -15,6 +15,7 @@ from pathlib import Path
 import shutil
 import socket
 import stat
+import sys
 import subprocess
 from tempfile import TemporaryDirectory
 import time
@@ -158,3 +159,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     with TemporaryDirectory() as temp:
         check(args.archive.resolve(),args.fixture.resolve(),Path(temp).resolve(),args.prepare_only)
+    if not args.prepare_only and args.archive.resolve() == Path(__file__).resolve().parent:
+        subprocess.run([sys.executable, '-I', '-B', args.archive.resolve()/'check_restart.py',
+                        args.fixture.resolve()], check=True, timeout=180)

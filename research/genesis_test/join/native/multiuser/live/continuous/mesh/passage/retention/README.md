@@ -28,13 +28,17 @@ BYTES couvre les objets bruts, y compris les réservations incomplètes. Prévoi
 For continuous private operation, supervise the following command after the initial audited copy. On every launch it checks the independent floor and audits the retained graph before following the local verified marker. A changed chain, missing pin, conflicting ancestor, invalid object or exhausted quota stops advancement. Watch alone opens no listener. Supervise restart after failure and check the cause before resuming. A complete storage rollback to an old but valid floor requires a newer independent reference to detect it.
 
 ~~~sh
-node operator.mjs watch "$STORE" "$BYTES" "$TARGET" "$TARGET_SHA256" "$SOURCE" "$PIN"
+python -I -B standalone.py watch "$STORE" "$BYTES" "$TARGET" "$TARGET_SHA256" "$SOURCE" "$PIN"
 ~~~
+
+Use Python 3.12 on Debian for supervised runs. The standalone launcher checks the pinned operator bytes, locks the private runtime directory until the process exits and recovers an abandoned proof.sock only when the same owned socket refuses connection. A busy lock, live listener, unknown file, link or inconclusive error stops startup. Do not remove the socket by hand. Stop any legacy process before switching commands. Keep the launcher beside operator.mjs. Original packages remain unchanged. Direct invocation of the legacy Node entry point lacks this recovery.
+
+Pour les exécutions supervisées sous Debian, utiliser Python 3.12 et placer standalone.py à côté de operator.mjs. Le lanceur vérifie le programme et verrouille le répertoire privé pendant toute l’exécution. Seul un connecteur abandonné du même compte qui refuse la connexion peut être retiré. En cas de conflit, arrêter l’ancien service et vérifier son état. Ne pas supprimer le connecteur manuellement. Aucune archive publiée n’a changé.
 
 An authorized proof operator may append an absolute, dedicated mode-0700 runtime directory to watch, or use serve below without a source. This opts into a private HTTP socket at RUNTIME/proof.sock, with eight active GET responses maximum. It serves only committed /ipfs/CID objects, including the browser's format=raw request. It has no TCP binding, activity feed, key interface or write route. Any separately approved HTTPS ingress must handle browser origin policy, traffic caps, TLS and replacement outside A. The field installation and its HTTPS ingress still need testing.
 
 ~~~sh
-node operator.mjs serve "$STORE" "$BYTES" "$TARGET" "$TARGET_SHA256" "$RUNTIME"
+python -I -B standalone.py serve "$STORE" "$BYTES" "$TARGET" "$TARGET_SHA256" "$RUNTIME"
 ~~~
 
 Pour suivre les nouvelles preuves sans écoute réseau, utiliser watch après la première copie contrôlée. Le mode serve permet uniquement la lecture par connecteur Unix dans un répertoire privé de mode 0700. Il reste à vérifier ce connecteur sur l’installation prévue. La passerelle HTTPS, sa relève et les plafonds de trafic exigent des affectations distinctes.
@@ -59,6 +63,11 @@ python -I -B capacity.py "$ARCHIVE"
 - Le contrôle porte sur des preuves historiques. Il confirme l’intégrité des objets et le reçu du bloc 2. Il ne mesure ni le temps de reprise d’un téléphone ni la disponibilité du réseau en cas de panne physique.
 
 ## Private socket / Connecteur privé
+
+[Restart regression](check_restart.py) runs with check_socket.py in this directory. It kills only its own isolated serving child, restarts both serve and watch with the same store and verifies the original receipt twice per process. It also checks that concurrent starts and another listener are protected. No machine outage or network independence is inferred.
+
+Le contrôle de reprise arrête brutalement son propre processus isolé, relance les deux modes et vérifie le reçu conservé. Cet essai local ne démontre pas la survie à la panne d’une machine.
+
 
 [Two-boot check on the standard Linux runner](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/49894771115/job/153764930742) at 3125b5758dcc70756e74e8f4afc1392fd76f0df0 verified the exact archive, operator and dependency pins. The check removed its temporary source before opening the socket. Two separate serving processes each returned 46 archived objects and 10 original links. Each pass transferred 5,072,142 response body bytes for the 6,921,852-byte raw object set. The test repeated an old receipt, checked identity and gzip, and rejected writes. It opens a private Unix socket only. Neither an independent IPFS provider nor field operation is established.
 
