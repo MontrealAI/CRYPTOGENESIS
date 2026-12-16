@@ -24,7 +24,7 @@ class Link:
         await self.post('session',data)
         return self.url+'/#room/'+self.room
     async def tick(self,n=4,pending=None,closed=False):
-        await self.post('tick',dict(until=min(self.until,int(time.time()*1000)+1800000),entries=self.entries,pending=pending,online=n,closed=closed))
+        await self.post('tick',dict(until=min(self.until,self.checkpoint_expiry,int(time.time()*1000)+1800000),entries=self.entries,pending=pending,online=n,closed=closed))
     async def publish(self,record,label,out):
         blocks=record.pop('blocks')
         assert all(cid(value.encode())==k for k,value in blocks.items())
@@ -33,6 +33,8 @@ class Link:
         for k,v in blocks.items():(out/'blocks'/k).write_text(v)
         record['track']=label
         await self.post('publish',blocks)
+        manifest=json.loads(blocks[record['cid']])
+        self.checkpoint_expiry=json.loads(blocks[manifest['checkpoints'][-1]])['statement']['valid_until']*1000
         self.entries.append(record)
         (out/'entries.json').write_bytes(raw(self.entries))
         await self.tick()
@@ -52,6 +54,7 @@ async def run(args):
         url=await link.start(await ev('pins'),args.minutes)
         await link.publish(first,'bootstrap',out)
         if args.standby:
+            assert await ev('ping()')==4
             await link.post('standby',{})
             link.until=2**52
         (out/'link').write_text(url)
@@ -73,10 +76,12 @@ async def run(args):
                 req=await link.post('pull',dict(ack=ack))
                 ack=None
                 item=None
-                if req and len(link.entries)<(40-len(steps)):
+                if req and len(link.entries)<(40-len(steps)) and time.time()*1000<link.checkpoint_expiry:
                     ack=req['id']
                     candidate=req['item']
-                    digest=sha(raw(candidate['body'] if req['key']=='request' else candidate))
+                    if not isinstance(candidate,dict) or not isinstance(candidate.get('body'),dict):continue
+                    try:digest=sha(raw(candidate['body'] if req['key']=='request' else candidate))
+                    except (ValueError,TypeError,RecursionError):continue
                     if digest==ack and not any(ack in e['requests']+e['ids'] for e in link.entries):
                         item=await ev("x=>wallets[0]('admission',x.key,x.item)",req)
                 label='visitor'
@@ -85,7 +90,7 @@ async def run(args):
                     step=steps.pop(0)
                     item=await ev("prepare",step)
                 if not item:
-                    await asyncio.sleep(2)
+                    await asyncio.sleep(4 if args.standby else 2)
                     continue
                 txid=sha(raw(item))
                 await link.tick(await ev('ping()'),txid)

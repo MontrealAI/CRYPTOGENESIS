@@ -25,7 +25,9 @@ async def browser(kit):
     await site.start()
     try:
         async with async_playwright() as p:
-            b=await p.chromium.launch(executable_path=os.environ['CHROMIUM'],args=['--disable-background-timer-throttling','--disable-dev-shm-usage'])
+            webkit=os.environ.get('JOIN_WEBKIT')=='1'
+            b=await p.webkit.launch() if webkit else await p.chromium.launch(executable_path=os.environ['CHROMIUM'],args=['--disable-background-timer-throttling','--disable-dev-shm-usage',
+                 '--js-flags=--optimize-for-size --no-wasm-tier-up --max-old-space-size=192'])
             try:
                 page=await b.new_page()
                 await page.goto(f"http://127.0.0.1:{runner.addresses[0][1]}/lab.html")
@@ -53,7 +55,7 @@ async def browser(kit):
                   }
                 }""")
                 await page.add_script_tag(path=str(HERE/'sequence.js'))
-                print('Chromium',b.version,flush=True)
+                print('WebKit' if webkit else 'Chromium',b.version,flush=True)
                 await page.evaluate('async()=>{seats=await setup();await ping()}')
                 yield page
             finally: await b.close()
