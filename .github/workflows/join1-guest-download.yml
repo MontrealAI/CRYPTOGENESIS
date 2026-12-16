@@ -1,0 +1,47 @@
+name: TEST validator draft · pending and OS poweroff
+on:
+  push:
+    branches: [test/join1-guest-download-checks]
+    paths: [.github/workflows/join1-guest-download.yml, research/join1-guest-checks/**]
+permissions: {}
+jobs:
+  trial:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [ordinary, pending]
+    permissions:
+      contents: write # Only to read an unpublished draft. No write API calls.
+    defaults:
+      run:
+        shell: bash
+        working-directory: research/genesis_test/join/native/multiuser/live/demo-kit/
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read and compare the unpublished TEST assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -c /dev/kvm
+          mkdir downloads
+          cd downloads
+          gh api "repos/$GITHUB_REPOSITORY/releases/485079602" > ../draft.json
+          jq -e '.target_commitish=="6148808897128d703144285a454a35f3af4f4765" and .prerelease and .tag_name=="join1-demo-test-v0.1.0-pre.1" and (.assets|length)==5' ../draft.json
+          for f in Website.zip Private-Linux-amd64.tar.gz Proof-Mirror-amd64.tar.gz START-HERE.md SHA256SUMS; do
+            id=$(jq -er --arg f "$f" '.assets[]|select(.name==$f)|.id' ../draft.json)
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$f"
+          done
+          echo '440958b63e6bb876e781b509960879afeda3e4968e8db0579c24b91fdedb292c  SHA256SUMS' | sha256sum -c -
+          cat SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Exercise actual installed kit in its own blank no-NIC guest
+        run: |
+          if [[ "${{ matrix.trial }}" = ordinary ]]; then
+            python3 "$GITHUB_WORKSPACE/research/join1-guest-checks/ordinary.py"
+          fi
+          bash vm.sh "${{ matrix.trial }}"
