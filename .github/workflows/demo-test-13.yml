@@ -1,16 +1,18 @@
-name: Publish only the guest-verified private TEST demo
+name: Read back the five published TEST demo assets
 on:
   push:
     branches: [test/demo-install-13]
 permissions: {}
-concurrency: isolated-join1-demo-kit
+concurrency:
+  group: isolated-join1-demo-kit
+  cancel-in-progress: true
 jobs:
-  publish:
+  verify:
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
-      contents: write
+      contents: read
       actions: read
       issues: read
     env:
@@ -34,7 +36,7 @@ jobs:
             (.issue_url|endswith("/issues/188")) and (.body|contains("49839369348")) and (.body|contains("6148808897128d703144285a454a35f3af4f4765"))'
           gh api "$API/releases/$ID" > release.json
           jq -e --arg src "$SOURCE" --arg tag "$TAG" '
-            .draft and .prerelease and .tag_name==$tag and .target_commitish==$src and
+            (.draft==false) and .prerelease and .tag_name==$tag and .target_commitish==$src and
             (.assets|length)==5 and all(.assets[];.state=="uploaded")' release.json
           cat > expected <<'SUMS'
           3c295d8b0e8444cdcac9d8997d30dfd4dd8357724d5ee7c0aac1d34cbbb16501  Private-Linux-amd64.tar.gz
@@ -46,18 +48,9 @@ jobs:
           mkdir verify
           while read -r hash name; do
             asset=$(jq -er --arg n "$name" --arg d "sha256:$hash" '.assets[]|select(.name==$n and .digest==$d)|.id' release.json)
-            gh api -H 'Accept: application/octet-stream' "$API/releases/assets/$asset" > "verify/$name"
+            test -n "$asset"
+            curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/$TAG/$name" -o "verify/$name"
           done < expected
           (cd verify && sha256sum -c ../expected && sha256sum -c SHA256SUMS)
-          cp verify/START-HERE.md notes
-          printf '\n\n**Orderly reboot** · Run `./control reboot` as root. Wait for the three journal checks. Leave signing stopped on any refusal. The Ubuntu incident and ordinary host shutdown are outside this qualification.\n\n**Essai privé sans valeur.** Sur Debian 13, utilisez `./control reboot` pour redémarrer. En cas de refus, gardez la signature suspendue. Aucune ouverture publique.\n' >> notes
-          printf '\n\n[Guest reboot and payment evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7777432079)\n\n### SHA-256\n\n~~~text\n' >> notes
-          cat expected >> notes
-          echo '~~~' >> notes
-          gh api "$API/releases/$ID" > fresh.json
-          snapshot() {
-            jq -S '[.draft,.prerelease,.tag_name,.target_commitish,(.assets | map([.id,.name,.digest,.size,.state]))]' "$1"
-          }
-          diff -u <(snapshot release.json) <(snapshot fresh.json)
-          gh api "$API/git/matching-refs/tags/$TAG" | jq -e --arg t "refs/tags/$TAG" --arg sha "$SOURCE" 'all(.[]; .ref!=$t or .object.sha==$sha)'
-          jq -n --rawfile body notes '{draft:false,prerelease:true,make_latest:"false",body:$body}' | gh api -X PATCH "$API/releases/$ID" --input - --jq .html_url
+          gh api "$API/git/ref/tags/$TAG" | jq -e --arg sha "$SOURCE" '.object.type=="commit" and .object.sha==$sha'
+          jq -r .html_url release.json
