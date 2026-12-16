@@ -10,7 +10,7 @@ import ssl
 
 from aiohttp import ClientSession, ClientTimeout, TCPConnector, web
 from gateway import RAW, check_origin, descriptor, sha
-from verify import raw, cid, require, rebuild
+from archive_replay import raw, cid, require, verify_archive
 
 LIMIT = 1 << 20
 PARTS = ('seals', 'receipts', 'checkpoints')
@@ -62,9 +62,11 @@ def prefix(manifest, height):
     return raw(dict(manifest, **{k: manifest[k][:height] for k in PARTS}))
 
 
-async def pull(directory, origin, room, budget, *, context=True):
+async def pull(directory, origin, room, budget, *, context=True, transport=None):
     require(__debug__ and budget > 0, 'Require checks and a positive archive byte limit')
     check_origin(origin)
+    source = origin if transport is None else transport
+    check_origin(source)
     require(isinstance(room, str) and len(room) == 64 and
             all(c in '0123456789abcdef' for c in room), 'Expected room digest')
     directory.mkdir(mode=0o700, exist_ok=True)
@@ -81,11 +83,11 @@ async def pull(directory, origin, room, budget, *, context=True):
                                     and context.verify_mode == ssl.CERT_REQUIRED), 'Verified TLS required')
         async with ClientSession(connector=TCPConnector(ssl=context), trust_env=False,
                                  auto_decompress=False, timeout=ClientTimeout(total=20)) as session:
-            session_bytes = await fetch(session, origin + '/session/' + room)
+            session_bytes = await fetch(session, source + '/session/' + room)
             require(sha(session_bytes) == room, 'Wrong room')
             pins = json.loads(session_bytes)['pins']
             require(descriptor(pins, origin) == session_bytes, 'Wrong origin or TEST rules')
-            entries = json.loads(await fetch(session, origin + '/feed/' + room))['entries']
+            entries = json.loads(await fetch(session, source + '/feed/' + room))['entries']
             height = len(entries)
             require(height and entries[0]['cid'] == pins['cid'], 'Wrong first block')
             root = entries[-1]['cid']
@@ -100,7 +102,7 @@ async def pull(directory, origin, room, budget, *, context=True):
                 if path.exists():
                     return json.loads(local(directory, key))
                 if key not in pending:
-                    data = await fetch(session, origin + '/ipfs/' + key, min(LIMIT, budget-used))
+                    data = await fetch(session, source + '/ipfs/' + key, min(LIMIT, budget-used))
                     require(cid(data) == key, 'Incorrect proof CID')
                     pending[key] = data
                     used += len(data)
@@ -117,10 +119,8 @@ async def pull(directory, origin, room, budget, *, context=True):
                 doc[part] = [await get(k) for k in m[part]]
 
         # Historical verification at issuance, independent of all lease and online flags.
-        tip = doc['checkpoints'][-1]['statement']['block_id']
-        saved = dict(doc=doc, pins=pins, root=root, manifest=m, states=[dict(tip=tip)])
-        _, checked, blocks = await asyncio.to_thread(rebuild, saved)
-        require(checked['height'] == height, 'Height mismatch')
+        rows, blocks = await asyncio.to_thread(verify_archive, doc, pins, m, root)
+        require(len(rows) == height, 'Height mismatch')
         require(pending.keys() <= blocks.keys(), 'Unexpected proof data')
         additions = {}
         for key, value in blocks.items():
@@ -139,6 +139,20 @@ async def pull(directory, origin, room, budget, *, context=True):
         head = dict(room=room, height=height, root=root, objects=len(blocks))
         publish(marker, raw(head))
         return dict(head, added=len(additions), fetched=len(pending), stored_bytes=used)
+
+
+def audit(directory, pins, root):
+    """Cold replay using only local objects and independently supplied pins and root."""
+    manifest = json.loads(local(directory, root))
+    doc = json.loads(local(directory, manifest['profile']))
+    for part in PARTS:
+        doc[part] = [json.loads(local(directory, k)) for k in manifest[part]]
+    rows, blocks = verify_archive(doc, pins, manifest, root)
+    for key, value in blocks.items():
+        require(local(directory, key) == value.encode(), 'Incomplete archive')
+    return dict(height=len(rows), root=root, objects=len(blocks),
+                tip=rows[-1]['receipt']['block_hash'], chain=pins['chain'],
+                last=rows[-1]['ids'], certificate=rows[-1]['certificate'])
 
 
 def reader(directory):
@@ -164,11 +178,18 @@ if __name__ == '__main__':
     copy.add_argument('origin')
     copy.add_argument('room')
     copy.add_argument('budget', type=int, help='maximum total CID object bytes')
+    copy.add_argument('--transport', help='Optional alternate HTTPS gateway for the same canonical room')
+    check = commands.add_parser('audit')
+    check.add_argument('directory', type=Path)
+    check.add_argument('pins', type=Path)
+    check.add_argument('root')
     serve = commands.add_parser('read')
     serve.add_argument('directory', type=Path)
     serve.add_argument('port', type=int)
     args = parser.parse_args()
-    if args.action == 'pull':
-        print(json.dumps(asyncio.run(pull(args.directory, args.origin, args.room, args.budget))))
+    if args.action == 'audit':
+        print(json.dumps(audit(args.directory, json.loads(args.pins.read_bytes()), args.root)))
+    elif args.action == 'pull':
+        print(json.dumps(asyncio.run(pull(args.directory, args.origin, args.room, args.budget, transport=args.transport))))
     else:
         web.run_app(reader(args.directory), host='127.0.0.1', port=args.port, access_log=None)
