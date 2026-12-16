@@ -1,0 +1,122 @@
+{
+  "anchor": {
+    "height": 4,
+    "pins": {
+      "chain": "8f84c8611739ee3f1541f5a0cda6497611a4e3ce4f0939d99887037e59a83d2bb371292f3fe7eea5a9f45b08839d42b2:92e5b89219aaeef91ae1e571dfe660cf8dc313fe81a2fa04ea137ec7fad88b1742a9910624a1e40bbaae46da32d81f63",
+      "cid": "bafkreigmrsvhdqn7pbf2kvo4lloba7wpsl6hlrynup6uqkymfjj624zgqy",
+      "head": "4aa95a7870a5cc39c02763c22d83bfdb6a757a78537c2c0d541d9d7a68bb04d0",
+      "height": 1,
+      "pin": "9dd1089c657ce25360f5d84db7d30a72db3f4776f71137447dae7861c5bef274255b0e4b9def18f1dd09d8ab5f745c12:2dbe4d7564df2720331b8feb1ef091810daa3a7f94dbc14997b8dcab6f10cef84016531b0e1f71d043da085090c34a3f",
+      "tip": "d8649f17be6534d79996fba47e5796ac6dbf52d8c2075c28dc151c5d4949979f328823328e809ab7ce6a6263f9184799:bb462ad50ac0cde3172467f7f8f0ac25bd06ba9fe0a0b95bed76448f6f9830c5d4082db1d5d3cee4742325ab786cea11"
+    },
+    "root": "bafkreigavnhxpxygmdtoeg5dav4eqvp46g4v3uzkt77sinlxrvxvid52rm"
+  },
+  "archive_sha256": "f65b0572e1d5db3bbd8d1d53c11e31c4490b2e343f6bb10a225837395e8262cb",
+  "browser": "158.0.8127.0",
+  "browser_assets_sha256": "195f3d424ba941b6925e52933dcf826ba3ae77e108ae8c919d0f69b30c176bd3",
+  "browser_posts": [
+    "eligibility",
+    "claim",
+    "witness",
+    "witness",
+    "transfer",
+    "witness"
+  ],
+  "browser_reads": {
+    "final-reader-4": 14,
+    "relay-3": 11,
+    "survivor-1": 5,
+    "survivor-2": 8
+  },
+  "checks": [
+    "EN activation",
+    "pre-claim encrypted download",
+    "historical signature",
+    "duplicate admission returns identical envelope",
+    "claim replay refused",
+    "first browser and recognition listener stopped",
+    "reservation database removed",
+    "FR new browser process",
+    "wrong passphrase",
+    "altered backup",
+    "no account or receipt locator",
+    "old receipt unchanged",
+    "payment replay refused"
+  ],
+  "claim": {
+    "height": 2,
+    "receipt": "bafkreicorja6pzvq4viadivizbquez3lqkyp5oj3z76kfyke46knycjfoa",
+    "reward": 100,
+    "settlement": "1609652555345405fe53d565e058b97bd9000f085f6422056c64b582eaf9152c",
+    "tx": "f02f5c5bd92f14f5169779d976c2dd0f4a0ae49d88050450d10b7aa96ac22524"
+  },
+  "current_at_recovery": {
+    "balance": 107,
+    "height": 3,
+    "receipt": {
+      "height": 2,
+      "receipt": "bafkreicorja6pzvq4viadivizbquez3lqkyp5oj3z76kfyke46knycjfoa",
+      "reward": 100,
+      "settlement": "1609652555345405fe53d565e058b97bd9000f085f6422056c64b582eaf9152c",
+      "tx": "f02f5c5bd92f14f5169779d976c2dd0f4a0ae49d88050450d10b7aa96ac22524"
+    }
+  },
+  "fees": 41,
+  "live_proof_sha256": "62455390500902d9ef658ea027c040895cc6176503b5e1bb2d1f3b86024cfd8d",
+  "paths": {
+    "direct": {
+      "direct": 11,
+      "failures": 2,
+      "first": "bafkreigmrsvhdqn7pbf2kvo4lloba7wpsl6hlrynup6uqkymfjj624zgqy",
+      "gossip": true,
+      "height": 3,
+      "https": 0,
+      "ms": 4317,
+      "objects": 13,
+      "payload": 1792887,
+      "relay": 0,
+      "reused": 0,
+      "root": "bafkreif6g6tfn7jrkc3gozvg6u3zgt3q27assddreirn44xh7shxsxyu2i"
+    },
+    "relay": {
+      "direct": 0,
+      "failures": 2,
+      "first": "bafkreigmrsvhdqn7pbf2kvo4lloba7wpsl6hlrynup6uqkymfjj624zgqy",
+      "gossip": true,
+      "height": 3,
+      "https": 0,
+      "ms": 4842,
+      "objects": 13,
+      "payload": 1792887,
+      "relay": 11,
+      "reused": 0,
+      "root": "bafkreif6g6tfn7jrkc3gozvg6u3zgt3q27assddreirn44xh7shxsxyu2i"
+    }
+  },
+  "payment": {
+    "balance": 93,
+    "height": 4,
+    "receipt": "bafkreicnt6khbpfsjoq33cixbocq7vv43hjnbdmokxuhmm5m4tscjgnfm4",
+    "settlement": "d3cc398f7eda4913027ad55275cdab51466fcd07f2ca2b717f2fbcf667e08a6f",
+    "transport": {
+      "relay": {
+        "direct": 0,
+        "failures": 2,
+        "first": "bafkreigmrsvhdqn7pbf2kvo4lloba7wpsl6hlrynup6uqkymfjj624zgqy",
+        "gossip": true,
+        "height": 4,
+        "https": 0,
+        "ms": 4712,
+        "objects": 17,
+        "payload": 2345212,
+        "relay": 14,
+        "reused": 0,
+        "root": "bafkreigavnhxpxygmdtoeg5dav4eqvp46g4v3uzkt77sinlxrvxvid52rm"
+      }
+    },
+    "tx": "208705ebd5520a4c3f16fca5f75a6319865ac26856702c97a655c77db15a2bc9"
+  },
+  "physical_field": false,
+  "scope": "synthetic TEST, loopback, intercepted browser HTTP, one Linux host",
+  "total": 10000
+}

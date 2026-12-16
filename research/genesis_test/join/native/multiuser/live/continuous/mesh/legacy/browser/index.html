@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GENESIS LEGACY ∞ · TEST</title>
+<style>
+:root{color-scheme:dark;font:17px system-ui;color:#e6edf9;background:#091425}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top right,#1c4269,transparent 60%)}
+main{margin:auto;max-width:34rem;padding:9vh 6vw 3rem}
+header{color:#9ed7ff;letter-spacing:.14em;font-size:.75rem;font-weight:700}
+h1{font-size:clamp(2rem,6vw,3.5rem);font-weight:600;line-height:1.02;letter-spacing:-.05em}
+section{padding:1.25rem;background:#12253c;border:1px solid #42607a;border-radius:1rem}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:.84rem;margin-top:.7rem;border:1px solid #7195b5;border-radius:.65rem}
+input{background:#091425}button{font-weight:650;color:#091425;background:#80efd9;cursor:pointer}
+button:disabled{opacity:.5;cursor:progress}
+p,small{line-height:1.5;color:#c8d8eb}output{display:block;color:#9df4dc;margin-top:1rem;line-height:1.5;white-space:pre-line}code{display:block;overflow-wrap:anywhere;font-size:.85rem;margin-top:.8rem}
+</style>
+<main>
+<header>SOVEREIGN Ω &nbsp; / &nbsp; GENESIS LEGACY ∞</header>
+<h1 id="title"></h1>
+<p id="info"></p>
+<section>
+<div id="inputs">
+<label id="fileLabel" for="file"></label>
+<input type="file" id="file" accept=".json">
+<label for="phrase" id="phraseLabel"></label>
+<input id="phrase" type="password" autocomplete="off" minlength="16" maxlength="1024">
+</div>
+<button id="action" disabled></button>
+<output id="status" aria-live="polite"></output>
+<code id="proof"></code>
+</section>
+<p id="note"></p>
+</main>
+<script src="runtime.js"></script>
+<script src="mesh.js"></script>
+<script src="app.js"></script>
+</html>
