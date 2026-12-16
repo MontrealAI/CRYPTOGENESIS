@@ -1,0 +1,41 @@
+{
+  "scope": "offline archival replay only",
+  "original": {
+    "room": "ff44b144ffc08830ee2af9045e92a482ffb8dbf8b5d3d9425a4166228bb4cf05",
+    "height": 1,
+    "tx": "03135990bc2c834c13bda42d98fee99dd15423ece89cd63c39537e30b975cc30",
+    "settlement": "d1eace045c989e2c7a81ea2bfb686670473d7c01e93f7a8021db1f3be2acfb52"
+  },
+  "gap": {
+    "room": "db4fcb53fe36cd79221b5faa89d4abd5dda6c04b12fdc6c054a887a37aed67ae",
+    "from": 9,
+    "to": 11,
+    "delivered": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "newReceipts": [
+      {
+        "height": 10,
+        "tx": "024bd473ebf216278b5ea46b07f55d0a7c5642a2b3ca1c1b8324d841552e2a85",
+        "settlement": "de7b10afadd71fa5bfe06670fbfb8cf71e850024667d920403466542c4567fd8"
+      },
+      {
+        "height": 11,
+        "tx": "223122c3b03420d526d21d14a6c60a2bab3d9d67443da991ede517bbf171281e",
+        "settlement": "408152ce4957a1592ae8cc3e66d4689874ab5b00eb87e75b8569f0e44191a618"
+      }
+    ],
+    "unchangedOnDuplicate": true,
+    "rollbackRefused": true
+  }
+}

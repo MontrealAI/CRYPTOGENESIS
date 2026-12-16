@@ -1,6 +1,6 @@
 # SOVEREIGN Ω ∞ · Shared TEST room / Salle TEST
 
-[Paused preview and independent recovery / Aperçu suspendu et vérification indépendante](standing/RECOVERY.md)
+[Block 1 is read-only / Bloc 1 en lecture seule](standing/retired/README.md) · [Reconstruction](standing/RECOVERY.md)
 
 **Preview only.** No monetary value or promise of continuous operation. The canonical archive remains separate. The first certificate activates Compute on an isolated staged rehearsal and is outside the requested twenty. A hosted session does not qualify a durable community genesis. No emergency authority to reset a history, clone a signer or replace a missing balance.
 
