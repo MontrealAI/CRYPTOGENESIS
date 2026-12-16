@@ -7,7 +7,7 @@ unset PYTHONOPTIMIZE
 # Only one loopback trial and its Chromium profiles at a time.
 exec 9<"$H/trial.sh"
 flock -n 9 || exit 1
-if [[ $(awk '/MemAvailable/{print $2}' /proc/meminfo) -lt 6000000 ]];then
+if [[ $(awk '/MemAvailable/{print $2}' /proc/meminfo) -lt 5767168 ]];then
  echo "Insufficient headroom for this multi-browser lab";exit 1
 fi
 K=$(realpath "$1")

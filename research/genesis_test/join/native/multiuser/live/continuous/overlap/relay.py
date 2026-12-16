@@ -35,6 +35,15 @@ def overlay(client):
                  "headers:{'Content-Type':'application/json','X-TEST-Turn':turn}")
     watch=edit(watch,"'Join with a wallet','Participer avec un portefeuille'","'Join TEST','Rejoindre TEST'")
     watch=edit(watch,"verify:['Verify','Vérifier']","verify:['Verify a receipt','Vérifier un reçu']")
+    # Keep the last completely checked stream only across a feed read failure.
+    # Invalid proofs, inconsistent prefixes and failed renewals still discard it.
+    watch=edit(watch," for(;;){\n  try{\n   document.documentElement.dataset.joinCheck='feed'",
+               " for(;;){\n  let readingFeed=true\n  try{\n   document.documentElement.dataset.joinCheck='feed'")
+    watch=edit(watch,"   requireStream(f.entries.length>0,'Wrong standing chain')",
+               "   readingFeed=false\n   requireStream(f.entries.length>0,'Wrong standing chain')")
+    watch=edit(watch,"   release();waiting=true;lease=null;disable();el('pending').hidden=true;status(paused)",
+               """   if(!readingFeed||!verifiedTip||!latest||state?.height!==latest.roots.length)release()
+   renewed=null;waiting=true;lease=null;disable();el('pending').hidden=true;status(paused)""")
     return {'/phone.js':phone+'\n'+(HERE/'turn.js').read_text(),'/network.js':network,'/watch.js':watch}
 
 
