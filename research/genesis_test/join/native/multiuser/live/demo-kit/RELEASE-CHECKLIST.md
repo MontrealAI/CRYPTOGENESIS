@@ -4,7 +4,7 @@
 
 ## Ubuntu guest incident · f7eceb0 · FAIL
 
-The offline Ubuntu guest certified block 1. Join never enabled. During guest shutdown Chromium exited before the signer finished the clean checkpoint. The next boot correctly refused to resume. No participant payment or recovery was established. This is the reported VM result. The original browser and system logs are needed to attribute the first failure.
+The offline Ubuntu guest certified block 1. Join never enabled. During guest shutdown Chromium exited before the signer finished the clean checkpoint. The next boot correctly refused to resume. No participant payment or recovery was established. This is the reported VM result. The signer and system excerpts establish the shutdown error. The missing browser and request traces limit attribution of the Join timeout.
 
 Preserve that disk, history, profiles and active marker offline. Never boot it for qualification, clear its marker, replace keys or restore an older image over it. A fresh qualification is a separate private TEST identity. Keep the original failure in the record even after a pass.
 
@@ -21,7 +21,7 @@ Preserve that disk, history, profiles and active marker offline. Never boot it f
 - [x] Identify the blocked Join check using original telemetry or a reproducible matching failure. Distinguish discovery, pinned session, feed, history, renewal and freshness. Preserve the browser checks.
 - [x] Verify checksums of the five assets, exact source, guest OS and installed service settings. The current installer targets Debian 13 amd64. An Ubuntu runner does not certify an Ubuntu guest.
 - [x] In a fresh guest with no NIC, prove Join, Get 100 TEST and pay Bob 7 plus 9 in fees. Save the block 3 ID and CID, 84 TEST balance and encrypted backup privately.
-- [x] Demonstrate closed intake and resolution of an accepted pending request. [Separate installed pending trial on ca0e902](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/49839263794/job/153568081597) passed. The dedicated pinned replay checks the exact draft manifest independently. Refuse reboot on a stuck request, active marker, stale journal or checkpoint mismatch.
+- [x] Demonstrate closed intake and resolution of an accepted pending request. [Separate installed pending trial on ca0e902](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/49839263794/job/153568081597) passed. [Installed replay pinned to the published manifest](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/49842930086/job/153581109183) also passed after publication. The pending payment finalized once, the listener closed, and all three journals verified with zero pending. [Separate receipt, boot and browser traces in #188](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7777769789). Refuse reboot on a stuck request, active marker, stale journal or checkpoint mismatch.
 - [x] Use the packaged control reboot. Capture the three journal boundaries and verified checkpoint at the payment root before the reboot request.
 - [x] Show a different kernel boot ID on the same disk, reopened signer journals, identical room, chain, account and receipt prefix. Restore in an empty browser, verify payment one, then finalize 5 plus 9 in fees at block 4. Record the new ID and CID, 70 TEST balance and final stopped checkpoint.
 - [x] Record both receipts, ordered boot evidence and asset hashes in #188 before publishing. Do not substitute a process restart, preflight archive or another build. Never post a wallet backup, key, password or VM image.
@@ -33,6 +33,8 @@ The signer reported ready at height 1 at 15:19:09 and renewed at 15:19:10. The r
 In qualification navigate once, keep the page alive and record JOIN-TRACE before wallet creation on each boot. The trace reports elapsed milliseconds, visible status transitions, verification stage, HTTP outcomes by route class, and sanitized error categories only. Compare with timing_test.py only in a separate loopback experiment. Never use the reload experiment in the guest acceptance path.
 
 **Reproduced in separate local browser contexts on one fresh block 1.** [Timing trace](join-timing.json) for a463ea3, Chromium 158.0.8127.0. Each of five short waits ended while checking history after two proof responses. One uninterrupted navigation progressed through renewal to Connected in 4.761 seconds with six proof responses. All observed HTTP responses were 200. No console errors were captured. Repeated reloads interrupted proof verification in the reproduction. The original Ubuntu logs support this explanation but cannot exclude a second fault. Never enable Join based only on the relay's heartbeat.
+
+A [fresh installed diagnostic guest](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/49839263794/job/153568082563) at ca0e902 reached Connected in 3.152 seconds on first boot and 3.827 seconds after reboot without reloading. Discovery, session, feed and all 6 then 12 proof reads returned HTTP 200 with no captured browser errors. This guest used the OS library variant. Its receipts are separate from the downloaded package.
 
 ## Publication and separate slow-start finding
 
