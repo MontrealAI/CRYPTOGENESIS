@@ -1,0 +1,161 @@
+{
+  "active_payment_on_combined": false,
+  "active_payment_variant": "payment",
+  "authorized_release": null,
+  "combined_variant": "candidate",
+  "community_url": null,
+  "date": "2026-12-16",
+  "deployed": null,
+  "files": {
+    "README.md": "a134b108b932d9db0b7a0827701e6ce6613907aed93ae79cb0aa19cad81be33a",
+    "adapter/README.md": "ad402502caf81bf4a8e0c088dadafc888cd03112744750543452eec7124cc54b",
+    "adapter/check_adapter.py": "82bfef0acec9e7aa921627eae29db773df26253b3cb79ea2da3f2c96a7b5b3cd",
+    "adapter/checks.txt": "44060e49ae9820d80d44163572536cda06ea7f04fd017e6ad50b2af88f4b0d08",
+    "adapter/latest.txt": "6171c37db57618586785284783932d3ddafe952dc955a13fb2fd933aed9ecc0d",
+    "adapter/linked_front.py": "05226fb348cbc8d6b28942c5ddda42daecd1bff7d07e7c06775e5bb458773b32",
+    "app/assemble.py": "e5f5539205155c5eaedefef5e4820c7c9b2636b7f4e5d579ab369169ec274298",
+    "app/build.py": "5813aa051d9d8c4338f51fe44232dbf2b6e7d272137e5a1d04903fc45445215e",
+    "app/compat.py": "c960edff4cc3b95e5e5d54e3d45a75c15d2e63cf49383e31cda26bea13633155",
+    "app/linked.py": "561be3e0622e234aaf5c529bcba12266db722121877dc8aef5bce15d43c70b2e",
+    "app/passage.js": "d3810acdadbce04a19b860abf9c09c52105291ef0e02edd661ba1a7d3bdd1516",
+    "app/patch_watch.py": "919bd0bfdc2df058486ccf90a8957ad00b83a419664b4efb9875f7c3c4605d91",
+    "app/projection.py": "0fe9000d85556f9f844d411369955dcdc7e23eb08ff72ad33eece49bc36c88c3",
+    "app/rolling.py": "303e75a60fb1f8056ac7a69a726fcefa642ec23119f8e534a6557a2ae4486ffe",
+    "evidence/archive.txt": "9540a9a81e845c47b5bc9b42ac1126f1e6f499cec4b21eefb914d03bc454b5a7",
+    "evidence/candidate.json": "d9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348",
+    "evidence/combined.txt": "a97a06b6ee7b26581d85a115463d8afade2adb2bf18f81413c0e7d489ef1be7e",
+    "evidence/compat.txt": "8df82bd4128972c9d62fbd8b278940b73c396187fdd9f39a7bcdfd9e7720e525",
+    "evidence/enroll.txt": "f3838cd80e1881f69ceba6807826cf83d6c9d53895cb43b480633434fa7bdac6",
+    "evidence/following.json": "42499a6984630e1ae53ae82d29c41f662cfbb678b2a940008b6c686211262acb",
+    "evidence/following.txt": "69cb50c34f1d00cae238d8e55a13191ffec3ea6258a5112bdf2f1c667a32c844",
+    "evidence/payment.json": "899fb42e1a740a412c0938d82744018b82825f7dda4cd760de44b6c22e8e4b9f",
+    "evidence/payment.txt": "054e398c08202700e2e9452b8bb8c3cbe2b7519e69f3986375f481265abe5b8e",
+    "evidence/viewer.txt": "268e8928bee7dd962db2a14609e4d88e0015a0fdcd109e6b7f87a7c319ea2647",
+    "native/README.md": "eff9c914dbc83d045051ec9f7f9eb23937a02652e605c2ea7af0e79455333a6b",
+    "native/audit.py": "3988056cad1bbd872c6222258369ba5946bba1bdc25464b6e30db2edf7cf51b8",
+    "native/build.py": "4f8c32ce70df731bb7676ca26f9e224d763fb7fee79993ce31bdc99c0591615e",
+    "native/environment.sh": "ea1f2a49d7a612e9940618c9e7b6bc0648cb2e41c3209950fc434fb998939e2d",
+    "native/evidence/ZIP.sha256": "c8f2bf5b9a8b0af3bf5a4acceebb9ef1102bacb2a0bbd5218f8c350c40c594dc",
+    "native/evidence/archive.txt": "439ec5d5b2dbac33818a18a101e90524bef1fe2cfefefc7dff263706c0e24191",
+    "native/evidence/native.json": "815268db75ce397c8ff40e1fb130a9478b9cd74d52c68845ca6eb53711a41a90",
+    "native/evidence/prepayment.json": "cde3d00f98c066150d486f6226462da66fe62694fec7161a8f0aaf259d282c44",
+    "native/evidence/target-515.json": "b3f2be927d5c9e4ebf165fb2d307095e876c3803e3f95525ffc4c0279bb380be",
+    "native/keyless.sh": "9b108684735a608a79a57a3a937bb123c0b093053fb3e9607ef40ed0482ba50e",
+    "trial/archive.py": "5b35ea27b9da34b886cece749ac9ffca5ae5b81be3502b07fd49f6a0f2390a54",
+    "trial/combined.py": "4fd91a73886a4521ee2f1c484717742e97a8e77a9583500e2fb0c850f7c495e4",
+    "trial/compat.py": "18556b2bb7eb94132eeda9ed6abf6d1ca128cb993dbc56762ca85d34ab1cddd6",
+    "trial/enroll.py": "717e6dce5951b8ec5c2f3a6f434711ee344772fc25f0c0f6070a577a18d9eb6e",
+    "trial/local.py": "f60d9d697daef8fe7b1383054bf16f0ddedbc3b87a2f2bc399554dc6f716cb3d",
+    "trial/moving.py": "e91cb746e64e7664b5a1f6c6156efdef19d351910aec20a3711b161e87bcb434",
+    "trial/receipt.py": "398fb6bd5e3af7f203757fdbd7624f4fd834460b3550b6abcb4593033277bcd1",
+    "trial/restore.py": "22f8a6f9039740405fcd1f6ad60f2dee5b5e7e13c55a456e0cb1dd2e6ef45adc"
+  },
+  "frontend_inventories": {
+    "candidate": "d9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348",
+    "following": "42499a6984630e1ae53ae82d29c41f662cfbb678b2a940008b6c686211262acb",
+    "payment": "899fb42e1a740a412c0938d82744018b82825f7dda4cd760de44b6c22e8e4b9f"
+  },
+  "history": {
+    "archive_sha256": "a96c9ee1963c241003058d86978851bda27ef78089f660c1c45a4ff18ef589e0",
+    "chain": "a11bc8a821778695715dbc5010f61326bd3ff1a5a52b324b3cad0914719e995899c7ffc12a7fb723437d24df27dbd533:cad7cafe1d81e7dcd4a11fe41942b75c175cb90d6b40d47d144a9aa8dc2e26c6d9429a9cda3e21534a28462d1c3a2eca",
+    "final": {
+      "amount": 3,
+      "chunk": "bafkreicjnlmmuvup6etcxnzy7hll3m3bggt6sb7c6lhyaqh7a2pl67ogre",
+      "fee": 9,
+      "fees": 4640,
+      "guest": [
+        88,
+        1
+      ],
+      "height": 516,
+      "receipt": "bafkreiev35vymeb4iu745wk4aq6kvarjch45wfq6woik3nm6twqql6psuu",
+      "root": "bafkreialo3sr3jbkdccehyoblrwi2cjz3vy5yk2tkitkwv457fawsqtomi",
+      "sponsor": [
+        4555,
+        514
+      ],
+      "tx": "f825390643f76f478b22f147c06b0169844d8cef47ded623fd756336a52df4ff",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "first": {
+      "chunk": "bafkreigvsmbl73mvyuvc3bk6p2ypjenk3xra7hto6rtt74crs3hlkpplhy",
+      "fees": 0,
+      "guest": null,
+      "height": 1,
+      "receipt": "bafkreia3stz4ehx7mnl72t3s374qajlnycm3cgmabzxc32quo43lcyfxra",
+      "root": "bafkreihvoi52plnnhw2asmflmfkfkekwsz7difcaciswam5dnqn7sjhc2y",
+      "sponsor": [
+        9799,
+        0
+      ],
+      "tx": "323147c41ebb31ebe1d0b57a8107eae8d97b3a60d19ead2fedb7d2b8fcb6277f",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "grant": {
+      "chunk": "bafkreiasa5s3ad5oi2r6hksxpfq4mwtd3jarzxrvevlzanz6ezdylrvoqe",
+      "fees": 14,
+      "guest": [
+        100,
+        0
+      ],
+      "height": 2,
+      "receipt": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+      "request_id": "d08bc16a086c81aeb1edf1993cd1e175d30cbdff26c7edc08110a976b5dceb3e",
+      "root": "bafkreicgr3p6p2b4q6rfpt76h2q363t4sj37bcgvlbrumeilycveidkbsu",
+      "sponsor": [
+        9685,
+        1
+      ],
+      "tx": "2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "height": 516,
+    "native_objects": 2066,
+    "pins_sha256": "43cb86ccae2644a9236e4d06f00a4ce89a955111b61c8edf72853c3cb3e0354c",
+    "previous": {
+      "chunk": "bafkreic3cfsyjcc3rrl23dxulg3kifnxfmdsakzch46srdkypojmp5ftnq",
+      "fees": 4631,
+      "guest": [
+        100,
+        0
+      ],
+      "height": 515,
+      "receipt": "bafkreic2ewea3a4bngs4yxmjxw57yvlfope6pdjcktjen7nohqhjs3kpbi",
+      "root": "bafkreicfbsf5gxtfik4dkjczt3zmkdhmi4ukjd4iwghui6weskavyggmju",
+      "sponsor": [
+        4555,
+        514
+      ],
+      "tx": "be07659e2b9857b01cc575a2c8b1890779c2073d5c315eda6075178e01e472c7",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "proof_payload_bytes": 285468728,
+    "tip": "5da1252c48f731e972b5d7595b374149864bcd6f3b8d68fe21a295e03186f59d4c7ffe4287556abcd4c8258701511f4e:28f9263348a45fd50e37a222c2000be5b8b89298c1afd4b36ccbde69f13d184a213e032f5be0c9d7a542dc375cd169e2"
+  },
+  "independent_host": null,
+  "next_day": null,
+  "off_host_quorum": null,
+  "physical_safari": null,
+  "receipt_source": "7f199e83e4de216593a486b9e5e5d8e3608864a8",
+  "reviewed": null,
+  "schema": "browser-linked-private-evidence-1",
+  "scope": "Local Linux Chromium over TLS and intercepted requests. Synthetic TEST. No independent field evidence.",
+  "source": "409fe81008e34e6927212f0b738785fe28d1936b",
+  "status": "HOLD"
+}

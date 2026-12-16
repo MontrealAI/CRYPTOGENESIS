@@ -1,0 +1,69 @@
+Chromium 158.0.8127.0
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+EMPTY no prior wallet, prefix or pending payment, new browser store
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+begin Vérification des blocs · 1 / 515 
+progress Vérification des blocs · 12 / 515 
+INTERRUPTED 12 height, objects 557 bytes 7853343
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+checking 16 seconds 10.09 [574, 2208088]
+checking 32 seconds 16.13 [590, 11040440]
+checking 50 seconds 22.16 [608, 20976836]
+checking 68 seconds 29.32 [626, 30913232]
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+checking 85 seconds 35.35 [643, 40297606]
+checking 101 seconds 41.4 [659, 49129979]
+checking 117 seconds 47.44 [675, 57962475]
+checking 134 seconds 53.51 [692, 67347002]
+checking 152 seconds 59.54 [710, 77283560]
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+checking 170 seconds 65.56 [728, 86998804]
+checking 188 seconds 72.73 [746, 97156676]
+checking 205 seconds 78.78 [763, 106541203]
+checking 221 seconds 83.82 [779, 115373699]
+checking 237 seconds 88.84 [795, 124206195]
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+checking 255 seconds 94.92 [813, 134142753]
+checking 272 seconds 101.01 [830, 143527280]
+checking 289 seconds 107.04 [847, 152911807]
+checking 305 seconds 113.09 [863, 161744303]
+checking 322 seconds 119.19 [880, 171128830]
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+checking 338 seconds 124.22 [896, 179961326]
+checking 356 seconds 130.26 [914, 189897884]
+checking 372 seconds 135.32 [930, 198730380]
+checking 390 seconds 141.34 [948, 208666938]
+checking 407 seconds 147.42 [965, 218051465]
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+checking 425 seconds 153.45 [983, 227988023]
+checking 442 seconds 159.52 [1000, 237372550]
+checking 460 seconds 165.55 [1018, 247309108]
+checking 476 seconds 170.58 [1034, 256141604]
+checking 493 seconds 176.61 [1051, 265526131]
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+checking 511 seconds 182.63 [1069, 275462689]
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+resumed [515, 1073, 277063243, False, '100', False, '']
+RESTORED at 515, 100 TEST nonce 0, seconds 195.368 {'bytes': 277063243, 'hit': 1073, 'peak_batch': 799198, 'count': 515, 'recent': 32, 'store': 288096256}
+Repeated HTTP objects excluding the directory anchor 0
+VERIFIED old grant 2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680 bafkreiasa5s3ad5oi2r6hksxpfq4mwtd3jarzxrvevlzanz6ezdylrvoqe Block 2 · 3 validator signatures
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+forwarded payment f825390643f76f478b22f147c06b0169844d8cef47ded623fd756336a52df4ff
+ACK f825390643f76f478b22f147c06b0169844d8cef47ded623fd756336a52df4ff
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+after Finalized Returning wallet · Last verified block #516 88
+VERIFIED final f825390643f76f478b22f147c06b0169844d8cef47ded623fd756336a52df4ff 8c91af4c1288663af3d23daf002ea27a5aa806b09d018dbea6f4279a45472a44 bafkreicjnlmmuvup6etcxnzy7hll3m3bggt6sb7c6lhyaqh7a2pl67ogre Block 516 · 3 validator signatures
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+PAUSED Paused · Current balance unavailable current balance hidden, spend disabled
+done 202.484 s 285638400 public object payload bytes
+last state Finality paused · Do not resend. Verifying blocks · 516 / 516

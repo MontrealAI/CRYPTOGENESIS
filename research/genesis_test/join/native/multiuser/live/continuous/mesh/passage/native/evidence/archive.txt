@@ -1,0 +1,6 @@
+16 December 2026 · Native proofs only · One synthetic TEST history
+The 209,555,029-byte private archive matched ZIP.sha256.
+All 2,074 unique entries checked by CID or exact anchor bytes.
+A new private extraction and offline replay produced evidence/native.json byte for byte.
+Re-export from the extraction matched all 209,555,029 bytes by SHA-256.
+No wallet, user backup, signing journal, live renewal, feed, route configuration or hosting claim.
