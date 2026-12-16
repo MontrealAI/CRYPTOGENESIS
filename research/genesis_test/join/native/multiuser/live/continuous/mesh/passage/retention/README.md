@@ -31,7 +31,7 @@ For continuous private operation, supervise the following command after the init
 node operator.mjs watch "$STORE" "$BYTES" "$TARGET" "$TARGET_SHA256" "$SOURCE" "$PIN"
 ~~~
 
-An authorized proof operator may append an absolute, dedicated mode-0700 runtime directory to watch, or use serve below without a source. This opts into a private HTTP socket at RUNTIME/proof.sock, with eight active GET responses maximum. It serves only committed /ipfs/CID objects, including the browser's format=raw request. It has no TCP binding, activity feed, key interface or write route. Any separately approved HTTPS ingress must handle browser origin policy, traffic caps, TLS and replacement outside A. The socket itself still needs installation testing.
+An authorized proof operator may append an absolute, dedicated mode-0700 runtime directory to watch, or use serve below without a source. This opts into a private HTTP socket at RUNTIME/proof.sock, with eight active GET responses maximum. It serves only committed /ipfs/CID objects, including the browser's format=raw request. It has no TCP binding, activity feed, key interface or write route. Any separately approved HTTPS ingress must handle browser origin policy, traffic caps, TLS and replacement outside A. The field installation and its HTTPS ingress still need testing.
 
 ~~~sh
 node operator.mjs serve "$STORE" "$BYTES" "$TARGET" "$TARGET_SHA256" "$RUNTIME"
@@ -57,3 +57,13 @@ python -I -B capacity.py "$ARCHIVE"
 - [Native receipt](evidence/receipt.txt) used only nine fetched graph objects plus the separately pinned trust information. It checked the block-2 grant including execution, settlement and quorum. The private socket bind was denied by the execution environment. The recorded request checks called the real handler in process. No operating endpoint, physical recovery, independent host or live payment is claimed.
 - [Layout](evidence/layout.json) counts bytes using the released Debian publisher’s serialization of this archived history. It excludes controller state, logs, journals, operating system, filesystem overhead, archive metadata and backups. Cumulative logical writes assume one projection per height. They are neither observed device writes nor a storage reservation. The scratch import timing includes ZIP validation, extraction and fault checks. It is unrelated to cold browser sync.
 - Le contrôle porte sur des preuves historiques. Il confirme l’intégrité des objets et le reçu du bloc 2. Il ne mesure ni le temps de reprise d’un téléphone ni la disponibilité du réseau en cas de panne physique.
+
+## Private socket / Connecteur privé
+
+[Two-boot check on the standard Linux runner](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/49894771115/job/153764930742) at 3125b5758dcc70756e74e8f4afc1392fd76f0df0 verified the exact archive, operator and dependency pins. The check removed its temporary source before opening the socket. Two separate serving processes each returned 46 archived objects and 10 original links. Each pass transferred 5,072,142 response body bytes for the 6,921,852-byte raw object set. The test repeated an old receipt, checked identity and gzip, and rejected writes. It opens a private Unix socket only. Neither an independent IPFS provider nor field operation is established.
+
+Le test Linux a relancé le service privé deux fois après suppression de la copie source. Les 46 objets et les 10 anciens liens ont été récupérés à chaque démarrage. Les essais publics, hors hôte et sur appareil physique restent à faire. [Sauvegarde facultative](../incremental/README.md).
+
+~~~sh
+python -I -B check_socket.py . ../../beacon/evidence/h11.json.xz
+~~~

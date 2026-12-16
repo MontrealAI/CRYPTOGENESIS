@@ -86,6 +86,45 @@ class Exchange:
             self.entries=entries
             self.head=root
 
+    def append(self, saved, proofs):
+        """Install one verified extension, never the controller or signer state."""
+        m=saved['manifest']
+        parts=('seals','checkpoints','receipts')
+        h=len(self.entries)+1
+        if (self.head!=self.entries[-1]['cid'] or self.entries[-1]['height']!=h-1 or
+                saved['doc']['chain']!=self.entries[-1]['chain'] or
+                any(len(m[k])!=h for k in parts)):
+            raise ValueError('Different projected history')
+        previous=dict(m,**{k:m[k][:-1] for k in parts})
+        root=saved['root']
+        if cid(raw(previous))!=self.head or cid(raw(m))!=root:
+            raise ValueError('Changed projected prefix')
+        keys={root,*(m[k][-1] for k in parts)}
+        if set(proofs)!=keys:
+            raise ValueError('Unexpected proof objects')
+        payload={key:proofs[key].encode() for key in keys}
+        if any(cid(buf)!=key for key,buf in payload.items()):
+            raise ValueError('Changed proof bytes')
+        seal=json.loads(payload[m['seals'][-1]])
+        tx,=seal['native_block']['body']['transactions']
+        row=dict(chain=saved['doc']['chain'],height=h,cid=root,ids=[sha(raw(tx))],
+                 requests=[sha(raw(tx['body']))])
+        for key,buf in payload.items():
+            path=self.out/key
+            if path.is_symlink():
+                raise ValueError('Unexpected object link')
+            if path.exists():
+                if not path.is_file() or path.stat().st_size!=len(buf) or path.read_bytes()!=buf:
+                    raise ValueError('Conflicting published object')
+            else:
+                self.emit(key,buf)
+        # The old feed remains immutable until the new closed boundary is durable.
+        entries=self.entries+[row]
+        pulse=dict(entries=entries,renewal=None,online=0,closed=True,
+                   until=0,beat=int(time.time()*1000),pending=None)
+        self.emit('certified',raw(pulse))
+        self.entries,self.head,self.pulse=entries,root,pulse
+
     def certified(self, saved):
         # A new verified receipt must survive loss of the next heartbeat.
         # Do not grant write access until its own witness renewal and roster check.

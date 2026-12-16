@@ -1,0 +1,13 @@
+{
+  "certified_bytes": 228063,
+  "four_public_objects_bytes": 648185,
+  "headers": 516,
+  "incremental_reader_bytes": 0,
+  "incremental_total": 876248,
+  "legacy_reader_bytes": 311363214,
+  "legacy_total": 312239462,
+  "original_reader_sha256": "6514451deb7ff947e4ddbd57d2769b8c676b6baa5d4b47ecdc4ba4a235873775",
+  "public_writes": false,
+  "scope": "closed h516, public projection only",
+  "tip": "bafkreicjnlmmuvup6etcxnzy7hll3m3bggt6sb7c6lhyaqh7a2pl67ogre"
+}

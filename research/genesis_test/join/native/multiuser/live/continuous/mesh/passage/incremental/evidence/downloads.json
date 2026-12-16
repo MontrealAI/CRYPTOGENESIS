@@ -1,0 +1,14 @@
+{
+  "assembly_sha256": "368e6225e2d1b5fbe39e0b7f3f2096c0d0fff0e10d97ca4f23de24afdb98141c",
+  "distribution_signature": false,
+  "node_entries": 25,
+  "public_writes": false,
+  "published_debian": {
+    "exchange.py": "9ae83542b0059342b057f3f602ba1d3ed31d0c80cb4e73d147a94de9bba7b45b",
+    "intake.py": "40faed9169ee67daf047cef10bbbb11904c2cc69b01b8b8298810030f392f51c",
+    "service.py": "53dd94e62f7321e091fa08a7c29f3ce9f015b004faa2fd419ebabdf505d7e2f1"
+  },
+  "release_authority": false,
+  "shared_node_files": 8,
+  "signing_seat": false
+}
