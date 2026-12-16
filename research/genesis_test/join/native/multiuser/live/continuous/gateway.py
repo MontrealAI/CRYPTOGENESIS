@@ -12,18 +12,45 @@ RAW=re.compile(r'bafkrei[a-z2-7]{52}')
 HEX=re.compile(r'[a-f0-9]{64}')
 
 
-def gateway(client, spool, origin, seconds=120):
-    out=spool/'out'
-    inbox=spool/'in'
-    if not 5<=seconds<=900 or not re.fullmatch(r'http://127\.0\.0\.1:[0-9]+',origin):
-        raise ValueError('Private TEST only')
-    pins=json.loads((out/'pins').read_bytes())
-    session=raw(dict(pins=pins,source='e555d866a85fbebf918fcf0761ec62bbf0dba388',
+def check_origin(origin):
+    # Canonical browser origin, no path, credentials, query or fragment.
+    match=re.fullmatch(r'https://([a-z0-9.-]{1,253})(?::([1-9][0-9]{0,4}))?',origin)
+    if not match:
+        raise ValueError('Invalid HTTPS origin')
+    host,port=match.groups()
+    labels=host.split('.')
+    if (not all(re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?',part) for part in labels)
+            or (host!='localhost' and (len(labels)<2 or not labels[-1].isalpha()))
+            or (port and (int(port)>65535 or port=='443'))):
+        raise ValueError('Noncanonical HTTPS origin')
+    return int(port or 443)
+
+
+def descriptor(pins,origin):
+    return raw(dict(pins=pins,source='e555d866a85fbebf918fcf0761ec62bbf0dba388',
                      launch='pq-only-valueless-v1',rounds='standard-dual-pq-rounds-v2',
                      providers=[origin],relays=[origin],direct=False,ice=[],purpose='continuous-test'))
+
+
+def gateway(client, spool, origin, seconds=120, *, expected_room=None):
+    out=spool/'out'
+    inbox=spool/'in'
+    local=re.fullmatch(r'http://127\.0\.0\.1:[0-9]+',origin)
+    if not 5<=seconds<=900 or (not local and expected_room is None):
+        raise ValueError('Private TEST only')
+    if not local:
+        check_origin(origin)
+    pins=json.loads((out/'pins').read_bytes())
+    session=descriptor(pins,origin)
     room=sha(session)
+    if expected_room is not None and room!=expected_room:
+        raise ValueError('Unexpected TEST chain or origin')
+
     def feed():
-        data=json.loads((out/'feed').read_bytes())
+        try:
+            data=json.loads((out/'feed').read_bytes())
+        except (OSError,ValueError):
+            raise web.HTTPServiceUnavailable() from None
         now=int(time.time()*1000)
         data['until']=min(data['until'],now+seconds*1000)
         if data['entries'][0]['cid']!=pins['cid'] or data['entries'][0]['chain']!=pins['chain']:

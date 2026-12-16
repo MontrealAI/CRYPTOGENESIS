@@ -55,7 +55,7 @@ The signer uses a private network namespace. The relay binds only to loopback. A
 
 ## Public commissioning
 
-This build rejects external origins. An authorized always-on runtime with a provider-enforced C$0 ceiling and independent proof retention is still required. Before public admission, qualify the HTTPS origin and broker, service isolation, real boot, resource limits, finite grant policy, provider failover, physical cellular restore, recovery under load and long-idle renewal. Keep every prior receipt route and its own genesis digest unchanged. The existing Pages entry must remain read-only pending those checks.
+The default relay rejects external origins. A separate private HTTPS harness checks an approved origin and a pinned room on a loopback-only listener. An authorized always-on runtime with a provider-enforced C$0 ceiling and independent proof retention is still required. Before public admission, qualify the HTTPS origin and broker, service isolation, real boot, resource limits, finite grant policy, provider failover, physical cellular restore, recovery under load and long-idle renewal. Keep every prior receipt route and its own genesis digest unchanged. The existing Pages entry must remain read-only pending those checks.
 
 ## Measured results on the isolated chain
 
@@ -78,3 +78,24 @@ python continuous/cold_receipts.py "$D/site/client" "$CHROMIUM" "$D/helia" | cmp
 The [cold test](evidence/cold.json) uses public pins, starts with an empty provider store, pins all 45 raw objects, removes the temporary import directory and reopens the store in separate processes. The new relay has no primary blocks, signing profiles or live feed. Fresh browsers verified the settlement at 6 and payments at 10 and 11 with 20, 32 and 35 fallback reads. Losing both copies returned HTTP 503 for the missing block. These relative links identify loopback receipts only. The Helia store was on the same machine. An off-site source copy cannot establish independent IPFS uptime.
 
 To use the optional local replica, supply a running Helia raw reader's loopback port as the last argument to python continuous/replica.py "$D/site/client" "$D/spool" "$HELIA_PORT" in place of gateway.py. Only raw CID reads can fall back. Replicas have no role in issuing sessions, submitting intents or voting. The reader checks each response size and CID and disallows redirects. The operator of a deployed storage service would still need to replicate subsequent proofs continuously and qualify retrieval with the primary host isolated.
+
+## Stable origin and certificate rollover rehearsal
+
+An origin is part of the room digest. Choose it before commissioning a public service. Keep that hostname and the same chain identity when replacing a transport or rotating a TLS leaf. A loopback history does not become a public room by changing its hostname.
+
+The private HTTPS listener verifies the expected origin, room digest and all participant file hashes before serving. It binds only to 127.0.0.1. Use a dedicated, read-only client directory. Keep the TLS files outside it, separate from all signing state. The process does not register DNS, open a public port, adjust machine trust, purchase a certificate or authorize a public launch.
+
+~~~sh
+(cd continuous && TEST_ROOM_CLIENT="$D/site/client" python -m unittest test_ingress)
+~~~
+
+The test uses two distinct temporary certificates for room.test. It checks certificate trust and hostname using per-test trust stores. It reproduces the same room digest and session bytes after replacing the certificate and restarting the server on a different local port. It fetches the block 10 receipt object by CID both times and confirms that the missing feed and submission return 503. It checks rejection of a different origin, chain, client or Host header. This is a transport check. The browser proof checks above use the loopback HTTP origin. Public DNS, automatic certificate issuance and renewal, and public HTTPS traffic remain untested.
+
+For an isolated integration use the assigned canonical HTTPS origin, independently authenticated pins file and protected expected room digest. The identify command prints a candidate for comparison with that digest. Never derive the expected digest automatically from a mutable relay at boot. Configure only the serve command for subsequent starts. The optional local Helia port can be set using --helia.
+
+~~~sh
+test "$(python continuous/ingress.py identify "$ORIGIN" "$VERIFIED_PINS")" = "$EXPECTED_ROOM" || exit 1
+python continuous/ingress.py serve "$ORIGIN" "$EXPECTED_ROOM" "$D/site/client" "$D/spool" "$CERTIFICATE" "$TLS_KEY"
+~~~
+
+The authority for this rehearsal is limited to a private origin. The deployment must retain the original Host header and isolate the relay from signer files. Keep the public entry closed until a qualified service and the physical device results exist. Do not substitute a historical digest on a different origin.
