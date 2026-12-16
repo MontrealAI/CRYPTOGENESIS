@@ -1,0 +1,36 @@
+name: Refresh TEST qualification notes
+on:
+  push:
+    branches: [test/join1-proof-tools-rc1]
+    paths: [research/join1-notes/**, .github/workflows/join1-notes.yml]
+permissions: {}
+jobs:
+  evidence:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: research/join1-notes
+      - name: Update only the tools TEST pre-release notes after verifying its exact assets
+        working-directory: research/join1-notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/releases"
+          for i in {1..32}; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/49841647209" > gate.json
+            if jq -e '.status=="completed"' gate.json >/dev/null; then break; fi
+            sleep 15
+          done
+          jq -e '.conclusion=="success" and .head_sha=="8241f6a5ad7cd3ed0c91335302f22a3ae3eda56c"' gate.json
+          gh api "$api/tags/join1-tools-test-20261216.1" > release.json
+          python3 status.py
+          id=$(jq -er .id release.json)
+          gh api -X PATCH "$api/$id" -F body=@updated.md --jq .html_url
