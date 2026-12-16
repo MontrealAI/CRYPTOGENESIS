@@ -4,7 +4,7 @@
 
 **One machine for the demo.** Use an isolated Debian 13 x86-64 guest with systemd, private persistent disk, a correct clock, 8 GiB RAM and 8 GiB free space. Include Python 3.13, OpenSSL 3.5, libnss3-tools, libexpat1, libstdc++6, fonts-dejavu-core, coreutils, util-linux, tar, gzip, passwd and unzip in the base OS. Application dependencies are included. Use a dedicated Chromium desktop profile. The packaged headless Chromium 158 is the tested engine. Physical phones remain unqualified.
 
-**1 · Download all five assets** into one empty directory. Compare SHA256SUMS against the release record. As root, run the following on the guest.
+**1 · Download all five assets** into one empty directory. Compare the SHA-256 of SHA256SUMS with the release notes. This manifest lists the four remaining files. As root, run the following on the guest.
 
 ~~~sh
 sha256sum -c SHA256SUMS
@@ -22,7 +22,7 @@ cd /opt/join-test
 
 **4 · Verify independently.** On a second Debian 13 amd64 machine extract Proof-Mirror-amd64.tar.gz, enter mirror and run `python3 -B mirror.py`. Expect 13 blocks and 53 objects. Follow README.md to retrieve from the second provider with the primary offline. The website also verifies sample #13 while paused.
 
-**Limits and recovery.** Measured local process-tree PSS during a grant and payment was 1,562,559 KiB for signing, 46,383 KiB for the relay and 371,604 KiB for one desktop browser with its driver, sampled every two seconds. These observations are not ceilings. Guided Jobs are experimental. Public governance, arbitrary contracts, crash and host-loss recovery are unqualified. Stop with `./control stop`, start with `./control start`. Roll back compatible software only, retaining the latest signed disk. If uncertain, pause. See OPERATIONS.md before backup or restore.
+**Limits and recovery.** Across both payment phases, the largest two-second PSS samples were 1,621,965 KiB for the signer tree including validator browsers, 46,876 KiB for the relay and 407,050 KiB for one desktop wallet with its driver. These observations are not ceilings. Guided Jobs are experimental. Public governance, arbitrary contracts, crash and host-loss recovery are unqualified. Stop with `./control stop`, start with `./control start`. Roll back compatible software only, retaining the latest signed disk. If uncertain, pause. See /opt/join-test/OPERATIONS.md before backup or restore. Never rewind signing journals, clear a refusal marker or replace keys.
 
 Native v3.3.3 TEST · 0ff0333f0d40d7dc917d8c3fd8796a3247ed76b2  
 Qualified source · c90efb3ab0f0bb7a89e2908f559776d210834e67  

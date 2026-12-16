@@ -3,6 +3,8 @@ set -Eeuo pipefail
 unset PROCESS_ONLY
 K=/opt/join-test
 diag(){
+  trap - ERR
+  set +e
   echo "FAILED AT $1"
   systemctl is-active join-room-signer join-room || :
   journalctl -u join-room-signer -u join-room -n 40 --no-pager |grep -E 'Error|Failed|Clean |Renewed |drained|reopened|Verified |Permission denied|No such file|Ready on original' || :
@@ -17,6 +19,9 @@ cd /downloads
 cat /etc/os-release | grep PRETTY_NAME
 uname -m
 ls /sys/class/net
+test "$(ls /sys/class/net)" = lo
+echo GUEST-BOOT "$(cat /proc/sys/kernel/random/boot_id)"
+sha256sum SHA256SUMS
 sha256sum -c SHA256SUMS
 if [[ ! -e /boot-one ]];then
   tar -xzf Private-Linux-amd64.tar.gz -C /opt
@@ -24,6 +29,8 @@ if [[ ! -e /boot-one ]];then
   unzip -q Website.zip -d "$K/client"
   tar -xzf Proof-Mirror-amd64.tar.gz -C /opt
   (cd /opt/mirror && sha256sum -c --quiet CONTENTS.sha256)
+  cat "$K/SOURCE"
+  echo KITS-EXTRACTED
   useradd -m participant
   useradd -m replica
   runuser -u replica -- python3 -B -m http.server 8091 -b 127.0.0.1 -d /opt/mirror >/dev/null 2>&1 &
@@ -32,6 +39,7 @@ if [[ ! -e /boot-one ]];then
   runuser -u participant -- python3 -B /opt/mirror/mirror.py http://127.0.0.1:8091 /home/participant/cold | tail -1
   runuser -u participant -- "$K/run" test sample
   cd "$K"
+  echo COMMISSIONING-TEST
   ./setup
   runuser -u participant -- mkdir -p /home/participant/.pki/nssdb
   runuser -u participant -- certutil -N -d sql:/home/participant/.pki/nssdb --empty-password
@@ -63,7 +71,7 @@ for i in {1..420};do
   sleep 1
 done
 grep -q '"closed":false' /var/lib/join-room/out/feed
-test ! -r /nonexistent
+test -f /var/lib/join-test/chain/identity
 if runuser -u join-room -- test -r /var/lib/join-test/chain/identity;then exit 1;fi
 for unit in join-room-signer join-room;do systemctl show "$unit" -p Id -p MemoryCurrent -p MemoryPeak;done
 if [[ -f /pending-guest.sh ]];then

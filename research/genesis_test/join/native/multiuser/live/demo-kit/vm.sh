@@ -20,6 +20,10 @@ mkfs.ext4 -q -F guest.img
 sudo mount -o loop guest.img disk
 trap 'sudo umount disk || true' EXIT
 docker export "$id" |sudo tar -C disk -xf -
+# The exported filesystem must boot as a virtual machine, without a
+# container console login racing the qualification process on ttyS0.
+sudo rm -f disk/.dockerenv disk/run/.containerenv
+sudo mkdir -p disk/opt
 sudo cp disk/boot/vmlinuz-* kernel
 sudo cp disk/boot/initrd.img-* initrd
 sudo chmod 644 kernel initrd
@@ -39,20 +43,20 @@ After=local-fs.target systemd-user-sessions.service join-room.service join-room-
 [Service]
 Type=simple
 ExecStart=/bin/bash /guest.sh
-StandardOutput=tty
-StandardError=tty
-TTYPath=/dev/ttyS0
+StandardOutput=file:/dev/ttyS0
+StandardError=inherit
 [Install]
 WantedBy=multi-user.target
 UNIT
 sudo ln -s ../qualification.service disk/etc/systemd/system/multi-user.target.wants/qualification.service
 sudo ln -sf /dev/null disk/etc/systemd/system/serial-getty@ttyS0.service
+sudo ln -sf /dev/null disk/etc/systemd/system/console-getty.service
 sudo umount disk
 trap - EXIT
 # An actual guest reboot with the same virtual disk and a different kernel boot ID.
-timeout 2200 sudo qemu-system-x86_64 -enable-kvm -cpu host -m 8192 -smp 4 -nic none -display none -monitor none -serial stdio \
+timeout 1080 sudo qemu-system-x86_64 -enable-kvm -cpu host -m 8192 -smp 4 -nic none -display none -monitor none -serial stdio \
  -drive file=guest.img,format=raw,if=virtio -kernel kernel -initrd initrd \
- -append 'root=/dev/vda rw rootwait console=ttyS0 quiet systemd.show_status=false panic=-1' |tee serial.log
+ -append 'root=/dev/vda rw rootwait console=ttyS0 quiet systemd.show_status=false systemd.getty_auto=no panic=-1' |tee serial.log
 ! grep -q '^FAILED AT' serial.log || exit 1
 if [[ ${1:-} == pending ]];then
   for mark in ACCEPTED-PENDING INTAKE-CLOSED CHECKPOINT-VERIFIED DRAIN-VERIFIED PENDING-TEST-PASSED;do grep -q "^$mark" serial.log;done

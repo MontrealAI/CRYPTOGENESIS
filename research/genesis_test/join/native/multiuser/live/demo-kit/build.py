@@ -1,4 +1,5 @@
 """Build only from allowlisted inputs. No runtime directories or browser homes."""
+import gzip
 import base64, hashlib, io, json, lzma, os, shutil, sys, tarfile, zipfile
 from pathlib import Path
 from website import website
@@ -29,7 +30,7 @@ def tree(root):
 def manifest(root,files):
     return ''.join(sha(p.read_bytes())+'  '+p.relative_to(root).as_posix()+'\n' for p in files)
 def pack(root,output):
-    with tarfile.open(output,'w:gz',compresslevel=4) as a:
+    with gzip.GzipFile(str(output),'wb',compresslevel=4,mtime=0) as stream, tarfile.open(fileobj=stream,mode='w') as a:
         for p in tree(root):
             i=a.gettarinfo(str(p),p.relative_to(root.parent).as_posix())
             i.uid=i.gid=i.mtime=0
@@ -93,7 +94,10 @@ def main(work,dist,commit):
         for name in ['docs/WALLET-LICENCE.md','cryptogenesis/wallet_web/jsqr-LICENSE.txt']:put(dest/Path(name).name,(REPO/name).read_bytes())
         (dest/'CONTENTS.sha256').write_text(manifest(dest,tree(dest)))
     with zipfile.ZipFile(dist/'Website.zip','w',8) as z:
-        for p in tree(site):z.write(p,str(p.relative_to(site)))
+        for p in tree(site):
+            member=zipfile.ZipInfo(p.relative_to(site).as_posix())
+            member.external_attr=0o100644 << 16
+            z.writestr(member,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
     pack(host,dist/'Private-Linux-amd64.tar.gz')
     pack(mirror,dist/'Proof-Mirror-amd64.tar.gz')
     (dist/'START-HERE.md').write_text((HERE/'START-HERE.md').read_text().replace('@COMMIT@',commit))
