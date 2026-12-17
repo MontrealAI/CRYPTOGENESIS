@@ -25,6 +25,7 @@ def cli():
     ap.add_argument("--receipt", type=Path, required=True)
     ap.add_argument("--source", type=Path, default=SOURCE)
     ap.add_argument("--browser", default=os.getenv("CHROMIUM"))
+    ap.add_argument("--ws-first", action="store_true", help="loopback WebSocket h1 only")
     return ap.parse_args()
 
 
@@ -213,9 +214,14 @@ async def trial(opts):
                 frames = [""] * len(peers)
                 await asyncio.sleep(.75)
                 for _ in range(160):
-                    results = await asyncio.gather(*(peer.call("step", [
-                        wire for j, wire in enumerate(frames) if wire and j != i
-                    ]) for i, peer in enumerate(peers)))
+                    if opts.ws_first and phase == "all-browser":
+                        from round_transport import browser_decision
+                        results = [await browser_decision(peers)]
+                        print("WebSocket frames received by deciding seat:", results[0]["received"])
+                    else:
+                        results = await asyncio.gather(*(peer.call("step", [
+                            wire for j, wire in enumerate(frames) if wire and j != i
+                        ]) for i, peer in enumerate(peers)))
                     seals = [r["seal"] for r in results if r["seal"]]
                     if seals:
                         seal = seals[0]
@@ -312,7 +318,7 @@ async def trial(opts):
                 require(len(row["ids"]) == 1, "unexpected native transaction count")
                 m["transaction"] = row["ids"][0]
             payload = json.dumps({"history": history, "observations": metrics,
-                "replayed": verified, "scope": "private-single-host-driver-transport",
+                "replayed": verified, "scope": ("private-single-host-ws-h1" if opts.ws_first else "private-single-host-driver-transport"),
                 "restart": {"certified_floor": floor, "fresh_processes": len(reopened),
                     "duplicate_custody_refused": True, "stale_floor_refused": True},
                 "browser": first.version}, sort_keys=True, separators=(",", ":")).encode()
