@@ -1,0 +1,24 @@
+certified 1 seat-d round 0 f8d7d8580c7b2d3507ee5f582a735a78fc3106183e58d4136550e45677da5b2a 5.69
+Gateway, relay, observer, Helia and static origins ready
+certified 2 seat-a round 0 e61c5f5974e51debf5530508af1cadb01b236c9cb237cea7a0e58a5e4a40bb0f 2.774
+certified 3 seat-b round 0 62853508ef47ccbf2e9d354c2f942ca3c68f58f1490b58be549deb5501b58d06 2.691
+certified 4 seat-c round 0 e15650c4ea3dd39dc96f3ef81758b62db9307d5b4d9ad972cdfce20e70136f0b 2.566
+Three grants, three repeats, turn spread ms 4.514295
+Fourth grant refused, preserving payment admission
+Spend boundary 91 + 9, no extra submission
+certified 5 seat-a round 1 5cabdd2e78fd3a0579e9286c07c0136e29f39d52d82e1d7d5fc8f8c2159b4645 20.893
+Payment and repeat 5 86 8871
+certified 6 seat-b round 1 1b27366d5957b55ded19f276d7286ee6fdb58f15f75af7892b87e7a733d3b5d1 21.21
+Payment and repeat 6 85 8871
+certified 7 seat-c round 1 6585849f8ef5a27764a94d09bb02a68ee16b5164d1ce6f75f4bd9fd3a2814f41 21.216
+Payment and repeat 7 84 8871
+certified 8 seat-d round 1 d0fc5ab1101448ef687a55a2cd7a8a9dde4fcb9a477c49bb1855f3101f23f87f 21.311
+Payment and repeat 8 69 8871
+Quorum absent, pending ID visible, intake closed
+certified 9 seat-d round 0 d5d1c029d71f994ee35ca9cbcfc0840793e8fbd1d696c28034028cf6b7e1d6a0 10.9
+Payment and repeat 9 67 8871
+Reopened alternate entry and relay, same trust [1, 6, 7]
+replaced seat-d seat-e 10 351c557ba076bae5ebbde3bb56e4b30f1892b6d1a0b58df977b5726ee930dcbc
+Verified earlier payment from Helia alone 9112
+certified 11 seat-a round 0 c3693dd6575750ac4872a77b148f062543e65db25a2efb795b253a0269a221f0 2.868
+Payment and repeat 11 64 8872
