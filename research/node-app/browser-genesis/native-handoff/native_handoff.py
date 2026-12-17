@@ -29,23 +29,72 @@ def cli():
 
 
 def native_worker():
-    from port import Seat, policy
+    import fcntl
+    import stat
+    from types import SimpleNamespace
+    from port import Seat, c, policy, wallet, StandardNativeLedger, verify_certified
 
+    # Disposable local test only. Never point these workers at a real NODE store.
+    here = Path.cwd()
+    if (here.stat().st_mode & 0o077) or not here.parent.name.startswith("sovereign-browser-genesis-"):
+        raise ValueError("native worker needs a private disposable rehearsal directory")
+    lock_fd = os.open("process.lock", os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    if not stat.S_ISREG(os.fstat(lock_fd).st_mode):
+        raise ValueError("invalid process lock")
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print(json.dumps({"error": "another worker owns the signing directory"}), flush=True)
+        raise SystemExit(1) from None
     peer = None
-    for line in sys.stdin:
-        try:
-            op, *args = json.loads(line)
-            if op == "enroll" and peer is None and args[0] in NATIVE_SEATS:
-                peer = Seat(*args)
-                result = policy(peer.keys)
-            elif peer is not None and op in ("prove", "bind", "start", "step", "finish"):
-                result = getattr(peer, op)(*args)
-            else:
-                raise ValueError("unexpected operation")
-            print(json.dumps({"result": result}, separators=(",", ":")), flush=True)
-        except Exception as exc:
-            print(json.dumps({"error": str(exc)}), flush=True)
-            raise SystemExit(1) from exc
+    try:
+        for line in sys.stdin:
+            try:
+                op, *args = json.loads(line)
+                if op == "enroll" and peer is None and args[0] in NATIVE_SEATS:
+                    peer = Seat(*args)
+                    wallet.save_wallet(peer.path_base / "lab-wallet.json", peer.keys)
+                    result = policy(peer.keys)
+                elif op == "resume" and peer is None:
+                    name, genesis, seals, expected = args
+                    if name not in NATIVE_SEATS:
+                        raise ValueError("unexpected restart role")
+                    base = Path(name)
+                    for required in (base, base / "local", base / "local/ledger.sqlite3", base / "pending.db"):
+                        if required.is_symlink() or not required.exists():
+                            raise ValueError("existing native state required")
+                    keys = wallet.load_wallet(base / "lab-wallet.json", c)
+                    # Replay the public certified floor before opening an active signer.
+                    floor = StandardNativeLedger(genesis, c)
+                    for seal in seals:
+                        floor = verify_certified(floor, seal)
+                    if floor.tip != expected or floor.state["validators"][name] != policy(keys):
+                        raise ValueError("certified restart floor or role mismatch")
+                    peer = Seat.__new__(Seat)
+                    peer.identity, peer.path_base, peer.keys = name, base, keys
+                    peer.server = SimpleNamespace(sealed={})
+                    peer.genesis = genesis
+                    peer.db = peer.store = peer.seal = None
+                    peer._open()
+                    if (peer.ledger.tip != expected or peer.ledger.chain_id != floor.chain_id
+                            or peer.ledger.state_commitment() != floor.state_commitment()):
+                        raise ValueError("native store disagrees with certified floor")
+                    peer.store._check_signing_keys()
+                    result = {"chain": floor.chain_id, "tip": expected, "height": floor.height}
+                elif peer is not None and op in ("prove", "bind", "start", "step", "finish"):
+                    result = getattr(peer, op)(*args)
+                else:
+                    raise ValueError("unexpected operation")
+                print(json.dumps({"result": result}, separators=(",", ":")), flush=True)
+            except Exception as exc:
+                print(json.dumps({"error": str(exc)}), flush=True)
+                raise SystemExit(1) from exc
+    finally:
+        if peer is not None:
+            for resource in (getattr(peer, "db", None), getattr(peer, "queue", None), getattr(peer, "store", None)):
+                if resource is not None:
+                    resource.close()
+        os.close(lock_fd)
 
 
 class Static(http.server.SimpleHTTPRequestHandler):
@@ -86,9 +135,12 @@ class Node:
         self.proc = proc
 
     @classmethod
-    async def open(cls, base, folder, name):
+    async def open(cls, base, folder, name, *, restart=False):
         path = folder / name
-        path.mkdir(mode=0o700)
+        if restart:
+            require(path.is_dir() and not path.is_symlink(), "existing seat directory required")
+        else:
+            path.mkdir(mode=0o700)
         env = dict(os.environ, PYTHONPATH=os.pathsep.join(
             [str(base), str(base / "research/genesis_test/join/native/web")]))
         proc = await asyncio.create_subprocess_exec(sys.executable, "-B",
@@ -205,6 +257,39 @@ async def trial(opts):
                 all(role.page.is_closed() for role in browser_roles[:-1]), "validator cutover incomplete")
             await finalize(await wallet.call("pay", "bob", "alice", 5), "all-native")
             require(set(metrics[-1]["certificate"]) <= set(NATIVE_SEATS), "retired seat certified")
+            # A second process must not open or vote with a live seat's custody.
+            duplicate = await Node.open(source, folder, NATIVE_SEATS[0], restart=True)
+            nodes.append(duplicate)
+            refusal = await asyncio.wait_for(duplicate.proc.stdout.readline(), timeout=15)
+            require(json.loads(refusal) == {"error": "another worker owns the signing directory"},
+                "duplicate signing store was not correctly refused")
+            await duplicate.close()
+            stopped = list(active.values())
+            await asyncio.gather(*(p.close() for p in stopped))
+            require(all(p.proc.returncode == 0 for p in stopped), "native process shutdown error")
+            floor = history["checkpoints"][-1]["statement"]["block_id"]
+            # Refuse a stale but well-formed certified prefix; do not roll back local state.
+            stale_peer = await Node.open(source, folder, NATIVE_SEATS[0], restart=True)
+            nodes.append(stale_peer)
+            try:
+                await stale_peer.call("resume", NATIVE_SEATS[0], history["genesis"],
+                     history["seals"][:-1], history["checkpoints"][-2]["statement"]["block_id"])
+            except RuntimeError as exc:
+                require("native store disagrees" in str(exc), "unexpected stale-floor failure")
+            else:
+                raise RuntimeError("stale restart floor accepted")
+            await stale_peer.close()
+            active.clear()
+            for name in NATIVE_SEATS:
+                new_proc = await Node.open(source, folder, name, restart=True)
+                nodes.append(new_proc)
+                active[name] = new_proc
+            reopened = await asyncio.gather(*(p.call("resume", name, history["genesis"], history["seals"], floor)
+                for name, p in active.items()))
+            require(all(row == {"chain": original_chain, "tip": floor, "height": 6} for row in reopened),
+                "restarted quorum did not restore the same native tip")
+            print("RESTART PASS: four fresh native processes, existing authenticated stores", flush=True)
+            await finalize(await wallet.call("pay", "alice", "bob", 2), "restarted-native")
             await first.close()
             original.shutdown()
             original.server_close()
@@ -215,12 +300,12 @@ async def trial(opts):
             verified = await verifier.call("replay", history)
             await verifier_browser.close()
 
-            require(verified["chain"] == original_chain and len(verified["rows"]) == 6,
+            require(verified["chain"] == original_chain and len(verified["rows"]) == 7,
                 "replayed history mismatch")
             require(len(verified["refusals"]) >= 10, "missing native negative controls")
             end = verified["rows"][-1]
-            require(end["accounts"]["alice"] == [89, 1] and end["accounts"]["bob"] == [93, 1]
-                and end["accounts"]["fees"] == [18, 0]
+            require(end["accounts"]["alice"] == [78, 2] and end["accounts"]["bob"] == [95, 1]
+                and end["accounts"]["fees"] == [27, 0]
                 and sum(v[0] for v in end["accounts"].values()) == 10_000, "accounting mismatch")
             require(end["validators"] == sorted(NATIVE_SEATS), "unexpected final roster")
             for m, row in zip(metrics, verified["rows"], strict=True):
@@ -228,6 +313,8 @@ async def trial(opts):
                 m["transaction"] = row["ids"][0]
             payload = json.dumps({"history": history, "observations": metrics,
                 "replayed": verified, "scope": "private-single-host-driver-transport",
+                "restart": {"certified_floor": floor, "fresh_processes": len(reopened),
+                    "duplicate_custody_refused": True, "stale_floor_refused": True},
                 "browser": first.version}, sort_keys=True, separators=(",", ":")).encode()
             with opts.receipt.open("xb") as f:
                 f.write(payload)

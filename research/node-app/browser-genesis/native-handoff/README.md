@@ -10,13 +10,18 @@ Only those workers can certify the first payment. Then four new native processes
 generate their own keys, prove possession and replace the browser seats one at a
 time through certified governance transactions. No validator key or journal is
 copied. The browser wallet remains in use for governance and signing the second
-payment intent until it too closes; it does not certify the second payment.
+payment intent until it too closes; it does not certify payments. After that
+second payment the four native processes stop, reopen their exact separate
+private stores and reject stale recovery or duplicate signer custody. Four
+fresh processes then certify a third payment at height 7 on the same chain.
 
 The harness relays public round messages out of band for this test. It is not
 evidence of validator traffic over libp2p, browser-to-browser WebRTC or physical
 independence. The browser fixture's governor and witness keys are temporary and
 share its trust domain. The native peers are experimental, not a desktop
-installer or a crash-resistant validator deployment. Neither the installed chain,
+installer or a crash-resistant validator deployment. The ephemeral test PEMs
+use the repo-native mode-0600 wallet format in isolated temporary directories;
+this is not operational key-storage qualification. No keys are exported. Neither the installed chain,
 existing wallet, founder custody nor any public origin is touched.
 
 ## Run / Exécuter
@@ -52,8 +57,8 @@ python3 -B "$demo/check_native.py" "$result/transport/retrieved.bin" --source "$
 cmp "$result/original-audit.json" "$result/recovered-audit.json"
 ```
 
-**English:** The two native payments are separate from the four governance blocks.
-The second payment's certificate must contain only the four replacement seats
+**English:** The three native payments are separate from the four governance blocks.
+The final two payments must be certified only by the four replacement seats
 (or their threshold subset); all browser signing contexts are closed. A new
 browser process then replays the history through a replacement static origin.
 The signer-free native verifier separately compares its full replay to the
@@ -63,14 +68,19 @@ Circuit Relay v2. GossipSub is a signed transport hint, not finality.
 
 **Français :** Les deux paiements natifs sont séparés par quatre blocs de
 gouvernance. Les nouveaux validateurs utilisent leurs propres clés, sans copie
-des journaux ni des clés du navigateur. Un nouveau navigateur vérifie les six
+des journaux ni des clés du navigateur. Un nouveau navigateur vérifie les sept
 blocs; le vérificateur natif répète la vérification sans clés. Helia préserve et
 redistribue l'archive publique, mais ne certifie aucun paiement.
 
 ## Still open / À qualifier
 
 Sustained real-network operation; distinct physical machines; browser WebRTC
-and cellular Safari; the signed operational NODE installer; safe recovery of a
-validator across a process restart; and live consensus transport over libp2p.
+and cellular Safari; the signed operational NODE installer; unclean recovery during a vote and independent operator reboot; and live consensus transport over libp2p.
 The circuit-relay recovery in this experiment transports verified historical
 proofs, not live votes. No claim of public launch or independent hosting.
+
+[Field and continuity acceptance / Réception terrain et continuité](FIELD-AND-CONTINUITY.md)
+
+[EVIDENCE.json](EVIDENCE.json) describes the original six-block parent run at
+`6792a8d`. [EVIDENCE-RESTART.json](EVIDENCE-RESTART.json) describes the new
+seven-block run. Replay either archive with its matching version.
