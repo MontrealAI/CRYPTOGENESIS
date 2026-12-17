@@ -35,28 +35,30 @@ def exercise(browser, path, lang, width):
 
     page.route('**/*',local)
     # Use an explicit browser signal in this intercepted, synthetic view.
-    # This DOM fixture intercepts every request and never opens a real route.
-    # Clearing Playwright's offline flag falls back to OS reachability, which
-    # stays offline inside Docker --network none. Explicitly emulate both
-    # navigator states while keeping the container and browser isolated.
-    cdp = page.context.new_cdp_session(page)
-    cdp.send('Network.enable')
-
-    def network(offline):
-        cdp.send('Network.overrideNetworkState', dict(
-            offline=offline, latency=0, downloadThroughput=-1, uploadThroughput=-1))
-
     # A loopback-only host can correctly start out offline.
-    network(True)
+    page.context.set_offline(True)
     page.goto(url)
+
+    def reconnect():
+        page.context.set_offline(False)
+        if not page.evaluate("navigator.onLine"):
+            # Removing offline emulation restores the OS signal. When the
+            # machine has only loopback, model the online event explicitly
+            # in this intercepted page only. No route or wallet is enabled.
+            print('Synthetic connectivity event on loopback-only browser')
+            page.evaluate("""()=>{
+                Object.defineProperty(navigator,'onLine',{configurable:true,value:true})
+                window.dispatchEvent(new Event('online'))
+            }""")
+        page.wait_for_function("()=>navigator.onLine")
+
     page.wait_for_function("()=>document.getElementById('requestURL').value.length>0")
     assert page.url == url.split('/pay1/')[0]
     # Let the failed bootstrap finish before checking Paused or changing the view.
     page.wait_for_function("()=>msg==='fail'||msg==='closed'")
     page.wait_for_function("()=>document.getElementById('networkState').textContent===('"+('Offline' if lang=='en' else 'Hors ligne')+"')")
     assert page.is_disabled('#reviewRequest') and page.is_disabled('#send')
-    network(False)
-    page.wait_for_function("()=>navigator.onLine")
+    reconnect()
     page.wait_for_function("label=>document.getElementById('networkState').textContent.startsWith(label)",
                            arg='Paused' if lang=='en' else 'En pause')
     assert page.text_content('#networkState').startswith('Paused' if lang=='en' else 'En pause')
@@ -95,11 +97,16 @@ def exercise(browser, path, lang, width):
         return jsQR(image.data,w,h).data
     }""")
     assert result == url.split('/pay1/')[0]+'/pay1/guest-'+'b'*20+'/12'
-    network(True)
+    page.context.set_offline(True)
+    page.evaluate("""()=>{
+        if(Object.hasOwn(navigator,'onLine')){
+            delete navigator.onLine
+            window.dispatchEvent(new Event('offline'))
+        }
+    }""")
     page.wait_for_function("()=>document.getElementById('networkState').textContent===('"+('Offline' if lang=='en' else 'Hors ligne')+"')")
     assert page.is_disabled('#send') and page.text_content('#balance')=='—'
-    network(False)
-    page.wait_for_function("()=>navigator.onLine")
+    reconnect()
     page.evaluate('draw()')
     assert page.is_disabled('#send') and page.text_content('#balance')=='—'
     assert page.text_content('#networkState') == ('Read-only' if lang=='en' else 'Lecture seule')
