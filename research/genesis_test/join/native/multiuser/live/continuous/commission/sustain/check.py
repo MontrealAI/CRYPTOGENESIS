@@ -58,6 +58,16 @@ class Trial(unittest.IsolatedAsyncioTestCase):
         f=dict(entries=self.entries[:n],online=0,closed=True,pending=None)
         (self.out/'feed').write_bytes(raw({**f,**changes}))
 
+    async def test_long_lab_policy_factory(self):
+        from rehearse import managed_factory
+        from edge import Directory
+        make = managed_factory(self.spool, self.room, self.limits)
+        directory = Directory(self.session)
+        self.assertTrue(callable(make(directory, self.out, 12, managed=True, capacity=None)))
+        for ceiling, managed, capacity in ((32,True,None), (12,False,None), (12,True,object())):
+            with self.assertRaises(ValueError):
+                make(directory, self.out, ceiling, managed=managed, capacity=capacity)
+
     async def test_ongoing_admission_only(self):
         from ongoing import ongoing
         from edge import Directory

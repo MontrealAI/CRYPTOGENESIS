@@ -16,6 +16,16 @@ from private_service import Binding, enroll
 from trial import prepare, start, stop, load
 
 
+def managed_factory(spool, room, limits):
+    from ongoing import ongoing
+
+    def successor(d, out, ceiling, managed, *, capacity=None):
+        require(managed is True and ceiling == 12 and out == spool/'out' and capacity is None,
+                'Unexpected binding')
+        return ongoing(d, out, limits, approved_room=room)
+    return successor
+
+
 async def main(kit, fronts, client, run, *, sustained):
     prepare(run, kit)
     signer = await start(kit, run, 1)
@@ -81,12 +91,9 @@ async def main(kit, fronts, client, run, *, sustained):
                 # Inject the successor into this disposable process only. Unchanged
                 # #215 files, route key and stopped policy permit independent comparison.
                 from unittest.mock import patch
-                from ongoing import ongoing
                 from capacity import Limits, Capacity
                 limits=Limits(5,1000,256<<20,32<<20,1<<20,2048)
-                def successor(d,out,ceiling,managed):
-                    require(managed and ceiling==12 and out==spool/'out','Unexpected binding')
-                    return ongoing(d,out,limits,approved_room=room)
+                successor=managed_factory(spool,room,limits)
                 with patch('edge.policy',successor):
                     directory=await entrance(services,kit,fronts,client,run,installed=binding)
             else:
