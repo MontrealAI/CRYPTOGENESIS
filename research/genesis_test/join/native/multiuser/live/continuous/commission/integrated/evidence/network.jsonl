@@ -1,0 +1,12 @@
+{"elapsed_ms":2152,"height":1,"objects":{"direct":6},"root":"bafkreiajvkzm5nxpve3v27lciibarjovzeengntz2cixgk3flb2fh6h4cu"}
+{"elapsed_ms":344,"height":2,"objects":{"direct":10},"root":"bafkreif5li2d2m4nberypbwgpv7f55jjmjhmfbakgskgfhzk7ewx3dbghq"}
+{"elapsed_ms":295,"height":3,"objects":{"direct":14},"root":"bafkreidffhjao722qv6lkubjhy22aulrijhwwfemjkp6l7z2hji2vxixum"}
+{"elapsed_ms":357,"height":4,"objects":{"direct":18},"root":"bafkreibjxrgk74r4kt2ebgmtjcm3gaxgee2khwb4dxzqenykqjemfhtfya"}
+{"elapsed_ms":383,"height":5,"objects":{"direct":18,"relay":4},"root":"bafkreiakxgvbty3hc7vuovb3jlc6oip66xn4hwmdyb4meh2w4ob6aoiodi"}
+{"elapsed_ms":405,"height":6,"objects":{"direct":18,"relay":8},"root":"bafkreibg6icggp6gtn3yiylky67vwusewmwcipq7n3xagnueuc4zvdlw3e"}
+{"elapsed_ms":345,"height":7,"objects":{"direct":18,"relay":12},"root":"bafkreifs537pv7hooxdv4rwfs5yuiyy33x6c57g4e7tr2h3zujejcfwowy"}
+{"elapsed_ms":356,"height":8,"objects":{"direct":18,"relay":16},"root":"bafkreigwaisxmpkkzwhreksrozbcsnowpvjumkay4lss27p3tpbdsmmoke"}
+{"elapsed_ms":337,"height":9,"objects":{"direct":18,"relay":20},"root":"bafkreic6a5bckj3mqpezkuo7hge2dnhvfpyeobzkobha3mb27nlamy2yom"}
+{"elapsed_ms":369,"height":10,"objects":{"direct":18,"relay":24},"root":"bafkreihairicqlu2k2j34ahk4mda2yc4as2hd2mdo4a2nlbilvgckhid6e"}
+{"elapsed_ms":339,"height":11,"objects":{"direct":18,"relay":28},"root":"bafkreidr4y6r7bisjpzagavnwgarobwhsw6v6nilhi3ikj3iuzv75jboh4"}
+{"announcements":11,"bootstrapUnavailable":8,"coalesced":0,"connections":2,"dialErrors":12,"direct":18,"directories":2,"failedReads":9,"maxRssKiB":104720,"payload":7249097,"refused":0,"relay":28,"version":2}
