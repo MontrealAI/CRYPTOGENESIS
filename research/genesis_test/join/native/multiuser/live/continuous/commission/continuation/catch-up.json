@@ -1,0 +1,77 @@
+{
+  "input_sha256": "2f5b15850bb46b122422a39411bb16823001f59f6a407d70a77aeb57436679ab",
+  "notices": [
+    {
+      "height": 1,
+      "executed": 1,
+      "fetched": {
+        "direct": 6
+      },
+      "catch_up_ms": 1907
+    },
+    {
+      "height": 4,
+      "executed": 3,
+      "fetched": {
+        "direct": 12
+      },
+      "catch_up_ms": 940
+    },
+    {
+      "height": 8,
+      "executed": 4,
+      "fetched": {
+        "relay": 16
+      },
+      "catch_up_ms": 955
+    },
+    {
+      "height": 11,
+      "executed": 3,
+      "fetched": {
+        "relay": 12
+      },
+      "catch_up_ms": 680
+    }
+  ],
+  "stale_rejections": 3,
+  "transport": {
+    "direct": 18,
+    "relay": 28,
+    "payload": 7249097,
+    "failedReads": 2,
+    "dialErrors": 2,
+    "connections": 2,
+    "announcements": 4,
+    "coalesced": 0,
+    "refused": 0,
+    "directories": 2,
+    "bootstrapUnavailable": 2,
+    "version": 2,
+    "maxRssKiB": 148840
+  },
+  "cold": {
+    "state": "verified_history",
+    "height": 11,
+    "root": "bafkreidr4y6r7bisjpzagavnwgarobwhsw6v6nilhi3ikj3iuzv75jboh4",
+    "proof": {
+      "height": 7,
+      "ids": [
+        "6585849f8ef5a27764a94d09bb02a68ee16b5164d1ce6f75f4bd9fd3a2814f41"
+      ],
+      "cid": "bafkreiayg4wdojqxgvqymdidzb3mb6gg3yoetun7asas5nu67gxy3zduue",
+      "block": "b9801a7074f18865e3ff8ee318d79265438b32aeca071975269a0de38f26f291916a30d81c7c62a4ad813f43709d00e7:efc7aa8525e060e0d53cea0ffa206a45da2d4092add77882abe70ea851d96d8e41a1eb2c377b1bcfd1e21f9c8a9f748a",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-d"
+      ]
+    },
+    "current_balance": null,
+    "writes": false,
+    "elapsed_ms": 2836
+  },
+  "field_verified": false,
+  "network": "private loopback",
+  "history": "closed TEST"
+}

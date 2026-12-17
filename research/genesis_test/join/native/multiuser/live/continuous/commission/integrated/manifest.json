@@ -1,0 +1,108 @@
+{
+  "scope": "Disposable single-host TEST only. No active deployment or signing grant.",
+  "inputs_commit": "587178750faa0262f68b921933fbc19ccaa61613",
+  "inputs_tree": "c8a6be0df1541793de84b205a7a2fc89090af63c",
+  "prs": {
+    "200": "78e11f6ca62038bc95305d00e5ca8537a228b000",
+    "206": "4194f46ff4cc69df9b1825c48b381d6e5734aa09",
+    "207": "7fa1fa46ad6620d762154574c186296eae50f847",
+    "208": "caec54da3f5296c39bd30a36bda2806f2e3d141a",
+    "209": "6f39838af86f131517caa9400314e5d26395a125"
+  },
+  "merged_200": {
+    "commit": "ba2625cf70a41a720f43ca788ed47d6329948abc",
+    "tree": "5ce49e92e3a5cbfad8780724b7f7c1e857320687"
+  },
+  "release_bytes": {
+    "Private-Linux-amd64.tar.gz": {
+      "bytes": 176809891,
+      "sha256": "3c295d8b0e8444cdcac9d8997d30dfd4dd8357724d5ee7c0aac1d34cbbb16501"
+    },
+    "Proof-Mirror-amd64.tar.gz": {
+      "bytes": 18468403,
+      "sha256": "7f9f6b28fcd8b0c6ee99256d689ffc84a1d4566eddc1216741c5342660484a34"
+    },
+    "SHA256SUMS": {
+      "bytes": 343,
+      "sha256": "440958b63e6bb876e781b509960879afeda3e4968e8db0579c24b91fdedb292c"
+    },
+    "START-HERE.md": {
+      "bytes": 3382,
+      "sha256": "132fb1a9099d756b8162a210e610c4d346fe01921206fee312bd33ef30711744"
+    },
+    "Website.zip": {
+      "bytes": 16041643,
+      "sha256": "5c39a4c04967db8935f3d536795cd9a1bbb9e8004b380d8278e20fa157324290"
+    }
+  },
+  "debian_sha256": {
+    "join-room.service": "6c2cc14a4488ef00053f58a7010711aff474fa433814a44435fd29ac159b97c0",
+    "join-room-signer.service": "3bda1ddc461c38247d8b64370332eed7a388f86f3447b91d08552d05398d6c94",
+    "control": "3b8d17b168461288e9e8af50433dcc9f0db6775d22c4c31562c49d555e984f5d",
+    "run": "542627e61f711c8c4c8f4b9ba9d51e350094a56743f670fca5a2167090ecaeda",
+    "CONTENTS.sha256": "b34d0b34519c9146f79fd4e625e370b79b9e71d7db9e0e118196a0b07f9503d4",
+    "client/CONTENTS.sha256": "6cf330cef6ab5b9ea9e732eee3d0407dab2162914cabf38f1c80c075acd625d5"
+  },
+  "relay_sha256": {
+    "INVENTORY": "e54a2c822a0a9d88dd69839bd6084a44c605d3901f5f641bee69f42c72ed53fd"
+  },
+  "commission_sha256": {
+    "single_host/preflight.py": "cf0acce3f5d2ac611e082930b1c5d1ca59aa87ae9c02863abe66b9e4797a862e",
+    "single_host/preview.conf": "1a33c318a4f91c75c20fff30c27b4d99e2228e2b9cf9052e782f28e933f2ec00",
+    "archive_trial/mirror2.json": "e7575d2ba559a6a4bde7f93561e41ea006ad1c6cfbd5bbf3a868080753669609",
+    "archive_trial/ubuntu_h516/ubuntu.json": "efb5190ec9ae2494d169dd281d7ee8e4ca909a379ac8ed0e45b15856b942c49e"
+  },
+  "browser_sha256": {
+    "fronts/FRONTS.json": "7c11d67c09ebc2dcb4426d8d449686de4639af4e173b72ad0db54cd0b7cda3f1",
+    "builds/candidate/PASSAGE.json": "d9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348"
+  },
+  "static_sha256": "f2ca287c6a5ba40dd9d0b8a4bf71044d10c0341b3af9068443fe15b123676470",
+  "mirror2": "10b6cb0f5ea6da9858d3609f9959c2766398ee1cce10ced03e57f0f752074c1f",
+  "network": {
+    "exposure": "IPv4 loopback only",
+    "wallet": [
+      8873,
+      8875
+    ],
+    "gateway": 8871,
+    "relay": 8872,
+    "intake": 8765,
+    "proof": 8874,
+    "allowance": {
+      "grants": 3,
+      "amount": 100,
+      "sponsor_fee": 14,
+      "transfer_fee": 9,
+      "height_ceiling": 12,
+      "helia_payload_bytes": 67108864
+    },
+    "public": false,
+    "sharing": false,
+    "independent_failure_domains": 1
+  },
+  "field": {
+    "public_access": false,
+    "field_verified": false,
+    "spend_CAD": 0,
+    "external_proof_sharing": false,
+    "approved_https_route": null,
+    "external_cost_enforcement": null,
+    "installed_digest": null,
+    "room": null,
+    "approved_roster": null,
+    "independent_operator_acceptance": null,
+    "software_signature": null,
+    "independent_key_channel": null,
+    "reboot": null,
+    "cellular_safari": null,
+    "second_desktop": null,
+    "next_day": null,
+    "guest": null,
+    "provider_contract": null
+  },
+  "code": {
+    "commit": "5f2cd3678ef0b914170a1b6cf9c31eca05deea01",
+    "tree": "ae20ad6c21990a261533ab1fa410d8e04a9a244b"
+  },
+  "role_boundary": "Disposable credentials per run. Same test user, loopback, no external transport. Directory authority has no voting role. No host loss implied."
+}

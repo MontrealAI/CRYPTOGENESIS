@@ -1,0 +1,45 @@
+{
+  "proof": {
+    "state": "verified_history",
+    "height": 11,
+    "root": "bafkreidr4y6r7bisjpzagavnwgarobwhsw6v6nilhi3ikj3iuzv75jboh4",
+    "proof": {
+      "height": 7,
+      "ids": [
+        "6585849f8ef5a27764a94d09bb02a68ee16b5164d1ce6f75f4bd9fd3a2814f41"
+      ],
+      "cid": "bafkreiayg4wdojqxgvqymdidzb3mb6gg3yoetun7asas5nu67gxy3zduue",
+      "block": "b9801a7074f18865e3ff8ee318d79265438b32aeca071975269a0de38f26f291916a30d81c7c62a4ad813f43709d00e7:efc7aa8525e060e0d53cea0ffa206a45da2d4092add77882abe70ea851d96d8e41a1eb2c377b1bcfd1e21f9c8a9f748a",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-d"
+      ]
+    },
+    "current_balance": null,
+    "writes": false,
+    "elapsed_ms": 2927
+  },
+  "refused": [
+    "transaction",
+    "tip",
+    "chain"
+  ],
+  "repeated": true,
+  "transport": {
+    "announcements": 11,
+    "bootstrapUnavailable": 8,
+    "coalesced": 0,
+    "connections": 2,
+    "dialErrors": 12,
+    "direct": 18,
+    "directories": 2,
+    "failedReads": 9,
+    "maxRssKiB": 104720,
+    "payload": 7249097,
+    "refused": 0,
+    "relay": 28,
+    "version": 2
+  },
+  "field_verified": false
+}

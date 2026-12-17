@@ -1,0 +1,14 @@
+<hr>
+<label id="askLabel" for="ask"></label>
+<input id="ask" type="text" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="7">
+<canvas hidden id="payQR" role="img" style="display:block;width:min(100%,308px);height:auto;margin:auto;image-rendering:pixelated"></canvas>
+<p id="qrHint" role="status"></p>
+<button type="button" id="copyRequest" disabled></button>
+<!-- review -->
+<section hidden id="requestPanel">
+<label id="requestLabel" for="requestURL"></label>
+<input id="requestURL" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="513">
+<p id="requestSummary" style="overflow-wrap:anywhere" role="status"></p>
+<button type="button" id="reviewRequest" disabled></button>
+<button type="button" id="clearRequest"></button>
+</section>

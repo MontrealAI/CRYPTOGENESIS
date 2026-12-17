@@ -1,0 +1,28 @@
+[
+  {
+    "result": "FAIL",
+    "last_observer_target": {
+      "chain": "9ac3e4ee6ba84c5f09c6fff4ae206afa56627401c2e41759db1ccbd65d918f1bcce90feed178d848915a4584828882db:0039a1c5ca5d62473f9844b9155b50367535c4f536458ed515e946f97d325f00bfad22439a8c9d2b7684559337b8d6c5",
+      "first": "bafkreiax6745hm5of5zfd44sbvror5nobmq4sgsf3fgrr5f3mt6mex6a7a",
+      "height": 8,
+      "root": "bafkreierz4zy7q4zwznpp6y2uph2wcot2vtye2iwv2exh5eyvjwb4pmntu",
+      "schema": "node-native-target-1",
+      "tip": "275533e9f458e3160a37272a7f0fff4deb4bb5439468a22e92d515bd00a1092ece13c7dee949f15d494bc5cd5b52d26c:f67118d30ab1f3e312a18a77791f43e0d82d5df712433b869c9e0de89e9efe3508398fcf2f082dc25af24035afb28b1d"
+    },
+    "reason": "Historical browser timed out during two-voter interruption. No recovery signal. Four-seat worker refused to advance.",
+    "operational": false
+  },
+  {
+    "result": "FAIL",
+    "last_observer_target": {
+      "chain": "30bd35da0ef45de35613fb177998e6e9c79a9b22795d92cc0ebc41a783aa4fd6c2906fd077517f1952ed2b29fd774bbd:c692e2c7c23498c9ae474387ba01378352757ff49b666d5f3b6401f63664e99f2e5f2f28447894c931fc9709094c267f",
+      "first": "bafkreieqnki6iwballe4bemtsw6oufhk6fvcptu6lq6d6po3bnguca2hne",
+      "height": 3,
+      "root": "bafkreihs4nbfoh6hg7zkb5pbrxc5gw2mlqkxrvnfc4kfxnltd6dibcxxoy",
+      "schema": "node-native-target-1",
+      "tip": "4fd1bdf7b691f68d4e51060402536a5ed79740f22daee1c4a767a4c24d5d4bb448f137c23b0df3cdf65f760ba0378ff6:661d118391a25555f68b8752198de97c8a2dc04d4fb4a5fb77a243e04388a19f14d2f6b51425fa90cf5313136eb63aa4"
+    },
+    "reason": "Published Debian kit. Browser target crashed during load. No clean close or restart acceptance. Host OOM counter advanced during the attempt.",
+    "operational": false
+  }
+]

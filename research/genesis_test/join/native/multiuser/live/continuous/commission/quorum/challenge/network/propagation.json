@@ -1,0 +1,206 @@
+{
+  "retained": {
+    "audit": {
+      "height": 11,
+      "objects": 46,
+      "bytes": 7249097,
+      "aliases": 10,
+      "expanded": 13540,
+      "reserved": 7249097
+    },
+    "tx": "bfaaebf14d0a9bc8afe0544f2d3b34936a97f8b294daa119d530cfb2a70b44e9"
+  },
+  "field_verified": false,
+  "pins": {
+    "chain": "06116927743c519ab900b8919c26b1275551e95d25b46a5156cfb5dd545ba892596a1db6d19f328a417d9eeed3c0f8d9:1e8f5c2ba717fbaef86bad8749534a4e1a96215a06e371f0738be4ff5a587ad354ba8234e619432e536416a85dd7ecc0",
+    "cid": "bafkreid3yznplhnwnbwnffbna77lbf4g5yyoa3mth57xutu2m3pj3bo4ty",
+    "head": "dc7b0a32aa175a18881399c960bc0dba2344bcd4589f3e379bb55b7fae96ec85",
+    "height": 1,
+    "pin": "bb2b241fb93037badd56f72a5bcae08aee2e278af7a7c43e7178b7f9045b083eefcbf344eb40a7d1bbbc20f33232a0e9:762a2d83c2947d5411cc78c6ed219891fcbe401486f0304d1728c4295d89cb80e19238e958e2c1894ad782dfb3482bd6",
+    "tip": "8ad999d3be032ba66499d67dfb0f1f2b2c6a7804bbccf65fa26bd379d72c5999690ff72541911edefc91c032c9a486ca:613650fa748f83f9dbcd8009e5de1bde20dea593fbd25d7bce0c68f1f2d579dee6e301b18c5a99c86a1c493cdaca2735"
+  },
+  "events": [
+    {
+      "height": 1,
+      "root": "bafkreibnd4hvwxsurgnjqz3ccafel2dvpyatoumtxyubn3y2x3aqhtihle",
+      "tip": "8ad999d3be032ba66499d67dfb0f1f2b2c6a7804bbccf65fa26bd379d72c5999690ff72541911edefc91c032c9a486ca:613650fa748f83f9dbcd8009e5de1bde20dea593fbd25d7bce0c68f1f2d579dee6e301b18c5a99c86a1c493cdaca2735",
+      "receipt": "bafkreibhlpx3wt2ueiq37te7ebkegdzeormcc74glxxb7lxardqeq6yg7e",
+      "objects": {
+        "direct": 6
+      },
+      "elapsed_ms": 2412
+    },
+    {
+      "height": 2,
+      "root": "bafkreidvzbihdkhchmvitkxfildk4srlg7e5f3xhsu4aqkytd7g6hhuzai",
+      "tip": "390b46c8524f6081d57f0495275e821ce0591dfda490c188233a3f4fc4a04f803e9679be5ffd135137109763790a1590:ea20ad312df81d2a27e6246d4cbe9f997000a72650a3ee0abf1bc0aa781931d694d1d49f788b45c79ad301e22ad45a38",
+      "receipt": "bafkreihnvp7ijgjg7hacucwthtcfuudp432ubyuwzlww54kbt2wgzyiof4",
+      "objects": {
+        "direct": 10
+      },
+      "elapsed_ms": 472
+    },
+    {
+      "height": 3,
+      "root": "bafkreigxm4oau5qrv3ir66tyirbvucempsgqj3leqcnmznz7f6zxpzjrra",
+      "tip": "40bddde84f865ec95819deb76cb12ff84607269aeff43fc7855415b27403fc81ff00ae47bf27a4f82d6ce5499bbea43e:abefb1ea16df2644aaeb347a7049f429d57cde5e6cd3a2c9f33e3200a9faad7ff0be7cbf175c63563d82c12b251ef407",
+      "receipt": "bafkreiatsmdy6kntduluxbr564zragohpns3crhb4onufwmj2obzof7sta",
+      "objects": {
+        "direct": 14
+      },
+      "elapsed_ms": 321
+    },
+    {
+      "height": 4,
+      "root": "bafkreig5sg52k3cye4pvxvg5t6ebip2lqezz5u45tenrtas6p773mikram",
+      "tip": "9515db80f17b5b9258c5b74b48cedc2eab2618f3d5804cfe03371782b3d9d6cfde3c56e1acfd5f2bdb700bdb31674d7c:f698b8b300472104816d8d9ea7a21037ae8217404655177be5cc9d53fe634ff671e2fd7c7475e9b3ceb87d2b990d6f06",
+      "receipt": "bafkreieyju6e62aflzr5oodrojvmfgasa4i4qevivxevkwzrbqxpa5x2qu",
+      "objects": {
+        "direct": 18
+      },
+      "elapsed_ms": 563
+    },
+    {
+      "height": 5,
+      "root": "bafkreiazgpy5546wiq762nevssf4zmqysi4v6nuqowwcoeced5545nzuna",
+      "tip": "60fc0bc07425a37dd80f51a4ff96ca495a7466c0dcba31a483aa0007b87f6db5e8088025a75c11cd3a414fd2fc70f4df:2c764a898ba2c8ccf4680e778dd32a095c981bbbd3c1a5704ebd518a99a3da72bdc50c1aa5423c1768544c84f4ddb7f8",
+      "receipt": "bafkreibpxwzyet6hf5vcxwizgff7llwey7sj32s6a35wjqxf3rfbn2jm4y",
+      "objects": {
+        "direct": 18,
+        "relay": 4
+      },
+      "elapsed_ms": 356
+    },
+    {
+      "height": 6,
+      "root": "bafkreifg37yaifrdn4mkwfwxwwmnnvyh2qdyseouwv52u6gahnz7vryami",
+      "tip": "f68df85f38030a55dd341cd04edcf42013904e59d16db38f3b5cfaeb234f70b9aa955fe1d1e7d3aea76f81fbb6956053:4f12b4a657dce7f874927f306c1e5cd2a5b9e3eb0109b9bc08659be01fe7684026c5cc014e265710cdd72a61d9185aa8",
+      "receipt": "bafkreifwb7ep6nipysowmgzmfjv7xtepwpbkfd4tqcfx7jc4grled64wie",
+      "objects": {
+        "direct": 18,
+        "relay": 8
+      },
+      "elapsed_ms": 333
+    },
+    {
+      "height": 7,
+      "root": "bafkreiayvm3guwmawam327bulmka7pebux5afcswwfekfn4zfjwwydsfde",
+      "tip": "d68d6e7432953b60e736e42b0e4b0901a449d00f273f84497c768473537ace4582f27aca216bca8bfaa1dc1e6f9c48c9:1799c603c0fc84b33848702ebd642383fb7e4ce58a32b9bdfcaabe7fb67359c0ccccb785578071532afbce3e8d6ade74",
+      "receipt": "bafkreiesqptioetbhnspexa7mebfnzjosdkj37oxrzjdykwpzutphtmenq",
+      "objects": {
+        "direct": 18,
+        "relay": 12
+      },
+      "elapsed_ms": 327
+    },
+    {
+      "height": 8,
+      "root": "bafkreicxgn3cdf7ic6lcxl6mvuwhgma2vup4oyql7q35zfbuj35vrdfz54",
+      "tip": "4a8ba2bd6e5304bf7dc24f87d7f744abeb34cbe9553120beb2ca6e832c2946596bfde91beab0df1489d103639139975b:e1b2a460a73744ebb7a5bf416b0ca8abb4f68ddd5756248a14f30395dda583cce37f32b0c83f3fcca3f566452603fd84",
+      "receipt": "bafkreiemtre6byhdbwkgnfuweuvdkrnwyoxezwjiaq35smzdc2lbn24tci",
+      "objects": {
+        "direct": 18,
+        "relay": 16
+      },
+      "elapsed_ms": 398
+    },
+    {
+      "height": 9,
+      "root": "bafkreiabr7j4qfoq26qs7bhwdwhh4rdnupxdkpqy7bpf5c3bgpggi2fgga",
+      "tip": "be46a7c5db70cf58ec236b2cc9b92331b2d10b2509871c649ad5040c99a35b8b969f7edb14415b8bd5fefa893d9053b5:01bde28dbcd465acd118b6c0c32698cd0208e03fa9af6edde19966aa13f74318e5f6925d72167fdc52889e4d87a82939",
+      "receipt": "bafkreibq7e3ltuqv4h4uukowndy5wmohhe2ghfcypmzcmeudejgaekloei",
+      "objects": {
+        "direct": 18,
+        "relay": 20
+      },
+      "elapsed_ms": 359
+    },
+    {
+      "height": 10,
+      "root": "bafkreicgknbqsly3lokveilolonoamaluhixwigvsz76qd7zroqvzjl4lu",
+      "tip": "f20eb8a9e95d811995b4e1b66e9898298ae1711882087385f8e2daa35c6aa31e751dd0e44a14df750c89683aa4cb3bc0:45d2d377ce94cca08c6a15c57f968f18c9ef7ad33f6f815cd91d2dcf413b03b1d6ba7709a6a7feb4b28a53b77c12f387",
+      "receipt": "bafkreicndnqeppcgcmak5h7upz37ei67rg7ypzcsijahxliuza5oza4isi",
+      "objects": {
+        "direct": 18,
+        "relay": 24
+      },
+      "elapsed_ms": 618
+    },
+    {
+      "height": 11,
+      "root": "bafkreig4ggmwn7qsecmzyx7choajpquvhxdt4v2cp3jyacyxrlqwtnhmma",
+      "tip": "6015edd2460e5c87886f6228321fc3c5d3251b22786418097927c5b56fe6787bc561ec0cdc181ef5da45ef74b224ebfa:3561d906523ca35bd3efe650a94d40cb7e3598dfb33233cda45ec479b1535e23d187e6eae63bfe86e3daa739adcd9b8a",
+      "receipt": "bafkreidwrjvd5yokfmjcqv2qxq4ovdqmjso2whl7fgntu5tddiurn2wkpa",
+      "objects": {
+        "direct": 18,
+        "relay": 28
+      },
+      "elapsed_ms": 319
+    }
+  ],
+  "transport": {
+    "direct": 18,
+    "relay": 28,
+    "payload": 7249097,
+    "failedReads": 9,
+    "dialErrors": 12,
+    "connections": 2,
+    "announcements": 12,
+    "coalesced": 0,
+    "refused": 0,
+    "directories": 2,
+    "bootstrapUnavailable": 6,
+    "version": 2,
+    "maxRssKiB": 107616
+  },
+  "wrong_tip_refused": true,
+  "cold_grant": {
+    "height": 2,
+    "ids": [
+      "bfaaebf14d0a9bc8afe0544f2d3b34936a97f8b294daa119d530cfb2a70b44e9"
+    ],
+    "cid": "bafkreihnvp7ijgjg7hacucwthtcfuudp432ubyuwzlww54kbt2wgzyiof4",
+    "block": "390b46c8524f6081d57f0495275e821ce0591dfda490c188233a3f4fc4a04f803e9679be5ffd135137109763790a1590:ea20ad312df81d2a27e6246d4cbe9f997000a72650a3ee0abf1bc0aa781931d694d1d49f788b45c79ad301e22ad45a38",
+    "votes": [
+      "seat-b",
+      "seat-c",
+      "seat-d"
+    ]
+  },
+  "browser": {
+    "browser": "158.0.8127.0",
+    "browser_manifest_sha256": "d9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348",
+    "field": false,
+    "grants": 3,
+    "turns_before_first_submit": true,
+    "first_turn_spread_ms": 21.816,
+    "original_requests": 9,
+    "known_repeats": 9,
+    "balances": [
+      69,
+      67,
+      64
+    ],
+    "below_quorum": {
+      "height": 8,
+      "online": 2,
+      "intake_status": 503,
+      "pending_id": "6784b4bb5607fef32d9b5159454656df270ea5e3934ebe742618ad6ecd7d5b9b"
+    },
+    "first_front_stopped": true,
+    "historical_receipt_ms": 5264,
+    "spend_ready_ms": 19380,
+    "from_import_ms": 8913,
+    "target": {
+      "chain": "06116927743c519ab900b8919c26b1275551e95d25b46a5156cfb5dd545ba892596a1db6d19f328a417d9eeed3c0f8d9:1e8f5c2ba717fbaef86bad8749534a4e1a96215a06e371f0738be4ff5a587ad354ba8234e619432e536416a85dd7ecc0",
+      "first": "bafkreid3yznplhnwnbwnffbna77lbf4g5yyoa3mth57xutu2m3pj3bo4ty",
+      "height": 11,
+      "root": "bafkreig4ggmwn7qsecmzyx7choajpquvhxdt4v2cp3jyacyxrlqwtnhmma",
+      "schema": "node-native-target-1",
+      "tip": "6015edd2460e5c87886f6228321fc3c5d3251b22786418097927c5b56fe6787bc561ec0cdc181ef5da45ef74b224ebfa:3561d906523ca35bd3efe650a94d40cb7e3598dfb33233cda45ec479b1535e23d187e6eae63bfe86e3daa739adcd9b8a"
+    }
+  },
+  "observer_peak_kib": 57144,
+  "observer_cpu_s": 6.174,
+  "elapsed_s": 231.851
+}
