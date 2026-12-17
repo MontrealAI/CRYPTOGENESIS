@@ -13,9 +13,11 @@ set -euo pipefail
 source ./env.sh
 npm ci --no-audit --no-fund
 bash prepare.sh
+python browser_check.py
 out=$(mktemp -d)
 python -u run.py --disposable-test "$out/proofs" | tee "$out/run.log"
 python replay.py "$out/proofs"
+python -u missed_turn.py --disposable-test "$out/missed"
 ~~~
 
 The launcher creates a new output directory only. No existing chain, key, journal or endpoint can be supplied. Scratch validator journals and TLS keys are disposable. Do not put output in a live store. Inspect the traces before distribution. A nonzero exit, incomplete proof set or absent final PASS is a failure. Each run has a new chain ID. Never combine evidence from different runs.
@@ -27,6 +29,8 @@ The launcher creates a new output directory only. No existing chain, key, journa
 3. Chromium verifies the prefix, generates its account keys and authorizes registration. A grants 100 TEST at 31. The wallet pays 7 plus 9 at 32. The test closes A's listener after certification and before responding. A failed HTTPS request must leave the wallet's expected ID intact. The single-use admission turn protects against transport retries.
 4. Close A's database, terminate the fourth validator child, then read the identical payment from B's own database. Verify its settlement in the browser. The payment must appear exactly once. After this outage sign two fresh transfers of 5 and 1 plus 9 each through B. Verify balances 84, 70 and 60 and the original receipt after further progress. Reject an altered receipt.
 5. Replay the native seals and checkpoint chain, all 34 transaction IDs and the 10,000 TEST total. Confirm the last two blocks have no fourth-seat prevotes, precommits or application votes. The script ends at 34 by design. It tests two scheduled surviving proposers, not an absent leader's subsequent turn or indefinite operation.
+
+The fast browser check exercises the packaged Python/JavaScript JSON boundary before prefill. The separate five-block missed-turn test stops seat D after block three, waits for the actual governed timeout, checks three signed timeout votes and the next proposer in round one, and verifies continued settlement at five. It uses native fixture transfers, a different chain and no browser. Neither test uses the standing guest. Do not merge their histories.
 
 With [#219](https://github.com/MontrealAI/CRYPTOGENESIS/pull/219) present alongside this directory, optionally run `python archive_check.py "$out/proofs"` to test a cold archive lookup after two more blocks. The test uses its own generated pins. It cannot authorize a live balance.
 

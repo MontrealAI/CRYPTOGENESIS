@@ -36,7 +36,7 @@ async function discover(){
 }
 function call(expr,x){
  py.globals.set('arg',JSON.stringify(x??null))
- return JSON.parse(py.runPython('v=json.loads(arg)\njson.dumps('+expr+')'))
+ return JSON.parse(py.runPython('import json\nv=json.loads(arg)\njson.dumps('+expr+')'))
 }
 async function init(){
  window.py=await loadPyodide({indexURL:location.origin+'/py/'})
