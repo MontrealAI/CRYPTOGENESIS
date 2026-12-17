@@ -25,11 +25,14 @@ jobs:
         with:
           ref: ${{ env.SOURCE }}
           persist-credentials: false
-          sparse-checkout: |
-            research/genesis_test/join
-            cryptogenesis
-            qualification
-            sovereign_compute
+          # The networkless Debian phase runs git archive. A partial clone can
+          # still demand unrelated promisor blobs while building that archive.
+          fetch-depth: 1
+      - name: Check the complete source export before isolation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          GIT_NO_LAZY_FETCH=1 git archive HEAD research/genesis_test/join | tar -tf - >/dev/null
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24.24.0'
