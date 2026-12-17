@@ -1,0 +1,71 @@
+name: NODE TEST offline reader and receiver
+on:
+  pull_request:
+    branches: [test/join-in-browser-ipfs]
+    paths: ['research/node-app/**', '.github/workflows/node-app-test.yml']
+permissions:
+  contents: read
+jobs:
+  reader:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/node-app-a310eda9'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Build twice, install and purge in isolation, check the six independent imports
+        working-directory: research/node-app
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          if ! command -v desktop-file-validate; then
+            sudo apt-get update -qq
+            sudo apt-get install -y desktop-file-utils
+          fi
+          bash qualify.sh "$RUNNER_TEMP/exercise" --source-commit "$SOURCE"
+      - name: Exercise both languages and fresh offline browser contexts
+        working-directory: research/node-app
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/pw"
+          "$RUNNER_TEMP/pw/bin/pip" install playwright==1.62.0
+          dest="$RUNNER_TEMP/exercise"
+          "$RUNNER_TEMP/pw/bin/python" -B browser.py "$dest/index.html" "$dest/empty.html" "$dest/trial" "$(command -v google-chrome)"
+      - name: Retrieve pinned public reader and prepare isolated native runtime
+        if: success() || failure()
+        run: |
+          set -eu
+          test -d "$RUNNER_TEMP/exercise/trial/direct"
+          curl --fail --silent --show-error --location --retry 2 --max-time 150 \
+            --proto '=https' --proto-redir '=https' --max-filesize 117651968 \
+            https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/join1-node-offline-test-u1/SOVEREIGN-NODE-Offline-TEST-u1-UNSIGNED.zip -o "$RUNNER_TEMP/u1.zip"
+          echo "5aee91e795d719f66178cd9da0c78ea2841b71a1f7dabd8feac0abdb9745c13a  $RUNNER_TEMP/u1.zip" | sha256sum -c -
+          docker build -t node-reader-test - <<'BUILD'
+          FROM debian:13-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv openssl libexpat1 libstdc++6 ca-certificates libsodium23
+          RUN python3 -m venv /opt/uv && /opt/uv/bin/pip install --no-cache-dir uv==0.13.15
+          ENV UV_PYTHON_INSTALL_DIR=/opt/interpreters
+          RUN /opt/uv/bin/uv python install 3.12.16 && /opt/uv/bin/uv venv /opt/test --python 3.12.16 --managed-python && /opt/uv/bin/uv pip install --python /opt/test/bin/python wasmtime==51.0.0 aiohttp==3.14.5 playwright==1.62.0 cryptography==50.0.0 && chmod -R a+rX /opt/test /opt/interpreters
+          ENV PATH="/opt/test/bin:/usr/local/bin:/usr/bin:/bin"
+          BUILD
+      - name: Native receiver replay, remove staging and reopen Helia without a source
+        if: success() || failure()
+        run: |
+          set -eu
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" --memory 4g --cpus 2 \
+            -v "$PWD/research/node-app/native:/native:ro" -v "$RUNNER_TEMP/u1.zip:/u1.zip:ro" \
+            -v "$RUNNER_TEMP/exercise/trial:/received:ro" -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro" \
+            node-reader-test python -I -B /native/replay.py /u1.zip /received/{direct,relay-a,relay-b}/history.json.xz
