@@ -15,7 +15,7 @@ def rejected(fn, *args):
     raise AssertionError('Unexpected acceptance')
 
 
-def qualify(data, roots):
+def qualify(data, roots, reconcile=None):
     doc, pins = data['doc'], data['pins']
     profile = profile_of(doc)
     n = len(doc['seals'])
@@ -79,6 +79,12 @@ def qualify(data, roots):
                           replicaBytes=(root/'copy').stat().st_size,
                           coldSeconds=round(time.monotonic()-start, 3),
                           migrationAndReplicaSeconds=round(elapsed, 3))
+            if reconcile:
+                for h, expected in reconcile.items():
+                    for attempt in range(2):
+                        check(recovered.lookup(expected) == (h, raw(at(doc, h))), "Receipt mismatch")
+                    check(recovered.floor() == proof, "Unexpected advance")
+                result["reconciled"] = reconcile
             with recovered.db:
                 recovered.db.execute('delete from proofs where h=?', (n,))
         rejected(open_db, 'copy', proof)

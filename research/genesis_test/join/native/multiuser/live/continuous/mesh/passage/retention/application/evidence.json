@@ -1,0 +1,57 @@
+{
+  "approvals": "two of three ephemeral Ed25519 test keys only",
+  "base": "e6a9839ca940667f8bb2ee30cd9f795681cfdf69",
+  "car_bytes": 29642924,
+  "files": 52,
+  "independent_unixfs_files": 52,
+  "limits": [
+    "No independent operators",
+    "No public authentication or gateway approval",
+    "Successor changes an HTML comment only",
+    "Encrypted restore uses new context at surviving origin"
+  ],
+  "matching_builds": 2,
+  "outage": {
+    "balance": 84,
+    "browser": "158.0.8127.0",
+    "cold_helia": true,
+    "direct_reads": 62,
+    "external_sharing": false,
+    "fee": 9,
+    "field": false,
+    "first_grant_without_relay": true,
+    "grants": 3,
+    "height": 5,
+    "historical_heights": [
+      2,
+      5
+    ],
+    "historical_reads": 27,
+    "old_receipt_before_grant": true,
+    "payment": 7,
+    "payment_ms": 24290,
+    "public": false,
+    "replica_after_outage": true,
+    "seats_stopped_before_receipt_replay": true,
+    "static_and_first_gateway_down": true,
+    "static_sha256": "f2ca287c6a5ba40dd9d0b8a4bf71044d10c0341b3af9068443fe15b123676470",
+    "submits": 4,
+    "successor_restored": true
+  },
+  "raw_chunks": 156,
+  "root": "bafybeif4fd5mscl6nwibqio3wvnhfma42h46ftquxsmx4676ngfn725kna",
+  "scope": "Disposable TEST only, single Debian host, no external sharing",
+  "sha256": {
+    "app.car": "83831e4a944b2a85952746c538b7b2d0b068af91cb0ecf50e5d2ddae90d7f6dc",
+    "manifest.json": "01fdced62796dd80b469d08e518b11403e5bf3f9a1b2e5a2fe92609aca13d14d"
+  },
+  "test_output": [
+    "One missing block repaired",
+    "publisher stopped, cold, fresh 156 0 156",
+    "158.0.8127.0 en-CA verified 7, guide and docs",
+    "158.0.8127.0 fr-CA verified 7, guide and docs",
+    "",
+    "successor bafybeibxczfmy742cfftgbjr232tdgza66ewjpkpuoivwogu4qqyh6nfzu",
+    "PASS \u00b7 successor downloaded one chunk, restart and downgrade refusal"
+  ]
+}

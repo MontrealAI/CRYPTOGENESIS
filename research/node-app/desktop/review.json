@@ -1,0 +1,12 @@
+{
+  "scope": "Disposable TEST fixture only",
+  "keys": [
+    "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA9PDBk5aTKpl1sckgbOhxTEw6IEFKoMvd6ZpywaN3MpQ=\n-----END PUBLIC KEY-----\n",
+    "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAUIDjpxkst4fUTaznvbYy52y6DV51DGF/vfW7jaAR7VE=\n-----END PUBLIC KEY-----\n",
+    "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAQSln84e0Vx8FhNgj/oJvv3Q31yckiOU61qWEgJpENeo=\n-----END PUBLIC KEY-----\n"
+  ],
+  "signatures": [
+    "Yr7NWBLa5OW5aBjG3/Ai6RwJAKSxxH5mXA0VNGkRE6dHcA55xRejO/pSxXYDCvxD9dJGCrM/pMLs9JwlOgY5CQ==",
+    "q2D0m5+fsf/6HPLK9Mp37dQy7wPtlKrMWZYa/9bKeZ3pKdXrj2jRzSvTM913mqPPbdbw1CI1QuWRa9v1x2r6AQ=="
+  ]
+}
