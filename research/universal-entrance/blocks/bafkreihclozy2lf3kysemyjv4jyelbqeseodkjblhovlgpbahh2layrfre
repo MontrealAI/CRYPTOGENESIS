@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-iqbJQgc+LbQkx4bVbceVXbGuSpGMsd/brJly+T1vgG0='; script-src 'sha256-6KhLeF4CtHuzUY9dbWWoMAdupYqk9JbfDqekXFfvtqQ='; base-uri 'none'; form-action 'none'">
+<title>SOVEREIGN Ω NODE ∞ · TEST</title>
+<style>* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  font: 100%/1.55 system-ui, sans-serif;
+  color: #f3f8fa;
+  background: #09121b;
+  --muted: #b6c6d5;
+  --mint: #75efd3;
+  --line: #344957;
+}
+body {
+  margin: 0 auto; max-width: 64rem; padding: 0 clamp(1rem,4vw,3rem);
+  overflow-wrap: anywhere;
+}
+header, .languages, .actions, .wordmark, .hero { display: flex; align-items: center }
+header, .actions, .wordmark { flex-wrap: wrap; gap: .75rem }
+header, .hero { justify-content: space-between }
+header { margin: 1.5rem 0 }
+.wordmark { font-size: .92rem; letter-spacing: .08em; font-weight: 700; gap: .4rem }
+.wordmark span { font: 2rem Georgia,serif; margin-right: .2rem }
+.wordmark span, strong, #outcome { color: var(--mint) }
+button, select, input { max-width: 100%; font: inherit }
+button, select, ::file-selector-button {
+  color: inherit; background: #10212e; border: 1px solid #698295;
+  border-radius: .7rem; font-weight: 650; padding: .73rem 1.15rem;
+  cursor: pointer; min-height: 2.75rem;
+}
+button:not(:disabled):hover, ::file-selector-button:hover { background: #243d4f }
+button:disabled { opacity: .72; cursor: default }
+:focus-visible, #outcome:focus { outline: .2rem solid #ffd77d; outline-offset: .25rem }
+.languages button { font-size: .9rem; padding: .4rem .7rem; border: 0; background: transparent }
+.languages [aria-pressed=true] { background: #243d4f; text-decoration: underline; text-underline-offset: .2rem }
+article {
+  background: linear-gradient(120deg,#142633,#0c1d29); padding: clamp(1rem,4vw,2.45rem);
+  border-radius: 1.4rem; border: 1px solid var(--line);
+}
+.eyebrow { font-size: .86rem; font-weight: 650; color: #ffd77d; letter-spacing: .035em }
+h1 { margin: .72rem 0; line-height: 1.12; font-size: clamp(2rem,4.3vw,2.9rem); letter-spacing: -.035em; text-wrap: balance }
+h2 { font-size: 1.34rem; line-height: 1.3; margin: 0 0 .5rem; scroll-margin: 2rem }
+p, footer, dd + dd { color: var(--muted); margin: .5rem 0 }
+p { max-width: 61ch }
+svg { width: 23%; margin-left: 1rem; color: var(--mint); flex: none }
+.actions { margin-top: 1.5rem }
+#verify { background: var(--mint); color: #062a2c; border-color: transparent }
+#verify:not(:disabled):hover { background: #a9ffe8 }
+#result, #limits, #error:not(:empty), #progress:not(:empty) { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1.4rem }
+#error { color: #ffceac }
+#event { font-size: 1.15rem; color: inherit; font-weight: 550 }
+dl { margin: 1.2rem 0 }
+.facts, .status { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)) }
+.facts { grid-template-columns: 2fr 1fr }
+dt { color: var(--muted); font-size: .9rem; font-weight: 550 }
+dd { margin: .18rem 0; font-weight: 650 }
+dd + dd, code { font-size: .95rem; font-weight: 400 }
+dd + dd { margin: .15rem 0 0 }
+.status { padding: .75rem 0 }
+.status div { padding-left: 1rem; border-left: 2px solid var(--line) }
+.status dt { color: var(--mint) }
+summary { cursor: pointer; padding: .65rem 0; text-decoration: underline; text-underline-offset: .24rem; font-weight: 550 }
+label { display: block; margin: 1rem 0 .5rem }
+input { display: block; margin: .5rem 0 1rem }
+::file-selector-button { margin-right: .8rem; font: inherit }
+#advanced { border-top: 1px solid var(--line); padding: .5rem 0 }
+footer { font-size: .92rem; padding: 0 0 1.5rem }
+@media (max-width: 38rem) {
+  svg { display: none }
+  .actions button { width: 100% }
+  .facts { grid-template-columns: 1fr }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wordmark"><span aria-hidden="true">Ω</span>SOVEREIGN <strong>NODE ∞</strong></div>
+  <div class="languages">
+    <button id="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button id="fr" lang="fr-CA" aria-label="Français" aria-pressed="false">FR</button>
+  </div>
+</header>
+<main>
+  <noscript>JavaScript is unavailable. Nothing has been verified. / JavaScript n’est pas disponible. Aucune vérification effectuée.</noscript>
+  <article>
+    <div class="hero">
+      <div>
+        <div class="eyebrow" data-i="scope"></div>
+        <h1 data-i="title"></h1>
+        <p data-i="intro"></p>
+      </div>
+      <svg aria-hidden="true" viewBox="0 0 188 148" fill="none" stroke="currentColor" stroke-width="1.5">
+        <g transform="rotate(-27 94 74)">
+          <ellipse cx="94" cy="74" rx="90" ry="40" stroke-opacity=".32"/>
+          <ellipse cx="94" cy="74" rx="78" ry="52" stroke-opacity=".23"/>
+          <circle cx="16" cy="54" r="4" fill="currentColor"/>
+          <circle cx="164" cy="97" r="3" fill="currentColor"/>
+        </g>
+        <path d="M61 30h66v88l-11-6-11 6-11-6-11 6-11-6-11 6z" fill="#112c36" stroke-width="2"/>
+        <path d="M74 48h40M74 60h30M74 72h16M74 95h8m5 0h3" stroke-linecap="round" stroke-width="3"/>
+        <circle cx="120" cy="91" r="19" fill="#10202b" stroke-width="3"/>
+        <path d="m134 105 14 14" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="actions">
+      <button id="verify" data-i="verify" disabled></button>
+      <button id="preserve" aria-controls="limits" aria-expanded="false" data-i="preserve" disabled></button>
+    </div>
+    <div id="limits" hidden>
+      <h2 data-i="unavailable"></h2>
+      <p data-i="privacy"></p>
+      <p data-i="consent"></p>
+    </div>
+    <div role="status" id="progress"></div>
+    <div id="error" role="alert"></div>
+    <section id="result" hidden aria-labelledby="outcome">
+      <h2 id="outcome" tabindex="-1"></h2>
+      <p id="event" aria-live="polite"></p>
+      <dl class="facts">
+        <div><dt data-i="network"></dt><dd>SOVEREIGN Ω · TEST</dd></div>
+        <div><dt data-i="block"></dt><dd id="block"></dd></div>
+      </dl>
+      <p data-i="checked"></p>
+      <details>
+        <summary data-i="how"></summary>
+        <p data-i="explain"></p>
+        <dl>
+          <dt data-i="chain"></dt><dd><code id="network"></code></dd>
+          <dt data-i="transaction"></dt><dd><code id="tx"></code></dd>
+          <dt data-i="receipt"></dt><dd><code id="cid"></code></dd>
+          <dt data-i="root"></dt><dd><code id="root"></code></dd>
+        </dl>
+      </details>
+      <label for="choose" data-i="another"></label>
+      <select id="choose"></select>
+    </section>
+  </article>
+  <dl class="status">
+    <div><dt data-i="verification"></dt><dd id="verified"></dd><dd id="when"></dd></div>
+    <div><dt data-i="connection"></dt><dd data-i="offline"></dd><dd data-i="never"></dd></div>
+    <div><dt data-i="sharing"></dt><dd data-i="off"></dd><dd data-i="traffic"></dd></div>
+  </dl>
+  <details id="advanced">
+    <summary data-i="advanced"></summary>
+    <p data-i="accept"></p>
+    <label for="file" data-i="import"></label>
+    <input id="file" type="file" accept=".json" disabled>
+    <p id="storage"></p>
+  </details>
+</main>
+<footer data-i="quit"></footer>
+<script>// Exact historical TEST example only. Content and accounting checks are independent
+// of a server. Native signature verification lives in the separate lab replay.
+async function verifySample(onProgress, file) {
+  'use strict'
+  const expected = {"ledger": {"chain": "6d5a9185fe04570819b75a62d48a5dd1d1de68b84998e4072336f56f3342dee6ccf05a3d5ee207105c4a7ade3b1f1105:f08df0fa51402d459684377bcd22597291e6a626d65a53f4442bb82baca1d12dc012605e95eb9e928d3eda547f7d76d0", "first": "bafkreihmalj44sjnu4n7ifk5u6xfxq4a3uxtot3qrr5dfekxh5ttud2ii4", "events": [{"height": 1, "tx": "f8d7d8580c7b2d3507ee5f582a735a78fc3106183e58d4136550e45677da5b2a", "receipt": "bafkreihh6kffic2w7n5gmuwmvsuurj3smxk2hwvor6y2wtmvuw77kbdaiq", "chunk": "bafkreiajvkzm5nxpve3v27lciibarjovzeengntz2cixgk3flb2fh6h4cu", "votes": ["seat-a", "seat-b", "seat-c"], "round": 0, "proposer": "seat-a", "witnesses": 2, "kind": "advance_profile"}, {"height": 2, "tx": "e61c5f5974e51debf5530508af1cadb01b236c9cb237cea7a0e58a5e4a40bb0f", "receipt": "bafkreiejnb7gjcqairfyw5r6ustt7xrnnipabzp5zt6cwguk2siczt4mnu", "chunk": "bafkreif5li2d2m4nberypbwgpv7f55jjmjhmfbakgskgfhzk7ewx3dbghq", "votes": ["seat-b", "seat-c", "seat-d"], "round": 0, "proposer": "seat-b", "witnesses": 2, "kind": "sponsor_account"}, {"height": 3, "tx": "62853508ef47ccbf2e9d354c2f942ca3c68f58f1490b58be549deb5501b58d06", "receipt": "bafkreifxtsljwgjwwdhmezmkwf45oqhqejyjcwhu63qf24mpxmk56sel6m", "chunk": "bafkreidffhjao722qv6lkubjhy22aulrijhwwfemjkp6l7z2hji2vxixum", "votes": ["seat-a", "seat-c", "seat-d"], "round": 0, "proposer": "seat-c", "witnesses": 2, "kind": "sponsor_account"}, {"height": 4, "tx": "e15650c4ea3dd39dc96f3ef81758b62db9307d5b4d9ad972cdfce20e70136f0b", "receipt": "bafkreih35ybcuyp6tf6tgpbvnsipfmbtll2dibr6b35cvfg56mdbquca4a", "chunk": "bafkreibjxrgk74r4kt2ebgmtjcm3gaxgee2khwb4dxzqenykqjemfhtfya", "votes": ["seat-a", "seat-b", "seat-d"], "round": 0, "proposer": "seat-d", "witnesses": 2, "kind": "sponsor_account"}, {"height": 5, "tx": "5cabdd2e78fd3a0579e9286c07c0136e29f39d52d82e1d7d5fc8f8c2159b4645", "receipt": "bafkreifue33mqvs6rq7grygdgz5oqijwdiwfsjvlyuw7gjssnrabnvqy6u", "chunk": "bafkreiakxgvbty3hc7vuovb3jlc6oip66xn4hwmdyb4meh2w4ob6aoiodi", "votes": ["seat-b", "seat-c", "seat-d"], "round": 1, "proposer": "seat-b", "witnesses": 2, "kind": "transfer"}, {"height": 6, "tx": "1b27366d5957b55ded19f276d7286ee6fdb58f15f75af7892b87e7a733d3b5d1", "receipt": "bafkreigfqmvuzhyloapkuoqdwd353575irgkwo3zqdrgh3owaeet5w53he", "chunk": "bafkreibg6icggp6gtn3yiylky67vwusewmwcipq7n3xagnueuc4zvdlw3e", "votes": ["seat-a", "seat-c", "seat-d"], "round": 1, "proposer": "seat-c", "witnesses": 2, "kind": "transfer"}, {"height": 7, "tx": "6585849f8ef5a27764a94d09bb02a68ee16b5164d1ce6f75f4bd9fd3a2814f41", "receipt": "bafkreiayg4wdojqxgvqymdidzb3mb6gg3yoetun7asas5nu67gxy3zduue", "chunk": "bafkreifs537pv7hooxdv4rwfs5yuiyy33x6c57g4e7tr2h3zujejcfwowy", "votes": ["seat-a", "seat-b", "seat-d"], "round": 1, "proposer": "seat-d", "witnesses": 2, "kind": "transfer"}, {"height": 8, "tx": "d0fc5ab1101448ef687a55a2cd7a8a9dde4fcb9a477c49bb1855f3101f23f87f", "receipt": "bafkreifz4qytrt4pq4ofdbtkofu3zzc7dstkwxplfx5crfixfywapg46fy", "chunk": "bafkreigwaisxmpkkzwhreksrozbcsnowpvjumkay4lss27p3tpbdsmmoke", "votes": ["seat-a", "seat-b", "seat-c"], "round": 1, "proposer": "seat-a", "witnesses": 2, "kind": "transfer"}, {"height": 9, "tx": "d5d1c029d71f994ee35ca9cbcfc0840793e8fbd1d696c28034028cf6b7e1d6a0", "receipt": "bafkreigd2d5nfh2fyxxksnqtl2toprovzrvkrrslrui2prm7b5pr73d4eq", "chunk": "bafkreic6a5bckj3mqpezkuo7hge2dnhvfpyeobzkobha3mb27nlamy2yom", "votes": ["seat-a", "seat-b", "seat-c"], "round": 0, "proposer": "seat-a", "witnesses": 2, "kind": "transfer"}, {"height": 10, "tx": "351c557ba076bae5ebbde3bb56e4b30f1892b6d1a0b58df977b5726ee930dcbc", "receipt": "bafkreiaxavybex4g7t2ai4hziqht6m6oyhecbkqhszytw3q6gkf5ymlypy", "chunk": "bafkreihairicqlu2k2j34ahk4mda2yc4as2hd2mdo4a2nlbilvgckhid6e", "votes": ["seat-a", "seat-b", "seat-c"], "round": 0, "proposer": "seat-b", "witnesses": 2, "kind": "replace_validator"}, {"height": 11, "tx": "c3693dd6575750ac4872a77b148f062543e65db25a2efb795b253a0269a221f0", "receipt": "bafkreiaveikho7gbopg2saclr7zadeatv5ezmni5vcrh4vzqbwienntd2u", "chunk": "bafkreidr4y6r7bisjpzagavnwgarobwhsw6v6nilhi3ikj3iuzv75jboh4", "votes": ["seat-b", "seat-c", "seat-e"], "round": 0, "proposer": "seat-c", "witnesses": 2, "kind": "transfer"}], "historical_wallets": [[69, 2], [67, 2], [64, 2]], "recipient": [146, 0], "fees": 96, "total": 10000, "current_balance": null, "field_verified": false, "sha256": "2f5b15850bb46b122422a39411bb16823001f59f6a407d70a77aeb57436679ab", "bytes": 3400840}, "links": [{"height": 1, "manifest": "bafkreihmalj44sjnu4n7ifk5u6xfxq4a3uxtot3qrr5dfekxh5ttud2ii4", "transaction": "f8d7d8580c7b2d3507ee5f582a735a78fc3106183e58d4136550e45677da5b2a"}, {"height": 2, "manifest": "bafkreigy7q4e3zez6xyiuysh4pikt3aa3dgxpmajyhijcbx76kxrr6ry5i", "transaction": "e61c5f5974e51debf5530508af1cadb01b236c9cb237cea7a0e58a5e4a40bb0f"}, {"height": 3, "manifest": "bafkreiary6dkwsssriuytlu4qv6ulnvswjl7hcfs7x7kez7cylrfpjsczq", "transaction": "62853508ef47ccbf2e9d354c2f942ca3c68f58f1490b58be549deb5501b58d06"}, {"height": 4, "manifest": "bafkreige45mlhbajgv6zinc2nkau2ptlx66hdgonj4wa4nucosgfiqzeai", "transaction": "e15650c4ea3dd39dc96f3ef81758b62db9307d5b4d9ad972cdfce20e70136f0b"}, {"height": 5, "manifest": "bafkreibxdt7pjvih25dasecbc4qtmyqke4266b2nbghftn65ycumrfeiia", "transaction": "5cabdd2e78fd3a0579e9286c07c0136e29f39d52d82e1d7d5fc8f8c2159b4645"}, {"height": 6, "manifest": "bafkreig75jhyglaedrvacg23hpompdm2wkoczkwouleibvxhalg6g6omg4", "transaction": "1b27366d5957b55ded19f276d7286ee6fdb58f15f75af7892b87e7a733d3b5d1"}, {"height": 7, "manifest": "bafkreifeszsg22x2rdrweiw62xgrxpnr7c35z7ynkvs6447gdehzlqso7y", "transaction": "6585849f8ef5a27764a94d09bb02a68ee16b5164d1ce6f75f4bd9fd3a2814f41"}, {"height": 8, "manifest": "bafkreia3pgoitb37rfv3qkdrxqpctwce7cbc3zj37o4xzxnfh6sc6neire", "transaction": "d0fc5ab1101448ef687a55a2cd7a8a9dde4fcb9a477c49bb1855f3101f23f87f"}, {"height": 9, "manifest": "bafkreigdwspgxhrafdyurh4cl2btwe4ydas46dmpmpjf5tjh52nepqccny", "transaction": "d5d1c029d71f994ee35ca9cbcfc0840793e8fbd1d696c28034028cf6b7e1d6a0"}, {"height": 10, "manifest": "bafkreia3gxusoulywqkw46recux3qt37y4isbgj7picazmusj576mgdxb4", "transaction": "351c557ba076bae5ebbde3bb56e4b30f1892b6d1a0b58df977b5726ee930dcbc"}, {"height": 11, "manifest": "bafkreiflxnaaiw55kunpsrorn5sgdgpyegnnotamc2hm6kbkeys7al6o6q", "transaction": "c3693dd6575750ac4872a77b148f062543e65db25a2efb795b253a0269a221f0"}]}
+  const sample = ''
+  const size = 7246153
+  const require = ok => { if (!ok) throw new Error('Unexpected TEST history') }
+  const encode = new TextEncoder()
+  const same = (a,b) => JSON.stringify(a) === JSON.stringify(b)
+  const hash = async data => new Uint8Array(await crypto.subtle.digest('SHA-256', data))
+  const hex = bytes => Array.from(bytes, n => n.toString(16).padStart(2,'0')).join('')
+  const digest = obj => hash(encode.encode(JSON.stringify(obj)))
+  async function cid(obj) {
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz234567'
+    let output = 'b', bits = 0, value = 0
+    for (const byte of [1,85,18,32,...await digest(obj)]) {
+      value = (value << 8) | byte
+      bits += 8
+      while (bits >= 5) {
+        bits -= 5
+        output += alphabet[(value >>> bits) & 31]
+      }
+    }
+    return output + (bits ? alphabet[(value << (5-bits)) & 31] : '')
+  }
+  require(file ? file.size === size : sample.length > 0)
+  const bytes = file ? await file.arrayBuffer() : encode.encode(sample)
+  // Bound and authenticate the canonical ASCII encoding before parsing anything.
+  require(bytes.byteLength === size &&
+    hex(await hash(bytes)) === 'b5bafddc1812515c82c1ea62560b8e3aed0c840b972b57a89437dd860ae6e391')
+  const {pins, target, rows, profile} = JSON.parse(new TextDecoder().decode(bytes))
+  const {ledger, links} = expected
+  const network = ledger.chain
+  require(pins.chain === network && profile.chain === network && target.chain === network &&
+    pins.pin === profile.pin && pins.cid === ledger.first && pins.cid === target.first &&
+    target.schema === 'node-native-target-1' && rows.length === 11 && target.height === 11)
+  const profileId = await cid(profile)
+  const manifests = {checkpoints:[], profile:profileId, receipts:[], schema:'join-native-history-1', seals:[]}
+  const accounts = new Map(Object.entries(profile.genesis.accounts).map(([k,v]) => [k,[v.balance,0]]))
+  const roster = new Set(Object.keys(profile.genesis.validators))
+  let previous = null, parent
+  const receipts = [], seen = new Set()
+  for (const [i, row] of rows.entries()) {
+    const height = i + 1, event = ledger.events[i], link = links[i]
+    const {seals:s, checkpoints:cp, receipts:packets} = row
+    const {body:block, certificate} = s.native_block
+    const statement = cp.statement
+    require(block.height === height && height === statement.height && height === link.height &&
+      height === event.height && block.chain_id === network && statement.chain_id === network &&
+      block.state_root === statement.state_root && s.anchor.parent === block.parent_hash &&
+      (!i || parent === block.parent_hash) && Object.keys(cp.approvals).length === 2)
+    parent = statement.block_id
+    for (const group of [s.prevotes.signatures, s.precommits.signatures, certificate]) {
+      const voters = Object.keys(group).sort()
+      require(roster.size === 4 && voters.length === 3 && voters.every(v => roster.has(v)) &&
+        same(voters, event.votes))
+    }
+    require(s.proposal.round === event.round && s.proposal.validator === event.proposer)
+    require(packets.length === 1 && block.transactions.length === 1)
+    const {packet} = packets[0]
+    const tx = hex(await digest(block.transactions[0]))
+    require(!seen.has(tx) && tx === event.tx && tx === link.transaction && tx === packet.id &&
+      packet.schema === 'cryptogenesis.wallet.browser-settlement.v1' &&
+      same(packet.blocks,[block]) && same(packet.checkpoint,cp) && same(packets[0].certificate,certificate))
+    seen.add(tx)
+    const {actor, nonce, kind, payload:p, chain_id:chain} = block.transactions[0].body
+    require(kind === event.kind && chain === network)
+    let description
+    if (height === 1) {
+      require(kind === 'advance_profile' && p.stage === 'compute')
+      description = {en:'The TEST profile advanced to Compute.', fr:'Le profil TEST est passé à l’étape de calcul.'}
+    } else if (height === 10) {
+      require(kind === 'replace_validator' && p.incoming === 'seat-e' && p.outgoing === 'seat-d' &&
+        roster.delete(p.outgoing))
+      roster.add(p.incoming)
+      description = {en:'A validator was replaced.', fr:'Un validateur a été remplacé.'}
+    } else {
+      const payer = accounts.get(actor)
+      require(payer && nonce === payer[1] && payer[0] >= p.amount + p.fee)
+      if (height <= 4) {
+        require(kind === 'sponsor_account' && actor === 'sponsor' && !accounts.has(p.account) &&
+          p.amount === 100 && p.fee === 14)
+        accounts.set(p.account,[p.amount,0])
+        description = {en:'A new account received 100 TEST. Fee paid by the sponsor: 14 TEST.',
+          fr:'Un nouveau compte a reçu 100 TEST. Le parrain a payé 14 TEST de frais.'}
+      } else {
+        require(kind === 'transfer' && p.amount === height && p.fee === 9 && p.to === 'bob')
+        accounts.get(p.to)[0] += p.amount
+        description = {en:`Bob received ${p.amount} TEST. The sender paid a 9 TEST fee.`,
+          fr:`Bob a reçu ${p.amount} TEST. L’expéditeur a payé 9 TEST de frais.`}
+      }
+      payer[0] -= p.amount + p.fee
+      payer[1]++
+      accounts.get('fees')[0] += p.fee
+    }
+    require([...accounts.values()].reduce((a,v) => a + v[0],0) === 10000)
+    const [checkpoints,receipt,seals] = await Promise.all([cp,packets,s].map(cid))
+    manifests.checkpoints.push(checkpoints)
+    manifests.receipts.push(receipt)
+    manifests.seals.push(seals)
+    const manifest = await cid(manifests)
+    previous = await cid({checkpoints,height,previous,profile:profileId,receipts:receipt,
+                          schema:'node-native-chunk-1',seals})
+    require(manifest === link.manifest && (i || manifest === pins.cid) &&
+      previous === event.chunk && receipt === event.receipt)
+    receipts.push({height,tx,receipt,description})
+    onProgress(height,rows.length)
+  }
+  require(previous === target.root && parent === target.tip && same(accounts.get('bob'),ledger.recipient) &&
+    accounts.get('fees')[0] === ledger.fees && ledger.current_balance === null)
+  return {height:11, network, root:previous, receipts}
+}
+
+;
+;(() => {
+  'use strict'
+  const el = id => document.getElementById(id)
+  const copy = {
+    scope: ['TEST only · Unsigned preview', 'TEST seulement · Aperçu non signé'],
+    title: ['Check a receipt on this device', 'Vérifiez un reçu sur cet appareil'],
+    intro: [
+      'Try a sample payment from an 11-block history. No connection or wallet needed. TEST has no monetary value.',
+      'Essayez un paiement tiré d’un historique de 11 blocs. Aucune connexion ni aucun portefeuille requis. Les unités TEST n’ont aucune valeur monétaire.'
+    ],
+    verify: ['Verify history', 'Vérifier l’historique'],
+    preserve: ['Help preserve the network', 'Aider à préserver le réseau'],
+    unavailable: ['Sharing is unavailable in this preview', 'Le partage n’est pas offert dans cet aperçu'],
+    privacy: [
+      'A proof mirror stores public records and sends them to other devices. It uses disk space and data. Peers may see your IP address and retain copies. A mirror never votes.',
+      'Un miroir de preuves conserve des données publiques et les transmet à d’autres appareils. Il utilise de l’espace disque et de la bande passante. Les autres participants pourraient voir votre adresse IP et garder des copies. Un miroir ne vote jamais.'
+    ],
+    consent: [
+      'Nothing was enabled. You can still check the sample offline. Sharing will require your consent after you review the history, storage needs and traffic limits.',
+      'Rien n’a été activé. Vous pouvez vérifier l’exemple hors ligne. Le partage exigera votre accord après la présentation de l’historique, de l’espace requis et des limites de transfert.'
+    ],
+    bundled: ['Sample receipt checked on this device. Sharing is off.', 'Reçu d’exemple vérifié sur cet appareil. Le partage est désactivé.'],
+    imported: ['Sample receipt checked from your file. Sharing is off.', 'Reçu d’exemple vérifié à partir de votre fichier. Le partage est désactivé.'],
+    network: ['Network', 'Réseau'],
+    block: ['Historical block', 'Bloc historique'],
+    checked: [
+      'This device checked the receipt against the sample history. It did not verify validator signatures. This is a historical record only.',
+      'Cet appareil a comparé le reçu à l’historique de l’exemple sans vérifier les signatures des validateurs. Il s’agit d’un relevé historique seulement.'
+    ],
+    how: ['How was this verified?', 'Comment le reçu a-t-il été vérifié?'],
+    explain: [
+      'The local checks cover the expected chain, content addresses, receipt links, recorded voters, TEST payments and fees. They cannot confirm live finality or a spendable balance.',
+      'Les vérifications locales portent sur la chaîne prévue, les adresses de contenu, les liens vers les reçus, les votants inscrits, les paiements TEST et les frais. Elles ne confirment ni la finalité en direct ni un solde disponible.'
+    ],
+    chain: ['Chain identifier', 'Identifiant de la chaîne'],
+    transaction: ['Transaction', 'Transaction'],
+    receipt: ['Receipt address', 'Adresse du reçu'],
+    root: ['History root', 'Racine de l’historique'],
+    another: ['View another checked receipt', 'Voir un autre reçu vérifié'],
+    verification: ['Verification', 'Vérification'],
+    ready: ['Ready to check the sample', 'Prêt à vérifier l’exemple'],
+    none: ['No checks yet', 'Aucune vérification effectuée'],
+    progress: ['Verifying history…', 'Vérification de l’historique…'],
+    through: ['Sample through block ', 'Exemple jusqu’au bloc '],
+    local: ['Local check · ', 'Vérification locale · '],
+    connection: ['Connectivity', 'Connexion'],
+    offline: ['Offline · Read-only', 'Hors ligne · Lecture seule'],
+    never: ['Live network never checked', 'Réseau en direct jamais vérifié'],
+    sharing: ['Sharing', 'Partage'],
+    off: ['Off · 0 deliveries', 'Désactivé · 0 envoi'],
+    traffic: ['0 network bytes · No mirror store', '0 octet transféré · Aucun stockage miroir'],
+    advanced: ['Advanced', 'Options avancées'],
+    accept: [
+      'Only the exact public 11-block history.json for this example is supported. Choose it to check it locally. Never select a wallet backup or private file.',
+      'Seul le fichier public history.json de cet exemple de 11 blocs est pris en charge. Sélectionnez-le pour le vérifier sur cet appareil. Ne choisissez jamais de sauvegarde de portefeuille ni de fichier privé.'
+    ],
+    import: ['Check a local copy', 'Vérifier une copie locale'],
+    error: [
+      'Check failed. Use Verify history to retry with the bundled sample.',
+      'Échec de la vérification. Sélectionnez « Vérifier l’historique » pour réessayer avec l’exemple inclus.'
+    ],
+    retained: ['The last successful result remains below.', 'Le dernier résultat vérifié reste affiché ci-dessous.'],
+    language: ['Only your language choice is saved by the app.', 'L’application conserve uniquement votre choix de langue.'],
+    temporary: ['Language choice applies to this session only.', 'Le choix de langue s’applique uniquement à cette session.'],
+    quit: [
+      'Close this tab to quit. Nothing runs in the background. Reopen the app to check the sample again.',
+      'Fermez cet onglet pour quitter. Rien ne fonctionne en arrière-plan. Rouvrez l’application pour vérifier de nouveau l’exemple.'
+    ]
+  }
+  const key = 'sovereign.node.sample.language'
+  let lang = navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en'
+  let persistent = true
+  try {
+    const saved = localStorage.getItem(key)
+    if (saved === 'fr' || saved === 'en') lang = saved
+  } catch { persistent = false }
+  let previous, selected, progress = '', busy = false, failed = false
+  const tr = id => copy[id][lang === 'fr' ? 1 : 0]
+  const write = (id, value) => { el(id).textContent = value }
+  function displayReceipt() {
+    const item = previous.data.receipts.find(r => r.height === selected)
+    write('outcome', tr(previous.source))
+    write('event', item.description[lang])
+    write('block', item.height)
+    write('tx', item.tx)
+    write('cid', item.receipt)
+    write('network', previous.data.network)
+    write('root', previous.data.root)
+  }
+  function status() {
+    write('progress', busy ? tr('progress') + progress : '')
+    write('verified', previous ? tr('through') + previous.data.height : tr('ready'))
+    write('when', previous ? tr('local') + previous.date.toLocaleString(document.documentElement.lang) : tr('none'))
+    write('error', failed ? tr('error') + (previous ? ' ' + tr('retained') : '') : '')
+  }
+  function render() {
+    document.documentElement.lang = lang === 'fr' ? 'fr-CA' : 'en'
+    for (const id of ['en','fr']) el(id).setAttribute('aria-pressed', String(lang === id))
+    document.querySelectorAll('[data-i]').forEach(node => { node.textContent = tr(node.dataset.i) })
+    write('storage', tr(persistent ? 'language' : 'temporary'))
+    status()
+    if (!previous) return
+    el('choose').replaceChildren(...previous.data.receipts.map(r =>
+      new Option(tr('block') + ' ' + r.height, String(r.height), false, r.height === selected)))
+    displayReceipt()
+  }
+  async function run(file) {
+    if (busy) return
+    busy = true
+    failed = false
+    progress = ''
+    el('verify').setAttribute('aria-disabled','true')
+    el('file').disabled = true
+    status()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    try {
+      const data = await verifySample((current,total) => {
+        progress = ' ' + current + ' / ' + total
+        write('progress', tr('progress') + progress)
+      }, file)
+      previous = {data, date: new Date(), source: file ? 'imported' : 'bundled'}
+      selected = 7
+      el('result').hidden = false
+    } catch {
+      failed = true
+    } finally {
+      busy = false
+      el('file').value = ''
+      el('file').disabled = false
+      el('verify').removeAttribute('aria-disabled')
+      render()
+      if (failed) el('error').scrollIntoView({block:'nearest'})
+      else el('outcome').focus()
+    }
+  }
+  for (const id of ['en','fr']) el(id).onclick = () => {
+    lang = id
+    try {
+      localStorage.setItem(key, lang)
+      persistent = true
+    } catch { persistent = false }
+    render()
+  }
+  el('choose').onchange = () => {
+    selected = Number(el('choose').value)
+    displayReceipt()
+  }
+  el('preserve').onclick = () => {
+    el('limits').hidden = !el('limits').hidden
+    el('preserve').setAttribute('aria-expanded', String(!el('limits').hidden))
+  }
+  el('verify').onclick = () => run()
+  el('file').onchange = () => {
+    const file = el('file').files[0]
+    if (file) run(file)
+  }
+  render()
+  for (const id of ['verify','preserve','file']) el(id).disabled = false
+})()
+</script>
+</body>
+</html>
