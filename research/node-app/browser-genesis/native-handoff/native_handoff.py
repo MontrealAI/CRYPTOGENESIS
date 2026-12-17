@@ -81,7 +81,9 @@ def native_worker():
                         raise ValueError("native store disagrees with certified floor")
                     peer.store._check_signing_keys()
                     result = {"chain": floor.chain_id, "tip": expected, "height": floor.height}
-                elif peer is not None and op in ("prove", "bind", "start", "step", "finish"):
+                elif peer is not None and op == "pending":
+                    result = peer.queue.pending()
+                elif peer is not None and op in ("retry", "prove", "bind", "start", "step", "finish"):
                     result = getattr(peer, op)(*args)
                 else:
                     raise ValueError("unexpected operation")
@@ -193,7 +195,7 @@ async def trial(opts):
     try:
         async with async_playwright() as pw, _directory() as folder:
             first = await pw.chromium.launch(executable_path=opts.browser, args=[
-                "--disable-gpu", "--disable-background-timer-throttling",
+                "--disable-gpu", "--js-flags=--optimize-for-size --no-wasm-tier-up", "--disable-background-timer-throttling",
                 "--disable-renderer-backgrounding"])
             for _ in range(5):
                 browser_roles.append(await Browser.open(first, original_url))
@@ -280,6 +282,24 @@ async def trial(opts):
                 raise RuntimeError("stale restart floor accepted")
             await stale_peer.close()
             active.clear()
+            pending = await wallet.call("pay", "alice", "bob", 2)
+            pair = []
+            for name in NATIVE_SEATS[:2]:
+                worker = await Node.open(source, folder, name, restart=True)
+                nodes.append(worker)
+                pair.append(worker)
+                await worker.call("resume", name, history["genesis"], history["seals"], floor)
+            admitted = await vector(pair, "start", pending)
+            frames = ["", ""]
+            for _ in range(4):
+                await asyncio.sleep(.4)
+                progress = await asyncio.gather(*(worker.call("step",
+                    [frames[1-i]] if frames[1-i] else []) for i, worker in enumerate(pair)))
+                require(all(not r["seal"] and not r["decided"] for r in progress),
+                        "decision below quorum")
+                frames = [r["frame"] for r in progress]
+            await asyncio.gather(*(p.close() for p in pair))
+            require(all(p.proc.returncode == 0 for p in pair), "unclean pending shutdown")
             for name in NATIVE_SEATS:
                 new_proc = await Node.open(source, folder, name, restart=True)
                 nodes.append(new_proc)
@@ -289,7 +309,16 @@ async def trial(opts):
             require(all(row == {"chain": original_chain, "tip": floor, "height": 6} for row in reopened),
                 "restarted quorum did not restore the same native tip")
             print("RESTART PASS: four fresh native processes, existing authenticated stores", flush=True)
-            await finalize(await wallet.call("pay", "alice", "bob", 2), "restarted-native")
+            peers = list(active.values())
+            queues = await vector(peers, "pending")
+            require(queues == [[pending], [pending], [], []], "pending recovery mismatch")
+            recovered = queues[0][0]
+            retries = await vector(peers[:2], "retry", recovered)
+            require(all(r["duplicate"] and r["id"] == a["id"] and not a["duplicate"]
+                for r, a in zip(retries, admitted, strict=True)), "pending retry mismatch")
+            await finalize(recovered, "restarted-native")
+            require(metrics[-1]["admission_id"] == retries[0]["id"] and
+                    await vector(peers, "pending") == [[], [], [], []], "settlement mismatch")
             await first.close()
             original.shutdown()
             original.server_close()
@@ -314,6 +343,7 @@ async def trial(opts):
             payload = json.dumps({"history": history, "observations": metrics,
                 "replayed": verified, "scope": "private-single-host-driver-transport",
                 "restart": {"certified_floor": floor, "fresh_processes": len(reopened),
+                    "pending_seats": 2, "recovered_admission": retries[0]["id"],
                     "duplicate_custody_refused": True, "stale_floor_refused": True},
                 "browser": first.version}, sort_keys=True, separators=(",", ":")).encode()
             with opts.receipt.open("xb") as f:
