@@ -1,0 +1,79 @@
+{
+  "schema": "private-wss-relay-replacement/1",
+  "parent": "558515d80aa2fa7e3008bfa4e34c18401a5904cc",
+  "scope": "single-host; original TLS relay closed during h2 below quorum; distinct pinned relay certified same h2 intent",
+  "architectural_limits": [
+    "route replacement orchestrated by harness",
+    "loopback-only TLS fixture",
+    "no public Chrome or Safari entitlement",
+    "native h3-h8 driver-based transport"
+  ],
+  "exact_archive_bytes": 3824667,
+  "chromium": "160.0.8195.19",
+  "native_reference": "512832fe8f5897bed0aadecdeb68af6b5f3c02e1",
+  "websockets": "16.0",
+  "audit": {
+    "after_replacement_payment": "236d9a3c2a2ef29faeb8eb7075a84a2c464a2bef23a9e431da11dd96675d8568",
+    "balances": {
+      "alice": [
+        79,
+        2
+      ],
+      "bob": [
+        85,
+        2
+      ],
+      "fees": [
+        36,
+        0
+      ],
+      "recipient": [
+        1,
+        0
+      ],
+      "sponsor": [
+        9799,
+        0
+      ]
+    },
+    "before_restart_payment": "51f3883d8326e32a1afb854fe0d2ed9253fe0d4fdc40c4778787594719bae3d3",
+    "chain": "e565abae623add01eb78cd1b4fb4bf66573782be0086f71f63e72acc68610a06d58c2e4d0f51726dd82dcbcd90369472:96fecd1c764ded31e2837f8e0495125fa0c8fee55f18005d61a8633955928cdc853fde8491c6a5fba10491838edb67fe",
+    "first_certificate": [
+      "seat-a",
+      "seat-b",
+      "seat-c"
+    ],
+    "first_payment": "b9fc5bc111524f7b2bf0aa4beee69fbb0657584f17572fe12125c447234c347c",
+    "height": 8,
+    "last_certificate": [
+      "node-a",
+      "node-b",
+      "node-c"
+    ],
+    "last_payment": "6dc10ecaa68229eb4a4429cfdf6dbb6f1cce7788a2427bf0380862f679f04344",
+    "refusal_controls": 13,
+    "restart_observations": {
+      "certified_floor": "9b9848b6af883ae6204faf9b7580913769754a764261247a9429c5e278069d858830a314d79d194dbc632169b11b4e2e:6dced2e625e1f579aeae3d86e8ef133b21c459d70db51e1c0564f550792ab6efc3d013c75697a3f9f95b02bad6e08cda",
+      "duplicate_custody_refused": true,
+      "fresh_processes": 4,
+      "stale_floor_refused": true
+    },
+    "scope": "private-signer-free-native-replay",
+    "sha256": "73d3054c8151350bf886f9cf7a4f183ba1f34498b505e111090c4d154f657077",
+    "tip": "76a904bf9c52ffcb5519e23ebfebc015a22f73d61f02316bd95c2efeafa9a61100870a34094f3a674532c88deb0d3163:73ad1a67a20c1e57c33c8db735d3496a67fbeef542ad853c3433bba0ca7639556e7962c0615966cfd01c839be465ba53",
+    "wss": {
+      "all-browser": 25,
+      "browser-after-relay-loss": 15,
+      "interrupted_workers": 2,
+      "same_admission_all_four": true
+    }
+  },
+  "source_sha256": {
+    "native_handoff.py": "a8945a5feed087ac8b6849d653170b3f13d77ff80440f8cf2f9fd92f8869c4c3",
+    "check_native.py": "31fc42431c0ddec8aa0aea52a47a9ff8d7869e5ea7dcee3864cf07ab833ea358",
+    "round_transport.py": "cc144713b6023964e5b2b78a18196d96aaea2ca5cb9759587b5c11b047fa0753",
+    "relay_replacement.py": "b9695e51c7560f75f6e72531c27f31921260ab634892b86657be31ca183dec7c",
+    "tls_fixture.py": "3c55ea58c8a2cdc51400d010591d8a2e9f9154f355f59b462df0999669b57a5c",
+    "RELAY-REPLACEMENT.md": "c648cba440030f1c7be5da0413146321ec2ccfca94ef609570478ea78f08faa1"
+  }
+}
