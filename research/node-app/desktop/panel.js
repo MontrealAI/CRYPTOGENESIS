@@ -7,6 +7,14 @@
   }catch{}
   history.replaceState(null,'','/')
   let state={},busy=false,problem=false,ended=false
+  // The desktop owns these fields across every reader render, including imports.
+  const fields={}
+  for(const id of ['off','traffic','quit']){
+    const field=document.querySelector('[data-i="'+id+'"]')
+    field.dataset.desktop=id
+    field.removeAttribute('data-i')
+    fields[id]=field
+  }
   function paint(){
     const t=(en,fr)=>document.documentElement.lang.startsWith('fr')?fr:en
     const write=(id,en,fr)=>{el(id).textContent=t(en,fr)}
@@ -33,7 +41,7 @@
     el('finish').disabled=busy||ended
     el('keep').disabled=busy||ended||!!state.url
     el('local').disabled=busy||ended
-    const field=id=>document.querySelector('[data-i="'+id+'"]')
+    const field=id=>fields[id]
     field('off').textContent=state.url?t('Local only','Local seulement'):t('Off','Désactivé')
     field('traffic').textContent=status
     field('quit').textContent=t('Use Quit NODE to stop. Inactivity closes local access after 10 minutes.','Utilisez Quitter le nœud pour arrêter. Après 10 minutes d’inactivité, l’accès local se ferme.')

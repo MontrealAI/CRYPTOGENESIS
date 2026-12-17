@@ -58,6 +58,12 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             page.click('#verify')
             page.wait_for_selector('#outcome')
             assert page.text_content('#block')=='7'
+            assert page.inner_text('[data-desktop=off]')==('Local seulement' if i else 'Local only')
+            assert '10 min' in page.inner_text('[data-desktop=quit]')
+            await_text=page.inner_text('[data-desktop=traffic]')
+            page.set_input_files('#file',dict(name='damaged.json',mimeType='application/json',buffer=b'{}'))
+            page.wait_for_selector('#error:not(:empty)')
+            assert page.inner_text('[data-desktop=traffic]')==await_text
             page.click('#local')
             page.wait_for_selector('#visit',state='hidden')
             import socket
