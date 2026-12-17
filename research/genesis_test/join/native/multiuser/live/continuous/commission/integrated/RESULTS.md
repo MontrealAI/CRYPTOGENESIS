@@ -8,7 +8,7 @@
 
 The [executable changes](https://github.com/MontrealAI/CRYPTOGENESIS/commit/5f2cd3678ef0b914170a1b6cf9c31eca05deea01) use the [combined inputs](https://github.com/MontrealAI/CRYPTOGENESIS/commit/587178750faa0262f68b921933fbc19ccaa61613). The 43 paths from #206–209 were disjoint on #200. The source tree of the #200 merge matches its input head. These review commits do not change the intended branches or authorize either deployment or a release. Digests of the retained release inputs were checked locally. No fresh operational release download is claimed.
 
-[Browser observations](evidence/browser.json) · [Event trace](evidence/trace.txt) · [Live NODE reads](evidence/network.jsonl) · [Certificate and receipt ledger](evidence/ledger.json) · [Original receipt references](evidence/links.json) · [Public proof graph](evidence/history.json.xz) · [Cold replay](evidence/cold.json)
+[Browser observations](evidence/observations.json) · [Event trace](evidence/trace.txt) · [Live NODE reads](evidence/network.jsonl) · [Certificate and receipt ledger](evidence/ledger.json) · [Original receipt references](evidence/links.json) · [Public proof graph](evidence/history.json.xz) · [Cold replay](evidence/cold.json)
 
 | Height | Observation in this run | Result |
 |---|---|---|

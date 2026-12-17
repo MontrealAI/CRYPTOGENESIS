@@ -31,7 +31,7 @@ def verify(app, store):
     require(verified==(DATA/'ledger.json').read_bytes())
     ledger = json.loads(verified)
     target = json.loads((store/'target.json').read_bytes())
-    browser = json.loads((DATA/'browser.json').read_bytes())
+    browser = json.loads((DATA/'observations.json').read_bytes())
     reports = [json.loads(r) for r in (DATA/'network.jsonl').read_bytes().splitlines()]
     network = reports.pop()
     links = json.loads((DATA/'links.json').read_bytes())

@@ -1,0 +1,40 @@
+{
+  "browser": "158.0.8127.0",
+  "static": "f2ca287c6a5ba40dd9d0b8a4bf71044d10c0341b3af9068443fe15b123676470",
+  "grants": 3,
+  "denied_grants": 1,
+  "turn_spread_ms": 4.514295,
+  "known_repeats": 9,
+  "historical_balances": [
+    69,
+    67,
+    64
+  ],
+  "below_quorum": {
+    "tx": "d5d1c029d71f994ee35ca9cbcfc0840793e8fbd1d696c28034028cf6b7e1d6a0",
+    "historical_ms": 5853
+  },
+  "old_receipt_ms": 9112,
+  "spend_ready_ms": 20106,
+  "cold_helia_ms": [
+    5088,
+    7575,
+    9052
+  ],
+  "versions": [
+    1,
+    6,
+    7
+  ],
+  "proof_reads": 307,
+  "target": {
+    "chain": "6d5a9185fe04570819b75a62d48a5dd1d1de68b84998e4072336f56f3342dee6ccf05a3d5ee207105c4a7ade3b1f1105:f08df0fa51402d459684377bcd22597291e6a626d65a53f4442bb82baca1d12dc012605e95eb9e928d3eda547f7d76d0",
+    "first": "bafkreihmalj44sjnu4n7ifk5u6xfxq4a3uxtot3qrr5dfekxh5ttud2ii4",
+    "height": 11,
+    "root": "bafkreidr4y6r7bisjpzagavnwgarobwhsw6v6nilhi3ikj3iuzv75jboh4",
+    "schema": "node-native-target-1",
+    "tip": "948b0d5315b1ccdcadb345e9fbe1aab02b166aab3fb72f651925fe7cfe1bce75ed2bb59d551f358b7be7306741092d96:dd6118fc0a0348cd5daac18864f104e402c26393fd2bae93dd97c12798fa6b17884b2b7a0278493545d1818fb0786095"
+  },
+  "public": false,
+  "field_verified": false
+}
