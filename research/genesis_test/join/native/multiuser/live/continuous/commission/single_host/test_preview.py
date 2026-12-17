@@ -62,6 +62,46 @@ class Preview(unittest.IsolatedAsyncioTestCase):
             self.protect=policy(self.directory,self.out)
             self.assertEqual(await self.call(),503)
 
+    async def test_wrapped_policy(self):
+        with self.assertRaises(ValueError):
+            policy(self.directory, self.out, float('inf'))
+        with self.assertRaises(ValueError):
+            policy(self.directory, self.out, float('nan'), managed=True)
+        self.protect = policy(self.directory, self.out, float('inf'), managed=True)
+        self.rows.extend({'height':h} for h in range(2, 34))
+        self.save()
+        self.assertEqual(await self.call(), 204)
+        self.save('pending')
+        self.assertEqual(await self.call(), 429)
+        self.save()
+        (self.out.parent/'PAUSE').touch()
+        self.assertEqual(await self.call(), 503)
+
+    async def test_managed_capacity(self):
+        class Budget:
+            ready = False
+
+            def allows(self, rows, grant):
+                return self.ready and not grant and rows[-1]['height'] == 33000
+
+        budget = Budget()
+        with self.assertRaises(ValueError):
+            policy(self.directory, self.out, None, managed=True)
+        with self.assertRaises(ValueError):
+            policy(self.directory, self.out, 12, managed=True, capacity=budget)
+        self.protect = policy(self.directory, self.out, None, managed=True, capacity=budget)
+        self.rows.extend({'height':h} for h in range(2, 33001))
+        self.save()
+        self.assertEqual(await self.call(),503)
+        budget.ready = True
+        self.assertEqual(await self.call(),204)
+        body = dict(actor='sponsor',chain_id='fixture',kind='sponsor_account',payload=dict(amount=100,fee=14))
+        self.assertEqual(await self.call(dict(key='request',item={'body':body})),503)
+        body.update(actor='guest-test',kind='transfer',payload=dict(amount=1,fee=9))
+        self.assertEqual(await self.call(dict(key='intent',item={'body':body})),204)
+        (self.out.parent/'PAUSE').touch()
+        self.assertEqual(await self.call(),503)
+
     async def test_scope(self):
         p = dict(amount=100,fee=14)
         b = dict(actor='sponsor',chain_id='fixture',kind='sponsor_account',payload=p)
