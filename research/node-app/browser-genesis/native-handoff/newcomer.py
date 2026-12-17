@@ -142,7 +142,7 @@ async def trial(opts):
     try:
         async with async_playwright() as pw, _directory() as folder:
             first = await pw.chromium.launch(executable_path=opts.browser, args=[
-                "--js-flags=--optimize-for-size", "--disable-gpu", "--disable-background-timer-throttling",
+                "--disable-gpu", "--disable-background-timer-throttling",
                 "--disable-renderer-backgrounding"])
             print("Starting browsers / Démarrage des navigateurs",flush=True)
             for _ in range(5):
