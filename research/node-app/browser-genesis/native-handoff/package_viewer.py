@@ -31,12 +31,12 @@ with app:
 ''')
     z.writestr('START-HERE.txt',"""BROWSER GENESIS · UNSIGNED · Private engineering review / Essai privé
 Extract this folder. With Python 3.10+ run python3 -I -B start.py
-Use Chrome or Chromium. Select Verify both payments. Stop with Ctrl+C.
+Use Chrome or Chromium. Select Verify history. Stop with Ctrl+C.
 This replays one disposable TEST history. No wallet, signing or live payments.
 Do not bypass operating system warnings. Keep the browser on this computer.
 
 Décompressez ce dossier. Avec Python 3.10 ou plus récent, lancez python3 -I -B start.py
-Utilisez Chrome ou Chromium. Choisissez Vérifier les deux paiements. Arrêt avec Ctrl+C.
+Utilisez Chrome ou Chromium. Choisissez Vérifier l’historique. Arrêt avec Ctrl+C.
 Historique TEST temporaire. Aucun portefeuille, aucune signature, aucun paiement en direct.
 Respectez les avertissements du système. Utilisez le navigateur sur cet ordinateur.
 """)

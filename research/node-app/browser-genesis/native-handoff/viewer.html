@@ -28,11 +28,11 @@ function draw(){
   el('language').textContent=t('FR','EN')
   el('intro').textContent=t('Replay the private TEST handoff on this device. Historical balances have no spendable value. This demo cannot send a payment.',
     'Vérifiez la relève des validateurs sur cet appareil. Ces soldes historiques d’essai sont sans valeur. Cette démo ne permet pas d’envoyer de paiement.')
-  el('run').textContent=t('Verify both payments','Vérifier les deux paiements')
+  el('run').textContent=t('Verify history','Vérifier l’historique')
   el('run').disabled=mode===1
   el('details').textContent=t('Chain and certified tip','Chaîne et dernier bloc certifié')
   el('state').textContent=['',t('Checking the archive, signatures and transitions…','Vérification de l’archive, des signatures et des changements…'),
-    t('Verified locally · Two payments · Four seat changes','Vérification locale réussie · Deux paiements · Quatre remplacements'),
+    result?.rows.length===2?t('Verified locally · One payment and one seat change. No second payment in this archive.','Vérification locale réussie · Un paiement et un remplacement. Aucun deuxième paiement dans cette archive.'):t('Verified locally · Two payments · Four seat changes','Vérification locale réussie · Deux paiements · Quatre remplacements'),
     t('Unable to verify. Check the archive and fingerprint.','Échec de la vérification. Vérifiez l’archive et son empreinte.')][mode]
   el('identity').textContent=result?[result.chain,result.tip].join(' / '):'—'
   el('rows').replaceChildren()
@@ -58,11 +58,14 @@ el('run').onclick=async()=>{
     if(hash!==location.hash.slice(1))throw Error()
     const doc=JSON.parse(new TextDecoder().decode(bytes))
     worker=role()
-    const v=await worker('replay',doc.history,false)
-    if(v.rows.length!==7||v.rows[0].ids[0]!==doc.first.id||v.rows[6].ids[0]!==doc.second.id
-       ||v.rows[0].settlements[0]!==doc.first.settlement||v.rows[6].settlements[0]!==doc.second.settlement)throw Error()
+    const history=doc.history??doc
+    const v=await worker('replay',history,false)
+    if(doc.history){
+      if(v.rows.length!==7||v.rows[0].ids[0]!==doc.first.id||v.rows[6].ids[0]!==doc.second.id
+         ||v.rows[0].settlements[0]!==doc.first.settlement||v.rows[6].settlements[0]!==doc.second.settlement)throw Error()
+    }else if(v.rows.length!==2)throw Error()
     for(const [i,row] of v.rows.entries()){
-      const txs=doc.history.seals[i].native_block.body.transactions
+      const txs=history.seals[i].native_block.body.transactions
       if(txs.length!==1||row.fees!==[9,0,0,0,0,14,9][i])throw Error()
       const {actor,kind,payload:p}=txs[0].body
       if(i===0||i===6){
