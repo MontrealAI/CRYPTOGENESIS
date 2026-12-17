@@ -1,0 +1,15 @@
+quota refused ValueError
+simultaneous writer refused BlockingIOError
+wrong chain refused ValueError
+stale refused ValueError
+unwitnessed tip refused ValueError
+inflated height refused ValueError
+bad prefix refused ValueError
+corrupted settlement refused ValueError
+corrupt bytes refused ValueError
+lost peer refused ValueError
+insufficient authorized votes refused LedgerError
+recovered at h2, one additional execution
+external recovery floor refused ValueError
+offline cold replay checked
+damaged retained proof refused ValueError

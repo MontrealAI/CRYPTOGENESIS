@@ -1,0 +1,4 @@
+phone.js candidate SHA256 8ca69d6e4ff92bcfdb016c411df56686f8659a80b7b7f01de58fabdba89185c9
+original fr 11 ebcf56706b8140c950ed9e0e773c07ab0d9895896a5e1eff9124b3f269c10015 fail
+candidate fr 11 ebcf56706b8140c950ed9e0e773c07ab0d9895896a5e1eff9124b3f269c10015 checked
+verified receipt link, no wallet opened

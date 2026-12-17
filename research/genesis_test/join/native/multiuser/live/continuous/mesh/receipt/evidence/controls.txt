@@ -1,0 +1,11 @@
+test_boundaries (__main__.Checks.test_boundaries) ... ok
+test_group_limits (__main__.Checks.test_group_limits) ... ok
+test_harnesses (__main__.Checks.test_harnesses) ... ok
+test_reproducible (__main__.Checks.test_reproducible) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.187s
+
+OK
+9708a7f6139b7a85336398128e6fc6f440af06615f98d5c85b0e4968f3bfae6e
+9708a7f6139b7a85336398128e6fc6f440af06615f98d5c85b0e4968f3bfae6e

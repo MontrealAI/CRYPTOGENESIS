@@ -1,0 +1,22 @@
+# Existing gateway bridge · Passerelle existante
+
+**Private, unsigned TEST.** [The optional factory](linked_front.py) wraps the original loopback [front](https://github.com/MontrealAI/CRYPTOGENESIS/blob/409fe81008e34e6927212f0b738785fe28d1936b/research/genesis_test/join/native/multiuser/live/continuous/mesh/fronts/front.py). It creates an application object only. It never starts a server, changes a listener, touches the signer service or gives a proof provider write authority.
+
+For a reviewed isolated integration, call `linked_front.application(fronts, port, room, ca, client, client_pin, public, cache, pin, quota)` in place of the original front application factory on each approved front. Preserve its existing loopback TLS binding, origin checks, admission service and operational fencing. Authenticate the adapter source and the sibling [projection module](../app/projection.py) before importing them. Use absolute canonical paths.
+
+- `fronts` is the exact FRONTS build. The wrapper verifies the manifest digest and original front.py. `port`, `room` and `ca` retain their original meanings. `client` is the read-only Passage web directory. `client_pin` is the separately authenticated SHA-256 of its sibling PASSAGE.json. Every browser file is checked on application construction.
+- `public` is a local **read-only copy containing only published proof objects and the public pins file**. `pin` is the independently authenticated SHA-256 of pins. Use the registered room identity. Never point at a signing directory. `cache` is an empty private 0700 directory for each front, separate from static files and proofs, or the same directory on restart. `quota` is an explicit byte allowance for its SQLite database. Reserve additional room for journals and filesystem overhead.
+- On these fronts a GET to the existing feed path returns a compact tip. The same path with `?format=v1` returns the original cumulative response. The bridge derives one immutable header per height, binds the first and retained prefixes, cross-checks terminal IDs and republishes the upstream lease unchanged. Existing receipt objects and all admission requests pass through the original handlers. New browsers must independently verify linked history, the active roster, settlement and fresh witness. A routing hint has no authority.
+- The [offline checks](checks.txt) compare the original 11-block and 515-block synthetic proofs. No network listener, wallet, signer, new block or physical host participated. The 515-block check rebuilds equivalent legacy metadata from the archive and compares all 515 generated headers to the original NODE bytes. A malformed pending field initially raised a Python type error. The adapter now rejects it explicitly.
+
+**Limitations.** The bridge inherits the existing 1 MiB upstream v1 front response and raw object bounds. It still parses a cumulative upstream feed and the latest v1 manifest when extending the index. A native producer should emit linked headers and one terminal hint directly. The bridge is a compatibility aid and cannot establish sustained capacity. If the source, metadata or cache fails validation, requests pause. A complete disk rollback requires independent evidence of the latest head. No field deployment or authorization is implied.
+
+## Offline checks · Vérification hors ligne
+
+Use Python 3.12 with aiohttp 3.14.5. Supply the original [h11](https://github.com/MontrealAI/CRYPTOGENESIS/blob/409fe81008e34e6927212f0b738785fe28d1936b/research/genesis_test/join/native/multiuser/live/continuous/mesh/beacon/evidence/h11.json.xz) and the previously retained [h515 archive](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7781267341). Both input digests are pinned in the checker. From this directory use the verified build and its independently retained inventory digest.
+
+~~~sh
+python -I -B check_adapter.py "$FRONTS" "$PASSAGE/web" "$CLIENT_PIN" "$H11" "$H515"
+~~~
+
+**Essai privé uniquement.** Le module convertit le flux existant en un indice compact. Le navigateur doit vérifier lui-même les certificats, les paiements et la validité du solde. Utiliser seulement une copie publique des preuves en lecture seule et un répertoire privé distinct par passerelle pour l’index SQLite. Conserver les liens historiques et la file d’admission commune. Le module ne démarre aucun serveur. La limite de 1 Mio du flux amont v1 demeure. Le contrôle hors ligne a retrouvé les 515 en-têtes identiques de l’archive, sans démontrer la survie du réseau après une panne physique.

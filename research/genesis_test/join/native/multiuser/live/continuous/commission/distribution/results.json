@@ -1,0 +1,30 @@
+{
+  "scope": "Offline TEST distribution checks only",
+  "runtime": "v24.24.0",
+  "records": [
+    {
+      "id": "pages1",
+      "assets": 30,
+      "intercepted": {
+        "responses": 36,
+        "decoded_bytes": 19447890
+      },
+      "statement_sha256": "751d92d5606a2db397d490692b05b5584402e3a52db943c935049da3caffda9b"
+    },
+    {
+      "id": "beacon1",
+      "assets": 30,
+      "intercepted": {
+        "responses": 36,
+        "decoded_bytes": 19447147
+      },
+      "statement_sha256": "93fd4f2656dfa500f0b163cb6c36653dfbd7a48c69f33b693c6040303d61c7a6"
+    }
+  ],
+  "refusals": 43,
+  "signatures": "ephemeral test keys only",
+  "authorized_signature": false,
+  "operator_acceptance": false,
+  "installed": false,
+  "public_writes": false
+}

@@ -1,0 +1,9 @@
+{
+  "scope": "MontrealAI/CRYPTOGENESIS/TEST-distribution-v1",
+  "source": "409fe81008e34e6927212f0b738785fe28d1936b",
+  "candidate_sha256": "bf72b693172dce678be00a98602378cd0144e34d980d15c79f35dc6f80f05007",
+  "package": "SOVEREIGN-NODE-TEST-beacon1.zip",
+  "bytes": 56512142,
+  "package_sha256": "8e862ea67804f44df086e7b6ad62d0e9d4843a29c77bf5e430b696fe0456d539",
+  "participant_inventory_sha256": "7c11d67c09ebc2dcb4426d8d449686de4639af4e173b72ad0db54cd0b7cda3f1"
+}

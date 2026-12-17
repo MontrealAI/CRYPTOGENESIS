@@ -1,0 +1,3 @@
+PASS separate #204 history, one 100 TEST grant, native owner policy, later debit, 93 TEST, nonce 1
+PASS original receipt recovered after removing both public source and adapter index
+Synthetic, archived, signer-free. No recognition records or new physical device.

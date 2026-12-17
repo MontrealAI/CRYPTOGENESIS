@@ -1,0 +1,50 @@
+{
+  "status": "UNSIGNED TEST HOLD",
+  "scope": "SOVEREIGN NODE mirror2 review inputs",
+  "base_source": "2e47547152e2eac0e14ae228dcd29fbbafd4d073",
+  "base_sha256": "731c63357d93b994d008b6eac6e597037df30ecaa3c3c661da0f26e3aa0feaea",
+  "overlay": {
+    "START-HERE.md": "99587bf2521064b8f2d2de3654bea388871a645c114dc657ed2f5e5021123b47",
+    "build.py": "aee623768b7f63f1639dbde67d9a6789230319366db4adb72c88ac573fe0538d",
+    "check.mjs": "ee8faaceef1961ee70f3c8e2bd1a8d340c47aa0fd8bce5e90a56d6f77c1e4690",
+    "check_survival.mjs": "2391101d23eb3e820a29335aafc0c5e99a824a66fdc8720cc1f5e18849907d6e",
+    "index.html": "4ee58905951a23447efa0e601ece24931506008c7d883dcb61c79ef53f5f2e63",
+    "mirror.mjs": "f98b7192ce6b04031fbc6a87e9474f3fbba581eaec5d539378ff4acf0f3b8818",
+    "native.py": "344bd71028cdbde2d4604cb679ec9fa68ddad02324c6a2d97bb372ea64a26df8",
+    "panel.js": "f27d672644d7e456619320534b7624280ff6091fc628b45ebbd16b26ee5eacc5",
+    "panel.py": "0fe60f77b4e84a5cac0537fe2b0927384ab50802f3c855b1224d0b8ff30a2462",
+    "proof-mirror.service": "a01c9aac63cd0e5a5129d5a16bc2f30dd90cf79cd7b943e11746d0a24d85c160",
+    "resources.mjs": "9c8f0810ee9b6b0d0e0279cd718a7343c6e9c288884dd00e73be931f2b2728f1",
+    "run.sh": "4540f9769938bd2205daa1feb4094e4f9c6a29f0c4e47dcdad0753f402cea9c4",
+    "start.py": "57bea52e21bdab1708ca706e48f5170b0489e2a87ff870079d2f62d7e75bf176",
+    "storage.mjs": "c8e49ecf0ebc1c8063153376912b3855e771b62062c482c74aa339fa6ce8b7e4",
+    "survival.mjs": "c65bf4817d076128e1995595b005f1ee573388c267ec693fd03f826bea212af1",
+    "verify.py": "20e5961ad336882f00d7364141322be2dd7a74d709c8b9b649dfd4585178740c"
+  },
+  "beacon_sha256": "8e862ea67804f44df086e7b6ad62d0e9d4843a29c77bf5e430b696fe0456d539",
+  "helia": "7.2.1",
+  "payment_reference": {
+    "profile": "linked1",
+    "assembly_sha256": "368e6225e2d1b5fbe39e0b7f3f2096c0d0fff0e10d97ca4f23de24afdb98141c",
+    "browser_sha256": "d9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348",
+    "fronts_sha256": "7c11d67c09ebc2dcb4426d8d449686de4639af4e173b72ad0db54cd0b7cda3f1",
+    "shared_admission": {
+      "inboxes": 1,
+      "sha256": "dcd9c81c7630aab6bb439422674c4a6d80af6a9aab54e54054cc5b8993ddf754",
+      "source": "d0e84abec452a58fcd9c9fb2bbc52447931df90b",
+      "write_fronts": 2
+    },
+    "original_publisher_sha256": "9ae83542b0059342b057f3f602ba1d3ed31d0c80cb4e73d147a94de9bba7b45b",
+    "unchanged": true
+  },
+  "separate_publisher_source": {
+    "exchange_sha256": "1756b9d8161840d8a9afb1b09245dab31c0c6f8445b2a5e7fd10fc188cc38277",
+    "selected_for_linked1": false
+  },
+  "deployment": null,
+  "community_url": null,
+  "independent_review": null,
+  "signature": null,
+  "field_evidence": null,
+  "public_writes": false
+}

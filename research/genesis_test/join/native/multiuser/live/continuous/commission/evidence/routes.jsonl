@@ -1,0 +1,2 @@
+{"scope":"Offline signed configuration and transport only","refusals":7,"recordedRoot":"bafkreidsfpibj25cpivfe2roehn6poovv3qm5qq4ie5lbqh6offtbldjwe","mirrorReads":1,"busyThenReserved":true,"uncertainSubmissionCalls":1}
+{"gateways":2,"directionalChecks":2,"ledgerSubmissions":0,"scope":"Offline contract only","splitAllocatorRefused":true}

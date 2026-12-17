@@ -1,0 +1,342 @@
+{
+  "legacy": {
+    "admissions": [],
+    "chain": "7daf989555c27f0579a9df7bff38ac6953116eedc5274971e5045213374e3db778dec98ec87f42a9bd917e125214d622:a419cd80cea1ead2f7292fe8969eb266e9da5d084253dc6a55ad653bb4a0dfd9a78963dfe2dc2cafc5a27718f2c1e390",
+    "events": [
+      {
+        "escrow": 0,
+        "fee": 9,
+        "height": 1,
+        "kind": "transfer",
+        "prefix": "bafkreihhi4wfhoqie7ztzqgsimxegrmjtmaemjqavkavrj2agqde3noqsa",
+        "receipt": "bafkreibc6yzdrygevql4rziv5yxivn6k7yhhlpnd3zjz5rdaaaslmsnjmu",
+        "settlement": "d79a384c6331771e40ab8cb74e23a4fb0e744235666795351d14f4c77654af99",
+        "tx": "5707a94ac39b5855456a45a0635e547411fa2fe799f9d0c4fd34fa6c5d07ceb6"
+      },
+      {
+        "balance": 100,
+        "escrow": 0,
+        "fee": 14,
+        "height": 2,
+        "kind": "sponsor_account",
+        "nonce": 0,
+        "ownerPolicy": "c8658b978e42485e9b3227694189e9df34067063377443d750b3a408dfa015e9",
+        "prefix": "bafkreif3ub2bx4d3yegata7us5e6krlkg2okbbk2hyx7liqvdgqpuorq74",
+        "receipt": "bafkreietqtlsdvxhvpm6db3zurvxjpyxvu3bime6ntqbkrrpzrhx4hehie",
+        "settlement": "26300f14f0c6c7be7f0536a25f65d5cc0dc97b98f35185b12b3a2367f4427677",
+        "tx": "04ca016313e3f5a0b64d96dce195b7a1f4c0102ae75f7c09868b9dc0fd7db671"
+      },
+      {
+        "balance": 107,
+        "escrow": 0,
+        "fee": 9,
+        "height": 3,
+        "kind": "transfer",
+        "nonce": 0,
+        "prefix": "bafkreiekiulf2qgvekscbcwgz44cza5vviz7vp6meu7zld7ie5rsstnv5a",
+        "receipt": "bafkreihazg7srw46vg5pmt4ovbxnnycyomocilrtzzizhlwc6e7q7ld72a",
+        "settlement": "f6373d4b7beb688107149f82a4a5082643d595d18297e9de996b8eaba79ea4a7",
+        "tx": "261fa53a4931c705e2ebc8a3f46531ad569799031411ca050db052d8617ef116"
+      },
+      {
+        "balance": 93,
+        "escrow": 0,
+        "fee": 9,
+        "height": 4,
+        "kind": "transfer",
+        "nonce": 1,
+        "prefix": "bafkreidft7lpsd2qik6ywx45f6wrvnjexkpn763k4mitvjd6i3tpxj5cwe",
+        "receipt": "bafkreigctuqez2omj62lmgzg3nqd5yfqpltljthd45kuya7kacezsdcmq4",
+        "settlement": "152a201b56b226b3eab482a3ed9c65dd4eed3c5bfdef48a8a77ebcd45a676ec7",
+        "tx": "506f0f5b18db2ecae343a6e375bc1981e42ff0f6efe832a167bce1800aec768d"
+      }
+    ],
+    "fees": 41,
+    "grant": "04ca016313e3f5a0b64d96dce195b7a1f4c0102ae75f7c09868b9dc0fd7db671",
+    "height": 4,
+    "held": [],
+    "moves": [],
+    "payouts": [],
+    "restrictedReaderStop": null,
+    "root": "bafkreidft7lpsd2qik6ywx45f6wrvnjexkpn763k4mitvjd6i3tpxj5cwe",
+    "state": "627b8b4eba384571cd368f5eee19e0c05711d21e7ce66fdb994c52881d135a0d99af866509d470b70e711262ec43e1f9:19c507e283498b33c7ec66f6d1cbaa6005f03ea4ca93d7dfbeaacdb18b30173475c50ab19b36c50b906dd67a7e2f57d2"
+  },
+  "registry": {
+    "admissions": [
+      [
+        6,
+        "compute"
+      ],
+      [
+        10,
+        "commerce"
+      ]
+    ],
+    "chain": "5f18d81deeb03d15ed5c5ec34d3dc89c9a39a002b2afb20110b77944ea247f630d591e22a69b28cc86017d08a7d456d5:f35cf879c825666f08575b1b490c5b0ddcc6443d864770a1388932feb4e2a5010558ae9ffdee2b3dec864d3b4ff6d337",
+    "events": [
+      {
+        "escrow": 0,
+        "fee": 9,
+        "height": 1,
+        "kind": "transfer",
+        "prefix": "bafkreiexhqn6qxwq2ficg4x5k6hsxzps75vdoickpvw2kxacepzabpygpy",
+        "receipt": "bafkreig7wtfs2yipjnamoofo7p7ielydduqlaoateeftl3nrcajnzsc2na",
+        "settlement": "294cdf1fa70a8fe80c291293cd75bdee31b11a523174f9818309f8cb2d86fcd7",
+        "tx": "a080372620d3239428e93f2b5e643fbba0b0f5342055ff6551edf9bb172b97b7"
+      },
+      {
+        "balance": 100,
+        "escrow": 0,
+        "fee": 14,
+        "height": 2,
+        "kind": "sponsor_account",
+        "nonce": 0,
+        "ownerPolicy": "1a2d58313c8635184b30bf11b332ba46180b2bfbbe14ead6298446b28bc19be8",
+        "prefix": "bafkreiatfbvoyjuap4gzhojkgfov6faatiacq3midcplzrgdchvk76fy3a",
+        "receipt": "bafkreiccg6xtmnaqaq5afjeow4ot7tlfftj4o2j4iomztfwpe4jkhj2fta",
+        "settlement": "6c7e3271608b4ec4f8fa9ca7b9205c8b8e273d37c6708e8ed789dd0e0f42d074",
+        "tx": "f0c33cbd212ba9fda43d7b7aee93085e12d2c4a250e37d8cfce469fd8bbd4dcf"
+      },
+      {
+        "balance": 84,
+        "escrow": 0,
+        "fee": 9,
+        "height": 3,
+        "kind": "transfer",
+        "nonce": 1,
+        "prefix": "bafkreiaugabfmefb5gomzs6tegcqzuyc6brqujbophvwtunow63masulfq",
+        "receipt": "bafkreiambc2yukemy4anmfivrf4eg5v6syao7ydtkqzpysg2qzplwh6hd4",
+        "settlement": "b984535d709f766c9e517779d775dcbf64026e3e5c77e6a0c3260402ae0e5624",
+        "tx": "f082891055c05b3fc0b621381f68e69e2b44355f1eec38fc44ea6193cb95e675"
+      },
+      {
+        "balance": 84,
+        "escrow": 0,
+        "fee": 14,
+        "height": 4,
+        "kind": "sponsor_account",
+        "nonce": 1,
+        "ownerPolicy": "7c1dd5ffe6dbc6cd1bd39b00e5fdfe364b3917135535c816d7feb64be9b85387",
+        "prefix": "bafkreiae6xsycipw4nxk5edtty5vdrkhguyceob5qsg5mwzysbl67o2tku",
+        "receipt": "bafkreigprbny3zahd7eixxa2v5qq3zo4lbrukfoy2akur66nmxqovgi3uq",
+        "settlement": "f4f69df1d4fec8bb202489cae446656e707a582abea2d8f9e4e2cdbd3c9b60f5",
+        "tx": "4232555eea5208c5af78988c953ac548495ee0ac25f3124b7b2bffffa1d69e8c"
+      },
+      {
+        "balance": 70,
+        "escrow": 0,
+        "fee": 9,
+        "height": 5,
+        "kind": "transfer",
+        "nonce": 2,
+        "prefix": "bafkreih4qgi2tdlcxrih343j4c56tex6etuyqfaxjvyouxw4cwctv4r3rq",
+        "receipt": "bafkreicp2udw42u7tzykba6bwxok46aqgtu7667oygzyrjsoqm2zqmdm2m",
+        "settlement": "42e3ffeb87c1f57ada2b0d89d66f608855243e233f7c125e0ac5ff916c734222",
+        "tx": "6827dcdf2a70b6dd517a09fde147c7cbdbcb61ab8684e0afb1117e5972c9cd3a"
+      },
+      {
+        "balance": 70,
+        "escrow": 0,
+        "fee": 0,
+        "height": 6,
+        "kind": "advance_profile",
+        "nonce": 2,
+        "prefix": "bafkreievbtw4vctliv7fmj7augov7tvv3pmkwnn5r34fo3hvqk4qgra4ba",
+        "receipt": "bafkreibfllaongdygrjmts7lqrh4jpyf3fzcueqoromuaj6bbnaji6w2d4",
+        "settlement": "b585f39e5e93086abcb1b8157b9e28cc892ceb0bc326ba0662cbd160463dde87",
+        "tx": "db547154cb950c7278a48b930c2aa8827d6f636bcb9f2f2e0fb41df7f2e25cc3"
+      },
+      {
+        "balance": 70,
+        "escrow": 40,
+        "fee": 3,
+        "height": 7,
+        "kind": "compute",
+        "nonce": 2,
+        "prefix": "bafkreidqfshmp5emr46set2zuceeuu46g4pnfykkz4hjr6bpwscclznnou",
+        "receipt": "bafkreic5pcwkcxqc3w6pbnfkwt3ubu5tmc4gaxwycwytg4uqodeo5fge5y",
+        "settlement": "0d2dcd7b9f324c473237b6a9ca87dcaafbe68848cdb9d6413e91285de5bda548",
+        "tx": "43b4fc39dafa76a71fb9db62cf691dbadc3acfd9b4d476f1eb59c7396bdb8776"
+      },
+      {
+        "balance": 70,
+        "escrow": 40,
+        "fee": 3,
+        "height": 8,
+        "kind": "compute",
+        "nonce": 2,
+        "prefix": "bafkreicur47j325qbp6mmyyjwbg65sggymluyyp6phge2vyw4z2m6ftzee",
+        "receipt": "bafkreifogh7fxze5vddw6zn5xfnejrcruedxzmzfjenqvjv22zhl6xqqre",
+        "settlement": "c91bad561224032f99bc6f4527bab2f31277a2478ba2183d2acb4cdeeb5f88f5",
+        "tx": "f12dde1e6de3b7f0d0af724ce0e5b710c859803af929899d5ac64620c1e43565"
+      },
+      {
+        "balance": 70,
+        "escrow": 40,
+        "fee": 0,
+        "height": 9,
+        "kind": "replace_validator",
+        "nonce": 2,
+        "prefix": "bafkreidbahshunh2sojrhx6x5h63gum7lp6o47r3tkisatfynjl6ibywey",
+        "receipt": "bafkreifdjmmybfszsmvhkqioz6vhqlzebqvz2rf7sgdep32ibyhimldfnu",
+        "settlement": "41da9b95f0692f694e2f67faff7195c9afe2338d0819941118e3dc29d5470fe6",
+        "tx": "0839f384de3c4556454786a54502d2af598b11a1da87030a3b356bc5d8b5cbe6",
+        "unchangedJob": "7613fcb930e69e1fc80b198dd5594a2584044e3967d0c0fbd3900ea1c685bbfe"
+      },
+      {
+        "balance": 70,
+        "escrow": 40,
+        "fee": 0,
+        "height": 10,
+        "kind": "advance_profile",
+        "nonce": 2,
+        "prefix": "bafkreicjckwir6xcdd4f7mwh57af2tudianapxmftrduahraanmoiyugee",
+        "receipt": "bafkreidv7h2mpmnpxl4jvrbidkd4y2jgd2jpjz33ngstl323u3yq2yyt4q",
+        "settlement": "2a932f04672ac39ec5364cfca3484e30c7bf9fed01f50521e654b276f2119d13",
+        "tx": "237fef434a0a7f20be050494097e4f077408fc720bc83f11081d361865e41049",
+        "unchangedJob": "7613fcb930e69e1fc80b198dd5594a2584044e3967d0c0fbd3900ea1c685bbfe"
+      },
+      {
+        "balance": 70,
+        "escrow": 40,
+        "fee": 3,
+        "height": 11,
+        "kind": "compute",
+        "nonce": 2,
+        "prefix": "bafkreicua2fy5oekhjo7loktl4ztpxsd447plbrmz5txs3ycakpr5q7yfe",
+        "receipt": "bafkreigddifvemvr5mn6wjwu74ibwhqzwth5ubmif3dtp4dmu7e3zjnjk4",
+        "settlement": "60d09a9e4a703a655b9ff6d477e58b02c4507b7d68268270567eed344a42e5ef",
+        "tx": "aa89288521f8f1cbb753f444b0cc60cc54c795e56cf2261a64ba6a970e1935a8"
+      },
+      {
+        "balance": 70,
+        "escrow": 40,
+        "fee": 3,
+        "height": 12,
+        "kind": "compute",
+        "nonce": 2,
+        "prefix": "bafkreid2hvslutv2to3rpfi5dtzhwozhg7a3mbbywwd73frqpwakaflfre",
+        "receipt": "bafkreidc5wtep2bdvu2emet6rkhs52bpbvevgsvuwri4sfymrwzlzko7vu",
+        "settlement": "55f3178352dc7421aa0af18fba17d7c805527949ede54588327af23453a5b268",
+        "tx": "a86bd85a9b9d5c85eb6aa29d6339d4eb242641342329f767ed6a64266a8c60f6"
+      },
+      {
+        "balance": 70,
+        "escrow": 0,
+        "fee": 3,
+        "height": 13,
+        "kind": "compute",
+        "nonce": 2,
+        "prefix": "bafkreih26jwv6m7puqvro3rijqxxfa6lg7loaot7fx2bbfevgu75ac5654",
+        "receipt": "bafkreif7t7yye3uhzncgsfcx66tuj6vssx6p4fqfw7pfiwu3nj7mntomgq",
+        "settlement": "aa94417e53139828a1d85e4eb5b292aa5caca2ebe2d6a9d5320fcad1191bf9a5",
+        "tx": "3c2586ea3ca39c0e90b864f82fbdde2dc93ed0a6e65bc58d9083dcdabd5a2617"
+      },
+      {
+        "balance": 70,
+        "escrow": 0,
+        "fee": 0,
+        "height": 14,
+        "kind": "replace_validator",
+        "nonce": 2,
+        "prefix": "bafkreic3ug42fpr5oxfemgdfglx2oqcz7eomhkgtffycgxioapllq63smq",
+        "receipt": "bafkreig3nvfeenorotuub7mqz5dmdv3g4ccrkw7fcow32exddm2wzo3fq4",
+        "settlement": "aac6100d9c088d8c320cb288ac8532a51a5743887b5a4cc2bc9a4278cbb22958",
+        "tx": "1bbc5483121e72f6b62388913df32c5350e529056d081c7cd5d605c37fe73bfb"
+      },
+      {
+        "balance": 70,
+        "escrow": 0,
+        "fee": 9,
+        "height": 15,
+        "kind": "transfer",
+        "nonce": 2,
+        "prefix": "bafkreiggs6en623ms4nt3c5fke7ss6pks7ok6pzz6t7ga7v5p2lk3wqmwy",
+        "receipt": "bafkreic4fuqfblepgd4oyt6uidtdrnwpa224hd75ivmbfldojxjnvwwqe4",
+        "settlement": "8333bbc96e635de80bfca8ff0f5307faaa4ab3294dde902f0a6d5a139efae391",
+        "tx": "769d73377f1e5a23d1aaad4a0ebb1f9b4946fd0c65b1970e2bb4b5ec387bc5db"
+      },
+      {
+        "balance": 70,
+        "escrow": 0,
+        "fee": 59,
+        "height": 16,
+        "kind": "compute",
+        "nonce": 2,
+        "prefix": "bafkreigfmq2mfzzcgvzbkb52yg2o4z3lbp4kiidkkys7b6235tbkgxbhz4",
+        "receipt": "bafkreiafzxm7dqgngsvfqyyj2dmip76l6laetm7wxj5rswxsm6he4ixixq",
+        "settlement": "54412bd8d0ece171ce14cf78b50b3498b1bb82833815e83b14ef5c2a7a8ab1c6",
+        "tx": "10157344c7764aa8a83a11a06c0bf625d027607477cbc49d0a17d472415ea7d8"
+      },
+      {
+        "balance": 70,
+        "escrow": 0,
+        "fee": 7,
+        "height": 17,
+        "kind": "compute",
+        "nonce": 2,
+        "prefix": "bafkreidrq6kiz63d434rgtaxgauv5xg2avx6gk7vyvczf6ufqmwgygifba",
+        "receipt": "bafkreia4gguewyhngbofbcyst7fvhmxd3g7qd3pnlvarwbmcw3hbjjohg4",
+        "settlement": "438631f67fc48ef3d05a9e5691b8426d3b8e1cf322a4d2194a8b3ec632c3501f",
+        "tx": "9ca105d9683a7a98a7607d3144ef24bc7570abc06b69160e00e218f369248338"
+      },
+      {
+        "balance": 70,
+        "escrow": 0,
+        "fee": 0,
+        "height": 18,
+        "kind": "admit_capability",
+        "nonce": 2,
+        "prefix": "bafkreia7qkvf5vijr2tcwg65yn5g6kvycvnnw5vslbyapuxvqkzzzfjmti",
+        "receipt": "bafkreiaxnfp5dakpm4m5toz45nyij23ewdwiwnmw4z74bw7qie6zgknax4",
+        "settlement": "191e7d3b544a7b6473b1a4b6bf9cb9753042f35831af3b214ad21e0302ff363f",
+        "tx": "6805cbfc97fcf6e39749ce5d3cfa9710577abf730f6b9835d02b0748ff5e8406"
+      },
+      {
+        "balance": 70,
+        "escrow": 0,
+        "fee": 9,
+        "height": 19,
+        "kind": "transfer",
+        "nonce": 2,
+        "prefix": "bafkreife2tfw4pwtsjh7boajfq3alsqb5hanzw27xsqkw7hcfolufybjqi",
+        "receipt": "bafkreiahbzqj77rfbhpwdepyjty3szxz7lydpef7tkfzfdvmrtz2azidmm",
+        "settlement": "a0730c4f6a087fb760cd703aae4274cf067c6938082cb1c57f9d1cf46b256271",
+        "tx": "699c756de3e8153a5c4f6ec5134b43580bd9aa68bf44d6ad9a705068693ba25a"
+      }
+    ],
+    "fees": 154,
+    "grant": "f0c33cbd212ba9fda43d7b7aee93085e12d2c4a250e37d8cfce469fd8bbd4dcf",
+    "height": 19,
+    "held": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "moves": [
+      {
+        "height": 9,
+        "incoming": "seat-e",
+        "outgoing": "seat-d"
+      },
+      {
+        "height": 14,
+        "incoming": "seat-f",
+        "outgoing": "seat-c"
+      }
+    ],
+    "payouts": [
+      13
+    ],
+    "restrictedReaderStop": {
+      "height": 17,
+      "tip": "9a63a4724d02bdfa51e90bf5c6faa48bac44954ca4ab6cb86f01f6070f4ffc78567c5aabb3ce5e190cbdb2b36f5c0ae6:025a969759f55e9b148a871fc0f63e5c11113e02c1e9e9e22a615ed60ac88acf931e9b6a40865c312c43643b88f47f06"
+    },
+    "root": "bafkreife2tfw4pwtsjh7boajfq3alsqb5hanzw27xsqkw7hcfolufybjqi",
+    "state": "1398ccec6b060622f8b32ed6fcf7c2a8f470b922e120f39d1af8f9e9bb4244dc436f1467ce5ab98ad227326794e959e4:41c7974cab2defd2822dac121fd0013c857f7fd9811082d545c1b50f0b05fd5a447a61dde255d0d1412edaf65e8610ba"
+  },
+  "scope": "Historical TEST only. Separate chains. No live balance or custody assertion."
+}

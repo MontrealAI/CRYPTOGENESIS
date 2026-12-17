@@ -1,0 +1,28 @@
+{
+  "scope": "Private TEST wallet and sizing checks only",
+  "decision": "HOLD",
+  "deployed": null,
+  "field_chain": null,
+  "field_votes": null,
+  "review": null,
+  "signature": null,
+  "public_url": null,
+  "parent": "409fe81008e34e6927212f0b738785fe28d1936b",
+  "operator_verifier_commit": "84bc2d086a6cb31246daec0b69985d44e622b248",
+  "operator_verifier_sha256": "5da99c523b0a8bb7d42db2afb4f70a736264cd6f695083c045916302db644c4f",
+  "beacon_parent_candidate_sha256": "bf72b693172dce678be00a98602378cd0144e34d980d15c79f35dc6f80f05007",
+  "files": {
+    "README.md": "acefbc108f0c2752b4c4efac5ad95fdabc5a0de0e88511fcb5ddd5c670f5f5dd",
+    "bind.py": "01e1b32f5316d89e498ce8ea11ecfc25e44c6b5308ef928a47727ea978177038",
+    "capacity.py": "d48b41e3b580cb5324408ede7bcfc88682d1950381027d9059c203ad36e774b1",
+    "compatibility.mjs": "44aafa88541c331f64a4845ce29958cd4cfd9693579a4f64d5dbb71a075cbcb0",
+    "evidence/FRONTS.json": "9708a7f6139b7a85336398128e6fc6f440af06615f98d5c85b0e4968f3bfae6e",
+    "evidence/bound.json": "c85f901692ac6e9b3825486d4e55f0ea1c16ad149bb4f9eafb9f9d95568b6156",
+    "evidence/compatibility.txt": "7dd8d96124fdf865d98fdacd8d8be9646f076108bb53e1be259b02624c65654d",
+    "evidence/controls.txt": "03131521c5f8e07f504f7ad3b041a9f27695d1ff3a84062da1a432db3a2989c7",
+    "evidence/taps.jsonl": "3e8dec1a14ed88ba697c845282a5cc422869b7400153429ec5a8fefbe5a8f0dd",
+    "prepare.py": "d39a7b43f3a76df064cc7fb2c2af3bea4e6fbfe47d3ee2ab76d99fe93c72f0c5",
+    "regression.py": "f4694a6cdcffe4bf182e78edea6ea8a5366595e9d164a98616efeb69b1f6248a",
+    "test_controls.py": "0af21839dbd831ed7074660a6596f6cb170b9fa230bbbb5097b57e176c7714f7"
+  }
+}

@@ -1,0 +1,7 @@
+station1 eec6027551ea68394626b349924be85366d86da32ec4ac0743255648a440163d installed, no services started
+{"code": 0, "elapsed": 6.005, "max_individual_RSS_KiB": 76448}
+station1 eec6027551ea68394626b349924be85366d86da32ec4ac0743255648a440163d installed, no services started
+{"code": 0, "elapsed": 7.556, "max_individual_RSS_KiB": 76060}
+ValueError: No rollback or reinstall
+ValueError: ZIP mismatch
+8d0c98a793b1d129d5f01ef9610472fe48ccef3093d80842beac605e867e17ec  -

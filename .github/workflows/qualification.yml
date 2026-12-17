@@ -18,7 +18,7 @@ jobs:
   standard-native:
     name: Standard native rounds and recovery (${{ matrix.validators }})
     runs-on: ubuntu-24.04
-    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    container: ${{ github.event_name == 'pull_request' && 'mirror.gcr.io/library/' || '' }}python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -51,7 +51,7 @@ jobs:
 
   tests:
     runs-on: ubuntu-24.04
-    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 # CPython 3.12, pinned Prague qualification runtime
+    container: ${{ github.event_name == 'pull_request' && 'mirror.gcr.io/library/' || '' }}python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 # CPython 3.12, pinned Prague qualification runtime
     # The suite alone took 42m32s on run 49392927558. Allow for both
     # required transport checks, evidence upload and runner cleanup.
     timeout-minutes: 60
@@ -120,7 +120,7 @@ jobs:
 
   qualify:
     runs-on: ubuntu-24.04
-    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    container: ${{ github.event_name == 'pull_request' && 'mirror.gcr.io/library/' || '' }}python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 45
     steps:
       - name: Install system cryptography and Git
@@ -410,6 +410,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Use a fresh Docker client configuration for public PR builds
+        if: github.event_name == 'pull_request'
+        run: |
+          config="$(mktemp -d)"
+          echo "DOCKER_CONFIG=$config" >> "$GITHUB_ENV"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -457,6 +462,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
+      - name: Use a fresh Docker client configuration for public PR builds
+        if: github.event_name == 'pull_request'
+        run: |
+          config="$(mktemp -d)"
+          echo "DOCKER_CONFIG=$config" >> "$GITHUB_ENV"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}

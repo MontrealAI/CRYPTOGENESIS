@@ -1,0 +1,222 @@
+{
+  "fresh_nonce_refusals": {
+    "job_settle": "Job escrow already resolved",
+    "job_refund": "Job escrow already resolved"
+  },
+  "scope": "Private browser fixture only. Separate TEST history.",
+  "browser": "158.0.8127.0",
+  "chain": "8df8320aaf8e237f677097a95539c7f01563c51d4aab94731f46cf5aeb871be9f93e9519732e2fbeccada122c63a0031:eba1dc7cda1d2496f218ecb615b24e802afa6a7fe7daeb24c6e4bc399bad2d3c506c72930307898065384483a3f80773",
+  "first": "bafkreia5anup6efnxhpme6z5op772c3qe2stl5rt6u2hygi6nvwkc7rbaq",
+  "tip": "9e230bc8ba625a40d2ccc6804e7077f5c7243f5cf949a629cbddee8443b23032c140e5e23e2de8c3e7b70daac2522e5f:184d06efd3e008119c9da424613db24f12bb80a77d2bc03ac8cabccd69d659b21a906e0717b55a2064cea69cf1aa1a52",
+  "state": "4d993bd1f2bb37f3739e9d9f3e0c87fcf024f7f0c692abe2e74eb1a8f450f11642c7dd39571b278691d82c3e13cf5958:72924c8ce541a1ef291b0385e3a63f239b69ff5b418e244c3fe9eaf1c1b18c9e085a6653d8480f6641920ff644a10bb5",
+  "supply": 10000,
+  "fees": 39,
+  "checks": [
+    [
+      "LedgerError",
+      "proof of possession requires every new key"
+    ],
+    [
+      "LedgerError",
+      "transaction has expired"
+    ],
+    [
+      "LedgerError",
+      "proof of possession requires every new key"
+    ],
+    [
+      "LedgerError",
+      "transaction has expired"
+    ],
+    [
+      "LedgerError",
+      "transaction has expired"
+    ],
+    [
+      "LedgerError",
+      "transaction has expired"
+    ]
+  ],
+  "rows": [
+    {
+      "height": 1,
+      "action": "transfer",
+      "tx": "22eb38a9c53e94d36ad16d5581fa6a88afc9dd73338e134b5f61cd296d472c10",
+      "receipt": "bafkreif4fkejeai4nlpgr6phpbq6dvoo77f6cs7wrqie7tdyhzpknvrgga",
+      "root": "bafkreia5anup6efnxhpme6z5op772c3qe2stl5rt6u2hygi6nvwkc7rbaq",
+      "settlement": "9617dae0909f899991bf5f2754c915d736e5d2f9bc4833ca74377f92668db3d9",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 9,
+      "escrow": 0
+    },
+    {
+      "height": 2,
+      "action": "compute",
+      "tx": "58ea55a98b28a524ad2618f8ecc8757338d189f3e9a41c40d04685b746a754a7",
+      "receipt": "bafkreifhd7datqd37l7dqwdqo2m4mqmvpa5whrvvenlmkcez5hn7fe5wdi",
+      "root": "bafkreiearwpz747dt6helkfgmujpa3pqndgge2qd3gil7shs6ugt7ymx3e",
+      "settlement": "449c0d1f6746e4931f9c68efa6b05c0a90d4cc031425e68d1b9e78a927350648",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 0,
+      "escrow": 0
+    },
+    {
+      "height": 3,
+      "action": "job_commission",
+      "tx": "53c3acd8ffc893217f69a3d11d7c70dc230386d438129b864bea053e7591a348",
+      "receipt": "bafkreigwyqh5lfqpwx434xv5w6ceimzf3zay4ntl6yqbt2er2a7wwdhmrm",
+      "root": "bafkreicddlit4xfsh3ob32xplfyazxcg3yximk7mglixfu67rkacq45d4y",
+      "settlement": "2f4754c51387dd9699444400df3e50794e0acfe3938925a1f17d6079c6977587",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 3,
+      "escrow": 40
+    },
+    {
+      "height": 4,
+      "action": "job_commission",
+      "tx": "748458fac0905353c0583e2069cb7662bd7cca324174008acec314df263ce5ce",
+      "receipt": "bafkreievivemjhrtoqollc23gvdrph5j5l7fuwcsfny5b6gshxftaqqxlq",
+      "root": "bafkreieusp5byz4xcl46u24gq4b4sqkvifr6axs62f7iqe45oavib3ijfa",
+      "settlement": "ac6b5394c06f98ceb3db238316bd5c5b7115d9164181879ca1aea426c39cdd8a",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 3,
+      "escrow": 61
+    },
+    {
+      "height": 5,
+      "action": "replace_validator",
+      "tx": "9a7c2370411bd75952a4a145ae25a3f5522736a82089256a40b86902ca7f9c00",
+      "receipt": "bafkreie2jun6jcrbydxo6s5i6v4bzgx4rbmgdffnwe3godtnmhsvxxfeda",
+      "root": "bafkreiedufi73wxx5zgovkmqgdlsdeegknzazs3ciyix7moqlxjhklmy5e",
+      "settlement": "eea3b2a5828f3b3b0bb2281332d1daa4d1977606fd03b1ded46f12ec9c15ccad",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 0,
+      "escrow": 61
+    },
+    {
+      "height": 6,
+      "action": "commerce",
+      "tx": "02caa96023126087a2547d5555dbeba2629b5f90d2ab67c75b1be70479d36552",
+      "receipt": "bafkreif6urz372qhh6266tezymy73mkor7lbzikslijtofdl5fm73yzuwq",
+      "root": "bafkreih37ev7evsqwdshon32orsn7lviwanffpxprnbk3slpr5lg3jw3oi",
+      "settlement": "6e59725020fc39a75e16d73c66a5ed794ab2e9fe38fa9c675f54c64064f0f0f7",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 0,
+      "escrow": 61
+    },
+    {
+      "height": 7,
+      "action": "job_submit",
+      "tx": "cbf6d0b998617974216379c22bd97898623fe20b237e81476627b04295998c85",
+      "receipt": "bafkreid5hl3ft5guxyny2dy2sw5jriyowa4szlpk624uo4wc666lipovdq",
+      "root": "bafkreig7miwepjnd4kiqrbqkkjvqonpoawvr5gkhsajeodakjqjkur7eaq",
+      "settlement": "6978ec8b12c588924418f10bccb2bd8bcebf99c7a80ce8bacc327c93866b6cca",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 3,
+      "escrow": 61
+    },
+    {
+      "height": 8,
+      "action": "job_review",
+      "tx": "cd57caffb6e379a79b61f323278bd539d01a5820bd3c03f7dea34cdda8d3b1b4",
+      "receipt": "bafkreidqsxbcaivh7bvjln4qt3kmyiny7lzrt7lfckan543e3vhbh4ozfy",
+      "root": "bafkreidejyauewtilysidfda7bf25orqtapktbjxvimhb74kl3e4wq4n4e",
+      "settlement": "10cecc60c2a67664387cb6c1a17c8b69379387e833a08587e3335451db797804",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 3,
+      "escrow": 61
+    },
+    {
+      "height": 9,
+      "action": "job_accept",
+      "tx": "fb8fa043e555571eed4f913a0b402ad4bf7ba14a2750833f29bdfd310d43368c",
+      "receipt": "bafkreidktgrmavwfr73x3rfwycgwwv2oxvhcxaeteubdqvmijsojazyfvu",
+      "root": "bafkreie5g45srndqaj4eek52bwpnnwl5tp432lw4jvtkqcxiredmoud2ba",
+      "settlement": "6175140b1b22ff6362d71d1100192858fde844972e41c3fd0b9d3a21ab2a717b",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 3,
+      "escrow": 61
+    },
+    {
+      "height": 10,
+      "action": "job_settle",
+      "tx": "a2130af644553013f74d7621033f7348e4d7ebefc6ec2b1e40e4fb0b4a1b358e",
+      "receipt": "bafkreiegnwfc6oupd2s4bzfu5kaarrmsj2c7irv5vfd4yvxxebqirhlddy",
+      "root": "bafkreibq5t57jtuk42zoghzyxk7jfjl3tmx2hucsponbuiiil7mj6uuche",
+      "settlement": "b43054ef812ed028134ed2d67beccbb0b71f6a0f2c6432d4daeef05fe3a12cf9",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 3,
+      "escrow": 21
+    },
+    {
+      "height": 11,
+      "action": "job_refund",
+      "tx": "32869ea4db0194906c32980b18306126d21f89f2f5954215cae815502df44e95",
+      "receipt": "bafkreifg4zst2kgizimnhpylmn6lg4gc7qwx7ezw3d6wzq5biilih6hiy4",
+      "root": "bafkreic4iruujdp7kd34tmi7hnnaruu6uhutczd3v6odaf2ro5rpsnjpx4",
+      "settlement": "657bc6f099bf3a8ea67c0c0d1e7090d236f4a6ae944ca07105241662a1a95d99",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 3,
+      "escrow": 0
+    },
+    {
+      "height": 12,
+      "action": "transfer",
+      "tx": "1e29867c208a1b8e63e6174c776ff4c964d481e280507aed94a3dee53a575006",
+      "receipt": "bafkreiczgxj57tbb55oyvovzk7ftvzp4qsyju5wfraen4gj5decur4ex6i",
+      "root": "bafkreiah4jnnje6asruwelffsjf54rjnb3hth5hzrctc6fengdfsa53w4m",
+      "settlement": "0c916fe3053fc66c72e0dc6c6cc747bb3b61e72c4c6c0e5f60f76d4e27d2f062",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 9,
+      "escrow": 0
+    }
+  ]
+}

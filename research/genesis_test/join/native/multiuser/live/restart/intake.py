@@ -18,7 +18,7 @@ def match(doc, key):
     return None
 
 
-async def consume(page, saved, folder, feed, blocks, rebuild, write):
+async def consume(page, saved, folder, feed, blocks, rebuild, write, *, append=None):
     path=folder/'inbox'
     if not path.exists():
         return False
@@ -54,13 +54,20 @@ async def consume(page, saved, folder, feed, blocks, rebuild, write):
     if result['ids']!=[txid] or result['height']!=len(saved['doc']['seals'])+1:
         raise ValueError('Wrong application result')
     updated=json.loads(await page.evaluate('JSON.stringify({doc,pins,root,manifest,work,states,checks})'))
-    _,checkpoint,proofs=rebuild(updated)
+    if append is None:
+        _,checkpoint,proofs=rebuild(updated)
+    else:
+        _,checkpoint,proofs=rebuild(updated,prior=saved)
     confirmed=match(updated['doc'],key)
     if (updated['pins']!=saved['pins'] or updated['doc']['seals'][:-1]!=saved['doc']['seals']
             or checkpoint['cid']!=result['cid'] or confirmed is None or confirmed['tx']!=txid):
         raise ValueError('Wrong certified prefix or receipt')
     # Only the verified, keyless projection survives a failed signer shutdown.
-    write(folder/'reader.json',raw(dict(pins=updated['pins'],root=result['cid'],blocks=proofs)))
+    if append is None:
+        write(folder/'reader.json',raw(dict(pins=updated['pins'],root=result['cid'],blocks=proofs)))
+    else:
+        # Commit the independently replayed, closed public prefix before any verified reply.
+        append(updated,proofs)
     blocks.update(proofs)
     feed.update(root=result['cid'],pending=None)
     saved.update(updated)
