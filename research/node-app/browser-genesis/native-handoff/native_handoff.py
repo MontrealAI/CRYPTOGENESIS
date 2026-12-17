@@ -26,7 +26,11 @@ def cli():
     ap.add_argument("--source", type=Path, default=SOURCE)
     ap.add_argument("--browser", default=os.getenv("CHROMIUM"))
     ap.add_argument("--ws-first", action="store_true", help="loopback WebSocket h1 only")
-    return ap.parse_args()
+    ap.add_argument("--wss-switch", action="store_true", help="private two-relay TLS loss test")
+    opts = ap.parse_args()
+    if opts.wss_switch and opts.ws_first:
+        ap.error("choose one browser transport option")
+    return opts
 
 
 def native_worker():
@@ -193,9 +197,18 @@ async def trial(opts):
     replacement = None
     try:
         async with async_playwright() as pw, _directory() as folder:
+            relay_a = relay_b = None
+            ws_notes = {}
+            pins = []
+            if opts.wss_switch:
+                from tls_fixture import tls_fixture
+                relay_a, pin_a = tls_fixture(folder / "tls-original", 1)
+                relay_b, pin_b = tls_fixture(folder / "tls-replacement", 2)
+                require(pin_a != pin_b, "relay TLS pins must be distinct")
+                pins = ["--ignore-certificate-errors-spki-list=" + pin_a + "," + pin_b]
             first = await pw.chromium.launch(executable_path=opts.browser, args=[
                 "--disable-gpu", "--disable-background-timer-throttling",
-                "--disable-renderer-backgrounding"])
+                "--disable-renderer-backgrounding", *pins])
             for _ in range(5):
                 browser_roles.append(await Browser.open(first, original_url))
             wallet = browser_roles[-1]
@@ -214,7 +227,20 @@ async def trial(opts):
                 frames = [""] * len(peers)
                 await asyncio.sleep(.75)
                 for _ in range(160):
-                    if opts.ws_first and phase == "all-browser":
+                    if opts.wss_switch and phase in ("all-browser", "browser-after-relay-loss"):
+                        from round_transport import browser_decision
+                        if phase == "browser-after-relay-loss":
+                            from relay_replacement import interrupt
+                            ws_notes["interrupted_workers"] = await interrupt(peers, relay_a)
+                            retried = await vector(peers, "retry", item)
+                            require(all(a["duplicate"] and a["id"] == admissions[0]["id"] for a in retried),
+                                "pending browser intent changed across relay loss")
+                            ws_notes["same_admission_all_four"] = True
+                        results = [await browser_decision(peers,
+                            tls=relay_a if phase == "all-browser" else relay_b)]
+                        ws_notes[phase] = results[0]["received"]
+                        print("WSS", phase, results[0]["received"], flush=True)
+                    elif opts.ws_first and phase == "all-browser":
                         from round_transport import browser_decision
                         results = [await browser_decision(peers)]
                         print("WebSocket frames received by deciding seat:", results[0]["received"])
@@ -247,6 +273,10 @@ async def trial(opts):
             require(not nodes and set(metrics[0]["certificate"]) <= set(BROWSER_SEATS),
                 "native signer present in browser phase")
 
+            if opts.wss_switch:
+                await finalize(await wallet.call("pay", "bob", "alice", 1), "browser-after-relay-loss")
+                require(ws_notes.get("interrupted_workers") == 2 and ws_notes.get("same_admission_all_four"),
+                    "relay-loss coverage missing")
             for outgoing, incoming in zip(BROWSER_SEATS, NATIVE_SEATS, strict=True):
                 successor = await Node.open(source, folder, incoming)
                 nodes.append(successor)
@@ -292,7 +322,7 @@ async def trial(opts):
                 active[name] = new_proc
             reopened = await asyncio.gather(*(p.call("resume", name, history["genesis"], history["seals"], floor)
                 for name, p in active.items()))
-            require(all(row == {"chain": original_chain, "tip": floor, "height": 6} for row in reopened),
+            require(all(row == {"chain": original_chain, "tip": floor, "height": 6 + int(opts.wss_switch)} for row in reopened),
                 "restarted quorum did not restore the same native tip")
             print("RESTART PASS: four fresh native processes, existing authenticated stores", flush=True)
             await finalize(await wallet.call("pay", "alice", "bob", 2), "restarted-native")
@@ -306,19 +336,20 @@ async def trial(opts):
             verified = await verifier.call("replay", history)
             await verifier_browser.close()
 
-            require(verified["chain"] == original_chain and len(verified["rows"]) == 7,
+            require(verified["chain"] == original_chain and len(verified["rows"]) == 7 + int(opts.wss_switch),
                 "replayed history mismatch")
             require(len(verified["refusals"]) >= 10, "missing native negative controls")
             end = verified["rows"][-1]
-            require(end["accounts"]["alice"] == [78, 2] and end["accounts"]["bob"] == [95, 1]
-                and end["accounts"]["fees"] == [27, 0]
+            balances = [[79,2],[85,2],[36,0]] if opts.wss_switch else [[78,2],[95,1],[27,0]]
+            require([end["accounts"][a] for a in ("alice","bob","fees")] == balances
                 and sum(v[0] for v in end["accounts"].values()) == 10_000, "accounting mismatch")
             require(end["validators"] == sorted(NATIVE_SEATS), "unexpected final roster")
             for m, row in zip(metrics, verified["rows"], strict=True):
                 require(len(row["ids"]) == 1, "unexpected native transaction count")
                 m["transaction"] = row["ids"][0]
             payload = json.dumps({"history": history, "observations": metrics,
-                "replayed": verified, "scope": ("private-single-host-ws-h1" if opts.ws_first else "private-single-host-driver-transport"),
+                "replayed": verified, "scope": ("private-single-host-wss-relay-loss" if opts.wss_switch else "private-single-host-ws-h1" if opts.ws_first else "private-single-host-driver-transport"),
+                "wss": ws_notes,
                 "restart": {"certified_floor": floor, "fresh_processes": len(reopened),
                     "duplicate_custody_refused": True, "stale_floor_refused": True},
                 "browser": first.version}, sort_keys=True, separators=(",", ":")).encode()
