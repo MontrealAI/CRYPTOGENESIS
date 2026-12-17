@@ -1,0 +1,36 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 6182,
+      "sha256": "2cbb40ed4e3e50470f90e50b5c3eb11668878599185b9d39d5c4b0edd821ea62"
+    },
+    "SOVEREIGN-NODE-TEST-mirror2-UNSIGNED.zip": {
+      "bytes": 87999392,
+      "sha256": "10b6cb0f5ea6da9858d3609f9959c2766398ee1cce10ced03e57f0f752074c1f"
+    },
+    "SOVEREIGN-TEST-browser-h516-proofs.zip": {
+      "bytes": 209555029,
+      "sha256": "a96c9ee1963c241003058d86978851bda27ef78089f660c1c45a4ff18ef589e0"
+    },
+    "mirror2.json": {
+      "bytes": 1357,
+      "sha256": "e7575d2ba559a6a4bde7f93561e41ea006ad1c6cfbd5bbf3a868080753669609"
+    },
+    "node_ubuntu.py": {
+      "bytes": 10312,
+      "sha256": "308de24cbcef1f0ab3eb4e71202e4a95b1894bc4ea6634302c438da8b55c5a1d"
+    },
+    "offline.mjs": {
+      "bytes": 2508,
+      "sha256": "cac14b48c4a44b43ef5f8c3b35a6b5d0eac94a44e80b74d49d901351ac0d963a"
+    },
+    "release.py": {
+      "bytes": 7368,
+      "sha256": "71c4b1cc86eee7e3cbdec895dabbbf70e5e934c33fce477656514baa8584b1b2"
+    }
+  },
+  "public_writes": false,
+  "scope": "MontrealAI/CRYPTOGENESIS/TEST/mirror2/ubuntu-24.04/offline/1",
+  "sharing": false,
+  "validators": false
+}

@@ -1,0 +1,161 @@
+{
+  "scope": "private single-host TEST software only",
+  "software_inputs": {
+    "source": {
+      "pr_200": "78e11f6ca62038bc95305d00e5ca8537a228b000",
+      "pr_206": "4194f46ff4cc69df9b1825c48b381d6e5734aa09",
+      "pr_207": "7fa1fa46ad6620d762154574c186296eae50f847"
+    },
+    "local_combined_tree": "d9d4daebed68aa76ad52da3650d7a838f838175d",
+    "github_release_assets": {
+      "join1-demo-test-v0.1.0-pre.1": {
+        "Private-Linux-amd64.tar.gz": {
+          "bytes": 176809891,
+          "sha256": "3c295d8b0e8444cdcac9d8997d30dfd4dd8357724d5ee7c0aac1d34cbbb16501"
+        },
+        "Proof-Mirror-amd64.tar.gz": {
+          "bytes": 18468403,
+          "sha256": "7f9f6b28fcd8b0c6ee99256d689ffc84a1d4566eddc1216741c5342660484a34"
+        },
+        "SHA256SUMS": {
+          "bytes": 343,
+          "sha256": "440958b63e6bb876e781b509960879afeda3e4968e8db0579c24b91fdedb292c"
+        },
+        "START-HERE.md": {
+          "bytes": 3382,
+          "sha256": "132fb1a9099d756b8162a210e610c4d346fe01921206fee312bd33ef30711744"
+        },
+        "Website.zip": {
+          "bytes": 16041643,
+          "sha256": "5c39a4c04967db8935f3d536795cd9a1bbb9e8004b380d8278e20fa157324290"
+        }
+      },
+      "join1-node-offline-test-u1": {
+        "SHA256SUMS": {
+          "bytes": 190,
+          "sha256": "2f4c4b7478e721b5d488ea8a5ba08b5afb026add7b8612337b9a430588dca749"
+        },
+        "SOVEREIGN-NODE-Offline-TEST-u1-UNSIGNED.zip": {
+          "bytes": 117651968,
+          "sha256": "5aee91e795d719f66178cd9da0c78ea2841b71a1f7dabd8feac0abdb9745c13a"
+        },
+        "START-HERE.md": {
+          "bytes": 5707,
+          "sha256": "0ff2520fdf9f7a4e0c75ad84d3224d9ada7fc96f53581641d5475753ddbf8b7b"
+        }
+      }
+    },
+    "debian_sha256": {
+      "join-room.service": "6c2cc14a4488ef00053f58a7010711aff474fa433814a44435fd29ac159b97c0",
+      "join-room-signer.service": "3bda1ddc461c38247d8b64370332eed7a388f86f3447b91d08552d05398d6c94",
+      "control": "3b8d17b168461288e9e8af50433dcc9f0db6775d22c4c31562c49d555e984f5d",
+      "run": "542627e61f711c8c4c8f4b9ba9d51e350094a56743f670fca5a2167090ecaeda",
+      "CONTENTS.sha256": "b34d0b34519c9146f79fd4e625e370b79b9e71d7db9e0e118196a0b07f9503d4",
+      "client/CONTENTS.sha256": "6cf330cef6ab5b9ea9e732eee3d0407dab2162914cabf38f1c80c075acd625d5"
+    },
+    "relay_sha256": {
+      "INVENTORY": "e54a2c822a0a9d88dd69839bd6084a44c605d3901f5f641bee69f42c72ed53fd"
+    },
+    "commission_sha256": {
+      "single_host/preflight.py": "cf0acce3f5d2ac611e082930b1c5d1ca59aa87ae9c02863abe66b9e4797a862e",
+      "single_host/preview.conf": "1a33c318a4f91c75c20fff30c27b4d99e2228e2b9cf9052e782f28e933f2ec00",
+      "archive_trial/mirror2.json": "e7575d2ba559a6a4bde7f93561e41ea006ad1c6cfbd5bbf3a868080753669609",
+      "archive_trial/ubuntu_h516/ubuntu.json": "efb5190ec9ae2494d169dd281d7ee8e4ca909a379ac8ed0e45b15856b942c49e"
+    },
+    "browser_sha256": {
+      "fronts/FRONTS.json": "7c11d67c09ebc2dcb4426d8d449686de4639af4e173b72ad0db54cd0b7cda3f1",
+      "builds/candidate/PASSAGE.json": "d9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348"
+    }
+  },
+  "preview_lab": {
+    "chain": "5497d26230e35ffd441489b4e00b0c5cc345e1e6c15b46fff1f6a5f2885a086c79651cb0c53f07a045e9b94fc0b800d3:f8a813fc030e5b99170ecb0d16c69fbfd928dac66065e072041d882fad26d6763150d3c1fc9f670153fce0906b96fcc7",
+    "history": [
+      {
+        "height": 1,
+        "txid": "f91be7e60b8d2943bc7768b12284d288d541e36ad41029e9c1e935074593fc73",
+        "root": "bafkreieyflwqo2nkw7km2wod5zry3ir5o3e7hhtzznsklapo3ddvwe3icu",
+        "kind": "advance_profile"
+      },
+      {
+        "height": 2,
+        "txid": "60ded1c3e2e2b40921d0c2fbef1de8cc8dc88d8c5dac3216d0fa8c003416c89c",
+        "root": "bafkreiggkmj4shqp7hzjgvkl7bpuldpgsickuf32cnyql3msrlhik2yyrq",
+        "kind": "sponsor_account",
+        "amount": 100,
+        "fee": 14
+      },
+      {
+        "height": 3,
+        "txid": "81f6545aba974d94e0a4affe9ca20fd920baa0ca245718deadd93d8b2af8179c",
+        "root": "bafkreibulurog7orkpwevhf7jg2elm67pyi7rxsqjdtae526zuhfzibi7u",
+        "kind": "sponsor_account",
+        "amount": 100,
+        "fee": 14
+      },
+      {
+        "height": 4,
+        "txid": "3cc519a8acaa42ff69198d12ed119d32a03c9c8d9d1abe4119bdd2c9fcd11cd5",
+        "root": "bafkreibrtzpdrscianshd3eessgrrzz4vhhleqj5qm7gavokqvjlmigy3e",
+        "kind": "transfer",
+        "amount": 5,
+        "fee": 9
+      },
+      {
+        "height": 5,
+        "txid": "b1f084d4f2405c9ffd3daf596f6b0d9e1d98ec3d0d5ed71344a1876125f5dc7b",
+        "root": "bafkreiafjttrzdm7yc4ehwjq5zrck2vwnhtt6srhc534dfcuqzl75nwqqe",
+        "kind": "transfer",
+        "amount": 7,
+        "fee": 9
+      },
+      {
+        "height": 6,
+        "txid": "a416143b70981adb6eb4700755d07b095225537fc58a2dc71837ddeaa436356a",
+        "root": "bafkreifr4f7wjvaux2w27dkgqdohlmmcoximoutnoseepoige2yh4wo4le",
+        "kind": "transfer",
+        "amount": 5,
+        "fee": 9
+      }
+    ],
+    "closed": true,
+    "active_seats_per_session": 3,
+    "signer_sessions": 2,
+    "offline_at_height": 5,
+    "online_turn_when_paused": false,
+    "routes_before_and_after": [
+      6,
+      9
+    ],
+    "replays": 2,
+    "audit_sha256": "8607ed49166becabc2920774e1885e1e1214b75ad6fc331d5a24d36364031224",
+    "objects": 25,
+    "historical_balances": [
+      70,
+      86
+    ]
+  },
+  "deployment": {
+    "public_access": false,
+    "field_verified": false,
+    "spend_CAD": 0,
+    "external_proof_sharing": false,
+    "approved_https_route": null,
+    "external_cost_enforcement": null,
+    "installed_digest": null,
+    "room": null,
+    "approved_roster": null,
+    "independent_operator_acceptance": null,
+    "software_signature": null,
+    "independent_key_channel": null,
+    "reboot": null,
+    "cellular_safari": null,
+    "second_desktop": null,
+    "next_day": null
+  },
+  "static_access_study": {
+    "pr_208": "caec54da3f5296c39bd30a36bda2806f2e3d141a",
+    "local_inputs_tree_with_208": "eba318b8c42be9e56b15bf41880df0e73db11451",
+    "inventory_sha256": "f2ca287c6a5ba40dd9d0b8a4bf71044d10c0341b3af9068443fe15b123676470",
+    "combined_with_installed_relay": false
+  }
+}
