@@ -22,29 +22,32 @@ with sync_playwright() as pw:
         tab.goto((receiver if row else page).resolve().as_uri())
         tab.set_default_timeout(10000)
         assert tab.locator('html').get_attribute('lang') == ('fr-CA' if i % 2 else 'en')
-        tab.locator('#preserve').press('Enter')
-        assert tab.locator('#limits').is_visible()
-        tab.locator('#preserve').press('Enter')
+        ready = time.perf_counter()
         if row:
             tab.locator('#verify').press('Enter')
-            tab.wait_for_function("document.querySelector('#error').textContent.length > 0")
+            tab.locator('#error:not(:empty)').wait_for(state='visible')
             assert tab.locator('#result').is_hidden()
             tab.locator('#advanced summary').click()
             tab.locator('#file').set_input_files(trial/row['route']/'history.json')
         else:
             tab.locator('#verify').press('Enter')
         tab.locator('#outcome').wait_for()
-        print(row['route'] if row else 'sample', round((time.perf_counter()-start)*1000), 'ms incl. controls')
+        done = time.perf_counter()
+        print(row['route'] if row else 'sample', 'FR' if i % 2 else 'EN',
+              round((done-start)*1000), 'ms from navigation', round((done-ready)*1000), 'ms from ready')
         assert tab.locator('#block').text_content() == '7'
         assert tab.locator('#cid').text_content() == report['routes'][0]['receipt']
         assert tab.evaluate('document.activeElement.id') == 'outcome'
         assert tab.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        tab.locator('#preserve').press('Enter')
+        assert tab.locator('#limits').is_visible()
+        tab.locator('#preserve').press('Enter')
         tab.locator('#choose').focus()
         tab.select_option('#choose','11')
         assert tab.evaluate('document.activeElement.id') == 'choose'
         assert tab.locator('#block').text_content() == '11'
         tab.locator('#file').set_input_files(dict(name='damaged.json',mimeType='application/json',buffer=b'{}'))
-        tab.wait_for_function("document.querySelector('#error').textContent.length > 0")
+        tab.locator('#error:not(:empty)').wait_for(state='visible')
         assert tab.locator('#block').text_content() == '11'
         tab.locator('#en' if i % 2 else '#fr').click()
         tab.reload()
