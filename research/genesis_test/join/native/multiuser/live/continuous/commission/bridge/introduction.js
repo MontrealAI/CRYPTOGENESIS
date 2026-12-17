@@ -51,7 +51,7 @@ if(typeof document!=='undefined'){
     if(new URL(origin).origin!==origin||!origin.startsWith('https://'))throw Error('origin')
     try{
       const r=await fetch(origin+'/release/'+name,{credentials:'omit',redirect:'error',
-        cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)})
+        cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)})
       if(r.status!==200||Number(r.headers.get('Content-Length'))!==size)continue
       const reader=r.body.getReader(),bytes=new Uint8Array(size)
       let i=0

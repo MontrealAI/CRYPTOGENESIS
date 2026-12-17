@@ -34,7 +34,7 @@ el('#verify').onclick=()=>{
  }
  try{
   worker=new Worker('verify.js')
-  timer=setTimeout(()=>finish(),110000)
+  timer=setTimeout(()=>finish(),300000)
   worker.onerror=()=>finish()
   worker.onmessage=({data})=>{if(data.progress){progress=data.progress;show()}else finish(data.verified)}
   worker.postMessage(null)

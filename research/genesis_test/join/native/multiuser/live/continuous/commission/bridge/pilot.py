@@ -42,7 +42,7 @@ def materialize(archive,public,pins):
 def tls(root):
     key,cert=root/'key',root/'cert'
     subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1',
-                    '-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1',
+                    '-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1,IP:::1',
                     '-keyout',key,'-out',cert],check=True,stderr=subprocess.PIPE)
     ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(cert,key)
