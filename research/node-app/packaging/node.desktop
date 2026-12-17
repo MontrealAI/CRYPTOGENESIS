@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SOVEREIGN Ω NODE ∞ — Offline TEST
+Name[fr]=SOVEREIGN Ω NODE ∞ — TEST hors ligne
+Comment=Verify a sample receipt in your browser. No sharing.
+Comment[fr]=Vérifiez un exemple de reçu dans votre navigateur. Aucun partage.
+Exec=/usr/bin/xdg-open /usr/share/sovereign-node-test-reader/index.html
+Icon=sovereign-node-test-reader
+Terminal=false
+Categories=Utility;

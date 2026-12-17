@@ -1,0 +1,25 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="SOVEREIGN NODE TEST Reader" Manufacturer="MONTREAL.AI" Version="0.1.0"
+           Language="1033" UpgradeCode="D38416D4-A90A-432A-9F49-F0249DB3CC7B" Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="A newer version is installed. Une version plus récente est installée."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLDIR" Name="SovereignNodeTestReader">
+        <Component Id="Reader" Guid="D1D24B5A-F539-413D-8493-7A17FB97EC77">
+          <File Id="Page" Source="index.html"/>
+          <RegistryValue Root="HKCU" Key="Software\MontrealAI\SovereignNodeTestReader"
+                         Name="Installed" Value="1" Type="integer" KeyPath="yes"/>
+          <RemoveFolder Id="RemoveApp" On="uninstall"/>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenu" Guid="999BD801-0C09-4703-A093-C1BD0385DBB5">
+        <Shortcut Id="OpenReader" Name="SOVEREIGN NODE TEST Reader" Target="[#Page]" WorkingDirectory="INSTALLDIR"/>
+        <RegistryValue Root="HKCU" Key="Software\MontrealAI\SovereignNodeTestReader"
+                       Name="Shortcut" Value="1" Type="integer" KeyPath="yes"/>
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Main"><ComponentRef Id="Reader"/><ComponentRef Id="StartMenu"/></Feature>
+  </Package>
+</Wix>
