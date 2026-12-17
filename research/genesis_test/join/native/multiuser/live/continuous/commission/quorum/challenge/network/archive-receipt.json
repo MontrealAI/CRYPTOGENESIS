@@ -1,0 +1,21 @@
+{
+  "state": "verified_history",
+  "height": 516,
+  "root": "bafkreicjnlmmuvup6etcxnzy7hll3m3bggt6sb7c6lhyaqh7a2pl67ogre",
+  "proof": {
+    "height": 2,
+    "ids": [
+      "2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680"
+    ],
+    "cid": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+    "block": "d00d2446f4d3681663d62d59bd9e0741d3d0ca4b277bebaeeaf0b53944196aaf808a81e659e78c685b668a1ed00592f7:d68d4f23d09a44f690622fd708397cb96613bae94826fa33de87bdbe739a991987467d41a90c7eb417c9f9b4d5bff8bd",
+    "votes": [
+      "seat-a",
+      "seat-b",
+      "seat-c"
+    ]
+  },
+  "current_balance": null,
+  "writes": false,
+  "elapsed_ms": 103596
+}
