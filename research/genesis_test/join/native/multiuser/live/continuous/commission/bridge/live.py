@@ -105,29 +105,15 @@ async def main(kit, fronts, client, run, *, sustained):
             (spool/'PAUSE').unlink()
             if sustained:
                 meter=Capacity(spool/'out',session,limits)
-                for lang,base in [('en',6),('fr',16),('en',26)]:
-                    p,url=await new(browser,lang,pin)
-                    await p.goto(url)
-                    await p.click('#join[href]')
-                    await p.click('#create')
-                    await p.click('#get:enabled')
-                    await balance(p,100)
-                    require(len(rows())==base,'Grant')
-                    print('GRANT',base,meter.inspect())
-                    for step in range(1,10 if base<26 else 7):
-                        await quote(p,1)
-                        await p.click('#send')
-                        await balance(p,100-10*step)
-                        await verify(p)
-                        require(len(rows())==base+step,'Payment')
-                        print('TRANSFER',base+step,meter.inspect())
-                    await p.context.close()
-                require(meter.inspect()['available']==0,'Grant cap')
+                from workload import exercise
+                await exercise(run,room,pair,rows,meter)
+                (run/'boundary.json').write_text(json.dumps(pair.a.floor()))
+                print('NATIVE BOUNDARY 33',rows()[-1]['cid'])
             await returned(browser, room, pin, run, state, offline=False)
             final = load(run/'spool/out/feed')['entries']
-            require(final[:5]==before and len(final)==(33 if sustained else 13) and directory.version>version, 'Continuity')
+            require(final[:5]==before and len(final)==(34 if sustained else 13) and directory.version>version, 'Continuity')
             pair.update()
-            require(pair.a.chain.height==pair.b.chain.height==33,'Replica lag')
+            require(pair.a.chain.height==pair.b.chain.height==len(final),'Replica lag')
             (run/'floor.json').write_text(json.dumps(pair.a.floor()))
             print('ROUTE versions',version,directory.version)
     finally:
@@ -140,7 +126,7 @@ async def main(kit, fronts, client, run, *, sustained):
         (run/(name+'.json')).write_bytes(result)
     require((run/'original.json').read_bytes()==(run/'copy.json').read_bytes(), 'Cold replay mismatch')
     report = load(run/'original.json')
-    accounts=[10,10,40,70,86] if sustained else [40,70,86]
+    accounts=[10,10,30,70,86] if sustained else [40,70,86]
     require(report['balances']==accounts and report['objects']==4*len(final)+1,'Reconciliation')
     require(report['blocks'][-1]['amount']==5 and report['blocks'][-1]['fee']==9,'Final payment')
     print('PASS one host, one native signer session, two gateway sessions',len(final),'blocks',report['objects'],'objects',accounts)

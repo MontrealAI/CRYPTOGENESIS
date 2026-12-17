@@ -40,6 +40,19 @@ def cold(copy, second, expected, first, end):
                       cid(raw(row['checkpoints']))==event['checkpoint'], 'Changed certificate or receipt')
             audit['verified_replica_floor']=replica.floor()
             audit['indexed_proofs']=len(audit['events'])
+            replacement=Path(tmp)/'replacement.db'
+            with closing(Archive(replacement,profile,pins,None,budget=256<<20)) as target:
+                for h in range(1,expected['height']+1):
+                    chunk=replica.objects(h)
+                    target.receive(next(iter(chunk)),chunk.__getitem__)
+                check(target.floor()==expected,'Incomplete replacement')
+        isolated.unlink()
+        with closing(Archive(replacement,profile,pins,expected,budget=256<<20)) as recovered:
+            check(recovered.chain.state_commitment()==audit['state'] and recovered.legacy_root()==end,
+                  'Reopened replacement mismatch')
+            for event in audit['events']:
+                check(recovered.lookup(event['txid'])[0]==event['height'],'Rebuilt index mismatch')
+            audit['recovered_floor']=recovered.floor()
     return audit
 
 
