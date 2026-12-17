@@ -46,3 +46,11 @@ Physical devices, authentication of the first load, cellular Safari, separate op
 The shared mirror stream deadline is 90 seconds. A failed prefix transport may retry once on a new replica directory. Each certified block leaves a public progress file next to the requested output. These files cannot resume a signer. For the final archive, verify_routes.py checks a cold read, direct TCP, two distinct relay identities and a one-use loopback HTTP gateway. The gateway reads the single CID from Helia and rejects repeated use. Timings cover transfer to memory after route setup. Every file is rechecked by the native verifier. All four routes use one local replica.
 
 For diagnostics only, the viewer also supports a pinned two-block progress file. Pass 2 as the final argument to test_viewer.py for this case. The screen explicitly reports a partial run with no second payment. Never treat this as a successful handoff.
+
+After verifying delivery and extracting the viewer, run the Chromium lifecycle test with the extracted directory and the verify_routes.py output directory.
+
+```sh
+python3 -I -B "$demo/test_resume.py" "$extracted" "$result/check" "$SHA" "$CHROMIUM"
+```
+
+This freezes the viewer for two seconds and disables connectivity. It requires a refusal when offline, then a verified retry. It stops the primary loopback origin, checks that prior results clear, then manually opens another origin with the replacement-relay copy in a fresh process. Both identities must equal the native audit. It does not suspend a validator or establish automatic browser discovery. NEWCOMER.json records one private success. Its pins are unique to that run.
