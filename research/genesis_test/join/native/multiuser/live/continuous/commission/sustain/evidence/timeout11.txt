@@ -1,0 +1,41 @@
+Clean 1 bafkreiasm5vjudpislz5ixmsdiaeyh3t45g4z24ii7bcggacyc5usolcjq
+Verified 1 bafkreiasm5vjudpislz5ixmsdiaeyh3t45g4z24ii7bcggacyc5usolcjq
+Ready on original TEST tip 1
+Renewed 1 1797527129 bafkreiclmqsvnhater7exwcpxwa3fkg23f4a7a6nqltuzyt45rbdqhas3y
+READY en
+READY fr
+FRONT 8871 submit 200 978610986986
+Renewed 2 1797527179 bafkreihkgxhtqluqzniuksctpjd4fnkcfr5lwgxlcfbtcdi5nkikobdiy4
+FRONT 8871 submit 200 997180998232
+Renewed 3 1797527202 bafkreiem2mc3akf3nr7nbrhasms7mvvlo66xarqtpejbuq7jr6ubwoecne
+CERTIFIED get [100, 100]
+FRONT 8871 submit 200 1020008738709
+Renewed 4 1797527246 bafkreidtnmlgt7b6wxjtkz6hq5iceuom4u4no5s6xpvqgscf5vietjfjku
+FRONT 8871 submit 200 1065307098340
+Renewed 5 1797527271 bafkreibtq4vdmt3suupxfojcuka4ly66csxwjtqrh6iyfeoi2nlkmwobvu
+CERTIFIED send [84, 86]
+FRONT 8871 submit 200 1132293843203
+Renewed 6 1797527339 bafkreidv3f3wkrgnzkooxxt5mrwtal6kazm2mvgjfspyoa2ejtk65gexiy
+FRONT 8871 submit 200 1158249373642
+Renewed 7 1797527363 bafkreiej6ztgnvfh3cxtwxdpijc4pdx74jxij2h6ihr72p33j4k66n5qoe
+Payment 7
+FRONT 8871 submit 200 1193819849072
+Renewed 8 1797527421 bafkreiaigmrlcknu6xqcrxjmipehva46eulux6rwtma5drp5dpkhrxmab4
+Payment 8
+FRONT 8871 submit 200 1254508749002
+Renewed 9 1797527462 bafkreie6cil4lsu42u4raoa4pjltkcmu6gv4gtjlgkkxbvw6xrdbdfyk3m
+Payment 9
+FRONT 8871 submit 200 1295639095948
+Renewed 10 1797527515 bafkreianlndr6g2lbvd552xs2eds77pco4zz4bs2zih6syypsd4huufl5q
+Payment 10
+FRONT 8871 submit 200 1351342156766
+Renewed 11 1797527576 bafkreicq5b3olks7ccpwn7i3c5w7ozlhmfhienda6ih4xlg6c6idroq4au
+Payment 11
+TimeoutError
+INTAKE-CLOSED offer=empty
+playwright._impl._errors.TimeoutError: Page.click: Timeout 150000ms exceeded.
+ValueError: Unexpected signer exit
+
+Read-only operator checks
+sealed ValueError: Unclean stop or already active
+verify ValueError: Unclean stop or already active

@@ -9,6 +9,9 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 CASES = {
+    'timeout11': ('48459ec5e0137c6b876f4a10c47f4fe73338c8ac9d5ccbb439238f03a56864c0',
+        'bafkreiasm5vjudpislz5ixmsdiaeyh3t45g4z24ii7bcggacyc5usolcjq',
+        'bafkreida5js2oggkc4awzzoibmyt5pteo7yzghhtv75jujlmrvzqq2wmsi', [50,84,86], 45),
     'height13': ('af22dbbeb7f5eb6313809d8054d4ae56aa14f5a68b898c8b4b52eb2f50673af7',
         'bafkreifozxybfeb4pa7akriuzl54rtc5uhjs46tn6l3cpawrcxvd2yjreq',
         'bafkreidogxtas2t43hziy2nxejcohs6xhqvrpyaas4s6gvu4guhgqk63ka', [40,70,86], 53),

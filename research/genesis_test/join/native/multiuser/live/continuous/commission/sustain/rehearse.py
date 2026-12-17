@@ -16,7 +16,7 @@ from private_service import Binding, enroll
 from trial import prepare, start, stop, load
 
 
-async def main(kit, fronts, client, run):
+async def main(kit, fronts, client, run, *, sustained):
     prepare(run, kit)
     signer = await start(kit, run, 1)
     try:
@@ -74,9 +74,23 @@ async def main(kit, fronts, client, run):
             version=directory.version
             (spool/'PAUSE').touch(exist_ok=False)
             from extend import extend
-            extend(run,spool,room,before[-1]['cid'],12,32,apply=True)
+            extend(run,spool,room,before[-1]['cid'],12,32,apply=not sustained)
             services = await stack.enter_async_context(AsyncExitStack())
-            directory = await entrance(services,kit,fronts,client,run,installed=Binding(run,spool,pin))
+            binding=Binding(run,spool,pin)
+            if sustained:
+                # Inject the successor into this disposable process only. Unchanged
+                # #215 files, route key and stopped policy permit independent comparison.
+                from unittest.mock import patch
+                from ongoing import ongoing
+                from capacity import Limits, Capacity
+                limits=Limits(5,1000,256<<20,32<<20,1<<20,2048)
+                def successor(d,out,ceiling,managed):
+                    require(managed and ceiling==12 and out==spool/'out','Unexpected binding')
+                    return ongoing(d,out,limits,approved_room=room)
+                with patch('edge.policy',successor):
+                    directory=await entrance(services,kit,fronts,client,run,installed=binding)
+            else:
+                directory=await entrance(services,kit,fronts,client,run,installed=binding)
             require(digest(directory.trust)==pin and directory.version>version,'Route renewal')
             print('REOPENED both fronts and shared relay, same trust pin')
             await returned(browser, room, pin, run, state, offline=True)
@@ -84,9 +98,29 @@ async def main(kit, fronts, client, run):
             signer = await start(kit, run, 12)
             require(load(run/'spool/out/feed')['entries']==before, 'Prefix regression')
             (spool/'PAUSE').unlink()
+            if sustained:
+                meter=Capacity(spool/'out',session,limits)
+                for lang,base in [('fr',13),('en',23)]:
+                    p,url=await new(browser,lang,pin)
+                    await p.goto(url)
+                    await p.click('#join[href]')
+                    await p.click('#create')
+                    await p.click('#get:enabled')
+                    await balance(p,100)
+                    require(len(rows())==base,'Grant')
+                    print('GRANT',base,meter.inspect())
+                    for step in range(1,10):
+                        await quote(p,1)
+                        await p.click('#send')
+                        await balance(p,100-10*step)
+                        await verify(p)
+                        require(len(rows())==base+step,'Payment')
+                        print('TRANSFER',base+step,meter.inspect())
+                    await p.context.close()
+                require(meter.inspect()['available']==0,'Grant cap')
             await returned(browser, room, pin, run, state, offline=False)
             final = load(run/'spool/out/feed')['entries']
-            require(final[:12]==before and len(final)==13 and directory.version>version, 'Continuity')
+            require(final[:12]==before and len(final)==(33 if sustained else 13) and directory.version>version, 'Continuity')
             print('ROUTE versions',version,directory.version)
     finally:
         if signer is not None:
@@ -97,16 +131,18 @@ async def main(kit, fronts, client, run):
         (run/(name+'.json')).write_bytes(result)
     require((run/'original.json').read_bytes()==(run/'copy.json').read_bytes(), 'Cold replay mismatch')
     report = load(run/'original.json')
-    require(report['balances']==[40,70,86] and report['objects']==53, 'Reconciliation')
-    print('PASS one host, two signer sessions, 13 blocks, 53 objects, 40 / 70 / 86 TEST')
+    accounts=[10,10,40,70,86] if sustained else [40,70,86]
+    require(report['balances']==accounts and report['objects']==4*len(final)+1,'Reconciliation')
+    require(report['blocks'][-1]['amount']==5 and report['blocks'][-1]['fee']==9,'Final payment')
+    print('PASS one host, two signer sessions',len(final),'blocks',report['objects'],'objects',accounts)
 
 
 if __name__=='__main__':
     os.umask(0o077)
-    require(len(sys.argv)==6 and sys.argv[1]=='--fresh-lab' and os.geteuid()!=0
+    require(len(sys.argv)==6 and sys.argv[1] in ('--fresh-lab','--fresh-long-lab') and os.geteuid()!=0
             and __debug__ and sys.flags.isolated and sys.dont_write_bytecode, 'Use the unprivileged private lab command')
     inputs = list(map(Path,sys.argv[2:]))
     require(all(p.is_absolute() and p.resolve()==p for p in inputs), 'Use direct absolute paths')
     require(not any(Path(p).exists() for p in ('/var/lib/join-test','/var/lib/join-room','/opt/join-test')),
             'Use a separate lab guest')
-    asyncio.run(main(*inputs))
+    asyncio.run(main(*inputs,sustained=sys.argv[1]=='--fresh-long-lab'))

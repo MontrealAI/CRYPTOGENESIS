@@ -15,7 +15,7 @@
 | [Proof switch](switch.py) | Two offline Helia stores each pinned the first 8 blocks, 33 objects and 5,178,679 bytes. Fresh EN then FR browsers independently verified the same height-4 payment using the same 15 CIDs. A's reader exited before B opened. | One host, intercepted requests, one pre-signed short-lived directory. No external peers, renewal or independent retention claim. |
 | [Policy checks](check.py) | Six tests cover stopped transition, failed replacement, wrong boundary, budget, resource refusal and admission without a final-height counter. Six gateway tests and nine original preview tests passed. | 32, 33 and 65 are synthetic framing checks only. The extra rows deliberately repeat a previous payload. Never treat them as signed blocks. |
 
-The two [raw graphs](evidence/) contain disposable public proof bytes only. Native replay from a new checkout after a workspace interruption matched 53 objects (8,031,816 bytes) and 13 objects (2,068,102 bytes). The first run's process log was lost in that interruption. The reconstructed height harness is provided for reproduction. The archived graph establishes the transaction history, not the timing or mechanics of the restart. The browser journey was repeated from the recovered source with the stricter gateway-role binding. Its [second replay report](evidence/repeat.json) has independent transaction IDs. The original 22 gateway, exchange, mirror, replica and local ingress tests passed in the kit environment with Helia and both clients supplied. A preliminary run without the pinned Wasmtime dependency failed, and two TLS cases skipped before both older clients were assembled. TLS rotation used disposable certificates.
+The first two [raw graphs](evidence/) contain disposable public proof bytes only. Native replay from a new checkout after a workspace interruption matched 53 objects (8,031,816 bytes) and 13 objects (2,068,102 bytes). The first run's process log was lost in that interruption. The reconstructed height harness is provided for reproduction. The archived graph establishes the transaction history, not the timing or mechanics of the restart. The browser journey was repeated from the recovered source with the stricter gateway-role binding. Its [second replay report](evidence/repeat.json) has independent transaction IDs. The original 22 gateway, exchange, mirror, replica and local ingress tests passed in the kit environment with Helia and both clients supplied. A preliminary run without the pinned Wasmtime dependency failed, and two TLS cases skipped before both older clients were assembled. TLS rotation used disposable certificates.
 
 ## Limits and continuity
 
@@ -46,6 +46,7 @@ umask 077
 python -I -B replay.py "$B/private" "$D/replay"
 cmp evidence/height13.json "$D/replay/height13.json"
 cmp evidence/journey.json "$D/replay/journey.json"
+cmp evidence/timeout11.json "$D/replay/timeout11.json"
 python -I -B check.py "$D/replay/height13"
 python -I -B ../route/test_gate.py
 python -B -m unittest discover -s ../single_host -p test_preview.py
@@ -64,6 +65,50 @@ unzip -qq "$U1" 'node_modules/*' -d "$D"
 cp read.mjs ../../pin_history.mjs "$D/"
 python -I -B switch.py "$D/replay/height13" "$PAGES" "$D/static" "$B/private/chromium" "$D"
 ~~~
+
+## Native accounting and signer-free delivery
+
+[Account reconciliation](evidence/accounting.json) · [Loopback transport](evidence/mesh.json) · [Independent reader build](../continuation/README.md)
+
+A second native replay path verified all 13 blocks. For each transition [reconcile.py](reconcile.py) computes the expected balance, owner policy digest and nonce for **every** account and compares them with native state. It checks the 10,000 TEST total and compares all non-account state with the post-activation state. The reader was closed after 12 and recovered its retained floor before 13. At 13 the sponsor held 9,457 at nonce 3, fees totaled 123, and the three participant balance/nonce pairs were 40/6, 70/2 and 86/1. No outstanding Jobs were present. This check refuses other profiles or a change to obligations. A populated obligation history still needs separate acceptance.
+
+[mesh.py](mesh.py) adds a signer-free producer for the existing linked proof format. It takes one seal, receipt and checkpoint reference per height and publishes the observer marker only after native replay, with a separate immutable header per height. The pinned first manifest remains available. The fixture driver extracts the rows from the original v1 manifest. The incremental producer itself does not require a growing manifest. This does not replace the installed signer’s cumulative writer or change wallet trust. The publisher and subscriber both recovered from disk twice.
+
+The installed mirror2 client used signed disposable directory versions and authenticated libp2p peers with the initial bootstrap offline. GossipSub delivered the three targets. The subscriber retrieved 18 objects directly through height 4. The provider and relay were stopped and replaced. A circuit carried 32 objects through 12 and four more at 13, for 8,018,574 total payload bytes across both paths. Three dial errors and three failed reads were observed alongside successful fallback. Two stale targets were refused. After peer shutdown a fresh offline Helia reader verified the early payment at height 4 against the height-13 linked root. It returned no current balance and no write permission. One computer, temporary private identities and loopback only. The old and linked roots use distinct encodings for the same native history.
+
+Build the exact mirror2 app per the linked instructions, with the pinned runtime including wasmtime 51.0.0. The ZIP matched SHA-256 `10b6cb0f5ea6da9858d3609f9959c2766398ee1cce10ced03e57f0f752074c1f`. After supplying the missing pinned dependency the local installation verified 8,576 entries. From this directory set APP to the installed reader/app path and D as in the replay procedure.
+
+~~~bash
+python -I -B mesh.py "$APP" "$D/replay/height13"
+python -I -B reconcile.py "$APP" "$D/replay/height13" \
+  bafkreifozxybfeb4pa7akriuzl54rtc5uhjs46tn6l3cpawrcxvd2yjreq \
+  bafkreidogxtas2t43hziy2nxejcohs6xhqvrpyaas4s6gvu4guhgqk63ka 12 13
+~~~
+
+For the longer disposable trial use the same command as rehearse.py with `--fresh-long-lab` and a **new** directory. At sealed height 12 the stopped-policy preflight runs without applying any change. Only the lab interpreter supplies the new middleware factory while constructing the second relay. The on-disk policy remains at 12. The new relay requires the same room and pin and has a five-grant cap, a 1,000 TEST sponsor reserve, a 256 MiB disk floor, 32 MiB per-operation headroom and a 2 KiB feed growth margin. Identical numeric limits must not be assumed appropriate for the installed guest. Never point either rehearsal command at an installation.
+
+## Interrupted longer trial · Essai interrompu
+
+[Public process excerpts](evidence/timeout11.txt) · [Independent native report](evidence/timeout11.json) · [Reproducible proof input](evidence/timeout11.json.xz)
+
+**The longer run failed at 11 before switching middleware.** Concurrent EN/FR grants and payments reached 5, the third grant reached 6 and five further payments reached 11. Between intents, the original signer controller timed out at its 30-second seat check. Its exchange closed and the browser timed out waiting for its next action. The public feed showed zero online, closed, no pending ID and an empty offer slot. Both original `sealed` and `verify` refused with “Unclean stop or already active”. The active marker was left in place. No restart, reenrollment or signer copy. The pressure on this shared worker included observations below 2 GiB available. Its kernel OOM-kill counter remained zero. This does not prove the cause of the timeout.
+
+The 45 public proof objects (6,840,862 bytes) replayed independently to 50 / 84 / 86 TEST. Those objects establish history only. They do not restore the lost signer handoff. This is a third, separate disposable room. No claim of native height 33, durable continuation, successful shutdown or public readiness follows from it. The archived 13-block success stands separately.
+
+**Review candidate for future trials only.** [pulse.py](pulse.py) emits a source candidate for two exact input digests. No write to an installed file. Its 30-second health deadline stays in force. If late, close intake immediately. Wait up to 60 more seconds for that **same** read only. A late matching three-seat result with no open mailbox returns solely to the existing orderly drain. It cannot renew freshness, consume intent or request automatic rotation. Missing or conflicting votes, an unresolved mailbox, or expiry still fail closed. Never clear an unclean marker or promote archive replay to signing authority. A real on-device journal seal and restart after this change are unproved.
+
+Seven controlled cases passed on each of the pinned kit and repository sources. A further test per source used their actual exchange files and lock, a controlled 31-second reply and the original deadline. Both publishers were closed before the late result with one read, no renewal and no rotation. These are controller tests without signing. No signer retry on the failed room. Rehearse a clean successor with measured headroom, separately test a permanently lost responder, then require native settlement beyond both previous limits before deployment.
+
+~~~bash
+for source in ../../restart/service.py "$B/private/repo/research/genesis_test/join/native/multiuser/live/restart/service.py"
+do
+  python -I -B test_pulse.py "$source"
+  python -I -B test_drain.py "$source"
+  python -I -B pulse.py "$source" | sha256sum
+done
+~~~
+
+**Ne pas reprendre la signature après un arrêt non scellé.** Les 45 objets publics permettent de vérifier les paiements antérieurs. Ils ne rétablissent pas les journaux de signature. Le correctif reste à l’étude et la chaîne installée demeure intacte.
 
 ## Public handoff remains closed
 

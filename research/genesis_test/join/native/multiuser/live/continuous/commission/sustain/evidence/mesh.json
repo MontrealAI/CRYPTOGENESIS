@@ -1,0 +1,66 @@
+{
+  "first": "bafkreifozxybfeb4pa7akriuzl54rtc5uhjs46tn6l3cpawrcxvd2yjreq",
+  "notices": [
+    {
+      "height": 4,
+      "executed": 4,
+      "fetched": {
+        "direct": 18
+      }
+    },
+    {
+      "height": 12,
+      "executed": 8,
+      "fetched": {
+        "relay": 32
+      }
+    },
+    {
+      "height": 13,
+      "executed": 1,
+      "fetched": {
+        "relay": 4
+      }
+    }
+  ],
+  "transport": {
+    "direct": 18,
+    "relay": 36,
+    "payload": 8018574,
+    "failedReads": 3,
+    "dialErrors": 3,
+    "connections": 2,
+    "announcements": 3,
+    "coalesced": 0,
+    "refused": 0,
+    "directories": 2,
+    "bootstrapUnavailable": 2,
+    "version": 2,
+    "maxRssKiB": 156804
+  },
+  "stale_rejections": 2,
+  "cold": {
+    "state": "verified_history",
+    "height": 13,
+    "root": "bafkreif7b7yi662oteevsbedtyy4opbaqw3j2jxn22h3bizlo5irrht5be",
+    "proof": {
+      "height": 4,
+      "ids": [
+        "a0ef002c3125c1fd41784a5abfc6372cc70fb0dc3df17b44dd8e84c609774741"
+      ],
+      "cid": "bafkreiabtsuxxi6fe54uwugvmwjdobifiyop4nbug3eef2lcc4br365qha",
+      "block": "c1898f91646371e46f66b8d087841d45e04d59a195607e27f7e6bf7e1edee5ddbdb8a22ac74f19a5cadc5ebb600b35da:aa8c31270e1b8c28518b766bb81d6b9d3bafed33cb20fb61ff6eb6b423f380c9585d02df175cddcda77fc922989d1f6c",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "current_balance": null,
+    "writes": false,
+    "elapsed_ms": 4867
+  },
+  "field_verified": false,
+  "network": "private loopback",
+  "history": "closed TEST"
+}
