@@ -1,0 +1,3 @@
+# Third-party notices · TEST demo
+
+Keep the supplied project licence and third-party notices with the code. MONTREAL.AI wallet licensing applies only to its stated scope. Browser dependencies include Pyodide 0.27.7 (MPL 2.0, https://github.com/pyodide/pyodide/tree/0.27.7), CPython 3.12.7 (PSF), and the packages in py/pyodide-lock.json. The bundled noble libraries include MIT notices in pq.js. The Linux build retains Python distribution metadata under lib/, Playwright notices in its driver and the @sparticuz/chromium 158.0.1 distribution licence. Chromium components retain their own terms, see https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.0/LICENSE and https://www.chromium.org/chromium-projects/. No third-party endorsement.

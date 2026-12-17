@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SOVEREIGN Ω · Portable TEST</title>
+<style id="theme">
+*{box-sizing:border-box}body{background:#081722;color:#e7f4fa;font:16px/1.5 system-ui;margin:0}
+main{max-width:780px;margin:4vh auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;letter-spacing:.1em}
+b,small,summary{color:#78ebce}h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.08;margin-top:1.4em}
+button,select{padding:.8rem 1.25rem;border-radius:2rem;border:1px solid #5d929c;color:inherit;background:#133346;font:inherit;cursor:pointer}
+button:disabled{opacity:.6}#go{color:#082523;background:#77ecd1;font-weight:bold}
+article{border-radius:20px;background:#102634;padding:24px;margin:1.5rem 0}code{display:block;overflow-wrap:anywhere;color:#9fe8ff}p{color:#c3d8e2}progress{width:100%;accent-color:#78ebce}summary{cursor:pointer}
+</style></head>
+<body><main><header><b>Ω　SOVEREIGN ∞</b><button id="language">FR</button></header>
+<h1 id="heading"></h1><small>TEST　·　11</small>
+<p id="note"></p><button id="go"></button><article><div id="state" role="status"></div>
+<progress max="11" value="0" id="bar"></progress>
+<div id="result" hidden><select id="pick"></select><p id="detail"></p><code id="tx"></code><p id="proof"></p><code id="digest"></code></div></article>
+<details><summary id="share"></summary><p id="explain"></p><canvas id="qr"></canvas><code id="anchor"></code></details></main>
+<script>
+"use strict";
+const workerURL=URL.createObjectURL(new Blob([/*WORKER*/],{type:'application/javascript'}))
+/*QRCODE*/
+const params=new URLSearchParams(location.search)
+function invitation(){
+ const pane=document.createElement('details')
+ pane.style.cssText='margin:1.5rem auto;padding:1rem;max-width:36rem;overflow-wrap:anywhere;color:#17314a;background:#eef6f9;border-radius:16px'
+ const label=document.createElement('summary')
+ pane.id='introductions'
+ const isFR=location.protocol==='file:'?document.documentElement.lang==='fr':params.has('fr')
+ label.style.color='#17314a'
+ label.textContent=isFR?'Faire découvrir SOVEREIGN Ω':'Introduce someone to SOVEREIGN Ω'
+ pane.append(label)
+ const p=document.createElement('p')
+ p.textContent=isFR?'Essai privé sur cet appareil uniquement. Comparez l’empreinte de confiance séparément. Aucun secret partagé.':'Private lab on this device only. Compare the trust pin separately. No wallet secrets included.'
+ p.style.color='#25425b'
+ pane.append(p)
+ for(const port of [8875,8873]){
+  const u='https://localhost:'+port+'/CRYPTOGENESIS/?net='+anchorPin
+  const a=document.createElement('a')
+  a.textContent=u;a.href=u;a.rel='noreferrer noopener';a.target='_blank';a.style.display='block'
+  const qr=document.createElement('canvas')
+  qr.style.cssText='display:block;max-width:100%;height:auto;margin:1rem auto'
+  drawQR(qr,u)
+  pane.append(a,qr)
+ }
+ document.body.append(pane)
+}
+const anchorPin='__ROOM_PIN__'
+const pinnedDescriptor='__PUBLIC_DESCRIPTOR__'
+if(location.protocol==='https:'&&/^[a-f0-9]{64}$/.test(anchorPin)&&params.get('net')===anchorPin&&['https://localhost:8873','https://localhost:8875'].includes(location.origin)){
+ const [html,style,code]=(/*PAGES*/)[+params.has('wallet')]
+ document.getElementById('theme').textContent=style
+ document.body.innerHTML=html
+ const tag=document.createElement('script')
+ tag.textContent=code
+ document.body.append(tag)
+ invitation()
+}else{
+/*RUNTIME*/
+ const sample=/*ARCHIVE*/
+ const $=id=>document.getElementById(id)
+ let fr=params.has('fr')||(!params.has('en')&&navigator.language.startsWith('fr')),events=[],phase=0
+ const t=(a,b)=>fr?b:a
+ function detail(){
+  if(!events.length)return
+  const e=events[+$('pick').value]
+  $('detail').textContent=e.kind+' · '+e.who+' → '+e.dest+(e.amount?' · '+e.amount+' TEST + '+e.fee+' '+t('fee','de frais'):'')
+  $('tx').textContent=e.txid
+  $('proof').textContent=t('Settlement verified','Règlement vérifié')+' · '+e.signed.join(', ')
+  $('digest').textContent=e.proof
+ }
+ function render(){
+  document.documentElement.lang=fr?'fr':'en'
+  $('language').textContent=fr?'EN':'FR'
+  $('heading').textContent=t('Verify a payment offline','Vérifier un paiement hors ligne')
+  $('note').textContent=t('Private TEST archive · unsigned software. Check the block certificates, witness signatures and receipts on this device. Live payments require an authenticated TEST entrance.','Archive TEST privée · logiciel non signé. Vérifiez les certificats des blocs, les signatures des témoins et les reçus sur cet appareil. Les paiements exigent un accès TEST authentifié.')
+  $('go').textContent=t('Verify history','Vérifier l’historique')
+  $('state').textContent=[t('Ready to check','Prêt à vérifier'),t('Checking native proofs','Vérification des preuves natives'),t('11 blocks verified · archived','11 blocs vérifiés · archive'),t('Unable to verify. No payment enabled.','Échec de la vérification. Paiement désactivé.')][phase]
+  $('share').textContent=t('Introduce someone to SOVEREIGN Ω','Faire découvrir SOVEREIGN Ω')
+  $('explain').textContent=t('Pass on the original file. Verify its digest independently. This QR identifies the historical proof only.','Transmettez le fichier original. Vérifiez son empreinte séparément. Ce code QR identifie uniquement la preuve historique.')
+  detail()
+ }
+ $('language').onclick=()=>{fr=!fr;render();if($('introductions')){$('introductions').remove();invitation()}}
+ $('pick').onchange=detail
+ $('go').onclick=async()=>{
+  const w=role()
+  $('go').disabled=true;$('result').hidden=true;phase=1;render();$('bar').value=0
+  try{
+   await w('begin_stream',JSON.stringify(sample.profile),sample.pins,false,null)
+   for(const row of sample.rows){
+    const n=await w('feed',[row.seals,row.checkpoints,row.receipts].map(x=>JSON.stringify(x)),null)
+    $('bar').value=n
+   }
+   const end=await w('finish_stream',11,null)
+   events=await w('events')
+   if(end.tip!==sample.target.tip||events.length!==11)throw Error('tip')
+   $('pick').replaceChildren(...events.map((e,i)=>new Option('#'+e.height+' · '+e.kind,i,false,i===6)))
+   $('result').hidden=false;phase=2
+  }catch(e){console.error(String(e).slice(0,1600));phase=3}
+  finally{w.close();$('go').disabled=false;render()}
+ }
+ $('anchor').textContent=sample.target.root
+ render()
+ drawQR($('qr'),'SOV-TEST/1 '+sample.target.root)
+ if(/^[a-f0-9]{64}$/.test(anchorPin))invitation()
+}
+</script></body></html>
