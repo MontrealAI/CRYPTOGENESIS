@@ -77,7 +77,10 @@ class Directory:
 def policy(directory, out, ceiling=LIMIT, managed=False, *, capacity=None):
     if capacity is not None and (not managed or ceiling is not None):
         raise ValueError('Select exactly one managed admission policy')
-    if capacity is None and (type(ceiling) is not int or ceiling < 1):
+    # PR 217 wraps managed policy in its own resource guard. Keep its
+    # in-process sentinel out of enrollment and all unmanaged callers.
+    wrapped = managed is True and type(ceiling) is float and ceiling == float('inf')
+    if capacity is None and not wrapped and (type(ceiling) is not int or ceiling < 1):
         raise ValueError('Missing admission policy')
 
     def blocked(rows, grant=False):

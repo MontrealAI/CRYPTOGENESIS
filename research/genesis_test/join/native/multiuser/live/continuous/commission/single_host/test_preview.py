@@ -62,6 +62,21 @@ class Preview(unittest.IsolatedAsyncioTestCase):
             self.protect=policy(self.directory,self.out)
             self.assertEqual(await self.call(),503)
 
+    async def test_wrapped_policy(self):
+        with self.assertRaises(ValueError):
+            policy(self.directory, self.out, float('inf'))
+        with self.assertRaises(ValueError):
+            policy(self.directory, self.out, float('nan'), managed=True)
+        self.protect = policy(self.directory, self.out, float('inf'), managed=True)
+        self.rows.extend({'height':h} for h in range(2, 34))
+        self.save()
+        self.assertEqual(await self.call(), 204)
+        self.save('pending')
+        self.assertEqual(await self.call(), 429)
+        self.save()
+        (self.out.parent/'PAUSE').touch()
+        self.assertEqual(await self.call(), 503)
+
     async def test_managed_capacity(self):
         class Budget:
             ready = False
