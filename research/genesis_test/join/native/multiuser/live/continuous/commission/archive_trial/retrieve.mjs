@@ -8,6 +8,25 @@ import { pathToFileURL } from 'node:url'
 const digest = b => createHash('sha256').update(b).digest('hex')
 function need(ok) { if (!ok) throw Error('Archive route unavailable') }
 
+// Probe every configured origin, including the one expected to be unavailable.
+// Indices are 1-based in the independently pinned trust document. Never log URLs.
+export async function observe(t, collect, choose, validate, expected = 0) {
+  need(Number.isSafeInteger(expected) && expected >= 0 && expected <= t.bootstrap.length)
+  const replies = await Promise.all(t.bootstrap.map(base => collect([base], '/beacon.json', 16384)))
+  const ticket = choose(t, replies.flat())
+  const origins = replies.map((records, i) => {
+    const index = i + 1
+    if (!records.length) return { index, status:'no-document' }
+    try {
+      const b = validate(t, records[0])
+      return { index, status:b.version === ticket.body.version ? 'selected' : 'older', version:b.version }
+    } catch { return { index, status:'invalid' } }
+  })
+  need(origins.some(r => r.status === 'selected'))
+  if (expected) need(origins.every(r => r.status === (r.index === expected ? 'no-document' : 'selected')))
+  return { ticket, origins }
+}
+
 export function select(routes, mirror, via) {
   need(['direct','relay'].includes(via) && /^[0-9a-f]{64}$/.test(mirror))
   const candidates = routes.filter(r => digest(r.split('/').at(-1)) === mirror &&
@@ -33,7 +52,7 @@ export async function retrieve(keys, via, read, folder) {
 
 async function main() {
   process.umask(0o077)
-  const [app, folder, trustFile, trustHash, mirror, via, pinsFile, keysFile] = process.argv.slice(2)
+  const [app, folder, trustFile, trustHash, mirror, via, pinsFile, keysFile, expected] = process.argv.slice(2)
   const load = name => import(pathToFileURL(join(app,'beacon/peer',name)))
   const {bounded, trust} = await load('observer.mjs')
   const {choose, collect, connect, exchange, network, protocol, validate} = await load('swarm.mjs')
@@ -41,8 +60,7 @@ async function main() {
   const keys = JSON.parse(await bounded(keysFile))
   const t = trust(await bounded(trustFile),trustHash,pins.cid,pins.chain)
   const start = performance.now()
-  const records = await collect(t.bootstrap,'/beacon.json',16384)
-  const ticket = choose(t, records)
+  const {ticket, origins} = await observe(t, collect, choose, validate, Number(expected ?? 0))
   const routes = select(ticket.body.routes, mirror, via)
   const discoveryMs = Math.round(performance.now()-start)
   const cfg = network({binding:t.digest,allowed:t.allowed,routes,protocol}, t)
@@ -60,7 +78,7 @@ async function main() {
       throw Error('No approved path')
     },folder)
     validate(t,ticket)
-    console.log(JSON.stringify({objects,discoveryMs,version:ticket.body.version,
+    console.log(JSON.stringify({objects,origins,discoveryMs,version:ticket.body.version,
       transportMs:Math.round(performance.now()-start)}))
   } finally { await peer.node.stop() }
 }

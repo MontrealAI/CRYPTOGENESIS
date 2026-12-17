@@ -56,3 +56,26 @@ Chaque commande commence sans cache. Les neuf lectures doivent emprunter le chem
 **Also test Safari over cellular.** On a fresh physical iPhone use the independently authenticated browser and the original receipt link through approved HTTPS. Collect the verifier result, CID, surviving gateway and mirror readback. Reboot the mirror with the source still off. Repeat all three paths and record restart and catch-up time. Neither the native tool nor a stream count proves browser verification, different operators or a power outage. Record public-safe evidence in #188, decisions in #184. No manual archive upload. No private addresses, tokens, wallet data, credentials or journals in evidence.
 
 **Vérifier aussi Safari sur le réseau cellulaire.** Sur un iPhone physique sans cache, ouvrir le lien du reçu d’origine dans le navigateur authentifié par HTTPS. Relever le résultat de vérification, le CID et la provenance confirmée par la passerelle et le miroir. Redémarrer le miroir en gardant la source éteinte. Répéter les trois parcours et chronométrer le rattrapage. Le compteur de flux ne prouve ni la vérification dans Safari, ni l’indépendance des opérateurs, ni la panne physique. Consigner les résultats anonymisés dans #188 et les décisions dans #184. Aucun téléversement d’archive, renseignement privé, secret ou journal de signature.
+
+### Observe one unavailable origin at a time · Vérifier chaque origine séparément
+
+Use the same approved trust digest throughout. Number origins from **1** in the order in that file. Keep the source physically off. At each stage run both commands above with all origins available. During each separately authorized interruption, append `--expect-unavailable 1` to **both** commands for the first origin, restore it and repeat for each other index. Repeat the entire sequence after the surviving mirror reboots. Obtain separate cold reads from each operator’s mirror and keep the same mirror fingerprint within each sequence. Each invocation probes every origin. It never interrupts a service or suppresses a response.
+
+Pour chaque miroir, effectuer les deux lectures avec toutes les origines actives, puis pendant chaque interruption autorisée. Ajouter `--expect-unavailable 1` aux deux commandes pour la première origine dans le fichier de confiance, la rétablir et recommencer avec chaque autre numéro. Répéter après redémarrage du miroir, la source toujours hors tension. Garder la même empreinte de confiance. Le programme interroge toutes les origines sans en désactiver aucune.
+
+The report lists only ordinal positions and observed directory results. In this mode the named position must return no parsed document. Every other position must supply a current signed record at the selected version. An unreadable response, a timeout or a failed request can all produce `no-document`. That observation cannot establish an outage. Correlate it with the administrator’s independent start and stop record, the surviving mirror’s actual deliveries, and separate Safari results. A repeated read never adds an operator.
+
+Le rapport indique les positions et les réponses observées. Une absence de document lisible ne démontre pas une panne. Conserver séparément la confirmation de l’administrateur, les mesures du miroir et les résultats Safari. Ne jamais compter deux lectures comme deux opérateurs.
+
+### Local software check · Contrôle local du logiciel
+
+In an isolated Debian review environment, use the checked mirror2 installation as APP, the original closed 516-block public proof directory as PROOFS and the pinned Python environment on PATH. Run from this directory.
+
+~~~sh
+node check_routes.mjs
+python -I -B check_bootstrap.py "$APP" "$PROOFS"
+~~~
+
+This separate regression uses only disposable loopback peers and signed local directories. The installed Helia store selects the original prefix through height 2. A fresh subscriber receives an archived GossipSub hint and reads nine objects for each direct and relayed case. Both listeners serve the baseline. One at a time, the listeners return HTTP 503. The second mirror process reopens the same store with no source path. The native verifier checks all twelve results and the mirror’s cumulative delivery counters must match. The process uses a fresh test identity after restart. The publisher, real authorities and field witness are absent.
+
+Ce contrôle local utilise un seul ordinateur. Deux répertoires signés annoncent des chemins vers le même miroir. Le contrôle reprend le préfixe du bloc 2 après redémarrage du processus, vérifie les douze lectures et compare les compteurs de livraison. Aucun arrêt physique, réseau externe, serveur HTTPS de terrain ou téléphone réel n’intervient. Le contrôle n’autorise aucune diffusion.

@@ -59,6 +59,8 @@ def main():
     p.add_argument('trust_sha256')
     p.add_argument('mirror_sha256')
     p.add_argument('via',choices=('direct','relay'))
+    p.add_argument('--expect-unavailable', type=int, choices=range(1,7),
+                   help='Observe one missing directory response by 1-based index. Never disables an origin.')
     args = p.parse_args()
     start = time.monotonic()
     approved(args.zip, args.public_key, args.signature)
@@ -75,13 +77,15 @@ def main():
         folder = root/'proofs'
         folder.mkdir(mode=0o700)
         cmd = ['node',HERE/'retrieve.mjs',app,folder,args.trust,args.trust_sha256,
-               args.mirror_sha256,args.via,anchor,HERE/'objects.json']
+               args.mirror_sha256,args.via,anchor,HERE/'objects.json',str(args.expect_unavailable or 0)]
         child = subprocess.run(cmd, capture_output=True, timeout=90)
         check(child.returncode == 0 and len(child.stdout) < 8192, 'Private route unavailable')
         result = json.loads(child.stdout)
         data = report(folder,anchor,args.via,result)
         end = time.monotonic()
         print(json.dumps(dict(data, directory_version=result['version'],
+            bootstrap=result['origins'], expected_unavailable=args.expect_unavailable,
+            mirror_sha256=args.mirror_sha256, physical_source_off=None, mirror_rebooted=None,
             discovery_ms=result['discoveryMs'], through_transfer_ms=result['transportMs'],
             preflight_ms=round(1000*(checked-start)), verified_ms=round(1000*(end-start)),
             files_allocated_bytes=sum(p.stat().st_blocks*512 for p in folder.iterdir()),

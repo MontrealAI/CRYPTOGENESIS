@@ -1,0 +1,4 @@
+{"verified":{"height":11,"objects":46,"bytes":7249097,"aliases":10,"expanded":13540,"reserved":7249097},"reservedBeforeResume":1574790,"newPulls":26,"receipt":"bafkreiach4uyrrbg3q37cghmh4mvnyvxa2xyql5k3xgvfftld6kg2iobea","alias":"bafkreifhbgbizeav4ntscnxaayaniiovynfti2pdamm67revudq7wind5y","elapsed":3481,"traffic":{"day":20804,"inbound":8370814,"outbound":196335},"field":false}
+{"restart":11,"sourceOff":true,"backupCopy":true,"repaired":2,"restored":"bafkreiach4uyrrbg3q37cghmh4mvnyvxa2xyql5k3xgvfftld6kg2iobea","trafficRefusal":true}
+{"selected":{"height":2,"objects":10,"bytes":1515587,"aliases":1,"expanded":517,"reserved":1515587},"noFurtherPublication":true}
+{"pausedAt":2,"zeroFreeSpaceInjected":true,"selectedRestart":true,"servedWhilePaused":true,"archivedExtension":3}
