@@ -34,9 +34,20 @@ def exercise(browser, path, lang, width):
         route.abort()
 
     page.route('**/*',local)
+    # Use an explicit browser signal in this intercepted, synthetic view.
+    # A loopback-only host can correctly start out offline.
+    page.context.set_offline(True)
     page.goto(url)
     page.wait_for_function("()=>document.getElementById('requestURL').value.length>0")
     assert page.url == url.split('/pay1/')[0]
+    # Let the failed bootstrap finish before checking Paused or changing the view.
+    page.wait_for_function("()=>msg==='fail'||msg==='closed'")
+    page.wait_for_function("()=>document.getElementById('networkState').textContent===('"+('Offline' if lang=='en' else 'Hors ligne')+"')")
+    assert page.is_disabled('#reviewRequest') and page.is_disabled('#send')
+    page.context.set_offline(False)
+    page.wait_for_function("()=>navigator.onLine")
+    page.wait_for_function("label=>document.getElementById('networkState').textContent.startsWith(label)",
+                           arg='Paused' if lang=='en' else 'En pause')
     assert page.text_content('#networkState').startswith('Paused' if lang=='en' else 'En pause')
     page.evaluate("syncPhase={};paymentRequests.state()")
     assert page.text_content('#networkState') == ('Synchronizing' if lang=='en' else 'Synchronisation')
