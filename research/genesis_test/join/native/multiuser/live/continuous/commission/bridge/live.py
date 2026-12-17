@@ -44,11 +44,11 @@ async def main(kit, fronts, client, run, *, sustained):
     sys.path.append(str(kit/'lib'))
     prepare(run, kit)
     signer = subprocess.Popen([sys.executable,'-I','-B','-u',HERE/'native_lab.py',kit/'kit',run])
-    async with asyncio.timeout(240):
-        while not (run/'spool/out/feed').is_file():
-            require(signer.poll() is None,'Native simulator unavailable')
-            await asyncio.sleep(.2)
     try:
+        async with asyncio.timeout(240):
+            while not (run/'spool/out/feed').is_file():
+                require(signer.poll() is None,'Native simulator unavailable')
+                await asyncio.sleep(.2)
         room = subprocess.check_output([kit/'run','identity','https://localhost:8765'],cwd=kit).decode().strip()
         (run/'spool/room').write_text(room+'\n')
         spool = run/'spool'
