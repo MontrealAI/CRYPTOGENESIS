@@ -15,7 +15,7 @@ from pulse import candidate
 from gateway import publisher_present, raw
 
 
-async def check(service):
+async def check(service, page=None):
     code=candidate(service.read_bytes())
     exchange=service.with_name('exchange.py')
     assert sha256(exchange.read_bytes()).hexdigest() in {
@@ -42,11 +42,15 @@ async def check(service):
         calls=[]
         async def late(query):
             calls.append(query)
-            await asyncio.sleep(31)
+            if page is None:
+                await asyncio.sleep(31)
+                result=["tip"]*3
+            else:
+                result=await page.evaluate(query)
             assert not publisher_present(channel.out,generation)
             feed=json.loads((channel.out/'feed').read_bytes())
             assert feed['closed'] and feed['online']==0
-            return ['tip']*3
+            return result
         saved=dict(doc=dict(checkpoints=[dict(statement=dict(block_id='tip',height=11))]))
         try:
             rotate=await scope['maintain'](SimpleNamespace(evaluate=late),saved,asyncio.Event(),folder,
@@ -62,4 +66,24 @@ if __name__=='__main__':
     if not __debug__ or os.geteuid()==0:
         raise SystemExit('Use an unprivileged isolated test')
     os.umask(0o077)
-    asyncio.run(check(Path(sys.argv[1])))
+    async def run():
+        service=Path(sys.argv[1])
+        if len(sys.argv)==2:
+            return await check(service)
+        from playwright.async_api import async_playwright
+        async with async_playwright() as pw:
+            browser=await pw.chromium.launch(executable_path=sys.argv[2])
+            try:
+                page=await browser.new_page(offline=True)
+                await page.evaluate("""()=>{
+                    window.active=[1,2,3]
+                    window.call=async (seats,method)=>{
+                        if(method!=='ping_seat') throw Error(method)
+                        await new Promise(resolve=>setTimeout(resolve,31000))
+                        return seats.map(()=>'tip')
+                    }
+                }""")
+                await check(service,page)
+            finally:
+                await browser.close()
+    asyncio.run(run())
