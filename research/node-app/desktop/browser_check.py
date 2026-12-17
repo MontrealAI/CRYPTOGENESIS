@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
     assert reader.stat().st_size<100000
     state=root/'sender'
     with opened(run,state) as (_,api):
-        v=finish(api,'preserve',limitMiB=64,consent=True)
+        v=finish(api,'preserve',limitMiB=64,consent=True,local=True)
         assert v['sourceReads']==46
         api('pause')
     shutil.copytree(run.parent,root/'sender-code',ignore=shutil.ignore_patterns('staging'))

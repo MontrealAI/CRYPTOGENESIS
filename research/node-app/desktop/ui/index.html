@@ -42,6 +42,7 @@
     <div class="actions">
       <button id="verify" data-i="verify" disabled></button>
       <button id="preserve" data-i="preserve" aria-controls="limits" aria-expanded="false" disabled></button>
+      <button id="recheck" data-i="recheck" hidden></button>
       <button id="pause" data-i="pause" hidden></button>
       <button id="resume" data-i="resume" hidden></button>
       <button id="stop" data-i="stop" hidden></button>
@@ -58,6 +59,16 @@
         <div><dt data-i="size"></dt><dd data-i="estimate"></dd></div>
         <div><dt data-i="disk"></dt><dd data-i="reserve"></dd></div>
       </dl>
+      <p data-i="retention"></p>
+      <label class="optin">
+        <input id="consent" type="checkbox" autocomplete="off">
+        <span data-i="consent"></span>
+      </label>
+      <label class="optin">
+        <input id="local" type="checkbox" autocomplete="off">
+        <span data-i="allowLocal"></span>
+      </label>
+      <div id="budgetBox" hidden>
       <label for="limit" data-i="budget"></label>
       <select id="limit" aria-describedby="terms">
         <option value="16" data-i="small" selected></option>
@@ -65,11 +76,8 @@
         <option value="256" data-i="large"></option>
       </select>
       <p id="terms" data-i="terms"></p>
-      <p data-i="retention"></p>
-      <label class="optin">
-        <input id="consent" type="checkbox" autocomplete="off">
-        <span data-i="consent"></span>
-      </label>
+      </div>
+      <p data-i="external"></p>
       <div class="actions">
         <button id="start" data-i="start" disabled></button>
         <button id="cancel" data-i="cancel"></button>

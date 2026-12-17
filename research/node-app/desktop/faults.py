@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as folder:
     root=Path(folder).resolve()
     # A Stop while checking must survive a fresh process and rule out Resume.
     with opened(run,root/'interrupted') as (_,api):
-        api('preserve',limitMiB=16,consent=True)
+        api('preserve',limitMiB=16,consent=True,local=True)
         t=time.monotonic()
         while not blocks(root/'interrupted'):
             time.sleep(.025)
@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as folder:
         record(stop_mid_check=True)
     sender=root/'profile'
     with opened(run,sender) as (_,api):
-        api('preserve',limitMiB=16,consent=True)
+        api('preserve',limitMiB=16,consent=True,local=True)
         t=time.monotonic()
         while len(blocks(sender))<6:
             time.sleep(.02)
@@ -90,7 +90,7 @@ with tempfile.TemporaryDirectory() as folder:
     expect=digest(damaged)
     damaged.write_bytes(b'corrupt')
     with opened(run,sender) as (_,api):
-        v,s=finish(api,'preserve',consent=True,limitMiB=16)
+        v,s=finish(api,'preserve',consent=True,local=True,limitMiB=16)
         assert v['verified'] and v['sourceReads']==1 and digest(damaged)==expect,v
         record(one_block_repaired_s=s)
         port=v['port']
@@ -119,7 +119,7 @@ with tempfile.TemporaryDirectory() as folder:
     db.commit()
     db.close()
     with opened(run,clone) as (_,api):
-        v,s=finish(api,'preserve',consent=True,limitMiB=64)
+        v,s=finish(api,'preserve',consent=True,local=True,limitMiB=64)
         assert v['state']=='error' and not v['verified'] and not v['port']
         v,s=finish(api,'verify')
         assert v['verified'] and not v['port']

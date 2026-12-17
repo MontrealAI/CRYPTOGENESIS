@@ -27,6 +27,7 @@ ROOT = 'bafkreidr4y6r7bisjpzagavnwgarobwhsw6v6nilhi3ikj3iuzv75jboh4'
 HASH = 'b5bafddc1812515c82c1ea62560b8e3aed0c840b972b57a89437dd860ae6e391'
 SIZE = 7246153
 MIB = 1 << 20
+PROFILE_BUILD = 3
 HOST = '127.0.0.1'
 HEADERS = {'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff',
            'Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin',
@@ -51,7 +52,7 @@ def check_profile(home):
     with db.open('rb') as f:
         header = f.read(100)
     if (header[:16]!=b'SQLite format 3\0' or header[68:72]!=b'NSM1' or
-        int.from_bytes(header[60:64],'big')!=1):
+        int.from_bytes(header[60:64],'big') not in (1,2)):
         raise ValueError('Unrecognized settings. Preserve the directory.')
     for path in home.rglob('*'):
         entry = path.lstat()
@@ -91,6 +92,7 @@ def environment(work):
 
 class App:
     def __init__(self,home):
+        self.package = None
         self.home = home
         self.key = secrets.token_urlsafe(32)
         self.stop = asyncio.Event()
@@ -102,6 +104,7 @@ class App:
         self.pending = {}
         self.since = time.monotonic()
         self.receipts = []
+        self.retained_now = False
         self.verified = False
         self.state = 'idle'
         self.error = self.reads = None
@@ -111,12 +114,35 @@ class App:
         self.db.execute('PRAGMA synchronous=FULL')
         if fresh:
             self.initialize()
-        choice,cap,day,used,count,lang,_,retained = self.row()
+        choice,cap,day,used,count,lang,_,retained = self.db.execute(
+            'SELECT choice,cap,day,used,delivered,lang,last,retained FROM prefs WHERE id=1').fetchone()
         if (choice not in ('off','paused','limit') or cap not in (16,64,256) or
             type(used)!=int or used<0 or type(count)!=int or count<0 or
             lang not in (None,'en','fr') or retained not in (0,1)):
             raise ValueError('Unknown stored preference')
-        self.sharing = choice
+        self.adopt_build()
+        self.sharing = self.row()[0]
+
+    def adopt_build(self):
+        # A test2 profile has the same marker and prefs schema but no software
+        # floor. Adopt it in one transaction. Never grant sharing on upgrade.
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            self.db.execute('CREATE TABLE IF NOT EXISTS installed(id INTEGER PRIMARY KEY CHECK(id=1),build INTEGER NOT NULL)')
+            row = self.db.execute('SELECT build FROM installed WHERE id=1').fetchone()
+            version=self.db.execute('PRAGMA user_version').fetchone()[0]
+            if (version==1 and row) or (version==2 and not row):
+                raise ValueError('Inconsistent profile. Preserve this directory.')
+            if row and (type(row[0])!=int or row[0]>PROFILE_BUILD or row[0]<1):
+                raise ValueError('Incompatible software version. Preserve this directory.')
+            if not row or row[0]<PROFILE_BUILD:
+                self.db.execute("UPDATE prefs SET choice='off' WHERE id=1")
+                self.db.execute("PRAGMA user_version=2")
+                self.db.execute('INSERT OR REPLACE INTO installed VALUES(1,?)',(PROFILE_BUILD,))
+            self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
 
     def initialize(self):
         self.db.executescript("""
@@ -145,7 +171,7 @@ class App:
                         size += entry.st_size
         except OSError:
             size = None
-        return dict(state=self.state,sharing=self.sharing,verified=self.verified,port=self.port,
+        return dict(saved=self.retained_now,external=False,state=self.state,sharing=self.sharing,verified=self.verified,port=self.port,
           lastVerified=last,sourceReads=self.reads,language=lang,limitMiB=cap,used=used,
           deliveries=count,bytes=size,objects=46 if retained else 0,
           receipts=self.receipts if self.verified else [],error=self.error)
@@ -184,7 +210,7 @@ class App:
         if failed:
             raise web.HTTPInsufficientStorage()
 
-    async def verify(self, keep):
+    async def verify(self, keep, serve=False):
         ready = False
         proc = None
         work = None
@@ -211,7 +237,10 @@ class App:
             self.db.execute('UPDATE prefs SET last=?,retained=max(retained,?) WHERE id=1',
                             (now().isoformat(),int(keep)))
             self.state,self.verified = 'ready',True
-            if not keep:
+            self.retained_now = keep
+            if not serve:
+                if keep:
+                    self.sharing = 'off'
                 return
             _,cap,day,used,*_ = self.row()
             if day!=now().date().isoformat() or used+SIZE>cap*MIB:
@@ -232,7 +261,7 @@ class App:
             self.state,self.verified = 'error',False
             self.error = 'disk' if isinstance(exc,OSError) and (str(exc)=='disk' or exc.errno==28) else 'verify'
             if keep:
-                self.sharing = 'paused'
+                self.sharing = 'paused' if serve else 'off'
                 await self.detach()
         finally:
             if ready and proc.returncode is None and not self.busy:
@@ -274,6 +303,8 @@ class App:
 
     async def proof(self,request):
         self.check_peer(request)
+        if not self.current():
+            raise web.HTTPServiceUnavailable()
         if self.busy or request.can_read_body:
             raise web.HTTPConflict()
         port = self.port
@@ -327,12 +358,26 @@ class App:
             raise web.HTTPConflict()
         del self.pending[key]
         self.db.execute('UPDATE prefs SET delivered=delivered+1 WHERE id=1')
-        _,cap,_,used,*_ = self.row()
-        if not self.pending and (self.sharing=='draining' or used+SIZE>cap*MIB):
+        # Only proof() can finish the final reserved response. An ACK for
+        # the previous one may arrive while that write is still in flight.
+        if not self.pending and self.sharing=='draining':
             asyncio.create_task(self.budget_stop(self.port))
         return web.Response(status=204,headers=HEADERS)
 
+    def current(self):
+        if self.package is None:
+            return True
+        try:
+            if package_state()==self.package:
+                return True
+        except OSError:
+            pass
+        self.stop.set()
+        return False
+
     async def control(self,request):
+        if not self.current():
+            raise web.HTTPServiceUnavailable()
         if request.host!=self.authority or request.remote!=HOST or request.query_string:
             raise web.HTTPForbidden()
         if request.method=='GET':
@@ -362,10 +407,18 @@ class App:
                     self.stop.set()
                     return web.json_response({'quit':True},headers=HEADERS)
                 await self.halt('off' if action=='stop' else 'paused')
-            elif action in ('verify','preserve','resume'):
-                if self.sharing in ('serving','starting','draining') or self.state=='checking':
+            elif action in ('verify','retain','preserve','resume'):
+                if body.get('external', False) is not False:
+                    raise web.HTTPForbidden()
+                if self.sharing in ('serving','starting','draining','saving') or self.state=='checking':
                     raise web.HTTPConflict()
-                if action=='preserve':
+                if action=='retain':
+                    if body.get('consent') is not True or body.get('local',False) is not False:
+                        raise web.HTTPBadRequest()
+                    self.db.execute("UPDATE prefs SET choice='off' WHERE id=1")
+                elif action=='preserve':
+                    if body.get('local') is not True:
+                        raise web.HTTPBadRequest()
                     cap=body.get('limitMiB')
                     if body.get('consent') is not True or type(cap)!=int or cap not in (16,64,256):
                         raise web.HTTPBadRequest()
@@ -375,10 +428,14 @@ class App:
                 if self.active:
                     await self.active
                 self.state,self.verified,self.error,self.reads = 'checking',False,None,None
-                if action!='verify':
+                self.retained_now = False
+                serve = action in ('resume','preserve')
+                if action=='retain':
+                    self.sharing = 'saving'
+                if serve:
                     self.sharing = 'starting'
                     self.db.execute("UPDATE prefs SET choice='paused' WHERE id=1")
-                self.active = asyncio.create_task(self.verify(action!='verify'),name='check' if action=='verify' else 'mirror')
+                self.active = asyncio.create_task(self.verify(action!='verify',serve),name='mirror' if serve else 'check')
             elif action!='status':
                 raise web.HTTPBadRequest()
             response = web.json_response(self.status(),headers=HEADERS)
@@ -399,13 +456,19 @@ class App:
                 env['PATH']='/usr/bin:/bin'
                 await asyncio.create_subprocess_exec('/usr/bin/xdg-open',url,env=env,
                     stdout=asyncio.subprocess.DEVNULL,stderr=asyncio.subprocess.DEVNULL)
-            while not self.stop.is_set() and time.monotonic()-self.since<120:
+            while not self.stop.is_set() and self.current() and time.monotonic()-self.since<120:
                 with contextlib.suppress(asyncio.TimeoutError):
                     await asyncio.wait_for(self.stop.wait(),1)
         finally:
             await runner.cleanup()
             await self.halt()
             self.db.close()
+
+
+def package_state():
+    # A running controller must retire when its package is removed/replaced.
+    return tuple((s.st_dev,s.st_ino,s.st_mtime_ns) for s in (
+        p.stat() for p in (APP/'launch.py',APP.parent/'run',ENGINE/'worker.mjs')))
 
 
 async def main():
@@ -419,7 +482,9 @@ async def main():
     private(home)
     lock = os.open(home,os.O_DIRECTORY|os.O_NOFOLLOW)
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    installed = package_state()
     controller = App(home)
+    controller.package = installed
     for sig in (signal.SIGTERM,signal.SIGINT):
         asyncio.get_running_loop().add_signal_handler(sig,controller.stop.set)
     await controller.run(bool(root))

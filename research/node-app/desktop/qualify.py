@@ -190,6 +190,8 @@ def until(page,mode):
 def consent(page,cap):
     page.locator('#preserve').click()
     assert page.locator('#start').is_disabled()
+    assert not page.locator('#local').is_checked()
+    page.locator('#local').check()
     page.locator('#limit').select_option(str(cap))
     page.locator('#consent').check()
     page.locator('#start').click()
@@ -202,6 +204,9 @@ def trial(installed,root,browser):
     with opened(installed,state,browser) as (page,api):
         assert api()['sharing']=='off' and not api()['port']
         api('preserve',400,limitMiB=16,consent=False)
+        api('preserve',400,limitMiB=16,consent=True)
+        api('preserve',403,limitMiB=16,consent=True,local=True,external=True)
+        api('retain',400,consent=False)
         assert not (state/'proofs').exists()
         report['open_s']=elapsed(t)
         start=monotonic()
@@ -219,6 +224,15 @@ def trial(installed,root,browser):
         page.locator('#fr').click()
         page.locator('html[lang="fr-CA"]').wait_for()
         assert page.evaluate('document.documentElement.scrollWidth<=320')
+        start=monotonic()
+        page.locator('#preserve').click()
+        assert not page.locator('#local').is_checked() and page.locator('#budgetBox').is_hidden()
+        page.locator('#consent').check()
+        page.locator('#start').click()
+        observe(page,api,'retain',lambda s,u:s['saved'] and s['sharing']==u[1]=='off' and not s['port'])
+        report['retain_s']=elapsed(start)
+        assert not api()['external'] and api()['objects']==46
+        api('resume',409)
         start=monotonic()
         consent(page,16)
         report['preserve_s']=elapsed(start)
