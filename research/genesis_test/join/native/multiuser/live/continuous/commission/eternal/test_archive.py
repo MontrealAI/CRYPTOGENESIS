@@ -91,6 +91,20 @@ class Continuity(unittest.TestCase):
         self.assertEqual(digest(candidate.open(session).trust), pin)
         self.assertIsNone(candidate.ceiling)
         self.assertEqual(original.ceiling, 12)
+        rows = [dict(chain=a.chain.chain_id, height=1, cid=a.pins['cid'])]
+        self.assertTrue(gate.allows(rows, False))
+        b.reserve = 1 << 60
+        self.assertFalse(gate.allows(rows, False))
+        b.reserve = 1
+        self.assertFalse(gate.allows(rows, False))
+        gate.refresh(a, b)
+        self.assertTrue(gate.allows(rows, False))
+        b.path.unlink()
+        self.assertFalse(gate.allows(rows, False))
+        b.path.touch()
+        self.assertFalse(gate.allows(rows, False))
+        with self.assertRaises(ValueError):
+            gate.refresh(a,b)
         a.append(raw(self.data['rows'][1]))
         with self.assertRaises(ValueError):
             candidate.open(session)

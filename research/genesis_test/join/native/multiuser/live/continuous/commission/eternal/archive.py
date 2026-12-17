@@ -46,12 +46,16 @@ class Archive:
         self.link = None
         self.db = sqlite3.connect(self.path, timeout=1)
         try:
+            info = self.path.stat(follow_symlinks=False)
+            self.inode = (info.st_dev, info.st_ino)
             self.db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_ROW + 4096)
             self.db.execute('pragma synchronous=FULL')
             page = self.db.execute('pragma page_size').fetchone()[0]
             pages = budget // page
             check(pages >= 8 and self.db.execute(f'pragma max_page_count={pages}').fetchone()[0]
                   <= pages, 'Archive budget exhausted')
+            self.page_size = page
+            self.pages = pages
             with self.db:
                 self.db.execute('create table if not exists binding(id integer primary key, data blob)')
                 self.db.execute('create table if not exists proofs(h integer primary key, tx text unique not null, chunk text unique not null, data blob)')
@@ -65,11 +69,30 @@ class Archive:
                 self._advance(data, (tx, chunk))
             check(raw(self.floor()) == raw(floor), 'Mismatch with independent recovery floor')
             self.db.commit()
+            self.identity = self.availability()
         except BaseException:
             self.close()
             raise
 
+    def availability(self):
+        """A cheap local admission check. Never replace replay with this check."""
+        try:
+            info = self.path.stat(follow_symlinks=False)
+            free = shutil.disk_usage(self.path.parent).free
+        except OSError:
+            return None
+        if (info.st_dev, info.st_ino) != self.inode:
+            return None
+        # Reserve one maximum-size row and space for index growth. The
+        # transactional write remains authoritative if free space changes.
+        margin = MAX_ROW + 64*self.page_size
+        if (info.st_size + margin > self.pages*self.page_size or
+                free < self.reserve + 3*margin + (1 << 20)):
+            return None
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
     def close(self):
+        self.identity = None
         self.db.close()
 
     def floor(self):
@@ -117,7 +140,9 @@ class Archive:
         self.chain, self.previous, self.link = new, anchor, link
 
     def append(self, data):
+        self.identity = None
         self._advance(data)
+        self.identity = self.availability()
         return self.floor()
 
     def after(self, height, count=4):

@@ -22,10 +22,20 @@ class Capacity:
         balance = accounts['sponsor']['balance']
         grants = min(max(0, balance-self.sponsor_floor)//114,
                      max(0, chain.account_capacity-len(accounts)))
+        self.copies = tuple((a, a.identity) for a in (primary, replica))
+        if not self.available():
+            raise ValueError('Unavailable or changed proof storage')
         self.snapshot = (chain.chain_id, chain.height, primary.legacy_root(), grants)
+
+    def available(self):
+        return all(mark is not None and mark == archive.identity == archive.availability()
+                   for archive, mark in self.copies)
 
     def allows(self, rows, grant):
         if self.snapshot is None or not rows:
+            return False
+        if not self.available():
+            self.snapshot = None
             return False
         chain, height, root, grants = self.snapshot
         return (len(rows) == height and rows[-1]['height'] == height and
