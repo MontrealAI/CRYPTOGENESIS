@@ -11,7 +11,7 @@ from time import monotonic,sleep
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
-from qualify import opened,closed,send,TX,SIZE,HASH,elapsed
+from qualify import software,opened,closed,send,TX,SIZE,HASH,elapsed
 
 MARKER=b'NODE-migration-fixture-1'
 
@@ -82,7 +82,7 @@ def upgrade(root,run):
     # profile under examination must independently supply the original graph.
     with TemporaryDirectory(dir=root) as scratch:
         code=Path(scratch)/'code'
-        shutil.copytree(run.parent,code,ignore=shutil.ignore_patterns('staging'))
+        software(run,code)
         assert not (code/'app/staging').exists()
         for case in ('paused','stopped'):
             profile=root/case

@@ -89,9 +89,9 @@
       'Limite quotidienne d’envoi atteinte. Aucun nouveau transfert. NODE attendra jusqu’à 60 secondes pour recevoir le dernier accusé de réception. Vous pouvez arrêter le partage dès maintenant.'
     ],
     limit: ['Stopped at the limit', 'Limite atteinte'],
-    pausedHelp: ['Your copy stays here. Resume to check it again and share locally.', 'Votre copie reste ici. Reprenez le partage pour la vérifier de nouveau et la rendre accessible localement.'],
+    pausedHelp: ['Sharing is paused. Resume to finish saving, check the proofs and share on this computer.', 'Le partage est suspendu. Reprenez-le pour terminer l’enregistrement, vérifier les preuves et les partager sur cet ordinateur.'],
     servingHelp: ['Pause before checking again. Stop to turn off sharing until you give consent again.', 'Suspendez le partage avant de vérifier de nouveau. Arrêtez-le pour exiger un nouvel accord.'],
-    limitHelp: ['Your copy stays here. Try again after midnight UTC.', 'Votre copie reste ici. Réessayez après minuit UTC.'],
+    limitHelp: ['Try again after midnight UTC. NODE will recheck the proofs first.', 'Réessayez après minuit UTC. NODE vérifiera d’abord les preuves.'],
     partial: ['Saving may be incomplete. Check and repair the copy to resume.', 'L’enregistrement est peut-être incomplet. Vérifiez et réparez la copie pour reprendre.'],
     kept: ['Local data hasn’t been checked this session. Check and repair the copy before relying on it.', 'Les données locales n’ont pas été vérifiées pendant cette session. Vérifiez et réparez la copie avant de vous y fier.'],
     localOnly: ['No Internet transfers', 'Aucun transfert Internet'],

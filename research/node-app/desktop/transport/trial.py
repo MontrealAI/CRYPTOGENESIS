@@ -12,7 +12,7 @@ import time
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
-from qualify import opened,closed,elapsed,replay,TX,SIZE,HASH
+from qualify import software,opened,closed,elapsed,replay,TX,SIZE,HASH
 
 def ready(api,action,**kw):
     start=time.monotonic()
@@ -21,22 +21,8 @@ def ready(api,action,**kw):
         assert elapsed(start)<140
         time.sleep(.2)
         state=api()
-    assert state['verified']
+    assert state['verified'],(action,state['state'],state['error'],elapsed(start))
     return state
-
-def software(run,dest):
-    # Fixed package files only. Fresh profiles, no proof inputs or wallet.
-    dest.mkdir()
-    for item in ('bin','lib'):
-        (dest/item).symlink_to(run.parent/item)
-    app=dest/'app'
-    app.mkdir()
-    for item in ('engine','ui'):
-        (app/item).symlink_to(run.parent/'app'/item)
-    for item in ('pins.json','target.json','launch.py'):
-        shutil.copyfile(run.parent/'app'/item,app/item)
-    shutil.copy2(run,dest/'run')
-    return dest/'run'
 
 def mesh(run,source,upstream,dest):
     dest.mkdir()
@@ -54,7 +40,12 @@ def mesh(run,source,upstream,dest):
     (dest/'.vendor/node_modules/protons-runtime').symlink_to(runtime)
     env=dict(HOME=str(dest),TMPDIR=str(dest),BEACON_MESH=str(dest),LANG='C.UTF-8')
     node=run.parent/'bin/node'
-    subprocess.run([node,'prepare.mjs',upstream],cwd=dest,env=env,check=True,timeout=90)
+    # The repository's prepare.mjs validates pinned upstream hashes. Only
+    # the explicit hosted-test switch permits downloading these build inputs.
+    args=[node,'prepare.mjs']
+    if upstream is not None:
+        args.append(upstream)
+    subprocess.run(args,cwd=dest,env=env,check=True,timeout=240)
     return node,env
 
 def receive(run,root,label):
@@ -115,4 +106,6 @@ def main(run,source,upstream):
                               acknowledged=3,unavailableAfterStop=True,field=False)))
 
 if __name__=='__main__':
-    main(*map(lambda x:Path(x).resolve(),sys.argv[1:]))
+    run,source,inputs=sys.argv[1:]
+    main(Path(run).resolve(),Path(source).resolve(),
+         None if inputs=='--fetch-pinned' else Path(inputs).resolve(strict=True))

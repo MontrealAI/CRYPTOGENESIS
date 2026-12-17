@@ -198,6 +198,20 @@ def consent(page,cap):
     until(page,'serving')
 
 
+def software(run,dest):
+    # Fixed package files only. Fresh profiles, no proof inputs or wallet.
+    dest.mkdir()
+    for item in ('bin','lib'):
+        (dest/item).symlink_to(run.parent/item)
+    app=dest/'app'
+    app.mkdir()
+    for item in ('engine','ui'):
+        (app/item).symlink_to(run.parent/'app'/item)
+    for item in ('pins.json','target.json','launch.py'):
+        shutil.copyfile(run.parent/'app'/item,app/item)
+    shutil.copy2(run,dest/'run')
+    return dest/'run'
+
 def trial(installed,root,browser):
     state=root/'sender'
     t=monotonic()
@@ -246,10 +260,9 @@ def trial(installed,root,browser):
     print(json.dumps(report),flush=True)
     # Never mutate an installation or remove a real proof. Copy only software.
     path=root/'software'
-    shutil.copytree(installed.parent,path,ignore=shutil.ignore_patterns('staging'))
-    run=path/'run'
+    run=software(installed,path)
     receiver=root/'receiver'
-    shutil.copytree(path,receiver)
+    software(installed,receiver)
     assert not (receiver/'app/staging').exists()
     with opened(run,state,browser) as (page,api):
         assert api()['language']=='fr'

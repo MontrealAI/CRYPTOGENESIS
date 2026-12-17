@@ -78,7 +78,7 @@ jobs:
               sha256sum --check /out/package1/SHA256SUMS'
           cd "$RUNNER_TEMP/out"
           echo "0bd1329b050d20ff842241bdb90f734b5a23204bac093b9c9a9372c21bd2d2f9  previous/sovereign-node-test-mirror_0.2.0~test2_amd64_UNSIGNED.deb" | sha256sum -c -
-          echo "11de12f73772c463122202c3eccf33fa6fd19ed98d80ec054aba7defe7d16fa7  package1/sovereign-node-test-mirror_0.2.0~test3_amd64_UNSIGNED.deb" | sha256sum -c -
+          echo "89099a73ffe4803227413d7ce76358e4e6ede1dd8c3f1acb1340c9e87d963b03  package1/sovereign-node-test-mirror_0.2.0~test3_amd64_UNSIGNED.deb" | sha256sum -c -
       - name: Prepare disposable hosted desktop harness
         run: |
           set -euo pipefail
@@ -117,6 +117,11 @@ jobs:
           "$py" -I -B "$D/lifecycle.py" upgrade "$RUNNER_TEMP/node-upgrade-test" "$run"
           "$py" -I -B "$D/faults.py" "$D" "$run"
           "$py" -I -B "$D/browser_check.py" "$D" "$run" "$(command -v google-chrome)"
+      - name: Exercise the separate pinned libp2p harness over loopback
+        run: |
+          set -euo pipefail
+          mesh=research/genesis_test/join/native/multiuser/live/continuous/mesh
+          "$RUNNER_TEMP/pw/bin/python" -I -B "$D/transport/trial.py" /opt/sovereign-node-test-mirror/run "$mesh" --fetch-pinned
       - name: Purge disposable install and check preserved profiles and runtime identities
         if: always()
         run: |
