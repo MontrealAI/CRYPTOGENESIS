@@ -1,0 +1,56 @@
+name: Debian TEST three-seat capacity
+on:
+  pull_request:
+    branches: [test/join-1-browser-continuity]
+    paths:
+      - '.github/workflows/three-seat-test.yml'
+      - 'research/genesis_test/join/native/multiuser/live/continuous/commission/single_host/load/**'
+permissions: {}
+jobs:
+  isolated:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/three-seat-capacity-f89cec'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha }}
+      DIR: research/genesis_test/join/native/multiuser/live/continuous
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/join/native/multiuser/live/continuous/commission/single_host
+            research/genesis_test/join/native/multiuser/live/continuous/overlap
+      - name: Prepare Debian 13 and check the five published inputs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir "$RUNNER_TEMP/inputs"
+          base=https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/join1-demo-test-v0.1.0-pre.1
+          for f in SHA256SUMS Private-Linux-amd64.tar.gz Proof-Mirror-amd64.tar.gz Website.zip START-HERE.md
+          do
+            curl --fail --silent --show-error --location --retry 2 --max-time 150 \
+              --proto '=https' --proto-redir '=https' --max-filesize 180000000 \
+              "$base/$f" -o "$RUNNER_TEMP/inputs/$f"
+          done
+          python3 -I -B "$DIR/commission/single_host/preflight.py" assets "$RUNNER_TEMP/inputs"
+          docker build --no-cache -t local-three-seat - <<'BUILD'
+          FROM debian:13-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends python3 openssl dbus libnss3-tools libexpat1 libstdc++6 fonts-dejavu-core coreutils util-linux tar gzip passwd unzip curl jq ca-certificates
+          RUN useradd -m -u 1001 tester
+          USER tester
+          BUILD
+      - name: Run with no external network, no state mounts and no artifact uploads
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --memory 8g --memory-swap 8g --cpus 4 \
+            --shm-size 1g --cap-drop ALL --security-opt no-new-privileges \
+            -v "$PWD/$DIR:/code:ro" -v "$RUNNER_TEMP/inputs:/inputs:ro" \
+            local-three-seat bash /code/commission/single_host/load/run.sh

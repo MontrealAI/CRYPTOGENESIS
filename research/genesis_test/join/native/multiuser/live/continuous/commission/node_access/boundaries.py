@@ -14,8 +14,12 @@ async def check_routes(root, room):
     async with ClientSession(connector=conn, cookie_jar=DummyCookieJar(), trust_env=False,
                              timeout=ClientTimeout(total=5)) as session:
         async def request(port, path, code, method='POST', **headers):
-            async with session.request(method, 'https://localhost:'+str(port)+path,
-                                       allow_redirects=False, headers={'Origin':origin, **headers}) as r:
+            # AI_ADDRCONFIG can refuse even localhost with only lo available.
+            # Dial the fixture's exact bind address, preserving TLS name and Host.
+            async with session.request(method, 'https://127.0.0.1:'+str(port)+path,
+                                       server_hostname='localhost', allow_redirects=False,
+                                       headers={'Host': 'localhost:'+str(port),
+                                                'Origin':origin, **headers}) as r:
                 if r.status != code or 'Access-Control-Allow-Credentials' in r.headers:
                     raise ValueError('Unexpected access boundary')
                 actual = r.headers.get('Access-Control-Allow-Origin')
