@@ -18,3 +18,19 @@ replay before counting this as a native rehearsal. Never publish socket paths.
 
 A lost socket aborts this experiment. No reconnect, remote identity, TLS,
 independent hosts or Internet availability is implied. Do not expose this relay.
+
+## Slow browsers and burst tests
+
+The native sustained peer publishes progress snapshots for its current round
+(qualification/sustained_peer.py, publish and receive_progress). This adapter
+is specific to those snapshots. Over the reliable ordered connection it skips
+consecutive identical encoded progress and retains one pending snapshot per
+relay-assigned slot. The worker still validates every selected frame. Never
+apply this policy to transaction submissions, certificates or incremental logs.
+A slot is a scheduling hint only. It cannot confer voting authority.
+
+Run node check_burst.cjs for supersession and aggregate budget rejection.
+Run CHROMIUM=/path/to/chromium python -B check_browser_round.py for four
+distinct browser processes using a real temporary loopback page origin.
+The synthetic probes do not exercise the native ledger. A mocked navigation
+may trigger browser local-network restrictions. Keep those protections on.
