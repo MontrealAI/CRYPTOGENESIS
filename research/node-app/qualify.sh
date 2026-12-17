@@ -8,7 +8,7 @@ mkdir "$out"
 python3 -B build.py "$out/index.html"
 python3 -B -c 'from build import assemble; import sys; open(sys.argv[1],"xb").write(assemble(False))' "$out/empty.html"
 python3 -I -B transport/source_off.py "$out/trial"
-node check.mjs "$out/index.html" "$out/empty.html" "$out/trial"
+node --max-old-space-size=192 check.mjs "$out/index.html" "$out/empty.html" "$out/trial"
 python3 -B packaging/check.py "$out/index.html"
 python3 -B packaging/build.py "$out/index.html" "$out/packages" "${@:2}"
 if [[ -n "${CHROME:-}" ]]; then

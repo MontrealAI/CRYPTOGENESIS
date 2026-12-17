@@ -64,8 +64,98 @@ jobs:
         if: success() || failure()
         run: |
           set -eu
+          mkdir "$RUNNER_TEMP/roundtrip"
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
             --user "$(id -u):$(id -g)" --memory 4g --cpus 2 \
-            -v "$PWD/research/node-app/native:/native:ro" -v "$RUNNER_TEMP/u1.zip:/u1.zip:ro" \
-            -v "$RUNNER_TEMP/exercise/trial:/received:ro" -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro" \
-            node-reader-test python -I -B /native/replay.py /u1.zip /received/{direct,relay-a,relay-b}/history.json.xz
+            -v "$PWD/research/node-app/native:/research/node-app/native:ro" \
+            -v "$PWD/research/node-app/transport:/research/node-app/transport:ro" \
+            -v "$PWD/research/genesis_test/join/native/multiuser/live/continuous/commission/integrated/evidence/history.json.xz:/research/genesis_test/join/native/multiuser/live/continuous/commission/integrated/evidence/history.json.xz:ro" \
+            -v "$RUNNER_TEMP/u1.zip:/u1.zip:ro" -v "$RUNNER_TEMP/roundtrip:/run-output" \
+            -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro" \
+            node-reader-test python -I -B /research/node-app/native/roundtrip.py /u1.zip /run-output/trial
+          dest="$RUNNER_TEMP/exercise"
+          "$RUNNER_TEMP/pw/bin/python" -B research/node-app/browser.py "$dest/index.html" "$dest/empty.html" "$RUNNER_TEMP/roundtrip/trial" "$(command -v google-chrome)"
+      - name: Stage unsigned review inputs only
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: NODE-TEST-UNSIGNED-review-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/exercise/packages/
+          if-no-files-found: error
+          retention-days: 1
+  staged:
+    needs: reader
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: NODE-TEST-UNSIGNED-review-${{ github.event.pull_request.head.sha }}
+      - name: Check staged package inventory
+        shell: python
+        run: |
+          import hashlib, pathlib, json
+          files = pathlib.Path('SHA256SUMS').read_text().splitlines()
+          assert len(files) == 5
+          for line in files:
+              digest, name = line.split('  ',1)
+              assert pathlib.Path(name).name == name
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest() == digest
+          proof = json.loads(pathlib.Path('provenance.UNSIGNED.json').read_text())
+          assert proof['predicate']['buildDefinition']['externalParameters']['declaredSourceCommit'] == '${{ github.event.pull_request.head.sha }}'
+      - name: Install the exact staged package on a disposable Ubuntu runner and purge it
+        if: runner.os == 'Linux'
+        run: |
+          set -eu
+          sudo apt-get install -y ./sovereign-node-test-reader_*_amd64_UNSIGNED.deb
+          sha256sum /usr/share/sovereign-node-test-reader/index.html
+          echo '039386827a2b6073fd91a4ce1d45b6357700f60bdf5b43710c46bcb4545e3ed5  /usr/share/sovereign-node-test-reader/index.html' | sha256sum -c -
+          sudo dpkg --purge sovereign-node-test-reader
+          test ! -e /usr/share/applications/sovereign-node-test-reader.desktop
+          test ! -e /usr/share/sovereign-node-test-reader/index.html
+      - name: Build universal review bundle on macOS
+        if: runner.os == 'macOS'
+        run: |
+          set -eu
+          unzip -q macOS-universal-BUILD-INPUTS.zip
+          sh build-mac.sh
+          app='SOVEREIGN NODE TEST Reader.app'
+          echo "039386827a2b6073fd91a4ce1d45b6357700f60bdf5b43710c46bcb4545e3ed5  $app/Contents/Resources/index.html" | shasum -a 256 -c -
+          ditto -c -k --keepParent "$app" NODE-Mac-TEST-UNSIGNED.zip
+          shasum -a 256 NODE-Mac-TEST-UNSIGNED.zip
+      - name: Build and exercise per-user Windows installer on a disposable runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive Windows-x64-BUILD-INPUTS.zip -DestinationPath work
+          Set-Location work
+          dotnet tool install wix --version 4.0.6 --tool-path tools --allow-roll-forward
+          if ($LASTEXITCODE) { throw 'Build tool unavailable' }
+          .\tools\wix.exe build -arch x64 reader.wxs -o NODE-Windows-TEST-UNSIGNED.msi
+          if ($LASTEXITCODE) { throw 'MSI build failed' }
+          $msi = 'NODE-Windows-TEST-UNSIGNED.msi'
+          Get-FileHash $msi
+          $page = Join-Path $env:LOCALAPPDATA 'SovereignNodeTestReader\index.html'
+          if (Test-Path $page) { throw 'Fresh profile required' }
+          $process = Start-Process msiexec.exe -ArgumentList "/i $msi /qn /norestart" -Wait -PassThru
+          if ($process.ExitCode) { throw "Install failed $($process.ExitCode)" }
+          try {
+            if ((Get-FileHash $page).Hash -ne '039386827a2b6073fd91a4ce1d45b6357700f60bdf5b43710c46bcb4545e3ed5') { throw 'Reader mismatch' }
+          } finally {
+            $process = Start-Process msiexec.exe -ArgumentList "/x $msi /qn /norestart" -Wait -PassThru
+            if ($process.ExitCode -or (Test-Path $page)) { throw 'Removal failed' }
+          }
+      - name: Keep successful unsigned native review build for one day
+        if: runner.os != 'Linux'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: NODE-TEST-UNSIGNED-${{ runner.os }}-${{ github.event.pull_request.head.sha }}
+          path: |
+            NODE-Mac-TEST-UNSIGNED.zip
+            work/NODE-Windows-TEST-UNSIGNED.msi
+          if-no-files-found: error
+          retention-days: 1

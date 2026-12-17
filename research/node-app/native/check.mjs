@@ -1,5 +1,6 @@
 // Runs next to the pinned, isolated u1 reader. Never start a transport.
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { Mirror } from './storage.mjs'
@@ -48,6 +49,29 @@ try {
     receipt, packet.length), /Peer mismatch/)
   assert.deepEqual(await m.store.get(receipt), packet)
   assert.deepEqual(m.store.head, target)
+  if (cold) {
+    // The only data path here is the verified, reopened Helia store.
+    const read = async key => {
+      const b = await m.store.get(key)
+      assert.equal(cid(b),key)
+      return JSON.parse(b)
+    }
+    let key = target.root
+    const rows = []
+    const first = await read(target.first)
+    const profile = await read(first.profile)
+    for (let h = height; h; h--) {
+      const chunk = await read(key)
+      assert.equal(chunk.height,h)
+      assert.equal(chunk.profile,first.profile)
+      rows.unshift({checkpoints:await read(chunk.checkpoints),
+                    receipts:await read(chunk.receipts),seals:await read(chunk.seals)})
+      key = chunk.previous
+    }
+    assert.equal(key,null)
+    assert.equal(reads,0)
+    await writeFile(join(work,'cold.json'),JSON.stringify({profile,rows}),{flag:'wx',mode:0o600})
+  }
   console.log(JSON.stringify({
     height, objects, bytes, aliases, reads, link, receipt, tx, root: target.root,
     elapsed_ms: Math.round(performance.now() - started), writes_to_chain: false,

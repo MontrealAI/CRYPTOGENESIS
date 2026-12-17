@@ -223,7 +223,7 @@ def transfer(root, name, catalog, destination, sends, serving, relay=None):
     return dict(route=name, serving=serving, matched_chunks=len(reads), **evidence)
 
 
-def trial(root):
+def trial(root, *, reopen=None):
     root.mkdir(mode=0o700)
     source = participant(root / 'publisher')
     mirror = participant(root / 'mirror')
@@ -250,6 +250,8 @@ def trial(root):
     atomic(mirror / 'choice', b'paused')
     refused(lambda: enter(mirror), 'Sharing off')
     atomic(mirror / 'choice', b'on')
+    if reopen:
+        reopen(mirror)
     outcomes = []
     with serve(mirror, limit=3 * SIZE) as (port, sends):
         outcomes.append(transfer(root, 'direct', catalog, port, sends, 'mirror'))
@@ -296,6 +298,8 @@ def trial(root):
     # The prior receiver becomes the only copy serving. The stopped mirror stays off.
     second = root / 'direct'
     atomic(second / 'choice', b'on')
+    if reopen:
+        reopen(second)
     with serve(second) as (port, sends):
         recovered = receive(missing, port, catalog)
         require(recovered['reads'] == sends and len(sends) == 13, 'Recovery mismatch')
@@ -314,7 +318,7 @@ def trial(root):
         token = received['reads'][0][0]
         require(received['reads'] == [r for r in delivered if r[0] == token],
                 'Missing persisted route observations')
-    report = dict(scope='loopback TCP only', source_stopped=True, field_verified=False,
+    report = dict(scope='loopback TCP only', cold_export_before_serve=bool(reopen), source_stopped=True, field_verified=False,
                   matched_transfers=len(outcomes), resume_ms=resumed['elapsed_ms'],
                   resumed_bytes=resumed['resumed_bytes'], routes=outcomes)
     atomic(root / 'report.json', json.dumps(report, indent=2).encode())

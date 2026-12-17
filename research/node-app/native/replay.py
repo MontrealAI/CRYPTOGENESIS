@@ -100,7 +100,7 @@ def unpack(kit, app):
                 TMPDIR=str(app.parent), LANG='C.UTF-8')
 
 
-def check_receiver(app, env, work, history):
+def check_receiver(app, env, work, history, *, rebuild=False):
     staging = prepare(history, work)
     root = json.loads((work / 'target.json').read_bytes())['root']
     subprocess.run([sys.executable, '-P', '-B', HERE / 'witness.py', staging, root],
@@ -114,7 +114,21 @@ def check_receiver(app, env, work, history):
         result[phase] = json.loads(output)
         if phase == 'ingest':
             shutil.rmtree(staging)
-    print(json.dumps(dict(receiver=history.parent.name, sha256=HISTORY, field_verified=False,
+            if rebuild:
+                # Only disposable input files in the new trial directory are ever removed.
+                history.unlink()
+                history.with_suffix('').unlink()
+    export = json.loads((work / 'cold.json').read_bytes())
+    for key in ('target', 'pins'):
+        export[key] = json.loads((work / (key + '.json')).read_bytes())
+    encoded = lzma.compress(raw(export))
+    need(sha(encoded) == HISTORY, 'Reopened Helia export differs from original')
+    if rebuild:
+        with history.open('xb') as out:
+            out.write(encoded)
+        with history.with_suffix('').open('xb') as out:
+            out.write(raw(export))
+    print(json.dumps(dict(receiver=history.parent.name, rebuilt_server=rebuild, sha256=HISTORY, field_verified=False,
                           rejected_witness_changes=['ml-dsa-65', 'slh-dsa-sha2-128f'],
                           **result)), flush=True)
 
