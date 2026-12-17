@@ -62,8 +62,8 @@ jobs:
           RUN python3 -m venv /opt/uv && /opt/uv/bin/pip install --no-cache-dir uv==0.13.15
           ENV UV_PYTHON_INSTALL_DIR=/opt/interpreters
           RUN /opt/uv/bin/uv python install 3.12.16 && /opt/uv/bin/uv venv /opt/test --python 3.12.16 --managed-python && /opt/uv/bin/uv pip install --python /opt/test/bin/python wasmtime==51.0.0 aiohttp==3.14.5 playwright==1.62.0 cryptography==50.0.0 && chmod -R a+rX /opt/test /opt/interpreters
-          ENV PATH="/opt/test/bin:/usr/local/bin:/usr/bin:/bin"
-          RUN useradd -m -u 1001 tester
+          ENV PATH="/opt/test/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          RUN /usr/sbin/useradd -m -u 1001 tester
           USER tester
           RUN python -V && openssl version && python -c 'import zlib; print(zlib.ZLIB_RUNTIME_VERSION)'
           BUILD
