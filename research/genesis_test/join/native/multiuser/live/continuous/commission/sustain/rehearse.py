@@ -1,4 +1,4 @@
-"""Two-boot software rehearsal on one disposable Debian TEST guest, never a host installer."""
+"""Height-12 transition on disposable TEST only. No guest operation."""
 import asyncio
 from contextlib import AsyncExitStack
 import json
@@ -6,63 +6,14 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import time
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent/'single_host')]
 from playwright.async_api import async_playwright
-from edge import entrance, require, digest, LIMIT, ROOT
+from edge import entrance, require, digest, ROOT
 from private_service import Binding, enroll
 
-def load(path):
-    return json.loads(path.read_bytes())
-
-
-def prepare(run, kit):
-    run.mkdir(mode=0o700)
-    os.environ.update(HOME=str(run/'home'), JOIN_DATA=str(run/'data'), JOIN_SPOOL=str(run/'spool'))
-    for sub in ['data','spool/in','spool/out','home/.pki/nssdb']:
-        (run/sub).mkdir(mode=0o700, parents=True)
-    for name in ('site', 'origin'):
-        (run/'spool'/name).write_text('https://localhost:8765\n')
-    subprocess.run(['openssl','req','-x509','-newkey','rsa:3072','-nodes','-subj','/CN=localhost',
-                    '-addext','subjectAltName=DNS:localhost','-days','1',
-                    '-keyout',run/'server.key','-out',run/'server.pem'],check=True,stderr=subprocess.DEVNULL)
-    database = 'sql:'+str(run/'home/.pki/nssdb')
-    subprocess.run(['certutil','-N','-d',database,'--empty-password'],check=True)
-    subprocess.run(['certutil','-A','-d',database,'-n','private-demo','-t','C,,','-i',run/'server.pem'],check=True)
-    for folder, expected in [(kit,'b34d0b34519c9146f79fd4e625e370b79b9e71d7db9e0e118196a0b07f9503d4'),
-                             (kit/'client','6cf330cef6ab5b9ea9e732eee3d0407dab2162914cabf38f1c80c075acd625d5')]:
-        require(digest((folder/'CONTENTS.sha256').read_bytes()) == expected, 'Kit inventory')
-        subprocess.run(['sha256sum','--quiet','-c','CONTENTS.sha256'],cwd=folder,check=True)
-    for action in ('check','commission-room','verify'):
-        subprocess.run([kit/'run',action],cwd=kit,check=True)
-
-
-async def start(kit, run, height):
-    signer = subprocess.Popen([kit/'run','resume'],cwd=kit)
-    deadline = time.monotonic()+420
-    while time.monotonic()<deadline:
-        require(signer.poll() is None, 'Startup refusal')
-        path = run/'spool/out/feed'
-        if path.is_file():
-            data = load(path)
-            if data['online']==3 and data['closed'] is False and data['renewal']:
-                require(len(data['entries']) == height, 'Wrong resumed height')
-                return signer
-        await asyncio.sleep(.4)
-    await stop(kit, signer)
-    raise RuntimeError('Startup timed out. Retain original state for inspection.')
-
-
-async def stop(kit, signer):
-    def shutdown():
-        subprocess.run([kit/'run','wait'],cwd=kit,check=True)
-        require(signer.poll() is None, 'Unexpected signer exit')
-        signer.terminate()
-        require(signer.wait(timeout=360)==0, 'Incomplete shutdown')
-        subprocess.run([kit/'run','sealed'],cwd=kit,check=True)
-    await asyncio.to_thread(shutdown)
+from trial import prepare, start, stop, load
 
 
 async def main(kit, fronts, client, run):

@@ -58,6 +58,41 @@ class Trial(unittest.IsolatedAsyncioTestCase):
         f=dict(entries=self.entries[:n],online=0,closed=True,pending=None)
         (self.out/'feed').write_bytes(raw({**f,**changes}))
 
+    async def test_ongoing_admission_only(self):
+        from ongoing import ongoing
+        from edge import Directory
+        directory=Directory(self.session)
+        with self.assertRaises(ValueError):
+            ongoing(directory,self.out,self.limits,approved_room='0'*64)
+        guard=ongoing(directory,self.out,self.limits,approved_room=self.room)
+        async def turn():
+            req=make_mocked_request('POST','/turn/'+self.room)
+            async def accepted(_):
+                return web.Response(status=204)
+            return (await guard(req,accepted)).status
+        with self.assertRaises(web.HTTPServiceUnavailable):
+            await turn()
+        (self.spool/'PAUSE').unlink()
+        self.feed(13)
+        self.assertEqual(await turn(),204)
+        # Extend only the framing fixture. No certificate or native settlement is claimed.
+        m=json.loads((self.out/self.entries[-1]['cid']).read_bytes())
+        for h in range(14,66):
+            for part in link.PARTS:
+                m[part].append(m[part][-1])
+            key=link.cid(raw(m))
+            (self.out/key).write_bytes(raw(m))
+            self.entries.append(dict(self.entries[-1],height=h,cid=key))
+            if h in (32,33,65):
+                self.feed(h)
+                self.assertEqual(await turn(),204)
+        self.feed(65,pending='unresolved')
+        with self.assertRaises(web.HTTPTooManyRequests):
+            await turn()
+        self.feed(13)
+        with self.assertRaises(web.HTTPServiceUnavailable):
+            await turn()
+
     def test_stopped_change(self):
         self.assertFalse(extend(*self.args)['applied'])
         before={name:(self.path/name).read_bytes() for name in ['route','floor','policy']}
