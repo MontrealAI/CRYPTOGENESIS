@@ -1,0 +1,30 @@
+{
+  "result": {
+    "state": "verified_history",
+    "height": 11,
+    "root": "bafkreig4ggmwn7qsecmzyx7choajpquvhxdt4v2cp3jyacyxrlqwtnhmma",
+    "proof": {
+      "height": 2,
+      "ids": [
+        "bfaaebf14d0a9bc8afe0544f2d3b34936a97f8b294daa119d530cfb2a70b44e9"
+      ],
+      "cid": "bafkreihnvp7ijgjg7hacucwthtcfuudp432ubyuwzlww54kbt2wgzyiof4",
+      "block": "390b46c8524f6081d57f0495275e821ce0591dfda490c188233a3f4fc4a04f803e9679be5ffd135137109763790a1590:ea20ad312df81d2a27e6246d4cbe9f997000a72650a3ee0abf1bc0aa781931d694d1d49f788b45c79ad301e22ad45a38",
+      "votes": [
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ]
+    },
+    "current_balance": null,
+    "writes": false,
+    "elapsed_ms": 3445
+  },
+  "refused": [
+    "transaction",
+    "tip",
+    "chain"
+  ],
+  "repeated": true,
+  "field_verified": false
+}
