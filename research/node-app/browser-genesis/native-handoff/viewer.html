@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOVEREIGN Ω ∞ · TEST</title>
+<style>
+body{background:#081420;color:#eef8fa;max-width:52em;margin:4vh auto;padding:0 5%;font:1.12rem/1.55 system-ui}
+button{font:inherit;padding:.6rem 1rem;border:1px solid #76ecd2;color:#76ecd2;border-radius:.65em;background:transparent;cursor:pointer}
+button:disabled{opacity:.6}#run{background:#76ecd2;color:#081420;font-weight:bold}
+nav{display:flex;align-items:center;justify-content:space-between;color:#76ecd2}
+h1{letter-spacing:-.04em;font-size:clamp(2rem,7vw,4rem);margin:.5em 0}
+li{padding:1rem 0;border-top:1px solid #355066}code{display:block;overflow-wrap:anywhere;color:#97ddeb;font-size:.84rem}
+ol{padding-left:1.5em}summary{cursor:pointer}
+</style>
+<nav>SOVEREIGN Ω ∞ · TEST <button id="language">FR</button></nav>
+<h1>Browser Genesis</h1>
+<p id="intro"></p>
+<button id="run"></button>
+<p id="state" role="status"></p>
+<ol id="rows"></ol>
+<details><summary id="details"></summary><code id="identity"></code></details>
+<script src="runtime.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+let fr=navigator.language.startsWith('fr'), mode=0, result
+const t=(en,frText)=>fr?frText:en
+function draw(){
+  document.documentElement.lang=fr?'fr-CA':'en'
+  el('language').textContent=t('FR','EN')
+  el('intro').textContent=t('Replay the private TEST handoff on this device. Historical balances have no spendable value. This demo cannot send a payment.',
+    'Vérifiez la relève des validateurs sur cet appareil. Ces soldes historiques d’essai sont sans valeur. Cette démo ne permet pas d’envoyer de paiement.')
+  el('run').textContent=t('Verify both payments','Vérifier les deux paiements')
+  el('run').disabled=mode===1
+  el('details').textContent=t('Chain and certified tip','Chaîne et dernier bloc certifié')
+  el('state').textContent=['',t('Checking the archive, signatures and transitions…','Vérification de l’archive, des signatures et des changements…'),
+    t('Verified locally · Two payments · Four seat changes','Vérification locale réussie · Deux paiements · Quatre remplacements'),
+    t('Unable to verify. Check the archive and fingerprint.','Échec de la vérification. Vérifiez l’archive et son empreinte.')][mode]
+  el('identity').textContent=result?[result.chain,result.tip].join(' / '):'—'
+  el('rows').replaceChildren()
+  if(!result)return
+  result.rows.forEach((r,i)=>{
+    const li=document.createElement('li')
+    const event=i===0?'Alice → Bob · 7 TEST':i===6?t('Newcomer → Alice · 5 TEST','Nouvelle personne → Alice · 5 TEST'):
+      i===5?t('Newcomer receives 100 TEST','La nouvelle personne reçoit 100 TEST'):
+      'seat-'+'abcd'[i-1]+' → node-'+'abcd'[i-1]
+    li.textContent=event+' · '+t('Fee ','Frais ')+r.fees+' TEST'
+    const proof=document.createElement('code')
+    proof.textContent=r.certificate.join(' + ')+' / '+r.ids[0]
+    li.append(proof); el('rows').append(li)
+  })
+}
+el('language').onclick=()=>{fr=!fr;draw()}
+el('run').onclick=async()=>{
+  result=null;mode=1;draw()
+  let worker
+  try{
+    const bytes=await (await fetch('archive.json',{cache:'no-store'})).arrayBuffer()
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+    if(hash!==location.hash.slice(1))throw Error()
+    const doc=JSON.parse(new TextDecoder().decode(bytes))
+    worker=role()
+    const v=await worker('replay',doc.history,false)
+    if(v.rows.length!==7||v.rows[0].ids[0]!==doc.first.id||v.rows[6].ids[0]!==doc.second.id
+       ||v.rows[0].settlements[0]!==doc.first.settlement||v.rows[6].settlements[0]!==doc.second.settlement)throw Error()
+    result=v;mode=2
+  }catch{mode=3}finally{worker?.close();draw()}
+}
+draw()
+</script></html>

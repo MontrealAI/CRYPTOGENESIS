@@ -30,7 +30,7 @@ check(history["chain"] == a.chain, "wrong chain")
 result = replay(history, True)
 check(result == record["replayed"], "native replay differs from browser")
 rows = result["rows"]
-check(len(rows) == 6 and len(result["refusals"]) >= 10, "unexpected evidence coverage")
+check(len(rows) == 7 and len(result["refusals"]) >= 10, "unexpected evidence coverage")
 old = {f"seat-{x}" for x in "abcd"}
 new = {f"node-{x}" for x in "abcd"}
 for i, row in enumerate(rows):
@@ -44,14 +44,27 @@ for i, row in enumerate(rows):
         check(body["kind"] == "replace_validator" and
             body["payload"]["outgoing"] == f"seat-{suffix}" and
             body["payload"]["incoming"] == f"node-{suffix}", "unexpected succession transaction")
+    elif i == 5:
+        check(body["kind"]=="sponsor_account" and body["actor"]=="sponsor"
+            and body["payload"]["account"]=="visitor" and body["payload"]["amount"]==100,
+            "unexpected newcomer enrollment")
     else:
         check(body["kind"] == "transfer", "missing payment")
+    check(row["fees"]==[9,0,0,0,0,14,9][i], "fee mismatch")
+    check(row["validators"]==sorted((old-{f"seat-{x}" for x in "abcd"[:i]}) |
+        {f"node-{x}" for x in "abcd"[:i]}),"wrong active roster")
     check(sum(b[0] for b in row["accounts"].values()) == 10_000, "supply changed")
 first, last = rows[0], rows[-1]
 check(set(first["certificate"]) <= old and set(last["certificate"]) <= new
       and set(last["validators"]) == new, "incomplete validator handoff")
-check(last["accounts"]["alice"] == [89, 1] and last["accounts"]["bob"] == [93, 1]
-      and last["accounts"]["fees"] == [18, 0], "incorrect payment accounting")
+check(last["accounts"]["alice"] == [89, 1] and last["accounts"]["bob"] == [107, 0]
+      and last["accounts"]["fees"] == [32, 0], "incorrect payment accounting")
+check(last["accounts"]["visitor"]==[86,1] and last["accounts"]["sponsor"]==[9685,1],"grant or spend mismatch")
+check(first["accounts"]["alice"]==[84,1] and first["accounts"]["bob"]==[107,0],"first payment mismatch")
+check(len({r["ids"][0] for r in rows})==7,"duplicate inclusion")
+for field,row in (("first",first),("second",last)):
+    check([record[field]["id"]]==row["ids"] and [record[field]["settlement"]]==row["settlements"],
+          "receipt mismatch")
 print(json.dumps(dict(chain=result["chain"], height=len(rows), tip=result["tip"],
     first_payment=first["ids"][0], last_payment=last["ids"][0], first_certificate=first["certificate"],
     last_certificate=last["certificate"], balances=last["accounts"], refusal_controls=len(result["refusals"]),
