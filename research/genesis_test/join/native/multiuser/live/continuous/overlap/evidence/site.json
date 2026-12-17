@@ -1,0 +1,10 @@
+{
+  "manifest": "440958b63e6bb876e781b509960879afeda3e4968e8db0579c24b91fdedb292c",
+  "files": 89,
+  "patches": {
+    "phone.js": "e3bae7ada284cadd217a6c0795533726e2d2b491ad642949d8c7ff3ed097d6da",
+    "network.js": "5d2f915141089455e5d916411bd0b29272f0ede769433904a7d39f6ff6b9436f",
+    "watch.js": "c5335e5a508a4b8cdb27af9dba357f83a5824bc075602206c62336d357ebc855"
+  },
+  "candidate": "c06412683ff7c99a79ec91bd1e186dd9432bc7e2b1a062507f2159d3fee6a30d"
+}
