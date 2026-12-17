@@ -28,7 +28,7 @@ jq -e '.stale_rejections==3 and .cold.proof.height==7' "$D/replayed.json"
 python -I -B /inputs/headroom.py
 cd "$C/integrated"
 sha256sum -c --quiet SHA256SUMS
-if ! python -I -B -u reboot_trial.py --fresh-lab "$D/room" "$BUILD/fronts" \
+if ! python -I -B -u "$C/continuation/local_return.py" --fresh-lab "$D/room" "$BUILD/fronts" \
     "$BUILD/builds/candidate/web" "$APP" "$BUILD/private" > "$D/trace" 2>&1; then
   echo "Combined private exercise failed"
   # Report source locations only. Never export the private trial log.
