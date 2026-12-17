@@ -118,8 +118,18 @@ async def main(kit, fronts, client, run, *, sustained):
             print('ROUTE versions',version,directory.version)
     finally:
         if signer is not None:
-            (run/'stop').touch(exist_ok=False)
-            require(signer.wait(timeout=180)==0,'Native fixture exit')
+            try:
+                (run/'stop').touch(exist_ok=True)
+                require(signer.wait(timeout=180)==0,'Native fixture exit')
+            finally:
+                # Only this one-shot native lab child. No restart after failure.
+                if signer.poll() is None:
+                    signer.terminate()
+                    try:
+                        signer.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        signer.kill()
+                        signer.wait()
     for source, dest, name in ((run/'spool/out',[run/'copy'],'original'),(run/'copy',[],'copy')):
         result = subprocess.check_output(['bash',ROOT/'overlap/audit.sh',kit,source,
                                          final[0]['cid'],final[-1]['cid'],*dest])
