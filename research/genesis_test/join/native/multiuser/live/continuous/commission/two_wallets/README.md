@@ -16,6 +16,7 @@ cd "$D/rehearsal"
 source env.sh
 npm ci --ignore-scripts --offline --no-fund --no-audit
 cd live
+python - < "$REPO/research/genesis_test/join/native/multiuser/live/continuous/commission/two_wallets/check-pages.py"
 npm ci --ignore-scripts --offline --no-fund --no-audit
 bash prep.sh
 python -u run.py > live.log 2>&1

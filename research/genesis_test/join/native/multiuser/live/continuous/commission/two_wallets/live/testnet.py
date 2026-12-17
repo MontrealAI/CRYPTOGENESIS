@@ -100,6 +100,7 @@ def gateway(port,n,db,lock,log,directory,listeners):
             return web.json_response(dict(id=tid,cid=key))
     app.router.add_get('/ipfs/{key}',obj)
     app.router.add_get('/feed/test',feed)
+    app.router.add_get('/feed/test/{height}',feed)
     app.router.add_post('/turn/test',turn)
     app.router.add_post('/submit/test',submit)
     return app
