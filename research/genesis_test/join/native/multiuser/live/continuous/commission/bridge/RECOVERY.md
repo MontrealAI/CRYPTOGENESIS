@@ -38,3 +38,23 @@ Only a matching outgoing native transfer can atomically replace the pending entr
 Follow the [custodian cutover and forward recovery procedure](CUTOVER.md) after the overnight return and explicit window approval in #184. This rehearsal uses a policy override in memory. It does not authorize an enrollment change. Keep the last certified root, native state, obligations, signer journals, route floor and recovery owner bound to the approved installation. The lab fixture contains no open jobs. A real migration needs an explicit obligation comparison before admission resumes.
 
 Treat the observer separately. Its only external candidate shape is HTTPS 443 GET /ipfs/{approved CID} with optional ?format=raw, restricted to the authorized Pages origin. The tested listener is TLS loopback only. No submit, grant, proxy, private mounts, key access or control API. Disable the local quota with enable(state, False), confirm HTTP 503, stop the listener and verify refusal. Stop any approved external forwarding independently. The operator must verify upstream shutdown and zero-overage terms before activation. No hostname, physical outage or mobile-device acceptance follows from these tests.
+
+## Separate native-seat control
+
+Run the following in a different fresh work directory using the dependencies above, including wasmtime available to isolated Python. The native seats from #228 are ephemeral. Their authority ends when their process exits. No resumption from an archive is possible. Keep this result separate from the packaged signer controller and its clean-stop requirement.
+
+~~~sh
+D=$(mktemp -d)
+mkdir "$D/temp"
+export TMPDIR="$D/temp"
+python -I -B -u bridge/isolated_gap.py --fresh-long-lab "$B/private" "$B/fronts" "$W" "$D/room" >"$D/trace" 2>&1
+~~~
+
+The native workload signs disposable grants and transfers over loopback HTTPS through block 30. The extracted browser package handles subsequent submissions. Distinguish HTTP deliveries from admission. After closing the socket there can be a second delivery of the identical ID on an already pooled connection. Require exactly one queued response, keep all other dispositions, prohibit any automatic submission during recovery and check the certified ID count, account and fee independently.
+
+For a stopped public projection copy, run the following using independently recorded first and final manifest CIDs. The report refuses broken history, duplicate transactions and supply changes. Use only a public proof database copy from the second archive for the separate cold check. The report, pins and static inputs must be authenticated before use. The loopback test establishes its own temporary directory trust. It checks a historical receipt, without wallet possession or fresh settlement.
+
+~~~sh
+python -B bridge/report.py "$PUBLIC" "$FIRST" "$FINAL" > "$D/replay.json"
+python -B -u bridge/cold_replica.py "$W" "$B/private/chromium" "$D/replay.json" "$PUBLIC" "$SECOND"
+~~~

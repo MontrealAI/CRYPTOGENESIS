@@ -1,0 +1,162 @@
+{
+  "genesis": "3b45b08b54f442c2a26e5eeda5cbec07cd79c59a8ba090fcdd74593e709b21bf",
+  "chain": "b968127b35f4e5ae604ce34f47e0f009062c3e2bc6b93febd33ba88a64af93a2ca1b0d59df577368c511fbbf18eb077e:762f817214b4453bf7ac5679ac66dabb12cccf232340d3a57fe5458a2e064819c73f84019e05e4871686d4488a7fa09b",
+  "root": "bafkreig6ltiknfdkyxpyo3cvz7eqklx3rcfktqaypyerln72awvq3yl7ou",
+  "first": "bafkreihxnq4cujujgnj4ykagmnmogoarjidmnmc3ciwhlu4frgjvtykbl4",
+  "tip": "4939b71e3813c5d39756060642f1c5523d039c0500b0d7bc56f948afe9ac55a9ca6686060f2ba19caec6913606468dab:1df593ce690f06999b82e3fc1f649e2d4536c8e55d4f7fcdd1fec6add91ebbeef09be83b81e779995e04bd0b725d2584",
+  "height": 39,
+  "state": "b60ff70693d2ca172e31f510b3272e22acf55805c74e82e59035fde7d7cd13779768769ebc8b4e27a7616a64abcead37:f27abc47eee4f325429d375fd45fec42488f39e16d53494b5b5faf79bff14b41f647567413dcaecf00ed678c1f27b2fd",
+  "outstanding_jobs": 0,
+  "scope": "Isolated native fixture. Interrupted after block 39. Historical observations only.",
+  "report_sha256": "de9792d10d9df486717ad14d7c167de0d68e2cbae4fb9b91593c919285af56b7",
+  "wallet_deb_sha256": "17d1c38f7210bbe0661ceef035c95bc9d9c06fcb4ff3b3fa7de7b06426045352",
+  "events": [
+    {
+      "height": 31,
+      "txid": "6110d5a1f4219fdb76eafedc9a719824143b6d78430c89bfed748fcd7186ccd6",
+      "amount": 100,
+      "fee": 14,
+      "nonce": 3,
+      "receipt": "bafkreibdx3falcnfq7e3zjapoh2s2pnk5uugvn6ouniis7dujxmtgcphhm",
+      "root": "bafkreidcpqerurqaxrmwjixl3klf4uyhfnjco6bdnuogd2npjzogwu3use",
+      "A_balance_next_nonce": [
+        100,
+        0
+      ],
+      "B_balance_next_nonce": null
+    },
+    {
+      "height": 32,
+      "txid": "84331878556f2357b839af4766fd5774fb2dedf7261c3c68418665d1a552d34f",
+      "amount": 7,
+      "fee": 9,
+      "nonce": 0,
+      "receipt": "bafkreie64jolbfrbqnwo2qeerm5jtpex2pgiysstzoctzz7z7mooeakp24",
+      "root": "bafkreiesnaclrylm3nk37wnc3sp37fjz64mlmcf747iq3d32c2p2hszvy4",
+      "A_balance_next_nonce": [
+        84,
+        1
+      ],
+      "B_balance_next_nonce": null
+    },
+    {
+      "height": 33,
+      "txid": "71e0377b772fc94100d1d694a3fbdba3921c6cb8dc6c6257f86ae3024753fa5d",
+      "amount": 100,
+      "fee": 14,
+      "nonce": 4,
+      "receipt": "bafkreih6ujrxhcyoikbgap5ixwqgyqxxsaksk5png6ey5nxtfhr6ulymya",
+      "root": "bafkreidtasqg5bz5ou3lwpgqjaugceim7vs3eivfzcfprm23wfhxe3emxm",
+      "A_balance_next_nonce": [
+        84,
+        1
+      ],
+      "B_balance_next_nonce": [
+        100,
+        0
+      ]
+    },
+    {
+      "height": 34,
+      "txid": "311734b1c535c39ff516f5809bf8ab250631fd3f6beaef1a1d4298d55e06d8a5",
+      "amount": 1,
+      "fee": 9,
+      "nonce": 0,
+      "receipt": "bafkreib6pwl6quuteyqzhnmv6id2a7zmjrwaoj5ajuohk75py2dzov4eua",
+      "root": "bafkreie7igkupqav2rbxha73nrd2tagajblq3iccdddjpzirnjcr4hkfgm",
+      "A_balance_next_nonce": [
+        84,
+        1
+      ],
+      "B_balance_next_nonce": [
+        90,
+        1
+      ]
+    },
+    {
+      "height": 35,
+      "txid": "f749e150beb52caaf06cc1631b609e4a9ee94972c30b30cde3645786920d8fe2",
+      "amount": 1,
+      "fee": 9,
+      "nonce": 1,
+      "receipt": "bafkreifqn5ef6kyzc53vuonuz6c4hndej4e6dks6qma7nwtrc42td6w5l4",
+      "root": "bafkreiatbeelya6gnmhnnodpbrkilhbq44oqiz7t7f3nbh5fhhc6wsa4au",
+      "A_balance_next_nonce": [
+        84,
+        1
+      ],
+      "B_balance_next_nonce": [
+        80,
+        2
+      ]
+    },
+    {
+      "height": 36,
+      "txid": "8e4fb9104d9bc869bdf2046da8496f603e523cb37baae89094194ce4ecaa681d",
+      "amount": 1,
+      "fee": 9,
+      "nonce": 2,
+      "receipt": "bafkreigk3owzsaucgu6wmpsydfcd2zzjzhvbbr5kobwzagzsex7kq5rx6e",
+      "root": "bafkreibwpek76fk2rrapjxzfcup6a26pc4g2b6endwgszeg7f4cmmb6g7y",
+      "A_balance_next_nonce": [
+        84,
+        1
+      ],
+      "B_balance_next_nonce": [
+        70,
+        3
+      ]
+    },
+    {
+      "height": 37,
+      "txid": "b267dfcf7739506dac0d0d57f1fd6c56af49d8902f833e24630accbfb7ee3af7",
+      "amount": 1,
+      "fee": 9,
+      "nonce": 3,
+      "receipt": "bafkreicaph4pe4x4y5snqz4gk6hneircfdo6bf22qy4vkpdxb6vg2wgxiy",
+      "root": "bafkreih5z7id7phkrioden5c4tcloqdmpiir3csjs77nzp6dcdjs3vlszm",
+      "A_balance_next_nonce": [
+        84,
+        1
+      ],
+      "B_balance_next_nonce": [
+        60,
+        4
+      ]
+    },
+    {
+      "height": 38,
+      "txid": "639de69dac80be9f9c1cbcad345ad5d94c826159c9d21bec5475cd075d1c9f9b",
+      "amount": 1,
+      "fee": 9,
+      "nonce": 4,
+      "receipt": "bafkreig7mj25rb3342jvrapxy6lb53lobmeolw4qmgell6phgnbrzms5wa",
+      "root": "bafkreicoff4fdjdyla7vled5ttz6hgxz6bckv2hkxlv57zih3v2prren7y",
+      "A_balance_next_nonce": [
+        84,
+        1
+      ],
+      "B_balance_next_nonce": [
+        50,
+        5
+      ]
+    },
+    {
+      "height": 39,
+      "txid": "2b433dc1809c789362cc21f49170bb46b2d5e60ed9784c2c45ac6f1b3a9f7f54",
+      "amount": 1,
+      "fee": 9,
+      "nonce": 5,
+      "receipt": "bafkreibggzgyayiiwhqd6d4eghtvedypf2db5l7zkbwmm6237hrxmwgd5i",
+      "root": "bafkreig6ltiknfdkyxpyo3cvz7eqklx3rcfktqaypyerln72awvq3yl7ou",
+      "A_balance_next_nonce": [
+        84,
+        1
+      ],
+      "B_balance_next_nonce": [
+        40,
+        6
+      ]
+    }
+  ]
+}
