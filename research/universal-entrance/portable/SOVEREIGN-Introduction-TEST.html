@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-SUwPZdRYmUg2Zt1ohYfCPDbzLtB5oRletvR3+UeOOMc='; script-src 'sha256-Qr7zYDb3gboG+aCdNKCW3Men4MBzyBzXY4hQE8SLn0Q='; base-uri 'none'; form-action 'none'">
+<title>SOVEREIGN Ω · Introduction · TEST</title><style>*{box-sizing:border-box}body{margin:0 auto;padding:1.5rem;max-width:44rem;background:#091520;color:#e7f5fa;font:1rem/1.55 system-ui}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8vh}b,small,summary,label,#status{color:#7ae9d6}button,input::file-selector-button{border:1px solid #6daab8;background:#102a38;color:inherit;border-radius:2rem;padding:.7rem 1rem;cursor:pointer}input{padding:1rem 0;display:block;width:100%}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.08;margin:.6rem 0}p{color:#bacdd8}details{border-top:1px solid #345;padding-top:1rem}summary{cursor:pointer}canvas,code{display:block;max-width:100%;height:auto;margin:1rem auto;overflow-wrap:anywhere}</style></head>
+<body><header><b>Ω　SOVEREIGN ∞　·　TEST</b><button id="lang">FR</button></header>
+<main><small id="tag"></small><h1 id="title"></h1><p id="body"></p>
+<label for="file">SOVEREIGN-Portable-TEST.html</label>
+<input type="file" accept=".html" id="file">
+<p role="status" id="status"></p>
+<details><summary id="intro"></summary><p id="info"></p><canvas aria-label="QR · SHA-256" id="qr"></canvas><code id="pin"></code><p id="network"></p><code id="root"></code></details>
+<noscript>JavaScript required / JavaScript requis</noscript></main>
+<script>'use strict'
+const pin='c9ae5f3effd5baa643b7814b29f82e2727176bb7f73a3453174f348304cc59d7',size=7278289
+async function match(file){
+ if(file.size!==size)return false
+ const b=new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))
+ return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('')===pin
+}
+const el=id=>document.getElementById(id)
+let fr=navigator.language.startsWith('fr'),state=0
+const labels={
+ lang:['FR','EN'],tag:['OFFLINE · UNSIGNED ARCHIVE','HORS LIGNE · ARCHIVE NON SIGNÉE'],
+ title:['Check the file before opening it','Vérifiez le fichier avant de l’ouvrir'],
+ body:['First authenticate this checker through a separate trusted source. Then select the public reader below. It stays on this device and is never executed here.','Authentifiez d’abord cet outil auprès d’une source de confiance indépendante. Sélectionnez ensuite le lecteur public. Il reste sur cet appareil et cet outil ne l’exécute jamais.'],
+ intro:['Introduce someone to SOVEREIGN Ω','Faire découvrir SOVEREIGN Ω'],
+ info:['Send the unchanged reader file. This QR contains its SHA-256 only. Anyone who supplies both files could replace both. Compare through a separate channel.','Envoyez le lecteur sans modification. Ce code QR contient seulement son empreinte SHA-256. Une même personne pourrait remplacer les deux fichiers. Comparez par un autre moyen.'],
+ network:['Archived TEST root · no live NODE or wallet','Racine TEST archivée · aucun NODE en direct ni portefeuille']
+}
+const result=[['',''],['Checking…','Vérification…'],['Exact match with the pinned reader. Publisher identity depends on your source for this checker.','Le fichier correspond au lecteur prévu. L’identité de l’éditeur dépend de la provenance de cet outil.'],['Different file. Do not open it.','Fichier différent. Ne l’ouvrez pas.'],['Unable to verify. Keep the file closed.','Vérification impossible. Gardez le fichier fermé.']]
+function render(){
+ document.documentElement.lang=fr?'fr':'en'
+ for(const [k,v] of Object.entries(labels))el(k).textContent=v[+fr]
+ el('status').textContent=result[state][+fr]
+}
+el('lang').onclick=()=>{fr=!fr;render()}
+el('file').onchange=async e=>{
+ const input=e.target,file=input.files[0]
+ if(!file){state=0;render();return}
+ input.disabled=true;state=1;render()
+ try{state=await match(file)?2:3}catch{state=4}
+ input.disabled=false;input.value='';render()
+}
+el('pin').textContent=pin
+el('root').textContent='bafkreidr4y6r7bisjpzagavnwgarobwhsw6v6nilhi3ikj3iuzv75jboh4'
+render()
+// QR version 5-L, byte mode, mask 0. One 108 + 26 codeword block.
+function drawQR(canvas,value){
+ const raw=new TextEncoder().encode(value)
+ if(raw.length>106)throw Error('QR capacity')
+ let bits='0100'+raw.length.toString(2).padStart(8,'0')
+ for(const b of raw)bits+=b.toString(2).padStart(8,'0')
+ bits+='0000'
+ let data=bits.match(/.{8}/g).map(x=>parseInt(x,2))
+ for(let pad=0;data.length<108;pad++)data.push(pad%2?17:236)
+ function mul(a,b){let z=0;while(b){if(b&1)z^=a;b>>=1;a=a*2^(a&128?285:0)}return z}
+ let g=[1],r=1
+ for(let i=0;i<26;i++){
+   const t=[...g,0]
+   g.forEach((x,j)=>t[j+1]^=mul(x,r));g=t;r=mul(r,2)
+ }
+ const rem=Array(26).fill(0)
+ for(const x of data){
+   const f=x^rem.shift();rem.push(0)
+   for(let j=0;j<26;j++)rem[j]^=mul(g[j+1],f)
+ }
+ data=data.concat(rem)
+ const n=37,m=Array.from({length:n},()=>Array(n).fill(null))
+ for(let i=0;i<n;i++)m[i][6]=m[6][i]=!(i%2)
+ for(const [x,y] of [[3,3],[33,3],[3,33],[30,30]]){
+   const a=x===30?2:4
+   for(let i=-a;i<=a;i++)for(let j=-a;j<=a;j++){
+     const d=Math.max(Math.abs(i),Math.abs(j))
+     if(m[y+i]&&x+j>=0&&x+j<n)m[y+i][x+j]=a===2?d!==1:d!==2&&d!==4
+   }
+ }
+ const fmt=i=>(0x77c4>>i)&1
+ for(let i=0;i<15;i++){
+   if(i<8)m[i<6?i:i+1][8]=fmt(i)
+   else m[8][i===8?7:14-i]=fmt(i)
+   if(i<8)m[8][36-i]=fmt(i)
+   else m[22+i][8]=fmt(i)
+ }
+ m[29][8]=1
+ let k=0,up=true
+ for(let j=36;j>0;j-=2){
+   if(j===6)j--
+   for(let i=0;i<n;i++)for(let x=j;x>=j-1;x--){
+     const y=up?36-i:i
+     if(m[y][x]!==null)continue
+     m[y][x]=((data[k>>3]>>(7-k%8))&1)^Number((x+y)%2===0);k++
+   }
+   up=!up
+ }
+ if(k!==1079)throw Error('layout')
+ const ctx=canvas.getContext('2d')
+ canvas.height=canvas.width=270
+ ctx.fillStyle='white';ctx.fillRect(0,0,270,270);ctx.fillStyle='black'
+ m.forEach((row,y)=>row.forEach((b,x)=>{if(b)ctx.fillRect((4+x)*6,(4+y)*6,6,6)}))
+ return m
+}
+drawQR(el('qr'),'SHA256:'+pin)
+</script></body></html>
