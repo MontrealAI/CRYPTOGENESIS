@@ -1,0 +1,13 @@
+Linux x86-64 / Python 3.12.16 / Node v24.24.0 / OpenSSL 3.5.10
+Base f668b2513fcc75ea63efc4bd068188248442762f
+Development smoke, four transfers with a fixed non-voter
+Heights 1, 2, 3 passed. Height 4 stopped with ValueError("Quorum unavailable") after 80 steps.
+All four seats online, four transfers passed. No conclusion about permanent voter loss.
+
+python trial.py --fr --evidence evidence
+Paiement finalisé au bloc 4 · 93 TEST · Reçu initial vérifié à nouveau
+Exit 0. See result.json for exact pins and route observations.
+
+python test_guide.py
+EN → FR → EN → FR • 3 actions • repeated and foreign-origin POST refused • 2 receipt IDs
+Exit 0. HTTP controls only, separate ephemeral history. No physical browser claim.

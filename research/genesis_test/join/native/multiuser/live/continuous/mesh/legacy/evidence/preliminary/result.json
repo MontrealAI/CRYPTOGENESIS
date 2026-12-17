@@ -1,0 +1,110 @@
+{
+  "admissions": {
+    "concurrent": 2,
+    "portal_connection_refused": true,
+    "post_commit_retry": true,
+    "registration_count": 1,
+    "signed_envelopes": 1
+  },
+  "anchor": {
+    "height": 4,
+    "pins": {
+      "chain": "72a23858c531a68aeb7bf0b49770384392f9fdcfd6b5daa37c8ead805d440e816d2439f42b63b8d0b671b9d5d939cf24:1f4762a1ca386a125fd7b3b7c6906bc0e625bcf69ecaff678c903af204d139d2c58e520ae34508aba3b68f1c4bf45d7d",
+      "cid": "bafkreififxcgvwqdep3pchhi4hj56pj35yovsfa3dl5d5ytspxyjdre7ka",
+      "head": "44c9af7af36867055af3f5d67582ea655da93e6456e478343eab1f2247e11091",
+      "height": 1,
+      "pin": "b94cd624107c610c82e1eebbb46a9438488c8c810e5c89311ab080cc125de8dc62cb82e460f55fb0d458b961fa52de37:c7265fd1d6c623aa8df3d02427d3ac35f42c5b630f50e0084f2eadd6082775e789092318d7c578f10af32acc5f67397d",
+      "tip": "364c002d263f2cd87d008e8da2e883ebe4e8c59804db02a1e321d6e347a897f1425809163e42bbcb4c6dc1728916c412:c4cef671b69a1b7291c963cab92fd0a690f9dfe527da28e3b38a32909fd61a30dfdf13b987c6fff004c767e033780f7d"
+    },
+    "root": "bafkreifk62gkojfunjpkerrs2y3dsf25fz2v5l7lwtyfotcnc7ace5r45u"
+  },
+  "checks": [
+    "historical signature",
+    "new wallet proof",
+    "competing wallet",
+    "native replay",
+    "fresh nonce duplicate account",
+    "wrong password",
+    "damaged backup",
+    "wrong receipt ID",
+    "wrong challenge",
+    "expired answer",
+    "one witness",
+    "previous checkpoint"
+  ],
+  "claim": {
+    "height": 2,
+    "receipt": "bafkreih5d2d62jw5mhjsyvyunclm5sr33kdjcaxthl5s3reg74dmm4oxkm",
+    "reward": 100,
+    "settlement": "527b840d71dd7061d8163eb6a4b2340981ad1c133f5b13bf9975c670c61c1634",
+    "tx": "6fcf30cb6630cf9807e0eec63f28e01807d7f51ef2495b4f202062537e7b64c5"
+  },
+  "current_at_recovery": {
+    "balance": 107,
+    "height": 3,
+    "receipt": {
+      "height": 2,
+      "receipt": "bafkreih5d2d62jw5mhjsyvyunclm5sr33kdjcaxthl5s3reg74dmm4oxkm",
+      "reward": 100,
+      "settlement": "527b840d71dd7061d8163eb6a4b2340981ad1c133f5b13bf9975c670c61c1634",
+      "tx": "6fcf30cb6630cf9807e0eec63f28e01807d7f51ef2495b4f202062537e7b64c5"
+    }
+  },
+  "fees": 41,
+  "paths": {
+    "direct": {
+      "direct": 11,
+      "failures": 2,
+      "first": "bafkreififxcgvwqdep3pchhi4hj56pj35yovsfa3dl5d5ytspxyjdre7ka",
+      "gossip": true,
+      "height": 3,
+      "https": 0,
+      "ms": 4572,
+      "objects": 13,
+      "payload": 1792887,
+      "relay": 0,
+      "reused": 0,
+      "root": "bafkreifxdjeogu2rwfkworul3c3djve5exqsfqphaarlkbdsyp6nn3um34"
+    },
+    "relay": {
+      "direct": 0,
+      "failures": 2,
+      "first": "bafkreififxcgvwqdep3pchhi4hj56pj35yovsfa3dl5d5ytspxyjdre7ka",
+      "gossip": true,
+      "height": 3,
+      "https": 0,
+      "ms": 4665,
+      "objects": 13,
+      "payload": 1792887,
+      "relay": 11,
+      "reused": 0,
+      "root": "bafkreifxdjeogu2rwfkworul3c3djve5exqsfqphaarlkbdsyp6nn3um34"
+    }
+  },
+  "payment": {
+    "balance": 93,
+    "height": 4,
+    "receipt": "bafkreiedi7nz4re247fabb57nukamnp4cww3ubt55wcjgzv3usciqwm7mq",
+    "settlement": "2169d61b3544df564e025512665ea5d0620abdb5ced4b5189e4be2b5f2e64b89",
+    "transport": {
+      "relay": {
+        "direct": 0,
+        "failures": 2,
+        "first": "bafkreififxcgvwqdep3pchhi4hj56pj35yovsfa3dl5d5ytspxyjdre7ka",
+        "gossip": true,
+        "height": 4,
+        "https": 0,
+        "ms": 5404,
+        "objects": 17,
+        "payload": 2345212,
+        "relay": 14,
+        "reused": 0,
+        "root": "bafkreifk62gkojfunjpkerrs2y3dsf25fz2v5l7lwtyfotcnc7ace5r45u"
+      }
+    },
+    "tx": "9e6587f14219c465a136e45dc4004c05f05a263ee7ce0c7f16fa00a0c1072936"
+  },
+  "physical_field": false,
+  "scope": "loopback / synthetic / valueless TEST",
+  "total": 10000
+}
