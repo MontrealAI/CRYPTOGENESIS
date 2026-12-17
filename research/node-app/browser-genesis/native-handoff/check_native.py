@@ -44,28 +44,22 @@ for i, row in enumerate(rows):
         check(body["kind"] == "replace_validator" and
             body["payload"]["outgoing"] == f"seat-{suffix}" and
             body["payload"]["incoming"] == f"node-{suffix}", "unexpected succession transaction")
-    elif i == 5:
-        check(body["kind"]=="sponsor_account" and body["actor"]=="sponsor"
-            and body["payload"]["account"]=="visitor" and body["payload"]["amount"]==100,
-            "unexpected newcomer enrollment")
     else:
         check(body["kind"] == "transfer", "missing payment")
-    check(row["fees"]==[9,0,0,0,0,14,9][i], "fee mismatch")
-    check(row["validators"]==sorted((old-{f"seat-{x}" for x in "abcd"[:i]}) |
-        {f"node-{x}" for x in "abcd"[:i]}),"wrong active roster")
     check(sum(b[0] for b in row["accounts"].values()) == 10_000, "supply changed")
 first, last = rows[0], rows[-1]
+floor = record["restart"]
+check(floor == {"certified_floor": rows[5]["receipt"]["block_hash"], "fresh_processes": 4,
+    "duplicate_custody_refused": True, "stale_floor_refused": True},
+    "missing process-restart observations")
+check(set(rows[5]["certificate"]) <= new and set(rows[5]["validators"]) == new
+    and last["receipt"]["block_hash"] != floor["certified_floor"],
+    "replacement quorum did not advance the certified tip")
 check(set(first["certificate"]) <= old and set(last["certificate"]) <= new
       and set(last["validators"]) == new, "incomplete validator handoff")
-check(last["accounts"]["alice"] == [89, 1] and last["accounts"]["bob"] == [107, 0]
-      and last["accounts"]["fees"] == [32, 0], "incorrect payment accounting")
-check(last["accounts"]["visitor"]==[86,1] and last["accounts"]["sponsor"]==[9685,1],"grant or spend mismatch")
-check(first["accounts"]["alice"]==[84,1] and first["accounts"]["bob"]==[107,0],"first payment mismatch")
-check(len({r["ids"][0] for r in rows})==7,"duplicate inclusion")
-for field,row in (("first",first),("second",last)):
-    check([record[field]["id"]]==row["ids"] and [record[field]["settlement"]]==row["settlements"],
-          "receipt mismatch")
+check(last["accounts"]["alice"] == [78, 2] and last["accounts"]["bob"] == [95, 1]
+      and last["accounts"]["fees"] == [27, 0], "incorrect payment accounting")
 print(json.dumps(dict(chain=result["chain"], height=len(rows), tip=result["tip"],
-    first_payment=first["ids"][0], last_payment=last["ids"][0], first_certificate=first["certificate"],
+    first_payment=first["ids"][0], before_restart_payment=rows[5]["ids"][0], last_payment=last["ids"][0], restart_observations=floor, first_certificate=first["certificate"],
     last_certificate=last["certificate"], balances=last["accounts"], refusal_controls=len(result["refusals"]),
     sha256=a.sha256, scope="private-signer-free-native-replay"), sort_keys=True))

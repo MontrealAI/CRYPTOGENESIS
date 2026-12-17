@@ -12,7 +12,7 @@ here=Path(__file__).resolve().parent
 transport=here/'transport'
 a.output.mkdir(mode=0o700)
 def audit(path):
-    return json.loads(subprocess.check_output([sys.executable,'-I','-B',here/'check_native.py',path,
+    return json.loads(subprocess.check_output([sys.executable,'-I','-B',here/'check_newcomer.py',path,
         '--source',a.source,'--sha256',a.sha256,'--chain',a.chain],timeout=300))
 def save(name,data):
     with (a.output/name).open('x') as f:
@@ -30,7 +30,7 @@ cold=json.loads(node('readback.mjs',replica,cid))
 if cold['cid']!=cid or cold['peersStarted']!=0:
     raise ValueError('Cold reopen failed')
 routes=list(map(json.loads,node('routes.mjs',replica,a.chain,cid,a.output).splitlines()))
-if [r['label'] for r in routes]!=['direct','relay-a','relay-b']:
+if [r['label'] for r in routes]!=['direct','relay-a','relay-b','gateway']:
     raise ValueError('Incomplete routes')
 for row in routes:
     path=a.output/(row['label']+'.bin')

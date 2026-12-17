@@ -28,7 +28,9 @@ with app,sync_playwright() as p:
         page.click('#language')
         assert 'Verified locally' in page.inner_text('#state')
         assert page.evaluate('document.documentElement.scrollWidth<=360') and all(network)
-        print(json.dumps(dict(verified_s=elapsed,wrong_digest_refused=True,local_only=True,blocks=7)))
+        delivery=page.evaluate("""() => {const e=performance.getEntriesByType("resource").filter(x=>x.name.endsWith("/archive.json")).at(-1);return [e.decodedBodySize,e.duration]}""")
+        assert delivery[0]==(root/"archive.json").stat().st_size
+        print(json.dumps(dict(local_http_bytes_ms=delivery,verified_s=elapsed,wrong_digest_refused=True,local_only=True,blocks=7)))
         b.close()
     finally:
         app.shutdown()

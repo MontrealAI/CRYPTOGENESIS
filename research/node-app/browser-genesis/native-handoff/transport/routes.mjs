@@ -52,3 +52,47 @@ for(const label of ['direct','relay-a','relay-b']){
     await mirror.stop()
   }
 }
+
+// A separate one-use HTTP gateway to the cold replica. No file paths or redirects.
+async function gateway(){
+  const { createServer }=await import('node:http')
+  const { randomUUID }=await import('node:crypto')
+  const { once }=await import('node:events')
+  const mirror=await openMirror(store)
+  const path='/'+randomUUID()+'/ipfs/'+cid
+  let used=false
+  const server=createServer(async(req,res)=>{
+    if(used || req.method!=='GET'||req.url!==path||req.headers.host!==authority){
+      res.writeHead(404).end()
+      return
+    }
+    used=true
+    try{
+      const data=await mirror.read(cid)
+      res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':data.length,
+        'Cache-Control':'no-store','Connection':'close','Cross-Origin-Resource-Policy':'same-origin'}).end(data)
+    }catch{res.writeHead(503).end()}
+  })
+  let authority
+  try{
+    server.listen(0,'127.0.0.1')
+    await once(server,'listening')
+    authority='127.0.0.1:'+server.address().port
+    const get=p=>fetch('http://'+authority+p,{redirect:'error',signal:AbortSignal.timeout(30000)})
+    require((await get('/')).status===404,'gateway scope')
+    const start=performance.now()
+    const reply=await get(path)
+    require(reply.status===200,'gateway unavailable')
+    const data=Buffer.from(await reply.arrayBuffer())
+    const ms=Math.round(performance.now()-start)
+    require((await get(path)).status===404,'gateway reused')
+    await writeFile(out+'/gateway.bin',data,{flag:'wx'})
+    console.log(JSON.stringify({label:'gateway',path:'loopback-http',ms,bytes:data.length,
+      sha256:digest(data),reusedRouteRefused:true}))
+  }finally{
+    server.close()
+    server.closeAllConnections()
+    await mirror.stop()
+  }
+}
+await gateway()

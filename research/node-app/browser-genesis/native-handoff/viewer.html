@@ -61,6 +61,16 @@ el('run').onclick=async()=>{
     const v=await worker('replay',doc.history,false)
     if(v.rows.length!==7||v.rows[0].ids[0]!==doc.first.id||v.rows[6].ids[0]!==doc.second.id
        ||v.rows[0].settlements[0]!==doc.first.settlement||v.rows[6].settlements[0]!==doc.second.settlement)throw Error()
+    for(const [i,row] of v.rows.entries()){
+      const txs=doc.history.seals[i].native_block.body.transactions
+      if(txs.length!==1||row.fees!==[9,0,0,0,0,14,9][i])throw Error()
+      const {actor,kind,payload:p}=txs[0].body
+      if(i===0||i===6){
+        if(kind!=='transfer'||actor!==(i?'visitor':'alice')||p.to!==(i?'alice':'bob')||p.amount!==(i?5:7))throw Error()
+      }else if(i===5){
+        if(kind!=='sponsor_account'||actor!=='sponsor'||p.account!=='visitor'||p.amount!==100)throw Error()
+      }else if(kind!=='replace_validator'||p.outgoing!=='seat-'+'abcd'[i-1]||p.incoming!=='node-'+'abcd'[i-1])throw Error()
+    }
     result=v;mode=2
   }catch{mode=3}finally{worker?.close();draw()}
 }

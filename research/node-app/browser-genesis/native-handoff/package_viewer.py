@@ -1,10 +1,12 @@
 """Prepare a private, offline replay kit from a successfully checked archive."""
 from pathlib import Path
 import hashlib,sys,zipfile
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from viewer import server
 here=Path(__file__).resolve().parent
 web,archive,sha,out=sys.argv[1:]
-with server(Path(web),Path(archive),sha):
+srv,_=server(Path(web),Path(archive),sha)
+with srv:
     pass
 with zipfile.ZipFile(out,'x',compression=zipfile.ZIP_DEFLATED) as z:
     for name in ['viewer.py','viewer.html','viewer.sha256']:
