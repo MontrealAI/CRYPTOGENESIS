@@ -11,18 +11,23 @@ PINNED={
 HELPER="""
 async def quorum_pulse(page, exchange, folder, tip, *, deadline=30, grace=60):
     # The deadline for intake is unchanged. Only wait for the original read.
+    clock=asyncio.get_running_loop().time
+    cutoff=clock()+deadline
     task=asyncio.create_task(page.evaluate("call(active,'ping_seat')"))
     try:
         done,_=await asyncio.wait({task},timeout=deadline)
-        if done:
+        if done and clock()<cutoff:
             require(task.result()==[tip]*3,'Quorum unavailable or stale')
             return True
         if exchange is None:
             raise TimeoutError('Seat check expired')
         exchange.close()
         print('QUORUM-CHECK-LATE intake closed',flush=True)
-        done,_=await asyncio.wait({task},timeout=grace)
-        if not done:
+        remaining=cutoff+grace-clock()
+        if remaining<=0:
+            raise TimeoutError("Controller missed drain window")
+        done,_=await asyncio.wait({task},timeout=remaining)
+        if not done or clock()>=cutoff+grace:
             raise TimeoutError('No confirmed boundary')
         require(task.result()==[tip]*3,'Late seat mismatch')
         require(not os.path.lexists(exchange.inbox) and not os.path.lexists(folder/'inbox'),
