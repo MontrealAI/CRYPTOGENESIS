@@ -36,3 +36,27 @@ python -B report.py "$COPY" "$FIRST" "$LAST" > "$D/report.json"
 Raw proof serving is bounded to 1 MiB per object. The observer test exposes only an approved CID set with a separate TLS identity, persistent SQLite budget, four concurrent reads and 32 accepted attempts per second. It has no connection to the signing service and no credential mounts in the serving interface. Test listener, operator stop and supervisor are laboratory tools. The restart demonstration covers only the disposable observer. No automatic restart of an unsealed signer is allowed.
 
 The signer still publishes a growing legacy manifest and full feed and replays prior history. The archive adds one row and a linked four-object replica step per new height. Feed parsing, legacy prefix hashing and archive root reconstruction still grow with history. Legacy manifest retention and repeated cold-prefix audits have quadratic cumulative cost. The ledger, owner state and local databases grow. Disk, cache and feed ceilings still require forward migration. The present bridge refreshes synchronously and can delay the event loop. A deployment needs durable external floors, independent copies, bounded page publication, process isolation, measured latency and safe recovery after partial publication. The low-level gate cannot prove provider or network costs.
+
+## Separate native signing fixture
+
+Use the same B and a new D as above. This second path keeps the installed participant wallet, localhost HTTPS fronts, shared gateway, publisher lock and one-item mailbox. It replaces the browser signer controller with a separate native Python process running three TEST seats and a disposable sponsor. The controller loads the pinned TEST roles from the verified kit and binds the original native ledger, vote rules and journal implementation. No imported keys or operator data are accepted. Its own signer process is never relaunched. No claim of process-level independence between the three signing roles follows.
+
+~~~sh
+umask 077
+D=$(mktemp -d)
+mkdir "$D/temp"
+export TMPDIR="$D/temp"
+python -I -B -u live.py --fresh-long-lab "$B/private" "$B/fronts" "$B/builds/candidate/web" "$D/room" >"$D/trace" 2>&1
+~~~
+
+After both early payments and completion of the first wallet backup, the harness stops just the gateway listeners and checks the mailbox. With admission paused it replays through the certified boundary and starts the new gateway policy against the existing directory, pins and spool. The validator fixture remains running. No stopped-signer transition is implied. Test-only substitution is confined to construction of the successor admission middleware. The raw transaction path and browser settlement checks remain in use.
+
+Following a clean exit, independently record FIRST and LAST from the certified history. Copy the public proof directory, the closed second database and the external floor to a separate working directory, without access to the primary archive. With Wasmtime 51.0.0 and the repository verification dependencies installed, run
+
+~~~sh
+python -B cold.py "$COPY" "$SECOND" "$FLOOR" "$FIRST" "$LAST" > verified.json
+~~~
+
+The cold check compares native state, the original root and each indexed transaction's exact seal, checkpoint and receipt CID. Any mismatch aborts. Pins in a self-contained laboratory export are evidence of internal consistency only. They cannot authorize a real transition.
+
+The controlled h13 boundary test runs with `python -B test_boundary.py`. It removes a receipt, requires admission to stop until the object is restored, exhausts the grant allowance while admitting a transfer, rejects a stale feed, applies pending backpressure and unlinks the disposable second database. These checks use recorded proofs and a recording endpoint. They do not count as fresh payments.
