@@ -1,0 +1,42 @@
+run1
+Clean 1 bafkreihnw2tsdb7wvm4n6aaauaerjyjrzyow3dlcyb2kdy5lzglhj4pume
+APP-PIN f77b40b79b13c1f6fc80dc5f3a8e4441ed4299bb5380e8dc164b6e453638df3f
+DIRECTORY-SHA 6217e2b8824ecabfe9887f0f1255bcfdabfd0e0a03388e8349f3bf972811c5de
+playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 130000ms exceeded.
+  - waiting for locator("#join[href]") to be visible
+Clean 1 bafkreihnw2tsdb7wvm4n6aaauaerjyjrzyow3dlcyb2kdy5lzglhj4pume
+CHECKPOINT-VERIFIED 1 bafkreihnw2tsdb7wvm4n6aaauaerjyjrzyow3dlcyb2kdy5lzglhj4pume journals=3 pending=0
+
+run2
+Preflight KiB 4276012
+CHECKPOINT-VERIFIED 1 bafkreihnw2tsdb7wvm4n6aaauaerjyjrzyow3dlcyb2kdy5lzglhj4pume journals=3 pending=0
+Verified 1 bafkreihnw2tsdb7wvm4n6aaauaerjyjrzyow3dlcyb2kdy5lzglhj4pume
+chromium 158.0.8127.0
+reopened seat-a 1
+reopened seat-b 1
+reopened seat-c 1
+Ready on original TEST tip 1
+Renewed 1 1797445307 bafkreifakgez7u44ifbbqhcuythdevfnv7tmwo3ckp6bbqkxjrbyp3j2vm
+APP-PIN f77b40b79b13c1f6fc80dc5f3a8e4441ed4299bb5380e8dc164b6e453638df3f
+DIRECTORY-SHA 6217e2b8824ecabfe9887f0f1255bcfdabfd0e0a03388e8349f3bf972811c5de
+READY 0
+READY 1
+READY 2
+Renewed 2 1797445352 bafkreiauqehgtm7wq2nrk3nan5eh2shdm3zdiwvmlrwznfkouujjsotnjy
+Renewed 3 1797445366 bafkreidi46g4ndlctsdcbvugcergwtb74celpc62fkefrlz742c633pggy
+Renewed 4 1797445400 bafkreiegawly2ebjljzhhlwl5qmhhcmxvcndfxtntxaotbgjxzqx3vjxfy
+ALL-GRANTS 3
+Renewed 5 1797445412 bafkreid2fudrxnlq3jairzfrjwocv3gtgv57xfur7kgb36dwolmgfwtz3u
+Renewed 6 1797445427 bafkreibmyqpz5aybn5h35gihjbxn6je34g4p3cyikltspydgixxagb4pcm
+Renewed 7 1797445440 bafkreia2ijarqf5jq4fbwtszipznqqhff6ki3uxj6bzx6kun64o3hsr6om
+ALL-PAYMENTS 3
+VERIFIED 0 86 Block 6 · 3 validator signatures
+VERIFIED 1 85 Bloc 5 · 3 signatures de validation
+VERIFIED 2 84 Block 7 · 3 validator signatures
+OVERLAP-PASS
+INTAKE-CLOSED offer=empty
+INGRESS-DOWN 8871 503
+INGRESS-DOWN 8872 503
+INTAKE-CLOSED offer=empty
+CHECKPOINT-VERIFIED 7 bafkreigcbxeirj77ui3cqkv5wdnnnt4wtjkuqzq7gi7quswr4a77crt2py journals=3 pending=0
+NATIVE-AUDIT 5190d7031d72182ac733bb31a55cfe0f1500ec670b5ecf02dc3b544be3962c96

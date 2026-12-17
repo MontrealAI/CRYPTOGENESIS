@@ -1,0 +1,20 @@
+✔ independent pin, signature, chain, version and validity window (6.889445ms)
+✔ alternate directory, expiry, cache, rollback and conflicting roots (5.497015ms)
+✔ private route binding, direct and circuit forms and no identity replacement (17.965178ms)
+✔ conflicting feeds, rollback and incompatible authenticated prefix (0.999178ms)
+✔ only replayed public CIDs can reach the edge (0.346593ms)
+✔ fresh process retains the signed floor before first replay (8.964367ms)
+✔ partial store resumes, verifies entire native archive and rejects damaged bytes (8528.441361ms)
+✔ payments only, no Job or authority change and no altered ID (3.433283ms)
+✔ stale and subquorum projections close admission, ambiguous replies do not cause a retry (4.636523ms)
+ValueError: Receipt differs from the native settlement proof
+✔ no trust in the route publisher for settlement or receipt placement (4163.87648ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13300.154382
+{"code": 0, "elapsed": 13.382, "max_individual_RSS_KiB": 94388}

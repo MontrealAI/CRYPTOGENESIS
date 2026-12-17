@@ -1,0 +1,27 @@
+[Unit]
+Description=SOVEREIGN NODE TEST optional proof mirror
+Wants=network-online.target
+After=network-online.target
+[Service]
+User=sovereign-mirror
+Group=sovereign-mirror
+EnvironmentFile=/etc/sovereign/mirror.env
+WorkingDirectory=/opt/sovereign/mirror
+ExecStart=/bin/sh /opt/sovereign/mirror/run.sh panel /var/lib/sovereign-mirror ${POLICY_SHA256}
+StateDirectory=sovereign-mirror
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=20
+TimeoutStopSec=35
+KillMode=control-group
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+PrivateTmp=true
+PrivateDevices=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+[Install]
+WantedBy=multi-user.target

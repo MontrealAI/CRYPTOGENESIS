@@ -1,0 +1,41 @@
+test_extension (test_incremental.Incremental.test_extension) ... ok
+test_interruption (test_incremental.Incremental.test_interruption) ... ok
+test_recorded_intake (test_incremental.Incremental.test_recorded_intake) ... ok
+test_refuse_changes (test_incremental.Incremental.test_refuse_changes) ... ok
+test_below_quorum_and_diverged_tip (test_service.ServiceTests.test_below_quorum_and_diverged_tip) ... ok
+test_clean_then_crash (test_service.ServiceTests.test_clean_then_crash) ... ok
+test_missing_checkpoint_no_enrollment (test_service.ServiceTests.test_missing_checkpoint_no_enrollment) ... ok
+test_modified_record (test_service.ServiceTests.test_modified_record) ... ok
+test_wrong_local_key (test_service.ServiceTests.test_wrong_local_key) ... ok
+test_wrong_origin (test_service.ServiceTests.test_wrong_origin) ... ok
+test_offline (test_intake.IntakeTests.test_offline) ... ok
+test_out_of_scope (test_intake.IntakeTests.test_out_of_scope) ... ok
+test_retries_never_invoke_signing (test_intake.IntakeTests.test_retries_never_invoke_signing) ... ok
+test_witness_renewal (test_intake.IntakeTests.test_witness_renewal) ... ok
+test_drain_only_after_projection (test_memory_watch.Pressure.test_drain_only_after_projection) ...
+  ok
+test_large_baseline_never_loops (test_memory_watch.Pressure.test_large_baseline_never_loops) ... Signer memory {"phase": "ready", "height": 3, "high": true, "current": 500, "anon": 300, "file": 200, "shmem": 50, "oom": 1, "oom_kill": 0}
+  ok
+test_lost_measurement_drains_without_restart (test_memory_watch.Pressure.test_lost_measurement_drains_without_restart) ... Signer memory counters lost, draining without restart
+  ok
+test_optional_or_mandatory (test_memory_watch.Pressure.test_optional_or_mandatory) ... Signer memory {"phase": "ready", "height": 3, "high": true, "current": 500, "anon": 300, "file": 200, "shmem": 50, "oom": 1, "oom_kill": 0}
+Signer memory {"phase": "ready", "height": 3, "high": false, "current": 500, "anon": 300, "file": 200, "shmem": 50, "oom": 1, "oom_kill": 0}
+Signer memory {"phase": "ready", "height": 3, "high": false, "available": false}
+  ok
+test_restart_requires_authenticated_clean_tip (test_memory_watch.Pressure.test_restart_requires_authenticated_clean_tip) ... ok
+test_disjoint (test_exchange.Spool.test_disjoint) ... ok
+test_file_scope (test_exchange.Spool.test_file_scope) ... ok
+test_new_proof_survives_missing_next_heartbeat (test_exchange.Spool.test_new_proof_survives_missing_next_heartbeat) ... ok
+test_no_overwrite (test_exchange.Spool.test_no_overwrite) ... ok
+test_only_current_process_can_publish (test_exchange.Spool.test_only_current_process_can_publish) ... ok
+test_pause_hides_pending_and_preserves_history (test_exchange.Spool.test_pause_hides_pending_and_preserves_history) ... ok
+test_absent_round_cannot_open (test_restart.BoundaryTests.test_absent_round_cannot_open) ... ok
+test_active_and_unenrolled (test_restart.BoundaryTests.test_active_and_unenrolled) ... ok
+test_malformed_journal_never_opens (test_restart.BoundaryTests.test_malformed_journal_never_opens) ... ok
+test_refusal_before_activation (test_scripts.ControllerFiles.test_refusal_before_activation) ... ok
+test_script_pins (test_scripts.ControllerFiles.test_script_pins) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 23.852s
+
+OK

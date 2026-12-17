@@ -1,0 +1,12 @@
+valid h1 accepted
+unconfirmed target refused
+wrong network refused
+conflicting h1 refused
+broken parent refused
+missing chunk refused
+corrupt chunk refused
+skipped height refused
+wrong settlement refused
+under quorum with valid CIDs refused
+valid h2 accepted
+stale complete target refused

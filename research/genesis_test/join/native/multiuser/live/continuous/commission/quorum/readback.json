@@ -1,0 +1,421 @@
+{
+  "archive_sha256": "a96c9ee1963c241003058d86978851bda27ef78089f660c1c45a4ff18ef589e0",
+  "closed": {
+    "field": false,
+    "last": {
+      "height": 516,
+      "native_quorum": 3,
+      "new_bytes": 552473,
+      "new_objects": 4,
+      "prior": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "receipt": "bafkreiev35vymeb4iu745wk4aq6kvarjch45wfq6woik3nm6twqql6psuu",
+      "roster": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "transactions": [
+        "f825390643f76f478b22f147c06b0169844d8cef47ded623fd756336a52df4ff"
+      ],
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "objects": 2066,
+    "proposers": [
+      {
+        "blocks": 129,
+        "round": 0,
+        "seat": "seat-a"
+      },
+      {
+        "blocks": 129,
+        "round": 0,
+        "seat": "seat-b"
+      },
+      {
+        "blocks": 129,
+        "round": 0,
+        "seat": "seat-c"
+      },
+      {
+        "blocks": 129,
+        "round": 0,
+        "seat": "seat-d"
+      }
+    ],
+    "same_phase_and_native_votes": [
+      {
+        "blocks": 516,
+        "seats": [
+          "seat-a",
+          "seat-b",
+          "seat-c"
+        ]
+      }
+    ],
+    "scope": "closed archive",
+    "state": {
+      "bytes_on_disk": 285468728,
+      "current_balance": null,
+      "executed": 1,
+      "proof": {
+        "block": "d00d2446f4d3681663d62d59bd9e0741d3d0ca4b277bebaeeaf0b53944196aaf808a81e659e78c685b668a1ed00592f7:d68d4f23d09a44f690622fd708397cb96613bae94826fa33de87bdbe739a991987467d41a90c7eb417c9f9b4d5bff8bd",
+        "cid": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+        "height": 2,
+        "ids": [
+          "2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680"
+        ],
+        "votes": [
+          "seat-a",
+          "seat-b",
+          "seat-c"
+        ]
+      },
+      "state": "verified_history",
+      "target": {
+        "chain": "a11bc8a821778695715dbc5010f61326bd3ff1a5a52b324b3cad0914719e995899c7ffc12a7fb723437d24df27dbd533:cad7cafe1d81e7dcd4a11fe41942b75c175cb90d6b40d47d144a9aa8dc2e26c6d9429a9cda3e21534a28462d1c3a2eca",
+        "first": "bafkreihvoi52plnnhw2asmflmfkfkekwsz7difcaciswam5dnqn7sjhc2y",
+        "height": 516,
+        "root": "bafkreicjnlmmuvup6etcxnzy7hll3m3bggt6sb7c6lhyaqh7a2pl67ogre",
+        "schema": "node-native-target-1",
+        "tip": "5da1252c48f731e972b5d7595b374149864bcd6f3b8d68fe21a295e03186f59d4c7ffe4287556abcd4c8258701511f4e:28f9263348a45fd50e37a222c2000be5b8b89298c1afd4b36ccbde69f13d184a213e032f5be0c9d7a542dc375cd169e2"
+      },
+      "writes": false
+    }
+  },
+  "field": {
+    "browser": null,
+    "direct": null,
+    "independent_networks": null,
+    "iphone": null,
+    "operators": null,
+    "physical_source_shutdown": null,
+    "reboot": null,
+    "relay": null
+  },
+  "installed_export_checks": [
+    "PASS installed Beacon export index, 19 heads and 78 proof objects",
+    "PASS private pipe, four framing refusals, two missing/wrong floor refusals, 14 -> 19"
+  ],
+  "live": {
+    "admission_failover": null,
+    "community_url": null,
+    "deployment": null,
+    "quorum_loss_test": null,
+    "roster": null
+  },
+  "native_same_host_ci": [
+    {
+      "artifact": 17059310364,
+      "authorized_sets_observed": [
+        {
+          "blocks": 1,
+          "votes": [
+            "validator-1",
+            "validator-2",
+            "validator-3"
+          ]
+        },
+        {
+          "blocks": 13,
+          "votes": [
+            "validator-1",
+            "validator-3",
+            "validator-4"
+          ]
+        }
+      ],
+      "balances_and_nonces": {
+        "collector": [
+          29,
+          0
+        ],
+        "payer": [
+          4930,
+          13
+        ],
+        "recipient": [
+          41,
+          0
+        ]
+      },
+      "browser_settlement": null,
+      "chain": "59e083961d264e9c845610a98d1919cb5a01ab024d9d1400e82d89656451127d758c0611e79f2749188b94116d700290:9cbe5dd115c71f98e4973dccfb8299a6cf0637ae61363f738628bba3ce05b743588baa7dd9081241f63e99489f6b7ac9",
+      "changed_proposer_heights": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "community_authorization": null,
+      "fees": 29,
+      "height": 14,
+      "native_roster": 4,
+      "physical": false,
+      "quorum": 3,
+      "refused": [
+        "seal alone refused by publisher",
+        "missing timeout",
+        "below native quorum",
+        "below precommit quorum"
+      ],
+      "same_host_processes": true,
+      "sha256": "1268ff54447c08ce033671fc45d217122d487a5b74e1f0aa957618bc64cc8490",
+      "source": "67aa7cbc560296a2cec2f493cd76817d92bcaa7d",
+      "tip": "7935347fe0471fd6cda8a22a9c7772db8b7020123f6eefbd970fd206e15023b259f3b39054de16f318278c6bf2942a7e:b9e53ce6499fd1ef87f8f0e10a58c0f267355f9fa371c8d63489022d4fdb86e9262f3434894844da11d56632c7c90cc2",
+      "transactions": 14,
+      "transfers": 12
+    },
+    {
+      "artifact": 17058062886,
+      "authorized_sets_observed": [
+        {
+          "blocks": 1,
+          "votes": [
+            "validator-1",
+            "validator-2",
+            "validator-3",
+            "validator-4",
+            "validator-5"
+          ]
+        },
+        {
+          "blocks": 13,
+          "votes": [
+            "validator-1",
+            "validator-3",
+            "validator-4",
+            "validator-5",
+            "validator-6"
+          ]
+        }
+      ],
+      "balances_and_nonces": {
+        "collector": [
+          29,
+          0
+        ],
+        "payer": [
+          4930,
+          13
+        ],
+        "recipient": [
+          41,
+          0
+        ]
+      },
+      "browser_settlement": null,
+      "chain": "055f0fce6d6f3357fd0414c4e1cd6632761557797e4af88754f0a68088f10d22d8f6dcea3a98cc4915bf16576eb274e2:ffa6979f8227b9fcf97542d317a8ebdc21d6fff74e824f5217bb615a06878301c6bf2d80e488a7a7b9e7208e0479894d",
+      "changed_proposer_heights": [
+        2,
+        9
+      ],
+      "community_authorization": null,
+      "fees": 29,
+      "height": 14,
+      "native_roster": 7,
+      "physical": false,
+      "quorum": 5,
+      "refused": [
+        "seal alone refused by publisher",
+        "missing timeout",
+        "below native quorum",
+        "below precommit quorum"
+      ],
+      "same_host_processes": true,
+      "sha256": "009a3a36d84f217e0b9a83b157f08ab01cf6fb29b79a198f842376f99c709c9a",
+      "source": "67aa7cbc560296a2cec2f493cd76817d92bcaa7d",
+      "tip": "ab2841992aef36b407ce1b5b4b6e059bb96b97d3576c72e771e1d8a5a7a80fd217f842dba0ef115e084426375bfe4bc5:e0d40a6ca3cd42e0ce6e3d40c6ae9d9def4f855e1c9c36698ec3ab564f57ed89a0d313fe2ba1b19cd9ece380f2688a9c",
+      "transactions": 14,
+      "transfers": 12
+    }
+  ],
+  "original_grant": {
+    "archive": "closed-h516",
+    "build": "67aa7cbc560296a2cec2f493cd76817d92bcaa7d",
+    "current_balance": null,
+    "grant_TEST": 100,
+    "height": 2,
+    "link": "bafkreicgr3p6p2b4q6rfpt76h2q363t4sj37bcgvlbrumeilycveidkbsu",
+    "package_sha256": "10b6cb0f5ea6da9858d3609f9959c2766398ee1cce10ced03e57f0f752074c1f",
+    "path": "offline",
+    "payload_bytes": 1515347,
+    "physical_acceptance": null,
+    "reads": [
+      {
+        "bytes": 517,
+        "cid": "bafkreicgr3p6p2b4q6rfpt76h2q363t4sj37bcgvlbrumeilycveidkbsu",
+        "path": "offline"
+      },
+      {
+        "bytes": 331,
+        "cid": "bafkreihvoi52plnnhw2asmflmfkfkekwsz7difcaciswam5dnqn7sjhc2y",
+        "path": "offline"
+      },
+      {
+        "bytes": 73141,
+        "cid": "bafkreigtjjdtk7wot7xxcoywfgguu7jmqtyufletcw6ociqp5yaq6jd2zy",
+        "path": "offline"
+      },
+      {
+        "bytes": 55537,
+        "cid": "bafkreidwf4tq7bcfeqhvgcmdjwvlxbaf73ln2jw4owpvvanaslj5ki4mda",
+        "path": "offline"
+      },
+      {
+        "bytes": 55537,
+        "cid": "bafkreibc2wrqm5cpmlw32ah2e3a4ltb3fqabsthc2akcefl7n7dg7esspq",
+        "path": "offline"
+      },
+      {
+        "bytes": 248164,
+        "cid": "bafkreia3stz4ehx7mnl72t3s374qajlnycm3cgmabzxc32quo43lcyfxra",
+        "path": "offline"
+      },
+      {
+        "bytes": 195818,
+        "cid": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+        "path": "offline"
+      },
+      {
+        "bytes": 495497,
+        "cid": "bafkreibxy26pyr5tim2qy7c22t6hqyj5u5xgw4blowrzunbfjdgu22joea",
+        "path": "offline"
+      },
+      {
+        "bytes": 390805,
+        "cid": "bafkreiexyvh2uwzbixfcievabscia2g6jeg4lq2vupib6s3o6atyl5rhae",
+        "path": "offline"
+      }
+    ],
+    "receipt": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+    "state": "verified_history",
+    "tx": "2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680",
+    "writes": false
+  },
+  "registry": {
+    "groups": [
+      {
+        "blocks": 9,
+        "pre_block": [
+          "seat-a",
+          "seat-b",
+          "seat-c",
+          "seat-d"
+        ],
+        "votes": [
+          "seat-a",
+          "seat-b",
+          "seat-c"
+        ]
+      },
+      {
+        "blocks": 5,
+        "pre_block": [
+          "seat-a",
+          "seat-b",
+          "seat-c",
+          "seat-e"
+        ],
+        "votes": [
+          "seat-a",
+          "seat-b",
+          "seat-c"
+        ]
+      },
+      {
+        "blocks": 5,
+        "pre_block": [
+          "seat-a",
+          "seat-b",
+          "seat-e",
+          "seat-f"
+        ],
+        "votes": [
+          "seat-a",
+          "seat-b",
+          "seat-e"
+        ]
+      }
+    ],
+    "live_quorum": false,
+    "original_link": "bafkreiatfbvoyjuap4gzhojkgfov6faatiacq3midcplzrgdchvk76fy3a",
+    "proof": {
+      "block": "0336bb80b2f5c5c5e817ee2518dd1e50c35f06138087de48ae361f84107ff62d658f7a7e9e240675ee24c1d80666f042:0de45be02559055d30e79595289dc5c1f2c4c887b8194c6da7447f886f50d508245bbcfdaa1177a2b421e029e072c35b",
+      "cid": "bafkreiccg6xtmnaqaq5afjeow4ot7tlfftj4o2j4iomztfwpe4jkhj2fta",
+      "height": 2,
+      "ids": [
+        "f0c33cbd212ba9fda43d7b7aee93085e12d2c4a250e37d8cfce469fd8bbd4dcf"
+      ],
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "refused": [
+      "stale",
+      "skipped",
+      "changed settlement",
+      "wrong checkpoint",
+      "short certificate",
+      "removed seat",
+      "short prevotes",
+      "short precommits",
+      "wrong signature",
+      "missing receipts",
+      "noncanonical",
+      "extra data",
+      "interrupted before marker"
+    ],
+    "restart": 14,
+    "scope": "archived registry",
+    "target": {
+      "chain": "5f18d81deeb03d15ed5c5ec34d3dc89c9a39a002b2afb20110b77944ea247f630d591e22a69b28cc86017d08a7d456d5:f35cf879c825666f08575b1b490c5b0ddcc6443d864770a1388932feb4e2a5010558ae9ffdee2b3dec864d3b4ff6d337",
+      "first": "bafkreiexhqn6qxwq2ficg4x5k6hsxzps75vdoickpvw2kxacepzabpygpy",
+      "height": 19,
+      "root": "bafkreihiofnf3nugb6j3ych6acbyk7avgukcnbwogblh25yetvtbaczspa",
+      "schema": "node-native-target-1",
+      "tip": "d8c7a5ddf39f3652a1b6284ba2383d38c026ba212dcb10b4a8609b5742a0a12571cdb59dad9fe0353a94e9e279a6d31c:9c6f245c4b572bc535ba1c98f9602f457f6db69e2c2897d2a70a2dacc3c1313798dd329fd393502cba5e423a20b7b582"
+    },
+    "writes": false
+  },
+  "registry_sha256": "07581f1de7e0b86da65d9038becba669b3f5184e838fe761a8b79ccb140d8068",
+  "release": {
+    "independent_review": null,
+    "release_url": null,
+    "signature": null,
+    "zip_entries": 8576
+  },
+  "scope": "Private offline review of existing public TEST proofs only",
+  "source_parent": "67aa7cbc560296a2cec2f493cd76817d92bcaa7d",
+  "source_sha256": {
+    "commission/archive_trial/README.md": "e303a7e7ea92adc65ca19f743b3c517145c437e4d45458ea06bee4d80d13dd5b",
+    "commission/archive_trial/check_release.py": "6773f701366bd757994bf2b5f37abc2a8dd224cc34c61e4dcaea3d1a19f1e7d7",
+    "commission/archive_trial/check_routes.mjs": "965448f0efbbe7b03dc3801ed342ab05891f54f520830c0328d72dab2490c5fc",
+    "commission/archive_trial/installed.py": "71282b9522e507e2c8d63869be5761e29fa658226232aabfbb55366faadd4fe6",
+    "commission/archive_trial/mirror2.json": "e7575d2ba559a6a4bde7f93561e41ea006ad1c6cfbd5bbf3a868080753669609",
+    "commission/archive_trial/objects.json": "e468ac6c13a0db13e75827c4b8188c04aa81f1a9c1821983cfc06b70d2e8a51d",
+    "commission/archive_trial/release.py": "71c4b1cc86eee7e3cbdec895dabbbf70e5e934c33fce477656514baa8584b1b2",
+    "commission/archive_trial/retrieve.mjs": "8100a118fed877611d5b74caf01da68a5439141fbdb2a0c7674c2799c308350d",
+    "commission/archive_trial/witness.py": "ed7a2131823b08260655feb2751d32884e67303ad784aa3ab2d8c6af16f2fb64",
+    "commission/quorum/README.md": "769c8c6ee917a5e0e72acb0c0e99a74e885b2c28bc96a6a3188102573605d669",
+    "commission/quorum/check.py": "79e0738c2de98edb7fd0ca835a85e1e337d367f96dc69e19ef68040faa1b8325",
+    "commission/quorum/check_index.mjs": "b5ae7b7670b122e0561fcdcc6c7b115b10bfa64177c6584e189b81408897cb01",
+    "commission/quorum/check_native.py": "afc8b463c485c42eb2922dab775eb76f2369c6f4432c4e2c7e8f086abaec2868",
+    "commission/quorum/check_pipe.py": "cd8ae5555c51e7a9a829289e5ff1b21a7c1948db61813c84500f3819da310335",
+    "commission/quorum/forward.py": "ba1bde9d74063a55b4a879b45ef9e704d396cc3301ab4aad2e5ea696356c43a1",
+    "commission/quorum/publisher.py": "60743d4bbe191e1ea49069fba6132b65780e816e061b833bce25d9e15cd5664d",
+    "mesh/passage/mirror/test_private.py": "633df32828914cd26dc787b2983fda8af0c5bc3c28e16877e5e4f6ee1c9facdc"
+  },
+  "statement_sha256": "e7575d2ba559a6a4bde7f93561e41ea006ad1c6cfbd5bbf3a868080753669609"
+}

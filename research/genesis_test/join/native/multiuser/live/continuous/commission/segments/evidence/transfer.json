@@ -1,0 +1,29 @@
+{
+  "transfers": [
+    {
+      "height": 3,
+      "proof_reads": 10
+    },
+    {
+      "height": 7,
+      "proof_reads": 12
+    },
+    {
+      "height": 12,
+      "proof_reads": 15
+    },
+    {
+      "height": 13,
+      "proof_reads": 3
+    },
+    {
+      "height": 13,
+      "proof_reads": 0
+    }
+  ],
+  "root": "bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy",
+  "refused": [
+    "rollback",
+    "different root"
+  ]
+}

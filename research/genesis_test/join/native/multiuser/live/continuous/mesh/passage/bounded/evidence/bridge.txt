@@ -1,0 +1,8 @@
+Layout only, feed and manifest bytes 2720772 1142929 maximum read 16384
+Committed 2, target 515, interrupted after [130, 258] resumed toward 516 at pages [386, 514, 516] all 516 NODE headers identical
+Closed feed bytes 228051 compact 761
+PASS unpublished partial rows, regression, bad IDs, missing publisher, damaged cache, certified advance
+PASS bare native CID URL preserved identity encoding despite gzip advertisement
+Archive proof bodies 2066 identity 285468728 negotiated 208951483 saved 26.80% largest decoded object 495497
+PASS original receipt roots, public proof byte identity, origin host restriction, gzip negotiation
+PASS changed public CID refused. No upstream HTTP, network, native re-execution or field result.

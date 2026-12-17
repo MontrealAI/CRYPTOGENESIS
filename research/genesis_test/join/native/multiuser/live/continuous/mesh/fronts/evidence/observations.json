@@ -1,0 +1,142 @@
+{
+  "chain": "b28b5643057489093569789632bd372c3421e83d58d9987652deaad998a3df382e216f6fd2527362fbb5caef7513f05b:bbdb03444bc14604cead0e6fa7e0aa44e6f564d044d5db8ffa94834dc36dd9b8d709cea6e424ec37c661338e4d027f11",
+  "directory": "6217e2b8824ecabfe9887f0f1255bcfdabfd0e0a03388e8349f3bf972811c5de",
+  "first": "bafkreihnw2tsdb7wvm4n6aaauaerjyjrzyow3dlcyb2kdy5lzglhj4pume",
+  "front_posts": [
+    {
+      "action": "release",
+      "count": 4,
+      "port": 8871,
+      "status": 204
+    },
+    {
+      "action": "reserve",
+      "count": 8,
+      "port": 8871,
+      "status": 200
+    },
+    {
+      "action": "reserve",
+      "count": 79,
+      "port": 8871,
+      "status": 429
+    },
+    {
+      "action": "submit",
+      "count": 8,
+      "port": 8871,
+      "status": 200
+    },
+    {
+      "action": "release",
+      "count": 2,
+      "port": 8872,
+      "status": 204
+    },
+    {
+      "action": "reserve",
+      "count": 4,
+      "port": 8872,
+      "status": 200
+    },
+    {
+      "action": "submit",
+      "count": 4,
+      "port": 8872,
+      "status": 200
+    }
+  ],
+  "ingress_down": [
+    503,
+    503
+  ],
+  "last": "bafkreigcbxeirj77ui3cqkv5wdnnnt4wtjkuqzq7gi7quswr4a77crt2py",
+  "native_audit": "5190d7031d72182ac733bb31a55cfe0f1500ec670b5ecf02dc3b544be3962c96",
+  "overlap": {
+    "claim": {
+      "busy_replies": 41,
+      "first_turn_ms": [
+        28283,
+        28283,
+        28283
+      ],
+      "start_spread_ms": 0,
+      "submit_ms": [
+        43288,
+        28521,
+        57035
+      ]
+    },
+    "payment": {
+      "busy_replies": 38,
+      "first_turn_ms": [
+        90083,
+        90083,
+        90083
+      ],
+      "start_spread_ms": 0,
+      "submit_ms": [
+        103438,
+        90931,
+        117762
+      ]
+    }
+  },
+  "ports": [
+    8871,
+    8872
+  ],
+  "public_bytes": 4543096,
+  "public_objects": 29,
+  "room": "cfd58ca209962a9e7223cfda27d0a2f9ac58771cca7a12871d4b0ad5ec42633d",
+  "scope": "Three fresh Chromium contexts, one Linux host, valueless TEST",
+  "signer_shutdown": "sealed",
+  "trust": "f77b40b79b13c1f6fc80dc5f3a8e4441ed4299bb5380e8dc164b6e453638df3f",
+  "wallets": [
+    {
+      "balance": 86,
+      "intent": {
+        "height": 6,
+        "id": "87c2287338b887d02c59b75b9b6e27aff7125489b6969dad265e5ad555611a9f",
+        "known_retry": true
+      },
+      "port": 8871,
+      "request": {
+        "height": 3,
+        "id": "9589f90d0f553da7de31d447acfa3a59b7babcf3474079de2d686b50f87c2d68",
+        "known_retry": true
+      },
+      "wallet": 0
+    },
+    {
+      "balance": 85,
+      "intent": {
+        "height": 5,
+        "id": "337190a66ff96989cecaea3db971f1b678ddc4345d91b3278886313cc20146e0",
+        "known_retry": true
+      },
+      "port": 8872,
+      "request": {
+        "height": 2,
+        "id": "53a591a23fcf18f07ce14b3e8ab0282d660dc4cafe2159b302b48fc0f1effefa",
+        "known_retry": true
+      },
+      "wallet": 1
+    },
+    {
+      "balance": 84,
+      "intent": {
+        "height": 7,
+        "id": "8c44840f815985bdf995e87b9a865ce0c5cc7714f6812bac32b2af3acbeac3a0",
+        "known_retry": true
+      },
+      "port": 8871,
+      "request": {
+        "height": 4,
+        "id": "0fb4f355386760122118b1a2bf375da1efdb15e583af6e7c0d6d792bfd3730f2",
+        "known_retry": true
+      },
+      "wallet": 2
+    }
+  ]
+}

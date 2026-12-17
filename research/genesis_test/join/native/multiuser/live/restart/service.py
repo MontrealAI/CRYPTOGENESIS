@@ -56,7 +56,35 @@ def authenticate(store):
     return body
 
 
-def rebuild(saved):
+def identical(a, b):
+    """Compare decoded proof values without accepting Python bool/int equivalence."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a,dict):
+        return a.keys()==b.keys() and all(identical(v,b[k]) for k,v in a.items())
+    if isinstance(a,list):
+        return len(a)==len(b) and all(identical(x,y) for x,y in zip(a,b,strict=True))
+    if isinstance(a,float):
+        return False
+    return a==b
+
+
+def extension(prior, doc, height, pins):
+    # Only an in-process prefix already accepted by rebuild can be reused.
+    # The full native replay below still authenticates every settlement.
+    m=prior['manifest']
+    parts=('seals','receipts','checkpoints')
+    if (height<2 or cid(raw(m))!=prior['root'] or not identical(prior['pins'],pins)
+            or any(not identical(prior['doc'][k],doc[k]) for k in ('chain','pin','policy','genesis'))):
+        raise ValueError('Different projection base')
+    for k in parts:
+        if (len(m[k])!=height-1 or len(doc[k])!=height or
+                not identical(prior['doc'][k],doc[k][:-1])):
+            raise ValueError('Projection history changed')
+    return dict(m,**{k:list(m[k]) for k in parts})
+
+
+def rebuild(saved, *, prior=None):
     doc=saved['doc']
     pins=saved['pins']
     chain,_,rows=replay(doc,False,recover=True)
@@ -70,9 +98,14 @@ def rebuild(saved):
         key=cid(buf)
         blocks[key]=buf.decode()
         return key
-    m=dict(schema='join-native-history-1',profile=put({k:doc[k] for k in ('chain','pin','policy','genesis')}),
-           receipts=[],seals=[],checkpoints=[])
-    for i in range(chain.height):
+    if prior is None:
+        m=dict(schema='join-native-history-1',profile=put({k:doc[k] for k in ('chain','pin','policy','genesis')}),
+               receipts=[],seals=[],checkpoints=[])
+        start=0
+    else:
+        m=extension(prior,doc,chain.height,pins)
+        start=chain.height-1
+    for i in range(start,chain.height):
         for k in ('seals','checkpoints','receipts'):
             m[k].append(put(doc[k][i]))
         root=put(m)
@@ -95,7 +128,7 @@ def validate_renewal(saved, bundle, previous, now):
     return anchor
 
 
-async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=None, exchange=None, watch=None):
+async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=None, exchange=None, watch=None, incremental=False):
     previous=history.retained_anchor(saved['doc']['checkpoints'][-1]['statement'])
     tip=previous['block_id']
     initial=previous['height']
@@ -137,10 +170,12 @@ async def maintain(page, saved, stop, folder, probe=False, feed=None, blocks=Non
                     write(path,data)
                     if path.name=='response':
                         exchange.respond(data)
-                changed=await consume(page,saved,folder,feed,blocks,rebuild,publish_result)
+                publication={'append':exchange.append} if incremental else {}
+                changed=await consume(page,saved,folder,feed,blocks,rebuild,publish_result,**publication)
                 exchange.inbox.unlink()
                 if changed:
-                    exchange.certified(saved)
+                    if not incremental:
+                        exchange.certified(saved)
                     previous=history.retained_anchor(saved['doc']['checkpoints'][-1]['statement'])
                     tip=previous['block_id']
                     issued.clear()
@@ -186,6 +221,9 @@ async def operate(args):
     verify_sources(args.kit)
     if args.action!='verify':
         verify_controller(HERE.parent)
+    incremental=getattr(args,'incremental_exchange',False)
+    require(not incremental or (args.action=='resume' and args.exchange),
+            'Incremental publication requires the established exchange')
     trial=args.action=='trial-commerce'
     if trial and not args.exchange:
         raise ValueError('Trial requires paused projection')
@@ -261,7 +299,8 @@ async def operate(args):
                 print('Ready on original TEST tip',handoff[1]['height'],flush=True)
                 try:
                     rotate=await maintain(page,handoff[0],stop,folder,probe=args.action=='probe',
-                                          feed=feed,blocks=blocks,exchange=exchange,watch=watch)
+                                          feed=feed,blocks=blocks,exchange=exchange,watch=watch,
+                                          incremental=incremental)
                 finally:
                     if exchange:
                         exchange.close()
@@ -316,4 +355,5 @@ if __name__=='__main__':
     parser.add_argument('chromium')
     parser.add_argument('--parent')
     parser.add_argument('--exchange',type=Path)
+    parser.add_argument('--incremental-exchange',action='store_true')
     raise SystemExit(asyncio.run(operate(parser.parse_args())))

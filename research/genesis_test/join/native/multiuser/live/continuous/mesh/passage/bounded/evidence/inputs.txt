@@ -1,0 +1,3 @@
+PASS 41 front build files, 30 participant files, 15 source pins, NODE archive and 5 Debian release inputs
+HOLD. File identity only. No field assignment, signature or release.
+PASS earlier payment variant and wrong review digest refused

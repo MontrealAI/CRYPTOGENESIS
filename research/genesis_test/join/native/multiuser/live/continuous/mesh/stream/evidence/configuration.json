@@ -1,0 +1,47 @@
+{
+  "status": "HOLD",
+  "scope": "Private synthetic TEST. Single loopback write ingress, no deployment.",
+  "deployment": null,
+  "independent_review": null,
+  "surviving_field_votes": null,
+  "next_day_readback": null,
+  "station1": {
+    "commit": "984043f98f8d76cfba275bf1b22c1f1f26f797db",
+    "sha256": "eec6027551ea68394626b349924be85366d86da32ec4ac0743255648a440163d"
+  },
+  "live_kit": {
+    "release": "join1-demo-test-v0.1.0-pre.1",
+    "runtime": "c90efb3ab0f0bb7a89e2908f559776d210834e67",
+    "packaging": "6148808897128d703144285a454a35f3af4f4765",
+    "sha256": {
+      "Private-Linux-amd64.tar.gz": "3c295d8b0e8444cdcac9d8997d30dfd4dd8357724d5ee7c0aac1d34cbbb16501",
+      "Proof-Mirror-amd64.tar.gz": "7f9f6b28fcd8b0c6ee99256d689ffc84a1d4566eddc1216741c5342660484a34",
+      "START-HERE.md": "132fb1a9099d756b8162a210e610c4d346fe01921206fee312bd33ef30711744",
+      "Website.zip": "5c39a4c04967db8935f3d536795cd9a1bbb9e8004b380d8278e20fa157324290"
+    }
+  },
+  "overlay": {
+    "pr205": "d0e84abec452a58fcd9c9fb2bbc52447931df90b",
+    "source_wallet_manifest_sha256": "f802c41a321f5cd5aae8837ebf0e62ada9e67e9805ea4e07c44cbf2feab004a5",
+    "manifest_sha256": "df30bdb9ebc0e96ccc01c0ef226de41e73e4ec7f4ac2ea83b67ba0328bb2b42e",
+    "fixture_room": "cad8ee2e7d9e80e6a3a744ab6fa8cca900d019014e93f909a5ad08b119baae77",
+    "trust_sha256": "2dd741821039952bacc4da6ad3985077ec6cc4ddb90cd6cfd8020aba4e0447b3",
+    "directory_sha256": "89255c7ef8431d0141fa76926ae1cf327f1d38586b1f94d2653bb00c21f813f0",
+    "ledger": "payments-h13.json"
+  },
+  "legacy_fixture": "50544035a96c7fbf922aba4c979c1c7555290e68",
+  "observer_fixture": {
+    "h515-pins.json": "22803ac456573e856e67c2cffeebca398b234c8f957c3cefd2f3b98bef84bbfa",
+    "target-513.json": "f1897c53419797de0e634f854dd505b577a2a395e51c2d24a8cf4318d4cc59e5",
+    "target-515.json": "c239bc0a0c920a12ac406e657322828a3cc5e631de28ed90708fdab12f37abca"
+  },
+  "artifacts_sha256": {
+    "SOVEREIGN-NODE-TEST-stream2.zip": "ca5390adaa3c0e9f5498d1e3a6221bdec48282919d3385fa72223b2f7af6189c",
+    "SOVEREIGN-Payments-TEST-integration1.zip": "3a618b69d71a677beb22e320bd69a44b27da514b7aa0bac596c53fcab9d3f9d9",
+    "SOVEREIGN-TEST-h515-proofs.zip": "3d3d63b06c4d62342f16f5e2c730b19a24713ca9c5c1522e3664f083f8585976"
+  },
+  "excluded": [
+    "commission/payment1 and pages1 at a7c7bbc07073243f6267ef4918412de6300d5b77",
+    "post-test verify_followup.py"
+  ]
+}

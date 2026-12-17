@@ -21,6 +21,11 @@ jobs:
       EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
       RESERVE_CANDIDATE: ${{ matrix.candidate }}
     steps:
+      - name: Use a fresh Docker client configuration for public PR builds
+        if: github.event_name == 'pull_request'
+        run: |
+          config="$(mktemp -d)"
+          echo "DOCKER_CONFIG=$config" >> "$GITHUB_ENV"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}

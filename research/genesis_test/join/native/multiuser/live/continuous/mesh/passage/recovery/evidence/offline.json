@@ -1,0 +1,56 @@
+[
+  {
+    "current_balance": null,
+    "early_receipt": "bafkreiccg6xtmnaqaq5afjeow4ot7tlfftj4o2j4iomztfwpe4jkhj2fta",
+    "escrow_heights": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "fetched": 77,
+    "height": 19,
+    "history": "registry",
+    "paid": [
+      13
+    ],
+    "profiles": [
+      [
+        6,
+        "compute"
+      ],
+      [
+        10,
+        "commerce"
+      ]
+    ],
+    "proof_bytes": 12009132,
+    "replacements": [
+      9,
+      14
+    ],
+    "restricted_reader_stopped_at": 17,
+    "reused": 1,
+    "root": "bafkreihiofnf3nugb6j3ych6acbyk7avgukcnbwogblh25yetvtbaczspa",
+    "transport": "offline-ipfs",
+    "writes": false
+  },
+  {
+    "current_balance": null,
+    "early_receipt": "bafkreicorja6pzvq4viadivizbquez3lqkyp5oj3z76kfyke46knycjfoa",
+    "fetched": 17,
+    "height": 4,
+    "historical_balance": 93,
+    "history": "legacy",
+    "nonce": 1,
+    "payment": "208705ebd5520a4c3f16fca5f75a6319865ac26856702c97a655c77db15a2bc9",
+    "proof_bytes": 2346225,
+    "reused": 1,
+    "root": "bafkreie65vcjg2jwuxfhhriydqvdnd37xpfcejxlpks5nyoxtjc6v4d53i",
+    "synthetic_grants": 1,
+    "transport": "offline-ipfs",
+    "writes": false
+  }
+]

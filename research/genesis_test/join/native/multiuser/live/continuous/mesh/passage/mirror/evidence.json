@@ -1,0 +1,173 @@
+{
+  "scope": "Private signer-free TEST review, one Debian 13 amd64 environment, archived history only",
+  "upstream": "6196e2e950151fefd318bd9b6a78e0601832f5f6",
+  "distribution": {
+    "name": "SOVEREIGN-NODE-TEST-mirror1-UNSIGNED.zip",
+    "sha256": "731c63357d93b994d008b6eac6e597037df30ecaa3c3c661da0f26e3aa0feaea",
+    "bytes": 87991855,
+    "entries": 8573,
+    "inventory_sha256": "a979b104afcbdcce86868fded67aa4d305d4ad89c3519cae4901ba4a26653535",
+    "manifest_sha256": "b91967a72bb76d5edcf647e777059ae4ed3f4e994c4a91869a7fd0844d34a0e9",
+    "builds_equal": 2,
+    "private_download_equal": true,
+    "systemd_syntax": true,
+    "modified_panel_refused": true,
+    "external_review": false,
+    "release_signature": false,
+    "service_enabled": false,
+    "public_writes": false
+  },
+  "runtime": {
+    "node": "24.24.0",
+    "python": "3.12.16",
+    "zlib": "1.4",
+    "npm": "11.21.3",
+    "installed_packages_in_helia_tree": 287
+  },
+  "archive_sha256": "a96c9ee1963c241003058d86978851bda27ef78089f660c1c45a4ff18ef589e0",
+  "target": {
+    "chain": "a11bc8a821778695715dbc5010f61326bd3ff1a5a52b324b3cad0914719e995899c7ffc12a7fb723437d24df27dbd533:cad7cafe1d81e7dcd4a11fe41942b75c175cb90d6b40d47d144a9aa8dc2e26c6d9429a9cda3e21534a28462d1c3a2eca",
+    "first": "bafkreihvoi52plnnhw2asmflmfkfkekwsz7difcaciswam5dnqn7sjhc2y",
+    "height": 516,
+    "root": "bafkreicjnlmmuvup6etcxnzy7hll3m3bggt6sb7c6lhyaqh7a2pl67ogre",
+    "schema": "node-native-target-1",
+    "tip": "5da1252c48f731e972b5d7595b374149864bcd6f3b8d68fe21a295e03186f59d4c7ffe4287556abcd4c8258701511f4e:28f9263348a45fd50e37a222c2000be5b8b89298c1afd4b36ccbde69f13d184a213e032f5be0c9d7a542dc375cd169e2"
+  },
+  "recovery_suite": [
+    {
+      "exit": 0,
+      "wallSeconds": 224.68,
+      "cpuSeconds": 243.72,
+      "maxChildRSSKiB": 314448
+    },
+    {
+      "verified": {
+        "height": 516,
+        "objects": 2066,
+        "bytes": 285468728,
+        "aliases": 515,
+        "expanded": 24884285,
+        "reserved": 285468728
+      },
+      "reservedBeforeResume": 136042,
+      "newPulls": 2046,
+      "receipt": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+      "alias": "bafkreicgr3p6p2b4q6rfpt76h2q363t4sj37bcgvlbrumeilycveidkbsu",
+      "elapsed": 107227,
+      "traffic": {
+        "day": 20803,
+        "inbound": 285545965,
+        "outbound": 196335
+      },
+      "field": false
+    },
+    {
+      "restart": 516,
+      "sourceOff": true,
+      "backupCopy": true,
+      "repaired": 2,
+      "restored": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+      "trafficRefusal": true
+    },
+    {
+      "selected": {
+        "height": 2,
+        "objects": 10,
+        "bytes": 1515587,
+        "aliases": 1,
+        "expanded": 517,
+        "reserved": 1515587
+      },
+      "noFurtherPublication": true
+    },
+    {
+      "pausedAt": 2,
+      "zeroFreeSpaceInjected": true,
+      "selectedRestart": true,
+      "servedWhilePaused": true,
+      "archivedExtension": 3
+    }
+  ],
+  "loopback": [
+    {
+      "prefix": 11,
+      "relay": 46,
+      "field": false,
+      "loopback": true
+    },
+    {
+      "checked": {
+        "height": 516,
+        "objects": 2066,
+        "bytes": 285468728,
+        "aliases": 515,
+        "expanded": 24884285,
+        "reserved": 285468728
+      },
+      "paths": {
+        "direct": 2020,
+        "relay": 46,
+        "offline": 0
+      },
+      "ms": 109068,
+      "field": false,
+      "loopback": true
+    },
+    {
+      "round": "direct",
+      "path": "direct",
+      "objects": 9,
+      "bytes": 1515347,
+      "receipt": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+      "sourcePeerOff": true,
+      "field": false,
+      "loopback": true
+    },
+    {
+      "restartMs": 93057,
+      "sourceReads": 0,
+      "field": false,
+      "loopback": true
+    },
+    {
+      "round": "relay",
+      "path": "relay",
+      "objects": 9,
+      "bytes": 1515347,
+      "receipt": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+      "sourcePeerOff": true,
+      "field": false,
+      "loopback": true
+    }
+  ],
+  "native_verification": [
+    "PASS native archived TEST grant verified from 9 retrieved objects, height 2, amount 100",
+    "Receipt bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri transaction 2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680",
+    "Votes ['seat-a', 'seat-b', 'seat-c'] current balance unavailable",
+    "PASS native archived TEST grant verified from 9 retrieved objects, height 2, amount 100",
+    "Receipt bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri transaction 2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680",
+    "Votes ['seat-a', 'seat-b', 'seat-c'] current balance unavailable"
+  ],
+  "second_store": {
+    "loopback": true,
+    "field": false,
+    "height": 11,
+    "direct": 46,
+    "repairByRelay": 2,
+    "withheldDuringDamage": true,
+    "receipt": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri"
+  },
+  "panel": [
+    "Off · en-CA 1280 158.0.8127.0 PASS",
+    "Off · fr-CA 375 158.0.8127.0 PASS"
+  ],
+  "held": [
+    "Independent review and authorized signature",
+    "Operating host, quota and custody acceptance",
+    "Physical host shutdown and separate Internet routes",
+    "Clean browser retrieval over independent HTTPS",
+    "Live certified extension with surviving quorum",
+    "Unattended reboot and next day verification",
+    "Real volume exhaustion and sustained workload measurements"
+  ]
+}

@@ -1,0 +1,10 @@
+Offline routing checks only, browser inventory SHA-256 899fb42e1a740a412c0938d82744018b82825f7dda4cd760de44b6c22e8e4b9f
+PASS wrong pins, wrong room and insufficient quota refused
+PASS malformed metadata refused and below-quorum metadata preserved without a lease extension
+PASS block 7 to 11 after restart with exact NODE roots, changed prefix, bad IDs and rollback refused
+PASS two front factories offline, closed state retained, legacy and POST passed through
+PASS wrong browser inventory and damaged cached head refused
+PASS height 512 v1 bytes 226283 compact bytes 761 bafkreicyafkfepdsilrjvoftlr5cgdsuq4rf7der6xa4642pqq3pcqsisa
+PASS height 513 v1 bytes 226725 compact bytes 761 bafkreiflsfwqbkgati2suapytsekbf3dgxpdsqay4mzdxwcfafsuvjx6ay
+PASS height 515 v1 bytes 227609 compact bytes 761 bafkreiglq4dvvlo7jt5oo23qx26wu7db6soiot75hmjsbxs25f5anau73i
+PASS 515/515 immutable routing headers byte-identical to archived NODE chunks

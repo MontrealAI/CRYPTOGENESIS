@@ -1,0 +1,4 @@
+PASS Beacon accepted only the increment, block-2 grant 2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680
+Receipt bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri votes seat-a,seat-b,seat-c
+PASS retained receipt reconstruction, duplicate suppression, regression refusal
+Historical fixture. No signing, current balance, live publication or remote peers.

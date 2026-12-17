@@ -1,0 +1,78 @@
+name: Community TEST private proof socket
+on:
+  pull_request:
+    branches: [test/join-in-browser-ipfs]
+    paths:
+      - '.github/workflows/community-test-mirror.yml'
+      - 'research/genesis_test/join/native/multiuser/live/restart/exchange.py'
+      - 'research/genesis_test/join/native/multiuser/live/continuous/mesh/passage/retention/**'
+      - 'research/genesis_test/join/native/multiuser/live/continuous/mesh/passage/mirror/**'
+permissions: {}
+jobs:
+  mirror:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.number == 200 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/join-1-browser-continuity'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    env:
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+      MESH: research/genesis_test/join/native/multiuser/live/continuous/mesh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_HEAD }}
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/join/native/multiuser/live/continuous/mesh
+            research/genesis_test/join/native/multiuser/live/continuous/commission
+            research/genesis_test/join/native/multiuser/live/restart
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify pinned inputs and two standalone private HTTP boots
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          echo "$EXPECTED_HEAD"
+          cd "$MESH/passage/retention"
+          sha256sum -c - <<'PINS'
+          49b69cd8d1a0b5d15b01fb24466514c31986b3dd76cdd7fc00f1d60082ab8078  archive.mjs
+          4b2bf1045d3189302ce739974432d9d9ae2913d6b96d5f3b11741225d524807b  operator.mjs
+          edf91d3cddc11e811db52a39c0248e9d1bb2095b535f3ad018c6b8b6a5f6dab1  package-lock.json
+          434319671ac2186f7bd887e5b28e7af8edb0e291d2ab2b06d0810797ffe11cd4  package.json
+          PINS
+          npm ci --ignore-scripts --no-audit --no-fund
+          python3 -I -B check_socket.py . ../../beacon/evidence/h11.json.xz
+      - name: Check the optional mirror dashboard, signed discovery, GossipSub and both loopback paths
+        run: |
+          set -eu
+          cd "$MESH"
+          export BEACON_MESH="$PWD"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node prepare.mjs
+          cd passage/mirror
+          cp ../retention/archive.mjs ../retention/operator.mjs .
+          ln -s ../retention/node_modules node_modules
+          ln -s ../../beacon beacon
+          python3 -I -B test_private.py
+          python3 -I -B test_web.py
+      - name: Read back the five original release assets and check the separate cold projection
+        run: |
+          set -eu
+          umask 077
+          dest=$(mktemp -d)
+          trap 'rm -rf "$dest"' EXIT
+          base=https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/join1-demo-test-v0.1.0-pre.1
+          for name in Private-Linux-amd64.tar.gz Proof-Mirror-amd64.tar.gz SHA256SUMS START-HERE.md Website.zip
+          do
+            curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
+              --retry 2 --max-time 90 --max-filesize 180000000 -o "$dest/$name" "$base/$name"
+          done
+          python3 -I -B "$MESH/passage/mirror/test_readback.py" "$dest"

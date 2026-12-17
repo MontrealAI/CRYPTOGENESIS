@@ -1,0 +1,116 @@
+{
+  "archive_only": {
+    "archive_sha256": "a96c9ee1963c241003058d86978851bda27ef78089f660c1c45a4ff18ef589e0",
+    "chain": "a11bc8a821778695715dbc5010f61326bd3ff1a5a52b324b3cad0914719e995899c7ffc12a7fb723437d24df27dbd533:cad7cafe1d81e7dcd4a11fe41942b75c175cb90d6b40d47d144a9aa8dc2e26c6d9429a9cda3e21534a28462d1c3a2eca",
+    "first": "bafkreihvoi52plnnhw2asmflmfkfkekwsz7difcaciswam5dnqn7sjhc2y",
+    "grant": {
+      "chunk": "bafkreiasa5s3ad5oi2r6hksxpfq4mwtd3jarzxrvevlzanz6ezdylrvoqe",
+      "fees": 14,
+      "guest": [
+        100,
+        0
+      ],
+      "height": 2,
+      "receipt": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+      "request_id": "d08bc16a086c81aeb1edf1993cd1e175d30cbdff26c7edc08110a976b5dceb3e",
+      "root": "bafkreicgr3p6p2b4q6rfpt76h2q363t4sj37bcgvlbrumeilycveidkbsu",
+      "sponsor": [
+        9685,
+        1
+      ],
+      "tx": "2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "payment": {
+      "amount": 3,
+      "chunk": "bafkreicjnlmmuvup6etcxnzy7hll3m3bggt6sb7c6lhyaqh7a2pl67ogre",
+      "fee": 9,
+      "fees": 4640,
+      "guest": [
+        88,
+        1
+      ],
+      "height": 516,
+      "receipt": "bafkreiev35vymeb4iu745wk4aq6kvarjch45wfq6woik3nm6twqql6psuu",
+      "root": "bafkreialo3sr3jbkdccehyoblrwi2cjz3vy5yk2tkitkwv457fawsqtomi",
+      "sponsor": [
+        4555,
+        514
+      ],
+      "tx": "f825390643f76f478b22f147c06b0169844d8cef47ded623fd756336a52df4ff",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "pins_sha256": "43cb86ccae2644a9236e4d06f00a4ce89a955111b61c8edf72853c3cb3e0354c",
+    "target_sha256": "dcd46f1189f26c785b153aa0d5ca70e70883863e1653da80ea6b10e292e92d89"
+  },
+  "base": "3c0bc6930ce5af740fa3b274f8403c69412748cd",
+  "browser_sha256": "d9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348",
+  "field": {
+    "administrator": null,
+    "browser_trust_sha256": null,
+    "chain": null,
+    "claims": null,
+    "community_url": null,
+    "deployment": null,
+    "distribution_signature": null,
+    "independent_review": null,
+    "next_day": null,
+    "payment": null,
+    "peer_trust_sha256": null,
+    "physical_acceptance": null,
+    "placement": null,
+    "proof_operator": null
+  },
+  "fronts_sha256": "7c11d67c09ebc2dcb4426d8d449686de4639af4e173b72ad0db54cd0b7cda3f1",
+  "node": {
+    "bytes": 56512142,
+    "sha256": "8e862ea67804f44df086e7b6ad62d0e9d4843a29c77bf5e430b696fe0456d539",
+    "sha256_inventory": "c9574df6c102a40a984f6e6e629f7e15912ce123b0d0ea053530321f98b92412",
+    "signed": false,
+    "station1_sha256": "eec6027551ea68394626b349924be85366d86da32ec4ac0743255648a440163d",
+    "station1_source": "984043f98f8d76cfba275bf1b22c1f1f26f797db",
+    "stream2_sha256": "ca5390adaa3c0e9f5498d1e3a6221bdec48282919d3385fa72223b2f7af6189c"
+  },
+  "original_publisher_sha256": "9ae83542b0059342b057f3f602ba1d3ed31d0c80cb4e73d147a94de9bba7b45b",
+  "release_inputs": {
+    "Private-Linux-amd64.tar.gz": "3c295d8b0e8444cdcac9d8997d30dfd4dd8357724d5ee7c0aac1d34cbbb16501",
+    "Proof-Mirror-amd64.tar.gz": "7f9f6b28fcd8b0c6ee99256d689ffc84a1d4566eddc1216741c5342660484a34",
+    "SHA256SUMS": "440958b63e6bb876e781b509960879afeda3e4968e8db0579c24b91fdedb292c",
+    "START-HERE.md": "132fb1a9099d756b8162a210e610c4d346fe01921206fee312bd33ef30711744",
+    "Website.zip": "5c39a4c04967db8935f3d536795cd9a1bbb9e8004b380d8278e20fa157324290"
+  },
+  "release_tag": "join1-demo-test-v0.1.0-pre.1",
+  "scope": "Valueless TEST. Software inputs for independent review, no release authority.",
+  "shared_admission": {
+    "inboxes": 1,
+    "sha256": "dcd9c81c7630aab6bb439422674c4a6d80af6a9aab54e54054cc5b8993ddf754",
+    "source": "d0e84abec452a58fcd9c9fb2bbc52447931df90b",
+    "write_fronts": 2
+  },
+  "source_sha256": {
+    "commission/admission.py": "ede0369cda0435f900550790dbe8dea1feafd3e4c2d1188f61f5b6dd20a21410",
+    "mesh/beacon/candidate.json": "bf72b693172dce678be00a98602378cd0144e34d980d15c79f35dc6f80f05007",
+    "mesh/beacon/follow.py": "4f82c09a5d8eb6780e12e4a8dc6dd51b2029bcbe17b362d2c4d91f2f25a5c18f",
+    "mesh/beacon/peer/provider.mjs": "e5950709f5a5dfe9973832b755ed91ef1400ff634db20f4eebbc742db55f0df2",
+    "mesh/entry/entry.py": "e16c025693dbee59ea7cf67f2ccaf34e11a79f4288a81f8dfed40410a2285cea",
+    "mesh/fronts/fence.py": "a958473f4943a033c84808567e18b3aaee29edbe66358f35d52348c20c33fdc2",
+    "mesh/passage/adapter/linked_front.py": "05226fb348cbc8d6b28942c5ddda42daecd1bff7d07e7c06775e5bb458773b32",
+    "mesh/passage/app/projection.py": "0fe9000d85556f9f844d411369955dcdc7e23eb08ff72ad33eece49bc36c88c3",
+    "mesh/passage/bounded/audit.py": "e11809e61bd06777b9f36cc614c06b97ff78a72cff0b0e202de644bc37f63563",
+    "mesh/passage/bounded/bridge.py": "cb127b49abf3bb94897faa465fffd9362a8090473dbce7829b42764ea50ba107",
+    "mesh/passage/bounded/observe.py": "c896391646c4c9ddb8b0da05c6449561421877c1f7225dbc089e304c27c46a3d",
+    "mesh/passage/bounded/source.py": "137a80a309bc46b82e13e589cacc776db2dd284712787f7a3d7dcc71c9a88cf0",
+    "mesh/passage/evidence/candidate.json": "d9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348",
+    "mesh/passage/native/evidence/native.json": "815268db75ce397c8ff40e1fb130a9478b9cd74d52c68845ca6eb53711a41a90",
+    "mesh/passage/record.json": "2e4dc022c734bc6d7791bbaf0504c4958e7dc6d044bbcc53c5ee87a90a95c862"
+  },
+  "status": "HOLD"
+}

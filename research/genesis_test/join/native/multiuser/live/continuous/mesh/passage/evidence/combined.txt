@@ -1,0 +1,27 @@
+Chromium 158.0.8127.0
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+Receipt verified in a second tab during sync Vérification des blocs · 16 / 516
+Verifying 50 26.635
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+Verifying 100 45.288
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+Verifying 151 62.471
+Verifying 202 80.949
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+Verifying 253 101.6
+Verifying 304 120.071
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+Verifying 355 137.799
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+Verifying 406 158.628
+Verifying 457 179.025
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+Verifying 507 196.863
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+Verified current height 516 balance 88 nonce 1 f825390643f76f478b22f147c06b0169844d8cef47ded623fd756336a52df4ff 199.68
+browser Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+Single tap retained across unavailable feed Bloc 2 · 3 signatures de validation
+PASS French wallet verified old receipt, current balance hidden, no POST

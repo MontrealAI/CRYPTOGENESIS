@@ -1,0 +1,116 @@
+{
+  "legacy": {
+    "bytes_on_disk": 2346225,
+    "current_balance": null,
+    "executed": 4,
+    "prefix_heights": [
+      1,
+      2,
+      4
+    ],
+    "proof": {
+      "block": "a4f6bd9da0bc9ade63faa7a2d1b3a902b9df73a0b6fcfde2ce55e4912777c888cb6686aa7c0f0de8728d90845838d027:5fe8b6564026a389435fced54897f4e4943f1c58cd73987ea7c4360791ee08cdfa92fecde83a5c5b08fb81582773c126",
+      "cid": "bafkreicorja6pzvq4viadivizbquez3lqkyp5oj3z76kfyke46knycjfoa",
+      "height": 2,
+      "ids": [
+        "f02f5c5bd92f14f5169779d976c2dd0f4a0ae49d88050450d10b7aa96ac22524"
+      ],
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "seconds": 0.04,
+    "source": "legacy",
+    "state": "verified_history",
+    "target": {
+      "chain": "8f84c8611739ee3f1541f5a0cda6497611a4e3ce4f0939d99887037e59a83d2bb371292f3fe7eea5a9f45b08839d42b2:92e5b89219aaeef91ae1e571dfe660cf8dc313fe81a2fa04ea137ec7fad88b1742a9910624a1e40bbaae46da32d81f63",
+      "first": "bafkreigmrsvhdqn7pbf2kvo4lloba7wpsl6hlrynup6uqkymfjj624zgqy",
+      "height": 4,
+      "root": "bafkreie65vcjg2jwuxfhhriydqvdnd37xpfcejxlpks5nyoxtjc6v4d53i",
+      "schema": "node-native-target-1",
+      "tip": "bfd021dc9b3448e3b5d21be8898effd65c7765e0323db9988d13826899f5179dff63bd03d55f9c15565aaf92f5d3a10c:9a51358323de6e96e4a030072f60250be9de65abf657a00d13f3e56b43b7742333d320620db9e040e27db56f6c7430f9"
+    },
+    "v1_receipt_root": "bafkreidmwatqihszwn6ukh3cptkbihsry6s3mpbajitklak5grr2acoici",
+    "v1_root": "bafkreigavnhxpxygmdtoeg5dav4eqvp46g4v3uzkt77sinlxrvxvid52rm",
+    "writes": false
+  },
+  "registry": {
+    "bytes_on_disk": 12009132,
+    "current_balance": null,
+    "executed": 19,
+    "prefix_heights": [
+      1,
+      9,
+      19
+    ],
+    "proof": {
+      "block": "0336bb80b2f5c5c5e817ee2518dd1e50c35f06138087de48ae361f84107ff62d658f7a7e9e240675ee24c1d80666f042:0de45be02559055d30e79595289dc5c1f2c4c887b8194c6da7447f886f50d508245bbcfdaa1177a2b421e029e072c35b",
+      "cid": "bafkreiccg6xtmnaqaq5afjeow4ot7tlfftj4o2j4iomztfwpe4jkhj2fta",
+      "height": 2,
+      "ids": [
+        "f0c33cbd212ba9fda43d7b7aee93085e12d2c4a250e37d8cfce469fd8bbd4dcf"
+      ],
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ]
+    },
+    "seconds": 3.892,
+    "source": "registry",
+    "state": "verified_history",
+    "target": {
+      "chain": "5f18d81deeb03d15ed5c5ec34d3dc89c9a39a002b2afb20110b77944ea247f630d591e22a69b28cc86017d08a7d456d5:f35cf879c825666f08575b1b490c5b0ddcc6443d864770a1388932feb4e2a5010558ae9ffdee2b3dec864d3b4ff6d337",
+      "first": "bafkreiexhqn6qxwq2ficg4x5k6hsxzps75vdoickpvw2kxacepzabpygpy",
+      "height": 19,
+      "root": "bafkreihiofnf3nugb6j3ych6acbyk7avgukcnbwogblh25yetvtbaczspa",
+      "schema": "node-native-target-1",
+      "tip": "d8c7a5ddf39f3652a1b6284ba2383d38c026ba212dcb10b4a8609b5742a0a12571cdb59dad9fe0353a94e9e279a6d31c:9c6f245c4b572bc535ba1c98f9602f457f6db69e2c2897d2a70a2dacc3c1313798dd329fd393502cba5e423a20b7b582"
+    },
+    "transitions": {
+      "admissions": [
+        [
+          6,
+          "compute"
+        ],
+        [
+          10,
+          "commerce"
+        ]
+      ],
+      "held": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "moves": [
+        {
+          "height": 9,
+          "incoming": "seat-e",
+          "outgoing": "seat-d"
+        },
+        {
+          "height": 14,
+          "incoming": "seat-f",
+          "outgoing": "seat-c"
+        }
+      ],
+      "payouts": [
+        13
+      ],
+      "restrictedReaderStop": {
+        "height": 17,
+        "tip": "9a63a4724d02bdfa51e90bf5c6faa48bac44954ca4ab6cb86f01f6070f4ffc78567c5aabb3ce5e190cbdb2b36f5c0ae6:025a969759f55e9b148a871fc0f63e5c11113e02c1e9e9e22a615ed60ac88acf931e9b6a40865c312c43643b88f47f06"
+      },
+      "state": "1398ccec6b060622f8b32ed6fcf7c2a8f470b922e120f39d1af8f9e9bb4244dc436f1467ce5ab98ad227326794e959e4:41c7974cab2defd2822dac121fd0013c857f7fd9811082d545c1b50f0b05fd5a447a61dde255d0d1412edaf65e8610ba"
+    },
+    "v1_receipt_root": "bafkreiatfbvoyjuap4gzhojkgfov6faatiacq3midcplzrgdchvk76fy3a",
+    "v1_root": "bafkreife2tfw4pwtsjh7boajfq3alsqb5hanzw27xsqkw7hcfolufybjqi",
+    "writes": false
+  }
+}

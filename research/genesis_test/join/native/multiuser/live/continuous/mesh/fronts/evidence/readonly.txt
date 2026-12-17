@@ -1,0 +1,8 @@
+integration1 client, archived h1, no signer
+READONLY 8873 Finality paused — Unable to verify 0 writes
+READONLY 8871 Finality paused — Unable to verify 0 writes
+READONLY 8872 Finality paused — Unable to verify 0 writes
+fronts client, archived h1, no signer
+READONLY 8873 Finality paused — Unable to verify 0 writes
+READONLY 8871 Finality paused #1 Compute activated 0 writes
+READONLY 8872 Finality paused #1 Compute activated 0 writes

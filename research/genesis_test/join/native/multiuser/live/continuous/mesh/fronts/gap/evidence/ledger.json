@@ -1,0 +1,228 @@
+{
+  "scope": "Local TEST. One Linux host. Two browser contexts for the same wallet.",
+  "chain": "b28b5643057489093569789632bd372c3421e83d58d9987652deaad998a3df382e216f6fd2527362fbb5caef7513f05b:bbdb03444bc14604cead0e6fa7e0aa44e6f564d044d5db8ffa94834dc36dd9b8d709cea6e424ec37c661338e4d027f11",
+  "first": "bafkreihnw2tsdb7wvm4n6aaauaerjyjrzyow3dlcyb2kdy5lzglhj4pume",
+  "root": "bafkreidwhdwxnptrsvzo4alkfupq3tytmh5kp6yo2zxtbptdhcahryghw4",
+  "prior_h7": "bafkreigcbxeirj77ui3cqkv5wdnnnt4wtjkuqzq7gi7quswr4a77crt2py",
+  "trust": "f77b40b79b13c1f6fc80dc5f3a8e4441ed4299bb5380e8dc164b6e453638df3f",
+  "directory": "6217e2b8824ecabfe9887f0f1255bcfdabfd0e0a03388e8349f3bf972811c5de",
+  "room": "cfd58ca209962a9e7223cfda27d0a2f9ac58771cca7a12871d4b0ad5ec42633d",
+  "native_h7": "5190d7031d72182ac733bb31a55cfe0f1500ec670b5ecf02dc3b544be3962c96",
+  "history": [
+    {
+      "height": 1,
+      "tx": "08486a1f9715d8b7b733de86c8b35d1a0b40dea4e5c591b045ca2384d4da9b96",
+      "root": "bafkreihnw2tsdb7wvm4n6aaauaerjyjrzyow3dlcyb2kdy5lzglhj4pume",
+      "receipt": "bafkreifcjfjqszejmapy4nqlscvrdk7oxiftfphhfiylg62u6vxthzuggi",
+      "kind": "advance_profile",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 0
+    },
+    {
+      "height": 2,
+      "tx": "3b1c35f3c0023f7dfce8d83f79078c566179fbdea023bc93cae0795940cbaeec",
+      "root": "bafkreigdckl6hlyckqthwcoiibc6znjg5shqh5vvvht7qxzmkzafymoalu",
+      "receipt": "bafkreiaggnpkpnqx5uam5mgd6sb2wihaehz5klv6bjp2x5evwgxu5mu35y",
+      "kind": "sponsor_account",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 14,
+      "request": "53a591a23fcf18f07ce14b3e8ab0282d660dc4cafe2159b302b48fc0f1effefa",
+      "amount": 100
+    },
+    {
+      "height": 3,
+      "tx": "85dce622e00603f1fb4a0870c1151514c12ac97deb833fc778731aba745a5f93",
+      "root": "bafkreihd7r3mpqmqkt36r6abesm5kwwygy4sqkvyiq5p75aeqtdeyrfzva",
+      "receipt": "bafkreif6si4qxphlyelf32egk4ffa24gifvlduzdvvzwhbt2jkijmwdbua",
+      "kind": "sponsor_account",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 14,
+      "request": "9589f90d0f553da7de31d447acfa3a59b7babcf3474079de2d686b50f87c2d68",
+      "amount": 100
+    },
+    {
+      "height": 4,
+      "tx": "ddd8616d0a143899ebace4440e17eedbc247276ba0b6509f92f6bf539d921d37",
+      "root": "bafkreibf452zreas7hcf4amtavovlvtt53tyuunsvclzuzzxzwidqsjpxe",
+      "receipt": "bafkreia7ssfenqfz7uamzuradhrmy3mv4jndf67g2uqazquybekes4arzy",
+      "kind": "sponsor_account",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 14,
+      "request": "0fb4f355386760122118b1a2bf375da1efdb15e583af6e7c0d6d792bfd3730f2",
+      "amount": 100
+    },
+    {
+      "height": 5,
+      "tx": "337190a66ff96989cecaea3db971f1b678ddc4345d91b3278886313cc20146e0",
+      "root": "bafkreicuauqojwohporoelk6fjh6x2bthcjgef4lostdfpf3kk72gmk7su",
+      "receipt": "bafkreifbrwgkwujayy5guanwo77pmvny6zsjjxfmfulr5zsxuuaoi3xlem",
+      "kind": "transfer",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 9,
+      "before": [
+        100,
+        0
+      ],
+      "after": [
+        85,
+        1
+      ],
+      "amount": 6
+    },
+    {
+      "height": 6,
+      "tx": "87c2287338b887d02c59b75b9b6e27aff7125489b6969dad265e5ad555611a9f",
+      "root": "bafkreiggd37f6dlj4ufv4tu4k5pcczr4ymsb6yhjrpqpnqakk2paegdmke",
+      "receipt": "bafkreidrj4llbi4iw4mr5e67s3cwi4zz7tdnezj6pk6zv2np52mwar4gt4",
+      "kind": "transfer",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 9,
+      "before": [
+        100,
+        0
+      ],
+      "after": [
+        86,
+        1
+      ],
+      "amount": 5
+    },
+    {
+      "height": 7,
+      "tx": "8c44840f815985bdf995e87b9a865ce0c5cc7714f6812bac32b2af3acbeac3a0",
+      "root": "bafkreigcbxeirj77ui3cqkv5wdnnnt4wtjkuqzq7gi7quswr4a77crt2py",
+      "receipt": "bafkreieyr74lmbyhsdzit4fsm4ttirizcmb6yanw32tfihlvk4de2cjb5i",
+      "kind": "transfer",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 9,
+      "before": [
+        100,
+        0
+      ],
+      "after": [
+        84,
+        1
+      ],
+      "amount": 7
+    },
+    {
+      "height": 8,
+      "tx": "7dd31ed8eb29ec834f0bee5fd6e339cd5509a0599110baf0cb904f1a4a7eeb22",
+      "root": "bafkreiaxle6ng7lmxef2sh53ewtj44ygmfrcp26q6aickzi6jipk6yqyhy",
+      "receipt": "bafkreiae3xxhgpqnzczar5ioxeqdn3m7ng3ylpbnouuygarme6qqqa7j7q",
+      "kind": "sponsor_account",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 14,
+      "request": "e5ed5569d2e4e4a5fd1bfa470aa7d59bb39d544f16c7e97dd66844c447684659",
+      "amount": 100
+    },
+    {
+      "height": 9,
+      "tx": "9aef7a75661bd465ba9830ee17f2f8e2d4cd97768508130b5def823fafc06bfa",
+      "root": "bafkreieoe5pii4lmjnzewxfn2asdfnmlt4quyhpi5ht657vmjpkx3a244i",
+      "receipt": "bafkreib33ist2nx3qaeye2mlzlgtdseb6id2ij34nywff4idxpix6ezgua",
+      "kind": "transfer",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 9,
+      "before": [
+        100,
+        0
+      ],
+      "after": [
+        84,
+        1
+      ],
+      "amount": 7
+    },
+    {
+      "height": 10,
+      "tx": "824fb80bae9aa479a911d200e333397afb38888de97896730b564aee477a02f9",
+      "root": "bafkreiefykvzdmsygiwbbvancd5ynzsgrbbmxkcped3qtyn3g7latvodde",
+      "receipt": "bafkreianzebwvozylkur5xxxxsmdeqhzeok2zt2qcledcbhbscuwj4wkh4",
+      "kind": "transfer",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 9,
+      "before": [
+        84,
+        1
+      ],
+      "after": [
+        70,
+        2
+      ],
+      "amount": 5
+    },
+    {
+      "height": 11,
+      "tx": "f8c75baf6407b79792de4883f9565bad2f92cd493086b8a68ded10aee890ed64",
+      "root": "bafkreidwhdwxnptrsvzo4alkfupq3tytmh5kp6yo2zxtbptdhcahryghw4",
+      "receipt": "bafkreiguwmq2zqdmigk5dpqa2vov763cic5kofqphz2ohnley7oljapf4q",
+      "kind": "transfer",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "fee": 9,
+      "before": [
+        70,
+        2
+      ],
+      "after": [
+        58,
+        3
+      ],
+      "amount": 3
+    }
+  ],
+  "fees": 110,
+  "total": 10000,
+  "pending_tx": "824fb80bae9aa479a911d200e333397afb38888de97896730b564aee477a02f9",
+  "count": 1,
+  "final_account": [
+    58,
+    3
+  ],
+  "public_objects": 45,
+  "public_bytes": 6930970
+}
