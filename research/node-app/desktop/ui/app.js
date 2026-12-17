@@ -19,9 +19,15 @@
     quit: ['Quit', 'Quitter'],
     offer: ['Keep a proof mirror on this computer', 'Conserver un miroir de preuves sur cet ordinateur'],
     privacy: [
-      'Keep a verified copy in Helia (IPFS). Other programs on this computer can request this public history and keep a copy. No Internet sharing or peer announcements. A mirror never votes.',
-      'Conservez une copie vérifiée dans Helia (IPFS). D’autres programmes sur cet ordinateur pourront demander et conserver cet historique public. Aucun partage sur Internet ni aucune annonce aux pairs. Un miroir ne vote jamais.'
+      'Save verified public proofs in Helia (IPFS) on this device. You can keep a copy without sharing. A mirror never votes.',
+      'Enregistrez les preuves publiques vérifiées dans Helia (IPFS) sur cet appareil. Vous pouvez garder une copie sans la partager. Un miroir ne vote jamais.'
     ],
+    external: ['Internet sharing is unavailable. No peer announcements or external proof downloads.', 'Le partage sur Internet est indisponible. Aucune annonce aux pairs ni aucun téléchargement externe de preuves.'],
+    allowLocal: ['Optional · Allow other programs on this computer to request and keep copies.', 'Facultatif · Permettre aux autres programmes de cet ordinateur de demander et de conserver des copies.'],
+    recheck: ['Check and repair saved copy', 'Vérifier et réparer la copie enregistrée'],
+    save: ['Verify and save only', 'Vérifier et enregistrer sans partager'],
+    saving: ['Saving a local copy…', 'Enregistrement d’une copie locale…'],
+    saved: ['Public proofs saved on this device. Sharing is off.', 'Preuves publiques enregistrées sur cet appareil. Le partage est désactivé.'],
     history: ['Public sample', 'Exemple public'],
     sample: ['11 blocks · 46 objects', '11 blocs · 46 objets'],
     download: ['Initial download', 'Téléchargement initial'],
@@ -42,8 +48,8 @@
       'Pause to resume later. Stop to require new consent. Both keep your local copy. Other programs may retain their copies.',
       'Suspendez le partage pour le reprendre plus tard. Si vous l’arrêtez, vous devrez redonner votre accord. Votre copie locale est conservée dans les deux cas. Les autres programmes peuvent garder leurs copies.'
     ],
-    consent: ['I agree to keep this public history and share it on this computer only.', 'J’accepte de conserver cet historique public et de le partager seulement sur cet ordinateur.'],
-    start: ['Verify and start sharing', 'Vérifier et démarrer le partage'],
+    consent: ['Keep a verified copy on this device.', 'Conserver une copie vérifiée sur cet appareil.'],
+    start: ['Save and share on this computer', 'Enregistrer et partager sur cet ordinateur'],
     cancel: ['Cancel', 'Annuler'],
     verified: ['Sample receipt verified on this device', 'Reçu d’exemple vérifié sur cet appareil'],
     event: ['Bob received 7 TEST. The sender paid a 9 TEST fee.', 'Bob a reçu 7 TEST. L’expéditeur a payé 9 TEST de frais.'],
@@ -83,10 +89,11 @@
       'Limite quotidienne d’envoi atteinte. Aucun nouveau transfert. NODE attendra jusqu’à 60 secondes pour recevoir le dernier accusé de réception. Vous pouvez arrêter le partage dès maintenant.'
     ],
     limit: ['Stopped at the limit', 'Limite atteinte'],
-    pausedHelp: ['Your copy stays here. Resume to check it again and share locally.', 'Votre copie reste ici. Reprenez le partage pour la vérifier de nouveau et la rendre accessible localement.'],
+    pausedHelp: ['Sharing is paused. Resume to finish saving, check the proofs and share on this computer.', 'Le partage est suspendu. Reprenez-le pour terminer l’enregistrement, vérifier les preuves et les partager sur cet ordinateur.'],
     servingHelp: ['Pause before checking again. Stop to turn off sharing until you give consent again.', 'Suspendez le partage avant de vérifier de nouveau. Arrêtez-le pour exiger un nouvel accord.'],
-    limitHelp: ['Your copy stays here. Try again after midnight UTC.', 'Votre copie reste ici. Réessayez après minuit UTC.'],
-    kept: ['Saved proof data stays here.', 'Les preuves enregistrées restent ici.'],
+    limitHelp: ['Try again after midnight UTC. NODE will recheck the proofs first.', 'Réessayez après minuit UTC. NODE vérifiera d’abord les preuves.'],
+    partial: ['Saving may be incomplete. Check and repair the copy to resume.', 'L’enregistrement est peut-être incomplet. Vérifiez et réparez la copie pour reprendre.'],
+    kept: ['Local data hasn’t been checked this session. Check and repair the copy before relying on it.', 'Les données locales n’ont pas été vérifiées pendant cette session. Vérifiez et réparez la copie avant de vous y fier.'],
     localOnly: ['No Internet transfers', 'Aucun transfert Internet'],
     usage: ['Proof mirror activity', 'Activité du miroir de preuves'],
     stored: ['Size of retained files including metadata', 'Taille des fichiers conservés, métadonnées comprises'],
@@ -134,7 +141,10 @@
   function offer(show) {
     el('limits').hidden = !show
     el('preserve').setAttribute('aria-expanded',String(show))
-    el('consent').checked = false
+    el('consent').checked = el('local').checked = false
+    el('budgetBox').hidden = true
+    if (show && state) el('limit').value = String(state.limitMiB)
+    write('start',tr('save'))
     el('start').disabled = true
     if (show) el('offer').focus()
   }
@@ -171,7 +181,7 @@
     const date = s?.lastVerified ? new Date(s.lastVerified) : null
     write('when', date && Number.isFinite(date.getTime()) ? tr('previous') + date.toLocaleString(document.documentElement.lang) : linked ? tr('none') : '')
     write('traffic', tr('localOnly'))
-    write('help', mode === 'off' && s.bytes ? tr('kept') : ['limit','paused','serving','draining'].includes(mode) ? tr(mode+'Help') : '')
+    write('help', mode === 'off' && s.saved && verified ? tr('saved') : mode === 'off' && (s.bytes || s.objects) ? tr(s.objects ? 'kept' : 'partial') : ['limit','paused','serving','draining'].includes(mode) ? tr(mode+'Help') : '')
     write('progress', quitting ? tr('stopped') : failed ? '' : !s ? tr('waiting') : checking ? tr('checking') : '')
     const reason = {disk:'diskError',verify:'verifyError',store:'store',busy:'busy'}[s?.error]
     write('error', failed ? tr(storageError ? 'storageError' : 'lost') : linked && (reason || s.state === 'error') ? tr(reason || 'verifyError') : '')
@@ -179,8 +189,13 @@
     el('quit').disabled = !linked || pending
     el('verify').disabled = !linked || pending || checking || ['starting','serving','draining'].includes(mode)
     el('preserve').hidden = linked && mode !== 'off'
+    el('recheck').hidden = !linked || mode !== 'off' || (!s.bytes && !s.objects)
+    el('recheck').disabled = pending || checking
     el('preserve').disabled = !linked || pending || checking
-    if (mode !== 'off') offer(false)
+    if (mode !== 'off' && !el('limits').hidden) offer(false)
+    const local = el('local').checked
+    el('budgetBox').hidden = !local
+    write('start',tr(local ? 'start' : 'save'))
     el('start').disabled = el('preserve').disabled || !el('consent').checked
     el('pause').hidden = mode !== 'serving'
     el('resume').hidden = !['paused','limit'].includes(mode)
@@ -211,7 +226,7 @@
     if (action !== 'status') {
       if (pending) return
       pending = true
-      if (action === 'verify') {focusResult = true; selected = 7}
+      if (action === 'verify' || action === 'retain') {focusResult = true; selected = 7}
       render()
     }
     queue = queue.then(async () => {
@@ -230,7 +245,7 @@
         } else {
           const next = await response.json()
           if (!['idle','checking','ready','error'].includes(next.state) ||
-              !['off','starting','serving','draining','paused','limit'].includes(next.sharing)) throw new Error('Unexpected status')
+              !['off','saving','starting','serving','draining','paused','limit'].includes(next.sharing)) throw new Error('Unexpected status')
           state = next
           if (['en','fr'].includes(next.language) && lang !== next.language) {
             lang = next.language
@@ -245,7 +260,7 @@
       } finally {
         if (action !== 'status') pending = false
         render()
-        if (!quitting && !pending && failures < 3 && !storageError) timer = setTimeout(()=>request('status'),1000)
+        if (!quitting && !pending && failures < 3 && !storageError) timer = setTimeout(()=>request('status'),state?.state==='checking' ? 400 : 1000)
       }
     })
   }
@@ -255,14 +270,19 @@
     render()
     request('language',{language})
   }
+  el('recheck').onclick = () => {offer(false);request('retain',{consent:true})}
   el('preserve').onclick = () => offer(el('limits').hidden)
   el('cancel').onclick = () => {offer(false);el('preserve').focus()}
   el('consent').onchange = render
+  el('local').onchange = render
   el('limit').onchange = () => {el('consent').checked=false;render()}
   el('start').onclick = () => {
     if (!el('consent').checked || state?.sharing !== 'off') return
+    const local = el('local').checked
+    const cap = Number(el('limit').value)
     offer(false)
-    request('preserve',{consent:true,limitMiB:Number(el('limit').value)})
+    if (local) request('preserve',{consent:true,local:true,limitMiB:cap})
+    else request('retain',{consent:true})
   }
   for (const id of ['verify','pause','resume','stop','quit']) el(id).onclick = () => request(id)
   translate()

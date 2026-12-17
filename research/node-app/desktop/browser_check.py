@@ -3,7 +3,7 @@ import sys, os, tempfile, json, shutil, time
 from pathlib import Path
 desktop=Path(sys.argv[1]).resolve()
 sys.path[:0]=[str(desktop),str(desktop.parent)]
-from qualify import opened,send,TX,HASH,SIZE,forward,replay,elapsed,closed,contextlib
+from qualify import software as isolate,opened,send,TX,HASH,SIZE,forward,replay,elapsed,closed,contextlib
 from build import assemble
 from playwright.sync_api import sync_playwright
 run=Path(sys.argv[2]).resolve()
@@ -24,11 +24,10 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
     assert reader.stat().st_size<100000
     state=root/'sender'
     with opened(run,state) as (_,api):
-        v=finish(api,'preserve',limitMiB=64,consent=True)
+        v=finish(api,'preserve',limitMiB=64,consent=True,local=True)
         assert v['sourceReads']==46
         api('pause')
-    shutil.copytree(run.parent,root/'sender-code',ignore=shutil.ignore_patterns('staging'))
-    software=root/'sender-code/run'
+    software=isolate(run,root/'sender-code')
     with opened(software,state) as (_,api):
         v=finish(api,'resume')
         assert v['sourceReads']==0

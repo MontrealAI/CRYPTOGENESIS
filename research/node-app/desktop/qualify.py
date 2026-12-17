@@ -190,11 +190,27 @@ def until(page,mode):
 def consent(page,cap):
     page.locator('#preserve').click()
     assert page.locator('#start').is_disabled()
+    assert not page.locator('#local').is_checked()
+    page.locator('#local').check()
     page.locator('#limit').select_option(str(cap))
     page.locator('#consent').check()
     page.locator('#start').click()
     until(page,'serving')
 
+
+def software(run,dest):
+    # Fixed package files only. Fresh profiles, no proof inputs or wallet.
+    dest.mkdir()
+    for item in ('bin','lib'):
+        (dest/item).symlink_to(run.parent/item)
+    app=dest/'app'
+    app.mkdir()
+    for item in ('engine','ui'):
+        (app/item).symlink_to(run.parent/'app'/item)
+    for item in ('pins.json','target.json','launch.py'):
+        shutil.copyfile(run.parent/'app'/item,app/item)
+    shutil.copy2(run,dest/'run')
+    return dest/'run'
 
 def trial(installed,root,browser):
     state=root/'sender'
@@ -202,6 +218,9 @@ def trial(installed,root,browser):
     with opened(installed,state,browser) as (page,api):
         assert api()['sharing']=='off' and not api()['port']
         api('preserve',400,limitMiB=16,consent=False)
+        api('preserve',400,limitMiB=16,consent=True)
+        api('preserve',403,limitMiB=16,consent=True,local=True,external=True)
+        api('retain',400,consent=False)
         assert not (state/'proofs').exists()
         report['open_s']=elapsed(t)
         start=monotonic()
@@ -220,6 +239,15 @@ def trial(installed,root,browser):
         page.locator('html[lang="fr-CA"]').wait_for()
         assert page.evaluate('document.documentElement.scrollWidth<=320')
         start=monotonic()
+        page.locator('#preserve').click()
+        assert not page.locator('#local').is_checked() and page.locator('#budgetBox').is_hidden()
+        page.locator('#consent').check()
+        page.locator('#start').click()
+        observe(page,api,'retain',lambda s,u:s['saved'] and s['sharing']==u[1]=='off' and not s['port'])
+        report['retain_s']=elapsed(start)
+        assert not api()['external'] and api()['objects']==46
+        api('resume',409)
+        start=monotonic()
         consent(page,16)
         report['preserve_s']=elapsed(start)
         v=api()
@@ -232,10 +260,9 @@ def trial(installed,root,browser):
     print(json.dumps(report),flush=True)
     # Never mutate an installation or remove a real proof. Copy only software.
     path=root/'software'
-    shutil.copytree(installed.parent,path,ignore=shutil.ignore_patterns('staging'))
-    run=path/'run'
+    run=software(installed,path)
     receiver=root/'receiver'
-    shutil.copytree(path,receiver)
+    software(installed,receiver)
     assert not (receiver/'app/staging').exists()
     with opened(run,state,browser) as (page,api):
         assert api()['language']=='fr'

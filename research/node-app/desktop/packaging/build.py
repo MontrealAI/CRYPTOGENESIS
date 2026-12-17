@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 APP = 'sovereign-node-test-mirror'
-VERSION = '0.2.0~test2'
+VERSION = '0.2.0~test3'
 DEB = f'{APP}_{VERSION}_amd64_UNSIGNED.deb'
 EPOCH = 946684800
 
@@ -165,6 +165,8 @@ def build(source, dest):
                 if buf.startswith(b'\x7fELF'):
                     levels = {int(v) for v in re.findall(rb'GLIBC_2\.(\d+)\x00',buf)}
                     need(not levels or max(levels)<=39,'Requires newer glibc than Ubuntu 24.04: '+rel)
+            need(p.suffix.lower() not in {'.key','.crt','.pem','.p12','.journal','.sqlite','.log'},
+                 'Unexpected host data in build')
             inventory.append(sha(p)+'  '+rel+'\n')
         (dest/'FILES.sha256').write_text(''.join(inventory))
         copy(dest/'FILES.sha256',base/'FILES.sha256')

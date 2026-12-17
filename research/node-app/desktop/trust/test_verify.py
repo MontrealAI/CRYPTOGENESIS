@@ -1,5 +1,7 @@
 """Synthetic fixtures only. All generated keys live in memory for a single test."""
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,6 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import verify as v
+import audit
 
 NOW = 2_000_000_000
 
@@ -41,19 +44,133 @@ class InventoryTest(unittest.TestCase):
         self.clock = self.enterContext(patch('verify.time.time', return_value=NOW))
         self.out = self.home/'out'
         self.out.mkdir()
-        sums = []
-        for name in sorted(v.FILES):
-            payload = ('synthetic fixture ' + name).encode()
-            (self.out/name).write_bytes(payload)
-            sums.append(v.digest(payload) + '  ' + name + '\n')
         self.sums = self.out/'SHA256SUMS'
-        self.sums.write_text(''.join(sums))
+        # Deliberately tiny synthetic runtime. Only tests replace the production pins.
+        self.components = [dict(type='library',name='fake',version='1')]
+        self.enterContext(patch('audit.COMPONENTS', v.digest(v.canonical(self.components))))
+        self.enterContext(patch('audit.RUNTIME', v.digest(self.row('bin/node', b'pretend'))))
+        self.enterContext(patch('audit.MODULES', v.digest(b'')))
+        self.kit()
         self.root, self.release = pair(), pair()
         self.one = self.home/'one'
         self.two = self.home/'two'
         self.manifest = self.home/'inventory'
         self.bootstrap()
         self.publish()
+
+    def row(self, suffix, data):
+        return (v.digest(data) + '  ' + audit.PREFIX + suffix + '\n').encode()
+
+    def kit(self, version=v.VERSION, *, actual=None, arch='amd64', runtime=b'pretend',
+            mismatch=False, extra=False, hook=False, components=None, payload=b'empty',
+            depends=audit.DEPENDS):
+        self.version = version
+        package = v.package_name(version)
+        for p in self.out.glob('*.deb'):
+            p.unlink()
+        root = self.home/'fixture'
+        if root.exists():
+            shutil.rmtree(root)
+        base = root/audit.PREFIX
+        (root/'DEBIAN').mkdir(parents=True)
+        (root/'DEBIAN/control').write_text(f"""Package: {audit.APP}
+Version: {actual or version}
+Architecture: {arch}
+Section: utils
+Priority: optional
+Maintainer: Example <nobody@example.invalid>
+Installed-Size: 1
+Depends: {depends}
+Description: Synthetic TEST only
+""")
+        if hook:
+            (root/'DEBIAN/postinst').write_text('#!/bin/sh\nexit 0\n')
+            (root/'DEBIAN/postinst').chmod(0o755)
+        entries = {audit.PREFIX+'bin/node':runtime,audit.PREFIX+'run':b'fixture',
+                   audit.PREFIX+'app/launch.py':payload, audit.DESKTOP:b'desktop', audit.ICON:b'icon'}
+        rows = []
+        for path, data in entries.items():
+            dst = root/path
+            dst.parent.mkdir(exist_ok=True,parents=True)
+            dst.write_bytes(data)
+            if dst.name in ('run','node'):
+                dst.chmod(0o755)
+            rows.append(v.digest(data) + '  ' + path + '\n')
+        if mismatch:
+            (base/'run').write_bytes(b'altered')
+        if extra:
+            (base/'extra').write_bytes(b'not listed')
+        bom = v.canonical(dict(bomFormat='CycloneDX',
+            metadata={'component':dict(name=audit.APP,version=version,type='application')},
+            components=self.components if components is None else components))
+        for name, data in [('FILES.sha256',''.join(rows).encode()), ('mirror.cdx.json',bom)]:
+            (base/name).write_bytes(data)
+            (self.out/name).write_bytes(data)
+        for path in [root,*root.rglob('*')]:
+            if path.is_dir():
+                path.chmod(0o755)
+            elif path.name not in ('run','node','postinst'):
+                path.chmod(0o644)
+        subprocess.run(['/usr/bin/dpkg-deb','--build','--root-owner-group','-Zgzip',root,
+                        self.out/package], check=True, stdout=subprocess.DEVNULL)
+        self.sums.write_text(''.join(v.digest((self.out/name).read_bytes())+'  '+name+'\n'
+                                    for name in ['FILES.sha256','mirror.cdx.json',package]))
+
+    def test_newer_manifest_cannot_downgrade_package(self):
+        self.kit('0.2.0~test10')
+        self.publish(version=4)
+        self.check()
+        self.kit('0.2.0~test9')
+        self.publish(version=5)
+        with self.assertRaisesRegex(ValueError, 'Rollback'):
+            self.check()
+        self.kit('0.2.0~test11')
+        self.publish(version=6)
+        self.check()
+
+    def test_rollback_below_initial_minimum(self):
+        self.kit('0.2.0~test2')
+        self.publish()
+        with self.assertRaisesRegex(ValueError, 'minimum'):
+            self.check()
+
+    def test_manifest_version_must_identify_this_payload(self):
+        self.publish(packageVersion='0.2.0~test4')
+        with self.assertRaisesRegex(ValueError, 'inventory members'):
+            self.check()
+
+    def test_version_syntax_is_unambiguous(self):
+        for version in (True, 3, None, '0.2.0~test03', '0.2.0~test3+backport', '1:0.2.0~test3'):
+            self.publish(packageVersion=version)
+            with self.assertRaisesRegex(ValueError, 'Unsupported TEST'):
+                self.check()
+
+    def test_package_replacement_under_newer_metadata(self):
+        self.check()
+        self.kit(payload=b'changed')
+        self.publish(version=2)
+        with self.assertRaisesRegex(ValueError, 'Rollback'):
+            self.check()
+
+    def test_real_control_version_and_architecture(self):
+        for version, opts in enumerate([{'actual':'0.2.0~test2'}, {'arch':'arm64'}], 1):
+            self.kit(**opts)
+            self.publish(version=version)
+            with self.assertRaisesRegex(ValueError,'Wrong package'):
+                self.check()
+
+    def test_audited_members_and_pins_under_valid_signatures(self):
+        errors = [({'runtime':b'changed'},'Runtime'),({'extra':True},'Unexpected package'),
+                  ({'mismatch':True},'Payload mismatch'),({'hook':True},'maintainer script'),
+                  ({'components':[]},'SBOM'),({'depends':'extra-package'},'system dependencies')]
+        for version,(opts,error) in enumerate(errors, 1):
+            self.kit(**opts)
+            self.publish(version=version)
+            with self.assertRaisesRegex(ValueError,error):
+                self.check()
+        self.kit()
+        self.publish(version=len(errors)+1)
+        self.check()
 
     def bootstrap(self, expires=NOW + 600):
         body = dict(type=v.ROOT, version=1, expires=expires, root=quorum(self.root),
@@ -63,7 +180,7 @@ class InventoryTest(unittest.TestCase):
 
     def publish(self, keys=None, version=1, **fields):
         body = dict(type=v.MANIFEST, version=version, expires=NOW + 300, rootVersion=1,
-                    sha256sums=v.digest(self.sums.read_bytes()))
+                    packageVersion=self.version, sha256sums=v.digest(self.sums.read_bytes()))
         self.manifest.write_bytes(signed(body | fields, keys or self.release))
 
     def check(self, *roots):
