@@ -6,6 +6,7 @@ from aiohttp import ClientSession, web
 from playwright.async_api import async_playwright
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
+import archive_window as window
 from reader_trial import bundle, materialize, tls, ro, witness, link
 
 
@@ -16,7 +17,12 @@ async def gateway(root,origin,port,mode):
     sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
     sock.bind(('127.0.0.1',port))
     port=sock.getsockname()[1]
-    app=ro.application(root/'public',root/'budget',f'127.0.0.1:{port}',origin)
+    authority=f'127.0.0.1:{port}'
+    state=root/'budget'
+    if mode=='first':
+        window.arm(state,authority,origin)
+    service=ro if mode=='corrupt' else window
+    app=service.application(root/'public',state,authority,origin)
     count=0
     @web.middleware
     async def observe(req,handler):
@@ -42,7 +48,10 @@ async def gateway(root,origin,port,mode):
     await runner.setup()
     await web.SockSite(runner,sock,ssl_context=ctx).start()
     print(port,flush=True)
-    await asyncio.Event().wait()
+    if service is window:
+        await window.cutoff(state,authority,origin,runner.cleanup)
+    else:
+        await asyncio.Event().wait()
 
 
 async def run(root,archive,assets,chrome,negative):
@@ -67,7 +76,7 @@ async def run(root,archive,assets,chrome,negative):
     db=root/'budget'
     limit=10 if negative else 36
     ro.inventory(db,keys,limit,limit*ro.MAX)
-    ro.enable(db,True)
+    if negative:ro.enable(db,True)
     def remaining():
         with closing(ro.connect(db)) as c:
             n,b=c.execute('select remaining,bytes from quota').fetchone()
@@ -92,21 +101,22 @@ async def run(root,archive,assets,chrome,negative):
              'gateway',str(root),origin,str(port),mode,stdout=asyncio.subprocess.PIPE)
         port=int(await asyncio.wait_for(child.stdout.readline(),10))
     try:
-        await launch('corrupt' if negative else 'plain')
+        await launch('corrupt' if negative else 'first')
         base=f'https://127.0.0.1:{port}'
         files.update(bundle(assets,public,pins,keys,base))
         trust=ssl.create_default_context(cafile=str(root/'cert'))
         async with ClientSession(headers={'Origin':origin}) as c:
             for path in ('/','/admin','/feed','/validator','/submit','/ipfs/'+link.cid(b'other')):
                 async with c.get(base+path,ssl=trust) as r:assert r.status==404
-            async with c.post(base+'/ipfs/'+keys[0],ssl=trust) as r:assert r.status==405
+            async with c.post(base+'/ipfs/'+keys[0],ssl=trust) as r:assert r.status==(405 if negative else 404)
         assert remaining()==limit
         async with async_playwright() as pw:
             browser=await pw.chromium.launch(executable_path=str(chrome),
                 args=['--disable-background-networking','--ignore-certificate-errors-spki-list='+pin])
             async def visit(lang,mode):
                 sent.clear()
-                page=await browser.new_page(locale=lang,service_workers='block')
+                page=await browser.new_page(locale=lang,service_workers='block',
+                    **(dict(viewport=dict(width=375,height=667),is_mobile=True,has_touch=True) if lang=='fr-CA' else {}))
                 calls=[]
                 errors=[]
                 page.on('request',lambda r:calls.append(r.url))
@@ -124,6 +134,7 @@ async def run(root,archive,assets,chrome,negative):
                     print(json.dumps(dict(lang=lang,mode=mode,state=state,remaining=remaining(),
                         click_s=round(now-t,3),open_s=round(now-start,3),ui_body=sum(x[1] for x in sent),
                         ui_requests=len(sent),last_ui_request_s=round(sent[-1][2]-start,3))),flush=True)
+                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                     assert state==expected and before-remaining()==n,errors
                     assert await page.locator('code').text_content()==(witness.SPEC['tx'] if state=='verified' else '')
                 if mode=='cut':
@@ -148,10 +159,13 @@ async def run(root,archive,assets,chrome,negative):
                 assert remaining()==18
                 await visit('fr-CA','cut')
             await browser.close()
-        await launch('plain')
+        await launch('corrupt' if negative else 'plain')
         assert remaining()==0
         async with ClientSession(headers={'Origin':origin}) as c:
             async with c.get(base+'/ipfs/'+keys[0]+'?format=raw',ssl=trust) as r:assert r.status==503
+        if not negative:
+            window.stop(db)
+            assert await asyncio.wait_for(child.wait(),5)==0
         await stop()
         assert len(records)==limit and all(x.startswith('GET ') for x in records)
         assert sum('partial' in x for x in records)==int(not negative)
