@@ -22,7 +22,7 @@ def checked(name):
     return b
 
 
-def assemble(include_sample=True):
+def assemble(include_sample=True, desktop=False):
     ui = HERE/'ui'
     raw = lzma.decompress(checked('history.json.xz'))
     if not raw.isascii() or any(c in raw for c in (b"<", b"'", b"\\", b"\n", b"\r")):
@@ -35,6 +35,14 @@ def assemble(include_sample=True):
         raise ValueError('Unexpected end tag')
     style = (ui/'style.css').read_text()
     page = (ui/'index.html').read_text()
+    if desktop:
+        script = script.replace('. Sharing is off.', '.').replace(' Le partage est désactivé.', '')
+        fragment = (HERE/'desktop/panel.html').read_text()
+        page = page.replace('<h2 data-i="unavailable"></h2>','').replace('<p data-i="privacy"></p>','')
+        page = page.replace('<p data-i="consent"></p>',fragment)
+        page = page.replace("default-src 'none';", "default-src 'none'; connect-src 'self';")
+        script += '\n;\n' + (HERE/'desktop/panel.js').read_text()
+        style += (HERE/'desktop/panel.css').read_text()
     for name, payload in [('style', style), ('script', script)]:
         digest = base64.b64encode(hashlib.sha256(payload.encode()).digest()).decode()
         marker = '/*' + name.upper() + '*/'

@@ -110,10 +110,41 @@ async def exercise(root, browser, room, pin, ui, nodes, intake, proofs, mirror, 
         if i == 0:
             await intake.start()
             await nodes[1].start()
+        if i == 1:
+            check(await p.evaluate('location.origin')==UI.split('/CRYPTO')[0], 'Backup origin')
+            password = secrets.token_urlsafe(32)
+            address = await p.text_content('#account')
+            await p.locator('#recovery summary').click()
+            await p.fill('#savePass', password)
+            async with p.expect_download() as download:
+                await p.click('#backup')
+            file = await download.value
+            encrypted = (await file.path()).read_bytes()
+            await file.delete()
         if i < 2:
             await p.context.close()
         else:
-            active = p
+            await p.context.close()
+            active = await page()
+            await active.goto(COPY+'?en&net='+pin)
+            await active.click('#join[href]')
+            await active.click('#restore')
+            check(await active.evaluate('location.origin==="https://localhost:8875" && !view') and
+                  not await active.evaluate("store('vault')"),'Fresh destination')
+            damaged = json.loads(encrypted)
+            damaged['box'] = ('0' if damaged['box'][0]!='0' else '1') + damaged['box'][1:]
+            for payload,phrase in [(encrypted,password+'x'),(json.dumps(damaged).encode(),password),(encrypted,password)]:
+                await active.set_input_files('#file',dict(name='backup.json',mimeType='application/json',buffer=payload))
+                await active.fill('#pass',phrase)
+                await active.click('#importNow')
+                if payload != encrypted or phrase != password:
+                    await active.wait_for_function("()=>msg==='invalid'&&!busy")
+                    check(not await active.evaluate("store('vault')") and len(submits)==3,'Invalid restore')
+            await settled(active,100)
+            check(await active.text_content('#account')==address and
+                  await active.evaluate("view.height===4&&view.nonce===0&&!pending&&!directPeer") and
+                  len(submits)==3,'Cross-origin wallet state')
+            print('Cross-origin recovery verified before spend',flush=True)
     check(len(rows()) == 4 and [n for n, _ in submits] == [8871]*3 and mirror.reads > 0,
           'Expected three grants and direct Helia reads')
     check(len(wallets) == 3 and all(row['requests'] == [offer[1]]
@@ -189,7 +220,7 @@ async def exercise(root, browser, room, pin, ui, nodes, intake, proofs, mirror, 
     check(mirror.reads > before and all(port in range(8871, 8876) for port, _, _ in seen),
           'Unexpected origin or missing cold reads')
     check(all(port!=8873 for port,_,_ in seen[outage:]),'Publisher fallback')
-    return dict(successor_restored=True,old_receipt_before_grant=True, replica_after_outage=True, browser=browser.version, grants=3, payment=7, fee=9, balance=84, height=5,
+    return dict(cross_origin=True,wrong_password_refused=True,damaged_backup_refused=True,successor_restored=True,old_receipt_before_grant=True, replica_after_outage=True, browser=browser.version, grants=3, payment=7, fee=9, balance=84, height=5,
                 payment_ms=elapsed, submits=len(submits), direct_reads=before,
                 historical_reads=mirror.reads-before, historical_heights=[2, 5], cold_helia=True,
                 first_grant_without_relay=True, static_and_first_gateway_down=True,
