@@ -35,8 +35,19 @@ def exercise(browser, path, lang, width):
 
     page.route('**/*',local)
     # Use an explicit browser signal in this intercepted, synthetic view.
+    # This DOM fixture intercepts every request and never opens a real route.
+    # Clearing Playwright's offline flag falls back to OS reachability, which
+    # stays offline inside Docker --network none. Explicitly emulate both
+    # navigator states while keeping the container and browser isolated.
+    cdp = page.context.new_cdp_session(page)
+    cdp.send('Network.enable')
+
+    def network(offline):
+        cdp.send('Network.overrideNetworkState', dict(
+            offline=offline, latency=0, downloadThroughput=-1, uploadThroughput=-1))
+
     # A loopback-only host can correctly start out offline.
-    page.context.set_offline(True)
+    network(True)
     page.goto(url)
     page.wait_for_function("()=>document.getElementById('requestURL').value.length>0")
     assert page.url == url.split('/pay1/')[0]
@@ -44,7 +55,7 @@ def exercise(browser, path, lang, width):
     page.wait_for_function("()=>msg==='fail'||msg==='closed'")
     page.wait_for_function("()=>document.getElementById('networkState').textContent===('"+('Offline' if lang=='en' else 'Hors ligne')+"')")
     assert page.is_disabled('#reviewRequest') and page.is_disabled('#send')
-    page.context.set_offline(False)
+    network(False)
     page.wait_for_function("()=>navigator.onLine")
     page.wait_for_function("label=>document.getElementById('networkState').textContent.startsWith(label)",
                            arg='Paused' if lang=='en' else 'En pause')
@@ -84,10 +95,10 @@ def exercise(browser, path, lang, width):
         return jsQR(image.data,w,h).data
     }""")
     assert result == url.split('/pay1/')[0]+'/pay1/guest-'+'b'*20+'/12'
-    page.context.set_offline(True)
+    network(True)
     page.wait_for_function("()=>document.getElementById('networkState').textContent===('"+('Offline' if lang=='en' else 'Hors ligne')+"')")
     assert page.is_disabled('#send') and page.text_content('#balance')=='—'
-    page.context.set_offline(False)
+    network(False)
     page.wait_for_function("()=>navigator.onLine")
     page.evaluate('draw()')
     assert page.is_disabled('#send') and page.text_content('#balance')=='—'
