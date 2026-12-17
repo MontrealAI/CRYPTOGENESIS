@@ -1,0 +1,93 @@
+name: Qualify and publish unsigned offline NODE u1 TEST
+on:
+  push:
+    branches: [test/node-offline-u1-publish]
+    paths: ['.github/workflows/node-offline-u1.yml','research/node-offline/publish.sh']
+permissions: {}
+concurrency: node-offline-u1-release
+jobs:
+  download:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PACKAGE: SOVEREIGN-NODE-Offline-TEST-u1-UNSIGNED.zip
+      SRC: 677e617dc7c3db4eb61977aac3f21eea24ec10e0
+      MESH: research/genesis_test/join/native/multiuser/live/continuous/mesh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 677e617dc7c3db4eb61977aac3f21eea24ec10e0
+          persist-credentials: false
+          sparse-checkout: |
+            research/node-offline
+            research/genesis_test/join/native/multiuser/live/continuous/mesh
+            research/genesis_test/join/native/multiuser/live/continuous/commission/archive_trial
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          path: release-tools
+          sparse-checkout: research/node-offline
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Rebuild from the pinned public mesh1, reviewed source inputs and locked Helia tree
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SRC"
+          . /etc/os-release
+          test "$ID-$VERSION_ID-$(uname -m)" = ubuntu-24.04-x86_64
+          test "$(node -v)" = v24.22.3
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 --max-time 180 \
+            https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/join1-tools-test-20261216.1/SOVEREIGN-NODE-TEST-mesh1.zip -o "$RUNNER_TEMP/mesh1.zip"
+          (cd "$MESH/passage/retention" && npm ci --ignore-scripts --no-audit --no-fund)
+          mkdir "$RUNNER_TEMP/stage"
+          python -I -B research/node-offline/build.py "$RUNNER_TEMP/mesh1.zip" "$RUNNER_TEMP/stage/$PACKAGE"
+          cp research/node-offline/START-HERE.md "$RUNNER_TEMP/stage/"
+          cd "$RUNNER_TEMP/stage"
+          sha256sum "$PACKAGE" START-HERE.md | tee SHA256SUMS
+          echo '2f4c4b7478e721b5d488ea8a5ba08b5afb026add7b8612337b9a430588dca749  SHA256SUMS' | sha256sum -c -
+      - name: Stage three TEST assets and download each by its release asset ID
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash release-tools/research/node-offline/publish.sh stage
+      - name: Use the pinned OpenSSL 3.5.10 source and dedicated Python 3.12.16 environment
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 --max-time 120 \
+            https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz -o ssl.tar.gz
+          echo '809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03  ssl.tar.gz' | sha256sum -c -
+          tar -xzf ssl.tar.gz
+          cd openssl-3.5.10
+          ./Configure no-tests no-shared no-docs --prefix="$RUNNER_TEMP/ssl" > "$RUNNER_TEMP/config.log"
+          make -s -j"$(nproc)" build_sw > "$RUNNER_TEMP/compile.log" 2>&1 || { tail -40 "$RUNNER_TEMP/compile.log"; exit 1; }
+          mkdir "$RUNNER_TEMP/cli"
+          cp apps/openssl "$RUNNER_TEMP/cli/"
+          "$RUNNER_TEMP/cli/openssl" version
+          echo "$RUNNER_TEMP/cli" >> "$GITHUB_PATH"
+          python -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/python" -m pip install --only-binary=:all: wasmtime==51.0.0 aiohttp==3.14.5 playwright==1.62.0
+          echo "$RUNNER_TEMP/env/bin" >> "$GITHUB_PATH"
+      - name: Verify actual staged bytes in clean user state, Chrome EN and FR, cold replay and refusals
+        run: |
+          set -euo pipefail
+          python -I -B "$RUNNER_TEMP/download/$PACKAGE" --check
+          python -I -B research/node-offline/test_preview.py "$RUNNER_TEMP/download/$PACKAGE"
+      - name: Recheck all draft downloads, publish only the unsigned TEST pre-release and match public bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.stage.outputs.id }}
+        run: bash release-tools/research/node-offline/publish.sh publish "$ID"
+      - name: Reopen the exact public download offline
+        run: |
+          set -euo pipefail
+          export HOME="$(mktemp -d)"
+          python -I -B "$RUNNER_TEMP/public/$PACKAGE" --audit
