@@ -50,7 +50,7 @@ def tls(root):
     return ctx,base64.b64encode(hashlib.sha256(pub).digest()).decode()
 
 
-async def trial(root,archive,chrome):
+async def trial(root,archive,chrome,header):
     public=root/'public'
     public.mkdir()
     pins=root/'pins'
@@ -88,7 +88,8 @@ async def trial(root,archive,chrome):
             return web.Response(status=204,headers={'Access-Control-Allow-Origin':origin,
                 'Access-Control-Allow-Headers':HEADER,'Access-Control-Allow-Methods':'GET',
                 'Access-Control-Max-Age':'0','Cache-Control':'no-store'})
-        app.router.add_options('/ipfs/{key}',options)
+        if header:
+            app.router.add_options('/ipfs/{key}',options)
         async def record(req,res):
             counts.append((req.method,res.status,res.content_length or 0))
         app.on_response_prepare.append(record)
@@ -108,7 +109,7 @@ async def trial(root,archive,chrome):
                              {'Access-Control-Request-Method':'POST'},
                              {'Access-Control-Request-Headers':'authorization'}):
                 async with client.options(url,headers=valid|override,ssl=trust) as res:
-                    assert res.status==403 and 'Access-Control-Allow-Origin' not in res.headers
+                    assert res.status==(403 if header else 405) and 'Access-Control-Allow-Origin' not in res.headers
             for path in ('/','/admin','/feed','/validator','/submit','/ipfs/'+link.cid(b'other')):
                 async with client.get(gateway+path,headers={'Origin':origin},ssl=trust) as res:
                     assert res.status==404
@@ -125,23 +126,31 @@ async def trial(root,archive,chrome):
                 tab=await context.new_page()
                 await tab.goto(origin)
                 async def read(k,cut=False):
-                    return await tab.evaluate("""async ([url,cut,expected])=>{
+                    return await tab.evaluate("""async ([url,cut,header,expected])=>{
                         const ac=new AbortController()
                         const r=await fetch(url,{credentials:'omit',redirect:'error',cache:'no-store',
-                            headers:{'ngrok-skip-browser-warning':'1'},signal:ac.signal})
+                            headers:header?{'ngrok-skip-browser-warning':'1'}:{},signal:ac.signal})
                         if(!r.ok || r.headers.get('content-type')!=='application/octet-stream')
                             throw Error('Unexpected proof response')
-                        if(cut){ ac.abort(); return null }
+                        if(cut){
+                            const reader=r.body.getReader({mode:'byob'})
+                            const part=await reader.read(new Uint8Array(16384))
+                            const size=Number(r.headers.get('content-length'))
+                            if(part.done || !part.value.length || !(part.value.length<size))
+                                throw Error('Expected partial body')
+                            ac.abort()
+                            return part.value.length
+                        }
                         const b=new Uint8Array(await r.arrayBuffer())
                         const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',b))
                         if(!expected.every((x,i)=>hash[i]===x)) throw Error('CID mismatch')
                         let s=''
                         for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.slice(i,i+8192))
                         return [btoa(s),Array.from(hash)]
-                    }""",[gateway+'/ipfs/'+k+'?format=raw',cut,list(base64.b32decode(k[1:].upper()+'======')[4:])])
+                    }""",[gateway+'/ipfs/'+k+'?format=raw',cut,header,list(base64.b32decode(k[1:].upper()+'======')[4:])])
                 for i,k in enumerate(keys):
                     if idx==0 and i==7:
-                        await read(k,True)
+                        print('Partial bytes consumed before abort',await read(k,True))
                         await runner.cleanup()
                         with closing(ro.connect(db)) as c:
                             assert c.execute('select remaining from quota').fetchone()==(11,)
@@ -157,8 +166,8 @@ async def trial(root,archive,chrome):
         with closing(ro.connect(db)) as c:
             assert c.execute('select remaining,bytes from quota').fetchone()==(0,0)
         assert sum(m=='GET' and s==200 for m,s,_ in counts)==19
-        assert counts.count(('OPTIONS',204,0))==19
-        assert len(counts)==38
+        assert counts.count(('OPTIONS',204,0))==(19 if header else 0)
+        assert len(counts)==(38 if header else 19)
         print('GET 19, OPTIONS',counts.count(('OPTIONS',204,0)),'response bodies offered',sum(x[2] for x in counts))
         await runner.cleanup()
         runner=await start()
@@ -181,5 +190,7 @@ if __name__=='__main__':
     os.umask(0o077)
     archive,app,chrome=map(Path,sys.argv[1:])
     installed.bind(app)
-    with tempfile.TemporaryDirectory() as tmp:
-        asyncio.run(trial(Path(tmp),archive,chrome))
+    for header in (False,True):
+        print('Warning header enabled',header)
+        with tempfile.TemporaryDirectory() as tmp:
+            asyncio.run(trial(Path(tmp),archive,chrome,header))
