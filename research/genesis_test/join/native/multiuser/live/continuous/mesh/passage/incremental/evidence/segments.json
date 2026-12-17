@@ -1,0 +1,30 @@
+{
+  "added_516": {
+    "bytes": 405711,
+    "created": 1,
+    "head": "946d2adb13cc013c4d51cff3104a12ec141e4313a1fa7dd7f30fc3d9bb310f6d",
+    "height": 516
+  },
+  "archive_scope": "private offline backup only",
+  "largest_file": 13316759,
+  "old_link": "bafkreicgr3p6p2b4q6rfpt76h2q363t4sj37bcgvlbrumeilycveidkbsu",
+  "original_receipt": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+  "repeat_writes": 0,
+  "restored": {
+    "height": 516,
+    "objects": 2066,
+    "reused": 4,
+    "segments": 18,
+    "verified_balance": null,
+    "writes": false
+  },
+  "source_bytes": 285468728,
+  "stored_bytes": 209326672,
+  "through_515": {
+    "bytes": 208920961,
+    "created": 17,
+    "head": "81c42e97b6c8c61949fbdd627619647b27097f9cc3a9200e87581428f69b5672",
+    "height": 515
+  },
+  "uploaded": false
+}

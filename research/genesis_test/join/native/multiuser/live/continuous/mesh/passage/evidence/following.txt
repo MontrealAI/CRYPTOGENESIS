@@ -1,0 +1,14 @@
+Chromium 158.0.8127.0 French, intercepted GET only, no external traffic
+Original grant verified while the wallet was catching up Vérification des blocs · 16 / 515
+Active reader 50 29.21
+Active reader 101 48.44
+Active reader 152 67.75
+Active reader 202 85.96
+Active reader 253 106.27
+Active reader 303 125.48
+Active reader 353 144.8
+Active reader 403 162.91
+Active reader 454 182.24
+Active reader 505 199.39
+Ready 516 88 Portefeuille restauré
+PASS one native worker followed the tip from 515 to 516, 88 TEST nonce 1, no POST 2156 GETs

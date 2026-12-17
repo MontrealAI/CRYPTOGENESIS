@@ -1,0 +1,1547 @@
+{
+  "history": "6115a8561e66c17d5b7ca1b108e8a5ca359c2b667cd9044898517288b5723b10",
+  "wasmtime": "51.0.0",
+  "engine": "chromium",
+  "version": "158.0.8127.0",
+  "bundle": "adcfdfdd858696a969c8f4cb21a689e94f255ff20591fb6cec2e1e9c3739def8",
+  "core": "61831e8a5c3da034da613a8f90c169a5fc2c7cb1d94197ba2fe6c3791e80a2cd",
+  "strict": "c53f6b2a3034234871fbfd49faf58fda86c2cda13b843f26aa79b81520c44125",
+  "worker": "35787192cd1bb3c118fd68c231c3222063b91a7172c0d2472c4b6b9d35e9e060",
+  "nativeDigest": "b3df7c9b0b55cff8af976e1f332cf25047920cc56d631aa9b6e18167701881da",
+  "browserDigest": "b3df7c9b0b55cff8af976e1f332cf25047920cc56d631aa9b6e18167701881da",
+  "state": "1398ccec6b060622f8b32ed6fcf7c2a8f470b922e120f39d1af8f9e9bb4244dc436f1467ce5ab98ad227326794e959e4:41c7974cab2defd2822dac121fd0013c857f7fd9811082d545c1b50f0b05fd5a447a61dde255d0d1412edaf65e8610ba",
+  "tip": "d8c7a5ddf39f3652a1b6284ba2383d38c026ba212dcb10b4a8609b5742a0a12571cdb59dad9fe0353a94e9e279a6d31c:9c6f245c4b572bc535ba1c98f9602f457f6db69e2c2897d2a70a2dacc3c1313798dd329fd393502cba5e423a20b7b582",
+  "rows": "adfe718a0a4cf20fb2820e10922d5eac86ec8f029d147b449627d879bc32242a",
+  "receipts": "c512d979cbd505672040b649c98e807e198d683ff3ad91be12d237c83d6e1858",
+  "queries": [
+    [
+      "deploy",
+      {
+        "contract": 2,
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADfAs="
+      }
+    ],
+    [
+      "deploy",
+      {
+        "contract": 2,
+        "module": "AA=="
+      }
+    ],
+    [
+      "deploy",
+      {
+        "contract": 2,
+        "module": "AGFzbQEAAAA="
+      }
+    ],
+    [
+      "deploy",
+      {
+        "contract": 2,
+        "module": "bad!"
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 0
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 1
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 2
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 3
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 4
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 250000
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 250001
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            -8,
+            5,
+            1
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            1,
+            2
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            "bad",
+            1,
+            0
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 1,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "invoke",
+      {
+        "contract": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "epoch": 2,
+        "value": 0,
+        "call": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        },
+        "dependencies": {}
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADfgs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            6,
+            7,
+            0
+          ],
+          "fuel": 4
+        }
+      }
+    ],
+    [
+      "job_settle",
+      {
+        "job": "join-qualification"
+      }
+    ],
+    [
+      "deploy",
+      {
+        "contract": 2,
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnkL"
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnkL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnoL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnsL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADfAs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADfQs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADfgs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADfws=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADgAs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADgQs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADggs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADgws=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADhAs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADhQs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADhgs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADhws=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADiAs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADiQs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADigs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADfws=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            9,
+            0,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADgAs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            9,
+            0,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADgQs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            9,
+            0,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADggs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            9,
+            0,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnkL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "fuel": 1
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnkL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "fuel": 2
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnkL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "fuel": 3
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnkL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "fuel": 250000
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwAgAiADhgs=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            1,
+            65,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnkL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            -1,
+            0,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAsIL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAsML",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAsQL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgcBBQAgAnkL",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            9007199254740993,
+            0,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ]
+  ],
+  "results": [
+    {
+      "execution": {
+        "height": 20,
+        "action": "deploy",
+        "status": "committed",
+        "fee": 59,
+        "result": 0,
+        "fuel_used": 0,
+        "events": []
+      },
+      "projected": "c859679ff0ec1496fa14ad28d68cd9ce4fe24fa27cf1f150e24c1ea9b840ab94",
+      "intent": "09ff2c1d40023cab604550637a253c8008305cb81b077b9291dde7c635f303f9"
+    },
+    {
+      "error": "LedgerError",
+      "message": "module rejected by the isolated Compute profile"
+    },
+    {
+      "error": "LedgerError",
+      "message": "module rejected by the isolated Compute profile"
+    },
+    {
+      "error": "CryptoError",
+      "message": "Invalid encoded cryptographic material"
+    },
+    {
+      "error": "LedgerError",
+      "message": "invalid Compute fuel"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "invoke",
+        "status": "reverted",
+        "fee": 4,
+        "result": -1,
+        "fuel_used": null,
+        "events": []
+      },
+      "projected": "3f0d29080860657ced95988d9df44365e3d11f5f96ef3f419b3eb1718f14f19c",
+      "intent": "994e1ded69a1bbda3140f9b98c0851ac291c948a56b98d853312f2a50dc81c62"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 5,
+        "result": 17,
+        "fuel_used": 2,
+        "events": []
+      },
+      "projected": "ba896ab7e58be064837a9fcf7663783058fb79f1fa925f6de3cac16a0b69987b",
+      "intent": "9739cece8597fd63803ba5b4fc9172d20f8bd8600e7674e337256cfe6fef6951"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 6,
+        "result": 17,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "64210102e96538461f810b1b2b3354d736320a528f891bfd984e1a3b908b28f1",
+      "intent": "b86ffc96da5d8cbd99e4cbfbc896291b3b3c0923582d0c30b5de623aec5734af"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 7,
+        "result": 17,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "7488708bee201cbaf5b9be110722c0c566efc76982563ce7c72bb4a91a8e90ce",
+      "intent": "ccf7055998a2d00a3610bbbce7d9892aef17117c2f3bcb4a80d5b597e1935587"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 8,
+        "result": 17,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "7e7b076064646caf08ae7e9a8b667111bfa64472f21c50c61f49b980f966cca4",
+      "intent": "c62f0af71a37712f7ff7de1b4c9500596ce69aa8bdb37e1bed8a1145dc9e0e75"
+    },
+    {
+      "error": "LedgerError",
+      "message": "insufficient native balance for Compute fee"
+    },
+    {
+      "error": "LedgerError",
+      "message": "invalid Compute fuel"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "invoke",
+        "status": "reverted",
+        "fee": 8,
+        "result": -1,
+        "fuel_used": null,
+        "events": []
+      },
+      "projected": "7e7b076064646caf08ae7e9a8b667111bfa64472f21c50c61f49b980f966cca4",
+      "intent": "722c518d5012323ddaa401735725710d380fd4a11df5ec3a4affedfe3aeb5763"
+    },
+    {
+      "error": "LedgerError",
+      "message": "Compute invocation requires three word arguments"
+    },
+    {
+      "error": "LedgerError",
+      "message": "invalid Compute argument"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "invoke",
+        "status": "committed",
+        "fee": 8,
+        "result": 0,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "7e7b076064646caf08ae7e9a8b667111bfa64472f21c50c61f49b980f966cca4",
+      "intent": "f96b34b53acbf53a693411b6b3a64c7b3dba1329f28188dea97d920c2b394328"
+    },
+    {
+      "error": "LedgerError",
+      "message": "contract differs from the signed code and epoch"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 63,
+        "result": 42,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "0868ba672c6e088a9f2448024e69047b3bab51cffe5e7c920b10b595107d2a1c",
+      "intent": "99f4590c8af71e7c04495fb97a54919d8402d94946df55645c583b6daeaf30e1"
+    },
+    {
+      "error": "LedgerError",
+      "message": "Job escrow already resolved"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "deploy",
+        "status": "committed",
+        "fee": 57,
+        "result": 0,
+        "fuel_used": 0,
+        "events": []
+      },
+      "projected": "a02eef51784cc468d9a53d52c3ab53e3c9f5e2f02546ed65398fce66d3615b14",
+      "intent": "c932c1522f6dce2af30406c8bfa8366c9239b76d56b283b0aa40afd0d896b93a"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 62,
+        "result": 60,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "c65f2d9124f415bd4b17673ef25d8eb3373ecae5e9b3bbf9ef8f70e9ae4326da",
+      "intent": "0d0944d8e8430283a81f10de3f30a25696e86fa0a29012bab37e42174da021c7"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 62,
+        "result": 3,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "a10452ec9123f639bab07209a1915c29803dfb329ef07e369f3bef1df5865540",
+      "intent": "9b954867bfca9a59b8bc9a6d2abcf48e9cce04ccea11aa5c30c401bb792d59a6"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 62,
+        "result": 1,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "30ccc63577e96f77d7f931270e0649db52685be267ba68a4f9f619a4a1894179",
+      "intent": "711d8aee4fdff279fc42da514e3ab0a131c4c75287b6d49494a91209c13a279f"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 17,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "22ab500a87e1644eae740655236d19f62b1c842f6b3af49acf4e60e486601fa6",
+      "intent": "e1b52a4bbb36d7ae9c33d69eb196e9867ddcd08cb621e8f23119612adbc4805e"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "reverted",
+        "fee": 64,
+        "result": -1,
+        "fuel_used": null,
+        "events": []
+      },
+      "projected": "9be63247a484d919484e3c74d685e4035b98adb27b7c7827c69d21d8ae5af39a",
+      "intent": "53ccd50dfef64c3fc82eb1c7bbfa3c0a22e6243d09fdfdf1c270fcde22eb36e4"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 72,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "9bbd2a7b5135d26c32753699462d5bd7c33d377118d9557fad0e5d7a567b3302",
+      "intent": "220df3a8802b1210306befb13a1147c825113b00d5195543577c132c559615d8"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 0,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "83907b7bee24e4c96211bd6779b7f788faa13162ea68eb9f63cffa92fe08b845",
+      "intent": "e7cf2a611acee852b4e703ffaf75cf77ce86cd34444a9d9e9614cbfec3a83bad"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 0,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "154c57b0a473a82271d119f7b80d019041606c5ddd32a5f0324f0ef526f31b8e",
+      "intent": "cd1284759c120f9b3343f88f0084d918026601f33a5c277165cc3f5d7fa1ffae"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 8,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "263219264d913338c7723452972364900a7a43053b20a8a050a095203b57dead",
+      "intent": "e6c56db597cce11fe4c5820dd03b3166b75c6f4031f897e5947c16edd6f21b14"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 8,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "2834e11ae65a2c36afbd73f4fcfa1a86d6aa9c70e6ba354bae3032e7dfaaa6c6",
+      "intent": "f0a8aecc8babc00721896d1e9e75fb3fb996fade1e37666300f92510aad9c66a"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 8,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "708bb9082acedf142aa4c96aaaa78274e9902bb52731e169f7debd2286ee92e9",
+      "intent": "2d14207902138cdfddb44eafeffe4a3725797b6f00a0dbb998413ef9cf39b2c4"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 9,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "7b45f065c27faf1cd54d1281b375ee2f8efbebb9dfed278873a9747f4565e089",
+      "intent": "58c300e42bece6ea74c0ce952bc09d23606d6f469682d93787342391a89bffb4"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 1,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "c2c25ef1101dd79528964c810219bf8216e0f3cdacad34abf473f0f3ddceb564",
+      "intent": "e5e1df279a63cff173f88cdaaa2bf77db0f9cb8b9ba4516dd0a7e96e328f14fc"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 4096,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "44a803e94176e1c98dadacc3fb1cff591eb3fe13655987888587bb4a7da1a36b",
+      "intent": "c069a8a84bd42cbfa18f1b0384bf1c4097ebd5b9ff8f9fc2070d0fc324918e8b"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 0,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "29fa7332f6356c926112020a581707823abd34a7024c3a3df6e31fe8d6f9df22",
+      "intent": "e86f5cf7e0508a032a6eae733bcf14814dc3e2df410b9f87a2eec846f22d8e30"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 0,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "2cdb6e8116e5610fa47ca2e86b997a1248700ad23e1e9e9a9736d7edd5ef9788",
+      "intent": "1ce083a684a993b78209abc8d2f600328d014f42d801034498af4136df61f876"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 4096,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "2b8a7219c31c3e04cd47e2b5f452a3e4fcee988f5b78a693f61dc9de4661ae60",
+      "intent": "1752c22577faca888d6afb2066b1f64c0f018ba6483a172a361f19d6c19c59b2"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 288230376151711744,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "03f8bf5c2e5262730d8eaa070e1dd494d5882be0205d2c704491bae25d1f6a6e",
+      "intent": "d33b45fe25ba1c84044fa86b0510619425c4892ff805c4b19802595c8ff8def2"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "reverted",
+        "fee": 64,
+        "result": -1,
+        "fuel_used": null,
+        "events": []
+      },
+      "projected": "9be63247a484d919484e3c74d685e4035b98adb27b7c7827c69d21d8ae5af39a",
+      "intent": "ca064817b9a5d286d368873b9bbdf85b02e72ab20b2bd851431433e7a46713c4"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "reverted",
+        "fee": 64,
+        "result": -1,
+        "fuel_used": null,
+        "events": []
+      },
+      "projected": "9be63247a484d919484e3c74d685e4035b98adb27b7c7827c69d21d8ae5af39a",
+      "intent": "dbebfdb472b1f1588cd1c607a1271836d6a14f7c5bc860df3dda9087fe7c5b68"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "reverted",
+        "fee": 64,
+        "result": -1,
+        "fuel_used": null,
+        "events": []
+      },
+      "projected": "9be63247a484d919484e3c74d685e4035b98adb27b7c7827c69d21d8ae5af39a",
+      "intent": "bc914912d533b91a0fb2e2502ea593ed48f8e2e061ff322bf0962de8881069b2"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "reverted",
+        "fee": 64,
+        "result": -1,
+        "fuel_used": null,
+        "events": []
+      },
+      "projected": "9be63247a484d919484e3c74d685e4035b98adb27b7c7827c69d21d8ae5af39a",
+      "intent": "99dd5dc3d3c21786fa38764b6bc476ad31fc7531b0d1b50b03be8752180c97bd"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "reverted",
+        "fee": 58,
+        "result": -1,
+        "fuel_used": null,
+        "events": []
+      },
+      "projected": "9a0301d99586b0679ae7deeafa23157cff65ca4466af28ddd8ede22af948e347",
+      "intent": "2a652bf5b1b8946b74ba31f492aba100c44f6556d012f6e98bf99b2a2f4dbbfc"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 59,
+        "result": 64,
+        "fuel_used": 2,
+        "events": []
+      },
+      "projected": "e9bfde57ee951294a5ce6ce8766e220e80ab5166459d709c9fafc84c4812bb06",
+      "intent": "ff14276e1b6d7fcd1dd3fc20ceba66cdd676ca5a60f976887ec6d4589a8980ae"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 60,
+        "result": 64,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "1d1361165c61138ef5fa068620711ac3c63ea853b7d6851ec6f5ea7a0e9da22a",
+      "intent": "a5b8b550ba3b8ba814e3cc7cea6a4f524234d0ad1d6a4f7dc0d25a2da4845974"
+    },
+    {
+      "error": "LedgerError",
+      "message": "insufficient native balance for Compute fee"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 2,
+        "fuel_used": 4,
+        "events": []
+      },
+      "projected": "44a803e94176e1c98dadacc3fb1cff591eb3fe13655987888587bb4a7da1a36b",
+      "intent": "932f3bbfaabe9a4b371fc9a2419e24e8661ebbe5724d3df987a2ddf463c32123"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 62,
+        "result": 0,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "c65f2d9124f415bd4b17673ef25d8eb3373ecae5e9b3bbf9ef8f70e9ae4326da",
+      "intent": "fb15faca7aeeb9aac402d3f47ac59f937ab075f0fb6bc9660941cbf33f921f60"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 62,
+        "result": 8,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "9184007dfb4e36d173764fde404070a4d05b5e8f8a3ae6212f6b88e0cc77d241",
+      "intent": "3868263ca65b32bfde3180dcc1756c42e22bd94b320823d9ff49fe6b5e7545e8"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 62,
+        "result": 8,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "0d6ba0726f622890935611ca063629e092da14e8324f193bff4f79e8ab57ef33",
+      "intent": "2355417fe4fcb6ed1bf3599cc3422b9a887a5a48480de65f3f440a4553f5e881"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 62,
+        "result": 8,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "c9f136c06ac11db09be225622bbb7beabd30de9e83a7695ee699a4f2195198be",
+      "intent": "185c71b15fbf5a1c86bcef98999885483cbf57dd0614c54df40240341865408e"
+    },
+    {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 62,
+        "result": 10,
+        "fuel_used": 3,
+        "events": []
+      },
+      "projected": "c65f2d9124f415bd4b17673ef25d8eb3373ecae5e9b3bbf9ef8f70e9ae4326da",
+      "intent": "e7700713d089b7994bd96f9af35e0ade0c66f55fa70d264d609a466c734d6dcf"
+    }
+  ],
+  "differences": [],
+  "limit": {
+    "query": [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACg8BDQAgAlAEfkIBBUIACws=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    "native": {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 70,
+        "result": 0,
+        "fuel_used": 5,
+        "events": []
+      },
+      "projected": "5f4936d3f5967ca1714995ac977d7e9d17fdde0675129db5b29e7aeab3d41512",
+      "intent": "694dda17f599d2fb9d57fec0b65f0145e3d8915f1240c588c618d65caa3709ed"
+    },
+    "abstained": true
+  }
+}

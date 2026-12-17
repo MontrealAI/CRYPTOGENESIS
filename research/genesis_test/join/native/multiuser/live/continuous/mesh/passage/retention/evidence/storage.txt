@@ -1,0 +1,8 @@
+Pinned inputs bafkreicjnlmmuvup6etcxnzy7hll3m3bggt6sb7c6lhyaqh7a2pl67ogre v24.24.0
+Recovered after payload limit and interrupted copy { advanced: 515, added: 2037 }
+PASS nine receipt graph objects, gzip and native identity, in-process handler only
+After removal of the input copy and offline restart {"height":516,"objects":2066,"bytes":285468728,"aliases":515,"expanded":24884285,"reserved":285468728}
+Grant manifest and receipt bytes matched. Incremental import reused 1 of 4 objects.
+Scratch measurements {"importMs":11478,"auditMs":1727,"lookupMs":2.29,"peakProcessKiB":162784,"cpuMicros":{"user":12178129,"system":3944604}}
+Helia store bytes {"logical":286197155,"allocated":307466240}
+PASS private offline retention only. No field operator, quorum, active route or browser timing.

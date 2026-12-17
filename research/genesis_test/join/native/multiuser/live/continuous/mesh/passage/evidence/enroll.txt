@@ -1,0 +1,11 @@
+Chromium 158.0.8127.0
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+encrypted backup ready New wallet · Last verified block #1
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED
+forwarded grant d08bc16a086c81aeb1edf1993cd1e175d30cbdff26c7edc08110a976b5dceb3e
+one grant request submitted
+Pending · Waiting for a certificate…
+browser Failed to load resource: net::ERR_CONNECTION_REFUSED

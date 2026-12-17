@@ -1,0 +1,14 @@
+✔ only a pinned independent key is accepted (4.248822ms)
+✔ wrong network, version, bounds, public endpoints and expiry fail closed (7.16951ms)
+✔ replacement persists across restart and refuses rollback, conflict or shorter target (25.715029ms)
+✔ wrong CID, oversize object and symlink are refused (2.828098ms)
+✔ reader will not expose staging, metadata or accept writes (23.280125ms)
+✔ offline peer falls back to TLS, resumes and refuses wrong trusted prefix (17521.346315ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18068.569394

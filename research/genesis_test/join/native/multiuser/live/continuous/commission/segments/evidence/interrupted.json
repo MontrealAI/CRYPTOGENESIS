@@ -1,0 +1,21 @@
+{
+  "refused": [
+    "exclusive directory",
+    "unverified object",
+    "wrong historical CID",
+    "interrupted page",
+    "dirty in-memory state",
+    "missing floor",
+    "external floor ahead of disk",
+    "external root mismatch",
+    "bad bytes",
+    "valid CID but wrong settlement",
+    "wrong terminal root",
+    "repeated page",
+    "damaged archived body",
+    "database budget"
+  ],
+  "recovered_height": 3,
+  "retrieved_after_reopen": 6,
+  "replica": true
+}

@@ -1,0 +1,157 @@
+{
+  "repetitions": 4,
+  "scope": "local raw reads, verification, analysis and serialization",
+  "measurements": [
+    {
+      "method": "assess",
+      "blocks": 6,
+      "round": 0,
+      "elapsed_ms": 1898.705291,
+      "cpu_ms": 554.636642,
+      "digest": "fe5acdfd4d691a6d06ab4720edbdcd4d49bc178e171085a9c074adbcd8cb172f",
+      "bytes": 684
+    },
+    {
+      "method": "ordinary",
+      "blocks": 6,
+      "round": 0,
+      "elapsed_ms": 73.25474,
+      "cpu_ms": 73.212937,
+      "digest": "fe5acdfd4d691a6d06ab4720edbdcd4d49bc178e171085a9c074adbcd8cb172f",
+      "bytes": 684
+    },
+    {
+      "method": "ordinary",
+      "blocks": 6,
+      "round": 1,
+      "elapsed_ms": 63.676416,
+      "cpu_ms": 63.678839,
+      "digest": "fe5acdfd4d691a6d06ab4720edbdcd4d49bc178e171085a9c074adbcd8cb172f",
+      "bytes": 684
+    },
+    {
+      "method": "assess",
+      "blocks": 6,
+      "round": 1,
+      "elapsed_ms": 64.803166,
+      "cpu_ms": 64.805616,
+      "digest": "fe5acdfd4d691a6d06ab4720edbdcd4d49bc178e171085a9c074adbcd8cb172f",
+      "bytes": 684
+    },
+    {
+      "method": "assess",
+      "blocks": 6,
+      "round": 2,
+      "elapsed_ms": 76.029618,
+      "cpu_ms": 76.023588,
+      "digest": "fe5acdfd4d691a6d06ab4720edbdcd4d49bc178e171085a9c074adbcd8cb172f",
+      "bytes": 684
+    },
+    {
+      "method": "ordinary",
+      "blocks": 6,
+      "round": 2,
+      "elapsed_ms": 66.390892,
+      "cpu_ms": 66.359618,
+      "digest": "fe5acdfd4d691a6d06ab4720edbdcd4d49bc178e171085a9c074adbcd8cb172f",
+      "bytes": 684
+    },
+    {
+      "method": "ordinary",
+      "blocks": 6,
+      "round": 3,
+      "elapsed_ms": 65.584625,
+      "cpu_ms": 65.587819,
+      "digest": "fe5acdfd4d691a6d06ab4720edbdcd4d49bc178e171085a9c074adbcd8cb172f",
+      "bytes": 684
+    },
+    {
+      "method": "assess",
+      "blocks": 6,
+      "round": 3,
+      "elapsed_ms": 65.216951,
+      "cpu_ms": 65.172102,
+      "digest": "fe5acdfd4d691a6d06ab4720edbdcd4d49bc178e171085a9c074adbcd8cb172f",
+      "bytes": 684
+    },
+    {
+      "method": "assess",
+      "blocks": 16,
+      "round": 0,
+      "elapsed_ms": 2608.263482,
+      "cpu_ms": 860.906479,
+      "digest": "039c959d61ef8bbffea937b74a817e408a17e1355be6089cac37eaa7bfc4e08d",
+      "bytes": 685
+    },
+    {
+      "method": "ordinary",
+      "blocks": 16,
+      "round": 0,
+      "elapsed_ms": 3465.404326,
+      "cpu_ms": 875.822467,
+      "digest": "039c959d61ef8bbffea937b74a817e408a17e1355be6089cac37eaa7bfc4e08d",
+      "bytes": 685
+    },
+    {
+      "method": "ordinary",
+      "blocks": 16,
+      "round": 1,
+      "elapsed_ms": 3231.897068,
+      "cpu_ms": 720.782983,
+      "digest": "039c959d61ef8bbffea937b74a817e408a17e1355be6089cac37eaa7bfc4e08d",
+      "bytes": 685
+    },
+    {
+      "method": "assess",
+      "blocks": 16,
+      "round": 1,
+      "elapsed_ms": 3687.146708,
+      "cpu_ms": 1018.912649,
+      "digest": "039c959d61ef8bbffea937b74a817e408a17e1355be6089cac37eaa7bfc4e08d",
+      "bytes": 685
+    },
+    {
+      "method": "assess",
+      "blocks": 16,
+      "round": 2,
+      "elapsed_ms": 3583.470438,
+      "cpu_ms": 793.607285,
+      "digest": "039c959d61ef8bbffea937b74a817e408a17e1355be6089cac37eaa7bfc4e08d",
+      "bytes": 685
+    },
+    {
+      "method": "ordinary",
+      "blocks": 16,
+      "round": 2,
+      "elapsed_ms": 3519.324108,
+      "cpu_ms": 863.563148,
+      "digest": "039c959d61ef8bbffea937b74a817e408a17e1355be6089cac37eaa7bfc4e08d",
+      "bytes": 685
+    },
+    {
+      "method": "ordinary",
+      "blocks": 16,
+      "round": 3,
+      "elapsed_ms": 3233.417873,
+      "cpu_ms": 668.755426,
+      "digest": "039c959d61ef8bbffea937b74a817e408a17e1355be6089cac37eaa7bfc4e08d",
+      "bytes": 685
+    },
+    {
+      "method": "assess",
+      "blocks": 16,
+      "round": 3,
+      "elapsed_ms": 3566.358297,
+      "cpu_ms": 748.860851,
+      "digest": "039c959d61ef8bbffea937b74a817e408a17e1355be6089cac37eaa7bfc4e08d",
+      "bytes": 685
+    }
+  ],
+  "secondMedianMs": {
+    "assess": 3574.9143675,
+    "ordinary": 3349.4110995
+  },
+  "comparison": "tie or slower",
+  "fullCost": "unknown: implementation, review, commissioning, operating effort, rights, independent labor",
+  "verifiedBenefit": false
+}

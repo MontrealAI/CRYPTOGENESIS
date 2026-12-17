@@ -1,0 +1,53 @@
+{
+  "history": "6115a8561e66c17d5b7ca1b108e8a5ca359c2b667cd9044898517288b5723b10",
+  "wasmtime": "51.0.0",
+  "engine": "webkit",
+  "version": "26.5",
+  "bundle": "adcfdfdd858696a969c8f4cb21a689e94f255ff20591fb6cec2e1e9c3739def8",
+  "core": "61831e8a5c3da034da613a8f90c169a5fc2c7cb1d94197ba2fe6c3791e80a2cd",
+  "strict": "c53f6b2a3034234871fbfd49faf58fda86c2cda13b843f26aa79b81520c44125",
+  "worker": "35787192cd1bb3c118fd68c231c3222063b91a7172c0d2472c4b6b9d35e9e060",
+  "nativeDigest": "b3df7c9b0b55cff8af976e1f332cf25047920cc56d631aa9b6e18167701881da",
+  "browserDigest": "b3df7c9b0b55cff8af976e1f332cf25047920cc56d631aa9b6e18167701881da",
+  "state": "1398ccec6b060622f8b32ed6fcf7c2a8f470b922e120f39d1af8f9e9bb4244dc436f1467ce5ab98ad227326794e959e4:41c7974cab2defd2822dac121fd0013c857f7fd9811082d545c1b50f0b05fd5a447a61dde255d0d1412edaf65e8610ba",
+  "tip": "d8c7a5ddf39f3652a1b6284ba2383d38c026ba212dcb10b4a8609b5742a0a12571cdb59dad9fe0353a94e9e279a6d31c:9c6f245c4b572bc535ba1c98f9602f457f6db69e2c2897d2a70a2dacc3c1313798dd329fd393502cba5e423a20b7b582",
+  "rows": "adfe718a0a4cf20fb2820e10922d5eac86ec8f029d147b449627d879bc32242a",
+  "receipts": "c512d979cbd505672040b649c98e807e198d683ff3ad91be12d237c83d6e1858",
+  "differences": [],
+  "limit": {
+    "query": [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACg8BDQAgAlAEfkIBBUIACws=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    "native": {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 70,
+        "result": 0,
+        "fuel_used": 5,
+        "events": []
+      },
+      "projected": "5f4936d3f5967ca1714995ac977d7e9d17fdde0675129db5b29e7aeab3d41512",
+      "intent": "694dda17f599d2fb9d57fec0b65f0145e3d8915f1240c588c618d65caa3709ed"
+    },
+    "abstained": true
+  },
+  "vectors": "chromium-comparison.json"
+}

@@ -1,0 +1,37 @@
+CHECKPOINT-VERIFIED 7 bafkreiblxhby52zjujkh33o6pfw3eypg7h4qu24yne3rnjgwxzbcn4z3zm journals=3 pending=0
+Verified 7 bafkreiblxhby52zjujkh33o6pfw3eypg7h4qu24yne3rnjgwxzbcn4z3zm
+Renewed 7 1797444578 bafkreid5v6nbxr7qcvfjdhrqqoeviiq25sviejmxrv6r37hvlaxm6ddhdq
+READY 0
+READY 1
+READY 2
+POST 0 request 200 ca6996f8c2a13860d6897d2e17e0707400e048b44811af06f9575ca4df5a473d
+Renewed 8 1797444663 bafkreibkcibrszgm2kg3ze3ls6m4vwr6i3f3dtppmadk63shxsfbdk4rni
+POST 2 request 200 e9d20d60e45cbc253a143e5091bd1ebae6773d4d22d224e9709d041d893b3666
+Renewed 9 1797444678 bafkreif3mtewzipohj6v6cp6gmhbeu5ncr4n6ilumuvhi6vnwlcrmv4p2m
+POST 1 request 200 9b16e71b3e41e8602defd5ef1d38a7cd66ea42cfa17e1f96d8842bb83d897551
+Renewed 10 1797444696 bafkreibwsujm27jm24g44ivlkhgrkjiwpvhhspdqvaargkbzwhfk2tyymi
+ALL-GRANTS 3
+ROOM cad8ee2e7d9e80e6a3a744ab6fa8cca900d019014e93f909a5ad08b119baae77
+CHAIN c650216bae14a8c5edd023eedb42c7e79ce57c344fab4f75226780b5d3555bf90fab37b118634a500c151aab8598e548:818fae4da0b844c9ea794adfdade0db7e556c50aeee34665ef90aac14e44d06930005d443520ed7fa3f0935008a7a4d4
+QUOTE 1 Frais 9 TEST · Total 15 TEST
+QUOTE 2 Fee 9 TEST · Total 16 TEST
+QUOTE 0 Fee 9 TEST · Total 14 TEST
+POST 1 intent 200 ebcf56706b8140c950ed9e0e773c07ab0d9895896a5e1eff9124b3f269c10015
+Renewed 11 1797444721 bafkreidgrvdhksipk4thyc5umph76tbs6zd6vs3eiu3xej464egccophfe
+POST 0 intent 200 bc2a511a9df8c8760a8f1627380d14001c1655721cc80a6574b2b36363db5cd1
+Renewed 12 1797444756 bafkreie6aokh5jeg3wvmte4vl7gro5r6mmw5lduqh3chdff55vjkccmeei
+POST 2 intent 200 56b5483739dedd6b9e8ca1f3d6eb7528ca7ad86f885824d8c3eb81ab32f3a9c3
+Renewed 13 1797444773 bafkreigabm3i7e4ikz4mddbrjvjx3tnw3qse4fbndw2awnyhbuskyma4uu
+ALL-PAYMENTS 3
+CATCH-UP 10 13 no-reload proof HTTP [(200, 'bafkreifuzfjqeaxuo6j6ceowxbullz4bgf2yvj7azwdkx2knmgzdisovia'), (200, 'bafkreie7xgmwiulbsbhticvh4kmpp5sf7selx2yv4tizj7hlsitqswgozu'), (200, 'bafkreiciigkq4qc75vyymt5s6vhsfismpwku4ln5jpr4ktepiyhtlcrqfy'), (200, 'bafkreihdgoncnnq2ujuocdqlbrzhh3qdzefl7z5oayxygrtrknbcz4bsly'), (200, 'bafkreiezm2fwu5ao77pdmevl36vvi46w2otrtugt45tc5jlvlub6ruqfya'), (200, 'bafkreidngpe64c53e64blfgokyvm2txjfpklzetio54nvnmnnxmxfj7jji'), (200, 'bafkreidc4nep5ghmbgg5mr63jlaorcxndbei7dcjysrvoejihkq34zdp6m'), (200, 'bafkreics7sd57wnqs3mag3vh2ujau3tygehvw2ozicknwuydr2hon2d2dy'), (200, 'bafkreibgp7cbg2oshfyllytujqwggvwhcgrqmqk4dve7mbcydrbl43oxjy'), (200, 'bafkreiakagsuduzrrwwe5hqfp2fb2nk5acxjdsardjb4hgcfmuumzf7fbu'), (200, 'bafkreih355ft2qkyzf7wuteca7wlm5y7rflgo2pafcqawz762bvwdeouna'), (200, 'bafkreigabm3i7e4ikz4mddbrjvjx3tnw3qse4fbndw2awnyhbuskyma4uu')]
+READ-SET 11 required, signed directory prefix reads 1
+POST 0 request 200 ca6996f8c2a13860d6897d2e17e0707400e048b44811af06f9575ca4df5a473d
+ONCE 0 request 8 ca6996f8c2a13860d6897d2e17e0707400e048b44811af06f9575ca4df5a473d 5e36325ec552f4da8e394b393fe123a38039cbcd113a9dbb9bd58459364b6cc3 bafkreieadutnkwvkeqccczky5ilgyhx27b2rahwexcanrkvnltsfqn4xzu
+POST 0 intent 200 bc2a511a9df8c8760a8f1627380d14001c1655721cc80a6574b2b36363db5cd1
+ONCE 0 intent 12 bc2a511a9df8c8760a8f1627380d14001c1655721cc80a6574b2b36363db5cd1 bc2a511a9df8c8760a8f1627380d14001c1655721cc80a6574b2b36363db5cd1 bafkreihkgshhgkdezz75b3ze56hvrovornro7iopu5n5b2vuu3n6voyog4
+VERIFIED 0 86 Block 12 · 3 validator signatures
+playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 130000ms exceeded.
+  - waiting for locator("#proof #link") to be visible
+    254 × locator resolved to hidden <button id="link" hidden="" data-i="link">Copier le lien du reçu</button>
+Clean 13 bafkreie7xgmwiulbsbhticvh4kmpp5sf7selx2yv4tizj7hlsitqswgozu
+CHECKPOINT-VERIFIED 13 bafkreie7xgmwiulbsbhticvh4kmpp5sf7selx2yv4tizj7hlsitqswgozu journals=3 pending=0

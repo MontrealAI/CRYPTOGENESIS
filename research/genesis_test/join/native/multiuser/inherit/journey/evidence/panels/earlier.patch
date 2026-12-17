@@ -1,0 +1,31 @@
+--- a/journey.py
++++ b/journey.py
+@@ -102,8 +102,7 @@
+         assert req['key']==key
+         return req
+ 
+-    other=await launch(p,'webkit') if isolated else chrome
+-    y_context=await other.new_context(locale='fr-CA',viewport={'width':390,'height':844})
++    y_context=await chrome.new_context(locale='fr-CA',viewport={'width':390,'height':844})
+     x,y=await asyncio.gather(open_wallet(chrome),open_wallet(y_context,'fr-CA'))
+     first,second=await x.evaluate('view.address'),await y.evaluate('view.address')
+     assert first!=second
+@@ -153,9 +152,6 @@
+     await ev('()=>{active=active.slice(0,3)}')
+     await ev('()=>validators[3].close()')
+     await y.close()
+-    if isolated:
+-        await chrome.close()
+-        report['secondEngine']=other.version
+     report['cut']=await a.ask({'isolate':True})
+     report['renewals']=a.renewals
+     current=b
+@@ -250,7 +246,7 @@
+     await page.close()
+     if isolated:
+         await operators.close()
+-    await other.close()
++    await chrome.close()
+     for row in [old,settled,followup]:
+         reader=await fresh.new_page()
+         await reader.goto(entry+'/proof/#receipt/'+row['cid']+'/'+row['ids'][0])

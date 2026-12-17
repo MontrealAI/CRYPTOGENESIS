@@ -1,0 +1,12 @@
+test_ambiguous_grant (__main__.HistoricalReader.test_ambiguous_grant) ... ok
+test_changed_owner (__main__.HistoricalReader.test_changed_owner) ... ok
+test_no_rollback (__main__.HistoricalReader.test_no_rollback) ... ok
+test_public_policy_finds_exact_claim (__main__.HistoricalReader.test_public_policy_finds_exact_claim) ... ok
+test_rehashed_wrong_settlement (__main__.HistoricalReader.test_rehashed_wrong_settlement) ... ok
+test_unrelated_policy (__main__.HistoricalReader.test_unrelated_policy) ... ok
+test_wrong_network (__main__.HistoricalReader.test_wrong_network) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.507s
+
+OK

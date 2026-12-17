@@ -1,0 +1,98 @@
+Commission and first service
+chromium 158.0.8127.0
+compute 1 bafkreianu2iexwjkdwxjwj6tjds6hm6aix52xj3sw4wvjjygdrw36gd3ge
+job_commission 2 bafkreieswyocjklg6e5kqwyb7om3hnhuwk2tkbbqyxaasjrvnmg2kb4qla
+drained 2
+drained 2
+drained 2
+Clean 2 bafkreieswyocjklg6e5kqwyb7om3hnhuwk2tkbbqyxaasjrvnmg2kb4qla
+chromium 158.0.8127.0
+reopened seat-a 2
+reopened seat-b 2
+reopened seat-c 2
+job_submit 3 bafkreihc46cacqdwx4nygfqdnyjygsw5izukiiicnizdyjiy7m23qiz4o4
+job_review 4 bafkreicifn5h4awdopfvl7m65ayd45ua3jac7cdn5seqcq7fmarq4x4mva
+job_accept 5 bafkreia72rc5rmo4pzssdyfgy7mcw3xokh4e74q2wk6hrc7umv2jbqkqxi
+job_settle 6 bafkreibqrdjekaqieibuyhpm3kse23ixtdpex5vbntsq6brgqlbc5777n4
+drained 6
+drained 6
+drained 6
+Clean 6 bafkreibqrdjekaqieibuyhpm3kse23ixtdpex5vbntsq6brgqlbc5777n4
+chromium 158.0.8127.0
+reopened seat-a 6
+reopened seat-b 6
+reopened seat-c 6
+Ready on original TEST tip 6
+Renewed 6 1797406065 bafkreifuix7yn4q6hsel443clzujpdb736lcuh4m7ytduoa2wr5b2fktoq
+Renewed 7 1797406107 bafkreibpntfounngeww3urtldpyucz7tckjgpzwyq7mpkvwek6lkqjnnke
+Renewed 8 1797406138 bafkreicuggxccpltueiehwcss2akdqmn2yzimcacghgu75kuarbmmp37om
+drained 8
+drained 8
+drained 8
+Clean 8 bafkreidjrvm46okjowx75stmtqpyoeks5n352vmw3qno5d4bmh42ro7k44
+
+First participant
+Connected 6
+Created
+Access renewed past initial expiry
+Claim certified
+Job preview only, no escrow counted
+Submitted Pending · eba84eca13f970f14b461370602ea85640fc92fbab37160c9fb229b829d2a01d
+Verified payment 84 Block 8 · 3 validator signatures
+Caught up 8
+Relay absent, join disabled
+chromium 158.0.8127.0
+reopened seat-a 8
+reopened seat-b 8
+reopened seat-c 8
+Ready on original TEST tip 8
+Renewed 8 1797406210 bafkreigqdwjzl2r5kfuopchmxbqdhhsq6snbwqmom74enstkyks3py4o4q
+Same certified prefix after signer restart 8
+Same room after relay restart
+drained 8
+drained 8
+drained 8
+Clean 8 bafkreidjrvm46okjowx75stmtqpyoeks5n352vmw3qno5d4bmh42ro7k44
+Assertion failed during restored receipt ID check. The test read the ID before waiting for the proof panel to become visible. Excluded from restore successes. No further payment in this attempt.
+
+Second service on the same chain
+chromium 158.0.8127.0
+reopened seat-a 8
+reopened seat-b 8
+reopened seat-c 8
+Ready on original TEST tip 8
+Renewed 8 1797406297 bafkreiaq26aw7zkypguw2vqesdbx6lt4z43rudro7zvhvirqny7g5f3tq4
+Renewed 9 1797406343 bafkreifsfpxq365st6v5l6ixd2hhljlkxcop2gxcsvjl7y7uotyhk2e5pi
+Renewed 10 1797406357 bafkreidp2yg2livu64elpjtmv32jbid3vxpinyerifj5havnejiacfnyci
+drained 10
+drained 10
+drained 10
+Clean 10 bafkreieblhtbvfv7jplejrddshrafkejoscznv33tueevlbwh2vijyuqzq
+
+Second participant with proof visibility check
+Connected 8
+Created
+Access renewed past initial expiry
+Claim certified
+Job preview only, no escrow counted
+Submitted Pending · 2d6853a23d770204a18552ab9e95638da4975145ce40a8d2db2035cc1ed7a77f
+Verified payment 84 Block 10 · 3 validator signatures
+Caught up 10
+Relay absent, join disabled
+chromium 158.0.8127.0
+reopened seat-a 10
+reopened seat-b 10
+reopened seat-c 10
+Ready on original TEST tip 10
+Renewed 10 1797406455 bafkreiemmkiiuot76dbx6coaqxtl4heowhmkse6p7yesr7vztocds3cela
+Same certified prefix after signer restart 10
+Same room after relay restart
+Restored and verified original ID 2d6853a23d770204a18552ab9e95638da4975145ce40a8d2db2035cc1ed7a77f
+Submitted En attente · fe8e4fd6a870e58db174ce5f0d6f2b12f8509cc092af4b1c8ddf6c9880c39a7b
+Renewed 11 1797406499 bafkreiesskpjl34ajeo2dwh2cdicjgu7p45nuwmdv4hzkvcmwutceckkxq
+Verified payment 70 Bloc 11 · 3 signatures de validation
+Passed at 11
+drained 11
+drained 11
+drained 11
+Clean 11 bafkreif3azsfmuzp6mbxknb2umbipmuz6rf3nzt4mjl2iowmivqxrvjdpm

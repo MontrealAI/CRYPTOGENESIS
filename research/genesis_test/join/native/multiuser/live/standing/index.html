@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f5f5ef"><title>SOVEREIGN Ω · TEST</title><link rel="stylesheet" href="phone.css"></head>
+<body><main>
+<header><strong><b>Ω</b> SOVEREIGN</strong><button id="lang">FR</button></header>
+<section id="choice" hidden><small>TEST · Ω</small><h2 data-i="welcome"></h2>
+<p data-i="intro"></p><button class="primary" id="create" data-i="create"></button>
+<button id="restore" data-i="restore"></button>
+<div id="import" hidden><p data-i="warning"></p>
+<label for="file" data-i="file"></label><input id="file" type="file" accept=".json,application/json">
+<label for="pass" data-i="password"></label><input type="password" id="pass" autocomplete="off">
+<label for="code" data-i="legacy"></label><input type="password" id="code" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="importNow" class="primary" data-i="restore"></button></div></section>
+<section id="home" hidden><div id="hero" class="hero" hidden><p id="origin"></p><small data-i="balance"></small><h1><span id="balance">—</span> <em>TEST</em></h1>
+<div id="account">•••</div><p id="expiry"></p></div>
+<nav><button id="get" disabled data-i="get"></button><button id="pay" disabled data-i="send"></button><button id="receive" disabled data-i="receive"></button><button id="verify" disabled data-i="verify"></button></nav></section>
+<p role="status" id="status"></p><div id="pendingid"></div><button id="resume" hidden data-i="resume"></button>
+<section id="form" hidden><label for="to" data-i="to"></label><input id="to" autocapitalize="off" spellcheck="false" autocomplete="off" list="accounts" placeholder="guest-…"><datalist id="accounts"></datalist>
+<div id="peers"></div><label for="amount" data-i="amount"></label><input id="amount" inputmode="numeric" placeholder="7" autocomplete="off"><p id="cost"></p><button class="primary" id="send" disabled data-i="send"></button></section>
+<section id="address" hidden><small data-i="receive"></small><p id="dest"></p><button id="copy" data-i="copy"></button></section>
+<section id="proof" hidden><small id="outcome"></small><h2 id="sum"></h2><p id="who"></p><p id="cert"></p><button id="check" data-i="check"></button> <button id="link" data-i="link"></button><details><summary data-i="details"></summary><p id="ref"></p></details></section>
+<section id="jobs" hidden>
+<h2 data-i="jobsTitle"></h2><p data-i="rules"></p>
+<div id="obligations"></div>
+<label for="action" data-i="action"></label>
+<select id="action" style="display:block;width:100%;font-size:16px;min-height:44px"></select>
+<label for="terms" data-i="terms"></label>
+<textarea id="terms" rows="6" spellcheck="false" autocomplete="off" style="width:100%;font-size:16px"></textarea>
+<button id="previewJob" data-i="preview"></button>
+<pre id="review" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<button class="primary" id="signJob" data-i="approve" hidden></button>
+</section>
+<section id="history" hidden><div class="line"><h3 data-i="history"></h3><button id="refresh" data-i="refresh"></button></div><div id="events"></div></section>
+<details id="recovery" hidden><summary data-i="recovery"></summary><p data-i="warning"></p>
+<label for="savePass" data-i="password"></label><input type="password" id="savePass" autocomplete="new-password">
+<button class="primary" id="backup" data-i="backup"></button></details>
+<details id="network"><summary data-i="network"></summary><p id="stats"></p></details><footer data-i="note"></footer>
+</main><script src="runtime.js"></script><script src="network.js"></script><script src="peers.js"></script><script src="mesh.js"></script><script src="phone.js"></script></body></html>

@@ -1,0 +1,17 @@
+{
+  "1": {
+    "samples": 76,
+    "peak_sample_kib": 1753517,
+    "processes_at_sample": 29
+  },
+  "7": {
+    "samples": 61,
+    "peak_sample_kib": 1770463,
+    "processes_at_sample": 29
+  },
+  "9": {
+    "samples": 65,
+    "peak_sample_kib": 1854142,
+    "processes_at_sample": 29
+  }
+}

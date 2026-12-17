@@ -1,0 +1,145 @@
+{
+  "root": "bafkreigw6xhm7upao7a4jyqag3dhzt3fueajb2nczxadsnaqrcgmzigs5u",
+  "balances_and_nonces": [
+    {
+      "height": 6,
+      "state": "open",
+      "escrow": 40,
+      "accounts": {
+        "sponsor": [
+          57,
+          1
+        ],
+        "worker": [
+          100,
+          0
+        ],
+        "reviewer": [
+          100,
+          0
+        ],
+        "arbiter": [
+          100,
+          0
+        ]
+      }
+    },
+    {
+      "height": 7,
+      "state": "open",
+      "escrow": 40,
+      "accounts": {
+        "sponsor": [
+          57,
+          1
+        ],
+        "worker": [
+          100,
+          0
+        ],
+        "reviewer": [
+          100,
+          0
+        ],
+        "arbiter": [
+          100,
+          0
+        ]
+      }
+    },
+    {
+      "height": 8,
+      "state": "submitted",
+      "escrow": 40,
+      "accounts": {
+        "sponsor": [
+          57,
+          1
+        ],
+        "worker": [
+          97,
+          1
+        ],
+        "reviewer": [
+          100,
+          0
+        ],
+        "arbiter": [
+          100,
+          0
+        ]
+      }
+    },
+    {
+      "height": 9,
+      "state": "approved",
+      "escrow": 40,
+      "accounts": {
+        "sponsor": [
+          57,
+          1
+        ],
+        "worker": [
+          97,
+          1
+        ],
+        "reviewer": [
+          97,
+          1
+        ],
+        "arbiter": [
+          100,
+          0
+        ]
+      }
+    },
+    {
+      "height": 10,
+      "state": "accepted",
+      "escrow": 40,
+      "accounts": {
+        "sponsor": [
+          54,
+          2
+        ],
+        "worker": [
+          97,
+          1
+        ],
+        "reviewer": [
+          97,
+          1
+        ],
+        "arbiter": [
+          100,
+          0
+        ]
+      }
+    },
+    {
+      "height": 11,
+      "state": "settled",
+      "escrow": 0,
+      "accounts": {
+        "sponsor": [
+          54,
+          2
+        ],
+        "worker": [
+          134,
+          2
+        ],
+        "reviewer": [
+          97,
+          1
+        ],
+        "arbiter": [
+          100,
+          0
+        ]
+      }
+    }
+  ],
+  "duplicate_lookup": "verified without signing",
+  "payouts": 1
+}

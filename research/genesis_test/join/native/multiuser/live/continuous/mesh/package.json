@@ -1,0 +1,27 @@
+{
+  "name": "sovereign-node-test-mesh",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@libp2p/bootstrap": "12.0.41",
+    "@libp2p/circuit-relay-v2": "4.2.20",
+    "@libp2p/crypto": "5.2.1",
+    "@libp2p/identify": "4.1.21",
+    "@libp2p/interface": "3.4.0",
+    "@libp2p/interface-internal": "3.2.5",
+    "@libp2p/noise": "17.0.13",
+    "@libp2p/peer-id": "6.0.19",
+    "@libp2p/tcp": "11.0.35",
+    "@libp2p/utils": "7.4.7",
+    "@libp2p/yamux": "8.0.13",
+    "@multiformats/multiaddr": "13.0.3",
+    "it-length-prefixed": "11.0.1",
+    "it-pipe": "3.0.1",
+    "it-pushable": "3.2.4",
+    "libp2p": "3.5.6",
+    "multiformats": "14.0.8",
+    "protons-runtime": "7.1.2",
+    "uint8arraylist": "3.0.2",
+    "uint8arrays": "6.1.1"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "bytes": 87999392,
+  "default_enabled": false,
+  "field_accepted": false,
+  "inventory": {
+    "MIRROR.sha256": "1125a58a4647d33e85e6853ee4baf4604d93adbf37600c349bba29ad905b93d3",
+    "beacon/inventory.json": "6d1d773cde96a0ba04c174236000048c78c93f95ac2b73337992c01ce232a49c",
+    "beacon/stream/station1.zip": "eec6027551ea68394626b349924be85366d86da32ec4ac0743255648a440163d",
+    "inventory.json": "25028256f6302152a0675bab81d8edb30e3e2fb71a0874ec232111e31c69db37",
+    "package-lock.json": "edf91d3cddc11e811db52a39c0248e9d1bb2095b535f3ad018c6b8b6a5f6dab1"
+  },
+  "link": "bafkreicgr3p6p2b4q6rfpt76h2q363t4sj37bcgvlbrumeilycveidkbsu",
+  "package": "SOVEREIGN-NODE-TEST-mirror2-UNSIGNED.zip",
+  "pins_sha256": "43cb86ccae2644a9236e4d06f00a4ce89a955111b61c8edf72853c3cb3e0354c",
+  "public_writes": false,
+  "receipt": "bafkreif3xuekimohffvbcnsmcotclwrgdvv6o7nau2hzix4oleqpngziri",
+  "review_sha256": "b36fba902aafc907951c03a66776c1199effe98a8c37a2e1dcba4f9471244bd8",
+  "scope": "MontrealAI/CRYPTOGENESIS/TEST/archive-trial/1",
+  "sha256": "10b6cb0f5ea6da9858d3609f9959c2766398ee1cce10ced03e57f0f752074c1f",
+  "source": "67aa7cbc560296a2cec2f493cd76817d92bcaa7d",
+  "target_sha256": "dcd46f1189f26c785b153aa0d5ca70e70883863e1653da80ea6b10e292e92d89",
+  "tx": "2e4e536e16de5c2f5e9844fa6ad8606e6b55cd9cef687edd0084d808304e7680",
+  "validators": false
+}

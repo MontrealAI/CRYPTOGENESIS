@@ -1,0 +1,24 @@
+[Unit]
+Description=SOVEREIGN TEST read-only proof mirror
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=join-proof
+Group=join-proof
+UMask=0077
+StateDirectory=join-proof
+StateDirectoryMode=0700
+WorkingDirectory=/opt/join-test/repo/research/genesis_test/join/native/multiuser/live/continuous
+EnvironmentFile=/etc/join-proof.conf
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONPATH=/opt/join-test/repo:/opt/join-test/repo/research/genesis_test/join/native/web:/opt/join-test/repo/research/genesis_test/join/native/multiuser:/opt/join-test/repo/research/genesis_test/join/native/multiuser/live
+ExecStart=/usr/bin/env /opt/join-test/venv/bin/python proof_mirror.py pull /var/lib/join-proof/raw ${ORIGIN} ${ROOM} ${RAW_BYTES}
+ExecStart=/usr/bin/env node pin_history.mjs pin /var/lib/join-proof/helia /var/lib/join-proof/raw
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/var/lib/join-test -/var/lib/join-room
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

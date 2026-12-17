@@ -1,0 +1,9 @@
+test_changed_receipt_even_when_rehashed (test_archive.ArchivedClaim.test_changed_receipt_even_when_rehashed) ... ok
+test_expired_checkpoint (test_archive.ArchivedClaim.test_expired_checkpoint) ... ok
+test_wrong_chain (test_archive.ArchivedClaim.test_wrong_chain) ... ok
+test_wrong_floor (test_archive.ArchivedClaim.test_wrong_floor) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.213s
+
+OK

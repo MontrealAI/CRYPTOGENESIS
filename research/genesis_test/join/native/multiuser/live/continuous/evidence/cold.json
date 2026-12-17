@@ -1,0 +1,25 @@
+{
+  "pinned": {
+    "roots": 11,
+    "blocks": 45,
+    "bytes": 6756790
+  },
+  "receipts": [
+    {
+      "height": 6,
+      "path": "/?en#receipt/8590a75a307bcb494442e370e90507bca0993bd570bb0524a5185221a809f1e3/bafkreibqrdjekaqieibuyhpm3kse23ixtdpex5vbntsq6brgqlbc5777n4/d260d1350801f0f811a15664c48f23498c752d84a1c65bc1d4a0d42f73aa947c",
+      "replica_reads": 20
+    },
+    {
+      "height": 10,
+      "path": "/?fr#receipt/8590a75a307bcb494442e370e90507bca0993bd570bb0524a5185221a809f1e3/bafkreieblhtbvfv7jplejrddshrafkejoscznv33tueevlbwh2vijyuqzq/2d6853a23d770204a18552ab9e95638da4975145ce40a8d2db2035cc1ed7a77f",
+      "replica_reads": 32
+    },
+    {
+      "height": 11,
+      "path": "/?en#receipt/8590a75a307bcb494442e370e90507bca0993bd570bb0524a5185221a809f1e3/bafkreif3azsfmuzp6mbxknb2umbipmuz6rf3nzt4mjl2iowmivqxrvjdpm/fe8e4fd6a870e58db174ce5f0d6f2b12f8509cc092af4b1c8ddf6c9880c39a7b",
+      "replica_reads": 35
+    }
+  ],
+  "both_absent": 503
+}

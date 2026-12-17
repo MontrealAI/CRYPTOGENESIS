@@ -1,0 +1,34 @@
+[Unit]
+Description=SOVEREIGN single-host private TEST recovery fixture
+After=local-fs.target
+ConditionPathExists=/var/lib/join-test/chain/identity
+ConditionPathExists=/var/lib/join-test/chain/checkpoint
+StartLimitIntervalSec=600
+StartLimitBurst=2
+
+[Service]
+Type=simple
+User=join-test
+Group=join-test
+UMask=0077
+StateDirectory=join-test
+StateDirectoryMode=0700
+WorkingDirectory=/opt/join-test/repo/research/genesis_test/join/native/multiuser/live/restart
+Environment=HOME=/var/lib/join-test
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONPATH=/opt/join-test/repo:/opt/join-test/repo/research/genesis_test/join/native/web:/opt/join-test/repo/research/genesis_test/join/native/multiuser:/opt/join-test/repo/research/genesis_test/join/native/multiuser/live
+ExecStart=/usr/bin/env /opt/join-test/venv/bin/python -u service.py resume /opt/join-test/kit /var/lib/join-test/chain /opt/join-test/chromium
+KillMode=mixed
+TimeoutStopSec=300
+Restart=no
+PrivateNetwork=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=multi-user.target

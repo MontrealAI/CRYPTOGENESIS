@@ -1,0 +1,20 @@
+Room 961bffb188ffe94a99582d1b223859269fa50493812a3c7da98f8966af38672d 212249cf7ad65c081e2a85ef645ba63498f4849cdb9e1a66cc61160c89e5c25e5e4b3149a38a9c74488f41c5045057a4:c36861a6fe8272aa04c58b333ede3439aaa19dbea13c4e48e8e6f9124f64f9da410e0fdcb5ff9d3e75cff733ba792925
+Browser 158.0.8127.0
+Join en Ready · waiting for transactions {'version': 1, 'gateway': 'http://127.0.0.1:8771', 'lastProof': 'HTTP · loopback', 'room': '961bffb188ffe94a99582d1b223859269fa50493812a3c7da98f8966af38672d'}
+Grant 100
+Submitted http://127.0.0.1:8771 5fd220ac14ea6474d431fc21f354c3f2b213583298026a5f03503bac1461664c
+Verified Block 3 · 3 validator signatures bafkreieq5re5cjzfndrodxeoubcauj23bng4d7s4yleeledjqkzlnxx2ha 5fd220ac14ea6474d431fc21f354c3f2b213583298026a5f03503bac1461664c 84 identical POST known
+A stopped before new browser contexts
+Join fr Prêt · en attente de transactions {'version': 1, 'gateway': 'http://127.0.0.1:8772', 'lastProof': 'HTTP · loopback', 'room': '961bffb188ffe94a99582d1b223859269fa50493812a3c7da98f8966af38672d'}
+Cold receipt Reçu vérifié · #3 {'version': 1, 'gateway': None, 'lastProof': 'HTTP · loopback', 'room': '961bffb188ffe94a99582d1b223859269fa50493812a3c7da98f8966af38672d'}
+Replacement learned {'version': 2, 'gateway': 'http://127.0.0.1:8773', 'lastProof': 'HTTP · loopback', 'room': '961bffb188ffe94a99582d1b223859269fa50493812a3c7da98f8966af38672d'}
+Grant 100
+Submitted http://127.0.0.1:8773 807fc6a4994b166d006e0170ea3b19912512d22284e495c26d4e8e9f5db98500
+Paused Finalité suspendue · Ne renvoyez rien. 807fc6a4994b166d006e0170ea3b19912512d22284e495c26d4e8e9f5db98500 HTTP 503
+Verified Bloc 5 · 3 signatures de validation bafkreihh4u5tmkywuhbvus3jsc7dkjexlmthvri2i45pxfash522dqahqe 807fc6a4994b166d006e0170ea3b19912512d22284e495c26d4e8e9f5db98500 86 identical POST known
+Join en Ready · waiting for transactions {'version': 2, 'gateway': 'http://127.0.0.1:8773', 'lastProof': 'HTTP · loopback', 'room': '961bffb188ffe94a99582d1b223859269fa50493812a3c7da98f8966af38672d'}
+Cold receipt Receipt verified · #3
+Grant 100
+Submitted http://127.0.0.1:8773 bb65a60408e0f6455fbe8c2bbfce52c0ceb56a92568a462958243ae4acc73272
+Verified Block 7 · 3 validator signatures bafkreidlbule62g2fia435hbqecqtor7kxueyuipj2a77jx7a3ea3kav5y bb65a60408e0f6455fbe8c2bbfce52c0ceb56a92568a462958243ae4acc73272 88 identical POST known
+PASS · private shared-spool trial

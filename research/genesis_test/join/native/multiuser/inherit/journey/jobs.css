@@ -1,0 +1,13 @@
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+nav button{width:100%;margin:0;min-height:48px}
+#fund{grid-column:span 2;background:#183f36;color:#fff}
+#fund:disabled{background:#e3e6dd;color:#4e5b53}
+#jobs{margin-top:14px;padding:18px;background:#fff;border:1px solid #d8dfd6;border-radius:20px}
+#jobs h2{margin:0}
+#jobs input,#jobs select{display:block;width:100%;font:inherit;margin:5px 0 13px;padding:11px;min-height:44px;border:1px solid #bdcfc6;background:white;border-radius:12px}
+#jobs label{font-weight:600;font-size:14px}
+#previewTo,#review,#obligations{overflow-wrap:anywhere;white-space:pre-line}
+#review:not(:empty){margin:12px 0;background:#eef5ee;padding:14px;border-radius:12px}
+#confirmed{font-size:13px;color:#daedda}
+#signJob{width:100%}
+#obligations details{margin-bottom:10px}

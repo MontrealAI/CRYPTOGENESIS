@@ -1,0 +1,87 @@
+Bounded kit participant trial · private local TLS · synthetic TEST
+Console excerpts in process order, grouped by process. Paths and traces omitted.
+The runner was supplemented by clearing only private Chromium Code Cache at clean stops 6 and 7.
+
+Participant and commissioning
+Participant app verified bafkreie2injtcav3ema4m6vmscensgi7ma23ua2pwdv2kzhuohy3rafzbi
+Build f42c85f38cf5208c9c71cf61a5e0ae2e47a7c7aab21f38e452b1dc9638d262f9
+Window bb1ef34043b1669b24b198e9a8f2538e0f7e605cb39d3b84960592f451bfe10d
+Client ab32bfe2bc4a3f7af14c5d217338d5f5dad477f1927de4e4b0582b8d6c50d8a3
+Participant client 4f29ceeb76ea72c6b05ce7963b12dc1bfea5eb6bebb1733c4754521780719989
+chromium 158.0.8127.0
+compute 1 bafkreieutrozuaiffs3zdvcgulkpcojdyfm4zl3zdkqhdpdvd3tgykcfrm
+drained 1
+drained 1
+drained 1
+Clean 1 bafkreieutrozuaiffs3zdvcgulkpcojdyfm4zl3zdkqhdpdvd3tgykcfrm
+sponsor en New wallet · #2 100
+worker fr Nouveau portefeuille · #3 100
+reviewer en New wallet · #4 100
+arbiter fr Nouveau portefeuille · #5 100
+sponsor en Returning wallet · #5 100
+job_commission fee 3
+Pending c6718f26095838b56b60e8f60ee80e5cc2853e09dbfc1d81204eb96ba3f1f52b
+Verified Block 6 · 3 validator signatures 57
+Verified 6 bafkreieq2heslz6x72x4ibt6wrcyqn5iqlliyzfbiof3gtqkomwml36vre
+chromium 158.0.8127.0
+reopened seat-a 6
+reopened seat-b 6
+reopened seat-c 6
+drained 6
+Two signers at original tip, writes closed bafkreieq2heslz6x72x4ibt6wrcyqn5iqlliyzfbiof3gtqkomwml36vre
+Two online, submission 503, block 6 receipt readable bafkreihm7nkqwx7rmfknsrk4xxrnzldnsi4pxajysv2s4nkflecdiychr4
+reopened seat-c 6
+All three original tips matched after stale pin refusal
+commerce 7 bafkreigyeocc2t3mbgnvufdydwebbul2t3tu4l6vrow4j2f4ubzhmqm3ma
+drained 7
+drained 7
+drained 7
+Clean 7 bafkreigyeocc2t3mbgnvufdydwebbul2t3tu4l6vrow4j2f4ubzhmqm3ma
+Verified 7 bafkreigyeocc2t3mbgnvufdydwebbul2t3tu4l6vrow4j2f4ubzhmqm3ma
+worker fr Portefeuille existant · #7 100
+Verified grant in French Bloc 3 · 3 signatures de validation
+job_submit fee 3
+Pending e9855ec916bb900aaaece21dcc1c423a29d5a712819c31460635811175e425bf
+Verified Bloc 8 · 3 signatures de validation 97
+reviewer en Returning wallet · #8 100
+job_review fee 3
+Pending c8348b8afd2eae21f2846079fbe06f02afd4c6c459726a4370eb31e7896fec83
+Verified Block 9 · 3 validator signatures 97
+sponsor en Returning wallet · #9 57
+job_accept fee 3
+Pending 813a3aeb0fc978b9cae6a81772d54397647bbd6ec95540ac04413b5100582450
+Verified Block 10 · 3 validator signatures 54
+The worker timed out after 125 s waiting for the wallet to enable actions. No settlement submission.
+
+Resume service at 1
+chromium 158.0.8127.0
+reopened seat-a 1
+reopened seat-b 1
+reopened seat-c 1
+Ready on original TEST tip 1
+Renewed 1 1797430907 bafkreiekhjyqc4znzazxdyxc73deft4xrm7aorwqby2gsdti2bno3wfq5i
+Renewed 2 1797430927 bafkreigferkbpctqutd7tgbiamnyy3v4wqqnlg4yzfyrfabk7hb5mpry24
+Renewed 3 1797430950 bafkreiaxpxz5ucx34aoawa6liluti6btm4yqvtjpbopfcnu6zmngbpcgfi
+Renewed 4 1797430991 bafkreihfcugtlrouij6k525lupus5n5czva2ivfpqdx4yvwkugcsw2ysum
+Renewed 5 1797431016 bafkreifeiovjqr7gf2cqofvjg5tcuwntdjmsdcimjk7ww2wgdzik6gpw7i
+Renewed 6 1797431036 bafkreicib2alhs3wye4ojmiyujalrbk3dz6am7nng5i2qje2m4qyudohrm
+drained 6
+drained 6
+drained 6
+Clean 6 bafkreieq2heslz6x72x4ibt6wrcyqn5iqlliyzfbiof3gtqkomwml36vre
+
+Resume service at 7
+chromium 158.0.8127.0
+reopened seat-a 7
+reopened seat-b 7
+reopened seat-c 7
+Ready on original TEST tip 7
+Renewed 7 1797431182 bafkreieut35sft4vlplf4uyquxnmx3gtnbbcdt6nyriwbzhb6msucrnhye
+Renewed 8 1797431228 bafkreia2pliyhwzkeq3v7vte7d7ru7edvi6gsgyqkg4gc4rzdqtdt2v6sq
+Renewed 9 1797431260 bafkreibzzglgdxizssoqcfe3j2vxtntr2irissjmifeyfbseuxe7oejxha
+Renewed 10 1797431295 bafkreifsrwxwporidwmvdid34sn7xl6hinklmwaj323kb2x4j4kx4ex3im
+maintain failed at ping_seat
+playwright._impl._errors.Error: Page.evaluate: Error: BindingCall.call: Target crashed
+Post-stop verify refused the unclean checkpoint
+ValueError: Unclean stop or already active
+Host oom_kill counter changed from 155 to 156 around the failure. No process attribution.

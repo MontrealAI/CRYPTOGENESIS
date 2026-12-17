@@ -1,0 +1,33 @@
+{
+  "browser": "158.0.8127.0",
+  "browser_manifest_sha256": "d9d0d2f97e43f2507b5388eea283be71fb0f62e5af449104a6d5846599687348",
+  "field": false,
+  "grants": 3,
+  "turns_before_first_submit": true,
+  "first_turn_spread_ms": 27.367,
+  "original_requests": 9,
+  "known_repeats": 9,
+  "balances": [
+    69,
+    67,
+    64
+  ],
+  "below_quorum": {
+    "height": 8,
+    "online": 2,
+    "intake_status": 503,
+    "pending_id": "64c39f9ed02c20df86dcabb91db0a83a5cbfbb72dc6a0e73de178885d4291624"
+  },
+  "first_front_stopped": true,
+  "historical_receipt_ms": 5100,
+  "spend_ready_ms": 16053,
+  "from_import_ms": 7791,
+  "target": {
+    "chain": "19eb9ae3e9e77210be0e799092d1526bce6d72314239754fe4c6a237b25b76b8f035b8532644ff90d130afb60d5788c1:b5775087f07a03543b65b1565e2e98c55d66c979e78191ca427cf5e2429b70ba9519a9e9faa22795558cd3b3b7384c0d",
+    "first": "bafkreiet4bhv34zvv4p4edp7stijbjq3dgc26er7675d4utjosikkkj4zi",
+    "height": 11,
+    "root": "bafkreicunifiuyx3xaljezeqochdhubcvpqyhjagowsdofork3kyqij7cu",
+    "schema": "node-native-target-1",
+    "tip": "4048d35cbbc6ab81e9c5cd0cf57471f63e54f926367f67f5618429c77e684c75a37c9664f6c38c3d21101dc8f08b9bb2:e0c4a6ca2c408cb0ecb82b05284d7295689eec1539924623b0ec780fce3066322bae1e15827b9ae3ca2069af54c6c845"
+  }
+}

@@ -1,0 +1,514 @@
+{
+  "chain": "a716a1af73aa680104946bbdf1cb3719f01f7db197c65a1016daf0871ab09a704f581ccfcf655274ce525e69b31b2c6b:5df86dcca76eab80b81cedfd400fb1b7865859fe53090cfdb07c360986294a49098d384c7eed1b16712a1639ef19db67",
+  "genesis": "e96a0447292562d3b406519cc6867c4d41b2ff83e56547033a967c424a600880",
+  "tip": "15382b580deafd35b4bf14ac8e20abf5557896a976a719d6c5858ab675966b39a075ac82ad367ffe630ac23545ac5f03:66862481819aac0dd25ddbff1ba81f4956a8681a668a663ab7cae94fb5b1d1a8ee015b516e6ee96fd0f93615b9cd3516",
+  "inventory": 109,
+  "supply": 10000,
+  "fees": 192,
+  "outstanding": {},
+  "accounts": {
+    "alice": [
+      127,
+      3
+    ],
+    "bob": [
+      109,
+      2
+    ],
+    "fees": [
+      192,
+      0
+    ],
+    "recipient": [
+      1,
+      0
+    ],
+    "sponsor": [
+      9470,
+      6
+    ],
+    "guest-969d5aa450fc50c77c27": [
+      0,
+      8
+    ],
+    "guest-5311c9d39d2a84166eae": [
+      101,
+      3
+    ]
+  },
+  "receipts": {
+    "43ccb43483a33806e9308e4e50974ace2878dcf2946fbaf8a98e29de616a8f5e": {
+      "height": 8,
+      "action": "job_commission",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "f70a5e3487f9fb7c52f6f8bc96feabeb7e0ec9f34e0f32f6e4753d62dd0d0912": {
+      "height": 9,
+      "action": "job_submit",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "c4f82d15e7d3210a1e2d8391772a67e432c56c3463333f546c840a3287abb748": {
+      "height": 12,
+      "action": "job_review",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "b351296d98970872736f716c2758e08d3137b9ff1f68d6b1ed5d04a557b950ae": {
+      "height": 13,
+      "action": "job_accept",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "5b9e29d28bc1a01807fb94157caffebac5ac510ddb900793dad6da1c9baa886b": {
+      "height": 14,
+      "action": "job_settle",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "288a9ddb9999b503b100f80be2c9f775be1db395cde794f04b72ea51a5a0ed14": {
+      "height": 17,
+      "action": "job_commission",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "b331d90ce398b91b830dcac545960308d3d17e77ac8b9172076160d5885598b1": {
+      "height": 18,
+      "action": "job_submit",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "639f869fc200fc88bcb57c5f8dec999d2e369c57b3785f2e51f87ccd3476daf2": {
+      "height": 19,
+      "action": "job_review",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "307ce8897a95cbe32643e8ea3593345699bfb2a0a4073a8253185d03a0a9c73f": {
+      "height": 20,
+      "action": "job_accept",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "8e0fdf0834f12c476851d35356e534a9fd437f2b06b7ae221e6aa7ac0971b970": {
+      "height": 21,
+      "action": "job_settle",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "8184814a12642615608facae5ae3811b30368f02124ce9402308318b16eaa1d1": {
+      "height": 22,
+      "action": "job_commission",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "8e5dfbbdab41663a4570086d159b0eccd0c20492811cae6f92dedb6b340a8795": {
+      "height": 23,
+      "action": "job_cancel",
+      "status": "committed",
+      "fee": 3,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "5ddf8b9ff20eaa12ec6fad7adac3eea7a4d75a68cdbc7336abf3144628fe9d6a": {
+      "height": 24,
+      "action": "deploy",
+      "status": "committed",
+      "fee": 65,
+      "result": 0,
+      "fuel_used": 0,
+      "events": []
+    },
+    "1e8d3fdf83fcebd7dac9c2bc4ed34052a4752c43fd60176bc842a313164d46dd": {
+      "height": 25,
+      "action": "invoke",
+      "status": "committed",
+      "fee": 9,
+      "result": 0,
+      "fuel_used": 5,
+      "events": []
+    }
+  },
+  "refusals": {
+    "join-qualification": "Job escrow already resolved",
+    "join-followup": "Job escrow already resolved",
+    "join-return": "Job escrow already resolved"
+  },
+  "events": [
+    {
+      "height": 1,
+      "action": "transfer",
+      "fee": 9,
+      "deltas": {
+        "alice": 7,
+        "fees": 9,
+        "sponsor": -16
+      },
+      "escrow": {},
+      "receipt": "54feb0a6fe6505d8b379683505b58f252857be0e1cc4130e69798f0e7cdd119a",
+      "state": "dee2b24e67a1902afa629574a80be162fb99daebc820319640da52ad6d11c80ae4d5b1ca5007ce50c9e6584ed7af809e:f325a8aee7537fc001e5ee440b0f8054d9e364a5ee61ba6053ca0695b3bb7abbae6e148408ad2f4f14fe4dc0dc4095bb"
+    },
+    {
+      "height": 2,
+      "action": "sponsor_account",
+      "fee": 14,
+      "deltas": {
+        "fees": 14,
+        "sponsor": -114,
+        "guest-969d5aa450fc50c77c27": 100
+      },
+      "escrow": {},
+      "receipt": "e47feddad9844a4550484cd0014904b93232dcb3d9a90322607678115dbf00d7",
+      "state": "a7eac08bc36075a9e5edb38b5529ed430a711fa3f00a04f86eb4b799246b730c181a3f58fb349b16b9ba762d7d3e649c:164f29f79188569b2ffdd52fcd909d8d77ada401efa4b24d52b04a61be19b0ccf600d647dd2fa5e634a51a5c4ab79434"
+    },
+    {
+      "height": 3,
+      "action": "transfer",
+      "fee": 9,
+      "deltas": {
+        "bob": 7,
+        "fees": 9,
+        "guest-969d5aa450fc50c77c27": -16
+      },
+      "escrow": {},
+      "receipt": "632fb53b9d9652732c1a1958d35e94abe05b9d6a750b5851c108a224e08e8782",
+      "state": "6bd4d738a6f7a261e44ecdee74e4016ad7f5dcb962039fac892e060b71ec0c6d2f56a68a0ea4fdbd3e1e02e9ac247a3b:d35cc25365b82eb007959753ab83133b6b4f8488d59adad1864ba3cb4f5112090a939bae40474c6e2527e6f2f848b2eb"
+    },
+    {
+      "height": 4,
+      "action": "sponsor_account",
+      "fee": 14,
+      "deltas": {
+        "fees": 14,
+        "sponsor": -114,
+        "guest-5311c9d39d2a84166eae": 100
+      },
+      "escrow": {},
+      "receipt": "0c51ff7abf5613529046381d6bded8983516f4f583f043a7a839c6e8f3a3628e",
+      "state": "746681401d6a437a76f7361796d281f9b37e46f5c590f6305011e8e10d47c36fc2c9558c7b2db0c8915b6bd0f9e07431:622c5c96090070ae5c6d1573d1d269520cdf75f63629f2748293404a7352737cfa8a618ad205652a5efc3995f308bb84"
+    },
+    {
+      "height": 5,
+      "action": "transfer",
+      "fee": 9,
+      "deltas": {
+        "fees": 9,
+        "guest-969d5aa450fc50c77c27": -14,
+        "guest-5311c9d39d2a84166eae": 5
+      },
+      "escrow": {},
+      "receipt": "f2a997e283968aa0f6fd9c74715851423c076744339eb815963eecd294016f32",
+      "state": "564d07556f929172f809507dd9189194dcaafca8c7535ef3b010a688c1f92ef4ac53589ab9bb8f72ae9d276a93067481:b9214cdab8e194a5163fb0f5af43689b48c4f6d5a2252a411f5b3737001c1f28e1c87f56fb612afe300e367028ac3ab5"
+    },
+    {
+      "height": 6,
+      "action": "transfer",
+      "fee": 9,
+      "deltas": {
+        "bob": 1,
+        "fees": 9,
+        "guest-969d5aa450fc50c77c27": -10
+      },
+      "escrow": {},
+      "receipt": "dba7456d897f965a5cc398cd602bc39a00601b83f5a5eb29f45ba5fe196031be",
+      "state": "2c4945efc8a34ab3d17a63600da2a391da71c24af1d9ac54853d2ddad6aeeea181c5a28826adbb78b94734d7041d8cf6:3374c24dbef925dc4e5c86896ee24cfa094e58d2988002055bd59c18a1ceefa98544ef8b16051b89ef18bfb779d7ba55"
+    },
+    {
+      "height": 7,
+      "action": "advance_profile",
+      "fee": 0,
+      "deltas": {},
+      "escrow": {},
+      "receipt": "d69863c796ab45bb48416e788275bf7ba0e0ae50957b7d09715afc6f3e46e7b1",
+      "state": "c4af01b74d235bc03aaea8041068b3ddaadb8d0f608cf6eaab91b3fc8f33c12d8dca20c4da8bc29d89c6d61897ca0462:19427c89a7034a36053305646cf55fe6455a9cac84bc058f986562f05ad3506e8a9f4af3bd9304b39fa00028539278a6"
+    },
+    {
+      "height": 8,
+      "action": "job_commission",
+      "fee": 3,
+      "deltas": {
+        "fees": 3,
+        "guest-969d5aa450fc50c77c27": -43
+      },
+      "escrow": {
+        "join-qualification": 40
+      },
+      "receipt": "4fd9a89da5259821c728c82803670bb5a2a43fb055cf7270d45fc25b0356179f",
+      "state": "1c3001911b6f79e42ade8dd79d451a6c15f93707b8a9ba9d66c0a099f2711934ab4cafb3feb3683778b87d52094f6169:6d6a51d91b46c4523cbe9ae1af90e845bb5676728a4e4174f08fb1f039f913d9e66f5cf98e746680a5b0747ce1d4f779"
+    },
+    {
+      "height": 9,
+      "action": "job_submit",
+      "fee": 3,
+      "deltas": {
+        "alice": -3,
+        "fees": 3
+      },
+      "escrow": {
+        "join-qualification": 40
+      },
+      "receipt": "6a869da28bc120d5e708c687c83acf92867c6424efcbe82ce6471d1d9bcfb704",
+      "state": "a859a0988ec939f05b00e5188db5d1c28f74b0168939fba40e48f849e237273b7214b5cd0b50351dd92407c4bca146e9:1ed14edab9e61973aa7afd5f64a80e55de0c64927d85e5e9ff1356328308afa09535755c0f0ee52a5edc0788057a016a"
+    },
+    {
+      "height": 10,
+      "action": "replace_validator",
+      "fee": 0,
+      "deltas": {},
+      "escrow": {
+        "join-qualification": 40
+      },
+      "receipt": "75d895549162c6211cd19e9a5779b2fa448a55d132535033da7167becff3e424",
+      "state": "49a09e2ca1e7426f796d3976673bb0d5685727129c5a3cbb56ea750b6b7b4756207c188f83b32ab94bc438b36e322373:8a782e60eb60bc0d51627d47660a23c902cdcacb43c4ea250aaf26f01f11219139d5b536d9c4a07d25d61108638232de"
+    },
+    {
+      "height": 11,
+      "action": "advance_profile",
+      "fee": 0,
+      "deltas": {},
+      "escrow": {
+        "join-qualification": 40
+      },
+      "receipt": "9f46a532eb30aed455ecc9164b79fc32d829f64a98dc26bdcb9a5a438a26673d",
+      "state": "ef93ff70e779ed3ead939d34fb815fe3a8b3deed0908827a3ff61269d5aa78bcd9f4482c2db25362043fa1e29efaa6a1:6b8182e93aafa3738590f81875c024ba8c73bb6a61902403220508be2f90d8ff7304a3d77007df431c1752ee24753603"
+    },
+    {
+      "height": 12,
+      "action": "job_review",
+      "fee": 3,
+      "deltas": {
+        "bob": -3,
+        "fees": 3
+      },
+      "escrow": {
+        "join-qualification": 40
+      },
+      "receipt": "7542b22ec642e0a9b6f63001bec705ba4d43d89d5bb581ee8cb3b9e1d2b6d8a0",
+      "state": "cb23178d2c5a7d04a181a41340799977027500895009144b13cffc04ec9ef405b5c32ed39236f7d6779de29002415964:a84a86e871649ef3746659601d25619e6808622e8f8688178b63eae7789bfc641102e5229cfaeacf8a809053e65465cf"
+    },
+    {
+      "height": 13,
+      "action": "job_accept",
+      "fee": 3,
+      "deltas": {
+        "fees": 3,
+        "guest-969d5aa450fc50c77c27": -3
+      },
+      "escrow": {
+        "join-qualification": 40
+      },
+      "receipt": "fd73971bf6ae14869ce3c7f6719e6589152bbbf76ae7f54313b4fb98ae8face3",
+      "state": "b623d16afef9bebc6b3304f78e0c8a83e7fbb2e198254d9911bb03d1d0c2266fbc69912403fd2f6807b9a3d958c2c7a4:78316732ac57d09f9792c83fd3943fd84c98ef6cbdf6ed8c85e2201cd74470d2785ac2aa08bd84073973d962edbbd9ff"
+    },
+    {
+      "height": 14,
+      "action": "job_settle",
+      "fee": 3,
+      "deltas": {
+        "alice": 37,
+        "fees": 3
+      },
+      "escrow": {},
+      "receipt": "980e42c715ac33ce71cc486eb06ebaa315e52cdba916cd8595dfec98cc52117d",
+      "state": "107f590c8c54301dcacfca586fe6cbaa8ee1dd542f5d95e52eb75847a702dff3ed84a258ef12a7423412af1e2dea8caa:0ab608314703c1b9e83f71eaa5085b4854944ac081e79b5ff939249498311cb3a3755adb79400f0e5518b956fa0fe50d"
+    },
+    {
+      "height": 15,
+      "action": "replace_validator",
+      "fee": 0,
+      "deltas": {},
+      "escrow": {},
+      "receipt": "734131285c4ab2919638c9780895b1d5c244c5a7f1c22ff32341b24b7562f9f6",
+      "state": "bb458aaba4b8abecb1ab2117d9c8a0d85a501b6f0f2e024b5063a36dd29e0c24613d4d7b610c602fcb022f7723a2f904:4e8c34fa33698ba17d7d9a8527dc3408bdc5efdcaddcedc34928c383b35680dbe3e849d9282ab0918a9f4d110ecebe0b"
+    },
+    {
+      "height": 16,
+      "action": "transfer",
+      "fee": 9,
+      "deltas": {
+        "alice": -14,
+        "bob": 5,
+        "fees": 9
+      },
+      "escrow": {},
+      "receipt": "b303aabbb7098d8b525b758a491e4d6eb9728d6e36b5f9a5f916e4f9a052f7af",
+      "state": "68ed120a3b5aab87d4c35498a410f30e91164356741e65d53c0241fe45fd1df99c9d16c6fc2c8377dd95c930443b051d:acaa419b1d43aac1da18304f5b04fb00065fd7737eb77e6824ad09904f8e0695a08a06730ddbeda5982f294412fa1630"
+    },
+    {
+      "height": 17,
+      "action": "job_commission",
+      "fee": 3,
+      "deltas": {
+        "fees": 3,
+        "guest-969d5aa450fc50c77c27": -8
+      },
+      "escrow": {
+        "join-followup": 5
+      },
+      "receipt": "69028ee652ea18b1b6ab95af22f5e1ee41224d7bfbe24081fc41b949ec07f71e",
+      "state": "f597d5c663955e295e7ecacae20148f5a489149e40567619014ecbc724851856f4c4e794b3fca7e37af38a746c95a26d:724bc5693c924fa4719f2bed7517a0edd7e17d46033286d57a07f7b3cae4ffd0e3e5c9a113a83e04b0b309aac1039ba8"
+    },
+    {
+      "height": 18,
+      "action": "job_submit",
+      "fee": 3,
+      "deltas": {
+        "fees": 3,
+        "guest-5311c9d39d2a84166eae": -3
+      },
+      "escrow": {
+        "join-followup": 5
+      },
+      "receipt": "cf7d070317fd3ffeb02f093837848078db1fbec347966542f76fed24d65c9238",
+      "state": "45ecafca851dfb9900dae1d6a697ff538a3ece4d9e6fabd198dccbf3811c9e23cf26a1be636b0209e3439821c1921d56:3bd4461845bef7070f764d4ea1e5b0697423e4cc0d84eb670ad5593a51edb48141a2cee9424148ce5bd0ba028e47f388"
+    },
+    {
+      "height": 19,
+      "action": "job_review",
+      "fee": 3,
+      "deltas": {
+        "bob": -3,
+        "fees": 3
+      },
+      "escrow": {
+        "join-followup": 5
+      },
+      "receipt": "049e0f48d32548aa667c3f876c6295eeb7b22c18f357694d7b462ce25896c804",
+      "state": "dabb54682d491350a2bca8fed119bf2b5ba8ec6b646dc594a4580ad583ea1d8438248a9961fab62c7602c93efa0b1097:8a8b957875e7bca76064c4c2e4d2dcc688698c27e0f2c30bd8eef86dfaeda9ce26ceab1c012fa105cf38ade1b8665362"
+    },
+    {
+      "height": 20,
+      "action": "job_accept",
+      "fee": 3,
+      "deltas": {
+        "fees": 3,
+        "guest-969d5aa450fc50c77c27": -3
+      },
+      "escrow": {
+        "join-followup": 5
+      },
+      "receipt": "f7f1bb462072e7035f5947a6cc1157db9c9ee35fe720406684d42453e47b88b2",
+      "state": "a0b9490544407c88b1092d7d17f1e62ac4a4ac828c21c51fa632f42740eb0572e70ec760cbd3db6c15df07180fb978da:881971d62da5b35b4d369721ccd74a3e9cac24e716ecae04a9f04f5259f7b777475b0de65b31df0f50e622741fb9a50d"
+    },
+    {
+      "height": 21,
+      "action": "job_settle",
+      "fee": 3,
+      "deltas": {
+        "fees": 3,
+        "guest-5311c9d39d2a84166eae": 2
+      },
+      "escrow": {},
+      "receipt": "f78fe81856e8f0e47c82599829929dc34cef174134cdaa3221db6a20ce529679",
+      "state": "ec6c0b4d5a37b375f1b6aabaef8438ae9ce1afd9a7fa47f2a3267fa7078dade3c1119b4a8ad421f2035056d36944d65a:c13060dfd8a728e27676883f8b88df61ce9a02c63f2e667b9c1c99d5c740265ce15619f4a182804d6c55be8ebd849b1b"
+    },
+    {
+      "height": 22,
+      "action": "job_commission",
+      "fee": 3,
+      "deltas": {
+        "fees": 3,
+        "guest-5311c9d39d2a84166eae": -7
+      },
+      "escrow": {
+        "join-return": 4
+      },
+      "receipt": "a9e8821d4036301cc68e8780b80b8aa920beb4b05b770d3e4de8795987d6d778",
+      "state": "39e6933143822cbd6a2e2668cdc4c16762e5771d2c24cf2525b904a8dd4d565066d05b25ccd375ff4eeb815d2249f9a8:465776691ff0d0c11c9bb2990b0c2ee0e4dda5c413d1b84ef70572153d3a8ebcce1a092d13ad16a46676069e263c5b9d"
+    },
+    {
+      "height": 23,
+      "action": "job_cancel",
+      "fee": 3,
+      "deltas": {
+        "fees": 3,
+        "guest-969d5aa450fc50c77c27": -3,
+        "guest-5311c9d39d2a84166eae": 4
+      },
+      "escrow": {},
+      "receipt": "a4d963257a5b89dc3ff60c0c2aa5aa6ad4022fc334db8653c53058ed5e2bc36e",
+      "state": "20a9ca297325df8f1f89d8ea32f888d8dc35fa542bf2d25a12962a3659c880568c558dbfe19e00cc197148dcc8ec9890:099d1d00ae77c7c51726d2fae3258e3aa10a446915b598c37bb2501898df8582a9e07554fb581f60c9202b09fd1a3af2"
+    },
+    {
+      "height": 24,
+      "action": "deploy",
+      "fee": 65,
+      "deltas": {
+        "fees": 65,
+        "sponsor": -65
+      },
+      "escrow": {},
+      "receipt": "732b9f34d2aacbe0048f85945fd77c3301370b0798b020ce3c25974537c282c2",
+      "state": "4153b14ca7bb208f6f005615a7aad515a64d1bbfd60d38fdfb013b2a6c5fb46edd6e8df6a142dbb84f55f06fdadb7dd8:193664309a7702e3ddcdecc7ec185dd11ce32b71de1d35745d89af9db60bc51d0c6d3cb21ea484c77b6edaa9b246efeb"
+    },
+    {
+      "height": 25,
+      "action": "invoke",
+      "fee": 9,
+      "deltas": {
+        "fees": 9,
+        "sponsor": -9
+      },
+      "escrow": {},
+      "receipt": "c6b43d79ee11cb51e0b47937f20f0de393c14cc3b77db6200f32495f1e03146f",
+      "state": "82c316039ef022c7893dc6e3845d4c7fa6ac5bb3e12f98b0147915153d0478998d9752e34511ffe1d8ed86ad7218ebd5:370a011fd348f69611eff74883ca1771134fb53db1a13d316e5dd61485454a04ab89924f6c1824f4810479caaca65bd8"
+    },
+    {
+      "height": 26,
+      "action": "admit_capability",
+      "fee": 0,
+      "deltas": {},
+      "escrow": {},
+      "receipt": "8ad5ac7ad3beec3f89fee15fd81bb653a15fe6bff3b76a028a0a1bf044a115b2",
+      "state": "8f1b31c172bd22ee9bd9c4378c03860c5047a036e292ea4cf719cac6fe70e17061accc16c77879c76f08be5c282d32a9:c90524557688039415cc5cabaf8a9151c88e07483dbfab701e4c3f26fe50fe954df00f13cfc6dd55802bb6dbcca7471e"
+    },
+    {
+      "height": 27,
+      "action": "transfer",
+      "fee": 9,
+      "deltas": {
+        "bob": 2,
+        "fees": 9,
+        "sponsor": -11
+      },
+      "escrow": {},
+      "receipt": "de0d7c72452ab5a302daeb559b00c0053f12347ff71fcfaf5093d2b4fcb1dc14",
+      "state": "e7b51de19b193e2247dbf413d0c49d4eaa3570cadb75de06ad88ee9ead3be3a8fc8ef3d8cadc7f190019eee2c4e51e3c:0a04cd8fe5381e5d7aab6ae56f558bd3d3f0b2450b469aadab8ebde8078f3298fc54f2c087ffe2b27b932674e221e555"
+    }
+  ]
+}

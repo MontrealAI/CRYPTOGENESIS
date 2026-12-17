@@ -1,0 +1,2 @@
+{"phase": "first", "source_reads": 524, "verified": 6, "cumulative_direct": 27, "cumulative_relay": 27, "cumulative_bytes": 9092082, "loopback": true, "field": false}
+{"phase": "restart", "source_reads": 0, "verified": 6, "cumulative_direct": 54, "cumulative_relay": 54, "cumulative_bytes": 18184164, "loopback": true, "field": false}

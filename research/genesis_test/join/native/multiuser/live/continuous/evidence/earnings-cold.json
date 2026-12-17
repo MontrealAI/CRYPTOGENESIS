@@ -1,0 +1,34 @@
+{
+  "store": {
+    "roots": 13,
+    "blocks": 53,
+    "bytes": 8375472
+  },
+  "receipts": [
+    {
+      "height": 9,
+      "path": "/?en#receipt/4af511ec3c7ffe5d9cb94ce4cad3497b35857be9f7444b535a283f9491789763/bafkreigcugb3mw6gbd76efo7f2f6wush6mrtk2ov6wlx2bt5r4tusdpheu/dcf6f227dcbc7b4713f6205e012da0c05e3087f943f5d63621f1ab9173a62b73",
+      "verified_reads": 29
+    },
+    {
+      "height": 10,
+      "path": "/?fr#receipt/4af511ec3c7ffe5d9cb94ce4cad3497b35857be9f7444b535a283f9491789763/bafkreidv7yremcefkclv5hw6wo4kejzreqtwtunymerdpw46qto3gkgfhu/3285b16f49c0bb514550c2dfbb5d7e096fb6e5d057e5848d0c0adf7fefc0601b",
+      "verified_reads": 32
+    },
+    {
+      "height": 11,
+      "path": "/?en#receipt/4af511ec3c7ffe5d9cb94ce4cad3497b35857be9f7444b535a283f9491789763/bafkreigw6xhm7upao7a4jyqag3dhzt3fueajb2nczxadsnaqrcgmzigs5u/f70c8b6cd04a10f03e03dfdd9a9100093d9e51373ed021b37d39e4e683c209dc",
+      "verified_reads": 35
+    },
+    {
+      "height": 12,
+      "path": "/?fr#receipt/4af511ec3c7ffe5d9cb94ce4cad3497b35857be9f7444b535a283f9491789763/bafkreibo4cuv2pneuobj5nnal5ywpahneymep5xu53eua7bycqsckihidi/dc6c7993583d1dfe33d484015819ac5535bc0a2ccdadaf3628a4914e1e5736a1",
+      "verified_reads": 38
+    },
+    {
+      "height": 13,
+      "path": "/?en#receipt/4af511ec3c7ffe5d9cb94ce4cad3497b35857be9f7444b535a283f9491789763/bafkreidg6iftomnpdtn2lguvplo7opvsg463j7ttblguhwryglhiscrniy/8e416471e305be87f1d5862c2321c4e008e186abcf26876c1ee5d792ba802455",
+      "verified_reads": 41
+    }
+  ]
+}

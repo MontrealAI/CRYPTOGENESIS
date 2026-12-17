@@ -1,0 +1,16 @@
+Receipt verified · #3 {'version': 1, 'gateway': None, 'lastProof': 'HTTPS', 'room': 'b0633520e51db382e6fb1529773a37ae124943cccc570cdad2049aee272eb2b4'}
+Receipt verified · #3 {'version': 1, 'gateway': None, 'lastProof': 'HTTPS', 'room': 'b0633520e51db382e6fb1529773a37ae124943cccc570cdad2049aee272eb2b4'}
+ICE {'chunkRx': 0, 'chunkTx': 0, 'packetsTx': 0, 'packetsRx': 0, 'failed': 0, 'selected': [{'candidates': ['srflx', 'srflx'], 'path': 'direct', 'received': 4974, 'sent': 3475}], 'signalRx': 3881, 'signalTx': 3043}
+ICE {'chunkRx': 0, 'chunkTx': 0, 'packetsTx': 0, 'packetsRx': 0, 'failed': 0, 'selected': [{'candidates': ['srflx', 'srflx'], 'path': 'direct', 'received': 3475, 'sent': 4974}], 'signalRx': 3058, 'signalTx': 3866}
+Direct native replay 11 5fd220ac14ea6474d431fc21f354c3f2b213583298026a5f03503bac1461664c
+Provider object absent bafkreialvdjewzouztxsml6csaoljmwbxvtt36gg33tepejefi6jtcqhqa ['direct', 165782] {'chunkRx': 2233036, 'chunkTx': 0, 'packetsTx': 0, 'packetsRx': 0, 'failed': 0, 'selected': [{'candidates': ['srflx', 'srflx'], 'path': 'direct', 'received': 2376981, 'sent': 60154}], 'signalRx': 3819, 'signalTx': 4627}
+Peer gone, HTTPS native replay bafkreialvdjewzouztxsml6csaoljmwbxvtt36gg33tepejefi6jtcqhqa ['HTTPS', 165782]
+Refused rollback
+Refused expired
+Refused equivocation
+Refused wrong checkpoint
+Refused wrong chain
+Refused bad signature
+Refused missing route
+Refused unrelated session and write from proof reader
+PASS · transport and directory checks

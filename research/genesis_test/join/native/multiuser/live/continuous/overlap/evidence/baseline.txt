@@ -1,0 +1,5 @@
+POST 1 request 200 90eb1d903301505a58c3f5a515ddcc0bd754e33fc8a50a51d0c9159297c1f913
+POST 0 request 429 e79c4590c775516b091e75086e277e75eeb4e0d4ffbc59263b10ff5f85c424f6
+BALANCES ['—', '100']
+STATUS ['Unconfirmed · Check this request. Do not send again.', 'Finalisé · 100 TEST reçus. Sélectionnez Vérifier pour voir votre reçu.']
+CHECKPOINT-VERIFIED 2 bafkreiakivskk6ss6i24pzg37fu3dt2cd2wss3h5ckt4td7tuqcpftlawq journals=3 pending=0

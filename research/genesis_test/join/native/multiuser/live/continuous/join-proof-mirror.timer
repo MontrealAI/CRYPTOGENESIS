@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the signer-free SOVEREIGN TEST proof copy
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=5min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

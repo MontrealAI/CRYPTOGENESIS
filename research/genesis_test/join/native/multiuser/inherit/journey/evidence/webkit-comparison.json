@@ -1,0 +1,54 @@
+{
+  "interruptedWorker": true,
+  "history": "6115a8561e66c17d5b7ca1b108e8a5ca359c2b667cd9044898517288b5723b10",
+  "wasmtime": "51.0.0",
+  "engine": "webkit",
+  "version": "26.5",
+  "bundle": "7d0e96146b27006cb3ee1f26f60aa0b61a172c3e711f6b6ee90e9c9ab7b226b4",
+  "core": "61831e8a5c3da034da613a8f90c169a5fc2c7cb1d94197ba2fe6c3791e80a2cd",
+  "strict": "87486f5d2cadbfaafdef199b0bd3d34f0a65d1cc7695a0ff25f156a1bf15e1a1",
+  "worker": "35787192cd1bb3c118fd68c231c3222063b91a7172c0d2472c4b6b9d35e9e060",
+  "nativeDigest": "06e048ba18aa5354132279b476b5bfdaea1f4c00f6ca676c0fea6623414c03a2",
+  "browserDigest": "06e048ba18aa5354132279b476b5bfdaea1f4c00f6ca676c0fea6623414c03a2",
+  "state": "1398ccec6b060622f8b32ed6fcf7c2a8f470b922e120f39d1af8f9e9bb4244dc436f1467ce5ab98ad227326794e959e4:41c7974cab2defd2822dac121fd0013c857f7fd9811082d545c1b50f0b05fd5a447a61dde255d0d1412edaf65e8610ba",
+  "tip": "d8c7a5ddf39f3652a1b6284ba2383d38c026ba212dcb10b4a8609b5742a0a12571cdb59dad9fe0353a94e9e279a6d31c:9c6f245c4b572bc535ba1c98f9602f457f6db69e2c2897d2a70a2dacc3c1313798dd329fd393502cba5e423a20b7b582",
+  "rows": "adfe718a0a4cf20fb2820e10922d5eac86ec8f029d147b449627d879bc32242a",
+  "receipts": "c512d979cbd505672040b649c98e807e198d683ff3ad91be12d237c83d6e1858",
+  "differences": [],
+  "limit": {
+    "query": [
+      "upgrade",
+      {
+        "contract": 1,
+        "epoch": 1,
+        "code": "2cdf0a04328f0650d37fc17221a8d172a9abca302ca1cc23f6fbc91fd204af87dc8f1cbe34e8064b6873b6533cb77d1a:74b14a2dd4f61ce2b6606c4096e22e9d5405ec40f6ff88dc351b5bebdd11325d0712c9720782765365fe04f8a0b0b851",
+        "module": "AGFzbQEAAAABCgFgBX5+fn5+AX4DAgEABxMCB2V4ZWN1dGUAAAVxdWVyeQAACgkBBwACfiACCws=",
+        "dependencies": {},
+        "migration": {
+          "operation": 0,
+          "args": [
+            8,
+            9,
+            0
+          ],
+          "fuel": 5
+        }
+      }
+    ],
+    "native": {
+      "execution": {
+        "height": 20,
+        "action": "upgrade",
+        "status": "committed",
+        "fee": 64,
+        "result": 8,
+        "fuel_used": 2,
+        "events": []
+      },
+      "projected": "7352d3d934517f2d4f80640c2e8da37375d1feadf501c544ed1b4049d357bb7f",
+      "intent": "2ba5d9b5c350e58bd8235ca16c193b04b2a7c570786a459d0dcc593db3418fd8"
+    },
+    "abstained": true
+  },
+  "vectors": "chromium-comparison.json"
+}

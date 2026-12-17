@@ -1,0 +1,60 @@
+{
+  "engine": "26.5",
+  "seats": {
+    "seat-a": {
+      "seat": 1,
+      "bind": 1,
+      "start": 18,
+      "step": 166,
+      "finish": 18,
+      "reopen": 1
+    },
+    "seat-b": {
+      "seat": 1,
+      "bind": 1,
+      "start": 18,
+      "step": 166,
+      "finish": 18,
+      "reopen": 1
+    },
+    "seat-c": {
+      "seat": 1,
+      "bind": 1,
+      "start": 15,
+      "step": 148,
+      "finish": 15,
+      "reopen": 1,
+      "close": 1
+    },
+    "seat-d": {
+      "seat": 1,
+      "bind": 1,
+      "start": 4,
+      "step": 20,
+      "finish": 4,
+      "close": 1
+    },
+    "seat-e": {
+      "seat": 1,
+      "prove": 1,
+      "bind": 1,
+      "start": 8,
+      "reopen": 1,
+      "step": 40,
+      "finish": 8
+    },
+    "seat-f": {
+      "seat": 1,
+      "prove": 1,
+      "bind": 1,
+      "start": 3,
+      "step": 15,
+      "finish": 3
+    }
+  },
+  "retired": [
+    "seat-d",
+    "seat-c"
+  ],
+  "transport": "loopback test controller"
+}

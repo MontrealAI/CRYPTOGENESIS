@@ -1,0 +1,215 @@
+{
+  "qualification": "single Linux host, isolated lab routes only",
+  "chromium": "158.0.8127.0",
+  "blocks": [
+    {
+      "chain": "3ec034b0982b0b56436800e41840ab89bad0b70c2355202b4bdb5af7fd2112ae6607253cbf0f2322b0ce03cb739acb9e:f63b31c4caa970eeb2e989d379be66eee30721c52fe98a1f29155e4ccd141fcdccfd27bb894eae9952fa2078c0e304eb",
+      "height": 1,
+      "cid": "bafkreiglhxij23fosoopysnga5267jc2fralpddrk5t7gu7kzkpfzrihzq",
+      "ids": [
+        "54b2b4f429863043414882e860179e698edae142a4d712805d1b41171fd58524"
+      ],
+      "requests": [
+        "8ccd5c6a034abb40123d9c5ea805300c3f2fd8d29c8babc4b6ccc78b3723a043"
+      ],
+      "head": "7c4e7228699148314989f5857e403e30f6f2e3c7dc3564efa4b831e350e3c689",
+      "tip": "4513f27b3a7ac6dc38bc792df0ec6fb7f70a305b070d8258acf2e7d33b4ca72f0de0ab4ae67bede5b491550291b30fca:8076027524f9aebfd2220894583dca003d800642387fb5495028d94aee62fc18cf68c263431e7897313db0c30f26364b",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "online": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "retained": [
+        {
+          "pinned": 5,
+          "height": 1
+        },
+        {
+          "pinned": 5,
+          "height": 1
+        }
+      ],
+      "settlement": "4f887ddf63ea1eb70c920bbd68caca3ac8e855aa84abd50fc36467f86218ed8f"
+    },
+    {
+      "chain": "3ec034b0982b0b56436800e41840ab89bad0b70c2355202b4bdb5af7fd2112ae6607253cbf0f2322b0ce03cb739acb9e:f63b31c4caa970eeb2e989d379be66eee30721c52fe98a1f29155e4ccd141fcdccfd27bb894eae9952fa2078c0e304eb",
+      "height": 2,
+      "cid": "bafkreigthkhtmcypy4arvlzdlkpv4lsqkmvdma35yze2l4x4zvdvxpve4u",
+      "ids": [
+        "1b1f2be45fd284acd45046cdf1163a779668efb3e1e97512512a1710ce94180f"
+      ],
+      "requests": [
+        "fbaebe20d9d0c6e382b0a6cdd45a0661d0c0236dc3992fa6382b94e8fb1acb44"
+      ],
+      "head": "4a2614c9d4c70ba78a04e0103c3ddba24afb9bc160b5c4a9537bd0241182a5a3",
+      "tip": "4b847cb8226696d3553274f2adb6278283b65f84ccc3c9f257915e4db572f644f5a3ee81a40a8086fdcfdb4b54c4b18e:85986e0b56910b50129694608c79c2a7604ec347b787a5dd9ffd771d2f08f4f8982e79dcc0605376027905a10da80ae3",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "online": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "retained": [
+        {
+          "pinned": 8,
+          "height": 2
+        },
+        {
+          "pinned": 8,
+          "height": 2
+        }
+      ],
+      "settlement": "0f31e3254cd9d5efbe2c6f3dc8ecd3ef441233a6710cc6bb53c34bb4f1eef338"
+    },
+    {
+      "chain": "3ec034b0982b0b56436800e41840ab89bad0b70c2355202b4bdb5af7fd2112ae6607253cbf0f2322b0ce03cb739acb9e:f63b31c4caa970eeb2e989d379be66eee30721c52fe98a1f29155e4ccd141fcdccfd27bb894eae9952fa2078c0e304eb",
+      "height": 3,
+      "cid": "bafkreihteg5npebc6gkonaceoa3yiajo7qxz766jkaujfb7atst7trct4a",
+      "ids": [
+        "44604e3455f1c9e4c11e1b683bacc6351ece190756b6e04a9588ad098d10d503"
+      ],
+      "requests": [
+        "e3d54096b37689f26e0b03646e13002b883b2c73335666738432bfd1dc5c1a01"
+      ],
+      "head": "3b293b6eccb1400679a95aad984bb0a48880382ac16b10e0e8edbb2031675ab0",
+      "tip": "b702637c8b34168d10a7e0df933e1d61cce07eb7cd5d9c96cd5678893c19f8fe8291a1515664ecaa09ac3fcb996b343d:c4d9db3fbca2d5d92e727f0be09a5bbb04bf2b0a7546bfe6704b03e58a68a670b6d620c26d3d687ff7d14ebe64d6122e",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "online": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "retained": [
+        {
+          "pinned": 11,
+          "height": 3
+        },
+        {
+          "pinned": 11,
+          "height": 3
+        }
+      ],
+      "settlement": "84b688fb2f9dd5a4d83b72a0f29c92dc0726d6d1b707399036616b302d5c0caa"
+    },
+    {
+      "chain": "3ec034b0982b0b56436800e41840ab89bad0b70c2355202b4bdb5af7fd2112ae6607253cbf0f2322b0ce03cb739acb9e:f63b31c4caa970eeb2e989d379be66eee30721c52fe98a1f29155e4ccd141fcdccfd27bb894eae9952fa2078c0e304eb",
+      "height": 4,
+      "cid": "bafkreiezyeecsa3ubezr46cbyxxdw2mfaowfelhtyn6plfqsw6pfpzjz6y",
+      "ids": [
+        "6392cd29a37e43819531cbd4aaf23ddfe029744bf612e12eeff6156e4d610430"
+      ],
+      "requests": [
+        "502509a7818391507e66962159293567aa738d9e71d9108720b3f41deeaafb2a"
+      ],
+      "head": "84a5a0fdca0eb0a51b1a0cc1f38ef567eb522f0d64e0763a76afa73e261141f8",
+      "tip": "f5e7fa3e58a5674b3c52ecb2a4d0b23b1434fb64f2dbf8262f9b5197002e0d20b9608524a35b50a5687a28de1fe92183:a516da626bd784db47dc87d588f470d3c33bef485612d38c3f784c52f052d9375f582db13cace9f0c98fbc1ddca01408",
+      "votes": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "online": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "retained": [
+        {
+          "pinned": 14,
+          "height": 4
+        }
+      ],
+      "settlement": "4607edde3f703ad97ddcc6e8816f55e099265b1382f59a517988e5d402a439d5"
+    }
+  ],
+  "partition": {
+    "isolated": true,
+    "reads": 26,
+    "ready": 1
+  },
+  "webkit": "26.5",
+  "before": {
+    "height": 3,
+    "tip": "b702637c8b34168d10a7e0df933e1d61cce07eb7cd5d9c96cd5678893c19f8fe8291a1515664ecaa09ac3fcb996b343d:c4d9db3fbca2d5d92e727f0be09a5bbb04bf2b0a7546bfe6704b03e58a68a670b6d620c26d3d687ff7d14ebe64d6122e",
+    "head": "3b293b6eccb1400679a95aad984bb0a48880382ac16b10e0e8edbb2031675ab0",
+    "address": "guest-beff1a9f26a8a272ad37",
+    "balance": 84,
+    "nonce": 1
+  },
+  "restored": {
+    "height": 3,
+    "tip": "b702637c8b34168d10a7e0df933e1d61cce07eb7cd5d9c96cd5678893c19f8fe8291a1515664ecaa09ac3fcb996b343d:c4d9db3fbca2d5d92e727f0be09a5bbb04bf2b0a7546bfe6704b03e58a68a670b6d620c26d3d687ff7d14ebe64d6122e",
+    "head": "3b293b6eccb1400679a95aad984bb0a48880382ac16b10e0e8edbb2031675ab0",
+    "address": "guest-beff1a9f26a8a272ad37",
+    "balance": 84,
+    "nonce": 1
+  },
+  "restoreMs": 11223,
+  "restoreRawBytes": 3585384,
+  "after": {
+    "height": 4,
+    "tip": "f5e7fa3e58a5674b3c52ecb2a4d0b23b1434fb64f2dbf8262f9b5197002e0d20b9608524a35b50a5687a28de1fe92183:a516da626bd784db47dc87d588f470d3c33bef485612d38c3f784c52f052d9375f582db13cace9f0c98fbc1ddca01408",
+    "head": "84a5a0fdca0eb0a51b1a0cc1f38ef567eb522f0d64e0763a76afa73e261141f8",
+    "address": "guest-beff1a9f26a8a272ad37",
+    "balance": 70,
+    "nonce": 2
+  },
+  "proofs": [
+    {
+      "id": "44604e3455f1c9e4c11e1b683bacc6351ece190756b6e04a9588ad098d10d503",
+      "height": 3,
+      "signed": 3,
+      "kind": "transfer",
+      "amount": 7,
+      "to": "bob",
+      "sender": "guest-beff1a9f26a8a272ad37",
+      "fee": 9,
+      "settlement": "84b688fb2f9dd5a4d83b72a0f29c92dc0726d6d1b707399036616b302d5c0caa",
+      "cid": "bafkreihteg5npebc6gkonaceoa3yiajo7qxz766jkaujfb7atst7trct4a"
+    },
+    {
+      "id": "6392cd29a37e43819531cbd4aaf23ddfe029744bf612e12eeff6156e4d610430",
+      "height": 4,
+      "signed": 3,
+      "kind": "transfer",
+      "amount": 5,
+      "to": "alice",
+      "sender": "guest-beff1a9f26a8a272ad37",
+      "fee": 9,
+      "settlement": "4607edde3f703ad97ddcc6e8816f55e099265b1382f59a517988e5d402a439d5",
+      "cid": "bafkreiezyeecsa3ubezr46cbyxxdw2mfaowfelhtyn6plfqsw6pfpzjz6y"
+    }
+  ],
+  "coldReadback": true,
+  "original": {
+    "isolated": true,
+    "reads": 26,
+    "ready": 1,
+    "submissions": 2
+  },
+  "survivor": {
+    "isolated": false,
+    "reads": 66,
+    "ready": 1,
+    "submissions": 1
+  },
+  "nativeRows": "b6a31c99655d4ea3f0bf785e8877e57c09504d06b972c38d14f58c3bcdb03f29",
+  "policy": "9f99edb6984c7d3bea7142f5ff1462cebcdfb001660c8b664ce214aec8582fd8752baf2a9d76e130591347f070382f11:5c1488e5acb19a13ecc57b142d24d74667e2fe09854191f32a27f742c15a6231cdb7636dcfb915e6fc72d8ab1a0a5fbf",
+  "bundle": "48c2e672e1123a2d07d1a8dc34f3332f32a63d4386f17e8c3f294974a3fd0e2c"
+}

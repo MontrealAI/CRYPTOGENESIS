@@ -1,0 +1,4 @@
+REFUSED Broken ancestry
+REFUSED Broken ancestry
+REFUSED Receipt differs from the native settlement proof
+REFUSED Missing archived object

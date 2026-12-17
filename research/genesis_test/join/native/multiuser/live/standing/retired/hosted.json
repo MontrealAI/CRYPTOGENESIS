@@ -1,0 +1,13 @@
+{
+  "time": "2026-12-16T00:51:44.834656+00:00",
+  "room": "ff44b144ffc08830ee2af9045e92a482ffb8dbf8b5d3d9425a4166228bb4cf05",
+  "retired": true,
+  "lastReport": "2026-12-16T00:10:52.634000+00:00",
+  "status": 405,
+  "clients": 27,
+  "injected": [
+    "index.html",
+    "wallet.html"
+  ],
+  "entry": "bafkreiehgo6pnpdehh6ygrkctnl7lalsj25ma7edfz7oyfkvz575wprw5m"
+}
