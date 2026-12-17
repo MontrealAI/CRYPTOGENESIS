@@ -1,6 +1,6 @@
 """Extra disposable Linux TEST exercises. Supply desktop source path, then extracted run."""
 from pathlib import Path
-import json,os,sys,shutil,tempfile,time,sqlite3
+import json,os,sys,shutil,tempfile,time,sqlite3,base64,hashlib
 sys.path.insert(0,str(Path(sys.argv[1]).resolve()))
 from qualify import opened, send, TX, SIZE, closed, elapsed, replay
 run=Path(sys.argv[2]).resolve()
@@ -19,6 +19,28 @@ def digest(p):
     return replay.sha(p.read_bytes())
 def blocks(profile):
     return list((profile/'proofs/blocks').rglob('*.data'))
+def reusable(profile):
+    # Helia 7.2.1 pins.isPinned checks a base36 multihash marker.
+    # A .data file can reach disk before the pin commit. Count only intact
+    # bytes with matching SQLite metadata and the same pin the app requires.
+    directory=profile/'proofs'
+    with sqlite3.connect((directory/'custody.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+        sizes=dict(db.execute('SELECT k,size FROM objects'))
+    count=0
+    for p in blocks(profile):
+        data=p.read_bytes()
+        mh=bytes.fromhex('1220')+hashlib.sha256(data).digest()
+        cid='b'+base64.b32encode(bytes([1,85])+mh).decode().lower().rstrip('=')
+        key=int.from_bytes(mh,'big')
+        digits=''
+        while key:
+            key,digit=divmod(key,36)
+            digits='0123456789abcdefghijklmnopqrstuvwxyz'[digit]+digits
+        marker=directory/'pins/pinned-block'/('k'+digits+'.data')
+        if sizes.get(cid)==len(data) and marker.is_file():
+            count+=1
+    return count
+
 with tempfile.TemporaryDirectory() as folder:
     root=Path(folder).resolve()
     # A Stop while checking must survive a fresh process and rule out Resume.
@@ -42,9 +64,9 @@ with tempfile.TemporaryDirectory() as folder:
             time.sleep(.02)
             assert elapsed(t)<75
         assert api('pause')['sharing']=='paused'
-        n=len(blocks(sender))
+        n=reusable(sender)
         assert 0<n<46 and not api()['port']
-        record(paused_mid_ingest=n)
+        record(paused_mid_ingest=n,files=len(blocks(sender)))
     with opened(run,sender) as (_,api):
         assert api()['sharing']=='paused' and not api()['port']
         v,s=finish(api,'resume')
