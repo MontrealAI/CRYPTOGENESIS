@@ -1,0 +1,71 @@
+name: NODE offline Ubuntu component checks
+on:
+  push:
+    branches: [test/node-ubuntu-archive-7fafffd]
+    paths:
+      - '.github/workflows/node-ubuntu-archive.yml'
+      - 'research/genesis_test/join/native/multiuser/live/continuous/commission/archive_trial/ubuntu/**'
+  pull_request:
+    paths:
+      - '.github/workflows/node-ubuntu-archive.yml'
+      - 'research/genesis_test/join/native/multiuser/live/continuous/commission/archive_trial/ubuntu/**'
+permissions: {}
+jobs:
+  local:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    env:
+      MESH: research/genesis_test/join/native/multiuser/live/continuous/mesh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/join/native/multiuser/live/continuous/mesh
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Verify the same dashboard, Helia and SQLite sources as mirror2
+        run: |
+          set -eu
+          umask 077
+          . /etc/os-release
+          test "$ID-$VERSION_ID-$(uname -m)" = ubuntu-24.04-x86_64
+          test "$(node -v)" = v24.22.3
+          python -I -c 'import sys; assert sys.version_info[:3] == (3,12,16)'
+          git rev-parse HEAD
+          node -p 'process.versions'
+          python --version
+          openssl version
+          cd "$MESH/passage"
+          sha256sum -c - <<'PINS'
+          c8e49ecf0ebc1c8063153376912b3855e771b62062c482c74aa339fa6ce8b7e4  mirror/storage.mjs
+          4ee58905951a23447efa0e601ece24931506008c7d883dcb61c79ef53f5f2e63  mirror/index.html
+          0fe60f77b4e84a5cac0537fe2b0927384ab50802f3c855b1224d0b8ff30a2462  mirror/panel.py
+          f27d672644d7e456619320534b7624280ff6091fc628b45ebbd16b26ee5eacc5  mirror/panel.js
+          49b69cd8d1a0b5d15b01fb24466514c31986b3dd76cdd7fc00f1d60082ab8078  retention/archive.mjs
+          4b2bf1045d3189302ce739974432d9d9ae2913d6b96d5f3b11741225d524807b  retention/operator.mjs
+          edf91d3cddc11e811db52a39c0248e9d1bb2095b535f3ad018c6b8b6a5f6dab1  retention/package-lock.json
+          434319671ac2186f7bd887e5b28e7af8edb0e291d2ab2b06d0810797ffe11cd4  retention/package.json
+          PINS
+          cd retention
+          npm ci --ignore-scripts --no-audit --no-fund
+          cp ../mirror/storage.mjs .
+          node --input-type=module -e "import {Mirror} from './storage.mjs'; if (!Mirror.open) process.exit(1)"
+      - name: Replay the public eleven-block fixture and open the disabled panel in Chrome
+        run: |
+          set -eu
+          cd "$MESH/passage"
+          python -I -B retention/check_socket.py retention ../beacon/evidence/h11.json.xz
+          python -I -B mirror/test_web.py
+          echo 'Ubuntu components only. No h516 fixture, signed download, field or validator evidence.'
