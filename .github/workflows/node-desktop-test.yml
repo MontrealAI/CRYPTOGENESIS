@@ -55,6 +55,7 @@ jobs:
             -w "/$D" node-desktop-test sh -ec '
               openssl version
               python -I -B trust/test_verify.py -v
+              python -I -B controls.py
               for n in 1 2; do
                 python -I -B assemble.py /u1.zip "/out/app$n"
                 python -I -B packaging/build.py "/out/app$n" "/out/package$n"
@@ -98,6 +99,13 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/pw"
           "$RUNNER_TEMP/pw/bin/pip" install playwright==1.62.0
           "$RUNNER_TEMP/pw/bin/python" -I -B "$D/qualify.py" /opt/sovereign-node-test-mirror/run "$(command -v google-chrome)"
+      - name: Stop mid-transfer, repair and recheck received copies in an offline browser
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/pw/bin/python"
+          run=/opt/sovereign-node-test-mirror/run
+          "$py" -I -B "$D/faults.py" "$D" "$run"
+          "$py" -I -B "$D/browser_check.py" "$D" "$run" "$(command -v google-chrome)"
       - name: Remove package and check system runtime identities
         if: always()
         run: |

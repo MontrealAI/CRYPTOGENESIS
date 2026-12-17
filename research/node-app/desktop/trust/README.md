@@ -1,7 +1,7 @@
 # Engineering inventory check · Linux TEST only
 
 This offline tool verifies the three files and exact `SHA256SUMS` emitted by
-`../packaging/build.py` for `0.2.0~test1`. It checks the inventory bytes without
+`../packaging/build.py` for `0.2.0~test2`. It checks the inventory bytes without
 opening or installing the package. It supplies no production keys, trust pin,
 release signature, provenance attestation or platform approval.
 

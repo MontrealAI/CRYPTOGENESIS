@@ -13,7 +13,7 @@ import time
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-DEB = 'sovereign-node-test-mirror_0.2.0~test1_amd64_UNSIGNED.deb'
+DEB = 'sovereign-node-test-mirror_0.2.0~test2_amd64_UNSIGNED.deb'
 FILES = {'FILES.sha256': 16 << 20, 'mirror.cdx.json': 4 << 20, DEB: 512 << 20}
 ROOT = 'sovereign-node-test-root-1'
 MANIFEST = 'sovereign-node-test-inventory-1'

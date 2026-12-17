@@ -40,6 +40,27 @@ def private(p):
         raise ValueError('Private directory required')
 
 
+def check_profile(home):
+    # Before any SQLite write, reject foreign, older or linked directories.
+    # The exclusive directory lock is already held. Keep all existing files.
+    db = home/'settings.sqlite'
+    if not any(home.iterdir()):
+        return True
+    if db.is_symlink() or not db.is_file():
+        raise ValueError('Unrecognized directory')
+    with db.open('rb') as f:
+        header = f.read(100)
+    if (header[:16]!=b'SQLite format 3\0' or header[68:72]!=b'NSM1' or
+        int.from_bytes(header[60:64],'big')!=1):
+        raise ValueError('Unrecognized settings. Preserve the directory.')
+    for path in home.rglob('*'):
+        entry = path.lstat()
+        if entry.st_uid!=os.getuid() or not (stat.S_ISDIR(entry.st_mode) or
+                (stat.S_ISREG(entry.st_mode) and entry.st_nlink==1)):
+            raise ValueError('Unsafe state entry')
+    return False
+
+
 def now():
     return datetime.datetime.now(datetime.timezone.utc)
 
@@ -85,17 +106,28 @@ class App:
         self.state = 'idle'
         self.error = self.reads = None
         self.busy = False
-        self.db = sqlite3.connect(home/'settings.sqlite', isolation_level=None)
-        self.db.executescript("""
-          PRAGMA synchronous=FULL;
-          CREATE TABLE IF NOT EXISTS prefs(id INTEGER PRIMARY KEY,choice TEXT,cap INTEGER,
-            day TEXT,used INTEGER,delivered INTEGER,lang TEXT,last TEXT,retained INTEGER);
-          INSERT OR IGNORE INTO prefs VALUES(1,'off',16,'',0,0,NULL,NULL,0);
-        """)
-        choice = self.row()[0]
-        if choice not in ('off','paused','limit'):
+        fresh = check_profile(home)
+        self.db = sqlite3.connect(home/'settings.sqlite', isolation_level=None,timeout=.5)
+        self.db.execute('PRAGMA synchronous=FULL')
+        if fresh:
+            self.initialize()
+        choice,cap,day,used,count,lang,_,retained = self.row()
+        if (choice not in ('off','paused','limit') or cap not in (16,64,256) or
+            type(used)!=int or used<0 or type(count)!=int or count<0 or
+            lang not in (None,'en','fr') or retained not in (0,1)):
             raise ValueError('Unknown stored preference')
         self.sharing = choice
+
+    def initialize(self):
+        self.db.executescript("""
+          BEGIN IMMEDIATE;
+          PRAGMA application_id=0x4e534d31;
+          PRAGMA user_version=1;
+          CREATE TABLE IF NOT EXISTS prefs(id INTEGER PRIMARY KEY,choice TEXT,cap INTEGER,
+            day TEXT,used INTEGER,delivered INTEGER,lang TEXT,last TEXT,retained INTEGER);
+          INSERT INTO prefs VALUES(1,'off',16,'',0,0,NULL,NULL,0);
+          COMMIT;
+        """)
 
     def row(self):
         day = now().date().isoformat()
@@ -127,18 +159,30 @@ class App:
         if peer:
             await peer.cleanup()
 
-    async def halt(self,choice):
-        self.sharing = choice
-        await self.detach()
-        if self.active:
-            if self.state=='checking' or self.active.get_name()=='mirror' and self.state=='ready':
-                self.active.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await self.active
-            self.active = None
+    async def halt(self,choice=None):
+        # Stop must be durable before any await. Never leave a live endpoint
+        # if storage has failed. Quit does not need a working database.
+        self.sharing = choice or 'off'
+        failed = False
+        if choice:
+            try:
+                self.db.execute('UPDATE prefs SET choice=? WHERE id=1',(choice,))
+            except sqlite3.Error:
+                failed = True
+                self.stop.set()
+        task,self.active = self.active,None
+        if task and (self.state=='checking' or task.get_name()=='mirror' and self.state=='ready'):
+            task.cancel()
+        try:
+            await self.detach()
+        finally:
+            if task:
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
         if self.state=='checking':
             self.state = 'idle'
-        self.db.execute('UPDATE prefs SET choice=? WHERE id=1',(choice,))
+        if failed:
+            raise web.HTTPInsufficientStorage()
 
     async def verify(self, keep):
         ready = False
@@ -308,16 +352,16 @@ class App:
         except (ValueError,TypeError,KeyError,asyncio.TimeoutError):
             raise web.HTTPBadRequest()
         async with self.mutex:
-            self.since = time.monotonic()
             if action=='language' and body.get('language') in ('en','fr'):
                 self.db.execute('UPDATE prefs SET lang=? WHERE id=1',(body['language'],))
             elif action in ('pause','stop','quit'):
                 if action=='pause' and self.sharing not in ('serving','starting'):
                     raise web.HTTPConflict()
-                choice = 'off' if action=='stop' else self.row()[0]
-                await self.halt(choice)
                 if action=='quit':
+                    await self.halt()
                     self.stop.set()
+                    return web.json_response({'quit':True},headers=HEADERS)
+                await self.halt('off' if action=='stop' else 'paused')
             elif action in ('verify','preserve','resume'):
                 if self.sharing in ('serving','starting','draining') or self.state=='checking':
                     raise web.HTTPConflict()
@@ -337,7 +381,9 @@ class App:
                 self.active = asyncio.create_task(self.verify(action!='verify'),name='check' if action=='verify' else 'mirror')
             elif action!='status':
                 raise web.HTTPBadRequest()
-            return web.json_response(self.status(),headers=HEADERS)
+            response = web.json_response(self.status(),headers=HEADERS)
+            self.since = time.monotonic()
+            return response
 
     async def run(self,test):
         app = web.Application(client_max_size=1024)
@@ -358,7 +404,7 @@ class App:
                     await asyncio.wait_for(self.stop.wait(),1)
         finally:
             await runner.cleanup()
-            await self.halt(self.row()[0])
+            await self.halt()
             self.db.close()
 
 

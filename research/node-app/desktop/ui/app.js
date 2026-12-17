@@ -117,6 +117,7 @@
     diskError: ['Free up space outside NODE until at least 128 MiB is available, then retry.', 'Libérez au moins 128 Mio d’espace en dehors de NODE, puis réessayez.'],
     verifyError: ['The proof could not be verified. Keep the original and retry Verify history.', 'La preuve n’a pas pu être vérifiée. Gardez l’original et choisissez de nouveau « Vérifier l’historique ».'],
     store: ['The proof store is unavailable. Keep the files and reopen NODE.', 'Les preuves locales sont inaccessibles. Conservez les fichiers et rouvrez NODE.'],
+    storageError: ['Sharing has stopped. NODE could not save your choice. Check disk space before reopening, then choose Stop again if shown.', 'Le partage a cessé. NODE n’a pas pu enregistrer votre choix. Vérifiez l’espace libre avant de rouvrir NODE, puis choisissez Arrêter si cette option s’affiche.'],
     busy: ['A check is already running. Wait for it to finish.', 'Une vérification est en cours. Attendez la fin de l’opération.']
   }
   let lang = navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en'
@@ -173,7 +174,7 @@
     write('help', mode === 'off' && s.bytes ? tr('kept') : ['limit','paused','serving','draining'].includes(mode) ? tr(mode+'Help') : '')
     write('progress', quitting ? tr('stopped') : failed ? '' : !s ? tr('waiting') : checking ? tr('checking') : '')
     const reason = {disk:'diskError',verify:'verifyError',store:'store',busy:'busy'}[s?.error]
-    write('error', failed ? tr('lost') : linked && (reason || s.state === 'error') ? tr(reason || 'verifyError') : '')
+    write('error', failed ? tr(storageError ? 'storageError' : 'lost') : linked && (reason || s.state === 'error') ? tr(reason || 'verifyError') : '')
     el('en').disabled = el('fr').disabled = pending
     el('quit').disabled = !linked || pending
     el('verify').disabled = !linked || pending || checking || ['starting','serving','draining'].includes(mode)
@@ -202,6 +203,7 @@
     }
     if (failed || (!pending && s?.state === 'error')) focusResult = false
   }
+  let failures = 0, storageError = false
   let queue = Promise.resolve()
   function request(action, fields={}) {
     clearTimeout(timer)
@@ -219,6 +221,7 @@
           body:JSON.stringify({action,...fields}), cache:'no-store', credentials:'omit',
           redirect:'error', signal:AbortSignal.timeout(10000)
         })
+        if (response.status === 507) storageError = true
         if (!response.ok) throw new Error('Unavailable')
         if (action === 'quit') {
           quitting = true
@@ -234,13 +237,15 @@
             translate()
           }
         }
+        failures = 0
         failed = false
       } catch {
+        failures++
         failed = true
       } finally {
         if (action !== 'status') pending = false
         render()
-        if (!quitting && !pending) timer = setTimeout(()=>request('status'),1000)
+        if (!quitting && !pending && failures < 3 && !storageError) timer = setTimeout(()=>request('status'),1000)
       }
     })
   }

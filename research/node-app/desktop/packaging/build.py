@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 APP = 'sovereign-node-test-mirror'
-VERSION = '0.2.0~test1'
+VERSION = '0.2.0~test2'
 DEB = f'{APP}_{VERSION}_amd64_UNSIGNED.deb'
 EPOCH = 946684800
 

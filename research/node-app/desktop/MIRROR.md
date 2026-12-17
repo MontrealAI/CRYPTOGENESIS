@@ -1,4 +1,4 @@
-# NODE ∞ · native receipt mirror · 0.2.0~test1
+# NODE ∞ · native receipt mirror · 0.2.0~test2
 
 **Unsigned engineering review only.** [English and French first screen](START-HERE-MIRROR.md) · [field acceptance](../FIELD.md) · [package](packaging/README.md) · [inventory trust exercise](trust/README.md)
 
@@ -30,3 +30,17 @@ python -I -B qualify.py "$DISPOSABLE_PACKAGE_ROOT/opt/sovereign-node-test-mirror
 The second command exercises the real launcher in a temporary profile. Chromium is restricted to the app origin by the test harness. Verification starts with Enter. The test checks a second payment, French reflow at 320 CSS pixels, explicit consent, pause, restart, cold replay with zero source reads, refusal of duplicate acknowledgements, the 16 MiB limit, Stop across restart, fresh consent, corruption and Quit. Only software is copied for the source-off sender and receiver. No staging directory is copied. A direct local HTTP request and two successive fixed local HTTP forwarders each carry the proof. Each fresh receiver regenerates the 46 inputs solely from its own response, checks identities, then runs the packaged native verifier. The original installation stays untouched. No manual peer address is entered by a user. The lab itself knows the local port. This is not automatic discovery, libp2p, WebRTC or independent hardware.
 
 The RESULT line includes seconds, absolute proof bytes, cumulative child CPU time and largest child peak RSS across the test, not aggregate RAM. Separate hardware, fresh historical evidence absent from the release, accessible graphical installation, receiver discovery, externally approved outages, authenticated updates, repair and backup flows, package signing, provenance and physical EN/FR trials are outstanding. No inference about public payments or consensus survives from a historical proof. Report failures using version, OS, step and redacted status only. Never include launch URLs, browser data, private paths, keys or configuration.
+
+## Additional checks for test2
+
+The [bilingual page preview](preflight/index.html) has no enabled download or automatic recommendation. All platform choices show the hold. Keep it offline until there is a signed and supported build. The settings database now requires the application marker NSM1 and schema version 1. A nonempty unrelated or earlier unmarked directory is refused without migration. No released preview is authorized for in-place conversion. Preserve the original and use a separate profile for evaluation.
+
+Run from this directory with isolated temporary space. The first check needs the packaging Python environment. The others use the same browser environment as qualify.py.
+
+```sh
+python -I -B controls.py
+python -I -B faults.py "$PWD" "$DISPOSABLE_PACKAGE_ROOT/opt/sovereign-node-test-mirror/run"
+python -I -B browser_check.py "$PWD" "$DISPOSABLE_PACKAGE_ROOT/opt/sovereign-node-test-mirror/run" "$CHROMIUM"
+```
+
+These additional checks cover stopping during ingest and a response, recovery from interruption and one damaged block on a copy, expiry without an acknowledgement, inconsistent stored height, simulated low disk space, storage errors and refusal to reuse a foreign directory. A separate Chromium run loads the empty #216 reader in offline contexts. A local harness supplies each HTTP result as a file. The page checks the content and payment accounting. It cannot verify native quorum signatures on its own.
