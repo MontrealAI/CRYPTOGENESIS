@@ -95,3 +95,49 @@ class Preview(unittest.IsolatedAsyncioTestCase):
         (self.out/'SHA256SUMS').write_bytes(b'0'*343)
         with self.assertRaises(ValueError):
             check_assets(self.out)
+
+
+class Persistent(unittest.TestCase):
+    def setUp(self):
+        from private_service import enroll
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.session = dict(pins={'chain':'fixture','cid':'first'},purpose='continuous-test',
+                       providers=['https://localhost:8765'],relays=['https://localhost:8765'])
+        self.room = Directory(self.session).room
+        self.pin = enroll(self.base,self.session,self.room,12)
+
+    def test_reopen(self):
+        from private_service import Binding, enroll
+        def reopen():
+            return Binding(self.base,self.base,self.pin).open(self.session)
+        first = reopen()
+        second = reopen()
+        self.assertEqual(first.trust,second.trust)
+        self.assertLess(first.version,second.version)
+        with self.assertRaises(FileExistsError):
+            enroll(self.base,self.session,self.room,12)
+        with self.assertRaises(ValueError):
+            Binding(self.base,self.base,'0'*64).open(self.session)
+        with self.assertRaises(ValueError):
+            Binding(self.base,self.base,self.pin).open(dict(self.session,pins=dict(chain='other',cid='second')))
+
+    def test_missing_key(self):
+        from private_service import Binding
+        key = self.base/'directory/route'
+        key.unlink()
+        with self.assertRaises(FileNotFoundError):
+            Binding(self.base,self.base,self.pin).open(self.session)
+        self.assertFalse(key.exists())
+
+    def test_clock_and_partial_write(self):
+        from private_service import Binding
+        d = Binding(self.base,self.base,self.pin).open(self.session)
+        with self.assertRaises(ValueError):
+            d.routes(d.issued-1)
+        (self.base/'directory/next').touch()
+        with self.assertRaises(FileExistsError):
+            d.routes(d.issued+31000)
+        with self.assertRaises(ValueError):
+            d.routes(d.issued+35000)

@@ -102,7 +102,10 @@ async def returned(browser, room, pin, run, state, *, offline):
         await p.click('#send')
         await balance(p,70)
         require(tx not in await verify(p), 'No fresh payment')
+        (run/'spool/PAUSE').touch(exist_ok=False)
+        await p.click('#refresh')
+        await p.wait_for_function("()=>document.querySelector('#balance').textContent==='—' && document.querySelector('#pay').disabled")
         require(await p.evaluate("async path=>(await fetch(path,{method:'POST'})).status",'/turn/'+room)==503,
-                'Height limit')
-        print('LIMIT 6 reached. Further admission refused')
+                'Operator pause')
+        print('PAUSE after 6. Balance hidden, further admission refused')
     await p.context.close()

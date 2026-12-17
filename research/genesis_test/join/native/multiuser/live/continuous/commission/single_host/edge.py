@@ -3,7 +3,6 @@ from collections import deque
 from contextlib import AsyncExitStack
 import asyncio
 import base64
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -45,9 +44,9 @@ class Window:
 
 
 class Directory:
-    """Disposable local route authority only. No validator or release key."""
-    def __init__(self, session):
-        self.key = Ed25519PrivateKey.generate()
+    """Local route authority only. No validator or release key."""
+    def __init__(self, session, key=None):
+        self.key = key if key is not None else Ed25519PrivateKey.generate()
         self.session = session
         self.room = digest(raw(session))
         self.trust = raw(dict(schema='join-trust-1', session=session, minimum=1, ice=[],
@@ -75,7 +74,7 @@ class Directory:
         return self.envelope
 
 
-def policy(directory, out):
+def policy(directory, out, ceiling=LIMIT, managed=False):
     turns, submits = Window(32, 10), Window(12, 10)
     submit = '/submit/'+directory.room
     turn = '/turn/'+directory.room
@@ -86,11 +85,19 @@ def policy(directory, out):
             return web.Response(body=directory.trust if req.path == '/trust.json' else
                                 directory.routes(time.time_ns()//1000000), content_type='application/json')
         if req.method != 'POST':
-            return await handler(req)
+            response = await handler(req)
+            if managed and req.path == '/feed/'+directory.room and response.status == 200:
+                feed = json.loads(response.body)
+                if len(feed['entries']) >= ceiling or (out.parent/'PAUSE').exists():
+                    feed.update(online=0, closed=True, until=0, renewal=None)
+                    return web.json_response(feed)
+            return response
         if req.path not in (submit, turn) or req.raw_path != req.path:
             raise web.HTTPForbidden()
         if not (turns if req.path == turn else submits).allow(time.monotonic()):
             raise web.HTTPTooManyRequests()
+        if req.path == turn and req.headers.get('X-TEST-Turn'):
+            return await handler(req)  # release only, never acquire
         if req.path == submit:
             try:
                 packet = await asyncio.wait_for(req.json(), 5)
@@ -110,7 +117,7 @@ def policy(directory, out):
         try:
             feed = json.loads(linked_front.read(out/'feed'))
             rows = feed['entries']
-            if (len(rows) >= LIMIT or rows[0]['cid'] != directory.session['pins']['cid']
+            if (len(rows) >= ceiling or rows[0]['cid'] != directory.session['pins']['cid']
                     or rows[-1]['height'] != len(rows)
                     or (out.parent/'PAUSE').exists()):
                 raise web.HTTPServiceUnavailable()
@@ -129,8 +136,8 @@ async def listen(stack, app, port, ctx):
     await web.TCPSite(runner, '127.0.0.1', port, ssl_context=ctx).start()
 
 
-async def entrance(stack, kit, fronts, client, run):
-    spool = run/'spool'
+async def entrance(stack, kit, fronts, client, run, *, installed=None):
+    spool = run/'spool' if installed is None else installed.spool
     out = spool/'out'
     for name in ('in', 'out'):
         linked_front.directory(spool/name)
@@ -146,19 +153,24 @@ async def entrance(stack, kit, fronts, client, run):
     require(not os.listdir(lock), 'Unresolved mailbox')
     pins = linked_front.read(out/'pins', 16384)
     session = json.loads(gateway.descriptor(json.loads(pins), relay.ORIGIN))
-    directory = Directory(session)
+    directory = Directory(session) if installed is None else installed.open(session)
     room = directory.room
     require((spool/'room').read_text().strip() == room, 'Enrollment mismatch')
     service = gateway.gateway(client, spool, relay.ORIGIN, expected_room=room)
     relay.install(service, spool, room, {})
-    service.middlewares.insert(1, policy(directory, out))
+    if installed is None:
+        service.middlewares.insert(1, policy(directory, out))
+        cert, key = run/'server.pem', run/'server.key'
+    else:
+        service.middlewares.insert(1, policy(directory, out, installed.ceiling, managed=True))
+        cert, key = spool/'tls/test.pem', spool/'tls/test.key'
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    tls.load_cert_chain(run/'server.pem', run/'server.key')
+    tls.load_cert_chain(cert, key)
     await listen(stack, service, 8765, tls)
     for port in (8871, 8872):
         cache = run/str(port)
-        cache.mkdir(mode=0o700)
-        app = linked_front.application(fronts, port, room, run/'server.pem', client,
+        cache.mkdir(mode=0o700, exist_ok=installed is not None)
+        app = linked_front.application(fronts, port, room, cert, client,
                                        BROWSER, out, cache, digest(pins), 8<<20)
         await listen(stack, app, port, tls)
     return directory

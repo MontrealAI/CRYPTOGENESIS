@@ -60,7 +60,7 @@ def assess(target, volume):
                      openssl=(command('openssl','version') or '').startswith('OpenSSL 3.5.'),
                      required_tools=all(shutil.which(x) for x in
                          ('certutil','sha256sum','tar','gzip','unzip','runuser','systemctl','flock')))
-        for package in ['dbus','libnss3-tools','libexpat1','libstdc++6','fonts-dejavu-core',
+        for package in ['python3-cryptography','dbus','libnss3-tools','libexpat1','libstdc++6','fonts-dejavu-core',
                         'coreutils','util-linux','tar','gzip','passwd','unzip']:
             tests[package]=command('dpkg-query','-W','-f=${db:Status-Status}',package)=='installed'
         tests['empty_guest']=all(not os.path.lexists(p) for p in

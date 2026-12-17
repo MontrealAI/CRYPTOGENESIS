@@ -4,14 +4,14 @@ from contextlib import AsyncExitStack
 import json
 import os
 from pathlib import Path
-import secrets
 import subprocess
 import sys
 import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from playwright.async_api import async_playwright
-from edge import entrance, require, digest, ORIGINS, LIMIT, ROOT
+from edge import entrance, require, digest, LIMIT, ROOT
+from private_service import Binding, enroll
 
 def load(path):
     return json.loads(path.read_bytes())
@@ -50,6 +50,7 @@ async def start(kit, run, height):
                 require(len(data['entries']) == height, 'Wrong resumed height')
                 return signer
         await asyncio.sleep(.4)
+    await stop(kit, signer)
     raise RuntimeError('Startup timed out. Retain original state for inspection.')
 
 
@@ -69,22 +70,37 @@ async def main(kit, fronts, client, run):
     try:
         room = subprocess.check_output([kit/'run','identity','https://localhost:8765'],cwd=kit).decode().strip()
         (run/'spool/room').write_text(room+'\n')
+        spool = run/'spool'
+        (spool/'tls').mkdir()
+        for extension in ('pem','key'):
+            os.link(run/('server.'+extension),spool/'tls'/('test.'+extension))
+        live = kit/'repo/research/genesis_test/join/native/multiuser/live'
+        sys.path[:0] = [str(live),str(live/'continuous')]
+        from gateway import descriptor
+        session = json.loads(descriptor(load(spool/'out/pins'),'https://localhost:8765'))
+        pin = enroll(run,session,room,12)
         async with AsyncExitStack() as stack:
-            directory = await entrance(stack, kit, fronts, client, run)
+            services = await stack.enter_async_context(AsyncExitStack())
+            directory = await entrance(services,kit,fronts,client,run,installed=Binding(run,spool,pin))
             driver = await stack.enter_async_context(async_playwright())
             browser = await driver.chromium.launch(executable_path=str(kit/'chromium'),args=[
                 '--disable-gpu','--no-proxy-server','--disable-background-networking',
                 '--disk-cache-size=1048576','--js-flags=--optimize-for-size --no-wasm-tier-up'])
             stack.push_async_callback(browser.close)
             from wallets import first, returned
-            pin = digest(directory.trust)
+            require(digest(directory.trust)==pin, 'Trust anchor changed')
             state = await first(browser, room, pin, run)
             before = load(run/'spool/out/feed')['entries']
             require(len(before)==5, 'Unexpected first phase')
+            await services.aclose()
             current, signer = signer, None
             await stop(kit, current)
             print('SEALED and offline at 5')
             version = directory.version
+            services = await stack.enter_async_context(AsyncExitStack())
+            directory = await entrance(services,kit,fronts,client,run,installed=Binding(run,spool,pin))
+            require(digest(directory.trust)==pin and directory.version>version,'Route renewal')
+            print('REOPENED both fronts and shared relay, same trust pin')
             await returned(browser, room, pin, run, state, offline=True)
             await asyncio.to_thread(subprocess.run,[kit/'run','verify'],cwd=kit,check=True)
             signer = await start(kit, run, 5)
