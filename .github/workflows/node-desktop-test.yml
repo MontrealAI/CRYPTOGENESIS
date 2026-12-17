@@ -1,0 +1,116 @@
+name: NODE desktop native mirror TEST
+on:
+  pull_request:
+    branches: [test/node-app-a310eda9]
+    paths: ['research/node-app/desktop/**', '.github/workflows/node-desktop-test.yml']
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha }}
+  D: research/node-app/desktop
+jobs:
+  build:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/node-native-mirror-e6a9839'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Prepare isolated inputs for the unsigned TEST build
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          git rev-parse 'HEAD^{tree}'
+          curl --fail --silent --show-error --location --retry 2 --max-time 150 \
+            --proto '=https' --proto-redir '=https' --max-filesize 117651968 \
+            https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/join1-node-offline-test-u1/SOVEREIGN-NODE-Offline-TEST-u1-UNSIGNED.zip -o "$RUNNER_TEMP/u1.zip"
+          echo "5aee91e795d719f66178cd9da0c78ea2841b71a1f7dabd8feac0abdb9745c13a  $RUNNER_TEMP/u1.zip" | sha256sum -c -
+          docker build -t node-desktop-test -f- "$D/packaging" <<'BUILD'
+          FROM debian:13-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv openssl libexpat1 libstdc++6 ca-certificates libsodium23 libzstd1
+          RUN python3 -m venv /opt/uv && /opt/uv/bin/pip install --no-cache-dir uv==0.13.15
+          ENV UV_PYTHON_INSTALL_DIR=/opt/interpreters
+          COPY requirements.txt /requirements.txt
+          RUN /opt/uv/bin/uv python install 3.12.16 && /opt/uv/bin/uv venv /opt/test --python 3.12.16 --managed-python && /opt/uv/bin/uv pip install --python /opt/test/bin/python -r /requirements.txt && chmod -R a+rX /opt/test /opt/interpreters
+          ENV PATH="/opt/test/bin:/usr/local/bin:/usr/bin:/bin"
+          BUILD
+      - name: Test trust policy and build twice without a network
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/out"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" --memory 4g --cpus 2 \
+            -v "$PWD/research:/research:ro" -v "$RUNNER_TEMP/u1.zip:/u1.zip:ro" \
+            -v "$RUNNER_TEMP/out:/out" -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro" \
+            -w "/$D" node-desktop-test sh -ec '
+              openssl version
+              python -I -B trust/test_verify.py -v
+              python -I -B controls.py
+              for n in 1 2; do
+                python -I -B assemble.py /u1.zip "/out/app$n"
+                python -I -B packaging/build.py "/out/app$n" "/out/package$n"
+              done
+              cd /out/package1
+              sha256sum --check SHA256SUMS
+              cd /out/package2
+              sha256sum --check /out/package1/SHA256SUMS'
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: NODE-MIRROR-UNSIGNED-review-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/out/package1/
+          if-no-files-found: error
+          retention-days: 1
+  staged:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: NODE-MIRROR-UNSIGNED-review-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/stage
+      - name: Install staged package on fresh hosted Ubuntu and verify files
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stage"
+          sha256sum --check SHA256SUMS
+          sha256sum "$(command -v node)" /usr/bin/python3 /usr/bin/openssl > "$RUNNER_TEMP/system"
+          time sudo apt-get install -y ./sovereign-node-test-mirror_*_amd64_UNSIGNED.deb
+          cd /
+          sha256sum --quiet --check "$RUNNER_TEMP/stage/FILES.sha256"
+          sha256sum --check "$RUNNER_TEMP/system"
+      - name: Exercise installed software, then cold source-off copies and fresh native receivers
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/pw"
+          "$RUNNER_TEMP/pw/bin/pip" install playwright==1.62.0
+          "$RUNNER_TEMP/pw/bin/python" -I -B "$D/qualify.py" /opt/sovereign-node-test-mirror/run "$(command -v google-chrome)"
+      - name: Stop mid-transfer, repair and recheck received copies in an offline browser
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/pw/bin/python"
+          run=/opt/sovereign-node-test-mirror/run
+          "$py" -I -B "$D/faults.py" "$D" "$run"
+          "$py" -I -B "$D/browser_check.py" "$D" "$run" "$(command -v google-chrome)"
+      - name: Remove package and check system runtime identities
+        if: always()
+        run: |
+          set -eu
+          sudo dpkg --purge sovereign-node-test-mirror
+          test ! -e /opt/sovereign-node-test-mirror
+          test ! -e /usr/share/applications/sovereign-node-test-mirror.desktop
+          sha256sum --check "$RUNNER_TEMP/system"

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SOVEREIGN Ω NODE ∞ · TEST</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wordmark"><span aria-hidden="true">Ω</span>SOVEREIGN <strong>NODE ∞</strong></div>
+  <div class="languages">
+    <button id="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button id="fr" lang="fr-CA" aria-label="Français" aria-pressed="false">FR</button>
+    <button id="quit" data-i="quit" disabled></button>
+  </div>
+</header>
+<main>
+  <noscript>JavaScript is unavailable. Nothing has been verified. / JavaScript n’est pas disponible. Aucune vérification effectuée.</noscript>
+  <article>
+    <div class="hero">
+      <div>
+        <div class="eyebrow" data-i="scope"></div>
+        <h1 data-i="title"></h1>
+        <p data-i="intro"></p>
+      </div>
+      <svg aria-hidden="true" viewBox="0 0 188 148" fill="none" stroke="currentColor" stroke-width="1.5">
+        <g transform="rotate(-27 94 74)">
+          <ellipse cx="94" cy="74" rx="90" ry="40" stroke-opacity=".32"/>
+          <ellipse cx="94" cy="74" rx="78" ry="52" stroke-opacity=".23"/>
+          <circle cx="16" cy="54" r="4" fill="currentColor"/>
+          <circle cx="164" cy="97" r="3" fill="currentColor"/>
+        </g>
+        <path d="M61 30h66v88l-11-6-11 6-11-6-11 6-11-6-11 6z" fill="#112c36" stroke-width="2"/>
+        <path d="M74 48h40M74 60h30M74 72h16M74 95h8m5 0h3" stroke-linecap="round" stroke-width="3"/>
+        <circle cx="120" cy="91" r="19" fill="#10202b" stroke-width="3"/>
+        <path d="m134 105 14 14" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="actions">
+      <button id="verify" data-i="verify" disabled></button>
+      <button id="preserve" data-i="preserve" aria-controls="limits" aria-expanded="false" disabled></button>
+      <button id="pause" data-i="pause" hidden></button>
+      <button id="resume" data-i="resume" hidden></button>
+      <button id="stop" data-i="stop" hidden></button>
+    </div>
+    <p id="help"></p>
+    <div id="progress" role="status"></div>
+    <div id="error" role="alert"></div>
+    <section id="limits" aria-labelledby="offer" hidden>
+      <h2 id="offer" tabindex="-1" data-i="offer"></h2>
+      <p data-i="privacy"></p>
+      <dl class="facts">
+        <div><dt data-i="history"></dt><dd data-i="sample"></dd></div>
+        <div><dt data-i="download"></dt><dd data-i="included"></dd></div>
+        <div><dt data-i="size"></dt><dd data-i="estimate"></dd></div>
+        <div><dt data-i="disk"></dt><dd data-i="reserve"></dd></div>
+      </dl>
+      <label for="limit" data-i="budget"></label>
+      <select id="limit" aria-describedby="terms">
+        <option value="16" data-i="small" selected></option>
+        <option value="64" data-i="medium"></option>
+        <option value="256" data-i="large"></option>
+      </select>
+      <p id="terms" data-i="terms"></p>
+      <p data-i="retention"></p>
+      <label class="optin">
+        <input id="consent" type="checkbox" autocomplete="off">
+        <span data-i="consent"></span>
+      </label>
+      <div class="actions">
+        <button id="start" data-i="start" disabled></button>
+        <button id="cancel" data-i="cancel"></button>
+      </div>
+    </section>
+    <section id="result" hidden aria-labelledby="outcome">
+      <h2 id="outcome" tabindex="-1" data-i="verified"></h2>
+      <p aria-live="polite" id="event" data-i="event"></p>
+      <dl class="facts">
+        <div><dt data-i="network"></dt><dd>SOVEREIGN Ω · TEST</dd></div>
+        <div><dt data-i="block"></dt><dd id="block">7</dd></div>
+      </dl>
+      <p data-i="checked"></p>
+      <details>
+        <summary data-i="how"></summary>
+        <p data-i="explain"></p>
+        <dl>
+          <dt data-i="transaction"></dt><dd><code id="tx">6585849f8ef5a27764a94d09bb02a68ee16b5164d1ce6f75f4bd9fd3a2814f41</code></dd>
+          <dt data-i="receipt"></dt><dd><code id="cid">bafkreiayg4wdojqxgvqymdidzb3mb6gg3yoetun7asas5nu67gxy3zduue</code></dd>
+          <dt data-i="reads"></dt><dd id="reads"></dd>
+        </dl>
+      </details>
+      <label for="another" data-i="another"></label>
+      <select id="another"></select>
+      <p data-i="only"></p>
+    </section>
+  </article>
+  <dl class="status">
+    <div><dt data-i="verification"></dt><dd id="verified"></dd><dd id="when"></dd></div>
+    <div><dt data-i="connection"></dt><dd data-i="offline"></dd><dd data-i="never"></dd></div>
+    <div><dt data-i="sharing"></dt><dd id="sharing" aria-live="polite"></dd><dd id="traffic"></dd></div>
+  </dl>
+  <section id="usage" hidden>
+    <h2 data-i="usage"></h2>
+    <dl class="status">
+      <div><dt data-i="stored"></dt><dd id="bytes"></dd><dd id="objects"></dd></div>
+      <div><dt data-i="charged"></dt><dd id="used"></dd><dd id="allowance"></dd></div>
+      <div><dt data-i="ack"></dt><dd id="deliveries"></dd><dd data-i="acks"></dd></div>
+    </dl>
+  </section>
+  <details id="advanced">
+    <summary data-i="advanced"></summary>
+    <p data-i="local"></p>
+    <dl><dt data-i="port"></dt><dd id="port"></dd></dl>
+  </details>
+</main>
+<footer data-i="closing"></footer>
+</body>
+</html>
