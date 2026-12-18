@@ -49,7 +49,7 @@ def fetch(item):
     with tempfile.TemporaryFile() as tmp:
         subprocess.run(['curl','-fsS','--retry','2','--max-time','90','--max-filesize','100000000',url],stdout=tmp,check=True)
         tmp.seek(0)
-        with tarfile.open(fileobj=tmp,mode='r|gz') as archive:
+        with tarfile.open(fileobj=tmp,mode='r:gz') as archive:
             for m in archive:
                 path=m.name.partition('/')[2]
                 if path not in members:
