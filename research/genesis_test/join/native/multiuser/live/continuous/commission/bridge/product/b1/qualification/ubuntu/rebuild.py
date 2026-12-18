@@ -79,7 +79,11 @@ for p,pin in zip(paths,pins.decode().splitlines(),strict=True):
             tmp.seek(0)
             with tarfile.open(fileobj=tmp,mode='r:xz') as runtime:
                 candidate=runtime.extractfile('node-v24.24.0-linux-x64/bin/node').read()
-                require(hashlib.sha256(candidate).hexdigest()==pin,'runtime mismatch')
+                upstream=hashlib.sha256(candidate).hexdigest()
+                print('Upstream runtime SHA256',upstream,'size',len(candidate),'npm size',len(data),flush=True)
+                if upstream!=pin:
+                    print('Runtime mismatch. Continue diagnostics only; inventory gate remains closed.')
+                    continue
                 p.write_bytes(candidate)
                 print('Matched exact upstream runtime')
     elif p.name=='package.json':
@@ -92,6 +96,7 @@ for p,pin in zip(paths,pins.decode().splitlines(),strict=True):
                 print('Matched exact package serialization',p)
                 break
 inventory=subprocess.check_output(['bash','-eo','pipefail','-c','find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum'],cwd=dest)
+print('Observed inventory SHA256',hashlib.sha256(inventory).hexdigest(),flush=True)
 require(hashlib.sha256(inventory).hexdigest()=='8f8d62bab09cace4bce76e1fe1f37741105f5a11a5676d5794ae4917f27a99e1','inventory differs')
 put('FILES.sha256',inventory)
 subprocess.run(['bash','-eo','pipefail','-c','tar --sort=name --mtime=@0 --owner=0 --group=0 -cf - B1 | gzip -1n > B1.tar.gz'],check=True)
