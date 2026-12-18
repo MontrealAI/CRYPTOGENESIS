@@ -111,6 +111,9 @@ def certify(item,interrupt=False):
     check(seal,'quorum')
     w=roles['witness-1'].attest(seal)
     proofs=[w,roles['witness-2'].attest(seal,w)]
+    # QEMU RTC starts with whole-second precision. Allow delivery time
+    # after the host witnesses sign. Guests still enforce native freshness.
+    if vm: time.sleep(2)
     rows=[v('accept',seal,proofs) for v in seats.values()]+[v.accept(seal,proofs) for v in roles.values()]
     r=rows[0]
     check(all(x==r for x in rows) and r['ids']==[digest(item)],'conflicting results')
