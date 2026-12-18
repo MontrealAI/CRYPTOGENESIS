@@ -72,8 +72,10 @@ def inventory(pocket):
 
 class Reader:
     """Construct against a separately provisioned, already armed quota only."""
+    load_inventory = staticmethod(inventory)
+
     def __init__(self, pocket, state, authority):
-        self.static, self.proofs = inventory(pocket)
+        self.static, self.proofs = self.load_inventory(pocket)
         self.state = state
         self.authority = authority
         self.origin = 'https://' + authority
