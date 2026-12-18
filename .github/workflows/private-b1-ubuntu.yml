@@ -2,7 +2,6 @@ name: Standalone TEST Ubuntu qualification
 on:
   push:
     branches: [test/ubuntu-b1-qualification-741e03a2]
-    paths: [.github/workflows/private-b1-ubuntu.yml]
 permissions:
   contents: read
 jobs:
@@ -23,3 +22,4 @@ jobs:
           tar --version
           gzip --version
           echo 'Platform only. Installer and provenance pending.'
+          curl -fsSL --retry 2 https://registry.npmjs.org/node-linux-x64/-/node-linux-x64-24.24.0.tgz | tar xOz package/bin/node | sha256sum
