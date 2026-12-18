@@ -44,7 +44,7 @@ def build(base, data, license_file, engine, output):
     insist(len(files) == 8532)
     files.update({'NODE-LICENSE': license_file, 'preserve-reader.mjs': engine,
                   'desktop.mjs': HERE/'desktop.mjs', 'HELP.html': HERE/'HELP.html'})
-    for name in ('relay.mjs', 'gateway.py', 'check-relay.mjs', 'check_gateway.py', 'browser_check.py', 'ROLES.md'):
+    for name in ('relay.mjs', 'gateway.py', 'check-relay.mjs', 'check_gateway.py', 'browser_check.py', 'ROLES.md', 'SETUP.html', 'roles.py', 'prepare-relay.mjs'):
         files[name] = HERE/name
     bridge = HERE.parent
     for mod in ('archive_window', 'entry_meter', 'one_origin', 'preserve_reader', 'wifi_origin',
@@ -53,6 +53,8 @@ def build(base, data, license_file, engine, output):
     files['archive_trial/objects.json'] = bridge.parent/'archive_trial/objects.json'
     launchers = ['Open - Ouvrir', 'Preserve - Conserver', 'Recover - Restaurer']
     files.update({name: HERE/'launch' for name in launchers})
+    launchers.append('Prepare - Préparer')
+    files[launchers[-1]] = HERE/'prepare'
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         with ZipFile(data) as z:

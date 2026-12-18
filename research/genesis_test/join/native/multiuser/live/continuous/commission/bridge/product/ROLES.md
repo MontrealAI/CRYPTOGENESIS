@@ -108,3 +108,22 @@ en lecture seule fournit deux fichiers et neuf preuves historiques. Le relais
 privé ne vote pas et ne certifie aucun paiement. Conserver les compteurs et
 l’échéance hors du dossier de l’application. Après un arrêt, retirer l’accès
 et confirmer la fermeture depuis les réseaux autorisés. Aucun accès public.
+
+## Prepare · Préparer
+
+Run Prepare in the extracted program directory or open SETUP.html.
+Select either or both roles. Enter only approved local addresses and public
+peer IDs separated from the corresponding IPv4 address by a space. Save
+roles.json privately beside Prepare. The browser creates a draft. Prepare
+validates the actual libp2p IDs and creates a stopped relay. For the gateway
+it loads the nine proofs and two assets from the local Helia store and
+constructs the detached reader. Instances are discarded on exit. Only the
+profile and the review result identified by digest persist. Do not rely on stale
+reports. Keep the entire extracted folder private after setup.
+
+The program needs system Python 3.12 and the gateway requires aiohttp.
+The host can use roles.read_profile(path) to load the validated settings
+and digest. Compare the digest against independent approval before supplying
+the relay fields to superviseRelay and gateway fields to supervise_gateway.
+The host separately supplies all required callbacks, exact window, admission,
+quota and stop controls. Never interpret a profile as permission to activate.
