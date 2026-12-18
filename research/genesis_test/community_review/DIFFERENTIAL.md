@@ -56,3 +56,13 @@ Paths in the first four rows are under qualification. Remaining paths are under 
 Pin a fresh integrated source tree, original module inventory, service and dependency closure, exact validator executable, consensus profile, browser runtime and verifier together before accepting operator measurements. Re-run with the actual signed roster and proposed configuration before authorization, without creating a live chain. Require four independent non-AWS custodians and three independent witnesses with authenticated commitments, isolated keys, recovery and replacement procedures. Preserve the signed-vote journal across abrupt stops and refuse conflicting votes after restart. An authenticated manifest requires separate Founder approval.
 
 After approval require independent cellular Safari and desktop evidence of a new payment, interrupted acknowledgment recovery, below-quorum Pending, encrypted wallet recovery and next-day settlement after both initial entrances disappear. This report supplies no independent field observations, public endpoint, installer authentication or launch decision.
+
+## Cross-check the persistent-service candidate
+
+Use research/genesis_test/persistent_review/candidate from #269 commit 3d7191c558bf3e648b0c9edb00ac367a579d056a as CANDIDATE. Run
+
+```sh
+python3 -ISB check269.py "$EXTRACTED_REVIEW" "$CANDIDATE" observed.json
+```
+
+All 770 original module digests, the 14 explicit selections and the rebuilt ZIP matched the #269 pins. Replacing exactly one core digest in the #268 worker reproduced the pinned #269 worker. Remaining web inputs matched directly. This verifies the proposed source selection. The service uses isolated local standard input and output. Runtime pin comparison cannot establish what an independent operator actually loaded or signed.
