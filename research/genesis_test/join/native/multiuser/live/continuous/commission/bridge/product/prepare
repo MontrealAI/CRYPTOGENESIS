@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+umask 077
+unset CDPATH PYTHONPATH LD_PRELOAD LD_LIBRARY_PATH
+python=$(command -v python3)
+PATH=/usr/bin:/bin
+export PATH
+cd -P -- "$(dirname -- "$0")"
+test "$(id -u)" != 0
+sha256sum --quiet -c PROGRAM.sha256 || exit 1
+if [ ! -f roles.json ]; then exec xdg-open "$PWD/SETUP.html"; fi
+if ! "$python" -IB roles.py; then
+  if [ "$#" = 0 ]; then xdg-open "$PWD/HELP.html"; fi
+  exit 1
+fi
+if [ "$#" = 0 ]; then exec xdg-open "$PWD/Prepared.html"; fi
