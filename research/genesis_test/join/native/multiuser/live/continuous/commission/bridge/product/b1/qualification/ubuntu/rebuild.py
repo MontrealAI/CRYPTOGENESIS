@@ -62,6 +62,35 @@ def fetch(item):
 
 with concurrent.futures.ThreadPoolExecutor(6) as pool:
     list(pool.map(fetch,groups.items()))
+# Match every member to the frozen reference before executing any candidate.
+pins=(here/'hashes.txt').read_bytes()
+require(hashlib.sha256(pins).hexdigest()=='c4a4a4fa66d04f8f51eff5d1d650cefe9a1f96bf651ec8403857109959eaf86e','member pins')
+paths=sorted((p for p in dest.rglob('*') if p.is_file()),key=lambda p:bytes(p))
+for p,pin in zip(paths,pins.decode().splitlines(),strict=True):
+    data=p.read_bytes()
+    actual=hashlib.sha256(data).hexdigest()
+    if actual==pin:
+        continue
+    print('Member differs:',p,'actual',actual,'expected',pin,flush=True)
+    if p==dest/'node':
+        with tempfile.TemporaryFile() as tmp:
+            subprocess.run(['curl','-fsS','--retry','2','--max-time','90','--max-filesize','100000000',
+                            'https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz'],stdout=tmp,check=True)
+            tmp.seek(0)
+            with tarfile.open(fileobj=tmp,mode='r:xz') as runtime:
+                candidate=runtime.extractfile('node-v24.24.0-linux-x64/bin/node').read()
+                require(hashlib.sha256(candidate).hexdigest()==pin,'runtime mismatch')
+                p.write_bytes(candidate)
+                print('Matched exact upstream runtime')
+    elif p.name=='package.json':
+        # Some package managers reserialize manifests. Accept only the frozen bytes.
+        obj=json.loads(data)
+        for indent in (2,4,None):
+            candidate=(json.dumps(obj,indent=indent,ensure_ascii=False)+'\n').encode()
+            if hashlib.sha256(candidate).hexdigest()==pin:
+                p.write_bytes(candidate)
+                print('Matched exact package serialization',p)
+                break
 inventory=subprocess.check_output(['bash','-eo','pipefail','-c','find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum'],cwd=dest)
 require(hashlib.sha256(inventory).hexdigest()=='8f8d62bab09cace4bce76e1fe1f37741105f5a11a5676d5794ae4917f27a99e1','inventory differs')
 put('FILES.sha256',inventory)
