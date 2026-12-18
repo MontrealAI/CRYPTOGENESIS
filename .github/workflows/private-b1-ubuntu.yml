@@ -1,20 +1,23 @@
 name: Standalone TEST Ubuntu qualification
 on:
   pull_request:
-    branches: [test/commission-check-741e03a2]
+    branches: [test/commission-check-741e03a2, test/direct-family-a674864]
     paths: [.github/workflows/private-b1-ubuntu.yml, 'research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/b1/qualification/ubuntu/**']
   push:
-    branches: [test/ubuntu-b1-qualification-741e03a2]
+    branches: [test/direct-family-a674864]
     paths: [.github/workflows/private-b1-ubuntu.yml]
 permissions:
   contents: read
 env:
+  # #184 decision 7850255681. Only the exact private trial bytes are accepted.
+  B2_SHA256: c88a8da4f89a7eade1762e124adaed100fa918ed9a7a2625dc7b5420de7a92c4
+  B2_ATTESTED_SOURCE: 642565e7a5d81cc566bdd31689f9e0398b00904a
   TOOL: research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/b1/qualification/ubuntu
 jobs:
   rebuild:
     outputs:
       sha: ${{ steps.package.outputs.sha }}
-    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && (github.event_name == 'push' || (github.head_ref == 'test/ubuntu-b1-qualification-741e03a2' && github.event.pull_request.head.repo.full_name == github.repository))
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && (github.event_name == 'push' || (github.event.pull_request.number == 267 && github.head_ref == 'test/ubuntu-b1-qualification-741e03a2' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -25,7 +28,10 @@ jobs:
         id: package
         run: |
           set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "Rebuilding from $GITHUB_SHA"
           python3 -IB "$TOOL/release.py"
+          echo "$B2_SHA256  B2.tar.gz" | sha256sum -c -
           sha256sum -c B2.sha256
           echo "sha=$(sha256sum B2.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -49,7 +55,10 @@ jobs:
         id: package
         run: |
           set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "Rebuilding from $GITHUB_SHA"
           python3 -IB "$TOOL/release.py"
+          echo "$B2_SHA256  B2.tar.gz" | sha256sum -c -
           sha256sum -c B2.sha256
           echo "sha=$(sha256sum B2.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - run: test "$(cut -d' ' -f1 B2.sha256)" = "$FIRST"
@@ -73,7 +82,7 @@ jobs:
           SECOND: ${{ needs.reproduce.outputs.sha }}
         run: |
           set -eu
-          [[ "$FIRST" =~ ^[a-f0-9]{64}$ ]]
+          test "$FIRST" = "$B2_SHA256"
           test "$FIRST" = "$SECOND"
           echo "$FIRST  incoming/B2.tar.gz" | sha256sum -c -
       - name: Test exact digest before isolated provenance job
@@ -99,9 +108,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      id-token: write
-      attestations: write
-      artifact-metadata: write
+      attestations: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -113,14 +120,11 @@ jobs:
           SECOND: ${{ needs.reproduce.outputs.sha }}
         run: |
           set -eu
-          [[ "$FIRST" =~ ^[a-f0-9]{64}$ ]]
+          test "$FIRST" = "$B2_SHA256"
           test "$FIRST" = "$SECOND"
           echo "$FIRST  incoming/B2.tar.gz" | sha256sum -c -
-      - uses: actions/attest@8328c6e79c9e5a3aad215ba0398509307198c365
-        with:
-          subject-path: incoming/B2.tar.gz
-      - name: Verify exact workflow and source
+      - name: Verify original B2 provenance against the rebuilt bytes (private TEST only)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh attestation verify incoming/B2.tar.gz --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/private-b1-ubuntu.yml" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          gh attestation verify incoming/B2.tar.gz --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/private-b1-ubuntu.yml" --source-digest "$B2_ATTESTED_SOURCE" --deny-self-hosted-runners
