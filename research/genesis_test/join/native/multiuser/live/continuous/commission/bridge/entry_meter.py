@@ -1,6 +1,6 @@
 """Charge the fixed bootstrap and app inventory separately from historical TEST reads."""
 import asyncio
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
 import hashlib
 import sqlite3
 from aiohttp import web
@@ -34,17 +34,33 @@ def reserve(state,path,data):
             raise ValueError('Unavailable')
 
 
+@asynccontextmanager
+async def admission(slots, capacity):
+    # Bound both running and queued handlers. No reservation before admission.
+    if capacity.locked():
+        raise web.HTTPTooManyRequests()
+    async with capacity:
+        try:
+            await asyncio.wait_for(slots.acquire(), timeout=2)
+        except TimeoutError:
+            raise web.HTTPTooManyRequests() from None
+        try:
+            yield
+        finally:
+            slots.release()
+
+
 def application(state,authority,origin,files):
     host=origin.removeprefix('https://')
     slots=asyncio.Semaphore(4)
+    capacity=asyncio.Semaphore(20)
     async def serve(req):
         if (not req.secure or req.transport.get_extra_info('sockname')[0] not in ('127.0.0.1','::1')
             or req.headers.getall('Host',[])!=[host] or req.can_read_body
             or req.raw_path not in files or req.method!='GET'
             or any(k in req.headers for k in ('Range','Cookie','Authorization','Transfer-Encoding','Upgrade'))):
             raise web.HTTPNotFound()
-        if slots.locked():raise web.HTTPTooManyRequests()
-        async with slots:
+        async with admission(slots, capacity):
             data=files[req.raw_path]
             if not await asyncio.to_thread(window.allowed,state,authority,origin):
                 raise web.HTTPServiceUnavailable()
