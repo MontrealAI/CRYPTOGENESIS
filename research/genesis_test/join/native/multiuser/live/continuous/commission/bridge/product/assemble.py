@@ -46,7 +46,7 @@ def build(base, data, license_file, engine, vendor, output):
                   'desktop.mjs': HERE/'desktop.mjs', 'HELP.html': HERE/'HELP.html'})
     for name in ('relay.mjs', 'gateway.py', 'check-relay.mjs', 'check_gateway.py', 'browser_check.py', 'ROLES.md', 'SETUP.html', 'roles.py', 'prepare-relay.mjs'):
         files[name] = HERE/name
-    for name in ('mesh.mjs','check-mesh.mjs','check-start.py','relay-window.mjs','check-window.mjs'):
+    for name in ('mesh.mjs','heads.mjs','check-heads.mjs','check-mesh.mjs','check-start.py','relay-window.mjs','check-window.mjs'):
         files[name] = HERE/name
     modules = {f.relative_to(vendor).as_posix(): f for f in (vendor/'gossip').rglob('*') if f.is_file()}
     listing = ''.join(f'{digest(f)}  {n}\n' for n, f in sorted(modules.items()))
