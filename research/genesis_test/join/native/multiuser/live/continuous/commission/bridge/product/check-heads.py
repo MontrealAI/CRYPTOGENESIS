@@ -12,6 +12,7 @@ sys.path[:0] = [str(BRIDGE), str(BRIDGE.parent/'single_host'),
 from proofs import Archive, PARTS, raw
 sys.path.insert(0, str(BRIDGE/'product'))
 from native_archive import NativeArchive
+from payment_witness import PaymentWitness, digest
 
 
 def run(root):
@@ -56,6 +57,21 @@ def run(root):
             source.path.unlink()
             source, index = mirror, mirror_index
             result = index.floor()
+            grant = fetch(m['seals'][5])['native_block']['body']['transactions'][0]['body']
+            inputs = dict(cut=result, prior=rows[3]['txid'], policy=digest(grant['payload']['policy']),
+                          recipient='bob', amounts=[1,1])
+            def refuse(f):
+                try:
+                    f()
+                except ValueError:
+                    return
+                raise AssertionError('Accepted inconsistent evidence')
+            refuse(lambda: PaymentWitness(observer, **dict(inputs, cut=dict(result, height=4))))
+            existing = digest(profile['genesis']['accounts']['bob']['policy'])
+            refuse(lambda: PaymentWitness(observer, **dict(inputs, policy=existing)))
+            refuse(lambda: PaymentWitness(observer, **dict(inputs, amounts=[41, 42])))
+            witness = PaymentWitness(observer, **inputs)
+            wrong = PaymentWitness(observer, **dict(inputs, amounts=[2,1]))
         elif op == 'read':
             result = index.read(arg)
         elif op == 'receive':
@@ -68,6 +84,25 @@ def run(root):
                 if isinstance(exc, ValueError):
                     assert str(exc) == 'Receipt mismatch'
                 result = {'rejected': type(exc).__name__}
+            if result.get('height') in (6,7,8):
+                witness.observe()
+                if result['height'] == 6:
+                    wrong.observe()
+                if result['height'] == 7:
+                    refuse(wrong.observe)
+                if result['height'] == 8:
+                    ids = [row['txid'] for row in rows[5:8]]
+                    refuse(lambda: witness.confirm_reopen(observer, ids))
+                    receiver.close()
+                    receiver = copy('observer', result)
+                    observer = NativeArchive(receiver, pins['cid'], follow=True)
+                    refuse(lambda: witness.confirm_reopen(observer, ids[:2] + ids[1:2]))
+                    report = witness.confirm_reopen(observer, ids)
+                    assert report['final'] == result and not report['freshness_verified']
+                    assert not report['physical_outage_verified'] and report['payments'] == ids[1:]
+                    assert receiver.chain.state['accounts'][witness.sender]['balance'] == 80
+                    refuse(lambda: witness.confirm_reopen(observer, ids))
+                    print(json.dumps(report),file=sys.stderr,flush=True)
         elif op == 'restart':
             floor = receiver.floor()
             receiver.close()
