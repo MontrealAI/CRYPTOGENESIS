@@ -168,3 +168,34 @@ The builder checks the sorted digest list. Run ./node check-mesh.mjs and
 python -IB check-start.py in the extracted package. The former substitutes
 paired byte streams for TCP. The latter mocks TLS socket attachment. Neither
 binds a listener or proves field service.
+
+## Bounded relay / Relais limité
+
+Run `./node check-window.mjs` offline. On an independently approved Linux
+host, use an absolute path in an existing 0700 directory on persistent local
+storage under the dedicated non-root operator. Keep this file outside the
+software directory. Use one fixed path per approval. Never restore an older
+counter, delete it on upgrade or recreate missing state during restart.
+
+The operator supplies limits = {digest, start, end, bytes}. Use the approved
+lowercase SHA-256 of roles.json, absolute UTC milliseconds (maximum 30 minutes
+for this private trial) and a positive multiple of 4194304 bytes. Initialize
+exactly once with relayWindow(file, limits, {initialize:true}).close().
+After independent approval, call await startMeteredRelay(file, limits, approval)
+with the same host policy as startRelayProfile. Keep the returned handle.
+Reopen unchanged state after a crash. Each circuit spends 4 MiB before
+forwarding, even on failure. Track TCP, discovery and total traffic separately.
+An independent clock, network cutoff and storage limits remain required.
+
+Emergency stop: withdraw ingress immediately, call await handle.stop() and
+gateway.stop_gateway(state) for any enabled reader. If the controller is gone,
+open relayWindow(file, limits), call stop() then close(). Confirm listener
+closure and refused reconnects independently. Keep ingress closed if a stop
+fails. A stopped trial cannot resume. Preserve the database and Helia store.
+
+Exécuter `./node check-window.mjs` hors ligne. Conserver la base de données
+dans un répertoire privé persistant, hors du logiciel. Chaque circuit débite
+4 Mio à l’avance. Limiter séparément le trafic total. Après une panne, garder
+le même profil, la même base et la même échéance. En cas d’urgence, fermer
+les accès réseau, appeler les fonctions d’arrêt ci-dessus et vérifier le refus
+de toute reconnexion. Ne jamais recréer la base pour rouvrir un essai arrêté.
