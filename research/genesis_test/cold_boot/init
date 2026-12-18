@@ -1,0 +1,15 @@
+#!/bin/busybox sh
+set -eu
+export PATH=/bin
+/bin/busybox mount -t devtmpfs devtmpfs /dev
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+/bin/busybox chmod 1777 /tmp
+while read -r mod; do /bin/busybox insmod "$mod"; done </modules
+for i in $(/bin/busybox seq 1 60); do
+  if [ -e /dev/vda ] && [ -e /dev/vport0p1 ]; then break; fi
+  /bin/busybox sleep 1
+done
+/bin/busybox mount -t ext4 -o nodev,nosuid,noexec /dev/vda /state
+/usr/bin/python3.12 -ISB /guest.py
+/bin/busybox reboot -f
