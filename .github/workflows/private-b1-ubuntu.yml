@@ -1,0 +1,25 @@
+name: Standalone TEST Ubuntu qualification
+on:
+  push:
+    branches: [test/ubuntu-b1-qualification-741e03a2]
+    paths: [.github/workflows/private-b1-ubuntu.yml]
+permissions:
+  contents: read
+jobs:
+  platform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify clean Ubuntu platform and offline tools only
+        run: |
+          set -eu
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 24.04
+          test "$(uname -m)" = x86_64
+          test ! -e "$HOME/.sov-b1"
+          python3 --version
+          gh --version
+          tar --version
+          gzip --version
+          echo 'Platform only. Installer and provenance pending.'
