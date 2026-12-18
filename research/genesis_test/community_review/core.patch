@@ -1,0 +1,1061 @@
+--- a/qualification/chartered_controller.py
++++ b/qualification/chartered_controller.py
+@@ -29,6 +29,155 @@
+ def _require(test, reason):
+     if not test:
+         raise LedgerError(reason)
++
++
++def installed_host():
++    """TEST identity of the application files, independent of the installation path.
++
++    The environment and distribution require separate external verification.
++    This is a reproducible fingerprint, never a self-attestation of authority.
++    """
++    from hashlib import sha384, sha3_384
++
++    root = Path(__file__).resolve().parents[1]
++    files = {}
++    for package in ("cryptogenesis", "qualification", "sovereign_compute"):
++        directory = root / package
++        _require(directory.is_dir() and not directory.is_symlink(), "missing installed package")
++        for path in sorted(directory.rglob("*")):
++            _require(not path.is_symlink(), "require regular installed files")
++            if not path.is_file() or "__pycache__" in path.parts:
++                continue
++            data = path.read_bytes()
++            files[path.relative_to(root).as_posix()] = sha384(data).hexdigest() + ":" + sha3_384(data).hexdigest()
++    return digest("sovereign.test.application.v1", files)
++
++
++def verify_host_segment(path, *, origin, tip, prior=None, prior_pin=None):
++    """Signer-free TEST admission under a previously authorized installation.
++
++    Pin the genesis, final tip and previous receipt independently. Replay all
++    earlier blocks, then certify only the interval assigned to this host.
++    A successor may reconstruct the boundary but cannot certify its adoption.
++    No submitted module, interpreter or installation path is executed.
++    """
++    from cryptogenesis import archive
++
++    for value in (origin, tip):
++        founder_continuity._evidence(value)
++    start = 0
++    if prior is not None:
++        _require(digest("sovereign.test.handoff-receipt.v1", prior) == prior_pin, "wrong prior receipt")
++        start = _integer(prior["end"]["height"], 1)
++    else:
++        _require(prior_pin is None, "missing prior receipt")
++    local = installed_host()
++    boundary = first = changed = None
++
++    def observe(chain, block):
++        nonlocal boundary, first, changed
++        if chain.height < start:
++            return
++        _require(changed is None, "successor installation required")
++        c = chain.state[founder_authority.FIELD][founder_continuity.FIELD]
++        host = c.get("admission_host")
++        stamp = dict(**anchor(chain), root=chain.state_commitment(), host=host)
++        if chain.height == start:
++            _require(host == local, "wrong installed admission host")
++            if prior is not None:
++                _require(stamp == prior["end"] and c.get("last_handoff")
++                         and c["last_handoff"] == prior["handoff"]
++                         and c["last_handoff"]["height"] == start
++                         and c["last_handoff"]["transition"]["previous"] == prior["reader"]
++                         and prior["reader"] != local, "unproved successor boundary")
++            boundary = stamp
++        if chain.height == start + 1:
++            _require(block["body"]["parent_hash"] == boundary["block_id"], "disconnected first result")
++            first = stamp
++        if host != local:
++            changed = c.get("last_handoff")
++            _require(changed and changed["height"] == chain.height
++                     and changed["transition"]["previous"] == local
++                     and changed["transition"]["installed"] == host, "uncertified change of host")
++
++    chain = archive.verify_archive(path, expected_chain_id=origin, expected_tip=tip,
++                                   ledger_type=StandardNativeLedger, crypto=StandardCrypto(),
++                                   observe_state=observe)
++    _require(first and boundary, "missing first successor result")
++    end = dict(**anchor(chain), root=chain.state_commitment(),
++               host=chain.state[founder_authority.FIELD][founder_continuity.FIELD]["admission_host"])
++    return dict(reader=local, previous=prior_pin, start=boundary, first=first, end=end, handoff=changed)
++
++
++class HostProducer:
++    """Signer-free opening TEST producer for one predecessor-approved tenure.
++
++    Supply origin, previous segment pin and reviewed transition from the
++    operator's retained records. Never load code from a proposal. External
++    review must verify the environment and the substantive comparisons.
++    A new installation replays the old decisions but cannot approve its own
++    admission. At a handoff, retain verify_host_segment's receipt and stop.
++    """
++
++    def __init__(self, *, origin, genesis=None, path=None, prior=None,
++                 prior_pin=None, reviewed=None):
++        from cryptogenesis import archive
++
++        self._local = installed_host()
++        self._pending = None
++        if prior is None:
++            _require(path is None and prior_pin is None and reviewed is None and genesis is not None,
++                     "require only original TEST enrollment")
++            chain = StandardNativeLedger(genesis, crypto=StandardCrypto())
++        else:
++            _require(genesis is None and path is not None and
++                     digest("sovereign.test.handoff-receipt.v1", prior) == prior_pin,
++                     "require pinned predecessor receipt")
++            _require(prior["reader"] != self._local and prior["end"]["host"] == self._local,
++                     "require successor installation")
++            chain = archive.verify_archive(Path(path), expected_chain_id=origin,
++                                           expected_tip=prior["end"]["block_id"],
++                                           ledger_type=StandardNativeLedger, crypto=StandardCrypto())
++        _require(chain.chain_id == origin and chartered_test.OPENING in chain.genesis,
++                 "wrong TEST origin or profile")
++        self._chain = chain
++        boundary = self.checkpoint()
++        _require(boundary["host"] == self._local, "wrong installed producer")
++        if prior is not None:
++            last = self._continuity().get("last_handoff")
++            _require(last and last["height"] == chain.height and last == prior["handoff"]
++                     and last["transition"]["previous"] == prior["reader"]
++                     and last["transition"]["installed"] == self._local
++                     and last["transition"] == reviewed and prior["end"] == boundary,
++                     "unproved producer transition")
++
++    def _continuity(self):
++        return self._chain.state[founder_authority.FIELD][founder_continuity.FIELD]
++
++    def checkpoint(self):
++        return dict(**anchor(self._chain), root=self._chain.state_commitment(),
++                    host=self._continuity().get("admission_host"))
++
++    @property
++    def retired(self):
++        return self._continuity().get("admission_host") != self._local
++
++    def propose(self, transactions, *, parent, timestamp):
++        from .unified_rules import live_intents
++
++        _require(not self.retired and self._pending is None, "retired or awaiting certificate")
++        _require(parent == self._chain.tip, "wrong proposal parent")
++        body = self._chain.prepare_block(transactions, timestamp=timestamp)
++        live_intents(self._chain, body, standard=True, governed=True)
++        self._pending = canonical(body)
++        return body
++
++    def certify(self, block):
++        _require(self._pending is not None and canonical(block["body"]) == self._pending,
++                 "certificate must match the pending proposal")
++        self._chain.commit(block)
++        self._pending = None
++        return self.checkpoint()
+ 
+ 
+ class Controller:
+@@ -57,7 +206,7 @@
+ 
+     def __init__(self, directory, genesis, checkpoint, *, create=False):
+         root = Path(directory)
+-        _require(genesis.get(chartered_test.FIELD, {}).get(continuity_machine.FIELD) == continuity_machine.ABI,
++        _require((chartered_test.schedule(genesis) or {}).get(continuity_machine.FIELD) == continuity_machine.ABI,
+                  "requires enrolled chartered TEST")
+         db_path = root / "ledger.sqlite3"
+         _require(not db_path.exists() if create else db_path.is_file(), "missing or existing controller history")
+--- a/qualification/founding_bootstrap.py
++++ b/qualification/founding_bootstrap.py
+@@ -67,7 +67,12 @@
+     if type(value["registrations"]) is not list or len(value["registrations"]) != 4:
+         raise ValueError("enroll the four opening validation seats")
+     options = ledger._object(value["native_options"], label="admitted native options")
+-    if not options.keys() <= NATIVE_OPTIONS:
++    allowed = NATIVE_OPTIONS
++    if atomic and "opening_continuity" in options:
++        if "certified_time" not in options:
++            raise ValueError("opening continuity needs an enrolled time policy")
++        allowed = allowed | {"opening_continuity", "certified_time"}
++    if not options.keys() <= allowed:
+         raise ValueError("the enrollment may not override constitutional Genesis controls")
+     return value
+ 
+--- a/qualification/stellar_domain_reader.py
++++ b/qualification/stellar_domain_reader.py
+@@ -140,7 +140,19 @@
+ )
+ MACHINE_TEST_DOMAIN_CLOSURE = "0d9c193d29a9b93b519d52e657c7a9e320fcb15029dbdcf6718aad6c4374ab7f"
+ PROCEDURE_TEST_DOMAIN_CLOSURE = "98c68a5dd1cb927ed6f23eebb86e686af26379051f51407d94a8c19b2032329c"
++# Exact opening-review reader. Only the complete interpreter inventory is eligible.
++OPENING_DOMAIN_PROFILE = "2244799af9c06a486058d0371e0c6535520b8d5252ec0dc59fb6f8af62ff1fc7"
++OPENING_WALLET_PROFILE = "48641aa04978adc66680ec9c0ddf141b363fe55200d347abc0c8eae6c1485ada"
++CANDIDATE_DOMAIN_CLOSURE = "6ae72b3cf127dcfacc85cf4c697ed224dd56e8cc8bf5b8ee98d4d80d136e63b0"
++MIXED_DOMAIN_CLOSURE = "9111d083f00fdc3f169de0fccc58cba2dc88bcc893cbb7277a970b058ad421c8"
++STEWARDSHIP_DOMAIN_CLOSURE = "a26c638d98a7a307c3df6da5bbb4f5ca20e36e6f33037dcc369fd49c7006144c"
++COMPLETE_DOMAIN_CLOSURE = "8d9dc75012b8a2923107f383d9b0ae4ef8e64b873e73e72e4ff6f32956ab40ee"
++RETAINED_DOMAIN_CLOSURE = "16192c7a949fb2d76eaec59d7a50b668c1d6ef8c09d7c3bafd2ed7a4a9bc1394"
++SERIAL_DOMAIN_CLOSURE = "60e93957b3b5647f03a3a336f224fc7af19616d9a2ab57bc402513593e865bbf"
++HANDOFF_DOMAIN_CLOSURE = "5152c7dc4ffc46d43570d3be41df1e779d174f034e53db6c5716a449e0d11875"
++OPENING_DOMAIN_CLOSURE = "755df180ebb9a839a2ff7f0cae9adf25d9d658b96ac4741076e2e4269330cab9"
+ REPLAY_FILE_PROFILES = {
++    OPENING_DOMAIN_PROFILE,
+     PANEL_TEST_DOMAIN_PROFILE,
+     CHARTER_TEST_DOMAIN_PROFILE,
+     ATOMIC_DOMAIN_PROFILE,
+@@ -311,6 +323,7 @@
+ FEDERATION_CUSTODY_WALLET_PROFILE = "6220c14e39ad033385fe2a0b9c004f77a2a1dee261d88a5058623dd568d073ef"
+ FEDERATION_WALLET_PROFILES = (FEDERATION_TEST_WALLET_PROFILE, FEDERATION_CUSTODY_WALLET_PROFILE)
+ WIDE_WALLET_REPLAY_PROFILES = {
++    OPENING_WALLET_PROFILE: {OPENING_DOMAIN_CLOSURE, CANDIDATE_DOMAIN_CLOSURE, HANDOFF_DOMAIN_CLOSURE, SERIAL_DOMAIN_CLOSURE, RETAINED_DOMAIN_CLOSURE, COMPLETE_DOMAIN_CLOSURE, STEWARDSHIP_DOMAIN_CLOSURE, MIXED_DOMAIN_CLOSURE},
+     PANEL_TEST_WALLET_PROFILE: {PANEL_TEST_DOMAIN_CLOSURE, SPAN_TEST_DOMAIN_CLOSURE, ROSTER_TEST_DOMAIN_CLOSURE},
+     CHARTER_TEST_WALLET_PROFILE: {CHARTER_TEST_DOMAIN_CLOSURE},
+     SUCCESSION_WALLET_PROFILE: {SUCCESSION_DOMAIN_CLOSURE},
+@@ -428,6 +441,12 @@
+ _CONTINUITY_REPLAY_FILES = _DELIVERY_REPLAY_FILES + TRANSCENDENCE_CONTINUITY_FILES
+ _COMMITTEE_REPLAY_FILES = _CONTINUITY_REPLAY_FILES + TRANSCENDENCE_COMMITTEE_FILES
+ REPOSITORY_REPLAY_FILES_BY_PROFILE = {
++    OPENING_WALLET_PROFILE: (
++        _COMMITTEE_REPLAY_FILES + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
++        + SUCCESSOR_QUALIFICATION_REPLAY_FILES + SUCCESSOR_ROSTER_REPLAY_FILES + SUCCESSION_REPLAY_FILES
++        + ATOMIC_REPLAY_FILES + ("cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py",
++                                 "cryptogenesis/chartered_procedure.py") + MACHINE_READER_FILES
++    ),
+     PANEL_TEST_WALLET_PROFILE: (
+         _COMMITTEE_REPLAY_FILES + TRANSCENDENCE_MANAGED_FILES + TRANSCENDENCE_RUNTIME_FILES
+         + SUCCESSOR_QUALIFICATION_REPLAY_FILES + SUCCESSOR_ROSTER_REPLAY_FILES + SUCCESSION_REPLAY_FILES
+--- a/qualification/stellar_state_wave_source.py
++++ b/qualification/stellar_state_wave_source.py
+@@ -166,7 +166,24 @@
+ )
+ MACHINE_TEST_STATE_CLOSURE = "c2c1a05583e97b466cd1554426c0ee665ba29642a239616677b95741f3b70d8c"
+ PROCEDURE_TEST_STATE_CLOSURE = "ca2a32da61baba9bcb3b657413f6526d3bb267950c4c3fbdbe088c29c168cedc"
++# Same complete interpreter inventory as the opening-review domain reader.
++OPENING_STATE_PROFILE = "217c6d7f0f992cc08e6c78fe37d8fb29fb0add1e385e5fc1091eb63ee60ab2d8"
++CANDIDATE_STATE_CLOSURE = "74942c1117710e2962c68fd089b0c8aad8697ee2f46f7ead172c5798f2376d88"
++MIXED_STATE_CLOSURE = "9465ab9352ac9e4d6a31434aa05b82724e5b18f633bdfae51f36db380bcf08a9"
++STEWARDSHIP_STATE_CLOSURE = "e65dc328006142f73f42e99dc66c837c8668f8a471e25626df3bd182d3182327"
++COMPLETE_STATE_CLOSURE = "486217c921788128d0bc54699f29135c194fb3ff94bbdbc83da2ec4b4e18a517"
++RETAINED_STATE_CLOSURE = "d94ee6621d42587207053d8aad66d1f1cd7aa30317c985694b707c4b822b0e84"
++SERIAL_STATE_CLOSURE = "642557ab0c51bc05d0db85ba63a9f2eeec826a2e040d791a4f615f2e54f2df30"
++HANDOFF_STATE_CLOSURE = "48b6df711a6c9d49d37e7b8652966fd824b300d6e40323ea69b1c0b94e9aa663"
++OPENING_STATE_CLOSURE = "355b60f60bc48ea55ba51ce0ade70d60a5ee80ae51556a3ef063fd60514b750c"
+ EXTENDED_READER_PROFILES = {
++    OPENING_STATE_PROFILE: (
++        {OPENING_STATE_CLOSURE, CANDIDATE_STATE_CLOSURE, HANDOFF_STATE_CLOSURE, SERIAL_STATE_CLOSURE, RETAINED_STATE_CLOSURE, COMPLETE_STATE_CLOSURE, STEWARDSHIP_STATE_CLOSURE, MIXED_STATE_CLOSURE},
++        TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES
++        + SUCCESSOR_ROSTER_READER_FILES + SUCCESSION_READER_FILES + ATOMIC_READER_FILES
++        + ("cryptogenesis/chartered_test.py", "cryptogenesis/panel_recovery_test.py",
++           "cryptogenesis/chartered_procedure.py") + MACHINE_READER_FILES,
++    ),
+     PANEL_TEST_STATE_PROFILE: (
+         {PANEL_TEST_STATE_CLOSURE, SPAN_TEST_STATE_CLOSURE, ROSTER_TEST_STATE_CLOSURE},
+         TRANSCENDENCE_RUNTIME_STATE_FILES + SUCCESSOR_QUALIFICATION_READER_FILES
+--- a/cryptogenesis/atomic_continuity.py
++++ b/cryptogenesis/atomic_continuity.py
+@@ -97,11 +97,11 @@
+     continuity = state[FIELD][fc.FIELD]
+     continuity.update(revision=0, review_rule=1, separate_resolution=False,
+                       instrument=continuity[fc.CHARTER])
+-    if "continuity_test" in genesis:
++    if fc.schedule(genesis) is not None:
+         from . import chartered_test
+         state["certified_time"]["activation_height"] = 1
+-        chartered_test.initialize(continuity, genesis[chartered_test.FIELD])
+-        cfg = genesis[chartered_test.FIELD]
++        chartered_test.initialize(continuity, fc.schedule(genesis))
++        cfg = fc.schedule(genesis)
+         if cfg.get("enforce_coverage"):
+             if cfg["legal_expiry"] <= state["certified_time"]["timestamp"]:
+                 raise LedgerError("continuity schedule already expired at origin")
+@@ -208,8 +208,8 @@
+     bound = current["review_rule"] == 2
+     fields = {"decision", "parent", "predecessor", "revision", "change", "instrument",
+               "evidence", "state_root"}
+-    trial = "continuity_test" in chain._genesis
+-    if trial:
++    timed = fc.schedule(chain._genesis) is not None
++    if timed:
+         fields = (fields - {"change", "instrument"}) | {"signers", "phase", "proposal"}
+     payload = _object(body["payload"], fields | ({"signers"} if bound else set()), "continuity amendment")
+     fc._parent(chain, payload)
+@@ -218,7 +218,7 @@
+             or payload["state_root"] != chain.state_commitment()
+             or type(payload["revision"]) is not int or payload["revision"] != current["revision"] + 1):
+         raise LedgerError("amendment requires an active holder and exact predecessor")
+-    if not trial:
++    if not timed:
+         fc._evidence(payload["instrument"])
+         fc._evidence(payload["evidence"])
+         if payload["instrument"] in (current[fc.CHARTER], current["instrument"]):
+@@ -228,7 +228,7 @@
+             raise LedgerError("change outside the admitted continuity procedure")
+ 
+     proof_fields = {"policy", "reviewers", "participants"}
+-    if trial and "procedure_admission" in chain._genesis["continuity_test"]:
++    if timed and "procedure_admission" in fc.schedule(chain._genesis):
+         proof_fields.add("procedure_admission")
+     proof = _object(item["proof"], proof_fields, "amendment proof")
+     reviewers, votes = _review(chain, state, authority, body, proof, "reviewers")
+@@ -241,7 +241,7 @@
+     fc._authorize(chain, state, authority["policy"], item["signatures"], vote)
+     chain._quorum(state, item["approvals"], vote, governance=True)
+     chain._quorum(state, participants, amendment_message(body, "participants"))
+-    if trial:
++    if timed:
+         from . import chartered_test
+         return chartered_test.amend(chain, state, authority, item, height, reviewers, votes, signers)
+     current.update(revision=payload["revision"], instrument=payload["instrument"],
+--- a/cryptogenesis/chartered_procedure.py
++++ b/cryptogenesis/chartered_procedure.py
+@@ -24,9 +24,17 @@
+                 "7ec75f2a90cfd62387a688dccf5fc900ac80c0176336171af7c352fe3f8d27bbe5d58fe5bb17903154ffdbe40bf9b132")
+ 
+ 
++# Unsigned review commitments. Never change the prior replay constants.
++V333_CHARTER = "0a10e3bbb3eef1dc6f17dc738d4d6a5f53376d5080b5f7c4d6cc5125fa2553fd3d24303d531514c27a5e4301ed8c0ad4:f3a492f6603daf830c178db9856b623f20d138eb0aa5c94d4825926ebc03279ffdcbf4ae0ee269559918878b6860e12a"
++V333_CONSTITUTION = "5ebd319a8e8f1a4008e187a1b220c5884b9c0b15483338c0dd52d2ec894cf3668eb4af6dac841738bd4889223c14ec55:0bfb305593aff958caffb580cc0e8adc4675f3b5eab201b0cd4e212bf3ebc409ed019cbb1eb90adcf720c46399fcf1cb"
++
++
+ def configure(genesis, schedule):
+     roles = _object(schedule[FIELD], {"operators", "owners"}, "procedure roles")
+-    if _object(genesis.get("founder_authority")).get(fc.CHARTER) != CHARTER:
++    expected = V333_CHARTER if schedule.get("candidate_text") == V333_CONSTITUTION else CHARTER
++    if _object(genesis.get("founder_authority")).get(fc.CHARTER) != expected:
++        if expected == V333_CHARTER:
++            raise LedgerError("wrong candidate Charter")
+         raise LedgerError("procedure trial requires the prospective Edition 2.4 Charter")
+     if not schedule.get("enforce_coverage"):
+         raise LedgerError("procedure admission requires effective coverage")
+--- a/cryptogenesis/chartered_test.py
++++ b/cryptogenesis/chartered_test.py
+@@ -18,14 +18,53 @@
+             "reconstruction", "evidence_policy", "rights", "review", "rehearsal")
+ 
+ 
++OPENING = "opening_continuity"
++
++
++def schedule(genesis):
++    """No implicit upgrade. Either schedule changes the origin and its signed book."""
++    return genesis.get(OPENING, genesis.get(FIELD))
++
++
+ def configure(genesis):
+-    cfg = _object(genesis[FIELD], label="TEST continuity schedule")
++    cfg = _object(schedule(genesis), label="TEST continuity schedule")
++    if OPENING in genesis:
++        # Review build only. Do not expose the emergency panel installation
++        # or dynamic roster paths through the ordinary enrollment.
++        from . import continuity_machine
++        if (FIELD in genesis or cfg.get("profile") != EXTENDED
++                or cfg.get("verification_handoff") != continuity_machine.ABI
++                or cfg.get("joint_rulings") is not True or "roster_review" in cfg
++                or len(genesis.get("validators", {})) != 4):
++            raise LedgerError("incomplete or ambiguous opening continuity schedule")
++        _object(cfg.get("panel_recovery"), {"adjudication", "review"}, "opening review bodies")
+     optional = {"enforce_coverage", "panel_recovery", "roster_review"} & cfg.keys()
++    if OPENING in genesis and "candidate_text" in cfg:
++        from . import chartered_procedure
++        review = _object(cfg["panel_recovery"]["review"])
++        terms = _object(review.get("monetary_terms"))
++        if (cfg["candidate_text"] != chartered_procedure.V333_CONSTITUTION
++                or terms.get("document") != cfg["candidate_text"]
++                or "procedure_admission" not in cfg or not cfg.get("event_cases")):
++            raise LedgerError("inconsistent candidate instruments")
++        optional.update({"candidate_text", "forum"})
++        if "admission_host" in cfg:
++            fc._evidence(cfg["admission_host"])
++            optional.add("admission_host")
+     if cfg.get("profile") == EXTENDED and cfg.get("enforce_coverage") is True:
+         optional.add("profile")
+         if "procedure_admission" in cfg:
+             from . import chartered_procedure
+             optional.add(chartered_procedure.FIELD)
++            if "event_cases" in cfg:
++                panel = _object(cfg.get("panel_recovery"), label="TEST panel schedule")
++                if cfg["event_cases"] is not True or "adjudication" not in panel:
++                    raise LedgerError("event cases require independent TEST adjudication")
++                optional.add("event_cases")
++                if "joint_rulings" in cfg:
++                    if cfg["joint_rulings"] is not True:
++                        raise LedgerError("unknown TEST coordination rule")
++                    optional.add("joint_rulings")
+             chartered_procedure.configure(genesis, cfg)
+             if "verification_handoff" in cfg:
+                 from . import continuity_machine
+@@ -61,7 +100,7 @@
+ 
+ 
+ def check_reviewer(chain, state, name, policy):
+-    if not chain._genesis[FIELD].get("roster_review"):
++    if not schedule(chain._genesis).get("roster_review"):
+         return chain._ensure_distinct_keys(state, policy)
+     from .dynamic_sov_roster import REVIEWERS
+     # Checking an already enrolled reviewer is not a second role assignment.
+@@ -77,9 +116,17 @@
+     # Never reinterpret an existing chartered history as admitting the new rules.
+     if cfg.get("profile") == EXTENDED:
+         current.update(profile=EXTENDED, dispositions={})
++        if cfg.get("event_cases"):
++            current["event_cases"] = True
++            if cfg.get("joint_rulings"):
++                current["joint_rulings"] = True
+         if "procedure_admission" in cfg:
+             from . import chartered_procedure
+-            current.update(verification=None, instrument=chartered_procedure.CONSTITUTION)
++            current.update(verification=None, instrument=cfg.get("candidate_text", chartered_procedure.CONSTITUTION))
++            if "candidate_text" in cfg:
++                current["candidate_text"] = cfg["candidate_text"]
++                if "admission_host" in cfg:
++                    current["admission_host"] = cfg["admission_host"]
+             if "verification_handoff" in cfg:
+                 current["verification_handoff"] = cfg["verification_handoff"]
+     current.update(procedure=[], pending={}, pauses={}, windows={}, last_disposition=None,
+@@ -248,7 +295,7 @@
+     now = state["certified_time"]["timestamp"]
+     if c["coverage_gap"] or p["signers"] != signers:
+         raise LedgerError("require coverage and exact current ratifiers")
+-    roles = chain._genesis[FIELD].get("procedure_admission")
++    roles = schedule(chain._genesis).get("procedure_admission")
+     if roles:
+         from . import chartered_procedure
+         rights = chartered_procedure.consent(chain, state, item, roles)
+@@ -268,11 +315,22 @@
+         fields = {*BINDINGS, "activation", "procedure"}
+         if roles:
+             fields.update(("reports", "verification"))
++        if "admission_host" in c and "handoff" in _object(p["proposal"]):
++            fields.add("handoff")
+         terms = _object(p["proposal"], fields, "amendment terms")
++        if "handoff" in terms:
++            # No executable input. The predecessor's review, notice, consent,
++            # ratification and activation cover the exact transition together.
++            handoff = _object(terms["handoff"], {"previous", "installed", "environment",
++                                                "specification", "equivalence"}, "host handoff")
++            for value in handoff.values():
++                fc._evidence(value)
++            if handoff["previous"] != c["admission_host"] or handoff["installed"] == handoff["previous"]:
++                raise LedgerError("require the current host and a distinct successor")
+         for name in BINDINGS:
+             fc._evidence(terms[name])
+         if (terms["instrument"] in (c[fc.CHARTER], c["instrument"])
+-                or (terms["procedure"] == c["procedure"] and
++                or ("handoff" not in terms and terms["procedure"] == c["procedure"] and
+                     (not roles or terms["verification"] == c["verification"]))):
+             raise LedgerError("need a distinct prospective instrument and rule")
+         _integer(terms["activation"], height + 2, label="prospective activation height")
+@@ -331,10 +389,15 @@
+     _terminal(c, key, "activated", height)
+     if roles:
+         c["verification"] = terms["verification"]
++    if "handoff" in terms:
++        if c["admission_host"] != terms["handoff"]["previous"]:
++            raise LedgerError("admission predecessor changed")
++        c["admission_host"] = terms["handoff"]["installed"]
++        c["last_handoff"] = dict(height=height, proposal=key, transition=terms["handoff"])
+     c.update(procedure=terms["procedure"], instrument=terms["instrument"], revision=p["revision"])
+ 
+ 
+-def pause(c, authority, payload, height, now, cfg):
++def pause(c, authority, payload, height, now, cfg, dispute):
+     event = payload.get("event")
+     if not event:
+         raise LedgerError("require exact event for a timed hold")
+@@ -348,7 +411,7 @@
+                 and ("legal_expiry" not in c or key + "/" + event not in c["windows"])}
+     if "legal_expiry" in c and payload["designation"] not in eligible:
+         raise LedgerError("adjudicated designation cannot restart its clock")
+-    c["dispute"].update(start=height, parent=payload["parent"], generation=authority["generation"],
++    dispute.update(start=height, parent=payload["parent"], generation=authority["generation"],
+                         eligible=eligible)
+ 
+ 
+--- a/cryptogenesis/continuity_machine.py
++++ b/cryptogenesis/continuity_machine.py
+@@ -12,6 +12,7 @@
+ 
+ FIELD = "verification_handoff"
+ ABI = "sovereign.test.readonly-evidence.v1"
++LINEAR = "sovereign.test.exact-linear.v1"
+ FUEL = 250_000
+ MAX_WORDS = 128
+ 
+@@ -31,6 +32,19 @@
+     if descriptor is None or descriptor["vm"] == legacy.VM:
+         legacy._reports(reports)
+         return descriptor is None or legacy.accepts(descriptor["program"], reports)
++    if descriptor["vm"] == LINEAR:
++        # A separate exact arithmetic engine. No conversion through Wasm or floats.
++        spec = _object(descriptor["program"], {"weights", "target"}, "linear predicate")
++        weights = spec["weights"]
++        if type(weights) is not list or not 1 <= len(weights) <= MAX_WORDS:
++            raise LedgerError("invalid linear arity")
++        for w in weights:
++            _integer(w, -65535, 65535, "linear coefficient")
++        target = _integer(spec["target"])
++        if type(reports) is not list or not 1 <= len(reports) <= MAX_WORDS:
++            raise LedgerError("invalid evidence word count")
++        values = [_integer(x, label="evidence word") for x in reports]
++        return len(values) == len(weights) and sum(w*x for w, x in zip(weights, values)) == target
+     if descriptor["vm"] != ABI:
+         raise LedgerError("unknown installed verifier adapter")
+     code = _object(descriptor["program"], {"module", "language", "input_format"}, "verifier implementation")
+@@ -64,6 +78,8 @@
+         raise LedgerError("predecessor refused reported coverage")
+     successor = _object(terms["verification"], {"vm", "program", "policy", "accept", "refuse"},
+                         "replacement verifier")
++    if successor["vm"] == LINEAR and current.get("candidate_text") != legacy.V333_CONSTITUTION:
++        raise LedgerError("unknown installed verifier adapter")
+     fc._evidence(successor["policy"])
+     expected = bindings(current, terms["procedure"], successor, roles)
+     if any(terms[name] != value for name, value in expected.items()):
+--- a/cryptogenesis/financial_gate.py
++++ b/cryptogenesis/financial_gate.py
+@@ -234,6 +234,8 @@
+             compute_review=None, commerce_review=None, founding_package=None,
+             repository_release=None, repository_policy_pin=None):
+     genesis = ledger.genesis
++    if "opening_continuity" in genesis:
++        raise LedgerError("unqualified opening review cannot authorize financial operation")
+     if "continuity_test" in genesis:
+         raise LedgerError("continuity TEST cannot authorize financial operation")
+     if genesis.get("validator_capacity") == SOV_DYNAMIC_ROSTER_PROFILE:
+--- a/cryptogenesis/founder_authority.py
++++ b/cryptogenesis/founder_authority.py
+@@ -183,8 +183,12 @@
+     decision = payload.get("decision")
+     if type(decision) is not str:
+         raise LedgerError("invalid founder decision")
+-    if "panel_recovery" in genesis.get("continuity_test", {}):
++    if ("panel_recovery" in genesis.get("continuity_test", {})
++            or "opening_continuity" in genesis):
+         from . import panel_recovery_test as panel
++        if ("opening_continuity" in genesis and decision in panel.DECISIONS
++                and decision != panel.REVIEW):
++            raise LedgerError("opening review cannot replace governors")
+         if decision in panel.DECISIONS:
+             panel.apply(ledger, state, authority, item, height)
+             authority["nonce"] += 1
+--- a/cryptogenesis/founder_continuity.py
++++ b/cryptogenesis/founder_continuity.py
+@@ -39,7 +39,17 @@
+ 
+ 
+ def policies(authority):
+-    for plan in authority.get(FIELD, {}).get("designations", {}).values():
++    continuity = authority.get(FIELD, {})
++    plans = continuity.get("designations", {})
++    # A witness still required by a retained disposition cannot be assigned
++    # to another role if the underlying designation has since been removed.
++    for row in continuity.get("linked_record", {}).values():
++        if row["designation"] not in plans:
++            witness = row["resolution"]
++            yield witness["witness_policy"]
++            if POST_WINDOW_POLICY in witness:
++                yield witness[POST_WINDOW_POLICY]
++    for plan in plans.values():
+         yield plan["policy"]
+         yield plan["witness_policy"]
+         if POST_WINDOW_POLICY in plan:
+@@ -48,7 +58,9 @@
+ 
+ def restricted(authority):
+     continuity = authority.get(FIELD)
+-    return continuity is not None and (continuity["stewardship"] is not None or continuity["dispute"] is not None)
++    return continuity is not None and (continuity["stewardship"] is not None
++                                       or continuity["dispute"] is not None
++                                       or "conflicting_dispositions" in continuity)
+ 
+ 
+ def _parent(ledger, payload):
+@@ -150,6 +162,10 @@
+     payload = _object(item["body"]["payload"], fields, "continuity activation")
+     if continuity["dispute"] is not None:
+         raise LedgerError("contested continuity requires a separate certified resolution")
++    if "conflicting_dispositions" in continuity:
++        raise LedgerError("conflicting dispositions require independent reconciliation")
++    if continuity.get("last_reconciliation", {}).get("height") == height:
++        raise LedgerError("reconciliation cannot activate a plan")
+     event = payload["event"]
+     if type(event) is not str or event not in plan["events"]:
+         raise LedgerError("contingency does not cover the asserted event")
+@@ -163,10 +179,10 @@
+     fallback = payload["fallback_evidence"]
+     if payload["displaced"] != prior or (prior and not _commitment(fallback)) or (not prior and fallback is not None):
+         raise LedgerError("alternate continuity requires authenticated evidence for every higher designation")
+-    if "continuity_test" in ledger._genesis:
++    if schedule(ledger._genesis) is not None:
+         from . import chartered_test
+         chartered_test.activation_window(continuity, authority, payload, plan, height,
+-                                         state["certified_time"]["timestamp"], ledger._genesis["continuity_test"])
++                                         state["certified_time"]["timestamp"], schedule(ledger._genesis))
+     else:
+         _window(plan, height)
+     signer = authority["policy"] if event == "retirement" else plan["witness_policy"]
+@@ -187,9 +203,218 @@
+         renew(ledger, state, item, height)
+     if same_holder:
+         del continuity["designations"][payload["designation"]]
++        # A successfully consumed recovery route is no longer an outstanding
++        # claim. A credential rotation cannot retire a different disposition.
++        record = continuity.get("linked_record", {}).get(event)
++        if record and payload["designation"] in record["upheld"]:
++            del continuity["linked_record"][event]
++            if not continuity["linked_record"]:
++                del continuity["linked_record"]
+         if refresh:
+             from .atomic_continuity import renew_recovery
+             renew_recovery(ledger, state, item, height, plan)
++
++
++def schedule(genesis):
++    from . import chartered_test
++    return chartered_test.schedule(genesis)
++
++
++def _pending(continuity, case):
++    active = continuity["dispute"]
++    if not active or not continuity.get("event_cases"):
++        return active
++    return next((row for row in active.values() if row["case"] == case), None)
++
++
++def _record(continuity, record):
++    # Only a separately pinned hearing TEST schedule can select the map.
++    # The null sentinel keeps all existing restrictions active until the last case closes.
++    active = continuity["dispute"]
++    if not continuity.get("event_cases"):
++        if active is not None:
++            raise LedgerError("only one unresolved continuity dispute may be active")
++        continuity["dispute"] = record
++        return
++    event = record.get("event")
++    if not event or event in (active or {}):
++        raise LedgerError("require a distinct exact event without clock reset")
++    if event in continuity.get("linked_record", {}):
++        raise LedgerError("event already has a retained disposition")
++    continuity["dispute"] = {**(active or {}), event: record}
++
++
++def _close(continuity, dispute, *, opening_row=None):
++    if not continuity.get("event_cases"):
++        continuity["dispute"] = None
++        return
++    del continuity["dispute"][dispute["event"]]
++    if opening_row is not None:
++        # D3.3 / D6.6: separate certification cannot erase an earlier
++        # incompatible disposition. Keep the original certifying witness,
++        # exact case and final evidence. Never recompute another case's clock.
++        if opening_row["upheld"]:
++            records = continuity.setdefault("linked_record", {})
++            event = dispute["event"]
++            if event in records:
++                raise LedgerError("event already has a retained disposition")
++            records[event] = {k: deepcopy(opening_row[k]) for k in
++                              ("case", "designation", "evidence", "upheld")}
++            # Freeze only the adjudication capacity. The underlying nominee,
++            # activation policy and spending powers are never reinstated.
++            plan = _plan(continuity, opening_row["designation"])
++            records[event]["generation"] = dispute["generation"]
++            records[event]["resolution"] = {
++                k: deepcopy(plan[k]) for k in ("not_before", "through_height", "witness_policy",
++                                               POST_WINDOW_POLICY) if k in plan
++            }
++            # An earlier determination only covers its exact set. Preserve it
++            # in history, but require a fresh forum vote on the expanded set.
++            continuity.pop("forum_effect", None)
++            if len(records) > 1:
++                continuity["conflicting_dispositions"] = {k: row["case"] for k, row in records.items()}
++        if not continuity["dispute"]:
++            continuity["dispute"] = None
++        return
++    # Preserve both clocks even if the judgments conflict. No order of filing,
++    # elapsed deadline or operator choice decides which event prevails.
++    if dispute["review"]["final"]["upheld"]:
++        continuity.setdefault("upheld_group", {})[dispute["event"]] = dispute["case"]
++    if not continuity["dispute"]:
++        continuity["dispute"] = None
++        group = continuity.pop("upheld_group", {})
++        if len(group) > 1:
++            continuity.setdefault("conflicting_dispositions", {}).update(group)
++
++
++def _ruling(continuity, payload, plan, post_window):
++    dispute = _pending(continuity, payload["case"])
++    if dispute is None or payload["case"] != dispute["case"]:
++        raise LedgerError("resolution must identify the exact held contingency case")
++    if "review" in dispute:
++        final = dispute["review"]["final"]
++        if (not final or payload["evidence"] != final["receipt"]
++                or payload["upheld"] != final["upheld"]):
++            raise LedgerError("resolution requires the exact appellate disposition")
++    held_plan = _plan(continuity, dispute["designation"])
++    if continuity.get("separate_resolution") and held_plan == plan and not post_window:
++        raise LedgerError("resolution requires a separate enrolled witness")
++    events = [dispute["event"]] if "event" in dispute else held_plan["events"]
++    if (post_window and len(events) != 1) or not set(plan["events"]).intersection(events):
++        raise LedgerError("resolution requires a certified witness for the held contingency")
++    return dispute
++
++
++def _joint(ledger, state, authority, continuity, item, height, message):
++    """One enrolled TEST consent envelope. Independent decisions retain distinct clocks."""
++    from . import chartered_test
++
++    body = item["body"]
++    p = _object(body["payload"], {"decision", "parent", "rulings"}, "joint decisions")
++    active = continuity["dispute"]
++    if not active or len(active) < 2 or item["proof"] or body["valid_until"] != height:
++        raise LedgerError("joint decision requires live linked cases at the exact height")
++    rows = _object(p["rulings"], set(active), "all linked outcomes")
++    votes = _object(item["signatures"], set(active), "all resolution witnesses")
++    schedule = chartered_test.schedule(ledger._genesis)
++    now = state["certified_time"]["timestamp"]
++    checked = []
++    for event, case in sorted(active.items()):
++        row = _object(rows[event], {"designation", "case", "evidence", "upheld"}, "case disposition")
++        if case["case"] != row["case"] or case["generation"] != authority["generation"]:
++            raise LedgerError("wrong linked case or authority generation")
++        _evidence(row["evidence"])
++        plan = _plan(continuity, row["designation"])
++        late = height > plan["through_height"] and POST_WINDOW_POLICY in plan
++        if not late:
++            _window(plan, height)
++        dispute = _ruling(continuity, row, plan, late)
++        witness = plan[POST_WINDOW_POLICY] if late else plan["witness_policy"]
++        _authorize(ledger, state, witness, votes[event], message)
++        checked.append((dispute, row["upheld"]))
++    ledger._quorum(state, item["approvals"], message, governance=True)
++    for dispute, upheld in checked:
++        chartered_test.resolve(continuity, dispute, upheld, height, now, schedule)
++        _close(continuity, dispute, opening_row=rows[dispute["event"]]
++               if chartered_test.OPENING in ledger._genesis else None)
++
++
++def _reconcile(ledger, state, authority, c, item, height, message):
++    """TEST only. Certify the effect of a binding external determination.
++
++    Support only one surviving event from the complete set of certified dispositions.
++    A forum whose competence is unknown must not be enrolled. Nothing here
++    establishes real independence, jurisdiction or a right to take office.
++    """
++    from . import chartered_test, panel_recovery_test as panel
++
++    body = item["body"]
++    p = _object(body["payload"], {"decision", "parent", "reconciliation"}, "reconciliation")
++    r = _object(p["reconciliation"], {"cases", "generation", "effect", "evidence"}, "binding effect")
++    conflicts = c.get("conflicting_dispositions")
++    record = c.get("linked_record")
++    cfg = chartered_test.schedule(ledger._genesis)
++    if (not conflicts or len(conflicts) < 2 or not record or c["dispute"]
++            or r["cases"] != conflicts or set(record) != set(conflicts)
++            or type(r["effect"]) is not str or r["effect"] not in conflicts
++            or _integer(r["generation"]) != authority["generation"] or body["valid_until"] != height):
++        raise LedgerError("exact live conflict required")
++    _evidence(r["evidence"])
++    panel.validate_opening(ledger, state, cfg)
++    if item["proof"]:
++        if "forum_effect" in c or item["signatures"] or item["approvals"]:
++            raise LedgerError("separate binding determination required")
++        panel._vote(ledger, state, cfg["forum"], item["proof"], body, "forum")
++    elif c.get("forum_effect") != r:
++        raise LedgerError("matching prior forum effect required")
++    else:
++        votes = _object(item["signatures"], set(conflicts), "all resolution witnesses")
++    now = state["certified_time"]["timestamp"]
++    affected = []
++    for event, case in sorted(conflicts.items()):
++        row = record[event]
++        if row["case"] != case or not row["upheld"]:
++            raise LedgerError("original disposition required")
++        plan = row["resolution"]
++        witness = plan["witness_policy"]
++        if height > plan["through_height"] and POST_WINDOW_POLICY in plan:
++            witness = plan[POST_WINDOW_POLICY]
++        else:
++            _window(plan, height)
++        if not item["proof"]:
++            _authorize(ledger, state, witness, votes[event], message)
++        # The forum must act for the current generation (checked above).
++        # Each original ruling belongs to its own credential generation.
++        # A new holder retires these records in after_install.
++        surviving_plan = False
++        for key in row["upheld"]:
++            if key not in c["designations"]:
++                continue  # Revoked plans have no actionable window.
++            window = c["windows"][key + "/" + event]
++            if (window["case"] != case or window["generation"] != row["generation"]
++                    or height <= window["ruling"]):
++                raise LedgerError("no live adjudicated window")
++            # The binding determination selects an event, not a designation.
++            # Validate every record but count only its own live opportunities.
++            if now < window["legal_expiry"] and window["closed"] in (None, height):
++                surviving_plan = True
++            # An expired losing opportunity is still part of the record.
++            # Neither update its terminal height nor revive it by reconciliation.
++            if event != r["effect"] and window["closed"] is None:
++                affected.append(window)
++        if now >= cfg["legal_expiry"] or (event == r["effect"] and not surviving_plan):
++            raise LedgerError("no live adjudicated window")
++    if item["proof"]:
++        c["forum_effect"] = deepcopy(r)
++        return
++    ledger._quorum(state, item["approvals"], message, governance=True)
++    del c["forum_effect"]
++    for window in affected:
++        window["closed"] = height
++    c["last_reconciliation"] = dict(height=height, decision=deepcopy(r), records=c.pop("linked_record"))
++    survivor = c["last_reconciliation"]["records"][r["effect"]]
++    c["linked_record"] = {r["effect"]: deepcopy(survivor)}
++    del c["conflicting_dispositions"]
+ 
+ 
+ def _adjudicate(ledger, state, authority, continuity, item, plan, height, message, proof):
+@@ -198,7 +423,8 @@
+     fields = {"decision", "parent", "designation", "evidence", "case"}
+     if decision == HOLD and "event" in payload:
+         fields.add("event")
+-    schedule = ledger._genesis.get("continuity_test")
++    from . import chartered_test
++    schedule = chartered_test.schedule(ledger._genesis)
+     if schedule and decision == RESOLVE:
+         fields.add("upheld")
+     _object(payload, fields, "continuity adjudication")
+@@ -206,7 +432,8 @@
+     if not post_window:
+         _window(plan, height)
+     if decision == HOLD:
+-        if continuity["dispute"] is not None or payload["case"] is not None:
++        if (payload["case"] is not None
++                or (not continuity.get("event_cases") and continuity["dispute"] is not None)):
+             raise LedgerError("only one unresolved continuity dispute may be active")
+         if "event" in payload:
+             event = payload["event"]
+@@ -215,20 +442,10 @@
+         elif POST_WINDOW_POLICY in plan and len(plan["events"]) > 1:
+             raise LedgerError("hold with post-window resolution requires an exact event")
+     elif decision == RESOLVE:
+-        dispute = continuity["dispute"]
+-        if dispute is None or payload["case"] != dispute["case"]:
+-            raise LedgerError("resolution must identify the exact held contingency case")
+-        if "review" in dispute:
+-            final = dispute["review"]["final"]
+-            if (not final or payload["evidence"] != final["receipt"]
+-                    or payload["upheld"] != final["upheld"]):
+-                raise LedgerError("resolution requires the exact appellate disposition")
+-        held_plan = _plan(continuity, dispute["designation"])
+-        if continuity.get("separate_resolution") and held_plan == plan and not post_window:
+-            raise LedgerError("resolution requires a separate enrolled witness")
+-        events = [dispute["event"]] if "event" in dispute else held_plan["events"]
+-        if (post_window and len(events) != 1) or not set(plan["events"]).intersection(events):
+-            raise LedgerError("resolution requires a certified witness for the held contingency")
++        if (chartered_test.OPENING in ledger._genesis and "candidate_text" not in continuity
++                and len(continuity["dispute"] or {}) > 1):
++            raise LedgerError("linked decisions require a coordinated disposition")
++        dispute = _ruling(continuity, payload, plan, post_window)
+     else:
+         stewardship = continuity["stewardship"]
+         if (continuity["dispute"] is not None or stewardship is None
+@@ -241,23 +458,33 @@
+     _authorize(ledger, state, witness, item["signatures"], message)
+     ledger._quorum(state, item["approvals"], message, governance=True)
+     if decision == HOLD:
+-        continuity["dispute"] = {"designation": payload["designation"],
+-                                 "case": digest("founder-continuity-dispute-v1", item["body"])}
++        record = {"designation": payload["designation"],
++                  "case": digest("founder-continuity-dispute-v1", item["body"])}
+         if "event" in payload:
+-            continuity["dispute"]["event"] = payload["event"]
++            record["event"] = payload["event"]
++        _record(continuity, record)
+         if schedule:
+             from . import chartered_test
+             now = state["certified_time"]["timestamp"]
+-            chartered_test.pause(continuity, authority, payload, height, now, schedule)
++            if chartered_test.OPENING in ledger._genesis and record.get("event") in EVENTS["stewardship"]:
++                # D6.1 / D6.5: record the same case metadata for joint review,
++                # but never pause or extend stewardship or its spending power.
++                event = record["event"]
++                if continuity["pauses"].get(event) == authority["generation"] or now >= schedule["legal_expiry"]:
++                    raise LedgerError("pause already used or legal deadline reached")
++                continuity["pauses"][event] = authority["generation"]
++                record.update(start=height, parent=payload["parent"],
++                              generation=authority["generation"], eligible={})
++            chartered_test.pause(continuity, authority, payload, height, now, schedule, record)
+             if "panel_recovery" in schedule:
+                 from . import panel_recovery_test
+-                panel_recovery_test.open_review(schedule, continuity["dispute"], now)
++                panel_recovery_test.open_review(schedule, record, now)
+     elif decision == RESOLVE:
+         if schedule:
+             from . import chartered_test
+             chartered_test.resolve(continuity, dispute, payload["upheld"], height,
+                                     state["certified_time"]["timestamp"], schedule)
+-        continuity["dispute"] = None
++        _close(continuity, dispute, opening_row=payload if chartered_test.OPENING in ledger._genesis else None)
+     else:
+         del continuity["designations"][continuity["stewardship"]["designation"]]
+         continuity["stewardship"] = None
+@@ -285,6 +512,10 @@
+             del continuity["designations"][payload["designation"]]
+         return
+     _parent(ledger, payload)
++    if decision == RESOLVE and "candidate_text" in continuity and "reconciliation" in payload:
++        return _reconcile(ledger, state, authority, continuity, item, height, message)
++    if decision == RESOLVE and continuity.get("joint_rulings") and "rulings" in payload:
++        return _joint(ledger, state, authority, continuity, item, height, message)
+     plan = _plan(continuity, payload.get("designation"))
+     _evidence(payload.get("evidence"))
+     if decision == ACTIVATE:
+@@ -318,3 +549,4 @@
+     continuity = authority.get(FIELD)
+     if continuity is not None and not same_holder:
+         continuity.update(designations={}, stewardship=None, dispute=None)
++        continuity.pop("linked_record", None)
+--- a/cryptogenesis/genesis_ceremony.py
++++ b/cryptogenesis/genesis_ceremony.py
+@@ -20,6 +20,8 @@
+     optional = {"validator_replacement", "native_fees", "governors", "native_rounds", "sustained_rounds",
+                 "validator_economics", "financial_authority", "native_batch", "native_compute",
+                 "compute_admission", "commerce_admission", "valueless_profile_progression", "evolution_registry", "founder_authority", *MONETARY_OPTIONS}
++    if type(spec) is dict and "opening_continuity" in spec:
++        optional.update({"opening_continuity", "certified_time"})
+     if type(spec) is not dict or not required <= set(spec) <= required | optional:
+         raise ValueError("provide network, native_asset, explicit accounts and profile")
+     replacement = spec.get("validator_replacement", False)
+@@ -51,6 +53,10 @@
+                            evolution_registry=spec.get("evolution_registry"),
+                            founder_authority=spec.get("founder_authority"),
+                            **{key: spec[key] for key in MONETARY_OPTIONS if key in spec})
++    if "opening_continuity" in spec:
++        if "certified_time" not in spec:
++            raise ValueError("opening continuity needs an enrolled time policy")
++        genesis.update(opening_continuity=spec["opening_continuity"], certified_time=spec["certified_time"])
+     ledger = Ledger(genesis)
+     return {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis, "chain_id": ledger.chain_id,
+             "ports": ports}
+--- a/cryptogenesis/ledger.py
++++ b/cryptogenesis/ledger.py
+@@ -413,9 +413,9 @@
+             fields.add("omega_reserve")
+         if "evolution_registry" in genesis:
+             fields.add("evolution_registry")
+-        if "continuity_test" in genesis:
++        if "continuity_test" in genesis or "opening_continuity" in genesis:
+             from . import chartered_test
+-            fields.add(chartered_test.FIELD)
++            fields.add(chartered_test.OPENING if chartered_test.OPENING in genesis else chartered_test.FIELD)
+             chartered_test.configure(genesis)
+         if "certified_time" in genesis:
+             from . import certified_time
+@@ -423,7 +423,7 @@
+ 
+             fields.add("certified_time")
+             if (genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
+-                    or ("continuity_test" not in genesis and (
++                    or ("continuity_test" not in genesis and "opening_continuity" not in genesis and (
+                         "financial_authority" in genesis or "evolution_registry" not in genesis
+                         or genesis.get("native_compute", {}).get("profile") != native.STRICT_PROFILE))):
+                 raise LedgerError("certified time requires the enrolled sustained valueless execution registry")
+@@ -561,6 +561,9 @@
+             if genesis["founder_authority"]["schema"] == ATOMIC:
+                 from .atomic_continuity import initialize
+                 initialize(self, state, genesis)
++                if "opening_continuity" in genesis:
++                    from . import panel_recovery_test
++                    panel_recovery_test.validate_opening(self, state, genesis["opening_continuity"])
+                 if "panel_recovery" in genesis.get("continuity_test", {}):
+                     from . import panel_recovery_test
+                     panel_recovery_test.validate(self, state, genesis["continuity_test"]["panel_recovery"])
+@@ -1723,7 +1726,7 @@
+         if "omega_treasury" in self._genesis:
+             treasuries.append(self._genesis["omega_treasury"]["account"])
+         authority = candidate.get("founder_authority", {})
+-        if "continuity_test" in self._genesis:
++        if "continuity_test" in self._genesis or "opening_continuity" in self._genesis:
+             from . import chartered_test
+             if block_time is None:
+                 raise LedgerError("continuity TEST requires certified time")
+@@ -1763,8 +1766,11 @@
+                 monetary_treasury.enforce(name, balance, candidate, body, spending=name == source)
+         if block_time is not None:
+             candidate["certified_time"] = block_time
+-        if "continuity_test" in self._genesis:
++        if "continuity_test" in self._genesis or "opening_continuity" in self._genesis:
+             chartered_test.finish(authority, height)
++            if "opening_continuity" in self._genesis:
++                from . import panel_recovery_test
++                panel_recovery_test.validate_opening(self, candidate, self._genesis["opening_continuity"])
+         if self.governed_roster:
+             from .dynamic_sov_roster import verify_review_identities
+ 
+--- a/cryptogenesis/panel_recovery_test.py
++++ b/cryptogenesis/panel_recovery_test.py
+@@ -83,6 +83,22 @@
+             else:
+                 chain._ensure_distinct_keys(state, policy)
+             chain._unique_genesis_keys(policy, used)
++
++
++def validate_opening(chain, state, cfg):
++    """Separate decision bodies. No governor replacement or emergency grant."""
++    from . import financial_gate
++    panel = cfg["panel_recovery"]
++    review = _object(panel["review"], label="opening reviewer policy")
++    if (review.get("schema") != financial_gate.DYNASTY_POLICY
++            or financial_gate.policy_pin(review) != chain._genesis["financial_authority"]):
++        raise LedgerError("opening reviewers must match the exact enrolled authority")
++    courts = _object(panel["adjudication"], {*COURTS, "rules"}, "opening courts")
++    fc._evidence(courts["rules"])
++    rosters = {"review": review.get("authorities"), **{k: courts[k] for k in COURTS}}
++    if "candidate_text" in cfg:
++        rosters["forum"] = cfg["forum"]
++    _distinct(chain, state, rosters)
+ 
+ 
+ def open_review(cfg, dispute, now):
+@@ -142,7 +158,7 @@
+ def apply(chain, state, authority, item, height):
+     from . import chartered_test as ct
+ 
+-    cfg = chain._genesis[ct.FIELD]
++    cfg = ct.schedule(chain._genesis)
+     schedule = cfg["panel_recovery"]
+     body = item["body"]
+     p = body["payload"]
+@@ -151,7 +167,7 @@
+     now = state["certified_time"]["timestamp"]
+     fc._parent(chain, p)
+     if decision == REVIEW:
+-        return _review(chain, state, item, height, cfg, c["dispute"], now)
++        return _review(chain, state, item, height, cfg, fc._pending(c, p.get("case")), now)
+     fields = {"decision", "parent", "designation", "event", "evidence"}
+     if decision in (HOLD, NOTICE, INSTALL):
+         fields |= {"losses", "alternates_exhausted", "eligibility"}
+@@ -205,14 +221,18 @@
+     fc._authorize(chain, state, plan["witness_policy"], item["signatures"], message(body, "event"))
+     if decision == HOLD:
+         fc._window(plan, height)
+-        if c["dispute"] is not None or item["proof"]:
++        if (not c.get("event_cases") and c["dispute"] is not None) or item["proof"]:
+             raise LedgerError("protective pause cannot appoint or decide")
+-        c["dispute"] = {"designation": designation, "event": p["event"],
+-                        "case": digest("panel-pause", body), "losses": deepcopy(losses)}
+-        ct.pause(c, authority, p, height, now, cfg)
+-        open_review(cfg, c["dispute"], now)
+-        return
+-    case = c["dispute"]
++        record = {"designation": designation, "event": p["event"],
++                  "case": digest("panel-pause", body), "losses": deepcopy(losses)}
++        fc._record(c, record)
++        if c.get("event_cases"):
++            # The quorum reader must see both vacancies even with other cases open.
++            c["vacancies"] = sorted(losses)
++        ct.pause(c, authority, p, height, now, cfg, record)
++        open_review(cfg, record, now)
++        return
++    case = fc._pending(c, p["case"])
+     if (not case or case.get("losses") != losses or p["case"] != case["case"]
+             or designation != case["designation"] or case["generation"] != authority["generation"]):
+         raise LedgerError("restoration requires the exact pending protective case")
