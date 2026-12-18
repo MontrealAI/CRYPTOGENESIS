@@ -1,15 +1,46 @@
 name: Standalone TEST Ubuntu qualification
 on:
+  pull_request:
+    branches: [test/commission-check-741e03a2]
+    paths: [.github/workflows/private-b1-ubuntu.yml, 'research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/b1/qualification/ubuntu/**']
   push:
     branches: [test/ubuntu-b1-qualification-741e03a2]
+    paths: [.github/workflows/private-b1-ubuntu.yml]
 permissions:
   contents: read
+env:
+  TOOL: research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/b1/qualification/ubuntu
 jobs:
-  platform:
+  rebuild:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && (github.event_name == 'push' || (github.head_ref == 'test/ubuntu-b1-qualification-741e03a2' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 12
     steps:
-      - name: Verify clean Ubuntu platform and offline tools only
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - run: python3 -IB "$TOOL/rebuild.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: B1-private-TEST
+          path: B1.tar.gz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  qualify:
+    needs: rebuild
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: B1-private-TEST
+          path: incoming
+      - run: echo 'fc190e8124f7fda0a65d49a207de4bc328461696f7d1d18495cf13b08278b897  incoming/B1.tar.gz' | sha256sum -c -
+      - name: Test exact digest before isolated provenance job
         run: |
           set -eu
           . /etc/os-release
@@ -17,9 +48,33 @@ jobs:
           test "$VERSION_ID" = 24.04
           test "$(uname -m)" = x86_64
           test ! -e "$HOME/.sov-b1"
-          python3 --version
-          gh --version
-          tar --version
-          gzip --version
-          echo 'Platform only. Installer and provenance pending.'
-          curl -fsSL --retry 2 https://registry.npmjs.org/node-linux-x64/-/node-linux-x64-24.24.0.tgz | tar xOz package/bin/node | sha256sum
+          export TMPDIR=$(mktemp -d)
+          timeout 120 python3 -IB "$TOOL/../check_download.py" --review-only incoming/B1.tar.gz
+          test -z "$(ls -A "$TMPDIR")"
+          tar xzf incoming/B1.tar.gz
+          cp "$TOOL/../../circuit.mjs" B1/
+          (cd B1 && HOME=$(mktemp -d) timeout 40 ./node circuit.mjs)
+          test ! -e "$HOME/.sov-b1"
+  provenance:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: B1-private-TEST
+          path: incoming
+      - run: echo 'fc190e8124f7fda0a65d49a207de4bc328461696f7d1d18495cf13b08278b897  incoming/B1.tar.gz' | sha256sum -c -
+      - uses: actions/attest@8328c6e79c9e5a3aad215ba0398509307198c365
+        with:
+          subject-path: incoming/B1.tar.gz
+      - name: Verify exact workflow and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify incoming/B1.tar.gz --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/private-b1-ubuntu.yml" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
