@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+[[ $EUID != 0 && $(uname -sm) == 'Linux x86_64' ]] || exit 1
+cd -P -- "$(dirname -- "$0")"
+dest="$HOME/.local/opt/sovereign-test-p1"
+mkdir -p -m 700 "$(dirname "$dest")"
+[[ ! -L $dest ]]
+if [[ -e $dest ]]; then
+  cmp FILES.sha256 "$dest/FILES.sha256"
+  (cd "$dest" && sha256sum -c --quiet FILES.sha256)
+  echo 'Already installed / Déjà installé'
+  exit 0
+fi
+sha256sum -c --quiet FILES.sha256
+stage=$(mktemp -d "$HOME/.local/opt/.private-node.XXXXXXXX")
+trap 'if [[ -d $stage ]]; then rm -rf -- "$stage"; fi' EXIT
+cp -a . "$stage/"
+"$stage/nodectl" check
+mv -T -- "$stage" "$dest"
+echo "Installed offline / Installé hors ligne • $dest/nodectl"

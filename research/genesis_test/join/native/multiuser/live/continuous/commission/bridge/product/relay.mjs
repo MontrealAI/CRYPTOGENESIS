@@ -16,12 +16,14 @@ function local (ip) {
 
 // The trusted host owns independent admission, durable stop, deadline and traffic limits.
 export async function createRelay ({ address, port, peers, allowed, reserve, signal, mesh }) {
-  if (!local(address) || !Number.isInteger(port) || port < 1024 || port > 65535 ||
-      !Array.isArray(peers) || peers.length < 2 || peers.length > 8 ||
+  // A single pinned peer over a host-local tunnel. Never route circuits here.
+  const tunnel = mesh?.tunnel === true
+  if ((tunnel ? address !== '127.0.0.1' : !local(address)) || !Number.isInteger(port) || port < 1024 || port > 65535 ||
+      !Array.isArray(peers) || (tunnel ? peers.length !== 1 : peers.length < 2 || peers.length > 8) ||
       typeof allowed !== 'function' || typeof reserve !== 'function' || !(signal instanceof AbortSignal)) throw Error('Private relay policy required')
   const roster = new Map()
   for (const { id, ip } of peers) {
-    if (!local(ip) || ip === address || peerIdFromString(id).toString() !== id ||
+    if ((tunnel ? ip !== address : !local(ip) || ip === address) || peerIdFromString(id).toString() !== id ||
         roster.has(id)) throw Error('Invalid relay peer')
     roster.set(id, ip)
   }
@@ -57,11 +59,11 @@ export async function createRelay ({ address, port, peers, allowed, reserve, sig
     services: {
       identify: identify(),
       ...(mesh ? { pubsub: mesh.pubsub } : {}),
-      relay: circuitRelayServer({
+      ...(tunnel ? {} : { relay: circuitRelayServer({
         hopTimeout: 5000, maxInboundHopStreams: 4, maxOutboundStopStreams: 4,
         reservations: { maxReservations: 8, reservationTtl: 120000,
           applyDefaultLimit: true, defaultDurationLimit: 60000, defaultDataLimit: 4n * 1048576n }
-      })
+      }) })
     }
   })
   return node
