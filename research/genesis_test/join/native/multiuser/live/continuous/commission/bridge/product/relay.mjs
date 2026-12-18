@@ -1,4 +1,4 @@
-// Private TEST only. No wallet, validator, bootstrap, advertising or automatic start.
+// Private TEST only. No wallet, validator, public bootstrap or automatic start.
 import { isIPv4 } from 'node:net'
 import { createLibp2p } from 'libp2p'
 import { tcp } from '@libp2p/tcp'
@@ -15,7 +15,7 @@ function local (ip) {
 }
 
 // The trusted host owns independent admission, durable stop, deadline and traffic limits.
-export async function createRelay ({ address, port, peers, allowed, reserve, signal }) {
+export async function createRelay ({ address, port, peers, allowed, reserve, signal, mesh }) {
   if (!local(address) || !Number.isInteger(port) || port < 1024 || port > 65535 ||
       !Array.isArray(peers) || peers.length < 2 || peers.length > 8 ||
       typeof allowed !== 'function' || typeof reserve !== 'function' || !(signal instanceof AbortSignal)) throw Error('Private relay policy required')
@@ -32,12 +32,15 @@ export async function createRelay ({ address, port, peers, allowed, reserve, sig
   const ipOf = conn => conn.remoteAddr.toString().match(/^\/ip4\/([0-9.]+)\/tcp\/\d+(?:\/p2p\/[^/]+)?$/)?.[1]
   const deny = (id, conn) => !live() || !roster.has(id.toString()) || roster.get(id.toString()) !== ipOf(conn)
   const node = await createLibp2p({
-    start: false,
-    addresses: { listen: ['/ip4/' + address + '/tcp/' + port] },
+    start: false, privateKey: mesh?.identity,
+    peerDiscovery: mesh?.discovery ?? [],
+    addresses: { listen: mesh?.outboundOnly ? [] : ['/ip4/' + address + '/tcp/' + port] },
     connectionManager: { maxConnections: 8, maxParallelDials: 1 },
     connectionGater: {
-      denyDialMultiaddr: () => true,
-      denyOutboundConnection: () => true,
+      denyDialMultiaddr: ma => !live() || !mesh?.routes.has(ma.toString()),
+      denyOutboundConnection: (id, c) => !mesh || deny(id, c),
+      denyOutboundEncryptedConnection: (id, c) => !mesh || deny(id, c),
+      denyOutboundUpgradedConnection: (id, c) => !mesh || deny(id, c),
       denyInboundConnection: c => !live() || !ips.has(ipOf(c)),
       denyInboundEncryptedConnection: deny,
       denyInboundUpgradedConnection: deny,
@@ -53,6 +56,7 @@ export async function createRelay ({ address, port, peers, allowed, reserve, sig
     transports: [tcp()], connectionEncrypters: [noise()], streamMuxers: [yamux()],
     services: {
       identify: identify(),
+      ...(mesh ? { pubsub: mesh.pubsub } : {}),
       relay: circuitRelayServer({
         hopTimeout: 5000, maxInboundHopStreams: 4, maxOutboundStopStreams: 4,
         reservations: { maxReservations: 8, reservationTtl: 120000,
