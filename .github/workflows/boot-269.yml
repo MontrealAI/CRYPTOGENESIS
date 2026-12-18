@@ -1,0 +1,78 @@
+name: Private TEST validator cold boots
+on:
+  push:
+    branches: [test/boot-269-3d7191c5]
+    paths: ['.github/workflows/boot-269.yml', 'research/genesis_test/cold_boot/**']
+permissions:
+  contents: read
+jobs:
+  guest:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 34
+    env:
+      LAB: research/genesis_test/cold_boot
+      REVIEW: research/genesis_test/persistent_review/candidate
+      ADAPTER: research/genesis_test/join/native
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/cold_boot
+            research/genesis_test/persistent_review/candidate
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: f1451c5747db481977bc0b1bf2aac89130108ad7
+          path: original
+          persist-credentials: false
+          sparse-checkout: |
+            cryptogenesis
+            qualification
+            sovereign_compute
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: 9ca55009a0a94fe0b9034d8ab0bff9ed9008e3b3
+          path: integrated
+          persist-credentials: false
+          sparse-checkout: research/genesis_test/join/native/web
+      - name: Bind exact sources
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C original rev-parse HEAD^{tree})" = aec0f1238818588b9dffd60c5611fb7d378798bd
+          test "$(git -C integrated rev-parse HEAD^{tree})" = 8d23a43e1c8511b8a3909feac4ae649a10df00a9
+          echo "121099f04533e9a85d94d53e8c6f2c4257cddfd2765969e76263be48f21f3b45  $REVIEW/runtime.json" | sha256sum -c -
+          /usr/bin/python3.12 -ISB "$LAB/stage.py" original "integrated/$ADAPTER" "$REVIEW" kit
+      - name: Prepare four offline Linux machines
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 seabios busybox-static cpio zstd linux-image-virtual libsodium23 acl
+          if test -c /dev/kvm; then sudo setfacl -m "u:$(id -u):rw" /dev/kvm; fi
+          mkdir -p kit/lib machines
+          cp -L /usr/lib/x86_64-linux-gnu/libsodium.so.23 kit/lib/
+          image=python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+          docker pull "mirror.gcr.io/library/$image" || docker pull "$image"
+          if docker image inspect "mirror.gcr.io/library/$image" >/dev/null 2>&1; then image="mirror.gcr.io/library/$image"; fi
+          docker run --network none --rm "$image" cat /usr/lib/x86_64-linux-gnu/libcrypto.so.3 >kit/lib/libcrypto.so.3
+          /usr/bin/python3.12 -ISB kit/guard.py
+          bash "$LAB/image.sh" machines kit
+      - name: Recover queued payment and settle again after reboot
+        run: |
+          set -euo pipefail
+          trap 'rm -f machines/seat-*.raw' EXIT
+          timeout 25m /usr/bin/python3.12 -ISB "$LAB/drive.py" kit machines proof guest
+          sha256sum proof/*.json
+      - name: Guest diagnostic
+        if: failure()
+        run: |
+          for f in machines/*.console; do
+            if test -f "$f"; then grep -E 'Kernel panic|not found|mount:|insmod:|Error:|failed to|cannot open|Traceback' "$f" | tail -12 | cut -c1-160 || true; fi
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-test-boot-records
+          path: proof/*.json
+          if-no-files-found: error
+          retention-days: 7
