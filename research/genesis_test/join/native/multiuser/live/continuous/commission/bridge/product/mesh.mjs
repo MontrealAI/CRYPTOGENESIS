@@ -1,4 +1,5 @@
 // Operator-only private discovery. No authority follows from an announcement.
+import { attachHeads, headTopic } from './heads.mjs'
 import { bootstrap } from '@libp2p/bootstrap'
 import { peerIdFromPrivateKey } from '@libp2p/peer-id'
 import { gossipsub } from './gossip/index.js'
@@ -19,7 +20,7 @@ export async function prepareMesh (policy) {
   })
   const mesh = { identity, outboundOnly: outboundOnly === true, routes: new Set(list),
     discovery: list.length ? [bootstrap({ list, timeout: 200 })] : [],
-    pubsub: gossipsub({ allowedTopics: [topic], fallbackToFloodsub: false, maxInboundDataLength: 16384,
+    pubsub: gossipsub({ allowedTopics: policy.native ? [topic, headTopic(policy.native.first)] : [topic], fallbackToFloodsub: false, maxInboundDataLength: 16384,
       maxOutboundBufferSize: 65536, maxTopicBytesPerPeer: 8192, allowPublishToZeroTopicPeers: true }) }
   const node = await createRelay({ ...policy, mesh })
   const live = () => {
@@ -37,16 +38,17 @@ export async function prepareMesh (policy) {
       if (msg.at > (hints.get(id) ?? 0)) hints.set(id, msg.at)
     } catch {}
   })
-  let timer, guard, busy = false, ended = false
+  let native, timer, guard, busy = false, ended = false
   const stop = async () => {
     ended = true
+    native?.close()
     clearInterval(timer)
     clearInterval(guard)
     hints.clear()
     await node.stop()
   }
   async function announce () {
-    if (!live() || ended || policy.hasReader() !== true) return
+    if (!live() || ended || policy.hasReader?.() !== true) return
     await pub.publish(topic, Buffer.from(JSON.stringify({ root, at: Date.now() })))
   }
   async function tick () {
@@ -63,6 +65,8 @@ export async function prepareMesh (policy) {
         }
       }
       await announce()
+      await native?.announce()
+      await native?.sync()
     } finally { busy = false }
   }
   async function start () {
@@ -71,12 +75,14 @@ export async function prepareMesh (policy) {
       await node.start()
       if (!live() || ended) throw Error('Approval ended')
       pub.subscribe(topic)
+      if (policy.native) native = await attachHeads(node, names, () => live() && !ended, policy.native)
+      if (ended || !live()) throw Error("Approval ended")
       signal.addEventListener('abort', () => { void stop() }, { once: true })
       guard = setInterval(() => { if (!live()) void stop() }, 100)
       timer = setInterval(() => { tick().catch(stop) }, 10000)
     } catch (err) { await stop(); throw err }
   }
-  return { node, start, stop, announce, candidates: () => live() && !ended
+  return { node, start, stop, announce, native: () => native, candidates: () => live() && !ended
     ? [...hints].filter(([, at]) => Math.abs(Date.now() - at) <= 30000).map(([id]) => id) : [] }
 }
 
