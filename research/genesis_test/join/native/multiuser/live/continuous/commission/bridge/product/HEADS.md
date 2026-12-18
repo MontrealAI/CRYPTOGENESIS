@@ -43,10 +43,13 @@ dependencies and the absolute path to this source directory.
 ./node check-heads.mjs "$PYTHON" "$PRODUCT/check-heads.py"
 ```
 
-The test uses separate source and observer databases, the pinned public h13
+The test uses separate source, mirror and observer databases, the public h13
 fixture and in-memory transport with Noise, Yamux, libp2p streams and signed
 GossipSub. Heights 1, 5 and 13 simulate missed announcements. A false
-receipt with a freshly recomputed CID must fail native validation. No private
+receipt with a freshly recomputed CID must fail native validation. At h5 the
+original peer stops, the mirror independently verifies the prefix and the
+original database is deleted. A replacement peer supplies h6–13. After
+removing the mirror database the observer reopens all 13 receipts. No private
 proof input, external service, independent host or new settlement is involved.
 
 ## Français

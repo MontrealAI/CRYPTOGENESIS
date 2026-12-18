@@ -31,6 +31,8 @@ def run(root):
         return Archive(root/name, profile, pins, floor, budget=64 << 20)
     source, receiver = copy('source'), copy('observer')
     index = NativeArchive(source, pins['cid'], serve=True)
+    mirror = copy('mirror')
+    mirror_index = NativeArchive(mirror, pins['cid'], serve=True)
     observer = NativeArchive(receiver, pins['cid'], follow=True)
     try:
         observer.read('h:1')
@@ -44,6 +46,15 @@ def run(root):
         if op == 'append':
             for h in range(source.chain.height, arg):
                 source.append(raw({p: fetch(m[p][h]) for p in PARTS}))
+            result = index.floor()
+        elif op == 'replace':
+            for h in range(1, source.chain.height + 1):
+                blocks = source.objects(h)
+                mirror.receive(next(iter(blocks)), blocks.__getitem__)
+            assert mirror_index.floor() == index.floor()
+            source.close()
+            source.path.unlink()
+            source, index = mirror, mirror_index
             result = index.floor()
         elif op == 'read':
             result = index.read(arg)

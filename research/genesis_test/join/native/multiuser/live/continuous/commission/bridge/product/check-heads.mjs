@@ -24,7 +24,7 @@ function call (op, arg) {
   return task
 }
 const hash = async data => CID.createV1(0x55, await sha256.digest(data)).toString()
-let source, observer, broken = false, refusal, charges = 0, budget = true
+let replaced = false, source, observer, broken = false, refusal, charges = 0, budget = true
 const charge = (dir, peer, bytes) => {
   assert.equal(bytes, 1048576)
   charges++
@@ -32,9 +32,10 @@ const charge = (dir, peer, bytes) => {
 }
 const bad = Buffer.from('[]')
 const badID = await hash(bad)
-const native = i => i === 0 ? {
-  first, charge, floor: () => source,
+const native = i => i !== 1 ? {
+  first, charge, floor: () => (i === 2) === replaced ? source : null,
   async read (key) {
+    assert.equal(i === 2, replaced)
     if (broken && key === badID) return bad.toString('base64')
     const buf = Buffer.from(await call('read',key),'base64')
     if (!broken || key !== 'h:2') return buf.toString('base64')
@@ -54,9 +55,9 @@ const peers = keys.map((key, i) => ({ id: peerIdFromPrivateKey(key).toString(), 
 let allowed = false
 const policy = i => ({ native: native(i), identity: keys[i], address: peers[i].ip, port: 8443,
   peers: peers.filter((_, j) => j !== i), outboundOnly: true,
-  seeds: i ? [{id: peers[0].id, port:8443}] : [], signal: new AbortController().signal,
+  seeds: i === 1 ? [0,2].map(n=>({id:peers[n].id,port:8443})) : [], signal: new AbortController().signal,
   allowed: () => allowed, reserve: () => false, hasReader: () => i === 0 })
-const [a,b] = await Promise.all([0,1].map(i => prepareMesh(policy(i))))
+const [a,b,c] = await Promise.all([0,1,2].map(i => prepareMesh(policy(i))))
 await assert.rejects(a.start())
 await assert.rejects(prepareMesh({...policy(1),seeds:[{id:'unknown',port:8443}]}))
 allowed = true
@@ -64,13 +65,16 @@ let discovered = false
 b.node.addEventListener('peer:discovery', e => { if (e.detail.id.toString() === peers[0].id) discovered = true })
 // Substitute only the TCP connection with a paired in-memory byte stream.
 b.node.components.transportManager.getTransports()[0].dial = async id => {
-  assert.equal(id.toString(), '/ip4/10.1.0.1/tcp/8443/p2p/' + peers[0].id)
+  const n = peers.findIndex(p=>id.toString() === '/ip4/'+p.ip+'/tcp/8443/p2p/'+p.id)
+  assert([0,2].includes(n))
+  const target = n === 0 ? a : c
+  if (target.node.status !== 'started') throw Error('Peer withdrawn')
   const addr = i => multiaddr('/ip4/'+peers[i].ip+'/tcp/8443/p2p/'+peers[i].id)
   const [outbound,inbound] = multiaddrConnectionPair({
-    outbound:{remoteAddr:addr(0)}, inbound:{remoteAddr:addr(1)} })
+    outbound:{remoteAddr:addr(n)}, inbound:{remoteAddr:addr(1)} })
   const opts = { signal: AbortSignal.timeout(3500) }
   const [conn] = await Promise.all([b.node.components.upgrader.upgradeOutbound(outbound,opts),
-    a.node.components.upgrader.upgradeInbound(inbound,opts)])
+    target.node.components.upgrader.upgradeInbound(inbound,opts)])
   return conn
 }
 async function until (f) {
@@ -78,12 +82,18 @@ async function until (f) {
   throw Error('Timed out')
 }
 try {
-  await a.start(); await b.start()
+  await a.start(); await c.start(); await b.start()
   await until(() => discovered && a.node.services.pubsub.getSubscribers(topic).length === 1)
   const t = headTopic(first)
   await until(() => a.node.services.pubsub.getSubscribers(t).length === 1)
+  await until(() => c.node.services.pubsub.getSubscribers(t).length === 1)
+  let sender = a
+  await a.node.services.pubsub.publish(t, Buffer.from(JSON.stringify({ h:1, link:first, at:Date.now()-90000 })))
+  await delay(200)
+  assert.equal(await b.native().sync(),0)
+  assert.equal(charges,0)
   async function hint () {
-    await a.native().announce()
+    await sender.native().announce()
     await delay(200)
   }
   source = await call('append',1)
@@ -106,6 +116,12 @@ try {
   await b.native().sync()
   assert.deepEqual(observer,source)
   assert.deepEqual(await call('restart'),observer)
+  await a.stop()
+  assert.deepEqual(await call('replace'),observer)
+  replaced = true
+  sender = c
+  await until(() => !b.node.getConnections().some(conn=>conn.remotePeer.toString() === peers[0].id))
+  assert.equal(b.node.getConnections().length,1)
   source = await call('append',13)
   for (let i=0;i<5 && observer.height < 13;i++) {
     await hint()
@@ -114,10 +130,10 @@ try {
   assert.deepEqual(observer,source)
   assert.equal(await b.native().sync(),0)
   assert.equal(await call('finish'),true)
-  console.log('PASS native h1/5/13, invalid receipt, budget, restart, source loss, charges',charges)
+  console.log('PASS stale hint refused, peer replaced, native h1/5/13, invalid receipt, budget, restart, source loss, charges',charges)
 } finally {
   allowed=false
   helper.stdin.end()
-  await Promise.all([a.stop(),b.stop()])
+  await Promise.all([a.stop(),b.stop(),c.stop()])
   assert.equal(await b.native().sync(),0)
 }
