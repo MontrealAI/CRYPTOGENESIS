@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+unset NODE_OPTIONS NODE_PATH
+cd -P -- "$(dirname -- "$0")"
+d="$HOME/.sov-b1"
+[[ $EUID != 0 ]]
+if [[ $1 == init ]]; then mkdir -m700 "$d"; fi
+[[ -d $d && -O $d && ! -L $d && $(stat -c%a "$d") == 700 ]]
+if [[ $1 == stop ]]; then mkdir "$d/STOP"; exit; fi
+sha256sum --quiet -c FILES.sha256
+exec flock -n -F "$d" ./node --max-old-space-size=256 bootstrap.mjs "$d" "$@"
