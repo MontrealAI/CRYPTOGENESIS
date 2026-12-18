@@ -1,0 +1,53 @@
+name: Offline TEST browser key recovery
+on:
+  push:
+    branches: [test/browser-restore-45d23eb9]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/join/native/pq.js
+            research/genesis_test/join/native/package-lock.json
+            research/genesis_test/browser_review/app.json
+            research/genesis_test/join/native/multiuser/src/derive.js
+            research/genesis_test/browser_review/restore_test.py
+          sparse-checkout-cone-mode: false
+      - name: Rebuild historical and staged profiles independently of the shipped bundle
+        run: |
+          set -euo pipefail
+          cp research/genesis_test/join/native/{pq.js,package-lock.json} "$RUNNER_TEMP/"
+          cp research/genesis_test/browser_review/app.json "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          echo 'b06a07e67e33142491f09356714b19fd5c10bb06196528441bd4b90f2c684ffd  package-lock.json' | sha256sum -c -
+          echo 'c2e85f77a83126113452e0a9743354e2488b7f5e52dad04d7c65d50df66fc172  pq.js' | sha256sum -c -
+          echo '64f02dc9f0a99659e573c75e8f942f178a908f3a001843b79d41198188f85bab  app.json' | sha256sum -c -
+          node --version
+          npm --version
+          node -e 'const lock=require("./package-lock.json"); require("fs").writeFileSync("package.json",JSON.stringify(lock.packages[""]))'
+          npm ci --ignore-scripts --no-audit --no-fund
+          node_modules/.bin/esbuild --version
+          node_modules/.bin/esbuild pq.js --bundle --platform=browser --outfile=historical.js
+          sed -i 's/keygen()/keygen(globalThis.walletSeeds?.get(name))/' pq.js
+          node_modules/.bin/esbuild pq.js --bundle --platform=browser --outfile=staged.js
+          sha256sum historical.js staged.js
+          echo '8890b03cb783a349e86d1eea02dea89fc3ea7370abc3de0515eff055971befc8  historical.js' | sha256sum -c -
+          echo 'be434653832542e15b488c373112c2d26d7c4820a474124ef771e9e8792e738f  staged.js' | sha256sum -c -
+          test "$(node -p 'require("./app.json").files["pq.js"].sha256')" = "$(sha256sum staged.js | cut -d' ' -f1)"
+
+      - name: Challenge both restored TEST keys across clean browser processes
+        run: |
+          set -euo pipefail
+          cp research/genesis_test/join/native/multiuser/src/derive.js research/genesis_test/browser_review/restore_test.py "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          google-chrome --version
+          python3 -m venv pw
+          pw/bin/pip install --disable-pip-version-check playwright==1.55.0
+          pw/bin/python -IB restore_test.py
