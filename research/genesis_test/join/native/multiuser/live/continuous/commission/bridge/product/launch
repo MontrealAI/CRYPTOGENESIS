@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+umask 077
+unset CDPATH NODE_PATH NODE_OPTIONS LD_PRELOAD LD_LIBRARY_PATH
+PATH=/usr/bin:/bin
+export PATH
+base=$(cd -P -- "$(dirname -- "$0")" && pwd)
+cd "$base"
+case "$(basename -- "$0")" in
+  Open*) action=open ;;
+  Preserve*) action=keep ;;
+  Recover*) action=recover ;;
+  *) exit 1 ;;
+esac
+test "$(id -u)" != 0
+state="$HOME/.sovereign-omega-historical-test-v1"
+mkdir -p -m 700 "$state"
+test ! -L "$state" && test "$(stat -c '%u:%a' "$state")" = "$(id -u):700" || exit 1
+run_node() {
+  flock -n 9 || return 1
+  sha256sum -c --quiet PROGRAM.sha256 || return 1
+  env -i HOME="$state" PATH="$PATH" LANG=C.UTF-8 ./node desktop.mjs "$action" "$state"
+}
+if ! run_node 9<"$state"; then
+  echo 'Check failed / Échec du contrôle' >&2
+  if [ "$#" = 0 ]; then xdg-open "$base/HELP.html"; fi
+  exit 1
+fi
+if [ "$#" = 0 ]; then exec xdg-open "$state/reader.html"; fi
