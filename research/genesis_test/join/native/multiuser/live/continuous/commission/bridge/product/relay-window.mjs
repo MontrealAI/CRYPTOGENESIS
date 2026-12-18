@@ -12,16 +12,30 @@ function requirePrivate (path, directory) {
       !(directory ? s.isDirectory() : s.isFile() && s.nlink === 1)) throw Error('Private state required')
 }
 
-export function relayWindow (file, { digest, start, end, bytes }, { initialize = false } = {}) {
+export function relayWindow (file, limits, options) {
+  return quota(file, circuit, '', limits, options)
+}
+
+export function transferWindow (file, limits, options) {
+  const meter = quota(file, 1 << 20, 'native-v1:', limits, options)
+  return {
+    allowed: meter.allowed, close: meter.close, stop: meter.stop,
+    charge: (direction, peer, bytes) =>
+      (direction === 'fetch' || direction === 'serve') &&
+      typeof peer === 'string' && peer.length > 0 && meter.reserve(bytes)
+  }
+}
+
+function quota (file, unit, domain, { digest, start, end, bytes }, { initialize = false } = {}) {
   if (!process.getuid() || typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest) ||
       ![start, end, bytes].every(Number.isSafeInteger) || start < 0 || start >= end ||
-      end - start > 1800000 || bytes < circuit || bytes % circuit) throw Error('Invalid window')
+      end - start > 1800000 || bytes < unit || bytes % unit) throw Error('Invalid window')
   requirePrivate(dirname(file), true)
   if (initialize === true) closeSync(openSync(file, 'wx', 0o600))
   requirePrivate(file, false)
   const inode = lstatSync(file)
   const db = new DatabaseSync(file, { allowExtension: false, timeout: 250 })
-  const binding = JSON.stringify([digest, start, end, bytes])
+  const binding = domain + JSON.stringify([digest, start, end, bytes])
   const cutoff = performance.now() + (end - Date.now())
   let failed = false
   try {
@@ -42,7 +56,7 @@ export function relayWindow (file, { digest, start, end, bytes }, { initialize =
         const now = Date.now()
         if (stat.ino !== inode.ino || stat.dev !== inode.dev || stat.nlink !== 1 ||
             (stat.mode & 0o077) || row.binding !== binding || row.stopped ||
-            row.leftBytes > bytes || row.leftBytes < 0 || row.leftBytes % circuit ||
+            row.leftBytes > bytes || row.leftBytes < 0 || row.leftBytes % unit ||
             now < row.lastMs || now >= end || performance.now() >= cutoff) failed = true
         return !failed && now >= start
       } catch { failed = true; return false }
@@ -50,7 +64,7 @@ export function relayWindow (file, { digest, start, end, bytes }, { initialize =
     return {
       allowed,
       reserve (amount) {
-        if (amount !== circuit || !allowed()) return false
+        if (amount !== unit || !allowed()) return false
         try {
           const now = Date.now()
           return now >= start && now < end &&

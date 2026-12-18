@@ -1,3 +1,7 @@
+import { transferWindow } from './relay-window.mjs'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { generateKeyPair } from '@libp2p/crypto/keys'
 import { peerIdFromPrivateKey } from '@libp2p/peer-id'
@@ -25,10 +29,18 @@ function call (op, arg) {
 }
 const hash = async data => CID.createV1(0x55, await sha256.digest(data)).toString()
 let replaced = false, source, observer, broken = false, refusal, charges = 0, budget = true
+const scratch = mkdtempSync(join(tmpdir(), 'transfer-'))
+const meter = transferWindow(join(scratch, 'quota'), {
+  digest: 'a'.repeat(64), start: Date.now()-1, end: Date.now()+300000, bytes: 256 << 20
+}, {initialize:true})
+process.once('exit', () => {
+  meter.close()
+  rmSync(scratch, {recursive:true,force:true})
+})
 const charge = (dir, peer, bytes) => {
   assert.equal(bytes, 1048576)
   charges++
-  return budget
+  return budget && meter.charge(dir, peer, bytes)
 }
 let bad, badID
 const native = i => i !== 1 ? {
