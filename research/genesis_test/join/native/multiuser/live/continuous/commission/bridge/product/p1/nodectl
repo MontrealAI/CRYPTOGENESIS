@@ -1,0 +1,53 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+[[ $EUID != 0 && $(uname -sm) == 'Linux x86_64' ]] || exit 1
+unset NODE_PATH NODE_OPTIONS LD_PRELOAD LD_LIBRARY_PATH PYTHONHOME PYTHONPATH
+ROOT=$(cd -P -- "$(dirname -- "$0")" && pwd)
+export ROOT
+S="$HOME/.sovereign-private-test"
+case "${1-}" in
+ stop)
+   [[ -d $S && ! -L $S && -O $S ]] || exit 1
+   mkdir -m 700 "$S/STOP" || test -e "$S/STOP"
+   echo 'STOP requested / Arrêt demandé'
+   exit 0 ;;
+ status)
+   if [[ -e "$S/STOP" ]]; then echo 'Revoked / Révoqué'; fi
+   if [[ -f "$S/floor.json" ]]; then sha256sum "$S/floor.json"; cat "$S/floor.json"; echo; fi
+   if [[ -f "$S/run.lock" ]] && ! flock -n "$S/run.lock" true; then echo 'Active / Actif'; else echo 'Offline / Hors ligne'; fi
+   exit 0 ;;
+esac
+HOST_PY=$(command -v python3.12 || true)
+[[ $HOST_PY == /* ]] || { echo 'Python 3.12 required / Python 3.12 requis'; exit 1; }
+export HOST_PY
+export PATH="$ROOT/bin:/usr/bin:/bin" CRYPTOGENESIS_LIBSODIUM="$ROOT/lib/libsodium.so.23"
+export NODE_PYTHON="$ROOT/bin/worker" NODE_OBSERVER="$ROOT/src/research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/observe.py"
+APP="$ROOT/app"
+PROD=$(dirname "$NODE_OBSERVER")
+(cd "$ROOT" && sha256sum --quiet -c FILES.sha256)
+case "${1-}" in
+ check)
+  cd "$APP"
+  ./node check-window.mjs
+  ./node check-entrance.mjs
+  ./node check-relay.mjs
+  ./node check-mesh.mjs
+  ./node check-heads.mjs "$NODE_PYTHON" "$PROD/check-heads.py"
+  echo 'PASS • OFFLINE • TEST ONLY / HORS LIGNE • TEST UNIQUEMENT'
+  ;;
+ export)
+  shift
+  exec "$NODE_PYTHON" -IB "$PROD/public_export.py" "$@" ;;
+ enroll)
+  mkdir -m 700 "$S"
+  cd "$S"
+  exec "$APP/node" "$APP/passage.mjs" enroll ;;
+ plan|run)
+  [[ -d $S && ! -L $S && -O $S ]] || exit 1
+  cd "$S"
+  exec 9>run.lock
+  flock -n 9 || exit 1
+  exec "$APP/node" --max-old-space-size=256 "$APP/passage.mjs" "$@" ;;
+ *) echo 'TEST • check | status | enroll | export | plan | run | stop'; exit 2 ;;
+esac

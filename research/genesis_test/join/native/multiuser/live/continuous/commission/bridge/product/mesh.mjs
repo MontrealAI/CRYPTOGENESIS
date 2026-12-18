@@ -18,7 +18,7 @@ export async function prepareMesh (policy) {
     if (!names.has(id) || !Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Unapproved seed')
     return '/ip4/' + peers.find(p => p.id === id).ip + '/tcp/' + port + '/p2p/' + id
   })
-  const mesh = { identity, outboundOnly: outboundOnly === true, routes: new Set(list),
+  const mesh = { identity, tunnel: policy.tunnel === true, outboundOnly: outboundOnly === true, routes: new Set(list),
     discovery: list.length ? [bootstrap({ list, timeout: 200 })] : [],
     pubsub: gossipsub({ allowedTopics: policy.native ? [topic, headTopic(policy.native.first)] : [topic], fallbackToFloodsub: false, maxInboundDataLength: 16384,
       maxOutboundBufferSize: 65536, maxTopicBytesPerPeer: 8192, allowPublishToZeroTopicPeers: true }) }
