@@ -26,11 +26,11 @@ def totals(db):
                          'from quota,static_budget,trial').fetchone()
 
 
-async def run(pocket,chrome,root):
+async def run(pocket,chrome,root,reader_factory=Reader):
     with chrome.open('rb') as f:
         assert hashlib.file_digest(f,'sha256').hexdigest()=='78af8b346e62fd075f14f898754c867a217302095cac0efb5560f9307aff3121'
     state = root/'quota'
-    reader = Reader(pocket,state,HOST)
+    reader = reader_factory(pocket,state,HOST)
     ro.inventory(state,window.approved(),36,36*ro.MAX)
     meter.prepare(state,reader.static)
     start=time.time_ns()
@@ -91,7 +91,7 @@ async def run(pocket,chrome,root):
             after=totals(state)
             assert after==(1,18,18*ro.MAX,4,meter.LIMIT-2*sum(map(len,reader.static.values())),initial[-1])
             print('paired totals',after[:-1],flush=True)
-            reader=Reader(pocket,state,HOST)
+            reader=reader_factory(pocket,state,HOST)
             assert totals(state)==after
             await one(False)
             damaged=True
@@ -109,7 +109,7 @@ async def run(pocket,chrome,root):
         pass
     assert totals(state)[1:3]==(0,0)
     window.stop(state)
-    reader=Reader(pocket,state,HOST)
+    reader=reader_factory(pocket,state,HOST)
     for path in ('/',key):
         try:
             await reader.read(path)
