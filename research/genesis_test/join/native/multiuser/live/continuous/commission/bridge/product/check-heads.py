@@ -63,9 +63,11 @@ def run(root):
             before = receiver.floor()
             try:
                 result = observer.receive(link, objects)
-            except ValueError as exc:
-                assert str(exc) == 'Receipt mismatch' and receiver.floor() == before
-                result = 'Receipt mismatch'
+            except (ValueError, KeyError, TypeError) as exc:
+                assert observer.floor() == before
+                if isinstance(exc, ValueError):
+                    assert str(exc) == 'Receipt mismatch'
+                result = {'rejected': type(exc).__name__}
         elif op == 'restart':
             floor = receiver.floor()
             receiver.close()

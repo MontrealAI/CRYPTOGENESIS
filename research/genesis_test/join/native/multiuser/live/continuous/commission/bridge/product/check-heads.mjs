@@ -30,8 +30,7 @@ const charge = (dir, peer, bytes) => {
   charges++
   return budget
 }
-const bad = Buffer.from('[]')
-const badID = await hash(bad)
+let bad, badID
 const native = i => i !== 1 ? {
   first, charge, floor: () => (i === 2) === replaced ? source : null,
   async read (key) {
@@ -39,13 +38,13 @@ const native = i => i !== 1 ? {
     if (broken && key === badID) return bad.toString('base64')
     const buf = Buffer.from(await call('read',key),'base64')
     if (!broken || key !== 'h:2') return buf.toString('base64')
-    return Buffer.from(buf.toString().replace(JSON.parse(buf).receipts,badID)).toString('base64')
+    return Buffer.from(buf.toString().replace(JSON.parse(buf)[broken],badID)).toString('base64')
   }
 } : {
   first, charge, floor: () => observer, onFailure: (_,err) => { refusal=err.message },
   async receive (link, objects) {
     const result = await call('receive',[link,objects])
-    if (result === 'Receipt mismatch') throw Error(result)
+    if (result.rejected) throw Error(result.rejected)
     return (observer=result)
   }
 }
@@ -101,11 +100,20 @@ try {
   assert.equal(await b.native().sync(),1)
   assert.deepEqual(observer,source)
   source = await call('append',5)
-  broken = true
-  await hint()
-  assert.equal(await b.native().sync(),0)
-  assert.equal(refusal,'Receipt mismatch')
-  assert.equal(observer.height,1)
+  for (const [part, bytes, expected] of [
+    ['receipts', '[]', 'ValueError'],
+    ['checkpoints', '{}', 'KeyError'],
+    ['checkpoints', '[]', 'TypeError']
+  ]) {
+    broken = part
+    bad = Buffer.from(bytes)
+    badID = await hash(bad)
+    refusal = undefined
+    await hint()
+    assert.equal(await b.native().sync(),0)
+    assert.equal(refusal,expected)
+    assert.equal(observer.height,1)
+  }
   broken = false
   budget = false
   await hint()
@@ -130,7 +138,7 @@ try {
   assert.deepEqual(observer,source)
   assert.equal(await b.native().sync(),0)
   assert.equal(await call('finish'),true)
-  console.log('PASS stale hint refused, peer replaced, native h1/5/13, invalid receipt, budget, restart, source loss, charges',charges)
+  console.log('PASS stale hint refused, peer replaced, native h1/5/13, invalid receipt and checkpoints, budget, restart, source loss, charges',charges)
 } finally {
   allowed=false
   helper.stdin.end()

@@ -55,7 +55,7 @@ class NativeArchive:
             objects[key] = data
         try:
             return self.archive.receive(link, objects.__getitem__)
-        except ValueError:
+        except (ValueError, KeyError, TypeError, IndexError):
             # Archive.append invalidates its availability marker before validation.
             # Reuse only the previously admitted identity on an unchanged rejection.
             a = self.archive
