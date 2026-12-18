@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<title>SOVEREIGN Ω NODE ∞ · Roles</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:720px;padding:32px 20px;background:#091527;color:#eef8ff;font:16px/1.5 system-ui}header{display:flex;align-items:center;justify-content:space-between;color:#90ebd5}h1{font-size:clamp(2rem,7vw,3rem);letter-spacing:-.04em;line-height:1.15}p{color:#bbd0df}section{margin:18px 0;background:#12263d;border:1px solid #34546a;padding:20px;border-radius:18px}label{display:block;font-weight:600}input,textarea,button{font:inherit;border-radius:10px;padding:10px;color:inherit;background:#091527;border:1px solid #486782}input:not([type=checkbox]),textarea{width:100%;margin:6px 0 12px}input[type=checkbox]{accent-color:#94f0d5;width:20px;height:20px;vertical-align:middle}button{cursor:pointer}#save{width:100%;background:#94f0d5;color:#05272b;font-weight:700;padding:14px}button:disabled{opacity:.45}header button{font-size:.9rem}small{color:#95efce}#msg{overflow-wrap:anywhere}
+</style>
+<header><b>SOVEREIGN Ω NODE ∞</b><button id="lang">Français</button></header>
+<h1 data-en="Choose your roles" data-fr="Choisir vos rôles"></h1>
+<small data-en="PRIVATE TEST · UNSIGNED · OFFLINE" data-fr="ESSAI PRIVÉ · NON SIGNÉ · HORS LIGNE"></small>
+<p data-en="Use only authorized private addresses and public peer IDs. Never enter keys or passwords. This file stays on your computer." data-fr="Utilisez uniquement les adresses privées autorisées et les identifiants publics des pairs. Aucune clé ni mot de passe. Le fichier reste sur votre ordinateur."></p>
+<form autocomplete="off">
+<section><label><input id="r" type="checkbox"> Circuit Relay v2</label>
+<p data-en="Forward traffic between 2–8 approved peers. Each circuit reserves 4 MiB." data-fr="Relayer le trafic entre 2 à 8 pairs autorisés. Chaque circuit réserve 4 Mio."></p>
+<div hidden><label><span data-en="Private IPv4" data-fr="IPv4 privée"></span><input id="ip" required></label>
+<label><span>TCP</span><input id="port" type="number" required min="1024" max="65535"></label>
+<label><span data-en="Public peer ID and IPv4, one pair per line" data-fr="Identifiant public et IPv4, un pair par ligne"></span><textarea id="peers" rows="4" required spellcheck="false"></textarea></label></div></section>
+<section><label><input id="g" type="checkbox"> <span data-en="Read-only HTTPS gateway" data-fr="Passerelle HTTPS en lecture seule"></span></label>
+<p data-en="Run Preserve first. Two app files and nine historical proofs. No payments." data-fr="Exécutez Conserver au préalable. Deux fichiers et neuf preuves historiques. Aucun paiement."></p>
+<div hidden><label><span data-en="Existing HTTPS hostname only" data-fr="Nom d’hôte HTTPS existant uniquement"></span><input id="host" required pattern="[a-z0-9.-]+"></label>
+<label><span data-en="Private interface address" data-fr="Adresse de l’interface privée"></span><input id="local" required></label>
+<label><span data-en="Approved witness addresses, one per line" data-fr="Adresses des témoins autorisés, une par ligne"></span><textarea id="witness" rows="3" required></textarea></label></div></section>
+<button id="save" disabled data-en="Save private profile" data-fr="Enregistrer le profil privé"></button><p id="msg" role="status"></p>
+<p data-en="Place roles.json beside Prepare and run Prepare again. Nothing starts automatically. Keep this profile private." data-fr="Placez roles.json à côté de Préparer et relancez Préparer. Aucun démarrage automatique. Gardez ce profil privé."></p></form>
+<script>
+const el=id=>document.getElementById(id), lines=id=>el(id).value.trim().split(/\r?\n/).map(x=>x.trim())
+let fr=navigator.language.startsWith('fr')
+function render(){
+ document.documentElement.lang=fr?'fr':'en'
+ el('lang').textContent=fr?'English':'Français'
+ for(const e of document.querySelectorAll('[data-en]'))e.textContent=e.dataset[fr?'fr':'en']
+ for(const k of ['r','g']){
+  const box=el(k).closest('section').querySelector('div')
+  box.hidden=!el(k).checked
+  for(const f of box.querySelectorAll('input,textarea'))f.disabled=box.hidden
+ }
+ el('save').disabled=!el('r').checked&&!el('g').checked
+ el('msg').textContent=''
+}
+el('lang').onclick=()=>{fr=!fr;render()}
+el('r').onchange=el('g').onchange=render
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ const obj={schema:'private-node-1',relay:null,gateway:null}
+ if(el('r').checked){
+  const peers=lines('peers').map(x=>x.split(/\s+/))
+  if(peers.length<2||peers.length>8||peers.some(p=>p.length!==2||!/^([a-zA-Z0-9]{32,128})$/.test(p[0]))){
+   el('msg').textContent=fr?'Vérifiez les pairs.':'Check the peer list.';return
+  }
+  obj.relay={address:el('ip').value.trim(),port:Number(el('port').value),peers:peers.map(([id,ip])=>({id,ip}))}
+ }
+ if(el('g').checked)obj.gateway={authority:el('host').value.trim(),local:el('local').value.trim(),witnesses:lines('witness')}
+ const link=document.createElement('a')
+ link.download='roles.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}))
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+ el('msg').textContent=fr?'Profil à valider avec Préparer.':'Run Prepare to validate this profile.'
+}
+render()
+</script></html>

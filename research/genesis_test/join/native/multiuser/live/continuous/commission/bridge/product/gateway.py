@@ -40,3 +40,56 @@ async def supervise_gateway(*, profile, state, authority, expected, local, witne
     """Use #252 admission, external approval pins, durable meter and withdrawal."""
     reader = await asyncio.to_thread(create_gateway, profile, state, authority)
     await supervise(reader, expected, local, witnesses, interval, attach, withdraw)
+
+
+async def start_gateway(*, profile, state, approved_digest, expected, interval,
+                        sock, tls, ready, withdraw):
+    """Run on the operator's dedicated pre-bound socket for one approved trial."""
+    import socket
+    import ssl
+    from aiohttp import web
+    from roles import read_profile
+    from wifi_origin import private
+    from preserve_reader import window
+    config, digest = await asyncio.to_thread(read_profile, ROOT/'roles.json')
+    settings = config['gateway']
+    if digest != approved_digest or settings is None:
+        raise ValueError('No matching gateway approval')
+    address, port = sock.getsockname()[:2]
+    if (private(address) != private(settings['local']) or port != 443
+            or sock.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN)
+            or sock.type != socket.SOCK_STREAM
+            or tls.protocol != ssl.PROTOCOL_TLS_SERVER
+            or tls.minimum_version < ssl.TLSVersion.TLSv1_2):
+        raise ValueError('Wrong dedicated TLS host')
+    runner = None
+
+    async def attach(app):
+        nonlocal runner
+        runner = web.AppRunner(app, access_log=None, shutdown_timeout=1,
+                               keepalive_timeout=5, handler_cancellation=True)
+        await runner.setup()
+        host = settings['authority']
+        if not window.allowed(state, host, 'https://'+host):
+            raise ValueError('Inactive trial')
+        await web.SockSite(runner, sock, ssl_context=tls).start()
+        ready.set()
+
+    async def close():
+        try:
+            if runner is not None:
+                await runner.cleanup()
+        finally:
+            await withdraw()
+
+    try:
+        await supervise_gateway(profile=profile, state=state, expected=expected,
+                                interval=interval, attach=attach, withdraw=close, **settings)
+    finally:
+        sock.close()
+
+
+def stop_gateway(state):
+    """Persist revocation. The supervisor observes this even on an idle host."""
+    from preserve_reader import window
+    window.stop(state)

@@ -61,7 +61,7 @@ and stop independently, and atomically precharge a separate 4 MiB for
 each allowed circuit. It must refuse an unavailable ledger. Never debit
 the historical proof budget for opaque relay traffic. Use independent hard
 host limits for framing, failed requests, storage and all unmetered costs.
-Noise and Yamux carry peer traffic. No outbound dials, bootstrap or automatic
+Noise and Yamux carry peer traffic. By default there are no outbound dials, bootstrap or automatic
 discovery. Each new process gets an ephemeral transport identity. Reconfirm
 that identity before admission. No validator authority. Reservations last
 up to 120 seconds per grant and circuits up to 60 seconds. No shared public
@@ -78,7 +78,7 @@ the source and authenticate the archive independently before execution.
 The manifest is a consistency check. It cannot authenticate itself.
 
 ~~~sh
-python -IB assemble.py "$BASE" "$ZIP" "$LICENSE" ../../../mesh/passage/retention/preserve-reader.mjs "$OUTPUT"
+python -IB assemble.py "$BASE" "$ZIP" "$LICENSE" ../../../mesh/passage/retention/preserve-reader.mjs "$VENDOR" "$OUTPUT"
 ~~~
 
 In a fresh extracted bundle with a disposable HOME, run Open, Preserve and
@@ -108,3 +108,63 @@ en lecture seule fournit deux fichiers et neuf preuves historiques. Le relais
 privé ne vote pas et ne certifie aucun paiement. Conserver les compteurs et
 l’échéance hors du dossier de l’application. Après un arrêt, retirer l’accès
 et confirmer la fermeture depuis les réseaux autorisés. Aucun accès public.
+
+## Prepare · Préparer
+
+Run Prepare in the extracted program directory or open SETUP.html.
+Select either or both roles. Enter only approved local addresses and public
+peer IDs separated from the corresponding IPv4 address by a space. Save
+roles.json privately beside Prepare. The browser creates a draft. Prepare
+validates the actual libp2p IDs and creates a stopped relay. For the gateway
+it loads the nine proofs and two assets from the local Helia store and
+constructs the detached reader. Instances are discarded on exit. Only the
+profile and the review result identified by digest persist. Do not rely on stale
+reports. Keep the entire extracted folder private after setup.
+
+The program needs system Python 3.12 and the gateway requires aiohttp.
+The host can use roles.read_profile(path) to load the validated settings
+and digest. Compare the digest against independent approval before supplying
+the relay fields to superviseRelay and gateway fields to supervise_gateway.
+The host separately supplies all required callbacks, exact window, admission,
+quota and stop controls. Never interpret a profile as permission to activate.
+
+## Start and stop · Démarrer et arrêter
+
+The operator APIs require a separately authorized host. Prepare still never
+activates a service. Read roles.json through roles.read_profile and compare
+the digest with the approved one. The independent operator must approve
+the exact private host, peer roster, transport identity, seed ports, release,
+network budget and expiry. A saved settings file cannot grant access.
+
+* gateway.start_gateway takes the #252 existing state, authenticated app
+  pins, interval, private Helia profile, approved_digest, dedicated pre-bound
+  non-listening TCP socket on private port 443, trusted server SSL context,
+  asyncio ready event and async withdraw callback. The operator retains
+  responsibility for closing a rejected socket and enforcing the external
+  cutoff. gateway.stop_gateway(state) persists the emergency stop. Confirm
+  withdrawal independently. Do not create a new database on restart.
+* mesh.startRelayProfile takes a trusted approval object. Supply digest,
+  dedicated libp2p identity (never a validator key), seeds as approved
+  {id,port} entries from the roster, allowed(), reserve(), AbortSignal
+  as signal and hasReader() returning true only after verified local
+  recovery. The host must implement the durable authorization window and
+  ledger. Use the returned stop() on revocation and close ingress. A
+  relay-only profile can suppress announcements by returning false.
+* Bootstrap dials only roster-bound seeds. A ten-second timer attempts
+  reconnection. Signed GossipSub messages announce availability of the
+  pinned historical reader. candidates() returns recent hints only, never
+  a trusted payment, balance, height, reachability proof or browser URL.
+  No multicast, public discovery or automatic enrollment.
+
+Pour démarrer, l’opérateur doit disposer d’une autorisation distincte,
+d’un profil validé et de limites persistantes. Les annonces signées
+signalent une copie possible du lecteur. Vérifier les preuves dans le
+navigateur. En cas de révocation, arrêter les deux rôles et vérifier la
+fermeture sur chaque réseau autorisé.
+
+VENDOR contains gossip/ with the 32 JS/CJS files from the reviewed mesh
+.vendor distribution, plus GOSSIPSUB-LICENSE and DENQUE-LICENSE at its root.
+The builder checks the sorted digest list. Run ./node check-mesh.mjs and
+python -IB check-start.py in the extracted package. The former substitutes
+paired byte streams for TCP. The latter mocks TLS socket attachment. Neither
+binds a listener or proves field service.

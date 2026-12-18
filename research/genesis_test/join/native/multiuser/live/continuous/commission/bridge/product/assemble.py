@@ -28,7 +28,7 @@ def digest(p):
     return h.hexdigest()
 
 
-def build(base, data, license_file, engine, output):
+def build(base, data, license_file, engine, vendor, output):
     folder = 'opt/sovereign-node-test-mirror/'
     index = base / folder / 'FILES.sha256'
     for item, pin in [(index, BASE), (data, DATA), (license_file, LICENSE), (engine, ENGINE)]:
@@ -44,8 +44,16 @@ def build(base, data, license_file, engine, output):
     insist(len(files) == 8532)
     files.update({'NODE-LICENSE': license_file, 'preserve-reader.mjs': engine,
                   'desktop.mjs': HERE/'desktop.mjs', 'HELP.html': HERE/'HELP.html'})
-    for name in ('relay.mjs', 'gateway.py', 'check-relay.mjs', 'check_gateway.py', 'browser_check.py', 'ROLES.md'):
+    for name in ('relay.mjs', 'gateway.py', 'check-relay.mjs', 'check_gateway.py', 'browser_check.py', 'ROLES.md', 'SETUP.html', 'roles.py', 'prepare-relay.mjs'):
         files[name] = HERE/name
+    for name in ('mesh.mjs','check-mesh.mjs','check-start.py'):
+        files[name] = HERE/name
+    modules = {f.relative_to(vendor).as_posix(): f for f in (vendor/'gossip').rglob('*') if f.is_file()}
+    listing = ''.join(f'{digest(f)}  {n}\n' for n, f in sorted(modules.items()))
+    insist(sha256(listing.encode()).hexdigest() == '4bb2123c4ddd522a9ddd51366afbaba742984124e77b5f6dfdcb84838de61c0a')
+    files.update(modules)
+    for name in ('GOSSIPSUB-LICENSE','DENQUE-LICENSE'):
+        files[name] = vendor/name
     bridge = HERE.parent
     for mod in ('archive_window', 'entry_meter', 'one_origin', 'preserve_reader', 'wifi_origin',
                 'read_only', 'node_https', 'check_placement'):
@@ -53,6 +61,8 @@ def build(base, data, license_file, engine, output):
     files['archive_trial/objects.json'] = bridge.parent/'archive_trial/objects.json'
     launchers = ['Open - Ouvrir', 'Preserve - Conserver', 'Recover - Restaurer']
     files.update({name: HERE/'launch' for name in launchers})
+    launchers.append('Prepare - Préparer')
+    files[launchers[-1]] = HERE/'prepare'
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         with ZipFile(data) as z:
