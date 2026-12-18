@@ -1,4 +1,8 @@
-"""Four offline Linux machines. The optional process mode is only a controller regression."""
+"""Timeout trial with three fixed voters. Process mode only tests the controller.
+
+Use this source with cold_boot/guest.py. The archived process replay and its
+inputs.json retain their original controller bytes at db16f427.
+"""
 import hashlib,json,os,subprocess,sys,time,tempfile,shutil,uuid,signal
 from pathlib import Path
 from contextlib import ExitStack
@@ -55,7 +59,10 @@ class Guest:
         stack.callback(self.cleanup,self.p)
         if vm:
             record=json.loads(self.p.stdout.readline())
-            check(record['runtime']==pin and 'TYPE="ext4"' in record['volume'],'guest disk')
+            # guest.py checks the ext4 mount and sends the 16 UUID bytes as hex.
+            volume=record.get('volume')
+            check(record.get('runtime')==pin and isinstance(volume,str) and
+                  len(volume)==32 and all(c in '0123456789abcdef' for c in volume),'guest disk')
             uuid.UUID(record['boot'])
             if self.records:
                 check(record['volume']==self.records[0]['volume'],'changed disk')
@@ -111,6 +118,8 @@ def certify(item,interrupt=False):
     check(seal,'quorum')
     w=roles['witness-1'].attest(seal)
     proofs=[w,roles['witness-2'].attest(seal,w)]
+    # Match drive.py's guest delivery delay for the whole-second QEMU clock.
+    if vm: time.sleep(2)
     rows=[v('accept',seal,proofs) for v in seats.values()]+[v.accept(seal,proofs) for v in roles.values()]
     r=rows[0]
     check(all(x==r for x in rows) and r['ids']==[digest(item)],'conflicting results')
