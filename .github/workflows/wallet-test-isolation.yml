@@ -70,6 +70,34 @@ jobs:
           cd /tmp/test-adapter/community
           "$py" -IB audit.py --historical
           "$py" -B test_cohort.py
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 2c425115c171fe3790780b39731552194511852f
+          path: historical-r5
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /research/genesis_test/community/
+            /docs/WALLET-LICENCE.md
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 09c30faf5328b51a20beb132896ab4dae37c2f78
+          path: historical-r2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/continuity/SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip
+      - name: Reproduce the historical receipt with the exact documented r5 checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C historical-r5 rev-parse HEAD)" = 2c425115c171fe3790780b39731552194511852f
+          test "$(git -C historical-r2 rev-parse HEAD)" = 09c30faf5328b51a20beb132896ab4dae37c2f78
+          R5_WEB="$RUNNER_TEMP/r5-web"
+          mkdir -m 700 "$R5_WEB"
+          python3 -IB historical-r5/research/genesis_test/community/build_checker.py "$RUNNER_TEMP/prepared/browser" "$R5_WEB/checker-template.html"
+          echo "909fc9ef4379b9a80e1f394ee94fc768448ef9cdcfe0f6026ce887352ffd1797  $R5_WEB/checker-template.html" | sha256sum -c -
+          python3 -IB research/genesis_test/community/reproduce_payment.py historical-r2/docs/continuity/SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip "$R5_WEB/checker-template.html" "$RUNNER_TEMP/historical-exact-receipt"
       - name: Run six isolated Linux identities, native peers, private sockets and TLS
         run: |
           cd /tmp/test-adapter/community
