@@ -1,0 +1,29 @@
+# NODE HTTPS access · Private TEST candidate
+
+**Off by default.** No public hostname, route approval, listener, DNS change or deployment is included. The unit test uses a disposable certificate and an ephemeral IPv4 loopback socket. TEST has no monetary value.
+
+**Accès fermé.** Le test utilise une adresse locale et un certificat temporaire. Le domaine public, le renouvellement du certificat, les limites sans frais et l’autorisation du fondateur restent à confirmer. Les TEST n’ont aucune valeur monétaire.
+
+## Binding
+
+Use one separately approved operator-controlled HTTPS authority on TCP 443. Serve only the participant API behind a dedicated, isolated TLS termination service with an authenticated local connection. Keep the [static wallet](../entry/) at the existing Pages project. The browser origin is `https://montrealai.github.io`. All projects under that host share the origin. CORS cannot authenticate a participant or separate projects. Review other same-origin content and service workers before storing any TEST wallet there.
+
+The existing #215 trust and directory records point to localhost. Forwarding those ports alone cannot serve a remote browser. For an isolated test, construct a new dedicated [linked front](../../mesh/passage/adapter/linked_front.py) with the existing verified application inputs, its own private cache and the same underlying admission process. Insert `guard(gate, 8871)` first in its middleware list before setup. The number identifies the front’s internal Host check. Bind the new listener only to a free, isolated loopback TLS socket. Do not change or forward any installed listener. No public route to validators, signing material, admin, storage or the original UI is needed.
+
+Construct `Gate` with an absolute private database path in a separate mode-0700 directory, the exact DNS hostname, the unchanged canonical TEST session, its independently confirmed room digest and a dedicated TEST directory Ed25519 key. The caller owns persistence of this separate identity. Never reuse a validator, release, existing private route or wallet key. Initialize only a fresh rehearsal with explicit positive request and payload budgets. Reopening must retain the same key, database and binding. The new public trust descriptor is `gate.trust`. Independently authenticate its SHA-256 `gate.pin` before staging. The room, first native root, existing journals, ownership and receipts are unchanged.
+
+Up to five additional distinct hostnames may be enrolled as gateway or proof-only origins. All appear in the bootstrap list. The signed directory separately identifies gateways allowed to accept payments. Configure a separate `guard` with the matching `authority` on each alternative gateway. Do not install a payment handler on a proof-only origin. Distinct names on a single host share a failure domain.
+
+## Operating limits
+
+* The local owner selects `off`, `read` or `payments` via `gate.mode`. There is no remote toggle. Read mode serves a signed directory, a closed compact feed and raw proof CIDs. Payments also permits browser preflight, turn and submission for the enrolled room. The existing grant, fee, signature, turn and admission checks still apply.
+* The gateway signs routing information on demand, at most once per 30 seconds, valid for 120 seconds. Reopening retains the version and clock floor. Renewal says nothing about chain liveness or certificate renewal. Only native verification can establish finality.
+* Eight concurrent handlers per middleware instance. Across the shared database, 64 reads and eight write-side requests including preflights per fixed UTC second. Each admitted request durably spends one request and reserves its request-body length plus the maximum response payload before dispatch. No automatic refund or replenishment. Maximum submission 128,000 bytes, write response 4,096 bytes, directory or feed 16 KiB, proof 1 MiB. The downstream handler timeout is 15 seconds. No redirect or automatic submission retry.
+* Missing state, a binding mismatch, a backwards clock or exhausted budget stops admission. The database holds one row and no request logs. Counters exclude failed connections, rejected requests, HTTP and TLS overhead, filesystem journals, backups and upstream traffic. The service still needs separate ingress, connection, decompression, source fairness, disk and provider limits. Disable request decompression at the outer listener. Application counters alone cannot guarantee C$0.
+* For suspension, close admission locally and confirm refusal. An already admitted operation may still settle. Reconcile every outstanding ID against native receipts before reopening. If the database is missing, stale or corrupt, keep the route closed. Verify the latest route floor and remaining quota independently. Never restore stale counters, silently replace an authority, reset the chain or copy active signing journals.
+
+## Qualification
+
+Run `python -I -B test_gate.py -v` here with Python 3.12, aiohttp 3.14.5, cryptography 50 and OpenSSL. Six tests cover gateway and mirror roles, signed directory renewal, request exhaustion, rate limits, competing payload reservations, binding checks, local TLS, browser preflight, scope, read mode, a single failed submission and suspension. The recording handler is synthetic. These tests do not establish native settlement, volunteer installation or public reachability.
+
+Before any exposure record the operator, exact authority, renewable certificate and tested rotation, hard no-overage evidence for both directions and backups, restoration owner and emergency cutoff in [#184](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184). Obtain the separate route decision. Exercise the actual stack and intended chain under the approved scope, including cellular Safari and a separate desktop, before advertising writable participation.
