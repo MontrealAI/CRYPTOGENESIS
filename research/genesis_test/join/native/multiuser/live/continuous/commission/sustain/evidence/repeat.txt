@@ -1,0 +1,13 @@
+Verified native inputs 770
+Verified 1 bafkreiazt7iosyfxjwmoj6z3qlsxya37ekccoe3npyh3qh7jhj2vy24yim
+FRONT 8871 submit 200 510034943680
+Accepted ('first.invalid', '7604d7b1cea72a942ad7908602fc38cd7048bb29596b6e0e9bf4a7048a1a0264')
+Verified 100 TEST via first, grant budget exhausted
+Same verified grant and wallet via second
+FRONT 8872 submit 200 549888919223
+Accepted ('second.invalid', 'dd39db0997abe17f00fa0726142de9e21fdc294f9898c72daa7f1abee5278ed6')
+Discarding payment acknowledgement
+Verified 84 TEST after lost acknowledgement and reload, no duplicate POST
+Read-only, spendable balance hidden
+CHECKPOINT-VERIFIED 3 bafkreic677lzefy3k5ydjtyhinbzdsw6ikuaviqgptjukhmnqyrlnpwbua journals=3 pending=0
+PASS staged site, two loopback TLS paths, one payment, native replay

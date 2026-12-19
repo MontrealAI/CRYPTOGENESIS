@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOVEREIGN Ω · TEST</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:42rem;background:#080f20;color:#f2f6ff;font:1.08rem/1.5 system-ui;padding:6vh 5vw}header{display:flex;justify-content:space-between;align-items:center;color:#91f3d5}main{margin:8vh 0;padding:6%;border:1px solid #304968;border-radius:22px;background:#101d35}h1{line-height:1.12;font-size:clamp(1.8rem,6vw,2.7rem)}button{font:inherit;border-radius:12px;padding:.7em 1em;border:0;background:#93efd6;color:#06231e;font-weight:650;cursor:pointer}button:disabled{opacity:.65}small,code{color:#b2c9e4}code{overflow-wrap:anywhere}details{margin-top:1em}body[data-state=verified] #status{color:#93efd6}
+</style>
+<body><header><strong>Ω · SOVEREIGN</strong><button id="lang"></button></header><main>
+<small id="tag"></small><h1></h1><p id="note"></p><button id="verify"></button>
+<p role="status" id="status"></p><details hidden><summary></summary><code></code></details></main>
+<script>
+const el=s=>document.querySelector(s)
+let fr=navigator.language.startsWith('fr'),progress=0,result
+const t=(en,frText)=>fr?frText:en
+function show(){
+ document.documentElement.lang=fr?'fr':'en'
+ el('#lang').textContent=t('Français','English')
+ el('#tag').textContent=t('PRIVATE TEST · HISTORY','ESSAI PRIVÉ · HISTORIQUE')
+ el('h1').textContent=t('Verify a historical receipt','Vérifier un reçu historique')
+ el('#note').textContent=t('Your browser checks nine proofs from block 1 and block 2. TEST has no monetary value. This receipt cannot show a current balance.','Votre navigateur vérifie neuf preuves des blocs 1 et 2. Les TEST sont sans valeur monétaire. Ce reçu ne donne pas le solde actuel.')
+ const state=document.body.dataset.state
+ el('#verify').textContent=state==='failed'?t('Retry','Réessayer'):t('Verify receipt','Vérifier le reçu')
+ el('#status').textContent=state==='failed'?t('Unable to verify. No result confirmed.','Vérification impossible. Aucun résultat confirmé.'):state==='verified'?t('Verified · Block 2 · 100 TEST received','Vérifié · Bloc 2 · 100 TEST reçus'):state==='busy'?(progress===9?t('Checking certificates…','Vérification des certificats…'):t('Retrieving proofs','Récupération des preuves')+' · '+progress+'/9'):''
+ el('summary').textContent=t('Transaction ID','Identifiant de transaction')
+ el('details').hidden=!result
+ el('code').textContent=result?.id||''
+}
+el('#lang').onclick=()=>{fr=!fr;show()}
+el('#verify').onclick=()=>{
+ const btn=el('#verify');btn.disabled=true;result=null;progress=0;document.body.dataset.state='busy';show()
+ let worker,timer
+ function finish(data){
+  clearTimeout(timer);worker?.terminate()
+  if(data?.height===2&&data.amount===100)result=data
+  document.body.dataset.state=result?'verified':'failed';btn.disabled=!!result;show()
+ }
+ try{
+  worker=new Worker('verify.js')
+  timer=setTimeout(()=>finish(),110000)
+  worker.onerror=()=>finish()
+  worker.onmessage=({data})=>{if(data.progress){progress=data.progress;show()}else finish(data.verified)}
+  worker.postMessage(null)
+ }catch{finish()}
+}
+show()
+</script></body></html>

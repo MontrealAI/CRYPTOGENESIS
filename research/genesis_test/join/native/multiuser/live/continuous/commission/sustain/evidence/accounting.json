@@ -1,0 +1,63 @@
+{
+  "history": "closed TEST",
+  "first": "bafkreifozxybfeb4pa7akriuzl54rtc5uhjs46tn6l3cpawrcxvd2yjreq",
+  "writes": false,
+  "checkpoints": [
+    {
+      "height": 12,
+      "tip": "ea36ae40ce9e38f01518b0ebecdfe86dad69278c2c0d6f4e9d682f85f755c99f957098b5119058f8550f2e32cc388e33:6ac7e18477b61ad114b20e1b1f5e75c6de9b059d228593b7a14d4cf7e0292bdcec44257056a5c010641d63ebf56261b7",
+      "accounts": 8,
+      "supply": 10000,
+      "accounts_sha256": "cf54b183091d2e50ae4a14feb3c6c294a156c3be49c56e24ac26f011a7e81425",
+      "non_account_state_sha256": "83f1ad370a5a5cdb0c6f188a1b5d4f23348c4e3a00edb5dfb9b2ee709c17e0a4",
+      "sponsor": 9457,
+      "sponsor_nonce": 3,
+      "fees": 114,
+      "jobs": 0,
+      "guest_balance_nonce": [
+        [
+          40,
+          6
+        ],
+        [
+          84,
+          1
+        ],
+        [
+          86,
+          1
+        ]
+      ],
+      "legacy": "bafkreigsshmzrwk6nacx2gbzcfcalcqvw2wfyyv2txyl5nnjjggyrv574m",
+      "linked": "bafkreifhfagrta2lbkakgxcizjpsl7pyybu4fumcpvfcwpvdlhzhuiis6u"
+    },
+    {
+      "height": 13,
+      "tip": "f034ff9f1b119f2c0af2510e06459a0dbc07612cdd983e076f5335c5d482e69c67b6fb229dc240fd0cf01e7d004b4feb:f9f19b827f4fe06f196ed6c51d6408ea08f1c8139d1b6dc5dd304747a8f4e3115f0fc430acaa7080400c79b31bfb1729",
+      "accounts": 8,
+      "supply": 10000,
+      "accounts_sha256": "7d1c4783e1d9a14a8e853d74622183d42ab23fe6fc9f4bb3dd472469531e5984",
+      "non_account_state_sha256": "83f1ad370a5a5cdb0c6f188a1b5d4f23348c4e3a00edb5dfb9b2ee709c17e0a4",
+      "sponsor": 9457,
+      "sponsor_nonce": 3,
+      "fees": 123,
+      "jobs": 0,
+      "guest_balance_nonce": [
+        [
+          40,
+          6
+        ],
+        [
+          70,
+          2
+        ],
+        [
+          86,
+          1
+        ]
+      ],
+      "legacy": "bafkreidogxtas2t43hziy2nxejcohs6xhqvrpyaas4s6gvu4guhgqk63ka",
+      "linked": "bafkreif7b7yi662oteevsbedtyy4opbaqw3j2jxn22h3bizlo5irrht5be"
+    }
+  ]
+}

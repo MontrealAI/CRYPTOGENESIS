@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SOVEREIGN Ω NODE ∞ · TEST</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="wordmark"><span aria-hidden="true">Ω</span>SOVEREIGN <strong>NODE ∞</strong></div>
+  <div class="languages">
+    <button id="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button id="fr" lang="fr-CA" aria-label="Français" aria-pressed="false">FR</button>
+  </div>
+</header>
+<main>
+  <noscript>JavaScript is unavailable. Nothing has been verified. / JavaScript n’est pas disponible. Aucune vérification effectuée.</noscript>
+  <article>
+    <div class="hero">
+      <div>
+        <div class="eyebrow" data-i="scope"></div>
+        <h1 data-i="title"></h1>
+        <p data-i="intro"></p>
+      </div>
+      <svg aria-hidden="true" viewBox="0 0 188 148" fill="none" stroke="currentColor" stroke-width="1.5">
+        <g transform="rotate(-27 94 74)">
+          <ellipse cx="94" cy="74" rx="90" ry="40" stroke-opacity=".32"/>
+          <ellipse cx="94" cy="74" rx="78" ry="52" stroke-opacity=".23"/>
+          <circle cx="16" cy="54" r="4" fill="currentColor"/>
+          <circle cx="164" cy="97" r="3" fill="currentColor"/>
+        </g>
+        <path d="M61 30h66v88l-11-6-11 6-11-6-11 6-11-6-11 6z" fill="#112c36" stroke-width="2"/>
+        <path d="M74 48h40M74 60h30M74 72h16M74 95h8m5 0h3" stroke-linecap="round" stroke-width="3"/>
+        <circle cx="120" cy="91" r="19" fill="#10202b" stroke-width="3"/>
+        <path d="m134 105 14 14" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="actions">
+      <button id="verify" data-i="verify" disabled></button>
+      <button id="preserve" aria-controls="limits" aria-expanded="false" data-i="preserve" disabled></button>
+    </div>
+    <div id="limits" hidden>
+      <h2 data-i="unavailable"></h2>
+      <p data-i="privacy"></p>
+      <p data-i="consent"></p>
+    </div>
+    <div role="status" id="progress"></div>
+    <div id="error" role="alert"></div>
+    <section id="result" hidden aria-labelledby="outcome">
+      <h2 id="outcome" tabindex="-1"></h2>
+      <p id="event" aria-live="polite"></p>
+      <dl class="facts">
+        <div><dt data-i="network"></dt><dd>SOVEREIGN Ω · TEST</dd></div>
+        <div><dt data-i="block"></dt><dd id="block"></dd></div>
+      </dl>
+      <p data-i="checked"></p>
+      <details>
+        <summary data-i="how"></summary>
+        <p data-i="explain"></p>
+        <dl>
+          <dt data-i="chain"></dt><dd><code id="network"></code></dd>
+          <dt data-i="transaction"></dt><dd><code id="tx"></code></dd>
+          <dt data-i="receipt"></dt><dd><code id="cid"></code></dd>
+          <dt data-i="root"></dt><dd><code id="root"></code></dd>
+        </dl>
+      </details>
+      <label for="choose" data-i="another"></label>
+      <select id="choose"></select>
+    </section>
+  </article>
+  <dl class="status">
+    <div><dt data-i="verification"></dt><dd id="verified"></dd><dd id="when"></dd></div>
+    <div><dt data-i="connection"></dt><dd data-i="offline"></dd><dd data-i="never"></dd></div>
+    <div><dt data-i="sharing"></dt><dd data-i="off"></dd><dd data-i="traffic"></dd></div>
+  </dl>
+  <details id="advanced">
+    <summary data-i="advanced"></summary>
+    <p data-i="accept"></p>
+    <label for="file" data-i="import"></label>
+    <input id="file" type="file" accept=".json" disabled>
+    <p id="storage"></p>
+  </details>
+</main>
+<footer data-i="quit"></footer>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
