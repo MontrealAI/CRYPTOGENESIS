@@ -43,7 +43,7 @@ footer{font-size:.9rem;margin-top:1.8rem;border-top:1px solid var(--line);paddin
 @media(max-width:800px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.stages{grid-template-columns:1fr}.stage{padding:1rem}nav{gap:.5rem}.buttons{gap:.6rem}.action{width:100%;text-align:center}}
 </style>
-<script defer src="verify.js" integrity="sha384-4a6dyMtzeRm8vy8E9mMTyLh/128BFy7XbH3ShZ9fI3D1R6g0A+8/PcuEA/aUQzUW"></script>
+<script defer src="verify.js" integrity="sha384-hXPpKbfWBO3rbPT1IKs8o1axzRsDHVKMoM2fURAgGLgWviVAa0PKt+AGFG84N6ay"></script>
 </head>
 <body><main>
 <nav aria-label="Language"><div class="brand"><span class="omega">Ω</span> SOVEREIGN</div><a href="fr.html" lang="fr" hreflang="fr">Français</a></nav>
@@ -57,7 +57,8 @@ footer{font-size:.9rem;margin-top:1.8rem;border-top:1px solid var(--line);paddin
 <dl id="record" hidden>
 <dt>Source</dt><dd id="source"></dd>
 <dt>Highest verified block in this history</dt><dd id="height"></dd>
-<dt>Validator signatures</dt><dd id="votes"></dd>
+<dt>Signatures / prior seats</dt><dd id="votes"></dd>
+<dt>Seats after block</dt><dd id="seats"></dd>
 <dt>Certified block ID</dt><dd id="tip"></dd>
 </dl>
 <div id="lookup" hidden><label for="tx">Payment ID · checked locally</label>
