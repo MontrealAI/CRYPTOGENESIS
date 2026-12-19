@@ -144,19 +144,35 @@ export function gateway (reader, host, tls, admit, proof, app) {
 
 // Host must independently authenticate the complete plan and initialize its meters once.
 export async function prepare (dir, plan, authorized) {
-  const { self, address, port, peers, seeds, digest, start, end } = plan
+  const { self, address, port, peers, seeds, digest, start, end } = structuredClone(plan)
+  check(port === 4401 && seeds.length > 0 && seeds.every(s => s.port === port) &&
+    new Set(peers.map(p => p.ip)).size === peers.length)
   check(end-start <= 600000 && topic.endsWith('/'+root) && authorized() === true)
   const identity = resume(dir,self)
   const meters = []
-  let store, mesh, server, stopped = false
+  let store, mesh, server, guard, stopping, stopped = false
+  const sockets = new Set()
   const control = new AbortController()
-  const live = () => !stopped && meters.every(m => m.allowed()) && authorized() === true
-  async function stop () {
-    if (stopped) return
+  function live () {
+    try { return !stopped && meters.every(m => m.allowed()) && authorized() === true }
+    catch { return false }
+  }
+  function stop () {
+    stopping ??= Promise.resolve().then(withdraw)
+    return stopping
+  }
+  async function withdraw () {
     stopped = true
+    clearInterval(guard)
     const errors = []
+    let closed
     if (server) {
-      try { server.close(); server.closeAllConnections() } catch (e) { errors.push(e) }
+      if (server.listening) closed = new Promise(resolve => server.close(err => {
+        if (err) errors.push(err)
+        resolve()
+      }))
+      for (const socket of sockets) socket.destroy()
+      server.closeAllConnections()
     }
     for (const m of meters) {
       try { m.stop() } catch (e) { errors.push(e) }
@@ -165,6 +181,7 @@ export async function prepare (dir, plan, authorized) {
     for (const obj of [mesh,store]) {
       try { await obj?.stop() } catch (e) { errors.push(e) }
     }
+    await closed
     if (errors.length) throw new AggregateError(errors,'Withdrawal unconfirmed')
   }
   try {
@@ -185,11 +202,21 @@ export async function prepare (dir, plan, authorized) {
     await reader.attach(mesh.node,new Set(peers.map(p=>p.id)))
     check(live())
     const debit = m => () => live() && m.charge('serve','https',unit) === true
+    // Withdraw the HTTPS listener and both stores even when the host callback fails.
+    // The external host must independently enforce the same deadline.
+    guard = setInterval(() => {
+      if (!live()) stop().catch(() => { process.exitCode = 1 })
+    }, 50)
     return { start:mesh.start, stop, ready:reader.ready, candidates:mesh.candidates,
       restore:reader.recover, sync:()=>reader.sync(mesh),
       https (host,tls,admit) {
         check(!server && live() && reader.ready())
         server = gateway(reader,host,tls,admit,debit(proof),debit(app))
+        server.on('connection', socket => {
+          if (!live()) return socket.destroy()
+          sockets.add(socket)
+          socket.once('close', () => sockets.delete(socket))
+        })
         return server
       } }
   } catch (e) { await stop(); throw e }
