@@ -11,8 +11,8 @@ const INVENTORY = {
     "7cce1c07999eddbeaa7abc028fcd18d8eff0f22934a650cebddd4d8457502e19"
   ],
   "port.py": [
-    15149,
-    "8a1d9912ee09ea0e77855c14f022111a3a4e55d2a411f50af0e143c0f5625f8a"
+    15478,
+    "d74455537cf926dfe975f53113b992e99c90f44ee765529fdc9428d352b21658"
   ],
   "pq.js": [
     78305,
@@ -253,19 +253,22 @@ if (typeof document==='undefined') {
     need(parts.every(k=>Array.isArray(payload[k])&&payload[k].length===seals.length))
     need(value===JSON.stringify({schema,id,payload:{profile,seals,receipts,checkpoints}}))
     let remaining=MAX_HISTORY
-    async function object(s){
-      need(typeof s==='string'&&s.length>0&&s.length<=1048576)
+    async function object(s,limit=1048576){
+      need(typeof s==='string'&&s.length>0&&s.length<=limit)
       const bytes=new TextEncoder().encode(s)
       remaining-=bytes.length
-      need(bytes.length<=1048576&&remaining>=0)
+      need(bytes.length<=limit&&remaining>=0)
       return cid(bytes)
     }
     const profileCid=await object(profile)
+    // Portable files can carry full native v2 seals. NODE raw blocks stay capped at 1 MiB.
+    const expanded=JSON.parse(profile).genesis.validator_capacity==='valueless-bounded-validator-expansion-v2'
+    const sealLimit=expanded?3*1024*1024:1048576
     const chunks=[]
     let previous=null
     for(let i=0;i<seals.length;i++){
       const c={schema:'node-native-chunk-1',height:i+1,profile:profileCid,previous}
-      for(const k of parts) c[k]=await object(payload[k][i])
+      for(const k of parts) c[k]=await object(payload[k][i],k==='seals'?sealLimit:1048576)
       previous=await cid(raw(canonical(c)))
       chunks.push({...c,link:previous})
     }
