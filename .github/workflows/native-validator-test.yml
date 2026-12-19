@@ -1,0 +1,112 @@
+name: Native validator Community TEST distribution
+on:
+  push:
+    branches: [test/native-runtime-publisher-e3841bba]
+    paths: [.github/workflows/native-validator-test.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: tool
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            research/genesis_test/native_runtime
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: original
+          ref: f1451c5747db481977bc0b1bf2aac89130108ad7
+          sparse-checkout: |
+            cryptogenesis
+            qualification
+            sovereign_compute
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: adapter
+          ref: bf264e1505c202a2741acf8bb4a1357f3a539ecf
+          sparse-checkout: |
+            cryptogenesis
+            qualification
+            sovereign_compute
+            research/genesis_test/persistent_review/candidate
+            research/genesis_test/join/native
+      - name: Verify pinned public inputs and reconstruct all original modules
+        run: bash tool/research/genesis_test/native_runtime/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Community-TEST-validator-${{ matrix.copy }}
+          path: sovereign-validator-TEST.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+  qualify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      sha: ${{ steps.compare.outputs.sha }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: Community-TEST-validator-*
+          path: incoming
+      - name: Require raw byte identity and actual startup without any signer state
+        id: compare
+        run: |
+          set -eu
+          archive=sovereign-validator-TEST.tar.gz
+          cmp "incoming/Community-TEST-validator-1/$archive" "incoming/Community-TEST-validator-2/$archive"
+          cp "incoming/Community-TEST-validator-1/$archive" .
+          echo "sha=$(sha256sum "$archive" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          sha256sum "$archive"
+          tar xzf "$archive"
+          cd SOVEREIGN-Validator-TEST
+          sha256sum MANIFEST.json
+          test "$(jq -r .builder MANIFEST.json)" = "$GITHUB_SHA"
+          test "$(jq -r .source MANIFEST.json)" = f1451c5747db481977bc0b1bf2aac89130108ad7
+          test "$(jq -r .runtime MANIFEST.json)" = 43d4d28409843a96875631d647a57c67f0cee21c794472ff74ca61498fc756a7
+          test "$(jq -r .verifier MANIFEST.json)" = 279f547a798cff51b9d24e4f8e7c1553e648f82e759ab80f5c1d8631e7721b01
+          node --check candidate/web/worker.js
+          pin=$(sha256sum MANIFEST.json | cut -d' ' -f1)
+          ./python/bin/python3.12 -ISB verify.py "$pin"
+          echo mutation >> candidate/web/worker.js
+          if ./python/bin/python3.12 -ISB verify.py "$pin"; then exit 1; fi
+  publisher:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Community-TEST-validator-1
+      - name: Check the qualified digest without executing any package code
+        env:
+          EXPECTED: ${{ needs.qualify.outputs.sha }}
+        run: |
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          echo "$EXPECTED  sovereign-validator-TEST.tar.gz" | sha256sum -c -
+      - uses: actions/attest@8328c6e79c9e5a3aad215ba0398509307198c365
+        with:
+          subject-path: sovereign-validator-TEST.tar.gz
+      - name: Verify the exact hosted workflow and revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify sovereign-validator-TEST.tar.gz --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/native-validator-test.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
