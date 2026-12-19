@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = '4a6eae01aa42c2e1abd8017e78f0235f6a3527d4d73a2bef744b9fd25a043875'
 MANIFEST = 'efd549f58a6523f253d8542e4548cb6961d36061154acc6724eba74bd6369829'
 PAGES = {
-    'index.html': 'c645caa1d4453546f9bc58fd9c89e0d517ea04dc90469d9299a2023cd96c99bd',
-    'fr.html': '301bf02a55cfcaf8becc8bf5cd39d8cf36853736e74c572359854af488b9a12e',
-    'verify.js': '77d2adb011bfb58643f0735d8919325775c05052a19996ae4fc4b54b7a42f484',
+    'index.html': '05b838b5a408dd09b6ad7186415a51af23c06369a2584f5a2d1608cd6c25ff2c',
+    'fr.html': 'c84ea503d582c2eb3cf9b9469bc97a26cb3c6a0059e5a8cd44beb8cfe245ceab',
+    'verify.js': '8a91060c363f91d44f73034b01ed091ab937d56ac51301e500ec37488d7ecedd',
 }
 
 

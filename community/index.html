@@ -91,7 +91,7 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:.22rem;pa
 @media(max-width:780px){#record{grid-template-columns:repeat(2,minmax(0,1fr))}#events li{display:flex;flex-direction:column;align-items:flex-start}}
 @media(max-width:380px){#record{grid-template-columns:1fr}.brand{letter-spacing:.06em}h1{font-size:1.8rem}}
 </style>
-<script defer src="verify.js" integrity="sha384-0jtLqXIR4UlbDSh9X1lwaXLeW8A/fWFvPONDxgtDAbGXEqR2Lthp70FZCsUuLw1n"></script>
+<script defer src="verify.js" integrity="sha384-E+o7Zp6s3tOqOA0GRqPzwSbY3lAZRNUjBMEwzs0XFBBty3ZvVuRW/W+FkSvUIc4b"></script>
 </head>
 <body><main>
 <nav aria-label="Language"><div class="brand"><span class="omega">Ω</span> SOVEREIGN</div><a href="fr.html" lang="fr" hreflang="fr">Français</a></nav>
@@ -128,6 +128,13 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:.22rem;pa
 <details><summary>Certified block ID</summary><code id="blockHash"></code></details>
 <ul id="events"></ul>
 </section>
+<section id="transfer" hidden aria-labelledby="sendTitle" style="overflow-wrap:anywhere">
+<h3 id="sendTitle">Founder-operated TEST · signed payment</h3>
+<p>Private trial only. Check NODE history first. Select a signed TEST transfer only. Never select a wallet or a key. Keep your signed file to retry after closing this tab.</p>
+<label>Signed TEST transfer<input type="file" id="signed" accept=".json,application/json" disabled style="max-width:100%"></label>
+<p id="summary"></p><p id="transferStatus" role="status"></p>
+<div class="buttons"><button hidden id="send" type="button"></button><button hidden id="checkTransfer" type="button">Check again</button></div>
+</section>
 <div id="lookup" hidden><label for="tx">Payment ID · checked locally</label>
 <textarea rows="3" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64" id="tx"></textarea>
 <button id="receipt">Check payment</button>
@@ -145,7 +152,7 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:.22rem;pa
 <li class="stage" data-stage="introduce" data-status="disabled"><h3>Introduce</h3><span class="badge">Not yet open</span><p>Wait for public opening before inviting someone. Keep your receipt private.</p></li>
 </ol></section>
 <section id="participate" aria-labelledby="operator"><h2 id="operator">Help operate the network</h2>
-<p>We need four independent validators outside AWS to certify blocks and three independent witnesses to preserve certified history. Offer one role and one UTC interval at a time.</p>
+<p>Opening proposal under Founder control with four AWS validators in a single account. All four share one failure domain. Volunteer for future independent operation below.</p>
 <details id="offer" hidden><summary>Prepare my availability for #184</summary>
 <p>A, B and C cover the first phase. B, C and D cover the second. Two witnesses are needed in each phase.</p>
 <div class="fields">
