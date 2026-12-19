@@ -20,6 +20,18 @@ const fixture=await file(join(dir,'review.json'),8192)
 need(digest(fixture)==='60b94c2765e272a21496c9ae6a999e6ee588a5e5e01536c743713816aad41cd4','Review keys')
 const {keys,signatures}=JSON.parse(fixture)
 const anchor={start,keys:keys.map(k=>createPublicKey(k))}
+const assets=new Map()
+if(await access(join(dir,'native.json')).then(()=>true,()=>false)){
+  const table=JSON.parse(await file(join(dir,'native.json'),10000))
+  for(const [name,hash] of Object.entries(table)){
+    need(/^(py\/)?[A-Za-z0-9][A-Za-z0-9_.-]+$/.test(name),'Asset')
+    const data=await file(join(dir,'native',name),16<<20)
+    need(digest(data)===hash,'Native runtime mismatch')
+    const type=name.endsWith('.js')?'text/javascript':name.endsWith('.wasm')?
+      'application/wasm':name.endsWith('.json')?'application/json':'application/octet-stream'
+    assets.set('/native/'+name,{type,data})
+  }
+}
 const page=await file(join(dir,'index.html'),10<<20)
 let store, snapshot, sharing, busy=false, closing=false, timer
 async function retain(){
@@ -62,6 +74,10 @@ const server=createServer({requestTimeout:5000,headersTimeout:5000},async(req,re
   res.setHeader('Referrer-Policy','no-referrer')
   res.setHeader('X-Content-Type-Options','nosniff')
   if(closing||req.headers.host!==host)return res.writeHead(403).end()
+  if(req.method==='GET'&&assets.has(req.url)){
+    const {type,data}=assets.get(req.url)
+    return res.writeHead(200,{'Content-Type':type}).end(data)
+  }
   if(req.method==='GET'&&req.url==='/')
     return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(page)
   if(req.method!=='POST'||req.headers.origin!=='http://'+host||
