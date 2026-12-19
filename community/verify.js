@@ -1,5 +1,5 @@
 // #283. Read-only TEST verifier. No wallet seeds, signer operations or runtime URLs from a NODE.
-// The enclosing page pins this script. The original #269 worker and #190 core remain unchanged.
+// The enclosing page pins this script. Use the validator distribution’s read-only worker with the original #190 core.
 'use strict'
 const INVENTORY = {
   "core.zip": [
@@ -7,16 +7,12 @@ const INVENTORY = {
     "4be250e6778d3de2a6b090a9a3cb01ad7761de5d8f8f0031f1317cd6c5f5c380"
   ],
   "field.py": [
-    9500,
-    "dec33f6d94eb0495160a94c2ce4e91c41ae5f149dce725d1fc3e7aa0362ea57c"
-  ],
-  "journal.js": [
-    1572,
-    "87e2074439160a38f991abd23c4ac270435cd62d42321ac3a9e82f9610500730"
+    2763,
+    "4fca02c0d03033cd590c522946a74bdcbbb267f5d673635ba1057f6396cd604f"
   ],
   "port.py": [
-    21806,
-    "571e97474f06a323c29d12a55d6ecead173b8bea59ed4c05edca20669c3e2bd1"
+    15149,
+    "8a1d9912ee09ea0e77855c14f022111a3a4e55d2a411f50af0e143c0f5625f8a"
   ],
   "pq.js": [
     78305,
@@ -63,8 +59,8 @@ const INVENTORY = {
     "1af0b011a3043331a8a2a358832dcee736deff73a55ad0393222ea533942094a"
   ],
   "worker.js": [
-    1433,
-    "8068fa562fae6f2010186c190d78e87cb4a5fe193005830a58388fc1d98ddec5"
+    1288,
+    "279f547a798cff51b9d24e4f8e7c1553e648f82e759ab80f5c1d8631e7721b01"
   ]
 }
 const hex = bytes => Array.from(new Uint8Array(bytes), b=>b.toString(16).padStart(2,'0')).join('')
@@ -88,7 +84,7 @@ async function bounded(response,limit) {
 }
 const request = signal => ({cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal})
 async function verifyWorker(data) {
-  need(Array.isArray(data) && ['recover','receipt','terms'].includes(data[0]))
+  need(Array.isArray(data) && ((data.length===4 && data[0]==='receipt') || (data.length===3 && data[0]==='recover')))
   const base=new URL('.',location.href)
   const files=new Map()
   const signal=AbortSignal.timeout(90000)
