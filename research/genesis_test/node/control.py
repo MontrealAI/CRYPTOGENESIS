@@ -209,6 +209,10 @@ WantedBy=default.target
 
 def follow(a):
     with exclusive(),closing(connect(BASE)) as db:
+        # A direct foreground start clears a previous stop once. The detached
+        # child inherits the parent's decision and must honor every later STOP.
+        if a.cmd=='follow' and not getattr(a,'started',False):
+            (HOME/'STOP').unlink(missing_ok=True)
         display('checking')
         try:
             node=Node.load(db)
@@ -224,8 +228,6 @@ def follow(a):
             raise
         if a.cmd=='resume':
             require(network,'only joined observers may resume')
-        elif a.cmd=='follow':
-            (HOME/'STOP').unlink(missing_ok=True)
         while True:
             if (HOME/'STOP').exists():
                 display('stopped',node)
@@ -279,7 +281,7 @@ def startup(a):
         require(BASE.is_file(),'setup required')
         (HOME/'STOP').unlink(missing_ok=True)
         display('starting')
-        cmd=[sys.executable,'-IB',__file__,'follow']
+        cmd=[sys.executable,'-IB',__file__,'follow','--started']
         if a.peer:
             cmd+=['--peer',*a.peer]
     process=subprocess.Popen(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
@@ -351,6 +353,8 @@ def cli():
     for name in ['move','join','resume','keys','verify','status','stop','setup','start','sync','follow','backup','restore','upgrade',
                  'receipt','relay','seat','possession']:
         q=sub.add_parser(name)
+        if name=='follow':
+            q.add_argument('--started',action='store_true',help=argparse.SUPPRESS)
         if name in ('resume','start','follow','sync','setup','upgrade','restore','possession','relay'):
             q.add_argument('--peer',nargs=2,metavar=('ENROLLED_DIRECTORY','TOPOLOGY_SHA256'))
         if name in ('setup','restore','upgrade'):

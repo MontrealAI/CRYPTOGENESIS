@@ -101,6 +101,29 @@ def exercise(sample):
             # after round four has been inserted into the private transaction.
             marker=Path(tmp)/'STOP'
             (Path(tmp)/'network').write_text(digest(p))
+            # The parent drops the writer lock before its detached child starts.
+            # Reproduce a STOP acknowledged inside that gap, then run the actual
+            # child command. A second unlink would discard the acknowledged STOP.
+            def launch(argv,**kwargs):
+                require(not control.running(),'parent retained the writer')
+                control.write(marker,b'')
+                with patch.object(control.sys,'argv',argv[2:]):
+                    control.cli()
+                return SimpleNamespace(poll=lambda:0)
+            with patch.object(control,'HOME',Path(tmp)),patch.object(control,'BASE',file), \
+                    patch.object(control,'subprocess',SimpleNamespace(Popen=launch,DEVNULL=control.subprocess.DEVNULL)), \
+                    patch.object(discovery,'configured',side_effect=AssertionError('lost STOP during startup')):
+                try:
+                    control.startup(SimpleNamespace(peer=None))
+                except ValueError as exc:
+                    require(str(exc).startswith('start failed'),'unexpected startup error')
+                else:
+                    raise AssertionError('reported running after STOP')
+                state=read(Path(tmp)/'status.json')
+                require(marker.exists() and state['stage']=='stopped' and state['floor']==old,'startup STOP lost')
+                require(not control.running(),'startup retained writer lock')
+            marker.unlink()
+            print('PASS STOP acknowledged between parent and child survives detached startup')
             waits=[]
             requests=[]
             def interrupt(seconds):

@@ -21,8 +21,17 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 ca-certificates
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Bind the integration tree and corrected wallet inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c safe.directory="$GITHUB_WORKSPACE" rev-parse 'HEAD^{tree}'
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          cd research/genesis_test/community
+          echo '6a156692f1173eae14406e092483234a2095be65e1bcf5d77dc6e4b939543f92  SHA256SUMS' | sha256sum -c -
+          sha256sum --quiet -c SHA256SUMS
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           artifact-ids: '16789633410'
@@ -41,7 +50,7 @@ jobs:
           python -Im pip download --only-binary=:all: --no-deps --require-hashes -r /tmp/runtime.txt -d /tmp/wheels
           sha256sum -c evidence.sha256
           python -IB pack.py /tmp/wheels /tmp/kit.zip
-          echo 'f16453cb63e2b5e50e32a37fc1892dc45819f10d6a1bf15f392e3e26dbafad0e  /tmp/kit.zip' | sha256sum -c -
+          echo 'd6432ca8eb558ba99dd910c7dc4d3b2c037524f83926cc4781fdcc5b72bab3a1  /tmp/kit.zip' | sha256sum -c -
           python -Im zipfile -e /tmp/kit.zip /tmp/kit
           useradd --create-home observer
           chown -R observer:observer /tmp/kit
@@ -65,18 +74,13 @@ jobs:
           /opt/browser/bin/python -Im pip install --only-binary=:all: playwright==1.56.0
           cd /tmp/kit
           runuser -u observer -- /opt/browser/bin/python -IB test_dashboard.py "$(command -v chromium-headless-shell)"
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: 510df251c634d8685d30c535d48a8190124f3079
-          path: wallet-r11
-          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24.24.0'
           package-manager-cache: false
       - name: Verify pinned TEST software and rebuild the wallet
         shell: bash
-        working-directory: wallet-r11/research/genesis_test/community
+        working-directory: research/genesis_test/community
         run: |
           set -euo pipefail
           build="$RUNNER_TEMP/prepared"
@@ -125,13 +129,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir /tmp/node-download
-          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r11-linux-x86_64.zip
+          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r11-stop1-linux-x86_64.zip
           cp /tmp/kit.zip "/tmp/node-download/$name"
           cd /tmp/node-download
-          echo "f16453cb63e2b5e50e32a37fc1892dc45819f10d6a1bf15f392e3e26dbafad0e  $name" | sha256sum -c -
+          echo "d6432ca8eb558ba99dd910c7dc4d3b2c037524f83926cc4781fdcc5b72bab3a1  $name" | sha256sum -c -
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: NODE-TEST-unsigned-linux-x86_64
-          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r11-linux-x86_64.zip
+          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r11-stop1-linux-x86_64.zip
           if-no-files-found: error
           retention-days: 14
