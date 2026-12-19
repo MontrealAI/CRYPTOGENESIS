@@ -1,0 +1,53 @@
+name: Duo Ubuntu runtime comparison
+on:
+  push:
+    branches: [test/duo-ubuntu-match-4bbd]
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Compare isolated upstream interpreter and browser without any operator data
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          while read -r digest asset; do
+            echo "$asset"
+            curl -fsSL --retry 2 -o py.tar.gz "https://github.com/astral-sh/python-build-standalone/releases/download/$asset" || continue
+            echo "$digest  py.tar.gz" | sha256sum -c -
+            tar xzf py.tar.gz python/bin/python3.12
+            sha256sum python/bin/python3.12
+            if [[ $(sha256sum python/bin/python3.12 | cut -d' ' -f1) == ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796 ]]; then
+              tar xzf py.tar.gz
+              break
+            fi
+          done <<'DIST'
+          540c6895268822c90e4e285ce22badfce6846c3b36cf8aef62be97cd081a6b0b 20261208/cpython-3.12.16%2B20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+          806a07aa04d11dc3d630be26c1b17b282a87b306044dd5c21adaea0a43f05998 20261208/cpython-3.12.16%2B20261208-x86_64-unknown-linux-gnu-install_only.tar.gz
+          05c0406598a6c779949accd76e08e45a324791d461a3770c6966c07030b5718d 20261210/cpython-3.12.16%2B20261210-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+          d9f2542139c783f5a26c42fec82b6a3cb0b1a3bef3b3863e3db9e7d67b650122 20261210/cpython-3.12.16%2B20261210-x86_64-unknown-linux-gnu-install_only.tar.gz
+          cd332a11067f6b347839bc5f88a350b0bc00437a1e1db7629d66e03a7d4fba56 20261211/cpython-3.12.16%2B20261211-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+          cd959f38722c05b785b263c2514ef9fae32ee0f216de415986e673d6af73dda7 20261211/cpython-3.12.16%2B20261211-x86_64-unknown-linux-gnu-install_only.tar.gz
+          DIST
+          echo 'ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796  python/bin/python3.12' | sha256sum -c -
+          python/bin/python3 -ISB -c 'import sys; print(sys.version); assert sys.version=="3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]"'
+          curl -fsSL --retry 3 -o browser.tgz https://registry.npmjs.org/@sparticuz/chromium/-/chromium-158.0.1.tgz
+          test "$(openssl dgst -sha512 -binary browser.tgz | openssl base64 -A)" = 'Dke+49EVhHZTFiaNV65V7+U0WCQMvQp1cDSs14zy5lSPu5hQgkv0Z13L9JOCfTKMGImHEhN9R/BlOugLE+G5Vw=='
+          tar xzf browser.tgz package/bin/chromium.br
+          node -e 'let fs=require("fs");fs.writeFileSync("chromium",require("zlib").brotliDecompressSync(fs.readFileSync("package/bin/chromium.br")),{mode:0o700})'
+          echo '78af8b346e62fd075f14f898754c867a217302095cac0efb5560f9307aff3121  chromium' | sha256sum -c -
+          python/bin/python3 -Im pip download --only-binary=:all: --no-deps -d wheels playwright==1.62.0 pyee==13.0.1 greenlet==3.5.5 typing-extensions==4.16.0
+          sha256sum wheels/*
+          python/bin/python3 -Im pip install --no-deps --no-index wheels/*
+          python/bin/python3 -IB - <<'PY'
+          import os
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path=os.path.abspath('chromium'),args=['--disable-gpu','--disable-background-networking'])
+              print('Ubuntu browser',b.version)
+              assert b.version=='158.0.8127.0'
+              b.close()
+          PY
