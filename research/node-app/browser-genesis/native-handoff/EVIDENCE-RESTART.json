@@ -1,0 +1,90 @@
+{
+  "browser": "160.0.8195.19",
+  "native_audit": {
+    "balances": {
+      "alice": [
+        78,
+        2
+      ],
+      "bob": [
+        95,
+        1
+      ],
+      "fees": [
+        27,
+        0
+      ],
+      "recipient": [
+        1,
+        0
+      ],
+      "sponsor": [
+        9799,
+        0
+      ]
+    },
+    "before_restart_payment": "cbe3be80ab0a3c054a781437a8f1ccbb208cdef307e44928f6f43aaf0671f21b",
+    "chain": "a1df2dfbc23812666b44c3c884c55fe62f6ccbb5084474eb626a24bf354026824f2c4bd91649a1d561b789fcd51d650a:03c8e5bfde92a49544987803cd4a720b0dca76c8e195a0658b97e5b8a8803f61f96bf12b06f1083884ed780622d44331",
+    "first_certificate": [
+      "seat-a",
+      "seat-b",
+      "seat-c"
+    ],
+    "first_payment": "9eac79e3044ad4403aca078cb686196d4bd33d40e79d584f8030156ec557c762",
+    "height": 7,
+    "last_certificate": [
+      "node-a",
+      "node-b",
+      "node-c"
+    ],
+    "last_payment": "372f2fe8bef2be39b662a6c2d7e37179d137e89ddacefe5735c36f7effda8f29",
+    "refusal_controls": 13,
+    "restart_observations": {
+      "certified_floor": "34c0c65d6ecfc1ddafaeb578187913a18b5c9df9d6938af5cffb2889832b334e7c4f5f2ce947c8c9dd85ab2876070ef7:9d90183562545b91ebcea93460b5e306b08ee503fcd18b0bf4d7a6029ed5434db6920d85829392314894ebb24f52bbd1",
+      "duplicate_custody_refused": true,
+      "fresh_processes": 4,
+      "stale_floor_refused": true
+    },
+    "scope": "private-signer-free-native-replay",
+    "sha256": "ca9792e01371006483da0ebd1abc3a0c54b64e26796611f7d059bcbb398bb05a",
+    "tip": "689abd30c18661cab28097fad19dc5afa2a3937ed3edf41e8ce21df26b14450991667f78170b7302a6f4a002be443f48:7c17797c0acc24a265aac00e075a84837758178daa08363b16f538b252b6f7d90cfe50ebc6c2515802cdd9d0b0eafa02"
+  },
+  "parent": "6792a8d53a898fa9b0b958074a540c598263308e",
+  "retained_failure": "First test driver encountered BrokenPipe while pushing to the deliberately refused duplicate process. The second run waited for explicit lock refusal before writing, then completed h7.",
+  "same_audit_after_retrieval": true,
+  "schema": "browser-genesis-clean-quorum-restart/1",
+  "scope": "disposable, single-host controlled clean restart; no public or external ingress",
+  "source_sha256": {
+    "FIELD-AND-CONTINUITY.md": "b2cb97e29a6955ab313dbafdf70820ba943de2930838e0f72adc2bad4662c82a",
+    "README.md": "e77753536c6917bdbff277b6be22fb313b4eba36189f2d6c32613861b8e2a963",
+    "check_native.py": "fa7b7eb6d9237ac0c8d19a9ee14c8e1b0de3ccda661c02c166ebb09d77a6907a",
+    "native_handoff.py": "e4118cdcfe141ce3cc79184ef40c72603c7e92aac0ade43af2f4d397c4f1a95b"
+  },
+  "transport": {
+    "bytes": 3436981,
+    "chain": "a1df2dfbc23812666b44c3c884c55fe62f6ccbb5084474eb626a24bf354026824f2c4bd91649a1d561b789fcd51d650a:03c8e5bfde92a49544987803cd4a720b0dca76c8e195a0658b97e5b8a8803f61f96bf12b06f1083884ed780622d44331",
+    "cid": "bafkreigks6joae3rabsihwqoxunlyoqmks3e4jtzmyi7puczxs5ttc5qli",
+    "direct": "direct",
+    "discovery": "libp2p-configured-bootstrap",
+    "externalSharing": false,
+    "gossipSub": "signed-hint-received-by-direct-peer",
+    "nativeSettlementVerifiedByMirror": false,
+    "offlinePinVerifiedAfterAllPeersStopped": true,
+    "originalServingPeerStopped": true,
+    "pinRestartReadback": true,
+    "range": "one-explicitly-approved-CID",
+    "replacement": "circuit-relay-v2",
+    "replacementTransport": "relayed",
+    "schema": "browser-genesis-test-transport/1",
+    "scope": "single-host-loopback-transport-only",
+    "unapprovedCIDRefused": true
+  },
+  "unqualified": [
+    "forced-kill recovery during vote",
+    "independent hosting",
+    "cellular Safari",
+    "public sustained operation",
+    "switch of the installed chain",
+    "production key storage"
+  ]
+}
