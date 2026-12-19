@@ -13,6 +13,7 @@ def replay(d,proof,reported,pins):
     c=StandardCrypto()
     chain=StandardNativeLedger(d['genesis'],c)
     require(chain.chain_id==pins['chain']==d['chain'] and browser_access.test_network(chain),'chain')
+    require(reported['chain']==chain.chain_id,'reported chain')
     wp=d['policy']
     require(history.policy_digest(wp)==d['pin']==pins['pin'],'policy')
     history.require_dual_family_witnesses(wp)
@@ -41,6 +42,13 @@ def replay(d,proof,reported,pins):
         packet=submission.browser_settlement(advanced,cp,lambda _:block['body'],tid,h,at_unix=at)
         require(receipts==[dict(packet=packet,certificate=block['certificate'])],'receipt')
         require(row['settlements']==[sha(raw(receipts[0]))] and sorted(block['certificate'])==row['certificate'],'certificate')
+        expected=dict(receipt=receipt,accounts=accounts,ids=[tid],
+                      settlements=[sha(raw(receipts[0]))],epoch=advanced.state['epoch'],
+                      fees=accounts['fees'][0]-chain.state['accounts']['fees']['balance'],
+                      validators=sorted(advanced.state['validators']),
+                      certificate=sorted(block['certificate']),
+                      governance_nonce=advanced.state['governance_nonce'],seal=sha(raw(seal)))
+        require(raw(row)==raw(expected),'native replay row')
         if h>=3:
             check=proof['first' if h==3 else 'second']
             sender=proof['owner']['owner']
