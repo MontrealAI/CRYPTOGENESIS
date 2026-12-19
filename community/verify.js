@@ -234,11 +234,13 @@ if (typeof document==='undefined') {
       need(await cid(data)===k)
       return decode(data)
     }
+    status(t('Connecting to an approved NODE…','Connexion à un NŒUD approuvé…'))
     const feed=JSON.parse(decode(await get('/feed/'+PROFILE.room,16384)))
     need(feed.schema==='node-native-feed-2'&&Array.isArray(feed.entries)&&feed.entries.length===1)
     const end=feed.entries[0]
     need(end.chain===p.chain&&Number.isSafeInteger(end.height)&&end.height>=1&&end.height<=128)
     let link=end.cid
+    status(t('Checking the chain of content IDs…','Vérification des liens entre les blocs…'))
     const chunks=[]
     for(let h=end.height;h>0;h--){
       const value=await block(link,4096)
@@ -287,6 +289,7 @@ if (typeof document==='undefined') {
     const cp=JSON.parse(payload.checkpoints.at(-1))
     const latest={...p,height:chunks.length,tip:cp.statement.block_id,head:await sha(raw(canonical(cp)))}
     need(await sha(raw(canonical(JSON.parse(payload.checkpoints[0]))))===p.head)
+    status(t('Verifying native certificates on this device…','Vérification des certificats natifs sur cet appareil…'))
     const rows=await run('recover',payload,latest)
     need(rows.length===chunks.length&&rows[0].receipt.block_hash===p.tip)
     need(rows.at(-1).receipt.block_hash===latest.tip)
@@ -373,8 +376,72 @@ if (typeof document==='undefined') {
       el('portable').hidden=false
     }
   }
+  // Browse only the independently replayed prefix. The height selector never
+  // changes the verified tip, rollback floor or payment history.
+  function clearExplorer(){
+    el('explorer').hidden=true
+    for(const key of ['blocks','events','blockStats','blockHash']) el(key).replaceChildren()
+  }
+  function inspectBlock(){
+    const {rows,payload}=verified
+    const i=Number(el('blocks').value)-1
+    const row=rows[i]
+    const before=i?rows[i-1].validators:Object.keys(JSON.parse(payload.profile).genesis.validators)
+    const txs=JSON.parse(payload.seals[i]).native_block.body.transactions
+    need(Array.isArray(txs)&&txs.length===row.ids.length&&row.ids.every(id=>typeof id==='string'&&H.test(id)))
+    el('blockStats').textContent=t('Block ','Bloc ')+(i+1)+' · '+row.certificate.length+' / '+before.length+
+      ' signatures · '+row.validators.length+t(' seats after block',' sièges après le bloc')
+    el('blockHash').textContent=row.receipt.block_hash
+    const events=el('events')
+    events.replaceChildren()
+    if(!txs.length) events.textContent=t('No transactions in this block.','Aucune transaction dans ce bloc.')
+    for(const [n,id] of row.ids.entries()){
+      const item=document.createElement('li')
+      const kind=txs[n].body.kind
+      const family=new Map([
+        ['transfer',t('Payment','Paiement')],
+        ['sponsor_account',t('Sponsored account','Compte parrainé')],
+        ['add_validator',t('Validator admission','Admission d’un validateur')],
+        ['retire_validator',t('Validator withdrawal','Retrait d’un validateur')],
+        ['replace_validator',t('Validator replacement','Remplacement d’un validateur')]
+      ])
+      const label=document.createElement('span')
+      label.textContent=family.get(kind)??t('Native transaction','Transaction native')
+      const code=document.createElement('code')
+      code.textContent=id
+      item.append(label,code)
+      if(kind==='transfer'){
+        const choose=document.createElement('button')
+        choose.type='button'
+        choose.textContent=t('Check this payment','Vérifier ce paiement')
+        choose.setAttribute('aria-label',choose.textContent+' · '+id.slice(0,12))
+        choose.onclick=async()=>{
+          if(!verified||el('receipt').disabled) return
+          el('tx').value=id
+          await receipt()
+          el('result').focus()
+        }
+        item.append(choose)
+      }
+      events.append(item)
+    }
+  }
+  function explore(){
+    clearExplorer()
+    const list=el('blocks')
+    for(let i=verified.rows.length;i>0;i--){
+      const entry=document.createElement('option')
+      entry.value=String(i)
+      entry.textContent=t('Block ','Bloc ')+i
+      list.append(entry)
+    }
+    list.onchange=inspectBlock
+    inspectBlock()
+    el('explorer').hidden=false
+  }
   function busy(value){
-    for(const id of ['watch','file','tx','receipt']) el(id).disabled=value
+    for(const id of ['watch','file','tx','receipt','blocks']) el(id).disabled=value
+    for(const button of el('events').querySelectorAll('button')) button.disabled=value
   }
   async function refresh(file=null){
     if(el('watch').disabled) return
@@ -382,6 +449,8 @@ if (typeof document==='undefined') {
     clearPayment()
     el('tx').value=''
     el('record').hidden=true
+    clearExplorer()
+    for(const id of ['height','source','votes','seats','tip']) el(id).textContent=''
     el('lookup').hidden=true
     verified=null
     status(t('Checking native certificates and receipts…','Vérification des certificats et des reçus natifs…'))
@@ -405,6 +474,7 @@ if (typeof document==='undefined') {
       const before=rows.at(-2)?.validators ?? Object.keys(JSON.parse(verified.payload.profile).genesis.validators)
       el('votes').textContent=row.certificate.length+' / '+before.length
       el('seats').textContent=String(row.validators.length)
+      explore()
       if(proof){
         el('tx').value=proof.id
         showPayment(proof)
@@ -415,6 +485,7 @@ if (typeof document==='undefined') {
         'Historique certifié vérifié sur cet appareil. Activité actuelle inconnue.'))
     }catch{
       verified=null
+      clearExplorer()
       clearPayment()
       status(file?t('File unverified. Check the file and network, or refresh NODE history if this copy is older.',
         'Fichier non vérifié. Vérifiez le fichier et le réseau, ou actualisez l’historique des NŒUDS si cette copie est ancienne.'):
@@ -452,5 +523,8 @@ if (typeof document==='undefined') {
     el('tx').oninput=clearPayment
     status(t('Ready to check certified history. Payments are closed.',
       'Prêt à vérifier l’historique certifié. Paiements fermés.'))
+  }else if(PROFILE){
+    status(t('History verification is unavailable here. Use a supported browser on the approved HTTPS site.',
+      'Vérification indisponible. Utilisez un navigateur compatible sur le site HTTPS approuvé.'))
   }
 }

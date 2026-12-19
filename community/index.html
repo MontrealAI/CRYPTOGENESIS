@@ -49,8 +49,29 @@ dd{margin:0 0 .65rem;overflow-wrap:anywhere}
 footer{font-size:.9rem;margin-top:1.8rem;border-top:1px solid var(--line);padding-top:1rem}
 @media(max-width:800px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.stages{grid-template-columns:1fr}.stage{padding:1rem}nav{gap:.5rem}.buttons{gap:.6rem}.action{width:100%;text-align:center}}
+#record{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1.25rem 0}
+#record>div{background:#0c202c;border-radius:.75rem;padding:.8rem;overflow-wrap:anywhere}
+#record dt{font-size:.87rem}
+#record dd{margin:.2rem 0 0;font-size:1.2rem;font-variant-numeric:tabular-nums}
+#record>div:last-child{grid-column:1/-1}
+#record #tip{font:.85rem/1.5 ui-monospace,monospace}
+#explorer{background:#0c202c;border:1px solid #3c746f;padding:1rem;border-radius:.85rem;margin:0 0 1.25rem}
+#explorer h3{margin-bottom:.5rem}
+#blocks{font:inherit;color:var(--fg);background:var(--base);border-radius:.5rem;border:1px solid var(--muted);padding:.55rem;min-height:46px}
+#blockStats{font-variant-numeric:tabular-nums;color:var(--mint)}
+summary{cursor:pointer;text-decoration:underline;text-underline-offset:.22rem;padding:.6rem 0}
+#explorer code{display:block;overflow-wrap:anywhere;font:.85rem/1.55 ui-monospace,monospace;color:var(--muted)}
+#events{list-style:none;padding:0;margin:.5rem 0 0}
+#events li{display:grid;gap:.6rem;border-top:1px solid var(--line);padding:.7rem 0;grid-template-columns:minmax(0,1fr) auto}
+#events code{grid-column:1}
+#events button{grid-row:1/3;grid-column:2;align-self:center;background:transparent;color:var(--mint);border:1px solid currentColor}
+#participate{margin-top:2rem;padding:1.4rem 0 0;border-top:1px solid var(--line)}
+#participate p{max-width:52rem;margin:.6rem 0}
+#participate a{display:inline-block}
+@media(max-width:780px){#record{grid-template-columns:repeat(2,minmax(0,1fr))}#events li{display:flex;flex-direction:column;align-items:flex-start}}
+@media(max-width:380px){#record{grid-template-columns:1fr}.brand{letter-spacing:.06em}h1{font-size:1.8rem}}
 </style>
-<script defer src="verify.js" integrity="sha384-dCGCspjN+w83bfUuLwPexWG9iESXkwKSRGUkRit0pJtAwho5OZUsZTuwLUvV8bWH"></script>
+<script defer src="verify.js" integrity="sha384-oUx12U84KUXeK//nr+HWZJPmgDcyHvY1RgxgW4Eow6XWmzUjpsK8R/8mP+Fz34+v"></script>
 </head>
 <body><main>
 <nav aria-label="Language"><div class="brand"><span class="omega">Ω</span> SOVEREIGN</div><a href="fr.html" lang="fr" hreflang="fr">Français</a></nav>
@@ -65,16 +86,23 @@ footer{font-size:.9rem;margin-top:1.8rem;border-top:1px solid var(--line);paddin
 <p id="hint">Choose a payment file exported here. Compare the payment ID with the one on your receipt.</p>
 <label class="picker action">Choose a file<input id="file" type="file" accept="application/json,.json" aria-describedby="hint"></label></div>
 <dl id="record" hidden>
-<dt>Source</dt><dd id="source"></dd>
-<dt>Highest verified block in this history</dt><dd id="height"></dd>
-<dt>Signatures / prior seats</dt><dd id="votes"></dd>
-<dt>Seats after block</dt><dd id="seats"></dd>
-<dt>Certified block ID</dt><dd id="tip"></dd>
+<div><dt>Source</dt><dd id="source"></dd></div>
+<div><dt>Highest verified block in this history</dt><dd id="height"></dd></div>
+<div><dt>Signatures / prior seats</dt><dd id="votes"></dd></div>
+<div><dt>Seats after block</dt><dd id="seats"></dd></div>
+<div><dt>Certified block ID</dt><dd id="tip"></dd></div>
 </dl>
+<section id="explorer" hidden aria-labelledby="exploreTitle">
+<h3 id="exploreTitle">Explore certified history</h3>
+<div class="buttons"><label for="blocks">Choose a block</label><select id="blocks"></select></div>
+<p id="blockStats" role="status"></p>
+<details><summary>Certified block ID</summary><code id="blockHash"></code></details>
+<ul id="events"></ul>
+</section>
 <div id="lookup" hidden><label for="tx">Payment ID · checked locally</label>
 <textarea rows="3" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64" id="tx"></textarea>
 <button id="receipt">Check payment</button>
-<p id="result" role="status"></p>
+<p id="result" role="status" tabindex="-1"></p>
 <dl id="balances" aria-label="Historical balances at the end of each listed block"></dl>
 <div id="portable" hidden><p id="privacy">This file includes certified transactions, addresses and amounts. Keep it private. It cannot restore your wallet.</p>
 <a id="save" class="action" aria-describedby="privacy">Save receipt and history</a></div></div>
@@ -87,5 +115,8 @@ footer{font-size:.9rem;margin-top:1.8rem;border-top:1px solid var(--line);paddin
 <li class="stage" data-stage="verify" data-status="historical-only"><h3>Verify</h3><span class="badge">Historical receipt</span><p>Open the separate reader to check your original block 2 receipt locally.</p></li>
 <li class="stage" data-stage="introduce" data-status="disabled"><h3>Introduce</h3><span class="badge">Not yet open</span><p>Wait for public opening before inviting someone. Keep your receipt private.</p></li>
 </ol></section>
+<section id="participate" aria-labelledby="operator"><h2 id="operator">Help operate the network</h2>
+<p>Offer to run a NODE, validate blocks or witness certified history. Share only a role alias, your availability in UTC and whether you can operate independently at no cost. Keep keys, addresses and recovery information private.</p>
+<a rel="noreferrer" href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7871367016">See the operator request on GitHub ↗</a></section>
 <footer>Valueless TEST only. No funds are required.</footer>
 </main></body></html>
