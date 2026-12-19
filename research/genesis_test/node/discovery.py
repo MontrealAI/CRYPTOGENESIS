@@ -53,6 +53,15 @@ def configured():
     return validate(codec.loads(raw))
 
 
+class Stopped(Exception):
+    """Unwind the active SQLite transaction before returning control."""
+
+
+def check_stop(cancel):
+    if cancel is not None and cancel():
+        raise Stopped()
+
+
 class RateLimited(OSError):
     pass
 
@@ -80,14 +89,16 @@ def get(origin,path):
         raise OSError('incomplete peer response') from exc
 
 
-def inspect(paths,policy,health,known):
+def inspect(paths,policy,health,known,cancel=None):
     available=[]
     stale=False
     for i,row in paths:
+        check_stop(cancel)
         origin=row['origin']
         health[i]='unavailable'
         try:
             head=get(origin,'/head')
+            check_stop(cancel)
             profile=known if known is not None else get(origin,'/profile')
         except OSError:
             continue
@@ -112,11 +123,13 @@ def inspect(paths,policy,health,known):
 
 class Feed:
     """Fetch a checkpoint and its matching seal once per height, never a state image."""
-    def __init__(self,origins,profile,head,policy,health):
+    def __init__(self,origins,profile,head,policy,health,cancel=None):
+        self.cancel=cancel
         self.origins,self.profile,self.head,self.policy,self.health=origins,profile,head,policy,health
         self.height=None
 
     def fetch(self,key):
+        check_stop(self.cancel)
         if key.name=='profile.json':
             return self.profile
         if key.name=='head.json':
@@ -134,6 +147,7 @@ class Feed:
         for attempt in range(2):
             limited=False
             for index,origin in self.origins:
+                check_stop(self.cancel)
                 if time.time()>=deadline:
                     raise Stale('discovery or checkpoint expired')
                 try:
@@ -154,16 +168,26 @@ class Feed:
                 raise OSError('missing certified round')
             if time.time()+61>=deadline:
                 raise Stale('insufficient time for another read window')
-            time.sleep(61)
+            if self.cancel is None:
+                time.sleep(61)
+            else:
+                until=time.monotonic()+61
+                while True:
+                    check_stop(self.cancel)
+                    remaining=until-time.monotonic()
+                    if remaining<=0:
+                        break
+                    time.sleep(min(.2,remaining))
 
 
 
-def sync(db,node,policy,health,progress=None):
+def sync(db,node,policy,health,progress=None,*,cancel=None):
+    check_stop(cancel)
     validate(policy)
     paths=[(str(i),r) for i,r in enumerate(policy['paths'],1)]
     # Inspect every reachable signed head, including the relay, before selecting.
     # Prefer a direct peer when equally current. Never ignore a contradictory vote.
-    heads=inspect(paths,policy,health,node.identity['profile'] if node else None)
+    heads=inspect(paths,policy,health,node.identity['profile'] if node else None,cancel)
     heads.sort(key=lambda x:(-x[0],-x[1],policy['paths'][int(x[2])-1]['kind']!='peer'))
     height,_,chosen,_,profile,head=heads[0]
     identity=dict(profile=profile,pin=policy['profile'],first=policy['first'],
@@ -174,9 +198,10 @@ def sync(db,node,policy,health,progress=None):
     require(height>=node.chain.height,'peer behind retained head')
     observations=[(h,w['statement']) for h,_,_,_,_,w in heads]
     origins=[(i,url) for h,_,i,url,_,_ in heads if h==height]
-    feed=Feed(origins,profile,head,policy,health)
+    feed=Feed(origins,profile,head,policy,health,cancel)
     # The accepted floor is an original numbered checkpoint, never an expiring renewal.
     def floor():
+        check_stop(cancel)
         row=db.execute('SELECT cp FROM blocks WHERE height=?',(policy['floor_height'],)).fetchone()
         require(row and sha(row[0])==policy['floor_sha256'],'wrong independent checkpoint')
         require(time.time()<policy['expires'],'discovery approval expired')

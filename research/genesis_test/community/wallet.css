@@ -1,0 +1,55 @@
+/* Private TEST wallet. Keep the shared rehearsal stylesheet intact. */
+main{max-width:38rem;padding-top:1.25rem}
+header{align-items:center}
+header a,summary,#share,#proof{display:inline-flex;align-items:center;min-height:44px}
+summary{display:list-item;line-height:1.5;padding-top:.55rem;box-sizing:border-box}
+.label{margin-top:1.45rem}
+h1{font-size:clamp(2rem,7vw,3.15rem)}
+#state{margin:1rem 0;border-radius:0 .5rem .5rem 0;background:#101e33}
+#state[data-kind="verified"]{border-color:#8af6db}
+#state[data-kind="error"]{border-color:#ffab94}
+#steps{font-size:.92rem;line-height:1.6;color:#bfcee3}
+#balance{font-variant-numeric:tabular-nums;font-size:1.9rem;margin:.35rem 0}
+#address,#to{font-size:.94rem;min-height:6rem}
+#amount{font-size:1.2rem}
+button{min-height:46px}
+button:disabled{cursor:default}
+button.secondary{color:#abffea;border:1px solid #508d8c;background:#102137}
+#receipt{border-color:#488c82}
+#receipt h2{color:#96ffe4}
+#receipt code{font-size:.85rem;white-space:pre-wrap}
+#receipt a{margin-right:.4rem}
+#copyStatus{font-size:.92rem;color:#abffea}
+#backup code{font:1rem/1.6 monospace}
+input[type="checkbox"]{display:inline-block;width:1.3rem;height:1.3rem;vertical-align:middle;accent-color:#90f6da;margin:0 .5rem 0 0}
+label:has(input[type="checkbox"]){min-height:44px;cursor:pointer}
+dialog{width:min(26rem,82vw);max-height:85dvh;box-sizing:border-box;border-radius:1rem;border:1px solid #538785;background:#142339;color:#edf7ff;overflow-wrap:anywhere;padding:1.25rem}
+dialog::backdrop{background:#030a16d9}
+dialog p{margin:.5rem 0}
+dialog strong{color:#90f6da}
+dialog code{font-size:.88rem;max-height:24vh;overflow-y:auto}
+dialog h2{line-height:1.2}
+@media(max-width:480px){
+  main{padding:1rem 4vw}
+  section{padding:1rem}
+  button{width:100%;margin:.35rem 0}
+  .label{font-size:.74rem}
+  #scope{margin-top:1.2rem}
+  dialog{width:94vw;padding:1rem}
+}
+#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;padding:0;list-style:none;margin:1.35rem 0}
+#steps li{line-height:1.35;font-size:.84rem}
+#steps span{display:block;color:#90f6da;border-top:2px solid #387572;padding-top:.32rem;font-weight:bold;margin-bottom:.15rem}
+#receipt:focus,#state:focus{outline:none}
+#expand{font-variant-numeric:tabular-nums}
+#network{font-size:.87rem;line-height:1.45;border-block:1px solid #344962;padding:.6rem 0;color:#d0e3f3}
+#loaded{color:#90f6da}
+#network button,#network summary{font-size:.9rem;min-height:44px}
+#network summary{display:list-item;line-height:44px}
+#network button{padding:.5rem .8rem;width:auto}
+#lookup:not([open]){display:inline-block}
+#disclose{font-size:.91rem;color:#d0e3f3}
+#take{border-top:1px solid #476875;margin-top:1rem;padding-top:.5rem}
+#take p{font-size:.94rem;color:#d2e6f2}
+#take a:not([hidden]){display:block;line-height:1.4;padding:.7rem 0;min-height:44px;box-sizing:border-box}
+#take #savePayment:not([hidden]){background:#90f6da;color:#05241f;border-radius:.5rem;text-align:center;font-weight:650;text-decoration:none}

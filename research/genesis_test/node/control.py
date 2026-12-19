@@ -233,15 +233,23 @@ def follow(a):
             failure=None
             health={}
             retained=node.report()
+            def cancelled():
+                return (HOME/'STOP').exists()
             def progress(h,n):
+                discovery.check_stop(cancelled)
                 display('syncing',None,peers,current=h,target=n,**retained)
             try:
                 if network:
                     policy=discovery.configured()
                     require(policy and digest(policy)==network,'changed network')
-                    discovery.sync(db,node,policy,health,progress)
+                    discovery.sync(db,node,policy,health,progress,cancel=cancelled)
                 else:
-                    sources.sync(node,paths,peers=peers,progress=progress,health=health)
+                    sources.sync(node,paths,peers=peers,progress=progress,health=health,
+                                 before_commit=lambda: discovery.check_stop(cancelled))
+            except discovery.Stopped:
+                # Node.sync has rolled back. Never display the advanced in-memory state.
+                display('stopped',None,peers,**retained)
+                return
             except NoPeer:
                 failure='peer unavailable'
             except Stale:

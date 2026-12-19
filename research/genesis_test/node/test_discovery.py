@@ -2,6 +2,7 @@
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
+from types import SimpleNamespace
 import tempfile
 import os
 import time
@@ -96,6 +97,33 @@ def exercise(sample):
             fail('changed round',lambda:discovery.sync(db,Node.load(db),p,{}))
             require(Node.load(db).floor()==old,'partial advance')
             damage=None
+            # Run the real writer against a signed feed. Stop during a 429
+            # after round four has been inserted into the private transaction.
+            marker=Path(tmp)/'STOP'
+            (Path(tmp)/'network').write_text(digest(p))
+            waits=[]
+            requests=[]
+            def interrupt(seconds):
+                waits.append(seconds)
+                if requests[-1:]!=["/round/5"]: raise AssertionError((requests,read(Path(tmp)/"status.json")["stage"]))
+                marker.touch()
+                if seconds>.25 or len(waits)!=1: raise AssertionError(('uninterruptible retry',seconds))
+            def limited(origin,path):
+                requests.append(path)
+                if path=='/round/5':
+                    raise discovery.RateLimited()
+                return answer(origin,path)
+            with patch.object(control,'HOME',Path(tmp)),patch.object(control,'BASE',file), \
+                    patch.object(discovery,'configured',return_value=p), \
+                    patch.object(discovery,'get',limited),patch.object(discovery,'time',SimpleNamespace(time=time.time,monotonic=time.monotonic,sleep=interrupt)):
+                control.follow(SimpleNamespace(cmd='resume',peer=None))
+                state=read(Path(tmp)/'status.json')
+                require(waits and state['stage']=='stopped' and state['floor']==old,'wrong stop status')
+                require(not control.running(),'writer lock retained')
+                require(db.execute('SELECT max(height) FROM blocks').fetchone()==(3,),'partial commit')
+                require(Node.load(db).floor()==old,'changed retained floor')
+            marker.unlink()
+            print('PASS STOP during 429 rolls back provisional round and releases writer')
             health={}
             node=discovery.sync(db,Node.load(db),p,health)
             require(node.chain.height==6 and node.floor()==Node.load(db).floor(),'restart')
