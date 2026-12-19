@@ -1,17 +1,70 @@
+def digest_text(s):
+    return type(s) is str and len(s)==64 and all(t in '0123456789abcdef' for t in s)
+
+def authorize():
+    require(len(sys.argv)==5 and digest_text(sys.argv[4]),'external authorization pin required')
+    approved=wallet._read_regular(Path('approval.json'),private=True,max_bytes=16384)
+    require(digest(approved)==sys.argv[4],'approval changed')
+    require(set(approved)==set('schema decision seat runtime binding mode capacity genesis_sha256 chain_id policy_pin'.split()),'approval fields')
+    require(approved['schema']=='community-test-seat/1' and approved['decision']=='FOUNDER-APPROVED-PRIVATE-TEST','approval scope')
+    require(approved['seat']==name and approved['binding']==expected and approved['runtime']==runtime,'role pin')
+    require(approved['mode'] in ('open','restore') and approved['capacity']=='valueless-bounded-validator-expansion-v2','scope')
+    return approved
+
+def check_approved(roster,approved):
+    cfg=commission(roster,approved['capacity'])
+    require(expected==binding(cfg,roster[name]),'deployment binding')
+    require(digest(cfg['genesis'])==approved['genesis_sha256'] and cfg['chain']==approved['chain_id'] and cfg['pin']==approved['policy_pin'],'approved chain')
+    return cfg
+
+def first(roster,approved):
+    cfg=check_approved(roster,approved)
+    # External authority and pre-enrolled custody only. Never recreate a consumed seat.
+    require({p.name for p in Path.cwd().iterdir()}=={'approval.json','vote.json','binding.json','session.lock'},'nonempty seat')
+    n=Seat.__new__(Seat)
+    n.identity=name
+    n.keys=wallet.load_wallet(Path('vote.json'),c)
+    require(policy(n.keys)==roster[name]['vote'],'wrong voter')
+    n.path_base=Path(name)
+    n.server=SimpleNamespace(sealed={})
+    n.db=n.store=n.seal=None
+    wallet.write_json(Path('consumed.json'),expected)
+    n.path_base.mkdir(mode=0o700)
+    wallet.sync_directory(Path.cwd())
+    n.bind(cfg)
+    require(n.ledger.height==0 and n.ledger.chain_id==cfg['chain'],'unexpected existing ledger')
+    op=Operator.__new__(Operator)
+    op.name=name
+    op.public=roster[name]
+    op.node=n
+    op.chain=n.ledger.fork()
+    op.profile=cfg
+    op.last=None
+    op.pending={}
+    op.wkeys=history.validate_policy(cfg['policy'],cfg['pin'],c)
+    return op
+
 def run():
     global actor
-    if name=='check' and expected=='disabled':
+    if name=='check' and expected=='disabled' and len(sys.argv)==4:
         print(json.dumps({'status':'verified','runtime':runtime,'profile':'SOVEREIGN Community TEST 00001',
             'authority':False,'loaded':len([k for k in sys.modules if k.startswith(('cryptogenesis','qualification'))])}))
         return
-    require(name in SEATS and len(expected)==64 and all(x in '0123456789abcdef' for x in expected),'resume only')
+    require(name in SEATS and digest_text(expected),'validator scope')
     private_directory(Path.cwd(),'private directory',create=False)
+    approved=authorize()
     with private_lock(Path('session.lock')):
         require(wallet.read_json(Path('binding.json'))==expected,'external binding required')
         for line in sys.stdin:
-            op,*args=json.loads(line)
-            if op=='restore' and actor is None:
-                actor=restore(*args)
+            require(authorize()==approved,'authorization withdrawn')
+            op,*args=loads(line.encode())
+            if op=='open' and approved['mode']=='open' and actor is None and len(args)==1:
+                actor=first(args[0],approved)
+                result=measure()
+            elif op=='restore' and approved['mode']=='restore' and actor is None and len(args)==2:
+                require(wallet.read_json(Path('consumed.json'))==expected,'missing opening record')
+                check_approved(args[0],approved)
+                actor=restore(*args,approved['capacity'])
                 result=measure()
             elif op=='measure' and actor and actor.profile:
                 result=measure()
