@@ -1,0 +1,28 @@
+name: Native TEST pinned public inputs
+on:
+  push:
+    branches: [test/native-runtime-publisher-e3841bba]
+    paths: [.github/workflows/native-test-inputs.yml]
+permissions: {}
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Resolve public Debian archives against the three frozen native digests
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          for url in https://deb.debian.org/debian https://snapshot.debian.org/archive/debian/20261215T000000Z https://security.debian.org/debian-security; do
+            dist=trixie
+            if [[ "$url" == *security* ]]; then dist=trixie-security; fi
+            if ! curl -fLsS --max-time 25 "$url/dists/$dist/main/binary-amd64/Packages.xz" -o list.xz; then continue; fi
+            xzcat list.xz | awk -v RS='' '/^Package: (libssl3t64|libsodium23)\n/' | grep -E '^(Filename|SHA256|Package|Version):' | tee records
+            while read -r file; do
+              echo "$url/$file"
+              curl -fsSL --max-time 30 "$url/$file" -o p.deb || continue
+              sha256sum p.deb
+              dpkg-deb -x p.deb pkgs
+              find pkgs/usr/lib -type f -name 'lib*.so*' -exec sha256sum {} +
+            done < <(awk '/^Filename:/{print $2}' records)
+          done
