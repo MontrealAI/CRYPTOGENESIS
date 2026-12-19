@@ -6,8 +6,8 @@ on:
 permissions:
   contents: read
 env:
-  SOURCE: 42e50cbe3b01f53195e59c0c70ce7adc74de3a9e
-  EXPECTED: e3c8adcdb9edf7cdf7986df597edcce5fbd6d5ebb21c89efff2bc19492c21312
+  SOURCE: d624f737436205d6558415625c35b78bcaf5394c
+  EXPECTED: bf1c1a03b53351fc2000704b6f5c65180fc2653ff1c81b62561e0c90ace7a652
 jobs:
   build:
     if: github.repository == 'MontrealAI/CRYPTOGENESIS'
