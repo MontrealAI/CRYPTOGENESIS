@@ -1,0 +1,34 @@
+# Source-only qualification; distinct from any later provenance workflow.
+name: C1 source-only TEST qualification
+on:
+  pull_request:
+    branches: [test/direct-family-a674864]
+    paths:
+      - .github/workflows/c1-source-qualification.yml
+      - research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/c1/**
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.pull_request.number == 281 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/reader-replica-4bbd4be4'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+      TOOL: research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.24.0'
+      - name: Test offline builder and loopback withdrawal at the exact PR head
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          python3 -IB "$TOOL/c1/check-stage-builder.py" "$TOOL"
+          node --check "$TOOL/c1/replica.mjs"
+          node "$TOOL/c1/check-withdrawal.mjs"
