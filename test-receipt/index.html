@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SOVEREIGN Ω · Historical TEST Receipt</title>
+<style>
+:root{font-family:system-ui,sans-serif;color-scheme:light dark}main{max-width:38rem;margin:3rem auto;padding:0 1rem}h1{line-height:1.2}input,a{font-size:1rem}a{display:inline-block;padding:.7rem 1rem;border:1px solid;border-radius:6px}a[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Verify the original TEST receipt</h1>
+<button type="button" id="language">Français</button>
+<p id="desc">Choose your private receipt file from Files. It stays on this device. This checks a historical receipt, not a balance or live payment.</p>
+<label id="label" for="receipt">Choose the exact receipt HTML file</label>
+<p><input id="receipt" type="file" accept=".html,text/html"></p>
+<p id="status" role="status" aria-live="polite"></p>
+<a id="open" hidden rel="noopener noreferrer" target="_blank">Open verified reader</a>
+<p id="next">In the reader, tap Verify. Expect Block 2 and 100 TEST.</p>
+</main>
+<script>
+'use strict';
+const MAX=14608197;
+const PIN='699e6854f0995d0e5ebda117ec0aa3f58c8f98e0273cbb4cfbd5e0b04cdc0b4c';
+const strings={
+ en:{title:'Verify the original TEST receipt',language:'Français',desc:'Choose your private receipt file from Files. It stays on this device. This checks a historical receipt, not a balance or live payment.',label:'Choose the exact receipt HTML file',open:'Open verified reader',next:'In the reader, tap Verify. Expect Block 2 and 100 TEST.',checking:'Checking the file…',ready:'File matched. The receipt itself has not yet been verified.',wrong:'This is not the expected receipt file. Nothing was opened.',error:'Could not check this file. Nothing was opened.'},
+ fr:{title:'Vérifier le reçu TEST original',language:'English',desc:'Choisissez votre fichier privé dans Fichiers. Il reste sur votre appareil. Ce reçu historique ne vérifie ni un solde ni un paiement en direct.',label:'Choisir le fichier HTML exact du reçu',open:'Ouvrir le lecteur vérifié',next:'Dans le lecteur, touchez Vérifier. Résultat attendu : bloc 2, 100 TEST.',checking:'Vérification du fichier…',ready:'Le fichier correspond. Le reçu lui-même n’a pas encore été vérifié.',wrong:'Ce fichier ne correspond pas au reçu attendu. Aucun fichier n’a été ouvert.',error:'Impossible de vérifier ce fichier. Aucun fichier n’a été ouvert.'}
+};
+const byId=id=>document.getElementById(id);
+const input=byId('receipt'), open=byId('open');
+let lang='en', state='', url, generation=0;
+function render(){
+ document.documentElement.lang=lang;
+ for(const id of ['title','language','desc','label','open','next'])byId(id).textContent=strings[lang][id];
+ byId('status').textContent=state?strings[lang][state]:'';
+}
+function clear(){
+ if(url) URL.revokeObjectURL(url);
+ url=undefined; open.hidden=true; open.removeAttribute('href');
+}
+byId('language').addEventListener('click',()=>{lang=lang==='en'?'fr':'en';render();});
+addEventListener('pagehide',()=>{++generation;clear();state='';render();});
+input.addEventListener('change',async()=>{
+ const id=++generation;
+ clear();
+ const file=input.files?.[0];
+ state=file?'checking':'';render();
+ if(!file) return;
+ try{
+  if(file.size!==MAX){state='wrong';render();return;}
+  const bytes=await file.arrayBuffer();
+  if(id!==generation)return;
+  if(bytes.byteLength!==MAX){state='wrong';render();return;}
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  if(id!==generation)return;
+  const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+  if(hash!==PIN){state='wrong';render();return;}
+  url=URL.createObjectURL(new Blob([bytes],{type:'text/html;charset=utf-8'}));
+  open.href=url;open.hidden=false;state='ready';render();
+ }catch{
+  if(id===generation){clear();state='error';render();}
+ }
+});
+render();
+</script>
+</body>
+</html>
