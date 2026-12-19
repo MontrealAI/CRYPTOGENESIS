@@ -1,13 +1,13 @@
 let busy=false
 onmessage=async ({data})=>{
-  if(busy || !Array.isArray(data) || data.length!==4 || data[0]!=='receipt'){
+  if(busy || !Array.isArray(data) || !((data[0]==='receipt' && data.length===4) || (data[0]==='recover' && data.length===3))){
     postMessage({error:'Receipt verification only'});return
   }
   busy=true
   try{
     const py=await ready
     py.globals.set('request',JSON.stringify(data.slice(1)))
-    const result=py.runPython('json.dumps(payment_receipt(*json.loads(request)))')
+    const result=py.runPython(data[0]==='receipt'?'json.dumps(payment_receipt(*json.loads(request)))':'json.dumps(Reader(decode_parts(json.loads(request)[0]),json.loads(request)[1]).rows)')
     postMessage({result:JSON.parse(result)})
   }catch(e){postMessage({error:'Unverified'})}
   finally{busy=false}
