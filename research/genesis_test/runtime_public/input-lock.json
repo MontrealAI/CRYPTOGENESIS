@@ -1,0 +1,72 @@
+{
+  "python_executable_sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+  "python_candidates": [
+    {
+      "id": 852848281,
+      "name": "cpython-3.12.16+20261208-x86_64-unknown-linux-gnu-install_only.tar.gz",
+      "sha256": "806a07aa04d11dc3d630be26c1b17b282a87b306044dd5c21adaea0a43f05998",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64-unknown-linux-gnu-install_only.tar.gz"
+    },
+    {
+      "id": 852848282,
+      "name": "cpython-3.12.16+20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "540c6895268822c90e4e285ce22badfce6846c3b36cf8aef62be97cd081a6b0b",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+    },
+    {
+      "id": 852848385,
+      "name": "cpython-3.12.16+20261208-x86_64_v2-unknown-linux-gnu-install_only.tar.gz",
+      "sha256": "848e853a0a76c2726e952a24255ca609170f8f7c5d637b8e41c8b58a6174a109",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64_v2-unknown-linux-gnu-install_only.tar.gz"
+    },
+    {
+      "id": 852848410,
+      "name": "cpython-3.12.16+20261208-x86_64_v2-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "95a68d2c80e32912873876f74ae1afa68773346963280cbc77cd354329876ae4",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64_v2-unknown-linux-gnu-install_only_stripped.tar.gz"
+    },
+    {
+      "id": 853308067,
+      "name": "cpython-3.12.16+20261208-x86_64_v3-unknown-linux-gnu-install_only.tar.gz",
+      "sha256": "39749248d9a35b6971a0ab73ce7367a5ca948234b0988f5338af199d4e2e4c8a",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64_v3-unknown-linux-gnu-install_only.tar.gz"
+    },
+    {
+      "id": 853308061,
+      "name": "cpython-3.12.16+20261208-x86_64_v3-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "7e4dadd05f5a1e475a3398ef3bccd34d35fb6f79de5540172f767ffa49359297",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64_v3-unknown-linux-gnu-install_only_stripped.tar.gz"
+    },
+    {
+      "id": 853308268,
+      "name": "cpython-3.12.16+20261208-x86_64_v4-unknown-linux-gnu-install_only.tar.gz",
+      "sha256": "d725d5ce4a22d07cd3cf27b4ec5b243736e4e26174221b9b0d38893c14aa9812",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64_v4-unknown-linux-gnu-install_only.tar.gz"
+    },
+    {
+      "id": 853308275,
+      "name": "cpython-3.12.16+20261208-x86_64_v4-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "731e04f5faed32c8d7758e59762f5a234d60e5304fd570e1512d387c4193f435",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64_v4-unknown-linux-gnu-install_only_stripped.tar.gz"
+    }
+  ],
+  "packages": [
+    {
+      "name": "libssl3t64",
+      "url": "https://security.debian.org/debian-security/pool/updates/main/o/openssl/libssl3t64_3.5.10-1~deb13u1_amd64.deb",
+      "sha256": "0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031",
+      "members": {
+        "libcrypto.so.3": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+        "libssl.so.3": "3a1d053113aa86882196c6d649222261e2e12cb5bc279a434952124cc4fcff20"
+      }
+    },
+    {
+      "name": "libsodium23",
+      "url": "https://deb.debian.org/debian/pool/main/libs/libsodium/libsodium23_1.0.18-1+deb13u1_amd64.deb",
+      "sha256": "9ff9d97bb7ce3aee7f6e6ec3a785cdbe237454a7b9fd84728121bc4ef2bebebe",
+      "members": {
+        "libsodium.so.23.3.0": "85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505"
+      }
+    }
+  ]
+}

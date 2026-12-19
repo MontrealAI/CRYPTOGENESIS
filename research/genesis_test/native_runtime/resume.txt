@@ -1,0 +1,154 @@
+def digest_text(s):
+    return type(s) is str and len(s)==64 and all(t in '0123456789abcdef' for t in s)
+
+def authorize():
+    require(len(sys.argv)==5 and digest_text(sys.argv[4]),'external authorization pin required')
+    approved=wallet._read_regular(Path('approval.json'),private=True,max_bytes=16384)
+    require(digest(approved)==sys.argv[4],'approval changed')
+    require(set(approved)==set('schema decision seat runtime binding mode capacity genesis_sha256 chain_id policy_pin'.split()),'approval fields')
+    require(approved['schema']=='community-test-seat/1' and approved['decision']=='FOUNDER-APPROVED-PRIVATE-TEST','approval scope')
+    require(approved['seat']==name and approved['binding']==expected and approved['runtime']==runtime,'role pin')
+    require(approved['mode'] in ('open','restore') and approved['capacity']=='valueless-bounded-validator-expansion-v2','scope')
+    return approved
+
+def check_approved(roster,approved):
+    cfg=commission(roster,approved['capacity'])
+    require(expected==binding(cfg,roster[name]),'deployment binding')
+    require(digest(cfg['genesis'])==approved['genesis_sha256'] and cfg['chain']==approved['chain_id'] and cfg['pin']==approved['policy_pin'],'approved chain')
+    return cfg
+
+def authenticate_restore(cfg,checkpoint,floor,now):
+    # The retained statement proves the local floor at issuance. A separate
+    # current proof is mandatory for any expired floor. No forward catch-up
+    # or state change is permitted by the renewal mechanism.
+    previous=None
+    if type(checkpoint) is dict and set(checkpoint)=={'retained','renewed'}:
+        retained=checkpoint['retained']
+        require(digest(retained)==floor,'retained checkpoint mismatch')
+        previous,_=history.authenticate(cfg['policy'],cfg['pin'],retained,
+            at_unix=retained['statement']['issued_at'],minimum_height=1,backend=c)
+        checkpoint=checkpoint['renewed']
+    else:
+        require(digest(checkpoint)==floor,'checkpoint rollback')
+    anchor,keys=history.authenticate(cfg['policy'],cfg['pin'],checkpoint,at_unix=now,
+        minimum_height=1,previous=previous,backend=c)
+    if previous is not None:
+        require(all(anchor[k]==previous[k] for k in
+                    ('chain_id','policy_digest','policy_version','height','block_id','state_root')),
+                'renewal changed certified history')
+        require(anchor['issued_at']>previous['issued_at'],'renewal must be newer')
+    return anchor,keys,digest(checkpoint)
+
+def first(roster,approved):
+    cfg=check_approved(roster,approved)
+    # External authority and pre-enrolled custody only. Never recreate a consumed seat.
+    require({p.name for p in Path.cwd().iterdir()}=={'approval.json','vote.json','binding.json','session.lock'},'nonempty seat')
+    n=Seat.__new__(Seat)
+    n.identity=name
+    n.keys=wallet.load_wallet(Path('vote.json'),c)
+    require(policy(n.keys)==roster[name]['vote'],'wrong voter')
+    n.path_base=Path(name)
+    n.server=SimpleNamespace(sealed={})
+    n.db=n.store=n.seal=None
+    wallet.write_json(Path('consumed.json'),expected)
+    n.path_base.mkdir(mode=0o700)
+    wallet.sync_directory(Path.cwd())
+    n.bind(cfg)
+    require(n.ledger.height==0 and n.ledger.chain_id==cfg['chain'],'unexpected existing ledger')
+    op=Operator.__new__(Operator)
+    op.name=name
+    op.public=roster[name]
+    op.node=n
+    op.chain=n.ledger.fork()
+    op.profile=cfg
+    op.last=None
+    op.pending={}
+    op.wkeys=history.validate_policy(cfg['policy'],cfg['pin'],c)
+    return op
+
+# Bounded stdio framing for the native adapter, independent of transport.
+# A single decoded progress object avoids the codec's 256 KiB string limit.
+# Every seal and frame must still fit the selected ledger's own budget.
+def request(stream, actor):
+    limit = ledger.MAX_BYTES
+    if actor is not None:
+        limit += actor.chain.round_envelope_budget + 128
+    wire = stream.readline(limit + 2)
+    if not wire:
+        return None
+    require(wire.endswith(b'\n') and len(wire) <= limit + 1, 'incomplete or oversized command')
+    item = loads(wire[:-1], max_bytes=limit)
+    require(type(item) is list and item and type(item[0]) is str, 'command envelope')
+    op,*args = item
+    if actor is not None and op == 'accept':
+        require(len(args)==2 and type(args[0]) is dict and type(args[1]) is list, 'seal and witnesses')
+        canonical(args[0], max_bytes=actor.chain.round_envelope_budget)
+        canonical(args[1])
+    elif actor is not None and op == 'poll' and len(args) == 1 and type(args[0]) is dict:
+        frame = canonical(args[0], max_bytes=actor.chain.round_envelope_budget)
+        args = [[frame.decode('ascii')]]
+    else:
+        require(len(wire) <= ledger.MAX_BYTES + 1, 'command exceeds ordinary limit')
+    return op,args
+
+def admit_once(operator, args):
+    # Existing recovery accepts exactly one pending intent. Do not silently
+    # broaden that contract. An active retry must match its canonical bytes.
+    node=operator.node
+    rejected={'accepted':False,'duplicate':False,'reason':'invalid or conflicting intent'}
+    if len(args)!=1:
+        return rejected
+    item=args[0]
+    pending=node.queue.pending()
+    if node.db is not None:
+        require(len(pending)<=1,'unexpected pending count')
+        if not pending or canonical(item)!=canonical(pending[0]):
+            return rejected
+        return operator.admit(item)
+    require(not pending and not Path('active.json').exists(),'unexpected active record')
+    # Validate the untrusted envelope and its native preview before creating
+    # the marker. Do not catch persistence failures or erase partial evidence.
+    from qualification.live_admission import _wire_intent
+    try:
+        _wire_intent(item,governed=True,standard=True,committee_test=node.ledger.committee_test)
+        certified_time.preview_at_head(node.ledger,[item])
+    except (TypeError,KeyError,ValueError,AttributeError):
+        return rejected
+    wallet.write_json(Path('active.json'),operator.chain.height+1)
+    return operator.admit(item)
+
+def run():
+    global actor
+    if name=='check' and expected=='disabled' and len(sys.argv)==4:
+        print(json.dumps({'status':'verified','runtime':runtime,'profile':'SOVEREIGN Community TEST 00001',
+            'authority':False,'loaded':len([k for k in sys.modules if k.startswith(('cryptogenesis','qualification'))])}))
+        return
+    require(name in SEATS and digest_text(expected),'validator scope')
+    private_directory(Path.cwd(),'private directory',create=False)
+    approved=authorize()
+    with private_lock(Path('session.lock')):
+        require(wallet.read_json(Path('binding.json'))==expected,'external binding required')
+        while (command := request(sys.stdin.buffer, actor)) is not None:
+            require(authorize()==approved,'authorization withdrawn')
+            op,args=command
+            if op=='open' and approved['mode']=='open' and actor is None and len(args)==1:
+                actor=first(args[0],approved)
+                result=measure()
+            elif op=='restore' and approved['mode']=='restore' and actor is None and len(args)==2:
+                require(wallet.read_json(Path('consumed.json'))==expected,'missing opening record')
+                check_approved(args[0],approved)
+                actor=restore(*args,approved['capacity'])
+                result=measure()
+            elif op=='measure' and actor and actor.profile:
+                result=measure()
+            elif actor and actor.profile and op=='admit':
+                result=admit_once(actor,args)
+            elif actor and actor.profile and op in ('accept','poll'):
+                result=getattr(actor,op)(*args)
+                if op=='accept':
+                    wallet.write_json(Path('floor.json'),digest(result['checkpoint']),replace=True)
+                    Path('active.json').unlink(missing_ok=True)
+                    wallet.sync_directory(Path.cwd())
+            else: raise ValueError('unavailable operation')
+            print(json.dumps(result),flush=True)
+if __name__=='__main__': run()
