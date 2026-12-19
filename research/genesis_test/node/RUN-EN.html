@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Run a node · SOVEREIGN Ω</title>
+<style>
+:root{font:17px/1.56 system-ui;color:#ecf4ff;background:#070f1d}body{margin:0;background:radial-gradient(ellipse at 90% 0,#143455,transparent 42%)}main{max-width:44rem;margin:auto;padding:2rem 5vw;overflow-wrap:anywhere}
+header,nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}header{letter-spacing:.08em}
+a,small{color:#93f5da}a,summary{padding:.5rem 0;cursor:pointer}a:focus-visible,summary:focus-visible{outline:3px solid #ffd183}
+h1{font:400 clamp(2.1rem,6vw,3.7rem)/1.06 Georgia;margin:1.2rem 0}h2{font-size:1.32rem;margin:1.8rem 0 .3rem}
+aside{border-left:.18rem solid #ffd183;padding:.8rem 1rem;background:#131f34;margin:1rem 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#abf8dd;background:#102438;border:1px solid #3a5c73;padding:1rem;border-radius:.65rem;font:.92rem/1.6 monospace}
+details{border-top:1px solid #344664;margin:1rem 0;padding:.55rem 0}summary{color:#a6f1db;font-weight:600}
+@media print{*{background:white!important;color:black!important}details>*{display:block!important}}
+</style><main><header>Ω SOVEREIGN NODE <a href="RUN-FR.html">Français</a></header>
+<small>v3.3.3 ∞ · TEST · NO MONETARY VALUE</small>
+<h1>Run a node</h1><aside>Start with a six-block archive. No keys, open ports or approval required. Wallet users can skip this installation.</aside><h2>1 · Check your download</h2><p>Linux x86-64, CPython 3.12 with venv, OpenSSL 3.5+, libsodium, Bash, unzip and coreutils. Use a regular account. Compare the complete SHA-256 with the independent receipt in #188 before extracting. Stop on any difference.</p><pre>umask 077
+kit=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r3-linux-x86_64.zip
+sha256sum &quot;$kit&quot;</pre><h2>2 · Replay the six blocks</h2><pre>mkdir omega-test
+unzip -q &quot;$kit&quot; -d omega-test
+cd omega-test
+bash node install
+bash node shortcut</pre>
+<h2>3 · Open SOVEREIGN TEST Observer</h2>
+<p>Choose the app in your Linux menu. Alternatively run <code>bash node dashboard</code>.
+Keep its launch link private. The console listens only on this computer for about 30 minutes.
+Choose <b>Verify offline</b> and then <b>Start observer</b>. Expect 6 blocks, seat D retired,
+seat E eligible at this height. The installer also replays 10,000 TEST with Alice 87, Bob 95 and fees 45.</p>
+<p>Close the tab. The observer stays active during your session. Reopen the app to check
+the last verified block, peer responses and roster. Use <b>Stop observer</b> and
+<b>Back up and test restore</b>. Retain the new recovery file off-host and both pins
+separately. The console restores a temporary copy only. Use the instructions below to
+recover into a new folder. Signing and enrollment stay closed.</p>
+<details><summary>Use the command line without a local listener</summary>
+<pre>bash node setup
+bash node start
+bash node status
+bash node seat seat-d
+bash node stop</pre><p>Open the printed file address and refresh the snapshot for updates.</p></details><details><summary>Follow an approved witness feed</summary><p>Use a new private state directory. Obtain the absolute folder and all three pins from an independent, authorized witness. Never copy a trust root from the feed alone. The feed contains profile.json, head.json, N.json and seal-N.json for every height.</p><pre>export OMEGA_HOME=&quot;$HOME/.omega-test-follow&quot;
+bash node setup --source &quot;$FEED&quot; --profile &quot;$PROFILE_PIN&quot; --first &quot;$FIRST_SHA&quot; --head &quot;$HEAD_SHA&quot;
+bash node start
+bash node status
+bash node stop</pre><p>The node polls every five seconds. Syncing means evidence is being checked. Stale means the attestation expired. Feed unavailable means files cannot be read. Refused means the history could not be verified. Stop and report discrepancies privately. Keep the last trusted floor.</p></details><details><summary>Connect to enrolled peers</summary><p>Only after transport enrollment. Replace the ordinary start command with the following. Supply a private folder containing topology.json, ca.pem, observer.pem and observer-key.pem. The final argument is the independently approved topology digest. No ledger keys.</p><p>For confirmation from the first block, include the same --peer arguments on setup or upgrade. For an existing node, stop it and run sync with --peer. Only heights checked from then on are compared. Confirm peer_required is true and retain a new backup and FLOOR. Supply the same arguments on start, follow, sync, restore, relay and possession. Credentials stay separate from the backup. Do not downgrade.</p><pre>bash node start --peer &quot;$TRANSPORT&quot; &quot;$TOPOLOGY_SHA&quot;</pre><p>Peer unavailable means no matching reply. Inspect the last contact time. An idle tip alone cannot prove a network outage. A fresh height requires matching peer evidence. Use relay only for an authorized private handoff to a new folder under a private parent. The node opens no listener.</p><pre>bash node relay &quot;$PRIVATE_PARENT/new-feed&quot; --peer &quot;$TRANSPORT&quot; &quot;$TOPOLOGY_SHA&quot;</pre></details><details><summary>Backup, recovery and upgrades</summary><p>Stop first. Retain the printed SHA256 and FLOOR separately off-host after each backup. Restore only into a new directory with the latest independently retained floor. For a live feed add --source "$FEED" to restore. Never use this backup for a validator.</p><pre>bash node stop
+mkdir -m 700 &quot;$HOME/omega-cold&quot;
+bash node backup &quot;$HOME/omega-cold/node.sqlite&quot;
+export OMEGA_HOME=&quot;$HOME/.omega-restored&quot;
+bash node restore &quot;$HOME/omega-cold/node.sqlite&quot; &quot;$SHA256&quot; &quot;$FLOOR&quot;
+bash node status</pre><p>For a compatible package upgrade, verify the new ZIP and install side by side, then restore as above. To migrate the native observer journal with a watched transfer, follow README.md. Stop on unknown versions or obsolete evidence.</p></details><details><summary>Multiple approved sources</summary><p>During one-time live setup and restore, append <code>--mirror /absolute/path</code> once per additional approved local feed, up to three. Use separate directories receiving public evidence from authorized operators. The node selects the freshest height with a valid signature. Conflicts stop verification. Use the same --peer arguments for shortcut or dashboard when enrolled. Each approved endpoint can answer outbound requests. No inbound peer port required.</p></details><nav><a href="VALIDATE-EN.html">Become a TEST validator →</a></nav>
+<p>No rewards or conversion to SOV. The public wallet works separately.</p></main></html>

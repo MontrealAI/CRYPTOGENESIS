@@ -1,0 +1,141 @@
+name: Community TEST node · offline package
+on:
+  pull_request:
+    paths:
+      - 'research/genesis_test/node/**'
+      - '.github/workflows/community-test-node.yml'
+permissions: {}
+jobs:
+  node-replay:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/community-node'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 ca-certificates
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Bind the integration tree and corrected wallet inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c safe.directory="$GITHUB_WORKSPACE" rev-parse 'HEAD^{tree}'
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          cd research/genesis_test/community
+          echo '6a156692f1173eae14406e092483234a2095be65e1bcf5d77dc6e4b939543f92  SHA256SUMS' | sha256sum -c -
+          sha256sum --quiet -c SHA256SUMS
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: '16789633410'
+          run-id: '49353825547'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/prepared
+      - name: Reproduce pinned TEST kit
+        shell: bash
+        working-directory: research/genesis_test/node
+        run: |
+          set -euo pipefail
+          mkdir /tmp/wheels /tmp/kit
+          cp "$RUNNER_TEMP"/prepared/software/cryptogenesis_omega-*.whl /tmp/wheels/
+          echo 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' >/tmp/runtime.txt
+          python -Im pip download --only-binary=:all: --no-deps --require-hashes -r /tmp/runtime.txt -d /tmp/wheels
+          sha256sum -c evidence.sha256
+          python -IB pack.py /tmp/wheels /tmp/kit.zip
+          echo 'd6432ca8eb558ba99dd910c7dc4d3b2c037524f83926cc4781fdcc5b72bab3a1  /tmp/kit.zip' | sha256sum -c -
+          python -Im zipfile -e /tmp/kit.zip /tmp/kit
+          useradd --create-home observer
+          chown -R observer:observer /tmp/kit
+      - name: Unprivileged offline install, replay, restore and refusal checks
+        run: |
+          cd /tmp/kit
+          runuser -u observer -- bash node install
+          runuser -u observer -- bash smoke.sh
+          runuser -u observer -- env/bin/python -B test_registration.py
+          runuser -u observer -- env/bin/python -B test_move.py
+          runuser -u observer -- env/bin/python -B test_discovery.py
+          runuser -u observer -- env/bin/python -B test_managed.py
+      - name: Check enrolled transport on disposable loopback TLS
+        run: |
+          cd /tmp/kit
+          runuser -u observer -- env/bin/python -B test_transport.py
+      - name: Check the installed observer from a local browser
+        run: |
+          apt-get install -y --no-install-recommends chromium-headless-shell
+          python -Im venv /opt/browser
+          /opt/browser/bin/python -Im pip install --only-binary=:all: playwright==1.56.0
+          cd /tmp/kit
+          runuser -u observer -- /opt/browser/bin/python -IB test_dashboard.py "$(command -v chromium-headless-shell)"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify pinned TEST software and rebuild the wallet
+        shell: bash
+        working-directory: research/genesis_test/community
+        run: |
+          set -euo pipefail
+          build="$RUNNER_TEMP/prepared"
+          here="$PWD"
+          (cd "$build/software"; echo '40ee7f723937943cbfd95b19ff4fa570f0f4ed980c300076ce3e5a817247b36a  SHA256SUMS' | sha256sum -c -; sha256sum -c SHA256SUMS)
+          tar -xzf "$build/software/CRYPTOGENESIS-SOVEREIGN-f1451c5747db.tar.gz" --strip-components=2 -C "$build" CRYPTOGENESIS-SOVEREIGN/wallet-adapters/browser
+          (cd "$build/browser"; npm ci --ignore-scripts --no-audit --no-fund)
+          bash build.sh "$build" /tmp/web
+          python -I -m venv /opt/test-runtime
+          py=/opt/test-runtime/bin/python
+          echo 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' >/tmp/runtime.txt
+          mkdir -p /tmp/wheels
+
+          cp "$build"/software/cryptogenesis_omega-*.whl /tmp/wheels/
+          "$py" -Im pip install --no-index --no-deps /tmp/wheels/*.whl
+          "$py" -Im pip install --only-binary=:all: --no-deps h11==0.16.0
+          "$py" -IB pack.py /tmp/wheels "$build/browser" /tmp/web/app.js /tmp/adapter.zip
+          echo '29ff9e92c31c1ff6cb21d7b2d4075b9077f49188a33674cf032f2d1ae08920b1  /tmp/adapter.zip' | sha256sum -c -
+          useradd --create-home checkkit
+          mkdir /opt/kit
+          python -Im zipfile -e /tmp/adapter.zip /opt/kit
+          chown -R checkkit:checkkit /opt/kit
+          (cd /opt/kit; runuser -u checkkit -- bash install-linux)
+          cp test_linux.py /opt/kit/community/
+          chown -R root:root /opt/kit
+          chmod -R a+rX /opt/kit
+      - name: Two managed gateways, fresh observers, TLS and same-chain payments
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir /opt/role
+          python -Im zipfile -e /tmp/kit.zip /opt/role
+          chmod -R a+rX /opt/role
+          (cd /opt/role && sha256sum --quiet -c KIT.sha256)
+          python -IB research/genesis_test/node/test_gateway.py /opt/kit/community
+          /opt/kit/env/bin/python -IB /opt/kit/community/test_linux.py /opt/kit/app.js
+      - name: Preserve signer-free TEST receipts only
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: NODE-TEST-managed-gateway-receipts
+          path: /tmp/ci-wallet-evidence
+          if-no-files-found: error
+          retention-days: 14
+      - name: Isolate only the reproduced unsigned TEST ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir /tmp/node-download
+          name=SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r11-stop1-linux-x86_64.zip
+          cp /tmp/kit.zip "/tmp/node-download/$name"
+          cd /tmp/node-download
+          echo "d6432ca8eb558ba99dd910c7dc4d3b2c037524f83926cc4781fdcc5b72bab3a1  $name" | sha256sum -c -
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: NODE-TEST-unsigned-linux-x86_64
+          path: /tmp/node-download/SOVEREIGN-OMEGA-NODE-v3.3.3-TEST-r11-stop1-linux-x86_64.zip
+          if-no-files-found: error
+          retention-days: 14

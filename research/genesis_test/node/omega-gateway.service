@@ -1,0 +1,44 @@
+[Unit]
+Description=SOVEREIGN TEST optional wallet gateway manager (initially off)
+After=local-fs.target
+ConditionPathExists=/etc/omega-gateway/approval.json
+
+[Service]
+Type=simple
+User=omega-edge
+Group=omega-edge
+ExecStart=/opt/omega-wallet/env/bin/python -IB /opt/omega-node/gatewayd.py
+RuntimeDirectory=omega-gateway
+RuntimeDirectoryMode=0750
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+PrivateMounts=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+SocketBindDeny=any
+SocketBindAllow=ipv4:tcp:1024-65535
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+InaccessiblePaths=-/var/lib/omega-validator -/var/lib/omega-signer -/var/lib/omega-wallet -/run/omega-validator -/run/omega-signer
+LimitCORE=0
+KillMode=control-group
+TasksMax=24
+MemoryMax=256M
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
