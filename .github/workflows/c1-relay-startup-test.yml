@@ -1,0 +1,76 @@
+name: C1 relay startup ordering TEST
+on:
+  pull_request:
+    branches: ['test/direct-family-a674864']
+    paths:
+      - '.github/workflows/c1-relay-startup-test.yml'
+      - 'research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/four/**'
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  c1-relay-startup-test:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == 'test/direct-family-a674864'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      TEST_REF: 4cd8f41e2e3368508502249a09918e2e4e273a97
+      ZIP_SHA256: 0b8d22974a5345c864c53e87af3e86a3c68623818a327cd674cd984395c9a5a5
+      ZIP_NAME: SOVEREIGN-C1-Four-NODE-TEST-Runtime.zip
+      TOOL: research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/four
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify public exact stock runtime before any execution
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(id -u)" != 0
+          LAB="$RUNNER_TEMP/c1-relay-startup"
+          mkdir -m 700 "$LAB"
+          cd "$LAB"
+          curl -fsSL --retry 2 --max-time 120 --max-filesize 150000000 \
+            "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-c1-four-node-test-4cd8f41/$ZIP_NAME" -o "$ZIP_NAME"
+          echo "$ZIP_SHA256  $ZIP_NAME" | sha256sum -c -
+          gh attestation verify "$ZIP_NAME" --repo MontrealAI/CRYPTOGENESIS \
+            --signer-workflow MontrealAI/CRYPTOGENESIS/.github/workflows/c1-four-node-publisher.yml \
+            --source-ref refs/heads/test/four-node-operational-publisher \
+            --source-digest "$TEST_REF" --deny-self-hosted-runners
+          unzip -p "$ZIP_NAME" prepare_four_node_runtime.py > stage.py
+          python3 -IB stage.py --verified-sha256 "$ZIP_SHA256" "$ZIP_NAME" stock
+          (cd stock && sha256sum --quiet -c FILES.sha256)
+      - name: Confirm isolated stock ordering and changed launcher diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          LAB="$RUNNER_TEMP/c1-relay-startup"
+          REPO="$PWD"
+          tool="$REPO/$TOOL"
+          (
+            cd "$LAB"
+            cp -a stock candidate
+            for f in four-node-links.mjs host.mjs startup-diagnostics.mjs; do install -m 0600 "$tool/$f" "candidate/$f"; done
+            (cd candidate && rm -f FILES.sha256 && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$LAB/candidate-FILES.tmp")
+            (cd candidate && mv "$LAB/candidate-FILES.tmp" FILES.sha256 && sha256sum --quiet -c FILES.sha256)
+            ./candidate/node --check candidate/host.mjs
+            ./candidate/node --check candidate/four-node-links.mjs
+          )
+          "$LAB/candidate/node" "$tool/check-startup-diagnostics.mjs"
+          ns="c1-ab-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          sudo ip -n "$ns" link add c1test0 type veth peer name c1sink0
+          sudo ip -n "$ns" link set c1test0 up
+          sudo ip -n "$ns" link set c1sink0 up
+          for n in 11 12 13 14 15; do sudo ip -n "$ns" address add "10.203.19.$n/32" dev c1test0; done
+          sudo ip netns exec "$ns" runuser -u "$(id -un)" -- env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$HOME" \
+            python3 -IB "$tool/check-stock-a-before-b.py" "$LAB/stock"
+          sudo ip netns exec "$ns" runuser -u "$(id -un)" -- env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$HOME" \
+            python3 -IB "$tool/check-stock-a-before-b.py" "$LAB/candidate" --expect-diagnostics
+          (cd "$LAB/stock" && sha256sum --quiet -c FILES.sha256)

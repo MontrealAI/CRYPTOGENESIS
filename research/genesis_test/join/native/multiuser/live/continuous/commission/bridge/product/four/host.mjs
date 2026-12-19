@@ -11,6 +11,7 @@ import { prepareFourRelay, prepareFourFollower } from './four-node-links.mjs'
 import { prepareC1Role } from './commission-roles.mjs'
 import { requireSourceAddress } from './source-tcp.mjs'
 import { generate } from './fixture.mjs'
+import { mark, step, preserve, publicFailure } from './startup-diagnostics.mjs'
 
 const check = ok => { if(!ok) throw Error('TEST plan or authority refused') }
 const hash = b => createHash('sha256').update(b).digest('hex')
@@ -54,17 +55,17 @@ function route(r,t){return '/ip4/'+r.ip+'/tcp/4401/p2p/'+r.id+'/p2p-circuit/p2p/
 async function run(dir,p,digest,init) {
   validate(p)
   const {start,end,me,role,peers:q,root}=p
-  const identity=resume(dir,me.id)
+  const identity=await step('identity',()=>resume(dir,me.id))
   const isRelay=role==='a'||role==='b'
   const meterFn=isRelay?relayWindow:transferWindow
   const profile='private-overlay'
-  const sourceAddress=requireSourceAddress({profile,source:me.ip,approvedSource:me.ip})
+  const sourceAddress=await step('source-address',()=>requireSourceAddress({profile,source:me.ip,approvedSource:me.ip}))
   const plan={start,end,profile,root,sourceAddress,bind:me.ip,digest:p.room}
   const controller=new AbortController()
   const {signal}=controller
   const fresh=role==='mirror'||role==='client'
   if(fresh) check(!existsSync(join(dir,'blocks'))&&!existsSync(join(dir,'pins')))
-  const ledger=meterFn(join(dir,'window.db'),{digest,start,end,bytes:(isRelay?8:32)*MiB},{initialize:init})
+  const ledger=await step('window-open',()=>meterFn(join(dir,'window.db'),{digest,start,end,bytes:(isRelay?8:32)*MiB},{initialize:init}))
   if(init){ledger.close();return}
   let closing=false,handles=[],circuits=0,fetch=0,serve=0
   const emit=(event,values={})=>console.log(JSON.stringify({event,role,at:Date.now(),...values}))
@@ -82,16 +83,17 @@ async function run(dir,p,digest,init) {
     await wait(()=>receipt.read(entry.target))
     return {follower,receipt}
   }
+  let first
   try{
     check(authorized())
     if(isRelay){
       const pair=role==='a'?[q.mirror.id,q.source.id]:[q.client.id,q.mirror.id]
-      const h=add(await prepareFourRelay({...common,plan:{...plan,peers:Object.values(q),forwardTo:role==='b'?[q.a.id]:[]},
+      const h=add(await step('role-prepare',()=>prepareFourRelay({...common,plan:{...plan,peers:Object.values(q),forwardTo:role==='b'?[q.a.id]:[]},
         chargeCircuit:(n,a,b)=>{
           if(!authorized()||!pair.includes(a)||!pair.includes(b)||a===b||!ledger.reserve(n))return false
           emit('circuit-precharge',{circuits:++circuits})
           return true
-        }}))
+        }})))
       await h.start()
       emit('listening')
     }else{
@@ -138,14 +140,19 @@ async function run(dir,p,digest,init) {
       }
     }
     if(role!=='client')while(authorized())await delay(80)
+  } catch (e) {
+    first=mark('role-operation',e)
   } finally {
     withdraw()
     clearTimeout(deadline);clearInterval(watch)
-    const done=await Promise.allSettled(handles.reverse().map(h=>h.stop()))
-    try{ledger.stop()}finally{ledger.close()}
-    check(done.every(x=>x.status==='fulfilled'))
-    emit('stopped',{circuits,fetch,serve})
+    const done=await Promise.allSettled(handles.reverse().map(h=>Promise.resolve().then(()=>h.stop())))
+    const cleanup=done.filter(x=>x.status==='rejected').map(x=>x.reason)
+    try { ledger.stop() } catch(e) { cleanup.push(e) }
+    try { ledger.close() } catch(e) { cleanup.push(e) }
+    if(cleanup.length) first=preserve(first, new AggregateError(cleanup))
+    else emit('stopped',{circuits,fetch,serve})
   }
+  if(first)throw first
 }
 async function main(){
   process.umask(0o077)
@@ -164,4 +171,4 @@ async function main(){
   check(JSON.stringify(plan)===data.toString())
   await run(dir,plan,digest,action==='initialize')
 }
-main().catch(error=>{console.error('HOLD: role failed or withdrawal unconfirmed');process.exitCode=1})
+main().catch(error=>{console.error(JSON.stringify(publicFailure(error)));process.exitCode=1})
