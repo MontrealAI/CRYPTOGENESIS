@@ -26,10 +26,17 @@ class Test(unittest.IsolatedAsyncioTestCase):
             def open_copy(n,floor=None):
                 return Archive(Path(tmp)/n,profile,pins,floor,budget=64<<20)
             a,b=open_copy('a'),open_copy('b')
+            stream=Replica(b)
             for h in range(1,14):
                 a.append(raw({p:fetch(m[p][h-1]) for p in PARTS}))
                 blocks=a.objects(h)
                 b.receive(next(iter(blocks)),blocks.__getitem__)
+                stream.advance()
+                self.assertEqual(stream.height,h)
+                self.assertEqual(stream.locate(rows[h-1]['txid'])['height'],h)
+                if h < 13:
+                    with self.assertRaises(KeyError):
+                        stream.locate(rows[h]['txid'])
             floor=a.floor()
             a.close()
             a.path.unlink()
@@ -43,6 +50,12 @@ class Test(unittest.IsolatedAsyncioTestCase):
                     raise web.HTTPNotFound()
                 async def get(path):
                     return await replica.middleware()(make_mocked_request('GET',path),absent)
+                for row in rows:
+                    found=json.loads((await get('/receipt/'+row['txid'])).body)
+                    self.assertEqual(found['height'],row['height'])
+                    self.assertEqual(found['id'],row['txid'])
+                    self.assertEqual(found['chain'],profile['chain'])
+                    self.assertEqual(replica.read(found['cid']),b.objects(row['height'])[found['cid']])
                 tx=rows[3]['txid']
                 info=json.loads((await get('/receipt/'+tx)).body)
                 self.assertEqual(info['height'],4)
@@ -65,3 +78,4 @@ class Test(unittest.IsolatedAsyncioTestCase):
 
 if __name__=='__main__':
     unittest.main()
+

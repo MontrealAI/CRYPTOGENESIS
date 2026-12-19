@@ -61,7 +61,7 @@ def application(public, state, authority, origin):
 
     async def serve(req):
         key=req.match_info['key']
-        if (not req.secure or req.transport.get_extra_info('sockname')[0]!='127.0.0.1'
+        if (not req.secure or req.transport.get_extra_info('sockname')[0] not in ('127.0.0.1','::1')
                 or req.headers.getall('Host',[]) != [authority]
                 or req.headers.getall('Origin',[]) != [origin]
                 or req.raw_path not in ('/ipfs/'+key,'/ipfs/'+key+'?format=raw')
