@@ -84,3 +84,24 @@ proofs, not live votes. No claim of public launch or independent hosting.
 [EVIDENCE.json](EVIDENCE.json) describes the original six-block parent run at
 `6792a8d`. [EVIDENCE-RESTART.json](EVIDENCE-RESTART.json) describes the new
 seven-block run. Replay either archive with its matching version.
+
+## Pending across restart / Paiement en attente après redémarrage
+
+Run `python research/node-app/browser-genesis/native-handoff/pending_control.py`
+from the checkout root on Linux with the native dependencies. This independent
+control starts four native processes at a disposable Genesis. Only two remain
+online for four exchanges. Both must stop without a decision. Four new processes
+must find the original envelope on exactly those two disks. Retrying it must
+yield two duplicates and two new admissions with one ID. The control checks
+one certified inclusion, matching tips and four drained queues.
+
+The browser trial now applies the two-seat pause after block 6. Its evidence
+records the recovered admission ID for comparison with the block 7 envelope.
+Only the harness observes process and queue behavior. Replay independently
+checks the signed history. Neither proves crash recovery or host independence.
+
+Le contrôle natif utilise un réseau jetable. Deux validateurs sur quatre
+conservent le paiement sans le finaliser. Après redémarrage, les quatre
+processus doivent retrouver le même identifiant, certifier un seul paiement
+et vider les files. L’essai navigateur applique cette pause après le bloc 6.
+Aucune intervention sur le réseau installé. Aucun accès public.

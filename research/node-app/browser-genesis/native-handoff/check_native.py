@@ -14,6 +14,7 @@ a = p.parse_args()
 base = a.source.resolve(strict=True)
 sys.path[:0] = [str(base / "research/genesis_test/join/native/web"), str(base)]
 from port import replay
+from cryptogenesis.codec import digest
 
 
 def check(ok, reason):
@@ -49,9 +50,16 @@ for i, row in enumerate(rows):
     check(sum(b[0] for b in row["accounts"].values()) == 10_000, "supply changed")
 first, last = rows[0], rows[-1]
 floor = record["restart"]
-check(floor == {"certified_floor": rows[5]["receipt"]["block_hash"], "fresh_processes": 4,
-    "duplicate_custody_refused": True, "stale_floor_refused": True},
-    "missing process-restart observations")
+expected = {"certified_floor": rows[5]["receipt"]["block_hash"], "fresh_processes": 4,
+    "duplicate_custody_refused": True, "stale_floor_refused": True}
+if "pending_seats" in floor or "recovered_admission" in floor:
+    envelope = history["seals"][6]["native_block"]["body"]["transactions"][0]
+    identity = digest("unified-live-transfer-v1", envelope)
+    expected.update(pending_seats=2, recovered_admission=identity)
+    check(record["observations"][6]["admission_id"] == identity and
+          sum(row["ids"].count(last["ids"][0]) for row in rows) == 1,
+          "recovered transaction differs or repeated")
+check(floor == expected, "missing process-restart observations")
 check(set(rows[5]["certificate"]) <= new and set(rows[5]["validators"]) == new
     and last["receipt"]["block_hash"] != floor["certified_floor"],
     "replacement quorum did not advance the certified tip")
