@@ -4,11 +4,17 @@
 
 **Ne pas déployer.** Examen hors ligne uniquement. Aucun démarrage EC2, accès public, lancement de chaîne, versement ou paiement. Aucune clé de validation sur AWS. Le reçu historique de 100 TEST ne prouve pas un solde actuel.
 
+## Reproducible staging installer
+
+Run `python3 -IB stage.py C1.pyz` inside this source directory with the two pinned parent modules present. Compare the digest against the separately verified artifact. Before execution, check the exact workflow, repository, source commit and subject digest of the attestation. Reject a different build or unsigned substitution. The release workflow is for offline staging only.
+
+On a clean unprivileged Linux x86-64 review machine with Python 3.12 or later, run `python3 -IB C1.pyz B2.tar.gz READER.zip NEW_DIRECTORY` with the exact two archives below. Never use an existing destination. The installer verifies both inputs, checks the B2 inventory, tests replica recovery, checks the historical worker and its negative case, and writes an inert C1 directory with local inventory. It omits B2 startup scripts. No field plan is authorized. Never transfer the private receipt to an unapproved host.
+
 ## Inputs and reproduction
 
 The unchanged B2 archive must match c88a8da4f89a7eade1762e124adaed100fa918ed9a7a2625dc7b5420de7a92c4 and its prior attestation 83626292. That acceptance covers B2 only. Require separate provenance and review for C1. No source of trust comes from a checksum delivered inside its own archive.
 
-In a fresh unprivileged Linux x86-64 work directory, verify the external package digest first. Extract the verified B2 archive to B1, retaining its inventory. Never run nodectl or bootstrap. In c1 use entrance.mjs, heads.mjs and relay-window.mjs from B1. Use relay.mjs and mesh.mjs from the parent product directory at 4bbd4be4185e60d0a8ac3714dcbd2cc918f69444. Link c1/node_modules and c1/gossip to the corresponding B1 directories. Supply blocks from the private reader ZIP 8a0c04ce239d7e96c66ed1b90e043dfad27a233819ca3871581dc1c070253583. The accompanying review bundle includes those inputs and an offline check script. No keys or operational roster required.
+In a fresh unprivileged Linux x86-64 work directory, verify the external package digest first. Extract the verified B2 archive to B1, retaining its inventory. Never run nodectl or bootstrap. In c1 use entrance.mjs, heads.mjs and relay-window.mjs from B1. Use relay.mjs and mesh.mjs from the parent product directory at 4bbd4be4185e60d0a8ac3714dcbd2cc918f69444. Link c1/node_modules and c1/gossip to the corresponding B1 directories. Supply blocks from the private reader ZIP 8a0c04ce239d7e96c66ed1b90e043dfad27a233819ca3871581dc1c070253583. The private inputs are separate from the reproducible installer. No keys or operational roster required.
 
     B1/node c1/check-replica.mjs blocks recovered
     B1/node c1/check-worker.mjs recovered blocks --corrupt
