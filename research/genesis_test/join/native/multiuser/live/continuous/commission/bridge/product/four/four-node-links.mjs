@@ -8,6 +8,7 @@ import { peerIdFromString, peerIdFromPrivateKey } from '@libp2p/peer-id'
 import { multiaddr } from '@multiformats/multiaddr'
 import { createSourceBoundRelay } from './source-bound-relay.mjs'
 import { discoveryService, openRouteAvailability } from './route-availability.mjs'
+import { step, preserve } from './startup-diagnostics.mjs'
 function requireThat (ok) { if (!ok) throw Error('Four-NODE host approval required') }
 function privateIP (ip) {
   const q=String(ip).split('.').map(Number)
@@ -54,13 +55,17 @@ function lifecycle (node,{live,control,withdrawal},afterStart){
       started=true
       guard=setInterval(()=>{if(!live())void stop().catch(()=>{process.exitCode=1})},100)
       try {
-        await node.start()
+        await step('listener-start',()=>node.start())
         requireThat(live())
-        const handle=await afterStart()
+        const handle=await step('discovery-ready',afterStart)
         close=handle?.close
         requireThat(live())
         return handle
-      } catch(e) { await stop(); throw e }
+      } catch(e) {
+        let cleanup
+        try { await stop() } catch(error) { cleanup=error }
+        throw preserve(e,cleanup)
+      }
     }
   }
 }
@@ -86,9 +91,11 @@ export async function prepareFourRelay({plan,identity,authorized,chargeCircuit,s
   return lifecycle(node,g,async()=>{
     node.services.pubsub.subscribe(topic)
     for(const addr of forwards){
-      const c=await node.dial(multiaddr(addr),{force:true,signal:AbortSignal.any([g.control,AbortSignal.timeout(3500)])})
-      requireThat(c.direct===true&&c.remoteAddr.toString()===addr&&
-        c.remotePeer.toString()===addr.split('/').at(-1))
+      await step('seed-authentication',async()=>{
+        const c=await node.dial(multiaddr(addr),{force:true,signal:AbortSignal.any([g.control,AbortSignal.timeout(3500)])})
+        requireThat(c.direct===true&&c.remoteAddr.toString()===addr&&
+          c.remotePeer.toString()===addr.split('/').at(-1))
+      })
     }
     return {ready:true, close:()=>node.services.pubsub.isStarted()&&node.services.pubsub.unsubscribe(topic)}
   })
