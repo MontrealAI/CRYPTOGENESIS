@@ -1,0 +1,5 @@
+#limits {margin-block:1rem; padding:1.2rem; border:1px solid var(--line);border-radius:1rem}
+#keepStatus,#visit {color:var(--mint);font-weight:650}
+#localNote {color:var(--muted);font-size:.92rem}
+#limits [hidden] {display:none}
+#finish {background:transparent}
