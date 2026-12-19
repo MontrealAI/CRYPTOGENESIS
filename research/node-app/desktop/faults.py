@@ -26,7 +26,7 @@ def reusable(profile):
     directory=profile/'proofs'
     with sqlite3.connect((directory/'custody.sqlite').as_uri()+'?mode=ro',uri=True) as db:
         sizes=dict(db.execute('SELECT k,size FROM objects'))
-    count=0
+    distinct=set()
     for p in blocks(profile):
         data=p.read_bytes()
         mh=bytes.fromhex('1220')+hashlib.sha256(data).digest()
@@ -38,8 +38,8 @@ def reusable(profile):
             digits='0123456789abcdefghijklmnopqrstuvwxyz'[digit]+digits
         marker=directory/'pins/pinned-block'/('k'+digits+'.data')
         if sizes.get(cid)==len(data) and marker.is_file():
-            count+=1
-    return count
+            distinct.add(cid)
+    return len(distinct)
 
 with tempfile.TemporaryDirectory() as folder:
     root=Path(folder).resolve()
