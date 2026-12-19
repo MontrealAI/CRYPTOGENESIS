@@ -40,18 +40,29 @@ def prepare(run, kit):
 
 async def start(kit, run, height):
     signer = subprocess.Popen([kit/'run','resume'],cwd=kit)
-    deadline = time.monotonic()+420
-    while time.monotonic()<deadline:
-        require(signer.poll() is None, 'Startup refusal')
-        path = run/'spool/out/feed'
-        if path.is_file():
-            data = load(path)
-            if data['online']==3 and data['closed'] is False and data['renewal']:
-                require(len(data['entries']) == height, 'Wrong resumed height')
-                return signer
-        await asyncio.sleep(.4)
-    await stop(kit, signer)
-    raise RuntimeError('Startup timed out. Retain original state for inspection.')
+    try:
+        deadline = time.monotonic()+420
+        while time.monotonic()<deadline:
+            require(signer.poll() is None, 'Startup refusal')
+            path = run/'spool/out/feed'
+            if path.is_file():
+                data = load(path)
+                if data['online']==3 and data['closed'] is False and data['renewal']:
+                    require(len(data['entries']) == height, 'Wrong resumed height')
+                    return signer
+            await asyncio.sleep(.4)
+        raise RuntimeError('Startup timed out. Retain original state for inspection.')
+    except BaseException:
+        # Ownership transfers only on return. Include cancellation and bad feed
+        # parsing. Never infer that a failed or interrupted startup is sealed.
+        try:
+            (run/'spool/PAUSE').touch()
+        finally:
+            if signer.poll() is None:
+                await stop(kit, signer)
+            else:
+                signer.wait()
+        raise
 
 
 async def stop(kit, signer):
