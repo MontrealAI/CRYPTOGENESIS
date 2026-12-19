@@ -1,0 +1,129 @@
+name: Community TEST core and fixture inputs
+on:
+  push:
+    branches: [test/field-inputs-bf264e15]
+    paths: ['.github/workflows/field-inputs.yml', 'research/genesis_test/field_inputs/**']
+permissions:
+  contents: read
+jobs:
+  original:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: tools
+          sparse-checkout: |
+            research/genesis_test/field_inputs
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: f1451c5747db481977bc0b1bf2aac89130108ad7
+          path: original
+          sparse-checkout: |
+            cryptogenesis
+            qualification
+            sovereign_compute
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: bf264e1505c202a2741acf8bb4a1357f3a539ecf
+          path: adapter
+          sparse-checkout: |
+            cryptogenesis
+            qualification
+            sovereign_compute
+            research/genesis_test/persistent_review/candidate
+            research/genesis_test/join/native/web
+      - name: Rebuild and read back the original native browser payload
+        run: |
+          set -eu
+          test "$(git -C original rev-parse HEAD^{tree})" = aec0f1238818588b9dffd60c5611fb7d378798bd
+          test "$(git -C adapter rev-parse HEAD^{tree})" = 12e59723d607286681aed41a88065d019106d344
+          python3 -ISB tools/research/genesis_test/field_inputs/stage.py original adapter components
+          cd components
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: Community-00001-source-components-UNSIGNED-TEST
+          path: components/
+          if-no-files-found: error
+          retention-days: 7
+  regression:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      DIR: research/genesis_test/join/native/multiuser/live/continuous/commission
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: 44c3746bb0402260c06ab7a328e21b3bdea1b92a
+          path: handoff
+          sparse-checkout: |
+            research/genesis_test/join/native/multiuser/live/continuous
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: f48696fa269c55793ee3268691ee27e88a0996e6
+          path: fix277
+          sparse-checkout: |
+            research/genesis_test/join/native/multiuser/live/continuous
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: 24350a2d3f84e1aa149aacb409e069be31573de8
+          path: fix278
+          sparse-checkout: |
+            research/genesis_test/join/native/multiuser/live/continuous
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: 75177f61e66e2b967caf6152d2f1423e29b1d05c
+          path: fix279
+          sparse-checkout: |
+            research/genesis_test/join/native/multiuser/live/continuous
+      - name: Install test imports only
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/python" -Im pip install --only-binary=:all: aiohttp==3.14.5 cryptography==50.0.0 playwright==1.62.0
+      - name: Check cancellation and child ownership on each source tree
+        run: |
+          set -eu
+          P="$RUNNER_TEMP/env/bin/python"
+          test "$(git -C handoff rev-parse HEAD)" = 44c3746bb0402260c06ab7a328e21b3bdea1b92a
+          test "$(git -C fix277 rev-parse HEAD)" = f48696fa269c55793ee3268691ee27e88a0996e6
+          test "$(git -C fix278 rev-parse HEAD)" = 24350a2d3f84e1aa149aacb409e069be31573de8
+          test "$(git -C fix279 rev-parse HEAD)" = 75177f61e66e2b967caf6152d2f1423e29b1d05c
+          "$P" -IB "handoff/$DIR/bridge/seat/test_cleanup.py" -v
+          "$P" -IB "fix278/$DIR/bridge/test_startup.py" -v
+          "$P" -IB "fix279/$DIR/bridge/test_startup.py" -v
+      - name: Exercise the actual managed factory against the archived public projection
+        if: success() || failure()
+        run: |
+          set -eu
+          P="$RUNNER_TEMP/env/bin/python"
+          cd "fix277/$DIR/sustain"
+          "$P" -ISB - "$RUNNER_TEMP/source" <<'PY'
+          import base64, hashlib, json, lzma, pathlib, sys
+          out = pathlib.Path(sys.argv[1])
+          out.mkdir(mode=0o700)
+          data = pathlib.Path('evidence/height13.json.xz').read_bytes()
+          sha = lambda b: hashlib.sha256(b).digest()
+          if sha(data).hex() != 'af22dbbeb7f5eb6313809d8054d4ae56aa14f5a68b898c8b4b52eb2f50673af7':
+              raise ValueError('wrong test archive')
+          records = json.loads(lzma.decompress(data))
+          if len(records) != 53:
+              raise ValueError('incomplete archive')
+          for key, text in records.items():
+              data = text.encode()
+              if key != 'b' + base64.b32encode(bytes([1,85,18,32])+sha(data)).decode().lower().rstrip('='):
+                  raise ValueError('content mismatch')
+              (out / key).write_bytes(data)
+          PY
+          "$P" -IB check.py "$RUNNER_TEMP/source" Trial.test_long_lab_policy_factory -v
