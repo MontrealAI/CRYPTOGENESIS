@@ -1,0 +1,58 @@
+name: C1 private TEST staging provenance
+on:
+  push:
+    branches: [test/c1-package-4a073439]
+    paths: [.github/workflows/c1-stage.yml]
+permissions:
+  contents: read
+env:
+  SOURCE: 42e50cbe3b01f53195e59c0c70ce7adc74de3a9e
+  EXPECTED: e3c8adcdb9edf7cdf7986df597edcce5fbd6d5ebb21c89efff2bc19492c21312
+jobs:
+  build:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        replica: [1, 2]
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python3 -IB research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/c1/stage.py C1-stage.pyz
+          echo "$EXPECTED  C1-stage.pyz" | sha256sum -c -
+          python3 -Im zipfile -t C1-stage.pyz
+      - if: matrix.replica == 1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: C1-private-stage
+          path: C1-stage.pyz
+          retention-days: 3
+          if-no-files-found: error
+  provenance:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: C1-private-stage
+      - run: echo "$EXPECTED  C1-stage.pyz" | sha256sum -c -
+      - uses: actions/attest@8328c6e79c9e5a3aad215ba0398509307198c365
+        with:
+          subject-path: C1-stage.pyz
+      - name: Verify hosted builder and exact workflow commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify C1-stage.pyz --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/c1-stage.yml" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
