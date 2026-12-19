@@ -129,7 +129,7 @@ if (typeof document==='undefined') {
   const C=/^bafkrei[a-z2-7]{52}$/
   const H=/^[a-f0-9]{64}$/
   const parts=['seals','receipts','checkpoints']
-  const decode=buf=>new TextDecoder('utf-8',{fatal:true}).decode(buf)
+  const decode=buf=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buf)
   const raw=value=>new TextEncoder().encode(JSON.stringify(value))
   const canonical=o=>Array.isArray(o)?o.map(canonical):o&&typeof o==='object'?
     Object.fromEntries(Object.keys(o).sort().map(key=>[key,canonical(o[key])])):o
@@ -143,6 +143,34 @@ if (typeof document==='undefined') {
       while(bits>=5) name+=alphabet[(buffer>>>(bits-=5))&31]
     }
     return bits ? name+alphabet[(buffer<<(5-bits))&31] : name
+  }
+  // segments.py publishes [original, sidecar] pairs. The sidecar only
+  // locates bytes. The historical header always commits to the original CID.
+  async function sealBytes(original,hint,read){
+    const unit=1048576
+    const valid=k=>typeof k==='string'&&C.test(k)
+    async function checked(key,max){
+      need(valid(key))
+      const b=await read(key,max)
+      need(b instanceof Uint8Array&&b.length>0&&b.length<=max&&await cid(b)===key)
+      return b
+    }
+    need(valid(original))
+    if(hint===null) return checked(original,unit)
+    const value=decode(await checked(hint,512))
+    const {parts,schema,size}=JSON.parse(value)
+    need(schema==='test-seal-parts-1'&&Number.isSafeInteger(size)&&size>unit&&size<=3*unit)
+    need(Array.isArray(parts)&&parts.length===Math.ceil(size/unit)&&parts.every(valid))
+    need(value===JSON.stringify({original,parts,schema,size}))
+    const bytes=new Uint8Array(size)
+    for(let i=0;i<parts.length;i++){
+      const count=Math.min(unit,size-i*unit)
+      const part=await checked(parts[i],count)
+      need(part.length===count)
+      bytes.set(part,i*unit)
+    }
+    need(await cid(bytes)===original)
+    return bytes
   }
   function run(...data){
     return new Promise((resolve,reject)=>{
@@ -168,6 +196,26 @@ if (typeof document==='undefined') {
     const {height,link}=JSON.parse(item)
     need(Number.isSafeInteger(height)&&height>=1&&C.test(link)&&chunks[height-1]?.link===link)
   }
+  const expanded=profile=>JSON.parse(profile).genesis.validator_capacity==='valueless-bounded-validator-expansion-v2'
+  function sealIndex(feed,profile,chunks){
+    // Optional test-seal-parts-1 hints belong to this response only.
+    // Validate against the anchored chain before fetching any sidecar.
+    const index=new Map()
+    if(!Object.hasOwn(feed,'sealParts')) return index
+    const entries=feed.sealParts
+    need(expanded(profile)&&Array.isArray(entries)&&entries.length>0&&entries.length<=chunks.length)
+    const originals=new Set(chunks.map(c=>c.seals))
+    const manifests=new Set()
+    for(const pair of entries){
+      need(Array.isArray(pair)&&pair.length===2)
+      const [original,hint]=pair
+      need(originals.has(original)&&!index.has(original))
+      need(typeof hint==='string'&&C.test(hint)&&!originals.has(hint)&&!manifests.has(hint))
+      index.set(original,hint)
+      manifests.add(hint)
+    }
+    return index
+  }
   async function recover(origin) {
     const p=PROFILE.pins
     const deadline=AbortSignal.timeout(90000)
@@ -179,9 +227,10 @@ if (typeof document==='undefined') {
       remaining-=data.length
       return data
     }
+    const read=(key,limit)=>get('/ipfs/'+key+'?format=raw',limit)
     const block=async (k,limit=1048576)=>{
       need(typeof k==='string'&&C.test(k))
-      const data=await get('/ipfs/'+k+'?format=raw',limit)
+      const data=await read(k,limit)
       need(await cid(data)===k)
       return decode(data)
     }
@@ -205,9 +254,13 @@ if (typeof document==='undefined') {
     need(link===null)
     await anchor(chunks)
     const payload={profile:await block(chunks[0].profile)}
+    const hints=sealIndex(feed,payload.profile,chunks)
     for(const k of parts){
       payload[k]=[]
-      for(const c of chunks) payload[k].push(await block(c[k]))
+      for(const c of chunks){
+        const key=c[k]
+        payload[k].push(k==='seals'?decode(await sealBytes(key,hints.get(key)??null,read)):await block(key))
+      }
     }
     const rows=await replay(payload,chunks)
     const last=rows.at(-1)
@@ -261,9 +314,7 @@ if (typeof document==='undefined') {
       return cid(bytes)
     }
     const profileCid=await object(profile)
-    // Portable files can carry full native v2 seals. NODE raw blocks stay capped at 1 MiB.
-    const expanded=JSON.parse(profile).genesis.validator_capacity==='valueless-bounded-validator-expansion-v2'
-    const sealLimit=expanded?3*1024*1024:1048576
+    const sealLimit=expanded(profile)?3*1048576:1048576
     const chunks=[]
     let previous=null
     for(let i=0;i<seals.length;i++){
