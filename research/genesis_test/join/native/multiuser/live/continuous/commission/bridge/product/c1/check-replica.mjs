@@ -26,9 +26,18 @@ try {
     fn(join(dir,name+'.db'),{start,end,digest,bytes:n*1048576},{initialize:true}).close()
   }
   const plan={start,end,digest,self,address:'10.42.0.1',port:4401,peers,seeds:peers}
-  const handle=await prepare(dir,plan,()=>true)
+  let permission=true
+  const handle=await prepare(dir,plan,()=>{
+    if (!permission) throw Error('External authority withdrawn')
+    return true
+  })
   assert.equal(handle.ready(),false)
-  await handle.stop()
+  permission=false
+  await new Promise(resolve=>setTimeout(resolve,160))
+  const probe=relayWindow(join(dir,"circuits.db"),{start,end,digest,bytes:8*1048576})
+  assert.equal(probe.allowed(),false)
+  probe.close()
+  await Promise.all([handle.stop(),handle.stop()])
   await assert.rejects(prepare(dir,plan,()=>true))
   a=await openStore(join(dir,'one'))
   b=await openStore(join(dir,'two'))
