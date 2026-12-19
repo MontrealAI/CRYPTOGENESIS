@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "scope": "loopback only, remotely observed libp2p socket source",
+  "sourceAddresses": {
+    "listenerOnly": "127.0.0.1",
+    "roleA": "127.0.0.2",
+    "roleB": "127.0.0.3"
+  },
+  "unassignedSourceFailsClosed": true
+}

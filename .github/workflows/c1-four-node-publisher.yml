@@ -1,0 +1,160 @@
+# TEST review only. No push trigger, artifact publishing or attestation.
+name: C1 four-NODE TEST reviewed publisher
+on:
+  pull_request:
+    branches: ['test/four-node-operational-publisher']
+permissions: {}
+env:
+  EXPECTED_REPO: MontrealAI/CRYPTOGENESIS
+  RELEASE_REF: refs/heads/test/four-node-operational-publisher
+  B2_SOURCE: bcd80ff7be4c3991e6088bedb731c6ac12e71a15
+  B2_SHA: c88a8da4f89a7eade1762e124adaed100fa918ed9a7a2625dc7b5420de7a92c4
+  SOURCE_SHA: 5561e9c6d8d85562218807a9cf3d24bf219432152a29673cb5278d846ca0deae
+  SOURCE_NAME: SOVEREIGN-C1-Four-NODE-Source-Bound-UNSIGNED.zip
+  FULL_NAME: SOVEREIGN-C1-Four-NODE-TEST-Runtime.zip
+  SPEC: qualification/c1-four-node-publisher
+jobs:
+  build_a: &publisher_build
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == 'test/four-node-operational-publisher') || (github.event_name == 'push' && github.ref == 'refs/heads/test/four-node-operational-publisher' && github.ref_protected))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    outputs:
+      source_sha: ${{ steps.digests.outputs.source_sha }}
+      runtime_sha: ${{ steps.digests.outputs.runtime_sha }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate reviewed TEST tip and construct source-only evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 24.04
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" != 0
+          test "$GITHUB_REPOSITORY" = "$EXPECTED_REPO"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          case "$GITHUB_EVENT_NAME" in
+            pull_request)
+              test "refs/heads/$GITHUB_BASE_REF" = "$RELEASE_REF"
+              [[ "$GITHUB_REF" == refs/pull/*/merge ]]
+              ;;
+            push)
+              test "$GITHUB_REF" = "$RELEASE_REF"
+              test "$(git ls-remote --exit-code origin "$RELEASE_REF" | cut -f1)" = "$GITHUB_SHA"
+              ;;
+            *) exit 1;;
+          esac
+          mkdir "$RUNNER_TEMP/c1"
+          python3 -IB "$SPEC/pack.py" source --files "$SPEC/source" \
+            --lock "$SPEC/SOURCE-MEMBERS.sha256" --out "$RUNNER_TEMP/c1/$SOURCE_NAME"
+          echo "$SOURCE_SHA  $RUNNER_TEMP/c1/$SOURCE_NAME" | sha256sum -c -
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.B2_SOURCE }}
+          path: b2-public-reference
+          persist-credentials: false
+      - name: Independently reproduce B2 from public exact inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C b2-public-reference rev-parse HEAD)" = "$B2_SOURCE"
+          repo="$PWD"
+          cd "$RUNNER_TEMP/c1"
+          python3 -IB "$repo/b2-public-reference/research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product/b1/qualification/ubuntu/release.py"
+          echo "$B2_SHA  B2.tar.gz" | sha256sum -c -
+          (cd B1 && echo 'f54078271eb8fa8714776fb7245a40fd6ae721e3141df060e367e3bb60342b16  FILES.sha256' | sha256sum -c - && sha256sum --quiet -c FILES.sha256)
+          test "$(B1/node --version)" = v24.24.0
+      - name: Qualify reviewed signer-free code using only synthetic loopback fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$PWD/$SPEC"
+          # Never run nodectl/bootstrap; run only named held source qualification programs.
+          b="$RUNNER_TEMP/c1/B1"
+          cp "$repo"/source/*.mjs "$b/"
+          cp "$repo/check-c1-relay-retrieval.mjs" "$b/"
+          cd "$b"
+          for f in commission-roles.mjs four-node-links.mjs source-tcp.mjs source-bound-relay.mjs; do ./node --check "$f"; done
+          timeout 12 ./node check-consolidated-staging.mjs
+          timeout 18 ./node check-source-bound-role.mjs
+          timeout 35 ./node check-route-availability.mjs
+          timeout 45 ./node check-c1-relay-retrieval.mjs
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c1-reviewed-source-${{ github.job }}
+          path: ${{ runner.temp }}/c1/SOVEREIGN-C1-Four-NODE-Source-Bound-UNSIGNED.zip
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+      - name: Inventory every redistributed pinned public input (metadata only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -IB "$SPEC/inspect-b2-licenses.py" "$RUNNER_TEMP/c1/B2.tar.gz" > "$RUNNER_TEMP/c1/B2-LICENSE-INVENTORY.json"
+          cmp "$SPEC/B2-LICENSE-INVENTORY.json" "$RUNNER_TEMP/c1/B2-LICENSE-INVENTORY.json"
+      - name: Construct full runtime-bearing candidate or fail closed
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -IB "$SPEC/pack.py" full \
+            --source "$RUNNER_TEMP/c1/$SOURCE_NAME" --b2 "$RUNNER_TEMP/c1/B2.tar.gz" \
+            --decision "$SPEC/REDISTRIBUTION-DECISION.json" --notices "$SPEC/REDISTRIBUTION-NOTICES.txt" \
+            --license-inventory "$RUNNER_TEMP/c1/B2-LICENSE-INVENTORY.json" \
+            --installer "$SPEC/prepare_four_node_runtime.py" --out "$RUNNER_TEMP/c1/$FULL_NAME" \
+            --commit "$GITHUB_SHA" --ref "$RELEASE_REF"
+          archive="$RUNNER_TEMP/c1/$FULL_NAME"
+          digest="$(sha256sum "$archive" | cut -d' ' -f1)"
+          # This digest is mechanical CI input, not consumer authentication. No service opens.
+          python3 -IB "$SPEC/prepare_four_node_runtime.py" --verified-sha256 "$digest" "$archive" "$RUNNER_TEMP/c1/full-stage"
+          test -s "$RUNNER_TEMP/c1/full-stage/MANIFEST.json"
+          test ! -e "$RUNNER_TEMP/c1/full-stage/nodectl"
+          (cd "$RUNNER_TEMP/c1/full-stage" && ./node check-consolidated-staging.mjs)
+        # Exact redistributable runtime output created from public dependencies and authoritative review.
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c1-full-runtime-${{ github.job }}
+          path: ${{ runner.temp }}/c1/SOVEREIGN-C1-Four-NODE-TEST-Runtime.zip
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+      - name: Export source and runtime digests to required merge gate
+        id: digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "source_sha=$(sha256sum "$RUNNER_TEMP/c1/$SOURCE_NAME" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "runtime_sha=$(sha256sum "$RUNNER_TEMP/c1/$FULL_NAME" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  build_b: *publisher_build
+  test-publisher-qualification:
+    name: test-publisher-qualification
+    if: always()
+    needs: [build_a, build_b]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require both jobs and matching source and full runtime digests
+        shell: bash
+        env:
+          A_RESULT: ${{ needs.build_a.result }}
+          B_RESULT: ${{ needs.build_b.result }}
+          A_SOURCE: ${{ needs.build_a.outputs.source_sha }}
+          B_SOURCE: ${{ needs.build_b.outputs.source_sha }}
+          A_FULL: ${{ needs.build_a.outputs.runtime_sha }}
+          B_FULL: ${{ needs.build_b.outputs.runtime_sha }}
+        run: |
+          set -euo pipefail
+          test "$A_RESULT" = success
+          test "$B_RESULT" = success
+          test "$A_SOURCE" = "$SOURCE_SHA"
+          test "$B_SOURCE" = "$SOURCE_SHA"
+          [[ "$A_FULL" =~ ^[0-9a-f]{64}$ ]]
+          test "$A_FULL" = "$B_FULL"

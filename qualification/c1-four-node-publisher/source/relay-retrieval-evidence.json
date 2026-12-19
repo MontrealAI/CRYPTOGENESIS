@@ -1,0 +1,14 @@
+{
+  "scope": "loopback, synthetic data only",
+  "root": "bafkreichovltp4a5jccepfhfioik74hdbj4j7gpg2chc5ubeus4fop67ti",
+  "objects": 21,
+  "relayA": 1,
+  "relayB": 1,
+  "sourceDeletedBeforeBorrower": true,
+  "borrowerInitiallyEmpty": true,
+  "offlineRestart": true,
+  "source": 21,
+  "mirrorFetch": 21,
+  "mirrorServe": 21,
+  "borrowerFetch": 21
+}

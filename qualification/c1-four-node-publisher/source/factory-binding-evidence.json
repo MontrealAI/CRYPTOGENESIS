@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "scope": "same configured production TCP factory using loopback-review fixture",
+  "missingAndMismatchRejectedBeforeSetup": true,
+  "transportOverrideRefused": true,
+  "publicDialOverrideIgnored": true,
+  "remoteObserved": [
+    "127.0.0.2",
+    "127.0.0.3"
+  ]
+}

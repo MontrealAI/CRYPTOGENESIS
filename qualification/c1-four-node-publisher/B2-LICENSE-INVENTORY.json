@@ -1,0 +1,2657 @@
+{
+  "archived_first_level_vendor_notices": {
+    "B1/DENQUE-LICENSE": "cd9809cec53323a3e4977bb8f3c7fd4009e32c10966f92165528a457ecedba8e",
+    "B1/GOSSIPSUB-LICENSE": "8f71659370c5268d9a1dc962a46232540e8fca63462586d8efaa95aab492a208",
+    "B1/NODE-LICENSE": "0d3371e921ea91519c5fb046f169eb2fb3ac3a9cee53d06a7e87604425dc491b",
+    "B1/licenses/libsodium23": "10d3576a7a0af8afb5601f358c06eb8c24b02192bb71ed4fb9a328a0979ec74b",
+    "B1/licenses/libssl3t64": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+    "B1/licenses/openssl": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35"
+  },
+  "b2_sha256": "c88a8da4f89a7eade1762e124adaed100fa918ed9a7a2625dc7b5420de7a92c4",
+  "components": [
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9c17f5c830232d45eab60e1bdc8f5cb4df631ddf56fe29aeced3009256e544b0"
+      },
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "multiformats",
+      "path": "B1/node_modules/@achingbrain/http-parser-js/node_modules/multiformats/",
+      "public_notice_source": "https://registry.npmjs.org/multiformats/-/multiformats-13.4.2.tgz",
+      "version": "13.4.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "uint8arrays",
+      "path": "B1/node_modules/@achingbrain/http-parser-js/node_modules/uint8arrays/",
+      "public_notice_source": "https://registry.npmjs.org/uint8arrays/-/uint8arrays-5.1.1.tgz",
+      "version": "5.1.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE.md": "78cd8b5ed8c97bfca3d7ba48cbba846df42bfcf96ebe137cd6122100236fb6e1"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@achingbrain/http-parser-js",
+      "path": "B1/node_modules/@achingbrain/http-parser-js/",
+      "public_notice_source": "https://registry.npmjs.org/@achingbrain/http-parser-js/-/http-parser-js-0.5.9.tgz",
+      "version": "0.5.9"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@achingbrain/nat-port-mapper",
+      "path": "B1/node_modules/@achingbrain/nat-port-mapper/",
+      "public_notice_source": "https://registry.npmjs.org/@achingbrain/nat-port-mapper/-/nat-port-mapper-4.0.5.tgz",
+      "version": "4.0.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@achingbrain/ssdp",
+      "path": "B1/node_modules/@achingbrain/ssdp/",
+      "public_notice_source": "https://registry.npmjs.org/@achingbrain/ssdp/-/ssdp-4.2.4.tgz",
+      "version": "4.2.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "fec0ff2a1743ded0fc7215464af3beece2f803f5e538b17ed242a7384de94cda"
+      },
+      "metadata_license_claim": "Apache-2.0",
+      "name": "@chainsafe/as-chacha20poly1305",
+      "path": "B1/node_modules/@chainsafe/as-chacha20poly1305/",
+      "public_notice_source": "https://registry.npmjs.org/@chainsafe/as-chacha20poly1305/-/as-chacha20poly1305-0.1.0.tgz",
+      "version": "0.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "fec0ff2a1743ded0fc7215464af3beece2f803f5e538b17ed242a7384de94cda"
+      },
+      "metadata_license_claim": "Apache-2.0",
+      "name": "@chainsafe/as-sha256",
+      "path": "B1/node_modules/@chainsafe/as-sha256/",
+      "public_notice_source": "https://registry.npmjs.org/@chainsafe/as-sha256/-/as-sha256-1.2.5.tgz",
+      "version": "1.2.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "5a3ae4c5e7cc28c892b0bae0f189a41565ec39a09d06efa72e06565d8286a3a2"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@chainsafe/is-ip",
+      "path": "B1/node_modules/@chainsafe/is-ip/",
+      "public_notice_source": "https://registry.npmjs.org/@chainsafe/is-ip/-/is-ip-2.1.0.tgz",
+      "version": "2.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "377ff97a3b308fee71ed32beb35fa189e48aa3f65681623c66d977b0814390f2"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@chainsafe/netmask",
+      "path": "B1/node_modules/@chainsafe/netmask/",
+      "public_notice_source": "https://registry.npmjs.org/@chainsafe/netmask/-/netmask-2.0.0.tgz",
+      "version": "2.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "6a134e51aa31496c15a741592fc5d782b2dbf8d8b6b8524e15c8520ae0cd6374"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@dnsquery/dns-packet",
+      "path": "B1/node_modules/@dnsquery/dns-packet/",
+      "public_notice_source": "https://registry.npmjs.org/@dnsquery/dns-packet/-/dns-packet-6.1.1.tgz",
+      "version": "6.1.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@helia/bitswap",
+      "path": "B1/node_modules/@helia/bitswap/",
+      "public_notice_source": "https://registry.npmjs.org/@helia/bitswap/-/bitswap-4.0.22.tgz",
+      "version": "4.0.22"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@helia/delegated-routing-client",
+      "path": "B1/node_modules/@helia/delegated-routing-client/",
+      "public_notice_source": "https://registry.npmjs.org/@helia/delegated-routing-client/-/delegated-routing-client-1.0.7.tgz",
+      "version": "1.0.7"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@helia/delegated-routing-v1-http-api-client",
+      "path": "B1/node_modules/@helia/delegated-routing-v1-http-api-client/",
+      "public_notice_source": "https://registry.npmjs.org/@helia/delegated-routing-v1-http-api-client/-/delegated-routing-v1-http-api-client-9.0.3.tgz",
+      "version": "9.0.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@helia/fallback-router",
+      "path": "B1/node_modules/@helia/fallback-router/",
+      "public_notice_source": "https://registry.npmjs.org/@helia/fallback-router/-/fallback-router-1.1.2.tgz",
+      "version": "1.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@helia/http",
+      "path": "B1/node_modules/@helia/http/",
+      "public_notice_source": "https://registry.npmjs.org/@helia/http/-/http-4.1.1.tgz",
+      "version": "4.1.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@helia/interface",
+      "path": "B1/node_modules/@helia/interface/",
+      "public_notice_source": "https://registry.npmjs.org/@helia/interface/-/interface-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@helia/libp2p",
+      "path": "B1/node_modules/@helia/libp2p/",
+      "public_notice_source": "https://registry.npmjs.org/@helia/libp2p/-/libp2p-2.2.0.tgz",
+      "version": "2.2.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@helia/trustless-gateway-client",
+      "path": "B1/node_modules/@helia/trustless-gateway-client/",
+      "public_notice_source": "https://registry.npmjs.org/@helia/trustless-gateway-client/-/trustless-gateway-client-1.0.9.tgz",
+      "version": "1.0.9"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@helia/utils",
+      "path": "B1/node_modules/@helia/utils/",
+      "public_notice_source": "https://registry.npmjs.org/@helia/utils/-/utils-3.0.8.tgz",
+      "version": "3.0.8"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@ipld/dag-cbor",
+      "path": "B1/node_modules/@ipld/dag-cbor/",
+      "public_notice_source": "https://registry.npmjs.org/@ipld/dag-cbor/-/dag-cbor-11.0.0.tgz",
+      "version": "11.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@ipld/dag-json",
+      "path": "B1/node_modules/@ipld/dag-json/",
+      "public_notice_source": "https://registry.npmjs.org/@ipld/dag-json/-/dag-json-12.0.0.tgz",
+      "version": "12.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9c17f5c830232d45eab60e1bdc8f5cb4df631ddf56fe29aeced3009256e544b0"
+      },
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@ipld/dag-pb",
+      "path": "B1/node_modules/@ipld/dag-pb/",
+      "public_notice_source": "https://registry.npmjs.org/@ipld/dag-pb/-/dag-pb-4.2.0.tgz",
+      "version": "4.2.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@ipshipyard/crypto/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@ipshipyard/crypto",
+      "path": "B1/node_modules/@ipshipyard/crypto/",
+      "public_notice_source": "https://registry.npmjs.org/@ipshipyard/crypto/-/crypto-1.1.0.tgz",
+      "version": "1.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@ipshipyard/keychain",
+      "path": "B1/node_modules/@ipshipyard/keychain/",
+      "public_notice_source": "https://registry.npmjs.org/@ipshipyard/keychain/-/keychain-1.0.2.tgz",
+      "version": "1.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@ipshipyard/libp2p-auto-tls",
+      "path": "B1/node_modules/@ipshipyard/libp2p-auto-tls/",
+      "public_notice_source": "https://registry.npmjs.org/@ipshipyard/libp2p-auto-tls/-/libp2p-auto-tls-2.0.2.tgz",
+      "version": "2.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "09fd9784b65e00b09b6366845098a2cb6d6f559e84d292528f1e462c9e4acb62"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@leichtgewicht/ip-codec",
+      "path": "B1/node_modules/@leichtgewicht/ip-codec/",
+      "public_notice_source": "https://registry.npmjs.org/@leichtgewicht/ip-codec/-/ip-codec-2.0.5.tgz",
+      "version": "2.0.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/autonat/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/autonat",
+      "path": "B1/node_modules/@libp2p/autonat/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/autonat/-/autonat-3.0.35.tgz",
+      "version": "3.0.35"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/bootstrap",
+      "path": "B1/node_modules/@libp2p/bootstrap/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/bootstrap/-/bootstrap-12.0.41.tgz",
+      "version": "12.0.41"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/circuit-relay-v2/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/circuit-relay-v2",
+      "path": "B1/node_modules/@libp2p/circuit-relay-v2/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/circuit-relay-v2/-/circuit-relay-v2-4.2.20.tgz",
+      "version": "4.2.20"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/config",
+      "path": "B1/node_modules/@libp2p/config/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/config/-/config-1.1.41.tgz",
+      "version": "1.1.41"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/crypto/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/crypto",
+      "path": "B1/node_modules/@libp2p/crypto/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/crypto/-/crypto-5.2.1.tgz",
+      "version": "5.2.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/dcutr/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/dcutr",
+      "path": "B1/node_modules/@libp2p/dcutr/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/dcutr/-/dcutr-3.0.35.tgz",
+      "version": "3.0.35"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/http-fetch",
+      "path": "B1/node_modules/@libp2p/http-fetch/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/http-fetch/-/http-fetch-4.0.4.tgz",
+      "version": "4.0.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/http-peer-id-auth",
+      "path": "B1/node_modules/@libp2p/http-peer-id-auth/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/http-peer-id-auth/-/http-peer-id-auth-2.0.3.tgz",
+      "version": "2.0.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/http-utils",
+      "path": "B1/node_modules/@libp2p/http-utils/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/http-utils/-/http-utils-2.0.6.tgz",
+      "version": "2.0.6"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/http-websocket",
+      "path": "B1/node_modules/@libp2p/http-websocket/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/http-websocket/-/http-websocket-2.0.4.tgz",
+      "version": "2.0.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/http",
+      "path": "B1/node_modules/@libp2p/http/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/http/-/http-2.0.6.tgz",
+      "version": "2.0.6"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/identify/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/identify",
+      "path": "B1/node_modules/@libp2p/identify/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/identify/-/identify-4.1.21.tgz",
+      "version": "4.1.21"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/interface-internal",
+      "path": "B1/node_modules/@libp2p/interface-internal/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/interface-internal/-/interface-internal-3.2.5.tgz",
+      "version": "3.2.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/interface",
+      "path": "B1/node_modules/@libp2p/interface/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/interface/-/interface-3.4.0.tgz",
+      "version": "3.4.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/kad-dht/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/kad-dht",
+      "path": "B1/node_modules/@libp2p/kad-dht/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/kad-dht/-/kad-dht-16.4.14.tgz",
+      "version": "16.4.14"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/keychain",
+      "path": "B1/node_modules/@libp2p/keychain/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/keychain/-/keychain-6.1.11.tgz",
+      "version": "6.1.11"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/logger",
+      "path": "B1/node_modules/@libp2p/logger/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/logger/-/logger-6.2.17.tgz",
+      "version": "6.2.17"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/mdns",
+      "path": "B1/node_modules/@libp2p/mdns/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/mdns/-/mdns-12.0.41.tgz",
+      "version": "12.0.41"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/mplex",
+      "path": "B1/node_modules/@libp2p/mplex/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/mplex/-/mplex-12.0.41.tgz",
+      "version": "12.0.41"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/multistream-select",
+      "path": "B1/node_modules/@libp2p/multistream-select/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/multistream-select/-/multistream-select-7.0.34.tgz",
+      "version": "7.0.34"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/noise/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/noise",
+      "path": "B1/node_modules/@libp2p/noise/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/noise/-/noise-17.0.13.tgz",
+      "version": "17.0.13"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/peer-collections",
+      "path": "B1/node_modules/@libp2p/peer-collections/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/peer-collections/-/peer-collections-7.0.35.tgz",
+      "version": "7.0.35"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/peer-id",
+      "path": "B1/node_modules/@libp2p/peer-id/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/peer-id/-/peer-id-6.0.19.tgz",
+      "version": "6.0.19"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/peer-record/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/peer-record",
+      "path": "B1/node_modules/@libp2p/peer-record/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/peer-record/-/peer-record-9.0.20.tgz",
+      "version": "9.0.20"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/peer-store/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/peer-store",
+      "path": "B1/node_modules/@libp2p/peer-store/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/peer-store/-/peer-store-12.0.37.tgz",
+      "version": "12.0.37"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/ping",
+      "path": "B1/node_modules/@libp2p/ping/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/ping/-/ping-3.1.20.tgz",
+      "version": "3.1.20"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/record/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/record",
+      "path": "B1/node_modules/@libp2p/record/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/record/-/record-4.0.15.tgz",
+      "version": "4.0.15"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/tcp",
+      "path": "B1/node_modules/@libp2p/tcp/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/tcp/-/tcp-11.0.35.tgz",
+      "version": "11.0.35"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@libp2p/tls/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/tls",
+      "path": "B1/node_modules/@libp2p/tls/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/tls/-/tls-3.1.17.tgz",
+      "version": "3.1.17"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/upnp-nat",
+      "path": "B1/node_modules/@libp2p/upnp-nat/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/upnp-nat/-/upnp-nat-4.0.35.tgz",
+      "version": "4.0.35"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/utils/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/utils",
+      "path": "B1/node_modules/@libp2p/utils/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/utils/-/utils-7.4.7.tgz",
+      "version": "7.4.7"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/@libp2p/webrtc/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-7.1.2.tgz",
+      "version": "7.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/webrtc",
+      "path": "B1/node_modules/@libp2p/webrtc/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/webrtc/-/webrtc-7.0.6.tgz",
+      "version": "7.0.6"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/websockets",
+      "path": "B1/node_modules/@libp2p/websockets/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/websockets/-/websockets-10.1.29.tgz",
+      "version": "10.1.29"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@libp2p/yamux",
+      "path": "B1/node_modules/@libp2p/yamux/",
+      "public_notice_source": "https://registry.npmjs.org/@libp2p/yamux/-/yamux-8.0.13.tgz",
+      "version": "8.0.13"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@multiformats/dns",
+      "path": "B1/node_modules/@multiformats/dns/",
+      "public_notice_source": "https://registry.npmjs.org/@multiformats/dns/-/dns-1.0.15.tgz",
+      "version": "1.0.15"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@multiformats/multiaddr-matcher",
+      "path": "B1/node_modules/@multiformats/multiaddr-matcher/",
+      "public_notice_source": "https://registry.npmjs.org/@multiformats/multiaddr-matcher/-/multiaddr-matcher-3.0.2.tgz",
+      "version": "3.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@multiformats/multiaddr-to-uri",
+      "path": "B1/node_modules/@multiformats/multiaddr-to-uri/",
+      "public_notice_source": "https://registry.npmjs.org/@multiformats/multiaddr-to-uri/-/multiaddr-to-uri-12.0.0.tgz",
+      "version": "12.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@multiformats/multiaddr",
+      "path": "B1/node_modules/@multiformats/multiaddr/",
+      "public_notice_source": "https://registry.npmjs.org/@multiformats/multiaddr/-/multiaddr-13.0.3.tgz",
+      "version": "13.0.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "@multiformats/uri-to-multiaddr",
+      "path": "B1/node_modules/@multiformats/uri-to-multiaddr/",
+      "public_notice_source": "https://registry.npmjs.org/@multiformats/uri-to-multiaddr/-/uri-to-multiaddr-10.0.0.tgz",
+      "version": "10.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "f36671a5487c9c5050efacb58011c37c24c55a889803cb036cf9d9a6347c1e2d"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@noble/ciphers",
+      "path": "B1/node_modules/@noble/ciphers/",
+      "public_notice_source": "https://registry.npmjs.org/@noble/ciphers/-/ciphers-2.5.0.tgz",
+      "version": "2.5.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@noble/curves",
+      "path": "B1/node_modules/@noble/curves/",
+      "public_notice_source": "https://registry.npmjs.org/@noble/curves/-/curves-2.5.0.tgz",
+      "version": "2.5.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@noble/hashes",
+      "path": "B1/node_modules/@noble/hashes/",
+      "public_notice_source": "https://registry.npmjs.org/@noble/hashes/-/hashes-2.5.0.tgz",
+      "version": "2.5.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "MPL 2.0",
+      "name": "@node-datachannel/linux-x64-gnu",
+      "path": "B1/node_modules/@node-datachannel/linux-x64-gnu/",
+      "public_notice_source": "https://registry.npmjs.org/@node-datachannel/linux-x64-gnu/-/linux-x64-gnu-0.33.7.tgz",
+      "version": "0.33.7"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@nodelib/fs.scandir",
+      "path": "B1/node_modules/@nodelib/fs.scandir/",
+      "public_notice_source": "https://registry.npmjs.org/@nodelib/fs.scandir/-/fs.scandir-2.1.5.tgz",
+      "version": "2.1.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@nodelib/fs.stat",
+      "path": "B1/node_modules/@nodelib/fs.stat/",
+      "public_notice_source": "https://registry.npmjs.org/@nodelib/fs.stat/-/fs.stat-2.0.5.tgz",
+      "version": "2.0.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@nodelib/fs.walk",
+      "path": "B1/node_modules/@nodelib/fs.walk/",
+      "public_notice_source": "https://registry.npmjs.org/@nodelib/fs.walk/-/fs.walk-1.2.8.tgz",
+      "version": "1.2.8"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-asym-key/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "1a00d37fb9fca78a7f792fa6c8fd13f0123388756d81b471bcec11484316ff73"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-asym-key",
+      "path": "B1/node_modules/@peculiar/asn1-asym-key/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-asym-key/-/asn1-asym-key-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-cms/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "1ecdd8e8977af83c07c5f97bec87b47d27059b7ea323ca3160fbfa2314f5d99c"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-cms",
+      "path": "B1/node_modules/@peculiar/asn1-cms/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-cms/-/asn1-cms-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-csr/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "031b1aac1313d91559ecc89cb6ce7c822f39f1a1259fae0f9b8d01a90c35c85a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-csr",
+      "path": "B1/node_modules/@peculiar/asn1-csr/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-csr/-/asn1-csr-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-ecc/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "031b1aac1313d91559ecc89cb6ce7c822f39f1a1259fae0f9b8d01a90c35c85a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-ecc",
+      "path": "B1/node_modules/@peculiar/asn1-ecc/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-ecc/-/asn1-ecc-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-pfx/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "031b1aac1313d91559ecc89cb6ce7c822f39f1a1259fae0f9b8d01a90c35c85a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-pfx",
+      "path": "B1/node_modules/@peculiar/asn1-pfx/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-pfx/-/asn1-pfx-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-pkcs8/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "031b1aac1313d91559ecc89cb6ce7c822f39f1a1259fae0f9b8d01a90c35c85a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-pkcs8",
+      "path": "B1/node_modules/@peculiar/asn1-pkcs8/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-pkcs8/-/asn1-pkcs8-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-pkcs9/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "3ee7c4b649b783688f1186c9aa0da50e331027514c9bfa143f27983e23783c71"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-pkcs9",
+      "path": "B1/node_modules/@peculiar/asn1-pkcs9/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-pkcs9/-/asn1-pkcs9-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-rsa/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "031b1aac1313d91559ecc89cb6ce7c822f39f1a1259fae0f9b8d01a90c35c85a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-rsa",
+      "path": "B1/node_modules/@peculiar/asn1-rsa/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-rsa/-/asn1-rsa-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-schema/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "1ecdd8e8977af83c07c5f97bec87b47d27059b7ea323ca3160fbfa2314f5d99c"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-schema",
+      "path": "B1/node_modules/@peculiar/asn1-schema/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-schema/-/asn1-schema-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-x509-attr/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "031b1aac1313d91559ecc89cb6ce7c822f39f1a1259fae0f9b8d01a90c35c85a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-x509-attr",
+      "path": "B1/node_modules/@peculiar/asn1-x509-attr/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-x509-attr/-/asn1-x509-attr-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-x509-post-quantum/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "1a00d37fb9fca78a7f792fa6c8fd13f0123388756d81b471bcec11484316ff73"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-x509-post-quantum",
+      "path": "B1/node_modules/@peculiar/asn1-x509-post-quantum/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-x509-post-quantum/-/asn1-x509-post-quantum-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/@peculiar/asn1-x509/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "1ecdd8e8977af83c07c5f97bec87b47d27059b7ea323ca3160fbfa2314f5d99c"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/asn1-x509",
+      "path": "B1/node_modules/@peculiar/asn1-x509/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/asn1-x509/-/asn1-x509-2.11.1.tgz",
+      "version": "2.11.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "83e4dd21429a91fb7cea67a476032a9641425e5355df2e0f589a738b6ec9fd2c"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/json-schema",
+      "path": "B1/node_modules/@peculiar/json-schema/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/json-schema/-/json-schema-1.1.12.tgz",
+      "version": "1.1.12"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ce2ae0f0066d1be56ab4ec851cc611805bb95cdc8dd858b301e22ee54b351d43"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/utils",
+      "path": "B1/node_modules/@peculiar/utils/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/utils/-/utils-2.0.3.tgz",
+      "version": "2.0.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE.md": "06fa9b6896b5e0062651f1a769d08f19892e76f2c1b42329f60f4cdd8de4c378"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/webcrypto",
+      "path": "B1/node_modules/@peculiar/webcrypto/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/webcrypto/-/webcrypto-1.7.2.tgz",
+      "version": "1.7.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "3d5d1b1150b1fc25144d342daaba3875899b8dc2fcb172ea4810cc69affbe4d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/x509",
+      "path": "B1/node_modules/@peculiar/x509/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/x509/-/x509-2.2.0.tgz",
+      "version": "2.2.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@sindresorhus/fnv1a",
+      "path": "B1/node_modules/@sindresorhus/fnv1a/",
+      "public_notice_source": "https://registry.npmjs.org/@sindresorhus/fnv1a/-/fnv1a-4.0.0.tgz",
+      "version": "4.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@types/dns-packet",
+      "path": "B1/node_modules/@types/dns-packet/",
+      "public_notice_source": "https://registry.npmjs.org/@types/dns-packet/-/dns-packet-5.6.5.tgz",
+      "version": "5.6.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@types/multicast-dns",
+      "path": "B1/node_modules/@types/multicast-dns/",
+      "public_notice_source": "https://registry.npmjs.org/@types/multicast-dns/-/multicast-dns-7.2.4.tgz",
+      "version": "7.2.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@types/node",
+      "path": "B1/node_modules/@types/node/",
+      "public_notice_source": "https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz",
+      "version": "26.6.12"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "dbbf03317f0101fed5643cd87ca80fb769e358fa4f428445bf2315deeb23a154"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "abort-controller",
+      "path": "B1/node_modules/abort-controller/",
+      "public_notice_source": "https://registry.npmjs.org/abort-controller/-/abort-controller-3.0.0.tgz",
+      "version": "3.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "abort-error",
+      "path": "B1/node_modules/abort-error/",
+      "public_notice_source": "https://registry.npmjs.org/abort-error/-/abort-error-1.0.2.tgz",
+      "version": "1.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "3d5d1b1150b1fc25144d342daaba3875899b8dc2fcb172ea4810cc69affbe4d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/x509",
+      "path": "B1/node_modules/acme-client/node_modules/@peculiar/x509/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/x509/-/x509-1.14.3.tgz",
+      "version": "1.14.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/acme-client/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ec18bd68901899a408635e2edf60d54a07ebf87cbfc48ddb23fd1c3b82092b75"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "acme-client",
+      "path": "B1/node_modules/acme-client/",
+      "public_notice_source": "https://registry.npmjs.org/acme-client/-/acme-client-5.4.0.tgz",
+      "version": "5.4.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "MIT",
+      "name": "agent-base",
+      "path": "B1/node_modules/agent-base/",
+      "public_notice_source": "https://registry.npmjs.org/agent-base/-/agent-base-6.0.2.tgz",
+      "version": "6.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "any-signal",
+      "path": "B1/node_modules/any-signal/",
+      "public_notice_source": "https://registry.npmjs.org/any-signal/-/any-signal-4.2.0.tgz",
+      "version": "4.2.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ce2ae0f0066d1be56ab4ec851cc611805bb95cdc8dd858b301e22ee54b351d43"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "@peculiar/utils",
+      "path": "B1/node_modules/asn1js/node_modules/@peculiar/utils/",
+      "public_notice_source": "https://registry.npmjs.org/@peculiar/utils/-/utils-4.1.1.tgz",
+      "version": "4.1.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-4.1.0.tgz",
+      "version": "4.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "1953150d5d4b10c7542cee6f6e0c613b2682545233f069d75cfff1936386ce10"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "asynckit",
+      "path": "B1/node_modules/asynckit/",
+      "public_notice_source": "https://registry.npmjs.org/asynckit/-/asynckit-0.4.0.tgz",
+      "version": "0.4.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "82761059eaedacb3356803aea8a170d8298609f91b14fc32ee1bfb40d690183c"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "axios",
+      "path": "B1/node_modules/axios/",
+      "public_notice_source": "https://registry.npmjs.org/axios/-/axios-1.22.0.tgz",
+      "version": "1.22.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "base64-js",
+      "path": "B1/node_modules/base64-js/",
+      "public_notice_source": "https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz",
+      "version": "1.5.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "birnam",
+      "path": "B1/node_modules/birnam/",
+      "public_notice_source": "https://registry.npmjs.org/birnam/-/birnam-1.0.0.tgz",
+      "version": "1.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "blockstore-core",
+      "path": "B1/node_modules/blockstore-core/",
+      "public_notice_source": "https://registry.npmjs.org/blockstore-core/-/blockstore-core-7.0.1.tgz",
+      "version": "7.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "blockstore-fs",
+      "path": "B1/node_modules/blockstore-fs/",
+      "public_notice_source": "https://registry.npmjs.org/blockstore-fs/-/blockstore-fs-4.0.1.tgz",
+      "version": "4.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "braces",
+      "path": "B1/node_modules/braces/",
+      "public_notice_source": "https://registry.npmjs.org/braces/-/braces-3.0.3.tgz",
+      "version": "3.0.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "browser-readablestream-to-it",
+      "path": "B1/node_modules/browser-readablestream-to-it/",
+      "public_notice_source": "https://registry.npmjs.org/browser-readablestream-to-it/-/browser-readablestream-to-it-2.0.12.tgz",
+      "version": "2.0.12"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "06bafa45fdad2579ba0e43b0c9b2c6290287c99c4203c300254a462b38a307f6"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "buffer",
+      "path": "B1/node_modules/buffer/",
+      "public_notice_source": "https://registry.npmjs.org/buffer/-/buffer-6.0.3.tgz",
+      "version": "6.0.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "call-bind-apply-helpers",
+      "path": "B1/node_modules/call-bind-apply-helpers/",
+      "public_notice_source": "https://registry.npmjs.org/call-bind-apply-helpers/-/call-bind-apply-helpers-1.0.2.tgz",
+      "version": "1.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "94e3a3edf851c77dced2210dd5c95819a1a7c676f6766c88be8c171ffe09c04b"
+      },
+      "metadata_license_claim": "Apache-2.0",
+      "name": "cborg",
+      "path": "B1/node_modules/cborg/",
+      "public_notice_source": "https://registry.npmjs.org/cborg/-/cborg-7.0.1.tgz",
+      "version": "7.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "clone-regexp",
+      "path": "B1/node_modules/clone-regexp/",
+      "public_notice_source": "https://registry.npmjs.org/clone-regexp/-/clone-regexp-3.0.0.tgz",
+      "version": "3.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "License": "47eb8ca82c798246774946d1be0f9aa08f025fa8325ced0947aeeb4c05fe5547"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "combined-stream",
+      "path": "B1/node_modules/combined-stream/",
+      "public_notice_source": "https://registry.npmjs.org/combined-stream/-/combined-stream-1.0.8.tgz",
+      "version": "1.0.8"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "convert-hrtime",
+      "path": "B1/node_modules/convert-hrtime/",
+      "public_notice_source": "https://registry.npmjs.org/convert-hrtime/-/convert-hrtime-5.0.0.tgz",
+      "version": "5.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "c02110eedc16c7114f1a9bdc026c65626ce1d9c7e27fd51a8e0feee8a48a6858"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "cookie",
+      "path": "B1/node_modules/cookie/",
+      "public_notice_source": "https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz",
+      "version": "1.1.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "datastore-core",
+      "path": "B1/node_modules/datastore-core/",
+      "public_notice_source": "https://registry.npmjs.org/datastore-core/-/datastore-core-12.0.1.tgz",
+      "version": "12.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "datastore-fs",
+      "path": "B1/node_modules/datastore-fs/",
+      "public_notice_source": "https://registry.npmjs.org/datastore-fs/-/datastore-fs-12.0.1.tgz",
+      "version": "12.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "3a61c6c96caf5c1d9b623fb9b04c822b783dfcb78aa7e49c76a3f643e6ed7f95"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "debug",
+      "path": "B1/node_modules/debug/",
+      "public_notice_source": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
+      "version": "4.4.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "delay",
+      "path": "B1/node_modules/delay/",
+      "public_notice_source": "https://registry.npmjs.org/delay/-/delay-7.0.0.tgz",
+      "version": "7.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "License": "47eb8ca82c798246774946d1be0f9aa08f025fa8325ced0947aeeb4c05fe5547"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "delayed-stream",
+      "path": "B1/node_modules/delayed-stream/",
+      "public_notice_source": "https://registry.npmjs.org/delayed-stream/-/delayed-stream-1.0.0.tgz",
+      "version": "1.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+      },
+      "metadata_license_claim": "Apache-2.0",
+      "name": "detect-libc",
+      "path": "B1/node_modules/detect-libc/",
+      "public_notice_source": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+      "version": "2.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "6a134e51aa31496c15a741592fc5d782b2dbf8d8b6b8524e15c8520ae0cd6374"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "dns-packet",
+      "path": "B1/node_modules/dns-packet/",
+      "public_notice_source": "https://registry.npmjs.org/dns-packet/-/dns-packet-5.6.1.tgz",
+      "version": "5.6.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "2b770a704c15de238c3f622b01b0044ddd60b49ee30608ea6991ebf19db7a7a1"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "dunder-proto",
+      "path": "B1/node_modules/dunder-proto/",
+      "public_notice_source": "https://registry.npmjs.org/dunder-proto/-/dunder-proto-1.0.1.tgz",
+      "version": "1.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "MIT",
+      "name": "err-code",
+      "path": "B1/node_modules/err-code/",
+      "public_notice_source": "https://registry.npmjs.org/err-code/-/err-code-3.0.1.tgz",
+      "version": "3.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "es-define-property",
+      "path": "B1/node_modules/es-define-property/",
+      "public_notice_source": "https://registry.npmjs.org/es-define-property/-/es-define-property-1.0.1.tgz",
+      "version": "1.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "es-errors",
+      "path": "B1/node_modules/es-errors/",
+      "public_notice_source": "https://registry.npmjs.org/es-errors/-/es-errors-1.3.0.tgz",
+      "version": "1.3.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "es-object-atoms",
+      "path": "B1/node_modules/es-object-atoms/",
+      "public_notice_source": "https://registry.npmjs.org/es-object-atoms/-/es-object-atoms-1.1.2.tgz",
+      "version": "1.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "1a3aeb1f1398bd697d57c3c585faadf59d825aca6e3162cd7eeb72ff76eb2466"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "es-set-tostringtag",
+      "path": "B1/node_modules/es-set-tostringtag/",
+      "public_notice_source": "https://registry.npmjs.org/es-set-tostringtag/-/es-set-tostringtag-2.1.0.tgz",
+      "version": "2.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "97d87142793695cd73243de7258694abe85b3b6060fca7f247b0a2afa8219678"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "event-target-shim",
+      "path": "B1/node_modules/event-target-shim/",
+      "public_notice_source": "https://registry.npmjs.org/event-target-shim/-/event-target-shim-5.0.1.tgz",
+      "version": "5.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "3aecc12b1cb28832b5f65ab64291de96568c3f236a74d646281b4491f7bcadbf"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "eventemitter3",
+      "path": "B1/node_modules/eventemitter3/",
+      "public_notice_source": "https://registry.npmjs.org/eventemitter3/-/eventemitter3-5.0.4.tgz",
+      "version": "5.0.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "631987b7616a325a5b97566c232418481ddf7dbb5ecadefb991e791876cc2599"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "events",
+      "path": "B1/node_modules/events/",
+      "public_notice_source": "https://registry.npmjs.org/events/-/events-3.3.0.tgz",
+      "version": "3.3.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "fast-glob",
+      "path": "B1/node_modules/fast-glob/",
+      "public_notice_source": "https://registry.npmjs.org/fast-glob/-/fast-glob-3.3.3.tgz",
+      "version": "3.3.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "c3367f6d01a79d368fc4fbb41b3615fcd92f243d6597ab96742f6f976f9325af"
+      },
+      "metadata_license_claim": "ISC",
+      "name": "fastq",
+      "path": "B1/node_modules/fastq/",
+      "public_notice_source": "https://registry.npmjs.org/fastq/-/fastq-1.20.5.tgz",
+      "version": "1.20.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "fill-range",
+      "path": "B1/node_modules/fill-range/",
+      "public_notice_source": "https://registry.npmjs.org/fill-range/-/fill-range-7.1.1.tgz",
+      "version": "7.1.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "bfa8a54bb952ccda79f0f1889721d108f5b605babbb2b8a3705ffb52f4132eb7"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "follow-redirects",
+      "path": "B1/node_modules/follow-redirects/",
+      "public_notice_source": "https://registry.npmjs.org/follow-redirects/-/follow-redirects-1.16.3.tgz",
+      "version": "1.16.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "License": "e5b780d4f38d1d3328e3e53186c4e62d3fa149ea6f2bacd5de5ad0c30ac85343"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "form-data",
+      "path": "B1/node_modules/form-data/",
+      "public_notice_source": "https://registry.npmjs.org/form-data/-/form-data-4.0.7.tgz",
+      "version": "4.0.7"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9c17f5c830232d45eab60e1bdc8f5cb4df631ddf56fe29aeced3009256e544b0"
+      },
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "freeport-promise",
+      "path": "B1/node_modules/freeport-promise/",
+      "public_notice_source": "https://registry.npmjs.org/freeport-promise/-/freeport-promise-2.0.0.tgz",
+      "version": "2.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "773e131a7684726005a7e4688a80b4620033bc08499bc1404dd1a1eb3bca725e"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "function-bind",
+      "path": "B1/node_modules/function-bind/",
+      "public_notice_source": "https://registry.npmjs.org/function-bind/-/function-bind-1.1.2.tgz",
+      "version": "1.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "function-timeout",
+      "path": "B1/node_modules/function-timeout/",
+      "public_notice_source": "https://registry.npmjs.org/function-timeout/-/function-timeout-0.1.1.tgz",
+      "version": "0.1.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "39c5ec504cf6bd5cd782a7c695828e09189df79f5d94840e4f08feb97b9fd416"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "get-intrinsic",
+      "path": "B1/node_modules/get-intrinsic/",
+      "public_notice_source": "https://registry.npmjs.org/get-intrinsic/-/get-intrinsic-1.3.0.tgz",
+      "version": "1.3.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "b5b8b524e75c685d33c575ff4e9a5ad7279996656af1e6a850d7916f5a7ee425"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "get-iterator",
+      "path": "B1/node_modules/get-iterator/",
+      "public_notice_source": "https://registry.npmjs.org/get-iterator/-/get-iterator-2.0.1.tgz",
+      "version": "2.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "be46ce1e3b0479af9ce82d22b465a6d7d2ff084fca0aaf3d54172da2b5eb5781"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "get-proto",
+      "path": "B1/node_modules/get-proto/",
+      "public_notice_source": "https://registry.npmjs.org/get-proto/-/get-proto-1.0.1.tgz",
+      "version": "1.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "2c46f1325bd3822a33c1e2c1e49c18d13127ac00f9c8b3b79196c7a126f73cd9"
+      },
+      "metadata_license_claim": "ISC",
+      "name": "glob-parent",
+      "path": "B1/node_modules/glob-parent/",
+      "public_notice_source": "https://registry.npmjs.org/glob-parent/-/glob-parent-5.1.2.tgz",
+      "version": "5.1.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "d90bf0a089da4cf43d644ed240a0b3825dcdb705e64e38371d56995a4cc9e4c5"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "gopd",
+      "path": "B1/node_modules/gopd/",
+      "public_notice_source": "https://registry.npmjs.org/gopd/-/gopd-1.2.0.tgz",
+      "version": "1.2.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "206c1adcf206dc0031b11232f5b054ec5f1662407ab1ca415247921cab2068ab"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "has-symbols",
+      "path": "B1/node_modules/has-symbols/",
+      "public_notice_source": "https://registry.npmjs.org/has-symbols/-/has-symbols-1.1.0.tgz",
+      "version": "1.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "e2560e002e13281578c75c850061d9255c33d16d732939e8c2db64c2506642fa"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "has-tostringtag",
+      "path": "B1/node_modules/has-tostringtag/",
+      "public_notice_source": "https://registry.npmjs.org/has-tostringtag/-/has-tostringtag-1.0.2.tgz",
+      "version": "1.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "08e4bd7a280eaaf1fbcaad9dad1fb94412477fcdd1cf81660988303297e5e1d1"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "hashlru",
+      "path": "B1/node_modules/hashlru/",
+      "public_notice_source": "https://registry.npmjs.org/hashlru/-/hashlru-2.3.0.tgz",
+      "version": "2.3.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "bf9b0d665be2a689851eea667ca9f42066ea1d903b38349c51e6a44b2577680a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "hasown",
+      "path": "B1/node_modules/hasown/",
+      "public_notice_source": "https://registry.npmjs.org/hasown/-/hasown-2.0.4.tgz",
+      "version": "2.0.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "helia",
+      "path": "B1/node_modules/helia/",
+      "public_notice_source": "https://registry.npmjs.org/helia/-/helia-7.2.1.tgz",
+      "version": "7.2.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "MIT",
+      "name": "https-proxy-agent",
+      "path": "B1/node_modules/https-proxy-agent/",
+      "public_notice_source": "https://registry.npmjs.org/https-proxy-agent/-/https-proxy-agent-5.0.1.tgz",
+      "version": "5.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "18d45466ba3253deae04667e267a91ea8de8548f18c1125264d1c9db28194cc1"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "ieee754",
+      "path": "B1/node_modules/ieee754/",
+      "public_notice_source": "https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz",
+      "version": "1.2.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "interface-blockstore",
+      "path": "B1/node_modules/interface-blockstore/",
+      "public_notice_source": "https://registry.npmjs.org/interface-blockstore/-/interface-blockstore-7.0.1.tgz",
+      "version": "7.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "interface-datastore",
+      "path": "B1/node_modules/interface-datastore/",
+      "public_notice_source": "https://registry.npmjs.org/interface-datastore/-/interface-datastore-10.0.1.tgz",
+      "version": "10.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "interface-store",
+      "path": "B1/node_modules/interface-store/",
+      "public_notice_source": "https://registry.npmjs.org/interface-store/-/interface-store-8.0.0.tgz",
+      "version": "8.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "ip-regex",
+      "path": "B1/node_modules/ip-regex/",
+      "public_notice_source": "https://registry.npmjs.org/ip-regex/-/ip-regex-5.0.0.tgz",
+      "version": "5.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "204a107dc498856f1ba3d83e3e338ea0afada874af9bdc72f019dc2eb7006773"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "is-electron",
+      "path": "B1/node_modules/is-electron/",
+      "public_notice_source": "https://registry.npmjs.org/is-electron/-/is-electron-2.2.2.tgz",
+      "version": "2.2.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "is-extglob",
+      "path": "B1/node_modules/is-extglob/",
+      "public_notice_source": "https://registry.npmjs.org/is-extglob/-/is-extglob-2.1.1.tgz",
+      "version": "2.1.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "4cd903859549d4b20b571041f96dfae1136ed079c476126268f9d7cc1b611150"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "is-glob",
+      "path": "B1/node_modules/is-glob/",
+      "public_notice_source": "https://registry.npmjs.org/is-glob/-/is-glob-4.0.3.tgz",
+      "version": "4.0.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "is-ip",
+      "path": "B1/node_modules/is-ip/",
+      "public_notice_source": "https://registry.npmjs.org/is-ip/-/is-ip-5.0.1.tgz",
+      "version": "5.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "18d0646a32d71afa1c0ca123e9d2478c3b890c50c5c2bf674de1abd6fdcbaf3d"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "is-loopback-addr",
+      "path": "B1/node_modules/is-loopback-addr/",
+      "public_notice_source": "https://registry.npmjs.org/is-loopback-addr/-/is-loopback-addr-2.1.0.tgz",
+      "version": "2.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "is-network-error",
+      "path": "B1/node_modules/is-network-error/",
+      "public_notice_source": "https://registry.npmjs.org/is-network-error/-/is-network-error-1.3.2.tgz",
+      "version": "1.3.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "is-number",
+      "path": "B1/node_modules/is-number/",
+      "public_notice_source": "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz",
+      "version": "7.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "is-plain-obj",
+      "path": "B1/node_modules/is-plain-obj/",
+      "public_notice_source": "https://registry.npmjs.org/is-plain-obj/-/is-plain-obj-2.1.0.tgz",
+      "version": "2.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "is-regexp",
+      "path": "B1/node_modules/is-regexp/",
+      "public_notice_source": "https://registry.npmjs.org/is-regexp/-/is-regexp-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-all",
+      "path": "B1/node_modules/it-all/",
+      "public_notice_source": "https://registry.npmjs.org/it-all/-/it-all-3.0.11.tgz",
+      "version": "3.0.11"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-batch",
+      "path": "B1/node_modules/it-batch/",
+      "public_notice_source": "https://registry.npmjs.org/it-batch/-/it-batch-3.0.11.tgz",
+      "version": "3.0.11"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-byte-stream",
+      "path": "B1/node_modules/it-byte-stream/",
+      "public_notice_source": "https://registry.npmjs.org/it-byte-stream/-/it-byte-stream-3.0.0.tgz",
+      "version": "3.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-drain",
+      "path": "B1/node_modules/it-drain/",
+      "public_notice_source": "https://registry.npmjs.org/it-drain/-/it-drain-3.0.12.tgz",
+      "version": "3.0.12"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-filter",
+      "path": "B1/node_modules/it-filter/",
+      "public_notice_source": "https://registry.npmjs.org/it-filter/-/it-filter-3.1.6.tgz",
+      "version": "3.1.6"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-first",
+      "path": "B1/node_modules/it-first/",
+      "public_notice_source": "https://registry.npmjs.org/it-first/-/it-first-3.0.11.tgz",
+      "version": "3.0.11"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-foreach",
+      "path": "B1/node_modules/it-foreach/",
+      "public_notice_source": "https://registry.npmjs.org/it-foreach/-/it-foreach-2.1.7.tgz",
+      "version": "2.1.7"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-glob",
+      "path": "B1/node_modules/it-glob/",
+      "public_notice_source": "https://registry.npmjs.org/it-glob/-/it-glob-3.0.6.tgz",
+      "version": "3.0.6"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-length-prefixed-stream",
+      "path": "B1/node_modules/it-length-prefixed-stream/",
+      "public_notice_source": "https://registry.npmjs.org/it-length-prefixed-stream/-/it-length-prefixed-stream-3.0.1.tgz",
+      "version": "3.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-length-prefixed",
+      "path": "B1/node_modules/it-length-prefixed/",
+      "public_notice_source": "https://registry.npmjs.org/it-length-prefixed/-/it-length-prefixed-11.0.1.tgz",
+      "version": "11.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-length",
+      "path": "B1/node_modules/it-length/",
+      "public_notice_source": "https://registry.npmjs.org/it-length/-/it-length-3.0.11.tgz",
+      "version": "3.0.11"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-map",
+      "path": "B1/node_modules/it-map/",
+      "public_notice_source": "https://registry.npmjs.org/it-map/-/it-map-3.1.6.tgz",
+      "version": "3.1.6"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-merge",
+      "path": "B1/node_modules/it-merge/",
+      "public_notice_source": "https://registry.npmjs.org/it-merge/-/it-merge-3.0.15.tgz",
+      "version": "3.0.15"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-ndjson",
+      "path": "B1/node_modules/it-ndjson/",
+      "public_notice_source": "https://registry.npmjs.org/it-ndjson/-/it-ndjson-2.0.0.tgz",
+      "version": "2.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-parallel-batch",
+      "path": "B1/node_modules/it-parallel-batch/",
+      "public_notice_source": "https://registry.npmjs.org/it-parallel-batch/-/it-parallel-batch-3.0.11.tgz",
+      "version": "3.0.11"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-parallel",
+      "path": "B1/node_modules/it-parallel/",
+      "public_notice_source": "https://registry.npmjs.org/it-parallel/-/it-parallel-3.0.16.tgz",
+      "version": "3.0.16"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-peekable",
+      "path": "B1/node_modules/it-peekable/",
+      "public_notice_source": "https://registry.npmjs.org/it-peekable/-/it-peekable-3.0.10.tgz",
+      "version": "3.0.10"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9c17f5c830232d45eab60e1bdc8f5cb4df631ddf56fe29aeced3009256e544b0"
+      },
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-pipe",
+      "path": "B1/node_modules/it-pipe/",
+      "public_notice_source": "https://registry.npmjs.org/it-pipe/-/it-pipe-3.0.1.tgz",
+      "version": "3.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-protobuf-stream",
+      "path": "B1/node_modules/it-protobuf-stream/",
+      "public_notice_source": "https://registry.npmjs.org/it-protobuf-stream/-/it-protobuf-stream-3.0.1.tgz",
+      "version": "3.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-pushable",
+      "path": "B1/node_modules/it-pushable/",
+      "public_notice_source": "https://registry.npmjs.org/it-pushable/-/it-pushable-3.2.4.tgz",
+      "version": "3.2.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-queue",
+      "path": "B1/node_modules/it-queue/",
+      "public_notice_source": "https://registry.npmjs.org/it-queue/-/it-queue-1.1.4.tgz",
+      "version": "1.1.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-queueless-pushable",
+      "path": "B1/node_modules/it-queueless-pushable/",
+      "public_notice_source": "https://registry.npmjs.org/it-queueless-pushable/-/it-queueless-pushable-2.0.5.tgz",
+      "version": "2.0.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-reader",
+      "path": "B1/node_modules/it-reader/",
+      "public_notice_source": "https://registry.npmjs.org/it-reader/-/it-reader-7.0.0.tgz",
+      "version": "7.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-sort",
+      "path": "B1/node_modules/it-sort/",
+      "public_notice_source": "https://registry.npmjs.org/it-sort/-/it-sort-3.0.11.tgz",
+      "version": "3.0.11"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-stream-types",
+      "path": "B1/node_modules/it-stream-types/",
+      "public_notice_source": "https://registry.npmjs.org/it-stream-types/-/it-stream-types-2.0.4.tgz",
+      "version": "2.0.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-take",
+      "path": "B1/node_modules/it-take/",
+      "public_notice_source": "https://registry.npmjs.org/it-take/-/it-take-3.0.11.tgz",
+      "version": "3.0.11"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-to-browser-readablestream",
+      "path": "B1/node_modules/it-to-browser-readablestream/",
+      "public_notice_source": "https://registry.npmjs.org/it-to-browser-readablestream/-/it-to-browser-readablestream-2.0.14.tgz",
+      "version": "2.0.14"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "it-to-buffer",
+      "path": "B1/node_modules/it-to-buffer/",
+      "public_notice_source": "https://registry.npmjs.org/it-to-buffer/-/it-to-buffer-5.0.0.tgz",
+      "version": "5.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "libp2p",
+      "path": "B1/node_modules/libp2p/",
+      "public_notice_source": "https://registry.npmjs.org/libp2p/-/libp2p-3.5.6.tgz",
+      "version": "3.5.6"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "main-event",
+      "path": "B1/node_modules/main-event/",
+      "public_notice_source": "https://registry.npmjs.org/main-event/-/main-event-1.0.5.tgz",
+      "version": "1.0.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "2b770a704c15de238c3f622b01b0044ddd60b49ee30608ea6991ebf19db7a7a1"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "math-intrinsics",
+      "path": "B1/node_modules/math-intrinsics/",
+      "public_notice_source": "https://registry.npmjs.org/math-intrinsics/-/math-intrinsics-1.1.0.tgz",
+      "version": "1.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "3bdd8ad524e991a3935c66486592544527d3155e027f7645aac8483f4a8f821c"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "merge-options",
+      "path": "B1/node_modules/merge-options/",
+      "public_notice_source": "https://registry.npmjs.org/merge-options/-/merge-options-3.0.4.tgz",
+      "version": "3.0.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "b2590e53ea6e050512c3993bfc746c394bbba9242fd6909245201bdc1dc6862a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "merge2",
+      "path": "B1/node_modules/merge2/",
+      "public_notice_source": "https://registry.npmjs.org/merge2/-/merge2-1.4.1.tgz",
+      "version": "1.4.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "micromatch",
+      "path": "B1/node_modules/micromatch/",
+      "public_notice_source": "https://registry.npmjs.org/micromatch/-/micromatch-4.0.8.tgz",
+      "version": "4.0.8"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "mime-db",
+      "path": "B1/node_modules/mime-db/",
+      "public_notice_source": "https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz",
+      "version": "1.52.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "71f83c4c0621102a56d9853812777b85751bce7e9726f686f5b056c1f8a4b0e6"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "mime-types",
+      "path": "B1/node_modules/mime-types/",
+      "public_notice_source": "https://registry.npmjs.org/mime-types/-/mime-types-2.1.35.tgz",
+      "version": "2.1.35"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "mortice",
+      "path": "B1/node_modules/mortice/",
+      "public_notice_source": "https://registry.npmjs.org/mortice/-/mortice-3.3.1.tgz",
+      "version": "3.3.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license.md": "1662fae9b5314d11cf51284e2dcd1f006a354f7343f08712a730fcff9a359801"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "ms",
+      "path": "B1/node_modules/ms/",
+      "public_notice_source": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+      "version": "2.1.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "0aa9add6a9158efad3e6649e3affd607c7e2629f6677af19f9988c8fbb0757b0"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "multicast-dns",
+      "path": "B1/node_modules/multicast-dns/",
+      "public_notice_source": "https://registry.npmjs.org/multicast-dns/-/multicast-dns-7.2.5.tgz",
+      "version": "7.2.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9c17f5c830232d45eab60e1bdc8f5cb4df631ddf56fe29aeced3009256e544b0"
+      },
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "multiformats",
+      "path": "B1/node_modules/multiformats/",
+      "public_notice_source": "https://registry.npmjs.org/multiformats/-/multiformats-14.0.8.tgz",
+      "version": "14.0.8"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "4383cb2c3608397ce7a4159502614ed66890f8999c2a9c056dd3b1024d6721f0"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "nanoid",
+      "path": "B1/node_modules/nanoid/",
+      "public_notice_source": "https://registry.npmjs.org/nanoid/-/nanoid-6.0.2.tgz",
+      "version": "6.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE.md": "c47e09b7a38f5f4ceec262e87037ce38911a9fb3f70af1a8199aa6d6bd3be8d0"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "netmask",
+      "path": "B1/node_modules/netmask/",
+      "public_notice_source": "https://registry.npmjs.org/netmask/-/netmask-2.1.3.tgz",
+      "version": "2.1.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+      },
+      "metadata_license_claim": "MPL 2.0",
+      "name": "node-datachannel",
+      "path": "B1/node_modules/node-datachannel/",
+      "public_notice_source": "https://registry.npmjs.org/node-datachannel/-/node-datachannel-0.33.7.tgz",
+      "version": "0.33.7"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "f63ff0e4e239244aa79280da2dd4811a0469e5e201caf5cbc0d97c3a1dff8e82"
+      },
+      "metadata_license_claim": "(BSD-3-Clause OR GPL-2.0)",
+      "name": "node-forge",
+      "path": "B1/node_modules/node-forge/",
+      "public_notice_source": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.5.tgz",
+      "version": "1.4.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "p-defer",
+      "path": "B1/node_modules/p-defer/",
+      "public_notice_source": "https://registry.npmjs.org/p-defer/-/p-defer-4.0.1.tgz",
+      "version": "4.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "p-event",
+      "path": "B1/node_modules/p-event/",
+      "public_notice_source": "https://registry.npmjs.org/p-event/-/p-event-8.0.2.tgz",
+      "version": "8.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "p-timeout",
+      "path": "B1/node_modules/p-queue/node_modules/p-timeout/",
+      "public_notice_source": "https://registry.npmjs.org/p-timeout/-/p-timeout-7.0.2.tgz",
+      "version": "7.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "p-queue",
+      "path": "B1/node_modules/p-queue/",
+      "public_notice_source": "https://registry.npmjs.org/p-queue/-/p-queue-9.3.5.tgz",
+      "version": "9.3.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "p-retry",
+      "path": "B1/node_modules/p-retry/",
+      "public_notice_source": "https://registry.npmjs.org/p-retry/-/p-retry-9.0.0.tgz",
+      "version": "9.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "p-timeout",
+      "path": "B1/node_modules/p-timeout/",
+      "public_notice_source": "https://registry.npmjs.org/p-timeout/-/p-timeout-8.1.0.tgz",
+      "version": "8.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "p-wait-for",
+      "path": "B1/node_modules/p-wait-for/",
+      "public_notice_source": "https://registry.npmjs.org/p-wait-for/-/p-wait-for-6.0.0.tgz",
+      "version": "6.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "picomatch",
+      "path": "B1/node_modules/picomatch/",
+      "public_notice_source": "https://registry.npmjs.org/picomatch/-/picomatch-2.3.2.tgz",
+      "version": "2.3.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "59a400d04c5078579acc27ddd6452c1bdf763f9506e01364700935fbb1a7c91b"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "process",
+      "path": "B1/node_modules/process/",
+      "public_notice_source": "https://registry.npmjs.org/process/-/process-0.11.10.tgz",
+      "version": "0.11.10"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "progress-events",
+      "path": "B1/node_modules/progress-events/",
+      "public_notice_source": "https://registry.npmjs.org/progress-events/-/progress-events-1.1.0.tgz",
+      "version": "1.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "protons-runtime",
+      "path": "B1/node_modules/protons-runtime/",
+      "public_notice_source": "https://registry.npmjs.org/protons-runtime/-/protons-runtime-8.0.4.tgz",
+      "version": "8.0.4"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "c620c1d08a47c93ce242914a4269b86e41df5a97845325725a5f83d5d6f9d7fd"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "pvtsutils",
+      "path": "B1/node_modules/pvtsutils/",
+      "public_notice_source": "https://registry.npmjs.org/pvtsutils/-/pvtsutils-1.3.6.tgz",
+      "version": "1.3.6"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "15c88630f1e778db64a446cb31b67362cc9eb7a048fdf5ac7ab51905b74464cd"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "pvutils",
+      "path": "B1/node_modules/pvutils/",
+      "public_notice_source": "https://registry.npmjs.org/pvutils/-/pvutils-1.2.0.tgz",
+      "version": "1.2.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "d4c2065e2b936e62a4eb400efb4576edec9ca1388a9f78aa288e147275e7bc8b"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "queue-microtask",
+      "path": "B1/node_modules/queue-microtask/",
+      "public_notice_source": "https://registry.npmjs.org/queue-microtask/-/queue-microtask-1.2.3.tgz",
+      "version": "1.2.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "race-event",
+      "path": "B1/node_modules/race-event/",
+      "public_notice_source": "https://registry.npmjs.org/race-event/-/race-event-1.6.1.tgz",
+      "version": "1.6.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "race-signal",
+      "path": "B1/node_modules/race-signal/",
+      "public_notice_source": "https://registry.npmjs.org/race-signal/-/race-signal-2.0.2.tgz",
+      "version": "2.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "random-int",
+      "path": "B1/node_modules/random-int/",
+      "public_notice_source": "https://registry.npmjs.org/random-int/-/random-int-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ec62dc96da0099b87f4511736c87309335527fb7031639493e06c95728dc8c54"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "readable-stream",
+      "path": "B1/node_modules/readable-stream/",
+      "public_notice_source": "https://registry.npmjs.org/readable-stream/-/readable-stream-4.8.0.tgz",
+      "version": "4.8.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "CopyrightNotice.txt": "19246466cb51e46c12b22e43b4d2703ac981cb4295d061d6e20609bd5845510b",
+        "LICENSE": "c5217b0544ea9c91d010863582d6f6b35ec50e4146c34dee085ddcec5dd92def"
+      },
+      "metadata_license_claim": "Apache-2.0",
+      "name": "reflect-metadata",
+      "path": "B1/node_modules/reflect-metadata/",
+      "public_notice_source": "https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz",
+      "version": "0.2.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9c17f5c830232d45eab60e1bdc8f5cb4df631ddf56fe29aeced3009256e544b0"
+      },
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "retimeable-signal",
+      "path": "B1/node_modules/retimeable-signal/",
+      "public_notice_source": "https://registry.npmjs.org/retimeable-signal/-/retimeable-signal-1.0.1.tgz",
+      "version": "1.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "93a1506953b08ad4874e1cc0971a1d2ac387ca510da91e4d05e460a6c4966fa3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "reusify",
+      "path": "B1/node_modules/reusify/",
+      "public_notice_source": "https://registry.npmjs.org/reusify/-/reusify-1.1.0.tgz",
+      "version": "1.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "d4c2065e2b936e62a4eb400efb4576edec9ca1388a9f78aa288e147275e7bc8b"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "run-parallel",
+      "path": "B1/node_modules/run-parallel/",
+      "public_notice_source": "https://registry.npmjs.org/run-parallel/-/run-parallel-1.2.0.tgz",
+      "version": "1.2.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "safe-buffer",
+      "path": "B1/node_modules/safe-buffer/",
+      "public_notice_source": "https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz",
+      "version": "5.2.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE.md": "69dbd0bb60112fbdd6da878a5ecddee7ddac764d669591d7846cb0310c6e7be8"
+      },
+      "metadata_license_claim": "WTFPL OR ISC",
+      "name": "sanitize-filename",
+      "path": "B1/node_modules/sanitize-filename/",
+      "public_notice_source": "https://registry.npmjs.org/sanitize-filename/-/sanitize-filename-1.6.5.tgz",
+      "version": "1.6.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE.md": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+      },
+      "metadata_license_claim": "BlueOak-1.0.0",
+      "name": "sax",
+      "path": "B1/node_modules/sax/",
+      "public_notice_source": "https://registry.npmjs.org/sax/-/sax-1.6.2.tgz",
+      "version": "1.6.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "8c723e3edff7119e9fb0ee6b40687b93da0265ef6077f39f2b09b5297082d836"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "steno",
+      "path": "B1/node_modules/steno/",
+      "public_notice_source": "https://registry.npmjs.org/steno/-/steno-4.0.2.tgz",
+      "version": "4.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "11f2aafb37d06b3ee5bdaf06e9811141d0da05263c316f3d627f45c20d43261b"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "string_decoder",
+      "path": "B1/node_modules/string_decoder/",
+      "public_notice_source": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.4.0.tgz",
+      "version": "1.4.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "super-regex",
+      "path": "B1/node_modules/super-regex/",
+      "public_notice_source": "https://registry.npmjs.org/super-regex/-/super-regex-0.2.0.tgz",
+      "version": "0.2.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "supports-color",
+      "path": "B1/node_modules/supports-color/",
+      "public_notice_source": "https://registry.npmjs.org/supports-color/-/supports-color-10.2.2.tgz",
+      "version": "10.2.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "2281f2db407bdbb54f069eec38128b2dee2c0c952f52b786ef1faecb81767b3c"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "thunky",
+      "path": "B1/node_modules/thunky/",
+      "public_notice_source": "https://registry.npmjs.org/thunky/-/thunky-1.1.0.tgz",
+      "version": "1.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "time-span",
+      "path": "B1/node_modules/time-span/",
+      "public_notice_source": "https://registry.npmjs.org/time-span/-/time-span-5.1.0.tgz",
+      "version": "5.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "e7d1fee7347ffddccc5fd03327ffdb50f8c112be0d5016d62388a92c4ae6e7a9"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "to-regex-range",
+      "path": "B1/node_modules/to-regex-range/",
+      "public_notice_source": "https://registry.npmjs.org/to-regex-range/-/to-regex-range-5.0.1.tgz",
+      "version": "5.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "WTFPL",
+      "name": "truncate-utf8-bytes",
+      "path": "B1/node_modules/truncate-utf8-bytes/",
+      "public_notice_source": "https://registry.npmjs.org/truncate-utf8-bytes/-/truncate-utf8-bytes-1.0.2.tgz",
+      "version": "1.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "CopyrightNotice.txt": "da16ddb65f8ca390998fb99223d0112498b56b45784d00afd77ff8ce1ac4de8b",
+        "LICENSE.txt": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+      },
+      "metadata_license_claim": "0BSD",
+      "name": "tslib",
+      "path": "B1/node_modules/tslib/",
+      "public_notice_source": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+      "version": "2.9.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "CopyrightNotice.txt": "dd835e67a9a297da32f9467d7677a5d02c8e50e10f15da43b810147c79c04b9b",
+        "LICENSE.txt": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+      },
+      "metadata_license_claim": "0BSD",
+      "name": "tslib",
+      "path": "B1/node_modules/tsyringe/node_modules/tslib/",
+      "public_notice_source": "https://registry.npmjs.org/tslib/-/tslib-1.14.1.tgz",
+      "version": "1.14.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "27ebda9d51f0a56b7e281ccd8230a27236dcb51c05f64b07869ecf6e965d68b0"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "tsyringe",
+      "path": "B1/node_modules/tsyringe/",
+      "public_notice_source": "https://registry.npmjs.org/tsyringe/-/tsyringe-4.10.0.tgz",
+      "version": "4.10.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "uint8-varint",
+      "path": "B1/node_modules/uint8-varint/",
+      "public_notice_source": "https://registry.npmjs.org/uint8-varint/-/uint8-varint-3.0.0.tgz",
+      "version": "3.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "uint8arraylist",
+      "path": "B1/node_modules/uint8arraylist/",
+      "public_notice_source": "https://registry.npmjs.org/uint8arraylist/-/uint8arraylist-3.0.2.tgz",
+      "version": "3.0.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "uint8arrays",
+      "path": "B1/node_modules/uint8arrays/",
+      "public_notice_source": "https://registry.npmjs.org/uint8arrays/-/uint8arrays-6.1.1.tgz",
+      "version": "6.1.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "undici-types",
+      "path": "B1/node_modules/undici-types/",
+      "public_notice_source": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
+      "version": "8.9.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "undici",
+      "path": "B1/node_modules/undici/",
+      "public_notice_source": "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz",
+      "version": "8.14.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "unlimited-timeout",
+      "path": "B1/node_modules/unlimited-timeout/",
+      "public_notice_source": "https://registry.npmjs.org/unlimited-timeout/-/unlimited-timeout-0.1.0.tgz",
+      "version": "0.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE.MIT.txt": "bfefe6b48c92732f278120d7a3bf682c3b01e25fdc2e0327544cbb62a2fa9a8e",
+        "LICENSE.WTFPL.txt": "184d8dd2923c05139a55da1ff61a367e45ca596ac4fb96a26856c3c90003c4bb"
+      },
+      "metadata_license_claim": "(WTFPL OR MIT)",
+      "name": "utf8-byte-length",
+      "path": "B1/node_modules/utf8-byte-length/",
+      "public_notice_source": "https://registry.npmjs.org/utf8-byte-length/-/utf8-byte-length-1.0.5.tgz",
+      "version": "1.0.5"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "03679edb4d3d07af0accab128d53e88fd52dbc6b28457c6875f1734307abbaaa"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "utf8-codec",
+      "path": "B1/node_modules/utf8-codec/",
+      "public_notice_source": "https://registry.npmjs.org/utf8-codec/-/utf8-codec-1.0.0.tgz",
+      "version": "1.0.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "ms",
+      "path": "B1/node_modules/weald/node_modules/ms/",
+      "public_notice_source": "https://registry.npmjs.org/ms/-/ms-4.0.0-nightly.202508271359.tgz",
+      "version": "4.0.0-nightly.202508271359"
+    },
+    {
+      "archived_top_level_notice_sha256": {},
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "weald",
+      "path": "B1/node_modules/weald/",
+      "public_notice_source": "https://registry.npmjs.org/weald/-/weald-1.1.3.tgz",
+      "version": "1.1.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "ebe5d98519d0dfcbcb80e20b22a56e7321e8557cd14355760434bbd4c1f4f683"
+      },
+      "metadata_license_claim": "BSD-3-Clause",
+      "name": "asn1js",
+      "path": "B1/node_modules/webcrypto-core/node_modules/asn1js/",
+      "public_notice_source": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+      "version": "3.1.0"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "77f65dc73794f48cbf111484def84366d470b0fab2b4c51c564c3ce62ea028b8"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "webcrypto-core",
+      "path": "B1/node_modules/webcrypto-core/",
+      "public_notice_source": "https://registry.npmjs.org/webcrypto-core/-/webcrypto-core-1.9.2.tgz",
+      "version": "1.9.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "9c17f5c830232d45eab60e1bdc8f5cb4df631ddf56fe29aeced3009256e544b0"
+      },
+      "metadata_license_claim": "Apache-2.0 OR MIT",
+      "name": "wherearewe",
+      "path": "B1/node_modules/wherearewe/",
+      "public_notice_source": "https://registry.npmjs.org/wherearewe/-/wherearewe-2.0.1.tgz",
+      "version": "2.0.1"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "ws",
+      "path": "B1/node_modules/ws/",
+      "public_notice_source": "https://registry.npmjs.org/ws/-/ws-8.23.3.tgz",
+      "version": "8.23.3"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "c51452ef1dfd5606c9fe266930fa6bf7e8a534d52973b6475df5bf212cad5b0a"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "xml2js",
+      "path": "B1/node_modules/xml2js/",
+      "public_notice_source": "https://registry.npmjs.org/xml2js/-/xml2js-0.6.2.tgz",
+      "version": "0.6.2"
+    },
+    {
+      "archived_top_level_notice_sha256": {
+        "LICENSE": "e368bc4263b466cf98c225af15e300549e00da8859416a4536109e9654d434a8"
+      },
+      "metadata_license_claim": "MIT",
+      "name": "xmlbuilder",
+      "path": "B1/node_modules/xmlbuilder/",
+      "public_notice_source": "https://registry.npmjs.org/xmlbuilder/-/xmlbuilder-11.0.1.tgz",
+      "version": "11.0.1"
+    }
+  ],
+  "distinct_name_version": 261,
+  "installed_package_instances": 287,
+  "licence_metadata_claims_by_instance": {
+    "(BSD-3-Clause OR GPL-2.0)": 1,
+    "(WTFPL OR MIT)": 1,
+    "0BSD": 2,
+    "Apache-2.0": 5,
+    "Apache-2.0 OR MIT": 126,
+    "BSD-3-Clause": 17,
+    "BlueOak-1.0.0": 1,
+    "ISC": 2,
+    "MIT": 128,
+    "MPL 2.0": 2,
+    "WTFPL": 1,
+    "WTFPL OR ISC": 1
+  },
+  "missing_own_top_level_notice": 124,
+  "scope": "observed component metadata and archived notice files; not permission"
+}
