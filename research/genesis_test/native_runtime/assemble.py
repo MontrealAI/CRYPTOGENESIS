@@ -28,15 +28,21 @@ def transform(port,field,service,guard,worker):
     port=joined(port,'def fresh():','def policy(')
     port=joined(port,'class LabWallet:','class Seat:')
     port=joined(port,'    def __init__(self, name):','    def snapshot(self):')
-    port=joined(port,'class Reader:','def decode_parts(')
+    port=joined(port,'    def _fresh(self):','def decode_parts(')
     port=port.split('def command(op, *args):')[0]
     field=field.replace('JOIN native private TEST',PROFILE)
+    field=field.replace('def commission(roster):', '''def commission(roster,capacity='valueless-bounded-validator-expansion-v2'):
+    if capacity!='valueless-bounded-validator-expansion-v2':
+        raise ValueError('TEST capacity')
+    if set(roster['sponsor'])!=set(FUNDS) or not all(set(roster[n])=={'vote','govern'} for n in SEATS):
+        raise ValueError('Wrong roster scope')''').replace('pq_only=True,validator_replacement=True,','pq_only=True,validator_replacement=True,validator_capacity=capacity,')
+    service=service.replace('len(sys.argv)!=4','len(sys.argv) not in (4,5)').replace('runtime,name,expected=sys.argv[1:]','runtime,name,expected=sys.argv[1:4]').replace('def restore(roster,checkpoint):','def restore(roster,checkpoint,capacity):').replace('cfg=commission(roster)','cfg=commission(roster,capacity)')
     field=joined(field,'    def __init__(self,name):','    def admit(self,item):')
     field=joined(field,'    def attest(self,seal,other=None):','    def accept(self,seal,fragments):')
     field=field.split('    def snapshot(self):')[0]
     service=service[:service.index('def run():')]+(HERE/'resume.txt').read_text()
     guard=guard.replace("[*R.glob('*.py'),R/'base.json',R/'tip.json',R/'selection.json',R/'package-lock.json']","[*R.glob('*.py'),R/'selection.json',R/'package-lock.json']")
-    guard=guard.replace('disposable TEST only','Community 00001 TEST resume only')
+    guard=guard.replace('disposable TEST only','Community 00001 TEST externally governed')
     worker=worker.replace("importScripts('py/pyodide.js','pq.js','journal.js')","importScripts('py/pyodide.js','pq.js')")
     worker=worker.split('let failed=')[0]+(HERE/'receipt-worker.txt').read_text()
     for s in [port,field,service,guard]: compile(s,'adapter','exec')
@@ -104,7 +110,7 @@ def build():
             dst.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(path,dst)
     files={p.relative_to(root).as_posix():sha(p.read_bytes()) for p in sorted(root.rglob('*')) if p.is_file()}
-    manifest=dict(schema='sovereign-test-validator/1',scope='offline preflight and authorized resume only',activation=False,
+    manifest=dict(schema='sovereign-test-validator/1',scope='offline preflight or external private authority only',activation=False,
         profile=PROFILE,source=SOURCE,tree=TREE,modules=770,adapter_source=ADAPTER,
         adapter_reference=PIN,builder=os.environ['GITHUB_SHA'],runtime=runtime,files=files,
         core=pins['web/core.zip'],verifier=files['candidate/web/worker.js'],entry=files['candidate/service.py'],
