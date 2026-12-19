@@ -44,11 +44,11 @@ async def main(kit, fronts, client, run, *, sustained):
     sys.path.append(str(kit/'lib'))
     prepare(run, kit)
     signer = subprocess.Popen([sys.executable,'-I','-B','-u',HERE/'native_lab.py',kit/'kit',run])
-    async with asyncio.timeout(240):
-        while not (run/'spool/out/feed').is_file():
-            require(signer.poll() is None,'Native simulator unavailable')
-            await asyncio.sleep(.2)
     try:
+        async with asyncio.timeout(240):
+            while not (run/'spool/out/feed').is_file():
+                require(signer.poll() is None,'Native simulator unavailable')
+                await asyncio.sleep(.2)
         room = subprocess.check_output([kit/'run','identity','https://localhost:8765'],cwd=kit).decode().strip()
         (run/'spool/room').write_text(room+'\n')
         spool = run/'spool'
@@ -118,8 +118,20 @@ async def main(kit, fronts, client, run, *, sustained):
             await exercise(browser,room,pin,run,pair,services,stack,kit,fronts,client,successor,create,transfer,rows)
     finally:
         if signer is not None:
-            (run/'stop').touch(exist_ok=False)
-            require(signer.wait(timeout=180)==0,'Native fixture exit')
+            try:
+                (run/'stop').touch(exist_ok=True)
+                require(signer.wait(timeout=180)==0,'Native fixture exit')
+            finally:
+                # Only this one-shot native lab child. No restart after failure.
+                if signer.poll() is None:
+                    signer.terminate()
+                    try:
+                        signer.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        signer.kill()
+                        signer.wait(timeout=15)
+
+
 if __name__=='__main__':
     os.umask(0o077)
     require(len(sys.argv)==6 and sys.argv[1] in ('--fresh-lab','--fresh-long-lab') and os.geteuid()!=0
