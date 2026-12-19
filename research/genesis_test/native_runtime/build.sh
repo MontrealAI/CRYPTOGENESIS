@@ -23,6 +23,8 @@ python3 -ISB tool/research/genesis_test/native_runtime/stage.py original adapter
   echo 'b06a07e67e33142491f09356714b19fd5c10bb06196528441bd4b90f2c684ffd  package-lock.json' | sha256sum -c -
   npm ci --ignore-scripts --no-audit --no-fund
   python3 -ISB packages.py
+  # Apply the #269 adapter hook before bundling. The resulting bytes must match its pinned inventory.
+  sed -i "s/.keygen()/.keygen(globalThis.walletSeeds?.get(name))/" pq.js
   node_modules/.bin/esbuild pq.js --bundle --platform=browser --outfile=web/pq.js
 )
 python/bin/python3.12 -ISB "$here/assemble.py"
