@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ω · TEST privé</title><link rel="stylesheet" href="app.css">
+<main><nav><a href="index.html">English</a> · <a href="check.html">Device check / Vérification</a></nav><header>Ω &nbsp; SOVEREIGN &nbsp; / &nbsp; TEST PRIVÉ</header>
+<h1>Récupérer et vérifier</h1><p>TEST jetable sans valeur uniquement. Ne saisissez jamais le secret d’un vrai portefeuille. Gardez cet onglet ouvert jusqu’à l’enregistrement des deux fichiers. Les copies seront perdues à la fermeture.</p>
+<section id="load"><h2>01 &nbsp; Vérifier le paiement initial</h2>
+<label>restore.json<input id="original" type="file"></label>
+<label>SHA-256 fourni par le premier opérateur<input id="pin" autocomplete="off" spellcheck="false"></label>
+<label>SHA-256 de l’ancrage obtenu séparément<input id="anchor" autocomplete="off" spellcheck="false"></label><button id="open">Vérifier le reçu</button></section>
+<section id="recover" hidden><h2>02 &nbsp; Récupérer localement</h2><label>Code TEST jetable · 64 caractères hexadécimaux<input type="password" id="secret" autocomplete="off" maxlength="64"></label>
+<button id="unlock">Vérifier le titulaire</button></section>
+<section id="send" hidden><h2>03 &nbsp; Envoyer 5 TEST</h2><p>À <b>recipient</b> · Frais de 9 TEST · Solde prévu de 70 TEST</p><button id="pay">Signer une seule fois pour 5 TEST</button></section>
+<output aria-live="polite" id="status">En attente du premier appareil.</output><div id="records"></div><section id="finish" hidden><h2>04 &nbsp; Vérifier le règlement</h2><label>final.json<input type="file" id="result"></label><label>SHA-256 fourni par le premier opérateur<input id="endpin" autocomplete="off" spellcheck="false"></label><button id="verify">Vérifier les deux reçus</button></section>
+</main>
+<script src="runtime.js"></script><script src="fr.js"></script></html>

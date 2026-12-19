@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ω · Private TEST</title><link rel="stylesheet" href="app.css">
+<main><nav><a href="fr.html">Français</a> · <a href="check.html">Device check / Vérification</a></nav><header>Ω &nbsp; SOVEREIGN &nbsp; / &nbsp; PRIVATE TEST</header>
+<h1>Recover and verify</h1><p>Disposable, valueless TEST only. Never enter a real wallet secret. Keep this tab open until both files are saved. Closing it loses the download copies.</p>
+<section id="load"><h2>01 &nbsp; Check the original payment</h2>
+<label>restore.json<input id="original" type="file"></label>
+<label>SHA-256 from the first operator<input id="pin" autocomplete="off" spellcheck="false"></label>
+<label>Anchor SHA-256 from a separate trusted record<input id="anchor" autocomplete="off" spellcheck="false"></label><button id="open">Verify receipt</button></section>
+<section id="recover" hidden><h2>02 &nbsp; Restore locally</h2><label>Disposable TEST code · 64 hexadecimal characters<input type="password" id="secret" autocomplete="off" maxlength="64"></label>
+<button id="unlock">Check ownership</button></section>
+<section id="send" hidden><h2>03 &nbsp; Send 5 TEST</h2><p>To <b>recipient</b> · Fee 9 TEST · Expected remaining balance 70 TEST</p><button id="pay">Sign 5 TEST once</button></section>
+<output aria-live="polite" id="status">Waiting for the first device.</output><div id="records"></div><section id="finish" hidden><h2>04 &nbsp; Verify settlement</h2><label>final.json<input type="file" id="result"></label><label>SHA-256 from the first operator<input id="endpin" autocomplete="off" spellcheck="false"></label><button id="verify">Verify both receipts</button></section>
+</main>
+<script src="runtime.js"></script><script src="app.js"></script></html>

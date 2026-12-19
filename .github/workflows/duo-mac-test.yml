@@ -1,0 +1,35 @@
+name: Duo R2 macOS arm64 compatibility
+on:
+  push:
+    branches: [test/duo-mac-4bbd]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: f1451c5747db481977bc0b1bf2aac89130108ad7
+          path: original
+          persist-credentials: false
+      - name: Reconstruct and verify field browser dependencies
+        working-directory: research/genesis_test/duo_mac
+        run: |
+          set -eu
+          sw_vers
+          test "$(uname -m)" = arm64
+          python3 -m venv "$RUNNER_TEMP/mac"
+          source "$RUNNER_TEMP/mac/bin/activate"
+          python -ISB build.py "$GITHUB_WORKSPACE/original"
+          shasum -a 256 -c site.sha256
+          python -m pip install --only-binary=:all: playwright==1.62.0
+      - name: Private loopback with disposable TEST identities
+        working-directory: research/genesis_test/duo_mac
+        env:
+          CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+        run: "$RUNNER_TEMP/mac/bin/python -uIB mac.py"
