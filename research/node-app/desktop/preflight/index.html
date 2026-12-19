@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>SOVEREIGN Ω NODE ∞ · TEST</title>
+<style>
+*{box-sizing:border-box}body{background:#09121b;color:#f3f8fa;font:100%/1.55 system-ui,sans-serif;margin:auto;padding:1.4rem 5vw 3rem;max-width:72rem;overflow-wrap:anywhere}
+header,nav,.intro,.system{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}header,.system{justify-content:space-between}header strong{letter-spacing:.09em}strong,a{color:#75efd3}
+button,select{max-width:100%;background:#162a3b;color:inherit;font:inherit;font-weight:600;border-radius:.65rem;padding:.5rem .8rem;min-height:2.8rem;border:1px solid #8099ab}
+button{cursor:pointer}button[aria-pressed=true]{background:#75efd3;color:#062a2c}
+:focus-visible{outline:3px solid #ffd77d;outline-offset:4px}
+article{margin:1.5rem 0 1rem;padding:clamp(1rem,4vw,2.6rem);border:1px solid #344957;border-radius:1.4rem;background:linear-gradient(120deg,#142633,#0c1d29)}
+.intro{align-items:start;justify-content:space-between}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.09;letter-spacing:-.04em;margin:.7rem 0 .9rem;max-width:20ch}
+h2{font-size:1.2rem;line-height:1.25}p{color:#c0d1e1;max-width:64ch;margin:.5rem 0}
+.tag{color:#ffd77d;font-size:.92rem;font-weight:700}section{padding:.8rem 0;border-top:1px solid #425564;margin-top:1.3rem}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:2rem}aside{margin:1.4rem 0 0;padding:1rem 0;border-top:1px solid #425564}aside p{max-width:100%}
+small{font-size:.9rem;color:#c0d1e1}label{font-weight:700}output{display:block;margin-top:.8rem;color:#ffd77d}
+</style>
+<header><strong>SOVEREIGN Ω NODE ∞</strong><nav><button id="en" lang="en" aria-label="English">EN</button><button id="fr" lang="fr-CA" aria-label="Français">FR</button></nav></header>
+<main>
+<article>
+<div class="intro"><div><span class="tag" id="tag"></span><h1 id="title"></h1><p id="sub"></p></div><small>0.2.0~test3</small></div>
+<section><div class="system"><label for="os" id="which"></label>
+<select id="os"><option value="unknown"></option><option value="ubuntu">Ubuntu 24.04 LTS · x86-64</option><option value="mac">macOS · Apple silicon / Intel</option><option value="win">Windows · x86-64</option></select></div>
+<output id="status" for="os" role="status"></output><p id="warning"></p></section>
+</article>
+<div class="guide"><div><h2 id="first"></h2><p id="check"></p></div><div><h2 id="second"></h2><p id="share"></p></div><div><h2 id="third"></h2><p id="stop"></p></div></div>
+<aside><p id="recovery"></p><a id="link" href="https://github.com/MontrealAI/CRYPTOGENESIS/pull/221" rel="noreferrer"></a></aside>
+</main>
+<noscript>Unsigned TEST. Do not install. · Version TEST non signée. Ne pas installer.</noscript>
+<script>
+const el=id=>document.getElementById(id)
+const strings={
+ tag:['TEST · Engineering preview','TEST · Aperçu technique'],
+ title:['Check a receipt on your own device','Vérifiez un reçu sur votre appareil'],
+ sub:['This preview checks historical TEST payments offline. No wallet or signing keys are needed. TEST has no monetary value.','Cet aperçu permet de vérifier des paiements TEST passés, même hors ligne. Aucun portefeuille ni clé de signature nécessaire. Les unités TEST n’ont aucune valeur monétaire.'],
+ which:['Choose your operating system and processor','Choisissez votre système et votre processeur'],
+ unknown:['Select a system','Sélectionner un système'],
+ ubuntu:['Unsigned package under review. No approved download.','Paquet non signé en cours d’examen. Aucun téléchargement approuvé.'],
+ mac:['The Mac version of the native mirror has not qualified.','La version Mac du miroir natif reste à valider.'],
+ win:['The Windows version of the native mirror has not qualified.','La version Windows du miroir natif reste à valider.'],
+ hold:['No signed installer is available yet.','Aucun installateur signé n’est disponible pour le moment.'],
+ warning:['Do not install this preview. Wait for an approved signed download. Keep your existing installation.','N’installez pas cet aperçu. Attendez une version signée et approuvée. Conservez votre installation actuelle.'],
+ first:['1 · Verify history','1 · Vérifier l’historique'],
+ check:['After release, install the signed package and open NODE. Choose Verify history to check the sample at block 7. Sharing starts off.','Après la publication, installez la version signée et ouvrez NODE. Choisissez Vérifier l’historique pour examiner l’exemple du bloc 7. Le partage est désactivé au départ.'],
+ second:['2 · Help preserve the network','2 · Aider à préserver le réseau'],
+ share:['Optional. Review space and traffic limits first. This preview only shares public sample proofs with programs on this computer.','C’est facultatif. Vérifiez d’abord les limites de stockage et de transfert. Seuls les programmes de cet ordinateur peuvent obtenir les preuves publiques de l’exemple.'],
+ third:['3 · Stay in control','3 · Garder le contrôle'],
+ stop:['Pause to resume later. Stop to require consent again. Both keep your copy. Quit ends the app and sharing.','Suspendez le partage pour le reprendre plus tard. Arrêtez-le pour exiger un nouvel accord. La copie reste ici. Quitter ferme NODE et met fin au partage.'],
+ recovery:['If the controls stop responding, close the tab, wait two minutes and reopen NODE. Keep your files. Never send private configuration or recovery words.','Si les commandes ne répondent plus, fermez l’onglet, attendez deux minutes et rouvrez NODE. Conservez vos fichiers. Ne transmettez jamais vos paramètres privés ni vos mots de récupération.'],
+ link:['Review progress on GitHub','Suivre l’examen sur GitHub']
+}
+let lang=navigator.language.startsWith('fr')?1:0
+try{const saved=localStorage.getItem('node-lang');if(saved==='0'||saved==='1')lang=Number(saved)}catch{}
+function render(){
+ document.documentElement.lang=lang?'fr-CA':'en'
+ for(const [k,s] of Object.entries(strings))if(el(k))el(k).textContent=s[lang]
+ el('os').options[0].textContent=strings.unknown[lang]
+ el('status').textContent=strings[el('os').value==='unknown'?'hold':el('os').value][lang]
+ for(const [i,k] of ['en','fr'].entries())el(k).setAttribute('aria-pressed',String(i===lang))
+}
+for(const [i,k] of ['en','fr'].entries())el(k).onclick=()=>{lang=i;try{localStorage.setItem('node-lang',String(i))}catch{}render()}
+el('os').onchange=render
+render()
+</script>
+</html>

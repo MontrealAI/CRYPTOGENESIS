@@ -44,11 +44,11 @@ async def main(kit, fronts, client, run, *, sustained):
     sys.path.append(str(kit/'lib'))
     prepare(run, kit)
     signer = subprocess.Popen([sys.executable,'-I','-B','-u',HERE/'native_lab.py',kit/'kit',run])
-    async with asyncio.timeout(240):
-        while not (run/'spool/out/feed').is_file():
-            require(signer.poll() is None,'Native simulator unavailable')
-            await asyncio.sleep(.2)
     try:
+        async with asyncio.timeout(240):
+            while not (run/'spool/out/feed').is_file():
+                require(signer.poll() is None,'Native simulator unavailable')
+                await asyncio.sleep(.2)
         room = subprocess.check_output([kit/'run','identity','https://localhost:8765'],cwd=kit).decode().strip()
         (run/'spool/room').write_text(room+'\n')
         spool = run/'spool'
@@ -105,42 +105,38 @@ async def main(kit, fronts, client, run, *, sustained):
             (spool/'PAUSE').unlink()
             if sustained:
                 meter=Capacity(spool/'out',session,limits)
-                for lang,base in [('en',6),('fr',16),('en',26)]:
-                    p,url=await new(browser,lang,pin)
-                    await p.goto(url)
-                    await p.click('#join[href]')
-                    await p.click('#create')
-                    await p.click('#get:enabled')
-                    await balance(p,100)
-                    require(len(rows())==base,'Grant')
-                    print('GRANT',base,meter.inspect())
-                    for step in range(1,10 if base<26 else 7):
-                        await quote(p,1)
-                        await p.click('#send')
-                        await balance(p,100-10*step)
-                        await verify(p)
-                        require(len(rows())==base+step,'Payment')
-                        print('TRANSFER',base+step,meter.inspect())
-                    await p.context.close()
-                require(meter.inspect()['available']==0,'Grant cap')
+                from workload import exercise
+                await exercise(run,room,pair,rows,meter)
+                (run/'boundary.json').write_text(json.dumps(pair.a.floor()))
+                print('NATIVE BOUNDARY 33',rows()[-1]['cid'])
             await returned(browser, room, pin, run, state, offline=False)
             final = load(run/'spool/out/feed')['entries']
-            require(final[:5]==before and len(final)==(33 if sustained else 13) and directory.version>version, 'Continuity')
+            require(final[:5]==before and len(final)==(34 if sustained else 13) and directory.version>version, 'Continuity')
             pair.update()
-            require(pair.a.chain.height==pair.b.chain.height==33,'Replica lag')
+            require(pair.a.chain.height==pair.b.chain.height==len(final),'Replica lag')
             (run/'floor.json').write_text(json.dumps(pair.a.floor()))
             print('ROUTE versions',version,directory.version)
     finally:
         if signer is not None:
-            (run/'stop').touch(exist_ok=False)
-            require(signer.wait(timeout=180)==0,'Native fixture exit')
+            try:
+                (run/'stop').touch(exist_ok=True)
+                require(signer.wait(timeout=180)==0,'Native fixture exit')
+            finally:
+                # Only this one-shot native lab child. No restart after failure.
+                if signer.poll() is None:
+                    signer.terminate()
+                    try:
+                        signer.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        signer.kill()
+                        signer.wait()
     for source, dest, name in ((run/'spool/out',[run/'copy'],'original'),(run/'copy',[],'copy')):
         result = subprocess.check_output(['bash',ROOT/'overlap/audit.sh',kit,source,
                                          final[0]['cid'],final[-1]['cid'],*dest])
         (run/(name+'.json')).write_bytes(result)
     require((run/'original.json').read_bytes()==(run/'copy.json').read_bytes(), 'Cold replay mismatch')
     report = load(run/'original.json')
-    accounts=[10,10,40,70,86] if sustained else [40,70,86]
+    accounts=[10,10,30,70,86] if sustained else [40,70,86]
     require(report['balances']==accounts and report['objects']==4*len(final)+1,'Reconciliation')
     require(report['blocks'][-1]['amount']==5 and report['blocks'][-1]['fee']==9,'Final payment')
     print('PASS one host, one native signer session, two gateway sessions',len(final),'blocks',report['objects'],'objects',accounts)

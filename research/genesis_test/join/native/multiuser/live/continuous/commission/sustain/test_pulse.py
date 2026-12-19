@@ -46,6 +46,25 @@ class TestPulse(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.calls,["call(active,'ping_seat')"])
             self.assertEqual(self.exchange.close.call_count,int(late))
 
+    async def test_controller_stall(self):
+        import time
+        async def blocked(query):
+            time.sleep(.06)
+            return ["certified"]*3
+        self.assertFalse(await self.pulse(SimpleNamespace(evaluate=blocked),self.exchange,
+                                          self.folder,"certified",deadline=.01,grace=1))
+        self.exchange.close.assert_called_once()
+
+    async def test_controller_stall_beyond_grace(self):
+        import time
+        async def blocked(query):
+            time.sleep(.06)
+            return ["certified"]*3
+        with self.assertRaises(TimeoutError):
+            await self.pulse(SimpleNamespace(evaluate=blocked),self.exchange,
+                             self.folder,"certified",deadline=.01,grace=.01)
+        self.exchange.close.assert_called_once()
+
     async def test_timely(self):
         self.assertTrue(await self.run_case(['certified']*3,late=False))
 

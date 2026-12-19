@@ -26,6 +26,7 @@ async def exercise(browser,room,pin,run,pair,services,stack,kit,fronts,client,su
     armed=False
     interrupt=False
     seen=[]
+    replies=[]
     submitted=[]
     def event(name,*args):
         print('RECOVERY',round(time.monotonic()-started,3),name,*args,flush=True)
@@ -48,6 +49,8 @@ async def exercise(browser,room,pin,run,pair,services,stack,kit,fronts,client,su
                     seen.append((port,packet['id']))
                     event('POST',port,packet['id'])
                     response=await handler(req)
+                    disposition=json.loads(response.body) if response.status==200 else {}
+                    replies.append((packet['id'],response.status,disposition))
                     if armed and port==8871 and response.status==200:
                         submitted.append(await req.text())
                         armed=False
@@ -110,6 +113,14 @@ async def exercise(browser,room,pin,run,pair,services,stack,kit,fronts,client,su
     finally:
         await p.context.close()
     event('OWNER-CLOSED')
+    # A browser transport can replay a POST over an existing pooled connection
+    # when the socket disappears. Check new admissions separately from requests.
+    attempts=sum(x==tx for _,x in seen)
+    outcomes=[(status,msg) for tid,status,msg in replies if tid==tx]
+    require(attempts==len(outcomes) and outcomes.count((200,{'queued':tx}))==1 and
+            all(status in (409,429,503) or (status==200 and msg in ({'queued':tx},{'known':tx}))
+                for status,msg in outcomes),'Unexpected admission after disconnect')
+    event('DELIVERIES',tx,attempts,'QUEUED',1)
     for _ in range(480):
         if len(rows())==32 and rows()[-1]['ids']==[tx]:
             break
@@ -186,7 +197,7 @@ async def exercise(browser,room,pin,run,pair,services,stack,kit,fronts,client,su
         await balance(p,84)
         require(tx in await p.text_content('#ref') and await p.text_content('#account')==address,'Cold profile')
         event('COLD-PROFILE',replica.reads,replica.lookups)
-        require(sum(x==tx for _,x in seen)==1,'Automatic resubmission')
+        require(sum(x==tx for _,x in seen)==attempts,'Automatic resubmission')
         # A separate transport-duplication control, after recovery. No signing.
         result=await p.evaluate('''async packet=>{
             await reserve()
@@ -203,7 +214,7 @@ async def exercise(browser,room,pin,run,pair,services,stack,kit,fronts,client,su
         await p.context.close()
     pair.update()
     require(len(rows())==43 and sum(tx in r['ids'] for r in rows())==1 and
-            sum(x==tx for _,x in seen)==2,'Duplicate')
+            sum(x==tx for _,x in seen)==attempts+1,'Duplicate')
     row=pair.b.chain.state['accounts'][address]
     require(row['balance']==70 and row['nonce']==2,'Incorrect state')
     require(sum(a['balance'] for a in pair.b.chain.state['accounts'].values())==10000,'Supply')

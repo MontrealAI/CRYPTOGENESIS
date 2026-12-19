@@ -15,7 +15,7 @@ sys.path[:0]=[str(HERE),str(HERE.parent/'sustain'),str(HERE.parent/'single_host'
              str(HERE.parents[2]),str(HERE.parents[1])]
 from capacity import Limits
 from edge import Directory, raw, digest
-from proofs import Pair
+from proofs import Pair, Archive
 from compose import combined
 from gateway import descriptor
 
@@ -79,6 +79,29 @@ class Boundary(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await attempt(),429)
             feed(13)
             self.assertEqual(await attempt(),204)
+            expected=pair.a.floor()
+            # Lose each side in turn. Rebuild from the survivor into a new
+            # file and require an independent floor check before reopening.
+            for lost, survivor in [('b','a'), ('a','b')]:
+                old=getattr(pair,lost)
+                source=getattr(pair,survivor)
+                old.path.unlink()
+                self.assertEqual(await attempt(),503)
+                self.assertEqual(source.legacy_root(),rows[-1]['cid'])
+                old.close()
+                path=base/('replacement-'+lost)
+                target=Archive(path,profile,pins,None,budget=256<<20)
+                try:
+                    for h in range(1,14):
+                        chunk=source.objects(h)
+                        target.receive(next(iter(chunk)),chunk.__getitem__)
+                    self.assertEqual(target.floor(),expected)
+                finally:
+                    target.close()
+                with self.assertRaises(ValueError):
+                    Archive(path,profile,pins,dict(expected,height=12),budget=256<<20)
+                setattr(pair,lost,Archive(path,profile,pins,expected,budget=256<<20))
+                self.assertEqual(await attempt(),204)
             pair.b.path.unlink()
             self.assertEqual(await attempt(),503)
             self.assertEqual(pair.a.legacy_root(),rows[-1]['cid'])

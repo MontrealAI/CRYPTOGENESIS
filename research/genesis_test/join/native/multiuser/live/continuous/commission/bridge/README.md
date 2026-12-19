@@ -51,12 +51,16 @@ python -I -B -u live.py --fresh-long-lab "$B/private" "$B/fronts" "$B/builds/can
 
 After both early payments and completion of the first wallet backup, the harness stops just the gateway listeners and checks the mailbox. With admission paused it replays through the certified boundary and starts the new gateway policy against the existing directory, pins and spool. The validator fixture remains running. No stopped-signer transition is implied. Test-only substitution is confined to construction of the successor admission middleware. The raw transaction path and browser settlement checks remain in use.
 
+In this separate run the original Chromium wallets take the room to 5. A native visitor client uses the replayed replica to build and sign fresh requests. It submits only through the same HTTPS front, turn reservation and mailbox. Three grants and 25 payments of 1 plus fee 9 target height 33. The sixth grant must return HTTP 403 at 26 before the final seven payments. The client deliberately discards the response at 33, looks up its original signed ID in the replayed replica and requires one inclusion. This simulates an application losing the acknowledgement after response headers arrive. It does not cut the network. There is no blind retry.
+
+A new Chromium profile then attempts restoration of the early encrypted wallet, old receipt verification and a payment of 5 plus fee 9 to reach 34. Record the native and browser outcomes separately. A late browser failure must never cause a restart or replacement of the fixture. The lab saves a separate boundary.json before attempting restoration. Use it only with a closed matching 33-block replica. If a later certificate exists, recover forward and retain the latest floor.
+
 Following a clean exit, independently record FIRST and LAST from the certified history. Copy the public proof directory, the closed second database and the external floor to a separate working directory, without access to the primary archive. With Wasmtime 51.0.0 and the repository verification dependencies installed, run
 
 ~~~sh
 python -B cold.py "$COPY" "$SECOND" "$FLOOR" "$FIRST" "$LAST" > verified.json
 ~~~
 
-The cold check compares native state, the original root and each indexed transaction's exact seal, checkpoint and receipt CID. Any mismatch aborts. Pins in a self-contained laboratory export are evidence of internal consistency only. They cannot authorize a real transition.
+The cold check compares native state, the original root and each indexed transaction's exact seal, checkpoint and receipt CID. It streams one linked chunk at a time to a fresh database, deletes its temporary donor copy and reopens the replacement at the required floor. Any mismatch aborts. Pins in a self-contained laboratory export are evidence of internal consistency only. They cannot authorize a real transition.
 
-The controlled h13 boundary test runs with `python -B test_boundary.py`. It removes a receipt, requires admission to stop until the object is restored, exhausts the grant allowance while admitting a transfer, rejects a stale feed, applies pending backpressure and unlinks the disposable second database. These checks use recorded proofs and a recording endpoint. They do not count as fresh payments.
+The controlled h13 boundary test runs with `python -B test_boundary.py`. It removes a receipt, requires admission to stop until the object is restored, exhausts the grant allowance while admitting a transfer, rejects a stale feed, applies pending backpressure and removes each archive in turn. It checks the surviving historical root and rebuilds each database at the recorded floor before resuming. These checks use recorded proofs and a recording endpoint. They do not count as fresh payments.
