@@ -114,9 +114,9 @@ jobs:
             .startup.authority==false and .startup.activation==false and
             .startup.runtime==.runtime and .startup.verifier==.worker and
             .activation==false and .operational_qualification==false and
-            .builder=="069fd87192a8bd732e21aadbe779d6129739131e" and
+            .builder=="3c4f602f0d05b4ae75d56196a4e3a7873a4366cb" and
             .archive_sha256=="a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33" and
-            .archive_sha512=="7ac4bb9cc84787c26e4c4c4247ade33567b021a169605bffe5bc105077e1d68c407cdca19ed39485ec3026a21ded1e14c421eed090c57b1450a7a4271745095c" and
+            .archive_sha512=="1e59d03d499bf357fd833bf14e9b6b9a4ef91ace06192605170a99bab667b417b5c93feb6aea7d0262c06278339e7f39d8c503b0deb6d4314ed54cb4618f69b9" and
             .manifest_sha256=="37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626" and .archive_bytes==30989964
           ' evidence.json
           cat evidence.json
