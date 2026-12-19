@@ -10,6 +10,7 @@ import { createServer } from 'node:https'
 import { resume } from './entrance.mjs'
 import { prepareMesh, topic } from './mesh.mjs'
 import { relayWindow, transferWindow } from './relay-window.mjs'
+import { closeGateway } from './listener-lifecycle.mjs'
 
 export const root = 'bafkreielvyr2gi6hqhlrfkrokhxkkfbkbih4v4fkybz7zzci4izlpgrzri'
 const protocol = '/sovereign/test/reader-block/1.0.0'
@@ -158,22 +159,14 @@ export async function prepare (dir, plan, authorized) {
     catch { return false }
   }
   function stop () {
+    stopped = true
     stopping ??= Promise.resolve().then(withdraw)
     return stopping
   }
   async function withdraw () {
-    stopped = true
     clearInterval(guard)
     const errors = []
-    let closed
-    if (server) {
-      if (server.listening) closed = new Promise(resolve => server.close(err => {
-        if (err) errors.push(err)
-        resolve()
-      }))
-      for (const socket of sockets) socket.destroy()
-      server.closeAllConnections()
-    }
+    const closed = closeGateway(server, sockets).catch(err => errors.push(err))
     for (const m of meters) {
       try { m.stop() } catch (e) { errors.push(e) }
       try { m.close() } catch (e) { errors.push(e) }

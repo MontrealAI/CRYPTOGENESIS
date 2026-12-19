@@ -15,7 +15,7 @@ B2 = "c88a8da4f89a7eade1762e124adaed100fa918ed9a7a2625dc7b5420de7a92c4"
 READER = "8a0c04ce239d7e96c66ed1b90e043dfad27a233819ca3871581dc1c070253583"
 BASE = {"mesh.mjs":"1ca145e96fd0b73b485f5ec3533f2d27c80f1bdb3c534e3267aa178cc7487825",
         "relay.mjs":"36558f29ae9addbd2cd96a01683baea826984539134d71f3040fa3adcb56557c"}
-SOURCES = ("replica.mjs", "check-replica.mjs", "check-worker.mjs", "check-browser.py", "README.md")
+SOURCES = ("replica.mjs", "listener-lifecycle.mjs", "check-replica.mjs", "check-worker.mjs", "check-browser.py", "README.md")
 
 def check(ok, why):
     if not ok:
