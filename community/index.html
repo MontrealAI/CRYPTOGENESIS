@@ -1,13 +1,77 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>SOVEREIGN Ω · Community TESTnet</title><style>:root{font-family:system-ui,sans-serif;color-scheme:dark;--ink:#f1f5ff;--muted:#adbad5;--line:#2a3857;--focus:#a6f6eb}*{box-sizing:border-box}body{margin:0;background:#0b1221;color:var(--ink)}main{max-width:62rem;margin:auto;padding:clamp(1rem,4vw,3rem)}nav{display:flex;justify-content:flex-end}a{color:var(--focus)}a:focus-visible{outline:2px solid var(--focus);outline-offset:4px}header{padding:2rem 0}.eyebrow{display:inline-block;background:#1a2b42;border:1px solid #3e5373;border-radius:2rem;padding:.45rem .8rem;font-weight:650}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.03;margin:.7rem 0}p{line-height:1.55;color:var(--muted)}.stages{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}.stage{border:1px solid var(--line);padding:1rem;border-radius:1rem;background:#111b2d}.stage h3{margin:.4rem 0;font-size:1.2rem}.stage[data-stage=verify]{border-color:#6dcfc0}.badge{color:var(--ink);font-size:.86rem;font-weight:650}.action{display:inline-block;min-height:44px;padding:.65rem 0}footer{margin:1.5rem 0;color:var(--muted)}</style></head>
-<body><main><nav aria-label="Language"><a href="fr.html" hreflang="fr" lang="fr">Français</a></nav>
-<header><span class="eyebrow">Read-only preview · not connected</span><h1>SOVEREIGN Ω · Community TESTnet</h1><p>The original receipt is available to verify. Live blocks, TEST grants and payments stay off until an approved network is connected.</p></header><h2 id="flow">Your next steps</h2>
-<ol class="stages" aria-labelledby="flow">
-<li class="stage" data-stage="discover" data-status="disabled"><span aria-hidden="true">01</span><h3>Discover</h3><span class="badge">Not connected</span><p>No approved Community NODE is configured. This page will not contact arbitrary peers.</p></li>
-<li class="stage" data-stage="watch" data-status="disabled"><span aria-hidden="true">02</span><h3>Watch</h3><span class="badge">Unavailable</span><p>No live block feed. Historical receipts do not report the current chain tip.</p></li>
-<li class="stage" data-stage="get-test" data-status="disabled"><span aria-hidden="true">03</span><h3>Get TEST</h3><span class="badge">Closed</span><p>The faucet is off. This page makes no grant requests.</p></li>
-<li class="stage" data-stage="pay" data-status="disabled"><span aria-hidden="true">04</span><h3>Pay</h3><span class="badge">Closed</span><p>No wallet signing or payment submission is enabled here.</p></li>
-<li class="stage" data-stage="verify" data-status="historical-only"><span aria-hidden="true">05</span><h3>Verify</h3><span class="badge">Historical only</span><p>Check the original Block 2 receipt using your private file. It stays on your device.</p><a class="action" href="../test-receipt/">Open the historical receipt reader</a></li>
-<li class="stage" data-stage="introduce" data-status="disabled"><span aria-hidden="true">06</span><h3>Introduce</h3><span class="badge">Not ready</span><p>There is no live network invitation to share yet.</p></li></ol>
-<footer>Valueless TEST only. This preview is not the live TESTnet.</footer>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>SOVEREIGN Ω · Community TESTnet</title>
+<style>*{box-sizing:border-box}
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;color-scheme:dark;--fg:#f4f6fc;--muted:#bbc8da;--mint:#8ce9d9;--line:#33475f;--base:#0b1322}
+body{margin:0;background:radial-gradient(ellipse at 85% 0,#133951 0,transparent 45rem),var(--base);color:var(--fg);font-size:1rem;line-height:1.55}
+main{max-width:68rem;margin:auto;padding:0 clamp(1.125rem,5vw,3rem) 3rem}
+nav,.brand,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+nav{justify-content:space-between;padding:1.2rem 0;border-bottom:1px solid var(--line)}
+.brand{font-size:.85rem;font-weight:700;letter-spacing:.13em;gap:.55rem}
+.omega{font-family:Georgia,serif;font-size:2rem;color:var(--mint)}
+header{padding:clamp(1.8rem,4vw,3.6rem) 0 1.6rem}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.05rem,6.5vw,4.6rem);font-weight:620;letter-spacing:-.045em;line-height:1.07;margin:.6rem 0 .9rem}
+h2{font-size:clamp(1.25rem,4vw,1.6rem);line-height:1.22;letter-spacing:-.02em}
+h3{font-size:1.15rem;line-height:1.35}
+p,dt,footer,label{color:var(--muted)}
+header p{max-width:46rem;font-size:1.07rem}
+a{color:var(--mint);text-underline-offset:.2rem;font-weight:550;padding:.62rem 0}
+:focus-visible{outline:3px solid #d2fff7;outline-offset:.35rem}
+.eyebrow,.badge{font-weight:650;font-size:.83rem;color:var(--mint);letter-spacing:.045em}
+.panel{border-radius:1rem;border:1px solid #3c746f;background:#112932;padding:clamp(1rem,4vw,1.65rem);margin-bottom:2.25rem}
+.panel p{margin:.5rem 0}
+button,.action{display:inline-block;cursor:pointer;font:inherit;font-weight:650;background:var(--mint);color:#0d2732;padding:.75rem 1rem;border-radius:.6rem;text-decoration:none;border:0;min-height:48px}
+button:disabled{cursor:wait;opacity:.7}
+input{display:block;width:100%;margin:.65rem 0;font:inherit;background:var(--base);border:1px solid var(--muted);border-radius:.5rem;padding:.75rem;color:var(--fg)}
+[hidden]{display:none!important}
+dd{margin:0 0 .65rem;overflow-wrap:anywhere}
+#result{overflow-wrap:anywhere;color:var(--mint)}
+#tip{font: .88rem/1.55 ui-monospace,monospace}
+.stages{padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;list-style:none;counter-reset:step}
+.stage{counter-increment:step;position:relative;border:1px solid var(--line);padding:1.2rem;border-radius:.9rem;background:#101d2f}
+.stage:before{content:counter(step,decimal-leading-zero);color:#8fa7c1;font-variant-numeric:tabular-nums;float:left;margin-right:.65rem;font-size:.95rem}
+.stage h3{margin-bottom:.4rem}
+.stage p{font-size:.95rem;margin-top:.45rem}
+.stage[data-stage=verify]{border-color:#579e97}
+footer{font-size:.9rem;margin-top:1.8rem;border-top:1px solid var(--line);padding-top:1rem}
+@media(max-width:800px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.stages{grid-template-columns:1fr}.stage{padding:1rem}nav{gap:.5rem}.buttons{gap:.6rem}.action{width:100%;text-align:center}}
+</style>
+<script defer src="verify.js" integrity="sha384-XKmBrMzi40G4ed60O9sETLX8SOUkJVgehexjBLIZqAd9u+t6/QeoT8aEwV2JC71Z"></script>
+</head>
+<body><main>
+<nav aria-label="Language"><div class="brand"><span class="omega">Ω</span> SOVEREIGN</div><a href="fr.html" lang="fr" hreflang="fr">Français</a></nav>
+<header><span class="eyebrow">READ-ONLY PREVIEW</span>
+<h1>Community TESTnet</h1>
+<p>The live network is closed. You can already check the original historical receipt in your browser.</p></header>
+<section class="panel" aria-labelledby="proofs"><h2 id="proofs">Verify a receipt</h2>
+<p>Your private file stays on this device. Never enter a recovery phrase or a private key.</p>
+<div class="buttons"><a class="action" href="../test-receipt/">Open the historical reader</a><button hidden id="watch">Check NODE history</button></div>
+<p role="status" id="status">No approved Community NODE connected.</p>
+<dl id="record" hidden>
+<dt>Source</dt><dd id="source"></dd>
+<dt>Highest verified block in this history</dt><dd id="height"></dd>
+<dt>Validator signatures</dt><dd id="votes"></dd>
+<dt>Certified block ID</dt><dd id="tip"></dd>
+</dl>
+<div id="lookup" hidden><label for="tx">Payment ID · checked locally</label>
+<input autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64" id="tx">
+<button id="receipt">Check payment</button>
+<p id="result" role="status"></p></div>
+</section>
+<section aria-labelledby="flow"><h2 id="flow">What’s available</h2><ol class="stages">
+<li class="stage" data-stage="discover" data-status="disabled"><h3>Discover</h3><span class="badge">Approved sources only</span><p>The reader can check only NODEs specified in the approved build.</p></li>
+<li class="stage" data-stage="watch" data-status="disabled"><h3>Watch blocks</h3><span class="badge">Live view closed</span><p>A certified past block cannot establish the current network height.</p></li>
+<li class="stage" data-stage="get-test" data-status="disabled"><h3>Get TEST</h3><span class="badge">Closed</span><p>No grants are available. TEST has no monetary value.</p></li>
+<li class="stage" data-stage="pay" data-status="disabled"><h3>Pay</h3><span class="badge">Closed</span><p>Wallet creation, recovery and payment signing are unavailable here.</p></li>
+<li class="stage" data-stage="verify" data-status="historical-only"><h3>Verify</h3><span class="badge">Historical receipt</span><p>Open the separate reader to check your original block 2 receipt locally.</p></li>
+<li class="stage" data-stage="introduce" data-status="disabled"><h3>Introduce</h3><span class="badge">Not yet open</span><p>Wait for public opening before inviting someone. Keep your receipt private.</p></li>
+</ol></section>
+<footer>Valueless TEST only. No funds are required.</footer>
 </main></body></html>
