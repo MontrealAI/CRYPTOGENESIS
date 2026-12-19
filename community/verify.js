@@ -341,11 +341,91 @@ if (typeof document==='undefined') {
     floor(chunks)
     return proof
   }
+  // The optional device copy holds one encrypted receipt for this first manifest.
+  // Nothing here can authorize a transaction or supply a trusted height.
+  const deviceKey=()=> 'test-receipt-v1:'+PROFILE.pins.cid
+  function storage(action,record){
+    return new Promise((resolve,reject)=>{
+      let blocked=false
+      const request=indexedDB.open('sovereign-test-receipts',1)
+      request.onupgradeneeded=()=>request.result.createObjectStore('receipts')
+      request.onerror=request.onblocked=()=>{blocked=true;reject(Error('Storage unavailable'))}
+      request.onsuccess=()=>{
+        const db=request.result
+        if(blocked){db.close();return}
+        try{
+          const tx=db.transaction('receipts',action==='get'?'readonly':'readwrite')
+          const records=tx.objectStore('receipts')
+          const op=action==='get'?records.get(deviceKey()):
+            action==='add'?records.add(record,deviceKey()):records.delete(deviceKey())
+          tx.oncomplete=()=>resolve(op.result)
+          tx.onabort=()=>reject(Error('Storage refused'))
+        }catch(e){reject(e)}finally{db.close()}
+      }
+    })
+  }
+  async function receiptKey(salt,use){
+    const input=el('phrase')
+    const bytes=new TextEncoder().encode(input.value)
+    input.value=''
+    try{
+      const secret=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveKey'])
+      return await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},
+        secret,{name:'AES-GCM',length:256},false,[use])
+    }finally{bytes.fill(0)}
+  }
+  const cipher=iv=>({name:'AES-GCM',iv,additionalData:raw(deviceKey())})
+  async function openCopy(){
+    const {salt,iv,data}=await storage('get')
+    need(salt instanceof Uint8Array&&salt.length===16&&iv instanceof Uint8Array&&iv.length===12)
+    need(data instanceof ArrayBuffer&&data.byteLength>16&&data.byteLength<=MAX_FILE+16)
+    const bytes=await crypto.subtle.decrypt(cipher(iv),await receiptKey(salt,'decrypt'),data)
+    // A local file must pass all the same content, certificate, rollback and receipt checks.
+    return readFile(new Blob([bytes]))
+  }
+  function deviceStatus(msg){el('deviceStatus').textContent=msg}
+  async function device(action){
+    if(el('watch').disabled) return
+    if(action==='forget'){
+      el('phrase').value=''
+      if(!confirm(t('Delete the saved receipt from this browser?', 'Supprimer le reçu conservé dans ce navigateur ?'))) return
+    }else if(el('phrase').value.trim().length<16){
+      deviceStatus(t('Enter at least 16 characters.','Saisissez au moins 16 caractères.'))
+      el('phrase').focus()
+      return
+    }
+    if(action==='reopen') return refresh(null,true)
+    busy(true)
+    try{
+      if(action==='forget'){
+        await storage('delete')
+        deviceStatus(t('Saved copy deleted. Open results and exported files are unchanged.',
+          'Copie supprimée. Les résultats affichés et les fichiers exportés restent intacts.'))
+      }else{
+        need(verified&&bundle)
+        deviceStatus(t('Encrypting on this device…','Chiffrement sur cet appareil…'))
+        const salt=crypto.getRandomValues(new Uint8Array(16))
+        const iv=crypto.getRandomValues(new Uint8Array(12))
+        const data=await crypto.subtle.encrypt(cipher(iv),await receiptKey(salt,'encrypt'),await bundle.arrayBuffer())
+        // add, never put. A different tab or a mistaken click cannot overwrite the existing copy.
+        await lock(()=>{floor(verified.chunks);return storage('add',{salt,iv,data})})
+        deviceStatus(t('Encrypted copy saved. Keep an independent file.',
+          'Copie chiffrée conservée. Gardez aussi un fichier distinct.'))
+      }
+    }catch{
+      deviceStatus(action==='forget'?t('Deletion unconfirmed.','Suppression non confirmée.'):
+        t('Could not save. Check storage or delete the earlier copy first.',
+          'Enregistrement impossible. Vérifiez le stockage ou supprimez d’abord la copie précédente.'))
+    }finally{el('phrase').value='';busy(false)}
+  }
+  let bundle=null
   let verified=null
   let download=null
   function clearPayment(){
     if(download) URL.revokeObjectURL(download)
     download=null
+    bundle=null
+    el('remember').hidden=true
     el('save').removeAttribute('href')
     el('portable').hidden=true
     el('result').textContent=''
@@ -368,12 +448,13 @@ if (typeof document==='undefined') {
         el('balances').append(title,value)
       }
     }
-    const bundle=new Blob([JSON.stringify({schema,id,payload})],{type:'application/json'})
+    bundle=new Blob([JSON.stringify({schema,id,payload})],{type:'application/json'})
     if(bundle.size<=MAX_FILE){
       download=URL.createObjectURL(bundle)
       el('save').href=download
       el('save').download='SOVEREIGN-TEST-'+id.slice(0,12)+'.json'
       el('portable').hidden=false
+      el('remember').hidden=false
     }
   }
   // Browse only the independently replayed prefix. The height selector never
@@ -440,12 +521,14 @@ if (typeof document==='undefined') {
     el('explorer').hidden=false
   }
   function busy(value){
-    for(const id of ['watch','file','tx','receipt','blocks']) el(id).disabled=value
+    for(const id of ['watch','file','tx','receipt','blocks','remember','reopen','forget','phrase']) el(id).disabled=value
     for(const button of el('events').querySelectorAll('button')) button.disabled=value
   }
-  async function refresh(file=null){
+  async function refresh(file=null,saved=false){
     if(el('watch').disabled) return
     busy(true)
+    deviceStatus('')
+    if(!saved) el('phrase').value=''
     clearPayment()
     el('tx').value=''
     el('record').hidden=true
@@ -456,8 +539,8 @@ if (typeof document==='undefined') {
     status(t('Checking native certificates and receipts…','Vérification des certificats et des reçus natifs…'))
     try{
       let proof
-      if(file){
-        const candidate=await readFile(file)
+      if(file||saved){
+        const candidate=saved?await openCopy():await readFile(file)
         proof=await payment(candidate,candidate.id)
         verified=candidate
       }else{
@@ -468,7 +551,7 @@ if (typeof document==='undefined') {
       need(verified)
       const {rows,origin}=verified
       const row=rows.at(-1)
-      el('source').textContent=origin?new URL(origin).host:t('Local file','Fichier local')
+      el('source').textContent=origin?new URL(origin).host:saved?t('Saved copy','Copie conservée'):t('Local file','Fichier local')
       el('height').textContent=String(rows.length)
       el('tip').textContent=row.receipt.block_hash
       const before=rows.at(-2)?.validators ?? Object.keys(JSON.parse(verified.payload.profile).genesis.validators)
@@ -487,11 +570,12 @@ if (typeof document==='undefined') {
       verified=null
       clearExplorer()
       clearPayment()
-      status(file?t('File unverified. Check the file and network, or refresh NODE history if this copy is older.',
+      status(saved?t('Saved receipt unverified. Check the passphrase, copy and verified height.',
+        'Reçu conservé non vérifié. Vérifiez la phrase secrète, la copie et la hauteur vérifiée.'):file?t('File unverified. Check the file and network, or refresh NODE history if this copy is older.',
         'Fichier non vérifié. Vérifiez le fichier et le réseau, ou actualisez l’historique des NŒUDS si cette copie est ancienne.'):
         t('No verified history available. Check the approved NODEs and try again.',
         'Aucun historique vérifié. Vérifiez les NŒUDS approuvés et réessayez.'))
-    }finally{busy(false)}
+    }finally{el('phrase').value='';busy(false)}
   }
   async function receipt(){
     if(!verified||el('receipt').disabled) return
@@ -519,6 +603,13 @@ if (typeof document==='undefined') {
       el('file').value=''
       if(file) refresh(file)
     }
+    try{
+      if(window.indexedDB&&crypto.subtle){
+        el('device').hidden=false
+        for(const id of ['remember','reopen','forget']) el(id).onclick=()=>device(id)
+        window.addEventListener('pagehide',()=>{el('phrase').value=''})
+      }
+    }catch{} // File verification stays available if storage is restricted.
     el('receipt').onclick=receipt
     el('tx').oninput=clearPayment
     status(t('Ready to check certified history. Payments are closed.',

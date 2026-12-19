@@ -28,9 +28,13 @@ a{color:var(--mint);text-underline-offset:.2rem;font-weight:550;padding:.62rem 0
 .panel p{margin:.5rem 0}
 button,.action{display:inline-block;cursor:pointer;font:inherit;font-weight:650;background:var(--mint);color:#0d2732;padding:.75rem 1rem;border-radius:.6rem;text-decoration:none;border:0;min-height:48px}
 button:disabled{cursor:wait;opacity:.7}
-textarea{display:block;width:100%;margin:.65rem 0;font:inherit;background:var(--base);border:1px solid var(--muted);border-radius:.5rem;padding:.75rem;color:var(--fg)}
+textarea,#phrase{display:block;width:100%;margin:.65rem 0;font:inherit;background:var(--base);border:1px solid var(--muted);border-radius:.5rem;padding:.75rem;color:var(--fg)}
 [hidden]{display:none!important}
 dd{margin:0 0 .65rem;overflow-wrap:anywhere}
+#device{margin-top:1rem;border-top:1px solid var(--line)}
+#device summary{color:var(--mint)}
+#device button{max-width:100%;overflow-wrap:anywhere}
+#forget,#reopen{background:transparent;color:var(--mint);border:1px solid currentColor}
 #open,#portable{margin-top:1rem;border-top:1px solid #3c746f;padding-top:.85rem}
 .picker{position:relative;max-width:100%;overflow:hidden}
 .picker:focus-within{outline:3px solid #d2fff7;outline-offset:.35rem}
@@ -71,7 +75,7 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:.22rem;pa
 @media(max-width:780px){#record{grid-template-columns:repeat(2,minmax(0,1fr))}#events li{display:flex;flex-direction:column;align-items:flex-start}}
 @media(max-width:380px){#record{grid-template-columns:1fr}.brand{letter-spacing:.06em}h1{font-size:1.8rem}}
 </style>
-<script defer src="verify.js" integrity="sha384-oUx12U84KUXeK//nr+HWZJPmgDcyHvY1RgxgW4Eow6XWmzUjpsK8R/8mP+Fz34+v"></script>
+<script defer src="verify.js" integrity="sha384-XeycF7YH+y2V5f0I1IlG9ndCAIVT/lI4tXWDNHPyHoeoQsknEN1wb5Dxs3HY6N1D"></script>
 </head>
 <body><main>
 <nav aria-label="Langue"><div class="brand"><span class="omega">Ω</span> SOVEREIGN</div><a href="index.html" lang="en" hreflang="en">English</a></nav>
@@ -85,6 +89,15 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:.22rem;pa
 <div id="open" hidden><h3>Vérifier un reçu TEST enregistré</h3>
 <p id="hint">Choisissez un fichier de paiement exporté ici. Comparez ensuite l’identifiant du paiement avec celui de votre reçu.</p>
 <label class="picker action">Choisir un fichier<input id="file" type="file" accept="application/json,.json" aria-describedby="hint"></label></div>
+<details id="device" hidden><summary>Retrouver un reçu sur cet appareil</summary>
+<p id="deviceHint">Conservez un reçu vérifié et son historique chiffrés dans ce navigateur. Choisissez une nouvelle phrase secrète de 16 caractères ou plus. Ne saisissez jamais une clé de portefeuille ni des mots de récupération. Les données du navigateur peuvent disparaître. Gardez votre fichier exporté en lieu sûr.</p>
+<label for="phrase">Phrase secrète du reçu</label>
+<input type="password" id="phrase" maxlength="256" spellcheck="false" autocomplete="off" aria-describedby="deviceHint">
+<div class="buttons">
+<button hidden id="remember">Conserver le reçu vérifié ici</button>
+<button id="reopen">Revérifier le reçu conservé</button>
+<button id="forget">Supprimer la copie</button>
+</div><p id="deviceStatus" role="status"></p></details>
 <dl id="record" hidden>
 <div><dt>Source</dt><dd id="source"></dd></div>
 <div><dt>Dernier bloc vérifié dans cet historique</dt><dd id="height"></dd></div>
