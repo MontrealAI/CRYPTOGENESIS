@@ -58,6 +58,7 @@ jobs:
             inputs/qualification.json
             evidence.json
             SOVEREIGN-Validator-TEST/DEPENDENCIES.json
+            SOVEREIGN-Validator-TEST/MANIFEST.json
           if-no-files-found: error
           retention-days: 7
       - name: Stage archive for protected-branch byte comparison only
@@ -85,14 +86,20 @@ jobs:
         id: check
         run: |
           set -euo pipefail
-          for f in inputs/qualification.json evidence.json SOVEREIGN-Validator-TEST/DEPENDENCIES.json; do
+          for f in inputs/qualification.json evidence.json SOVEREIGN-Validator-TEST/DEPENDENCIES.json SOVEREIGN-Validator-TEST/MANIFEST.json; do
             cmp "pins/pins-A/$f" "pins/pins-B/$f"
           done
           cd pins/pins-A
           sha256sum -c - <<'EOF'
           c51e78778e1ed70e9e9dee2af93e39eae498b1b220eb0cbaf7add8869c39c1f8  inputs/qualification.json
           a6420012a483678f59ff33f634c95014a092a31569602425834d9eae6e98d8f1  SOVEREIGN-Validator-TEST/DEPENDENCIES.json
+          efd549f58a6523f253d8542e4548cb6961d36061154acc6724eba74bd6369829  SOVEREIGN-Validator-TEST/MANIFEST.json
           EOF
+          # Match the upstream standalone stdlib, including its Linux fallback.
+          # A development machine may have a different ssl.py under the same binary.
+          jq -e '.files["python/lib/python3.12/ssl.py"]=="c3490a080c4fb1bc6cf2629a624cf1c32ad83b15609a33ddaf1b3c815cf36e1f"
+            and (.files|length)==1448 and .modules==770 and .activation==false
+            and .genesis==null and .authority==null' SOVEREIGN-Validator-TEST/MANIFEST.json
           jq -e --arg rev "$GITHUB_SHA" '
             .schema=="validator-assembly-check/1" and .source_revision==$rev and
             .source=="f1451c5747db481977bc0b1bf2aac89130108ad7" and
@@ -108,9 +115,9 @@ jobs:
             .startup.runtime==.runtime and .startup.verifier==.worker and
             .activation==false and .operational_qualification==false and
             .builder=="069fd87192a8bd732e21aadbe779d6129739131e" and
-            .archive_sha256=="536208fa61c48a1a1bfadad2fa37297e0e6c2e61384fecd3a8b6192a229474dd" and
-            (.archive_sha512|test("^[0-9a-f]{128}$")) and
-            .manifest_sha256=="81345418c6f4eea90c4284bd9e28f7cc7895cb5dc978d518f5d69045d0b58fc8" and .archive_bytes==30989560
+            .archive_sha256=="4a6eae01aa42c2e1abd8017e78f0235f6a3527d4d73a2bef744b9fd25a043875" and
+            .archive_sha512=="7ac4bb9cc84787c26e4c4c4247ade33567b021a169605bffe5bc105077e1d68c407cdca19ed39485ec3026a21ded1e14c421eed090c57b1450a7a4271745095c" and
+            .manifest_sha256=="efd549f58a6523f253d8542e4548cb6961d36061154acc6724eba74bd6369829" and .archive_bytes==30989446
           ' evidence.json
           cat evidence.json
           echo "archive=$(jq -r .archive_sha256 evidence.json)" >> "$GITHUB_OUTPUT"
