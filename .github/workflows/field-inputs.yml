@@ -76,14 +76,14 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-          ref: 24350a2d3f84e1aa149aacb409e069be31573de8
+          ref: 1f768825a7f5c951a0654fbc9fdbc3d85076ba35
           path: fix278
           sparse-checkout: |
             research/genesis_test/join/native/multiuser/live/continuous
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-          ref: 75177f61e66e2b967caf6152d2f1423e29b1d05c
+          ref: cc2464bd560922f99cbaa20b7d5a0478a031bb2c
           path: fix279
           sparse-checkout: |
             research/genesis_test/join/native/multiuser/live/continuous
@@ -98,11 +98,13 @@ jobs:
           P="$RUNNER_TEMP/env/bin/python"
           test "$(git -C handoff rev-parse HEAD)" = 44c3746bb0402260c06ab7a328e21b3bdea1b92a
           test "$(git -C fix277 rev-parse HEAD)" = f48696fa269c55793ee3268691ee27e88a0996e6
-          test "$(git -C fix278 rev-parse HEAD)" = 24350a2d3f84e1aa149aacb409e069be31573de8
-          test "$(git -C fix279 rev-parse HEAD)" = 75177f61e66e2b967caf6152d2f1423e29b1d05c
+          test "$(git -C fix278 rev-parse HEAD)" = 1f768825a7f5c951a0654fbc9fdbc3d85076ba35
+          test "$(git -C fix279 rev-parse HEAD)" = cc2464bd560922f99cbaa20b7d5a0478a031bb2c
           "$P" -IB "handoff/$DIR/bridge/seat/test_cleanup.py" -v
           "$P" -IB "fix278/$DIR/bridge/test_startup.py" -v
+          "$P" -IB "fix278/$DIR/bridge/seat/test_cleanup.py" -v
           "$P" -IB "fix279/$DIR/bridge/test_startup.py" -v
+          "$P" -IB "fix279/$DIR/bridge/seat/test_cleanup.py" -v
       - name: Exercise the actual managed factory against the archived public projection
         if: success() || failure()
         run: |
