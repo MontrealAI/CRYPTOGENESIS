@@ -1,0 +1,47 @@
+name: Original v3.3.3 TEST publisher qualification
+on:
+  pull_request:
+    branches: [test/v333-operational-publisher]
+permissions: {}
+jobs:
+  inputs:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [A, B]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - run: python3 -ISB research/genesis_test/runtime_public/qualify_inputs.py "$RUNNER_TEMP/pin-check"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pins-${{ matrix.copy }}
+          path: ${{ runner.temp }}/pin-check/qualification.json
+          if-no-files-found: error
+          retention-days: 7
+  gate:
+    name: test-publisher-qualification
+    runs-on: ubuntu-24.04
+    needs: [inputs]
+    if: always()
+    timeout-minutes: 5
+    steps:
+      - name: Require successful input verification
+        env:
+          INPUT_RESULT: ${{ needs.inputs.result }}
+        run: test "$INPUT_RESULT" = success
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: pins-*
+          path: pins
+      - run: cmp pins/pins-A/qualification.json pins/pins-B/qualification.json
+      - name: Block operational publication until the complete build is qualified
+        run: |
+          echo "::error::Public input identity is not operational qualification. Exact redistributable ABI closure, distributed entrypoint, and complete bundle comparison remain required."
+          exit 1
