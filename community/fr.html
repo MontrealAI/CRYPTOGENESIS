@@ -72,10 +72,26 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:.22rem;pa
 #participate{margin-top:2rem;padding:1.4rem 0 0;border-top:1px solid var(--line)}
 #participate p{max-width:52rem;margin:.6rem 0}
 #participate a{display:inline-block}
+#offer{margin:.85rem 0 .2rem;border:1px solid var(--line);background:#101d2f;border-radius:.9rem;padding:0 clamp(.85rem,3vw,1.35rem)}
+#offer summary{font-weight:650;color:var(--mint);padding:1rem 0;text-decoration:none}
+#offer summary:hover{text-decoration:underline}
+#offer[open] summary{border-bottom:1px solid var(--line)}
+#offer .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:1rem 0}
+#offer .answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+#offer label{display:flex;flex-direction:column;justify-content:space-between;gap:.35rem;font-size:.95rem}
+#offer select,#offer input{font:1rem system-ui;display:block;min-width:0;width:100%;border:1px solid #526781;border-radius:.5rem;color:var(--fg);background:var(--base);min-height:46px;padding:.55rem}
+#offerLine{font:1rem/1.5 ui-monospace,monospace;resize:vertical}
+#offerNotice{color:var(--mint)}
+#draft[hidden]~.buttons #copyOffer{display:none}
+#resetOffer{border:1px solid var(--line);color:var(--muted);background:transparent}
+#offer .buttons{margin-bottom:1rem}
+@media(max-width:830px){#offer .fields{grid-template-columns:1fr}}
+@media(max-width:520px){#offerLine{min-height:8rem}}
+
 @media(max-width:780px){#record{grid-template-columns:repeat(2,minmax(0,1fr))}#events li{display:flex;flex-direction:column;align-items:flex-start}}
 @media(max-width:380px){#record{grid-template-columns:1fr}.brand{letter-spacing:.06em}h1{font-size:1.8rem}}
 </style>
-<script defer src="verify.js" integrity="sha384-XeycF7YH+y2V5f0I1IlG9ndCAIVT/lI4tXWDNHPyHoeoQsknEN1wb5Dxs3HY6N1D"></script>
+<script defer src="verify.js" integrity="sha384-0jtLqXIR4UlbDSh9X1lwaXLeW8A/fWFvPONDxgtDAbGXEqR2Lthp70FZCsUuLw1n"></script>
 </head>
 <body><main>
 <nav aria-label="Langue"><div class="brand"><span class="omega">Ω</span> SOVEREIGN</div><a href="index.html" lang="en" hreflang="en">English</a></nav>
@@ -129,7 +145,28 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:.22rem;pa
 <li class="stage" data-stage="introduce" data-status="disabled"><h3>Inviter</h3><span class="badge">Pas encore ouvert</span><p>Attendez l’ouverture publique avant d’inviter quelqu’un. Gardez votre reçu privé.</p></li>
 </ol></section>
 <section id="participate" aria-labelledby="operator"><h2 id="operator">Contribuer au réseau</h2>
-<p>Proposez d’exploiter un NŒUD, de valider des blocs ou de témoigner de l’historique certifié. Indiquez uniquement un pseudonyme, vos disponibilités en UTC et votre capacité à participer de façon autonome et sans frais. Gardez vos clés, vos adresses et vos données de récupération confidentielles.</p>
-<a rel="noreferrer" href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7871367016">Consulter l’appel à participation sur GitHub ↗</a></section>
+<p>Nous cherchons quatre validateurs indépendants hors AWS pour certifier les blocs et trois témoins indépendants pour conserver l’historique certifié. Proposez un rôle et une plage horaire UTC à la fois.</p>
+<details id="offer" hidden><summary>Préparer ma disponibilité pour le suivi nº 184</summary>
+<p>A, B et C participent à la première étape. B, C et D participent à la seconde. Il faut deux témoins par étape.</p>
+<div class="fields">
+<label>Rôle<select id="role" autocomplete="off"><option value="">Choisir…</option><option value="A">A · Validateur</option><option value="B">B · Validateur</option><option value="C">C · Validateur</option><option value="D">D · Validateur</option><option value="W1">W1 · Témoin</option><option value="W2">W2 · Témoin</option><option value="W3">W3 · Témoin</option></select></label>
+<label>Début · UTC<input id="fromUTC" type="datetime-local" autocomplete="off" step="60"></label>
+<label>Fin · UTC<input id="toUTC" type="datetime-local" autocomplete="off" step="60"></label>
+</div>
+<p class="eyebrow">Répondez aux quatre questions pour préparer votre ligne.</p>
+<div class="fields answers">
+<label>Pouvez-vous participer sans frais ?<select id="cost" autocomplete="off"><option value="">Choisir…</option><option value="oui">Oui</option><option value="non">Non</option><option value="?">À confirmer</option></select></label>
+<label>Exercez-vous un contrôle indépendant ?<select id="control" autocomplete="off"><option value="">Choisir…</option><option value="oui">Oui</option><option value="non">Non</option><option value="?">À confirmer</option></select></label>
+<label>Disponible après le retrait de A ?<select id="stay" autocomplete="off"><option value="">Choisir…</option><option value="oui">Oui</option><option value="non">Non</option><option value="?">À confirmer</option></select></label>
+<label>Acceptez-vous de vérifier la garde et le redémarrage en privé ?<select id="privateCheck" autocomplete="off"><option value="">Choisir…</option><option value="oui">Oui</option><option value="non">Non</option><option value="?">À confirmer</option></select></label>
+</div>
+<p>Aucune publication automatique. Si vous le souhaitez, publiez uniquement la ligne ci-dessous dans la discussion publique sur GitHub. Omettez noms, adresses, clés et reçus. Une offre ne donne aucune autorisation de démarrer.</p>
+<div id="draft" hidden><label for="offerLine">Votre réponse publique</label>
+<textarea id="offerLine" readonly rows="2" autocomplete="off" spellcheck="false"></textarea></div>
+<p id="offerNotice" role="status"></p>
+<div class="buttons"><button type="button" id="copyOffer">Copier la ligne</button>
+<button type="button" id="resetOffer">Effacer les champs</button></div>
+</details>
+<a rel="noreferrer" href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7871367016">Ouvrir le suivi nº 184 sur GitHub</a></section>
 <footer>TEST sans valeur uniquement. Aucuns fonds requis.</footer>
 </main></body></html>

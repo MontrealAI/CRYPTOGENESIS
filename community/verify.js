@@ -125,6 +125,71 @@ if (typeof document==='undefined') {
   const el=id=>document.getElementById(id)
   const fr=document.documentElement.lang==='fr'
   const t=(en,frText)=>fr?frText:en
+  // #184 accepts one public availability line. Never submit, persist or request a contact.
+  function offerEditor(){
+    const editor=el('offer')
+    const flags=['cost','control','stay','privateCheck']
+    const inputs=['role','fromUTC','toUTC',...flags].map(el)
+    const line=el('offerLine')
+    const notice=msg=>{el('offerNotice').textContent=msg}
+    const choices=fr?['oui','non','?']:['yes','no','?']
+    function clear(){
+      el('draft').hidden=true
+      line.value=''
+      notice('')
+    }
+    function reset(){
+      inputs.forEach(field=>{field.value=''})
+      clear()
+    }
+    function utc(value){
+      if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$/.test(value)||value.startsWith('0000')) return null
+      const date=new Date(value+'Z')
+      return Number.isFinite(date.getTime())&&date.toISOString()===value+':00.000Z'?value+'Z':null
+    }
+    function format(){
+      const role=el('role').value
+      const start=utc(el('fromUTC').value),end=utc(el('toUTC').value)
+      const answers=flags.map(k=>el(k).value)
+      if(!['A','B','C','D','W1','W2','W3'].includes(role)||!start||!end||start>=end||
+         !answers.every(value=>choices.includes(value))) return ''
+      return [role,start+'/'+end,...answers].join(' | ')
+    }
+    function update(){
+      clear()
+      const start=utc(el('fromUTC').value),end=utc(el('toUTC').value)
+      if(start&&end&&start>=end){
+        notice(t('Choose an end later than the start.','La fin doit suivre le début.'))
+        return
+      }
+      line.value=format()
+      el('draft').hidden=!line.value
+    }
+    function select(){
+      line.focus()
+      line.select()
+      line.setSelectionRange(0,line.value.length)
+    }
+    el('copyOffer').onclick=async()=>{
+      const text=format()
+      if(!text||text!==line.value) return clear()
+      try{
+        await navigator.clipboard.writeText(text)
+        if(line.value===text) notice(t('Copied. Review before posting on GitHub.',
+          'Ligne copiée. Relisez-la avant de la publier sur GitHub.'))
+      }catch{
+        if(line.value!==text) return
+        select()
+        notice(t('Select Copy on your device.','Choisissez Copier sur votre appareil.'))
+      }
+    }
+    editor.oninput=editor.onchange=update
+    line.onclick=select
+    el('resetOffer').onclick=()=>{reset();el('role').focus()}
+    window.addEventListener('pagehide',reset)
+    reset()
+    editor.hidden=false
+  }
   const status=msg=>{el('status').textContent=msg}
   const C=/^bafkrei[a-z2-7]{52}$/
   const H=/^[a-f0-9]{64}$/
@@ -618,4 +683,5 @@ if (typeof document==='undefined') {
     status(t('History verification is unavailable here. Use a supported browser on the approved HTTPS site.',
       'Vérification indisponible. Utilisez un navigateur compatible sur le site HTTPS approuvé.'))
   }
+  offerEditor()
 }
