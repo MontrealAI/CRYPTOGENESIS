@@ -1,0 +1,122 @@
+name: Wallet TEST adapter · Linux isolation
+on:
+  pull_request:
+    paths:
+      - 'research/genesis_test/community/**'
+      - '.github/workflows/wallet-test-isolation.yml'
+permissions: {}
+jobs:
+  linux-service:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/community-wallet-pilot-prep'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 ca-certificates
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: '16789633410'
+          run-id: '49353825547'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/prepared
+      - name: Verify pinned TEST software and rebuild the wallet
+        shell: bash
+        working-directory: research/genesis_test/community
+        run: |
+          set -euo pipefail
+          build="$RUNNER_TEMP/prepared"
+          here="$PWD"
+          (cd "$build/software"; echo '40ee7f723937943cbfd95b19ff4fa570f0f4ed980c300076ce3e5a817247b36a  SHA256SUMS' | sha256sum -c -; sha256sum -c SHA256SUMS)
+          tar -xzf "$build/software/CRYPTOGENESIS-SOVEREIGN-f1451c5747db.tar.gz" --strip-components=2 -C "$build" CRYPTOGENESIS-SOVEREIGN/wallet-adapters/browser
+          (cd "$build/browser"; npm ci --ignore-scripts --no-audit --no-fund)
+          bash build.sh "$build" /tmp/web
+          python -I -m venv /opt/test-runtime
+          py=/opt/test-runtime/bin/python
+          echo 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' >/tmp/runtime.txt
+          mkdir /tmp/wheels
+          "$py" -Im pip download --only-binary=:all: --no-deps --require-hashes -r /tmp/runtime.txt -d /tmp/wheels
+          cp "$build"/software/cryptogenesis_omega-*.whl /tmp/wheels/
+          "$py" -Im pip install --no-index --no-deps /tmp/wheels/*.whl
+          "$py" -Im pip install --only-binary=:all: --no-deps h11==0.16.0
+          "$py" -IB pack.py /tmp/wheels "$build/browser" /tmp/web/app.js /tmp/adapter.zip
+          echo '29ff9e92c31c1ff6cb21d7b2d4075b9077f49188a33674cf032f2d1ae08920b1  /tmp/adapter.zip' | sha256sum -c -
+          useradd --create-home checkkit
+          mkdir /opt/kit
+          python -Im zipfile -e /tmp/adapter.zip /opt/kit
+          chown -R checkkit:checkkit /opt/kit
+          (cd /opt/kit; runuser -u checkkit -- bash install-linux)
+          cp test_linux.py /opt/kit/community/
+          chown -R root:root /opt/kit
+          chmod -R a+rX /opt/kit
+          mkdir /tmp/test-adapter
+          cp -r "$here" /tmp/test-adapter/community
+          cp ../index.html ../style.css ../seat-h7.zip /tmp/test-adapter
+          chmod -R a+rX /tmp/test-adapter
+          cd /tmp/test-adapter/community
+          "$py" -IB audit.py --historical
+          "$py" -B test_cohort.py
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 2c425115c171fe3790780b39731552194511852f
+          path: historical-r5
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /research/genesis_test/community/
+            /docs/WALLET-LICENCE.md
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 09c30faf5328b51a20beb132896ab4dae37c2f78
+          path: historical-r2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/continuity/SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip
+      - name: Reproduce the historical receipt with the exact documented r5 checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C historical-r5 rev-parse HEAD)" = 2c425115c171fe3790780b39731552194511852f
+          test "$(git -C historical-r2 rev-parse HEAD)" = 09c30faf5328b51a20beb132896ab4dae37c2f78
+          R5_WEB="$RUNNER_TEMP/r5-web"
+          mkdir -m 700 "$R5_WEB"
+          python3 -IB historical-r5/research/genesis_test/community/build_checker.py "$RUNNER_TEMP/prepared/browser" "$R5_WEB/checker-template.html"
+          echo "909fc9ef4379b9a80e1f394ee94fc768448ef9cdcfe0f6026ce887352ffd1797  $R5_WEB/checker-template.html" | sha256sum -c -
+          python3 -IB research/genesis_test/community/reproduce_payment.py historical-r2/docs/continuity/SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip "$R5_WEB/checker-template.html" "$RUNNER_TEMP/historical-exact-receipt"
+      - name: Run six isolated Linux identities, native peers, private sockets and TLS
+        run: |
+          cd /tmp/test-adapter/community
+          /opt/kit/env/bin/python -IB /opt/kit/community/test_linux.py /opt/kit/app.js
+      - name: Exercise bilingual payment recovery in a disposable Chromium profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get install -y --no-install-recommends chromium-headless-shell
+          py=/opt/test-runtime/bin/python
+          "$py" -Im pip install --only-binary=:all: playwright==1.56.0
+          cd /tmp/test-adapter/community
+          runuser -u checkkit -- "$py" -B test_browser.py /opt/kit/app.js --chromium "$(command -v chromium-headless-shell)"
+          runuser -u checkkit -- "$py" -B test_edge.py /opt/kit/app.js --chromium "$(command -v chromium-headless-shell)"
+          runuser -u checkkit -- "$py" -B test_return.py /opt/kit/app.js --chromium "$(command -v chromium-headless-shell)"
+      - name: Save only public TEST proof and signed witness statements
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: wallet-TEST-isolated-rounds
+          path: /tmp/ci-wallet-evidence/
+          if-no-files-found: error
+          retention-days: 14
