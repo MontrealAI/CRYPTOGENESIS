@@ -1,0 +1,31 @@
+<section id="invite" hidden style="margin-top:1.4em">
+<button id="share" type="button"></button>
+<p id="warning"></p>
+<textarea readonly id="portable" hidden style="width:100%" aria-label="Introduction"></textarea>
+</section>
+<script>
+{
+ const item=document.querySelector('#invite'),share=document.querySelector('#share')
+ const field=document.querySelector('#portable')
+ const update=()=>{
+   const french=document.documentElement.lang==='fr'
+   item.hidden=document.body.dataset.state!=='verified'||!location.hash
+   share.textContent=french?'Inviter quelqu’un':'Introduce someone'
+   document.querySelector('#warning').textContent=french?
+    'Essai privé. Utilisez uniquement un lecteur authentifié séparément. Le lien expire.':
+    'Private trial. Use only a separately authenticated reader. The link expires.'
+ }
+ new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-state'],subtree:true})
+ share.onclick=async()=>{
+   const raw=decodeURIComponent(location.hash.slice(1))
+   const intro=JSON.parse(raw)
+   if(Date.now()>=intro.end){item.hidden=true;return}
+   const url=intro.entrances.at(-1)+'/#'+encodeURIComponent(raw)
+   try{
+     if(navigator.share){await navigator.share({title:'SOVEREIGN Ω · TEST',url});return}
+   }catch(e){if(e.name==='AbortError')return}
+   field.hidden=false;field.value=url;field.select()
+ }
+ update()
+}
+</script>
