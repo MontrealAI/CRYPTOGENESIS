@@ -1,13 +1,77 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>SOVEREIGN Ω · Réseau TEST communautaire</title><style>:root{font-family:system-ui,sans-serif;color-scheme:dark;--ink:#f1f5ff;--muted:#adbad5;--line:#2a3857;--focus:#a6f6eb}*{box-sizing:border-box}body{margin:0;background:#0b1221;color:var(--ink)}main{max-width:62rem;margin:auto;padding:clamp(1rem,4vw,3rem)}nav{display:flex;justify-content:flex-end}a{color:var(--focus)}a:focus-visible{outline:2px solid var(--focus);outline-offset:4px}header{padding:2rem 0}.eyebrow{display:inline-block;background:#1a2b42;border:1px solid #3e5373;border-radius:2rem;padding:.45rem .8rem;font-weight:650}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.03;margin:.7rem 0}p{line-height:1.55;color:var(--muted)}.stages{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}.stage{border:1px solid var(--line);padding:1rem;border-radius:1rem;background:#111b2d}.stage h3{margin:.4rem 0;font-size:1.2rem}.stage[data-stage=verify]{border-color:#6dcfc0}.badge{color:var(--ink);font-size:.86rem;font-weight:650}.action{display:inline-block;min-height:44px;padding:.65rem 0}footer{margin:1.5rem 0;color:var(--muted)}</style></head>
-<body><main><nav aria-label="Langue"><a href="index.html" hreflang="en" lang="en">English</a></nav>
-<header><span class="eyebrow">Aperçu en lecture seule · non connecté</span><h1>SOVEREIGN Ω · Réseau TEST communautaire</h1><p>Le reçu original peut être vérifié. Le suivi en direct, les attributions de TEST et les paiements restent fermés tant qu’aucun réseau approuvé n’est connecté.</p></header><h2 id="flow">Vos prochaines étapes</h2>
-<ol class="stages" aria-labelledby="flow">
-<li class="stage" data-stage="discover" data-status="disabled"><span aria-hidden="true">01</span><h3>Découvrir</h3><span class="badge">Non connecté</span><p>Aucun NŒUD communautaire approuvé n’est configuré. Cette page ne contacte pas de pairs inconnus.</p></li>
-<li class="stage" data-stage="watch" data-status="disabled"><span aria-hidden="true">02</span><h3>Suivre</h3><span class="badge">Indisponible</span><p>Aucun flux de blocs en direct. Un reçu historique n’indique pas le dernier bloc certifié.</p></li>
-<li class="stage" data-stage="get-test" data-status="disabled"><span aria-hidden="true">03</span><h3>Obtenir des TEST</h3><span class="badge">Fermé</span><p>Les attributions sont fermées. Cette page n’en demande aucune.</p></li>
-<li class="stage" data-stage="pay" data-status="disabled"><span aria-hidden="true">04</span><h3>Payer</h3><span class="badge">Fermé</span><p>Aucune signature ni transmission de paiement n’est activée ici.</p></li>
-<li class="stage" data-stage="verify" data-status="historical-only"><span aria-hidden="true">05</span><h3>Vérifier</h3><span class="badge">Reçu historique</span><p>Vérifiez le reçu original du bloc 2 à l’aide de votre fichier privé. Il reste sur votre appareil.</p><a class="action" href="../test-receipt/">Ouvrir le lecteur de reçu historique</a></li>
-<li class="stage" data-stage="introduce" data-status="disabled"><span aria-hidden="true">06</span><h3>Inviter</h3><span class="badge">Pas encore disponible</span><p>Aucun lien d’invitation vers le réseau en direct n’est prêt à être partagé.</p></li></ol>
-<footer>TEST sans valeur seulement. Cet aperçu n’est pas le réseau TEST en direct.</footer>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>SOVEREIGN Ω · Réseau TEST communautaire</title>
+<style>*{box-sizing:border-box}
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;color-scheme:dark;--fg:#f4f6fc;--muted:#bbc8da;--mint:#8ce9d9;--line:#33475f;--base:#0b1322}
+body{margin:0;background:radial-gradient(ellipse at 85% 0,#133951 0,transparent 45rem),var(--base);color:var(--fg);font-size:1rem;line-height:1.55}
+main{max-width:68rem;margin:auto;padding:0 clamp(1.125rem,5vw,3rem) 3rem}
+nav,.brand,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+nav{justify-content:space-between;padding:1.2rem 0;border-bottom:1px solid var(--line)}
+.brand{font-size:.85rem;font-weight:700;letter-spacing:.13em;gap:.55rem}
+.omega{font-family:Georgia,serif;font-size:2rem;color:var(--mint)}
+header{padding:clamp(1.8rem,4vw,3.6rem) 0 1.6rem}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.05rem,6.5vw,4.6rem);font-weight:620;letter-spacing:-.045em;line-height:1.07;margin:.6rem 0 .9rem}
+h2{font-size:clamp(1.25rem,4vw,1.6rem);line-height:1.22;letter-spacing:-.02em}
+h3{font-size:1.15rem;line-height:1.35}
+p,dt,footer,label{color:var(--muted)}
+header p{max-width:46rem;font-size:1.07rem}
+a{color:var(--mint);text-underline-offset:.2rem;font-weight:550;padding:.62rem 0}
+:focus-visible{outline:3px solid #d2fff7;outline-offset:.35rem}
+.eyebrow,.badge{font-weight:650;font-size:.83rem;color:var(--mint);letter-spacing:.045em}
+.panel{border-radius:1rem;border:1px solid #3c746f;background:#112932;padding:clamp(1rem,4vw,1.65rem);margin-bottom:2.25rem}
+.panel p{margin:.5rem 0}
+button,.action{display:inline-block;cursor:pointer;font:inherit;font-weight:650;background:var(--mint);color:#0d2732;padding:.75rem 1rem;border-radius:.6rem;text-decoration:none;border:0;min-height:48px}
+button:disabled{cursor:wait;opacity:.7}
+input{display:block;width:100%;margin:.65rem 0;font:inherit;background:var(--base);border:1px solid var(--muted);border-radius:.5rem;padding:.75rem;color:var(--fg)}
+[hidden]{display:none!important}
+dd{margin:0 0 .65rem;overflow-wrap:anywhere}
+#result{overflow-wrap:anywhere;color:var(--mint)}
+#tip{font: .88rem/1.55 ui-monospace,monospace}
+.stages{padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;list-style:none;counter-reset:step}
+.stage{counter-increment:step;position:relative;border:1px solid var(--line);padding:1.2rem;border-radius:.9rem;background:#101d2f}
+.stage:before{content:counter(step,decimal-leading-zero);color:#8fa7c1;font-variant-numeric:tabular-nums;float:left;margin-right:.65rem;font-size:.95rem}
+.stage h3{margin-bottom:.4rem}
+.stage p{font-size:.95rem;margin-top:.45rem}
+.stage[data-stage=verify]{border-color:#579e97}
+footer{font-size:.9rem;margin-top:1.8rem;border-top:1px solid var(--line);padding-top:1rem}
+@media(max-width:800px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.stages{grid-template-columns:1fr}.stage{padding:1rem}nav{gap:.5rem}.buttons{gap:.6rem}.action{width:100%;text-align:center}}
+</style>
+<script defer src="verify.js" integrity="sha384-XKmBrMzi40G4ed60O9sETLX8SOUkJVgehexjBLIZqAd9u+t6/QeoT8aEwV2JC71Z"></script>
+</head>
+<body><main>
+<nav aria-label="Langue"><div class="brand"><span class="omega">Ω</span> SOVEREIGN</div><a href="index.html" lang="en" hreflang="en">English</a></nav>
+<header><span class="eyebrow">APERÇU EN LECTURE SEULE</span>
+<h1>Réseau TEST communautaire</h1>
+<p>Le réseau en direct est fermé. Vous pouvez déjà vérifier le reçu historique original dans votre navigateur.</p></header>
+<section class="panel" aria-labelledby="proofs"><h2 id="proofs">Vérifier un reçu</h2>
+<p>Votre fichier privé reste sur cet appareil. Ne saisissez jamais une phrase de récupération ou une clé privée.</p>
+<div class="buttons"><a class="action" href="../test-receipt/">Ouvrir le lecteur historique</a><button hidden id="watch">Vérifier l’historique des NŒUDS</button></div>
+<p role="status" id="status">Aucun NŒUD communautaire approuvé n’est connecté.</p>
+<dl id="record" hidden>
+<dt>Source</dt><dd id="source"></dd>
+<dt>Dernier bloc vérifié dans cet historique</dt><dd id="height"></dd>
+<dt>Signatures de validation</dt><dd id="votes"></dd>
+<dt>Identifiant du bloc certifié</dt><dd id="tip"></dd>
+</dl>
+<div id="lookup" hidden><label for="tx">Identifiant du paiement · vérifié sur cet appareil</label>
+<input autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64" id="tx">
+<button id="receipt">Vérifier le paiement</button>
+<p id="result" role="status"></p></div>
+</section>
+<section aria-labelledby="flow"><h2 id="flow">Fonctions disponibles</h2><ol class="stages">
+<li class="stage" data-stage="discover" data-status="disabled"><h3>Découvrir</h3><span class="badge">Sources approuvées</span><p>Seuls les NŒUDS définis dans la version approuvée peuvent être consultés.</p></li>
+<li class="stage" data-stage="watch" data-status="disabled"><h3>Suivre les blocs</h3><span class="badge">Direct fermé</span><p>Un bloc historique certifié ne permet pas de connaître la hauteur actuelle du réseau.</p></li>
+<li class="stage" data-stage="get-test" data-status="disabled"><h3>Obtenir des TEST</h3><span class="badge">Fermé</span><p>Aucune attribution pour le moment. Les TEST sont sans valeur monétaire.</p></li>
+<li class="stage" data-stage="pay" data-status="disabled"><h3>Payer</h3><span class="badge">Fermé</span><p>La création de portefeuilles, la récupération et la signature de paiements sont désactivées.</p></li>
+<li class="stage" data-stage="verify" data-status="historical-only"><h3>Vérifier</h3><span class="badge">Reçu historique</span><p>Ouvrez le lecteur distinct pour vérifier sur votre appareil le reçu original du bloc 2.</p></li>
+<li class="stage" data-stage="introduce" data-status="disabled"><h3>Inviter</h3><span class="badge">Pas encore ouvert</span><p>Attendez l’ouverture publique avant d’inviter quelqu’un. Gardez votre reçu privé.</p></li>
+</ol></section>
+<footer>TEST sans valeur uniquement. Aucuns fonds requis.</footer>
 </main></body></html>
