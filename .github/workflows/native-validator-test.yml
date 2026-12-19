@@ -3,6 +3,7 @@ on:
   push:
     branches: [test/native-runtime-publisher-e3841bba]
     paths: [.github/workflows/native-validator-test.yml]
+# Includes the #269 pq.js adapter hook before the pinned browser inventory check.
 permissions:
   contents: read
 jobs:
