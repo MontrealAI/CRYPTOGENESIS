@@ -1,5 +1,6 @@
 """Run with python -I -B qualify.py <installed run> <chromium>. Local fixtures only."""
 import contextlib
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -152,6 +153,36 @@ def receive(run,root,port,route):
     print(json.dumps(result),flush=True)
 
 
+def receive_with_browser(page,run,root,port,route):
+    # Sync Playwright dispatches the sender's intercepted requests only while
+    # inside its API. Keep dispatching during native receiver work.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        job=pool.submit(receive,run,root,port,route)
+        while not job.done():
+            page.wait_for_timeout(100)
+        job.result()
+
+
+def observe(page,api,phase,predicate):
+    start=monotonic()
+    prior=None
+    while True:
+        s=api()
+        ui=page.evaluate("""() => [
+            document.querySelector('#verified').dataset.state,
+            document.querySelector('#sharing').dataset.sharing,
+            !document.querySelector('#result').hidden]""")
+        current=(s['state'],s['sharing'],s['error'],s['verified'],bool(s['port']),ui)
+        if current!=prior:
+            print(json.dumps(dict(phase=phase,seconds=elapsed(start),service=current[:5],ui=ui)),flush=True)
+            prior=current
+        if s['state']=='error' or elapsed(start)>=130:
+            raise AssertionError((phase,current))
+        if predicate(s,ui):
+            return
+        page.wait_for_timeout(200)
+
+
 def until(page,mode):
     page.locator('#sharing[data-sharing="'+mode+'"]').wait_for()
 
@@ -175,7 +206,8 @@ def trial(installed,root,browser):
         report['open_s']=elapsed(t)
         start=monotonic()
         page.locator('#verify').press('Enter')
-        page.locator('#result').wait_for()
+        observe(page,api,'verify',lambda s,u:s['verified'] and u[0]=='ready' and u[2])
+        assert page.locator('#result').is_visible()
         report['one_action_s']=elapsed(start)
         report['launch_to_result_s']=elapsed(t)
         assert not (state/'proofs').exists()
@@ -215,9 +247,10 @@ def trial(installed,root,browser):
         report['restart_replay_s']=elapsed(start)
         assert api()['sourceReads']==0
         port=api()['port']
-        receive(receiver/'run',root,port,'direct')
+        receive_with_browser(page,receiver/'run',root,port,'direct')
         assert api()['deliveries']==1
-        receive(receiver/'run',root,port,'relay-a')
+        receive_with_browser(page,receiver/'run',root,port,'relay-a')
+        observe(page,api,'quota',lambda s,u:s['sharing']==u[1]=='limit' and not s['port'])
         until(page,'limit')
         closed(port)
         assert api()['used']==2*SIZE and api()['deliveries']==2
@@ -230,7 +263,7 @@ def trial(installed,root,browser):
         consent(page,64)
         assert api()['sourceReads']==0
         port=api()['port']
-        receive(receiver/'run',root,port,'relay-b')
+        receive_with_browser(page,receiver/'run',root,port,'relay-b')
         assert api()['deliveries']==3 and api()['used']==3*SIZE
         page.locator('#stop').click()
         until(page,'off')
