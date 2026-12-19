@@ -27,18 +27,24 @@ def pinned(file, digest):
     return data
 
 def build(src, target):
-    with zipfile.ZipFile(target, "x", compression=zipfile.ZIP_STORED) as archive:
-        def add(name, data):
-            item = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
-            item.create_system = 3
-            item.external_attr = 0o100600 << 16
-            archive.writestr(item, data)
-        add("__main__.py", (src/"stage.py").read_bytes())
-        for name, digest in BASE.items():
-            add(name, pinned(src.parent/name, digest))
-        for name in SOURCES:
-            add(name, (src/name).read_bytes())
-    print(hashlib.sha256(target.read_bytes()).hexdigest(), target)
+    # Write privately on the destination filesystem. Publish only complete bytes,
+    # atomically and without replacing a concurrent output or an existing symlink.
+    with tempfile.TemporaryDirectory(prefix=".c1-build-", dir=target.parent) as tmp:
+        candidate = Path(tmp)/"C1.pyz"
+        with zipfile.ZipFile(candidate, "x", compression=zipfile.ZIP_STORED) as archive:
+            def add(name, data):
+                item = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+                item.create_system = 3
+                item.external_attr = 0o100600 << 16
+                archive.writestr(item, data)
+            add("__main__.py", (src/"stage.py").read_bytes())
+            for name, digest in BASE.items():
+                add(name, pinned(src.parent/name, digest))
+            for name in SOURCES:
+                add(name, (src/name).read_bytes())
+        digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        os.link(candidate, target)
+    print(digest, target)
 
 def stage(b2, reader, destination):
     check(sys.platform == "linux" and platform.machine()=="x86_64" and os.getuid()!=0,
