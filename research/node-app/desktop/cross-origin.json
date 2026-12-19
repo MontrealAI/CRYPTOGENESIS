@@ -1,0 +1,30 @@
+{
+  "cross_origin": true,
+  "wrong_password_refused": true,
+  "damaged_backup_refused": true,
+  "successor_restored": true,
+  "old_receipt_before_grant": true,
+  "replica_after_outage": true,
+  "browser": "158.0.8127.0",
+  "grants": 3,
+  "payment": 7,
+  "fee": 9,
+  "balance": 84,
+  "height": 5,
+  "payment_ms": 24860,
+  "submits": 4,
+  "direct_reads": 80,
+  "historical_reads": 27,
+  "historical_heights": [
+    2,
+    5
+  ],
+  "cold_helia": true,
+  "first_grant_without_relay": true,
+  "static_and_first_gateway_down": true,
+  "seats_stopped_before_receipt_replay": true,
+  "external_sharing": false,
+  "static_sha256": "f2ca287c6a5ba40dd9d0b8a4bf71044d10c0341b3af9068443fe15b123676470",
+  "field": false,
+  "public": false
+}

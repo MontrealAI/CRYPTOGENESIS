@@ -16,7 +16,8 @@ cd "$D/rehearsal"
 source env.sh
 npm ci --ignore-scripts --offline --no-fund --no-audit
 cd live
-npm ci --offline --no-fund --no-audit
+python - < "$REPO/research/genesis_test/join/native/multiuser/live/continuous/commission/two_wallets/check-pages.py"
+npm ci --ignore-scripts --offline --no-fund --no-audit
 bash prep.sh
 python -u run.py > live.log 2>&1
 python segments.py
@@ -24,7 +25,7 @@ python replay.py
 python cold.py
 ~~~
 
-Stage checks all 114 inputs before writing a fresh directory. The reader subset comes from the same tree as the TEST kit. The support folder includes the lab's observer adapters, NODE access helper and Python environment setup from the 34-block qualification. The root retention lock and operator module are required for Helia. Never deploy the test harness. Its --wait option pauses before browser initialization during development. Use a new directory after each run.
+Stage checks all 116 inputs before writing a fresh directory. The reader subset comes from the same tree as the TEST kit. The support folder includes the lab's observer adapters, NODE access helper and Python environment setup from the 34-block qualification. The root retention lock and operator module are required for Helia. Never deploy the test harness. Use a new directory after each run.
 
 ## Expected observations
 
@@ -40,3 +41,11 @@ The feed advertises up to eight recent CIDs. Treat them as hints. The browser ch
 The existing installation and controlled outage approvals remain with [#184](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184). See [#188](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188) for measurements.
 
 **Essai privé uniquement.** Deux portefeuilles ont utilisé la même chaîne TEST locale après la fermeture du site initial et de la passerelle A. Les validateurs et les deux passerelles partageaient une machine. Aucun accès public ni changement de la chaîne installée.
+
+## Preserved-chain rehearsal
+
+Run `python -I -B bundle.py /new/path/TEST-UNSIGNED.zip` here and follow [START-HERE](START-HERE.md) in the extracted source kit. The source-only ZIP always uses the reviewed lockfiles. No signing state is an input. Deployment remains subject to the separate [custodian procedure](../bridge/CUTOVER.md).
+
+A four-seat fixture closes its ledger handles at eight with intake absent, replays both archives from their certified floor, compares the entire native state and an early receipt, and reopens the same files under a local writer lock. The fixture has no open Jobs. This is an in-process restart with a retained floor, not a reboot, binary migration, distributed lease or proof of recovery from host loss. The three-seat packaged path runs separately in the isolated workflow.
+
+One SQLite pending ID fences both listeners until both proof stores and the published index agree. Recovery here covers a lost ACK after publication. An ambiguous earlier interruption stays closed pending operator reconciliation. No inbox or signer state is recreated. Each grant is 100 TEST, at most two, sponsor floor 1,000 after cost of 114. Transfers remain independent. Cursors return at most eight references. Each proof is at most 1 MiB. The wallet fetches missing pages and retains its pending match across page boundaries. The directory is local, fixed for this session. The history and browser verifier still grow with chain length. Capacity checks include separate 128 MiB proof database quotas and a 128 MiB free-space threshold. This is no guarantee of total disk or wire costs.

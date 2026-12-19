@@ -22,7 +22,7 @@
  [
   "live/client.js",
   "@/live/client.js",
-  "db55f29ecac8ac55f9f98a3b4cf19e1a5f21e89c2473f5e12684a04f89af11d0"
+  "a0dd07b297721de1609f66301c8389b7fe325b7433191fb3ac013092b64b1bf6"
  ],
  [
   "live/cold.py",
@@ -33,6 +33,11 @@
   "live/core.py",
   "@/live/core.py",
   "cace09d86e98bdf991685aac1eb103eea67aa0225e238f23591ffdb8231d8d87"
+ ],
+ [
+  "live/handover.py",
+  "@/live/handover.py",
+  "f4fede5912f19904ebd86c39f372effefed759f383550ea12216b29f0a568b6d"
  ],
  [
   "live/package-lock.json",
@@ -52,7 +57,7 @@
  [
   "live/prep.sh",
   "@/live/prep.sh",
-  "e5446acca6eb3f7550a8a88b112613162c4aec28a7d46d9196517204a5f245cb"
+  "3c190f0a3593c8256a224025822915030866f41631f7c861565b0aa6efd0c7a6"
  ],
  [
   "live/replay.py",
@@ -67,7 +72,7 @@
  [
   "live/run.py",
   "@/live/run.py",
-  "2d20b2eb415993342491e5a9f01d3d3930c0b51e88971111cddc1bfe1b98e661"
+  "adea56b6bde29a839a4d6e726fa991da89eae1364ed4fc0e36b6039233139b95"
  ],
  [
   "live/segments.py",
@@ -77,7 +82,7 @@
  [
   "live/testnet.py",
   "@/live/testnet.py",
-  "20d949e5e5b5612bce7dcfac951fccd3ccaaea27e8f1e48bc2b979395f4184ec"
+  "d403a3623065a5589a233deb1fa646f143c2b26929365f7f23ef25400efb39c1"
  ],
  [
   "live/wallet.py",
@@ -108,6 +113,11 @@
   "package.json",
   "research/genesis_test/join/native/multiuser/live/continuous/mesh/passage/retention/package.json",
   "434319671ac2186f7bd887e5b28e7af8edb0e291d2ab2b06d0810797ffe11cd4"
+ ],
+ [
+  "reader.py",
+  "research/genesis_test/join/native/multiuser/live/continuous/mesh/stream/reader.py",
+  "01d130abde18db7bd618423a4642f7af60187dfc95be8f80728c295861985179"
  ],
  [
   "reader/cryptogenesis/__init__.py",
@@ -425,6 +435,11 @@
   "092ce527e67bc30ea529d991cb62f56d7e0221398591f3eb163ea403be77980e"
  ],
  [
+  "reader/research/genesis_test/join/native/multiuser/live/continuous/commission/eternal/archive.py",
+  "research/genesis_test/join/native/multiuser/live/continuous/commission/eternal/archive.py",
+  "c879d6c3ac3bb65bf0829471caf47549cd9a910a4f1dd024fe1e6700a2e0e97c"
+ ],
+ [
   "reader/research/genesis_test/join/native/multiuser/live/continuous/gateway.py",
   "research/genesis_test/join/native/multiuser/live/continuous/gateway.py",
   "1808b2946e6a40ae2b9c3afb024fc82faa47efe4ec2c639d4a7b4e80cd144ec8"
@@ -548,11 +563,6 @@
   "reader/sovereign_compute/wide_economy.py",
   "sovereign_compute/wide_economy.py",
   "40eee84b2b2c7264db1ea95d0823195c8ff36a7600a66599b5fa885e6951a83f"
- ],
- [
-  "reader.py",
-  "research/genesis_test/join/native/multiuser/live/continuous/mesh/stream/reader.py",
-  "01d130abde18db7bd618423a4642f7af60187dfc95be8f80728c295861985179"
  ],
  [
   "storage.mjs",

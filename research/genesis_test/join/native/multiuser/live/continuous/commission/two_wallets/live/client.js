@@ -55,10 +55,10 @@ async function block(k){
  }catch{}
  throw Error('Missing proof')
 }
-async function tip(){
+async function tip(end=null){
  if(Date.now()>=expires)await discover()
  for(const base of selected)try{
-  const info=JSON.parse(dec.decode(await read(base+'/feed/test',2048)))
+  const info=JSON.parse(dec.decode(await read(base+'/feed/test'+(end===null?'':'/'+end),2048)))
   check(/^bafkrei[a-z2-7]{52}$/.test(info.cid))
   selected=[base,...selected.filter(x=>x!==base)]
   return info
@@ -92,29 +92,42 @@ async function recover(){
 // A bounded window of untrusted locations. Advance only on native proofs.
 // Save verified rows in this page so an interrupted catch-up can resume.
 const verifiedRows=new Map()
-async function catchUp(){
- const info=await tip(), before=call('chain.height')
- check(Number.isSafeInteger(info.height)&&info.height>=before)
+function windowEnd(info,expected){
+ check(Number.isSafeInteger(info.height)&&info.height>0&&info.height===expected)
  check(Array.isArray(info.tail)&&info.tail.length===Math.min(8,info.height))
  check(info.tail.at(-1)===info.cid&&info.tail.every(s=>/^bafkrei[a-z2-7]{52}$/.test(s)))
- const offset=info.height-info.tail.length
- check(before>=offset)
+}
+let pendingMatch=null
+async function catchUp(){
+ const head=await tip(),before=call('chain.height')
+ windowEnd(head,head.height)
+ check(head.height>=before)
  const pending=localStorage.pending
- let last=verifiedRows.get(before)
- for(let height=before+1;height<=info.height;height++){
-   const key=info.tail[height-offset-1]
-   const proof=await block(key)
-   const row=call('checkblock(v)',proof)
-   check(row.height===height)
-   last={...row,cid:key,base:selected[0]}
-   verifiedRows.set(height,last)
-   verifiedRows.delete(height-8)
+ if(pendingMatch?.id!==pending)pendingMatch=null
+ let last=verifiedRows.get(before),cursor=before
+ // At most eight proofs per page. A later page cannot reset the native verifier.
+ while(cursor<head.height){
+   const end=Math.min(cursor+8,head.height)
+   const info=end===head.height?head:await tip(end)
+   windowEnd(info,end)
+   const offset=end-info.tail.length
+   while(cursor<end){
+     const key=info.tail[cursor-offset]
+     const proof=await block(key)
+     const row=call('checkblock(v)',proof)
+     check(row.height===cursor+1)
+     last={...row,cid:key,base:selected[0]}
+     verifiedRows.set(++cursor,last)
+     verifiedRows.delete(cursor-8)
+     if(pending&&row.id===pending)pendingMatch=last
+   }
  }
- check(last&&last.cid===info.cid)
- const found=pending?[...verifiedRows.values()].find(r=>r.id===pending):null
+ check(last&&last.cid===head.cid)
+ const found=pending?(pendingMatch||[...verifiedRows.values()].find(r=>r.id===pending)):null
  if(pending){
    check(found&&localStorage.pending===pending)
    localStorage.removeItem('pending')
+   pendingMatch=null
  }
  return {found,last}
 }

@@ -1,0 +1,77 @@
+name: Debian TEST • preserved-chain rehearsal
+on:
+  pull_request:
+    branches: [test/join-in-browser-ipfs]
+    paths:
+      - '.github/workflows/commission-rehearsal.yml'
+      - 'research/genesis_test/join/native/multiuser/live/continuous/commission/**'
+permissions: {}
+jobs:
+  combined:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/commission-preserved-34'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha }}
+      DIR: research/genesis_test/join/native/multiuser/live/continuous/commission
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          # The networkless Debian phase runs git archive. A partial clone can
+          # still demand unrelated promisor blobs while building that archive.
+          fetch-depth: 1
+      - name: Check the complete source export before isolation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          GIT_NO_LAZY_FETCH=1 git archive HEAD research/genesis_test/join | tar -tf - >/dev/null
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Retrieve only public inputs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          D=$RUNNER_TEMP/inputs
+          mkdir -p "$D/assets"
+          get_public_input() {
+            curl --fail --silent --show-error --location --retry 2 --max-time 150 \
+              --proto '=https' --proto-redir '=https' --max-filesize 180000000 "$1" -o "$D/$2"
+          }
+          base=https://github.com/MontrealAI/CRYPTOGENESIS/releases/download
+          for f in SHA256SUMS Private-Linux-amd64.tar.gz Proof-Mirror-amd64.tar.gz Website.zip START-HERE.md
+          do
+            get_public_input "$base/join1-demo-test-v0.1.0-pre.1/$f" "assets/$f"
+          done
+          python3 -I -B "$DIR/single_host/preflight.py" assets "$D/assets"
+      - name: Provision tools without access to the TEST environment
+        run: |
+          set -eu
+          docker build --no-cache -t returning-test - <<'BUILD'
+          FROM debian:13-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv openssl dbus libnss3-tools libexpat1 libstdc++6 fonts-dejavu-core coreutils util-linux tar gzip passwd unzip curl jq ca-certificates git libsodium23
+          RUN python3 -m venv /opt/uv && /opt/uv/bin/pip install --no-cache-dir uv==0.13.15
+          ENV UV_PYTHON_INSTALL_DIR=/opt/interpreters
+          RUN /opt/uv/bin/uv python install 3.12.16 && /opt/uv/bin/uv venv /opt/test --python 3.12.16 --managed-python && /opt/uv/bin/uv pip install --python /opt/test/bin/python wasmtime==51.0.0 aiohttp==3.14.5 playwright==1.62.0 cryptography==50.0.0 && chmod -R a+rX /opt/test /opt/interpreters
+          ENV PATH="/opt/test/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          RUN /usr/sbin/useradd -m -u 1001 tester
+          USER tester
+          RUN python -V && openssl version && python -c 'import zlib; print(zlib.ZLIB_RUNTIME_VERSION)'
+          BUILD
+      - name: Exercise the three-seat packaged controller and wallet with external networking disabled
+        run: |
+          set -eu
+          docker run --rm --network none --memory 8g --memory-swap 8g --cpus 4 \
+            --shm-size 1g --cap-drop ALL --security-opt no-new-privileges \
+            -v "$PWD:/code:ro" -v "$RUNNER_TEMP/inputs:/inputs:ro" \
+            -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro" \
+            returning-test bash "/code/$DIR/bridge/isolated.sh"
