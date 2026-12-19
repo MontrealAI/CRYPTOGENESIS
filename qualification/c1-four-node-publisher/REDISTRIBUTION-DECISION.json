@@ -1,0 +1,10 @@
+{
+  "scope": "c1-test-runtime-redistribution",
+  "approved": true,
+  "review_ref": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7871348300",
+  "source_sha256": "fab9007a065cac09231828dd49135007aed6fa52a309cd470fd2afe1ee68146c",
+  "runtime_input_sha256": "c88a8da4f89a7eade1762e124adaed100fa918ed9a7a2625dc7b5420de7a92c4",
+  "transport_sha256": "1a582dfda9f9c4d21ac2f69a37bddbc35893bf712bec7cfa3452d59685d14191",
+  "notice_sha256": "386327eaa6fd871f9ec6fdc56d4c1b61aec9a6fd9bcb7624400129955fe0a0a5",
+  "inventory_sha256": "a396cd22983deb7c7de5f4ea9c88aef94a9f2064aad4d539f620f1008c654969"
+}

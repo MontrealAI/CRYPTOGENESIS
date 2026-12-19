@@ -1,0 +1,9 @@
+{
+  "scope": "exact B2 GossipSub, loopback only",
+  "distinctBootstrapAndRelay": true,
+  "bootstrapOnlyColdConnections": 1,
+  "approvedPotentialCircuits": 2,
+  "actualReservationLearnedAutomatically": true,
+  "publisherWithoutReservationRefused": true,
+  "withdrawalClearsLearnedRoute": true
+}
