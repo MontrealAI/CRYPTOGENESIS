@@ -171,7 +171,7 @@ if (typeof document==='undefined') {
   async function recover(origin) {
     const p=PROFILE.pins
     const deadline=AbortSignal.timeout(90000)
-    let remaining=32*1024*1024
+    let remaining=MAX_HISTORY
     const get=async (path,limit)=>{
       need(remaining>0)
       const res=await fetch(origin+path,request(deadline))
@@ -192,87 +192,194 @@ if (typeof document==='undefined') {
     let link=end.cid
     const chunks=[]
     for(let h=end.height;h>0;h--){
-      const c=JSON.parse(await block(link,4096))
-      need(c.schema==='node-native-chunk-1'&&c.height===h&&C.test(c.profile))
+      const value=await block(link,4096)
+      const c=JSON.parse(value)
+      need(c.schema==='node-native-chunk-1'&&c.height===h&&typeof c.profile==='string'&&C.test(c.profile))
       need(parts.every(k=>typeof c[k]==='string'&&C.test(c[k])))
+      // Preserve the exact canonical chain links for a later local replay.
+      const {schema,profile,height,previous,seals,receipts,checkpoints}=c
+      need(value===JSON.stringify(canonical({schema,profile,height,previous,seals,receipts,checkpoints})))
       chunks[h-1]={...c,link}
       link=c.previous
     }
-    const first=chunks[0]
-    need(link===null&&chunks.every(c=>c.profile===first.profile))
-    const manifest={schema:'join-native-history-1',profile:first.profile}
-    for(const k of parts) manifest[k]=[first[k]]
-    need(await cid(raw(canonical(manifest)))===p.cid)
-    floor(chunks)
-    const payload={profile:await block(first.profile)}
+    need(link===null)
+    await anchor(chunks)
+    const payload={profile:await block(chunks[0].profile)}
     for(const k of parts){
       payload[k]=[]
       for(const c of chunks) payload[k].push(await block(c[k]))
     }
-    const cp=JSON.parse(payload.checkpoints.at(-1))
-    const latest={...p,height:chunks.length,tip:cp.statement.block_id,head:await sha(raw(canonical(cp)))}
-    need(await sha(raw(canonical(JSON.parse(payload.checkpoints[0]))))===p.head)
-    const rows=await run('recover',payload,latest)
-    need(rows.length===chunks.length&&rows[0].receipt.block_hash===p.tip)
+    const rows=await replay(payload,chunks)
     const last=rows.at(-1)
-    need(last.receipt.block_hash===latest.tip&&end.tip===latest.tip)
-    need(JSON.stringify(end.ids)===JSON.stringify(last.ids))
+    need(end.tip===last.receipt.block_hash&&JSON.stringify(end.ids)===JSON.stringify(last.ids))
     await lock(()=>{
       floor(chunks)
       localStorage.setItem(key(),JSON.stringify({height:chunks.length,link:end.cid}))
     })
     return {payload,rows,chunks,origin}
   }
+  const MAX_HISTORY=32*1024*1024
+  const MAX_FILE=40*1024*1024
+  const schema='sovereign-test-payment-history-1'
+  async function anchor(chunks){
+    const first=chunks[0]
+    need(chunks.every(c=>c.profile===first.profile))
+    const manifest={schema:'join-native-history-1',profile:first.profile}
+    for(const k of parts) manifest[k]=[first[k]]
+    need(await cid(raw(canonical(manifest)))===PROFILE.pins.cid)
+    floor(chunks)
+  }
+  async function replay(payload,chunks){
+    const p=PROFILE.pins
+    const cp=JSON.parse(payload.checkpoints.at(-1))
+    const latest={...p,height:chunks.length,tip:cp.statement.block_id,head:await sha(raw(canonical(cp)))}
+    need(await sha(raw(canonical(JSON.parse(payload.checkpoints[0]))))===p.head)
+    const rows=await run('recover',payload,latest)
+    need(rows.length===chunks.length&&rows[0].receipt.block_hash===p.tip)
+    need(rows.at(-1).receipt.block_hash===latest.tip)
+    floor(chunks)
+    return rows
+  }
+  // The file supplies no trust anchor, URLs, runtime, derived balances or verdict.
+  // Rebuild the same links as the NODE and apply the local rollback floor without
+  // letting an imported history replace the device's last verified NODE tip.
+  async function readFile(file){
+    need(file&&file.size>0&&file.size<=MAX_FILE)
+    const value=decode(await file.arrayBuffer())
+    const {schema:version,id,payload}=JSON.parse(value)
+    need(version===schema&&typeof id==='string'&&H.test(id))
+    const {profile,seals,receipts,checkpoints}=payload
+    need(Array.isArray(seals)&&seals.length>0&&seals.length<=128)
+    need(parts.every(k=>Array.isArray(payload[k])&&payload[k].length===seals.length))
+    need(value===JSON.stringify({schema,id,payload:{profile,seals,receipts,checkpoints}}))
+    let remaining=MAX_HISTORY
+    async function object(s){
+      need(typeof s==='string'&&s.length>0&&s.length<=1048576)
+      const bytes=new TextEncoder().encode(s)
+      remaining-=bytes.length
+      need(bytes.length<=1048576&&remaining>=0)
+      return cid(bytes)
+    }
+    const profileCid=await object(profile)
+    const chunks=[]
+    let previous=null
+    for(let i=0;i<seals.length;i++){
+      const c={schema:'node-native-chunk-1',height:i+1,profile:profileCid,previous}
+      for(const k of parts) c[k]=await object(payload[k][i])
+      previous=await cid(raw(canonical(c)))
+      chunks.push({...c,link:previous})
+    }
+    await anchor(chunks)
+    const rows=await replay(payload,chunks)
+    return {id,payload,rows,chunks}
+  }
+  async function payment({payload,rows,chunks},id){
+    need(H.test(id))
+    floor(chunks)
+    const proof=await run('receipt',payload,PROFILE.pins,id)
+    const row=rows[proof.height-1]
+    need(proof.id===id&&proof.tip===row.receipt.block_hash&&row.ids.includes(id))
+    need(row.settlements[row.ids.indexOf(id)]===proof.settlement&&proof.signed===row.certificate.length)
+    need(Number.isSafeInteger(proof.amount)&&Number.isSafeInteger(proof.fee))
+    floor(chunks)
+    return proof
+  }
   let verified=null
-  async function refresh(){
-    if(el('watch').disabled || el('receipt').disabled) return
-    el('watch').disabled=true
+  let download=null
+  function clearPayment(){
+    if(download) URL.revokeObjectURL(download)
+    download=null
+    el('save').removeAttribute('href')
+    el('portable').hidden=true
+    el('result').textContent=''
+    el('balances').replaceChildren()
+  }
+  function showPayment(proof){
+    const {id,height,sender,to,amount,fee}=proof
+    const {rows,payload}=verified
+    el('result').textContent=t('Verified payment','Paiement vérifié')+' · '+t('Block ','Bloc ')+height+
+      ' · '+amount+' TEST · '+t('Fee ','Frais ')+fee+' TEST · '+sender+' → '+to
+    // These are balances at the end of each block, regardless of transaction order.
+    for(const h of new Set([height,rows.length])){
+      for(const account of new Set([sender,to])){
+        const state=rows[h-1].accounts[account]
+        if(!Array.isArray(state)||!Number.isSafeInteger(state[0])||!Number.isSafeInteger(state[1])) continue
+        const title=document.createElement('dt')
+        title.textContent=t('After block ','Après le bloc ')+h+' · '+account
+        const value=document.createElement('dd')
+        value.textContent=state[0]+' TEST · nonce '+state[1]
+        el('balances').append(title,value)
+      }
+    }
+    const bundle=new Blob([JSON.stringify({schema,id,payload})],{type:'application/json'})
+    if(bundle.size<=MAX_FILE){
+      download=URL.createObjectURL(bundle)
+      el('save').href=download
+      el('save').download='SOVEREIGN-TEST-'+id.slice(0,12)+'.json'
+      el('portable').hidden=false
+    }
+  }
+  function busy(value){
+    for(const id of ['watch','file','tx','receipt']) el(id).disabled=value
+  }
+  async function refresh(file=null){
+    if(el('watch').disabled) return
+    busy(true)
+    clearPayment()
+    el('tx').value=''
     el('record').hidden=true
     el('lookup').hidden=true
-    el('result').textContent=''
     verified=null
     status(t('Checking native certificates and receipts…','Vérification des certificats et des reçus natifs…'))
     try{
-      for(const url of PROFILE.origins){
-        try {verified=await recover(url);break} catch {}
+      let proof
+      if(file){
+        const candidate=await readFile(file)
+        proof=await payment(candidate,candidate.id)
+        verified=candidate
+      }else{
+        for(const url of PROFILE.origins){
+          try {verified=await recover(url);break} catch {}
+        }
       }
       need(verified)
       const {rows,origin}=verified
       const row=rows.at(-1)
-      el('source').textContent=new URL(origin).host
+      el('source').textContent=origin?new URL(origin).host:t('Local file','Fichier local')
       el('height').textContent=String(rows.length)
       el('tip').textContent=row.receipt.block_hash
       const before=rows.at(-2)?.validators ?? Object.keys(JSON.parse(verified.payload.profile).genesis.validators)
       el('votes').textContent=row.certificate.length+' / '+before.length
       el('seats').textContent=String(row.validators.length)
+      if(proof){
+        el('tx').value=proof.id
+        showPayment(proof)
+      }
       el('record').hidden=false
       el('lookup').hidden=false
       status(t('Certified history verified on this device. Current network activity is unknown.',
         'Historique certifié vérifié sur cet appareil. Activité actuelle inconnue.'))
     }catch{
-      status(t('No verified history available. Check the approved NODEs and try again.',
+      verified=null
+      clearPayment()
+      status(file?t('File unverified. Check the file and network, or refresh NODE history if this copy is older.',
+        'Fichier non vérifié. Vérifiez le fichier et le réseau, ou actualisez l’historique des NŒUDS si cette copie est ancienne.'):
+        t('No verified history available. Check the approved NODEs and try again.',
         'Aucun historique vérifié. Vérifiez les NŒUDS approuvés et réessayez.'))
-    }finally{el('watch').disabled=false}
+    }finally{busy(false)}
   }
   async function receipt(){
     if(!verified||el('receipt').disabled) return
     const id=el('tx').value.trim()
-    el('receipt').disabled=true
-    el('tx').disabled=true
+    busy(true)
+    clearPayment()
     el('result').textContent=t('Verifying locally…','Vérification locale…')
     try{
-      need(H.test(id))
-      floor(verified.chunks)
-      const proof=await run('receipt',verified.payload,PROFILE.pins,id)
-      const row=verified.rows[proof.height-1]
-      need(proof.id===id&&proof.tip===row.receipt.block_hash&&row.ids.includes(id))
-      need(row.settlements[row.ids.indexOf(id)]===proof.settlement&&Number.isSafeInteger(proof.amount)&&Number.isSafeInteger(proof.fee))
-      floor(verified.chunks)
-      el('result').textContent=t('Verified payment','Paiement vérifié')+' · '+t('Block ','Bloc ')+proof.height+
-        ' · '+proof.amount+' TEST · '+t('Fee ','Frais ')+proof.fee+' TEST · '+proof.sender+' → '+proof.to
+      showPayment(await payment(verified,id))
     }catch{
+      clearPayment()
       el('result').textContent=t('Payment unconfirmed in this history.','Paiement non confirmé dans cet historique.')
-    }finally{el('receipt').disabled=false;el('tx').disabled=false}
+    }finally{busy(false)}
   }
   if(PROFILE&&PROFILE.mode==='certified-history'&&PROFILE.pins.height===1&&
     PROFILE.origins.length>=2&&PROFILE.origins.length<=4&&H.test(PROFILE.room)&&
@@ -280,9 +387,15 @@ if (typeof document==='undefined') {
     PROFILE.origins.every(s=>new URL(s).protocol==='https:'&&new URL(s).origin===s)&&
     isSecureContext&&navigator.locks){
     el('watch').hidden=false
-    el('watch').onclick=refresh
+    el('watch').onclick=()=>refresh()
+    el('open').hidden=false
+    el('file').onchange=()=>{
+      const file=el('file').files[0]
+      el('file').value=''
+      if(file) refresh(file)
+    }
     el('receipt').onclick=receipt
-    el('tx').oninput=()=>{el('result').textContent=''}
+    el('tx').oninput=clearPayment
     status(t('Ready to check certified history. Payments are closed.',
       'Prêt à vérifier l’historique certifié. Paiements fermés.'))
   }
