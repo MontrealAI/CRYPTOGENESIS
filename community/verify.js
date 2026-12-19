@@ -1,4 +1,4 @@
-// #283. Read-only TEST verifier. No wallet seeds, signer operations or runtime URLs from a NODE.
+// #283. TEST verifier with opt-in signed transfer submission. No wallet seeds, signer operations or runtime URLs from a NODE.
 // The enclosing page pins this script. Use the validator distribution’s read-only worker with the original #190 core.
 'use strict'
 const INVENTORY = {
@@ -406,6 +406,136 @@ if (typeof document==='undefined') {
     floor(chunks)
     return proof
   }
+  // Private TEST build only. Native submission.py accepts a canonical signed
+  // envelope, never a wallet. A queue acknowledgement establishes no finality.
+  async function prepareTransfer(wire,history){
+    need(PROFILE.submission==='founder-test-1'&&history.origin&&PROFILE.origins.includes(history.origin))
+    need(typeof wire==='string'&&wire.length<=131072&&/^[ -~]+$/.test(wire))
+    const item=JSON.parse(wire)
+    const fields=(obj,list)=>need(obj&&Object.getPrototypeOf(obj)===Object.prototype&&
+      Object.keys(obj).sort().join(' ')===list&&Object.keys(obj).length===(list?list.split(' ').length:0))
+    fields(item,'approvals body proof signatures')
+    fields(item.approvals,'')
+    fields(item.proof,'')
+    fields(item.signatures,'ml-dsa-65 slh-dsa-sha2-128f')
+    for(const [key,size] of [['ml-dsa-65',3309],['slh-dsa-sha2-128f',17088]]){
+      const sig=item.signatures[key]
+      need(typeof sig==='string'&&sig.length===size/3*4&&/^[A-Za-z0-9+/]+$/.test(sig))
+    }
+    const {body}=item
+    fields(body,'actor chain_id kind nonce payload policy_version protocol valid_until')
+    fields(body.payload,'amount fee to')
+    need(wire===JSON.stringify(canonical(item)))
+    const {actor,chain_id,kind,nonce,payload,policy_version,protocol,valid_until}=body
+    const {amount,fee,to}=payload
+    const account=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/.test(s)
+    need(account(actor)&&account(to)&&actor!==to&&kind==='transfer'&&protocol===1)
+    need(typeof chain_id==='string'&&/^[a-f0-9]{96}:[a-f0-9]{96}$/.test(chain_id)&&chain_id===PROFILE.pins.chain)
+    const genesis=JSON.parse(history.payload.profile).genesis
+    need(genesis.native_asset.symbol==='TEST'&&genesis.native_asset.decimals===0&&fee===9&&genesis.native_fees.transfer===fee)
+    need([nonce,policy_version,valid_until,amount,amount+fee].every(Number.isSafeInteger))
+    need(nonce>=0&&policy_version>=0&&amount>0&&valid_until>history.rows.length&&valid_until<=history.rows.length+100000)
+    const {accounts}=history.rows.at(-1)
+    need(Object.hasOwn(accounts,actor)&&Object.hasOwn(accounts,to))
+    const [balance,next]=accounts[actor]
+    need(Number.isSafeInteger(balance)&&balance>=amount+fee&&next===nonce)
+    const id=await sha(new TextEncoder().encode(wire))
+    floor(history.chunks)
+    return Object.freeze({id,wire,actor,to,amount,fee,valid_until})
+  }
+  async function submitTransfer(draft,history,index){
+    // Revalidate the same immutable bytes against the latest local replay.
+    need((await prepareTransfer(draft.wire,history)).id===draft.id)
+    const origin=PROFILE.origins[index]
+    need(new URL(origin).protocol==='https:'&&new URL(origin).origin===origin)
+    const response=await fetch(origin+'/v1/transactions',{
+      ...request(AbortSignal.timeout(12000)),method:'POST',body:draft.wire,
+      headers:{'Content-Type':'application/json'}
+    })
+    try{
+      // Ignore all gateway verdicts. Only the native worker may finalize.
+      return response.status===202||response.status===200
+    }finally{await response.body?.cancel().catch(()=>{})}
+  }
+  async function reconcileTransfer(draft){
+    let checked=false
+    for(const origin of PROFILE.origins){
+      try{
+        const history=await recover(origin)
+        checked=true
+        const hits=history.rows.flatMap(row=>row.ids).filter(id=>id===draft.id)
+        if(!hits.length) continue
+        need(hits.length===1)
+        const proof=await payment(history,draft.id)
+        need(proof.sender===draft.actor&&proof.to===draft.to&&proof.amount===draft.amount&&proof.fee===draft.fee)
+        return {state:'finalized',history,proof}
+      }catch{} // Try an independent route even if the first one has an older prefix.
+    }
+    return {state:checked?'pending':'unknown'}
+  }
+  function transferPanel(){
+    let draft=null,attempt=0
+    const info=msg=>{el('transferStatus').textContent=msg}
+    const controls=(send,check)=>{
+      el('send').hidden=!send
+      el('checkTransfer').hidden=!check
+    }
+    const ready=()=>verified?.origin&&PROFILE.submission==='founder-test-1'
+    el('signed').onchange=async()=>{
+      if(!ready()||el('watch').disabled) return
+      const file=el('signed').files[0]
+      el('signed').value=''
+      if(!file) return
+      busy(true)
+      controls(false,false)
+      attempt=0
+      draft=null
+      el('summary').textContent=''
+      try{
+        need(file.size>0&&file.size<=131072)
+        draft=await prepareTransfer(decode(await file.arrayBuffer()),verified)
+        const {actor,to,amount,fee,id,valid_until}=draft
+        el('summary').textContent=actor+' → '+to+' · '+amount+' TEST · '+t('Fee ','Frais ')+fee+
+          ' TEST · '+t('Valid through block ','Valide jusqu’au bloc ')+valid_until+' · '+id
+        info(t('Check the details before sending. Signatures are checked by the network.',
+          'Vérifiez les détails avant l’envoi. Le réseau vérifiera les signatures.'))
+        el('send').textContent=t('Send TEST','Envoyer les TEST')
+        controls(true,false)
+      }catch{info(t('Transfer unavailable. Check the file and refresh NODE history.',
+        'Virement indisponible. Vérifiez le fichier et actualisez l’historique des NŒUDS.'))}
+      finally{busy(false)}
+    }
+    async function act(send){
+      if(!draft||el('watch').disabled) return
+      busy(true)
+      controls(false,false)
+      try{
+        if(send&&ready()){
+          try{await submitTransfer(draft,verified,attempt++%PROFILE.origins.length)}catch{}
+        }
+        info(t('Checking certified history…','Vérification de l’historique certifié…'))
+        const result=await reconcileTransfer(draft)
+        if(result.state==='finalized'){
+          await refresh(null,false,result)
+          if(!verified) throw Error('Display unavailable')
+          info(t('Finalized on this device at block ','Finalité vérifiée sur cet appareil au bloc ')+result.proof.height)
+          draft=null
+          return
+        }
+        info(result.state==='pending'?t('Pending verification. No proof of inclusion yet. Admission unknown.',
+          'En attente de vérification. Aucune preuve d’inclusion. Admission inconnue.'):
+          t('Status unknown. No verified history available.','État inconnu. Aucun historique vérifié disponible.'))
+      }catch{info(t('Verification unavailable.','Vérification indisponible.'))}
+      finally{
+        el('send').textContent=t('Retry same payment','Réessayer le même paiement')
+        controls(!!draft&&ready()&&attempt<PROFILE.origins.length,!!draft)
+        busy(false)
+      }
+    }
+    el('send').onclick=()=>act(true)
+    el('checkTransfer').onclick=()=>act(false)
+    el('transfer').hidden=false
+  }
   // The optional device copy holds one encrypted receipt for this first manifest.
   // Nothing here can authorize a transaction or supply a trusted height.
   const deviceKey=()=> 'test-receipt-v1:'+PROFILE.pins.cid
@@ -586,11 +716,12 @@ if (typeof document==='undefined') {
     el('explorer').hidden=false
   }
   function busy(value){
-    for(const id of ['watch','file','tx','receipt','blocks','remember','reopen','forget','phrase']) el(id).disabled=value
+    for(const id of ['signed','send','checkTransfer','watch','file','tx','receipt','blocks','remember','reopen','forget','phrase']) el(id).disabled=value
+    el('signed').disabled=value||!verified?.origin
     for(const button of el('events').querySelectorAll('button')) button.disabled=value
   }
-  async function refresh(file=null,saved=false){
-    if(el('watch').disabled) return
+  async function refresh(file=null,saved=false,confirmed=null){
+    if(!confirmed&&el('watch').disabled) return
     busy(true)
     deviceStatus('')
     if(!saved) el('phrase').value=''
@@ -604,7 +735,11 @@ if (typeof document==='undefined') {
     status(t('Checking native certificates and receipts…','Vérification des certificats et des reçus natifs…'))
     try{
       let proof
-      if(file||saved){
+      if(confirmed){
+        verified=confirmed.history
+        proof=confirmed.proof
+        floor(verified.chunks)
+      }else if(file||saved){
         const candidate=saved?await openCopy():await readFile(file)
         proof=await payment(candidate,candidate.id)
         verified=candidate
@@ -660,6 +795,7 @@ if (typeof document==='undefined') {
     C.test(PROFILE.pins.cid)&&H.test(PROFILE.pins.head)&&new Set(PROFILE.origins).size===PROFILE.origins.length&&
     PROFILE.origins.every(s=>new URL(s).protocol==='https:'&&new URL(s).origin===s)&&
     isSecureContext&&navigator.locks){
+    if(PROFILE.submission==='founder-test-1') transferPanel()
     el('watch').hidden=false
     el('watch').onclick=()=>refresh()
     el('open').hidden=false
