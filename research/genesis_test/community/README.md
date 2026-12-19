@@ -133,10 +133,10 @@ Never point it at live or restored state belonging to an older binding.
 
 Reproduce the archived example without a running wallet. Save the [original seven-block
 r2 ZIP](https://github.com/MontrealAI/CRYPTOGENESIS/blob/09c30faf5328b51a20beb132896ab4dae37c2f78/docs/continuity/SOVEREIGN-WALLET-NODE-r2-h7-TEST.zip?raw=true)
-as r2.zip. Use the template from the above build or the verified r5 kit.
+as r2.zip. Use `checker-template.html` from the verified [historical Wallet r5 kit or exact r5 source build](https://github.com/MontrealAI/CRYPTOGENESIS/tree/2c425115c171fe3790780b39731552194511852f/research/genesis_test/community), not the current build. The historical template must match SHA-256 `909fc9ef4379b9a80e1f394ee94fc768448ef9cdcfe0f6026ce887352ffd1797`.
 
 ```bash
-python3 -IB reproduce_payment.py r2.zip "$NEW_WEB/checker-template.html" ../example
+python3 -IB reproduce_payment.py r2.zip "$R5_WEB/checker-template.html" ../example
 ```
 
 Compare both trust files against [the independent record](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7726940421)
