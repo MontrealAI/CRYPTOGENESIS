@@ -1,0 +1,14 @@
+#!/bin/sh
+# Application files and the reader interpreter always come from the same package.
+set -eu
+umask 077
+unset CDPATH LD_PRELOAD LD_AUDIT LD_LIBRARY_PATH
+root=$(cd -P -- "$(/usr/bin/dirname -- "$0")" && pwd)
+cd "$root/app"
+exec /usr/bin/env -i HOME="$HOME" USER="${USER:-}" LANG="${LANG:-C.UTF-8}" \
+  DISPLAY="${DISPLAY:-}" WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" XAUTHORITY="${XAUTHORITY:-}" \
+  DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-}" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" \
+  XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-}" XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-}" \
+  PATH="$root/bin:/usr/bin:/bin" LD_LIBRARY_PATH="$root/lib" OPENSSL_CONF=/dev/null \
+  CRYPTOGENESIS_LIBSODIUM="$root/lib/libsodium.so.23" \
+  "$root/bin/python" -I -B "$root/app/launch.py" "$@"

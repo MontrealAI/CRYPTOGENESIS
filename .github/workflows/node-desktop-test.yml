@@ -1,0 +1,137 @@
+name: NODE desktop native mirror TEST
+on:
+  pull_request:
+    branches: [test/join-in-browser-ipfs]
+    paths: ['research/node-app/desktop/**', '.github/workflows/node-desktop-test.yml']
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha }}
+  D: research/node-app/desktop
+jobs:
+  build:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/node-preserve-1ab3f927'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 9fc605bd67e50d032ef59e401faf607f9c09faaf
+          path: old
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Prepare isolated inputs for the unsigned TEST build
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          git rev-parse 'HEAD^{tree}'
+          curl --fail --silent --show-error --location --retry 2 --max-time 150 \
+            --proto '=https' --proto-redir '=https' --max-filesize 117651968 \
+            https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/join1-node-offline-test-u1/SOVEREIGN-NODE-Offline-TEST-u1-UNSIGNED.zip -o "$RUNNER_TEMP/u1.zip"
+          echo "5aee91e795d719f66178cd9da0c78ea2841b71a1f7dabd8feac0abdb9745c13a  $RUNNER_TEMP/u1.zip" | sha256sum -c -
+          docker build -t node-desktop-test -f- "$D/packaging" <<'BUILD'
+          FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+          RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv openssl libexpat1 libstdc++6 ca-certificates libsodium23 libzstd1
+          RUN python3 -m venv /opt/uv && /opt/uv/bin/pip install --no-cache-dir uv==0.13.15
+          ENV UV_PYTHON_INSTALL_DIR=/opt/interpreters
+          COPY requirements.txt /requirements.txt
+          RUN /opt/uv/bin/uv python install 3.12.16 && /opt/uv/bin/uv venv /opt/test --python 3.12.16 --managed-python && /opt/uv/bin/uv pip install --python /opt/test/bin/python -r /requirements.txt && chmod -R a+rX /opt/test /opt/interpreters
+          ENV PATH="/opt/test/bin:/usr/local/bin:/usr/bin:/bin"
+          BUILD
+      - name: Test trust policy and build twice without a network
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/out"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" --memory 4g --cpus 2 \
+            -v "$PWD/old/research:/old/research:ro" \
+            -v "$PWD/research:/research:ro" -v "$RUNNER_TEMP/u1.zip:/u1.zip:ro" \
+            -v "$RUNNER_TEMP/out:/out" -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro" \
+            -w "/$D" node-desktop-test sh -ec '
+              openssl version
+              python -I -B trust/test_verify.py -v
+              python -I -B controls.py
+              (cd /old/research/node-app/desktop
+               python -I -B assemble.py /u1.zip /out/original
+               python -I -B packaging/build.py /out/original /out/previous)
+              python -I -B trust/audit.py --version 0.2.0~test2 /out/previous
+              for n in 1 2; do
+                python -I -B assemble.py /u1.zip "/out/app$n"
+                python -I -B packaging/build.py "/out/app$n" "/out/package$n"
+              done
+              python -I -B trust/audit.py /out/package1
+              python -I -B trust/exercise.py /out/package1 /out/previous
+              cd /out/package1
+              sha256sum --check SHA256SUMS
+              cd /out/package2
+              sha256sum --check /out/package1/SHA256SUMS'
+          cd "$RUNNER_TEMP/out"
+          echo "0bd1329b050d20ff842241bdb90f734b5a23204bac093b9c9a9372c21bd2d2f9  previous/sovereign-node-test-mirror_0.2.0~test2_amd64_UNSIGNED.deb" | sha256sum -c -
+          echo "89099a73ffe4803227413d7ce76358e4e6ede1dd8c3f1acb1340c9e87d963b03  package1/sovereign-node-test-mirror_0.2.0~test3_amd64_UNSIGNED.deb" | sha256sum -c -
+      - name: Prepare disposable hosted desktop harness
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils libglib2.0-bin xdg-utils dbus-daemon
+          python3 -m venv "$RUNNER_TEMP/pw"
+          "$RUNNER_TEMP/pw/bin/pip" install playwright==1.62.0
+          sha256sum "$(command -v node)" /usr/bin/python3 /usr/bin/openssl > "$RUNNER_TEMP/system"
+          test ! -e /opt/sovereign-node-test-mirror
+          test ! -e /usr/share/applications/sovereign-node-test-mirror.desktop
+          touch "$RUNNER_TEMP/clean"
+      - name: First install, desktop launcher, native replay, consent and source removal
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/out/package1"
+          time sudo apt-get install -y "$out"/*.deb
+          (cd / && sha256sum --quiet --check "$out/FILES.sha256")
+          desktop-file-validate /usr/share/applications/sovereign-node-test-mirror.desktop
+          py="$RUNNER_TEMP/pw/bin/python"
+          chrome=$(command -v google-chrome)
+          "$py" -I -B "$D/launcher_check.py" / "$chrome"
+          "$py" -I -B "$D/qualify.py" /opt/sovereign-node-test-mirror/run "$chrome"
+          sudo dpkg --purge sovereign-node-test-mirror
+          test ! -e /opt/sovereign-node-test-mirror
+          sha256sum --check "$RUNNER_TEMP/system"
+      - name: Upgrade disposable test2 copies, then exercise faults and browser import
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/out"
+          py="$RUNNER_TEMP/pw/bin/python"
+          run=/opt/sovereign-node-test-mirror/run
+          sudo apt-get install -y "$out/previous"/*.deb
+          "$py" -I -B "$D/lifecycle.py" seed "$RUNNER_TEMP/node-upgrade-test" "$run"
+          sudo apt-get install -y "$out/package1"/*.deb
+          (cd / && sha256sum --quiet --check "$out/package1/FILES.sha256")
+          "$py" -I -B "$D/lifecycle.py" upgrade "$RUNNER_TEMP/node-upgrade-test" "$run"
+          "$py" -I -B "$D/faults.py" "$D" "$run"
+          "$py" -I -B "$D/browser_check.py" "$D" "$run" "$(command -v google-chrome)"
+      - name: Exercise the separate pinned libp2p harness over loopback
+        run: |
+          set -euo pipefail
+          mesh=research/genesis_test/join/native/multiuser/live/continuous/mesh
+          "$RUNNER_TEMP/pw/bin/python" -I -B "$D/transport/trial.py" /opt/sovereign-node-test-mirror/run "$mesh" --fetch-pinned
+      - name: Purge disposable install and check preserved profiles and runtime identities
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f "$RUNNER_TEMP/clean" || exit 0
+          if dpkg-query -W sovereign-node-test-mirror 2>/dev/null; then
+            sudo dpkg --purge sovereign-node-test-mirror
+          fi
+          test ! -e /opt/sovereign-node-test-mirror
+          test ! -e /usr/share/applications/sovereign-node-test-mirror.desktop
+          test ! -e /usr/share/icons/hicolor/scalable/apps/sovereign-node-test-mirror.svg
+          sha256sum --check "$RUNNER_TEMP/system"
+          "$RUNNER_TEMP/pw/bin/python" -I -B "$D/lifecycle.py" after-remove "$RUNNER_TEMP/node-upgrade-test"

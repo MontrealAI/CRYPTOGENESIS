@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SOVEREIGN Ω NODE ∞ — Proof Mirror TEST
+Name[fr]=SOVEREIGN Ω NODE ∞ — Miroir de preuves TEST
+Comment=Check a historical TEST receipt. Sharing starts off. Unsigned preview.
+Comment[fr]=Vérifiez un reçu TEST historique. Partage désactivé au départ. Aperçu non signé.
+Exec=/opt/sovereign-node-test-mirror/run
+Icon=sovereign-node-test-mirror
+Terminal=false
+Categories=Utility;

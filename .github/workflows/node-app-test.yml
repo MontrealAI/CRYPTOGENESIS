@@ -1,0 +1,161 @@
+name: NODE TEST offline reader and receiver
+on:
+  pull_request:
+    branches: [test/join-in-browser-ipfs]
+    paths: ['research/node-app/**', '.github/workflows/node-app-test.yml']
+permissions:
+  contents: read
+jobs:
+  reader:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/node-app-a310eda9'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Build twice, install and purge in isolation, check the six independent imports
+        working-directory: research/node-app
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          if ! command -v desktop-file-validate; then
+            sudo apt-get update -qq
+            sudo apt-get install -y desktop-file-utils
+          fi
+          bash qualify.sh "$RUNNER_TEMP/exercise" --source-commit "$SOURCE"
+      - name: Exercise both languages and fresh offline browser contexts
+        working-directory: research/node-app
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/pw"
+          "$RUNNER_TEMP/pw/bin/pip" install playwright==1.62.0
+          dest="$RUNNER_TEMP/exercise"
+          "$RUNNER_TEMP/pw/bin/python" -B browser.py "$dest/index.html" "$dest/empty.html" "$dest/trial" "$(command -v google-chrome)"
+      - name: Retrieve pinned public reader and prepare isolated native runtime
+        if: success() || failure()
+        run: |
+          set -eu
+          test -d "$RUNNER_TEMP/exercise/trial/direct"
+          curl --fail --silent --show-error --location --retry 2 --max-time 150 \
+            --proto '=https' --proto-redir '=https' --max-filesize 117651968 \
+            https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/join1-node-offline-test-u1/SOVEREIGN-NODE-Offline-TEST-u1-UNSIGNED.zip -o "$RUNNER_TEMP/u1.zip"
+          echo "5aee91e795d719f66178cd9da0c78ea2841b71a1f7dabd8feac0abdb9745c13a  $RUNNER_TEMP/u1.zip" | sha256sum -c -
+          docker build -t node-reader-test - <<'BUILD'
+          FROM debian:13-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv openssl libexpat1 libstdc++6 ca-certificates libsodium23
+          RUN python3 -m venv /opt/uv && /opt/uv/bin/pip install --no-cache-dir uv==0.13.15
+          ENV UV_PYTHON_INSTALL_DIR=/opt/interpreters
+          RUN /opt/uv/bin/uv python install 3.12.16 && /opt/uv/bin/uv venv /opt/test --python 3.12.16 --managed-python && /opt/uv/bin/uv pip install --python /opt/test/bin/python wasmtime==51.0.0 aiohttp==3.14.5 playwright==1.62.0 cryptography==50.0.0 && chmod -R a+rX /opt/test /opt/interpreters
+          ENV PATH="/opt/test/bin:/usr/local/bin:/usr/bin:/bin"
+          BUILD
+      - name: Native receiver replay, remove staging and reopen Helia without a source
+        if: success() || failure()
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/roundtrip"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" --memory 4g --cpus 2 \
+            -v "$PWD/research/node-app/native:/research/node-app/native:ro" \
+            -v "$PWD/research/node-app/transport:/research/node-app/transport:ro" \
+            -v "$PWD/research/genesis_test/join/native/multiuser/live/continuous/commission/integrated/evidence/history.json.xz:/research/genesis_test/join/native/multiuser/live/continuous/commission/integrated/evidence/history.json.xz:ro" \
+            -v "$RUNNER_TEMP/u1.zip:/u1.zip:ro" -v "$RUNNER_TEMP/roundtrip:/run-output" \
+            -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro" \
+            node-reader-test python -I -B /research/node-app/native/roundtrip.py /u1.zip /run-output/trial
+          dest="$RUNNER_TEMP/exercise"
+          "$RUNNER_TEMP/pw/bin/python" -B research/node-app/browser.py "$dest/index.html" "$dest/empty.html" "$RUNNER_TEMP/roundtrip/trial" "$(command -v google-chrome)"
+      - name: Stage unsigned review inputs only
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: NODE-TEST-UNSIGNED-review-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/exercise/packages/
+          if-no-files-found: error
+          retention-days: 1
+  staged:
+    needs: reader
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: NODE-TEST-UNSIGNED-review-${{ github.event.pull_request.head.sha }}
+      - name: Check staged package inventory
+        shell: python
+        run: |
+          import hashlib, pathlib, json
+          files = pathlib.Path('SHA256SUMS').read_text().splitlines()
+          assert len(files) == 5
+          for line in files:
+              digest, name = line.split('  ',1)
+              assert pathlib.Path(name).name == name
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest() == digest
+          proof = json.loads(pathlib.Path('provenance.UNSIGNED.json').read_text())
+          assert proof['predicate']['buildDefinition']['externalParameters']['declaredSourceCommit'] == '${{ github.event.pull_request.head.sha }}'
+      - name: Install the exact staged package on a disposable Ubuntu runner and purge it
+        if: runner.os == 'Linux'
+        run: |
+          set -eu
+          sudo apt-get install -y ./sovereign-node-test-reader_*_amd64_UNSIGNED.deb
+          sha256sum /usr/share/sovereign-node-test-reader/index.html
+          echo '039386827a2b6073fd91a4ce1d45b6357700f60bdf5b43710c46bcb4545e3ed5  /usr/share/sovereign-node-test-reader/index.html' | sha256sum -c -
+          sudo dpkg --purge sovereign-node-test-reader
+          test ! -e /usr/share/applications/sovereign-node-test-reader.desktop
+          test ! -e /usr/share/sovereign-node-test-reader/index.html
+      - name: Build universal review bundle on macOS
+        if: runner.os == 'macOS'
+        run: |
+          set -eu
+          unzip -q macOS-universal-BUILD-INPUTS.zip
+          sh build-mac.sh
+          app='SOVEREIGN NODE TEST Reader.app'
+          echo "039386827a2b6073fd91a4ce1d45b6357700f60bdf5b43710c46bcb4545e3ed5  $app/Contents/Resources/index.html" | shasum -a 256 -c -
+          ditto -c -k --keepParent "$app" NODE-Mac-TEST-UNSIGNED.zip
+          shasum -a 256 NODE-Mac-TEST-UNSIGNED.zip
+      - name: Build and exercise per-user Windows installer on a disposable runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive Windows-x64-BUILD-INPUTS.zip -DestinationPath work
+          Set-Location work
+          dotnet tool install wix --version 4.0.6 --tool-path tools --allow-roll-forward
+          if ($LASTEXITCODE) { throw 'Build tool unavailable' }
+          .\tools\wix.exe build -arch x64 reader.wxs -o NODE-Windows-TEST-UNSIGNED.msi
+          if ($LASTEXITCODE) { throw 'MSI build failed' }
+          $msi = 'NODE-Windows-TEST-UNSIGNED.msi'
+          Get-FileHash $msi
+          $page = Join-Path $env:LOCALAPPDATA 'SovereignNodeTestReader\index.html'
+          if (Test-Path $page) { throw 'Fresh profile required' }
+          $process = Start-Process msiexec.exe -ArgumentList "/i $msi /qn /norestart" -Wait -PassThru
+          if ($process.ExitCode) { throw "Install failed $($process.ExitCode)" }
+          try {
+            if ((Get-FileHash $page).Hash -ne '039386827a2b6073fd91a4ce1d45b6357700f60bdf5b43710c46bcb4545e3ed5') { throw 'Reader mismatch' }
+          } finally {
+            $process = Start-Process msiexec.exe -ArgumentList "/x $msi /qn /norestart" -Wait -PassThru
+            if ($process.ExitCode -or (Test-Path $page)) { throw 'Removal failed' }
+          }
+      - name: Keep successful unsigned native review build for one day
+        if: runner.os != 'Linux'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: NODE-TEST-UNSIGNED-${{ runner.os }}-${{ github.event.pull_request.head.sha }}
+          path: |
+            NODE-Mac-TEST-UNSIGNED.zip
+            work/NODE-Windows-TEST-UNSIGNED.msi
+          if-no-files-found: error
+          retention-days: 1

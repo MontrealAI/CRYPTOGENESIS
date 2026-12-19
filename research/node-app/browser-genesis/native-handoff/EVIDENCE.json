@@ -1,0 +1,187 @@
+{
+  "admitted_identity_caution": "The round-queue admission key is distinct from the native receipt transaction ID. Require exact submitted envelope inclusion, then derive the receipt ID by native replay.",
+  "audit": {
+    "balances": {
+      "alice": [
+        89,
+        1
+      ],
+      "bob": [
+        93,
+        1
+      ],
+      "fees": [
+        18,
+        0
+      ],
+      "recipient": [
+        1,
+        0
+      ],
+      "sponsor": [
+        9799,
+        0
+      ]
+    },
+    "chain": "de0894bd84fc696dc1550b1dc3038b4975ca18ee3167be5757ea0e2a0f4f796b6937eeaf40424b73e539882796462bbf:7b20df9bbe65851f73f06ff6211e649bb72dd16b94f9d5f20e25566e5538ff009b293657f3bb82634a996889ec97f8c9",
+    "first_certificate": [
+      "seat-a",
+      "seat-b",
+      "seat-c"
+    ],
+    "first_payment": "1f2e2f3daa9318261505123b050a8e73a7fdc22e8fea3a445517d6fc30481e13",
+    "height": 6,
+    "last_certificate": [
+      "node-a",
+      "node-b",
+      "node-c"
+    ],
+    "last_payment": "4c37360df1f0f6ff0afba6ed073484ad80fdfaed5ebee1dd30a278c7a887e226",
+    "refusal_controls": 13,
+    "scope": "private-signer-free-native-replay",
+    "sha256": "71067cd915f731321255f1221daa1aefc79d8b4875b02ab788bd28295daad0d3",
+    "tip": "f5237867a9feb331739640bf456d1c53a41a963a2b8c1ca18bf72fd4bc3236d60b140d0e770888fcf359340d54ad08f3:d76615be248077b8361cff5a91229aa1ba5f103378c79110532ba86a57330edb654beea27c03322f3698020fd4e917de"
+  },
+  "audit_after_transport_identical": true,
+  "browser": "160.0.8195.19",
+  "first_phase": "Four armed Chromium contexts, three browser seats certified a native payment",
+  "helia_later": {
+    "bytes": 3049105,
+    "cid": "bafkreidraz6nsfpxgezbevpreio2ugxpy6oywsdvwavlpcf5fauv3kwq2m",
+    "direct": "direct",
+    "discovery": "libp2p-configured-bootstrap",
+    "externalSharing": false,
+    "gossipSub": "signed-hint-received-by-direct-peer",
+    "nativeSettlementVerifiedByMirror": false,
+    "offlinePinVerifiedAfterAllPeersStopped": true,
+    "originalServingPeerStopped": true,
+    "pinRestartReadback": true,
+    "range": "one-explicitly-approved-CID",
+    "replacement": "circuit-relay-v2",
+    "replacementTransport": "relayed",
+    "schema": "browser-genesis-test-transport/1",
+    "scope": "single-host-loopback-transport-only",
+    "unapprovedCIDRefused": true
+  },
+  "native_core_sha256": "61831e8a5c3da034da613a8f90c169a5fc2c7cb1d94197ba2fe6c3791e80a2cd",
+  "native_reference": "512832fe8f5897bed0aadecdeb68af6b5f3c02e1",
+  "node": "24.24.0",
+  "observations": [
+    {
+      "active": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "certificate": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "height": 1,
+      "phase": "all-browser",
+      "transaction": "1f2e2f3daa9318261505123b050a8e73a7fdc22e8fea3a445517d6fc30481e13"
+    },
+    {
+      "active": [
+        "seat-a",
+        "seat-b",
+        "seat-c",
+        "seat-d"
+      ],
+      "certificate": [
+        "seat-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "height": 2,
+      "phase": "governed-replacement",
+      "transaction": "f15e860a941dc85e080a81e6f06feb8e5e94c8200481f4a88b820df08d096815"
+    },
+    {
+      "active": [
+        "seat-b",
+        "seat-c",
+        "seat-d",
+        "node-a"
+      ],
+      "certificate": [
+        "node-a",
+        "seat-b",
+        "seat-c"
+      ],
+      "height": 3,
+      "phase": "governed-replacement",
+      "transaction": "66394068491c5ce76ca78e3733756b98270e9cd3846659e6c6e945ac60264fec"
+    },
+    {
+      "active": [
+        "seat-c",
+        "seat-d",
+        "node-a",
+        "node-b"
+      ],
+      "certificate": [
+        "node-a",
+        "node-b",
+        "seat-c"
+      ],
+      "height": 4,
+      "phase": "governed-replacement",
+      "transaction": "83a192545137c583635819ee4c4f4e8e56751f87ff1d5e78f1fbb5ee071938d6"
+    },
+    {
+      "active": [
+        "seat-d",
+        "node-a",
+        "node-b",
+        "node-c"
+      ],
+      "certificate": [
+        "node-a",
+        "node-b",
+        "node-c"
+      ],
+      "height": 5,
+      "phase": "governed-replacement",
+      "transaction": "fb8c1b49536a2ff71a3fbe23fbb1ecde05934752df5c4c889c2b915057103f3e"
+    },
+    {
+      "active": [
+        "node-a",
+        "node-b",
+        "node-c",
+        "node-d"
+      ],
+      "certificate": [
+        "node-a",
+        "node-b",
+        "node-c"
+      ],
+      "height": 6,
+      "phase": "all-native",
+      "transaction": "4c37360df1f0f6ff0afba6ed073484ad80fdfaed5ebee1dd30a278c7a887e226"
+    }
+  ],
+  "openssl": "3.5.10",
+  "retained_attempt_failures": [
+    "First harness stopped on queue ID versus receipt ID comparison; corrected to verify exact envelope inclusion and native receipt IDs.",
+    "First native transport attempt refused the 193-character dual-hash chain ID at the 128-character test bound; raised the local bound to 256 and repeated with the same immutable archive."
+  ],
+  "schema": "browser-genesis-native-handoff-evidence/1",
+  "scope": "disposable-private-single-host-no-operational-or-field-claim",
+  "source_sha256": {
+    "README.md": "a5f1fd676c11c92b91be357966b31b770bbe314958c0897d087444ff3e34e3b6",
+    "check_native.py": "fce17b2a088e5b8f6eff8a3dba820780b97f1c21eb64183c83ea46f91798368d",
+    "native_handoff.py": "1ed21e1375c13fb1b9a338a8e15d3f547141bc24002e1a24545f9c0eb1f86756",
+    "transport/README.md": "f437b47b33a9973941e9feef5db295ff04d9390b47ad765e07d8b46ca4aee3d6",
+    "transport/mirror.mjs": "afe16b21ffe1d6c02d4a37c0406bc9a1fae33a78a42de7e8fde4ad2e9cba53b9",
+    "transport/package.json": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428",
+    "transport/prepare.mjs": "f780e682129719375c224606f97e710e8e2da05128c7acd7d07ba0daaae5119a",
+    "transport/readback.mjs": "80074193af9874745d6f963969b0d446c1fc9cc9695af2bdc78fe670071c9b50",
+    "transport/sources.json": "e4794f68e6b74ea7aeefb6ffd27ec7676671b69d73a8afde7f6f11838c365887",
+    "transport/trial.mjs": "cd12f84bc606b3724b725be40ec50c2e73643dfa3da71061819e2ea5d20b4839"
+  },
+  "subsequent_phase": "Four replacement certificates; all old validator contexts closed before new payment"
+}
