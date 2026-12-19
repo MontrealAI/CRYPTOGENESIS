@@ -74,7 +74,25 @@ class Directory:
         return self.envelope
 
 
-def policy(directory, out, ceiling=LIMIT, managed=False):
+def policy(directory, out, ceiling=LIMIT, managed=False, *, capacity=None):
+    if capacity is not None and (not managed or ceiling is not None):
+        raise ValueError('Select exactly one managed admission policy')
+    # PR 217 wraps managed policy in its own resource guard. Keep its
+    # in-process sentinel out of enrollment and all unmanaged callers.
+    wrapped = managed is True and type(ceiling) is float and ceiling == float('inf')
+    if capacity is None and not wrapped and (type(ceiling) is not int or ceiling < 1):
+        raise ValueError('Missing admission policy')
+
+    def blocked(rows, grant=False):
+        if (out.parent/'PAUSE').exists():
+            return True
+        if capacity is None:
+            return len(rows) >= ceiling
+        try:
+            return not capacity.allows(rows, grant)
+        except (OSError, IndexError, KeyError, TypeError, ValueError):
+            return True
+
     turns, submits = Window(32, 10), Window(12, 10)
     submit = '/submit/'+directory.room
     turn = '/turn/'+directory.room
@@ -88,7 +106,7 @@ def policy(directory, out, ceiling=LIMIT, managed=False):
             response = await handler(req)
             if managed and req.path == '/feed/'+directory.room and response.status == 200:
                 feed = json.loads(response.body)
-                if len(feed['entries']) >= ceiling or (out.parent/'PAUSE').exists():
+                if blocked(feed['entries']):
                     feed.update(online=0, closed=True, until=0, renewal=None)
                     return web.json_response(feed)
             return response
@@ -117,9 +135,9 @@ def policy(directory, out, ceiling=LIMIT, managed=False):
         try:
             feed = json.loads(linked_front.read(out/'feed'))
             rows = feed['entries']
-            if (len(rows) >= ceiling or rows[0]['cid'] != directory.session['pins']['cid']
-                    or rows[-1]['height'] != len(rows)
-                    or (out.parent/'PAUSE').exists()):
+            if (blocked(rows, req.path == submit and packet['key'] == 'request')
+                    or rows[0]['cid'] != directory.session['pins']['cid']
+                    or rows[-1]['height'] != len(rows)):
                 raise web.HTTPServiceUnavailable()
             if feed['pending'] is not None:
                 raise web.HTTPTooManyRequests()
@@ -162,7 +180,8 @@ async def entrance(stack, kit, fronts, client, run, *, installed=None):
         service.middlewares.insert(1, policy(directory, out))
         cert, key = run/'server.pem', run/'server.key'
     else:
-        service.middlewares.insert(1, policy(directory, out, installed.ceiling, managed=True))
+        service.middlewares.insert(1, policy(directory, out, installed.ceiling, managed=True,
+                                             capacity=getattr(installed, 'capacity', None)))
         cert, key = spool/'tls/test.pem', spool/'tls/test.key'
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     tls.load_cert_chain(cert, key)
