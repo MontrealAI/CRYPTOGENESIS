@@ -1,0 +1,28 @@
+def run():
+    global actor
+    if name=='check' and expected=='disabled':
+        print(json.dumps({'status':'verified','runtime':runtime,'profile':'SOVEREIGN Community TEST 00001',
+            'authority':False,'loaded':len([k for k in sys.modules if k.startswith(('cryptogenesis','qualification'))])}))
+        return
+    require(name in SEATS and len(expected)==64 and all(x in '0123456789abcdef' for x in expected),'resume only')
+    private_directory(Path.cwd(),'private directory',create=False)
+    with private_lock(Path('session.lock')):
+        require(wallet.read_json(Path('binding.json'))==expected,'external binding required')
+        for line in sys.stdin:
+            op,*args=json.loads(line)
+            if op=='restore' and actor is None:
+                actor=restore(*args)
+                result=measure()
+            elif op=='measure' and actor and actor.profile:
+                result=measure()
+            elif actor and actor.profile and op in ('admit','accept','poll'):
+                if op=='admit' and actor.node.db is None:
+                    wallet.write_json(Path('active.json'),actor.chain.height+1)
+                result=getattr(actor,op)(*args)
+                if op=='accept':
+                    wallet.write_json(Path('floor.json'),digest(result['checkpoint']),replace=True)
+                    Path('active.json').unlink(missing_ok=True)
+                    wallet.sync_directory(Path.cwd())
+            else: raise ValueError('unavailable operation')
+            print(json.dumps(result),flush=True)
+if __name__=='__main__': run()
