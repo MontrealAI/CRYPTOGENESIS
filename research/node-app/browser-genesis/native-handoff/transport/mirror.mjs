@@ -23,7 +23,7 @@ const proto = '/sovereign/browser-genesis-test/archive/1.0.0'
 const cidPattern = /^bafkrei[a-z2-7]{52}$/
 const chainPattern = /^[A-Za-z0-9._:-]{1,256}$/
 export const require = (test, message) => { if (!test) throw Error(message) }
-const deadline = () => ({ signal: AbortSignal.timeout(12000) })
+const deadline = () => ({ signal: AbortSignal.timeout(90000) })
 const local = addr => /^\/ip4\/127\.0\.0\.1\/tcp\/\d+(?:\/|$)/.test(addr.toString())
 
 export async function openMirror(dir) {
