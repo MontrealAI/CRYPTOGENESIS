@@ -1,0 +1,29 @@
+name: TEST 284 public interpreter inventory comparison
+on:
+  push:
+    branches: [test/284-stdlib-readback-8146e17]
+    paths: [.github/workflows/test-284-stdlib.yml]
+permissions: {}
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Hash public interpreter files without executing them
+        run: |
+          set -eu
+          curl -fLsS --retry 2 --max-time 120 'https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz' -o asset.tar.gz
+          echo '540c6895268822c90e4e285ce22badfce6846c3b36cf8aef62be97cd081a6b0b  asset.tar.gz' | sha256sum -c -
+          python3 -ISB - <<'PY'
+          import tarfile,hashlib,json
+          with tarfile.open('asset.tar.gz') as t:
+              values={p.name:hashlib.sha256(t.extractfile(p).read()).hexdigest() for p in t if p.isfile() and (p.name=='python/bin/python3.12' or p.name.startswith('python/lib/python3.12/'))}
+          assert values['python/bin/python3.12']=='ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796'
+          with open('upstream-files.json','w') as out: json.dump(values,out,sort_keys=True)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-stdlib-hashes
+          path: upstream-files.json
+          retention-days: 2
+          if-no-files-found: error
