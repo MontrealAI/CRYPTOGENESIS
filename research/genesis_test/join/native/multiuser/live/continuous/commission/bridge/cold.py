@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 from report import report
+from seat.pages import page
 from eternal.archive import Archive, check, cid, raw
 from edge import linked_front as link
 
@@ -42,9 +43,11 @@ def cold(copy, second, expected, first, end):
             audit['indexed_proofs']=len(audit['events'])
             replacement=Path(tmp)/'replacement.db'
             with closing(Archive(replacement,profile,pins,None,budget=256<<20)) as target:
-                for h in range(1,expected['height']+1):
-                    chunk=replica.objects(h)
-                    target.receive(next(iter(chunk)),chunk.__getitem__)
+                while True:
+                    result=page(replica,target,expected)
+                    if result['complete']:
+                        break
+                    check(result['blocks']>0,'Stalled transfer')
                 check(target.floor()==expected,'Incomplete replacement')
         isolated.unlink()
         with closing(Archive(replacement,profile,pins,expected,budget=256<<20)) as recovered:
