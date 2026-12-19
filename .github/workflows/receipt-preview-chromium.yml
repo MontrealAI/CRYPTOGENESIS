@@ -1,0 +1,40 @@
+name: Receipt launcher Chromium qualification (no publish)
+on:
+  push:
+    branches: ['verification/pages-receipt-7d1b1d8']
+permissions:
+  contents: read
+concurrency:
+  group: receipt-launcher-chromium-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  synthetic-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      APPROVED_HEAD: 7d1b1d84b28a62d0d35025157b553bdaae1adf16
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7d1b1d84b28a62d0d35025157b553bdaae1adf16
+          path: candidate
+          persist-credentials: false
+      - name: Confirm exact source and Chrome availability
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "$APPROVED_HEAD"
+          printf '%s  %s\n' 2253d45f038fc2aed28a06a033f9adf09e2e7479602069e1874acc04ab8fc355 candidate/test-receipt/index.html | sha256sum --check
+          /usr/bin/google-chrome --version
+      - name: Install the test driver only
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/receipt-venv"
+          "$RUNNER_TEMP/receipt-venv/bin/python" -m pip install --only-binary=:all: 'playwright==1.62.0' 'pyee==13.0.1' 'greenlet==3.5.5' 'typing_extensions==4.16.0'
+      - name: Run synthetic fixture on loopback only
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/receipt-venv/bin/python" -I -B .github/qualification/check-pages-receipt.py --chromium /usr/bin/google-chrome
