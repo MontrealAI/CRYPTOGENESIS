@@ -7,8 +7,8 @@ const INVENTORY = {
     "4be250e6778d3de2a6b090a9a3cb01ad7761de5d8f8f0031f1317cd6c5f5c380"
   ],
   "field.py": [
-    2763,
-    "4fca02c0d03033cd590c522946a74bdcbbb267f5d673635ba1057f6396cd604f"
+    3097,
+    "7cce1c07999eddbeaa7abc028fcd18d8eff0f22934a650cebddd4d8457502e19"
   ],
   "port.py": [
     15149,
@@ -242,7 +242,9 @@ if (typeof document==='undefined') {
       el('source').textContent=new URL(origin).host
       el('height').textContent=String(rows.length)
       el('tip').textContent=row.receipt.block_hash
-      el('votes').textContent=String(row.certificate.length)
+      const before=rows.at(-2)?.validators ?? Object.keys(JSON.parse(verified.payload.profile).genesis.validators)
+      el('votes').textContent=row.certificate.length+' / '+before.length
+      el('seats').textContent=String(row.validators.length)
       el('record').hidden=false
       el('lookup').hidden=false
       status(t('Certified history verified on this device. Current network activity is unknown.',
