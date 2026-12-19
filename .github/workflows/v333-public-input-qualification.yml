@@ -5,7 +5,7 @@ on:
 permissions: {}
 jobs:
   inputs:
-    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.repository.private
     strategy:
       fail-fast: false
       matrix:
@@ -18,30 +18,71 @@ jobs:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
-      - run: python3 -ISB research/genesis_test/runtime_public/qualify_inputs.py "$RUNNER_TEMP/pin-check"
+          path: tool
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            research/genesis_test/runtime_public
+            research/genesis_test/native_runtime
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: original
+          ref: f1451c5747db481977bc0b1bf2aac89130108ad7
+          sparse-checkout: |
+            cryptogenesis
+            qualification
+            sovereign_compute
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: adapter
+          ref: bf264e1505c202a2741acf8bb4a1357f3a539ecf
+          sparse-checkout: |
+            cryptogenesis
+            qualification
+            sovereign_compute
+            research/genesis_test/persistent_review/candidate
+            research/genesis_test/join/native
+      - name: Verify original inputs and qualify the assembled TEST archive without authority
+        run: bash tool/research/genesis_test/native_runtime/build.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pins-${{ matrix.copy }}
-          path: ${{ runner.temp }}/pin-check/qualification.json
+          path: |
+            inputs/qualification.json
+            evidence.json
+            SOVEREIGN-Validator-TEST/DEPENDENCIES.json
           if-no-files-found: error
           retention-days: 7
-  gate:
-    name: test-publisher-qualification
+  compare:
     runs-on: ubuntu-24.04
     needs: [inputs]
-    if: always()
     timeout-minutes: 5
     steps:
-      - name: Require successful input verification
-        env:
-          INPUT_RESULT: ${{ needs.inputs.result }}
-        run: test "$INPUT_RESULT" = success
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: pins-*
           path: pins
-      - run: cmp pins/pins-A/qualification.json pins/pins-B/qualification.json
-      - name: Block operational publication until the complete build is qualified
+      - name: Compare complete archive digests, input records and deterministic ABI inventories
         run: |
-          echo "::error::Public input identity is not operational qualification. Exact redistributable ABI closure, distributed entrypoint, and complete bundle comparison remain required."
+          set -euo pipefail
+          for f in inputs/qualification.json evidence.json SOVEREIGN-Validator-TEST/DEPENDENCIES.json; do
+            cmp "pins/pins-A/$f" "pins/pins-B/$f"
+          done
+          cat pins/pins-A/evidence.json
+  gate:
+    name: test-publisher-qualification
+    runs-on: ubuntu-24.04
+    needs: [inputs, compare]
+    if: always()
+    timeout-minutes: 5
+    steps:
+      - name: Require successful independent candidate checks
+        env:
+          INPUT_RESULT: ${{ needs.inputs.result }}
+          COMPARE_RESULT: ${{ needs.compare.result }}
+        run: test "$INPUT_RESULT" = success && test "$COMPARE_RESULT" = success
+      - name: Keep publishing disabled until operational evidence and notice review are complete
+        run: |
+          echo "::error::No publication. Redistribution clearance, distributed operation, witnessed settlement, restart and recovery evidence are outstanding."
           exit 1

@@ -11,7 +11,9 @@ def fetch(r,path):
     subprocess.run(['curl','--proto','=https','--proto-redir','=https','--tlsv1.2','-fLsS','--retry','2','--max-time','90',r['url'],'-o',str(path)],check=True)
     with path.open('rb') as v: check(hashlib.file_digest(v,'sha256').hexdigest()==r['sha256'],'archive hash')
 matched=None
-for r in lock['python_candidates']:
+# Both #284 hosted copies matched the generic stripped December 8 asset.
+# Keep the historical search intact for independent review, but try the match first.
+for r in sorted(lock['python_candidates'],key=lambda p:p['id']!=852848282):
     a=work/'py.tgz'; fetch(r,a)
     with tarfile.open(a,'r:gz') as t:
         m=t.getmember('python/bin/python3.12')
