@@ -1,0 +1,292 @@
+[
+  {
+    "bytes": 16708,
+    "name": "browser-compiler-rt",
+    "offset": 164,
+    "part": 1,
+    "path": "system/lib/compiler-rt/LICENSE.TXT",
+    "ref": "a41843e0860e52c948c1fce20307933c6631c800",
+    "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+    "source": "emscripten-core/emscripten"
+  },
+  {
+    "bytes": 5093,
+    "name": "browser-emscripten",
+    "offset": 17009,
+    "part": 1,
+    "path": "LICENSE",
+    "ref": "a41843e0860e52c948c1fce20307933c6631c800",
+    "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+    "source": "emscripten-core/emscripten"
+  },
+  {
+    "bytes": 16725,
+    "name": "browser-hiwire",
+    "offset": 22223,
+    "part": 1,
+    "path": "LICENSE",
+    "ref": "6a1e67280a15d929ebeceee54a6358c9c8d5f697",
+    "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+    "source": "pyodide/hiwire"
+  },
+  {
+    "bytes": 1132,
+    "name": "browser-libffi",
+    "offset": 39068,
+    "part": 1,
+    "path": "LICENSE",
+    "ref": "f08493d249d2067c8b3207ba46693dd858f95db3",
+    "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388",
+    "source": "libffi/libffi"
+  },
+  {
+    "bytes": 2774,
+    "name": "browser-lzma",
+    "offset": 40323,
+    "part": 1,
+    "path": "COPYING",
+    "ref": "9815cdf6987ef91a85493bfcfd1ce2aaf3b47a0a",
+    "sha256": "c4f8e14fafe458d84808a4cd8b69f94673ebe2bf8fc992291629a69ac12218f8",
+    "source": "tukaani-project/xz"
+  },
+  {
+    "bytes": 6204,
+    "name": "browser-musl",
+    "offset": 43251,
+    "part": 1,
+    "path": "system/lib/libc/musl/COPYRIGHT",
+    "ref": "a41843e0860e52c948c1fce20307933c6631c800",
+    "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+    "source": "emscripten-core/emscripten"
+  },
+  {
+    "bytes": 6121,
+    "name": "browser-openssl",
+    "offset": 49578,
+    "part": 1,
+    "path": "LICENSE",
+    "ref": "e04bd3433fd84e1861bf258ea37928d9845e6a86",
+    "sha256": "c32913b33252e71190af2066f08115c69bc9fddadf3bf29296e20c835389841c",
+    "source": "openssl/openssl"
+  },
+  {
+    "bytes": 13936,
+    "name": "browser-python",
+    "offset": 55820,
+    "part": 1,
+    "path": "LICENSE",
+    "ref": "0b05ead877f909b7efe712db758012d9dbece7ce",
+    "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+    "source": "python/cpython"
+  },
+  {
+    "bytes": 53905,
+    "name": "browser-python-acknowledgements",
+    "offset": 145,
+    "part": 2,
+    "path": "Doc/license.rst",
+    "ref": "0b05ead877f909b7efe712db758012d9dbece7ce",
+    "sha256": "bad93f2d7f71f6729b12cf0080951ace371acaf5e3fd6835118d53cd4bfd9120",
+    "source": "python/cpython"
+  },
+  {
+    "bytes": 1084,
+    "name": "key-recovery",
+    "offset": 54229,
+    "part": 2,
+    "path": "qualification/sovereign_key_recovery/UPSTREAM-LICENSE.txt",
+    "ref": "f1451c5747db481977bc0b1bf2aac89130108ad7",
+    "sha256": "d5e3c7c62a84e80073201e2f6e5130e9e6804fa05f8ac4f8b26a13c7d3969697",
+    "source": "MontrealAI/CRYPTOGENESIS"
+  },
+  {
+    "bytes": 10175,
+    "name": "native-openssl",
+    "offset": 55439,
+    "part": 2,
+    "path": "LICENSE.txt",
+    "ref": "938b2b47eb2a7c2d12fd0f23aa14b560249883ca",
+    "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+    "source": "openssl/openssl"
+  },
+  {
+    "bytes": 1109,
+    "name": "noble-curves",
+    "offset": 65741,
+    "part": 2,
+    "path": "LICENSE",
+    "ref": "99d97742b6ec04e1fe9e20857099dc89c9378dcf",
+    "sha256": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec",
+    "source": "paulmillr/noble-curves"
+  },
+  {
+    "bytes": 1109,
+    "name": "noble-hashes",
+    "offset": 66977,
+    "part": 2,
+    "path": "LICENSE",
+    "ref": "d30e0707258f4cf0d4fb5dd6062436f8c1e997eb",
+    "sha256": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec",
+    "source": "paulmillr/noble-hashes"
+  },
+  {
+    "bytes": 1109,
+    "name": "noble-post-quantum",
+    "offset": 68225,
+    "part": 2,
+    "path": "LICENSE",
+    "ref": "099503b78d4aa88c15ae86f31edb11e374d7c652",
+    "sha256": "0dea4b70b40ca57e3cfe30186e3dbd245147fe4d83ac566e92e70203aac59034",
+    "source": "paulmillr/noble-post-quantum"
+  },
+  {
+    "bytes": 16725,
+    "name": "pyodide",
+    "offset": 114,
+    "part": 3,
+    "path": "LICENSE",
+    "ref": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+    "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+    "source": "pyodide/pyodide"
+  },
+  {
+    "bytes": 54130,
+    "name": "python-acknowledgements",
+    "offset": 16977,
+    "part": 3,
+    "path": "Doc/license.rst",
+    "ref": "2c2462afc5d978d31f3d073001fc202d269917ff",
+    "sha256": "341832873fd316a37927e79385093fbbfd40a467428480835fe435a80cadf4e5",
+    "source": "python/cpython"
+  },
+  {
+    "bytes": 1743,
+    "name": "python-bzip2",
+    "offset": 71255,
+    "part": 3,
+    "path": "LICENSE.bzip2.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "1f38bbc7caacafd65169276d759c0d88c991b753b643ce35d0e45ea1971dd441",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 1144,
+    "name": "python-expat",
+    "offset": 73146,
+    "part": 3,
+    "path": "LICENSE.expat.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "122f2c27000472a201d337b9b31f7eb2b52d091b02857061a8880371612d9534",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 1132,
+    "name": "python-libffi",
+    "offset": 149,
+    "part": 4,
+    "path": "LICENSE.libffi.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "deaf3a42effb551a5b140fa9afefed183a27f1341c6d1bf430d106a5e6931fc0",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 660,
+    "name": "python-liblzma",
+    "offset": 1433,
+    "part": 4,
+    "path": "LICENSE.liblzma.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "9a4062de0a2c388a98cf35a35d348b62fa97c838a71c3c28ee1a2d7d0a565b02",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 1432,
+    "name": "python-libuuid",
+    "offset": 2245,
+    "part": 4,
+    "path": "LICENSE.libuuid.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "122ee1f7e258f2c3c0e538a75c037684f420454bf3850ddc74ce750bbf5fe86b",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 1284,
+    "name": "python-mpdecimal",
+    "offset": 3833,
+    "part": 4,
+    "path": "LICENSE.mpdecimal.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "669512af7219f58be03a398766d7c9da11a3b3df9d3f05cb74c5ceca25c8da3b",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 10175,
+    "name": "python-openssl-3",
+    "offset": 5273,
+    "part": 4,
+    "path": "LICENSE.openssl-3.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 1481,
+    "name": "python-sqlite",
+    "offset": 15598,
+    "part": 4,
+    "path": "LICENSE.sqlite.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "38bef3d28b24f145ea293bd3b6eb4b20396982abc8303128fb493986ea5bc719",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 16725,
+    "name": "python-standalone",
+    "offset": 17222,
+    "part": 4,
+    "path": "LICENSE",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 1002,
+    "name": "python-zlib",
+    "offset": 34093,
+    "part": 4,
+    "path": "LICENSE.zlib.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 867,
+    "name": "python-zlib-ng",
+    "offset": 35247,
+    "part": 4,
+    "path": "LICENSE.zlib-ng.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 1549,
+    "name": "python-zstd",
+    "offset": 36260,
+    "part": 4,
+    "path": "LICENSE.zstd.txt",
+    "ref": "36f883107d752dfa6bc5c01546d1765a617494d4",
+    "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+    "source": "astral-sh/python-build-standalone"
+  },
+  {
+    "bytes": 2901,
+    "name": "wallet",
+    "offset": 37947,
+    "part": 4,
+    "path": "docs/WALLET-LICENCE.md",
+    "ref": "f1451c5747db481977bc0b1bf2aac89130108ad7",
+    "sha256": "b4949cf03f791f4adfdc65b9c0277222468ba8c5a5d0a4225d637346e5639207",
+    "source": "MontrealAI/CRYPTOGENESIS"
+  }
+]

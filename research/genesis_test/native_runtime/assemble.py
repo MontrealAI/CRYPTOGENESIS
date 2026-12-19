@@ -11,6 +11,7 @@ HERE=Path(__file__).resolve().parent
 
 sys.path.insert(0,str(HERE))
 from inventory import include, inventory
+from notice import collect, NOTICE_SET
 
 def check(ok,msg):
     if not ok: raise ValueError(msg)
@@ -58,7 +59,16 @@ def decode_parts(''')
     field=joined(field,'    def __init__(self,name):','    def admit(self,item):')
     field=joined(field,'    def attest(self,seal,other=None):','    def accept(self,seal,fragments):')
     field=field.split('    def snapshot(self):')[0]
-    service=service[:service.index('def run():')]+(HERE/'resume.txt').read_text()
+    service=service[:service.index('def run():')]
+    service=joined(service,"    require(digest(checkpoint)==floor,'checkpoint rollback')",
+                   '    n=Seat.__new__(Seat)',
+                   '    anchor,wkeys,renewed=authenticate_restore(cfg,checkpoint,floor,int(time.time()))\n')
+    service+=(HERE/'resume.txt').read_text()
+    # Persist a renewed floor only after the original databases and any
+    # pending round have passed all checks.
+    marker='    return op\ndef digest_text'
+    check(service.count(marker)==1,'restore exit')
+    service=service.replace(marker,"    if renewed!=floor:\n        wallet.write_json(Path('floor.json'),renewed,replace=True)\n"+marker)
     guard=guard.replace("[*R.glob('*.py'),R/'base.json',R/'tip.json',R/'selection.json',R/'package-lock.json']","[*R.glob('*.py'),R/'selection.json',R/'package-lock.json']")
     guard=guard.replace('disposable TEST only','Community 00001 TEST externally governed')
     worker=worker.replace("importScripts('py/pyodide.js','pq.js','journal.js')","importScripts('py/pyodide.js','pq.js')")
@@ -122,20 +132,16 @@ def build():
     shutil.copyfile(HERE/'START.md',root/'START.md')
     for n in ['libssl3t64','libsodium23']:
         shutil.copyfile(Path('inputs')/n/'usr/share/doc'/n/'copyright',root/('LICENSE-'+n))
-    licenses=root/'licenses'
-    for path in sorted((native/'node_modules').rglob('LICENSE*')):
-        if path.is_file():
-            dst=licenses/path.relative_to(native/'node_modules')
-            dst.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(path,dst)
+    notices=collect(root)
     dependency_report=inventory(root,Path('inputs/qualification.json'))
+    dependency_report['notices']=notices
     (root/'DEPENDENCIES.json').write_bytes(raw(dependency_report))
     files={p.relative_to(root).as_posix():sha(p.read_bytes()) for p in sorted(root.rglob('*')) if p.is_file()}
     manifest=dict(schema='sovereign-test-validator/1',scope='offline preflight or external private authority only',activation=False,
-        redistribution_review='pending',dependencies=files['DEPENDENCIES.json'],
+        notice_set=NOTICE_SET,dependencies=files['DEPENDENCIES.json'],
         capacity='valueless-bounded-validator-expansion-v2',initial_seats=4,
         profile=PROFILE,source=SOURCE,tree=TREE,modules=770,adapter_source=ADAPTER,
-        adapter_reference=PIN,builder=os.environ['GITHUB_SHA'],runtime=runtime,files=files,
+        adapter_reference=PIN,builder=os.environ['RECIPE_TREE'],builder_kind='git-tree',runtime=runtime,files=files,
         core=pins['web/core.zip'],verifier=files['candidate/web/worker.js'],entry=files['candidate/service.py'],
         interpreter=reference['executable'],target='ubuntu-24.04-x86_64-linux-gnu-cp312',genesis=None,authority=None,
         recipe={p.name:sha(p.read_bytes()) for p in sorted(HERE.iterdir()) if p.is_file()})

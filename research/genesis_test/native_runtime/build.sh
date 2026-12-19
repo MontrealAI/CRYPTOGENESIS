@@ -7,6 +7,8 @@ test "$(git -C original rev-parse HEAD^{tree})" = aec0f1238818588b9dffd60c5611fb
 test "$(git -C adapter rev-parse HEAD)" = bf264e1505c202a2741acf8bb4a1357f3a539ecf
 test "$(git -C adapter rev-parse HEAD^{tree})" = 12e59723d607286681aed41a88065d019106d344
 test "$(git -C tool rev-parse HEAD)" = "$GITHUB_SHA"
+RECIPE_TREE="$(git -C tool rev-parse HEAD:research/genesis_test/native_runtime)"
+export RECIPE_TREE
 python3 -ISB "$here/../runtime_public/qualify_inputs.py" inputs
 echo 'c51e78778e1ed70e9e9dee2af93e39eae498b1b220eb0cbaf7add8869c39c1f8  inputs/qualification.json' | sha256sum -c -
 echo '540c6895268822c90e4e285ce22badfce6846c3b36cf8aef62be97cd081a6b0b  inputs/py.tgz' | sha256sum -c -

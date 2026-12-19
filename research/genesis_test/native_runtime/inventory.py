@@ -5,7 +5,6 @@ No downloaded ELF object is executed to read its link dependencies.
 """
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -18,7 +17,7 @@ LIBC = {'libc.so.6', 'libdl.so.2', 'libm.so.6', 'libpthread.so.0', 'librt.so.1',
         'libutil.so.1', 'ld-linux-x86-64.so.2'}
 HOST = LIBC | {'libz.so.1', 'libzstd.so.1'}
 NATIVE = {'libcrypto.so.3', 'libssl.so.3', 'libsodium.so.23'}
-OMIT = {'_crypt', '_curses', '_curses_panel', '_tkinter', 'readline'}
+OMIT = {'_dbm', '_crypt', '_curses', '_curses_panel', '_tkinter', 'readline'}
 
 
 def check(ok, message):
@@ -38,7 +37,7 @@ def include(path):
     if path.parts[:3] != ('python', 'lib', 'python3.12'):
         return False
     if any(p in {'site-packages', '__pycache__', 'ensurepip', 'idlelib', 'tkinter', 'turtledemo',
-                 'venv', 'curses', 'test', 'tests'} or p.startswith('config-') for p in path.parts):
+                 'venv', 'curses', 'test', 'tests'} or p.startswith('config-') or p in {'dbm', 'shelve.py'} for p in path.parts):
         return False
     if path.suffix == '.so':
         return path.parent.name == 'lib-dynload' and path.name.split('.')[0] not in OMIT
@@ -104,4 +103,4 @@ def inventory(root, inputs):
                 python=sys.version, debian=pins['debian'], elf=objects, host_sonames=host,
                 host_abi='Linux x86-64 glibc >=2.38, zlib, zstd', browser=browser['info'],
                 browser_addons=addons, npm=dependencies,
-                redistribution_review='pending', activation=False)
+                activation=False)

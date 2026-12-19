@@ -17,6 +17,28 @@ def check_approved(roster,approved):
     require(digest(cfg['genesis'])==approved['genesis_sha256'] and cfg['chain']==approved['chain_id'] and cfg['pin']==approved['policy_pin'],'approved chain')
     return cfg
 
+def authenticate_restore(cfg,checkpoint,floor,now):
+    # The retained statement proves the local floor at issuance. A separate
+    # current proof is mandatory for any expired floor. No forward catch-up
+    # or state change is permitted by the renewal mechanism.
+    previous=None
+    if type(checkpoint) is dict and set(checkpoint)=={'retained','renewed'}:
+        retained=checkpoint['retained']
+        require(digest(retained)==floor,'retained checkpoint mismatch')
+        previous,_=history.authenticate(cfg['policy'],cfg['pin'],retained,
+            at_unix=retained['statement']['issued_at'],minimum_height=1,backend=c)
+        checkpoint=checkpoint['renewed']
+    else:
+        require(digest(checkpoint)==floor,'checkpoint rollback')
+    anchor,keys=history.authenticate(cfg['policy'],cfg['pin'],checkpoint,at_unix=now,
+        minimum_height=1,previous=previous,backend=c)
+    if previous is not None:
+        require(all(anchor[k]==previous[k] for k in
+                    ('chain_id','policy_digest','policy_version','height','block_id','state_root')),
+                'renewal changed certified history')
+        require(anchor['issued_at']>previous['issued_at'],'renewal must be newer')
+    return anchor,keys,digest(checkpoint)
+
 def first(roster,approved):
     cfg=check_approved(roster,approved)
     # External authority and pre-enrolled custody only. Never recreate a consumed seat.
@@ -69,6 +91,32 @@ def request(stream, actor):
         require(len(wire) <= ledger.MAX_BYTES + 1, 'command exceeds ordinary limit')
     return op,args
 
+def admit_once(operator, args):
+    # Existing recovery accepts exactly one pending intent. Do not silently
+    # broaden that contract. An active retry must match its canonical bytes.
+    node=operator.node
+    rejected={'accepted':False,'duplicate':False,'reason':'invalid or conflicting intent'}
+    if len(args)!=1:
+        return rejected
+    item=args[0]
+    pending=node.queue.pending()
+    if node.db is not None:
+        require(len(pending)<=1,'unexpected pending count')
+        if not pending or canonical(item)!=canonical(pending[0]):
+            return rejected
+        return operator.admit(item)
+    require(not pending and not Path('active.json').exists(),'unexpected active record')
+    # Validate the untrusted envelope and its native preview before creating
+    # the marker. Do not catch persistence failures or erase partial evidence.
+    from qualification.live_admission import _wire_intent
+    try:
+        _wire_intent(item,governed=True,standard=True,committee_test=node.ledger.committee_test)
+        certified_time.preview_at_head(node.ledger,[item])
+    except (TypeError,KeyError,ValueError,AttributeError):
+        return rejected
+    wallet.write_json(Path('active.json'),operator.chain.height+1)
+    return operator.admit(item)
+
 def run():
     global actor
     if name=='check' and expected=='disabled' and len(sys.argv)==4:
@@ -93,9 +141,9 @@ def run():
                 result=measure()
             elif op=='measure' and actor and actor.profile:
                 result=measure()
-            elif actor and actor.profile and op in ('admit','accept','poll'):
-                if op=='admit' and actor.node.db is None:
-                    wallet.write_json(Path('active.json'),actor.chain.height+1)
+            elif actor and actor.profile and op=='admit':
+                result=admit_once(actor,args)
+            elif actor and actor.profile and op in ('accept','poll'):
                 result=getattr(actor,op)(*args)
                 if op=='accept':
                     wallet.write_json(Path('floor.json'),digest(result['checkpoint']),replace=True)

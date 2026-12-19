@@ -12,10 +12,10 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = 'SOVEREIGN-Validator-TEST'
-RUNTIME = '2d85c54edb8e23da161c59bb4dda899eaa584bc1884c2af249884010394768bd'
+RUNTIME = 'b5209a94c06ecdffb3b46e02cda4b23f089c0a4d79c3eaaa8c77213ce9803984'
 BROWSER = '279f547a798cff51b9d24e4f8e7c1553e648f82e759ab80f5c1d8631e7721b01'
 PORT = 'd74455537cf926dfe975f53113b992e99c90f44ee765529fdc9428d352b21658'
-ENTRY = 'd3038e23f3d7162dfe075934dcf455daf4d885aeed4644eb138144b13ba5a79a'
+ENTRY = 'cd051da665979c78d3082a6af13cbdd4b6a0b4965adfb3b015931e9a18cc863e'
 SOURCE = 'f1451c5747db481977bc0b1bf2aac89130108ad7'
 
 
@@ -55,12 +55,12 @@ def qualify(archive):
         check(digest(manifest) == digest(Path(ROOT)/'MANIFEST.json'), 'manifest changed')
         pin = digest(manifest)
         m = json.loads(manifest.read_bytes())
-        check(m['builder'] == os.environ['GITHUB_SHA'] and m['source'] == SOURCE, 'source')
+        check(m['builder_kind'] == 'git-tree' and m['builder'] == os.environ['RECIPE_TREE'] and m['source'] == SOURCE, 'source')
         check(m['runtime'] == RUNTIME and m['verifier'] == BROWSER and m['entry'] == ENTRY
               and m['files']['candidate/web/port.py'] == PORT, 'adapter version')
         check(m['initial_seats'] == 4 and m['capacity'] == 'valueless-bounded-validator-expansion-v2',
               'unexpected capacity')
-        check(m['redistribution_review'] == 'pending' and m['dependencies'] == digest(root/'DEPENDENCIES.json'),
+        check(m['notice_set'] == 'locked-software-notices/1' and m['dependencies'] == digest(root/'DEPENDENCIES.json'),
               'dependency inventory')
         # Compare source to the extracted files with the runner's interpreter before running them.
         for name, expected in m['files'].items():
@@ -93,7 +93,8 @@ def qualify(archive):
                     inventory_sha256=m['dependencies'], input_sha256=digest(Path('inputs/qualification.json')),
                     archive_sha256=digest(archive), archive_sha512=digest(archive, 'sha512'),
                     archive_bytes=archive.stat().st_size, startup=result,
-                    redistribution_review='pending', activation=False, operational_qualification=False)
+                    source_revision=os.environ['GITHUB_SHA'], notice_set=m['notice_set'],
+                    activation=False, operational_qualification=False)
 
 
 if __name__ == '__main__':
