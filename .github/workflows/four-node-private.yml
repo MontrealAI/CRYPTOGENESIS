@@ -1,0 +1,106 @@
+name: Four NODE private TEST distribution
+on:
+  push:
+    branches: [test/four-node-publisher-e3841bba]
+    paths: [.github/workflows/four-node-private.yml]
+permissions:
+  contents: read
+env:
+  PRODUCT: research/genesis_test/join/native/multiuser/live/continuous/commission/bridge/product
+  SOURCE: f80153057e776aede0999198a7fea2d96698aedd
+  EXPECTED: eaacdd40c2da4f3590d7ad20c4b5dbbdc3ee0c7337db9f721ac32500e48a411d
+jobs:
+  build:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1,2]
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Reconstruct exact B2 engine with upstream signature and inventory
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python3 -IB "$PRODUCT/b1/qualification/ubuntu/release.py"
+          echo 'c88a8da4f89a7eade1762e124adaed100fa918ed9a7a2625dc7b5420de7a92c4  B2.tar.gz' | sha256sum -c -
+      - name: Verify separate B2 input provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify B2.tar.gz --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/private-b1-ubuntu.yml" --source-digest 642565e7a5d81cc566bdd31689f9e0398b00904a --deny-self-hosted-runners
+      - name: Build role distribution and compare independent pin
+        run: |
+          set -eu
+          python3 -IB "$PRODUCT/four/build.py"
+          echo "$EXPECTED  Four-NODE-TEST.tar.gz" | sha256sum -c -
+      - if: matrix.copy == 1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Four-NODE-private-TEST
+          path: Four-NODE-TEST.tar.gz
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: error
+  qualify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Four-NODE-private-TEST
+      - name: Verify downloaded inventory and role boundaries
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          echo "$EXPECTED  Four-NODE-TEST.tar.gz" | sha256sum -c -
+          tar -xzf Four-NODE-TEST.tar.gz
+          (cd Four-NODE-TEST && sha256sum --quiet -c FILES.sha256)
+          cp -a Four-NODE-TEST smoke
+          cp "$PRODUCT"/four/check-*.mjs smoke/
+          (cd smoke && for f in check-*.mjs; do timeout 60 ./node "$f"; done)
+      - name: Isolated private transport, unsigned disposable content, withdrawal
+        run: |
+          set -eu
+          sudo unshare -n /bin/bash -eu -c '
+            ip link set lo up
+            ip link add private0 type dummy
+            ip link set private0 up
+            for i in 1 2 3 4 5; do ip addr add 10.213.18.$i/24 dev private0; done
+            exec setpriv --reuid="$1" --regid="$2" --clear-groups --no-new-privs /usr/bin/env -i PATH=/usr/bin:/bin HOME="$3" /usr/bin/timeout 180 /usr/bin/python3 -IB "$4" Four-NODE-TEST
+          ' runner "$(id -u)" "$(id -g)" "$RUNNER_TEMP" "$PRODUCT/four/qualify.py"
+  attest:
+    needs: [build, qualify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Four-NODE-private-TEST
+      - run: echo "$EXPECTED  Four-NODE-TEST.tar.gz" | sha256sum -c -
+      - uses: actions/attest@8328c6e79c9e5a3aad215ba0398509307198c365
+        with:
+          subject-path: Four-NODE-TEST.tar.gz
+      - name: Verify private TEST identity without executing subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify Four-NODE-TEST.tar.gz --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/four-node-private.yml" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
