@@ -24,10 +24,10 @@ class Store:
         return max(0, int(getattr(self.instance.exports, "__fuel").value))
 class Module:
     def __init__(self, engine, code):
-        try:
-            self.compiled = meterCompile(to_js(bytes(code)))
-        except JsException as exc:
-            raise RefusedModule(str(exc)) from exc
+        compiled = meterCompile(to_js(bytes(code)))
+        if hasattr(compiled, "refusal"):
+            raise RefusedModule(str(compiled.refusal))
+        self.compiled = compiled.module
         sigs = {"read":(1,1), "write":(2,0), "emit":(3,0), "owner":(0,1), "account":(1,1)}
         typ = lambda p,r: FuncType(["i64"]*p, ["i64"]*r)
         # JS verifies these exact signatures from the binary before returning imports.
@@ -66,8 +66,8 @@ class Linker:
                     def invoke(store,*args):
                         try:
                             result = meterRun(instance,name,*map(str,args))
-                            if result.burned:
-                                raise WTrap("verified laboratory fuel guard")
+                            if hasattr(result,"trap"):
+                                raise WTrap("verified laboratory " + str(result.trap))
                             return int(result.value)
                         except JsException:
                             # Only normalize explicitly captured native callback traps here.

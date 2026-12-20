@@ -12,7 +12,7 @@ tar -xzf "$stock" -C "$root"
 unzip -q "$wheel" -d "$root/engine"
 pkg="$root/SOVEREIGN-Validator-TEST"
 mkdir "$root/lab"
-for f in native_vector.py native_vector_control.py native_vector_assets.py integer-meter.js test_engine.py compare.py browser.js index.html run.cjs; do cp "$src/$f" "$root/lab/$f"; done
+for f in native_vector.py native_vector_control.py native_vector_assets.py native_vector_memory.py integer-meter.js test_engine.py compare.py browser.js index.html run.cjs; do cp "$src/$f" "$root/lab/$f"; done
 python3 - "$pkg" "$root/lab" <<'PY'
 import hashlib, json, pathlib, sys, shutil
 pkg,lab=map(pathlib.Path,sys.argv[1:])
@@ -35,10 +35,11 @@ PY
 cd "$root/lab"
 # Playwright has to be preinstalled and discoverable through NODE_PATH.
 cp "$asset" multi_asset.wat
-for suite in straight control assets; do
+for suite in straight control assets memory; do
   vector=native_vector.py
   if [[ "$suite" == control ]]; then vector=native_vector_control.py; fi
   if [[ "$suite" == assets ]]; then vector=native_vector_assets.py; fi
+  if [[ "$suite" == memory ]]; then vector=native_vector_memory.py; fi
   env LD_LIBRARY_PATH="$pkg/candidate/lib" PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH="$pkg/candidate/baseline:$root/engine" "$pkg/python/bin/python3.12" "$vector"
   sha256sum parity-history.json
