@@ -27,6 +27,7 @@ jobs:
           path: tool
           ref: ${{ github.sha }}
           sparse-checkout: |
+            research/genesis_test/community_software
             research/genesis_test/runtime_public
             research/genesis_test/native_runtime
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
@@ -51,10 +52,41 @@ jobs:
             research/genesis_test/join/native
       - name: Verify original inputs and qualify the assembled TEST archive without authority
         run: bash tool/research/genesis_test/native_runtime/build.sh
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: browser
+          ref: 3855fda5625971e5444983c471a96a97f72d9e89
+          sparse-checkout: |
+            community
+            test-receipt
+            tools
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: controls
+          ref: 9ceb8d4d4c9c8399db577b0976deeea9f5ae0bd9
+          sparse-checkout: |
+            research/genesis_test/trial_grants
+            research/genesis_test/ohio_review
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: progress
+          ref: 9678acbe147bafd8fbf466ff04427b079708820e
+          sparse-checkout: |
+            research/genesis_test/private_progress
+      - name: Assemble the disabled Community TEST distribution
+        run: |
+          set -euo pipefail
+          python3 -ISB tool/research/genesis_test/community_software/assemble_community.py > community.sha256
+          echo "69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar" | sha256sum -c -
+          sha256sum -c community.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pins-${{ matrix.copy }}
           path: |
+            community.sha256
             inputs/qualification.json
             evidence.json
             SOVEREIGN-Validator-TEST/DEPENDENCIES.json
@@ -66,7 +98,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: validator-${{ matrix.copy }}
-          path: sovereign-validator-TEST.tar.gz
+          path: |
+            sovereign-validator-TEST.tar.gz
+            community-00001-TEST.tar
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -86,14 +120,14 @@ jobs:
         id: check
         run: |
           set -euo pipefail
-          for f in inputs/qualification.json evidence.json SOVEREIGN-Validator-TEST/DEPENDENCIES.json SOVEREIGN-Validator-TEST/MANIFEST.json; do
+          for f in community.sha256 inputs/qualification.json evidence.json SOVEREIGN-Validator-TEST/DEPENDENCIES.json SOVEREIGN-Validator-TEST/MANIFEST.json; do
             cmp "pins/pins-A/$f" "pins/pins-B/$f"
           done
           cd pins/pins-A
           sha256sum -c - <<'EOF'
           c51e78778e1ed70e9e9dee2af93e39eae498b1b220eb0cbaf7add8869c39c1f8  inputs/qualification.json
           a6420012a483678f59ff33f634c95014a092a31569602425834d9eae6e98d8f1  SOVEREIGN-Validator-TEST/DEPENDENCIES.json
-          efd549f58a6523f253d8542e4548cb6961d36061154acc6724eba74bd6369829  SOVEREIGN-Validator-TEST/MANIFEST.json
+          37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626  SOVEREIGN-Validator-TEST/MANIFEST.json
           EOF
           # Match the upstream standalone stdlib, including its Linux fallback.
           # A development machine may have a different ssl.py under the same binary.
@@ -114,10 +148,10 @@ jobs:
             .startup.authority==false and .startup.activation==false and
             .startup.runtime==.runtime and .startup.verifier==.worker and
             .activation==false and .operational_qualification==false and
-            .builder=="069fd87192a8bd732e21aadbe779d6129739131e" and
-            .archive_sha256=="4a6eae01aa42c2e1abd8017e78f0235f6a3527d4d73a2bef744b9fd25a043875" and
-            .archive_sha512=="7ac4bb9cc84787c26e4c4c4247ade33567b021a169605bffe5bc105077e1d68c407cdca19ed39485ec3026a21ded1e14c421eed090c57b1450a7a4271745095c" and
-            .manifest_sha256=="efd549f58a6523f253d8542e4548cb6961d36061154acc6724eba74bd6369829" and .archive_bytes==30989446
+            .builder=="3c4f602f0d05b4ae75d56196a4e3a7873a4366cb" and
+            .archive_sha256=="a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33" and
+            .archive_sha512=="1e59d03d499bf357fd833bf14e9b6b9a4ef91ace06192605170a99bab667b417b5c93feb6aea7d0262c06278339e7f39d8c503b0deb6d4314ed54cb4618f69b9" and
+            .manifest_sha256=="37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626" and .archive_bytes==30989964
           ' evidence.json
           cat evidence.json
           echo "archive=$(jq -r .archive_sha256 evidence.json)" >> "$GITHUB_OUTPUT"
@@ -134,6 +168,8 @@ jobs:
         run: |
           set -euo pipefail
           archive=sovereign-validator-TEST.tar.gz
+          cmp incoming/validator-{A,B}/community-00001-TEST.tar
+          echo "69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  incoming/validator-A/community-00001-TEST.tar" | sha256sum -c -
           cmp "incoming/validator-A/$archive" "incoming/validator-B/$archive"
           echo "$EXPECTED  incoming/validator-A/$archive" | sha256sum -c -
   gate:
@@ -179,9 +215,12 @@ jobs:
           set -euo pipefail
           [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
           echo "$EXPECTED  sovereign-validator-TEST.tar.gz" | sha256sum -c -
+          echo "69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar" | sha256sum -c -
       - uses: actions/attest@8328c6e79c9e5a3aad215ba0398509307198c365
         with:
-          subject-path: sovereign-validator-TEST.tar.gz
+          subject-path: |
+            sovereign-validator-TEST.tar.gz
+            community-00001-TEST.tar
           create-storage-record: false
   consumer:
     needs: [publisher, compare]
@@ -207,6 +246,12 @@ jobs:
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/v333-public-input-qualification.yml" \
             --source-digest "$GITHUB_SHA" --source-ref refs/heads/test/v333-operational-publisher \
             --deny-self-hosted-runners
+          echo "69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar" | sha256sum -c -
+          gh attestation verify community-00001-TEST.tar --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/v333-public-input-qualification.yml" \
+            --source-digest "$GITHUB_SHA" --source-ref refs/heads/test/v333-operational-publisher \
+            --deny-self-hosted-runners
+          tar -xOf community-00001-TEST.tar sovereign-validator-TEST.tar.gz | cmp - "$archive"
       - name: Verify installed payload and inert startup on a separate runner
         env:
           MANIFEST: ${{ needs.compare.outputs.manifest }}
