@@ -1,0 +1,11 @@
+def validated_programmable(value):
+    """Restrict adapter opt-in to original basic valueless native Compute."""
+    if value is None:
+        return None
+    from sovereign_compute import native
+    if (type(value) is not dict or set(value)!={'profile','base_fee','fuel_price'}
+            or value['profile']!=native.PROFILE
+            or type(value['base_fee']) is not int or type(value['fuel_price']) is not int):
+        raise ValueError('programmable config scope')
+    native.validate_config(value)
+    return dict(value)

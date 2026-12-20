@@ -23,6 +23,13 @@ def main():
             seen[str(p.relative_to(root))]=sha(p.read_bytes())
     check(seen==m['files'],'Unexpected inventory')
     check(seen['python/bin/python3.12']==m['interpreter'] and seen['candidate/runtime.json']==m['runtime'],'Wrong runtime')
+    lock=json.loads((root/'candidate/runtime.json').read_bytes())
+    outer_site={k:v for k,v in seen.items() if k.startswith('python/lib/python3.12/site-packages/')}
+    inner_site={k[1:]:v for k,v in lock['files'].items() if k.startswith('@python/lib/python3.12/site-packages/')}
+    check(outer_site==inner_site,'Compute inventory mismatch')
+    if outer_site:
+        check(seen.get('candidate/compute-wheel.sha256')==lock['files'].get('compute-wheel.sha256')
+              and 'candidate/compute-wheel.sha256' in seen,'Wrong Compute wheel marker')
     check(seen['candidate/web/worker.js']==m['verifier'] and seen['candidate/service.py']==m['entry'],'Wrong entry')
     check(seen['candidate/web/core.zip']==m['core']=='4be250e6778d3de2a6b090a9a3cb01ad7761de5d8f8f0031f1317cd6c5f5c380','Wrong browser core')
     with zipfile.ZipFile(root/'candidate/web/core.zip') as z:

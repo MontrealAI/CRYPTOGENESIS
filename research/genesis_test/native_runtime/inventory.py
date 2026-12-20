@@ -16,6 +16,9 @@ APACHE = 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
 LIBC = {'libc.so.6', 'libdl.so.2', 'libm.so.6', 'libpthread.so.0', 'librt.so.1',
         'libutil.so.1', 'ld-linux-x86-64.so.2'}
 HOST = LIBC | {'libz.so.1', 'libzstd.so.1'}
+COMPUTE_SITE = 'python/lib/python3.12/site-packages/'
+COMPUTE_ELF = COMPUTE_SITE+'wasmtime/linux-x86_64/_libwasmtime.so'
+COMPUTE_LICENSE = COMPUTE_SITE+'wasmtime-51.0.0.dist-info/licenses/LICENSE'
 NATIVE = {'libcrypto.so.3', 'libssl.so.3', 'libsodium.so.23'}
 OMIT = {'_dbm', '_crypt', '_curses', '_curses_panel', '_tkinter', 'readline'}
 
@@ -44,7 +47,7 @@ def include(path):
     return path.suffix in {'.py', '.txt', '.pickle'}
 
 
-def elf(path):
+def elf(path, *, companion=False):
     with path.open('rb') as f:
         header = f.read(20)
     if header[:4] != b'\x7fELF':
@@ -53,7 +56,7 @@ def elf(path):
     output = subprocess.check_output(
         ['/usr/bin/readelf', '-W', '-d', '-V', str(path)], text=True, env={'LC_ALL': 'C'})
     needed = sorted(re.findall(r'\(NEEDED\).*?\[(.*?)\]', output))
-    check(set(needed) <= HOST | {'libcrypto.so.3'}, 'unreviewed ELF dependency ' + str(path))
+    check(set(needed) <= HOST | {'libcrypto.so.3'} | ({'libgcc_s.so.1'} if companion else set()), 'unreviewed ELF dependency ' + str(path))
     versions = sorted(set(re.findall(r'\bGLIBC_([0-9.]+)', output)))
     check(all(tuple(map(int, v.split('.'))) <= (2, 38) for v in versions), 'glibc ABI above 2.38')
     return {'needed': needed, 'glibc_symbols': versions}
@@ -80,13 +83,15 @@ def inventory(root, inputs):
     for p in sorted(root.rglob('*')):
         check(not p.is_symlink(), 'unexpected link')
         if p.is_file():
-            entry = elf(p)
+            member = p.relative_to(root).as_posix()
+            entry = elf(p, companion=member == COMPUTE_ELF)
+            check(entry is None or not member.startswith(COMPUTE_SITE) or member == COMPUTE_ELF, 'unexpected Compute ELF')
             if entry is not None:
                 objects[p.relative_to(root).as_posix()] = entry
     check({'python/bin/python3.12'} | {'candidate/lib/'+n for n in NATIVE} <= objects.keys(),
           'incomplete ELF inventory')
     host = sorted({n for obj in objects.values() for n in obj['needed']} - NATIVE)
-    check(set(host) <= HOST, 'unexpected host dependency')
+    check(set(host) <= HOST | ({'libgcc_s.so.1'} if COMPUTE_ELF in objects else set()), 'unexpected host dependency')
     py_dir = root/'candidate/web/py'
     browser = json.loads((py_dir/'pyodide-lock.json').read_bytes())
     addons = {}
