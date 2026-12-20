@@ -22,12 +22,13 @@ const tx={approvals:{},body:{actor:'alice',chain_id:chain,kind:'transfer',nonce:
 const wire=JSON.stringify(tx)
 const calls=[]
 let alternate=null,proof=null,offline=false
+let primary=history
 const between=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)))
 const code=between('const hex =','async function bounded')+between('const request =','async function verifyWorker')+
   between('const canonical=','async function cid')+between('async function prepareTransfer','function transferPanel')
 const api=Function('PROFILE','floor','recover','payment','fetch',code+
   'return {prepareTransfer,submitTransfer,reconcileTransfer}')(profile,()=>{},
-  async origin=>{if(offline) throw Error();return origin===origins[1]&&alternate||history},
+  async origin=>{if(offline) throw Error();return origin===origins[1]?(alternate??{...history,origin}):primary},
   async()=>{if(!proof) throw Error();return proof},
   async (url,options)=>{calls.push([url,options]);return Response.json({state:'certified'})})
 const draft=await api.prepareTransfer(wire,history)
@@ -83,4 +84,29 @@ for(const firstRouteBad of [true,false]){
 }
 alternate={rows:[{ids:[]},{ids:[]}]}
 assert.equal((await api.reconcileTransfer(draft)).state,'pending')
+function noPost(before){assert.equal(calls.length,before)}
+const before=calls.length
+// Model a freshly replayed route whose certs already include the exact payment.
+primary={...history,rows:[{ids:[draft.id],accounts:{alice:[86,1],bob:[6,0]}}]}
+proof={sender:'alice',to:'bob',amount:5,fee:9}
+assert.equal((await api.submitTransfer(draft,history,0)).state,'finalized')
+noPost(before)
+proof=null
+await assert.rejects(api.submitTransfer(draft,history,0))
+noPost(before)
+for(const fresh of [
+  {...history,rows:Array(10).fill(history.rows[0])}, // expired
+  {...history,rows:[{accounts:{alice:[96,1],bob:[1,0]},ids:[]}]}, // nonce changed
+  {...history,rows:[]}, // rollback / incomplete
+  {...history,origin:origins[1]}, // wrong route
+]){
+  primary=fresh
+  await assert.rejects(api.submitTransfer(draft,history,0))
+  noPost(before)
+}
+primary=history
+offline=true
+await assert.rejects(api.submitTransfer(draft,history,0))
+noPost(before)
+offline=false
 console.log('TEST adapter contract passed with simulated history and proof callbacks')
