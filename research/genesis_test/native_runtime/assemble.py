@@ -55,7 +55,13 @@ def decode_parts(''')
         raise ValueError('TEST capacity')
     if set(roster['sponsor'])!=set(FUNDS) or not all(set(roster[n])=={'vote','govern'} for n in SEATS):
         raise ValueError('Wrong roster scope')''').replace('pq_only=True,validator_replacement=True,','pq_only=True,validator_replacement=True,validator_capacity=capacity,')
-    service=service.replace('len(sys.argv)!=4','len(sys.argv) not in (4,5)').replace('runtime,name,expected=sys.argv[1:]','runtime,name,expected=sys.argv[1:4]').replace('def restore(roster,checkpoint):','def restore(roster,checkpoint,capacity):').replace('cfg=commission(roster)','cfg=commission(roster,capacity)')
+    # PROGRAMMABLE is private, TEST-only, and never implicit in the default.
+    marker = 'def commission(roster,capacity='
+    check(field.count(marker)==1 and field.count('native_asset=dict(symbol="TEST",decimals=0),')==1,'programmable commission insertion')
+    field=field.replace(marker, (HERE/'programmable-field.txt').read_text()+'\n'+marker)
+    field=field.replace("capacity='valueless-bounded-validator-expansion-v2'):", "capacity='valueless-bounded-validator-expansion-v2',programmable=None):", 1)
+    field=field.replace('native_asset=dict(symbol="TEST",decimals=0),','native_asset=dict(symbol="TEST",decimals=0),native_compute=validated_programmable(programmable),',1)
+    service=service.replace('len(sys.argv)!=4','len(sys.argv) not in (4,5)').replace('runtime,name,expected=sys.argv[1:]','runtime,name,expected=sys.argv[1:4]').replace('def restore(roster,checkpoint):','def restore(roster,checkpoint,approved):').replace('cfg=commission(roster)','cfg=check_approved(roster,approved)')
     field=joined(field,'    def __init__(self,name):','    def admit(self,item):')
     field=joined(field,'    def attest(self,seal,other=None):','    def accept(self,seal,fragments):')
     field=field.split('    def snapshot(self):')[0]
@@ -71,11 +77,59 @@ def decode_parts(''')
     service=service.replace(marker,"    if renewed!=floor:\n        wallet.write_json(Path('floor.json'),renewed,replace=True)\n"+marker)
     guard=guard.replace("[*R.glob('*.py'),R/'base.json',R/'tip.json',R/'selection.json',R/'package-lock.json']","[*R.glob('*.py'),R/'selection.json',R/'package-lock.json']")
     guard=guard.replace('disposable TEST only','Community 00001 TEST externally governed')
+    # A programmable TEST build measures its bundled dependencies in runtime.json.
+    guard_marker="    return dict(scope="
+    check(guard.count(guard_marker)==1,'Compute dependency inventory insertion')
+    guard=guard.replace(guard_marker, '''    marker=R/'compute-wheel.sha256'
+    site=Path(sys.base_prefix)/'lib/python3.12/site-packages'
+    require(not marker.is_symlink(), 'linked Compute marker')
+    if marker.is_file():
+        require(not site.is_symlink() and site.is_dir(), 'Compute site')
+        require({p.name for p in site.iterdir()}=={'wasmtime','wasmtime-51.0.0.dist-info'}, 'Compute site roots')
+        for p in sorted(site.rglob('*')):
+            require(not p.is_symlink() and (p.is_dir() or p.is_file()),'unexpected Compute input')
+            require(not p.name.endswith('.pth') and p.name not in {'sitecustomize.py','usercustomize.py'},'unexpected startup hook')
+            if p.is_file():
+                result['@python/'+p.relative_to(Path(sys.base_prefix)).as_posix()]=sha(p.read_bytes())
+        result[marker.name]=sha(marker.read_bytes())
+    else:
+        require(not site.exists() and not site.is_symlink(),'unmeasured Python site')
+'''+guard_marker)
+    marker='verify(runtime)\nsys.path.insert'
+    check(service.count(marker)==1,'Compute loader insertion')
+    service=service.replace(marker,'''verify(runtime)
+if 'compute-wheel.sha256' in lock['files']:
+    from importlib.metadata import distribution
+    site=Path(sys.base_prefix)/'lib/python3.12/site-packages'
+    sys.path.append(str(site))
+    import wasmtime
+    package=distribution('wasmtime')
+    require(package.version=='51.0.0' and Path(package.locate_file('')).resolve()==site.resolve()
+            and Path(wasmtime.__file__).resolve().is_relative_to(site/'wasmtime'),'wrong Compute package')
+sys.path.insert''')
+    marker="        if k.startswith('kit/'): require(lock['files'].get(k[4:])==h,'unapproved module')"
+    check(service.count(marker)==1,'Compute module measurement insertion')
+    service=service.replace(marker,marker+'\n        if k.startswith("python/lib/python3.12/site-packages/"):'+
+        '\n            require(lock["files"].get("@"+k)==h,"unapproved Compute module")')
     worker=worker.replace("importScripts('py/pyodide.js','pq.js','journal.js')","importScripts('py/pyodide.js','pq.js')")
     worker=worker.split('let failed=')[0]+(HERE/'receipt-worker.txt').read_text()
     for s in [port,field,service,guard]: compile(s,'adapter','exec')
     check(all(x not in port+field+service for x in ('LabWallet','enroll_role','wallet.new_keys','JOIN native private TEST','wallet.save_wallet','fresh()')),'fixture path')
     return {'web/port.py':port,'web/field.py':field,'service.py':service,'guard.py':guard,'web/worker.js':worker}
+
+def stage_asset_inputs(candidate, original, tool):
+    # Additive source-locked SDK inputs, outside the original 770 Python modules.
+    for source, name, expected in (
+        (original, 'sovereign_compute/contracts/multi_asset.wat',
+         '21db0acb89f69fefa8f4c1a0f80e031051b2d4bd4fae448e3b1a9d05826ecbd4'),
+        (tool, 'sovereign_compute/community_test_lane.py',
+         'df7d00d8bc1d2742e77602d451ca6920ccdf5b2cecb4a4be95b6970e42bef9e3'),
+    ):
+        payload = file(source / name, expected)
+        dest = candidate / 'baseline' / name
+        check(not dest.exists() and not dest.is_symlink(), 'asset input overlaps original core')
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(payload)
 
 def build():
     components=Path('components')
@@ -126,6 +180,13 @@ def build():
         shutil.copyfile(p,d)
     exe=(root/'python/bin/python3.12').resolve()
     exe.chmod(0o755)
+    wheel = os.environ.get('SOVEREIGN_TEST_WASMTIME_WHEEL')
+    if wheel:
+        sys.path.insert(0,str(HERE.parent/'programmable_candidate'))
+        from wasmtime_companion import stage, WHEEL_SHA256
+        stage(Path(wheel),root/'python/lib/python3.12/site-packages')
+        stage_asset_inputs(c, Path('original'), HERE.parents[2])
+        (c/'compute-wheel.sha256').write_text(WHEEL_SHA256+'\n')
     subprocess.run([exe,'-ISB',c/'guard.py'],check=True,env={'PATH':'/usr/bin:/bin'})
     runtime=sha((c/'runtime.json').read_bytes())
     shutil.copyfile(HERE/'verify.py',root/'verify.py')
@@ -135,6 +196,11 @@ def build():
     notices=collect(root)
     dependency_report=inventory(root,Path('inputs/qualification.json'))
     dependency_report['notices']=notices
+    if wheel:
+        from inventory import COMPUTE_ELF, COMPUTE_LICENSE
+        dependency_report['compute']={'version':'51.0.0','wheel_sha256':WHEEL_SHA256,
+            'native_library_sha256':sha((root/COMPUTE_ELF).read_bytes()),
+            'license_sha256':sha((root/COMPUTE_LICENSE).read_bytes())}
     (root/'DEPENDENCIES.json').write_bytes(raw(dependency_report))
     files={p.relative_to(root).as_posix():sha(p.read_bytes()) for p in sorted(root.rglob('*')) if p.is_file()}
     manifest=dict(schema='sovereign-test-validator/1',scope='offline preflight or external private authority only',activation=False,

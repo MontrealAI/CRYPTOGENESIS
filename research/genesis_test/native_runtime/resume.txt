@@ -5,14 +5,26 @@ def authorize():
     require(len(sys.argv)==5 and digest_text(sys.argv[4]),'external authorization pin required')
     approved=wallet._read_regular(Path('approval.json'),private=True,max_bytes=16384)
     require(digest(approved)==sys.argv[4],'approval changed')
-    require(set(approved)==set('schema decision seat runtime binding mode capacity genesis_sha256 chain_id policy_pin'.split()),'approval fields')
+    fields=set('schema decision seat runtime binding mode capacity genesis_sha256 chain_id policy_pin'.split())
+    require(set(approved) in (fields,fields|{'programmable_sha256'}),'approval fields')
+    if 'programmable_sha256' in approved:
+        require(digest_text(approved['programmable_sha256']),'programmable config pin')
     require(approved['schema']=='community-test-seat/1' and approved['decision']=='FOUNDER-APPROVED-PRIVATE-TEST','approval scope')
     require(approved['seat']==name and approved['binding']==expected and approved['runtime']==runtime,'role pin')
     require(approved['mode'] in ('open','restore') and approved['capacity']=='valueless-bounded-validator-expansion-v2','scope')
     return approved
 
+def approved_programmable(approved):
+    path=Path('programmable.json')
+    if 'programmable_sha256' not in approved:
+        require(not path.exists() and not path.is_symlink(),'unapproved programmable config')
+        return None
+    value=wallet._read_regular(path,private=True,max_bytes=4096)
+    require(type(value) is dict and digest(value)==approved['programmable_sha256'],'programmable config changed')
+    return validated_programmable(value)
+
 def check_approved(roster,approved):
-    cfg=commission(roster,approved['capacity'])
+    cfg=commission(roster,approved['capacity'],approved_programmable(approved))
     require(expected==binding(cfg,roster[name]),'deployment binding')
     require(digest(cfg['genesis'])==approved['genesis_sha256'] and cfg['chain']==approved['chain_id'] and cfg['pin']==approved['policy_pin'],'approved chain')
     return cfg
@@ -42,7 +54,10 @@ def authenticate_restore(cfg,checkpoint,floor,now):
 def first(roster,approved):
     cfg=check_approved(roster,approved)
     # External authority and pre-enrolled custody only. Never recreate a consumed seat.
-    require({p.name for p in Path.cwd().iterdir()}=={'approval.json','vote.json','binding.json','session.lock'},'nonempty seat')
+    allowed={'approval.json','vote.json','binding.json','session.lock'}
+    if 'programmable_sha256' in approved:
+        allowed.add('programmable.json')
+    require({p.name for p in Path.cwd().iterdir()}==allowed,'nonempty seat')
     n=Seat.__new__(Seat)
     n.identity=name
     n.keys=wallet.load_wallet(Path('vote.json'),c)
@@ -136,8 +151,7 @@ def run():
                 result=measure()
             elif op=='restore' and approved['mode']=='restore' and actor is None and len(args)==2:
                 require(wallet.read_json(Path('consumed.json'))==expected,'missing opening record')
-                check_approved(args[0],approved)
-                actor=restore(*args,approved['capacity'])
+                actor=restore(*args,approved)
                 result=measure()
             elif op=='measure' and actor and actor.profile:
                 result=measure()

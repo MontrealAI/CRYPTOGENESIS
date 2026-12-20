@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Local browser parity</title><script>
+ const w=new Worker("browser.js");
+ w.onmessage=e=>{window.probe=e.data;w.terminate();};
+ w.onerror=e=>{window.probe={error:e.message};w.terminate();};
+</script>
