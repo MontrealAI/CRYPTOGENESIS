@@ -32,6 +32,11 @@ params = dict(profile="sovereign-native-compute-valueless-v1",base_fee=2,fuel_pr
 cfg = adapter["commission"](roster, programmable=params)
 initial = adapter["StandardNativeLedger"](cfg["genesis"], c)
 seals,checkpoints,receipt_groups,compute_ids = [],[],[],[]
+transport = None
+if os.environ.get("SOVEREIGN_MTLS_PROGRESS_REVIEW"):
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from restart_mtls import open_transport
+
 
 def sign(chain, kind, intent, actor="alice"):
     body = chain.transaction(kind,actor,intent,valid_for=1)
@@ -65,7 +70,9 @@ def service(path,name,mode):
     p = subprocess.Popen([interpreter,"-ISB",candidate/"service.py",runtime,name,binding,digest(approval)],
                          cwd=path,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     def command(name,*args):
-        p.stdin.write(json.dumps([name,*args],separators=(",",":")).encode("ascii")+b"\n")
+        wire = name if type(name) is bytes and not args else json.dumps(
+            [name,*args],separators=(",",":")).encode("ascii")+b"\n"
+        p.stdin.write(wire)
         p.stdin.flush()
         with selectors.DefaultSelector() as ready:
             ready.register(p.stdout, selectors.EVENT_READ)
@@ -106,22 +113,25 @@ def assert_head(measurement, chain, pending=()):
 
 def settle(peers, chain, intent):
     """Drive only the public stdio progress/accept entry points; the processes sign."""
-    frames = {}
-    seal = None
-    deadline = time.monotonic() + 15
-    while time.monotonic() < deadline and seal is None:
-        for name,(command,_) in peers.items():
-            remote_frames = [frame for other,frame in frames.items() if other != name]
-            for remote in [*remote_frames] or [[]]:
-                reply = command("poll",remote)
-                frames[name] = json.loads(reply["frame"])
-                if reply["seal"] is not None:
-                    seal = reply["seal"]
+    if transport is not None:
+        seal = transport.settle(peers, chain)
+    else:
+        frames = {}
+        seal = None
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline and seal is None:
+            for name,(command,_) in peers.items():
+                remote_frames = [frame for other,frame in frames.items() if other != name]
+                for remote in [*remote_frames] or [[]]:
+                    reply = command("poll",remote)
+                    frames[name] = json.loads(reply["frame"])
+                    if reply["seal"] is not None:
+                        seal = reply["seal"]
+                        break
+                if seal:
                     break
-            if seal:
-                break
-        if seal is None:
-            time.sleep(0.10)
+            if seal is None:
+                time.sleep(0.10)
     assert seal is not None, "no native quorum seal from guarded validator processes"
     certified = adapter["verify_certified"](chain,seal)
     cert = seal["native_block"]["certificate"]
@@ -146,7 +156,9 @@ def settle(peers, chain, intent):
     print("Native stdio quorum", certified.height, sorted(cert), flush=True)
     return certified,checkpoint
 
-with tempfile.TemporaryDirectory(prefix="fixture-seats-",dir=Path.cwd()) as scratch:
+with tempfile.TemporaryDirectory(prefix="fixture-seats-",dir=Path.cwd()) as scratch, contextlib.ExitStack() as network:
+    if os.environ.get("SOVEREIGN_MTLS_PROGRESS_REVIEW"):
+        transport=network.enter_context(open_transport(scratch,seats,cfg["chain"]))
     dirs={name:Path(scratch)/name for name in seats}
     for d in dirs.values(): d.mkdir(mode=0o700)
     with contextlib.ExitStack() as stack:
@@ -229,6 +241,8 @@ with tempfile.TemporaryDirectory(prefix="fixture-seats-",dir=Path.cwd()) as scra
     print("PASS: 4 isolated validator subprocesses, 12 process launches, 11 genuine native quorums; deployed Compute, safely "
           "reopened a witnessed floor and an already signed pending proposal, settled the exact TEST payment once, "
           "reopened again, certified fresh Compute, defined/minted/transferred a fungible token and NFT, then certified a fresh TEST payment. Independent replay conserved 10,000 TEST.")
+    if transport is not None:
+        transport.result(len(seals))
     print("Local fixture transport/witnesses only; not AWS, browser, independent operators or public commissioning.")
 
     if len(sys.argv) == 4:
