@@ -1,14 +1,18 @@
 """Offline Ohio Community TEST 00001 inventory review. Never authorizes startup.
 
 Use private, contemporaneous, unfiltered EC2 describe-instances (four targets),
-describe-volumes (their attached devices) and describe-security-groups (the one
-shared private validator SG) JSON files. Only inspect the proposed four-seat
+describe-volumes (their attached devices), describe-security-groups (the one
+shared private validator SG) and describe-instance-credit-specifications (the
+exact same four instance IDs) JSON files. Only inspect the proposed four-seat
 topology. No AWS client, cloud requests, key reads or signer launch.
 """
 import argparse
 import json
 import re
 from pathlib import Path
+
+GP3_BASELINE_IOPS = 3000
+GP3_BASELINE_MIB_S = 125
 
 
 class Hold(ValueError):
@@ -28,7 +32,7 @@ def unique(fields):
     return out
 
 
-def inventory(instances, volumes, groups, *, owner, group, peer_port):
+def inventory(instances, volumes, groups, credits, *, owner, group, peer_port):
     require(re.fullmatch(r'[0-9]{12}', owner), 'owner')
     require(re.fullmatch(r'sg-[a-f0-9]{17}', group), 'group')
     require(type(peer_port) is int and 1024 <= peer_port <= 65535, 'private port')
@@ -43,6 +47,9 @@ def inventory(instances, volumes, groups, *, owner, group, peer_port):
     require(pair['UserId'] == owner and pair['GroupId'] == group and
             not pair.get('VpcPeeringConnectionId'), 'peer group only')
     devices = unique((v['VolumeId'], v) for v in volumes['Volumes'])
+    cpu = unique((entry['InstanceId'], entry['CpuCredits'])
+                 for entry in credits['InstanceCreditSpecifications'])
+    require(len(cpu) == 4, 'exact four CPU modes')
     hosts, seats, used = set(), set(), set()
     for reservation in instances['Reservations']:
         require(reservation['OwnerId'] == owner, 'account mismatch')
@@ -50,6 +57,7 @@ def inventory(instances, volumes, groups, *, owner, group, peer_port):
             iid = host['InstanceId']
             require(re.fullmatch(r'i-[0-9a-f]{17}', iid) and iid not in hosts, 'host reuse')
             hosts.add(iid)
+            require(cpu.get(iid) == 'standard', 'Standard CPU credits required')
             az = host['Placement']['AvailabilityZone']
             require(re.fullmatch(r'us-east-2[a-z]', az) and host['VpcId'] == sg['VpcId'],
                     'Ohio private VPC')
@@ -83,6 +91,9 @@ def inventory(instances, volumes, groups, *, owner, group, peer_port):
                 require(v['AvailabilityZone'] == az and v['VolumeType'] == 'gp3' and
                         v['Encrypted'] is True and v['MultiAttachEnabled'] is False and
                         v['State'] == 'in-use', 'exclusive encrypted gp3')
+                require(type(v.get('Iops')) is int and v['Iops'] == GP3_BASELINE_IOPS and
+                        type(v.get('Throughput')) is int and v['Throughput'] == GP3_BASELINE_MIB_S,
+                        'baseline gp3 performance required')
                 attachment, = v['Attachments']
                 require(attachment['InstanceId'] == iid and attachment['Device'] == name and
                         attachment['State'] == disk['Status'] == 'attached' and
@@ -94,12 +105,13 @@ def inventory(instances, volumes, groups, *, owner, group, peer_port):
                 require(type(v['Size']) is int and v['Size'] > 0, 'disk size')
                 total += v['Size']
             require(total == 20, 'storage budget mismatch')
+    require(set(cpu) == hosts, 'CPU readback matches exact seat IDs')
     require(len(seats) == 4 and used == set(devices), 'exact four seats and eight devices')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ('instances', 'volumes', 'groups'):
+    for key in ('instances', 'volumes', 'groups', 'credits'):
         parser.add_argument(key, type=Path)
     parser.add_argument('--owner', required=True)
     parser.add_argument('--group', required=True)
@@ -107,7 +119,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         records = []
-        for path in (args.instances, args.volumes, args.groups):
+        for path in (args.instances, args.volumes, args.groups, args.credits):
             with path.open('rb') as f:
                 data = f.read(2**20 + 1)
             require(len(data) <= 2**20, 'inventory bound')

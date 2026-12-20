@@ -29,14 +29,16 @@ def sample():
             att = dict(InstanceId=iid, Device=name, State='attached', DeleteOnTermination=j == 0)
             volumes.append(dict(VolumeId=vid, AvailabilityZone=az, VolumeType='gp3',
                                 Encrypted=True, MultiAttachEnabled=False, State='in-use',
-                                Attachments=[att], Size=10))
+                                Attachments=[att], Size=10, Iops=3000, Throughput=125))
         hosts.append(dict(InstanceId=iid, Placement=dict(AvailabilityZone=az), VpcId='test',
                           State=dict(Name='stopped'), InstanceType='t3.small', Architecture='x86_64',
                           MetadataOptions=dict(HttpTokens='required', State='applied'),
                           Tags=[dict(Key=k, Value=v) for k, v in tags.items()],
                           NetworkInterfaces=[nic], RootDeviceName='/dev/sda1', BlockDeviceMappings=blocks))
-    return (dict(Reservations=[dict(OwnerId=owner, Instances=hosts)]), dict(Volumes=volumes),
-            dict(SecurityGroups=[sg])), dict(owner=owner, group=group, peer_port=9555)
+    return ((dict(Reservations=[dict(OwnerId=owner, Instances=hosts)]), dict(Volumes=volumes),
+            dict(SecurityGroups=[sg]), dict(InstanceCreditSpecifications=[
+                dict(InstanceId=host['InstanceId'], CpuCredits='standard') for host in hosts])),
+            dict(owner=owner, group=group, peer_port=9555))
 
 
 class Review(unittest.TestCase):
@@ -76,6 +78,26 @@ class Review(unittest.TestCase):
                 change(records[0]['Reservations'][0]['Instances'], records[1]['Volumes'],
                        records[2]['SecurityGroups'][0]['IpPermissions'][0])
                 with self.assertRaises(ValueError):
+                    inventory(*records, **args)
+
+    def test_cost_setting_refusals(self):
+        for label, change in {
+            'unlimited-default': lambda v,c: c[3].update(CpuCredits='unlimited'),
+            'missing-mode': lambda v,c: c[2].pop('CpuCredits'),
+            'missing-instance': lambda v,c: c.pop(),
+            'unrelated-instance': lambda v,c: c[2].update(InstanceId='i-'+'f'*17),
+            'duplicate-instance': lambda v,c: c[2].update(InstanceId=c[0]['InstanceId']),
+            'extra-instance': lambda v,c: c.append(dict(InstanceId='i-'+'f'*17,CpuCredits='standard')),
+            'premium-root-iops': lambda v,c: v[0].update(Iops=3001),
+            'premium-state-throughput': lambda v,c: v[7].update(Throughput=126),
+            'missing-throughput': lambda v,c: v[1].pop('Throughput'),
+            'string-iops': lambda v,c: v[2].update(Iops='3000'),
+            'float-throughput': lambda v,c: v[3].update(Throughput=125.0),
+        }.items():
+            with self.subTest(label=label):
+                records, args = sample()
+                change(records[1]['Volumes'], records[3]['InstanceCreditSpecifications'])
+                with self.assertRaises((Hold, KeyError)):
                     inventory(*records, **args)
 
     def test_child_inherits_lock_until_exit(self):
