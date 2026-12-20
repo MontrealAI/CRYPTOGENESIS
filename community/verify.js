@@ -443,35 +443,48 @@ if (typeof document==='undefined') {
     floor(history.chunks)
     return Object.freeze({id,wire,actor,to,amount,fee,valid_until})
   }
+  async function recordedTransfer(history,draft){
+    const hits=history.rows.flatMap(row=>row.ids).filter(id=>id===draft.id)
+    if(!hits.length) return null
+    need(hits.length===1)
+    const proof=await payment(history,draft.id)
+    need(proof.sender===draft.actor&&proof.to===draft.to&&proof.amount===draft.amount&&proof.fee===draft.fee)
+    return {state:'finalized',history,proof}
+  }
   async function submitTransfer(draft,history,index){
-    // Revalidate the same immutable bytes against the latest local replay.
+    // Review fixes the immutable signed bytes. Before each attempted send,
+    // recheck the selected route's certified history using the native worker.
     need((await prepareTransfer(draft.wire,history)).id===draft.id)
     const origin=PROFILE.origins[index]
     need(new URL(origin).protocol==='https:'&&new URL(origin).origin===origin)
+    const current=await recover(origin)
+    need(current.origin===origin&&current.rows.length>=history.rows.length)
+    // Check inclusion first: an already-certified payment advances the nonce.
+    const included=await recordedTransfer(current,draft)
+    if(included) return included
+    need((await prepareTransfer(draft.wire,current)).id===draft.id)
     const response=await fetch(origin+'/v1/transactions',{
       ...request(AbortSignal.timeout(12000)),method:'POST',body:draft.wire,
       headers:{'Content-Type':'application/json'}
     })
-    try{
-      // Ignore all gateway verdicts. Only the native worker may finalize.
-      return response.status===202||response.status===200
-    }finally{await response.body?.cancel().catch(()=>{})}
+    // Response status/body is not finality and is never used as a verdict.
+    await response.body?.cancel().catch(()=>{})
+    return null
   }
   async function reconcileTransfer(draft){
-    let checked=false
+    // Negative evidence is complete only when every approved route replays
+    // successfully, and none contains the transfer ID. A receipt that the
+    // native worker cannot verify is unknown, not an absent payment.
+    let absent=0
     for(const origin of PROFILE.origins){
       try{
         const history=await recover(origin)
-        checked=true
-        const hits=history.rows.flatMap(row=>row.ids).filter(id=>id===draft.id)
-        if(!hits.length) continue
-        need(hits.length===1)
-        const proof=await payment(history,draft.id)
-        need(proof.sender===draft.actor&&proof.to===draft.to&&proof.amount===draft.amount&&proof.fee===draft.fee)
-        return {state:'finalized',history,proof}
-      }catch{} // Try an independent route even if the first one has an older prefix.
+        const included=await recordedTransfer(history,draft)
+        if(included) return included
+        absent++
+      }catch{} // Try another approved route without treating refusal as absence.
     }
-    return {state:checked?'pending':'unknown'}
+    return {state:absent>0&&absent===PROFILE.origins.length?'pending':'unknown'}
   }
   function transferPanel(){
     let draft=null,attempt=0
@@ -510,11 +523,12 @@ if (typeof document==='undefined') {
       busy(true)
       controls(false,false)
       try{
-        if(send&&ready()){
-          try{await submitTransfer(draft,verified,attempt++%PROFILE.origins.length)}catch{}
-        }
         info(t('Checking certified history…','Vérification de l’historique certifié…'))
-        const result=await reconcileTransfer(draft)
+        let result
+        if(send&&ready()){
+          try{result=await submitTransfer(draft,verified,attempt++%PROFILE.origins.length)}catch{}
+        }
+        if(!result) result=await reconcileTransfer(draft)
         if(result.state==='finalized'){
           await refresh(null,false,result)
           if(!verified) throw Error('Display unavailable')
@@ -524,7 +538,7 @@ if (typeof document==='undefined') {
         }
         info(result.state==='pending'?t('Pending verification. No proof of inclusion yet. Admission unknown.',
           'En attente de vérification. Aucune preuve d’inclusion. Admission inconnue.'):
-          t('Status unknown. No verified history available.','État inconnu. Aucun historique vérifié disponible.'))
+          t('Status unknown. Complete verified evidence is unavailable.','État inconnu. Les preuves vérifiées sont incomplètes.'))
       }catch{info(t('Verification unavailable.','Vérification indisponible.'))}
       finally{
         el('send').textContent=t('Retry same payment','Réessayer le même paiement')
