@@ -117,6 +117,20 @@ sys.path.insert''')
     check(all(x not in port+field+service for x in ('LabWallet','enroll_role','wallet.new_keys','JOIN native private TEST','wallet.save_wallet','fresh()')),'fixture path')
     return {'web/port.py':port,'web/field.py':field,'service.py':service,'guard.py':guard,'web/worker.js':worker}
 
+def stage_asset_inputs(candidate, original, tool):
+    # Additive source-locked SDK inputs, outside the original 770 Python modules.
+    for source, name, expected in (
+        (original, 'sovereign_compute/contracts/multi_asset.wat',
+         '21db0acb89f69fefa8f4c1a0f80e031051b2d4bd4fae448e3b1a9d05826ecbd4'),
+        (tool, 'sovereign_compute/community_test_lane.py',
+         'df7d00d8bc1d2742e77602d451ca6920ccdf5b2cecb4a4be95b6970e42bef9e3'),
+    ):
+        payload = file(source / name, expected)
+        dest = candidate / 'baseline' / name
+        check(not dest.exists() and not dest.is_symlink(), 'asset input overlaps original core')
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(payload)
+
 def build():
     components=Path('components')
     a=Path('adapter/research/genesis_test')
@@ -171,6 +185,7 @@ def build():
         sys.path.insert(0,str(HERE.parent/'programmable_candidate'))
         from wasmtime_companion import stage, WHEEL_SHA256
         stage(Path(wheel),root/'python/lib/python3.12/site-packages')
+        stage_asset_inputs(c, Path('original'), HERE.parents[2])
         (c/'compute-wheel.sha256').write_text(WHEEL_SHA256+'\n')
     subprocess.run([exe,'-ISB',c/'guard.py'],check=True,env={'PATH':'/usr/bin:/bin'})
     runtime=sha((c/'runtime.json').read_bytes())
