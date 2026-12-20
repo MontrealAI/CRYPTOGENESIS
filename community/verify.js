@@ -458,20 +458,22 @@ if (typeof document==='undefined') {
     }finally{await response.body?.cancel().catch(()=>{})}
   }
   async function reconcileTransfer(draft){
-    let checked=false
+    // Negative evidence is complete only when every approved route replays
+    // successfully, and none contains the transfer ID. A receipt that the
+    // native worker cannot verify is unknown, not an absent payment.
+    let absent=0
     for(const origin of PROFILE.origins){
       try{
         const history=await recover(origin)
-        checked=true
         const hits=history.rows.flatMap(row=>row.ids).filter(id=>id===draft.id)
-        if(!hits.length) continue
+        if(!hits.length){absent++;continue}
         need(hits.length===1)
         const proof=await payment(history,draft.id)
         need(proof.sender===draft.actor&&proof.to===draft.to&&proof.amount===draft.amount&&proof.fee===draft.fee)
         return {state:'finalized',history,proof}
-      }catch{} // Try an independent route even if the first one has an older prefix.
+      }catch{} // Try another approved route without treating refusal as absence.
     }
-    return {state:checked?'pending':'unknown'}
+    return {state:absent>0&&absent===PROFILE.origins.length?'pending':'unknown'}
   }
   function transferPanel(){
     let draft=null,attempt=0
@@ -524,7 +526,7 @@ if (typeof document==='undefined') {
         }
         info(result.state==='pending'?t('Pending verification. No proof of inclusion yet. Admission unknown.',
           'En attente de vérification. Aucune preuve d’inclusion. Admission inconnue.'):
-          t('Status unknown. No verified history available.','État inconnu. Aucun historique vérifié disponible.'))
+          t('Status unknown. Complete verified evidence is unavailable.','État inconnu. Les preuves vérifiées sont incomplètes.'))
       }catch{info(t('Verification unavailable.','Vérification indisponible.'))}
       finally{
         el('send').textContent=t('Retry same payment','Réessayer le même paiement')

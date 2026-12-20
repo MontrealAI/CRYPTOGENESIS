@@ -64,4 +64,23 @@ proof.amount=5
 assert.equal((await api.reconcileTransfer(draft)).state,'finalized')
 alternate.rows.push({ids:[draft.id]})
 assert.notEqual((await api.reconcileTransfer(draft)).state,'finalized')
+// A post-operation history is never synthesized as genuine native evidence here.
+// The injected worker outcomes describe the client/engine boundary only.
+alternate={rows:[{ids:['already-certified-compute-id']},{ids:['already-certified-asset-id']},{ids:[draft.id]}]}
+if(proof) proof={sender:'alice',to:'bob',amount:5,fee:9}
+assert.equal((await api.reconcileTransfer(draft)).state,'finalized')
+proof=null
+assert.equal((await api.reconcileTransfer(draft)).state,'unknown') // mixed-history support unavailable in worker
+proof={sender:'alice',to:'wrong-recipient',amount:5,fee:9}
+assert.equal((await api.reconcileTransfer(draft)).state,'unknown')
+alternate.rows.push({ids:[draft.id]})
+assert.equal((await api.reconcileTransfer(draft)).state,'unknown')
+for(const firstRouteBad of [true,false]){
+  const partial=Function('PROFILE','floor','recover','payment','fetch',code+'return {reconcileTransfer}')(profile,()=>{},
+    async origin=>{if((origin===origins[0])===firstRouteBad)throw Error('unavailable/unsupported');return history},
+    async()=>{throw Error('no proof')},async()=>{throw Error('unexpected network')})
+  assert.equal((await partial.reconcileTransfer(draft)).state,'unknown')
+}
+alternate={rows:[{ids:[]},{ids:[]}]}
+assert.equal((await api.reconcileTransfer(draft)).state,'pending')
 console.log('TEST adapter contract passed with simulated history and proof callbacks')
