@@ -62,7 +62,7 @@ for limit, status in [(40, "reverted"), (80, "committed")]:
     assert fixture.ledger.state["compute"]["contracts"]["13"]["balance"] == (0 if status == "reverted" else 7)
 include(fixture.ledger.transaction("transfer", "member", {"to": "worker", "amount": 7}))
 outside_profile = wasmtime.wat2wasm(
-    '(module (func (export "execute") (param i64 i64 i64 i64 i64) (result i64) (loop nop) i64.const 1) '
+    '(module (func (export "execute") (param i64 i64 i64 i64 i64) (result i64) f64.const 1 drop i64.const 1) '
     '(func (export "query") (param i64 i64 i64 i64 i64) (result i64) i64.const 1))')
 with Path("parity-history.json").open("w") as f:
     json.dump({"genesis": genesis, "seals": fixture.seals, "rows": rows, "module_digest": sha256(module).hexdigest(), "valid_unimplemented": b64encode(outside_profile).decode()}, f, separators=(",",":"))

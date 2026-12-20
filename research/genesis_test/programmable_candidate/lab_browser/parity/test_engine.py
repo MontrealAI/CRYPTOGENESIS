@@ -65,7 +65,10 @@ class Linker:
                 def method(name):
                     def invoke(store,*args):
                         try:
-                            return int(meterRun(instance,name,*map(str,args)))
+                            result = meterRun(instance,name,*map(str,args))
+                            if result.burned:
+                                raise WTrap("verified laboratory fuel guard")
+                            return int(result.value)
                         except JsException:
                             # Only normalize explicitly captured native callback traps here.
                             # All adapter errors and raw JS errors abort verification.

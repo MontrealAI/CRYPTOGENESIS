@@ -17,7 +17,7 @@ try:
 except RefusedModule:
     pass
 else:
-    raise AssertionError("silently admitted a valid but unimplemented Wasm loop")
+    raise AssertionError("silently admitted a valid but unimplemented Wasm float instruction")
 chain = StandardNativeLedger(fixture["genesis"], c)
 out = []
 for seal,expected in zip(fixture["seals"],fixture["rows"],strict=True):
