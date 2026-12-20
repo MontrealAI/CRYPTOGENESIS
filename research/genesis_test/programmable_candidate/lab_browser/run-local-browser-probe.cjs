@@ -19,10 +19,10 @@ const {chromium}=require('playwright');
   assert.equal(result.height_zero,0);
   assert.equal(result.unsupported,'refused before replay');
   assert.equal(result.recover.result,'verified');
-  assert.equal(result.recover.evidence.count,10);
+  assert.equal(result.recover.evidence.count,Number(process.env.SOV_BOUNDED_FIXTURE_HEIGHT||10));
   assert.equal(result.receipt.result,'verified');
   assert.equal(result.receipt.evidence.amount,7);
-  assert.equal(result.receipt.evidence.fee,2);
+  assert.equal(result.receipt.evidence.fee,Number(process.env.SOV_BOUNDED_FIXTURE_FEE||2));
   assert.equal(result.receipt.evidence.signed,3);
  }finally{
   if(browser) await browser.close();

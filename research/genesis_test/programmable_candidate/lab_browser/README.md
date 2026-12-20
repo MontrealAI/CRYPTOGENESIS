@@ -36,3 +36,13 @@ transfer of 7 TEST with 2 TEST fee and three validator signatures, and rejection
 of an unsupported module before replay. The unmodified package still lacks
 Wasmtime. The experimental fee row uses the certified Genesis collector name;
 this output correction does not change native state or fees.
+
+For the four-process integration rehearsal, the sibling
+`tests/test_programmable_restart.py` can emit a new eleven-block public-proof
+fixture to an unused local file. Use its separately measured SHA-256 and set
+`SOV_BOUNDED_FIXTURE_SHA256`, `SOV_BOUNDED_FIXTURE_HEIGHT=11` and
+`SOV_BOUNDED_FIXTURE_FEE=9` on the Chromium command. The browser worker must
+replay the same real native quorums, including the post-restart lifecycles, then
+verify the last 7 TEST payment. Module allowlisting does not change between the
+experiments. The four processes still share a host and the runner forwards their
+frames; there is no independent network transport or production authority.
