@@ -15,7 +15,7 @@ ARN=f"arn:aws:iam::{OWNER}:role/a"
 def setup():
     group=r("sg",2);eice_group=r("sg",1);eice=r("eice",1);vpc=r("vpc",1)
     p=dict(account=OWNER,operator_identity=a.binding_hash("operator",ARN),profile="disposable",
-           region="us-east-2",gateway=r("i",99),endpoint=eice,vpc=vpc,eice_group=eice_group,
+           region="us-east-2",gateway=r("i",99),endpoint=eice,vpc=vpc,eice_group=eice_group,validator_group=group,
            known_hosts="/scratch/known_hosts",identity_file="/scratch/private-test-key",coverage_pin=h(1000),seats={})
     plan=dict(purpose=o.PURPOSE,run=h(1),runtime=h(2),parent=h(3),pending=h(4),not_before=NOW-1,
               latest_stop=NOW+300,gateway=a.binding_hash("host",p["gateway"]),seats={})
@@ -26,14 +26,16 @@ def setup():
         p["seats"][n]=s
         plan["seats"][n]=dict(host=a.binding_hash("host",s["instance"]),volume=a.binding_hash("volume",s["volume"]),
                        host_fingerprint=a.ssh_fingerprint(public_key),binding=h(10+i),journal=h(20+i))
-        rule=dict(SecurityGroupRuleId=r("sgr",i),GroupId=group,IsEgress=False,
-             IpProtocol="tcp",FromPort=22,ToPort=22,ReferencedGroupInfo={"GroupId":eice_group})
-        rows[rule["SecurityGroupRuleId"]]=rule
-    p["rules"]={group:{k:o.digest(v) for k,v in rows.items()}}
+    rule=dict(SecurityGroupRuleId=r("sgr",1),GroupId=eice_group,IsEgress=True,
+              IpProtocol="tcp",FromPort=22,ToPort=22,ReferencedGroupInfo={"GroupId":group})
+    rows[rule["SecurityGroupRuleId"]]=rule
+    p["rules"]={eice_group:{k:o.digest(v) for k,v in rows.items()}}
+    baseline=dict(SecurityGroupRuleId=r("sgr",99),GroupId=group,IsEgress=False,
+                  IpProtocol="tcp",FromPort=22,ToPort=22,ReferencedGroupInfo={"GroupId":eice_group})
     ids=[s["instance"] for s in p["seats"].values()]
     schedules={}
     for kind,arn,val in (("stop",a.STOP_ARN,{"InstanceIds":ids}),
-                        ("cleanup",a.CLEAN_ARN,{"GroupId":group,"SecurityGroupRuleIds":list(rows)})):
+                        ("cleanup",a.CLEAN_ARN,{"GroupId":eice_group,"SecurityGroupRuleIds":list(rows)})):
         specs=dict(Name=kind,GroupName="temporary-test",
                    ScheduleExpression=datetime.fromtimestamp(NOW+120,timezone.utc).strftime("at(%Y-%m-%dT%H:%M:%S)"),
                    ScheduleExpressionTimezone="UTC",State="ENABLED",Target={"Arn":arn,"RoleArn":ARN,"Input":__import__("json").dumps(val)},
@@ -45,6 +47,8 @@ def setup():
         def __init__(self):
             self.calls=[]
             self.rules=rows
+            self.baseline=baseline
+            self.schedules=schedules
             self.state="stopped"
             self.wrong_volume=False
             self.broken_eice=False
@@ -66,7 +70,9 @@ def setup():
                 return {"Volumes":[dict(VolumeId=s["volume"],Encrypted=not self.wrong_volume,State="in-use",
                         Attachments=[dict(InstanceId=s["instance"],Device=s["device_name"],State="attached")])
                         for s in p["seats"].values()]}
-            if cmd=="describe-security-group-rules":return {"SecurityGroupRules":list(self.rules.values())}
+            if cmd=="describe-security-group-rules":
+                assert args[1] in {"Name=group-id,Values="+group,"Name=group-id,Values="+eice_group}
+                return {"SecurityGroupRules":[self.baseline] if args[1].endswith(group) else list(self.rules.values())}
             if cmd=="get-schedule":return schedules[args[-1]]
             if cmd=="start-instances":
                 assert args==["--instance-ids",*ids]
@@ -76,8 +82,8 @@ def setup():
                 assert args==["--instance-ids",*ids]
                 self.state="stopped"
                 return {}
-            if cmd=="revoke-security-group-ingress":
-                assert args==["--group-id",group,"--security-group-rule-ids",*sorted(self.rules)]
+            if cmd=="revoke-security-group-egress":
+                assert args==["--group-id",eice_group,"--security-group-rule-ids",*sorted(self.rules)]
                 self.rules.clear()
                 return {}
             raise AssertionError("unapproved command "+cmd)
@@ -95,22 +101,50 @@ class Cases(unittest.TestCase):
         assert all(x[1].startswith(("describe","get-")) for x in f.calls)
         adapter.start_existing_exact(p)
         self.assertEqual(f.state,"running")
+        baseline=copy.deepcopy(f.baseline)
         adapter.stop_existing_exact_and_cleanup(p)
+        self.assertEqual(f.baseline,baseline)
         self.assertEqual(f.state,"stopped")
         self.assertFalse(adapter.read_only(p,h(97))["temporary_rules_present"])
         self.assertEqual([v[1] for v in f.calls if v[1].startswith(("start","stop","revoke"))],
-                         ["start-instances","stop-instances","revoke-security-group-ingress"])
+                         ["start-instances","stop-instances","revoke-security-group-egress"])
     def test_wrong_volume_scope_or_rule_never_starts(self):
-        for reason in ("volume","scope","rule"):
+        for reason in ("volume","scope","rule","direction","destination","baseline-ingress","wrong-schedule-action","wrong-schedule-rule"):
             p,c,f,kw=setup()
             if reason=="scope":kw["verify_mutation_proof"]=lambda x:h(90)
-            adapter=a.AwsEice(p,c,"/pinned/aws",**kw)
             if reason=="volume":f.wrong_volume=True
-            if reason=="rule":next(iter(f.rules.values()))["CidrIpv4"]="0.0.0.0/0"
+            row=next(iter(f.rules.values()))
+            if reason=="rule":row["CidrIpv4"]="0.0.0.0/0"
+            if reason=="direction":row["IsEgress"]=False
+            if reason=="destination":row["ReferencedGroupInfo"]["GroupId"]=r("sg",3)
+            if reason=="baseline-ingress":f.baseline["IsEgress"]=True
+            if reason=="wrong-schedule-action":
+                f.schedules["cleanup"]["Target"]["Arn"]=a.CLEAN_ARN.replace("Egress","Ingress")
+            if reason=="wrong-schedule-rule":
+                f.schedules["cleanup"]["Target"]["Input"]=__import__("json").dumps(
+                   {"GroupId":c["validator_group"],"SecurityGroupRuleIds":[f.baseline["SecurityGroupRuleId"]]})
+            # Re-pin shape to prove these are semantic refusals, not just stale file hashes.
+            c["rules"]={c["eice_group"]:{k:o.digest(v) for k,v in f.rules.items()}}
+            c["cleanup"][0]["pin"]=o.digest(f.schedules["cleanup"])
+            p["cleanup_control"]=o.digest(c["cleanup"])
+            kw["private_config_sha"]=o.digest(c)
+            adapter=a.AwsEice(p,c,"/pinned/aws",**kw)
             with self.assertRaises(o.Hold):
                 adapter.read_only(p,h(100))
                 adapter.start_existing_exact(p)
             self.assertNotIn("start-instances",[v[1] for v in f.calls])
+    def test_cleanup_never_revokes_moved_or_changed_rule(self):
+        p,c,f,kw=setup()
+        adapter=a.AwsEice(p,c,"/pinned/aws",**kw)
+        adapter.read_only(p,h(9));adapter.start_existing_exact(p)
+        next(iter(f.rules.values()))["ReferencedGroupInfo"]["GroupId"]=r("sg",42)
+        baseline=copy.deepcopy(f.baseline)
+        with self.assertRaises(o.Hold):adapter.stop_existing_exact_and_cleanup(p)
+        self.assertEqual(f.state,"stopped")
+        self.assertEqual(f.baseline,baseline)
+        self.assertNotIn("revoke-security-group-egress",[cmd for _,cmd,_ in f.calls])
+        self.assertNotIn("revoke-security-group-ingress",[cmd for _,cmd,_ in f.calls])
+
     def test_scope_and_unverified_PRIVATE_config_are_inert(self):
         p,c,f,kw=setup();c["profile"]="other"
         with self.assertRaises(o.Hold):a.AwsEice(p,c,"/pinned/aws",**kw)

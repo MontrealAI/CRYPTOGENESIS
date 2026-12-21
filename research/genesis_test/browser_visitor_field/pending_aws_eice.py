@@ -16,7 +16,7 @@ from pending_eice_operator import SEATS,digest,exact,inspect_plan,need,pin
 from pending_remote import Frames,RemoteSeat
 
 STOP_ARN="arn:aws:scheduler:::aws-sdk:ec2:stopInstances"
-CLEAN_ARN="arn:aws:scheduler:::aws-sdk:ec2:revokeSecurityGroupIngress"
+CLEAN_ARN="arn:aws:scheduler:::aws-sdk:ec2:revokeSecurityGroupEgress"
 SSHBIN="/usr/bin/ssh"
 GUEST_ENTRY="/opt/sovereign/pending-recovery-guest"
 SAFE_AWS_ENV={"AWS_IGNORE_CONFIGURED_ENDPOINT_URLS":"true","AWS_PAGER":"","AWS_CLI_AUTO_PROMPT":"off"}
@@ -55,9 +55,10 @@ def read_verified_config(private_config,plan):
     inspect_plan(plan)
     p=deepcopy(private_config)
     exact(p,("account","operator_identity","region","profile","gateway","seats","endpoint",
-             "vpc","eice_group","stop","cleanup","rules","coverage_pin","known_hosts","identity_file"),"bad-EICE-config")
+             "vpc","eice_group","validator_group","stop","cleanup","rules","coverage_pin","known_hosts","identity_file"),"bad-EICE-config")
     ident(r"[0-9]{12}",p["account"]); ident(NAME,p["profile"]); rid("i",p["gateway"])
-    rid("eice",p["endpoint"]);rid("vpc",p["vpc"]);rid("sg",p["eice_group"])
+    rid("eice",p["endpoint"]);rid("vpc",p["vpc"]);rid("sg",p["eice_group"]);rid("sg",p["validator_group"]);
+    need(p["eice_group"]!=p["validator_group"],"EICE-source-and-validator-destination-must-differ")
     need(p["region"]==REGION and pin(p["coverage_pin"]) and pin(p["operator_identity"])
          and binding_hash("host",p["gateway"])==plan["gateway"],"EICE-account-region-or-gateway")
     exact(p["seats"],SEATS,"bad-four-EICE-config")
@@ -79,15 +80,16 @@ def read_verified_config(private_config,plan):
             need(pin(row["pin"]) and key not in used,"unqualified-schedule")
             used.add(key)
         need(digest(names)==plan[kind+"_control"],"schedule-set-not-authorized")
-    need(type(p["rules"]) is dict and all(type(ids) is dict and bool(ids) for ids in p["rules"].values()),
-         "bad-temporary-access-map")
-    all_ids=[]
-    for group,ids in p["rules"].items():
-        rid("sg",group)
-        for rule,d in ids.items():
-            rid("sgr",rule);need(pin(d),"bad-rule-readback-pin")
-            all_ids.append(rule)
-    need(len(all_ids)==len(set(all_ids)),"duplicate-rule-id")
+    need(type(p["rules"]) is dict and set(p["rules"])=={p["eice_group"]},
+         "temporary-rule-must-be-in-exact-EICE-endpoint-group")
+    rules=p["rules"][p["eice_group"]]
+    need(type(rules) is dict and len(rules)==1,"require-one-temporary-EICE-egress-rule")
+    for rule,d in rules.items():
+        rid("sgr",rule);need(pin(d),"bad-rule-readback-pin")
+    need(len(p["cleanup"])==1,"require-one-scheduled-EICE-rule-removal")
+    stop_keys={(x["group"],x["name"]) for x in p["stop"]}
+    need((p["cleanup"][0]["group"],p["cleanup"][0]["name"]) not in stop_keys,
+         "STOP-and-EICE-egress-cleanup-must-be-separate-schedules")
     return p
 
 class AwsEice:
@@ -140,18 +142,16 @@ class AwsEice:
         need(len(xs)==5 and {x["InstanceId"] for x in xs}==set(ids)
              and all(res["OwnerId"]==self.p["account"] for res in r["Reservations"]),"instance-readback-set-mismatch")
         by_id={x["InstanceId"]:x for x in xs}
-        validator_groups=set()
         for s in self.p["seats"].values():
             x=by_id[s["instance"]]
             own_groups={q["GroupId"] for i in x["NetworkInterfaces"] for q in i["Groups"]}
-            need(bool(own_groups & self.p["rules"].keys()),"private-EICE-rule-not-on-validator")
-            validator_groups.update(own_groups)
+            need(self.p["validator_group"] in own_groups and self.p["eice_group"] not in own_groups,
+                 "validator-destination-group-or-EICE-source-separation-disagrees")
             need(x["VpcId"]==self.p["vpc"] and not x.get("PublicIpAddress")
                  and all(not a.get("Association",{}).get("PublicIp") for a in x["NetworkInterfaces"])
                  and sum(m["DeviceName"]==s["device_name"] and m["Ebs"]["VolumeId"]==s["volume"]
                          and m["Ebs"]["DeleteOnTermination"] is False
                          for m in x["BlockDeviceMappings"])==1,"original-instance-device-readback-disagrees")
-        need(self.p["rules"].keys()<=validator_groups,"rule-group-not-on-original-validators")
         z=self._aws(("ec2","describe-volumes"),"--volume-ids",*[self.p["seats"][n]["volume"] for n in SEATS])["Volumes"]
         vols={x["VolumeId"]:x for x in z}
         need(len(vols)==len(z)==4 and set(vols)=={s["volume"] for s in self.p["seats"].values()},
@@ -164,6 +164,17 @@ class AwsEice:
                  and v["Attachments"][0]["Device"]==s["device_name"]
                  and v["Attachments"][0]["State"]=="attached","original-exclusive-EBS-identity-disagrees")
         return by_id
+    def _baseline_ingress(self):
+        # Read-only: the reciprocal validator SG ingress is baseline. This
+        # group is never included in the cleanup policy or revoke commands.
+        group=self.p["validator_group"]
+        xs=self._aws(("ec2","describe-security-group-rules"),"--filters",
+                     "Name=group-id,Values="+group)["SecurityGroupRules"]
+        matching=[q for q in xs if q.get("GroupId")==group and q.get("IsEgress") is False
+                  and q.get("IpProtocol")=="tcp" and q.get("FromPort")==q.get("ToPort")==22
+                  and q.get("ReferencedGroupInfo",{}).get("GroupId")==self.p["eice_group"]
+                  and not ({"CidrIpv4","CidrIpv6","PrefixListId"} & set(q))]
+        need(bool(matching),"preexisting-validator-ingress-not-observed")
     def _rules(self):
         found={}
         for group,expected in self.p["rules"].items():
@@ -173,10 +184,10 @@ class AwsEice:
             for q in xs:
                 i=q["SecurityGroupRuleId"]
                 if i not in expected:continue
-                need(q["GroupId"]==group and q["IsEgress"] is False
+                need(q["GroupId"]==group==self.p["eice_group"] and q["IsEgress"] is True
                      and q["IpProtocol"]=="tcp" and q["FromPort"]==q["ToPort"]==22
-                     and q.get("ReferencedGroupInfo",{}).get("GroupId")==self.p["eice_group"] and not ({"CidrIpv4","CidrIpv6","PrefixListId"} & set(q))
-                     and digest(q)==expected[i] and i not in filtered,"temporary-SSH-rule-not-exactly-pinned")
+                     and q.get("ReferencedGroupInfo",{}).get("GroupId")==self.p["validator_group"] and not ({"CidrIpv4","CidrIpv6","PrefixListId"} & set(q))
+                     and digest(q)==expected[i] and i not in filtered,"temporary-EICE-egress-SSH-rule-not-exactly-pinned")
                 filtered[i]=q
             if filtered:found[group]=filtered
         return found
@@ -225,6 +236,7 @@ class AwsEice:
         xs=self._instances()
         by_seat={n:self.p["seats"][n]["instance"] for n in SEATS}
         rule_rows=self._rules()
+        self._baseline_ingress()
         closing=self._mutations_started and not rule_rows and all(xs[i]["State"]["Name"]=="stopped" for i in by_seat.values())
         if not closing:
             self._context()
@@ -253,7 +265,7 @@ class AwsEice:
         self._exact(plan);self._mutating()
         need(not self._mutations_started and self._controls is not None and
              self.plan["not_before"]<=int(self.clock())<self.plan["latest_stop"],"missing-STOP-readback-or-used-scope")
-        self._context();self._scheduler()
+        self._context();self._scheduler();self._baseline_ingress()
         need({g:set(v) for g,v in self._rules().items()}=={g:set(v) for g,v in self.p["rules"].items()},
              "temporary-private-route-changed-before-Start")
         by=self._instances()
@@ -273,7 +285,7 @@ class AwsEice:
         except Exception as e:first=e
         for group,rows in self._rules().items():
             try:
-                self._aws(("ec2","revoke-security-group-ingress"),"--group-id",group,
+                self._aws(("ec2","revoke-security-group-egress"),"--group-id",group,
                           "--security-group-rule-ids",*sorted(rows))
             except Exception as e:
                 if first is None:first=e
