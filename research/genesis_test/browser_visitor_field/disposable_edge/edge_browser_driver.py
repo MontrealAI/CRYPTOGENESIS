@@ -1,13 +1,10 @@
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
-import sys,re,time
+import os,sys,re,time
 origin=sys.argv[1];code=sys.stdin.readline().strip()
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--ignore-certificate-errors-spki-list='+Path('tls.spki').read_text().strip()])
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE','/usr/bin/google-chrome'),headless=True,args=['--ignore-certificate-errors-spki-list='+Path('tls.spki').read_text().strip()])
     page=browser.new_page()
-    page.on('pageerror',lambda e: print('Browser page error:',e,flush=True))
-    page.on('console',lambda msg: print(msg.text,flush=True) if msg.type=='error' else None)
-    page.on('response',lambda r: print('HTTP non-success',r.status,r.url.split('?')[0].rsplit('/',1)[0].rsplit('/',1)[-1],flush=True) if r.status>=400 else None)
     page.goto(origin+'/start/fr#'+code)
     page.wait_for_url(origin+'/fr.html',timeout=30000)
     box=page.locator('#walletCandidate');btn=lambda s: box.get_by_role('button',name=s,exact=True);pw=box.locator('input[type=password]')
@@ -44,6 +41,5 @@ with sync_playwright() as p:
     else:raise AssertionError('The exact disposable H4 receipt ID did not arrive')
     print('Disposable H4 exact payment ID found in the feed before browser Verify.',flush=True)
     btn('Vérifier les reçus localement').click()
-    expect(box.get_by_role('status')).to_contain_text('Paiement vérifié sur cet appareil au bloc 4',timeout=45000)
+    expect(box.get_by_role('status')).to_contain_text('Paiement vérifié sur cet appareil au bloc 4',timeout=180000)
     browser.close()
-

@@ -27,7 +27,7 @@ The next qualification is the [bilingual visitor wallet (#297)](https://github.c
 
 ### Reproduce from an empty machine
 
-Use an unprivileged account on disposable Ubuntu 24.04 x86-64 with Bash, Git, GNU tar/coreutils, Python 3.12, Node **24.24.0**, and GitHub CLI 2.106.0 or compatible with the §1 attestation flags. Allow GitHub release, Git and attestation access. Authenticate the CLI locally with read access. Never put credentials in a command or report. Use the full reviewed commit from the #188 result being reproduced. In a PR use its head SHA, after merge use the recorded main SHA.
+Use an unprivileged account on disposable Ubuntu 24.04 x86-64 with Bash, Git, GNU tar/coreutils, Python 3.12, Node **24.24.0**, and GitHub CLI 2.106.0 or compatible with the §1 attestation flags. Install python3.12-venv, OpenSSL, libnss3-tools and the standard Chromium libraries. Allow GitHub release, Git, attestation, npm and PyPI access. Authenticate the CLI locally with read access. Never put credentials in a command or report. Use the full reviewed commit from the #188 result being reproduced. In a PR use its head SHA, after merge use the recorded main SHA.
 
 ```bash
 set -euo pipefail
@@ -38,7 +38,7 @@ git init -q community-replay
 cd community-replay
 git remote add origin https://github.com/MontrealAI/CRYPTOGENESIS.git
 git sparse-checkout init --no-cone
-git sparse-checkout set '/docs/COMMUNITY-TEST-00001-REPRODUCTION.md' '/research/genesis_test/community_reproduction/' '/research/genesis_test/browser_return/'
+git sparse-checkout set '/docs/COMMUNITY-TEST-00001-REPRODUCTION.md' '/research/genesis_test/community_reproduction/' '/research/genesis_test/browser_return/' '/research/genesis_test/browser_visitor_*/'
 git fetch --filter=blob:none --depth=1 --no-tags origin "$revision"
 git checkout --detach FETCH_HEAD
 test "$(git rev-parse HEAD)" = "$revision"
@@ -46,6 +46,16 @@ bash research/genesis_test/community_reproduction/reproduce.sh
 ```
 
 For the [#297 HTTPS regression](../research/genesis_test/browser_return/README.md), install OpenSSL, NSS certutil (Ubuntu libnss3-tools) and Chromium system libraries on the disposable host. Allow npm access. The same command now also runs the checked-out EN/FR candidate on a **separate** disposable native history. Expect Chromium 158.0.8127.0, Playwright 1.66.1, two one-use grants, EN and FR signatures, a truncated response per payment, damaged history refused, and both receipts verified twice after reopening. Require exactly two payment POSTs total, height 5, 89 and 93 in the new wallets, supply 10,000. See the linked test for the earlier duplicate transport failure and its scope. No result in this job establishes operational recovery or phone-side verification.
+
+For [#299](https://github.com/MontrealAI/CRYPTOGENESIS/pull/299), the same command continues into [visitor.sh](../research/genesis_test/community_reproduction/visitor.sh). It supersedes manual browser path edits and local checkout assembly in the original smoke notes. Use the reviewed revision above for the wallet, adapter and gateway. The earlier fixture comes from the exact Git tree below. The script reuses the locked Chromium binary with a fresh profile, Python Playwright 1.62.0 and [hash-locked Linux wheels](../research/genesis_test/community_reproduction/visitor-requirements.txt). Keep the verified kit pristine. Even an extra Python bytecode cache failed inventory during development. Extract fresh authenticated bytes and run with bytecode writes disabled.
+
+| Disposable check | Required evidence |
+|---|---|
+| [Visitor profile](../research/genesis_test/browser_return/visitor_profile_test.mjs) and [coordinator](../research/genesis_test/browser_visitor_service/test_private_h2_h4_disposable.py) | Possession without pre-enrollment, six refusals, synthetic Block 2 through grant and payment, lost acknowledgements reconciled once. Control and exchange checks use fixtures. |
+| [English Chromium](../research/genesis_test/browser_visitor_https/driver.py) | Create and recover, obtain 100 TEST at H3, sign 7 to Alice locally at H4, lose the acknowledgement, reopen, then verify the same ID in a clean French profile. Exactly one payment request, 84 TEST remaining, native 3-of-4, two witnesses, 10,000 conserved. |
+| [French Chromium](../research/genesis_test/browser_visitor_field/disposable_edge/edge_browser_driver.py) | Separate history through the signer-free gateway, fresh wallet, grant, local signature and independent device verification of H4. Finalized status only tells the driver when to check. |
+
+The #299 origins use ephemeral loopback HTTPS with a test certificate public key pin. Neither browser run measures public TLS, physical Safari or live persistence. No field controller, vault or private witness handoff runs here. Follow the [single-run decision](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7922752317) and check #184 and #188 for any later result before considering an operational resume. A higher certified floor always takes precedence. Never repeat a grant or payment to repair missing evidence.
 
 The [read-only job](../.github/workflows/community-00001-reproduction.yml) runs the [same script](../research/genesis_test/community_reproduction/reproduce.sh). It consumes the authenticated release. §2 separately describes rebuilding the publisher from source. The script checks both attestations before extraction, compares the nested bytes, verifies the inactive inventory and stages the closed pages. It fetches the [original #297 fixture](https://github.com/MontrealAI/CRYPTOGENESIS/tree/92a843838ae37264a742b490461d5cfd46fef15e/research/genesis_test/browser_return) by SHA and checks its Git tree. No checkout of #290 or #292 is needed. Both inputs are inside the outer release.
 

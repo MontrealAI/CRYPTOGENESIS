@@ -81,3 +81,6 @@ echo 'PASS simulated DOM / native TEST / 2 grants / 7 then 5 / 70 and 112 / 1000
 # Current PR/merge checkout. Failure or an absent browser is a failed job.
 echo 'Running checked-out wallet with a fresh disposable history'
 bash "$root/$path/https/run.sh"
+
+# Reuse only authenticated inputs and the browser executable, never a wallet/profile.
+env -i PATH="$PATH" bash "$root/research/genesis_test/community_reproduction/visitor.sh"
