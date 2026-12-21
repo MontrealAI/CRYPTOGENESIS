@@ -6,6 +6,10 @@ owner process. Native private witnesses stay there and are never emitted.
 from pathlib import Path
 import argparse,os,signal,sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+if __name__=="__main__":
+    from pinned_stock_bootstrap import attach_stock_baseline
+    try: attach_stock_baseline()
+    except Exception: sys.exit("HOLD: exact inactive native stock could not be loaded.")
 from pending_eice_operator import ACTION,digest,durable_claim,inspect_plan,need,pin
 from pending_recovery_guest import regular,decode
 from pending_courier_io import h
@@ -109,4 +113,9 @@ def main():
     finally:
         signal.setitimer(signal.ITIMER_REAL,0)
 
-if __name__=="__main__":main()
+if __name__=="__main__":
+    if sys.argv[1:]==["--verify-stock-only"]:
+        from pinned_stock_bootstrap import verify_stock_only
+        verify_stock_only()
+        sys.exit(0)
+    main()

@@ -6,6 +6,10 @@ import fcntl,json,os,re,select,stat,sys,time
 
 LOCAL=Path(__file__).resolve().parent
 sys.path.insert(0,str(LOCAL))
+if __name__=="__main__":
+    from pinned_stock_bootstrap import attach_stock_baseline
+    try: attach_stock_baseline()
+    except Exception: sys.exit("HOLD: exact inactive native stock could not be loaded.")
 from pending_eice_operator import ACTION,exact,need,pin,digest,SEATS
 from pending_kernel_mount import MountSession,mounts
 from pending_mount_bridge import PendingMountBridge
@@ -288,6 +292,10 @@ def main():
             raise
 
 if __name__=="__main__":
+    if sys.argv[1:]==["--verify-stock-only"]:
+        from pinned_stock_bootstrap import verify_stock_only
+        verify_stock_only()
+        sys.exit(0)
     try:main()
     except Exception:
         sys.exit("HOLD: pending-only guest refused; retain scoped evidence and verify STOP.")

@@ -3,6 +3,10 @@ from pathlib import Path
 from hashlib import sha256
 import argparse,base64,json,os,secrets,stat,subprocess,sys,time
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+if __name__=="__main__":
+    from pinned_stock_bootstrap import attach_stock_baseline
+    try: attach_stock_baseline()
+    except Exception: sys.exit("HOLD: exact inactive native stock could not be loaded.")
 from pending_eice_operator import ACTION,SEATS,digest,exact,inspect_plan,need,pin
 from pending_recovery_guest import regular,private,decode,BOOT,STAGED
 from pending_aws_eice import GUEST_ENTRY
@@ -190,4 +194,9 @@ def cli():
         row.update(owner_file_shape=True,height=obj["height"],native_verified=False,writes=False,network=False)
     print(json.dumps(row,sort_keys=True))
 
-if __name__=="__main__":cli()
+if __name__=="__main__":
+    if sys.argv[1:]==["--verify-stock-only"]:
+        from pinned_stock_bootstrap import verify_stock_only
+        verify_stock_only()
+        sys.exit(0)
+    cli()
