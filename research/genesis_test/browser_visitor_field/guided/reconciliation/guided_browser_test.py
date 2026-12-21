@@ -1,10 +1,14 @@
 """Real-browser guided private onboarding and actual disposable native receipt."""
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
-import sys,re,time,ssl,urllib.request,json
+import os,sys,re,time,ssl,urllib.request,json
 origin=sys.argv[1];code=sys.stdin.readline().strip()
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--ignore-certificate-errors-spki-list='+Path('tls.spki').read_text().strip()])
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE','/usr/bin/google-chrome'),headless=True,args=['--ignore-certificate-errors-spki-list='+Path('tls.spki').read_text().strip()])
+    if os.environ.get('DISPOSABLE_STOCK_RECOVERY')=='1':
+        assert os.environ['CHROMIUM_EXECUTABLE']
+        assert browser.version=='158.0.8127.0'
+        print('Stock recovery Chromium 158.0.8127.0',flush=True)
     def open(lang):
         page=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True).new_page()
         page.goto(origin+('/start/fr' if lang=='fr' else '/start')+'#'+code)

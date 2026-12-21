@@ -26,6 +26,7 @@ check() {
   fi
   if [[ $title == guided* ]]; then
     if [[ $title == 'guided stock recovery'* ]]; then
+      grep -Fx 'Stock recovery Chromium 158.0.8127.0' diagnostics
       grep -Ex 'Stock readback H[34] / 4 stores / 3 votes / 2 witnesses / pending 0' diagnostics
       test "$(grep -c '^Stock readback H[34] /' diagnostics)" = 2
     fi
