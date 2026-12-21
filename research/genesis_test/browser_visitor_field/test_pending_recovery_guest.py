@@ -79,4 +79,27 @@ class Guest(unittest.TestCase):
             authority["approval"]["admit"]=True;mapping=files()
             with self.assertRaises(RuntimeError):g.read_scoped_stage(stage,i["run"],i["provider_plan_sha"],i["stop"],0,f)
         f.assert_not_called()
+    def test_outer_stop_must_match_authority_while_native_stop_can_be_earlier(self):
+        i,s,_=inputs()
+        now=int(time.time())
+        expires=now+7200
+        s["stop"]=now+900
+        stage=Path("/private/mock")
+        wire=lambda v:json.dumps(v,sort_keys=True).encode()
+        sb,wb=wire(s),b"synthetic-owner-proof"
+        ab=wire({"plan_sha":i["provider_plan_sha"],"run":i["run"],"not_before":now-1,
+                 "expires":expires,"decision":pins(18),"approval":dict(g.ACTION)})
+        marker=wire({"run":i["run"],"scope_sha":g.h(sb),"owner_proof_sha":g.h(wb),"authority_sha":g.h(ab)})
+        files={"authority.json":ab,"scope.json":sb,"owner-h2.json":wb,"owner-scope-ready.json":marker}
+        authorization=Mock(return_value=s)
+        with patch.object(g,"private",side_effect=lambda x:x),patch("os.path.lexists",return_value=True),\
+             patch.object(g,"regular",side_effect=lambda p,n:files[p.name]):
+            for bad_outer in (expires-120,expires+120):
+                with self.subTest(guest_outer=bad_outer):
+                    with self.assertRaisesRegex(RuntimeError,"guest-external-recovery-decision-not-exact"):
+                        g.read_scoped_stage(stage,i["run"],i["provider_plan_sha"],bad_outer,0,authorization,clock=lambda:now)
+            authorization.assert_not_called()
+            actual=g.read_scoped_stage(stage,i["run"],i["provider_plan_sha"],expires,0,authorization,clock=lambda:now)
+            self.assertEqual(actual["stop"],now+900)
+            authorization.assert_called_once_with(s,wb)
 if __name__=="__main__":unittest.main()

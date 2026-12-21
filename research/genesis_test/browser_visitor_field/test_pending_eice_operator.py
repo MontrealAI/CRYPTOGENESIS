@@ -5,6 +5,11 @@ import pending_eice_operator as o
 
 NOW=1_800_000_000
 h=lambda n:f"{n:064x}"
+def boot_receipts(plan,window):
+    window()
+    return {n:dict(mode="root-only-staged",seat=n,stock_inventory=1448,
+                   original_mutation=False,AWS=False,activation=False) for n in o.SEATS}
+
 def args():
     plan=dict(purpose=o.PURPOSE,run=h(1),runtime=h(2),parent=("a"*96+":"+"b"*96),pending=h(4),gateway=h(5),
               seats={n:dict(host=h(10+i),volume=h(20+i),host_fingerprint=h(30+i),binding=h(40+i),journal=h(50+i))
@@ -51,7 +56,7 @@ def args():
         return dict(height=3,parent=p["parent"],pending=p["pending"],checkpoint_pin=h(70),seal_pin=h(71),
                     receipt_pins={n:h(72+i) for i,n in enumerate(o.SEATS)})
     claim=Mock(side_effect=lambda *_:events.append("claim"))
-    kw=dict(verify_authority=owner,provider=provider,verify_provider=lambda e,q,p:e,
+    kw=dict(stage_boot_only=boot_receipts,verify_authority=owner,provider=provider,verify_provider=lambda e,q,p:e,
             open_fenced_ro=ro,renew_h2_once=renew,finish_exact=finalize,claim_once=claim,clock=lambda:NOW)
     return plan,events,kw
 

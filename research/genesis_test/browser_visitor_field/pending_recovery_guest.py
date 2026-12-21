@@ -204,8 +204,20 @@ def measured_inputs(cfg):
     seal2=loads(g2,max_bytes=CAP)
     h2=verify_certified(h1,seal2)
     snap,owned=stock_wal(Path(cfg["wal"]))
+    def check_original_approval():
+        original=Path(cfg["mount"])/"community-00001-live"
+        a=wallet._read_regular(original/"approval.json",private=True,max_bytes=16384)
+        aid=h(canonical(a))
+        expected=dict(schema="community-test-seat/1",decision="FOUNDER-APPROVED-PRIVATE-TEST",
+                seat=cfg["seat"],runtime=cfg["runtime"],binding=cfg["identity"]["binding"],
+                mode="restore",capacity=g["validator_capacity"],genesis_sha256=h(canonical(g)),
+                chain_id=profile["chain"],policy_pin=profile["pin"])
+        need(a==expected and aid==cfg["approval_sha"],"guest-original-stock-restore-approval-not-exact")
+        return aid
     def attest():
-        return preflight_mount(Path(cfg["mount"]),cfg["seat"],ref,h2,snap,owned)
+        observation=preflight_mount(Path(cfg["mount"]),cfg["seat"],ref,h2,snap,owned)
+        check_original_approval()
+        return observation
     def authorize(scope,wb):
         # The trusted local courier stages exact bare stock checkpoint bytes
         # after owner-side envelope authentication; no signer files are read.
@@ -227,13 +239,7 @@ def measured_inputs(cfg):
     decoder=ns["decode_stock_poll"]
     def opener(scope,checkpoints):
         original=Path(cfg["mount"])/"community-00001-live"
-        a=wallet.read_json(original/"approval.json",max_bytes=65536)
-        aid=h(canonical(a))
-        expected=dict(schema="community-test-seat/1",decision="FOUNDER-APPROVED-PRIVATE-TEST",
-                seat=cfg["seat"],runtime=cfg["runtime"],binding=cfg["identity"]["binding"],
-                mode="restore",capacity=g["validator_capacity"],genesis_sha256=h(canonical(g)),
-                chain_id=profile["chain"],policy_pin=profile["pin"])
-        need(a==expected and aid==cfg["approval_sha"],"guest-original-stock-restore-approval-not-exact")
+        aid=check_original_approval()
         q=Pipe([str(kit/"python/bin/python3.12"),"-ISB",str(kit/"candidate/service.py"),
                 cfg["runtime"],cfg["seat"],cfg["identity"]["binding"],aid],original)
         class Channel:

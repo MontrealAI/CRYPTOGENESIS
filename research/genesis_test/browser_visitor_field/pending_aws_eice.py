@@ -57,8 +57,10 @@ def launch_ssh(argv):
 def read_verified_config(private_config,plan):
     inspect_plan(plan)
     p=deepcopy(private_config)
+    retained="retained_route" in plan
     exact(p,("account","operator_identity","region","profile","gateway","seats","endpoint",
-             "vpc","eice_group","validator_group","stop","cleanup","rules","coverage_pin","known_hosts","identity_file"),"bad-EICE-config")
+             "vpc","eice_group","validator_group","stop","cleanup","rules","coverage_pin","known_hosts","identity_file")
+          +(("retained_route",) if retained else ()),"bad-EICE-config")
     ident(r"[0-9]{12}",p["account"]); rid("i",p["gateway"])
     if p["profile"] is not None:ident(NAME,p["profile"])
     rid("eice",p["endpoint"]);rid("vpc",p["vpc"]);rid("sg",p["eice_group"]);rid("sg",p["validator_group"]);
@@ -74,7 +76,7 @@ def read_verified_config(private_config,plan):
         need(binding_hash("host",row["instance"])==expected["host"] and
              binding_hash("volume",row["volume"])==expected["volume"] and
              ssh_fingerprint(row["host_key"])==expected["host_fingerprint"],"EICE-seat-mapping-not-authorized")
-    for names,kind in [(p["stop"],"stop"),(p["cleanup"],"cleanup")]:
+    for names,kind in ([(p["stop"],"stop")] if retained else [(p["stop"],"stop"),(p["cleanup"],"cleanup")]):
         need(type(names) is list and bool(names),"empty-Scheduler-scope")
         used=set()
         for row in names:
@@ -84,6 +86,17 @@ def read_verified_config(private_config,plan):
             need(pin(row["pin"]) and key not in used,"unqualified-schedule")
             used.add(key)
         need(digest(names)==plan[kind+"_control"],"schedule-set-not-authorized")
+    if retained:
+        need(p["rules"]=={} and p["cleanup"]==[],"retained-route-is-immutable")
+        q=exact(p["retained_route"],("endpoint","eice_group","validator_group","egress_id","ingress_id",
+               "egress_sha","ingress_sha","egress_group_sha","ingress_group_sha"),"retained-route-shape")
+        need(all(q[k]==p[k] for k in ("endpoint","eice_group","validator_group"))
+             and q["egress_id"]!=q["ingress_id"] and digest(q)==plan["retained_route"],
+             "retained-route-approval-disagrees")
+        for k in ("egress_id","ingress_id"):rid("sgr",q[k])
+        need(all(pin(q[k]) for k in ("egress_sha","ingress_sha","egress_group_sha","ingress_group_sha")),
+             "retained-route-rule-pin")
+        return p
     need(type(p["rules"]) is dict and set(p["rules"])=={p["eice_group"]},
          "temporary-rule-must-be-in-exact-EICE-endpoint-group")
     rules=p["rules"][p["eice_group"]]
@@ -111,6 +124,10 @@ class AwsEice:
         self.scope_proof,self.verify_mutation=scoped_mutation_proof,verify_mutation_proof
         self._mutations_started=False
         self._controls=None
+        self.progress=lambda phase,seat=None:None
+    def _note(self,phase):
+        try:self.progress(phase)
+        except Exception:pass
     def _base(self):
         profile=[] if self.p["profile"] is None else ["--profile",self.p["profile"]]
         return [str(self.aws),*profile,"--region",REGION,"--no-cli-pager","--no-cli-auto-prompt"]
@@ -139,7 +156,9 @@ class AwsEice:
              "unqualified-EICE-endpoint")
     def _instance_ids(self):
         return [self.p["seats"][n]["instance"] for n in SEATS]
-    def _instances(self):
+    def _instance_rows(self):
+        """Exact owner/cohort/private routing and advertised original device map only."""
+        self._note("instance-map-read-enter")
         ids=[*self._instance_ids(),self.p["gateway"]]
         r=self._aws(("ec2","describe-instances"),"--instance-ids",*ids)
         xs=[v for res in r["Reservations"] for v in res["Instances"]]
@@ -156,10 +175,17 @@ class AwsEice:
                  and sum(m["DeviceName"]==s["device_name"] and m["Ebs"]["VolumeId"]==s["volume"]
                          and m["Ebs"]["DeleteOnTermination"] is False
                          for m in x["BlockDeviceMappings"])==1,"original-instance-device-readback-disagrees")
+        self._note("instance-map-read-pass")
+        return by_id
+    def _instances(self):
+        by_id=self._instance_rows()
+        self._note("original-volumes-read-enter")
         z=self._aws(("ec2","describe-volumes"),"--volume-ids",*[self.p["seats"][n]["volume"] for n in SEATS])["Volumes"]
+        self._note("original-volumes-api-return")
         vols={x["VolumeId"]:x for x in z}
         need(len(vols)==len(z)==4 and set(vols)=={s["volume"] for s in self.p["seats"].values()},
              "original-volume-set-mismatch")
+        self._note("original-volumes-set-pass")
         for s in self.p["seats"].values():
             v=vols[s["volume"]]
             need(v["Encrypted"] is True and v.get("MultiAttachEnabled",False) is False
@@ -167,8 +193,10 @@ class AwsEice:
                  and v["Attachments"][0]["InstanceId"]==s["instance"]
                  and v["Attachments"][0]["Device"]==s["device_name"]
                  and v["Attachments"][0]["State"]=="attached","original-exclusive-EBS-identity-disagrees")
+        self._note("original-volumes-bindings-pass")
         return by_id
     def _baseline_ingress(self):
+        if "retained_route" in self.p:return self._retained_routes()
         # Read-only: the reciprocal validator SG ingress is baseline. This
         # group is never included in the cleanup policy or revoke commands.
         group=self.p["validator_group"]
@@ -179,6 +207,22 @@ class AwsEice:
                   and q.get("ReferencedGroupInfo",{}).get("GroupId")==self.p["eice_group"]
                   and not ({"CidrIpv4","CidrIpv6","PrefixListId"} & set(q))]
         need(bool(matching),"preexisting-validator-ingress-not-observed")
+    def _retained_routes(self):
+        r=self.p["retained_route"]
+        for k,group,ref,out in (("egress",r["eice_group"],r["validator_group"],True),
+                                 ("ingress",r["validator_group"],r["eice_group"],False)):
+            xs=self._aws(("ec2","describe-security-group-rules"),"--filters",
+                         "Name=group-id,Values="+group)["SecurityGroupRules"]
+            matches=[q for q in xs if q["SecurityGroupRuleId"]==r[k+"_id"]]
+            need(len(matches)==1 and len(xs)==len({q["SecurityGroupRuleId"] for q in xs}) and
+                 digest(sorted(xs,key=lambda q:q["SecurityGroupRuleId"]))==r[k+"_group_sha"],
+                 "retained-private-group-changed")
+            q=matches[0]
+            need(digest(q)==r[k+"_sha"] and q["GroupId"]==group and q["IsEgress"] is out
+                 and q["IpProtocol"]=="tcp" and q["FromPort"]==q["ToPort"]==22
+                 and q.get("ReferencedGroupInfo",{}).get("GroupId")==ref and
+                 not (set(q)&{"CidrIpv4","CidrIpv6","PrefixListId"}),"retained-private-rule-changed")
+        return digest(r)
     def _rules(self):
         found={}
         for group,expected in self.p["rules"].items():
@@ -207,7 +251,10 @@ class AwsEice:
         stop=set()
         clean={}
         deadlines={}
-        for kind,arn,target in [("stop",STOP_ARN,stop),("cleanup",CLEAN_ARN,clean)]:
+        kinds=[("stop",STOP_ARN,stop)]
+        if "retained_route" not in self.p:kinds.append(("cleanup",CLEAN_ARN,clean))
+        else:deadlines["cleanup"]=None
+        for kind,arn,target in kinds:
             latest=0
             for s in self.p[kind]:
                 x=self._aws(("scheduler","get-schedule"),"--group-name",s["group"],"--name",s["name"])
@@ -247,7 +294,7 @@ class AwsEice:
         xs=self._instances()
         by_seat={n:self.p["seats"][n]["instance"] for n in SEATS}
         rule_rows=self._rules()
-        self._baseline_ingress()
+        retained=self._baseline_ingress()
         closing=self._mutations_started and not rule_rows and all(xs[i]["State"]["Name"]=="stopped" for i in by_seat.values())
         if not closing:
             self._context()
@@ -262,13 +309,23 @@ class AwsEice:
                                   state=xs[i]["State"]["Name"]) for n,i in by_seat.items()},
                 "gateway":{"host":plan["gateway"],"state":xs[self.p["gateway"]]["State"]["Name"]},
                 "stop_control":plan["stop_control"],"cleanup_control":plan["cleanup_control"],
-                "temporary_rules_present":bool(rule_rows),"stop_armed":not closing,"cleanup_armed":not closing,
+                "temporary_rules_present":bool(rule_rows),"stop_armed":not closing,"cleanup_armed":not closing and retained is None,
                 "stop_complete_by":self._controls["stop"],"cleanup_complete_by":self._controls["cleanup"]}
+        if retained is not None:result["retained_route"]=retained
         return self.observer(result) # independently authenticated Mac receipt, not CLI SHA alone
     def _wait(self,state):
         while self.clock()<self.plan["latest_stop"]:
-            by=self._instances()
+            # Do not treat transient EBS telemetry as readiness or drift.
+            # During each power transition check exact instance
+            # identity, routing, and advertised device mapping; require
+            # strong original storage before any provider/boot barrier.
+            by=self._instance_rows()
             if all(by[i]["State"]["Name"]==state for i in self._instance_ids()):
+                self._note(state+"-storage-acceptance-enter")
+                accepted=self._instances()
+                need(all(accepted[i]["State"]["Name"]==state for i in self._instance_ids()),
+                     "power-state-changed-during-original-storage-acceptance")
+                self._note(state+"-storage-acceptance-pass")
                 return
             self.sleep(1)
         need(False,"exact-EC2-state-not-observed-within-owner-window")
@@ -283,8 +340,12 @@ class AwsEice:
         need(all(by[i]["State"]["Name"]=="stopped" for i in [*self._instance_ids(),self.p["gateway"]]),
              "unexpected-pre-start-instances")
         self._mutations_started=True
+        self._note("start-api-enter")
         self._aws(("ec2","start-instances"),"--instance-ids",*self._instance_ids())
+        self._note("start-api-return")
+        self._note("running-readback-enter")
         self._wait("running")
+        self._note("running-readback-pass")
     def stop_existing_exact_and_cleanup(self,plan):
         self._exact(plan);self._mutating()
         if not self._mutations_started:return
@@ -302,6 +363,7 @@ class AwsEice:
                 if first is None:first=e
         self._wait("stopped")
         need(not self._rules(),"temporary-rule-removal-not-confirmed")
+        if "retained_route" in self.p:self._retained_routes()
         if first is not None:raise first # #317 independent closeout decides
     def ssh_argv(self,seat,guest_command,stop):
         need(seat in SEATS and type(stop) is int and stop<=self.plan["latest_stop"],

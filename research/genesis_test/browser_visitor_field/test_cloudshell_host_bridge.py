@@ -98,7 +98,14 @@ class Case(unittest.TestCase):
         def fake_spawn(argv,**kw):
             seen.append(("spawn",argv))
             return subprocess.Popen(["/bin/cat"],**kw)
-        thread=threading.Thread(target=b.serve_connection,args=(pa,s,Path("/not-used"),fake_spawn,fake_auth))
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        for seat in c["instances"]:
+            path=Path(tmp.name)/("cloudshell-staged-"+c["run"]+"-"+seat)
+            path.write_bytes(b.canonical(dict(mode="root-only-staged",seat=seat,stock_inventory=1448,
+                              original_mutation=False,AWS=False,activation=False))+b"\n")
+            path.chmod(0o600)
+        thread=threading.Thread(target=b.serve_connection,args=(pa,s,Path(tmp.name),fake_spawn,fake_auth))
         thread.start()
         null=os.open("/dev/null",os.O_WRONLY)
         try:

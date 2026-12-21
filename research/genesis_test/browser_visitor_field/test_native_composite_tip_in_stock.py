@@ -40,11 +40,38 @@ code=r'''
         inherited=[]
         remote_audits={}
         scope=run_scope
-        scope_pin=scope_digest(scope)
         modes={}
         for n in SEATS:
             g=root/("remote-"+n);g.mkdir(mode=0o700)
             modes[n]=g
+        from test_pending_config_assembly import fixture,authority
+        import pending_config_assembly as asm
+        import pending_courier_io as courier
+        from pending_recovery_guest import read_scoped_stage
+        from pending_mac_native import exact_current_report_pin
+        q=fixture("/private/out")
+        now=int(time.time())
+        q["scope"].update(run=scope["run"],parent=head.tip,pending=txid,guest_stop=scope["stop"],
+                          stop=scope["stop"]+120,not_before=now-10,observed_at=now,round_envelope_budget=cap)
+        q["aws_raw"]["free"]["accountPlanExpirationDate"]=now+5000
+        for kind in ("stop","cleanup"):
+            q["aws_raw"][kind][0]["ScheduleExpression"]=time.strftime("at(%Y-%m-%dT%H:%M:%S)",time.gmtime(scope["stop"]+30))
+        for n in SEATS:
+            q["seats"][n].update(binding=ref["bindings"][n],journal=good[n]["commitment"])
+        auth=authority(q)
+        docs=asm.assemble(q,auth,asm.sha(auth))
+        plan=asm.decode(docs["plan.json"])
+        devices={n:plan["seats"][n]["volume"] for n in SEATS}
+        scope["devices"]=devices
+        scope_pin=scope_digest(scope)
+        bare=canonical(renewed)+b"\n"
+        cases={n:asm.decode(docs[n+"-install.json"])["case"] for n in SEATS}
+        for n,case in cases.items():
+            raw=courier.scope_packet(plan,n,asm.decode(auth),scope,bare)
+            courier.accept_packet(raw,case,modes[n])
+            observed,proof=read_scoped_stage(modes[n],case["run"],case["provider_plan_sha"],case["stop"],-1,lambda s,b:(s,b))
+            assert observed==scope and proof==bare and observed["stop"]+120==case["stop"]==plan["latest_stop"]
+        print("PASS signed H2 through assembled scope, courier and all four guest readers with separate deadlines")
         def child(n,r,w,ignore):
             for fd in ignore:os.close(fd)
             g=modes[n]
@@ -93,17 +120,17 @@ code=r'''
             ws[n]=RemoteSeat(n,scope,scope_pin,Frames(qr,qw,max_frame=ctrl_cap,stop=scope["stop"]),close_transport)
         def independent_pin(document):
             assert document=={"scope":scope_pin,"seats":{n:{"device":devices[n],"report":good[n]} for n in SEATS}}
-            digest=scope_digest(document)
-            data=_canonical({"scope":scope_pin,"run":scope["run"],"reports":digest})+b"\n"
-            for g in modes.values():
-                p=g/"pending-operator-barrier.json"
-                fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
-                with os.fdopen(fd,"wb") as f:
-                    f.write(data);f.flush();os.fsync(f.fileno())
+            digest=exact_current_report_pin(plan,scope,document)
+            for n in SEATS:
+                courier.accept_packet(courier.barrier_packet(plan,n,scope,document,digest),cases[n],modes[n])
             return digest
+        def witness_checked(seal,nxt):
+            raw,request,tip=courier.make_h3_request(plan,seal,head,canonical,submission.transaction_id,verify_certified)
+            assert tip==nxt.tip and request["txid"]==txid
+            return witness(nxt)[0]
         c=Cohort(ctl,scope,scope_pin,head,history_seals[1],cfg["policy"],cfg["pin"],floor,renewed,crypto,ws)
         try:
-            advanced,cp=execute(c,roster,independent_pin,lambda seal,next_:witness(next_)[0])
+            advanced,cp=execute(c,roster,independent_pin,witness_checked)
             recovered=wallet.read_json(c.root/"verified-witnessed-candidate.json",max_bytes=cap+1048576)["seal"]
             assert wallet.read_json(c.root/"h3-four-receipt-manifest.json")["verified_seats"].keys()==set(SEATS)
             assert len(list(c.root.glob("seat-?-durable-h3.json")))==4

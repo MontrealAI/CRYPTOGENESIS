@@ -12,6 +12,7 @@ import pending_recovery_guest as g
 import pending_remote as r
 import owner_pending_witness as ow
 from test_pending_aws_eice import setup
+from test_pending_eice_operator import boot_receipts
 from pending_two_phase import H
 
 class FakeSocketProcess:
@@ -126,7 +127,7 @@ def run_case(base,bad=False):
                             receipt_pins={n:f"{i:064x}" for i,n in enumerate(o.SEATS,1)})
         def run():
             return o.active(plan,b"private-approved-mock",verify_authority=lambda _:authority,
-                    provider=adapter,verify_provider=lambda e,q,p:e,
+                    stage_boot_only=boot_receipts,provider=adapter,verify_provider=lambda e,q,p:e,
                     open_fenced_ro=lambda p,n,window:adapter.bootstrap_pending(n,262144),
                     renew_h2_once=lambda p,ss,w:b"mock-authenticated-bare-H2",
                     finish_exact=finish,claim_once=lambda *a:None,clock=lambda:clock)
