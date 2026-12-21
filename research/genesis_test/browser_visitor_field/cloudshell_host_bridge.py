@@ -49,10 +49,13 @@ def pinned_json(p,sha):
 
 class Scope:
     def __init__(self,c,proof=None,clock=time.time):
+        retained="retained_route" in c
         exact(c,("run","plan_sha","profile","not_before","stop","instances","gateway","volumes","endpoint",
                  "eice_group","validator_group","egress_rule","schedules","client_aws","host_aws","client_hosts",
                  "host_hosts","host_hosts_sha","client_identity_marker","host_identity","host_public_key",
-                 "host_public_key_sha","host_aws_sha","zones","peer_uid"))
+                 "host_public_key_sha","host_aws_sha","zones","peer_uid")+(("retained_route",) if retained else ()))
+        need((retained and c["egress_rule"] is None and pin(c["retained_route"])) or
+             (not retained and c["egress_rule"] is not None))
         need(all(pin(c[k]) for k in ("run","plan_sha")) and type(c["not_before"]) is type(c["stop"]) is int
              and c["not_before"]<c["stop"] and c["peer_uid"]==os.geteuid())
         self.c=c;self.clock=clock;self.live=proof is not None
@@ -72,8 +75,9 @@ class Scope:
         need(len(set(self.ids))==4 and aws_id("i",c["gateway"]) not in self.ids and
              type(c["volumes"]) is list and len(set(c["volumes"]))==len(c["volumes"])==4)
         for v in c["volumes"]:aws_id("vol",v)
-        for k,kind in (("endpoint","eice"),("eice_group","sg"),("validator_group","sg"),("egress_rule","sgr")):
+        for k,kind in (("endpoint","eice"),("eice_group","sg"),("validator_group","sg")):
             aws_id(kind,c[k])
+        if c["egress_rule"] is not None:aws_id("sgr",c["egress_rule"])
         need(c["eice_group"]!=c["validator_group"])
         for k in ("client_aws","host_aws","client_hosts","host_hosts","client_identity_marker","host_identity","host_public_key"):
             safe_path(c[k])
@@ -89,13 +93,13 @@ class Scope:
         add("ec2","describe-volumes","--volume-ids",*c["volumes"])
         for g in (c["eice_group"],c["validator_group"]):
             add("ec2","describe-security-group-rules","--filters","Name=group-id,Values="+g)
-        need(type(c["schedules"]) is list and len(c["schedules"])>=2)
+        need(type(c["schedules"]) is list and len(c["schedules"])>=(1 if c["egress_rule"] is None else 2))
         for p in c["schedules"]:
             exact(p,("group","name"))
             add("scheduler","get-schedule","--group-name",name(p["group"]),"--name",name(p["name"]))
         self.start=self.aws_request("us-east-2","ec2","start-instances","--instance-ids",*self.ids)
         self.stop=self.aws_request("us-east-2","ec2","stop-instances","--instance-ids",*self.ids)
-        self.clean=self.aws_request("us-east-2","ec2","revoke-security-group-egress",
+        self.clean=None if c["egress_rule"] is None else self.aws_request("us-east-2","ec2","revoke-security-group-egress",
                     "--group-id",c["eice_group"],"--security-group-rule-ids",c["egress_rule"])
     def base(self,binary,region):
         profile=[] if self.c["profile"] is None else ["--profile",self.c["profile"]]
@@ -129,7 +133,7 @@ class Scope:
             ok=tuple(args) in self.read
             kind="read"
             if args==self.start:ok=self.start_window();kind="start"
-            if args==self.stop or args==self.clean:ok=self.live;kind="cleanup"
+            if args==self.stop or self.clean is not None and args==self.clean:ok=self.live;kind="cleanup"
             need(ok)
             return kind,[self.c["host_aws"],*args]
         need(request["kind"]=="ssh" and self.start_window() and len(args)>2 and args[-1] in (STAGE,GUEST))
