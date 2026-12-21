@@ -77,6 +77,17 @@ class Test(unittest.TestCase):
             self.assertEqual(k["provider_plan_sha"],h["plan_sha"])
             self.assertEqual(k["observation_sha"],op["native"]["observation_sha"])
         for k,v in op["inputs"].items():self.assertEqual(v["raw_sha"],m.sha(r[k+".json"]))
+    def test_null_guest_device_kept_only_for_installer(self):
+        q=fixture("/private/out")
+        q["seats"]["seat-a"]["guest_node"]=None
+        a=authority(q)
+        out=m.assemble(q,a,m.sha(a))
+        self.assertIsNone(m.decode(out["seat-a-install.json"])["case"]["node"])
+        self.assertNotIn("node",m.decode(out["plan.json"])["seats"]["seat-a"])
+        self.assertEqual(m.decode(out["aws_private.json"])["seats"]["seat-a"]["device_name"],"/dev/sdf")
+        q["seats"]["seat-a"]["guest_node"]="/dev/sda"
+        with self.assertRaises(ValueError):m.assemble(q,a,m.sha(a))
+
     def test_untampered_authority_only(self):
         q=fixture("/private/out")
         for edit in (dict(plan_sha="1"*64),dict(expires=2061),dict(approval=dict(m.ACTION,admit=True))):
