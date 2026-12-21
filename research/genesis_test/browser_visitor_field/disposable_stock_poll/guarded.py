@@ -85,16 +85,16 @@ for seat,item in seats_local.items():
     claims=dict(measured(seat),status='verified',authority=False,chain=h2.chain_id,
         package_sha256=package_id,active_round=False,runtime_inventory_verified=True,local_fence_verified=True,
         review_sha256=sha256(b'disposable fixture only').hexdigest(),binding=item.binding,stop_at=stop_at)
-    raw=canonical(claims)+b"\n"
+    preflight_bytes=canonical(claims)+b"\n"
     # A dedicated loopback fixture emits modeled preflight facts, not AWS or field authority.
     preflight=item.base/'fixture-preflight.json'
-    preflight.write_bytes(raw)
+    preflight.write_bytes(preflight_bytes)
     probe=[str(stock/'python/bin/python3.12'),'-ISB','-c',
            'import sys;from pathlib import Path;sys.stdout.buffer.write(Path(sys.argv[1]).read_bytes())',str(preflight)]
     # Pipe cwd is shared by design. Each wrapper switches only to its synthetic private store.
     local=[str(stock/'python/bin/python3.12'),'-ISB','-c',
            f'import os; os.chdir({str(item.base)!r}); os.execv({item.serve[0]!r}, {item.serve!r})']
-    dec['seats'][seat]={'identity':identity[seat],'readback_sha256':sha256(raw).hexdigest(),
+    dec['seats'][seat]={'identity':identity[seat],'readback_sha256':sha256(preflight_bytes).hexdigest(),
                         'preflight_argv':probe,'seat_argv':local}
 decision=canonical(dec)
 stack=ExitStack()
