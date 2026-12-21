@@ -1,0 +1,46 @@
+name: Community TEST 00001 reproduction
+on:
+  pull_request:
+    branches: [main]
+    paths: &inputs
+      - docs/COMMUNITY-TEST-00001-REPRODUCTION.md
+      - research/genesis_test/community_reproduction/**
+      - research/genesis_test/browser_return/**
+      - .github/workflows/community-00001-reproduction.yml
+  push:
+    branches: [main]
+    paths: *inputs
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/community_reproduction
+            research/genesis_test/browser_return
+            docs/COMMUNITY-TEST-00001-REPRODUCTION.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Install disposable browser trust-store tools
+        run: |
+          if ! command -v certutil >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libnss3-tools
+          fi
+      - name: Authenticate both published archives and rehearse with disposable identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+          bash research/genesis_test/community_reproduction/reproduce.sh

@@ -39,7 +39,14 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       busy=true
       buttons()
       note.textContent=t('Checking on this device…','Vérification sur cet appareil…')
-      try { await action() }
+      try {
+        await action()
+        // A lost response can advance the nonce before the next unlock.
+        if (el===unlock && validId(latest.value)) {
+          activeId=latest.value
+          uncertain=true
+        }
+      }
       catch {
         draft=null
         note.textContent=uncertain ? words.pending : t(
@@ -140,13 +147,18 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     const id=await inWorker(take(),chain,{kind:'identify'})
     const s=certifiedState(history,profile.pins,id.account)
     requireThat(!s.owner || samePolicy(s.owner.policy,id.policy))
+    earlier.value=''
     identity=id
     backup.textContent=''
     display(s)
     note.textContent=s.owner ? words.review : words.grant
+    // A recovered reference is not finality. Verify it against native history before presenting a receipt.
+    latest.value=''
+    latest.readOnly=false
+    result.textContent=''
     if (s.owner) {
-      const key='sovereign-test-outgoing-v1:'+chain+':'+id.account+':'+s.owner.nonce
-      const pending=localStorage.getItem(key)
+      const prefix='sovereign-test-outgoing-v1:'+chain+':'+id.account+':'
+      const pending=localStorage.getItem(prefix+s.owner.nonce)
       if (pending!==null) {
         uncertain=true
         if (validId(pending)) {
@@ -157,6 +169,14 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
         } else {
           note.textContent=t('Signing stopped. Reconcile this wallet before proceeding.',
             'Signature interrompue. Vérifiez ce portefeuille avant de continuer.')
+        }
+      } else if (s.owner.nonce>0) {
+        const previous=localStorage.getItem(prefix+(s.owner.nonce-1))
+        if (validId(previous)) {
+          latest.value=previous
+          note.textContent=t(
+            'Your last payment ID was restored. Verify the receipt on this device.',
+            'Votre dernier identifiant de paiement a été récupéré. Vérifiez le reçu sur cet appareil.')
         }
       }
     }

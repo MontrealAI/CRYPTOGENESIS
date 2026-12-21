@@ -80,37 +80,38 @@ def call(slot,kind,**kw):
     client.stdin.write(json.dumps(dict(slot=slot,chain=initial.chain_id,request=dict(kind=kind,**kw)))+"\n")
     client.stdin.flush()
     return json.loads(client.stdout.readline())
-with subprocess.Popen(["node",str(Path(__file__).with_name("exercise.mjs")),str(web/"pq.js")],
-                      text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as client:
-    wallets=[call(i,"identify") for i in range(2)]
-    roster=[(x["account"],x["policy"]) for x in wallets]
-    for i,(account,_) in enumerate(roster):
-        result=call(i,"grant",account=account)
-        message=checked_message(fixture.ledger,initial.chain_id,roster,result["body"],result["proof"])
-        item=ledger.envelope(result["body"],wallet.sign_message(crypto,keys["sponsor"],message),proof=result["proof"])
-        rows.append(include(item))
-    sender,recipient=[name for name,_ in roster]
-    proofs=[]
-    for nonce,amount in enumerate((7,5)):
-        if nonce:
-            assert call(0,"identify")==wallets[0]
-            assert port.payment_receipt(parts(),pins,proofs[0]["id"])==proofs[0]
-        result=call(0,"pay",nonce=nonce,amount=amount,fee=9,to=recipient,**{"from":sender})
-        item=json.loads(result["wire"])
-        assert result["wire"]==canonical(item).decode() and submission.transaction_id(item)==result["id"]
-        rows.append(include(item))
-        proofs.append(port.payment_receipt(parts(),pins,result["id"]))
-        assert proofs[-1]["signed"]==3 and proofs[-1]["amount"]==amount and proofs[-1]["fee"]==9
-    assert proofs[0]["id"]!=proofs[1]["id"]
-    assert port.payment_receipt(parts(),pins,proofs[0]["id"])==proofs[0]
-    data=port.decode_parts(parts())
-    latest=dict(pins,height=5,tip=fixture.ledger.tip,head=sha256(canonical(rows[-1][0])).hexdigest())
-    history_rows=port.Reader(data,latest).rows
-    assert history_rows[-1]["accounts"][sender]==[70,2]
-    assert history_rows[-1]["accounts"][recipient]==[112,0]
-    assert sum(a[0] for a in history_rows[-1]["accounts"].values())==10000
-    call(0,"check",anchor=pins,history=dict(rows=history_rows,payload=dict(profile=parts()["profile"])),proofs=proofs,
-         floor=dict(chain=initial.chain_id,height=4,tip=proofs[0]["tip"]))
-    client.stdin.close()
-    assert client.wait()==0
-    print("PASS disposable native TEST | two grants | 7 then 5 TEST | 3/4 + 2/3 | both receipts | sender 70 | recipient 112 | supply 10000 | simulated route withdrawal and stale prefix")
+if __name__ == "__main__":
+    with subprocess.Popen(["node",str(Path(__file__).with_name("exercise.mjs")),str(web/"pq.js")],
+                          text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as client:
+        wallets=[call(i,"identify") for i in range(2)]
+        roster=[(x["account"],x["policy"]) for x in wallets]
+        for i,(account,_) in enumerate(roster):
+            result=call(i,"grant",account=account)
+            message=checked_message(fixture.ledger,initial.chain_id,roster,result["body"],result["proof"])
+            item=ledger.envelope(result["body"],wallet.sign_message(crypto,keys["sponsor"],message),proof=result["proof"])
+            rows.append(include(item))
+        sender,recipient=[name for name,_ in roster]
+        proofs=[]
+        for nonce,amount in enumerate((7,5)):
+            if nonce:
+                assert call(0,"identify")==wallets[0]
+                assert port.payment_receipt(parts(),pins,proofs[0]["id"])==proofs[0]
+            result=call(0,"pay",nonce=nonce,amount=amount,fee=9,to=recipient,**{"from":sender})
+            item=json.loads(result["wire"])
+            assert result["wire"]==canonical(item).decode() and submission.transaction_id(item)==result["id"]
+            rows.append(include(item))
+            proofs.append(port.payment_receipt(parts(),pins,result["id"]))
+            assert proofs[-1]["signed"]==3 and proofs[-1]["amount"]==amount and proofs[-1]["fee"]==9
+        assert proofs[0]["id"]!=proofs[1]["id"]
+        assert port.payment_receipt(parts(),pins,proofs[0]["id"])==proofs[0]
+        data=port.decode_parts(parts())
+        latest=dict(pins,height=5,tip=fixture.ledger.tip,head=sha256(canonical(rows[-1][0])).hexdigest())
+        history_rows=port.Reader(data,latest).rows
+        assert history_rows[-1]["accounts"][sender]==[70,2]
+        assert history_rows[-1]["accounts"][recipient]==[112,0]
+        assert sum(a[0] for a in history_rows[-1]["accounts"].values())==10000
+        call(0,"check",anchor=pins,history=dict(rows=history_rows,payload=dict(profile=parts()["profile"])),proofs=proofs,
+             floor=dict(chain=initial.chain_id,height=4,tip=proofs[0]["tip"]))
+        client.stdin.close()
+        assert client.wait()==0
+        print("PASS disposable native TEST | two grants | 7 then 5 TEST | 3/4 + 2/3 | both receipts | sender 70 | recipient 112 | supply 10000 | simulated route withdrawal and stale prefix")
