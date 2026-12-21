@@ -81,15 +81,15 @@ class Browser:
     def close(self):
         self.win.destroy()
 LANG={
-"en":dict(find="Find approved NODEs",create="Create a wallet code",unlock="Open or recover",grant="Request TEST once",
+"en":dict(recover="Recover a wallet",create="Create a TEST wallet",unlock="Recover my wallet",grant="I saved my code · Request 100 TEST",
           to="Receiving wallet",amount="Amount in TEST",review="Review payment",send="Sign and send once",
           id="Payment ID",check="Verify receipts locally",verified="Verified on this device at block 4"),
-"fr":dict(find="Trouver les NŒUDS approuvés",create="Créer un code de portefeuille",unlock="Ouvrir ou récupérer",
-          grant="Demander des TEST une fois",to="Portefeuille destinataire",amount="Montant en TEST",
+"fr":dict(recover="Récupérer un portefeuille",create="Créer un portefeuille TEST",unlock="Récupérer mon portefeuille",
+          grant="Code sauvegardé · Demander 100 TEST",to="Portefeuille destinataire",amount="Montant en TEST",
           review="Examiner le paiement",send="Signer et envoyer une fois",id="Identifiant du paiement",
           check="Vérifier les reçus localement",verified="Paiement vérifié sur cet appareil au bloc 4")}
 def recover(b,lang,secret):
-    b.click(LANG[lang]["find"])
+    b.click(LANG[lang]["recover"])
     b.wait("return !pw().disabled","password enabled")
     b.code(secret); b.click(LANG[lang]["unlock"])
     return b.wait("return account()","wallet opening")
@@ -113,16 +113,15 @@ for lang,b in zip(("fr",),browsers):
        moduleWorker:typeof Worker==='function',wasm:typeof WebAssembly==='object',
        crypto:!!crypto.subtle&&typeof crypto.getRandomValues==='function',timeout:typeof AbortSignal.timeout==='function'}""")
     assert capabilities and all(capabilities.values()),capabilities
-    b.click(LANG[lang]["find"]); b.click(LANG[lang]["create"])
+    b.click(LANG[lang]["create"])
     secret=b.wait("return root.querySelector('code')?.textContent","local wallet code")
     assert re.fullmatch("[a-f0-9]{64}",secret)
     codes.append(secret)
-    b.code(secret); b.click(LANG[lang]["unlock"])
     name=b.wait("return account()","module worker derived wallet").split(" · ")[0]
     accounts.append(name)
 req("log","HTTPS secure context, actual Web Locks/localStorage, crypto, module Workers, stock Pyodide in classic Worker and cert/history verification passed; one clean French visitor context opened a newly generated wallet.")
 for lang,b,secret in zip(("fr",),browsers,codes):
-    b.code(secret); b.click(LANG[lang]["grant"])
+    b.click(LANG[lang]["grant"])
     b.wait("return account()?.endsWith('100 TEST')","native sponsor grant")
 req("log","The unrostered browser visitor obtained 100 TEST from actual disposable native sponsor.")
 b=browsers[0]; lang="fr"

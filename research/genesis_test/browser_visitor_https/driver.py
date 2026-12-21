@@ -27,10 +27,14 @@ def go(p,origin,path,language):
     p.goto(origin+path,wait_until='domcontentloaded')
     expect(wallet(p).get_by_role('heading',name='My TEST wallet' if language=='en' else 'Mon portefeuille TEST')).to_be_visible()
 def recover(p,code,lang):
-    btn(p,'Find approved NODEs' if lang=='en' else 'Trouver les NŒUDS approuvés').click()
+    if named:
+        btn(p,'Recover a wallet' if lang=='en' else 'Récupérer un portefeuille').click()
+    else:
+        btn(p,'Find approved NODEs' if lang=='en' else 'Trouver les NŒUDS approuvés').click()
     expect(password(p)).to_be_enabled(timeout=180000)
     password(p).fill(code)
-    btn(p,'Open or recover' if lang=='en' else 'Ouvrir ou récupérer').click()
+    label=('Recover my wallet' if lang=='en' else 'Récupérer mon portefeuille') if named else ('Open or recover' if lang=='en' else 'Ouvrir ou récupérer')
+    btn(p,label).click()
     account=wallet(p).locator('p').filter(has_text=re.compile(r'^wallet-[a-f0-9]{40} · ')).first
     expect(account).to_be_visible(timeout=180000)
     return account.inner_text()
@@ -43,6 +47,7 @@ with sync_playwright() as p:
     for lang,path in [('en','/index.html'),('fr','/fr.html')]:
         go(q,closed,path,lang)
         assert wallet(q).locator('button:not([disabled])').count()==0
+        expect(q.locator('header .eyebrow')).to_have_text('READ-ONLY PREVIEW' if lang=='en' else 'APERÇU EN LECTURE SEULE')
     c0.close()
     req('log','Exact closed EN/FR pages rendered over pinned loopback HTTPS; every wallet action disabled as designed.')
     contexts=[chrome.new_context() for _ in range(1 if named else (3 if dynamic else 2))]
@@ -52,6 +57,15 @@ with sync_playwright() as p:
         errors(q)
         go(q,primary,path,lang)
         assert q.evaluate('isSecureContext && !!navigator.locks')
+        if named:
+            expect(password(q)).to_be_hidden()
+            btn(q,'Create a TEST wallet' if lang=='en' else 'Créer un portefeuille TEST').click()
+            recovery=wallet(q).locator('code')
+            expect(recovery).to_be_visible(timeout=180000)
+            assert re.fullmatch('[a-f0-9]{64}',recovery.inner_text())
+            codes.append(recovery.inner_text())
+            expect(password(q)).to_be_hidden()
+            continue
         btn(q,'Find approved NODEs' if lang=='en' else 'Trouver les NŒUDS approuvés').click()
         b=btn(q,'Create a wallet code' if lang=='en' else 'Créer un code de portefeuille')
         expect(b).to_be_enabled(timeout=180000); b.click()
@@ -69,11 +83,14 @@ with sync_playwright() as p:
         }""",[code,chain])
         assert name==pub['account']; accounts.append(name)
         req('enroll',[name,pub['policy']])
-    req('log',f'{len(pages)} new visitors generated and recovered distinct wallet identities via actual module Worker and verified stock history (EN/FR).')
+    req('log','Local creation and certified history verification complete.')
     for q,lang,code in zip(pages,[send_lang] if named else ['en','fr','en'],codes):
         if not dynamic: q.evaluate('x=>globalThis.disposableRoster=x',accounts)
-        password(q).fill(code)
-        btn(q,'Request TEST once' if lang=='en' else 'Demander des TEST une fois').click()
+        if named:
+            btn(q,'I saved my code · Request 100 TEST' if lang=='en' else 'Code sauvegardé · Demander 100 TEST').click()
+        else:
+            password(q).fill(code)
+            btn(q,'Request TEST once' if lang=='en' else 'Demander des TEST une fois').click()
         account=wallet(q).locator('p').filter(has_text=re.compile(r'^wallet-[a-f0-9]{40} · 100 TEST$')).first
         expect(account).to_be_visible(timeout=180000)
     req('log',f"{len(pages)} browsers produced possession proofs and obtained 100 TEST from native disposable sponsor ({'unrostered' if dynamic else 'pinned two-slot'}).")

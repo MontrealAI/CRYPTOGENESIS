@@ -7,7 +7,11 @@ Start with §1 and §2 on a disposable Ubuntu 24.04 x86-64 system. A team with n
 
 ## Current checkpoint (2026-12-21 UTC)
 
-**Block 2 is the verified handoff point. The one-use private Safari trial is complete; the public TESTnet is not open.** Start here for any subsequent authorized operational resume. The height-one instructions in §§4 and 6 describe the historical run, not today's chain tip or unspent authority.
+**Block 2 remains the certified handoff. The public TESTnet is closed.** Start here for any subsequent authorized operational resume. The height-one instructions in §§4 and 6 describe the historical run, not today's chain tip or unspent authority.
+
+The [later private visitor attempt](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7924037165) restored all four original stores to Block 2 and reached the authenticated page on physical iPhone Safari over cellular. The renewed 900-second witness expired before funding. No grant, payment or higher block was observed. The [closeout](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7924054156) records all five stopped, original access rules, zero temporary schedules and expiring access material cleared. Do not reuse the link or trial authority. Read the [field corrections](../research/genesis_test/browser_visitor_field/PHYSICAL-SAFARI-FIELD.md) before any new decision. Stage non-signing work before witness issuance. Never extend native validity to cover setup. The guided private wallet below still requires a separate physical Safari result.
+
+**Earlier pre-signed Block 2 settlement**
 
 | Item | Verified outcome |
 |---|---|
@@ -53,7 +57,7 @@ For [#299](https://github.com/MontrealAI/CRYPTOGENESIS/pull/299), the same comma
 |---|---|
 | [Visitor profile](../research/genesis_test/browser_return/visitor_profile_test.mjs) and [coordinator](../research/genesis_test/browser_visitor_service/test_private_h2_h4_disposable.py) | Possession without pre-enrollment, six refusals, synthetic Block 2 through grant and payment, lost acknowledgements reconciled once. Control and exchange checks use fixtures. |
 | [English Chromium](../research/genesis_test/browser_visitor_https/driver.py) | Create and recover, obtain 100 TEST at H3, sign 7 to Alice locally at H4, lose the acknowledgement, reopen, then verify the same ID in a clean French profile. Exactly one payment request, 84 TEST remaining, native 3-of-4, two witnesses, 10,000 conserved. |
-| [French Chromium](../research/genesis_test/browser_visitor_field/disposable_edge/edge_browser_driver.py) | Separate history through the signer-free gateway, fresh wallet, grant, local signature and independent device verification of H4. Finalized status only tells the driver when to check. |
+| [French Chromium](../research/genesis_test/browser_visitor_field/disposable_edge/edge_browser_driver.py) | Separate history through the signer-free gateway, private banner, guided wallet creation without retyping the code to request funding, explicit backup confirmation, grant, local signature and independent device verification of H4. Finalized status only tells the driver when to check. |
 
 The #299 origins use ephemeral loopback HTTPS with a test certificate public key pin. Neither browser run measures public TLS, physical Safari or live persistence. No field controller, vault or private witness handoff runs here. Follow the [single-run decision](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7922752317) and check #184 and #188 for any later result before considering an operational resume. A higher certified floor always takes precedence. Never repeat a grant or payment to repair missing evidence.
 

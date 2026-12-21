@@ -36,6 +36,7 @@ export CRYPTOGENESIS_LIBSODIUM=$STOCK/candidate/lib/libsodium.so.23
 check 'fresh visitor policy and refusal cases' PASS node \
   "$DYNAMIC_MODULE_DIR/visitor_profile_test.mjs" "$STOCK/candidate/web/pq.js"
 for test in browser_visitor_controls/test_h24_controls.py \
+            browser_visitor_field/test_gateway_unit_plan.py \
             browser_visitor_field/test_owner_exchange.py \
             browser_visitor_field/test_h2_restore_readback.py \
             browser_visitor_edge/smoke.py \
@@ -44,7 +45,7 @@ for test in browser_visitor_controls/test_h24_controls.py \
             browser_visitor_service/test_operator_grant_courier.py \
             browser_visitor_service/test_private_h2_h4_disposable.py; do
   marker=PASS
-  if [[ $test == */test_owner_exchange.py ]]; then marker=OK; fi
+  if [[ $test == */test_owner_exchange.py || $test == */test_gateway_unit_plan.py ]]; then marker=OK; fi
   check "disposable $test" "$marker" env LD_LIBRARY_PATH="$STOCK/candidate/lib" \
     PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$ADAPTER_DIR:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \
     "$STOCK/python/bin/python3.12" -B "$Q/$test"

@@ -24,6 +24,11 @@ with tempfile.TemporaryDirectory() as tmp:
     build=d/"build"
     b_sha=g.render(closed,mods,p,build,disposable=True)
     assert b_sha==g.render(closed,mods,p,d/"same",disposable=True)
+    for name,private,preview in [
+            ("index.html","PRIVATE COMMUNITY TEST","READ-ONLY PREVIEW"),
+            ("fr.html","TEST COMMUNAUTAIRE PRIVÉ","APERÇU EN LECTURE SEULE")]:
+        assert private in (build/name).read_text() and preview not in (build/name).read_text()
+        assert preview in (closed/name).read_text() and private not in (closed/name).read_text()
     for name in ['verify.js','local.mjs','entrance.mjs','journey.mjs','wallet.mjs']:
         subprocess.run(['node','--check',build/name],check=True)
     if "HISTORICAL_PINS" in os.environ:

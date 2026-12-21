@@ -21,7 +21,7 @@ PINS={
 "fr.html":"1e1a38f61d1389d4ae74f7385fc8fc4f7514c96da04dcdba0419b592381ac457",
 "verify.js":"093631f8e4d9abe28158ff6927984d70e5e408fa57bf98284ce6b6988891bf19",
 "local.mjs":"cecf06e5b915529adbe65e4e1a9722500c87b7f60ef92dcc3e4808eece4e8b0d",
-"entrance.mjs":"c6c5072aad92a0603fc320732f7313ae821063a841193990c42738ea8328be1d",
+"entrance.mjs":"65b81455f3dc7e5f269c36753b97235a081421d18998d396df7c853f7b77e7d2",
 "journey.mjs":"7b974d3b788b7ecf77a47b2403c6e4922fd9f95051c7c0008a6651670d65697f",
 "wallet.mjs":"f67d5e3fc070f584d31e4501e23b825fc4525e517a2c1e957b2cc31017352e47",
 }
@@ -150,7 +150,25 @@ def render(closed,modules,d,out,disposable=False):
     output=dict(names,**runtime)
     output["verify.js"]=js.encode()
     output["local.mjs"]=replace(names["local.mjs"].decode(),"credentials: 'omit'","credentials: 'same-origin'").encode()
-    for n in ("index.html","fr.html"): output[n]=replace(names[n].decode(),sri(names["verify.js"]),sri(output["verify.js"])).encode()
+    # Only the pinned private build changes. Keep the closed reader bytes intact.
+    for n,label,description in [
+        ("index.html","PRIVATE COMMUNITY TEST","Private trial only. TEST has no cash value. Keep your code private."),
+        ("fr.html","TEST COMMUNAUTAIRE PRIVÉ","Essai privé. Les TEST n’ont aucune valeur monétaire. Gardez votre code secret.")]:
+        page=replace(names[n].decode(),sri(names["verify.js"]),sri(output["verify.js"]))
+        a=page.index("<header>")
+        b=page.index("</header>",a)
+        page=page[:a]+f'<header><span class="eyebrow">{label}</span><h1>SOVEREIGN Ω</h1><p>{description}</p>'+page[b:]
+        # Keep the reader DOM for the pinned verifier, hide its incompatible public preview.
+        page=replace(page,"</style>", """
+#walletCandidate~section{display:none!important}
+#walletCandidate button,#walletCandidate input,#walletCandidate code{display:block;width:100%;margin:.65rem 0;min-height:44px;font-size:1rem}
+#walletCandidate input,#walletCandidate code{border:1px solid var(--line);background:var(--base);color:var(--fg);border-radius:.5rem;padding:.65rem}
+#walletCandidate code{user-select:all;-webkit-user-select:all}
+#walletCandidate section{margin-top:1rem}
+#walletCandidate button:disabled{cursor:default;opacity:.55}
+#walletCandidate [role=status]{color:var(--mint)}
+</style>""")
+        output[n]=page.encode()
     out.mkdir(mode=0o700)
     for n,data in output.items():
         dst=out/n
