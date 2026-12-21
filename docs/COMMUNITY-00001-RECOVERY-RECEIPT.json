@@ -1,0 +1,29 @@
+{
+  "scope": "Disposable only",
+  "source": "ccf2ad246d095293d31abae248600b203208e6ea",
+  "date_utc": "2026-12-21",
+  "runtime": "b5209a94c06ecdffb3b46e02cda4b23f089c0a4d79c3eaaa8c77213ce9803984",
+  "isolated_entrypoints": 5,
+  "host_interpreter_refusals": 5,
+  "unit_tests_including_boot": 62,
+  "provider": "Simulated CLI responses, local broker and descriptor tests",
+  "mounts": "simulated",
+  "native": [
+    "four stdio",
+    "four loopback SSH"
+  ],
+  "cold_readmissions": 0,
+  "finality_votes": 3,
+  "witnesses": 2,
+  "durable_seats": 4,
+  "pending_after": 0,
+  "supply": 10000,
+  "component_logs": {
+    "native_and_56_tests": "PASS: authenticated 1448-file original runtime; exact native imports; inactive\nPASS: authenticated 1448-file original runtime; exact native imports; inactive\nPASS: authenticated 1448-file original runtime; exact native imports; inactive\nPASS: authenticated 1448-file original runtime; exact native imports; inactive\nPASS: authenticated 1448-file original runtime; exact native imports; inactive\nPASS: exact Mac native context import after immutable baseline bind\nPASS: bundled -ISB imports; all five host-interpreter invocations refused\n........................................................\n----------------------------------------------------------------------\nRan 56 tests in 0.263s\n\nOK\nPASS genuine disposable native H2 composite tip accepted unchanged; SHA substitution and malformed tips refused\nPASS four persistent guest stdio processes over dedicated OS pipes, each with actual pinned stock subprocess; independent fixture pin, fsynced guest claims, simulated mount, normal shutdown all four\nPASS two-phase cooperative exclusive lease, authenticated four-report barrier and immediate locked recheck; missing/changed reports, competing lease, stale proof and Admit refused; kernel transition is simulated\nPASS #304 exact strict outer decoder handled a post-restart native poll frame above the ordinary string bound; native frame verification unchanged\nPASS signer-free pending journal gate: four valid anchors and exact queues; missing/uninitialized/wrong anchor, wrong queue, missing marker and stored decision refused; source snapshots unchanged\nPASS four exact stock processes: H2 active grant, four original admits and polling sweep; SIGKILL and same-journal/witnessed-floor restore; zero cold re-admits; 3/4 native + 2/3 witness -> one durable H3 across four seats; supply 10000\nPASS four independent host-key-pinned local SSH transports and exact stock guest pairs; wrong host/client keys denied; simulated mounts, normal shutdown all four\nPASS two-phase cooperative exclusive lease, authenticated four-report barrier and immediate locked recheck; missing/changed reports, competing lease, stale proof and Admit refused; kernel transition is simulated\nPASS #304 exact strict outer decoder handled a post-restart native poll frame above the ordinary string bound; native frame verification unchanged\nPASS signer-free pending journal gate: four valid anchors and exact queues; missing/uninitialized/wrong anchor, wrong queue, missing marker and stored decision refused; source snapshots unchanged\nPASS four exact stock processes: H2 active grant, four original admits and polling sweep; SIGKILL and same-journal/witnessed-floor restore; zero cold re-admits; 3/4 native + 2/3 witness -> one durable H3 across four seats; supply 10000\n",
+    "en_to_fr": "Disposable guided build SHA256 2f4abefc4d313e5fcc2b7829b713fc97558b308288766402eefbcf456f5e105f\nPASS: guided EN/FR, proof unavailable fails closed, optional backup, manual same wallet recovery, full-width hidden/visible local field, no automatic grant or payment, native H4 receipt.\nPASS guided lost ACK, exact receipt recovered, one grant POST and one payment POST\nPASS: actual browser through exact hardened edge, one native grant, one signed payment, independently verified disposable Block 4, 10000 TEST.\n",
+    "fr_to_en": "Disposable guided build SHA256 16af843ca1f6ee1279f1f8c9e1daae7d5cdde76ecec61acf6adad9d7e3f35816\nPASS: guided EN/FR, proof unavailable fails closed, optional backup, manual same wallet recovery, full-width hidden/visible local field, no automatic grant or payment, native H4 receipt.\nPASS guided lost ACK, exact receipt recovered, one grant POST and one payment POST\nPASS: actual browser through exact hardened edge, one native grant, one signed payment, independently verified disposable Block 4, 10000 TEST.\n"
+  },
+  "live_H3_verified": false,
+  "physical_safari_verified": false,
+  "opening": false
+}

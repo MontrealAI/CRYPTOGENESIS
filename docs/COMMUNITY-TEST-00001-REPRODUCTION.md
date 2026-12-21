@@ -5,7 +5,49 @@
 Start with [the clean-checkout command](#reproduce-from-an-empty-machine) on disposable Ubuntu 24.04 x86-64. Sections 1 and 2 explain publisher verification and a separate source rebuild. A team with no access to the Founder’s machines can reproduce the published build and its inactive installation. Repeating the private field commissioning additionally requires a custodian-authenticated handoff; reproducing it does not mean generating a replacement Genesis or copying an operating signer.
 
 
-## Current checkpoint (2026-12-21 UTC)
+## Consolidated same-chain recovery candidate · 21 December 2026
+
+**Last verified live state remains H2.** [Journal evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7926773209) supersedes the 20:44 uncertainty below. The four original queues held the same 100 TEST grant, and all four journals passed read-only inspection. [One private recovery](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7927839166) is scoped to Dotty on Mac Studio. No gateway, new admission, payment, new Genesis or opening. The four validators share Founder administration. TEST has no monetary value.
+
+**FR** — Reprendre la chaîne au dernier bloc certifié vérifié, le bloc 2. Préserver la demande de 100 TEST déjà en file. Seule Dotty exploite AWS depuis le Mac Studio. Ne rien renvoyer. Les quatre validateurs relèvent du fondateur. Les TEST n’ont aucune valeur monétaire. L’ouverture publique exige une décision distincte.
+
+### One checkout for the disposable tests
+
+The [pinned source](https://github.com/MontrealAI/CRYPTOGENESIS/tree/ccf2ad246d095293d31abae248600b203208e6ea) consolidates #303 and #308 through the #326 stack on the #305 merge. Its field directory Git tree is `289e206ca65d3ece1ca2ad279d759752766b2782`. Run as an unprivileged user with OpenSSH client, ssh-keygen and /usr/sbin/sshd already installed, plus the dependencies below. The SSH fixture uses only loopback. No sudo, original data or field controller belongs in the disposable run.
+
+```bash
+set -euo pipefail
+revision=ccf2ad246d095293d31abae248600b203208e6ea
+git clone --no-checkout https://github.com/MontrealAI/CRYPTOGENESIS.git resume-00001
+cd resume-00001
+git checkout --detach "$revision"
+field=research/genesis_test/browser_visitor_field
+test "$(git rev-parse "HEAD:$field")" = 289e206ca65d3ece1ca2ad279d759752766b2782
+echo "aaf45ee45400e93614296babb529b9b6fdcf594b7932f079059cefda5c360b4d  $field/qualify_pending.sh" | sha256sum -c -
+bash research/genesis_test/community_reproduction/reproduce.sh
+```
+
+For a focused rerun with the already authenticated, extracted stock kit from §1, use `env -i PATH="$PATH" bash "$field/qualify_pending.sh" "$KIT"`. The runner verifies isolated imports, tests controller and broker command compatibility, boot staging, native composite H2 and the four-seat crash/restart over pinned local SSH. The #304 decoder is included verbatim as `disposable_poll_304.py` (SHA-256 `6372855b982b077719166638d775d659ba49c78c96267298c6fa43c773d83a05`). The disposable reader copies DB and WAL into scratch for the generated seats. It cannot replace the separately pinned field WAL dependency. Older companion instructions using four fixture arguments refer to their respective private test environments.
+
+[Local acceptance receipt](COMMUNITY-00001-RECOVERY-RECEIPT.json) covers component runs only. [Earlier protected checks](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/50896169798) covered #305 only. Record the exact PR head, CI run URLs, conclusions and any later field delta in [#188](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188). Pending CI carries no PASS.
+
+### Operational handoff and interrupted recovery
+
+1. Dotty checks [#184](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) and the current private claims before any action. Match the exact ID, original chain, 96-hex:96-hex parent, review, H1/H2 seals, retained witness, seat bindings and private source inventory. A SHA-256 artifact pin cannot replace the native tip. Preserve all previous claim files. Stop on disagreement.
+2. [Ubuntu replay evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7928103767) applies to #323. Repeat for this package. Keep the native process in the [pinned Ubuntu amd64 image](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7927990592) `sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09`. CloudShell host libcrypto lacks the required GLIBC_2.38. Follow the [host bridge](../research/genesis_test/browser_visitor_field/CLOUDSHELL-HOST-BOUNDARY.md) with the checked-in filename `cloudshell_host_bridge.py`. Keep credentials and SSH identity on the host. Verify UID, fixed clients, socket, pinned host keys, existing ephemeral EIC route, exact current free-plan envelope, separate automatic STOP and cleanup targets before starting. Preview reads provider data only. A local argv check cannot authenticate a remote guest.
+3. Follow the [measured operator](../research/genesis_test/browser_visitor_field/TRUSTED-SOLE-OPERATOR.md) with the [boot installer](../research/genesis_test/browser_visitor_field/PENDING-BOOT-INSTALLER.md). The existing privileged boot delivery must be confirmed separately. The broker cannot deliver its own boot files. Check the four original root/data pairs, leases, no other writer, exact guest launchers and fresh read-only reports. Never substitute a credential-bearing container, unverified source, alternate root or grant. Only Dotty may select explicit active mode within the existing unused approval. Require fresh Ubuntu witness proofs and the immediate same-device recheck before writing.
+4. On any interruption, freeze further actions and reconcile the exact ID against all original histories, journals and queues. Preserve all proof files privately. Missing files alone prove nothing.
+
+| Verified evidence | Safe interpretation |
+|---|---|
+| Four fresh H2 predecision journals and four exact queues, no native decision or later evidence | Still pending. No resend or reuse of an activation claim. |
+| Replayable `native-h3-retained.json` with exact parent, ID and 3 votes, missing witnesses or any store readback | Native H3 retained. Preserve it and any `verified-witnessed-candidate.json`. Reconcile missing evidence only. Never rerun consensus to replace a decision. |
+| Same H3 independently replayed, 3/4 votes, 2/3 witnesses, matching receipts and state on all four original stores, empty queues and 10,000 TEST | Chain verified. Compare the four seat records to `h3-four-receipt-manifest.json`. Require separate operational closeout. |
+| Mixed, stale, incomplete or contradictory evidence | Unknown. Preserve state, keep STOP armed and hold. |
+
+5. Confirm all five hosts stopped including the untouched gateway. Compare the original network baseline and verify temporary access and schedules removed independently. A controller result alone cannot prove schedule removal. Publish only sanitized outcomes. After verified H3 and closeout, seek separate payment authority. Reopen the same wallet in physical Safari over cellular, check the existing grant, sign once locally and recover the same receipt after response loss and reopening. The guided H3/H4 trial is height-specific. Do not use it as a general visitor service. Pages serves the bilingual interface only. Public opening remains closed.
+
+## Earlier checkpoint (2026-12-21 UTC)
 
 **Block 2 remains the certified handoff. The public TESTnet is closed.** Start here for any subsequent authorized operational resume. The height-one instructions in §§4 and 6 describe the historical run, not today's chain tip or unspent authority.
 
