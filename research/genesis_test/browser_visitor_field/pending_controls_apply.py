@@ -45,7 +45,9 @@ class Controls:
         self.a=deepcopy(self.s["assembler_input"])
         m.shape(self.a,"scope seats network files host broker_paths")
         self.scope=self.a["scope"]
-        self.net=m.shape(self.a["network"],"gateway endpoint vpc eice_group validator_group")
+        self.retained="retained_ingress_rule" in self.a["network"]
+        self.net=m.shape(self.a["network"],"gateway endpoint vpc eice_group validator_group"+
+                         (" egress_rule retained_ingress_rule" if self.retained else ""))
         self.i=[m.aws(self.a["seats"][n]["instance"],"i") for n in m.SEATS]
         self.vol=[m.aws(self.a["seats"][n]["volume"],"vol") for n in m.SEATS]
         self.gateway=m.aws(self.net["gateway"],"i")
@@ -59,9 +61,9 @@ class Controls:
         self.p=m.shape(self.s["expected"],"account operator_sha baseline_egress baseline_ingress")
         self.ac=m.match(self.p["account"],r"[0-9]{12}")
         for k in ("operator_sha","baseline_egress","baseline_ingress"):m.pin(self.p[k])
-        self.c=m.shape(self.s["controls"],"group stop_role cleanup_role schedule_at")
+        self.c=m.shape(self.s["controls"],"group stop_role schedule_at"+(" " if self.retained else " cleanup_role"))
         self.group=m.match(self.c["group"],r"[A-Za-z0-9_.-]{1,64}")
-        for k in ("stop_role","cleanup_role"):
+        for k in (("stop_role",) if self.retained else ("stop_role","cleanup_role")):
             m.match(self.c[k],"arn:aws:iam::"+self.ac+r":role/[A-Za-z0-9+=,.@_/-]+")
         self.runid=m.pin(self.scope["run"])
         self.tag="omega-pending-"+self.runid
@@ -111,6 +113,15 @@ class Controls:
     def rule_rows(self,allow):
         eg=self.aws("ec2","describe-security-group-rules","--filters","Name=group-id,Values="+self.eg)
         ig=self.aws("ec2","describe-security-group-rules","--filters","Name=group-id,Values="+self.vg)
+        if self.retained:
+            for rows,k in ((eg["SecurityGroupRules"],"baseline_egress"),(ig["SecurityGroupRules"],"baseline_ingress")):
+                m.require(len(rows)==len({r["SecurityGroupRuleId"] for r in rows}) and
+                          m.digest(sorted(rows,key=lambda r:r["SecurityGroupRuleId"]))==self.p[k],
+                          "retained-private-baseline-changed")
+            rule=m.aws(self.net["egress_rule"],"sgr")
+            found=[r for r in eg["SecurityGroupRules"] if r["SecurityGroupRuleId"]==rule]
+            m.require(len(found)==1 and self.rule_shape(found[0]),"retained-egress-differs")
+            return eg,ig,rule
         cur=[r for r in eg["SecurityGroupRules"] if r.get("Description")==self.tag]
         b=[r for r in eg["SecurityGroupRules"] if r.get("Description")!=self.tag]
         for rows,pin in ((b,self.p["baseline_egress"]),(ig["SecurityGroupRules"],self.p["baseline_ingress"])):
@@ -129,7 +140,17 @@ class Controls:
         x["egress"],x["ingress"],rule=self.rule_rows(arm)
         q=deepcopy(self.a)
         q["scope"]["observed_at"]=self.now()
-        if not arm:
+        if self.retained:
+            # Check both exact names are absent before arming; no cleanup
+            # schedule may coexist with this route mode.
+            for kind in ("cleanup",) if arm else ("cleanup","stop"):
+                try:self.aws("scheduler","get-schedule","--group-name",self.group,"--name",self.names[kind])
+                except NotFound:pass
+                else:raise Failed("existing-schedule-name-may-not-be-reused")
+            current=self.read_schedule("stop") if arm else self.schedule_expected("stop",None)
+            m.require(current is not None,"missing-independent-four-STOP")
+            x["stop"],x["cleanup"]=[current],[]
+        elif not arm:
             # Shape-only throwaway readback used to validate the original
             # AWS/account/H2 mapping. No fake ID leaves preview.
             m.require(rule is None,"existing-trial-egress")
@@ -153,12 +174,14 @@ class Controls:
         pinned=m.assemble(q) # genuine armed plan is available only after exact live readback
         return q,pinned
     def create_schedule(self,k,rule=None):
+        m.require(not self.retained or k=="stop","retained-route-cannot-schedule-revoke")
         fields=self.schedule_expected(k,rule)
         fields["ClientToken"]=m.digest({"spec":self.raw,"operation":"create","control":k})
         got=self.aws("scheduler","create-schedule","--cli-input-json",file_token(fields))
         want="arn:aws:scheduler:us-east-2:"+self.ac+":schedule/"+self.group+"/"+self.names[k]
         m.require(got["ScheduleArn"]==want and self.read_schedule(k,rule) is not None,"schedule-create-unverified")
     def create_rule(self,record):
+        m.require(not self.retained,"retained-route-cannot-create-egress")
         request=dict(GroupId=self.eg,IpPermissions=[dict(IpProtocol="tcp",FromPort=22,ToPort=22,
             UserIdGroupPairs=[dict(GroupId=self.vg,Description=self.tag)])])
         got=self.aws("ec2","authorize-security-group-egress","--cli-input-json",file_token(request))
@@ -178,6 +201,21 @@ class Controls:
         self.identity()
         self.stopped()
         _,_,observed=self.rule_rows(True)
+        if self.retained:
+            # If an unexpected cleanup schedule exists, do not accept
+            # ownership or send any network mutations.
+            try:self.aws("scheduler","get-schedule","--group-name",self.group,"--name",self.names["cleanup"])
+            except NotFound:pass
+            else:raise Failed("unowned-cleanup-schedule")
+            m.require(claimed_rule is None,"baseline-rule-can-never-be-claimed")
+            q=self.read_schedule("stop")
+            if q is not None:
+                self.stopped()
+                self.aws("scheduler","delete-schedule","--group-name",self.group,"--name",self.names["stop"],
+                         "--client-token",m.digest({"spec":self.raw,"operation":"close","control":"stop"}))
+            self.stopped()
+            m.require(self.read_schedule("stop") is None and self.rule_rows(False)[2]==observed,"retained-closeout-mismatch")
+            return
         m.require(not (claimed_rule and observed and claimed_rule!=observed),"cleanup-rule-id-conflict")
         # Verify current scheduler scope before touching the exact live rule.
         # Durable rule ID lets a second cleanup verify a still-present schedule
@@ -203,8 +241,9 @@ class Controls:
         writer.claim()
         try:
             self.create_schedule("stop")
-            rule=self.create_rule(writer.rule)
-            self.create_schedule("cleanup",rule)
+            if not self.retained:
+                rule=self.create_rule(writer.rule)
+                self.create_schedule("cleanup",rule)
             spec,plan=self.collect(True)
             writer.output(spec)
             return plan["plan_sha"]
@@ -270,7 +309,8 @@ def main():
             else:
                 w.check()
                 c.close(w.current(),w.rule)
-                print("PASS: exact trial controls gone; original cohort remains stopped")
+                print("PASS: exact trial STOP cleared; baseline route unchanged; original cohort remains stopped"
+                      if c.retained else "PASS: exact trial controls gone; original cohort remains stopped")
         finally:os.close(w.fd)
     except BaseException as exc:
         if isinstance(exc,SystemExit):raise
