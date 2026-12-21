@@ -93,3 +93,11 @@ four local SSH sessions.
 
 Source SHA a468efc86d69693095fb0e3857ed8ab6a505badae867bb92947a85973134ef94;
 test SHA 2f428d5e6b23827248ec2ba08a8e4cfc1fd55013f2512af3087dda3144011dcd.
+
+### Match the outer staging cutoff to the approved decision
+
+Before starting the cohort, derive the outer deadline from the exact authenticated Founder decision and verify that **all four** install envelopes use `case.stop == authority.expires == plan.latest_stop`. Do not subtract a cleanup or handoff margin from this field: the guest checks exact equality when it receives the owner scope, not during read-only boot. A 120-second mismatch let all four seats report read-only readiness and let the coordinator verify the Block 2 witnesses, but the guests could not accept the next handoff.
+
+Keep the independent AWS STOP schedule unchanged. The native working scope may end earlier: `scope.stop = min(native.guest_stop, checkpoint.valid_until - 1)`, with `native.guest_stop <= authority.expires`. This preserves the witness expiry and any real operational reserve without changing the Founder decision or the guest's authorization checks. Validate both relationships before generating the boot archive, and again against each sealed install manifest before activation. Never extend an issued decision or reuse a consumed authority. Reconcile the saved transaction and original validator journals read-only before permitting any further writes.
+
+See [field evidence and deadline comparison](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7930622400). The regression uses disposable data; it does not report native Block 3 certification or authorize another field run.
