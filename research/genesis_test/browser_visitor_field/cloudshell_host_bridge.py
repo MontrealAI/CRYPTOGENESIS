@@ -179,6 +179,151 @@ def start_claim(directory,scope):
     try:os.fsync(fd)
     finally:os.close(fd)
 
+BOOT_PATHS={
+ "field":set("pending_recovery_guest.py pending_stage_guest.py pending_courier_io.py pending_remote.py pending_mount_bridge.py pending_kernel_mount.py pending_two_phase.py pending_eice_operator.py pending_aws_eice.py exact_id_evidence.py h2_restore_readback.py pending_round_preflight.py pinned_stock_bootstrap.py".split()),
+ "controller":set("reconcile_guest.py commission.py field_driver.py".split()),
+ "prerequisites":set("plan.json review.zip h1-seal.json h2-seal.json retained.json".split()),
+ "proof":set("guarded_h2_round.py reconcile.py".split()),
+ "launcher":set("pending-recovery-guest pending-recovery-stage".split())}
+CAP_BOOT=32*1024*1024
+REVIEWED_INSTALLER_SHA="20233ec81a03fb260c8c817196f8312751de608db94f7f4bc9f5e0e98f914b2f"
+
+def boot_archive(raw,scope,seat,installer_sha):
+    """The host, not the isolated client, verifies every byte before EIC."""
+    import io,tarfile
+    need(type(raw) is bytes and 0<len(raw)<=CAP_BOOT and pin(installer_sha))
+    expected={"install.json","pending_boot_installer.py","deps.sha"}|{
+        "bundle/"+g+"/"+f for g,names in BOOT_PATHS.items() for f in names}
+    paths={}
+    with tarfile.open(fileobj=io.BytesIO(raw),mode="r:") as tar:
+        for member in tar:
+            need(member.name in expected and member.name not in paths
+                 and member.type==tarfile.REGTYPE and not member.pax_headers and not member.issparse()
+                 and 0<member.size<=16*1024*1024)
+            data=tar.extractfile(member).read(member.size+1)
+            need(len(data)==member.size)
+            paths[member.name]=data
+    need(set(paths)==expected and h(paths["pending_boot_installer.py"])==installer_sha)
+    listing="".join(h(paths[n])+"  "+n+"\n" for n in sorted(paths) if n!="deps.sha").encode()
+    need(paths["deps.sha"]==listing)
+    m=json.loads(paths["install.json"])
+    exact(m,("schema","case","installed_kit","inventory"))
+    need(m["schema"]=="community-00001-root-only-guest-stage/1")
+    c=m["case"]
+    need(c["seat"]==seat and c["run"]==scope.c["run"] and c["provider_plan_sha"]==scope.c["plan_sha"]
+         and c["volume"]==scope.c["volumes"][sorted(scope.c["instances"]).index(seat)]
+         and c["identity"]["host"]==h(canonical({"host":scope.c["instances"][seat]}))
+         and type(c["stop"]) is int and scope.c["not_before"]<c["stop"]<=scope.c["stop"])
+    exact(m["inventory"],tuple(BOOT_PATHS))
+    for g,names in BOOT_PATHS.items():
+        exact(m["inventory"][g],tuple(names))
+        need(all(m["inventory"][g][n]==h(paths["bundle/"+g+"/"+n]) for n in names))
+    return h(listing),h(paths["install.json"])
+
+def load_boot_index(scope,path,want):
+    index=pinned_json(path,want)
+    exact(index,("run","plan_sha","installer_sha","seats"))
+    need(index["run"]==scope.c["run"] and index["plan_sha"]==scope.c["plan_sha"]
+         and index["installer_sha"]==REVIEWED_INSTALLER_SHA)
+    exact(index["seats"],tuple(scope.c["instances"]))
+    out={}
+    for n,row in index["seats"].items():
+        exact(row,("path","sha"))
+        f=private_path(row["path"],0o600,stat.S_ISREG)
+        fd=os.open(f,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+        try:
+            st=os.fstat(fd)
+            need(stat.S_ISREG(st.st_mode) and st.st_uid==os.geteuid()
+                 and stat.S_IMODE(st.st_mode)==0o600 and 0<st.st_size<=CAP_BOOT)
+            with os.fdopen(os.dup(fd),"rb") as src: raw=src.read(st.st_size+1)
+            stamp=lambda x:(x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns)
+            need(len(raw)==st.st_size and stamp(st)==stamp(os.fstat(fd))==stamp(f.lstat())
+                 and h(raw)==pin_boot(row["sha"]))
+        finally:os.close(fd)
+        out[n]=(raw,*boot_archive(raw,scope,n,index["installer_sha"]))
+    return out
+
+def pin_boot(value):
+    need(pin(value))
+    return value
+
+def boot_command(scope,seat,dep,manifest,raw_hash):
+    need(seat in scope.c["instances"] and pin(dep) and pin(manifest) and pin(raw_hash))
+    # SSH gets a fixed root-only Python program, never client commands. Open
+    # exclusive fresh tmpfs path, validate stdout and only remove that own tree.
+    # Use only the existing noninteractive privilege path; no sudo policy edits.
+    names=sorted({"install.json","pending_boot_installer.py","deps.sha"}|{
+        "bundle/"+g+"/"+f for g,group in BOOT_PATHS.items() for f in group})
+    code=r'''
+import hashlib,io,os,pathlib,shutil,stat,subprocess,sys,tarfile
+base=pathlib.Path(sys.argv[1])
+dep,manifest,wire=sys.argv[2:5]
+names=set(sys.argv[5:])
+def check(x):
+ if not x: raise SystemExit(78)
+def h(x):return hashlib.sha256(x).hexdigest()
+check(os.geteuid()==0 and base.parent==pathlib.Path("/run"))
+os.umask(0o077)
+raw=sys.stdin.buffer.read(32*1024*1024+1)
+check(0<len(raw)<=32*1024*1024 and h(raw)==wire)
+data={}
+with tarfile.open(fileobj=io.BytesIO(raw),mode="r:") as t:
+ for member in t:
+  check(member.name in names and member.name not in data and member.type==tarfile.REGTYPE
+        and not member.pax_headers and not member.issparse() and 0<member.size<=16*1024*1024)
+  b=t.extractfile(member).read(member.size+1)
+  check(len(b)==member.size)
+  data[member.name]=b
+check(set(data)==names and h(data["deps.sha"])==dep and h(data["install.json"])==manifest)
+check(data["deps.sha"]=="".join(h(data[n])+"  "+n+"\n" for n in sorted(names-{"deps.sha"})).encode())
+base.mkdir(mode=0o700)
+inode=base.stat()
+try:
+ for n,b in sorted(data.items()):
+  p=base/n;p.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+  f=os.open(p,os.O_WRONLY|os.O_EXCL|os.O_NOFOLLOW|os.O_CREAT,0o600)
+  with os.fdopen(f,"wb") as dst:dst.write(b);dst.flush();os.fsync(dst.fileno())
+ for mode in ("preflight","stage"):
+  subprocess.run(["/usr/bin/python3","-ISB",str(base/"pending_boot_installer.py"),mode,
+     "--manifest",str(base/"install.json"),"--expected-manifest-sha",manifest,
+     "--code-only-bundle",str(base/"bundle")],stdin=subprocess.DEVNULL,check=True)
+finally:
+ current=base.lstat()
+ check(stat.S_ISDIR(current.st_mode) and (current.st_dev,current.st_ino)==(inode.st_dev,inode.st_ino))
+ shutil.rmtree(base)
+'''
+    base="/run/omega-pending-boot-"+scope.c["run"]+"-"+seat
+    return shlex.join(["sudo","-n","--","/usr/bin/python3","-ISB","-c",code,base,dep,manifest,raw_hash,*names])
+
+def boot_on_fixed_seat(scope,seat,claims,env,*,run=subprocess.run,authorize=eic_ephemeral_only):
+    need(scope.start_window() and seat in scope.boot)
+    raw,dep,ms=scope.boot[seat]
+    # O_EXCL before transport: ambiguous staging never retries in this run.
+    d=private_path(claims,0o700,stat.S_ISDIR)
+    mark=d/("cloudshell-boot-"+scope.c["run"]+"-"+seat+".done")
+    fd=os.open(mark,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+    with os.fdopen(fd,"wb") as f:f.write((ms+"\n").encode());f.flush();os.fsync(f.fileno())
+    fd=os.open(d,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+    seconds=min(3600,scope.c["stop"]-int(scope.clock()))
+    need(seconds>0)
+    # Reuse fixed guest SSH for the exact seat, then replace the remote command
+    # only here. EIC receives the validated unmodified fixed-seat argv.
+    pinned=["/usr/bin/ssh",*scope.ssh(seat,GUEST,seconds,True)]
+    authorize(scope,pinned,env,claims)
+    need(scope.start_window())
+    # EC2 default SSH shell supports the already field-qualified fixed POSIX sequence.
+    pinned[-1]=boot_command(scope,seat,dep,ms,h(raw))
+    res=run(pinned,input=raw,capture_output=True,close_fds=True,env=env,timeout=seconds,check=True)
+    need(len(res.stdout)<=4096 and scope.start_window())
+    replies=res.stdout.splitlines()
+    need(len(replies)==2)
+    for mode,line in zip(("read-only-preview","root-only-staged"),replies):
+        need(canonical(json.loads(line))==canonical(dict(mode=mode,seat=seat,stock_inventory=1448,
+                         original_mutation=False,AWS=False,activation=False)))
+    return canonical(json.loads(replies[-1]))+b"\n"
+
 def recv(conn,uid):
     import struct
     _,peer,_=struct.unpack("=3i",conn.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
@@ -207,13 +352,27 @@ def serve_connection(conn,scope,claims,spawn=subprocess.Popen,authorize_eic=eic_
         try:
             conn.settimeout(5)
             payload,fds=recv(conn,scope.c["peer_uid"])
+            if payload.get("kind")=="boot":
+                exact(payload,("kind","run","args"))
+                need(payload["run"]==scope.c["run"] and type(payload["args"]) is list
+                     and len(payload["args"])==1 and payload["args"][0] in scope.c["instances"])
+                env=os.environ|AWS_ENV
+                env.pop("AWS_PROFILE",None);env.pop("AWS_DEFAULT_PROFILE",None)
+                proof=boot_on_fixed_seat(scope,payload["args"][0],claims,env)
+                finished=Path(claims)/("cloudshell-staged-"+scope.c["run"]+"-"+payload["args"][0])
+                fd=os.open(finished,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+                with os.fdopen(fd,"wb") as f:f.write(proof);f.flush();os.fsync(f.fileno())
+                need(os.write(fds[1],proof)==len(proof));conn.sendall(b"0");return
             mode,argv=scope.select(payload)
             if mode=="start":start_claim(claims,scope)
             # Native CloudShell environment remains only on the host process.
             env=os.environ|AWS_ENV
             if scope.c["profile"] is None:
                 env.pop("AWS_PROFILE",None);env.pop("AWS_DEFAULT_PROFILE",None)
-            if mode=="ssh":authorize_eic(scope,argv,env,claims)
+            if mode=="ssh":
+                need(all(private_path(Path(claims)/("cloudshell-staged-"+scope.c["run"]+"-"+n),
+                         0o600,stat.S_ISREG).is_file() for n in scope.c["instances"]))
+                authorize_eic(scope,argv,env,claims)
             p=spawn(argv,stdin=fds[0],stdout=fds[1],stderr=fds[2],close_fds=True,env=env)
             for fd in fds:os.close(fd)
             fds=[]
@@ -239,11 +398,12 @@ def cli():
     p=argparse.ArgumentParser()
     q=p.add_subparsers(dest="mode",required=True)
     cl=q.add_parser("client",add_help=False)
-    cl.add_argument("kind",choices=("ssh","aws"));cl.add_argument("run")
+    cl.add_argument("kind",choices=("ssh","aws","boot"));cl.add_argument("run")
     cl.add_argument("args",nargs=argparse.REMAINDER)
     b=q.add_parser("broker")
     for k in ("scope","scope-sha","socket","claims"):b.add_argument("--"+k,required=True)
     b.add_argument("--approval");b.add_argument("--approval-sha")
+    b.add_argument("--boot-index");b.add_argument("--boot-index-sha")
     a=p.parse_args()
     if a.mode=="client":
         need(pin(a.run))
@@ -267,6 +427,9 @@ def cli():
     need(aws.is_absolute() and aws.name=="aws" and aws.is_file() and os.access(aws,os.X_OK)
          and h(aws.read_bytes())==cfg["host_aws_sha"])
     scope=Scope(cfg,None if a.approval is None else pinned_json(a.approval,a.approval_sha))
+    need((a.boot_index is None)==(a.boot_index_sha is None) and
+         (scope.live is (a.boot_index is not None)))
+    scope.boot={} if not scope.live else load_boot_index(scope,a.boot_index,a.boot_index_sha)
     os.umask(0o077)
     with socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET) as s:
         s.bind(p);s.listen(12)
