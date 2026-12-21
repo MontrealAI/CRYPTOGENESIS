@@ -25,6 +25,20 @@ def ensure(ok,message):
     if not ok: raise ValueError(message)
 
 
+class GuardedChannelHalt(ValueError):
+    """Static local boundary label; never retains command, reply or exception text."""
+    def __init__(self,boundary):
+        super().__init__("guarded channel did not provide a validated result")
+        self.boundary=boundary
+
+
+def outcome(exc):
+    boundaries={"before-transport","command-write-unconfirmed","reply-read-unconfirmed","reply-decode-failed"}
+    if isinstance(exc,GuardedChannelHalt) and exc.boundary in boundaries:
+        return exc.boundary
+    return "no-validated-response"
+
+
 class GuardedRound:
     def __init__(self, directory, channels, ids, profile, kit_digest, deadline, *, clock=time.time):
         ensure(set(channels)==set(ids)==set(SEATS) and len(set(ids.values()))==4,
@@ -39,7 +53,11 @@ class GuardedRound:
         return seconds
 
     def call(self, seat, operation, *args):
-        return self.channels[seat].call(operation,*args,remaining=self.left())
+        try:
+            remaining=self.left()
+        except ValueError:
+            raise GuardedChannelHalt("before-transport") from None
+        return self.channels[seat].call(operation,*args,remaining=remaining)
 
     def measure(self, seat, ledger, measured=None):
         m=measured if measured is not None else self.call(seat,"measure")
@@ -91,35 +109,90 @@ class GuardedRound:
         preview_at_head(parent,[item])
         # Atomic fence precedes all admission. No retry or reopen if any response is uncertain.
         wallet.write_json(self.root/(stage+"-admit-claimed.json"),{"id":expected_id,"parent":parent.tip})
+        events=private_directory(self.root/(stage+"-stage-receipts"),"private stage receipt directory required")
+        def note(name,phase,boundary,seat=None):
+            # All names, phase, boundary and seats are local bounded enums.  A started
+            # receipt means attempt begun, not bytes written or native application.
+            wallet.write_json(events/(name+".json"),
+                {"schema":"community-00001-stage-receipt/1","id":expected_id,"parent":parent.tip,
+                 "phase":phase,"boundary":boundary,"seat":seat})
+        def fault(phase,boundary,seat=None):
+            note("first-failure",phase,boundary,seat)
+
         peer_id=digest("unified-live-transfer-v1",item)
         for n in SEATS:
-            result=self.call(n,"admit",item)
-            ensure(result.get("accepted") is True and result.get("duplicate") is False
-                   and result.get("id")==peer_id,"stock seat did not admit exact fresh operation")
-        anchor=LiveRoutes(parent,governed=True).anchor
+            note("admit-"+n+"-start","admit","attempt-began",n)
+            try:
+                result=self.call(n,"admit",item)
+            except (Exception,KeyboardInterrupt) as exc:
+                fault("admit",outcome(exc),n)
+                raise
+            valid=(isinstance(result,dict) and result.get("accepted") is True
+                   and result.get("duplicate") is False and result.get("id")==peer_id)
+            if not valid:
+                boundary="unexpected-reply"
+                if isinstance(result,dict) and result.get("duplicate") is True:
+                    boundary="duplicate-reply"
+                elif isinstance(result,dict) and result.get("accepted") is False and result.get("duplicate") is False:
+                    boundary="refused-reply"
+                fault("admit",boundary,n)
+                raise ValueError("stock seat did not admit exact fresh operation")
+            note("admit-"+n+"-ack","admit","validated-ack",n)
+        note("consensus-start","consensus","all-admit-acks")
+        try: anchor=LiveRoutes(parent,governed=True).anchor
+        except Exception:
+            fault("consensus","local-anchor-failed")
+            raise
         frames={}
+        observed=set()
         seal=None
+        sealed_by=None
         while seal is None:
             for n in SEATS:
                 inbound=[frames[x] for x in SEATS if x!=n and x in frames]
                 for frame in inbound or [[]]:
-                    reply=self.call(n,"poll",frame)
-                    outgoing=loads(reply["frame"].encode("ascii"),max_bytes=parent.round_envelope_budget)
-                    ensure(set(outgoing)==FIELDS and canonical(outgoing["anchor"])==canonical(anchor)
-                           and type(outgoing["messages"]) is list and len(outgoing["messages"])<=6,
-                           "guarded seat returned different progress")
+                    try:
+                        reply=self.call(n,"poll",frame)
+                    except (Exception,KeyboardInterrupt) as exc:
+                        fault("consensus",outcome(exc),n)
+                        raise
+                    try:
+                        outgoing=loads(reply["frame"].encode("ascii"),max_bytes=parent.round_envelope_budget)
+                        ensure(set(outgoing)==FIELDS and canonical(outgoing["anchor"])==canonical(anchor)
+                               and type(outgoing["messages"]) is list and len(outgoing["messages"])<=6,
+                               "guarded seat returned different progress")
+                        candidate=reply.get("seal")
+                    except Exception:
+                        fault("consensus","invalid-progress-frame",n)
+                        raise
                     frames[n]=outgoing
-                    if reply.get("seal") is not None:
-                        seal=reply["seal"]
+                    if n not in observed:
+                        note("consensus-"+n+"-first-frame","consensus","validated-frame",n)
+                        observed.add(n)
+                    if candidate is not None:
+                        seal,sealed_by=candidate,n
                         break
                 if seal is not None: break
-            if seal is None: pause(min(self.left(),0.05))
-        block=seal["native_block"]
-        ensure(block["body"]["transactions"]==[item] and len(block["certificate"])==3
-               and set(block["certificate"]).issubset(SEATS),"wrong native certified operations or quorum")
-        advanced=verify_certified(parent,seal,witness_keys=witness_keys)
-        ensure(advanced.height==parent.height+1 and block["body"]["parent_hash"]==parent.tip,"wrong next native block")
-        wallet.write_json(self.root/(stage+"-seal.json"),seal,max_bytes=parent.round_envelope_budget)
+            if seal is None:
+                try: pause(min(self.left(),0.05))
+                except Exception:
+                    fault("consensus","poll-wait-ended")
+                    raise
+        note("seal-received","seal","candidate-received",sealed_by)
+        try:
+            block=seal["native_block"]
+            ensure(block["body"]["transactions"]==[item] and len(block["certificate"])==3
+                   and set(block["certificate"]).issubset(SEATS),"wrong native certified operations or quorum")
+            advanced=verify_certified(parent,seal,witness_keys=witness_keys)
+            ensure(advanced.height==parent.height+1 and block["body"]["parent_hash"]==parent.tip,"wrong next native block")
+        except Exception:
+            fault("seal","invalid-native-seal",sealed_by)
+            raise
+        try: wallet.write_json(self.root/(stage+"-seal.json"),seal,max_bytes=parent.round_envelope_budget)
+        except Exception:
+            fault("seal","seal-file-not-confirmed",sealed_by)
+            raise
+        note("seal-persisted","seal","native-seal-file-written",sealed_by)
         return advanced,seal
 
     def accept_witnessed(self, parent, seal, witness_response, policy, witness_pin, previous, backend,
@@ -229,9 +302,14 @@ def guarded_stdio_seats(decision_raw, expected_sha256, manifest, cwd, stack, bud
                 stack.callback(self.pipe.close)
             ensure(self.started and op in {"restore","admit","poll","accept","measure"},
                    "outside the five stock seat operations")
-            self.pipe.write(canonical([op,*args],max_bytes=budget+MAX_BYTES+128)+b"\n",end)
-            native=self.pipe.response(end)
-            return loads(native[:-1],max_bytes=budget+MAX_BYTES+128)
+            try: request=canonical([op,*args],max_bytes=budget+MAX_BYTES+128)+b"\n"
+            except Exception: raise GuardedChannelHalt("before-transport") from None
+            try: self.pipe.write(request,end)
+            except Exception: raise GuardedChannelHalt("command-write-unconfirmed") from None
+            try: native=self.pipe.response(end)
+            except Exception: raise GuardedChannelHalt("reply-read-unconfirmed") from None
+            try: return loads(native[:-1],max_bytes=budget+MAX_BYTES+128)
+            except Exception: raise GuardedChannelHalt("reply-decode-failed") from None
 
     return {n:Seat(n,decision["seats"][n]) for n in SEATS}
 
