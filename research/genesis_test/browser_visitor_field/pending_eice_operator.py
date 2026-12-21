@@ -21,6 +21,10 @@ class Hold(RuntimeError): pass
 def need(v,code):
     if not v:raise Hold(code)
 
+def native_tip(value):
+    """Exact v3.3.3 block ID (not a SHA-256 artifact/transaction pin)."""
+    return type(value) is str and re.fullmatch(r"[0-9a-f]{96}:[0-9a-f]{96}",value) is not None
+
 def pin(v):
     return type(v) is str and re.fullmatch(r"[0-9a-f]{64}",v) is not None
 
@@ -35,8 +39,8 @@ def exact(v,fields,code):
 def inspect_plan(plan):
     exact(plan,("purpose","run","runtime","parent","pending","gateway","seats",
                 "stop_control","cleanup_control","not_before","latest_stop"),"bad-plan-shape")
-    need(plan["purpose"]==PURPOSE and all(pin(plan[k]) for k in (
-         "run","runtime","parent","pending","gateway","stop_control","cleanup_control")),"bad-plan-pins")
+    need(plan["purpose"]==PURPOSE and native_tip(plan["parent"]) and all(pin(plan[k]) for k in (
+         "run","runtime","pending","gateway","stop_control","cleanup_control")),"bad-plan-pins")
     need(type(plan["not_before"]) is type(plan["latest_stop"]) is int and
          0<plan["not_before"]<plan["latest_stop"],"bad-approved-window")
     seats=exact(plan["seats"],SEATS,"not-exact-four-seats")

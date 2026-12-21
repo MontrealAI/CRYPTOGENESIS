@@ -151,7 +151,8 @@ def make_aws(plan,config,cost,boot,aws_binary,approval,verify_auth,*,clock=time.
             need(pin_==digest(cost) and plan_==digest(plan) and pin(challenge),"no-spend-receipt-not-bound")
             # The AWS Free Tier API's documented endpoint is Virginia;
             # EC2/EICE/Scheduler/client identity remain pinned to Ohio.
-            a=run([str(aws_binary),"--profile",config["profile"],"--region","us-east-1",
+            profile=[] if config["profile"] is None else ["--profile",config["profile"]]
+            a=run([str(aws_binary),*profile,"--region","us-east-1",
                    "--no-cli-pager","--no-cli-auto-prompt","--output","json",
                    "--cli-connect-timeout","8","--cli-read-timeout","15",
                    "freetier","get-account-plan-state"],20)
