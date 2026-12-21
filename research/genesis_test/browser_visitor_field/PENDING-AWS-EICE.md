@@ -1,13 +1,15 @@
 # Exact-four Mac Studio AWS EICE provider binding (TEST source)
 
-No cloud call was made while developing/testing this package. Six source tests
+No cloud call was made while developing/testing this package. Seven source tests
 over fake AWS/SSH pass. Do not run without the separate #317 authority,
 independently reviewed private config and a measured guest executable.
 
 This adapter supplies concrete exact CLI argv for STS caller identity, EC2
 instance/volume/EICE endpoint readbacks, EventBridge Scheduler readback, Start
-and Stop of the same four existing validators, and revocation of only exact
-previously pinned temporary SG ingress rule IDs. It creates no infrastructure,
+and Stop of the same four existing validators, and revocation of the **one** pinned temporary TCP/22 egress rule from the EICE
+endpoint security group to the validator group by reference. Validator ingress
+from that endpoint is existing baseline and is observed read-only. Never call
+revoke-security-group-ingress or include the validator group in cleanup. It creates no infrastructure,
 users, keys, access rules or schedules and never starts or stops the gateway.
 The gateway is included only in readback. SSH uses only existing credentials
 and four explicit Ed25519 host key pins, one existing EICE route, native TLS
@@ -17,7 +19,8 @@ inheritance, no PTY, no forwarding, one fixed remote command.
 Use primary AWS reference for [open-tunnel](https://docs.aws.amazon.com/cli/latest/reference/ec2-instance-connect/open-tunnel.html),
 [endpoint readback](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-instance-connect-endpoints.html),
 [Scheduler readback](https://docs.aws.amazon.com/cli/latest/reference/scheduler/get-schedule.html),
-and [rule readback](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-security-group-rules.html).
+and [rule readback](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-security-group-rules.html),
+and [revoke egress by rule ID](https://docs.aws.amazon.com/cli/latest/reference/ec2/revoke-security-group-egress.html).
 Schedules must already be armed and their independently reviewed roles
 restricted; the adapter pins and verifies full action/role schedule input and
 exact target sets. It does not create a role or assume that IAM trust can be
@@ -72,5 +75,12 @@ unqualified; #316 is real stock over localhost, not EICE.
 
     python3 -B -m unittest -v test_pending_aws_eice
 
-Source SHA 6a5ba83b6673cb4217f47d4f5b3cb2a2afe8cbbb266a083051b2e1c75b21f780;
-test SHA 18f2b58eaf0fcd541c3ca79889e8d5bc2cd7515b910b16fc74ea221b140ac1ec.
+Source SHA 779232f520f55c6a77795dd0a76d005decdc4319c4a3fc367e0a460e12f2b8ec;
+test SHA a26116f4cf994f9520d6799e23c1c3708dc5793cb23e56d5b2139ec27b14f41a.
+
+The #320 same-pipe composition was also re-run against this corrected fake
+provider fixture (5/5). Wrong egress direction, destination, rule ID/action,
+missing baseline ingress, or a changed live rule prevent cleanup mutation on
+that rule. STOP remains pinned and independent. Re-observe baseline ingress and
+exact egress absence at closeout. No AWS or actual networks were called to
+test this change.
