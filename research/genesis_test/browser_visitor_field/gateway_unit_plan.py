@@ -1,6 +1,6 @@
 """Render a transient 8443 signer-free gateway unit. No side effects."""
 from ipaddress import IPv4Address
-import argparse,hashlib,json,os,re,stat,time
+import argparse,hashlib,json,os,pwd,re,stat,time
 from pathlib import Path
 SYSTEMD="/usr/bin/systemd-run"
 PYTHON="/usr/bin/python3"
@@ -16,8 +16,10 @@ HARDENING=("NoNewPrivileges=yes","ProtectSystem=strict","ProtectHome=yes","Priva
 def require(b):
     if not b: raise ValueError("gateway service plan invalid")
 def render(pl,now):
-    require(set(pl)=={"scope","private_bind","public_ip","origin","edge_expires","aws_stop","gateway_sha","ready"})
+    require(set(pl)=={"scope","private_bind","public_ip","origin","edge_expires","aws_stop","gateway_sha","service_account","ready"})
     s=pl["scope"]
+    account=pl["service_account"]
+    require(account in ("ubuntu","sovereign-edge"))
     require(type(s) is str and RE.fullmatch(s) and pl["gateway_sha"]==GATEWAY_SHA)
     require(type(now) is int and type(pl["edge_expires"]) is int and type(pl["aws_stop"]) is int
         and now<pl["edge_expires"] and pl["edge_expires"]+8<=pl["aws_stop"] and pl["aws_stop"]-now<=7200)
@@ -29,7 +31,7 @@ def render(pl,now):
     root=BASE/s
     unit="omega-00001-private-"+s[:20]
     props=HARDENING+(f"RuntimeMaxSec={pl['edge_expires']-now}s",f"ReadWritePaths={root/'mailbox'}")
-    argv=[SYSTEMD,"--unit="+unit,"--service-type=exec","--uid=sovereign-edge","--gid=sovereign-edge"]
+    argv=[SYSTEMD,"--unit="+unit,"--service-type=exec","--uid="+account,"--gid="+account]
     argv += ["--property="+x for x in props]
     argv += ["--",PYTHON,"-IB",str(root/"gateway.py"),"serve","--authorized-private-test",
              "--config",str(root/"runtime.json"),"--bind",str(private),"--port","8443",
@@ -50,6 +52,11 @@ def main():
     arm=render(plan,int(time.time()))
     root=BASE/plan["scope"]
     require(root.resolve()==root and root.is_dir())
+    account=pwd.getpwnam(plan["service_account"])
+    require(account.pw_uid!=0 and root.stat().st_uid==account.pw_uid)
+    for filename in ("runtime.json","tls/key.pem"):
+        item=(root/filename).lstat()
+        require(stat.S_ISREG(item.st_mode) and item.st_uid==account.pw_uid and item.st_mode&0o077==0)
     require(hashlib.sha256(digest(root/"gateway.py",131072)).hexdigest()==GATEWAY_SHA)
     cfg=json.loads(digest(root/"runtime.json",16384))
     require(cfg["scope"]==plan["scope"] and cfg["expires"]==plan["edge_expires"]
