@@ -6,6 +6,7 @@ and verified operational deadline, and owns the independent shutdown path.
 """
 from hashlib import sha256
 from pathlib import Path
+import json
 import time
 
 from cryptogenesis import history, wallet
@@ -246,12 +247,43 @@ class GuardedRound:
 
 
 
+KEYS=('frame','seal','round','own','decided')
+def pairs(items):
+    result={}
+    for k,v in items:
+        if k in result: raise ValueError("duplicate poll keys")
+        result[k]=v
+    return result
+def reject(_):
+    raise ValueError("invalid poll number")
+def decode_stock_poll(reply,budget,transport):
+    cap=min(transport,3*budget+256)
+    if type(reply) is not bytes or not (1<len(reply)<=cap) or not reply.endswith(b'\n') or reply.count(b'\n')!=1:
+        raise ValueError("invalid poll framing")
+    data=json.loads(reply[:-1].decode('ascii'),object_pairs_hook=pairs,parse_float=reject,parse_constant=reject)
+    if type(data) is not dict or tuple(data)!=KEYS or type(data['frame']) is not str or not data['frame'].isascii():
+        raise ValueError("unexpected poll fields")
+    # The authenticated stock writer uses exactly json.dumps(result) plus LF.
+    if json.dumps(data).encode('ascii')+b'\n'!=reply:
+        raise ValueError("noncanonical stock poll control record")
+    other={k:v for k,v in data.items() if k!='frame'}
+    if (type(other['round']) is not int or other['round']<0 or type(other['decided']) is not bool
+        or type(other['own']) is not list or not all(type(x) is str for x in other['own'])
+        or (other['seal'] is not None and type(other['seal']) is not dict)):
+        raise ValueError("invalid stock poll metadata")
+    canonical(other,max_bytes=budget)
+    decoded=loads(data['frame'].encode('ascii'),max_bytes=budget)
+    if canonical(decoded,max_bytes=budget)!=data['frame'].encode('ascii'):
+        raise ValueError("noncanonical native progress frame")
+    return data
+
+
 def guarded_stdio_seats(decision_raw, expected_sha256, manifest, cwd, stack, budget):
     """Bind the exact SHA-pinned local operator plan to the preserved stock Pipe."""
     import os
     from contextlib import ExitStack
     from cryptogenesis.codec import MAX_BYTES
-    from field_driver import Pipe, argv_shape
+    from field_driver import Pipe, argv_shape, RESPONSE_LIMIT
     ensure(type(decision_raw) is bytes and sha256(decision_raw).hexdigest()==expected_sha256,
            "wrong independently pinned private channel decision")
     decision=loads(decision_raw,max_bytes=65536)
@@ -308,7 +340,9 @@ def guarded_stdio_seats(decision_raw, expected_sha256, manifest, cwd, stack, bud
             except Exception: raise GuardedChannelHalt("command-write-unconfirmed") from None
             try: native=self.pipe.response(end)
             except Exception: raise GuardedChannelHalt("reply-read-unconfirmed") from None
-            try: return loads(native[:-1],max_bytes=budget+MAX_BYTES+128)
+            try:
+                if op=="poll": return decode_stock_poll(native,budget,RESPONSE_LIMIT)
+                return loads(native[:-1],max_bytes=budget+MAX_BYTES+128)
             except Exception: raise GuardedChannelHalt("reply-decode-failed") from None
 
     return {n:Seat(n,decision["seats"][n]) for n in SEATS}
