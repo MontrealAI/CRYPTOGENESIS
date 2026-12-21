@@ -44,6 +44,7 @@ def host(base):
         name={"boot":("opt","var","existing-kit"),"run":("run",)}[where]
         assert path.relative_to(base).parts[0] in name
     f.owns.side_effect=owns
+    f.locations.return_value=("boot-fixture","run-fixture")
     f.resolved_node.return_value="/dev/nvme1n1"
     return f
 
