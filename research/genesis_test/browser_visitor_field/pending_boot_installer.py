@@ -237,20 +237,146 @@ def ensure_dir(p,mode,fence,where):
     safe_dir(p,mode=mode)
     fence.owns(p,where)
 
+UBUNTU_STOCK=Path("/home/ubuntu/launch-omega-00001-inert/SOVEREIGN-Validator-TEST")
+STOCK_EXECUTABLES={"python/bin/python3.12"}
+STOCK_FILES=1448
+NOFOLLOW_DIR=os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC
+
+class StockInventory(dict):
+    def __init__(self,files,snapshot):
+        super().__init__(files)
+        self.snapshot=snapshot
+
+def stamp_stock(s):
+    return (s.st_dev,s.st_ino,s.st_mode,s.st_uid,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+
+def stock_source_uid(root):
+    if root!=UBUNTU_STOCK:return os.geteuid()
+    import pwd
+    account=pwd.getpwnam("ubuntu")
+    need(account.pw_name=="ubuntu" and account.pw_uid>0 and account.pw_dir=="/home/ubuntu",
+         "unexpected-ubuntu-stock-account")
+    return account.pw_uid
+
+def open_stock_root(root,owner):
+    need(root.is_absolute() and len(root.parts)>1 and ".." not in root.parts,"unsafe-stock-source-path")
+    fd=os.open("/",NOFOLLOW_DIR)
+    try:
+        for ix,n in enumerate(root.parts[1:],1):
+            item=os.open(n,NOFOLLOW_DIR,dir_fd=fd)
+            os.close(fd);fd=item
+            s=os.fstat(fd)
+            if root==UBUNTU_STOCK:
+                need(s.st_uid==(0 if ix==1 else owner) and not (s.st_mode&0o7022),
+                     "unsafe-original-ubuntu-stock-ancestor")
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+def stock_mode(s,owner,device,regular):
+    need(s.st_dev==device and s.st_uid==owner and not (s.st_mode&0o7022) and
+         (stat.S_ISREG(s.st_mode) and s.st_nlink==1 if regular else stat.S_ISDIR(s.st_mode)),
+         "unsafe-stock-owner-type-or-mode")
+
+def stock_regular(parent,name,owner,device,expected_stamp,*,hash_pin,copy_to=None,keep=False):
+    handle=os.open(name,os.O_PATH|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+    try:
+        s=os.fstat(handle);sig=stamp_stock(s)
+        stock_mode(s,owner,device,True)
+        need(expected_stamp is None or sig==expected_stamp,"stock-source-changed-after-verification")
+        need(not keep or 0<s.st_size<=4*1024*1024,"unsafe-pinned-stock-manifest-size")
+        # First pin a regular inode without opening a device or FIFO for I/O.
+        fd=os.open("/proc/self/fd/"+str(handle),os.O_RDONLY|os.O_NONBLOCK|os.O_CLOEXEC)
+        with os.fdopen(fd,"rb") as inp:
+            need(stamp_stock(os.fstat(inp.fileno()))==sig,"stock-source-inode-changed")
+            dig=sha256();chunks=[] if keep else None;out=None
+            try:
+                if copy_to is not None:
+                    path,mode=copy_to
+                    f=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,mode)
+                    out=os.fdopen(f,"wb")
+                left=s.st_size
+                while left:
+                    data=inp.read(min(left,1024*1024))
+                    need(bool(data),"stock-file-disappeared-during-read")
+                    left-=len(data)
+                    dig.update(data)
+                    if chunks is not None:chunks.append(data)
+                    if out is not None:out.write(data)
+                need(inp.read(1)==b"" and dig.hexdigest()==hash_pin and
+                     stamp_stock(os.fstat(inp.fileno()))==sig and
+                     stamp_stock(os.stat(name,dir_fd=parent,follow_symlinks=False))==sig,
+                     "stock-source-byte-or-inode-pin-mismatch")
+                if out is not None:out.flush();os.fchmod(out.fileno(),mode);os.fsync(out.fileno())
+            finally:
+                if out is not None:out.close()
+        return sig,(b"".join(chunks) if keep else None)
+    finally:os.close(handle)
+
+def scan_stock(root,owner,expected=None,copy_to=None,boot_dev=None):
+    """Mutable Ubuntu files are checked through dirfds, never executed as root."""
+    root=Path(root)
+    fd=open_stock_root(root,owner)
+    new={}
+    previous=None if expected is None else expected.snapshot
+    try:
+        rs=os.fstat(fd);device=rs.st_dev
+        stock_mode(rs,owner,device,False)
+        need(boot_dev is None or f"{os.major(device)}:{os.minor(device)}"==boot_dev,
+             "stock-source-not-on-verified-boot-root")
+        want_sig=lambda key:None if previous is None else previous[key]
+        new["MANIFEST.json"],raw=stock_regular(fd,"MANIFEST.json",owner,device,want_sig("MANIFEST.json"),
+                                              hash_pin=STOCK_MANIFEST,keep=True)
+        m=decode(raw)
+        need(m["activation"] is False and m["authority"] is None and m["genesis"] is None
+             and m["runtime"]==STOCK_RUNTIME,"inactive-stock-metadata-disagrees")
+        want=m["files"]
+        need(type(want) is dict and len(want)==STOCK_FILES and "MANIFEST.json" not in want
+             and STOCK_EXECUTABLES<=want.keys()
+             and (expected is None or want==expected),"installed-stock-1448-inventory-disagrees")
+        children={}
+        for key,x in {**want,"MANIFEST.json":STOCK_MANIFEST}.items():
+            p=Path(key)
+            need(key==p.as_posix() and not p.is_absolute() and p.parts and ".." not in p.parts
+                 and pin(x),"unsafe-pinned-stock-path")
+            for j,name in enumerate(p.parts):children.setdefault(p.parts[:j],set()).add(name)
+        def walk(folder,parts):
+            key="/".join(parts)+"/"
+            st=os.fstat(folder);sig=stamp_stock(st);new[key]=sig
+            stock_mode(st,owner,device,False)
+            need(previous is None or sig==want_sig(key),"stock-directory-changed-after-verification")
+            names=children[parts]
+            need(set(os.listdir(folder))==names,"installed-stock-unexpected-entry")
+            if copy_to is not None and parts:(copy_to.joinpath(*parts)).mkdir(mode=0o700)
+            for name in sorted(names):
+                next_parts=parts+(name,);rel="/".join(next_parts)
+                if next_parts in children:
+                    kid=os.open(name,NOFOLLOW_DIR,dir_fd=folder)
+                    try:walk(kid,next_parts)
+                    finally:os.close(kid)
+                    need(stamp_stock(os.stat(name,dir_fd=folder,follow_symlinks=False))==new[rel+"/"],
+                         "stock-parent-path-rebound")
+                else:
+                    if copy_to is None and not parts and name=="MANIFEST.json":continue
+                    dest=None if copy_to is None else (copy_to/rel,0o555 if rel in STOCK_EXECUTABLES else 0o444)
+                    x=STOCK_MANIFEST if rel=="MANIFEST.json" else want[rel]
+                    new[rel],_=stock_regular(folder,name,owner,device,
+                         new["MANIFEST.json"] if rel=="MANIFEST.json" else want_sig(rel),hash_pin=x,copy_to=dest)
+            need(set(os.listdir(folder))==names and stamp_stock(os.fstat(folder))==sig,
+                 "stock-tree-changed-during-scan")
+        walk(fd,())
+        check=open_stock_root(root,owner)
+        try:need(stamp_stock(os.fstat(check))==new["/"],"stock-root-path-rebound")
+        finally:os.close(check)
+        return root,StockInventory(want,new)
+    finally:os.close(fd)
+
 def verify_stock(root):
-    root=safe_dir(root)
-    manifest=read(root/"MANIFEST.json",4*1024*1024,STOCK_MANIFEST)
-    m=decode(manifest)
-    need(m["activation"] is False and m["authority"] is None and m["genesis"] is None
-         and m["runtime"]==STOCK_RUNTIME,"inactive-stock-metadata-disagrees")
-    seen={}
-    for p in root.rglob("*"):
-        s=p.lstat()
-        need(s.st_uid==os.geteuid() and not s.st_mode&0o022 and not p.is_symlink()
-             and (p.is_file() or p.is_dir()),"unsafe-installed-stock-entry")
-        if p.is_file() and p!=root/"MANIFEST.json":seen[str(p.relative_to(root))]=h(p.read_bytes())
-    need(seen==m["files"] and len(seen)==1448,"installed-stock-1448-inventory-disagrees")
-    return root,seen
+    return scan_stock(root,os.geteuid())
+
+def verify_stock_source(root,boot_dev=None):
+    return scan_stock(root,stock_source_uid(root),boot_dev=boot_dev)
 
 LAUNCH_BYTES={
     "pending-recovery-guest":b"#!/bin/sh\nset -eu\n[ \"$#\" -eq 0 ] || exit 64\n# This uses the existing privileged staging route; it creates no permission.\nexec /usr/bin/sudo -n -- /usr/bin/unshare --mount --propagation private -- /opt/sovereign/pending-kit/python/bin/python3.12 -ISB /opt/sovereign/pending-field/pending_recovery_guest.py\n",
@@ -342,33 +468,33 @@ def provision_kit(source,want,target,fence):
         return
     tmp=Path(tempfile.mkdtemp(prefix=".pending-stock-copy-",dir=target.parent))
     try:
-        # Copy only the exact independently authenticated manifest inventory
-        # from the existing root-installed kit, not the directory as a blob.
-        all_={**want,"MANIFEST.json":STOCK_MANIFEST}
-        for rel,x in all_.items():
-            a=source/rel
-            stat_=a.lstat()
-            need(not a.is_symlink() and a.is_file(),"installed-kit-file-type-changed")
-            b=read(a,max(stat_.st_size,1),x,allow_empty=True)
-            dest=tmp/rel
-            dest.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
-            regular_noreplace(dest,b,0o555 if stat_.st_mode&0o111 else 0o444)
-        verify_stock(tmp)
+        fence.owns(tmp,"boot")
+        scan_stock(source,stock_source_uid(source),expected=want,copy_to=tmp,boot_dev=fence.locations()[0])
+        checked,w=verify_stock(tmp)
+        need(w==want,"root-owned-copied-stock-bytes-differ")
+        fence.owns(checked,"boot")
         for d in sorted((p for p in tmp.rglob("*") if p.is_dir()),key=lambda p:len(p.parts),reverse=True):
             os.chmod(d,0o555)
         os.chmod(tmp,0o555)
-        fence.check()
+        fence.check();fence.owns(tmp,"boot")
         rename_noreplace(tmp,target)
     finally:
         if tmp.is_dir():
             for d in [tmp,*(p for p in tmp.rglob("*") if p.is_dir())]:os.chmod(d,0o700)
             shutil.rmtree(tmp)
-    verify_stock(target)
+    actual,w=verify_stock(target)
+    need(w==want,"published-root-owned-kit-differs")
+    fence.owns(actual,"boot")
 
-def install(case,source,files,layout,fence,preview=True,stock_check=verify_stock,kit_install=provision_kit):
+def install(case,source,files,layout,fence,preview=True,stock_check=None,kit_install=provision_kit):
     fence.check()
-    fence.locations()
-    kit,stock=stock_check(source)
+    boot_dev=fence.locations()[0]
+    if stock_check is None and os.path.lexists(layout.kit):
+        fence.owns(layout.kit,"boot")
+        kit,stock=verify_stock(layout.kit)  # An existing permanent copy never gets replaced.
+    else:
+        fence.owns(source,"boot")
+        kit,stock=verify_stock_source(source,boot_dev) if stock_check is None else stock_check(source)
     fence.owns(kit,"boot")
     if preview:return {"mode":"read-only-preview","seat":case["seat"],"stock_inventory":len(stock),
                        "original_mutation":False,"AWS":False,"activation":False}
