@@ -80,8 +80,6 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     profile.submission===undefined && bindings.chain===profile.pins.chain &&
     bindings.head===profile.pins.head && typeof bindings.grant==='function' &&
     typeof bindings.submit==='function'
-  // Only the bound, single-origin, named-payee build offers guided creation.
-  const guided=!!(armed && namedRecipient)
   const box=add(root,'section')
   box.className='panel'
   box.style.overflowWrap='anywhere'
@@ -96,17 +94,6 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     return panel
   })
   const [discover,watch,get,pay,verify,introduce]=panels
-  if (guided) {
-    note.textContent=t('Your device checks the certified history before opening a wallet.',
-      'Votre appareil vérifie l’historique certifié avant d’ouvrir un portefeuille.')
-    discover.hidden=true
-    get.querySelector('h3').textContent=t('Your wallet','Votre portefeuille')
-    watch.querySelector('h3').textContent=t('Certified history','Historique certifié')
-    pay.querySelector('h3').textContent=t('Payment','Paiement')
-    verify.querySelector('h3').textContent=t('Receipt','Reçu')
-    introduce.hidden=true
-    box.insertBefore(get,watch)
-  }
   const chain=profile?.pins?.chain
   async function read() {
     requireThat(enabled)
@@ -117,12 +104,6 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
           h.rows[floorHeight-1]?.receipt.block_hash===profile.pins.tip)
         history=h
         block.textContent=words.found+h.rows.length+' · '+new URL(origin).host
-        if (guided) {
-          const until=JSON.parse(h.payload.checkpoints.at(-1)).statement.valid_until
-          requireThat(Number.isSafeInteger(until) && until*1000>Date.now())
-          block.textContent+=t(' · Witness expires at ',' · Expiration du témoignage à ')+
-            new Date(until*1000).toLocaleTimeString(fr?'fr-CA':'en-CA')
-        }
         return h
       } catch { /* Retry reads only. */ }
     }
@@ -139,49 +120,25 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   const find=button(discover,t('Find approved NODEs','Trouver les NŒUDS approuvés'),refresh)
   const block=add(watch,'p')
   const update=button(watch,t('Refresh certified blocks','Actualiser les blocs certifiés'),refresh)
-  const guidance=add(get,'p',guided ? '' : t(
-    'Disposable TEST only. Record your new code privately and re-enter it below. Never share it.',
+  add(get,'p',t('Disposable TEST only. Record your new code privately and re-enter it below. Never share it.',
     'TEST jetable uniquement. Conservez votre nouveau code en privé et ressaisissez-le ci-dessous. Ne le partagez jamais.'))
   const backup=add(get,'code')
-  const create=button(get,guided ? t('Create a TEST wallet','Créer un portefeuille TEST') :
-    t('Create a wallet code','Créer un code de portefeuille'),async()=>{
-    requireThat(armed && !identity && !backup.textContent)
-    if (guided) await read()
-    requireThat(history)
+  const create=button(get,t('Create a wallet code','Créer un code de portefeuille'),async()=>{
+    requireThat(armed && history && !identity && !backup.textContent)
     const secret=createRecovery()
-    try {
-      if (guided) {
-        const id=await inWorker(secret.slice(),chain,{kind:'identify'})
-        const state=certifiedState(history,profile.pins,id.account)
-        requireThat(!state.owner)
-        identity=id
-        display(state)
-      }
-      backup.textContent=hex(secret)
-    } finally { secret.fill(0) }
+    try { backup.textContent=hex(secret) } finally { secret.fill(0) }
     note.textContent=t('Save this code before leaving.','Conservez ce code avant de partir.')
   })
-  let recovering=false
-  const chooseRecovery=guided ? button(get,'',async()=>{
-    recovering=!recovering
-    note.textContent=t('Your device verifies the chain when you open the wallet.',
-      'Votre appareil vérifie la chaîne à l’ouverture du portefeuille.')
-  }) : null
-  const recovery=guided ? add(get,'p',t('Already have a wallet? Enter your saved code below.',
-    'Vous avez déjà un portefeuille? Saisissez votre code ci-dessous.')) : null
   const code=input(get,t('Local TEST recovery code','Code de récupération TEST local'),'password')
   code.maxLength=64
-  function take(saved=false) {
-    // Only the explicit backup confirmation may use the just-created code.
-    // Payments always require a new entry. Never persist or copy it to a clipboard.
-    const v=saved ? backup.textContent : code.value.toLowerCase()
-    if (saved) backup.textContent=''
+  function take() {
+    const v=code.value.toLowerCase()
     code.value=''
     requireThat(validId(v) && (!backup.textContent || backup.textContent===v))
     return Uint8Array.from(v.match(/../g),pair=>parseInt(pair,16))
   }
-  async function reauthenticate(saved=false) {
-    const secret=take(saved)
+  async function reauthenticate() {
+    const secret=take()
     try {
       const id=await inWorker(secret.slice(),chain,{kind:'identify'})
       requireThat(id.account===identity.account && samePolicy(id.policy,identity.policy))
@@ -215,9 +172,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     activeNonce=nonce
     activeId=recorded
   }
-  const unlock=button(get,guided ? t('Recover my wallet','Récupérer mon portefeuille') :
-    t('Open or recover','Ouvrir ou récupérer'),async()=>{
-    if (guided) await read()
+  const unlock=button(get,t('Open or recover','Ouvrir ou récupérer'),async()=>{
     requireThat(armed && history)
     draft=null
     const id=await inWorker(take(),chain,{kind:'identify'})
@@ -257,7 +212,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       }
     }
   })
-  const terms=add(get,'p',words.grant)
+  add(get,'p',words.grant)
   const grant=button(get,t('Request TEST once','Demander des TEST une fois'),async()=>{
     requireThat(armed && identity && !uncertain)
     const s=certifiedState(await read(),profile.pins,identity.account)
@@ -265,7 +220,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     const key='test-grant-v1:'+chain+':'+identity.account
     await navigator.locks.request(key,async()=>{
       requireThat(localStorage.getItem(key)===null)
-      const secret=await reauthenticate(guided && !!backup.textContent)
+      const secret=await reauthenticate()
       try {
         localStorage.setItem(key,'hold')
         requireThat(localStorage.getItem(key)==='hold')
@@ -342,47 +297,6 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     for (const item of controls) item.disabled=busy || !armed
     for (const item of [find,update,earlier,latest,check]) item.disabled=busy || !enabled
     if (!armed || busy) return
-    if (guided) {
-      const fresh=!!backup.textContent
-      let funded=false,held=false
-      if (identity) {
-        try {
-          held=localStorage.getItem('test-grant-v1:'+chain+':'+identity.account)!==null
-          if (history) funded=!!certifiedState(history,profile.pins,identity.account).owner
-        } catch {
-          history=null
-          draft=null
-          note.textContent=uncertain ? words.pending : t('Stop. Refresh certified history before continuing.',
-            'Arrêtez. Actualisez l’historique certifié avant de continuer.')
-        }
-      }
-      chooseRecovery.hidden=!!identity
-      chooseRecovery.textContent=recovering ? t('Back to creation','Retour à la création') :
-        t('Recover a wallet','Récupérer un portefeuille')
-      create.hidden=!!identity || recovering
-      recovery.hidden=unlock.hidden=!!identity || !recovering
-      backup.hidden=!fresh
-      watch.hidden=!identity && !history
-      pay.hidden=!funded || uncertain
-      verify.hidden=!funded && !uncertain
-      code.parentElement.hidden=(!identity && !recovering) || fresh || uncertain || !!identity && !funded && held
-      if (funded) pay.insertBefore(code.parentElement,send)
-      else if (code.parentElement.parentElement!==get) get.insertBefore(code.parentElement,unlock)
-      grant.hidden=terms.hidden=!identity || funded || held
-      grant.textContent=fresh ? t('I saved my code · Request 100 TEST','Code sauvegardé · Demander 100 TEST') :
-        t('Request TEST once','Demander des TEST une fois')
-      guidance.textContent=fresh ? t('Save this code privately. You will need it to sign. Never share it.',
-        'Gardez ce code en lieu sûr. Vous en aurez besoin pour signer. Ne le partagez jamais.') :
-        held && !funded ? t('Grant already requested. Refresh history only. Do not request again.',
-        'Demande déjà envoyée. Actualisez seulement l’historique. Ne renvoyez rien.') : ''
-      create.disabled=create.hidden
-      unlock.disabled=unlock.hidden
-      grant.disabled=grant.hidden || uncertain || !history
-      prepare.disabled=pay.hidden
-      send.disabled=pay.hidden || !draft
-      code.disabled=code.parentElement.hidden
-      return
-    }
     create.disabled=!history || !!identity || !!backup.textContent
     unlock.disabled=!history || uncertain
     code.disabled=!history || uncertain
@@ -392,7 +306,6 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   function clearWallet() {
     draft=null
     identity=null
-    recovering=false
     activeId=null
     activeNonce=null
     uncertain=false

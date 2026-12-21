@@ -36,6 +36,7 @@ export CRYPTOGENESIS_LIBSODIUM=$STOCK/candidate/lib/libsodium.so.23
 check 'fresh visitor policy and refusal cases' PASS node \
   "$DYNAMIC_MODULE_DIR/visitor_profile_test.mjs" "$STOCK/candidate/web/pq.js"
 for test in browser_visitor_controls/test_h24_controls.py \
+            browser_visitor_field/preprompt/test_readiness.py \
             browser_visitor_field/test_gateway_unit_plan.py \
             browser_visitor_field/test_owner_exchange.py \
             browser_visitor_field/test_h2_restore_readback.py \
@@ -56,3 +57,11 @@ check 'EN fresh visitor / lost ACK / same ID in clean FR profile / 10000 TEST' \
 check 'FR fresh visitor / signer-free HTTPS edge / grant and payment / H4' \
   'PASS: actual browser through exact hardened edge' \
   bash "$Q/browser_visitor_field/disposable_edge/run_browser_smoke.sh"
+
+# The guided field overlay pins the original base renderer and #299 modules.
+for lang in en fr; do
+  check "guided mobile Chromium ($lang) / lost ACK / fresh profile / H4 / no resend" \
+    'PASS guided lost ACK, exact receipt recovered, one grant POST and one payment POST' \
+    env GUIDED_LOST_ACK=1 GUIDED_SEND_LANGUAGE="$lang" \
+    bash "$Q/browser_visitor_field/guided/run_guided_smoke.sh"
+done

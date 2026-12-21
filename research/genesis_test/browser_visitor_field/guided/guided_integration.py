@@ -42,7 +42,27 @@ for name in ['verify.js','entrance.mjs','wallet.mjs','journey.mjs']:
 code=secrets.token_urlsafe(32)
 c=dict(scope=secrets.token_hex(32),accessDigest=g.sha(code.encode()),cookieKey=secrets.token_hex(32),expires=end,
         build=str(build),buildSha256=bsha,proofs=str(proofs),mailbox=str(mail))
-app=g.App(c,disposable=True);edge.RequestHandlerClass=g.handler(app)
+app=g.App(c,disposable=True)
+posts=[]
+drop=os.environ.get('GUIDED_LOST_ACK')=='1'
+class Observed(g.handler(app)):
+    # Fixture fault after the actual edge has accepted the request. Send headers
+    # and a partial body so the browser cannot transparently retry the POST.
+    def do_POST(self):
+        if self.path in ('/operations/grant','/operations/pay'):
+            posts.append(self.path)
+        return super().do_POST()
+    def respond(self,status,body=b'',mime='application/json',headers=None):
+        if drop and self.path=='/operations/pay' and status==200:
+            self.send_response(status)
+            self.send_header('Content-Type',mime)
+            self.send_header('Content-Length',str(len(body)))
+            self.end_headers()
+            self.wfile.write(body[:1])
+            self.close_connection=True
+            return
+        return super().respond(status,body,mime,headers)
+edge.RequestHandlerClass=Observed
 threading.Thread(target=edge.serve_forever,daemon=True).start()
 proc=subprocess.Popen(['python',os.environ['EDGE_BROWSER_DRIVER'],origin],stdin=subprocess.PIPE,text=True)
 proc.stdin.write(code+'\n');proc.stdin.close()
@@ -65,5 +85,7 @@ while proc.poll() is None:
 edge.shutdown();edge.server_close()
 assert proc.wait()==0 and granted and paid and len(ids)==1
 assert sum(a[0] for a in snapshot()['rows'][-1]['accounts'].values())==10000
+assert posts==['/operations/grant','/operations/pay']
+if drop: print('PASS guided lost ACK, exact receipt recovered, one grant POST and one payment POST')
 print('PASS: actual browser through exact hardened edge, one native grant, one signed payment, independently verified disposable Block 4, 10000 TEST.')
 

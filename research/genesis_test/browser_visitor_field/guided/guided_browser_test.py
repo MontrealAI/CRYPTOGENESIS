@@ -1,10 +1,10 @@
 """Real-browser guided private onboarding and actual disposable native receipt."""
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
-import sys,re,time
+import os,sys,re,time
 origin=sys.argv[1];code=sys.stdin.readline().strip()
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--ignore-certificate-errors-spki-list='+Path('tls.spki').read_text().strip()])
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE','/usr/bin/google-chrome'),headless=True,args=['--ignore-certificate-errors-spki-list='+Path('tls.spki').read_text().strip()])
     def open(lang):
         page=browser.new_page(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True)
         page.goto(origin+('/start/fr' if lang=='fr' else '/start')+'#'+code)
@@ -35,35 +35,40 @@ with sync_playwright() as p:
     expect(create).to_be_enabled()
     expect(box.get_by_role('button',name='Request TEST once')).to_be_hidden()
     english.close()
-    page,box=open('fr')
-    expect(page.get_by_text('ESSAI TEST PRIVÉ',exact=True)).to_be_visible()
-    expect(page.get_by_text('APERÇU EN LECTURE SEULE',exact=True)).to_have_count(0)
+    lang=os.environ.get('GUIDED_SEND_LANGUAGE','fr')
+    assert lang in ('en','fr')
+    def label(en,fr): return en if lang=='en' else fr
+    page,box=open(lang)
+    expect(page.get_by_text(label('PRIVATE TEST','ESSAI TEST PRIVÉ'),exact=True)).to_be_visible()
+    expect(page.get_by_text(label('READ-ONLY PREVIEW','APERÇU EN LECTURE SEULE'),exact=True)).to_have_count(0)
     btn=lambda s:box.get_by_role('button',name=s,exact=True)
     sent=[]
     page.on("request",lambda r:sent.append(r.url) if '/operations/' in r.url and r.method=='POST' else None)
-    btn('Créer un portefeuille').click()
-    expect(box.get_by_role('status')).to_contain_text('Portefeuille ouvert',timeout=180000)
+    btn(label('Create wallet','Créer un portefeuille')).click()
+    expect(box.get_by_role('status')).to_contain_text(label('Wallet open','Portefeuille ouvert'),timeout=180000)
     expect(box.locator('code')).to_have_text('')
     assert not sent
-    box.get_by_text('Sauvegarde de récupération (facultative)',exact=True).click()
+    box.get_by_text(label('Recovery backup (optional)','Sauvegarde de récupération (facultative)'),exact=True).click()
     expect(box.locator('code')).to_have_text(re.compile('[a-f0-9]{64}'))
     recovery=box.locator('code').inner_text()
-    box.get_by_text('Sauvegarde de récupération (facultative)',exact=True).click()
+    box.get_by_text(label('Recovery backup (optional)','Sauvegarde de récupération (facultative)'),exact=True).click()
     expect(box.locator('code')).to_have_text('')
     assert not sent
-    btn('Demander des TEST une fois').click()
+    btn(label('Request TEST once','Demander des TEST une fois')).click()
     account=box.locator('p').filter(has_text=re.compile(r'^wallet-[a-f0-9]{40} · 100 TEST$')).first
     expect(account).to_be_visible(timeout=180000)
     name=account.inner_text().split(' · ')[0]
     assert len(sent)==1 and sent[0].endswith('/grant')
-    box.get_by_label('Montant en TEST').fill('7')
-    expect(box.get_by_label('Portefeuille destinataire')).to_have_value('alice')
-    btn('Examiner le paiement').click()
-    send=btn('Signer et envoyer une fois')
+    box.get_by_label(label('Amount in TEST','Montant en TEST')).fill('7')
+    expect(box.get_by_label(label('Receiving wallet','Portefeuille destinataire'))).to_have_value('alice')
+    btn(label('Review payment','Examiner le paiement')).click()
+    send=btn(label('Sign and send once','Signer et envoyer une fois'))
     expect(send).to_be_enabled(timeout=180000)
-    expect(box.get_by_label('Code de récupération TEST local')).to_be_hidden()
+    expect(box.get_by_label(label('Local TEST recovery code','Code de récupération TEST local'))).to_be_hidden()
+    failed=[]
+    page.on('requestfailed',lambda r:failed.append(True) if r.url==origin+'/operations/pay' else None)
     send.click()
-    idfield=box.get_by_label('Identifiant du paiement',exact=True)
+    idfield=box.get_by_label(label('Payment ID','Identifiant du paiement'),exact=True)
     expect(idfield).to_have_value(re.compile('[a-f0-9]{64}'),timeout=180000)
     txid=idfield.input_value()
     end=time.monotonic()+180
@@ -78,34 +83,39 @@ with sync_playwright() as p:
         if observed is True:break
         time.sleep(.3)
     else:raise AssertionError('The exact disposable H4 receipt ID did not arrive')
-    btn('Vérifier les reçus localement').click()
-    expect(box.get_by_role('status')).to_contain_text('Paiement vérifié sur cet appareil au bloc 4',timeout=180000)
+    if os.environ.get('GUIDED_LOST_ACK')=='1':
+        expect(send).to_be_disabled()
+        assert failed==[True]
+    btn(label('Verify receipts locally','Vérifier les reçus localement')).click()
+    expect(box.get_by_role('status')).to_contain_text(label('Verified on this device at block 4','Paiement vérifié sur cet appareil au bloc 4'),timeout=180000)
     assert len(sent)==2 and sent[1].endswith('/pay')
     page.close()
-    page,box=open('en')
-    box.get_by_role('button',name='Recover a wallet',exact=True).click()
-    field=box.get_by_label('Local TEST recovery code',exact=True)
+    # A separate context in the other language must verify the exact same receipt.
+    lang='fr' if lang=='en' else 'en'
+    page,box=open(lang)
+    box.get_by_role('button',name=label('Recover a wallet','Récupérer un portefeuille'),exact=True).click()
+    field=box.get_by_label(label('Local TEST recovery code','Code de récupération TEST local'),exact=True)
     expect(field).to_be_visible()
     assert field.bounding_box()['width']>=260
-    recover=box.get_by_role('button',name='Open recovered wallet',exact=True)
+    recover=box.get_by_role('button',name=label('Open recovered wallet','Ouvrir le portefeuille récupéré'),exact=True)
     expect(recover).to_be_disabled()
-    expect(box.get_by_text('Paste the 64-character code you saved privately. Never send it to anyone.')).to_be_visible()
+    expect(box.get_by_text(label('Paste the 64-character code you saved privately. Never send it to anyone.','Collez le code de 64 caractères gardé en privé. Ne l’envoyez à personne.'))).to_be_visible()
     field.fill(recovery)
     expect(recover).to_be_enabled()
     recover.click()
     expect(box.get_by_text(name+' · 84 TEST')).to_be_visible(timeout=180000)
     expect(field).to_be_hidden()
     expect(box.locator('code')).to_have_text('')
-    box.get_by_label('Payment ID',exact=True).fill(txid)
-    box.get_by_role('button',name='Verify receipts locally',exact=True).click()
-    expect(box.get_by_role('status')).to_contain_text('Verified on this device at block 4',timeout=180000)
+    box.get_by_label(label('Payment ID','Identifiant du paiement'),exact=True).fill(txid)
+    box.get_by_role('button',name=label('Verify receipts locally','Vérifier les reçus localement'),exact=True).click()
+    expect(box.get_by_role('status')).to_contain_text(label('Verified on this device at block 4','Paiement vérifié sur cet appareil au bloc 4'),timeout=180000)
     # Simulate crossing the controller's exact rendered end without a real running clock.
     page.evaluate("Date.now=()=>Number.MAX_SAFE_INTEGER")
-    box.get_by_role('button',name='Refresh certified blocks').click()
-    expect(box.get_by_role('status')).to_contain_text('This private test link has expired')
-    expect(box.get_by_role('button',name='Refresh certified blocks',include_hidden=True)).to_be_disabled()
-    expect(box.get_by_role('button',name='Create wallet',exact=True)).to_be_disabled()
-    expect(box.get_by_role('button',name='Recover a wallet',exact=True)).to_be_disabled()
+    box.get_by_role('button',name=label('Refresh certified blocks','Actualiser les blocs certifiés')).click()
+    expect(box.get_by_role('status')).to_contain_text(label('This private test link has expired','Ce lien d’essai privé a expiré'))
+    expect(box.get_by_role('button',name=label('Refresh certified blocks','Actualiser les blocs certifiés'),include_hidden=True)).to_be_disabled()
+    expect(box.get_by_role('button',name=label('Create wallet','Créer un portefeuille'),exact=True)).to_be_disabled()
+    expect(box.get_by_role('button',name=label('Recover a wallet','Récupérer un portefeuille'),exact=True)).to_be_disabled()
     browser.close()
 print('PASS: guided EN/FR, proof unavailable fails closed, optional backup, manual same wallet recovery, full-width hidden/visible local field, no automatic grant or payment, native H4 receipt.',flush=True)
 

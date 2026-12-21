@@ -23,3 +23,9 @@ BASE_SOURCE_DIR=... READER_SITE_DIR=... STOCK=... GRANTS_DIR=... \
 ```
 
 `BASE_SOURCE_DIR` is pinned #297; `READER_SITE_DIR` pinned #292 Community pages; `STOCK` authenticated #295 extracted archive; `GRANTS_DIR` pinned #290; `DYNAMIC_MODULE_DIR` exact original #299 c9c3f58c browser_return; `ADAPTER_DIR` exact #299 browser_visitor_service; `EXACT_FIXTURE` exact #299 browser_visitor_https/fixture.py; `EDGE_SOURCE_DIR` reviewed base gateway. Also requires the same installed Python Playwright/Chromium/OpenSSL as the earlier private edge fixture. Driver checks initially enabled EN/FR Create, unavailability fail-closed, no automatic grant/payment, optional hidden backup, real H3/H4 one-grant/one-payment path, fresh-profile standard manual recovery, a full-width labeled local input, and independent native H4 receipt verification. This is not a replacement for actual physical iPhone Safari/time-window readiness.
+
+## Current clean-checkout regression
+
+Follow the [main runbook](../../../../docs/COMMUNITY-TEST-00001-REPRODUCTION.md). Its single command now stages all inputs above from the authenticated release, pinned #297 fixture and reviewed checkout. The base gateway, browser modules and guided entrance must pass the renderer’s exact digest checks. Do not repin them just to make a test pass.
+
+The disposable driver accepts the locked Chromium binary through `CHROMIUM_EXECUTABLE`. With `GUIDED_LOST_ACK=1`, only the loopback test handler truncates the accepted payment response. The test checks the browser’s request failure and counts the actual POSTs at the server. Each `GUIDED_SEND_LANGUAGE=en` or `fr` run must see one grant and one payment, verify the H4 receipt, close the page and recover the same ID in a fresh profile using the other language. A simulated clock crossing the configured end must disable the controls. No secret, browser profile, raw request, receipt file or private route goes into the report.

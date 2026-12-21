@@ -5,7 +5,7 @@ from pathlib import Path
 SYSTEMD="/usr/bin/systemd-run"
 PYTHON="/usr/bin/python3"
 BASE=Path("/run/omega-00001-visitor")
-GATEWAY_SHA="a271537e9dbd08edbd71f37c20505121ad19dcf49fc3d83ddb76a47ff73c387a"
+GATEWAY_SHA="164cded503a54b4e99c0d0f3a7cc7ff35174d7d863ebc5365c4a1df41ffaa9d8"
 RE=re.compile(r"[0-9a-f]{64}")
 HARDENING=("NoNewPrivileges=yes","ProtectSystem=strict","ProtectHome=yes","PrivateDevices=yes",
            "PrivateTmp=yes","ProtectClock=yes","ProtectKernelTunables=yes","ProtectKernelModules=yes",
