@@ -136,8 +136,8 @@ def make_aws(plan,config,cost,boot,aws_binary,approval,verify_auth,*,clock=time.
     # production. Test injection is never selected from any CLI input.
     run=argv_json or run_json
     class BootPinned(AwsEice):
-        def _instances(self):
-            rows=super()._instances()
+        def _instance_rows(self):
+            rows=super()._instance_rows()
             for n in SEATS:
                 x=rows[self.p["seats"][n]["instance"]]
                 want=boot["selected"][n]
@@ -209,7 +209,7 @@ def measured_package(c):
 def measured_native_kit(kit):
     from pinned_stock_bootstrap import attach_stock_baseline
     attach_stock_baseline(kit)
-def boot_only(plan,window):
+def boot_only(plan,window,progress=lambda phase,seat=None:None):
     """No archive, command, paths, or keys cross from isolated Ubuntu."""
     import array,socket
     reports={}
@@ -219,15 +219,21 @@ def boot_only(plan,window):
         null=os.open("/dev/null",os.O_RDWR)
         try:
             with socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET) as s:
+                progress("boot-connect-enter",seat)
                 s.connect("/run/sole-aws-broker/control.sock")
+                progress("boot-connect-pass",seat)
                 req=canonical(dict(kind="boot",run=plan["run"],args=[seat]))
                 s.sendmsg([req],[(socket.SOL_SOCKET,socket.SCM_RIGHTS,array.array("i",[null,wr,null]))])
                 os.close(wr);wr=None
+                progress("boot-packet-sent",seat)
                 s.settimeout(max(1,plan["latest_stop"]-int(time.time())))
-                need(s.recv(8)==b"0","host-boot-only-stage-refused")
+                ack=s.recv(8)
+                progress("boot-ack-pass" if ack==b"0" else "boot-ack-refused",seat)
+                need(ack==b"0","host-boot-only-stage-refused")
             raw=os.read(rd,4097)
             need(0<len(raw)<=4096,"host-boot-only-receipt-size")
             reports[seat]=decode(raw)
+            progress("boot-receipt-read",seat)
         finally:
             if wr is not None:os.close(wr)
             os.close(rd);os.close(null)
@@ -259,6 +265,55 @@ def owner_h2_once(context,courier,approved_plan,emit=emit_ro_ready):
         window()
         return context.receive_h2(courier,plan,window)
     return receive
+
+TRACE_EVENTS=frozenset(("activation-claimed","provider-start-enter","provider-start-return","start-api-enter",
+    "start-api-return","running-readback-enter","running-readback-pass","running-storage-acceptance-enter",
+    "running-storage-acceptance-pass","stopped-storage-acceptance-enter","stopped-storage-acceptance-pass",
+    "instance-map-read-enter","instance-map-read-pass","original-volumes-read-enter",
+    "original-volumes-api-return","original-volumes-set-pass","original-volumes-bindings-pass","started-dual-readback-enter",
+    "started-dual-readback-pass","boot-cohort-enter","boot-cohort-pass","boot-connect-enter","boot-connect-pass",
+    "boot-packet-sent","boot-ack-pass","boot-ack-refused","boot-receipt-read","guest-ro-pass","owner-h2-pass",
+    "native-finish-pass","hold-claim","hold-start","hold-started-readback","hold-boot","hold-ro","hold-owner-h2",
+    "hold-native-finish","stop-enter","stop-request-unconfirmed","stop-call-return","closed-readback-enter","hold-closed-readback",
+    "closed-dual-readback-pass"))
+TRACE_SEATS=("seat-a","seat-b","seat-c","seat-d")
+
+def run_trace(directory,plan):
+    """Per-stage private, bounded, no-overwrite receipts; never a safety gate."""
+    root=Path(directory)
+    run,plan_sha=plan["run"],digest(plan)
+    seq=0
+    seen=set()
+    context="preflight"
+    boundaries={"provider-start-enter":"start","started-dual-readback-enter":"started-readback",
+                "boot-cohort-enter":"boot","boot-cohort-pass":"guest-ro","stop-enter":"stop",
+                "closed-readback-enter":"closed-readback"}
+    def note(phase,seat=None):
+        nonlocal seq,context
+        try:
+            if phase not in TRACE_EVENTS or not pin(run) or not pin(plan_sha) or (
+                 seat is not None and seat not in TRACE_SEATS) or seq>=128:return
+            context=boundaries.get(phase,context)
+            key=(context,phase,seat)
+            if key in seen:return
+            seen.add(key)
+            seq+=1
+            need(root.is_absolute() and root.resolve()==root,"trace-root")
+            fd=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+            try:
+                st=os.fstat(fd)
+                need(st.st_uid==os.geteuid() and stat.S_IMODE(st.st_mode)==0o700,"trace-root")
+                name=f"pending-diag-{run}-{seq:03d}.json"
+                z=os.open(name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=fd)
+                with os.fdopen(z,"wb") as w:
+                    w.write(canonical(dict(run=run,plan_sha=plan_sha,context=context,phase=phase,seat=seat,sequence=seq))+b"\n")
+                    w.flush();os.fsync(w.fileno())
+                os.fsync(fd)
+            finally:os.close(fd)
+        except Exception:
+            # Failure to write diagnostics must never prevent operator STOP.
+            return
+    return note
 
 def operate(mode,bundle_sha,bundle_path):
     need(mode in {"preflight","run"},"unknown-operator-mode")
@@ -302,9 +357,11 @@ def operate(mode,bundle_sha,bundle_path):
         lambda p,s,w,ss,t:stage.deposit_scope(p,s,w,ss,t,approved),
         lambda p,s,r,ss,t:stage.deposit_barrier(p,s,r,ss,t,exact_current_report_pin(p,s,r)),
         lambda p,s,seal,nxt,t:n.conditional_h3(b["courier"],p,s,seal,nxt,t))
+    progress=run_trace(b["claims"],plan)
+    aws.progress=progress
     result=active(plan,approval,verify_authority=verify_auth,provider=aws,verify_provider=verify_provider,
         open_fenced_ro=open_ro,renew_h2_once=owner_h2_once(n,b["courier"],plan),
-        finish_exact=finish,stage_boot_only=boot_only,claim_once=lambda run,d,ps:durable_claim(b["claims"],run,d,ps))
+        finish_exact=finish,stage_boot_only=lambda p,w:boot_only(p,w,progress),progress=progress,claim_once=lambda run,d,ps:durable_claim(b["claims"],run,d,ps))
     closeout={"retained_private_route_unchanged":result.closeout["retained_route"]==plan["retained_route"]} \
         if "retained_route" in plan else {"temporary_egress_removed":not result.closeout["temporary_rules_present"]}
     return dict(height=result.h3["height"],durable_receipts=len(result.h3["receipt_pins"]),
