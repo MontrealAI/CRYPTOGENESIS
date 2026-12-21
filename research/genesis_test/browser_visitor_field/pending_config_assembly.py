@@ -141,7 +141,7 @@ def assemble(spec, authority=None, authority_sha=None):
         rows[n]=dict(host=digest({"host":host}),volume=digest({"volume":v}),host_fingerprint=key,
                      binding=pin(p["binding"]),journal=pin(p["journal"]))
         device=match(p["device_name"],r"/dev/[A-Za-z0-9]{2,24}")
-        match(p["guest_node"],r"/dev/nvme[0-9]+n[0-9]+")
+        if p["guest_node"] is not None:match(p["guest_node"],r"/dev/nvme[0-9]+n[0-9]+")
         ng={g["GroupId"] for j in x["NetworkInterfaces"] for g in j["Groups"]}
         require(x["VpcId"]==vpc and vg in ng and eg not in ng and not x.get("PublicIpAddress")
                 and all(not j.get("Association",{}).get("PublicIp") for j in x["NetworkInterfaces"]),"original-network-mismatch")
