@@ -122,8 +122,14 @@ with sync_playwright() as p:
         if observed is True:break
         time.sleep(.25)
     else:raise AssertionError('Exact grant did not finalize')
-    page.route('**/operations/status/*',lambda r:r.abort())
+    blocked=[]
+    def hide_status(route):
+        blocked.append(route.request.url.rsplit('/',1)[-1])
+        route.abort()
+    page.route('**/operations/status/*',hide_status)
     btn('Vérifier la demande de TEST').click()
+    expect(btn('Vérifier la demande de TEST')).to_be_enabled(timeout=180000)
+    assert gid in blocked
     expect(box.get_by_text('Attribution d’origine en attente ou partielle. Ne la redemandez pas. '+gid,exact=True)).to_be_visible(timeout=180000)
     expect(btn('Examiner le paiement')).to_be_hidden()
     page.unroute('**/operations/status/*')
