@@ -161,3 +161,19 @@ and update the reviewed input digest. Existing staged guest manifests cannot
 be used for this corrected source. Owner fragments must assemble byte-for-byte
 to the returned stock bundle; the controller and guest still authenticate both
 native historical and renewed state and enforce their original thresholds.
+
+## Disposable receipt regression (#300)
+
+From a clean checkout run `bash research/genesis_test/community_reproduction/reproduce.sh` as in the [recovery runbook](../../../docs/COMMUNITY-TEST-00001-REPRODUCTION.md).
+Only the isolated guarded-round test adds `disposable_db` to its import path.
+This substitute opens closed SQLite fixtures read-only. Never stage it on a
+seat or use it to reconcile private databases or WALs. The test uses stock
+native certification and witness verification with simulated seat channels.
+It interrupts admission after a lost seat response, explicit refusal, invalid
+poll and failed ACK persistence. A fresh coordinator must make zero further
+admission calls on each claimed operation.
+
+The private `receipts RUN NATIVE_ID` command reports only locally observed
+stages for the exact claim. Missing records cannot prove absence. Even a
+persisted seal must be independently certified, witnessed and reconciled
+across all four stores. Keep the ID and receipt files private.

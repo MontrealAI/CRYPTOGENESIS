@@ -40,6 +40,11 @@ export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=$STOCK/candidate/lib/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=$STOCK/candidate/lib/libsodium.so.23
 check 'fresh visitor policy and refusal cases' PASS node \
   "$DYNAMIC_MODULE_DIR/visitor_profile_test.mjs" "$STOCK/candidate/web/pq.js"
+# Isolate the closed-database fixture from every other test and field import.
+check 'guarded H2 to H4 / lost seat ACK / restart fence / witnesses' 'PASS GUARDED H2' \
+  env LD_LIBRARY_PATH="$STOCK/candidate/lib" \
+  PYTHONPATH="$STOCK/candidate/baseline:$Q/browser_visitor_field/disposable_db" \
+  "$STOCK/python/bin/python3.12" -B "$Q/browser_visitor_field/test_guarded_h2_round.py"
 for test in browser_visitor_controls/test_h24_controls.py \
             browser_visitor_field/preprompt/test_readiness.py \
             browser_visitor_field/test_gateway_unit_plan.py \
