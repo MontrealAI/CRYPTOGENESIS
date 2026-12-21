@@ -17,6 +17,9 @@ roster=[]; ids=[]; requests=[]
 state_lock=threading.Lock()
 withdraw=False
 dynamic='--dynamic' in sys.argv
+single='--single' in sys.argv
+named='--named-payee' in sys.argv
+assert (not single or dynamic) and (not named or single)
 if dynamic:
     from adapter import Journal
     rows.append(include(sign('bob','alice',5)))
@@ -79,8 +82,13 @@ def attach_server(primary,base):
                 with state_lock:
                     if dynamic:
                         if self.path=='/grant':
-                            txid=journal.grant_fresh(item['body'],item['proof'],lambda msg: wallet.sign_message(crypto,keys['sponsor'],msg),sponsor='sponsor',amount=100,max_grants=3,ttl_blocks=12)
+                            txid=journal.grant_fresh(item['body'],item['proof'],lambda msg: wallet.sign_message(crypto,keys['sponsor'],msg),sponsor='sponsor',amount=100,max_grants=1 if named else 3,ttl_blocks=12)
                         else:
+                            if named:
+                                body=item['body']; pay=body['payload']
+                                assert (body['kind']=='transfer' and body['actor'].startswith('wallet-')
+                                        and body['actor'] in fixture.ledger.state['accounts']
+                                        and pay==dict(to='alice',amount=7,fee=9))
                             txid=journal.payment(s)
                         requests.append(self.path)
                         return self.reply(503 if self.path=='/pay' else 200,raw(dict(id=txid)))
@@ -106,6 +114,10 @@ def attach_server(primary,base):
     return 'https://127.0.0.1:'+str(server.server_port)
 def write_candidate(base,profile):
     js=(Path('closed')/'verify.js').read_text().replace('const PROFILE = null','const PROFILE = '+json.dumps(profile),1)
+    if single:
+        condition="PROFILE.origins.length>=2&&PROFILE.origins.length<=4"
+        assert js.count(condition)==1
+        js=js.replace(condition,"(PROFILE.readMode==='private-single-test' ? PROFILE.origins.length===1 : "+condition+")")
     # Only a dedicated disposable bridge is changed; design deliberately has no live bindings.
     js=js.replace('PROFILE,recover,payment,null)',"""PROFILE,recover,payment,{
       chain:PROFILE.pins.chain,head:PROFILE.pins.head,
@@ -116,14 +128,16 @@ def write_candidate(base,profile):
     if dynamic:
         js=js.replace('PROFILE,recover,payment,{','({...PROFILE,wallet:"visitor-disposable-1",pins:{...PROFILE.pins,...'+json.dumps(pinned_floor)+'},funding:{ttlBlocks:12}}),recover,payment,{')
         js=js.replace('chain:PROFILE.pins.chain,head:PROFILE.pins.head,', 'chain:PROFILE.pins.chain,head:'+json.dumps(pinned_floor['head'])+',funding:{ttlBlocks:12},')
+    if named:
+        js=js.replace('funding:{ttlBlocks:12},','funding:{ttlBlocks:12},privateRecipient:PROFILE.privateRecipient,')
     (base/'verify.js').write_text(js)
     integrity='sha384-'+b64encode(__import__('hashlib').sha384(js.encode()).digest()).decode()
     for name in ['index.html','fr.html']:
         html=(Path('closed')/name).read_text()
         page,n=re.subn('integrity="sha384-[A-Za-z0-9+/=]+"', 'integrity="'+integrity+'"',html)
         assert n==1
-        a,b=profile['origins']
-        page=page.replace("connect-src 'self';",f"connect-src 'self' {a} {b};")
+        origins=' '.join(profile['origins'])
+        page=page.replace("connect-src 'self';",f"connect-src 'self' {origins};")
         (base/name).write_text(page)
 if __name__=='__main__':
     import shutil
@@ -133,13 +147,17 @@ if __name__=='__main__':
         for name in ('entrance.mjs','journey.mjs','wallet.mjs'):
             shutil.copyfile(Path(os.environ['DYNAMIC_MODULE_DIR'])/name,f/name)
     primary=attach_server(True,f)
-    alternate=attach_server(False,f)
+    alternate=primary if single else attach_server(False,f)
     closed=attach_server(False,Path('closed').resolve())
     feed_for(len(rows))
-    write_candidate(f,dict(pins=stockpins,origins=[primary,alternate],mode='certified-history',wallet='disposable-return-1',room=room))
-    print('Disposable fixture, replacement NODE and closed-preview routes ready on loopback HTTPS',flush=True)
+    routes=[primary] if single else [primary,alternate]
+    rendered=dict(pins=stockpins,origins=routes,mode='certified-history',wallet='disposable-return-1',room=room)
+    if single: rendered['readMode']='private-single-test'
+    if named: rendered['privateRecipient']='alice'
+    write_candidate(f,rendered)
+    print(('Single read route (no failover claim)' if single else 'Primary and replacement read routes')+' ready on loopback HTTPS',flush=True)
     # Test driving uses separate process to allow the system Python Playwright installation.
-    worker=subprocess.Popen(['python',str(Path(__file__).with_name('driver.py')),primary,alternate,closed,initial.chain_id,str(int(dynamic))],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
+    worker=subprocess.Popen(['python',str(Path(__file__).with_name('driver.py')),primary,alternate,closed,initial.chain_id,str(int(dynamic)),str(int(single)),str(int(named))],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
     for line in worker.stdout:
         op,payload=json.loads(line)
         if op=='enroll':
@@ -149,12 +167,14 @@ if __name__=='__main__':
         if op=='evidence':
             reread=snapshot()['rows'][-1]
             proof=port.payment_receipt(parts(),stockpins,ids[0])
-            assert requests==['/grant']*(3 if dynamic else 2)+['/pay']
+            grants=1 if named else (3 if dynamic else 2)
+            assert requests==['/grant']*grants+['/pay']
             assert len(ids)==1 and proof['amount']==7 and proof['fee']==9 and proof['signed']==3
+            if named: assert next(item for item in fixture.seals[-1]['native_block']['body']['transactions'])['body']['payload']['to']=='alice'
             assert sum(a[0] for a in reread['accounts'].values())==10000
             if dynamic:
                 assert journal.reconcile(ids[0])['status']=='Finalized'
-            print(f"Native audit: {len(rows)} certified heights, {3 if dynamic else 2} grants, 1 settlement, native 3-of-4, 2 witnesses, 10,000 TEST conserved",flush=True)
+            print(f"Native audit: {len(rows)} certified heights, {grants} grants, 1 settlement, native 3-of-4, 2 witnesses, 10,000 TEST conserved",flush=True)
         if op=='log': print(payload,flush=True)
         if op!='log': worker.stdin.write('ok\n');worker.stdin.flush()
     sys.exit(worker.wait())
