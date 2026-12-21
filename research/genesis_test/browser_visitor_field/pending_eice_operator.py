@@ -37,10 +37,15 @@ def exact(v,fields,code):
     return v
 
 def inspect_plan(plan):
+    retained="retained_route" in plan
     exact(plan,("purpose","run","runtime","parent","pending","gateway","seats",
-                "stop_control","cleanup_control","not_before","latest_stop"),"bad-plan-shape")
+                "stop_control","cleanup_control","not_before","latest_stop")+(("retained_route",) if retained else ()),
+          "bad-plan-shape")
+    if retained:
+        need(pin(plan["retained_route"]) and plan["cleanup_control"] is None,"bad-retained-route-pin")
+    else:need(pin(plan["cleanup_control"]),"bad-cleanup-pin")
     need(plan["purpose"]==PURPOSE and native_tip(plan["parent"]) and all(pin(plan[k]) for k in (
-         "run","runtime","pending","gateway","stop_control","cleanup_control")),"bad-plan-pins")
+         "run","runtime","pending","gateway","stop_control")),"bad-plan-pins")
     need(type(plan["not_before"]) is type(plan["latest_stop"]) is int and
          0<plan["not_before"]<plan["latest_stop"],"bad-approved-window")
     seats=exact(plan["seats"],SEATS,"not-exact-four-seats")
@@ -53,17 +58,18 @@ def inspect_plan(plan):
     return {"purpose":PURPOSE,"plan_sha":digest(plan),"seats":4,"can_activate":False}
 
 def verify_readback(plan,binding,challenge,phase,started,now):
+    retained="retained_route" in plan
     exact(binding,("challenge","plan_sha","observed_at","budget_cents","targets","gateway",
                   "stop_control","cleanup_control","temporary_rules_present","stop_armed",
-                  "cleanup_armed","stop_complete_by","cleanup_complete_by"),"bad-provider-readback")
+                  "cleanup_armed","stop_complete_by","cleanup_complete_by")+(("retained_route",) if retained else ()),
+          "bad-provider-readback")
     need(binding["challenge"]==challenge and binding["plan_sha"]==digest(plan)
          and type(binding["observed_at"]) is int and started<=binding["observed_at"]<=now
          and type(binding["budget_cents"]) is int and binding["budget_cents"]==0,
          "provider-readback-not-fresh-bound-or-covered")
     need(binding["gateway"]=={"host":plan["gateway"],"state":"stopped"},"gateway-not-confirmed-stopped")
     need(binding["stop_control"]==plan["stop_control"] and binding["cleanup_control"]==plan["cleanup_control"]
-         and type(binding["stop_complete_by"]) is type(binding["cleanup_complete_by"]) is int
-         and max(binding["stop_complete_by"],binding["cleanup_complete_by"])<=plan["latest_stop"],
+         and type(binding["stop_complete_by"]) is int and binding["stop_complete_by"]<=plan["latest_stop"],
          "provider-stop-or-cleanup-not-pinned")
     expected_state={"preflight":"stopped","started":"running","closed":"stopped"}[phase]
     targets=exact(binding["targets"],SEATS,"missing-exact-provider-seat")
@@ -71,9 +77,17 @@ def verify_readback(plan,binding,challenge,phase,started,now):
         s=plan["seats"][seat]
         need(n=={"host":s["host"],"volume":s["volume"],"host_fingerprint":s["host_fingerprint"],
                  "binding":s["binding"],"state":expected_state},"original-provider-readback-disagrees")
+    if retained:
+        need(binding["retained_route"]==plan["retained_route"] and binding["temporary_rules_present"] is False
+             and binding["cleanup_armed"] is False and binding["cleanup_complete_by"] is None
+             and binding["stop_armed"] is (phase!="closed"),
+             "preexisting-route-is-not-temporary")
+    else:
+        need(type(binding["cleanup_complete_by"]) is int and binding["cleanup_complete_by"]<=plan["latest_stop"],
+             "provider-cleanup-not-pinned")
     if phase!="closed":
-        need(binding["stop_armed"] is binding["cleanup_armed"] is True
-             and now<min(binding["stop_complete_by"],binding["cleanup_complete_by"]),
+        need(binding["stop_armed"] is True and now<binding["stop_complete_by"]
+             and (retained or binding["cleanup_armed"] is True and now<binding["cleanup_complete_by"]),
              "independent-stop-or-rollback-not-ready")
     else:
         need(binding["temporary_rules_present"] is False and binding["observed_at"]<=plan["latest_stop"],
