@@ -3,6 +3,7 @@ import sys,unittest
 from copy import deepcopy
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+from cryptogenesis import history
 from cryptogenesis.codec import canonical,loads
 from owner_exchange import *
 R='1'*64
@@ -11,10 +12,11 @@ U='c'*96+':'+'d'*96
 ID='2'*64
 wire=lambda x: canonical(x,max_bytes=CAP)+b"\n"
 def make_w(height,reqid=None):
+    fragments=[dict(schema=history.FRAGMENT,witness=role,statement={"height":height,"block_id":U},
+                    signatures={"fixture":"not a real signature"}) for role in ("x","y")]
     return dict(schema="community-00001-owner-proof/1",run_id=R,height=height,tip=U,
-        txid=ID if reqid else None,request_id=reqid,
-        checkpoint={"statement":{"height":height,"block_id":U},"approvals":{"x":1,"y":2}},
-        witness_fragments=[{"fixture":"x"},{"fixture":"y"}])
+        txid=ID if reqid else None,request_id=reqid,checkpoint=history.assemble(fragments),
+        witness_fragments=fragments)
 def pair(height=3):
     seal={"native_block":{"certificate":{"a":1,"b":2,"c":3},
         "body":{"height":height,"parent_hash":T,"transactions":[{"untrusted-fixture":"placeholder"}]}}}
@@ -27,6 +29,8 @@ class Test(unittest.TestCase):
     self.assertEqual(owner_witness(wire(v),R,2,U,loads,canonical),v["checkpoint"])
     with self.assertRaises(ValueError): owner_witness(wire(v),'3'*64,2,U,loads,canonical)
     with self.assertRaises(ValueError): owner_witness(wire({**v,"txid":ID}),R,2,U,loads,canonical)
+    for cp in ({**v["checkpoint"],"schema":"wrong"}, {k:x for k,x in v["checkpoint"].items() if k!="schema"}):
+      with self.assertRaises(ValueError): owner_witness(wire({**v,"checkpoint":cp}),R,2,U,loads,canonical)
  def test_advance(self):
     for h in (3,4):
       seal,r=pair(h)
@@ -41,7 +45,8 @@ class Test(unittest.TestCase):
     seal,r=pair()
     v=make_w(3,r["request_id"])
     for bad in ({**v,"run_id":ID},{**v,"tip":T},{**v,"txid":R},{**v,"request_id":R},
-                {**v,"height":4},{**v,"witness_fragments":[]},{**v,"extra":"refuse"}):
+                {**v,"height":4},{**v,"witness_fragments":[]},{**v,"extra":"refuse"},
+                {**v,"witness_fragments":[{**v["witness_fragments"][0],"signatures":{}},v["witness_fragments"][1]]}):
        with self.assertRaises(ValueError):
           owner_witness(wire(bad),R,3,U,loads,canonical,request=r,seal_raw=seal)
     with self.assertRaises(ValueError):

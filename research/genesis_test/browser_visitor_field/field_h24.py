@@ -30,7 +30,7 @@ def wait_file(p, clock, deadline, pause=time.sleep):
 def coord(root, source, old, kit, config_path, config_pin):
     for p in (root,source,old,kit): req(p.is_absolute() and p.resolve()==p,"absolute trusted path")
     private(root)
-    sys.path[:0]=[str(source),str(old),str(Path(__file__).resolve().parent)]
+    sys.path[:0]=[str(Path(__file__).resolve().parent),str(source),str(old)]
     import reconcile_guest
     a=reconcile_guest.load_stock(kit)
     from cryptogenesis import history, wallet, submission
@@ -194,12 +194,12 @@ def prepare(source, old, kit, input_dir, spec_path, spec_pin):
     """Inert same-floor stage only; no channel invocation or AWS operations."""
     for p in (source,old,kit,input_dir): req(p.is_absolute() and p.resolve()==p,"absolute trusted path")
     private(input_dir)
-    sys.path[:0]=[str(source),str(old),str(Path(__file__).resolve().parent)]
+    sys.path[:0]=[str(Path(__file__).resolve().parent),str(source),str(old)]
     import reconcile_guest
     stock=reconcile_guest.load_stock(kit)
     from cryptogenesis.codec import loads
     from field_driver import read_review
-    from prepare_observed_h2 import stage
+    from prepare_observed_h2 import stage,SOURCES
     spec=loads(raw(spec_path,65536,spec_pin))
     req(set(spec)=={"stage","confirmed_reference","approval_sha","source_paths","source_pins","channel_path","channel_pin"},
         "inert stage spec fields")
@@ -211,6 +211,10 @@ def prepare(source, old, kit, input_dir, spec_path, spec_pin):
     cfg=stock["commission"](roster)
     req(cfg["genesis"]==g and cfg["policy"]==wp,"review differs")
     src={n:Path(x) for n,x in spec["source_paths"].items()}
+    matched=Path(__file__).resolve().with_name("h2_restore_readback.py")
+    req(set(src)==SOURCES and matched.is_file() and
+        sha256(matched.read_bytes()).hexdigest()==spec["source_pins"]["h2_restore_readback.py"],
+        "staged guest reader must match corrected bundled stock-bundle parser")
     ch=Path(spec["channel_path"])
     st=Path(spec["stage"])
     req(all(p.is_absolute() and p.resolve()==p for p in [*src.values(),ch,st]),"absolute verified source/stage")

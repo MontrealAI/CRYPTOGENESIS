@@ -4,6 +4,7 @@ import hashlib, re
 HEX=re.compile(r"[a-f0-9]{64}")
 TIP=re.compile(r"[a-f0-9]{96}:[a-f0-9]{96}")
 CAP=3<<20
+BUNDLE="cryptogenesis.checkpoint-bundle.v1"
 W_FIELDS={"schema","run_id","height","tip","txid","request_id","checkpoint","witness_fragments"}
 Q_FIELDS={"run_id","height","before_tip","seal_sha256","txid","request_id"}
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -30,13 +31,17 @@ def witness_request(run_id,height,before_tip,txid,seal_raw,loads,canonical):
     return request
 
 def owner_witness(raw,run_id,height,tip,loads,canonical, *, request=None,seal_raw=None):
+    from cryptogenesis import history
     response=parse(raw,loads,canonical)
     require(set(response)==W_FIELDS and response["schema"]=="community-00001-owner-proof/1"
         and hex64(run_id) and response["run_id"]==run_id and type(height) is int and response["height"]==height
         and tip_shape(tip) and response["tip"]==tip and type(response["witness_fragments"]) is list
-        and len(response["witness_fragments"])==2 and set(response["checkpoint"])=={"statement","approvals"}
+        and len(response["witness_fragments"])==2 and type(response["checkpoint"]) is dict
+        and set(response["checkpoint"])=={"schema","statement","approvals"}
+        and response["checkpoint"]["schema"]==BUNDLE
         and response["checkpoint"]["statement"]["height"]==height
-        and response["checkpoint"]["statement"]["block_id"]==tip)
+        and response["checkpoint"]["statement"]["block_id"]==tip
+        and history.assemble(response["witness_fragments"])==response["checkpoint"])
     if height==2:
         require(request is seal_raw is response["txid"] is response["request_id"] is None)
         # The stage independently authenticates the bare bytes and historical lineage.

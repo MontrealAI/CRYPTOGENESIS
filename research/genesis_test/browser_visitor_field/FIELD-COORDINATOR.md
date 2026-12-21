@@ -153,3 +153,11 @@ responses using their independent raw transport SHA and expected exact native
 transaction ID, run ID, request ID, tip and height. H2 requires null txid and
 request_id. For grant, both same-basename files travel on the private owner
 courier; only the signed courier response is deposited via signed-grant step.
+
+The bare stock bundle is exactly {schema,statement,approvals}, schema
+cryptogenesis.checkpoint-bundle.v1. Use the corrected h2_restore_readback.py
+included with this coordinator at both controller and guest source staging,
+and update the reviewed input digest. Existing staged guest manifests cannot
+be used for this corrected source. Owner fragments must assemble byte-for-byte
+to the returned stock bundle; the controller and guest still authenticate both
+native historical and renewed state and enforce their original thresholds.

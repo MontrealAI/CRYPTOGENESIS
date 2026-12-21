@@ -85,6 +85,14 @@ rejects(lambda:verify_h2(genesis,wpolicy,crypto,pins,h1_raw,h2_raw,old,fresh,dig
                          now=issued+wpolicy["maximum_age_seconds"]+1))
 rejects(lambda:verify_h2(genesis,wpolicy,crypto,{**pins,"h2_previous_txid":"0"*64},
                          h1_raw,h2_raw,old,fresh,digest(fresh),now=issued))
+bare=canonical(loads(fresh)["checkpoint"])+b"\n"
+bare_old=canonical(loads(old)["checkpoint"])+b"\n"
+assert verify_h2(genesis,wpolicy,crypto,pins,h1_raw,h2_raw,old,bare,digest(bare),now=issued)==verified
+assert verify_h2(genesis,wpolicy,crypto,{**pins,"h2_retained_sha256":digest(bare_old)},
+                 h1_raw,h2_raw,bare_old,bare,digest(bare),now=issued)==verified
+for value in ({**loads(bare),"schema":"other"}, {k:v for k,v in loads(bare).items() if k!="schema"}):
+    bad=canonical(value)+b"\n"
+    rejects(lambda:verify_h2(genesis,wpolicy,crypto,pins,h1_raw,h2_raw,old,bad,digest(bad),now=issued))
 renewed=loads(fresh[:-1])
 renewed["txid"]="0"*64
 wrong=canonical(renewed)+b"\n"

@@ -37,7 +37,8 @@ def decode(raw, expected_sha256, cap):
 
 
 def _checkpoint(value, previous_txid, seal_sha256):
-    if (type(value) is dict and set(value)=={"statement","approvals"}):
+    if (type(value) is dict and set(value)=={"schema","statement","approvals"}
+            and value["schema"]==history.BUNDLE):
         return value
     if (type(value) is dict and value.get("schema") in ("community-00001-first-checkpoint/1","community-00001-next-checkpoint/1")
             and value.get("txid")==previous_txid and value.get("seal_digest")==seal_sha256
