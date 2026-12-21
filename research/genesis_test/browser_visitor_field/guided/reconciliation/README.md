@@ -1,3 +1,20 @@
+## Reproduce the double response loss
+
+From a clean checkout run `bash research/genesis_test/community_reproduction/reproduce.sh`
+with the [pinned prerequisites](../../../../../docs/COMMUNITY-TEST-00001-REPRODUCTION.md).
+The last HTTPS case drops both replies after gateway acceptance. It closes
+the browser tab after each loss, restores the same French wallet locally and
+verifies the payment again in a clean English profile using the saved ID.
+The gateway counts every grant and payment POST, including rejected duplicates.
+
+The saved registration request digest covers the body and possession proof.
+The browser recomputes it from the certified H3 transaction before clearing
+the confirmation message. The sponsor-signed native transaction has a
+separate ID. A forged status or a different saved request cannot authorize
+a payment. The harness checks the native ID against the H3 seal, then verifies
+the H4 payment, amount, fee, certificate and supply. These are disposable
+results only. The earlier private claim remains subject to read-only reconciliation.
+
 # Guided wallet for an explicitly private one-route TEST trial
 
 Source only. This overlay is not a public release, activation, cloud change, or authority to resume a witness window. It does not change native consensus, stock #295 payload/runtime bytes, gateway server behavior, authorizations, the closed #297 preview, or public pages.

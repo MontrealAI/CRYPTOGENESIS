@@ -42,7 +42,15 @@ for name in ['verify.js','entrance.mjs','wallet.mjs','journey.mjs']:
 code=secrets.token_urlsafe(32)
 c=dict(scope=secrets.token_hex(32),accessDigest=g.sha(code.encode()),cookieKey=secrets.token_hex(32),expires=end,
         build=str(build),buildSha256=bsha,proofs=str(proofs),mailbox=str(mail))
-app=g.App(c,disposable=True);edge.RequestHandlerClass=g.handler(app)
+print('Disposable guided build SHA256',bsha,flush=True)
+app=g.App(c,disposable=True)
+posts=[]
+class Observed(g.handler(app)):
+    def do_POST(self):
+        if self.path in ('/operations/grant','/operations/pay'):
+            posts.append(self.path)
+        return super().do_POST()
+edge.RequestHandlerClass=Observed
 threading.Thread(target=edge.serve_forever,daemon=True).start()
 proc=subprocess.Popen(['python',os.environ['EDGE_BROWSER_DRIVER'],origin],stdin=subprocess.PIPE,text=True)
 proc.stdin.write(code+'\n');proc.stdin.close()
@@ -55,7 +63,11 @@ while proc.poll() is None:
     if not granted and (mail/'grant-request.json').is_file() and (d/'allow-native-grant').is_file():
         g_req=g.parse((mail/'grant-request.json').read_bytes())
         txid=journal.grant_fresh(g_req['body'],g_req['proof'],lambda msg: wallet.sign_message(crypto,keys['sponsor'],msg),sponsor='sponsor',amount=100,max_grants=1,ttl_blocks=12)
+        grant_id=txid
         assert len(rows)==3
+        grant,=fixture.seals[2]['native_block']['body']['transactions']
+        assert submission.transaction_id(grant)==grant_id
+        assert g.sha(g.canon({k:grant[k] for k in ('body','proof')}))==g_req['id']
         pub();mark(g_req['id']);granted=True
     if not paid and (mail/'payment.wire.json').is_file():
         txid=journal.payment((mail/'payment.wire.json').read_bytes())
@@ -65,5 +77,9 @@ while proc.poll() is None:
 edge.shutdown();edge.server_close()
 assert proc.wait()==0 and granted and paid and len(ids)==1
 assert sum(a[0] for a in snapshot()['rows'][-1]['accounts'].values())==10000
+assert posts==['/operations/grant','/operations/pay']
+assert ids==[txid] and txid!=grant_id
+proof=port.payment_receipt(parts(),stockpins,txid)
+assert proof['amount']==7 and proof['fee']==9 and proof['signed']==3
+print('PASS exact grant and payment recovered with one POST each')
 print('PASS: actual browser through exact hardened edge, one native grant, one signed payment, independently verified disposable Block 4, 10000 TEST.')
-

@@ -3,7 +3,7 @@ import argparse, base64, hashlib, importlib.util, json, os, tempfile, time
 from pathlib import Path
 
 BASE="164cded503a54b4e99c0d0f3a7cc7ff35174d7d863ebc5365c4a1df41ffaa9d8"
-GUIDE="2c3a0bdd9af13b0bd5786c2c6fbea029e5ce0fd01810ac8d1a30439832baafca"
+GUIDE="f7eaf685e840d82f0470e372670813cfbc94c81d324eece69c53df8efa33669d"
 def sha(b): return hashlib.sha256(b).hexdigest()
 def sri(b): return "sha384-"+base64.b64encode(hashlib.sha384(b).digest()).decode()
 def required(ok):
@@ -89,4 +89,3 @@ if __name__=="__main__":
     args=p.parse_args()
     print(render(args.gateway_source,args.closed,args.old_modules,args.guided_source,
                  json.loads(args.profile.read_bytes()),args.out,ends_at=args.ends_at))
-

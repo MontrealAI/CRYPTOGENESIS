@@ -70,3 +70,7 @@ for lang in en fr; do
     env GUIDED_LOST_ACK=1 GUIDED_SEND_LANGUAGE="$lang" \
     bash "$Q/browser_visitor_field/guided/run_guided_smoke.sh"
 done
+
+check 'guided exact ID / both ACKs lost / two tab closures / one POST each' \
+  'PASS exact grant and payment recovered with one POST each' \
+  bash "$Q/browser_visitor_field/guided/reconciliation/run_guided_smoke.sh"
