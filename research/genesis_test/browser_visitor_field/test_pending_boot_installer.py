@@ -44,6 +44,7 @@ def host(base):
         name={"boot":("opt","var","existing-kit"),"run":("run",)}[where]
         assert path.relative_to(base).parts[0] in name
     f.owns.side_effect=owns
+    f.resolved_node.return_value="/dev/nvme1n1"
     return f
 
 class Installer(unittest.TestCase):
@@ -73,6 +74,55 @@ class Installer(unittest.TestCase):
             before=l.boot.stat().st_ino
             p.install(case,source,files,l,f,False,stock,kit_install)
             self.assertEqual(l.boot.stat().st_ino,before)
+    def test_exact_serial_discovery_pin_and_duplicates(self):
+        with tempfile.TemporaryDirectory(prefix="fake-ebs-serial-") as d:
+            b=Path(d)
+            for n in ("class/block","dev/block","devices","dev"):
+                (b/n).mkdir(parents=True,exist_ok=True)
+            def device(name,serial,num):
+                p_=b/"devices"/name
+                (p_/"device").mkdir(parents=True)
+                (p_/"device/serial").write_text(serial)
+                (p_/"dev").write_text(f"259:{num}")
+                (b/"class/block"/name).symlink_to(p_)
+                (b/"dev/block"/f"259:{num}").symlink_to(p_)
+                return p_
+            state=device("nvme5n1","vol00000000000000001",0)
+            root=device("nvme2n1","vol-00000000000000002",1)
+            device("nvme0n1","EPHEMERAL123",2)
+            nums={"nvme5n1":0,"nvme2n1":1}
+            def fake_stat(path):
+                return Mock(st_mode=stat.S_IFBLK,st_rdev=os.makedev(259,nums[path.name]))
+            discover=lambda pin:p.discover_devices("vol-00000000000000001","vol-00000000000000002",
+                                                   pin,sysfs=b,devfs=b/"dev",node_stat=fake_stat)
+            self.assertEqual(discover(None),(Path("/dev/nvme5n1"),state,root))
+            self.assertEqual(discover("/dev/nvme5n1"),discover(None))
+            with self.assertRaises(p.Hold):discover("/dev/nvme1n1")
+            (state/"dev").write_text("259:7")
+            with self.assertRaises(p.Hold):discover(None)
+            (state/"dev").write_text("259:0")
+            duplicate=device("nvme4n1","vol00000000000000001",4)
+            with self.assertRaises(p.Hold):discover(None)
+            (duplicate/"device/serial").write_text("vol00000000000000002")
+            with self.assertRaises(p.Hold):discover(None)
+
+    def test_null_node_preview_then_materialized_exact_device(self):
+        with tempfile.TemporaryDirectory(prefix="boot-only-auto-") as d:
+            base=Path(d);l,m,files,bundle=make(base);f=host(base)
+            m["case"]["node"]=None
+            f.resolved_node.return_value="/dev/nvme5n1"
+            case,src,files=check_data(l,m,files,bundle)
+            src.mkdir(mode=0o700)
+            stock=lambda s:(s,{})
+            kit=lambda src,man,target,f:target.mkdir(mode=0o700)
+            p.install(case,src,files,l,f,True,stock,kit)
+            self.assertFalse(l.boot.exists())
+            original=os.umask(0o077)
+            try:p.install(case,src,files,l,f,False,stock,kit)
+            finally:os.umask(original)
+            self.assertIsNone(case["node"])
+            self.assertEqual(json.loads(l.boot.read_bytes())["node"],"/dev/nvme5n1")
+
     def test_wrong_boot_or_conflicting_signer_refuses_before_any_write(self):
         for reason in ("root-device-mismatch","stock-signer-active","original-mounted-RW"):
             with tempfile.TemporaryDirectory(prefix="boot-only-fake-") as d:
