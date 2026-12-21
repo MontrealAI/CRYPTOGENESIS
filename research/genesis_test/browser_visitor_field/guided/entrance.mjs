@@ -411,6 +411,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       pay.hidden=!identity || !funded
     }
     if (ended()) {
+      for (const control of controls) control.disabled=true
       note.textContent=t('This private test link has expired. Ask for a fresh link. If you already sent a request or payment, do not send it again.',
         'Ce lien d’essai privé a expiré. Demandez un nouveau lien. Si vous avez déjà envoyé une demande ou un paiement, ne le renvoyez pas.')
       return

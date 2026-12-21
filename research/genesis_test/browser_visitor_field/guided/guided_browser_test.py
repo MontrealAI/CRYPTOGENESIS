@@ -103,7 +103,9 @@ with sync_playwright() as p:
     page.evaluate("Date.now=()=>Number.MAX_SAFE_INTEGER")
     box.get_by_role('button',name='Refresh certified blocks').click()
     expect(box.get_by_role('status')).to_contain_text('This private test link has expired')
-    expect(box.get_by_role('button',name='Refresh certified blocks')).to_be_disabled()
+    expect(box.get_by_role('button',name='Refresh certified blocks',include_hidden=True)).to_be_disabled()
+    expect(box.get_by_role('button',name='Create wallet',exact=True)).to_be_disabled()
+    expect(box.get_by_role('button',name='Recover a wallet',exact=True)).to_be_disabled()
     browser.close()
 print('PASS: guided EN/FR, proof unavailable fails closed, optional backup, manual same wallet recovery, full-width hidden/visible local field, no automatic grant or payment, native H4 receipt.',flush=True)
 
