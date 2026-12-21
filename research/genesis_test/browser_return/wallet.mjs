@@ -67,6 +67,16 @@ export async function operate(secret, chain, request) {
     const {state} = request
     requireThat(state.chain === chain && integer(state.height) && state.height >= 1)
     const base = {protocol: 1, chain_id: chain, policy_version: 1}
+    if (request.kind === 'visitor_grant') {
+      // This creates possession proof only; the sponsor controls its own TEST funding.
+      const {ttlBlocks} = request
+      requireThat(request.account === account && state.owner === null &&
+        integer(state.sponsorNonce) && integer(state.sponsorBalance) && state.sponsorBalance >= 114 &&
+        integer(ttlBlocks) && ttlBlocks > 0 && integer(state.height + ttlBlocks))
+      const body = {...base, kind: 'sponsor_account', actor: 'sponsor', nonce: state.sponsorNonce,
+        valid_until: state.height + ttlBlocks, payload: {account, policy, amount: 100, fee: 14}}
+      return {body, proof: sign('possession', body)}
+    }
     if (request.kind === 'grant') {
       const {slot} = request
       requireThat(state.height < 100 && (slot === 0 || slot === 1) &&
