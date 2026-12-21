@@ -73,3 +73,23 @@ payments and replay the certified TEST history. A third fresh account comes from
 the native test wallet, demonstrating that the backend is not restricted to two
 pre-enrolled slots. The signed envelopes and temporary SQLite state are not
 release artifacts.
+
+## Ordered successor rehearsal from a disposable Block 2
+
+Copy `rehearse_next_field_native.py` beside the adapter files above. Under the
+same bundling and environment settings, run:
+
+```sh
+LD_LIBRARY_PATH="$STOCK/candidate/lib" PYTHONDONTWRITEBYTECODE=1 \\
+  PYTHONPATH="$STOCK/candidate/baseline:$PWD" \\
+  "$STOCK/python/bin/python3.12" rehearse_next_field_native.py
+```
+
+Expect independent native replay from a witnessed disposable Block 2, then
+certified Block 3 grant A, Block 4 grant B, and Block 5 payment. The pinned
+native queue and a single explicit relay step are used for each operation;
+three deliberately dropped acknowledgements must resolve by exact ID after
+verified history becomes available, without any second send. Expected: native
+3-of-4 finality, two witnesses, 10,000 TEST conserved and no live hosts. This is
+a sequence rehearsal, not permission to resume operational AWS, unlock a
+sponsor or submit any transaction on the existing chain.
