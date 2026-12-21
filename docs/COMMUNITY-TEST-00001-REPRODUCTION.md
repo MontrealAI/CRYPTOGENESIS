@@ -17,13 +17,57 @@ Start with §1 and §2 on a disposable Ubuntu 24.04 x86-64 system. A team with n
 | Witnesses and persistence | Two Ubuntu history witnesses verified the native result and signed the checkpoint. All four original validator seats persisted height 2 under one Founder administrative domain. |
 | Closeout | All five existing AWS instances stopped; baseline access restored; nine temporary native-run schedules retired. Final billing was not independently audited. |
 
-[Exact transaction ID, block ID and proof digests](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7921749405) · [AWS closeout](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7921764700) · [Operational handoff](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7921842608)
+[Exact transaction ID, seal and proof digests](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7921749405) · [AWS closeout](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7921764700) · [Operational handoff](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7921842608)
 
 For a clean-room reproduction, use §§1–3 on a disposable TEST chain; no Founder credentials or existing live volumes are required. For a separately authorized operational resume, obtain the retained Block 2 seal and witness checkpoint through the approved private custody handoff. Verify exact digests, Genesis, the native certificate and the witnessed floor; reconcile all original validator stores before allowing any fresh send. Do not reinitialize Genesis, roll back to height 1 or resubmit the settled transaction. If a future submission is ambiguous, reconcile its exact transaction ID, rather than issuing another payment.
 
 The next qualification is the [bilingual visitor wallet (#297)](https://github.com/MontrealAI/CRYPTOGENESIS/pull/297): create or restore a wallet, obtain TEST, sign and send in the browser, independently verify native finality, then recover the receipt on return. Record a clean browser run with exact build and platform in #188 and distinguish disposable evidence from same-chain field evidence. The closed draft does not enable public funding or submission. Public opening remains a separate decision.
 
 **FR** — Le dernier point de reprise vérifié est le **bloc 2**. L’essai privé sur iPhone a transmis un paiement présigné; il ne démontre ni la signature dans Safari ni la vérification du bloc 2 sur le téléphone. Les quatre validateurs ont conservé le bloc; les cinq instances AWS ont été arrêtées. Reprendre la chaîne existante seulement avec l’autorisation applicable et le point de contrôle authentifié. Ne pas retransmettre le paiement. L’ouverture publique reste distincte.
+
+### Reproduce from an empty machine
+
+Use an unprivileged account on disposable Ubuntu 24.04 x86-64 with Bash, Git, GNU tar/coreutils, Python 3.12, Node **24.24.0**, and a GitHub CLI with the §1 attestation flags. Allow GitHub release, Git and attestation access. Authenticate the CLI locally with read access. Never put credentials in a command or report. Use the full reviewed commit from the #188 result being reproduced. In a PR use its head SHA, after merge use the recorded main SHA.
+
+```bash
+set -euo pipefail
+umask 077
+read -rp 'Reviewed 40-character commit from #188: ' revision
+[[ $revision =~ ^[0-9a-f]{40}$ ]]
+git init -q community-replay
+cd community-replay
+git remote add origin https://github.com/MontrealAI/CRYPTOGENESIS.git
+git sparse-checkout init --no-cone
+git sparse-checkout set '/docs/COMMUNITY-TEST-00001-REPRODUCTION.md' '/research/genesis_test/community_reproduction/' '/research/genesis_test/browser_return/'
+git fetch --filter=blob:none --depth=1 --no-tags origin "$revision"
+git checkout --detach FETCH_HEAD
+test "$(git rev-parse HEAD)" = "$revision"
+bash research/genesis_test/community_reproduction/reproduce.sh
+```
+
+The [read-only job](../.github/workflows/community-00001-reproduction.yml) runs the [same script](../research/genesis_test/community_reproduction/reproduce.sh). It consumes the authenticated release. §2 separately describes rebuilding the publisher from source. The script checks both attestations before extraction, compares the nested bytes, verifies the inactive inventory and stages the closed pages. It fetches the [original #297 fixture](https://github.com/MontrealAI/CRYPTOGENESIS/tree/92a843838ae37264a742b490461d5cfd46fef15e/research/genesis_test/browser_return) by SHA and checks its Git tree. No checkout of #290 or #292 is needed. Both inputs are inside the outer release.
+
+Expect both attestations, inactive 770 modules / 1,448 files / 42 loaded and simulated DOM PASS. The fresh fixture starts with 100 + 100 + 0 + 9,799 + 1 TEST. Four local seats certify a first 7 TEST transfer, two 100 TEST grants (14 fee each) and transfers of 7 and 5 (9 fee each). The two new wallets finish at 70 and 112, supply 10,000. The stock CPython reader verifies the native certificates and witness checkpoints. The JavaScript DOM, storage, response loss and route substitution here are simulated. This exercise proves neither real browser operation nor persistence on separate hosts.
+
+Stop on a dirty checkout, missing input, wrong tool version, hash, signer, ref, nested bytes, inventory, replay, balance or exit status. Fix the cause in a clean directory. Never omit the provenance flags. The script removes its own private temporary directory on exit. After a hard kill discard the disposable worker including any temporary files. Keep only the source checkout and sanitized results. In #188 record UTC, exact commit, run/attempt link, tool versions, each failed stage and its correction. A second engineer should repeat on a fresh machine and report the recovery identifiers below without opening custody material.
+
+### Operational recovery only after separate authorization
+
+The following are **reported field evidence** from [#188](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7921749405). The public test cannot independently replay retained private bytes.
+
+| Original chain, certified height 2 | SHA-256 or transaction identifier |
+|---|---|
+| Settled transaction, never submit again | `d43522bc127762b6f0ab3447b30035cfcd0438962b3a720e865d53cf0779cdbd` |
+| Native Block 2 seal | `8825ef4705f0522c4ebd19ca8e70efcc5b73017214ad611b5a37d2ceede95d81` |
+| Witness checkpoint | `0058d10ae1ec9b078eb8d60f3a8ec46b48d194d8454944d7e52e028782218ba2` |
+| Native-only coordinator used for settlement | `e2c42ad873898ff443b600fed94b59ed77b3e0e0d0e9615e378e4d8a814d858c` |
+
+1. Confirm current scope, STOP owner and the latest #184 decision. Keep admission closed. Through the approved private custody channel obtain the [approved Genesis](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7892871642), authenticated role and storage bindings, seal history, witness policy, retained packet and exact controller inventory. Authenticate against independently retained pins. Missing evidence or a newer or conflicting floor means stop and reconcile.
+2. Hash the original bytes against the table. Use the stock verifier to replay from the original Genesis through height 2, verify 3 distinct votes of 4, the exact transaction once, balances and supply. Verify two distinct witnesses of three, policy digest, predecessor, issuance and signed height, chain ID, native block ID and state root against replay. Obtain those last three values privately. The seal digest is **not** the native block ID. The public settlement report does not supply it. Check historical validity at issuance and require fresh authenticated witness continuity on that same floor before a restore.
+3. Fence duplicate signers. Compare all four original stores read-only under exclusive control, including committed WAL data. Require the same certified height, tip, state, witness floor, empty pending queues and no active round. Use only authorized **restore**. Never use open, initialize Genesis, downgrade to height 1, discard sidecars or resubmit Block 2. Independent cold restore at height 2 remains unverified.
+4. Require separate authority for any new transaction. Retain its ID privately before sending. On ambiguity freeze sends and reconcile that ID against certified history. Absence or gateway acknowledgment cannot establish finality. Never re-sign or automatically retry. Preserve the original evidence and escalate unresolved cases to the STOP owner.
+
+**Superseded field paths.** The [SQLite sidecar refusal](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7918954936) led to [database plus WAL recovery](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7919067690) at height 1. [Changing cellular addresses](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7921134435) led to separate [one-file intake](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7921339052) and [closure](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7921365897) before native settlement. Old approvals, timing, access rules and R7 inputs below are historical only.
 
 ## 1. Identify and verify the exact release
 
@@ -36,6 +80,11 @@ The next qualification is the [bilingual visitor wallet (#297)](https://github.c
 | Outer `community-00001-TEST.tar` | `69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef` |
 | Inner `sovereign-validator-TEST.tar.gz` | `a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33` |
 | Installed `MANIFEST.json` | `37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626` |
+| Deployment adapter / browser build | `bf264e1505c202a2741acf8bb4a1357f3a539ecf` / `3855fda5625971e5444983c471a96a97f72d9e89` |
+| Grant controls / progress | `9ceb8d4d4c9c8399db577b0976deeea9f5ae0bd9` / `9678acbe147bafd8fbf466ff04427b079708820e` |
+| Bundled runtime | CPython 3.12.16, OpenSSL 3.5.10, candidate/runtime.json SHA-256 `b5209a94c06ecdffb3b46e02cda4b23f089c0a4d79c3eaaa8c77213ce9803984` |
+| SOFTWARE.json SHA-256 | `5b5a160ffc44413e89f9ba9fcd07f24a8fb565f25ec516f7de024aaa8c91898b` |
+| [Effective TEST profile](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7892861021) | 4 validators, 4 governors, 3 witnesses, 5 initial accounts. PQ-only ML-DSA-65 and SLH-DSA-SHA2-128f, bounded v2 validator expansion, payments only. One Founder administration. |
 
 Run with Bash, GNU tar, SHA-256 tools, and the GitHub CLI ([attestation verification reference](https://cli.github.com/manual/gh_attestation_verify)). Use your own GitHub account if authentication is needed. Do not use anyone else’s credentials.
 
@@ -80,7 +129,7 @@ env -i PATH=/usr/bin:/bin ./python/bin/python3.12 -ISB verify.py "$manifest"
 
 Record the exit code, inventory verification and inactive check. A local rehearsal on disposable identities is not evidence that the operating validators restarted.
 
-## 3. Reproduce commissioning without touching the real chain
+## 3. Additional disposable topology checks outside the automated rehearsal
 
 Use four separately enrolled disposable validator roles, a signer-free gateway, and separate witness roles. Label a simulation or disposable chain honestly. In the Founder-operated topology, four hosts under one account are **one administrative domain**, not four independent custodians.
 
@@ -113,7 +162,7 @@ Publish a redacted record in #188. Put changes of operating authority in #184. R
 
 ## Résumé de reprise (FR)
 
-Une équipe indépendante peut vérifier les deux archives (§1), reconstruire leur contenu en suivant le workflow épinglé (§2) et refaire les essais sur une chaîne jetable (§3), sans clé du fondateur ni compte AWS partagé. La reprise de la chaîne privée exige la remise authentifiée des éléments du §4. Réutiliser le bon point de contrôle certifié, ne pas créer une nouvelle genèse. En cas de soumission ambiguë, vérifier le résultat sur la chaîne avant toute autre action. Consigner les décisions dans #184, les preuves expurgées dans #188 et conserver les données privées hors de GitHub. Ce document ne permet ni l’ouverture publique ni un nouveau paiement.
+Une équipe indépendante peut vérifier les deux archives (§1), reconstruire leur contenu en suivant le workflow épinglé (§2) et refaire les essais sur une chaîne jetable (§3), sans clé du fondateur ni compte AWS partagé. Pour la reprise, suivre les consignes du bloc 2 ci-dessus. Les sections 4 et 6 sont historiques. Réutiliser le bon point de contrôle certifié, ne pas créer une nouvelle genèse. En cas de soumission ambiguë, vérifier le résultat sur la chaîne avant toute autre action. Consigner les décisions dans #184, les preuves expurgées dans #188 et conserver les données privées hors de GitHub. Ce document ne permet ni l’ouverture publique ni un nouveau paiement.
 
 ## 6. Historical field corrections from the 2026-12-21 UTC preflight
 
