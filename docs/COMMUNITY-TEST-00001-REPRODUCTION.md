@@ -4,6 +4,27 @@
 
 Start with §1 and §2 on a disposable Ubuntu 24.04 x86-64 system. A team with no access to the Founder’s machines can reproduce the published build and its inactive installation. Repeating the private field commissioning additionally requires a custodian-authenticated handoff; reproducing it does not mean generating a replacement Genesis or copying an operating signer.
 
+
+## Current checkpoint (2026-12-21 UTC)
+
+**Block 2 is the verified handoff point. The one-use private Safari trial is complete; the public TESTnet is not open.** Start here for any subsequent authorized operational resume. The height-one instructions in §§4 and 6 describe the historical run, not today's chain tip or unspent authority.
+
+| Item | Verified outcome |
+|---|---|
+| Original Community TEST 00001 Genesis SHA-256 | `91a46050af0da613c3f6f7e885c7f58dcec8f7ee0c9f3992f70704af4b724a70` |
+| Physical iPhone Safari over cellular | Submitted the exact **pre-signed** TEST transfer once. This did not exercise browser-local signing or phone-side verification of the resulting Block 2. |
+| Native settlement | 3-of-4 finality; 5 TEST transferred; 9 TEST fee; Alice 89, Bob 93, fee collector 18; total supply 10,000 valueless TEST. |
+| Witnesses and persistence | Two Ubuntu history witnesses verified the native result and signed the checkpoint. All four original validator seats persisted height 2 under one Founder administrative domain. |
+| Closeout | All five existing AWS instances stopped; baseline access restored; nine temporary native-run schedules retired. Final billing was not independently audited. |
+
+[Exact transaction ID, block ID and proof digests](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7921749405) · [AWS closeout](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7921764700) · [Operational handoff](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7921842608)
+
+For a clean-room reproduction, use §§1–3 on a disposable TEST chain; no Founder credentials or existing live volumes are required. For a separately authorized operational resume, obtain the retained Block 2 seal and witness checkpoint through the approved private custody handoff. Verify exact digests, Genesis, the native certificate and the witnessed floor; reconcile all original validator stores before allowing any fresh send. Do not reinitialize Genesis, roll back to height 1 or resubmit the settled transaction. If a future submission is ambiguous, reconcile its exact transaction ID, rather than issuing another payment.
+
+The next qualification is the [bilingual visitor wallet (#297)](https://github.com/MontrealAI/CRYPTOGENESIS/pull/297): create or restore a wallet, obtain TEST, sign and send in the browser, independently verify native finality, then recover the receipt on return. Record a clean browser run with exact build and platform in #188 and distinguish disposable evidence from same-chain field evidence. The closed draft does not enable public funding or submission. Public opening remains a separate decision.
+
+**FR** — Le dernier point de reprise vérifié est le **bloc 2**. L’essai privé sur iPhone a transmis un paiement présigné; il ne démontre ni la signature dans Safari ni la vérification du bloc 2 sur le téléphone. Les quatre validateurs ont conservé le bloc; les cinq instances AWS ont été arrêtées. Reprendre la chaîne existante seulement avec l’autorisation applicable et le point de contrôle authentifié. Ne pas retransmettre le paiement. L’ouverture publique reste distincte.
+
 ## 1. Identify and verify the exact release
 
 | Input | Authoritative value |
@@ -73,7 +94,7 @@ Use four separately enrolled disposable validator roles, a signer-free gateway, 
 
 Required negative cases: changed/missing checkpoint, wrong seat or disk, duplicate signer, wrong TLS origin, wrong authorized payment bytes, duplicate or late delivery, and late/missing STOP. Keep the actual outcome for each; do not replace a failure with a later pass.
 
-## 4. Handoff for the real private trial
+## 4. Historical handoff for the first private trial
 
 The durable evidence stops at certified block 1 until a new native certificate is independently verified. Use the [decision register #184](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7899846430) and the [engineering register #188](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7899847717) together. The private approval is for one valueless payment, existing five hosts, C$0, and a maximum 20-minute window with independent shutdown and verified cleanup. The Founder removed the aggregate 256 MiB traffic ceiling for that trial only. Any public opening or further payment needs its own authority.
 
@@ -94,7 +115,7 @@ Publish a redacted record in #188. Put changes of operating authority in #184. R
 
 Une équipe indépendante peut vérifier les deux archives (§1), reconstruire leur contenu en suivant le workflow épinglé (§2) et refaire les essais sur une chaîne jetable (§3), sans clé du fondateur ni compte AWS partagé. La reprise de la chaîne privée exige la remise authentifiée des éléments du §4. Réutiliser le bon point de contrôle certifié, ne pas créer une nouvelle genèse. En cas de soumission ambiguë, vérifier le résultat sur la chaîne avant toute autre action. Consigner les décisions dans #184, les preuves expurgées dans #188 et conserver les données privées hors de GitHub. Ce document ne permet ni l’ouverture publique ni un nouveau paiement.
 
-## 6. Field corrections from the 2026-12-21 UTC preflight
+## 6. Historical field corrections from the 2026-12-21 UTC preflight
 
 [Decision and owners](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7900802193) · [Reproduction evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7900894851)
 
