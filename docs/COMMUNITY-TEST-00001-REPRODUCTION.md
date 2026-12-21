@@ -33,10 +33,15 @@ The [#297 two-wallet regression](https://github.com/MontrealAI/CRYPTOGENESIS/iss
 
 Use an unprivileged account on disposable Ubuntu 24.04 x86-64 with Bash, Git, GNU tar/coreutils, CPython **3.12.16** (with venv and pip), Node **24.24.0**, and GitHub CLI 2.106.0 or compatible with the §1 attestation flags. Use the matching venv package for your Python installation. Install OpenSSL, libnss3-tools and Chromium system libraries. Ensure python3, python3.12, node, npm, gh, certutil and openssl are on PATH. Use a writable Linux temporary directory that permits execution. Allow GitHub release, Git, attestation, npm and PyPI access. Authenticate the CLI locally with read access. Never put credentials in a command or report. Use the full reviewed commit from the #188 result being reproduced. In a PR use its head SHA, after merge use the recorded main SHA.
 
+On Ubuntu 24.04 the browser libraries include `libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libx11-6 libxcb1 libxext6 libdbus-1-3`. Check `gh attestation verify --help` first. A TLS trust error during Git fetch means checkout failed. Use a trusted worker with GitHub access and leave certificate verification enabled.
+
+From an already clean checkout of the reviewed SHA run **`bash research/genesis_test/community_reproduction/reproduce.sh`**. To start in an empty directory instead, first set `revision` to the full reviewed SHA from #188 in your shell. Then paste the block as a unit.
+
 ```bash
+(
 set -euo pipefail
 umask 077
-read -rp 'Reviewed 40-character commit from #188: ' revision
+: "${revision:?Set revision to the full reviewed commit from #188 first}"
 [[ $revision =~ ^[0-9a-f]{40}$ ]]
 git init -q community-replay
 cd community-replay
@@ -47,6 +52,7 @@ git fetch --filter=blob:none --depth=1 --no-tags origin "$revision"
 git checkout --detach FETCH_HEAD
 test "$(git rev-parse HEAD)" = "$revision"
 bash research/genesis_test/community_reproduction/reproduce.sh
+)
 ```
 
 For the [#297 HTTPS regression](../research/genesis_test/browser_return/README.md), install OpenSSL, NSS certutil (Ubuntu libnss3-tools) and Chromium system libraries on the disposable host. Allow npm access. The same command now also runs the checked-out EN/FR candidate on a **separate** disposable native history. Expect Chromium 158.0.8127.0, Playwright 1.66.1, two one-use grants, EN and FR signatures, a truncated response per payment, damaged history refused, and both receipts verified twice after reopening. Require exactly two payment POSTs total, height 5, 89 and 93 in the new wallets, supply 10,000. See the linked test for the earlier duplicate transport failure and its scope. No result in this job establishes operational recovery or phone-side verification.
@@ -208,6 +214,8 @@ The [staged R7 evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#
 ## 5. Record a reproducible result
 
 Publish a redacted record in #188. Put changes of operating authority in #184. Record repository and exact source/tag, artifact hashes, test environment and start/end UTC, independent reproduction vs operator report, what was not run, final verdict, and a disposition for each failed check. For a live authorized run add certified height and native/witness verification, persistent readbacks, AWS stop/cleanup, and cost reconciliation. Keep known-good source commits and inputs by immutable digest; privately archive exact artifact bytes before CI retention expires. Test the backups by independently re-reading them, not only by recording their names.
+
+The entry point prints a disposable-only summary with the actual commit, tree, UTC stage boundaries, elapsed seconds and exit status. Actions also retains it on the job summary. Copy it and the per-language guided manifest hashes and timings from the log into #188 while available. The fixture input digest is SHA-256 of the matching lines of `git ls-tree -r --full-tree HEAD` in Git order, including line feeds, for the workflow, community_reproduction, browser_return and browser_visitor_* paths. It covers checked-in configuration. Report rendered bytes separately. A cancelled process may leave an incomplete summary. Count only completed stages. Use the last observed stage and job conclusion if cleanup could not run.
 
 Append one sanitized #188 comment per result. Link corrections to earlier attempts without editing their outcomes. Use these fields even for partial runs. Write “unobserved” where evidence is absent.
 
