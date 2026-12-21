@@ -9,6 +9,10 @@ cd "$root"
 test -z "$(git status --porcelain --untracked-files=normal)"
 echo "Checkout $(git rev-parse HEAD) / $(node --version) / $(gh --version | head -1)"
 [[ $(node --version) == v24.24.0 ]]
+help=$(gh attestation verify --help) || { echo "Use gh 2.106.0 or compatible"; exit 1; }
+for flag in --signer-workflow --source-digest --source-ref --deny-self-hosted-runners; do
+  [[ "$help" == *"$flag"* ]] || { echo "Missing gh support for $flag"; exit 1; }
+done
 repo=MontrealAI/CRYPTOGENESIS
 release=community-00001-test-b1fe8530f7ee
 source=b1fe8530f7eef851bd5a357429ed060aa12da6da
@@ -66,6 +70,8 @@ here=$tmp/$path
 python3 -ISB "$here/stage_ui.py" site/community "$stock" closed
 node --check closed/verify.js
 env -i PATH="$PATH" HOME="$tmp" TMPDIR="$tmp" LD_LIBRARY_PATH="$stock/candidate/lib" \
+  CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$stock/candidate/lib/libcrypto.so.3" \
+  CRYPTOGENESIS_LIBSODIUM="$stock/candidate/lib/libsodium.so.23" \
   PYTHONPATH="$stock/candidate/baseline:$tmp/adapters" \
   "$stock/python/bin/python3.12" -B "$here/exercise.py" "$stock/candidate/web" \
   > result 2>&1 || { echo 'FAIL disposable native rehearsal (private diagnostics suppressed)'; exit 1; }
