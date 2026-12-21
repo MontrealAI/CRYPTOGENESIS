@@ -7,6 +7,11 @@ lib=Path(os.environ['STOCK'])/'candidate'/'web'
 sys.argv[:]=[sys.argv[0],str(lib),'--dynamic','--single','--named-payee']
 prefix=fixture.read_text().split("if __name__=='__main__':")[0]
 exec(compile(prefix,str(fixture),'exec'))
+# The clean-checkout runner selects the local four-process fixture.
+stock_run=os.environ.get('DISPOSABLE_STOCK_RECOVERY')=='1'
+if stock_run:
+    bridge=Path(__file__).resolve().parents[2]/'stock_recovery/guarded.py'
+    exec(compile(bridge.read_bytes(),str(bridge),'exec'))
 import time as tm
 d=Path.cwd()
 tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);tls.load_cert_chain(d/'tls.crt',d/'tls.key')
@@ -81,5 +86,8 @@ assert posts==['/operations/grant','/operations/pay']
 assert ids==[txid] and txid!=grant_id
 proof=port.payment_receipt(parts(),stockpins,txid)
 assert proof['amount']==7 and proof['fee']==9 and proof['signed']==3
-print('PASS exact grant and payment recovered with one POST each')
+if stock_run:
+    stack.close()
+    assert all(seat.pipe.p.returncode==0 for seat in channels.values())
+    print('PASS exact grant and payment recovered with one POST each')
 print('PASS: actual browser through exact hardened edge, one native grant, one signed payment, independently verified disposable Block 4, 10000 TEST.')

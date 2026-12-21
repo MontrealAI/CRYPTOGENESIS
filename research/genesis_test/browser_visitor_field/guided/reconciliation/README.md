@@ -2,6 +2,14 @@
 
 From a clean checkout run `bash research/genesis_test/community_reproduction/reproduce.sh`
 with the [pinned prerequisites](../../../../../docs/COMMUNITY-TEST-00001-REPRODUCTION.md).
+The automated test combines #300 and this wallet with the [#304 stock harness](https://github.com/MontrealAI/CRYPTOGENESIS/commit/3ff26c2a1242f39b647ed22eb8302201b22d2c0f).
+It uses a local-only pipe implementation and synthetic preflight. The original
+private controller is unnecessary. Four isolated stock #295 processes restore
+disposable H2. After each settlement the fixture checks four SQLite tips,
+native block bytes, empty queues and persisted witness digests. The launcher
+uses no operational inputs. The standalone browser smoke command below
+uses the in-process fixture and does not establish this four-process result.
+
 The last HTTPS case drops both replies after gateway acceptance. It closes
 the browser tab after each loss, restores the same French wallet locally and
 verifies the payment again in a clean English profile using the saved ID.

@@ -230,6 +230,49 @@ def prepare(source, old, kit, input_dir, spec_path, spec_pin):
     print(json.dumps(out,sort_keys=True))
 
 
+def stage_receipts(run, exact_id):
+    """Observe local durable boundaries only; does not read or relay any wire data."""
+    import json
+    req(type(exact_id) is str and re.fullmatch("[0-9a-f]{64}",exact_id),"exact native ID")
+    native=private(private(run)/"native")
+    seats=tuple("seat-"+c for c in "abcd")
+    names=[f"admit-{n}-{step}" for n in seats for step in ("start","ack")]
+    names+=["consensus-start",*(f"consensus-{n}-first-frame" for n in seats),
+            "seal-received","seal-persisted","first-failure"]
+    allowed={"admit","consensus","seal"}
+    boundaries={"attempt-began","validated-ack","all-admit-acks","validated-frame",
+        "candidate-received","native-seal-file-written","no-validated-response",
+        "before-transport","command-write-unconfirmed","reply-read-unconfirmed",
+        "reply-decode-failed","unexpected-reply","duplicate-reply","refused-reply",
+        "local-anchor-failed","invalid-progress-frame","poll-wait-ended",
+        "invalid-native-seal","seal-file-not-confirmed"}
+    found=[]
+    for stage in ("grant","payment"):
+        path=native/(stage+"-admit-claimed.json")
+        if not os.path.lexists(path): continue
+        claim=json.loads(raw(path,4096))
+        if claim["id"]!=exact_id: continue
+        req(set(claim)=={"id","parent"} and re.fullmatch("[0-9a-f]{96}:[0-9a-f]{96}",claim["parent"]),
+            "malformed exact claim")
+        folder=native/(stage+"-stage-receipts")
+        if not os.path.lexists(folder):
+            found.append({"stage":stage,"observed":[]})
+            continue
+        folder=private(folder)
+        rows=[]
+        for name in names:
+            p=folder/(name+".json")
+            if not os.path.lexists(p): continue
+            v=json.loads(raw(p,4096))
+            req(set(v)=={"schema","id","parent","phase","boundary","seat"}
+                and v["schema"]=="community-00001-stage-receipt/1" and v["id"]==exact_id
+                and v["parent"]==claim["parent"] and v["phase"] in allowed
+                and v["boundary"] in boundaries and v["seat"] in (None,*seats),"malformed stage receipt")
+            rows.append({"record":name,"phase":v["phase"],"boundary":v["boundary"],"seat":v["seat"]})
+        found.append({"stage":stage,"observed":rows})
+    return {"id":exact_id,"receipts":found,"scope":"local-observation-only; not settlement or proof of non-admission"}
+
+
 def main(argv=None):
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest="mode",required=True)
@@ -255,6 +298,9 @@ def main(argv=None):
     z=sub.add_parser("reconcile")
     z.add_argument("run",type=Path)
     z.add_argument("id")
+    evidence=sub.add_parser("receipts")
+    evidence.add_argument("run",type=Path)
+    evidence.add_argument("id")
     n=p.parse_args(argv)
     os.umask(0o077)
     if n.mode=="owner-h2":
@@ -273,6 +319,9 @@ def main(argv=None):
         coord(n.run,n.source,n.stock_controller,n.kit,n.config,n.config_sha)
         return
     import json
+    if n.mode=="receipts":
+        print(json.dumps(stage_receipts(n.run,n.id),sort_keys=True))
+        return
     if n.mode=="reconcile":
         req(re.fullmatch("[a-f0-9]{64}",n.id),"exact native ID")
         root=private(n.run)
