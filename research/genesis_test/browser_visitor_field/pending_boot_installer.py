@@ -90,10 +90,36 @@ def inactive_namespace(mounts,parts,cmd,cgroup,ours=False):
     if not ours:
         need(not (ACTIVE.search(cmd) or ACTIVE.search(cgroup)),"conflicting-existing-validator-or-gateway-process")
 
+def discover_devices(state_volume,root_volume,pinned_node,sysfs=Path("/sys"),devfs=Path("/dev"),node_stat=None):
+    """Resolve exact state and boot EBS serials; no order, alias or default node."""
+    state_id,root_id=(v.replace("-","") for v in (state_volume,root_volume))
+    need(state_id!=root_id,"state-and-root-serial-collide")
+    found={state_id:[],root_id:[]}
+    for member in sorted((sysfs/"class/block").iterdir()):
+        if re.fullmatch(r"nvme[0-9]+n[0-9]+",member.name) is None:continue
+        phys=member.resolve(strict=True)
+        need(phys.name==member.name and not (phys/"partition").exists(),"mapped-nvme-is-not-whole-device")
+        seen=(phys/"device/serial").read_text().strip().replace("-","")
+        if seen in found:found[seen].append(phys)
+    need(all(len(v)==1 for v in found.values()),"missing-or-duplicate-original-ebs-serial")
+    state,root=found[state_id][0],found[root_id][0]
+    need(state!=root,"state-and-root-device-collide")
+    for item in (state,root):
+        local=devfs/item.name
+        need(local.resolve(strict=node_stat is None)==local,"original-device-alias-not-allowed")
+        f=local.lstat() if node_stat is None else node_stat(local)
+        device=(item/"dev").read_text().strip()
+        need(stat.S_ISBLK(f.st_mode) and device==f"{os.major(f.st_rdev)}:{os.minor(f.st_rdev)}"
+             and (sysfs/"dev/block"/device).resolve(strict=True)==item,"original-device-number-mismatch")
+    node=Path("/dev")/state.name
+    need(pinned_node is None or str(node)==pinned_node,"original-node-pin-differs-from-device")
+    return node,state,root
+
 class BootFence:
     def __init__(self,c,installed_kit=None):
         self.c=c
         self.identity=None
+        self.discovered=None
         self.stock_exec={str(OPT/"pending-kit/python/bin/python3.12")}
         if installed_kit is not None:
             self.stock_exec.add(str(installed_kit/"python/bin/python3.12"))
@@ -104,25 +130,20 @@ class BootFence:
         root=roots[0]
         root_path=(Path("/sys/dev/block")/root["dev"]).resolve(strict=True)
         root_physical=root_path.parent if (root_path/"partition").exists() else root_path
-        node=Path(c["node"])
-        need(node.parent==Path("/dev") and re.fullmatch(r"nvme[0-9]+n[0-9]+",node.name)
-             and node.resolve()==node,"original-state-whole-device-required")
-        sz=node.lstat()
-        need(stat.S_ISBLK(sz.st_mode),"state-device-not-block")
-        state=(Path("/sys/class/block")/node.name).resolve(strict=True)
+        node,state,physical=discover_devices(c["volume"],c["root_volume"],c["node"])
+        need(physical==root_physical,"authenticated-root-volume-is-not-running-root")
         dev=(state/"dev").read_text().strip()
-        need(dev==f"{os.major(sz.st_rdev)}:{os.minor(sz.st_rdev)}" and
-             serial(state)==c["volume"].replace("-","") and
-             serial(root_physical)==c["root_volume"].replace("-","") and state!=root_physical,
-             "root-original-state-device-identity-disagrees")
         state_ids={dev}
         children=[d for d in state.iterdir() if d.is_dir() and (d/"partition").is_file()]
         state_ids.update((d/"dev").read_text().strip() for d in children)
         need(root["dev"] not in state_ids,"root-is-an-original-state-partition")
         identity=(root["dev"],dev,tuple(sorted(state_ids)))
-        if self.identity is None:self.identity=identity
-        else:need(identity==self.identity,"original-root-or-data-device-changed")
+        if self.identity is None:self.identity,self.discovered=identity,str(node)
+        else:need(identity==self.identity and str(node)==self.discovered,"original-root-or-data-device-changed")
         return identity
+    def resolved_node(self):
+        self._devices()
+        return self.discovered
     def check(self):
         root,data,parts=self._devices()
         # No web/cloud registration and no command lines are exported.
@@ -260,6 +281,8 @@ def verify_manifest(raw,bundle,layout,now):
     need(all(type(cfg[k]) is str and re.fullmatch(r"vol-(?:[0-9a-f]{8}|[0-9a-f]{17})",cfg[k])
              for k in ("volume","root_volume")) and cfg["volume"]!=cfg["root_volume"] and
          i["volume"]==h(canonical({"volume":cfg["volume"]})),"root-cannot-be-original-state")
+    need(cfg["node"] is None or (type(cfg["node"]) is str and
+         re.fullmatch(r"/dev/nvme[0-9]+n[0-9]+",cfg["node"]) is not None),"invalid-original-state-node-pin")
     inv=exact(m["inventory"],GROUPS)
     safe_dir(bundle)
     need({p.name for p in bundle.iterdir()}==set(GROUPS),"unexpected-code-only-package-root")
@@ -370,7 +393,7 @@ def install(case,source,files,layout,fence,preview=True,stock_check=verify_stock
         else:regular_noreplace(dst,raw,0o555)
     fence.check()
     fence.owns(layout.run,"run")
-    data=canonical(case)+b"\n"
+    data=canonical(dict(case,node=fence.resolved_node()))+b"\n"
     if os.path.lexists(layout.boot):
         need(stat.S_IMODE(layout.boot.lstat().st_mode)==0o600 and read(layout.boot,65536)==data,
              "existing-bootstrap-marker-differs")
