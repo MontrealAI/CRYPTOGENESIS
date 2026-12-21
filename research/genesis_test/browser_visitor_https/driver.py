@@ -2,9 +2,11 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 import json,sys,re,os
-primary,alternate,closed,chain,flag=sys.argv[1:]
+primary,alternate,closed,chain,flag,one,named_flag=sys.argv[1:]
+named=named_flag=='1'
 dynamic=flag=="1"
-height="6" if dynamic else "4"
+single=one=="1"
+height="4" if named else ("6" if dynamic else "4")
 send_fr=os.environ.get('TEST_SEND_LANGUAGE','en')=='fr'
 sender_slot=1 if send_fr else 0
 recipient_slot=0 if send_fr else 1
@@ -43,10 +45,10 @@ with sync_playwright() as p:
         assert wallet(q).locator('button:not([disabled])').count()==0
     c0.close()
     req('log','Exact closed EN/FR pages rendered over pinned loopback HTTPS; every wallet action disabled as designed.')
-    contexts=[chrome.new_context() for _ in range(3 if dynamic else 2)]
+    contexts=[chrome.new_context() for _ in range(1 if named else (3 if dynamic else 2))]
     pages=[c.new_page() for c in contexts]
     codes=[]; accounts=[]
-    for q,lang,path in zip(pages,['en','fr','en'],['/index.html','/fr.html','/index.html']):
+    for q,lang,path in zip(pages,[send_lang] if named else ['en','fr','en'],['/fr.html' if send_fr else '/index.html'] if named else ['/index.html','/fr.html','/index.html']):
         errors(q)
         go(q,primary,path,lang)
         assert q.evaluate('isSecureContext && !!navigator.locks')
@@ -68,15 +70,22 @@ with sync_playwright() as p:
         assert name==pub['account']; accounts.append(name)
         req('enroll',[name,pub['policy']])
     req('log',f'{len(pages)} new visitors generated and recovered distinct wallet identities via actual module Worker and verified stock history (EN/FR).')
-    for q,lang,code in zip(pages,['en','fr','en'],codes):
+    for q,lang,code in zip(pages,[send_lang] if named else ['en','fr','en'],codes):
         if not dynamic: q.evaluate('x=>globalThis.disposableRoster=x',accounts)
         password(q).fill(code)
         btn(q,'Request TEST once' if lang=='en' else 'Demander des TEST une fois').click()
         account=wallet(q).locator('p').filter(has_text=re.compile(r'^wallet-[a-f0-9]{40} · 100 TEST$')).first
         expect(account).to_be_visible(timeout=180000)
     req('log',f"{len(pages)} browsers produced possession proofs and obtained 100 TEST from native disposable sponsor ({'unrostered' if dynamic else 'pinned two-slot'}).")
+    if named: sender_slot=0
     q=pages[sender_slot]
-    wallet(q).get_by_label('Portefeuille destinataire' if send_fr else 'Receiving wallet').fill(accounts[recipient_slot]);wallet(q).get_by_label('Montant en TEST' if send_fr else 'Amount in TEST').fill('7')
+    to_field=wallet(q).get_by_label('Portefeuille destinataire' if send_fr else 'Receiving wallet')
+    amount_field=wallet(q).get_by_label('Montant en TEST' if send_fr else 'Amount in TEST')
+    amount_field.fill('7')
+    if named:
+        expect(to_field).to_have_value('alice')
+        assert to_field.evaluate('el=>el.readOnly')
+    else: to_field.fill(accounts[recipient_slot])
     btn(q,'Examiner le paiement' if send_fr else 'Review payment').click()
     send=btn(q,'Signer et envoyer une fois' if send_fr else 'Sign and send once')
     expect(send).to_be_enabled(timeout=180000);password(q).fill(codes[sender_slot]);send.click()
@@ -85,7 +94,7 @@ with sync_playwright() as p:
     txid=id_field.input_value()
     expect(send).to_be_disabled()
     req('log',f'{send_lang.upper()} browser signed and sent once; lost acknowledgement left pending transaction ID.')
-    req('withdraw')
+    if not single: req('withdraw')
     btn(q,verify_label).click()
     wait(q,send_copy)
     expect(wallet(q).locator('p').filter(has_text=txid).first).to_be_visible(timeout=180000)
@@ -104,7 +113,10 @@ with sync_playwright() as p:
     wallet(q).get_by_label('Payment ID' if send_fr else 'Identifiant du paiement',exact=True).fill(txid)
     btn(q,'Verify receipts locally' if send_fr else 'Vérifier les reçus localement').click();wait(q,return_copy)
     expect(wallet(q).locator('p').filter(has_text=txid).first).to_be_visible(timeout=180000)
-    req('log',f'Verified through alternate NODE after first withdrew; clean {return_lang.upper()} second origin recovered wallet and receipt by exact public transaction ID.')
+    if single:
+        req('log',f'Single HTTPS route: reopened and clean {return_lang.upper()} profile independently verified the same native receipt by exact ID. No failover claim.')
+    else:
+        req('log',f'Verified through alternate NODE after first withdrew; clean {return_lang.upper()} second origin recovered wallet and receipt by exact public transaction ID.')
     req('evidence')
     chrome.close()
 
