@@ -117,7 +117,8 @@ class Outcomes:
     closeout:dict
 
 def active(plan,approval_bytes,*,verify_authority,provider,verify_provider,
-           open_fenced_ro,renew_h2_once,finish_exact,claim_once,stage_boot_only=None,clock=time.time):
+           open_fenced_ro,renew_h2_once,finish_exact,claim_once,stage_boot_only=None,clock=time.time,
+           progress=lambda phase,seat=None:None):
     """Requires existing external authority; no invocation by preflight alone."""
     plan=deepcopy(plan)
     inspect_plan(plan)
@@ -139,12 +140,25 @@ def active(plan,approval_bytes,*,verify_authority,provider,verify_provider,
     # Persist the one-use controller decision (outside working/guest state).
     # If interrupted or ambiguous after this line, never start this run again.
     claim_once(plan["run"],proof["decision"],proof["plan_sha"])
+    def note(phase,seat=None):
+        try:progress(phase,seat)
+        except Exception:pass # Diagnostics are never authority and must not break STOP.
     retained=None
+    phase="claim"
     try:
+        note("activation-claimed")
+        phase="start"
         window()
+        note("provider-start-enter")
         provider.start_existing_exact(deepcopy(plan))
+        note("provider-start-return")
+        phase="started-readback"
+        note("started-dual-readback-enter")
         _read(provider,verify_provider,plan,"started",clock)
+        note("started-dual-readback-pass")
+        phase="boot"
         window()
+        note("boot-cohort-enter")
         reports=stage_boot_only(deepcopy(plan),window)
         exact(reports,SEATS,"incomplete-exact-boot-stage")
         for n in SEATS:
@@ -152,6 +166,8 @@ def active(plan,approval_bytes,*,verify_authority,provider,verify_provider,
                       "original_mutation":False,"AWS":False,"activation":False}
             need(json.dumps(reports[n],sort_keys=True)==json.dumps(expected,sort_keys=True),
                  "unverified-exact-boot-stage")
+        note("boot-cohort-pass")
+        phase="ro"
         window()
         with ExitStack() as ends:
             sessions={}
@@ -160,11 +176,15 @@ def active(plan,approval_bytes,*,verify_authority,provider,verify_provider,
                 session=ends.enter_context(open_fenced_ro(deepcopy(plan),n,window))
                 need(session.identity==plan["seats"][n],"cannot-confirm-original-device-fence")
                 sessions[n]=session
+                note("guest-ro-pass",n)
+            phase="owner-h2"
             # Ubuntu owner handoff is a real dependency; never manufacture a
             # renewal or reuse an expired proof. Passed only to stock logic.
             window()
             sealed=renew_h2_once(deepcopy(plan),sessions.copy(),window)
             need(type(sealed) is bytes and bool(sealed),"fresh-H2-witness-not-delivered")
+            note("owner-h2-pass")
+            phase="native-finish"
             window()
             retained=finish_exact(deepcopy(plan),sessions.copy(),sealed,window)
             exact(retained,("height","parent","pending","receipt_pins","checkpoint_pin","seal_pin"),"incomplete-H3")
@@ -174,14 +194,25 @@ def active(plan,approval_bytes,*,verify_authority,provider,verify_provider,
                  and len(set(retained["receipt_pins"].values()))==4
                  and all(pin(x) for x in (*retained["receipt_pins"].values(),retained["checkpoint_pin"],retained["seal_pin"])),
                  "finish-is-not-exact-witnessed-four-receipt-H3")
+            note("native-finish-pass")
+    except BaseException:
+        note("hold-"+phase)
+        raise
     finally:
         # Use the established scoped STOP + exact temporary-rule removal path.
         # It runs even if Start was ambiguous, the owner proof was withheld,
         # or a stream could not close. The independent schedules remain armed
         # until authenticated STOP/readback; do not recreate or convert clocks.
-        try: provider.stop_existing_exact_and_cleanup(deepcopy(plan))
-        except Exception: pass # independent closeout readback decides
-        closeout=_read(provider,verify_provider,plan,"closed",clock)
+        note("stop-enter")
+        try:provider.stop_existing_exact_and_cleanup(deepcopy(plan))
+        except Exception:note("stop-request-unconfirmed") # Independent closeout decides.
+        else:note("stop-call-return")
+        note("closed-readback-enter")
+        try:closeout=_read(provider,verify_provider,plan,"closed",clock)
+        except BaseException:
+            note("hold-closed-readback")
+            raise
+        else:note("closed-dual-readback-pass")
     return Outcomes(retained,closeout)
 
 def durable_claim(private_directory,run,decision,plan_sha):
