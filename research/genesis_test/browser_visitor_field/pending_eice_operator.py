@@ -103,7 +103,7 @@ class Outcomes:
     closeout:dict
 
 def active(plan,approval_bytes,*,verify_authority,provider,verify_provider,
-           open_fenced_ro,renew_h2_once,finish_exact,claim_once,clock=time.time):
+           open_fenced_ro,renew_h2_once,finish_exact,claim_once,stage_boot_only=None,clock=time.time):
     """Requires existing external authority; no invocation by preflight alone."""
     plan=deepcopy(plan)
     inspect_plan(plan)
@@ -118,6 +118,7 @@ def active(plan,approval_bytes,*,verify_authority,provider,verify_provider,
     deadline=plan["latest_stop"]
     def window():
         need(plan["not_before"]<=int(clock())<deadline,"external-approval-window-closed")
+    need(callable(stage_boot_only),"exact-boot-only-installer-must-be-bound-before-start")
     window()
     _read(provider,verify_provider,plan,"preflight",clock)
     window()
@@ -129,6 +130,14 @@ def active(plan,approval_bytes,*,verify_authority,provider,verify_provider,
         window()
         provider.start_existing_exact(deepcopy(plan))
         _read(provider,verify_provider,plan,"started",clock)
+        window()
+        reports=stage_boot_only(deepcopy(plan),window)
+        exact(reports,SEATS,"incomplete-exact-boot-stage")
+        for n in SEATS:
+            expected={"mode":"root-only-staged","seat":n,"stock_inventory":1448,
+                      "original_mutation":False,"AWS":False,"activation":False}
+            need(json.dumps(reports[n],sort_keys=True)==json.dumps(expected,sort_keys=True),
+                 "unverified-exact-boot-stage")
         window()
         with ExitStack() as ends:
             sessions={}
