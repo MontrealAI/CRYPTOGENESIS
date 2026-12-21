@@ -93,3 +93,42 @@ Publish a redacted record in #188. Put changes of operating authority in #184. R
 ## Résumé de reprise (FR)
 
 Une équipe indépendante peut vérifier les deux archives (§1), reconstruire leur contenu en suivant le workflow épinglé (§2) et refaire les essais sur une chaîne jetable (§3), sans clé du fondateur ni compte AWS partagé. La reprise de la chaîne privée exige la remise authentifiée des éléments du §4. Réutiliser le bon point de contrôle certifié, ne pas créer une nouvelle genèse. En cas de soumission ambiguë, vérifier le résultat sur la chaîne avant toute autre action. Consigner les décisions dans #184, les preuves expurgées dans #188 et conserver les données privées hors de GitHub. Ce document ne permet ni l’ouverture publique ni un nouveau paiement.
+
+## 6. Field corrections from the 2026-12-21 UTC preflight
+
+[Decision and owners](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7900802193) · [Reproduction evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7900894851)
+
+**HOLD before activation.** The last independently replayed private height is 1. Codex coordinates the field run. Vincent Boucher owns the local unlock, physical iPhone gesture and STOP. The separate verification worker replays the artifacts and compares each store. The field controller must also stop on any unmet condition. These roles share one administrative domain.
+
+| Additional software input | SHA-256 |
+|---|---|
+| Native candidate runtime manifest | `b5209a94c06ecdffb3b46e02cda4b23f089c0a4d79c3eaaa8c77213ce9803984` |
+| Reader source before private build | `cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3` |
+| Browser verifier worker | `279f547a798cff51b9d24e4f8e7c1553e648f82e759ab80f5c1d8631e7721b01` |
+| Private R7 code archive, 36 entries | `5966443c4f3ff3fd8776628524f96a1a95ed60c285ebe39bdba9be031de70405` |
+| Post-R7 control overlay, 3 entries | `225d4873566bbaf551988df82c0a41e533988d07ba9757ab7febb22ecd1cbbff` |
+
+### Reproduce the inactive verification on an incompatible Linux host
+
+The observed host glibc 2.34 failed to load a required GLIBC_2.38 symbol. Keep the published libraries unchanged. On a trusted Linux x86-64 host with the previously verified Ubuntu base available, run from the extracted validator directory after §1. The verifier requires a writable temporary directory. This command provides volatile space and keeps the kit read-only. It does not run the SSH controller.
+
+```bash
+set -euo pipefail
+base=docker.io/library/ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+manifest=37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626
+docker run --rm --pull never --network none --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m --cap-drop ALL \
+  --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+  -v "$PWD:/kit:ro" -w /kit "$base" ./python/bin/python3.12 -ISB verify.py "$manifest"
+```
+
+### Private controller sequence
+
+1. Recheck the current Free Plan, applicable coverage, exact host and encrypted-volume bindings and original access-rule identities. Inventory the scheduler by group and name. Read back UTC trigger times, enabled state, action, exact targets, principal, policy, disabled flexible windows and zero retries. Past one-time triggers can still appear enabled. Require separate four-seat and gateway STOP plus independent revocation of every temporary rule. R7 normally creates a role, group and schedules. The current no-new-resources instruction bars that path. Do not modify unrelated schedules.
+2. Validate the archived four-seat commitment against [the original R2 report](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7893921719). Retain the **later** packet as the next predecessor. Check both packet signatures, original seal, transaction, issuance order, policy, state, tip, floor and height using the stock verifier. Historical evaluation at the archived observation time only establishes past validity. Require a newly authenticated 2-of-3 renewal on that exact floor, valid beyond the guest cutoff. Confirm the Ubuntu role channel and time budget before unlocking anything.
+3. Pin the rendered app, API, service and actual verifier inventory separately. Verify public trust and the current single-host cellular restriction for both origins. Require challenge removal before application access. Browser proof bytes and the one-use submission gate stay separate. Measure all four restores and retain each response. Deliver only the actual controller restore marker to the gateway. The predicted digest is for comparison only.
+4. Admit the one reviewed canonical envelope at most once. Reserve at least 360 seconds for quorum, witness return and commit, plus measured transport and verification margins. Observe the earlier of the controller, service and guest cutoffs. A shorter service lifetime can close admission earlier. Save the original transaction ID privately before releasing the bytes. On ambiguity switch to read-only reconciliation immediately.
+5. Preserve the next seal as soon as it exists. Bind the returned witness packet to the exact seal and transaction and independently authenticate both signers. Record native finality, current witness, controller receipt, four closed-store comparisons, Safari result, cleanup and billing as separate outcomes. Preserve any failure even when a later check passes. A failed browser check cannot undo a certified payment. A fresh payment by a returning wallet requires separate authority outside this private run.
+6. Read back all five stopped states and original security-group rule identities. Verify that temporary credentials, channels and access are retired. Keep independent protection until shutdown and cleanup are observed. Preserve private evidence at the designated separate destination and verify a fresh read of each artifact. Reconcile the final net charge only after billing has caught up.
+
+**FR** — Toujours au bloc 1 lors de la reprise vérifiée. Confirmer les échéances réelles des arrêts et du retrait des accès. Renouveler le dernier point de contrôle conservé. En cas de doute, rechercher le paiement par son identifiant sans le signer ni le transmettre une deuxième fois. La décision d’ouverture publique reste distincte.
