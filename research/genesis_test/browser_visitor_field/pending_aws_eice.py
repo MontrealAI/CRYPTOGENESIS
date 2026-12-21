@@ -124,6 +124,10 @@ class AwsEice:
         self.scope_proof,self.verify_mutation=scoped_mutation_proof,verify_mutation_proof
         self._mutations_started=False
         self._controls=None
+        self.progress=lambda phase,seat=None:None
+    def _note(self,phase):
+        try:self.progress(phase)
+        except Exception:pass
     def _base(self):
         profile=[] if self.p["profile"] is None else ["--profile",self.p["profile"]]
         return [str(self.aws),*profile,"--region",REGION,"--no-cli-pager","--no-cli-auto-prompt"]
@@ -152,7 +156,9 @@ class AwsEice:
              "unqualified-EICE-endpoint")
     def _instance_ids(self):
         return [self.p["seats"][n]["instance"] for n in SEATS]
-    def _instances(self):
+    def _instance_rows(self):
+        """Exact owner/cohort/private routing and advertised original device map only."""
+        self._note("instance-map-read-enter")
         ids=[*self._instance_ids(),self.p["gateway"]]
         r=self._aws(("ec2","describe-instances"),"--instance-ids",*ids)
         xs=[v for res in r["Reservations"] for v in res["Instances"]]
@@ -169,10 +175,17 @@ class AwsEice:
                  and sum(m["DeviceName"]==s["device_name"] and m["Ebs"]["VolumeId"]==s["volume"]
                          and m["Ebs"]["DeleteOnTermination"] is False
                          for m in x["BlockDeviceMappings"])==1,"original-instance-device-readback-disagrees")
+        self._note("instance-map-read-pass")
+        return by_id
+    def _instances(self):
+        by_id=self._instance_rows()
+        self._note("original-volumes-read-enter")
         z=self._aws(("ec2","describe-volumes"),"--volume-ids",*[self.p["seats"][n]["volume"] for n in SEATS])["Volumes"]
+        self._note("original-volumes-api-return")
         vols={x["VolumeId"]:x for x in z}
         need(len(vols)==len(z)==4 and set(vols)=={s["volume"] for s in self.p["seats"].values()},
              "original-volume-set-mismatch")
+        self._note("original-volumes-set-pass")
         for s in self.p["seats"].values():
             v=vols[s["volume"]]
             need(v["Encrypted"] is True and v.get("MultiAttachEnabled",False) is False
@@ -180,6 +193,7 @@ class AwsEice:
                  and v["Attachments"][0]["InstanceId"]==s["instance"]
                  and v["Attachments"][0]["Device"]==s["device_name"]
                  and v["Attachments"][0]["State"]=="attached","original-exclusive-EBS-identity-disagrees")
+        self._note("original-volumes-bindings-pass")
         return by_id
     def _baseline_ingress(self):
         if "retained_route" in self.p:return self._retained_routes()
@@ -294,8 +308,17 @@ class AwsEice:
         return self.observer(result) # independently authenticated Mac receipt, not CLI SHA alone
     def _wait(self,state):
         while self.clock()<self.plan["latest_stop"]:
-            by=self._instances()
+            # Do not treat transient EBS telemetry as readiness or drift.
+            # During each power transition check exact instance
+            # identity, routing, and advertised device mapping; require
+            # strong original storage before any provider/boot barrier.
+            by=self._instance_rows()
             if all(by[i]["State"]["Name"]==state for i in self._instance_ids()):
+                self._note(state+"-storage-acceptance-enter")
+                accepted=self._instances()
+                need(all(accepted[i]["State"]["Name"]==state for i in self._instance_ids()),
+                     "power-state-changed-during-original-storage-acceptance")
+                self._note(state+"-storage-acceptance-pass")
                 return
             self.sleep(1)
         need(False,"exact-EC2-state-not-observed-within-owner-window")
@@ -310,8 +333,12 @@ class AwsEice:
         need(all(by[i]["State"]["Name"]=="stopped" for i in [*self._instance_ids(),self.p["gateway"]]),
              "unexpected-pre-start-instances")
         self._mutations_started=True
+        self._note("start-api-enter")
         self._aws(("ec2","start-instances"),"--instance-ids",*self._instance_ids())
+        self._note("start-api-return")
+        self._note("running-readback-enter")
         self._wait("running")
+        self._note("running-readback-pass")
     def stop_existing_exact_and_cleanup(self,plan):
         self._exact(plan);self._mutating()
         if not self._mutations_started:return
