@@ -13,6 +13,7 @@ AWS_ENV={"AWS_IGNORE_CONFIGURED_ENDPOINT_URLS":"true","AWS_PAGER":"","AWS_CLI_AU
 MAX_HEADER=32768
 
 class Hold(RuntimeError):pass
+class BootRefused(Hold):pass
 def need(ok):
     if not ok:raise Hold("request outside the exact CloudShell scope")
 def h(raw):return hashlib.sha256(raw).hexdigest()
@@ -172,7 +173,11 @@ def eic_ephemeral_only(scope,argv,env,claims,runner=subprocess.run):
     pub=private_path(scope.c["host_public_key"],0o600,stat.S_ISREG)
     res=runner(scope.eic_argv(argv,pub.read_bytes()),stdin=subprocess.DEVNULL,capture_output=True,
                close_fds=True,env=env,timeout=20,check=True)
-    need(json.loads(res.stdout).get("Success") is True and scope.start_window())
+    try:response=json.loads(res.stdout)
+    except (ValueError,TypeError):raise BootRefused("eic-response-invalid") from None
+    if type(response) is not dict:raise BootRefused("eic-response-invalid")
+    if response.get("Success") is not True:raise BootRefused("eic-not-accepted")
+    if not scope.start_window():raise BootRefused("eic-window-closed")
 
 def start_claim(directory,scope):
     d=private_path(directory,0o700,stat.S_ISDIR)
@@ -266,7 +271,9 @@ names=set(sys.argv[5:])
 def check(x):
  if not x: raise SystemExit(78)
 def h(x):return hashlib.sha256(x).hexdigest()
+def note(name): print("omega-boot-stage:"+name,file=sys.stderr,flush=True)
 check(os.geteuid()==0 and base.parent==pathlib.Path("/run"))
+note("root-wrapper-enter")
 os.umask(0o077)
 raw=sys.stdin.buffer.read(32*1024*1024+1)
 check(0<len(raw)<=32*1024*1024 and h(raw)==wire)
@@ -280,24 +287,97 @@ with tarfile.open(fileobj=io.BytesIO(raw),mode="r:") as t:
   data[member.name]=b
 check(set(data)==names and h(data["deps.sha"])==dep and h(data["install.json"])==manifest)
 check(data["deps.sha"]=="".join(h(data[n])+"  "+n+"\n" for n in sorted(names-{"deps.sha"})).encode())
+note("archive-pins-pass")
 base.mkdir(mode=0o700)
 inode=base.stat()
+note("root-scratch-acquired")
 try:
  for n,b in sorted(data.items()):
   p=base/n;p.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
   f=os.open(p,os.O_WRONLY|os.O_EXCL|os.O_NOFOLLOW|os.O_CREAT,0o600)
   with os.fdopen(f,"wb") as dst:dst.write(b);dst.flush();os.fsync(dst.fileno())
  for mode in ("preflight","stage"):
+  note("installer-"+mode+"-enter")
   subprocess.run(["/usr/bin/python3","-ISB",str(base/"pending_boot_installer.py"),mode,
      "--manifest",str(base/"install.json"),"--expected-manifest-sha",manifest,
      "--code-only-bundle",str(base/"bundle")],stdin=subprocess.DEVNULL,check=True)
+  note("installer-"+mode+"-pass")
 finally:
  current=base.lstat()
  check(stat.S_ISDIR(current.st_mode) and (current.st_dev,current.st_ino)==(inode.st_dev,inode.st_ino))
  shutil.rmtree(base)
+ note("root-scratch-released")
 '''
     base="/run/omega-pending-boot-"+scope.c["run"]+"-"+seat
     return shlex.join(["sudo","-n","--","/usr/bin/python3","-ISB","-c",code,base,dep,manifest,raw_hash,*names])
+
+BOOT_TRACE_STAGES=frozenset(("claim-persisted","eic-enter","eic-timeout","eic-exit-nonzero","eic-launch-failed",
+    "eic-refused","eic-response-invalid","eic-not-accepted","eic-window-closed","eic-pass","window-after-eic-closed",
+    "fixed-command-built","ssh-enter","ssh-timeout","ssh-exit-nonzero","ssh-launch-failed","ssh-pass",
+    "ssh-receipt-refused","ssh-receipt-pass","root-wrapper-enter","archive-pins-pass","root-scratch-acquired",
+    "installer-preflight-enter","installer-preflight-pass","installer-stage-enter","installer-stage-pass",
+    "root-scratch-released"))
+REMOTE_PHASES=frozenset(("root-wrapper-enter","archive-pins-pass","root-scratch-acquired","installer-preflight-enter",
+    "installer-preflight-pass","installer-stage-enter","installer-stage-pass","root-scratch-released"))
+SSH_CATEGORIES=frozenset(("host-key-refused","ssh-auth-refused","ssh-option-refused","ssh-connection-refused",
+    "ssh-proxy-refused","sudo-required","bootstrap-refused","installer-preflight-refused","installer-stage-refused",
+    "remote-cleanup-unconfirmed","unclassified"))
+
+def private_boot_trace(claims,scope,seat):
+    sequence=0
+    def emit(phase,code=None,reason=None):
+        nonlocal sequence
+        try:
+            need(phase in BOOT_TRACE_STAGES and seat in scope.c["instances"] and pin(scope.c["run"])
+                 and pin(scope.c["plan_sha"]) and sequence<32 and (reason is None or reason in SSH_CATEGORIES)
+                 and (code is None or type(code) is int and -255<=code<=255))
+            sequence+=1
+            d=private_path(claims,0o700,stat.S_ISDIR)
+            parent=os.open(d,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+            try:
+                st=os.fstat(parent)
+                need(st.st_uid==os.geteuid() and stat.S_IMODE(st.st_mode)==0o700)
+                name=f"cloudshell-bootdiag-{scope.c['run']}-{seat}-{sequence:02d}.json"
+                child=os.open(name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=parent)
+                row=dict(run=scope.c["run"],plan_sha=scope.c["plan_sha"],seat=seat,
+                         sequence=sequence,phase=phase,exit_code=code,reason=reason)
+                with os.fdopen(child,"wb") as out:out.write(canonical(row)+b"\n");out.flush();os.fsync(out.fileno())
+                os.fsync(parent)
+            finally:os.close(parent)
+        except Exception:pass # diagnostics can neither authorize nor hinder STOP
+    return emit
+
+def ssh_trace(stderr,emit):
+    """Inspect at most 4096 bytes in memory; retain only a fixed category."""
+    b=stderr[:4096] if isinstance(stderr,bytes) else b""
+    stages=[]
+    for line in b.splitlines():
+        if not line.startswith(b"omega-boot-stage:"):continue
+        raw=line[len(b"omega-boot-stage:"):]
+        phase=next((p for p in REMOTE_PHASES if raw==p.encode("ascii")),None)
+        if phase is not None and phase not in stages:stages.append(phase);emit(phase)
+    msg=b.lower()
+    if any(x in msg for x in (b"host key verification failed",b"remote host identification has changed")):
+        return "host-key-refused"
+    if any(x in msg for x in (b"permission denied (publickey",b"no supported authentication methods")):
+        return "ssh-auth-refused"
+    if any(x in msg for x in (b"bad configuration option",b"unsupported option",b"unknown option",
+                               b"percent_expand",b"bad key types",b"bad protocol")):
+        return "ssh-option-refused"
+    if any(x in msg for x in (b"accessdeniedexception",b"invalidparameterexception",b"error occurred (",
+                               b"proxycommand",b"failed to start the tunnel")):
+        return "ssh-proxy-refused"
+    if any(x in msg for x in (b"a password is required",b"a terminal is required",b"not allowed to execute",
+                               b"is not in the sudoers file",b"sudo: command not found")):
+        return "sudo-required"
+    if any(x in msg for x in (b"connection refused",b"connection timed out",b"connection closed",
+                               b"kex_exchange_identification",b"connection reset")):
+        return "ssh-connection-refused"
+    if "installer-preflight-enter" in stages and "installer-preflight-pass" not in stages:return "installer-preflight-refused"
+    if "installer-stage-enter" in stages and "installer-stage-pass" not in stages:return "installer-stage-refused"
+    if "installer-stage-pass" in stages and "root-scratch-released" not in stages:return "remote-cleanup-unconfirmed"
+    if "root-wrapper-enter" in stages and "installer-preflight-enter" not in stages:return "bootstrap-refused"
+    return "unclassified"
 
 def boot_on_fixed_seat(scope,seat,claims,env,*,run=subprocess.run,authorize=eic_ephemeral_only):
     need(scope.start_window() and seat in scope.boot)
@@ -310,22 +390,53 @@ def boot_on_fixed_seat(scope,seat,claims,env,*,run=subprocess.run,authorize=eic_
     fd=os.open(d,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
     try:os.fsync(fd)
     finally:os.close(fd)
+    trace=private_boot_trace(claims,scope,seat)
+    trace("claim-persisted")
     seconds=min(3600,scope.c["stop"]-int(scope.clock()))
     need(seconds>0)
     # Reuse fixed guest SSH for the exact seat, then replace the remote command
     # only here. EIC receives the validated unmodified fixed-seat argv.
     pinned=["/usr/bin/ssh",*scope.ssh(seat,GUEST,seconds,True)]
-    authorize(scope,pinned,env,claims)
-    need(scope.start_window())
+    trace("eic-enter")
+    try:authorize(scope,pinned,env,claims)
+    except subprocess.TimeoutExpired:
+        trace("eic-timeout");raise
+    except subprocess.CalledProcessError as exc:
+        trace("eic-exit-nonzero",exc.returncode);raise
+    except BootRefused as exc:
+        phase=str(exc)
+        trace(phase if phase in ("eic-response-invalid","eic-not-accepted","eic-window-closed") else "eic-refused")
+        raise
+    except OSError:
+        trace("eic-launch-failed");raise
+    except Hold:
+        trace("eic-refused");raise
+    trace("eic-pass")
+    if not scope.start_window():
+        trace("window-after-eic-closed");raise Hold("boot window closed after EIC")
     # EC2 default SSH shell supports the already field-qualified fixed POSIX sequence.
     pinned[-1]=boot_command(scope,seat,dep,ms,h(raw))
-    res=run(pinned,input=raw,capture_output=True,close_fds=True,env=env,timeout=seconds,check=True)
-    need(len(res.stdout)<=4096 and scope.start_window())
-    replies=res.stdout.splitlines()
-    need(len(replies)==2)
-    for mode,line in zip(("read-only-preview","root-only-staged"),replies):
-        need(canonical(json.loads(line))==canonical(dict(mode=mode,seat=seat,stock_inventory=1448,
-                         original_mutation=False,AWS=False,activation=False)))
+    trace("fixed-command-built")
+    trace("ssh-enter")
+    try:res=run(pinned,input=raw,capture_output=True,close_fds=True,env=env,timeout=seconds,check=True)
+    except subprocess.TimeoutExpired as exc:
+        trace("ssh-timeout",reason=ssh_trace(exc.stderr,trace));raise
+    except subprocess.CalledProcessError as exc:
+        trace("ssh-exit-nonzero",exc.returncode,ssh_trace(exc.stderr,trace));raise
+    except OSError:
+        trace("ssh-launch-failed");raise
+    ssh_trace(getattr(res,"stderr",None),trace)
+    trace("ssh-pass")
+    try:
+        need(len(res.stdout)<=4096 and scope.start_window())
+        replies=res.stdout.splitlines()
+        need(len(replies)==2)
+        for mode,line in zip(("read-only-preview","root-only-staged"),replies):
+            need(canonical(json.loads(line))==canonical(dict(mode=mode,seat=seat,stock_inventory=1448,
+                             original_mutation=False,AWS=False,activation=False)))
+    except (Hold,ValueError,TypeError,AttributeError):
+        trace("ssh-receipt-refused");raise
+    trace("ssh-receipt-pass")
     return canonical(json.loads(replies[-1]))+b"\n"
 
 def recv(conn,uid):
