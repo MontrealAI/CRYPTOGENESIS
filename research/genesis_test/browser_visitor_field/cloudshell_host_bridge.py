@@ -195,7 +195,7 @@ BOOT_PATHS={
  "proof":set("guarded_h2_round.py reconcile.py".split()),
  "launcher":set("pending-recovery-guest pending-recovery-stage".split())}
 CAP_BOOT=32*1024*1024
-REVIEWED_INSTALLER_SHA="bb69be4533e08a50bf723b1a9a1068b7ab2a05d79efeab2dc333a663f8a650f8"
+REVIEWED_INSTALLER_SHA="4ae07bc59b7f6ac053e6439c2d7b7cbaa3a15ae2b6886f16e7a0ba80186c4bbd"
 
 def boot_archive(raw,scope,seat,installer_sha):
     """The host, not the isolated client, verifies every byte before EIC."""
