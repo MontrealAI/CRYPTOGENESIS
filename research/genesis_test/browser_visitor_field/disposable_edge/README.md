@@ -1,0 +1,7 @@
+# Hardened private edge browser regression
+
+Disposable loopback-only validation. No live AWS/Ubuntu vault/Community chain and no browser state reused. Authenticate #295 using #296 before extracting it. Use exact commit inputs of #299 c9c3f58c81b2dc0f5ca65a8d56eb417af374162f and the separately reviewed edge. Set every absolute environment path in run_browser_smoke.sh. Dependencies are Bash, OpenSSL, Linux stock Python bundle, Python Playwright and Google Chrome (or update the disposable runner's executable path to the already-installed Chromium binary).
+
+The test builds a new synthetic native ledger, uses a temporary loopback HTTPS origin with the test certificate public key explicitly pinned, stages the exact hardened edge with an ephemeral local access code, and uses the pinned browser verifier and local signing worker. The test controller locally signs only the synthetic sponsor grant and publishes witnessed h3/h4 snapshots. Chromium creates a new French browser wallet, gets TEST, pays exactly once, and independently verifies the receipt at Block 4. The test driver waits for the literal true result of an awaited status check and an exact matching ID in the current H4 feed before asking the browser to verify. A deliberately early verify may display Pending and must never trigger another payment.
+
+Operator authorization, phone TLS/Safari, public readiness and native field operation are separate decisions. Keep the test TLS private key, temporary codes, original signed JSON files and journals out of GitHub.
