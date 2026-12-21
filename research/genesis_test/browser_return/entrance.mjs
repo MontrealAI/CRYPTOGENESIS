@@ -54,12 +54,18 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     return el
   }
   let busy=false, history=null, identity=null, draft=null, uncertain=false, activeId=null
-  const enabled=profile?.mode==='certified-history' && profile.pins?.height===1 &&
+  const visitor=profile?.wallet==='visitor-disposable-1'
+  const ttlBlocks=visitor ? profile.funding?.ttlBlocks : null
+  const floorHeight=profile?.pins?.height
+  const enabled=profile?.mode==='certified-history' &&
+    (visitor ? Number.isSafeInteger(floorHeight) && floorHeight>=1 : floorHeight===1) &&
     Array.isArray(profile.origins) && profile.origins.length>=2 && profile.origins.length<=4 &&
     new Set(profile.origins).size===profile.origins.length &&
     profile.origins.every(s=>new URL(s).protocol==='https:' && new URL(s).origin===s) &&
     typeof recover==='function' && typeof payment==='function' && globalThis.isSecureContext===true
-  const armed=enabled && profile.wallet==='disposable-return-1' && bindings!==null &&
+  const armed=enabled && bindings!==null &&
+    (profile.wallet==='disposable-return-1' || (visitor && Number.isSafeInteger(ttlBlocks) &&
+      ttlBlocks>0 && ttlBlocks===bindings.funding?.ttlBlocks)) &&
     profile.submission===undefined && bindings.chain===profile.pins.chain &&
     bindings.head===profile.pins.head && typeof bindings.grant==='function' &&
     typeof bindings.submit==='function'
@@ -84,7 +90,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       try {
         const h=await recover(origin)
         requireThat(h.origin===origin && JSON.parse(h.payload.profile).chain===chain &&
-          h.rows[0].receipt.block_hash===profile.pins.tip)
+          h.rows[floorHeight-1]?.receipt.block_hash===profile.pins.tip)
         history=h
         block.textContent=words.found+h.rows.length+' · '+new URL(origin).host
         return h
@@ -165,7 +171,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   const grant=button(get,t('Request TEST once','Demander des TEST une fois'),async()=>{
     requireThat(armed && identity && !uncertain)
     const s=certifiedState(await read(),profile.pins,identity.account)
-    requireThat(!s.owner && bindings.roster?.[s.sponsorNonce]===identity.account)
+    requireThat(!s.owner && (visitor || bindings.roster?.[s.sponsorNonce]===identity.account))
     const key='test-grant-v1:'+chain+':'+identity.account
     await navigator.locks.request(key,async()=>{
       requireThat(localStorage.getItem(key)===null)
@@ -173,7 +179,9 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       try {
         localStorage.setItem(key,'hold')
         requireThat(localStorage.getItem(key)==='hold')
-        const proof=await inWorker(secret,chain,{kind:'grant',state:s,account:identity.account,slot:s.sponsorNonce})
+        const proof=await inWorker(secret,chain,visitor
+          ? {kind:'visitor_grant',state:s,account:identity.account,ttlBlocks}
+          : {kind:'grant',state:s,account:identity.account,slot:s.sponsorNonce})
         await bindings.grant(proof)
       } finally { if (secret.byteLength) secret.fill(0) }
     })
