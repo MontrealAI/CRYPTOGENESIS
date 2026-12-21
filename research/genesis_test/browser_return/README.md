@@ -1,8 +1,18 @@
 # Returning browser wallet · disposable TEST only
 
-This is an inactive integration candidate for the public-readiness track. It has no submit endpoint, live profile, invitation URL, operator credentials or production keys. Leave the private one-use Safari trial and its pre-signed transfer unchanged. Never load the existing chain or a real recovery code into this exercise.
+This is an inactive integration candidate for the public-readiness track. It has no submit endpoint, live profile, invitation URL, operator credentials or production keys. The private pre-signed Safari trial is complete. Never replay it. Never load the existing chain or a real recovery code into this exercise.
 
-## What the test does
+## HTTPS regression on the checked-out candidate
+
+Use the [clean-checkout runbook](../../../docs/COMMUNITY-TEST-00001-REPRODUCTION.md) and run `bash research/genesis_test/community_reproduction/reproduce.sh` from its checkout root. Include OpenSSL CLI, NSS certutil (Ubuntu package libnss3-tools), Chromium system libraries, Node 24.24.0, npm registry access and a temporary filesystem that allows executables. Run only on a disposable worker. No real recovery code, sponsor authority, profile, network endpoint or payment file is accepted as input.
+
+The script first verifies #295 and runs the pinned historical simulation. It then stages this checkout separately and installs Chromium and Playwright from the integrity-locked [npm inputs](https/package-lock.json), with install scripts disabled. [run.sh](https/run.sh) generates a short-lived loopback certificate and puts its CA only in temporary NSS databases. [visit.mjs](https/visit.mjs) binds the disposable fixture in memory and updates page integrity. The default output of stage_ui.py stays closed. The test uses one headless desktop Chromium profile and separate tabs on the same HTTPS origin. It exercises real Web Locks, storage, module workers and the stock Pyodide reader. The private fixture publishes raw content-addressed history in memory. There is no independently operated gateway in this test.
+
+Two newly created public policies enter the [native fixture](native_browser.py) through the test driver before either grant. This is the two-slot #290 model. The [separate roster-free work](https://github.com/MontrealAI/CRYPTOGENESIS/pull/299) has its own evidence. Both languages must create and restore a wallet, obtain 100 TEST, review the recipient, amount and fee, then sign in a browser worker. English pays French 7 and French pays English 5. Each pays 9 in fees. Each POST must be included once before the server drops its reply. Close the tab without checking the receipt. Twice reopen and enter the same recovery code. Recall the original ID from the journal even when the nonce advanced. A valid receipt for the wrong sender must not release a payment hold. Require refusal of damaged history, then native verification of that exact ID before the next payment. Expect EN PASS, FR PASS, two payment POSTs, height 5, 89 and 93 in the new wallets and 10,000 TEST conserved.
+
+The first local harness timed out waiting for a browser failure event after the English send. A diagnostic run saw two requests after one browser action and immediate socket destruction. The second failed native admission. The regression now refuses duplicate IDs before native admission, counts every POST and truncates an in-progress response before a complete acknowledgment can arrive. A second POST fails the run. This bounds the tested fault. A total disconnect before headers may trigger transport replay and needs independent deduplication by any future gateway. Never use a timeout to infer the result of a payment. Logs exclude wallet data and raw browser exceptions. Inspect only sanitized stage and count markers. No live signer, storage volume, physical iPhone or public service is exercised.
+
+## What the original simulation does
 
 1. A disposable four-seat native fixture starts at a locally certified first transfer. It uses the original v3.3.3 rules, 3-of-4 finality and 2-of-3 history witnesses. Every role runs under one local test harness.
 2. JavaScript generates two independent in-memory recovery codes. The stock PQ provider derives public policies with the [#276 recovery scheme](https://github.com/MontrealAI/CRYPTOGENESIS/blob/b1fe8530f7eef851bd5a357429ed060aa12da6da/research/genesis_test/browser_restore/derive.js). The account name uses the first 40 hex characters of the SHA-256 of its canonical policy. That naming convention is new to this candidate.
@@ -10,7 +20,7 @@ This is an inactive integration candidate for the public-readiness track. It has
 4. Wallet one sends 7 TEST. The harness re-derives its policy from its recovery code, checks the original receipt, signs a fresh 5 TEST payment with the next nonce, verifies both receipts and replays the five blocks. Expected final amounts are 70 and 112 TEST with 10,000 TEST conserved. Both transfers pay a fee of 9 TEST.
 5. The read-only fallback tries a withdrawn or stale first route and accepts both receipts from the second only with matching history, floor and settlement commitments. It rejects a changed floor and incorrect settlement. Other checks cover a wrong recovery code, wrong grant slot, expired checkpoint, wrong chain, changed fee, stale nonce, unaffordable amount, repeated signing and unavailable journal storage.
 
-## Reproduce locally
+## Historical simulation only
 
 Use the original [#295 TEST distribution](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/community-00001-test-b1fe8530f7ee) on Linux x86-64 with Node.js 24. Use a clean temporary directory outside the repository. Set HERE to this source directory and GRANTS to a separate checkout of the grant helper's directory at commit `9ceb8d4d4c9c8399db577b0976deeea9f5ae0bd9`. Check the distribution provenance before running any code.
 
@@ -34,7 +44,9 @@ printf '%s  %s\n' e5013e7beeaa49094a445b4578f1c47943656e110fdf7f138709978b771979
 tar -xzf "$archive" --no-same-owner
 STOCK="$PWD/SOVEREIGN-Validator-TEST"
 (cd "$STOCK" && env -i PATH=/usr/bin:/bin ./python/bin/python3.12 -ISB verify.py 37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626)
-LD_LIBRARY_PATH="$STOCK/candidate/lib" PYTHONDONTWRITEBYTECODE=1 \
+CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$STOCK/candidate/lib/libcrypto.so.3" \
+  CRYPTOGENESIS_LIBSODIUM="$STOCK/candidate/lib/libsodium.so.23" \
+  LD_LIBRARY_PATH="$STOCK/candidate/lib" PYTHONDONTWRITEBYTECODE=1 \
   PYTHONPATH="$STOCK/candidate/baseline:$GRANTS" \
   "$STOCK/python/bin/python3.12" "$HERE/exercise.py" "$STOCK/candidate/web"
 ```

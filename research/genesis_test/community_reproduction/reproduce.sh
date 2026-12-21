@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Disposable TEST only. No operational mode and no private inputs.
+set -euo pipefail
+umask 077
+ulimit -c 0
+[[ $# == 0 && $(uname -sm) == 'Linux x86_64' ]]
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+test -z "$(git status --porcelain --untracked-files=normal)"
+echo "Checkout $(git rev-parse HEAD) / $(node --version) / $(gh --version | head -1)"
+[[ $(node --version) == v24.24.0 ]]
+help=$(gh attestation verify --help) || { echo "Use gh 2.106.0 or compatible"; exit 1; }
+for flag in --signer-workflow --source-digest --source-ref --deny-self-hosted-runners; do
+  [[ "$help" == *"$flag"* ]] || { echo "Missing gh support for $flag"; exit 1; }
+done
+repo=MontrealAI/CRYPTOGENESIS
+release=community-00001-test-b1fe8530f7ee
+source=b1fe8530f7eef851bd5a357429ed060aa12da6da
+outer=community-00001-TEST.tar
+inner=sovereign-validator-TEST.tar.gz
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+cd "$tmp"
+gh release download "$release" -R "$repo" -p "$outer" -p "$inner"
+sha256sum -c <<'PINS'
+69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar
+a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33  sovereign-validator-TEST.tar.gz
+PINS
+for archive in "$inner" "$outer"; do
+  gh attestation verify "$archive" -R "$repo" \
+    --signer-workflow "$repo/.github/workflows/v333-public-input-qualification.yml" \
+    --source-digest "$source" --source-ref refs/heads/test/v333-operational-publisher \
+    --deny-self-hosted-runners
+done
+unset GH_TOKEN GITHUB_TOKEN
+echo 'PASS both publisher attestations'
+tar -xOf "$outer" "$inner" | cmp - "$inner"
+tar xf "$outer" --no-same-owner SOFTWARE.json adapters/trial_grants.py site/community
+tar xzf "$inner" --no-same-owner
+stock=$tmp/SOVEREIGN-Validator-TEST
+manifest=37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626
+sha256sum -c <<PINS
+5b5a160ffc44413e89f9ba9fcd07f24a8fb565f25ec516f7de024aaa8c91898b  SOFTWARE.json
+e5013e7beeaa49094a445b4578f1c47943656e110fdf7f138709978b7719796b  adapters/trial_grants.py
+$manifest  SOVEREIGN-Validator-TEST/MANIFEST.json
+b5209a94c06ecdffb3b46e02cda4b23f089c0a4d79c3eaaa8c77213ce9803984  SOVEREIGN-Validator-TEST/candidate/runtime.json
+PINS
+(cd "$stock"; env -i PATH=/usr/bin:/bin ./python/bin/python3.12 -ISB verify.py "$manifest") > verified.json
+python3 -ISB - <<'PY'
+import json
+v = json.load(open("verified.json"))
+s = json.load(open("SOFTWARE.json"))
+if (v.get("activation") is not False or v.get("authority") is not False
+    or (v["status"], v["modules"], v["verified_files"], v["loaded"], v["runtime"])
+    != ("verified", 770, 1448, 42, s["runtime"])):
+    raise SystemExit("Unexpected installed inventory or authority")
+print("PASS inactive 770 modules / 1448 files / 42 loaded")
+PY
+
+# Use the immutable pre-browser regression independently of the PR branch name.
+ref=92a843838ae37264a742b490461d5cfd46fef15e
+path=research/genesis_test/browser_return
+git init -q fixture
+git -C fixture remote add origin "https://github.com/$repo.git"
+git -C fixture fetch -q --filter=blob:none --depth=1 --no-tags origin "$ref"
+test "$(git -C fixture rev-parse "$ref:$path")" = 7a2fa3a94ec4f6393397d633792e42ffdcc69a4e
+git -C fixture archive "$ref" "$path" | tar xf -
+here=$tmp/$path
+python3 -ISB "$here/stage_ui.py" site/community "$stock" closed
+node --check closed/verify.js
+env -i PATH="$PATH" HOME="$tmp" TMPDIR="$tmp" LD_LIBRARY_PATH="$stock/candidate/lib" \
+  CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$stock/candidate/lib/libcrypto.so.3" \
+  CRYPTOGENESIS_LIBSODIUM="$stock/candidate/lib/libsodium.so.23" \
+  PYTHONPATH="$stock/candidate/baseline:$tmp/adapters" \
+  "$stock/python/bin/python3.12" -B "$here/exercise.py" "$stock/candidate/web" \
+  > result 2>&1 || { echo 'FAIL disposable native rehearsal (private diagnostics suppressed)'; exit 1; }
+grep -q '^PASS disposable native TEST .*supply 10000' result
+echo 'PASS simulated DOM / native TEST / 2 grants / 7 then 5 / 70 and 112 / 10000'
+
+# Current PR/merge checkout. Failure or an absent browser is a failed job.
+echo 'Running checked-out wallet with a fresh disposable history'
+bash "$root/$path/https/run.sh"
