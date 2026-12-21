@@ -89,8 +89,10 @@ export async function operate(secret, chain, request) {
     requireThat(request.kind === 'pay' && state.owner.account === account &&
       wire(state.owner.policy) === wire(policy) && integer(state.owner.nonce))
     const {amount, to, fee, nonce, from} = request
+    const allowedPayee=typeof to==='string' && (policyForm.test(to) ||
+      (to===request.reviewedNativeRecipient && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/.test(to)))
     requireThat(from === account && fee === 9 && nonce === state.owner.nonce &&
-      typeof to === 'string' && policyForm.test(to) && to !== account && state.recipient === to &&
+      allowedPayee && to !== account && state.recipient === to &&
       integer(amount) && amount > 0 && integer(state.owner.balance) &&
       state.owner.balance >= amount + fee && integer(state.height + 100))
     const body = {...base, kind: 'transfer', actor: account, nonce,
@@ -117,8 +119,9 @@ export function inWorker(secret, chain, request) {
 
 // Read-only reconciliation across already approved gateways. Queries never send a transaction.
 // replay() and receipt() must be the native verifier callbacks, not gateway verdicts.
-export async function recoverReceipts(origins, floor, ids, replay, receipt) {
-  requireThat(Array.isArray(origins) && origins.length >= 2 && origins.length <= 4 &&
+export async function recoverReceipts(origins, floor, ids, replay, receipt, {privateSingle = false} = {}) {
+  requireThat(Array.isArray(origins) &&
+    (privateSingle ? origins.length === 1 : origins.length >= 2 && origins.length <= 4) &&
     origins.every(s => new URL(s).protocol === 'https:' && new URL(s).origin === s) &&
     new Set(origins).size === origins.length)
   requireThat(chainPattern.test(floor.chain) && integer(floor.height) && floor.height >= 1 &&
