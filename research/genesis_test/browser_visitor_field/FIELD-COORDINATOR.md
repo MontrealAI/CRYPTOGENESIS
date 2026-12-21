@@ -40,6 +40,7 @@ CONFIG JSON fields:
   policy/sponsor/nonce of this grant only; not a locally held wallet or keys)
 - restore_approval_sha, review_sha, restore_decision_sha: exact input byte hashes
 - environment_sha: independently checked desktop operator readback exact bytes
+- owner_run_id: exact independently checked owner scope.json run_id
 - stage: absolute mode-0700 bootstrap directory containing existing running
   verified cloud-resume-channel.sh and four original socket paths.
 
@@ -72,18 +73,21 @@ Invoke only the step named by verifiable stage output:
       "$AUTHENTIC_LOCAL_FILE" "$FILE_SHA" "$CONFIG_SHA"
 
   1. After outbox/h2/manifest.json: grant-request (canonical gateway body/proof).
-     Return outbox/operator-grant.json only over private Ubuntu courier.
+     Return exact outbox/grant-request.json and outbox/grant-request-id.json
+     under those same basenames only over private Ubuntu courier.
   2. signed-grant (exact authenticated Ubuntu operator courier response).
-  3. After outbox/witness-h3.json: witness-h3 (exact Ubuntu 2-of-3 wrapper).
+  3. Transfer exact outbox/seal-3.json and witness-3-request.json unmodified.
+     Deposit Ubuntu witnessed-3.json under step name witness-h3.
      Only after manifest and status exist may gateway promote H3.
   4. payment (exact authenticated Safari native signed canonical wire).
-  5. After outbox/witness-h4.json: witness-h4 (exact Ubuntu 2-of-3 wrapper).
+  5. Transfer exact outbox/seal-4.json and witness-4-request.json unmodified.
+     Deposit Ubuntu witnessed-4.json under step name witness-h4.
      Only after manifest and status exist may gateway promote H4.
 
 The gateway can stage the enumerated completed h2/h3/h4 proof manifests and
 their hashes, using the independent source history renderer and existing gateway
 transport as needed. It must not serve the outbox root, files named operator-*
-or witness-*, the inbox, config, inputs, native or journal directories. Export
+or witness-*, grant-request*, or seal-* at the outbox root, the inbox, config, inputs, native or journal directories. Export
 does not itself serve or externally promote a feed; trusted HTTPS, physical
 Safari verification, exact-five STOP and cleanup remain operator responsibilities.
 
@@ -108,7 +112,20 @@ No operational input, credential, endpoint, listener or AWS call is used.
 
 ### Optional inert prepare CLI
 
-After receiving the fresh Ubuntu renewal, before guest bootstrap, prepare with:
+After receiving the fresh Ubuntu renewal, before guest bootstrap, create the independently
+hashed bare stock checkpoint from the authenticated owner output:
+
+    "$KIT/python/bin/python3.12" -ISB field_h24.py owner-h2 \
+      "$KIT" "$OLD" "$WITNESSED_2" "$WITNESSED_2_SHA" "$OWNER_RUN_ID" "$H2_TIP" \
+      > "$RUN/inputs/renewed.json"
+
+Use a new exclusive 0600 output file (umask 077 and shell noclobber) and hash
+the exact output bytes for restore-approval.json. The owner wrapper's input hash
+must be obtained from the authenticated handoff independently. This framing
+checks the exact run/height/tip and emits no claim of valid signatures by
+itself; prepare/start still authenticate the native witness proofs.
+
+Prepare with:
 
     "$KIT/python/bin/python3.12" -ISB field_h24.py prepare \
       "$SOURCE" "$OLD" "$KIT" "$RUN/inputs" "$SPEC" "$SPEC_SHA"
@@ -124,3 +141,15 @@ prepare verifies bundled runtime, input hashes/lineage and the fresh H2 proof,
 then emits the SHA-pinned inert decision paths in its parent stage, does not
 open any pipe or endpoint and does not sign. Leave the approval cutoff under
 the existing AWS/backstop and do not run before the actual TLS/STOP coordination.
+
+### Owner transport byte contract
+For H3/H4, the request ID is SHA-256 of stock canonical request fields without
+request_id. seal_sha256 is SHA-256 of the exact transferred seal file, including
+LF when present. Transfer the seal and its request without re-serialization,
+and publish the finished request last. The internal guarded witness wrapper
+uses the SHA-256 of the stock canonical seal without LF, recomputed from those
+exact verified seal bytes, not inferred from an owner field. Validate external
+responses using their independent raw transport SHA and expected exact native
+transaction ID, run ID, request ID, tip and height. H2 requires null txid and
+request_id. For grant, both same-basename files travel on the private owner
+courier; only the signed courier response is deposited via signed-grant step.

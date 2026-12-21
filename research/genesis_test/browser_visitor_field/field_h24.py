@@ -30,21 +30,23 @@ def wait_file(p, clock, deadline, pause=time.sleep):
 def coord(root, source, old, kit, config_path, config_pin):
     for p in (root,source,old,kit): req(p.is_absolute() and p.resolve()==p,"absolute trusted path")
     private(root)
-    sys.path[:0]=[str(source),str(old)]
+    sys.path[:0]=[str(source),str(old),str(Path(__file__).resolve().parent)]
     import reconcile_guest
     a=reconcile_guest.load_stock(kit)
     from cryptogenesis import history, wallet, submission
     from cryptogenesis.codec import canonical, loads
     from guarded_h2_round import GuardedRound, guarded_stdio_seats, SEATS
+    from owner_exchange import witness_request,owner_witness,grant_request_id,grant_response,hex64
     from h2_restore_readback import verify_h2,_checkpoint
     from private_h2_h4_run import Run,pin
     from field_driver import read_review
     from qualification.unified_network import verify_certified
     cfg=loads(raw(config_path,65536,config_pin))
     req(set(cfg)=={"schema","approval_reference","run_plan","run_plan_pin","grant_scope",
-        "restore_approval_sha","review_sha","restore_decision_sha","environment_sha","stage"}
+        "restore_approval_sha","review_sha","restore_decision_sha","environment_sha","stage","owner_run_id"}
         and cfg["schema"]=="community-00001-private-file-driver/1"
-        and isinstance(cfg["approval_reference"],str) and cfg["approval_reference"],"config shape")
+        and isinstance(cfg["approval_reference"],str) and cfg["approval_reference"]
+        and hex64(cfg["owner_run_id"]),"config shape")
     control_dir=private(root/"control")
     inputs=private(root/"inputs")
     inbox=private(root/"inbox")
@@ -140,25 +142,33 @@ def coord(root, source, old, kit, config_path, config_pin):
                 and m["config_sha"]==config_pin,"step approval does not bind run")
             return raw(inbox/(name+".json"),3<<20,m["artifact_sha"])
         browser=take("grant-request")
-        request=out/"operator-grant.json"
+        request=out/"grant-request.json"
         request_id=run.stage_browser_grant(browser,request)
+        owner_run_id=cfg["owner_run_id"]
+        grant_ref=grant_request_id(owner_run_id,request_id,raw(request,262144),loads,canonical)
+        wallet.write_json(out/"grant-request-id.json",grant_ref)
         browser_id=loads(browser)["id"]
         signed=take("signed-grant")
         signed_path=root/"signed-grant.json"
-        wallet.write_json(signed_path,loads(signed),max_bytes=3<<20)
+        wallet.write_json(signed_path,grant_response(signed,request_id,raw(request,262144),loads,canonical),max_bytes=3<<20)
         def offer(w):
             item=loads(w)
             txid=submission.transaction_id(item)
             who=item["body"]["payload"]["account"] if head.height==2 else item["body"]["actor"]
-            _,seal=guarded.offer_exact(head,w,txid,who,keys)
-            wallet.write_json(out/("witness-h"+str(head.height+1)+".json"),
-                              {"txid":txid,"seal":seal},max_bytes=3<<20)
-            pending.append((txid,seal))
+            next_state,seal=guarded.offer_exact(head,w,txid,who,keys)
+            height=head.height+1
+            seal_path=out/f"seal-{height}.json"
+            wallet.write_json(seal_path,seal,max_bytes=head.round_envelope_budget)
+            seal_raw=raw(seal_path,head.round_envelope_budget+1)
+            rq=witness_request(owner_run_id,height,head.tip,txid,seal_raw,loads,canonical)
+            wallet.write_json(out/f"witness-{height}-request.json",rq)
+            pending.append((txid,seal,next_state.tip,rq,seal_raw))
         def complete(height):
             nonlocal head,anchor,keys
             req(len(pending)==1,"no exact offer; reconcile only")
-            txid,seal=pending.pop()
-            witness=loads(take("witness-h"+str(height)),max_bytes=3<<20)
+            txid,seal,next_tip,rq,seal_raw=pending.pop()
+            witness=owner_witness(take("witness-h"+str(height)),owner_run_id,height,next_tip,loads,canonical,
+                                  request=rq,seal_raw=seal_raw)
             new,anch,row=guarded.accept_witnessed(head,seal,witness,wp,conf["pin"],anchor,a["c"],txid)
             verify_row=rowmap(row)
             (run.accept_h3 if height==3 else run.accept_h4)(lambda:verify_row)
@@ -184,7 +194,7 @@ def prepare(source, old, kit, input_dir, spec_path, spec_pin):
     """Inert same-floor stage only; no channel invocation or AWS operations."""
     for p in (source,old,kit,input_dir): req(p.is_absolute() and p.resolve()==p,"absolute trusted path")
     private(input_dir)
-    sys.path[:0]=[str(source),str(old)]
+    sys.path[:0]=[str(source),str(old),str(Path(__file__).resolve().parent)]
     import reconcile_guest
     stock=reconcile_guest.load_stock(kit)
     from cryptogenesis.codec import loads
@@ -222,6 +232,13 @@ def main(argv=None):
     f=sub.add_parser("prepare")
     for name in ("source","stock_controller","kit","inputs","spec"): f.add_argument(name,type=Path)
     f.add_argument("spec_sha")
+    j=sub.add_parser("owner-h2")
+    j.add_argument("kit",type=Path)
+    j.add_argument("stock_controller",type=Path)
+    j.add_argument("proof",type=Path)
+    j.add_argument("proof_sha")
+    j.add_argument("run_id")
+    j.add_argument("expected_tip")
     s=sub.add_parser("start")
     for name in ("run","source","stock_controller","kit","config"): s.add_argument(name,type=Path)
     s.add_argument("config_sha")
@@ -236,6 +253,15 @@ def main(argv=None):
     z.add_argument("id")
     n=p.parse_args(argv)
     os.umask(0o077)
+    if n.mode=="owner-h2":
+        sys.path[:0]=[str(n.stock_controller),str(Path(__file__).resolve().parent)]
+        import reconcile_guest
+        reconcile_guest.load_stock(n.kit)
+        from cryptogenesis.codec import canonical,loads
+        from owner_exchange import owner_witness,CAP
+        cp=owner_witness(raw(n.proof,CAP,n.proof_sha),n.run_id,2,n.expected_tip,loads,canonical)
+        sys.stdout.buffer.write(canonical(cp,max_bytes=CAP)+b"\n")
+        return
     if n.mode=="prepare":
         prepare(n.source,n.stock_controller,n.kit,n.inputs,n.spec,n.spec_sha)
         return
