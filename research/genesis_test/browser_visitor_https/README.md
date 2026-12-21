@@ -18,3 +18,14 @@ To also test the separate unrostered dynamic candidate, set `DYNAMIC_MODULE_DIR`
 Set `TEST_SEND_LANGUAGE=fr` for a separate run of French submission and English clean-origin verification. Each run starts a new disposable fixture, with one payment only.
 
 Desktop Chromium loopback results do not establish physical iPhone Safari, live sponsor authority or external public operation. Never publish generated certificates' private keys, signed raw payment files, journals or recovery codes.
+
+For a separate French-outbound run, set `TEST_SEND_LANGUAGE=fr` before invoking
+`bash run.sh dynamic`. The two directions are separate disposable chains; each
+must record exactly three grants and **one** settlement. The default uses an
+English sender and a clean French receipt-recovery browser; the reverse run
+uses a French sender and a clean English receipt-recovery browser.
+
+On the updated visitor candidate a same-origin reopen can recall the last
+transaction ID for local verification. A clean browser or different origin
+uses the saved non-secret transaction ID; this is not a shared session or a
+server-stored wallet recovery feature. An ID alone is never proof of finality.
