@@ -436,7 +436,7 @@ def cli():
     scope.boot={} if not scope.live else load_boot_index(scope,a.boot_index,a.boot_index_sha)
     os.umask(0o077)
     with socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET) as s:
-        s.bind(p);s.listen(12)
+        s.bind(os.fspath(p));s.listen(12)
         inode=p.lstat().st_ino
         try:
             while True:
