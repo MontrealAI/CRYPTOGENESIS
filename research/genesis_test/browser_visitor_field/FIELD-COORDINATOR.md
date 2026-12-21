@@ -177,3 +177,13 @@ The private `receipts RUN NATIVE_ID` command reports only locally observed
 stages for the exact claim. Missing records cannot prove absence. Even a
 persisted seal must be independently certified, witnessed and reconciled
 across all four stores. Keep the ID and receipt files private.
+
+### Stock poll replies
+
+The [strict decoder from #304](https://github.com/MontrealAI/CRYPTOGENESIS/commit/3ff26c2a1242f39b647ed22eb8302201b22d2c0f)
+handles the outer service record only. A progress frame can exceed the native
+single-string limit because it contains many bounded strings. Validate its
+contents with the unchanged stock codec and native round budget. Reject
+malformed or multiple records and retain the original claim on failure.
+The disposable framing test includes a frame larger than 262,144 bytes.
+This corrects a reproduced transport fault. The live grant remains unresolved.

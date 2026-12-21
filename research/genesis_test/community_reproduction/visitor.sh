@@ -45,7 +45,8 @@ check 'guarded H2 to H4 / lost seat ACK / restart fence / witnesses' 'PASS GUARD
   env LD_LIBRARY_PATH="$STOCK/candidate/lib" \
   PYTHONPATH="$STOCK/candidate/baseline:$Q/browser_visitor_field/disposable_db" \
   "$STOCK/python/bin/python3.12" -B "$Q/browser_visitor_field/test_guarded_h2_round.py"
-for test in browser_visitor_controls/test_h24_controls.py \
+for test in browser_visitor_field/test_stock_poll_response.py \
+            browser_visitor_controls/test_h24_controls.py \
             browser_visitor_field/preprompt/test_readiness.py \
             browser_visitor_field/test_gateway_unit_plan.py \
             browser_visitor_field/test_owner_exchange.py \
