@@ -1,0 +1,165 @@
+"""Disposable successor rehearsal. No AWS, network listeners or operating keys."""
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from time import time
+from hashlib import sha256
+
+from cryptogenesis import archive, history, history_renewal, ledger, submission, wallet
+from cryptogenesis.codec import canonical, loads
+from qualification.native_relay import PeerRelay
+from qualification.unified_network import StandardCrypto
+from qualification.unified_rules import StandardNativeLedger
+from qualification.wallet_journey import SealingFixture
+from adapter import Journal
+
+crypto = StandardCrypto()
+seats = tuple(f"validator-{i}" for i in range(4))
+gov = tuple(f"governor-{i}" for i in range(4))
+witnesses = tuple(f"witness-{i}" for i in range(3))
+accounts = {"alice":100,"bob":100,"fees":0,"sponsor":9799,"recipient":1}
+keys = {n:wallet.new_keys(crypto,ledger.PQ_ONLY_ALGORITHMS)
+        for n in (*seats,*gov,*witnesses,*accounts)}
+
+def policy(n): return ledger.make_policy(keys[n].values())
+
+genesis=ledger.make_genesis({n:{"balance":b,"policy":policy(n)} for n,b in accounts.items()},
+    {n:policy(n) for n in seats},name="Disposable Block 2 successor rehearsal",pq_only=True,
+    validator_replacement=True,validator_capacity="valueless-bounded-validator-expansion-v2",
+    native_rounds=True,sustained_rounds=True,governors={n:policy(n) for n in gov},
+    native_asset={"symbol":"TEST","decimals":0},
+    native_fees={"collector":"fees","transfer":9,"registration":14})
+fixture=SealingFixture(StandardNativeLedger(genesis,crypto),seats,keys)
+chain=fixture.ledger.chain_id
+wpolicy=dict(schema=history.POLICY,chain_id=chain,version=1,witness_threshold=2,minimum_height=1,
+    maximum_age_seconds=900,witnesses={n:{k:v for k,v in policy(n).items() if k!="version"} for n in witnesses})
+digest=history.policy_digest(wpolicy)
+
+def signed(actor, kind, payload, *, valid_for=6):
+    body=fixture.ledger.transaction(kind,actor,payload,valid_for=valid_for)
+    return ledger.envelope(body,wallet.sign_message(crypto,keys[actor],ledger.tx_message(body)))
+
+def checkpoint():
+    now=int(time())
+    node=fixture.ledger
+    stmt=dict(schema=history.STATEMENT,chain_id=chain,policy_digest=digest,policy_version=1,
+        height=node.height,block_id=node.tip,state_root=node.state_commitment(),
+        issued_at=now,valid_until=now+wpolicy["maximum_age_seconds"])
+    cp=history.assemble([history._sign(w,keys[w],stmt,wpolicy,crypto) for w in witnesses[:2]])
+    anchor,wkeys=history.authenticate(wpolicy,digest,cp,at_unix=now,backend=crypto)
+    history._observes_history(wkeys,anchor)(node,fixture.seals[-1]["native_block"])
+    return cp,now
+
+with TemporaryDirectory() as d:
+    root=Path(d)
+    trust=root/"witness"
+    head=root/"public"/"head.json"
+    seals=root/"public"/"seals"
+    bundle=root/"public"/"checkpoint.json"
+    all_delivered=[]
+    expected=[(3,"sponsor_account"),(4,"sponsor_account"),(5,"transfer")]
+    accepted=[]
+    fixture.include(signed("alice","transfer",{"to":"bob","amount":7}))
+    fixture.include(signed("bob","transfer",{"to":"alice","amount":5}))
+    preserved=fixture.ledger.tip
+    preserved_id=submission.transaction_id(fixture.seals[1]["native_block"]["body"]["transactions"][0])
+
+    def publish(first=False):
+        h=fixture.ledger.height
+        for i in ([1,2] if first else [h]):
+            wallet.write_json(seals/f"{i:08d}.json",fixture.seals[i-1],max_bytes=3145728)
+        arc=root/f"history-{h}.jsonl"
+        archive.write_archive(arc,genesis,[x["native_block"] for x in fixture.seals])
+        cp,at=checkpoint()
+        if first:
+            history_renewal.bootstrap(trust,arc,wpolicy,digest,cp,at_unix=at,minimum_height=2)
+        else:
+            history_renewal.advance(trust,arc,cp,at_unix=at)
+        wallet.write_json(bundle,cp,replace=not first)
+        wallet.write_json(head,{"height":h,"tip":fixture.ledger.tip},replace=not first)
+
+    publish(first=True)
+    view=submission.NativeWitnessedView(genesis,chain,trust,head,seals)
+    pool=submission.TransactionPool(root/"pool",chain)
+
+    def offer(item):
+        txid=submission.transaction_id(item)
+        pos=len(all_delivered)
+        assert expected[pos]==(fixture.ledger.height+1,item["body"]["kind"])
+        assert txid not in all_delivered and txid!=preserved_id
+        all_delivered.append(txid)
+        fixture.include(item)
+        return {"accepted":True}
+
+    class FixtureIntake:
+        @staticmethod
+        def offer(item):
+            return offer(item)
+
+    relay=PeerRelay(genesis,chain,head=head,seals=seals,intake=FixtureIntake())
+
+    def submit_wire(raw):
+        item=loads(raw)
+        queued=pool.submit(item,view.current())
+        assert queued["admitted_height"]==fixture.ledger.height
+        assert queued["state"]=="queued"
+        accepted.append(queued["id"])
+        raise ConnectionError("acknowledgment deliberately lost after durable admission")
+
+    def certified_receipt(txid):
+        recovered=view.current()
+        cp=wallet.read_json(bundle)
+        anchor,_=history.authenticate(wpolicy,digest,cp,at_unix=int(time()),backend=crypto)
+        assert anchor["height"]==recovered.height and anchor["block_id"]==recovered.tip
+        proof=submission.browser_settlement(recovered,cp,
+            lambda height: wallet.read_json(seals/f"{height:08d}.json")["native_block"]["body"],txid)
+        assert proof["id"]==txid
+        return {"id":txid,"height":proof["blocks"][-1]["height"],"tip":recovered.tip}
+
+    def restart_journal():
+        return Journal(root/"offers.sqlite",chain,view.current,submit_wire,certified_receipt)
+
+    j=restart_journal()
+    expected_sponsor=9799
+    for i in range(3):
+        if i<2:
+            visitor=wallet.new_keys(crypto,ledger.PQ_ONLY_ALGORITHMS)
+            p=ledger.make_policy(visitor.values())
+            who="wallet-"+sha256(canonical(p)).hexdigest()[:40]
+            keys[who]=visitor
+            if i==0: sender=who
+            else: recipient=who
+            body=view.current().transaction("sponsor_account","sponsor",
+                {"account":who,"policy":p,"amount":100},valid_for=6)
+            proof=wallet.sign_message(crypto,visitor,ledger.proof_message(body))
+            def operate():
+                return j.grant_fresh(body,proof,
+                    lambda msg: wallet.sign_message(crypto,keys["sponsor"],msg),
+                    sponsor="sponsor",amount=100,max_grants=2,ttl_blocks=6)
+        else:
+            item=signed(sender,"transfer",{"to":recipient,"amount":7})
+            def operate(): return j.payment(canonical(item))
+        try:
+            operate()
+            raise AssertionError("expected deliberately lost acknowledgement")
+        except ConnectionError:
+            pass
+        txid=accepted[-1]
+        j=restart_journal()
+        assert operate()==txid and len(accepted)==i+1
+        assert j.reconcile(txid)=={"id":txid,"status":"Unknown"}
+        step=pool.drive_native(relay.snapshot,relay.offer,trust,batch=False)
+        assert step=={"state":"delivery-attempted","id":txid,"peer_accepted":True}
+        assert j.reconcile(txid)["status"]=="Unknown"
+        publish()
+        assert j.reconcile(txid)["receipt"]["height"]==i+3
+        assert pool.drive_native(relay.snapshot,relay.offer,trust,batch=False)["state"]=="idle"
+        assert pool.receipt(txid)["state"]=="certified"
+    state=view.current().state["accounts"]
+    assert view.history.tip_at(2)==preserved and fixture.ledger.height==5
+    assert len(set(all_delivered))==3 and all_delivered==accepted
+    assert state[sender]["balance"]==84 and state[recipient]["balance"]==107
+    assert state["sponsor"]["balance"]==expected_sponsor-2*(100+14)
+    assert state["fees"]["balance"]==2*14+3*9
+    assert sum(account["balance"] for account in state.values())==10_000
+    print("PASS BLOCK 2 FLOOR -> H3/H4 GRANTS -> H5 PAYMENT | verified native mirror + stock pool/single relay | three lost ACKs reconciled without duplicate dispatch | 3/4 + 2/3 | supply 10000 | no live hosts")
+
