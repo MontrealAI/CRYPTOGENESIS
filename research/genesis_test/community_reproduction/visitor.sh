@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Internal stage of reproduce.sh. Working directory is its authenticated scratch tree.
+set -euo pipefail
+umask 077
+ulimit -c 0
+Q=$(cd "$(dirname "$0")/.." && pwd)
+export BASE_SOURCE_DIR=$PWD STOCK=$PWD/SOVEREIGN-Validator-TEST GRANTS_DIR=$PWD/adapters
+export READER_SITE_DIR=$PWD/site/community DYNAMIC_MODULE_DIR=$Q/browser_return
+export ADAPTER_DIR=$Q/browser_visitor_service EDGE_SOURCE_DIR=$Q/browser_visitor_edge
+export EXACT_FIXTURE=$Q/browser_visitor_https/fixture.py
+export CHROMIUM_EXECUTABLE=$PWD/browser-lab/chromium
+[[ $# == 0 && -x "$CHROMIUM_EXECUTABLE" && -f verified.json ]]
+mkdir visitor-lab
+cd visitor-lab
+export TMPDIR=$PWD HOME=$PWD PYTHONDONTWRITEBYTECODE=1
+# Never stream a driver's exception, recovery value, request or URL to Actions.
+check() {
+  local title=$1 marker=$2 start=$SECONDS
+  echo "START $title UTC $(date -u +%FT%TZ)"
+  shift 2
+  if ! "$@" >diagnostics 2>&1 || ! grep -Fq -- "$marker" diagnostics; then
+    echo "FAIL $title after $((SECONDS-start))s (diagnostics suppressed)"
+    exit 1
+  fi
+  if [[ $title == guided* ]]; then
+    # Emit only the disposable manifest digest from the private diagnostics.
+    grep -Ex 'Disposable guided build SHA256 [0-9a-f]{64}' diagnostics
+  fi
+  rm diagnostics
+  echo "PASS $title in $((SECONDS-start))s"
+}
+python3.12 --version
+python3.12 -m venv env
+export PATH=$PWD/env/bin:$PATH
+check 'locked Python browser dependencies' 'Successfully installed' \
+  python -m pip --isolated install --disable-pip-version-check --no-cache-dir \
+  --only-binary=:all: --require-hashes -r "$Q/community_reproduction/visitor-requirements.txt"
+python -m playwright --version
+export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=$STOCK/candidate/lib/libcrypto.so.3
+export CRYPTOGENESIS_LIBSODIUM=$STOCK/candidate/lib/libsodium.so.23
+check 'fresh visitor policy and refusal cases' PASS node \
+  "$DYNAMIC_MODULE_DIR/visitor_profile_test.mjs" "$STOCK/candidate/web/pq.js"
+for test in browser_visitor_controls/test_h24_controls.py \
+            browser_visitor_field/preprompt/test_readiness.py \
+            browser_visitor_field/test_gateway_unit_plan.py \
+            browser_visitor_field/test_owner_exchange.py \
+            browser_visitor_field/test_h2_restore_readback.py \
+            browser_visitor_edge/smoke.py \
+            browser_visitor_service/test_operator_sponsor_handoff.py \
+            browser_visitor_service/test_operator_sponsor_one_grant.py \
+            browser_visitor_service/test_operator_grant_courier.py \
+            browser_visitor_service/test_private_h2_h4_disposable.py; do
+  marker=PASS
+  if [[ $test == */test_owner_exchange.py || $test == */test_gateway_unit_plan.py ]]; then marker=OK; fi
+  check "disposable $test" "$marker" env LD_LIBRARY_PATH="$STOCK/candidate/lib" \
+    PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$ADAPTER_DIR:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \
+    "$STOCK/python/bin/python3.12" -B "$Q/$test"
+done
+check 'EN fresh visitor / lost ACK / same ID in clean FR profile / 10000 TEST' \
+  'Native audit: 4 certified heights, 1 grants, 1 settlement, native 3-of-4, 2 witnesses, 10,000 TEST conserved' \
+  env TEST_SEND_LANGUAGE=en bash "$Q/browser_visitor_https/run.sh" private-minimal
+check 'FR fresh visitor / signer-free HTTPS edge / grant and payment / H4' \
+  'PASS: actual browser through exact hardened edge' \
+  bash "$Q/browser_visitor_field/disposable_edge/run_browser_smoke.sh"
+
+# The guided field overlay pins the original base renderer and #299 modules.
+for lang in en fr; do
+  check "guided mobile Chromium ($lang) / lost ACK / fresh profile / H4 / no resend" \
+    'PASS guided lost ACK, exact receipt recovered, one grant POST and one payment POST' \
+    env GUIDED_LOST_ACK=1 GUIDED_SEND_LANGUAGE="$lang" \
+    bash "$Q/browser_visitor_field/guided/run_guided_smoke.sh"
+done

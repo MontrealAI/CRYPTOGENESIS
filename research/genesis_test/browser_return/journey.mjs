@@ -56,9 +56,9 @@ export async function signOnce(secret, chain, request, {
 
 // Bind to #292's recover and payment, which re-execute the native reader locally.
 // The UI only sees a receipt after every requested ID passes on one certified history.
-export async function verifyReturn(lang, origins, floor, ids, recover, payment) {
+export async function verifyReturn(lang, origins, floor, ids, recover, payment, options) {
   check(['en', 'fr'].includes(lang))
-  const {origin, proofs} = await recoverReceipts(origins, floor, ids, recover, payment)
+  const {origin, proofs} = await recoverReceipts(origins, floor, ids, recover, payment, options)
   return {origin, proofs, messages: proofs.map(p => copy[lang].verified + p.height),
     introduce: copy[lang].closed}
 }

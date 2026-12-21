@@ -2,12 +2,26 @@
 
 **Status:** valueless TEST only. This runbook is not authorization to launch infrastructure, access the Founder’s nodes, initialize Genesis, sign a payment, or open the network publicly.
 
-Start with §1 and §2 on a disposable Ubuntu 24.04 x86-64 system. A team with no access to the Founder’s machines can reproduce the published build and its inactive installation. Repeating the private field commissioning additionally requires a custodian-authenticated handoff; reproducing it does not mean generating a replacement Genesis or copying an operating signer.
+Start with [the clean-checkout command](#reproduce-from-an-empty-machine) on disposable Ubuntu 24.04 x86-64. Sections 1 and 2 explain publisher verification and a separate source rebuild. A team with no access to the Founder’s machines can reproduce the published build and its inactive installation. Repeating the private field commissioning additionally requires a custodian-authenticated handoff; reproducing it does not mean generating a replacement Genesis or copying an operating signer.
 
 
 ## Current checkpoint (2026-12-21 UTC)
 
-**Block 2 is the verified handoff point. The one-use private Safari trial is complete; the public TESTnet is not open.** Start here for any subsequent authorized operational resume. The height-one instructions in §§4 and 6 describe the historical run, not today's chain tip or unspent authority.
+**Block 2 remains the certified handoff. The public TESTnet is closed.** Start here for any subsequent authorized operational resume. The height-one instructions in §§4 and 6 describe the historical run, not today's chain tip or unspent authority.
+
+The [later private visitor attempt](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7924037165) restored all four original stores to Block 2 and reached the authenticated page on physical iPhone Safari over cellular. The renewed 900-second witness expired before funding. No grant, payment or higher block was observed. The [closeout](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7924054156) records all five stopped, original access rules, zero temporary schedules and expiring access material cleared. Do not reuse the link or trial authority. Read the [field corrections](../research/genesis_test/browser_visitor_field/PHYSICAL-SAFARI-FIELD.md) before any new decision. Stage non-signing work before witness issuance. Never extend native validity to cover setup. The guided attempt below supersedes this first observation.
+
+### Active reconciliation hold · 21 December 2026, 20:07 UTC
+
+**Do not repeat the retry, request another grant or send a payment.** The [subsequent guided field attempt](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7925008841) used [4e8f4cc](https://github.com/MontrealAI/CRYPTOGENESIS/commit/4e8f4cceb4c074919ca1c22aad88f558d3a78e1d). Four original stores restored H2. Physical Safari over LTE displayed verification through H2 and submitted a signed registration. The coordinator received a single sponsor response and preserved an admission claim. No H3 seal or grant receipt was reported. Admission is **unknown**. No payment was submitted. The operator reported five hosts stopped. Verify access and schedule cleanup separately against the latest #184 and #188 records.
+
+1. Dotty alone coordinates any authorized field access. Keep admission closed. Retrieve the retained registration, grant ID and exact signed grant, sponsor reservation, coordinator claim and journal from the existing private custody case below. Check their bindings and original commitments privately. Never reconstruct a missing ID by signing again.
+2. Compare that exact ID against all four original committed histories, pending queues and WALs under the recovery procedure below. Check for later certified history before treating H2 as current. Independently replay any successor and verify its native certificate, witness continuity, receipt and four-store persistence. Preserve differences and pending evidence. Silence, timeout or a missing receipt cannot release the hold.
+3. Append the reconciliation outcome in #188 and refer any new operational decision to #184. Keep the ID private under the field report. An unresolved result leaves all sends frozen. CI uses separate disposable histories and cannot resolve this claim.
+
+**FR** — La reprise guidée a eu lieu. Safari a transmis la demande et le parrain a signé une fois. Le bloc 2 reste le dernier bloc certifié vérifié. L’admission demeure inconnue. Dotty doit rapprocher l’identifiant conservé des quatre historiques en lecture seule. Ne rien renvoyer, ne rien signer de nouveau.
+
+**Earlier pre-signed Block 2 settlement**
 
 | Item | Verified outcome |
 |---|---|
@@ -21,31 +35,52 @@ Start with §1 and §2 on a disposable Ubuntu 24.04 x86-64 system. A team with n
 
 For a clean-room reproduction, use §§1–3 on a disposable TEST chain; no Founder credentials or existing live volumes are required. For a separately authorized operational resume, obtain the retained Block 2 seal and witness checkpoint through the approved private custody handoff. Verify exact digests, Genesis, the native certificate and the witnessed floor; reconcile all original validator stores before allowing any fresh send. Do not reinitialize Genesis, roll back to height 1 or resubmit the settled transaction. If a future submission is ambiguous, reconcile its exact transaction ID, rather than issuing another payment.
 
-The next qualification is the [bilingual visitor wallet (#297)](https://github.com/MontrealAI/CRYPTOGENESIS/pull/297): create or restore a wallet, obtain TEST, sign and send in the browser, independently verify native finality, then recover the receipt on return. Record a clean browser run with exact build and platform in #188 and distinguish disposable evidence from same-chain field evidence. The closed draft does not enable public funding or submission. Public opening remains a separate decision.
+The [#297 two-wallet regression](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7923720600) and [#299 visitor proof](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7924295769) used disposable histories. Reconcile the pending grant first. Browser payment signing, native payment finality, on-device receipt and recovery remain unproven on this visitor path. Follow [#184](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7924187993) and any later decision. Never start a second trial because a receipt is missing.
 
-**FR** — Le dernier point de reprise vérifié est le **bloc 2**. L’essai privé sur iPhone a transmis un paiement présigné; il ne démontre ni la signature dans Safari ni la vérification du bloc 2 sur le téléphone. Les quatre validateurs ont conservé le bloc; les cinq instances AWS ont été arrêtées. Reprendre la chaîne existante seulement avec l’autorisation applicable et le point de contrôle authentifié. Ne pas retransmettre le paiement. L’ouverture publique reste distincte.
+**FR** — Le premier paiement transmis par iPhone était présigné. Lors de l’essai suivant, les quatre validateurs ont repris le bloc 2 certifié et Safari a ouvert le portefeuille. Le témoin a expiré avant l’attribution des TEST. Aucun nouveau paiement observé. Les cinq instances ont été arrêtées. Seule Dotty pilote la reprise autorisée. En cas de doute, rechercher l’identifiant dans l’historique certifié sans renvoyer la transaction.
 
 ### Reproduce from an empty machine
 
-Use an unprivileged account on disposable Ubuntu 24.04 x86-64 with Bash, Git, GNU tar/coreutils, Python 3.12, Node **24.24.0**, and GitHub CLI 2.106.0 or compatible with the §1 attestation flags. Allow GitHub release, Git and attestation access. Authenticate the CLI locally with read access. Never put credentials in a command or report. Use the full reviewed commit from the #188 result being reproduced. In a PR use its head SHA, after merge use the recorded main SHA.
+Use an unprivileged account on disposable Ubuntu 24.04 x86-64 with Bash, Git, GNU tar/coreutils, CPython **3.12.16** (with venv and pip), Node **24.24.0**, and GitHub CLI 2.106.0 or compatible with the §1 attestation flags. Use the matching venv package for your Python installation. Install OpenSSL, libnss3-tools and Chromium system libraries. Ensure python3, python3.12, node, npm, gh, certutil and openssl are on PATH. Use a writable Linux temporary directory that permits execution. Allow GitHub release, Git, attestation, npm and PyPI access. Authenticate the CLI locally with read access. Never put credentials in a command or report. Use the full reviewed commit from the #188 result being reproduced. In a PR use its head SHA, after merge use the recorded main SHA.
+
+On Ubuntu 24.04 the browser libraries include `libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libx11-6 libxcb1 libxext6 libdbus-1-3`. Check `gh attestation verify --help` first. A TLS trust error during Git fetch means checkout failed. Use a trusted worker with GitHub access and leave certificate verification enabled.
+
+From an already clean checkout of the reviewed SHA run **`bash research/genesis_test/community_reproduction/reproduce.sh`**. To start in an empty directory instead, first set `revision` to the full reviewed SHA from #188 in your shell. Then paste the block as a unit.
 
 ```bash
+(
 set -euo pipefail
 umask 077
-read -rp 'Reviewed 40-character commit from #188: ' revision
+: "${revision:?Set revision to the full reviewed commit from #188 first}"
 [[ $revision =~ ^[0-9a-f]{40}$ ]]
 git init -q community-replay
 cd community-replay
 git remote add origin https://github.com/MontrealAI/CRYPTOGENESIS.git
 git sparse-checkout init --no-cone
-git sparse-checkout set '/docs/COMMUNITY-TEST-00001-REPRODUCTION.md' '/research/genesis_test/community_reproduction/' '/research/genesis_test/browser_return/'
+git sparse-checkout set '/docs/COMMUNITY-TEST-00001-REPRODUCTION.md' '/research/genesis_test/community_reproduction/' '/research/genesis_test/browser_return/' '/research/genesis_test/browser_visitor_*/'
 git fetch --filter=blob:none --depth=1 --no-tags origin "$revision"
 git checkout --detach FETCH_HEAD
 test "$(git rev-parse HEAD)" = "$revision"
 bash research/genesis_test/community_reproduction/reproduce.sh
+)
 ```
 
 For the [#297 HTTPS regression](../research/genesis_test/browser_return/README.md), install OpenSSL, NSS certutil (Ubuntu libnss3-tools) and Chromium system libraries on the disposable host. Allow npm access. The same command now also runs the checked-out EN/FR candidate on a **separate** disposable native history. Expect Chromium 158.0.8127.0, Playwright 1.66.1, two one-use grants, EN and FR signatures, a truncated response per payment, damaged history refused, and both receipts verified twice after reopening. Require exactly two payment POSTs total, height 5, 89 and 93 in the new wallets, supply 10,000. See the linked test for the earlier duplicate transport failure and its scope. No result in this job establishes operational recovery or phone-side verification.
+
+For [#299](https://github.com/MontrealAI/CRYPTOGENESIS/pull/299), the same command continues into [visitor.sh](../research/genesis_test/community_reproduction/visitor.sh). It supersedes manual browser path edits and local checkout assembly in the original smoke notes. Use the reviewed revision above for the wallet, adapter and gateway. The earlier fixture comes from the exact Git tree below. The script reuses the locked Chromium binary with a fresh profile, Python Playwright 1.62.0 and [hash-locked Linux wheels](../research/genesis_test/community_reproduction/visitor-requirements.txt). Keep the verified kit pristine. Even an extra Python bytecode cache failed inventory during development. Extract fresh authenticated bytes and run with bytecode writes disabled.
+
+| Disposable check | Required evidence |
+|---|---|
+| [Visitor profile](../research/genesis_test/browser_return/visitor_profile_test.mjs) and [coordinator](../research/genesis_test/browser_visitor_service/test_private_h2_h4_disposable.py) | Possession without pre-enrollment, six refusals, synthetic Block 2 through grant and payment, lost acknowledgements reconciled once. Control and exchange checks use fixtures. |
+| [Baseline English Chromium](../research/genesis_test/browser_visitor_https/driver.py) | Create and recover, obtain 100 TEST at H3, sign 7 to Alice locally at H4, lose the acknowledgement, reopen, then verify the same ID in a clean French profile. Exactly one payment request, 84 TEST remaining, native 3-of-4, two witnesses, 10,000 conserved. |
+| [Baseline French Chromium](../research/genesis_test/browser_visitor_field/disposable_edge/edge_browser_driver.py) | Separate legacy regression through the signer-free gateway, fresh wallet, grant, local signature and independent device verification of H4. Finalized status only tells the driver when to check. |
+| [Guided private wallet](../research/genesis_test/browser_visitor_field/guided/README.md) | Run EN→FR and FR→EN on distinct disposable histories at 390 × 844. Require the private banner, unavailable proof refusal, device-only creation, hidden optional backup, explicit grant and signature, lost payment response and exact H4 receipt verified after restoring the same wallet in the other language. The server must see one grant and one payment per history. Check expiry disables actions. |
+
+The [guided overlay](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7924295769) is the **only private visitor candidate**. The earlier base wallet remains a regression input. The intermediate renderer at `88ae4785d4094a35b84f7912515950aba7171441` changed the gateway digest and is superseded. This checkout restores the pinned base so the guided renderer and unit plan agree. Use the [preparation checklist](../research/genesis_test/browser_visitor_field/preprompt/PREPARE-FIRST.md) and [current operator decision](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7924187993) for scope. Readiness and cutoff tests only check synthetic data. Dotty alone controls field operation.
+
+**Recovery input.** In each guided run, open the optional backup privately before closing the tab. Keep the payment ID separately. Select **Recover a wallet** / **Récupérer un portefeuille** on the other language page and enter the saved code locally. Verify the retained ID against the certified history. The test checks the same account, 84 TEST balance and H4 receipt. It does not imply automatic discovery on a fresh device. A fixture with an unavailable feed must refuse creation. The edge smoke test separately rejects stale witness reads and writes, then closes its socket. Expired guided controls stay disabled. The synthetic five-target STOP readback prevents further admission. No fixture reads provider state.
+
+The #299 origins use ephemeral loopback HTTPS with a test certificate public key pin. Neither browser run measures public TLS, physical Safari or live persistence. No field controller, vault or private witness handoff runs here. The [earlier one-run approval](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7922752317) is consumed. Check #184 and #188 for any later result before considering an operational resume. A higher certified floor always takes precedence. Never repeat a grant or payment to repair missing evidence.
 
 The [read-only job](../.github/workflows/community-00001-reproduction.yml) runs the [same script](../research/genesis_test/community_reproduction/reproduce.sh). It consumes the authenticated release. §2 separately describes rebuilding the publisher from source. The script checks both attestations before extraction, compares the nested bytes, verifies the inactive inventory and stages the closed pages. It fetches the [original #297 fixture](https://github.com/MontrealAI/CRYPTOGENESIS/tree/92a843838ae37264a742b490461d5cfd46fef15e/research/genesis_test/browser_return) by SHA and checks its Git tree. No checkout of #290 or #292 is needed. Both inputs are inside the outer release.
 
@@ -66,8 +101,19 @@ The following are **reported field evidence** from [#188](https://github.com/Mon
 
 1. Confirm current scope, STOP owner and the latest #184 decision. Keep admission closed. Through the approved private custody channel obtain the [approved Genesis](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7892871642), authenticated role and storage bindings, seal history, witness policy, retained packet and exact controller inventory. Authenticate against independently retained pins. Missing evidence or a newer or conflicting floor means stop and reconcile.
 2. Hash the original bytes against the table. Use the stock verifier to replay from the original Genesis through height 2, verify 3 distinct votes of 4, the exact transaction once, balances and supply. Verify two distinct witnesses of three, policy digest, predecessor, issuance and signed height, chain ID, native block ID and state root against replay. Obtain those last three values privately. The seal digest is **not** the native block ID. The public settlement report does not supply it. Check historical validity at issuance and require fresh authenticated witness continuity on that same floor before a restore.
-3. Fence duplicate signers. Compare all four original stores read-only under exclusive control, including committed WAL data. Require the same certified height, tip, state, witness floor, empty pending queues and no active round. Use only authorized **restore**. Never use open, initialize Genesis, downgrade to height 1, discard sidecars or resubmit Block 2. Independent cold restore at height 2 remains unverified.
+3. Fence duplicate signers. Compare all four original stores read-only under exclusive control, including committed WAL data. Require the same certified height, tip, state, witness floor, empty pending queues and no active round. Use only authorized **restore**. Never use open, initialize Genesis, downgrade to height 1, discard sidecars or resubmit Block 2. The [field controller reported all four H2 restores](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7924037165). An outside engineer cannot attest to current disk state from this repository.
 4. Require separate authority for any new transaction. Retain its ID privately before sending. On ambiguity freeze sends and reconcile that ID against certified history. Absence or gateway acknowledgment cannot establish finality. Never re-sign or automatically retry. Preserve the original evidence and escalate unresolved cases to the STOP owner.
+
+#### Private recovery inventory
+
+Use the [Founder-approved custody route](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7921842608). Vincent Boucher is the accountable operator and STOP owner. Identify the case by **Community TEST 00001**, the original Genesis digest and the H2 seal above. Through the established authenticated Ubuntu custodian and Mac Studio controller exchange, request the sealed inventory and an independently authenticated copy of its commitments. Confirm current authority in #184. Do not request files or recovery locations in a public issue. A missing item, unclear provenance, conflicting copy or inaccessible backup is a recovery blocker. Keep the originals unchanged.
+
+| Retrieve privately through the designated custodian | Verify before use |
+|---|---|
+| Genesis review packet, chain ID, policy and roster, original H1/H2 seals and all retained witness renewals | Hash raw bytes before parsing. Compare with the approved review and the recorded [offline replay](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7922570454). The settlement packet above identifies a historical observation. Authenticate every successor and use the latest verified predecessor. Never assume the public H2 packet is the most recent renewal. |
+| Four encrypted stores, role and volume bindings, WAL and sidecars, backup inventory, original identity locks | Have the authorized custodian compare read-only snapshots and restore evidence against the independently replayed state. Test access to existing backups by rereading them. Independent backup availability remains unproven here. |
+| Approved local signer custody, witness and sponsor bindings, exact private controller sources and dependency manifests | Check public role identities, independently pinned file hashes, signer fencing and the [H2 wiring contract](../research/genesis_test/browser_visitor_field/FIELD-H2-WIRING.md). Keep each secret with its custodian. Never transfer validator keys to the gateway or reuse the H1 controller. |
+| Authorized scope, STOP and access baseline, authenticated route bindings, rendered app manifest, native receipts, reservations and pending IDs | Compare private deployment bytes and settings with independent approvals, verify outstanding IDs read-only and reconcile every store. Verify the fresh witness only after non-signing setup. A replacement machine or clean software build does not recover the ledger. |
 
 **Reproduction corrections.** [First clean runner](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/50866812151) passed both attestations and inactive verification, then failed at the native fixture. Its suppressed diagnostics do not establish the precise cause. The initial command implicitly selected a host OpenSSL CLI. Explicitly select both bundled libraries, including the memory backend, to eliminate that dependency. GitHub CLI 2.46.0 lacks attestation support. The script now checks the flags first.
 
@@ -81,6 +127,7 @@ The following are **reported field evidence** from [#188](https://github.com/Mon
 | Publisher integration | [`b1fe8530f7eef851bd5a357429ed060aa12da6da`](https://github.com/MontrealAI/CRYPTOGENESIS/commit/b1fe8530f7eef851bd5a357429ed060aa12da6da) |
 | Protected workflow | [Run 50643947967](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/50643947967) and its [pinned workflow source](https://github.com/MontrealAI/CRYPTOGENESIS/blob/b1fe8530f7eef851bd5a357429ed060aa12da6da/.github/workflows/v333-public-input-qualification.yml) |
 | Release | [`community-00001-test-b1fe8530f7ee`](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/community-00001-test-b1fe8530f7ee) |
+| [Publisher job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/50643947967/job/156270452846) | [Attestation 84221740](https://github.com/MontrealAI/CRYPTOGENESIS/attestations/84221740) covers both subjects, [Rekor entry 4513401564](https://search.sigstore.dev/?logIndex=4513401564). Verify each archive independently. |
 | Outer `community-00001-TEST.tar` | `69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef` |
 | Inner `sovereign-validator-TEST.tar.gz` | `a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33` |
 | Installed `MANIFEST.json` | `37f2353edfda06836a31ecbe85010a95e59892dd131a18ef1edb5b5642a15626` |
@@ -89,6 +136,20 @@ The following are **reported field evidence** from [#188](https://github.com/Mon
 | Bundled runtime | CPython 3.12.16, OpenSSL 3.5.10, candidate/runtime.json SHA-256 `b5209a94c06ecdffb3b46e02cda4b23f089c0a4d79c3eaaa8c77213ce9803984` |
 | SOFTWARE.json SHA-256 | `5b5a160ffc44413e89f9ba9fcd07f24a8fb565f25ec516f7de024aaa8c91898b` |
 | [Effective TEST profile](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7892861021) | 4 validators, 4 governors, 3 witnesses, 5 initial accounts. PQ-only ML-DSA-65 and SLH-DSA-SHA2-128f, bounded v2 validator expansion, payments only. One Founder administration. |
+
+[Guided regression source 085761a](https://github.com/MontrealAI/CRYPTOGENESIS/commit/085761acc015051c0c0d26e71d964056b2f630a2) restores the original gateway and combines it with [guided wallet 4e8f4cc](https://github.com/MontrealAI/CRYPTOGENESIS/commit/4e8f4cceb4c074919ca1c22aad88f558d3a78e1d). The subsequent [amount correction](https://github.com/MontrealAI/CRYPTOGENESIS/pull/299#discussion_r5006917785) binds the guided amount to the approved 7 TEST before review and signing. An incorrect amount used to risk reserving a nonce for a request the gateway would refuse. The [settled-wallet correction](https://github.com/MontrealAI/CRYPTOGENESIS/pull/299#discussion_r5007004127) also checks the certified phase and nonce before signing. Review and signing stay disabled after H4, including in a fresh profile. Require the disposable negative test and use the full tested checkout SHA in #188 for the complete automation. The following SHA-256 commitments identify the invariant inputs. Every ephemeral render gets its own build digest.
+
+| Asset | SHA-256 |
+|---|---|
+| Browser core.zip | `4be250e6778d3de2a6b090a9a3cb01ad7761de5d8f8f0031f1317cd6c5f5c380` |
+| Browser pq.js | `be434653832542e15b488c373112c2d26d7c4820a474124ef771e9e8792e738f` |
+| Browser worker.js | `279f547a798cff51b9d24e4f8e7c1553e648f82e759ab80f5c1d8631e7721b01` |
+| Gateway and base renderer | `164cded503a54b4e99c0d0f3a7cc7ff35174d7d863ebc5365c4a1df41ffaa9d8` |
+| Guided renderer | `a63f01fb82ccbdbf93a16d0fe43445a1af24823e2c607663b66f4675e218027e` |
+| Guided entrance | `128361e4a1e6dd4ca3d986a97edb49040ca4e2f1509dca676fa3f6c012c60c59` |
+| Native dependency inventory | `a6420012a483678f59ff33f634c95014a092a31569602425834d9eae6e98d8f1` |
+
+[verify_stock.py](../research/genesis_test/community_reproduction/verify_stock.py) compares 770 installed modules against original Git tree `aec0f1238818588b9dffd60c5611fb7d378798bd` and every file inside the browser core. The two desktop trial utilities excluded by the [release recipe](https://github.com/MontrealAI/CRYPTOGENESIS/blob/b1fe8530f7eef851bd5a357429ed060aa12da6da/research/genesis_test/native_runtime/stage.py) stay excluded. The [npm lock](../research/genesis_test/browser_return/https/package-lock.json) selects @sparticuz/chromium 158.0.1 and playwright-core 1.66.1. Native, simulated DOM, standard Chromium and guided mobile viewport tests use distinct fixtures. Each guided test has one loopback origin, a sponsor validity of 12 blocks, grant 100 plus 14 fee and payment 7 plus 9 fee. The pinned synthetic witness lasts 3,600 seconds and the disposable gateway fixture ends after 600 seconds. Neither value defines a field limit. The observed live witness lasted 900 seconds.
 
 Run with Bash, GNU tar, SHA-256 tools, and the GitHub CLI ([attestation verification reference](https://cli.github.com/manual/gh_attestation_verify)). Use your own GitHub account if authentication is needed. Do not use anyone else’s credentials.
 
@@ -141,7 +202,7 @@ Use four separately enrolled disposable validator roles, a signer-free gateway, 
 |---|---|
 | Install and recover | Manifest verified per host. Distinct encrypted state volume and original identity per seat; duplicate signer refused. Restore the prior certified tip from each state volume, not an older archive with a similar name. |
 | Witness continuity | Verify independently retained prior certificate and exact genesis, chain ID, height, tip and state commitment. Obtain a fresh 2-of-3 witness checkpoint anchored to that same floor. Freshness alone cannot resolve a conflicting floor. |
-| Safety and route | Verify the exact five already-authorized targets, account plan, pricing coverage, disjoint validator and gateway STOP targets, guest deadlines and independent AWS shutdown/cleanup readback. Reserve time for shutdown to be observed, not just requested. Only the gateway serves HTTPS; the two exact origins have normal public certificate validation, restricted reachability and no signer. Remove any temporary certificate-validation ingress before serving the application. |
+| Safety and route | Verify the exact five already-authorized targets, account plan, pricing coverage, disjoint validator and gateway STOP targets, guest deadlines and independent AWS shutdown/cleanup readback. Reserve time for shutdown to be observed, not just requested. Only the gateway serves HTTPS; the selected origin has normal public certificate validation, restricted reachability and no signer. Remove any temporary certificate-validation ingress before serving the application. |
 | Admit one payment | Only after all four validator restores agree with the expected floor and have no pending payment, forward one reviewed intent through an authenticated one-use mailbox. Acknowledge transport separately from finality. If a response is lost or admission is ambiguous, reconcile the native chain by exact transaction ID; do not submit again blindly. |
 | Verify and close | Verify the 3-of-4 native certificate separately from the 2-of-3 witness checkpoint. Replay native state, verify amount/fee/conservation, and require readback from all four stores. On the physical iPhone cellular path verify actual Safari trust and on-device native finality. Stop all five and read back their stopped states and the removed temporary access. Reconcile costs after usage appears. |
 
@@ -163,6 +224,17 @@ The [staged R7 evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#
 ## 5. Record a reproducible result
 
 Publish a redacted record in #188. Put changes of operating authority in #184. Record repository and exact source/tag, artifact hashes, test environment and start/end UTC, independent reproduction vs operator report, what was not run, final verdict, and a disposition for each failed check. For a live authorized run add certified height and native/witness verification, persistent readbacks, AWS stop/cleanup, and cost reconciliation. Keep known-good source commits and inputs by immutable digest; privately archive exact artifact bytes before CI retention expires. Test the backups by independently re-reading them, not only by recording their names.
+
+The entry point prints a disposable-only summary with the actual commit, tree, UTC stage boundaries, elapsed seconds and exit status. Actions also retains it on the job summary. Copy it and the per-language guided manifest hashes and timings from the log into #188 while available. The fixture input digest is SHA-256 of the matching lines of `git ls-tree -r --full-tree HEAD` in Git order, including line feeds, for the workflow, community_reproduction, browser_return and browser_visitor_* paths. It covers checked-in configuration. Report rendered bytes separately. A cancelled process may leave an incomplete summary. Count only completed stages. Use the last observed stage and job conclusion if cleanup could not run.
+
+Append one sanitized #188 comment per result. Link corrections to earlier attempts without editing their outcomes. Use these fields even for partial runs. Write “unobserved” where evidence is absent.
+
+| Field | Include |
+|---|---|
+| Scope and build | Fixture, physical observation or verified live result, #184 authority, owner, exact checkout and tree, release and runtime pins, browser and OS version, reviewed configuration digest and rendered manifest digest. Hash only public-safe evidence for publication. Keep sensitive configuration and signed material private. |
+| UTC timings | Start, software verification, setup complete, witness issuance and expiry, four-seat restore, link ready, grant, payment, verification, recovery, STOP and cleanup. Record durations, failure stage and timing sources. |
+| Settlement | Only authorized public transaction IDs, native height, certificate and witness verification, device receipt result, exact-ID reconciliation, conservation and all four post-close store comparisons. No raw envelopes. |
+| Closeout | Five stopped, baseline rules restored, temporary controls and access removed, billing status, failure or success, first blocker, next certified floor and owner. Link the exact workflow run and attempt for CI. |
 
 ## Résumé de reprise (FR)
 

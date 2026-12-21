@@ -7,6 +7,7 @@ const requireThat = ok => { if (!ok) throw Error('Unavailable') }
 const validId = s => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s)
 const hex = b => Array.from(b,n=>n.toString(16).padStart(2,'0')).join('')
 const address = s => /^wallet-[0-9a-f]{40}$/.test(s)
+const nativeName = s => typeof s === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/.test(s)
 const samePolicy = (a,b) => a.version === b.version && a.threshold === b.threshold &&
   Object.keys(a.keys).length === 2 && Object.keys(b.keys).length === 2 &&
   Object.keys(a.keys).every(k=>a.keys[k]===b.keys[k])
@@ -59,12 +60,23 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   }
   let activeNonce=null
   let busy=false, history=null, identity=null, draft=null, uncertain=false, activeId=null
-  const enabled=profile?.mode==='certified-history' && profile.pins?.height===1 &&
-    Array.isArray(profile.origins) && profile.origins.length>=2 && profile.origins.length<=4 &&
+  const visitor=profile?.wallet==='visitor-disposable-1'
+  const ttlBlocks=visitor ? profile.funding?.ttlBlocks : null
+  // Explicitly compiled for one private field route. It does not prove failover.
+  const privateSingle=visitor && profile.readMode==='private-single-test'
+  const namedRecipient=privateSingle && nativeName(profile.privateRecipient) ? profile.privateRecipient : null
+  const floorHeight=profile?.pins?.height
+  const enabled=profile?.mode==='certified-history' &&
+    (visitor ? Number.isSafeInteger(floorHeight) && floorHeight>=1 : floorHeight===1) &&
+    Array.isArray(profile.origins) &&
+    (privateSingle ? profile.origins.length===1 : profile.origins.length>=2 && profile.origins.length<=4) &&
     new Set(profile.origins).size===profile.origins.length &&
     profile.origins.every(s=>new URL(s).protocol==='https:' && new URL(s).origin===s) &&
     typeof recover==='function' && typeof payment==='function' && globalThis.isSecureContext===true
-  const armed=enabled && profile.wallet==='disposable-return-1' && bindings!==null &&
+  const armed=enabled && bindings!==null &&
+    (profile.wallet==='disposable-return-1' || (visitor && Number.isSafeInteger(ttlBlocks) &&
+      ttlBlocks>0 && ttlBlocks===bindings.funding?.ttlBlocks)) &&
+    (!namedRecipient || bindings.privateRecipient===namedRecipient) &&
     profile.submission===undefined && bindings.chain===profile.pins.chain &&
     bindings.head===profile.pins.head && typeof bindings.grant==='function' &&
     typeof bindings.submit==='function'
@@ -89,7 +101,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       try {
         const h=await recover(origin)
         requireThat(h.origin===origin && JSON.parse(h.payload.profile).chain===chain &&
-          h.rows[0].receipt.block_hash===profile.pins.tip)
+          h.rows[floorHeight-1]?.receipt.block_hash===profile.pins.tip)
         history=h
         block.textContent=words.found+h.rows.length+' · '+new URL(origin).host
         return h
@@ -204,7 +216,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   const grant=button(get,t('Request TEST once','Demander des TEST une fois'),async()=>{
     requireThat(armed && identity && !uncertain)
     const s=certifiedState(await read(),profile.pins,identity.account)
-    requireThat(!s.owner && bindings.roster?.[s.sponsorNonce]===identity.account)
+    requireThat(!s.owner && (visitor || bindings.roster?.[s.sponsorNonce]===identity.account))
     const key='test-grant-v1:'+chain+':'+identity.account
     await navigator.locks.request(key,async()=>{
       requireThat(localStorage.getItem(key)===null)
@@ -212,7 +224,9 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       try {
         localStorage.setItem(key,'hold')
         requireThat(localStorage.getItem(key)==='hold')
-        const proof=await inWorker(secret,chain,{kind:'grant',state:s,account:identity.account,slot:s.sponsorNonce})
+        const proof=await inWorker(secret,chain,visitor
+          ? {kind:'visitor_grant',state:s,account:identity.account,ttlBlocks}
+          : {kind:'grant',state:s,account:identity.account,slot:s.sponsorNonce})
         await bindings.grant(proof)
       } finally { if (secret.byteLength) secret.fill(0) }
     })
@@ -220,16 +234,19 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   })
   add(pay,'p',words.review)
   const to=input(pay,t('Receiving wallet','Portefeuille destinataire'))
+  if (namedRecipient) { to.value=namedRecipient; to.readOnly=true }
   const amount=input(pay,t('Amount in TEST','Montant en TEST'))
   amount.inputMode='numeric'
   const review=add(pay,'p')
   to.oninput=amount.oninput=()=>{draft=null;review.textContent='';buttons()}
   const prepare=button(pay,t('Review payment','Examiner le paiement'),async()=>{
-    requireThat(armed && identity && !uncertain && address(to.value) && to.value!==identity.account &&
+    requireThat(armed && identity && !uncertain && (namedRecipient ? to.value===namedRecipient : address(to.value)) &&
+      to.value!==identity.account &&
       /^[1-9][0-9]{0,4}$/.test(amount.value))
     const s=certifiedState(await read(),profile.pins,identity.account,to.value)
     requireThat(s.owner && samePolicy(s.owner.policy,identity.policy) && s.owner.balance>=Number(amount.value)+9)
-    draft={kind:'pay',from:identity.account,to:to.value,amount:Number(amount.value),fee:9,nonce:s.owner.nonce}
+    draft={kind:'pay',from:identity.account,to:to.value,amount:Number(amount.value),fee:9,nonce:s.owner.nonce,
+      reviewedNativeRecipient:to.value===namedRecipient ? namedRecipient : null}
     review.textContent=draft.from+' → '+draft.to+' · '+draft.amount+' TEST + 9 TEST = '+(draft.amount+9)+' TEST'
     note.textContent=t('Re-enter your local code, then sign once.','Ressaisissez votre code local, puis signez une fois.')
   })
@@ -264,7 +281,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
           tx.body.nonce===activeNonce && tx.body.kind==='transfer')
       }
       return proof
-    })
+    },{privateSingle})
     result.textContent=v.proofs.map((p,i)=>v.messages[i]+' · '+p.amount+' TEST · '+p.id).join(' / ')
     note.textContent=v.messages.at(-1)
     if (activeId) {
@@ -293,6 +310,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     activeNonce=null
     uncertain=false
     for (const item of [code,to,amount,earlier,latest]) item.value=''
+    to.value=namedRecipient??''
     latest.readOnly=false
     for (const item of [backup,account,review,result]) item.textContent=''
   }

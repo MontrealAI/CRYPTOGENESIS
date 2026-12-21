@@ -1,0 +1,18 @@
+# Safari field gate (READ ONLY, no activation)
+
+Evidence: Ubuntu's installed WebKitGTK 2.52.6, offscreen in a disposable profile, uses the staged closed and separately armed candidates over loopback HTTPS with a narrowly trusted test certificate. Those tests are not iPhone Safari on cellular and do not validate Internet certificate issuance, carrier routing, iOS memory/storage behavior, or any public deployment.
+
+1. Before ready notification: pin the exact HTTPS entrance and authentication config. Check the real served leaf certificate includes the exact address as an IP SAN (or approved DNS SAN), validity and complete trusted chain. Do not ask the phone to install trust or bypass a warning. Recheck certificate vs actual address after any restart. IP certificates from Let's Encrypt ordinarily last 160 hours.
+2. Check same-origin routes and headers for page, modules, both worker entry scripts, Pyodide package files, and the native feed/grant/submit. Serve modules with JavaScript MIME. The page's restrictive `worker-src 'self'` is compatible. Do not copy page `script-src 'self'` to Worker script responses: measured it blocks native Blob and WASM in WebKitGTK. A worker-scoped test policy `script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self'` allowed both primitives. Test exact gateway headers, not a relaxed global policy. Same-origin private profile needs no CORS or read failover; do not claim failover from it.
+3. Do a preflight with the exact frontend and native adapter; verify secure context, Web Locks and working origin storage, WebCrypto/module worker, stock classic Worker startup and witness verification. Pyodide is pinned 0.27.7; an earlier iOS wasm-GC issue was fixed in 0.27.3, not a current blocker by itself.
+4. Real acceptance: iPhone on cellular in a normal Safari tab, with no installed profile, add-on, warning dismissal, or presigned payment file. Create local TEST wallet, save its recovery code privately, open it, request TEST, review one exact payment (7 TEST plus actual native fee), sign/send once, and wait for independent Verified. If pending or response lost, check by transaction ID and never attempt another send. Inspect the final receipt; optionally reopen/recover with the same code and verify the same ID, not a second payment.
+5. Operational evidence: one authorized exact transfer, expected native finality, witness checkpoint and persistent read-back, and authorized STOP/cleanup. Record handset/browser version, cold-load and action timings, settled reference and safe teardown in #188; keep the private link, recovery code, raw signed envelope, carrier IP and any private material out of GitHub.
+
+Cold-cellular risk: the exact reader inventory includes 19,263,467 bytes in 15 files. Its current no-store worker loads these bytes per history or receipt request. A straight-through sequence has about seven history/receipt worker starts before reopening, or roughly 135 MB of cumulative uncompressed runtime requests, excluding native proofs and before measuring caching/compression. Give generous time, report observed data/timing, and do not invent an artificial allowance. The files are integrity checked; a future content-addressed cache can reuse verified immutable data without changing native checks.
+
+References:
+- Apple HTTPS trust and SAN: https://developer.apple.com/library/archive/technotes/tn2232/
+- Let's Encrypt IP certificates: https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability/
+- WebKit Locks: https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/
+- WebKit storage eviction policy: https://webkit.org/blog/14403/updates-to-storage-policy/
+- Pyodide pinned version and iOS fix: https://pyodide.org/en/0.27.7/project/changelog.html#version-0-27-3
