@@ -60,10 +60,14 @@ def epoch(s):
     t=datetime.datetime.fromisoformat(s.replace("Z","+00:00"))
     require(t.tzinfo is not None,"missing-time-zone")
     return int(t.timestamp())
-def schedules(awsraw,account,ids,eice,rule,at,begin,end,guest):
+def schedules(awsraw,account,ids,eice,rule,at,begin,end,guest,retained=False):
     result={}
     used=set()
-    for kind,target_arn in (("stop","stopInstances"),("cleanup","revokeSecurityGroupEgress")):
+    if retained:require(awsraw["cleanup"]==[],"retained-route-cannot-schedule-revoke")
+    jobs=[("stop","stopInstances")]
+    if not retained:jobs.append(("cleanup","revokeSecurityGroupEgress"))
+    else:result["cleanup"]=[]
+    for kind,target_arn in jobs:
         src=awsraw[kind]
         require(type(src) is list and src and (kind=="stop" or len(src)==1),"scheduler-exact-set")
         rows=[]
@@ -100,7 +104,9 @@ def assemble(spec, authority=None, authority_sha=None):
             0<at<guest<=end and 0<beg<guest and credit>=0 and 0<budget<=(0xffffffff//6-10*1024*1024),"invalid-scope")
     frame=(8*1024*1024+budget+2*1024*1024)*6
     a=shape(z["aws_raw"],"identity instances volumes endpoint free egress ingress stop cleanup")
-    net=shape(z["network"],"gateway endpoint vpc eice_group validator_group egress_rule")
+    retained="retained_ingress_rule" in z["network"]
+    net=shape(z["network"],"gateway endpoint vpc eice_group validator_group egress_rule"+
+              (" retained_ingress_rule" if retained else ""))
     i0,ep,vpc,eg,vg,rule=(aws(net[k],t) for k,t in zip(("gateway","endpoint","vpc","eice_group","validator_group","egress_rule"),("i","eice","vpc","sg","sg","sgr")))
     require(eg!=vg,"security-group-overlap")
     ac=match(a["identity"]["Account"],r"[0-9]{12}")
@@ -128,6 +134,17 @@ def assemble(spec, authority=None, authority_sha=None):
     er=[r for r in a["egress"]["SecurityGroupRules"] if r["SecurityGroupRuleId"]==rule]
     require(len(er)==1 and rule_shape(er[0],eg,vg,True) and
             any(rule_shape(r,vg,eg,False) for r in a["ingress"]["SecurityGroupRules"]),"private-egress-or-baseline-ingress")
+    if retained:
+        ir=aws(net["retained_ingress_rule"],"sgr")
+        ingress=[r for r in a["ingress"]["SecurityGroupRules"] if r["SecurityGroupRuleId"]==ir]
+        require(rule!=ir and len(ingress)==1 and rule_shape(ingress[0],vg,eg,False),"not-exact-retained-ingress")
+        def group_sha(kind):
+            rows=a[kind]["SecurityGroupRules"]
+            require(len(rows)==len({r["SecurityGroupRuleId"] for r in rows}),"duplicate-private-rule")
+            return digest(sorted(rows,key=lambda r:r["SecurityGroupRuleId"]))
+        retained_route=dict(endpoint=ep,eice_group=eg,validator_group=vg,egress_id=rule,ingress_id=ir,
+                            egress_sha=digest(er[0]),ingress_sha=digest(ingress[0]),
+                            egress_group_sha=group_sha("egress"),ingress_group_sha=group_sha("ingress"))
     rows={}; ids={}; selected={}; baseline={}; configs={}; roots=set(); state=set(); zones={}
     for n,p in shape(z["seats"],SEATS).items():
         shape(p,"instance volume device_name guest_node host_key host_fingerprint binding journal approval_sha baseline")
@@ -164,10 +181,11 @@ def assemble(spec, authority=None, authority_sha=None):
     require(all(len({r[k] for r in rows.values()})==4 for k in ("binding","host_fingerprint"))
             and len({x["root"] for x in baseline.values()})==4 and not state.intersection(x["root"] for x in baseline.values()),
             "baseline-or-seat-collision")
-    sch=schedules(a,ac,set(ids.values()),eg,rule,at,beg,end,guest)
+    sch=schedules(a,ac,set(ids.values()),eg,rule,at,beg,end,guest,retained)
     plan=dict(purpose="resume-original-pending-H2-to-H3-only",run=s["run"],runtime=RUNTIME,parent=s["parent"],pending=s["pending"],
-              gateway=digest({"host":i0}),seats=rows,stop_control=digest(sch["stop"]),cleanup_control=digest(sch["cleanup"]),
+              gateway=digest({"host":i0}),seats=rows,stop_control=digest(sch["stop"]),cleanup_control=None if retained else digest(sch["cleanup"]),
               not_before=beg,latest_stop=end)
+    if retained:plan["retained_route"]=digest(retained_route)
     ps=digest(plan)
     if authority is None:return {"plan_sha":ps,"plan":plan}
     require(sha(authority)==pin(authority_sha),"independent-authority-raw-pin")
@@ -203,12 +221,14 @@ def assemble(spec, authority=None, authority_sha=None):
     boot=dict(schema="original-validator-boot-profile/1",plan_sha=ps,baseline=baseline,selected=selected)
     config=dict(account=ac,operator_identity=digest({"operator":arn}),region="us-east-2",profile=None,gateway=i0,seats=configs,
                 endpoint=ep,vpc=vpc,eice_group=eg,validator_group=vg,stop=sch["stop"],cleanup=sch["cleanup"],
-                rules={eg:{rule:digest(er[0])}},coverage_pin=digest(cost),known_hosts=paths["client_hosts"],
+                rules={} if retained else {eg:{rule:digest(er[0])}},coverage_pin=digest(cost),known_hosts=paths["client_hosts"],
                 identity_file=paths["client_identity_marker"])
+    if retained:config["retained_route"]=retained_route
     broker=dict(run=s["run"],plan_sha=ps,profile=None,not_before=beg,stop=end,instances=ids,gateway=i0,
                 volumes=[configs[n]["volume"] for n in SEATS],endpoint=ep,eice_group=eg,validator_group=vg,
-                egress_rule=rule,schedules=[{k:r[k] for k in ("group","name")} for group in ("stop","cleanup") for r in sch[group]],
+                egress_rule=None if retained else rule,schedules=[{k:r[k] for k in ("group","name")} for group in ("stop","cleanup") for r in sch[group]],
                 zones=zones,host_hosts_sha=sha(kh),**paths,**host)
+    if retained:broker["retained_route"]=plan["retained_route"]
     docs={"plan":doc(plan),"aws_private":doc(config),"cost":doc(cost),"boot":doc(boot),"authority":authority,
           "host_broker":doc(broker),"known_hosts":kh}
     for n in SEATS:
