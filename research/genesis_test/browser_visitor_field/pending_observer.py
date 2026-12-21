@@ -2,6 +2,10 @@
 import argparse,json,os,sqlite3,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+if __name__=="__main__":
+    from pinned_stock_bootstrap import attach_stock_baseline
+    try: attach_stock_baseline()
+    except Exception: sys.exit("HOLD: exact inactive native stock could not be loaded.")
 from exact_id_evidence import CAP,RT,need,read,reference,stock_wal
 def main():
     p=argparse.ArgumentParser()
@@ -56,4 +60,9 @@ def main():
     except (ValueError,KeyError,TypeError,AttributeError,OSError,sqlite3.Error):
         sys.exit("HOLD: authoritative readback missing or not verifiable; no resubmission decision.")
 
-if __name__=="__main__": main()
+if __name__=="__main__":
+    if sys.argv[1:]==["--verify-stock-only"]:
+        from pinned_stock_bootstrap import verify_stock_only
+        verify_stock_only()
+        sys.exit(0)
+    main()

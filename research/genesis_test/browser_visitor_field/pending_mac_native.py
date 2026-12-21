@@ -8,6 +8,11 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 
+if sys.flags.isolated:
+    # This module is also imported directly by the reviewed Mac controller.
+    from pinned_stock_bootstrap import attach_stock_baseline
+    attach_stock_baseline()
+
 from pending_eice_operator import ACTION,digest,exact,inspect_plan,need,pin,SEATS
 from pending_recovery_guest import private,regular,decode
 from pending_courier_io import h,receive_h2,request_h3
