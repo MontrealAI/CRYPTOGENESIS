@@ -12,6 +12,7 @@ import sqlite3
 
 from cryptogenesis import ledger, submission
 from cryptogenesis.codec import canonical, loads
+from cryptogenesis.certified_time import preview_at_head
 from trial_grants import FAMILIES, checked_message
 
 
@@ -133,7 +134,11 @@ class Journal:
         if canonical(item) != wire or item["body"]["kind"] != "transfer":
             raise ValueError("expected canonical native transfer")
         body = item["body"]
-        return self._stage_once("pay:" + body["actor"] + ":" + str(body["nonce"]), wire, lambda: item)
+        def build():
+            # Verify the signed native transfer before a durable nonce reservation.
+            preview_at_head(self._test_view(), [item])
+            return item
+        return self._stage_once("pay:" + body["actor"] + ":" + str(body["nonce"]), wire, build)
 
     def reconcile(self, txid):
         if not re.fullmatch(r"[0-9a-f]{64}", txid):
