@@ -3,7 +3,7 @@ import argparse, base64, hashlib, importlib.util, json, os, tempfile, time
 from pathlib import Path
 
 BASE="164cded503a54b4e99c0d0f3a7cc7ff35174d7d863ebc5365c4a1df41ffaa9d8"
-GUIDE="e98a9d92a20f353d6ce8e855ae04cc53529e730758c505aa607a1a3e07d7819d"
+GUIDE="128361e4a1e6dd4ca3d986a97edb49040ca4e2f1509dca676fa3f6c012c60c59"
 def sha(b): return hashlib.sha256(b).hexdigest()
 def sri(b): return "sha384-"+base64.b64encode(hashlib.sha384(b).digest()).decode()
 def required(ok):

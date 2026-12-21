@@ -220,10 +220,19 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       return secret
     } catch (error) { secret.fill(0); throw error }
   }
+  // The private coordinator authorizes one H2 grant, then only the H3
+  // visitor's nonce-zero payment. A fresh profile has no local hold to consult.
+  let grantAvailable=false, paymentAvailable=false, highestSeen=0
+  function observe(s) {
+    highestSeen=Math.max(highestSeen,s.height)
+    grantAvailable=highestSeen===2 && s.height===2 && !s.owner
+    paymentAvailable=highestSeen===3 && s.height===3 && s.owner?.nonce===0
+  }
   const account=add(get,'p')
   function display(s) {
-    funded=!!s.owner
     requireThat(!s.owner || samePolicy(s.owner.policy,identity.policy))
+    funded=!!s.owner
+    if (guided) observe(s)
     account.textContent=identity.account+' · '+(s.owner ? s.owner.balance+' TEST' :
       t('Registration unverified','Inscription non vérifiée'))
   }
@@ -276,6 +285,9 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     backup.textContent=''
     display(s)
     note.textContent=s.owner ? words.review : guided ? t('Wallet open. Request TEST when you’re ready.','Portefeuille ouvert. Demandez des TEST quand vous êtes prêt.') : words.grant
+    if (guided && !grantAvailable && !paymentAvailable) note.textContent=t(
+      'This wallet cannot send in this trial. Verify your receipt using its payment ID.',
+      'Aucun envoi possible pour ce portefeuille pendant cet essai. Vérifiez le reçu avec son identifiant de paiement.')
     // A recovered reference is not finality. Verify it against native history before presenting a receipt.
     latest.value=''
     latest.readOnly=false
@@ -317,6 +329,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     const h=await read()
     requireThat(epoch===pageEpoch)
     const s=certifiedState(h,profile.pins,identity.account)
+    if (guided) { observe(s); requireThat(grantAvailable) }
     requireThat(!s.owner && (visitor || bindings.roster?.[s.sponsorNonce]===identity.account))
     const key='test-grant-v1:'+chain+':'+identity.account
     await navigator.locks.request(key,async()=>{
@@ -334,7 +347,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     })
     await refresh()
   })
-  add(pay,'p',words.review)
+  const payHelp=add(pay,'p',words.review)
   const to=input(pay,t('Receiving wallet','Portefeuille destinataire'))
   if (namedRecipient) { to.value=namedRecipient; to.readOnly=true }
   const amount=input(pay,t('Amount in TEST','Montant en TEST'))
@@ -351,6 +364,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       (guided ? amount.value===privateAmount : /^[1-9][0-9]{0,4}$/.test(amount.value)))
     const reviewedAmount=amount.value, reviewedTo=to.value
     const s=certifiedState(await read(),profile.pins,identity.account,reviewedTo)
+    if (guided) { observe(s); requireThat(paymentAvailable) }
     requireThat(amount.value===reviewedAmount && to.value===reviewedTo)
     requireThat(s.owner && samePolicy(s.owner.policy,identity.policy) && s.owner.balance>=Number(amount.value)+9)
     draft={kind:'pay',from:identity.account,to:to.value,amount:Number(amount.value),fee:9,nonce:s.owner.nonce,
@@ -366,15 +380,23 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     const h=await read()
     requireThat(epoch===pageEpoch)
     const state=certifiedState(h,profile.pins,intent.from,intent.to)
-    const signed=await signOnce(await reauthenticate(),chain,{...intent,state})
-    requireThat(epoch===pageEpoch && !ended())
-    uncertain=true
-    activeNonce=intent.nonce
-    activeId=signed.id
-    latest.value=signed.id
-    latest.readOnly=true
-    note.textContent=words.pending
-    await bindings.submit(signed.wire)
+    if (guided) {
+      observe(state)
+      requireThat(paymentAvailable && intent.nonce===0 && !ended())
+    }
+    const secret=await reauthenticate()
+    try {
+      requireThat(epoch===pageEpoch && !ended())
+      const signed=await signOnce(secret,chain,{...intent,state})
+      requireThat(epoch===pageEpoch && !ended())
+      uncertain=true
+      activeNonce=intent.nonce
+      activeId=signed.id
+      latest.value=signed.id
+      latest.readOnly=true
+      note.textContent=words.pending
+      await bindings.submit(signed.wire)
+    } finally { if (secret.byteLength) secret.fill(0) }
     // An HTTP answer never establishes admission or finality.
   })
   const earlier=input(verify,t('Earlier ID (optional)','Identifiant antérieur (facultatif)'))
@@ -384,8 +406,15 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     result.textContent=''
     const ids=[earlier.value.trim(),latest.value.trim()].filter(Boolean)
     requireThat(enabled && (!activeId || ids.includes(activeId)))
+    let verifiedState
+    const epoch=pageEpoch
     const v=await verifyReturn(lang,profile.origins,profile.pins,ids,recover,async(h,id)=>{
       const proof=await payment(h,id)
+      if (guided) {
+        requireThat(identity && proof.sender===identity.account && proof.height===4)
+        verifiedState=certifiedState(h,profile.pins,identity.account)
+        requireThat(verifiedState.owner?.nonce===1)
+      }
       if (activeId===id) {
         const index=h.rows[proof.height-1].ids.indexOf(id)
         const tx=JSON.parse(h.payload.seals[proof.height-1]).native_block.body.transactions[index]
@@ -394,6 +423,8 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       }
       return proof
     },{privateSingle})
+    requireThat(epoch===pageEpoch && !ended())
+    if (guided) display(verifiedState)
     result.textContent=v.proofs.map((p,i)=>v.messages[i]+' · '+p.amount+' TEST · '+p.id).join(' / ')
     note.textContent=v.messages.at(-1)
     if (activeId) {
@@ -416,6 +447,9 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       grant.hidden=grantHelp.hidden=!identity || funded
       for (const panel of [discover,watch,pay,verify,introduce]) panel.hidden=!identity
       pay.hidden=!identity || !funded
+      payHelp.textContent=paymentAvailable ? words.review : t(
+        'Payment closed. Only receipt verification is available.',
+        'Paiement terminé. Seule la vérification du reçu reste disponible.')
     }
     if (ended()) {
       for (const control of controls) control.disabled=true
@@ -428,16 +462,19 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     unlock.disabled=(guided ? !recoveryMode || !!identity || !validId(code.value.trim().toLowerCase()) : !history) || uncertain
     code.disabled=(guided ? !recoveryMode || !!identity : !history) || uncertain
     const held=grantHeld()
-    grant.disabled=!identity || uncertain || (guided && (funded || held))
-    if (guided) grantHelp.textContent=held ? t('The grant may already have been requested, or local storage is unavailable. Do not request again.',
+    grant.disabled=!identity || uncertain || (guided && (!grantAvailable || held))
+    if (guided) grantHelp.textContent=!grantAvailable && !funded ? t(
+      'The grant stage has closed. Recover the original wallet to check its receipt.',
+      'L’attribution est terminée. Récupérez le portefeuille initial pour vérifier son reçu.') : held ? t('The grant may already have been requested, or local storage is unavailable. Do not request again.',
       'L’attribution a peut-être déjà été demandée, ou le stockage local est indisponible. Ne refaites pas la demande.') : words.grant
-    prepare.disabled=!identity || uncertain || (guided && !funded)
-    send.disabled=!draft || uncertain
+    prepare.disabled=!identity || uncertain || (guided && !paymentAvailable)
+    send.disabled=!draft || uncertain || (guided && !paymentAvailable)
   }
   function clearWallet() {
     if (sessionSecret) sessionSecret.fill(0)
     sessionSecret=null
     funded=false
+    paymentAvailable=grantAvailable=false
     if (guided) { backupPanel.hidden=true; backupPanel.open=false }
     draft=null
     identity=null

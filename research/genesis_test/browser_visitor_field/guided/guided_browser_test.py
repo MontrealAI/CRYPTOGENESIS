@@ -99,6 +99,9 @@ with sync_playwright() as p:
         assert failed==[True]
     btn(label('Verify receipts locally','Vérifier les reçus localement')).click()
     expect(box.get_by_role('status')).to_contain_text(label('Verified on this device at block 4','Paiement vérifié sur cet appareil au bloc 4'),timeout=180000)
+    expect(review).to_be_disabled()
+    expect(send).to_be_disabled()
+    expect(box.get_by_text(name+' · 84 TEST')).to_be_visible()
     assert len(sent)==2 and sent[1].endswith('/pay')
     page.close()
     # A separate context in the other language must verify the exact same receipt.
@@ -115,11 +118,18 @@ with sync_playwright() as p:
     expect(recover).to_be_enabled()
     recover.click()
     expect(box.get_by_text(name+' · 84 TEST')).to_be_visible(timeout=180000)
+    recovered_review=box.get_by_role('button',name=label('Review payment','Examiner le paiement'),exact=True)
+    recovered_send=box.get_by_role('button',name=label('Sign and send once','Signer et envoyer une fois'),exact=True)
+    expect(recovered_review).to_be_disabled()
+    expect(recovered_send).to_be_disabled()
     expect(field).to_be_hidden()
     expect(box.locator('code')).to_have_text('')
     box.get_by_label(label('Payment ID','Identifiant du paiement'),exact=True).fill(txid)
     box.get_by_role('button',name=label('Verify receipts locally','Vérifier les reçus localement'),exact=True).click()
     expect(box.get_by_role('status')).to_contain_text(label('Verified on this device at block 4','Paiement vérifié sur cet appareil au bloc 4'),timeout=180000)
+    expect(recovered_review).to_be_disabled()
+    expect(recovered_send).to_be_disabled()
+    assert page.evaluate("!Object.keys(localStorage).some(k=>k.startsWith('sovereign-test-outgoing-v1:'))")
     # Simulate crossing the controller's exact rendered end without a real running clock.
     page.evaluate("Date.now=()=>Number.MAX_SAFE_INTEGER")
     box.get_by_role('button',name=label('Refresh certified blocks','Actualiser les blocs certifiés')).click()
