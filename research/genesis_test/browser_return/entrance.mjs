@@ -41,13 +41,10 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
       note.textContent=t('Checking on this device…','Vérification sur cet appareil…')
       try {
         await action()
-        // A lost response can advance the nonce before the next unlock.
-        if (el===unlock && validId(latest.value)) {
-          activeId=latest.value
-          uncertain=true
-        }
+        if (el===unlock) bindReservation()
       }
       catch {
+        if (el===unlock) clearWallet()
         draft=null
         note.textContent=uncertain ? words.pending : t(
           'Unable to verify. Check the selected wallet, network and history.',
@@ -60,6 +57,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     }
     return el
   }
+  let activeNonce=null
   let busy=false, history=null, identity=null, draft=null, uncertain=false, activeId=null
   const enabled=profile?.mode==='certified-history' && profile.pins?.height===1 &&
     Array.isArray(profile.origins) && profile.origins.length>=2 && profile.origins.length<=4 &&
@@ -141,13 +139,34 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     account.textContent=identity.account+' · '+(s.owner ? s.owner.balance+' TEST' :
       t('Registration unverified','Inscription non vérifiée'))
   }
+  function bindReservation() {
+    // Never release a hold on the strength of an unrelated valid receipt.
+    const owner=certifiedState(history,profile.pins,identity.account).owner
+    if (!owner) return
+    const prefix='sovereign-test-outgoing-v1:'+chain+':'+identity.account+':'
+    let nonce=owner.nonce
+    let recorded=localStorage.getItem(prefix+nonce)
+    if (recorded===null && nonce>0) {
+      nonce-=1
+      recorded=localStorage.getItem(prefix+nonce)
+    }
+    if (recorded===null) return
+    uncertain=true
+    if (!validId(recorded) || latest.value!==recorded) {
+      activeId=null
+      note.textContent=words.pending
+      return
+    }
+    activeNonce=nonce
+    activeId=recorded
+  }
   const unlock=button(get,t('Open or recover','Ouvrir ou récupérer'),async()=>{
     requireThat(armed && history)
     draft=null
     const id=await inWorker(take(),chain,{kind:'identify'})
     const s=certifiedState(history,profile.pins,id.account)
     requireThat(!s.owner || samePolicy(s.owner.policy,id.policy))
-    earlier.value=''
+    clearWallet()
     identity=id
     backup.textContent=''
     display(s)
@@ -221,6 +240,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     const state=certifiedState(await read(),profile.pins,intent.from,intent.to)
     const signed=await signOnce(await reauthenticate(),chain,{...intent,state})
     uncertain=true
+    activeNonce=intent.nonce
     activeId=signed.id
     latest.value=signed.id
     latest.readOnly=true
@@ -235,12 +255,22 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     result.textContent=''
     const ids=[earlier.value.trim(),latest.value.trim()].filter(Boolean)
     requireThat(enabled && (!activeId || ids.includes(activeId)))
-    const v=await verifyReturn(lang,profile.origins,profile.pins,ids,recover,payment)
+    const v=await verifyReturn(lang,profile.origins,profile.pins,ids,recover,async(h,id)=>{
+      const proof=await payment(h,id)
+      if (activeId===id) {
+        const index=h.rows[proof.height-1].ids.indexOf(id)
+        const tx=JSON.parse(h.payload.seals[proof.height-1]).native_block.body.transactions[index]
+        requireThat(identity && proof.sender===identity.account && tx.body.actor===identity.account &&
+          tx.body.nonce===activeNonce && tx.body.kind==='transfer')
+      }
+      return proof
+    })
     result.textContent=v.proofs.map((p,i)=>v.messages[i]+' · '+p.amount+' TEST · '+p.id).join(' / ')
     note.textContent=v.messages.at(-1)
     if (activeId) {
       uncertain=false
       activeId=null
+      activeNonce=null
       latest.readOnly=false
     }
     draft=null
@@ -256,12 +286,21 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     grant.disabled=prepare.disabled=!identity || uncertain
     send.disabled=!draft || uncertain
   }
-  root.ownerDocument.defaultView.addEventListener('pagehide',()=>{
-    code.value=''
-    backup.textContent=''
+  function clearWallet() {
     draft=null
     identity=null
-    account.textContent=''
+    activeId=null
+    activeNonce=null
+    uncertain=false
+    for (const item of [code,to,amount,earlier,latest]) item.value=''
+    latest.readOnly=false
+    for (const item of [backup,account,review,result]) item.textContent=''
+  }
+  root.ownerDocument.defaultView.addEventListener('pagehide',()=>{
+    clearWallet()
+    history=null
+    block.textContent=''
+    note.textContent=enabled ? words.waiting : ''
     buttons()
   })
   buttons()

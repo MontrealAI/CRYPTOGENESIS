@@ -11,6 +11,7 @@ cp "$here"/https/{package.json,package-lock.json,visit.mjs} browser-lab/
 cd browser-lab
 npm ci --ignore-scripts --no-fund --no-audit
 export HOME=$PWD TMPDIR=$PWD
+export XDG_DATA_HOME=$HOME/.local/share XDG_CONFIG_HOME=$HOME/.config XDG_CACHE_HOME=$HOME/.cache XDG_STATE_HOME=$HOME/.local/state
 unset DEBUG PWDEBUG NODE_DEBUG
 mkdir -p .pki/nssdb .local/share/pki/nssdb
 openssl req -new -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=Disposable-TEST \

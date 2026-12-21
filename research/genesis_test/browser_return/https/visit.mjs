@@ -140,7 +140,6 @@ async function visit(i,secret) {
   const root=page.locator('#walletCandidate')
   const button=n=>root.getByRole('button',{name:labels[i][n],exact:true})
   const fields=root.locator('input')
-  const note=root.locator('[role=status]')
   async function click(n) {
     step=(i?'FR ':'EN ')+['discover','create','unlock','grant','review','send','verify'][n]
     console.log(step)
@@ -160,14 +159,17 @@ async function visit(i,secret) {
   await enter()
   await click(2)
   assert.equal(await fields.nth(0).inputValue(),'')
-  return {page,root,button,click,fields,secret,enter,note}
+  return {page,root,button,click,fields,secret,enter}
 }
 try {
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
   origin='https://127.0.0.1:'+server.address().port
   child=spawn(stock+'/python/bin/python3.12',['-B',here+'/native_browser.py',stock+'/candidate/web'],{
-    stdio:['pipe','pipe','ignore'],env:{CRYPTOGENESIS_BUNDLED_LIBCRYPTO:stock+'/candidate/lib/libcrypto.so.3',CRYPTOGENESIS_LIBSODIUM:stock+'/candidate/lib/libsodium.so.23',PATH:'/usr/bin:/bin',HOME:process.env.HOME,TMPDIR:process.env.TMPDIR,
+    stdio:['pipe','pipe','ignore'],env:{
+      CRYPTOGENESIS_BUNDLED_LIBCRYPTO:stock+'/candidate/lib/libcrypto.so.3',
+      CRYPTOGENESIS_LIBSODIUM:stock+'/candidate/lib/libsodium.so.23',
+      PATH:'/usr/bin:/bin',HOME:process.env.HOME,TMPDIR:process.env.TMPDIR,
       PYTHONPATH:stock+'/candidate/baseline:'+process.cwd()+'/../adapters',LD_LIBRARY_PATH:stock+'/candidate/lib'}})
   lines=createInterface({input:child.stdout})[Symbol.asyncIterator]()
   await advance()
@@ -207,13 +209,28 @@ try {
     await v.click(4)
     assert((await v.root.textContent()).includes(amount+' TEST + 9 TEST = '+(amount+9)+' TEST'))
     await v.enter()
-    const lost=v.page.waitForEvent('requestfailed',{predicate:r=>r.url()===origin+'/pay'})
+    let lost=false
+    v.page.on('requestfailed',r=>{if(r.url()===origin+'/pay') lost=true})
     await v.click(5)
     assert.equal(posts,i+1)
-    await lost
+    assert(lost)
     const id=await v.fields.nth(4).inputValue()
     assert.equal(id,feed.entries[0].ids[0])
     assert(await v.button(5).isDisabled())
+    if(i===1) {
+      // A genuine receipt for somebody else's payment must never clear this hold.
+      const key='sovereign-test-outgoing-v1:'+profile.pins.chain+':'+roster[i]+':0'
+      const other=[...submitted][0]
+      await v.page.evaluate(([k,val])=>localStorage.setItem(k,val),[key,other])
+      const mismatch=await visit(i,users[i].secret)
+      assert.equal(await mismatch.fields.nth(4).inputValue(),other)
+      await mismatch.click(6)
+      assert(!(await mismatch.root.textContent()).includes(labels[i][7]))
+      assert(await mismatch.button(4).isDisabled())
+      await mismatch.page.evaluate(([k,val])=>localStorage.setItem(k,val),[key,id])
+      await mismatch.page.close()
+      console.log('PASS unrelated certified receipt did not release the hold')
+    }
     await v.page.close()
     for(const attempt of [0,1]) {
       const back=await visit(i,users[i].secret)
