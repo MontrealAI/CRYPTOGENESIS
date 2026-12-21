@@ -209,6 +209,30 @@ def measured_package(c):
 def measured_native_kit(kit):
     from pinned_stock_bootstrap import attach_stock_baseline
     attach_stock_baseline(kit)
+def boot_only(plan,window):
+    """No archive, command, paths, or keys cross from isolated Ubuntu."""
+    import array,socket
+    reports={}
+    for seat in ("seat-a","seat-b","seat-c","seat-d"):
+        window()
+        rd,wr=os.pipe()
+        null=os.open("/dev/null",os.O_RDWR)
+        try:
+            with socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET) as s:
+                s.connect("/run/sole-aws-broker/control.sock")
+                req=canonical(dict(kind="boot",run=plan["run"],args=[seat]))
+                s.sendmsg([req],[(socket.SOL_SOCKET,socket.SCM_RIGHTS,array.array("i",[null,wr,null]))])
+                os.close(wr);wr=None
+                s.settimeout(max(1,plan["latest_stop"]-int(time.time())))
+                need(s.recv(8)==b"0","host-boot-only-stage-refused")
+            raw=os.read(rd,4097)
+            need(0<len(raw)<=4096,"host-boot-only-receipt-size")
+            reports[seat]=decode(raw)
+        finally:
+            if wr is not None:os.close(wr)
+            os.close(rd);os.close(null)
+    return reports
+
 def operate(mode,bundle_sha,bundle_path):
     need(mode in {"preflight","run"},"unknown-operator-mode")
     b=exact(decode(private_pin(bundle_path,bundle_sha)),
@@ -253,7 +277,7 @@ def operate(mode,bundle_sha,bundle_path):
         lambda p,s,seal,nxt,t:n.conditional_h3(b["courier"],p,s,seal,nxt,t))
     result=active(plan,approval,verify_authority=verify_auth,provider=aws,verify_provider=verify_provider,
         open_fenced_ro=open_ro,renew_h2_once=lambda p,ss,t:n.receive_h2(b["courier"],p,t),
-        finish_exact=finish,claim_once=lambda run,d,ps:durable_claim(b["claims"],run,d,ps))
+        finish_exact=finish,stage_boot_only=boot_only,claim_once=lambda run,d,ps:durable_claim(b["claims"],run,d,ps))
     return dict(height=result.h3["height"],durable_receipts=len(result.h3["receipt_pins"]),
                 stopped=len(result.closeout["targets"]),temporary_egress_removed=not result.closeout["temporary_rules_present"],
                 source_scope=checked["plan_sha"])
