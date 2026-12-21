@@ -145,6 +145,14 @@ with subprocess.Popen(["node",str(Path(__file__).with_name("exercise.mjs")),str(
         result=call(0,"pay",nonce=nonce,amount=amount,fee=9,to=recipient,**{"from":sender})
         item=json.loads(result["wire"])
         assert result["wire"]==canonical(item).decode() and submission.transaction_id(item)==result["id"]
+        if nonce == 0:
+            malformed = dict(item, signatures={})
+            before = len(sent)
+            try:
+                agent.payment(canonical(malformed))
+                raise AssertionError("unauthenticated payment reserved the nonce")
+            except ValueError:
+                assert len(sent) == before
         try:
             agent.payment(result["wire"].encode())
             raise AssertionError("simulated lost payment response did not fail")
