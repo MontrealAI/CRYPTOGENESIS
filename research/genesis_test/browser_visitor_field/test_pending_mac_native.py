@@ -8,7 +8,7 @@ from pending_two_phase import H
 
 p=lambda i:f"{i:064x}"
 def sample():
-    plan=dict(run=p(1),pending=p(2),parent=p(3),runtime=p(4),not_before=1,latest_stop=99,
+    plan=dict(run=p(1),pending=p(2),parent=("a"*96+":"+"b"*96),runtime=p(4),not_before=1,latest_stop=99,
               seats={n:dict(volume=p(10+i),binding=p(20+i),journal=p(30+i)) for i,n in enumerate(SEATS)})
     scope=dict(run=plan["run"],id=plan["pending"],h2_tip=plan["parent"])
     return plan,scope

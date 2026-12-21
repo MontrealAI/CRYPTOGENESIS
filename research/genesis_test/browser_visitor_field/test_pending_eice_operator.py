@@ -6,7 +6,7 @@ import pending_eice_operator as o
 NOW=1_800_000_000
 h=lambda n:f"{n:064x}"
 def args():
-    plan=dict(purpose=o.PURPOSE,run=h(1),runtime=h(2),parent=h(3),pending=h(4),gateway=h(5),
+    plan=dict(purpose=o.PURPOSE,run=h(1),runtime=h(2),parent=("a"*96+":"+"b"*96),pending=h(4),gateway=h(5),
               seats={n:dict(host=h(10+i),volume=h(20+i),host_fingerprint=h(30+i),binding=h(40+i),journal=h(50+i))
                      for i,n in enumerate(o.SEATS)},
               stop_control=h(6),cleanup_control=h(7),not_before=NOW-10,latest_stop=NOW+100)
@@ -56,6 +56,14 @@ def args():
     return plan,events,kw
 
 class TestOperator(unittest.TestCase):
+    def test_malformed_native_tip_refuses_before_provider(self):
+        p,e,k=args()
+        for malformed in (h(3),"a"*95+":"+"b"*96,"A"*96+":"+"b"*96,"a"*192,
+                          "a"*96+"::"+"b"*96,"a"*96+":"+"b"*96+"\n"):
+            p["parent"]=malformed
+            with self.assertRaises(o.Hold):o.preflight(p,k["provider"],k["verify_provider"],clock=k["clock"])
+        self.assertEqual(e,[])
+
     def test_preflight_plans_without_provider_and_read_only_with_provider(self):
         p,e,k=args();self.assertFalse(o.preflight(p)["can_activate"]);self.assertFalse(e)
         self.assertTrue(o.preflight(p,k["provider"],k["verify_provider"],clock=k["clock"])["provider_checked"])

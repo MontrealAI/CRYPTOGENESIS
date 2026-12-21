@@ -44,8 +44,11 @@ def ssh_fingerprint(public_key):
     return sha256(decoded).hexdigest()
 
 def run_json(argv,timeout):
-    p=subprocess.run(argv,stdin=subprocess.DEVNULL,capture_output=True,check=True,timeout=timeout,
-                     env=os.environ|SAFE_AWS_ENV)
+    env=os.environ|SAFE_AWS_ENV
+    if "--profile" not in argv:
+        # Console-provided current role. Do not inherit a named-profile switch.
+        env.pop("AWS_PROFILE",None);env.pop("AWS_DEFAULT_PROFILE",None)
+    p=subprocess.run(argv,stdin=subprocess.DEVNULL,capture_output=True,check=True,timeout=timeout,env=env)
     return json.loads(p.stdout)
 
 def launch_ssh(argv):
@@ -56,7 +59,8 @@ def read_verified_config(private_config,plan):
     p=deepcopy(private_config)
     exact(p,("account","operator_identity","region","profile","gateway","seats","endpoint",
              "vpc","eice_group","validator_group","stop","cleanup","rules","coverage_pin","known_hosts","identity_file"),"bad-EICE-config")
-    ident(r"[0-9]{12}",p["account"]); ident(NAME,p["profile"]); rid("i",p["gateway"])
+    ident(r"[0-9]{12}",p["account"]); rid("i",p["gateway"])
+    if p["profile"] is not None:ident(NAME,p["profile"])
     rid("eice",p["endpoint"]);rid("vpc",p["vpc"]);rid("sg",p["eice_group"]);rid("sg",p["validator_group"]);
     need(p["eice_group"]!=p["validator_group"],"EICE-source-and-validator-destination-must-differ")
     need(p["region"]==REGION and pin(p["coverage_pin"]) and pin(p["operator_identity"])
@@ -108,8 +112,8 @@ class AwsEice:
         self._mutations_started=False
         self._controls=None
     def _base(self):
-        return [str(self.aws),"--profile",self.p["profile"],"--region",REGION,
-                "--no-cli-pager","--no-cli-auto-prompt"]
+        profile=[] if self.p["profile"] is None else ["--profile",self.p["profile"]]
+        return [str(self.aws),*profile,"--region",REGION,"--no-cli-pager","--no-cli-auto-prompt"]
     def _aws(self,verb,*args):
         # Bounded CLI read/connect even if independent automatic STOP handles
         # a wedged supervisor. These are transport timeouts, not a trial limit.
@@ -316,7 +320,8 @@ class AwsEice:
         seconds=min(3600,stop-int(self.clock()))
         need(seconds>0,"SSH-cutoff-elapsed")
         target=self.p["seats"][seat]
-        proxy=shlex.join(["/usr/bin/env",*[f"{k}={v}" for k,v in SAFE_AWS_ENV.items()],*self._base(),"ec2-instance-connect","open-tunnel",
+        env_prefix=[] if self.p["profile"] is not None else ["-u","AWS_PROFILE","-u","AWS_DEFAULT_PROFILE"]
+        proxy=shlex.join(["/usr/bin/env",*env_prefix,*[f"{k}={v}" for k,v in SAFE_AWS_ENV.items()],*self._base(),"ec2-instance-connect","open-tunnel",
                           "--instance-id",target["instance"],"--instance-connect-endpoint-id",self.p["endpoint"],
                           "--remote-port","22","--max-tunnel-duration",str(seconds)])
         return [SSHBIN,"-F","/dev/null","-T","-o","BatchMode=yes","-o","StrictHostKeyChecking=yes",

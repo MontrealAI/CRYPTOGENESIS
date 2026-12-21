@@ -17,7 +17,7 @@ def setup():
     p=dict(account=OWNER,operator_identity=a.binding_hash("operator",ARN),profile="disposable",
            region="us-east-2",gateway=r("i",99),endpoint=eice,vpc=vpc,eice_group=eice_group,validator_group=group,
            known_hosts="/scratch/known_hosts",identity_file="/scratch/private-test-key",coverage_pin=h(1000),seats={})
-    plan=dict(purpose=o.PURPOSE,run=h(1),runtime=h(2),parent=h(3),pending=h(4),not_before=NOW-1,
+    plan=dict(purpose=o.PURPOSE,run=h(1),runtime=h(2),parent=("a"*96+":"+"b"*96),pending=h(4),not_before=NOW-1,
               latest_stop=NOW+300,gateway=a.binding_hash("host",p["gateway"]),seats={})
     rows={}
     for i,n in enumerate(o.SEATS,1):
@@ -157,6 +157,16 @@ class Cases(unittest.TestCase):
         adapter.stop_existing_exact_and_cleanup(p)
         self.assertEqual(f.state,"stopped")
         self.assertFalse(f.rules)
+    def test_existing_console_chain_omits_profile_and_calls_pinned_STS(self):
+        p,c,f,kw=setup()
+        c["profile"]=None
+        kw["private_config_sha"]=o.digest(c)
+        a0=a.AwsEice(p,c,"/pinned/aws",**kw)
+        with patch.object(a0,"json",wraps=f.aws) as execute:
+            a0.read_only(p,h(9))
+        self.assertTrue(any("get-caller-identity" in q.args[0] for q in execute.call_args_list))
+        self.assertTrue(all("--profile" not in q.args[0] for q in execute.call_args_list))
+
     def test_exact_ssh_host_key_identity_and_proxy_argv(self):
         p,c,f,kw=setup()
         adapter=a.AwsEice(p,c,"/pinned/aws",**kw)

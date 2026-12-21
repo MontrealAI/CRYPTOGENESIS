@@ -7,7 +7,7 @@ if __name__=="__main__":
     from pinned_stock_bootstrap import attach_stock_baseline
     try: attach_stock_baseline()
     except Exception: sys.exit("HOLD: exact inactive native stock could not be loaded.")
-from pending_eice_operator import ACTION,SEATS,digest,exact,inspect_plan,need,pin
+from pending_eice_operator import ACTION,SEATS,digest,exact,inspect_plan,native_tip,need,pin
 from pending_recovery_guest import regular,private,decode,BOOT,STAGED
 from pending_aws_eice import GUEST_ENTRY
 from pending_remote import _canonical
@@ -185,7 +185,7 @@ def cli():
         # signatures, or emit public proof bytes. Native callers do that.
         request=None
         if height==3:
-            need(a.request is not None and pin(a.expected_tip),"exact-H3-request-and-tip-required")
+            need(a.request is not None and native_tip(a.expected_tip),"exact-H3-request-and-tip-required")
             request=decode(regular(a.request,8192))|{"expected_tip":a.expected_tip}
         def read_window():
             need(os.path.lexists(a.courier_root/f"witnessed-{height}.json"),"courier-proof-not-present")
