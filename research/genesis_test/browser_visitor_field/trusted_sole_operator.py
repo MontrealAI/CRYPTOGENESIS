@@ -278,9 +278,10 @@ def operate(mode,bundle_sha,bundle_path):
     result=active(plan,approval,verify_authority=verify_auth,provider=aws,verify_provider=verify_provider,
         open_fenced_ro=open_ro,renew_h2_once=lambda p,ss,t:n.receive_h2(b["courier"],p,t),
         finish_exact=finish,stage_boot_only=boot_only,claim_once=lambda run,d,ps:durable_claim(b["claims"],run,d,ps))
+    closeout={"retained_private_route_unchanged":result.closeout["retained_route"]==plan["retained_route"]} \
+        if "retained_route" in plan else {"temporary_egress_removed":not result.closeout["temporary_rules_present"]}
     return dict(height=result.h3["height"],durable_receipts=len(result.h3["receipt_pins"]),
-                stopped=len(result.closeout["targets"]),temporary_egress_removed=not result.closeout["temporary_rules_present"],
-                source_scope=checked["plan_sha"])
+                stopped=len(result.closeout["targets"]),source_scope=checked["plan_sha"],**closeout)
 
 def cli():
     p=argparse.ArgumentParser()
