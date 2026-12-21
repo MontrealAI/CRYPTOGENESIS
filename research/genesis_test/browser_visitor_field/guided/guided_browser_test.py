@@ -59,10 +59,21 @@ with sync_playwright() as p:
     expect(account).to_be_visible(timeout=180000)
     name=account.inner_text().split(' · ')[0]
     assert len(sent)==1 and sent[0].endswith('/grant')
-    box.get_by_label(label('Amount in TEST','Montant en TEST')).fill('7')
-    expect(box.get_by_label(label('Receiving wallet','Portefeuille destinataire'))).to_have_value('alice')
-    btn(label('Review payment','Examiner le paiement')).click()
+    amount=box.get_by_label(label('Amount in TEST','Montant en TEST'))
+    expect(amount).to_have_value('7')
+    assert amount.evaluate('el=>el.readOnly')
+    review=btn(label('Review payment','Examiner le paiement'))
     send=btn(label('Sign and send once','Signer et envoyer une fois'))
+    # A mismatched private amount must never reach the signing reservation.
+    amount.evaluate("el=>{el.value='5';el.dispatchEvent(new Event('input'))}")
+    review.click()
+    expect(review).to_be_enabled()
+    expect(send).to_be_disabled()
+    assert page.evaluate("!Object.keys(localStorage).some(k=>k.startsWith('sovereign-test-outgoing-v1:'))")
+    assert len(sent)==1
+    amount.evaluate("el=>{el.value='7';el.dispatchEvent(new Event('input'))}")
+    expect(box.get_by_label(label('Receiving wallet','Portefeuille destinataire'))).to_have_value('alice')
+    review.click()
     expect(send).to_be_enabled(timeout=180000)
     expect(box.get_by_label(label('Local TEST recovery code','Code de récupération TEST local'))).to_be_hidden()
     failed=[]

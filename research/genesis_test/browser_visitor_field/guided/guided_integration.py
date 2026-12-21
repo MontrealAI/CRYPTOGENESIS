@@ -37,6 +37,7 @@ end=int(tm.time())+600
 bsha=render(Path(os.environ['EDGE_SOURCE_DIR'])/'gateway.py',d/'closed',
     Path(os.environ['DYNAMIC_MODULE_DIR']),Path(os.environ['GUIDED_MODULE']),
     p,build,ends_at=end,disposable=True)
+print('Disposable guided build SHA256',bsha,flush=True)
 for name in ['verify.js','entrance.mjs','wallet.mjs','journey.mjs']:
     subprocess.run(['node','--check',build/name],check=True)
 code=secrets.token_urlsafe(32)

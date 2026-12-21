@@ -115,5 +115,6 @@ with tempfile.TemporaryDirectory() as tmp:
     c["expires"]=now-1
     assert request("/index.html",authenticated=True)[0]==404
     sock.shutdown();sock.server_close()
+    assert sock.fileno()==-1
 print("PASS: deterministic renderer; private TLS/owner session; exact fresh feed/CID; scoped WebKit CSP; digest cache; grant/payment idempotency; plan and stale guards; no status leakage.")
 

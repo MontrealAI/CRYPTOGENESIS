@@ -35,7 +35,7 @@ jobs:
           package-manager-cache: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
       - name: Install disposable browser trust-store tools
         run: |
           if ! command -v certutil >/dev/null; then

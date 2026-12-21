@@ -339,13 +339,19 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   if (namedRecipient) { to.value=namedRecipient; to.readOnly=true }
   const amount=input(pay,t('Amount in TEST','Montant en TEST'))
   amount.inputMode='numeric'
+  // The guided route is bound to the existing private 7 TEST authorization.
+  // Reject drift before creating a draft or reserving a nonce in signOnce.
+  const privateAmount='7'
+  if (guided) { amount.value=privateAmount; amount.readOnly=true }
   const review=add(pay,'p')
   to.oninput=amount.oninput=()=>{draft=null;review.textContent='';buttons()}
   const prepare=button(pay,t('Review payment','Examiner le paiement'),async()=>{
     requireThat(armed && identity && !uncertain && (namedRecipient ? to.value===namedRecipient : address(to.value)) &&
       to.value!==identity.account &&
-      /^[1-9][0-9]{0,4}$/.test(amount.value))
-    const s=certifiedState(await read(),profile.pins,identity.account,to.value)
+      (guided ? amount.value===privateAmount : /^[1-9][0-9]{0,4}$/.test(amount.value)))
+    const reviewedAmount=amount.value, reviewedTo=to.value
+    const s=certifiedState(await read(),profile.pins,identity.account,reviewedTo)
+    requireThat(amount.value===reviewedAmount && to.value===reviewedTo)
     requireThat(s.owner && samePolicy(s.owner.policy,identity.policy) && s.owner.balance>=Number(amount.value)+9)
     draft={kind:'pay',from:identity.account,to:to.value,amount:Number(amount.value),fee:9,nonce:s.owner.nonce,
       reviewedNativeRecipient:to.value===namedRecipient ? namedRecipient : null}
@@ -354,6 +360,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   })
   const send=button(pay,t('Sign and send once','Signer et envoyer une fois'),async()=>{
     requireThat(armed && draft && !uncertain && draft.amount===Number(amount.value) && draft.to===to.value)
+    requireThat(!guided || (draft.amount===Number(privateAmount) && draft.to===namedRecipient))
     const intent=draft, epoch=pageEpoch
     draft=null
     const h=await read()
@@ -439,6 +446,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     uncertain=false
     for (const item of [code,to,amount,earlier,latest]) item.value=''
     to.value=namedRecipient??''
+    if (guided) amount.value=privateAmount
     latest.readOnly=false
     for (const item of [backup,account,review,result]) item.textContent=''
   }

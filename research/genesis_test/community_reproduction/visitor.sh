@@ -15,14 +15,19 @@ cd visitor-lab
 export TMPDIR=$PWD HOME=$PWD PYTHONDONTWRITEBYTECODE=1
 # Never stream a driver's exception, recovery value, request or URL to Actions.
 check() {
-  local title=$1 marker=$2
+  local title=$1 marker=$2 start=$SECONDS
+  echo "START $title UTC $(date -u +%FT%TZ)"
   shift 2
   if ! "$@" >diagnostics 2>&1 || ! grep -Fq -- "$marker" diagnostics; then
-    echo "FAIL $title (diagnostics suppressed)"
+    echo "FAIL $title after $((SECONDS-start))s (diagnostics suppressed)"
     exit 1
   fi
+  if [[ $title == guided* ]]; then
+    # Emit only the disposable manifest digest from the private diagnostics.
+    grep -Ex 'Disposable guided build SHA256 [0-9a-f]{64}' diagnostics
+  fi
   rm diagnostics
-  echo "PASS $title"
+  echo "PASS $title in $((SECONDS-start))s"
 }
 python3.12 --version
 python3.12 -m venv env
