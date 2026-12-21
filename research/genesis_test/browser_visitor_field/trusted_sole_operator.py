@@ -233,6 +233,33 @@ def boot_only(plan,window):
             os.close(rd);os.close(null)
     return reports
 
+def emit_ro_ready(event):
+    # Stream only. No durable marker may be mistaken for fresh after STOP,
+    # transport loss, or a terminated operator. Consumers must observe this
+    # line on the live authorized process, not replay saved output.
+    print(canonical(event).decode("ascii"),flush=True)
+
+def owner_h2_once(context,courier,approved_plan,emit=emit_ro_ready):
+    plan_sha=digest(approved_plan)
+    run=approved_plan["run"]
+    seats=("seat-a","seat-b","seat-c","seat-d")
+    emitted=False
+    def receive(plan,sessions,window):
+        nonlocal emitted
+        window()
+        need(not emitted and digest(plan)==plan_sha and plan["run"]==run and
+             set(sessions)==set(seats),"owner-ready-not-exact-current-RO-cohort")
+        need(all(sessions[n].identity==plan["seats"][n] for n in seats),
+             "owner-ready-RO-identity-changed")
+        # active() supplies only the four still-entered authenticated RO
+        # context managers. No endpoint or owner material is exposed.
+        window()
+        emitted=True
+        emit({"event":"owner-ro-ready","run":run,"plan_sha":plan_sha,"ro_seats":list(seats)})
+        window()
+        return context.receive_h2(courier,plan,window)
+    return receive
+
 def operate(mode,bundle_sha,bundle_path):
     need(mode in {"preflight","run"},"unknown-operator-mode")
     b=exact(decode(private_pin(bundle_path,bundle_sha)),
@@ -276,7 +303,7 @@ def operate(mode,bundle_sha,bundle_path):
         lambda p,s,r,ss,t:stage.deposit_barrier(p,s,r,ss,t,exact_current_report_pin(p,s,r)),
         lambda p,s,seal,nxt,t:n.conditional_h3(b["courier"],p,s,seal,nxt,t))
     result=active(plan,approval,verify_authority=verify_auth,provider=aws,verify_provider=verify_provider,
-        open_fenced_ro=open_ro,renew_h2_once=lambda p,ss,t:n.receive_h2(b["courier"],p,t),
+        open_fenced_ro=open_ro,renew_h2_once=owner_h2_once(n,b["courier"],plan),
         finish_exact=finish,stage_boot_only=boot_only,claim_once=lambda run,d,ps:durable_claim(b["claims"],run,d,ps))
     closeout={"retained_private_route_unchanged":result.closeout["retained_route"]==plan["retained_route"]} \
         if "retained_route" in plan else {"temporary_egress_removed":not result.closeout["temporary_rules_present"]}
