@@ -22,11 +22,9 @@ publish the database or its signed envelopes.
   helper is preserved, not generalized or switched on. Use the funding policy
   only for the disposable chain; no suitable live sponsor is asserted.
 - **Pay:** `payment(canonical_native_envelope_bytes)`. The native submission
-  service remains responsible for validating the signed transfer. This
-  orchestrator does not provide network authentication or request handling.
-  Do not expose this callback to untrusted clients: production admission must
-  authenticate each native envelope before reserving a payer nonce, or an
-  invalid request could leave a sticky reservation.
+  preview validates the signed transfer before making a reservation; the
+  native submission service independently validates admission. This fixture
+  does not provide production network authentication or request handling.
 - **Verify:** `reconcile(txid)` reports Finalized only if the locally validated
   receipt callback supplies the exact requested ID. Missing, wrong or ambiguous
   data stays Unknown. Never infer accepted from a gateway acknowledgment.
