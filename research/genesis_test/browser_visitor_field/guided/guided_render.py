@@ -3,6 +3,7 @@ import argparse, base64, hashlib, importlib.util, json, os, tempfile, time
 from pathlib import Path
 
 BASE="164cded503a54b4e99c0d0f3a7cc7ff35174d7d863ebc5365c4a1df41ffaa9d8"
+STARTER_FIXTURE_BASE="00605cc415b30b7627ec91b571a9f5f7dd4d0df0659b7d17dd2cc1f07eda2cc1"
 GUIDE="128361e4a1e6dd4ca3d986a97edb49040ca4e2f1509dca676fa3f6c012c60c59"
 def sha(b): return hashlib.sha256(b).hexdigest()
 def sri(b): return "sha384-"+base64.b64encode(hashlib.sha384(b).digest()).decode()
@@ -12,11 +13,19 @@ def replace(s,a,b):
     required(s.count(a)==1)
     return s.replace(a,b)
 
+def checked_guided_sources(raw_gateway, raw_guide, profile, *, disposable=False):
+    measured=sha(raw_gateway)
+    # The newer edge may rehearse unchanged legacy recovery, never qualify a
+    # live guided build or make the separate 25 TEST offer a guided default.
+    required(sha(raw_guide)==GUIDE and "starterGrantTEST" not in profile
+        and (measured==BASE or (disposable is True and measured==STARTER_FIXTURE_BASE)))
+
 def render(gateway_source,closed,old_modules,guided_source,profile,out,*,ends_at,disposable=False):
     # Import only the exact reviewed base; this route never starts a listener.
     required(type(ends_at) is int and time.time()<ends_at<2**53)
     raw_gateway=gateway_source.read_bytes()
-    required(sha(raw_gateway)==BASE and sha(guided_source.read_bytes())==GUIDE and not out.exists())
+    checked_guided_sources(raw_gateway,guided_source.read_bytes(),profile,disposable=disposable)
+    required(not out.exists())
     spec=importlib.util.spec_from_loader("pinned_private_renderer",loader=None)
     gateway=importlib.util.module_from_spec(spec)
     exec(compile(raw_gateway,str(gateway_source),"exec"),gateway.__dict__)

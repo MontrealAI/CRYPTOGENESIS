@@ -63,7 +63,17 @@ check 'FR fresh visitor / signer-free HTTPS edge / grant and payment / H4' \
   'PASS: actual browser through exact hardened edge' \
   bash "$Q/browser_visitor_field/disposable_edge/run_browser_smoke.sh"
 
-# The guided field overlay pins the original base renderer and #299 modules.
+# Explicitly qualify the candidate's 25 TEST fixture without changing the guided 100 TEST journey.
+check 'disposable 25 TEST edge offer / wrong grant and fee refusal' 'PASS: deterministic renderer' \
+  env DISPOSABLE_STARTER_25=1 LD_LIBRARY_PATH="$STOCK/candidate/lib" \
+  PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$ADAPTER_DIR:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \
+  "$STOCK/python/bin/python3.12" -B "$Q/browser_visitor_edge/smoke.py"
+check 'native 25 TEST starter / cap, reserve and exact-ID replay' 'PASS finite 25 TEST starter' \
+  env LD_LIBRARY_PATH="$STOCK/candidate/lib" \
+  PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$ADAPTER_DIR:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \
+  "$STOCK/python/bin/python3.12" -B "$ADAPTER_DIR/test_fresh_adapter_native.py" "$STOCK/candidate/web"
+
+# The guided overlay keeps the legacy 100 TEST recovery path. Its alternate exact edge is disposable only.
 for lang in en fr; do
   check "guided mobile Chromium ($lang) / lost ACK / fresh profile / H4 / no resend" \
     'PASS guided lost ACK, exact receipt recovered, one grant POST and one payment POST' \
