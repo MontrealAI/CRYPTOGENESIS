@@ -77,6 +77,34 @@ def certified_funded_floor(profile_raw, seal_raws, owner_proof_raw, pins, backen
             "seal":seal,"proposal":{"amount":7,"fee":9,"recipient":"alice","spend_nonce":0}}
 
 
+def verified_h3_renewal(head, retained, renewed, *, tip_pin, retained_pin,
+                        witness_policy, witness_pin, backend, now, stop):
+    """Bind stock restore to a fresh proof of this already certified H3 only.
+
+    A verified renewal is not operational authorization. The trusted provider
+    adapter determines the genuine stop time independently of this payload.
+    """
+    _require(type(now) is int and type(stop) is int and 0 <= now < stop,
+             "no current authenticated operating interval")
+    _require(head.height == 3 and head.tip == tip_pin
+             and sha256(canonical(retained)).hexdigest() == retained_pin,
+             "restore requires the exact certified H3 floor")
+    history.require_dual_family_witnesses(witness_policy)
+    _require(witness_policy["witness_threshold"] == 2 and len(witness_policy["witnesses"]) == 3
+             and len(retained["approvals"]) == len(renewed["approvals"]) == 2,
+             "expected two distinct history witnesses")
+    previous, _ = history.authenticate(witness_policy, witness_pin, retained,
+        at_unix=retained["statement"]["issued_at"], minimum_height=3, backend=backend)
+    current, keys = history.authenticate(witness_policy, witness_pin, renewed,
+        at_unix=now, minimum_height=3, previous=previous, backend=backend)
+    _require(all(x["height"] == 3 and x["block_id"] == tip_pin
+                 and x["state_root"] == head.state_commitment() for x in (previous, current))
+             and current["issued_at"] > previous["issued_at"]
+             and stop < renewed["statement"]["valid_until"],
+             "renewal must preserve the exact H3 floor and cover the run")
+    return current, keys
+
+
 def verified_h4_for_witness(funded, seal_raw, request, expected_run, expected_txid,
                             expected_h3_tip):
     """Key-free check of the exact conditional H4 request before local witness signing."""
