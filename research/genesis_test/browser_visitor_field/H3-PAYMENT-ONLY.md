@@ -56,3 +56,30 @@ inactive verifier must pass as a separate step. The source result does not
 bind the provider installer or STOP controls, qualify a physical iPhone
 payment, or authorize startup. Do not use a historical manifest for a
 different build.
+
+### Bind independent STOP and cleanup readback
+
+The existing Safari trial Scheduler role is scoped to the original five
+instances and the two relevant firewall groups. Its trust is scoped to the
+existing Ohio Safari Scheduler group in the same AWS account. This enables
+reuse of the role **without IAM expansion** if those exact scopes still match
+at action time. A historical enabled one-time schedule is not live coverage.
+
+After a separate exact field authorization, independently read each intended
+one-time schedule through the authenticated Mac Studio session using
+[AWS GetSchedule](https://docs.aws.amazon.com/scheduler/latest/APIReference/API_GetSchedule.html).
+The new `payment_provider_stop_readback.controls` helper compares actual
+responses with a separately pinned private five-host, exact-rule specification.
+It produces the STOP and cleanup sections for the existing provider gate.
+It validates the account, group, role, UTC cutoff, target list, rule IDs, and
+delivery settings; it never creates a schedule or accepts a schedule request
+as proof. A missing or mismatching result means no startup. Check role trust
+and the firewall baseline separately. After the window, independently
+read all five stopped and the exact temporary rules gone before declaring
+closeout. The older four-validator-only recovery schedule cannot cover this run.
+
+Run the source-only regression from this directory:
+
+```sh
+python3 -ISB -c 'import runpy,sys;sys.path.insert(0,".");runpy.run_path("test_payment_provider_stop_readback.py",run_name="__main__")'
+```
