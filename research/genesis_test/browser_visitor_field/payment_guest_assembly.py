@@ -143,3 +143,62 @@ def serve_original(config, config_pin, funded, renewed, roster, backend, *,
             while m.fd is not None and time.time()<scope["stop"]:
                 time.sleep(min(.25,max(0,scope["stop"]-time.time())))
             raise
+
+
+def readonly_with_lease(mount_session, attest, expected, check_window):
+    """Read only, close, and return public-safe observations; never unlock."""
+    check_window()
+    mount_session.diagnostic_readonly()
+    try:
+        dev=expected["device"]
+        ensure(mount_session.observe()=={"device":dev,"mode":"ro"},"not the authenticated original volume")
+        row=attest()
+        ensure(all(row.get(k)==expected[k] for k in ("seat","tip","chain","state","stored_floor","approval_sha256","binding"))
+               and row["height"]==3 and row["authority"] is False and row["mount_read_only"] is True
+               and row["pending"]==[] and row["active_round"] is False,
+               "wrong original Block 3 return readback")
+        check_window()
+        ensure(mount_session.observe()=={"device":dev,"mode":"ro"},"original read-only lease changed")
+        return {"device":dev,"report":row}
+    finally:
+        mount_session.close()
+
+
+def read_original_preflight(config, config_pin, funded, *, authenticated_provider,
+                            confirm_provider, confirm_package):
+    """Original-guest diagnostic, separate from owner wake and RW activation."""
+    from pending_recovery_guest import physical_device, physical_lease
+    from pending_kernel_mount import MountSession
+    from pending_two_phase import private
+    from pinned_stock_bootstrap import attach_stock_baseline
+    ensure(os.geteuid()==0 and os.stat("/proc/self/ns/mnt").st_ino!=os.stat("/proc/1/ns/mnt").st_ino,
+           "reviewed private mount namespace required")
+    cfg=loads(canonical(config,max_bytes=MAX_BYTES),max_bytes=MAX_BYTES)
+    scope=startup_context(cfg,config_pin,authenticated_provider,int(time.time()))
+    mount=private(Path(cfg["mount"]))
+    for key in ("kit","control","lock_root","claim_root"):
+        p=Path(cfg[key]).resolve(strict=True)
+        ensure(p!=mount and mount not in p.parents,"staging escaped onto original ledger volume")
+    kit,_=attach_stock_baseline(cfg["kit"])
+    confirm_package(cfg)
+    observed=physical_device(cfg)
+    seat=cfg["seat"]; dev=scope["devices"][seat]
+    ensure(funded["head"].height==3 and funded["head"].tip==scope["h3_tip"],"unexpected certified floor")
+    def window():
+        startup_context(cfg,config_pin,confirm_provider(),int(time.time()))
+    def fence():
+        window()
+        ensure(physical_device(cfg)==observed,"provider state volume mapping changed")
+    expected=dict(seat=seat,device=dev,tip=scope["h3_tip"],chain=funded["head"].chain_id,
+                  state=funded["head"].state_commitment(),stored_floor=cfg["retained_pin"],
+                  approval_sha256=cfg["approval_pin"],binding=cfg["binding"])
+    def attest():
+        return inspect_h3(str(kit),str(mount),seat,cfg["control"],cfg["readback_plan_pin"])
+    with physical_lease(cfg["lock_root"],dev) as held:
+        m=MountSession(cfg["node"],mount,observed,dev,identity=lambda:dev,provider_fence=fence,lease=held)
+        try:
+            return readonly_with_lease(m,attest,expected,window)
+        except BaseException:
+            while m.fd is not None and time.time()<scope["stop"]:
+                time.sleep(min(.25,max(0,scope["stop"]-time.time())))
+            raise
