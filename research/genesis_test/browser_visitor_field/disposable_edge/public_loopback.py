@@ -19,6 +19,9 @@ from adapter import StarterTranche
 from public_visitor_admission import PublicVisitorAdmission, digest
 
 app_boundary=os.environ.get("DISPOSABLE_VISITOR_APPLICATION_BOUNDARY")=="1"
+snapshot_boundary=os.environ.get("DISPOSABLE_VISITOR_SNAPSHOT_BOUNDARY")=="1"
+if snapshot_boundary and not app_boundary:
+    raise SystemExit("Snapshot composition requires the standalone boundary")
 cid_cache=os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1"
 race=os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1"
 triple=os.environ.get("DISPOSABLE_VISITOR_TRIPLE_RACE")=="1"
@@ -78,6 +81,44 @@ def manifest_view():
     feed,objects=feed_for(len(rows))
     return feed,objects
 
+if snapshot_boundary:
+    from public_visitor_snapshot import PublicVisitorSnapshot
+    from public_visitor_application import raw_cid
+
+    def read_certified():
+        # Called under the same fixture mutex that protects native submission.
+        captured=parts()
+        return {k: v.encode() if k=="profile" else tuple(x.encode() for x in v)
+                for k,v in captured.items()}
+
+    reader_path=Path(os.environ["STOCK"])/"candidate"/"web"/"port.py"
+    scope_snapshot=dict(mode="disposable-public-snapshot-v1",chain=initial.chain_id,
+        witness_pin=pin,genesis_sha256=genesis_pin,
+        reader_sha256="d74455537cf926dfe975f53113b992e99c90f44ee765529fdc9428d352b21658",
+        floor_height=pinned_floor["height"],floor_tip=pinned_floor["tip"],floor_head=pinned_floor["head"])
+    producer=PublicVisitorSnapshot(scope=scope_snapshot,expected_scope_sha256=digest(scope_snapshot),
+                                  read_certified=read_certified,stock_reader=reader_path,enabled=True)
+    published={}
+    current_generation=None
+    current_snapshot=None
+
+    def manifest_view():
+        global current_generation,current_snapshot
+        # Proof objects are immutable. One verified snapshot per fixture certificate;
+        # the initial inventory and subsequent updates share the native mutation lock.
+        generation=(fixture.ledger.height,fixture.ledger.tip,digest(rows[-1][0]))
+        if current_generation!=generation:
+            feed,objects=producer()
+            item,=json.loads(feed)["entries"]
+            assert (item["height"],item["tip"])==generation[:2]
+            assert all(raw_cid(v)==k for k,v in objects.items())
+            if current_snapshot:
+                assert current_snapshot[1].items() <= objects.items()
+            current_snapshot=feed,objects
+            current_generation=generation
+            published[item["height"]]=item["cid"]
+        return current_snapshot
+
 if app_boundary:
     from public_visitor_application import PublicVisitorApplication
     app_profile=dict(mode="disposable-visitor-application-v1",origin=origin,
@@ -103,6 +144,18 @@ if app_boundary:
                       media_type="application/json",body=b"{}")[0]==404
     assert app.handle("POST","/operations/grant",host=host,origin=origin,
                       media_type="application/json",body=b'{"body":1,"body":2}')[0]==409
+    if snapshot_boundary:
+        # The same bytes the browser will request; no operator routes or asset manifest.
+        with lock:
+            base=app.handle("GET","/feed/"+room,host=host)
+            assert base[0]==200 and base[1]["Cache-Control"]=="no-store"
+            entry,=json.loads(base[2])["entries"]
+            assert entry["height"]==pinned_floor["height"]
+            assert app.handle("GET","/ipfs/"+entry["cid"]+"?format=raw",host=host)[0]==200
+        for path in ("/owner","/session","/private","/operator","/admission.sqlite","/build.json"):
+            assert app.handle("GET",path,host=host)[0]==404
+            assert app.handle("POST",path,host=host,origin=origin,
+                              media_type="application/json",body=b"{}")[0]==404
     assert not dispatch
 
 class Visitor(BaseHTTPRequestHandler):
@@ -217,3 +270,7 @@ if race: print(f"PASS grant race: {visitors} same-nonce attempts; {visitors-1} r
 wallet_label="three bilingual wallets" if triple else "two bilingual wallets"
 print(f"PASS disposable public loopback: {wallet_label}, exact native receipts, no duplicate, 10000 TEST; elapsed={tm.monotonic()-started:.2f}s proof_response_bytes={proof_bytes}")
 if app_boundary: print("PASS standalone request boundary default disabled; opted-in disposable transport only")
+if snapshot_boundary:
+    assert len(published)>=3 and min(published)==pinned_floor["height"]
+    assert max(published)==fixture.ledger.height and len(set(published.values()))==len(published)
+    print(f"PASS stock-verified application snapshot generations={sorted(published)}; atomic source, consistent CID closure, no private routes")

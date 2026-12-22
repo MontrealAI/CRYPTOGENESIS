@@ -30,3 +30,19 @@ The deterministic interface takes one immutable capture per call. Actual live us
 still requires an independently approved public-safe data source with atomic
 capture/monotonic publication, fresh witness delivery, exact release policy and
 deployment qualification. No production activation path is present.
+
+The existing Chromium/HTTPS harness can also substitute this producer at the
+standalone application boundary. With the existing disposable browser harness
+environment (including pinned Chromium and staged authenticated browser assets):
+
+```sh
+DISPOSABLE_PUBLIC_VISITOR_LOOPBACK=1 DISPOSABLE_VISITOR_APPLICATION_BOUNDARY=1 \
+DISPOSABLE_VISITOR_SNAPSHOT_BOUNDARY=1 DISPOSABLE_VISITOR_CID_CACHE=1 \
+  bash research/genesis_test/browser_visitor_field/disposable_edge/run_browser_smoke.sh
+```
+
+The fixture serializes read capture and certified submission under one lock.
+The application rechecks the current tip and never obtains operator files from
+the reader. The browser, not the feed, decides finality. The harness still
+binds only loopback using a disposable certificate and generates only fresh
+disposable identities.
