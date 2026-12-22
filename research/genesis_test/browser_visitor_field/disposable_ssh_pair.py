@@ -1,6 +1,6 @@
 """Disposable local SSH fixture wrapper; no external host interface."""
 from pathlib import Path
-import os,pwd,secrets,shlex,shutil,socket,subprocess,sys,time
+import os,pwd,secrets,shlex,shutil,socket,subprocess,sys,tempfile,time
 
 RELAY=r"""
 import os,socket,sys,threading
@@ -32,18 +32,29 @@ def checked(argv):
 class Pair:
     def __init__(self,d):
         self.d=Path(d)
-        self.srv=None;self.proc=None;self.log=None;self.listener=None
+        self.srv=None;self.proc=None;self.log=None;self.listener=None;self.authdir=None
         self.sshd="/usr/sbin/sshd"
         self.ssh=shutil.which("ssh")
         self.keygen=shutil.which("ssh-keygen")
-        self.user=pwd.getpwuid(os.geteuid()).pw_name
+        account=pwd.getpwuid(os.geteuid())
+        self.user=account.pw_name
+        self.home=Path(account.pw_dir).resolve(strict=True)
+        home=self.home.stat()
+        assert self.home.is_dir() and home.st_uid==os.geteuid() and not home.st_mode & 0o022
         assert os.geteuid()!=0 and self.ssh and self.keygen and os.access(self.sshd,os.X_OK)
         self.d.mkdir(mode=0o700)
         try:
             for n in ("host","client","wrong"):
                 checked([self.keygen,"-q","-t","ed25519","-N","","-f",str(self.d/n)])
-            (self.d/"authorized").write_bytes((self.d/"client.pub").read_bytes())
-            (self.d/"authorized").chmod(0o600)
+            # StrictModes checks each ancestor up to the real account home
+            # or /. An authorized key anywhere under the world-writable
+            # /tmp fails even when the immediate fixture directory is 0700.
+            # Keep only the disposable public authorization file in a new
+            # private subdirectory of the real home. Never read or write .ssh.
+            self.authdir=tempfile.TemporaryDirectory(prefix=".sovereign-test-ssh-",dir=self.home)
+            authorized=Path(self.authdir.name)/"authorized"
+            fd=os.open(authorized,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+            with os.fdopen(fd,"wb") as f:f.write((self.d/"client.pub").read_bytes())
             self.listener=socket.socket(socket.AF_INET)
             self.listener.bind(("127.0.0.1",0))
             self.listener.listen(1)
@@ -60,7 +71,7 @@ class Pair:
             conf=self.d/"sshd_config"
             conf.write_text("\n".join([
                 "ListenAddress 127.0.0.1",f"Port {self.port}",f"HostKey {self.d/'host'}",
-                f"PidFile {self.d/'daemon.pid'}",f"AuthorizedKeysFile {self.d/'authorized'}",
+                f"PidFile {self.d/'daemon.pid'}",f"AuthorizedKeysFile {authorized}",
                 f"AllowUsers {self.user}","PubkeyAuthentication yes","PasswordAuthentication no",
                 "KbdInteractiveAuthentication no","UsePAM no","StrictModes yes","PermitRootLogin no",
                 "DisableForwarding yes","PermitTTY no",f"ForceCommand {fixed}","LogLevel ERROR"
@@ -107,3 +118,5 @@ class Pair:
             try:p.wait(timeout=4)
             except subprocess.TimeoutExpired:p.kill();p.wait()
         if self.log is not None:self.log.close()
+        if self.authdir is not None:
+            self.authdir.cleanup();self.authdir=None
