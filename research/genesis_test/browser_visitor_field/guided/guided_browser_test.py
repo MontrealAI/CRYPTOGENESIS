@@ -97,6 +97,9 @@ with sync_playwright() as p:
     if os.environ.get('GUIDED_LOST_ACK')=='1':
         expect(send).to_be_disabled()
         assert failed==[True]
+    btn(label('Refresh certified blocks','Actualiser les blocs certifiés')).click()
+    expect(box.get_by_role('status')).to_contain_text(label('Finalized at block 4','Paiement finalisé au bloc 4'),timeout=180000)
+    assert len(sent)==2
     btn(label('Verify receipts locally','Vérifier les reçus localement')).click()
     expect(box.get_by_role('status')).to_contain_text(label('Verified on this device at block 4','Paiement vérifié sur cet appareil au bloc 4'),timeout=180000)
     expect(review).to_be_disabled()
@@ -124,7 +127,10 @@ with sync_playwright() as p:
     expect(recovered_send).to_be_disabled()
     expect(field).to_be_hidden()
     expect(box.locator('code')).to_have_text('')
-    box.get_by_label(label('Payment ID','Identifiant du paiement'),exact=True).fill(txid)
+    restored=box.get_by_label(label('Payment ID','Identifiant du paiement'),exact=True)
+    expect(restored).to_have_value(txid)
+    assert restored.evaluate('el=>el.readOnly')
+    assert len(sent)==2
     box.get_by_role('button',name=label('Verify receipts locally','Vérifier les reçus localement'),exact=True).click()
     expect(box.get_by_role('status')).to_contain_text(label('Verified on this device at block 4','Paiement vérifié sur cet appareil au bloc 4'),timeout=180000)
     expect(recovered_review).to_be_disabled()
