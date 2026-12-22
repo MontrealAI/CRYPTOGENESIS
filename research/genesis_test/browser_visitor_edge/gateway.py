@@ -99,7 +99,10 @@ def absolute_origin(s):
     return s
 
 def profile(d,disposable=False):
-    require(set(d)=={"origin","room","readerPins","walletFloor","genesisSha256","sponsorTTLBlocks","recipient"})
+    base={"origin","room","readerPins","walletFloor","genesisSha256","sponsorTTLBlocks","recipient"}
+    require(set(d)==base or (disposable and set(d)==base|{"starterGrantTEST"}
+        and integer(d["starterGrantTEST"]) and d["starterGrantTEST"]==25
+        and d["genesisSha256"]!=GENESIS))
     absolute_origin(d["origin"])
     require(full(H,d["room"]) and full(H,d["genesisSha256"]) and (disposable or d["genesisSha256"]==GENESIS))
     r,f=d["readerPins"],d["walletFloor"]
@@ -134,6 +137,7 @@ def render(closed,modules,d,out,disposable=False):
         runtime["runtime/"+rel]=b
     p=dict(mode="certified-history",readMode="private-single-test",origins=[d["origin"]],room=d["room"],
            pins=d["readerPins"],floor=d["walletFloor"],privateRecipient=d["recipient"],funding={"ttlBlocks":d["sponsorTTLBlocks"]})
+    if "starterGrantTEST" in d: p["funding"]["starterGrantTEST"]=d["starterGrantTEST"]
     js=replace(js,'const PROFILE = null','const PROFILE = '+canon(p).decode())
     js=replace(js,'PROFILE.origins.length>=2&&PROFILE.origins.length<=4','PROFILE.origins.length===1')
     js=replace(js,"credentials:'omit'","credentials:'same-origin'")
@@ -149,6 +153,20 @@ def render(closed,modules,d,out,disposable=False):
     def sri(b): return "sha384-"+base64.b64encode(hashlib.sha384(b).digest()).decode()
     output=dict(names,**runtime)
     output["verify.js"]=js.encode()
+    if "starterGrantTEST" in d:
+        # Transform the authenticated inputs only for the reviewed disposable offer.
+        # No browser-supplied amount: only these manifest-pinned bytes can sign 25.
+        wallet=names["wallet.mjs"].decode()
+        wallet=replace(wallet,"state.sponsorBalance >= 114","state.sponsorBalance >= 39")
+        wallet=replace(wallet,"valid_until: state.height + ttlBlocks, payload: {account, policy, amount: 100, fee: 14}",
+            "valid_until: state.height + ttlBlocks, payload: {account, policy, amount: 25, fee: 14}")
+        journey=names["journey.mjs"].decode()
+        journey=replace(journey,"Request 100 valueless TEST","Request 25 valueless TEST")
+        journey=replace(journey,"Demandez 100 TEST","Demandez 25 TEST")
+        journey=replace(journey,"body.payload.amount === 100",
+            "(body.payload.amount === 100 || body.payload.amount === 25)")
+        output["wallet.mjs"]=wallet.encode()
+        output["journey.mjs"]=journey.encode()
     output["local.mjs"]=replace(names["local.mjs"].decode(),"credentials: 'omit'","credentials: 'same-origin'").encode()
     for n in ("index.html","fr.html"): output[n]=replace(names[n].decode(),sri(names["verify.js"]),sri(output["verify.js"])).encode()
     out.mkdir(mode=0o700)
@@ -252,7 +270,8 @@ class App:
         p=b["payload"]
         if kind=="grant":
             require(set(value)=={"body","proof"} and b["kind"]=="sponsor_account" and b["actor"]=="sponsor"
-                and set(p)=={"account","amount","fee","policy"} and p["amount"]==100 and p["fee"]==14
+                and set(p)=={"account","amount","fee","policy"} and integer(p["amount"]) and p["amount"]==self.p.get("starterGrantTEST",100)
+                and integer(p["fee"]) and p["fee"]==14
                 and full(ACCOUNT,p["account"]) and signatures(value["proof"])
                 and set(p["policy"])=={"keys","version","threshold"} and set(p["policy"]["keys"])==FAMILY
                 and p["policy"]["threshold"]==2 and p["policy"]["version"]==1
