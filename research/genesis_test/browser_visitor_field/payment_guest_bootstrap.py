@@ -80,7 +80,7 @@ def private_dir(path):
     return p
 
 
-def bootstrap(config_pin):
+def bootstrap(config_pin, *, preflight=False):
     check(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode
           and os.geteuid()==0,"approved isolated provider bootstrap required")
     private_dir(BOOT.parent)
@@ -94,7 +94,7 @@ def bootstrap(config_pin):
     stock,_=attach_stock_baseline(cfg["guest_config"]["kit"])
     import reconcile_guest
     from h3_payment_readback import certified_funded_floor
-    from payment_guest_assembly import serve_original
+    from payment_guest_assembly import read_original_preflight, serve_original
     from cryptogenesis import wallet
     from field_driver import read_review
     data=private_dir(cfg["guest_config"]["control"])
@@ -112,6 +112,13 @@ def bootstrap(config_pin):
     fd=certified_funded_floor(exact_file(data/"public-profile.json",262144,proofs["profile"]),
        [exact_file(data/f"seal-{n}.json",3<<20,proofs["seals"][n-1]) for n in (1,2,3)],
        exact_file(data/"witnessed-3.json",3<<20,proofs["owner_proof"]),proofs,a["c"])
+    if preflight:
+        check(cfg["renewed_sha256"] is None,"diagnostic stage must not carry an operational renewal")
+        return read_original_preflight(config,cfg["guest_config_pin"],fd,
+            authenticated_provider=check_provider(),confirm_provider=check_provider,
+            confirm_package=lambda _:measured_sources(source,cfg["source_pin"]))
+    check(type(cfg["renewed_sha256"]) is str and re.fullmatch("[a-f0-9]{64}",cfg["renewed_sha256"]),
+          "approved operational renewal pin missing")
     renewed=parse(exact_file(operator/"renewed-h3.json",3<<20,cfg["renewed_sha256"]))
     _,_,_,roster=read_review(data/"review.zip",reconcile_guest.REVIEW)
     def claim(run,seat,cohort,report):
@@ -131,9 +138,12 @@ if __name__=="__main__":
         if len(sys.argv)==4 and sys.argv[1]=="--verify-source":
             measured_sources(Path(sys.argv[2]),sys.argv[3])
             print("PASS: inactive H4 source inventory verified")
-        elif len(sys.argv)==3 and sys.argv[1]=="--approved-provider-bootstrap":
+        elif len(sys.argv)==3 and sys.argv[1] in ("--approved-provider-bootstrap","--approved-read-only-preflight"):
             check(re.fullmatch("[a-f0-9]{64}",sys.argv[2]) is not None,"exact bootstrap pin required")
-            bootstrap(sys.argv[2])
+            preflight=sys.argv[1]=="--approved-read-only-preflight"
+            result=bootstrap(sys.argv[2],preflight=preflight)
+            if preflight:
+                print(json.dumps(result,sort_keys=True,separators=(",",":")),flush=True)
         else:
             raise ValueError("no authorized operational entrypoint")
     except Exception:
