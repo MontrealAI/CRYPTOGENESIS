@@ -45,8 +45,8 @@ def signed(actor, kind, payload, *, valid_for=6):
     body=fixture.ledger.transaction(kind,actor,payload,valid_for=valid_for)
     return ledger.envelope(body,wallet.sign_message(crypto,keys[actor],ledger.tx_message(body)))
 
-def checkpoint():
-    now=int(time())
+def checkpoint(*,at=None):
+    now=int(time()) if at is None else at
     node=fixture.ledger
     stmt=dict(schema=history.STATEMENT,chain_id=chain,policy_digest=witness_pin,policy_version=1,
         height=node.height,block_id=node.tip,state_root=node.state_commitment(),
@@ -284,6 +284,62 @@ with TemporaryDirectory() as tmp:
 
     h3,a3,r3=play(parent,grant,retained_anchor)
     assert r3["balances"][visitor]==100 and r3["height"]==3
+    # Persist a disposable certified H3 on the previously checked scratch seat.
+    floor,issued=checkpoint()
+    third=fixture.seals[2]["native_block"]
+    stored3=[*stored,(3,ledger.block_id(third["body"]),canonical(third).decode())]
+    with sqlite3.connect(path) as test_db:
+        test_db.execute("INSERT INTO blocks VALUES (?,?,?)",stored3[-1])
+        test_db.execute("INSERT INTO votes VALUES (3)")
+    floor3=sha256(canonical(floor)).hexdigest()
+    wallet.write_json(home/"floor.json",floor3,replace=True)
+    saved3=(path.read_bytes(),qp.read_bytes())
+    def inspect3():
+        return inspect_retained(home,seat,binding=h2_binding,genesis=genesis,chain=chain,
+                blocks=stored3,stored_floor=floor3,snapshot=sql_snapshot,native_encode=canonical,height=3)
+    assert inspect3()["height"]==3 and inspect3()["pending"]==0
+    assert (path.read_bytes(),qp.read_bytes())==saved3
+    future=home/seat/"round-4.db"
+    future.touch(mode=0o600)
+    fail(inspect3)
+    future.unlink()
+    with sqlite3.connect(path) as test_db:
+        test_db.execute("INSERT INTO votes VALUES (4)")
+    fail(inspect3)
+    with sqlite3.connect(path) as test_db:
+        test_db.execute("DELETE FROM votes WHERE height=4")
+    assert inspect3()["height"]==3
+    renewed,_=checkpoint(at=issued+1)
+    origin=sha256(canonical(floor)).hexdigest()
+    restored.clear()
+    class H3Pipe(HarnessPipe):
+        def preflight(self,left):
+            row=super().preflight(left)
+            if self.n=="seat-d" and dirty_h3: row["pending"]=["unexpected-op"]
+            return row
+    def h3_round(where):
+        return GuardedRound(where,{n:H3Pipe(n) for n in seats},seat_ids,profile,package,
+                            issued+800,clock=lambda:issued+1)
+    def restore_exact(r,**changes):
+        kw=dict(tip_pin=h3.tip,retained_pin=origin,witness_policy=wpolicy,witness_pin=witness_pin,backend=crypto)
+        kw.update(changes)
+        return r.restore_h3_payment_floor(h3,{},floor,renewed,**kw)
+    dirty_h3=True
+    bad=h3_round(root/"dirty-h3-restore")
+    fail(lambda:restore_exact(bad))
+    assert restored==[] and not (bad.root/"restore-h3-claimed.json").exists()
+    dirty_h3=False
+    valid=h3_round(root/"clean-h3-restore")
+    fail(lambda:restore_exact(valid,tip_pin=parent.tip))
+    assert restored==[]
+    assert restore_exact(valid)["persisted"]==list(seats)
+    assert restored==list(seats)
+    fail(lambda:restore_exact(h3_round(root/"clean-h3-restore")))
+    assert restored==list(seats)
+    assert sent[2]==list(seats) and sent[3]==[]
+    print("PASS COLD H3 PAYMENT FLOOR | four clean checks before restore, wrong/dirty floor refused, one-use claim, no re-grant")
+    # The fresh transfer now uses the independently restored H3 coordinator.
+    run=valid
     h4,a4,r4=play(h3,signed(visitor,"transfer",{"to":"alice","amount":7}),a3)
     assert r4["balances"][visitor]==84 and r4["balances"]["alice"]==96 and r4["supply"]==10000
     assert all(s==list(seats) for s in (*sent.values(),*accepted.values())) and h4.height==4
