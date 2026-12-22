@@ -28,6 +28,18 @@ Inactive package SHA-256: `0e4bba5d7b7de83ea63f510c385b4410a08b398c80abeb190db18
 
 An engineer without access to the original chain can use the [pinned reproduction runbook](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/docs/COMMUNITY-TEST-00001-REPRODUCTION.md#reproduce-from-an-empty-machine) and the qualified [package builder](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/research/genesis_test/community_reproduction/package.sh) on a disposable unprivileged environment. The [canonical reproduction job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/51160106391/job/158002842633) records successful verification of the stock inputs. Use the exact selected source revision and fresh output directory; independently verify the resulting package before using it. These existing scripts qualify only disposable histories and loopback browsers. They do not activate the original validators, authorize cloud access, or create a public service. Never substitute a disposable-chain receipt for a live-chain receipt.
 
+#### Existing script entry points / Points d'entrée des scripts existants
+
+These links refer to the exact engineering revision, not the changing documentation branch.
+
+| Script | Intended purpose / Utilisation prévue | Successful result / Résultat attendu |
+| --- | --- | --- |
+| [`reproduce.sh`](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/research/genesis_test/community_reproduction/reproduce.sh) | Independent disposable qualification; clean checkout and Linux x86-64 prerequisites. / Qualification indépendante jetable. | Verified published inputs; disposable tests and stage report. / Entrées publiées vérifiées et résultats des essais. |
+| [`package.sh`](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/research/genesis_test/community_reproduction/package.sh) | Assemble the deterministic inactive package from the authenticated stock tar and exact clean, pinned Git tree, with a new output path. / Assemblage déterministe du paquet inactif. | Compare its archive hash with the recorded digest. / Comparer l'empreinte obtenue à celle consignée. |
+| [`run-package.sh` (packaged as RUN.sh)](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/research/genesis_test/community_reproduction/run-package.sh) | Verify and exercise an unpacked inactive distribution on disposable, unprivileged Linux x86-64; no operator arguments. / Vérification et essais de la distribution inactive sans privilèges. | Local continuity rehearsal, not live admission or payment. / Répétition locale de continuité, ni admission ni paiement réel. |
+
+The builder includes this runbook and the source-tree identity in the archive; rebuilding from a different revision (even a documentation-only change) yields a different package. Keep this exact qualified archive separately identifiable. For a missing prerequisite, wrong revision, unexpected hash, or failed check, stop and consult the relevant failure record rather than adjusting pins, reusing an output or treating a rehearsal as a live launch.
+
 **FR** — Reproduire uniquement dans un environnement jetable et sans privilèges. Utiliser la révision exacte et vérifier les entrées authentifiées ainsi que l'empreinte du paquet. Une réussite locale ne valide ni le réseau réel ni l'ouverture publique.
 
 ### 3. Operator acceptance checklist / Liste de validation de l'exploitant
