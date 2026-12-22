@@ -5,25 +5,75 @@
 Start with [the clean-checkout command](#reproduce-from-an-empty-machine) on disposable Ubuntu 24.04 x86-64. Sections 1 and 2 explain publisher verification and a separate source rebuild. A team with no access to the Founder’s machines can reproduce the published build and its inactive installation. Repeating the private field commissioning additionally requires a custodian-authenticated handoff; reproducing it does not mean generating a replacement Genesis or copying an operating signer.
 
 
-## Current operator handoff · 22 December 2026
+## Start here · Community TEST 00001 launch readiness
 
-**Resume only from certified Block 3.** [Field closeout](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7937433321) confirms that the original 100 TEST grant finalized once. Do not submit another grant or use H2 recovery commands. Dotty retains AWS control on Mac Studio. The prior ephemeral route expired. A fresh private window, route and package transfer scope, independently checked STOP and cleanup, original four-store readbacks, returning wallet and renewed witnesses are prerequisites for a single private payment. Public opening remains closed. SOV inactive.
+**Engineering PASS / public service HOLD (22 December 2026).** The software has been integrated and qualified; no public payment URL is yet certified. This status page distinguishes an inactive rehearsal from the original live chain and an actual public opening. Before any operational decision, consult the latest authenticated [operator decision in #184](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) and [evidence register in #188](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188). Historical sections below are not current launch instructions.
 
-**FR** — Reprendre uniquement au bloc 3 certifié. Les 100 TEST ont déjà été versés. Ne jamais renvoyer la demande ni relancer la procédure du bloc 2. Seule Dotty exploite AWS sur le Mac Studio. La prochaine fenêtre privée exige une nouvelle autorisation. Le réseau public reste fermé.
+**FR — Qualification logicielle réussie / ouverture publique en attente (22 décembre 2026).** Aucun lien public de paiement n'est encore certifié. Consulter les décisions et les preuves les plus récentes dans les registres ci-dessus avant toute opération. Les procédures historiques ci-dessous ne sont pas des instructions de lancement en vigueur.
 
-### Reproduce the inactive engineering package
+### 1. Know exactly what is qualified / Identifier la version qualifiée
 
-Use the exact reviewed checkout and the authenticated outer archive from §1. On unprivileged Ubuntu 24.04 x86-64 with Python 3.12, venv, Node 24.24.0, npm, OpenSSL and Chromium system libraries, run from the repository root. The build uses Git objects only. Compare the resulting hash with the independent #188 record before extraction. The runner installs hash-locked browser dependencies in scratch. All browser origins are loopback and disposable.
+| Evidence / Preuve | Status / État |
+| --- | --- |
+| Integrated signed engineering revision / Révision intégrée signée | [`3b77de52ea318ecf67a57d809a865accff10303c`](https://github.com/MontrealAI/CRYPTOGENESIS/commit/3b77de52ea318ecf67a57d809a865accff10303c) |
+| Canonical hosted workflows / Vérifications hébergées | [27/27 PASS](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7967663791) |
+| Published TEST inputs / Entrées TEST publiées | [Authenticated prerelease](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/community-00001-test-b1fe8530f7ee) |
+| Reproduced inactive continuity package / Paquet inactif reproduit | 52,592,640 bytes; 277/277 entries verified / entrées vérifiées |
+| Last certified original-chain block / Dernier bloc certifié de la chaîne originale | 3; original 100 TEST grant finalized once / versement de 100 TEST déjà finalisé |
+| Live public opening / Ouverture publique | Pending field acceptance / En attente de validation sur le terrain |
 
-```bash
-git fetch --depth=1 origin 92a843838ae37264a742b490461d5cfd46fef15e
-bash research/genesis_test/community_reproduction/package.sh ../community-00001-TEST.tar ../Community-00001-Continuity.tar
-mkdir -m 700 ../continuity
-tar -C ../continuity -xf ../Community-00001-Continuity.tar
-bash ../continuity/RUN.sh
-```
+Inactive package SHA-256: `0e4bba5d7b7de83ea63f510c385b4410a08b398c80abeb190db18aa58df669c4`. This digest identifies the package reproduced at the pinned engineering revision, not a package of any future documentation commit. Both published input attestations were verified; the derived continuity archive has **no separate publisher attestation or tagged release**. See [exact qualification evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7967663791).
 
-The private controller consumes separately verified placement, route and decision pins. The framed test supplies synthetic provider evidence. The separate visitor application tests two independent contexts, wallet-to-wallet transfer, loss of acknowledgment, local proof replay, same-height renewal, proof service restart and recovery using the code alone. Neither test authorizes operational deployment. For hosted publisher verification and the full suite use the clean-checkout reproduction command below on the current reviewed commit. The older recovery sections are historical evidence only.
+### 2. Independent reproduction (inactive only) / Reproduction indépendante (inactive uniquement)
+
+An engineer without access to the original chain can use the [pinned reproduction runbook](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/docs/COMMUNITY-TEST-00001-REPRODUCTION.md#reproduce-from-an-empty-machine) and the qualified [package builder](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/research/genesis_test/community_reproduction/package.sh) on a disposable unprivileged environment. The [canonical reproduction job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/51160106391/job/158002842633) records successful verification of the stock inputs. Use the exact selected source revision and fresh output directory; independently verify the resulting package before using it. These existing scripts qualify only disposable histories and loopback browsers. They do not activate the original validators, authorize cloud access, or create a public service. Never substitute a disposable-chain receipt for a live-chain receipt.
+
+#### Existing script entry points / Points d'entrée des scripts existants
+
+These links refer to the exact engineering revision, not the changing documentation branch.
+
+| Script | Intended purpose / Utilisation prévue | Successful result / Résultat attendu |
+| --- | --- | --- |
+| [`reproduce.sh`](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/research/genesis_test/community_reproduction/reproduce.sh) | Independent disposable qualification; clean checkout and Linux x86-64 prerequisites. / Qualification indépendante jetable. | Verified published inputs; disposable tests and stage report. / Entrées publiées vérifiées et résultats des essais. |
+| [`package.sh`](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/research/genesis_test/community_reproduction/package.sh) | Assemble the deterministic inactive package from the authenticated stock tar and exact clean, pinned Git tree, with a new output path. / Assemblage déterministe du paquet inactif. | Compare its archive hash with the recorded digest. / Comparer l'empreinte obtenue à celle consignée. |
+| [`run-package.sh` (packaged as RUN.sh)](https://github.com/MontrealAI/CRYPTOGENESIS/blob/3b77de52ea318ecf67a57d809a865accff10303c/research/genesis_test/community_reproduction/run-package.sh) | Verify and exercise an unpacked inactive distribution on disposable, unprivileged Linux x86-64; no operator arguments. / Vérification et essais de la distribution inactive sans privilèges. | Local continuity rehearsal, not live admission or payment. / Répétition locale de continuité, ni admission ni paiement réel. |
+
+The builder includes this runbook and the source-tree identity in the archive; rebuilding from a different revision (even a documentation-only change) yields a different package. Keep this exact qualified archive separately identifiable. For a missing prerequisite, wrong revision, unexpected hash, or failed check, stop and consult the relevant failure record rather than adjusting pins, reusing an output or treating a rehearsal as a live launch.
+
+**FR** — Reproduire uniquement dans un environnement jetable et sans privilèges. Utiliser la révision exacte et vérifier les entrées authentifiées ainsi que l'empreinte du paquet. Une réussite locale ne valide ni le réseau réel ni l'ouverture publique.
+
+### 3. Operator acceptance checklist / Liste de validation de l'exploitant
+
+The [current handoff](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7966299462) and [field acceptance record](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7967663791) control verification. Consult any later authoritative decision before relying on these records. Do not infer operational authority from a documentation update, artifact download, old schedule, or offline test.
+
+| Phase / Étape | Acceptance criteria / Critères |
+| --- | --- |
+| Original chain / Chaîne originale | Certified Block 3, original grant once, four original persistent stores, 10,000 valueless TEST, SOV inactive; no replacement Genesis. / Bloc 3 certifié, versement initial unique, quatre états persistants d'origine, 10 000 TEST sans valeur, SOV inactif. |
+| Operational readiness / Préparation opérationnelle | One authenticated, authorized controller; independently verified recovery, cost coverage, shutdown and cleanup protection. / Un seul exploitant autorisé, récupération, couverture des coûts, arrêt et nettoyage vérifiés. |
+| Live settlement / Règlement réel | Fresh independently verified payment on the original chain; durable native receipt and consistent readbacks. / Paiement vérifié sur la chaîne originale et preuve native durable. |
+| Public entrance / Accès public | Stable authenticated HTTPS origin, functioning live observer and visitor funding, independent real-browser acceptance and return/recovery. / Origine HTTPS stable et authentifiée, consultation et financement fonctionnels, validation sur navigateurs indépendants et récupération. |
+| Opening / Ouverture | Founder-approved public opening; TEST-only label, truthful custody disclosure and verified service availability. / Ouverture approuvée par le fondateur, affichage TEST, garde annoncée avec exactitude et disponibilité vérifiée. |
+
+The current status remains HOLD: no new live field result is recorded by the qualification run. The Founder retains custody and STOP authority. Never re-use the expired H2/H3 windows or submit an already-finalized grant. Keep private keys, recovery material, operator credentials and private addresses out of public documentation.
+
+### 4. Visitor experience — acceptance guide, not a live link / Expérience visiteur — guide de validation, pas un lien actif
+
+When the public entrance is qualified, a first-time visitor should be able to follow this sequence from one official link, on a supported phone or desktop:
+
+1. **Open / Ouvrir** — Select English or French. Identify the Founder-operated valueless TEST network and its actual availability.
+2. **Discover / Découvrir** — Confirm the same Community TEST 00001 history and see current certified blocks.
+3. **Get TEST / Obtenir des TEST** — Create or recover a browser wallet and request eligible test funding once. Clearly show pending, finalized or unavailable status.
+4. **Send / Envoyer** — Choose a recipient and amount; review the transfer and displayed fee; approve once in the wallet.
+5. **Verify / Vérifier** — Show native finality and a durable independently verifiable receipt, not merely gateway success.
+6. **Return / Revenir** — Reopen or recover the same wallet, reconcile an interrupted request without duplicating it, and retrieve the original receipt.
+
+No account, installation or invitation should be required for the ordinary visitor. The network supplies the live backend; an interface host must not claim that a static preview is live. If any service or proof is unavailable, clearly show the unavailable or pending state instead of displaying fabricated success. Recovery information remains private to the visitor.
+
+**FR** — Une fois l'ouverture validée, le visiteur choisit sa langue, consulte les vraies preuves de blocs, crée ou récupère son portefeuille, demande des TEST admissibles une seule fois, effectue un paiement et vérifie sa finalité native. Il retrouve le même portefeuille et la même preuve lors de son retour. Aucun compte, installation ou invitation pour le parcours ordinaire. Une panne doit être signalée clairement, sans simuler un succès.
+
+## Historical evidence and prior rehearsals
+
+The dated sections below preserve historical reproduction and recovery evidence. Their block heights, operator names, addresses, windows and permissions do not establish current authority or readiness. Use the current checklist above for launch decisions.
 
 ## Historical · Consolidated same-chain recovery candidate · 21 December 2026
 
