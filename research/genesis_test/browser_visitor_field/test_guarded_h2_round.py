@@ -474,6 +474,23 @@ with TemporaryDirectory() as tmp:
                    devices={n:dseats[n]["volume"] for n in seats})
         scope_pin=scope_digest(scope)
         auth=dict(run=scope["run"],decision=scope["decision"],scope=scope,scope_pin=scope_pin,plan=provider_h4.digest(plan))
+        # Join the public readiness handoff to real disposable native
+        # orchestration; the independent provider/approval receipts here are
+        # synthetic, not a claim that AWS, witness custody or Safari ran.
+        from payment_h4_handoff import require_ready_payment_handoff
+        proof=hhx("disposable independently qualified Mac route")
+        proposal=dict(plan=plan,plan_sha=provider_h4.digest(plan),
+            origin="https://1.1.1.1",placement=hhx("disposable placement only"),
+            can_activate=False,private_mac_route_proof=proof)
+        proposal_raw=canonical(proposal)
+        proposal_pin=hh(proposal_raw).hexdigest()
+        fail(lambda:require_ready_payment_handoff(proposal_raw,proposal_pin,proof,
+                proposal,scope["decision"],now=when))
+        fail(lambda:require_ready_payment_handoff(proposal_raw,proposal_pin,hhx("different route proof"),
+                auth,scope["decision"],now=when))
+        plan,auth=require_ready_payment_handoff(proposal_raw,proposal_pin,proof,
+                auth,scope["decision"],now=when)
+        assert auth["scope"]==scope
         authority=[False]
         def check_active():
             assert authority[0] and time() < deadline
