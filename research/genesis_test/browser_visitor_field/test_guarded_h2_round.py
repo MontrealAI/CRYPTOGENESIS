@@ -298,6 +298,14 @@ with TemporaryDirectory() as tmp:
           "h2_tip":parent.tip,"h3_tip":h3.tip,"grant":transaction_id(grant)}
     def keyless(proofs=parts,**changes):
         return certified_funded_floor(profile_wire,proofs,witness_wire,pins|changes,crypto)
+    from h3_return_binding import verified_return_binding
+    browser_request={"body":grant["body"],"proof":grant["proof"]}
+    browser_request["id"]=sha256(canonical(browser_request)).hexdigest()
+    distinct=verified_return_binding(keyless(),canonical(browser_request))
+    assert distinct["visitor_return"]=={"id":browser_request["id"],"account":visitor}
+    assert distinct["native_grant_txid"]==transaction_id(grant)!=browser_request["id"]
+    fail(lambda:verified_return_binding(keyless(),canonical(browser_request|{"id":transaction_id(grant)})))
+    fail(lambda:verified_return_binding(keyless(),canonical(browser_request|{"proof":{}})))
     assert keyless()["grant_account"]==visitor
     assert keyless()["proposal"]==dict(amount=7,fee=9,recipient="alice",spend_nonce=0)
     fail(lambda:keyless(grant="0"*64))
