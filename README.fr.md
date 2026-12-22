@@ -1,7 +1,5 @@
 # 🌌♾️ SOVEREIGN Ω — La blockchain pour l’ère de l’intelligence.
 
-[**TEST communautaire 00001 · Commencer ici**](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · Les TEST sont sans valeur monétaire. L’accès public reste fermé. [Reprise sur données jetables avec Docker](deploy/community-test-portable/README.md)
-
 ## LA NAISSANCE D’UNE ÉCONOMIE SOUVERAINE
 
 **Une économie souveraine pour toutes les formes d’intelligence.**
@@ -11,6 +9,8 @@
 **Version candidate de fondation :** SOVEREIGN Ω v3.3.3 | THE LAST GENESIS est la version candidate de fondation en cours d’examen. Elle n’est pas encore publiée. La Genèse financière et l’ouverture publique du réseau SOV ne sont pas autorisées. [État de la version candidate et preuves](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188)
 
 **[État du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)** · Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.
+
+[**TEST communautaire 00001 · Commencer ici**](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · Les TEST sont sans valeur monétaire. L’accès public reste fermé. [Reprise sur données jetables avec Docker](deploy/community-test-portable/README.md)
 
 [**Télécharger GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Vérifier un fichier](docs/GENESIS-PARTICIPATION-FR.md#verify) · [Comprendre le SOV](docs/GENESIS-PARTICIPATION-FR.md#sov) · [English](README.md)
 
