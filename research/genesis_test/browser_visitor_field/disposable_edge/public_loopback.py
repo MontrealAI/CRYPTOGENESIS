@@ -1,4 +1,5 @@
 """Disposable TEST browser integration. No CLI or operational bind."""
+from base64 import b64decode
 import hashlib
 import json
 import os
@@ -25,6 +26,9 @@ if snapshot_boundary and not app_boundary:
 renewal=os.environ.get("DISPOSABLE_VISITOR_WITNESS_RENEWAL")=="1"
 if renewal and not snapshot_boundary:
     raise SystemExit("Witness renewal requires the stock-verified snapshot")
+durable=os.environ.get("DISPOSABLE_VISITOR_DURABLE_PROOFS")=="1"
+if durable and not renewal:
+    raise SystemExit("Durable proof fixture requires same-height witness renewal")
 cid_cache=os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1"
 race=os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1"
 triple=os.environ.get("DISPOSABLE_VISITOR_TRIPLE_RACE")=="1"
@@ -107,21 +111,57 @@ if snapshot_boundary:
     retained_cids={}
     renewal_observed=[]
 
+    def start_worker():
+        global proof_worker
+        proof_worker=subprocess.Popen([sys.executable,str(Path(__file__).with_name("public_proof_worker.py")),
+                                       str(reader_path),str(d/"public-proof-only.sqlite")],
+                                      stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+        proof_worker.stdin.write(json.dumps(scope_snapshot)+"\n")
+        proof_worker.stdin.flush()
+        result=json.loads(proof_worker.stdout.readline())
+        assert result=={"pid":proof_worker.pid}
+        return proof_worker.pid
+
+    def stop_worker():
+        proof_worker.stdin.close()
+        assert proof_worker.wait(timeout=30)==0
+        proof_worker.stdout.close()
+
+    def worker_request(op, obj):
+        proof_worker.stdin.write(json.dumps((op,obj),separators=(",",":"))+"\n")
+        proof_worker.stdin.flush()
+        return json.loads(proof_worker.stdout.readline())
+
+    def historical_cid(cid):
+        result=worker_request("resolve",cid)
+        if "result" not in result:
+            raise KeyError(cid)
+        return b64decode(result["result"], validate=True)
+
+    if durable:
+        start_worker()
+
     def manifest_view():
         global current_generation,current_snapshot
         # Proof objects are immutable. One verified snapshot per fixture certificate;
         # the initial inventory and subsequent updates share the native mutation lock.
         generation=(fixture.ledger.height,fixture.ledger.tip,digest(rows[-1][0]))
         if current_generation!=generation:
-            feed,objects=producer()
+            if durable:
+                result=worker_request("publish",parts())
+                assert "result" in result, "archive refused current certified observation"
+                f,cas=result["result"]
+                feed,objects=b64decode(f,validate=True),{k:b64decode(v,validate=True) for k,v in cas.items()}
+            else:
+                feed,objects=producer()
             item,=json.loads(feed)["entries"]
             assert (item["height"],item["tip"])==generation[:2]
             assert all(raw_cid(v)==k for k,v in objects.items())
-            if renewal:
+            if renewal and not durable:
                 assert all(k not in retained_cids or retained_cids[k]==v for k,v in objects.items())
                 retained_cids.update(objects)
                 objects=dict(retained_cids)
-            elif current_snapshot:
+            elif current_snapshot and not renewal:
                 assert current_snapshot[1].items() <= objects.items()
             current_snapshot=feed,objects
             current_generation=generation
@@ -130,6 +170,7 @@ if snapshot_boundary:
 
 if renewal:
     def renew_tip_checkpoint():
+        global current_generation
         # Divert no public route: this simulates a direct fresh witness handoff.
         old_feed,old_objects=manifest_view()
         old_entry,=json.loads(old_feed)["entries"]
@@ -155,7 +196,17 @@ if renewal:
         fresh_feed,fresh_objects=manifest_view()
         fresh_entry,=json.loads(fresh_feed)["entries"]
         assert fresh_entry==dict(old_entry,cid=fresh_entry["cid"])
-        assert fresh_entry["cid"]!=old_entry["cid"] and old_objects.items() <= fresh_objects.items()
+        assert fresh_entry["cid"]!=old_entry["cid"]
+        if durable:
+            assert old_entry["cid"] not in fresh_objects
+            prior=proof_worker.pid
+            stop_worker()
+            assert start_worker()!=prior
+            assert worker_request("resolve",old_entry["cid"])=={"error":True}
+            current_generation=None
+            assert manifest_view()[0]==fresh_feed
+        else:
+            assert old_objects.items() <= fresh_objects.items()
         for cid in (old_entry["cid"],fresh_entry["cid"]):
             found=app.handle("GET","/ipfs/"+cid+"?format=raw",host=host)
             assert found[0]==200 and raw_cid(found[2])==cid
@@ -178,7 +229,8 @@ if app_boundary:
     except ValueError: pass
     else: raise AssertionError("modified asset manifest accepted")
     app=PublicVisitorApplication(profile=app_profile,expected_profile_sha256=digest(app_profile),
-                                 assets=trusted_assets,admission=service,snapshot=manifest_view,enabled=True)
+                                 assets=trusted_assets,admission=service,snapshot=manifest_view,
+                                 historical_cid=historical_cid if durable else None,enabled=True)
     assert app.handle("GET","/",host=host)[2]==trusted_assets["index.html"]
     assert app.handle("GET","/fr.html",host=host)[2]==trusted_assets["fr.html"]
     assert app.handle("GET","/feed/"+room,host="localhost")[0]==404
@@ -306,6 +358,7 @@ try:
 finally:
     edge.shutdown()
     edge.server_close()
+    if durable: stop_worker()
 if race: assert grant_nonces==[tranche.first_nonce]*visitors + list(range(tranche.first_nonce+1,tranche.first_nonce+visitors))
 assert counts=={"grant":2*visitors-1 if race else visitors,"pay":visitors} and dispatch==["sponsor_account"]*visitors+["transfer"]*visitors
 assert len(dropped)==1 and len(ids)==visitors and dropped[0] in ids
@@ -322,3 +375,5 @@ if snapshot_boundary:
 if renewal:
     assert renewal_observed==[fixture.ledger.height]
     print(f"PASS dual-witness same-height renewal H{renewal_observed[0]} retained both verified CID generations and stable native identities")
+if durable:
+    print("PASS actual proof archive process restart; cold historical lookup refused until freshly verified, uncached old CID served via durable resolver")

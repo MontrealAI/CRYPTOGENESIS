@@ -72,3 +72,12 @@ This proves reopening after a real process restart, not operational backups,
 distribution, throughput, live HTTPS, or availability. Production still needs
 an approved public observer and an independently qualified read-only serving
 adapter for the current snapshot and immutable historical CID resolution.
+
+To qualify the durable resolver over the existing disposable browser route,
+add `DISPOSABLE_VISITOR_WITNESS_RENEWAL=1 DISPOSABLE_VISITOR_DURABLE_PROOFS=1`
+to the Chromium harness command above. The archive subprocess uses inherited
+pipes and an isolated proof-only SQLite store. The fixture shuts it down at
+same-height witness renewal, starts a new process against that file and
+requires a fresh certified capture before the same-origin CID route may
+retrieve the older proof. There is no public listen address or split-origin
+support.
