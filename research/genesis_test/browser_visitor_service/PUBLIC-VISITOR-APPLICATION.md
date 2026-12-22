@@ -28,3 +28,23 @@ HTTPS, durable sponsor custody/STOP and exact current-chain signer authority,
 cross-network persistence/cost evidence, physical Safari and a separate
 opening decision. This adapter intentionally does not allow an arbitrary
 public bind or claim that those conditions are satisfied.
+
+## Integrated disposable peer entrance
+
+Run the continuity package described in the Community reproduction runbook.
+The standalone peer overlay compiles the pin-checked stock pages into one
+English root with a French link. It hides the historical preview, enables
+wallet-to-wallet recipients and locates the last outgoing ID from verified
+transaction order when the browser has no local reservation. Receipt
+verification still requires native replay. A separate read-only watch checks
+the retained tip before advancing. An expired cached witness closes current
+proof delivery and grant/payment admission even if the height is unchanged.
+
+During H6 witness renewal the harness restarts the archive process, rebuilds
+the application and reopens the admission journal at the same HTTPS origin.
+It requires both exact IDs to reconcile without another dispatch. The French
+context uses a narrow Chromium touch viewport. The English context recovers
+from a clean profile. These are separate browser contexts on one machine.
+The TLS listener, historical chain fixture and disposable signer remain in
+the harness throughout. This does not establish public DNS, independent
+hosts, Safari, provider authority or live signer restart.

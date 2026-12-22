@@ -62,12 +62,14 @@ dispatch=[]
 def enqueue(wire):
     native_submit(wire)
     dispatch.append(json.loads(wire)["body"]["kind"])
-service=PublicVisitorAdmission(d/"admission.sqlite",scope=scope,expected_scope_sha256=digest(scope),
+def open_admission():
+    return PublicVisitorAdmission(d/"admission.sqlite",scope=scope,expected_scope_sha256=digest(scope),
     verified_view=lambda:fixture.ledger,
     tip_at=lambda h: rows[h-1][0]["statement"]["block_id"],
     enqueue_once=enqueue,read_history=history_bytes,
     sign_sponsor=lambda message: wallet.sign_message(crypto,keys["sponsor"],message))
 
+service=open_admission()
 initial_feed,_=feed_for(len(rows))
 p=dict(origin=origin,room=room,readerPins=stockpins,walletFloor=pinned_floor,genesisSha256=genesis_pin,
        sponsorTTLBlocks=12,recipient="alice",starterGrantTEST=25)
@@ -170,7 +172,7 @@ if snapshot_boundary:
 
 if renewal:
     def renew_tip_checkpoint():
-        global current_generation
+        global current_generation,app,service
         # Divert no public route: this simulates a direct fresh witness handoff.
         old_feed,old_objects=manifest_view()
         old_entry,=json.loads(old_feed)["entries"]
@@ -205,6 +207,12 @@ if renewal:
             assert worker_request("resolve",old_entry["cid"])=={"error":True}
             current_generation=None
             assert manifest_view()[0]==fresh_feed
+            # Reconstruct the request application and admission journal under
+            # the same trusted origin, with no memory of the old callbacks.
+            service=open_admission()
+            app=open_app(service)
+            assert all(service.status(txid)=={"id":txid,"status":"Finalized"} for txid in ids)
+            print("PASS application remount and admission journal reopen, both exact payments finalized",flush=True)
         else:
             assert old_objects.items() <= fresh_objects.items()
         for cid in (old_entry["cid"],fresh_entry["cid"]):
@@ -215,6 +223,12 @@ if renewal:
 
 if app_boundary:
     from public_visitor_application import PublicVisitorApplication
+    from public_visitor_ui import peer_wallet, visitor_page
+    for page in ("index.html","fr.html"):
+        trusted_assets[page]=visitor_page(trusted_assets[page],french=page=="fr.html")
+        manifest[page]=g.sha(trusted_assets[page])
+    trusted_assets["entrance.mjs"]=peer_wallet(trusted_assets["entrance.mjs"])
+    manifest["entrance.mjs"]=g.sha(trusted_assets["entrance.mjs"])
     app_profile=dict(mode="disposable-visitor-application-v1",origin=origin,
                      chain=initial.chain_id,room=room,assets_sha256=digest(manifest))
     try:
@@ -228,9 +242,12 @@ if app_boundary:
                                  admission=service,snapshot=manifest_view,enabled=True)
     except ValueError: pass
     else: raise AssertionError("modified asset manifest accepted")
-    app=PublicVisitorApplication(profile=app_profile,expected_profile_sha256=digest(app_profile),
-                                 assets=trusted_assets,admission=service,snapshot=manifest_view,
+    profile_pin=digest(app_profile)
+    def open_app(admission):
+        return PublicVisitorApplication(profile=app_profile,expected_profile_sha256=profile_pin,
+                                 assets=trusted_assets,admission=admission,snapshot=manifest_view,
                                  historical_cid=historical_cid if durable else None,enabled=True)
+    app=open_app(service)
     assert app.handle("GET","/",host=host)[2]==trusted_assets["index.html"]
     assert app.handle("GET","/fr.html",host=host)[2]==trusted_assets["fr.html"]
     assert app.handle("GET","/feed/"+room,host="localhost")[0]==404
@@ -247,6 +264,13 @@ if app_boundary:
             entry,=json.loads(base[2])["entries"]
             assert entry["height"]==pinned_floor["height"]
             assert app.handle("GET","/ipfs/"+entry["cid"]+"?format=raw",host=host)[0]==200
+        from unittest.mock import patch
+        with patch("public_visitor_application.time",return_value=rows[-1][0]["statement"]["valid_until"]):
+            assert app.handle("GET","/feed/"+room,host=host)[0]==404
+            for operation in ("grant","pay"):
+                assert app.handle("POST","/operations/"+operation,host=host,origin=origin,
+                                  media_type="application/json",body=b"{}")[0]==503
+        print("PASS expired cached witness blocks publication and both operations",flush=True)
         for path in ("/owner","/session","/private","/operator","/admission.sqlite","/build.json"):
             assert app.handle("GET",path,host=host)[0]==404
             assert app.handle("POST",path,host=host,origin=origin,

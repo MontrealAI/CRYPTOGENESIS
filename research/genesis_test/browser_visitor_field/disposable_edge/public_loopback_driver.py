@@ -8,6 +8,7 @@ import time
 
 origin=sys.argv[1]
 assert re.fullmatch(r"https://127\.0\.0\.1:[0-9]{1,5}",origin)
+peer=os.environ.get("DISPOSABLE_VISITOR_APPLICATION_BOUNDARY")=="1"
 text={
  "fr":("fr.html","Trouver les NŒUDS approuvés","Créer un code de portefeuille","Ouvrir ou récupérer",
        "Demander des TEST une fois","Montant en TEST","Examiner le paiement","Signer et envoyer une fois",
@@ -17,10 +18,18 @@ text={
        "Payment ID","Verify receipts locally","Verified on this device at block ")}
 class Visitor:
     def __init__(self,browser,lang,recovery=None):
-        self.ctx=browser.new_context()
+        self.ctx=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True) if peer and lang=="fr" else browser.new_context()
         self.page=self.ctx.new_page()
         self.words=text[lang]
-        self.page.goto(origin+"/"+self.words[0])
+        if peer:
+            self.page.goto(origin+"/")
+            if lang=="fr":
+                self.page.get_by_role("link",name="Français").click()
+        else:
+            self.page.goto(origin+"/"+self.words[0])
+        if peer:
+            expect(self.page.locator("header .eyebrow")).to_contain_text("ESSAI LOCAL" if lang=="fr" else "LOCAL TEST")
+            expect(self.page.locator("#proofs")).to_be_hidden()
         self.box=self.page.locator("#walletCandidate")
         self.pw=self.box.locator("input[type=password]")
         self.button(1).click()
@@ -37,12 +46,15 @@ class Visitor:
     def balance(self,b):
         row=self.box.locator('p').filter(has_text=re.compile(r"^wallet-[a-f0-9]{40} · "+str(b)+r" TEST$"))
         expect(row).to_be_visible(timeout=180000)
+        assert self.page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         return row.inner_text().split(" · ")[0]
     def grant(self):
         self.pw.fill(self.recovery)
         self.button(4).click()
         return self.balance(25)
-    def pay(self,lost=False):
+    def pay(self,recipient,lost=False):
+        if peer:
+            self.box.get_by_label("Portefeuille destinataire" if self.words[0]=="fr.html" else "Receiving wallet").fill(recipient)
         self.box.get_by_label(self.words[5]).fill("7")
         self.button(6).click()
         expect(self.button(7)).to_be_enabled(timeout=180000)
@@ -113,11 +125,16 @@ with sync_playwright() as p:
     secs=[]
     first_height=3+len(visitors)
     for index,v in enumerate(visitors):
-        ids.append(v.pay(lost=index==0))
+        ids.append(v.pay(accounts[(index+1)%len(accounts)],lost=index==0))
         secs.append(v.verify(first_height+index))
+    if peer:
+        a.box.get_by_role("button",name="Suivre les blocs en direct").click()
+        expect(a.box.locator("p[aria-live=polite]").filter(has_text="Historique vérifié jusqu’au bloc "+str(first_height+len(visitors)-1))).to_be_visible(timeout=180000)
+        a.box.get_by_role("button",name="Suspendre le suivi").click()
+        print("PASS read-only verified live block watch",flush=True)
     assert len(set(ids))==len(visitors)
     ret=Visitor(browser,"en",a.recovery)
-    assert ret.balance(9)==accounts[0]
+    assert ret.balance(16 if peer else 9)==accounts[0]
     if os.environ.get("DISPOSABLE_VISITOR_WITNESS_RENEWAL")=="1":
         old_cid=Path("test-prior-public-cid").read_text()
         assert re.fullmatch(r"b[a-z2-7]{58}",old_cid)
@@ -130,7 +147,12 @@ with sync_playwright() as p:
         from base64 import b32encode
         assert old_cid=="b"+b32encode(b"\x01\x55\x12\x20"+bytes(digest)).decode().lower().rstrip("=")
         print("PASS clean browser retrieved and rehashed superseded public CID",flush=True)
-    secs.append(ret.verify(first_height,ids[0]))
+    if peer:
+        expect(ret.box.get_by_label(ret.words[8],exact=True)).to_have_value(ids[0])
+        secs.append(ret.verify(first_height))
+        print("PASS one bilingual root, peer payments and code-only receipt recovery",flush=True)
+    else:
+        secs.append(ret.verify(first_height,ids[0]))
     print("PASS browser independent contexts and clean EN recovery; verify_seconds="+",".join(f"{x:.2f}" for x in secs),flush=True)
     if os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1":
         damaged=browser.new_context()

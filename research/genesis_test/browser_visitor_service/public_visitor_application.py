@@ -2,6 +2,7 @@
 from base64 import b32encode
 from hashlib import sha256
 from types import MappingProxyType
+from time import time
 from urllib.parse import urlsplit
 import json
 import re
@@ -86,6 +87,16 @@ class PublicVisitorApplication:
                 and all(type(x) is str and H.fullmatch(x) for x in item["ids"]))
         # Feed hints and object bytes are never finality. Browsers rehash and replay.
         require(raw_cid(objects[item["cid"]])==item["cid"])
+        # A cached verified snapshot can outlive its witness lease even at
+        # an unchanged height. Bind current reads and writes to that lease.
+        chunk=json_input(objects[item["cid"]])
+        witness=chunk["checkpoints"]
+        require(chunk["height"]==live.height and raw_cid(objects[witness])==witness)
+        statement=json_input(objects[witness])["statement"]
+        require(statement["chain_id"]==self.chain and statement["height"]==live.height
+                and statement["block_id"]==live.tip
+                and type(statement["issued_at"]) is type(statement["valid_until"]) is int
+                and statement["issued_at"]<=int(time())<statement["valid_until"])
         return raw,objects
 
     def handle(self, method, target, *, host, origin=None, media_type=None, body=b""):
@@ -107,6 +118,10 @@ class PublicVisitorApplication:
                         or name not in {"operations/grant","operations/pay"}
                         or type(body) is not bytes or not 0<len(body)<=131072):
                     return response(404)
+                try:
+                    self._feed()
+                except (ValueError,KeyError,TypeError,OverflowError,RecursionError,OSError):
+                    return response(503)
                 try:
                     txid=(self.admission.grant(canonical(json_input(body))) if name.endswith("/grant")
                           else self.admission.payment(body))
