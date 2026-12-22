@@ -66,3 +66,23 @@ rules with independently verified removal, or an already approved confined
 operator route. Do not open broad port 443 simply to make a check pass.
 Network calls were mocked in unit tests; default TLS trust and six refusal
 cases passed. No request was made to a live node.
+
+### Build the four read-only H3 diagnostic inputs
+
+`payment_h4_preflight_inputs.preflight_files` binds one of the four reviewed
+seat records, the key-free certified H3 proof, the unchanged reviewed WAL
+reader, current private route, independent armed STOP/cleanup and exact field
+decision. It returns a sealed-file inventory and pins for the
+`--approved-read-only-preflight` mode. It does not write root files or run
+the diagnostic. No existing `approval.json` is generated or replaced and
+`renewed_sha256` is always null. The existing guest independently verifies
+the original device and expected approval when it mounts read-only. A
+separately measured privileged publisher must install the exact transient
+byte set under the existing provider authority. No source-only bundle may
+be promoted into an operational one by changing the mode.
+
+Ubuntu tests composed all four distinct bootstrap shapes from the actual
+reviewed source proof, with disposable provider receipts; the unchanged
+guest startup checks accepted all four, the existing readback plan pins
+matched and changed WAL bytes were refused. The real disks, privileges,
+receipt transport and physical iPhone were not tested here.

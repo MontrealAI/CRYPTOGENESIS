@@ -11,7 +11,7 @@ import payment_provider_gate as provider
 from cryptogenesis.codec import canonical
 
 
-def run(archive, installer, guard):
+def run(archive, installer, guard, preview_fixture=None):
     files={}
     with tarfile.open(archive,mode='r:gz') as tc:
         for member in tc:
@@ -20,6 +20,7 @@ def run(archive, installer, guard):
     files['payment_boot_source_stage.py']=installer if type(installer) is bytes else Path(installer).read_bytes()
     files['pending_boot_installer.py']=guard if type(guard) is bytes else Path(guard).read_bytes()
     ids={}; seats={}; lines=[]
+    reviewed = wire.decode(preview_fixture[3])['seats'] if preview_fixture else None
     for j,n in enumerate(provider.SEATS):
         ids[n]=dict(instance='i-'+f'{j+1:017x}',volume='vol-'+f'{j+11:017x}',
                     root_volume='vol-'+f'{j+21:017x}',node='/dev/nvme1n1')
@@ -27,7 +28,8 @@ def run(archive, installer, guard):
         lines.append('community-00001-'+n+' ssh-ed25519 '+base64.b64encode(key).decode())
         seats[n]=dict(host=provider.digest({'host':ids[n]['instance']}),
                       volume=provider.digest({'volume':ids[n]['volume']}),fingerprint=wire.h(key),
-                      binding=wire.h(('binding'+n).encode()),approval=wire.h(('approval'+n).encode()))
+                      binding=reviewed[n]['binding'] if reviewed else wire.h(('binding'+n).encode()),
+                      approval=reviewed[n]['expected_existing_approval_sha256'] if reviewed else wire.h(('approval'+n).encode()))
     kh=('\n'.join(lines)+'\n').encode()
     gw='i-'+'f'*17
     gw_hash=provider.digest({'host':gw})
@@ -100,3 +102,28 @@ def run(archive, installer, guard):
         else: raise AssertionError('ambiguous repeat was offered')
         assert len(list(Path(d).iterdir()))==1
     print('PASS: exact H4 decision, fixed seat command, TLS gate, 16 refusals and durable one-use; no SSH executed')
+
+    if preview_fixture:
+        import payment_h4_preflight_inputs as preview
+        import payment_guest_assembly as stock_assembly
+        proofs, proof_pin, index_pin, index = preview_fixture
+        outputs=[]
+        for seat in provider.SEATS:
+            ctx=preview.preflight_files(plan,decision,decision_sha,transport,kh,op,rr,gw,cp,98,100,
+                                         seat,proofs,proof_pin,index,index_pin)
+            boot=wire.decode(ctx['files']['bootstrap.json'])
+            receipt=wire.decode(ctx['files']['provider/stop-readback.json'])
+            assert ctx['bootstrap_sha']==wire.h(ctx['files']['bootstrap.json'])
+            assert boot['renewed_sha256'] is None
+            assert not any(n.endswith('approval.json') for n in ctx['files'])
+            assert stock_assembly.startup_context(boot['guest_config'],boot['guest_config_pin'],receipt,100)['h3_tip']==provider.H3
+            assert ctx['files']['data/h3-readback.json']==canonical(dict(schema='community-00001-h3-readback/1',
+                seat=seat,binding=seats[seat]['binding'],pins=boot['proofs']))+b'\n'
+            outputs.append(ctx['bootstrap_sha'])
+        assert len(set(outputs))==4
+        try:
+            preview.preflight_files(plan,decision,decision_sha,transport,kh,op,rr,gw,cp,98,100,'seat-a',
+                                     proofs|{'wal.py':b'mutated'},proof_pin,index,index_pin)
+        except ValueError:pass
+        else:raise AssertionError('changed WAL source accepted')
+        print('PASS: four exact H3 diagnostic bootstrap shapes accepted by unchanged guest startup checks; altered WAL refused')
