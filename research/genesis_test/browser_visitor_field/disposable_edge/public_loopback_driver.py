@@ -18,7 +18,7 @@ text={
        "Payment ID","Verify receipts locally","Verified on this device at block ")}
 class Visitor:
     def __init__(self,browser,lang,recovery=None):
-        self.ctx=browser.new_context()
+        self.ctx=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True) if peer and lang=="fr" else browser.new_context()
         self.page=self.ctx.new_page()
         self.words=text[lang]
         if peer:
@@ -27,6 +27,9 @@ class Visitor:
                 self.page.get_by_role("link",name="Français").click()
         else:
             self.page.goto(origin+"/"+self.words[0])
+        if peer:
+            expect(self.page.locator("header .eyebrow")).to_contain_text("ESSAI LOCAL" if lang=="fr" else "LOCAL TEST")
+            expect(self.page.locator("#proofs")).to_be_hidden()
         self.box=self.page.locator("#walletCandidate")
         self.pw=self.box.locator("input[type=password]")
         self.button(1).click()
@@ -43,6 +46,7 @@ class Visitor:
     def balance(self,b):
         row=self.box.locator('p').filter(has_text=re.compile(r"^wallet-[a-f0-9]{40} · "+str(b)+r" TEST$"))
         expect(row).to_be_visible(timeout=180000)
+        assert self.page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         return row.inner_text().split(" · ")[0]
     def grant(self):
         self.pw.fill(self.recovery)
