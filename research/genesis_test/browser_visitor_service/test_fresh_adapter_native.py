@@ -214,3 +214,103 @@ with subprocess.Popen(["node",str(Path(__file__).with_name("exercise.mjs")),str(
     assert client.wait()==0
     print("PASS disposable native TEST | three unrostered grants | 7 then 5 TEST | 3/4 + 2/3 | both receipts | sender 70 | recipient 112 | supply 10000 | durable journal restart, three lost grant ACKs and two lost payment ACKs, conflicting sponsor nonce refusal, exact-ID reconciliation")
 
+
+# Independently exercise the opt-in finite policy after the unchanged 100 TEST flow.
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from dataclasses import asdict, replace
+from adapter import StarterTranche
+
+def refuse(fn, reason):
+    try:
+        fn()
+    except ValueError as exc:
+        assert reason in str(exc), exc
+    else:
+        raise AssertionError("expected refusal: "+reason)
+
+def request(amount):
+    resident=wallet.new_keys(crypto,ledger.PQ_ONLY_ALGORITHMS)
+    p=ledger.make_policy(resident.values())
+    acct="wallet-"+sha256(canonical(p)).hexdigest()[:40]
+    body=fixture.ledger.transaction("sponsor_account","sponsor",
+        {"account":acct,"policy":p,"amount":amount},valid_for=10)
+    return acct,body,wallet.sign_message(crypto,resident,ledger.proof_message(body))
+
+with TemporaryDirectory() as tdir:
+    path=Path(tdir)/"starter.sqlite"
+    bank_before=fixture.ledger.state["accounts"]["sponsor"]
+    first_nonce=bank_before["nonce"]
+    before_fees=fixture.ledger.state["accounts"]["fees"]["balance"]
+    # Two grants of 25+14 leave this approved reserve exactly.
+    tranche=StarterTranche("sponsor",25,14,first_nonce,2,bank_before["balance"]-78)
+    def pin_for(policy):
+        return sha256(canonical({"chain":initial.chain_id,**asdict(policy)})).hexdigest()
+    def open_policy(policy=tranche, receipt=read_native, send=submit_once):
+        return Journal(path,initial.chain_id,lambda:fixture.ledger,send,receipt,
+                       tranche=policy,expected_tranche_pin=pin_for(policy))
+    def reserve(agent,req,amount=25):
+        return agent.grant_fresh(req[1],req[2],sign_bank,sponsor="sponsor",amount=amount,
+                                 max_grants=first_nonce+2,ttl_blocks=10)
+    a, compete = request(25), request(25)
+    x=open_policy()
+    refuse(lambda:reserve(x,request(24)), "starter reserve")
+    wrong_fee = (a[0],{**a[1],"payload":{**a[1]["payload"],"fee":13}},a[2])
+    refuse(lambda:reserve(x,wrong_fee), "starter reserve")
+    refuse(lambda:open_policy(replace(tranche,reserve=tranche.reserve-1)), "original policy")
+    legacy=Journal(path,initial.chain_id,lambda:fixture.ledger,submit_once,read_native)
+    refuse(lambda:reserve(legacy,a),"exact starter tranche")
+    entered,release=Event(),Event()
+    delivered=[]
+    def stall_after_commit(wire):
+        delivered.append(submission.transaction_id(json.loads(wire)))
+        entered.set()
+        assert release.wait(15), "fixture did not release the held transport"
+        rows.append(include(json.loads(wire)))
+        raise ConnectionError("fixture acknowledgement lost")
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        queued=pool.submit(reserve,open_policy(send=stall_after_commit),a)
+        try:
+            assert entered.wait(15), "reservation never reached transport"
+            reopened=open_policy()
+            assert reserve(reopened,a)==delivered[0]
+            assert reopened.reconcile(delivered[0])["status"]=="Unknown"
+            other=pool.submit(reserve,open_policy(),compete)
+            refuse(lambda:other.result(),"reserved")
+        finally:
+            release.set()
+        try:
+            queued.result()
+        except ConnectionError:
+            pass
+        else:
+            raise AssertionError("fixture acknowledgement was not lost")
+    assert len(delivered)==1
+    b=request(25)
+    refuse(lambda:reserve(open_policy(receipt=lambda _: None),b),"exact certified reconciliation")
+    try: reserve(open_policy(),b)
+    except ConnectionError: pass
+    else: raise AssertionError("fixture acknowledgement was not lost")
+    assert reserve(open_policy(),b)==sent[-1]
+    after=fixture.ledger.state["accounts"]
+    assert after["sponsor"]["balance"]==tranche.reserve
+    assert after["sponsor"]["nonce"]==first_nonce+2
+    assert after["fees"]["balance"]==before_fees+28
+    assert after[a[0]]["balance"]==after[b[0]]["balance"]==25
+    assert compete[0] not in after
+    assert sum(x["balance"] for x in after.values())==10000
+    refuse(lambda:reserve(open_policy(),request(25)), "starter reserve")
+    assert open_policy().reconcile(delivered[0])["status"]=="Finalized"
+    assert open_policy().reconcile(sent[-1])["status"]=="Finalized"
+    # Independent reserve vs count tests on new disposable, isolated journals.
+    for label,policy,needle in (
+        ("reserve",StarterTranche("sponsor",25,14,first_nonce+2,3,tranche.reserve-38),"starter reserve"),
+        ("cap",StarterTranche("sponsor",25,14,first_nonce+1,1,0),"starter tranche capacity")):
+        constrained=Journal(Path(tdir)/(label+".sqlite"),initial.chain_id,
+            lambda:fixture.ledger,submit_once,read_native,tranche=policy,
+            expected_tranche_pin=pin_for(policy))
+        req=request(25)
+        refuse(lambda:constrained.grant_fresh(req[1],req[2],sign_bank,sponsor="sponsor",amount=25,
+                      max_grants=policy.first_nonce+policy.max_grants,ttl_blocks=10),needle)
+    assert snapshot()["rows"][-1]["accounts"][a[0]]==[25,0]
+    print("PASS finite 25 TEST starter | exact +14 fee | two native grants | competing nonce/restart/lost ACK | cap and reserve refuse | full replay 10,000 TEST")
