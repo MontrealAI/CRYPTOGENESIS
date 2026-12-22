@@ -106,3 +106,38 @@ uses the same strict EICE host pinning as the source transfer, there is no
 external command selector. Offline tests exercised all four distinct
 envelopes and claims, refused operational renewal and a changed WAL, and
 compiled the fixed root program. They did not start a guest or SSH process.
+
+### Keep the Mac probe independent of CloudShell reachability
+
+The first gateway-only window passed trusted IP certificate issuance and
+returned to the exact stopped/firewall baseline, but the HTTPS GET originated
+from CloudShell and did not respond. Its root cause was not retained. Do not
+reuse that IP/certificate, broaden inbound access, or infer that native
+settlement or owner-only internet HTTPS passed.
+
+After the new, separately authorized gateway placement and verified automatic
+STOP/cleanup, perform the following in order:
+1. Independently verify the existing gateway got its new ephemeral public IPv4,
+   the HTTP certificate challenge is gone, and all four validators remain off.
+2. Using the existing confined operator transport, verify the gateway loopback
+   listener with TLS authenticated to the fresh public IP. Require an
+   authenticated GET 200 with the current challenge response and an
+   unauthenticated GET 403 on the same certificate. A failing local listener
+   does not justify opening an external port.
+3. Measure the actual direct Mac Studio egress again. Use only that verified
+   /32 for the separately pinned temporary TCP 443 rule, without any public
+   wallet route. Require an authenticated observer receipt of that exact rule;
+   a desired firewall payload is not AWS readback. Stop if egress changed.
+4. Run the same two HTTPS reads from Mac Studio and require the exact same
+   certificate as loopback. Supply current owner placement and provider
+   observation pins independently, using owner-only mode-0600 files below a
+   mode-0700 directory. `payment_h4_mac_probe_cli.py` reports a redacted
+   verdict; do not put the token, addresses or raw evidence in issues or chat.
+5. Preserve the result (e.g. TCP timeout, certificate/IP error, unexpected HTTP,
+   or match) without broadening access. Shut down and verify rule cleanup.
+   A positive gateway-only result is not authority to start validators or to
+   offer an iPhone payment; the actual returning-wallet build and paid-from-H3
+   run are separate gates.
+
+Disposable route and handoff tests can run without contacting any gateway:
+`python3 -m unittest test_payment_h4_route_diagnosis test_payment_h4_mac_route test_payment_h4_mac_probe_cli`.
