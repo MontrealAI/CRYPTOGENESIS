@@ -19,10 +19,17 @@ check() {
   echo "START $title UTC $(date -u +%FT%TZ)"
   shift 2
   if ! "$@" >diagnostics 2>&1 || ! grep -Fq -- "$marker" diagnostics; then
+    # Keep only static source basenames and line numbers, never exception messages.
+    sed -nE 's/^  File ".*\/(guided_browser_test|guided_integration|guarded|guarded_h2_round|fixture_pipes|test_guarded_h2_round|guided_render)\.py", line ([0-9]+),.*$/fixture location \1.py line \2/p' diagnostics
     echo "FAIL $title after $((SECONDS-start))s (diagnostics suppressed)"
     exit 1
   fi
   if [[ $title == guided* ]]; then
+    if [[ $title == 'guided stock recovery'* ]]; then
+      grep -Fx 'Stock recovery Chromium 158.0.8127.0' diagnostics
+      grep -Ex 'Stock readback H[34] / 4 stores / 3 votes / 2 witnesses / pending 0' diagnostics
+      test "$(grep -c '^Stock readback H[34] /' diagnostics)" = 2
+    fi
     # Emit only the disposable manifest digest from the private diagnostics.
     grep -Ex 'Disposable guided build SHA256 [0-9a-f]{64}' diagnostics
   fi
@@ -40,7 +47,13 @@ export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=$STOCK/candidate/lib/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=$STOCK/candidate/lib/libsodium.so.23
 check 'fresh visitor policy and refusal cases' PASS node \
   "$DYNAMIC_MODULE_DIR/visitor_profile_test.mjs" "$STOCK/candidate/web/pq.js"
-for test in browser_visitor_controls/test_h24_controls.py \
+# Isolate the closed-database fixture from every other test and field import.
+check 'guarded H2 to H4 / lost seat ACK / restart fence / witnesses' 'PASS GUARDED H2' \
+  env LD_LIBRARY_PATH="$STOCK/candidate/lib" \
+  PYTHONPATH="$STOCK/candidate/baseline:$Q/browser_visitor_field/disposable_db" \
+  "$STOCK/python/bin/python3.12" -B "$Q/browser_visitor_field/test_guarded_h2_round.py"
+for test in browser_visitor_field/test_stock_poll_response.py \
+            browser_visitor_controls/test_h24_controls.py \
             browser_visitor_field/preprompt/test_readiness.py \
             browser_visitor_field/test_gateway_unit_plan.py \
             browser_visitor_field/test_owner_exchange.py \
@@ -70,3 +83,7 @@ for lang in en fr; do
     env GUIDED_LOST_ACK=1 GUIDED_SEND_LANGUAGE="$lang" \
     bash "$Q/browser_visitor_field/guided/run_guided_smoke.sh"
 done
+
+check 'guided stock recovery / four stores / both ACKs lost / two tab closures' \
+  'PASS exact grant and payment recovered with one POST each' \
+  bash "$Q/browser_visitor_field/stock_recovery/run.sh"

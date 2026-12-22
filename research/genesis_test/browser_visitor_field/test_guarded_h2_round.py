@@ -10,7 +10,8 @@ from qualification.native_relay import PeerRelay
 from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
-from guarded_h2_round import GuardedRound, FIELDS, RUNTIME
+from guarded_h2_round import GuardedRound, GuardedChannelHalt, FIELDS, RUNTIME
+from field_h24 import stage_receipts
 from seat_resume_h2 import inspect_retained
 from qualification.live_admission import LiveRoutes
 from cryptogenesis.codec import digest
@@ -172,10 +173,103 @@ with TemporaryDirectory() as tmp:
     grant=ledger.envelope(body,wallet.sign_message(crypto,keys["sponsor"],ledger.tx_message(body)),
                          proof=wallet.sign_message(crypto,fresh,ledger.proof_message(body)))
 
+    # Fault injections are disposable transport substitutes. The original claim
+    # must fence re-instantiation, including an ACK lost after remote mutation.
+    def boundary_case(name, expected_phase, expected_boundary):
+        trial=root/name
+        trial.mkdir(mode=0o700)
+        attempts=[]
+        maybe_applied=[]
+        class Cut:
+            def __init__(self,seat): self.seat=seat
+            def call(self,op,*args,remaining):
+                assert remaining>0
+                attempts.append((self.seat,op))
+                if name=="poll-frame" and op=="poll":
+                    return {"frame":"{}"}
+                assert op=="admit"
+                if self.seat=="seat-b":
+                    if name=="lost-ack":
+                        maybe_applied.append(self.seat)
+                        raise GuardedChannelHalt("reply-read-unconfirmed")
+                    if name=="refusal":
+                        return {"accepted":False,"duplicate":False,"reason":"DO-NOT-LOG"}
+                maybe_applied.append(self.seat)
+                return {"accepted":True,"duplicate":False,"id":digest("unified-live-transfer-v1",args[0])}
+        def fresh_round():
+            return GuardedRound(trial/"native",{n:Cut(n) for n in seats},seat_ids,profile,package,now+900)
+        txid=transaction_id(grant); wire=canonical(grant)
+        fail(lambda:fresh_round().offer_exact(parent,wire,txid,visitor,witness_keys))
+        if name=="lost-ack":
+            assert attempts==[("seat-a","admit"),("seat-b","admit")] and maybe_applied==["seat-a","seat-b"]
+        elif name=="refusal":
+            assert attempts==[("seat-a","admit"),("seat-b","admit")] and maybe_applied==["seat-a"]
+        else:
+            assert attempts==[(n,"admit") for n in seats]+[("seat-a","poll")]
+        before=attempts[:]
+        fail(lambda:fresh_round().offer_exact(parent,wire,txid,visitor,witness_keys))
+        assert before==attempts
+        got=stage_receipts(trial,txid)
+        assert got["id"]==txid and "not settlement" in got["scope"]
+        assert stage_receipts(trial,"0"*64)["receipts"]==[]
+        observed={x["record"]:x for x in got["receipts"][0]["observed"]}
+        assert observed["admit-seat-a-ack"]["boundary"]=="validated-ack"
+        assert observed["first-failure"]["phase"]==expected_phase
+        assert observed["first-failure"]["boundary"]==expected_boundary
+        if name in ("lost-ack","refusal"):
+            assert "admit-seat-b-start" in observed and "admit-seat-b-ack" not in observed
+            assert "admit-seat-c-start" not in observed and "consensus-start" not in observed
+        else:
+            assert "consensus-start" in observed and "seal-received" not in observed
+        assert not (trial/"native/grant-seal.json").exists()
+        assert all(b"DO-NOT-LOG" not in p.read_bytes() for p in (trial/"native/grant-stage-receipts").iterdir())
+
+    boundary_case("lost-ack","admit","reply-read-unconfirmed")
+    boundary_case("refusal","admit","refused-reply")
+    boundary_case("poll-frame","consensus","invalid-progress-frame")
+
+    # Receipt-storage failure after an actual successful admit cannot transform
+    # that admit into a refusal, continue to another seat, or permit replay.
+    storage=root/"receipt-write-failure"
+    storage.mkdir(mode=0o700)
+    written=[]
+    class Reply:
+        def __init__(self,n): self.n=n
+        def call(self,op,*args,remaining):
+            assert op=="admit" and remaining>0
+            written.append(self.n)
+            return {"accepted":True,"duplicate":False,"id":digest("unified-live-transfer-v1",args[0])}
+    def storage_run():
+        return GuardedRound(storage/"native",{n:Reply(n) for n in seats},seat_ids,profile,package,now+900)
+    original=wallet.write_json
+    def reject_ack(path,*args,**kw):
+        if Path(path).name=="admit-seat-a-ack.json":
+            raise OSError("simulated write or fsync failure after validated reply")
+        return original(path,*args,**kw)
+    txid=transaction_id(grant); wire=canonical(grant)
+    try:
+        wallet.write_json=reject_ack
+        try: storage_run().offer_exact(parent,wire,txid,visitor,witness_keys)
+        except OSError: pass
+        else: raise AssertionError("failed ACK persistence did not stop transport")
+    finally: wallet.write_json=original
+    assert written==["seat-a"]
+    fail(lambda:storage_run().offer_exact(parent,wire,txid,visitor,witness_keys))
+    assert written==["seat-a"]
+    local=stage_receipts(storage,txid)
+    assert [e["boundary"] for e in local["receipts"][0]["observed"]]==["attempt-began"]
+    assert local["scope"]=="local-observation-only; not settlement or proof of non-admission"
+    assert (storage/"native/grant-admit-claimed.json").is_file()
+
     def play(base,item,prev):
         txid=transaction_id(item); wire=canonical(item)
         assert txid!=prior_id
         advanced,seal=run.offer_exact(base,wire,txid,visitor,witness_keys)
+        stage="grant" if base.height==2 else "payment"
+        events=run.root/(stage+"-stage-receipts")
+        assert all(wallet._read_regular(events/f"admit-{n}-ack.json",private=True)["id"]==txid for n in seats)
+        assert wallet._read_regular(events/"seal-persisted.json",private=True)["boundary"]=="native-seal-file-written"
+        assert not (events/"first-failure.json").exists()
         fail(lambda:run.offer_exact(base,wire,txid,visitor,witness_keys))
         cp,_=checkpoint()
         statement=cp["statement"]
