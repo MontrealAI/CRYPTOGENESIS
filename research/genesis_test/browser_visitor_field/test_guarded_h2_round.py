@@ -410,8 +410,19 @@ with TemporaryDirectory() as tmp:
         def sign_witnesses(head,now):
             assert head.tip==tip and now==issued+2
             signatures.append(head.tip)
-            cp,_=checkpoint(at=now)
-            return [history._sign(w,keys[w],cp["statement"],wpolicy,crypto) for w in witnesses[:2]]
+            from owner_local_h4 import make_fragments, authority
+            # Delegation cannot change the approved owner duration or run.
+            a=dict(schema="community-00001-witness-only-h4/1",run_id="1"*64,
+                   not_before=issued,stop=issued+800,proofs=pins,decision="5"*64,retained_pin=origin)
+            wire=canonical(a)
+            assert authority(wire,sha256(wire).hexdigest(),now)==a
+            fail(lambda:authority(wire,"0"*64,now))
+            fail(lambda:authority(wire,sha256(wire).hexdigest(),a["stop"]))
+            from unittest.mock import patch
+            local={w:keys[w] for w in witnesses[:2]}
+            with patch("owner_local_h4.WITNESSES",tuple(witnesses[:2])):
+                fail(lambda:make_fragments(funded,head,local,crypto,now,now+wpolicy["maximum_age_seconds"]))
+                return make_fragments(funded,head,local,crypto,now,a["stop"])
         def witness(**change):
             options=dict(retained_pin=origin,scope=scope,scope_pin=scope_pin,
                          request=request,seal_raw=sr,backend=crypto,clock=lambda:issued+2,
