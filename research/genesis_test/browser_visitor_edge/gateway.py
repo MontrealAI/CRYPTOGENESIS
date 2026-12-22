@@ -121,8 +121,8 @@ def replace(s,find,repl):
     require(s.count(find)==1)
     return s.replace(find,repl)
 
-def render(closed,modules,d,out,disposable=False,*,disposable_stale_retry=False):
-    require(not disposable_stale_retry or (disposable is True and d.get('starterGrantTEST')==25 and d.get('genesisSha256')!=GENESIS))
+def render(closed,modules,d,out,disposable=False,*,disposable_stale_retry=False,disposable_cid_cache=False):
+    require(not (disposable_stale_retry or disposable_cid_cache) or (disposable is True and d.get('starterGrantTEST')==25 and d.get('genesisSha256')!=GENESIS))
     profile(d,disposable)
     require(not out.exists())
     names={n:digest_bytes((modules if n in ("wallet.mjs","journey.mjs","entrance.mjs") else closed)/n) for n in BORING}
@@ -152,6 +152,11 @@ def render(closed,modules,d,out,disposable=False,*,disposable_stale_retry=False)
     pinned.searchParams.set('sha256',pin)
     const res=await fetch(pinned,{...request(signal),cache:'force-cache'})""")
     def sri(b): return "sha384-"+base64.b64encode(hashlib.sha384(b).digest()).decode()
+    if disposable_cid_cache:
+        # Only immutable, re-hashed CIDs; fetch the current feed no-store on every read.
+        js=replace(js,"const res=await fetch(origin+path,request(deadline))",
+                   "const res=await fetch(origin+path,path.startsWith('/ipfs/') ? "
+                   "{...request(deadline),cache:'force-cache'} : request(deadline))")
     output=dict(names,**runtime)
     output["verify.js"]=js.encode()
     if "starterGrantTEST" in d:

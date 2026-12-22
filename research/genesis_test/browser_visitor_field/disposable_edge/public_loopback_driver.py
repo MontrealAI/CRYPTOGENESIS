@@ -108,4 +108,20 @@ with sync_playwright() as p:
     assert ret.balance(9)==aa
     vr=ret.verify(5,ida)
     print(f"PASS browser two contexts and clean EN recovery; verify_seconds={va:.2f},{vb:.2f},{vr:.2f}",flush=True)
+    if os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1":
+        damaged=browser.new_context()
+        changed=[]
+        def bad_fixture_bytes(route):
+            changed.append(True)
+            route.fulfill(status=200,content_type="application/octet-stream",body=b"changed disposable bytes")
+        damaged.route("**/ipfs/*?format=raw",bad_fixture_bytes)
+        page=damaged.new_page()
+        page.goto(origin+"/index.html")
+        box=page.locator("#walletCandidate")
+        box.get_by_role("button",name="Find approved NODEs",exact=True).click()
+        expect(box.get_by_role("status")).to_contain_text("Unable to verify",timeout=180000)
+        expect(box.get_by_role("button",name="Create a wallet code",exact=True)).to_be_disabled()
+        assert changed
+        damaged.close()
+        print("PASS changed CID response refused; wallet creation remained disabled",flush=True)
     browser.close()

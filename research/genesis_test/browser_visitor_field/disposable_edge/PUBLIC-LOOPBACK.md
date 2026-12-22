@@ -38,3 +38,14 @@ clears it. An explicit new click succeeds only after the browser independently
 replays a strictly newer sponsor nonce and still sees its account unregistered.
 The original signed operation is not replayed. Opaque holds from other builds
 stay closed. The renderer change is gated to disposable 25 TEST only.
+
+## Immutable CID caching fixture
+
+Add `DISPOSABLE_VISITOR_CID_CACHE=1` to opt in. Every feed read stays
+`no-store`. Only hash-addressed immutable proof response bodies can use the
+browser cache. The stock reader still checks every CID, witnesses, freshness
+on admission, complete native replay, pinned floor and current tip. The
+independent negative context substitutes changed bytes for a disposable CID
+and verifies that wallet creation stays disabled. Compare proof-body byte
+counts with the otherwise identical grant-race run; exercise timing is local,
+not an SLA. No private renderer output changes by default.

@@ -18,6 +18,7 @@ import gateway as g
 from adapter import StarterTranche
 from public_visitor_admission import PublicVisitorAdmission, digest
 
+cid_cache=os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1"
 race=os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1"
 if os.environ.get("DISPOSABLE_PUBLIC_VISITOR_LOOPBACK") != "1":
     raise SystemExit("Disposable public-visitor fixture disabled")
@@ -57,7 +58,7 @@ p=dict(origin=origin,room=room,readerPins=stockpins,walletFloor=pinned_floor,gen
        sponsorTTLBlocks=12,recipient="alice",starterGrantTEST=25)
 pinned_floor["cid"]=stockpins["cid"]
 build=d/"public-fixture"
-g.render(d/"closed",Path(os.environ["DYNAMIC_MODULE_DIR"]),p,build,disposable=True,disposable_stale_retry=race)
+g.render(d/"closed",Path(os.environ["DYNAMIC_MODULE_DIR"]),p,build,disposable=True,disposable_stale_retry=race,disposable_cid_cache=cid_cache)
 manifest=g.parse((build/"build.json").read_bytes())["files"]
 trusted_assets={name:(build/name).read_bytes() for name in manifest}
 assert all(g.sha(b)==manifest[n] for n,b in trusted_assets.items())
@@ -74,11 +75,11 @@ def manifest_view():
 
 class Visitor(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
-    def reply(self,status,body=b"",mime="application/json",csp=None):
+    def reply(self,status,body=b"",mime="application/json",csp=None,immutable=False):
         self.send_response(status)
         self.send_header("Content-Type",mime)
         self.send_header("Content-Length",str(len(body)))
-        self.send_header("Cache-Control","no-store")
+        self.send_header("Cache-Control","private, max-age=31536000, immutable" if immutable else "no-store")
         self.send_header("X-Content-Type-Options","nosniff")
         if csp: self.send_header("Content-Security-Policy",csp)
         self.end_headers()
@@ -107,7 +108,7 @@ class Visitor(BaseHTTPRequestHandler):
                 b=objects.get(path[5:].removeprefix("/"))
                 if b is not None:
                     proof_bytes+=len(b)
-                    return self.reply(200,b,"application/octet-stream")
+                    return self.reply(200,b,"application/octet-stream",immutable=cid_cache)
             m=re.fullmatch(r"operations/status/([a-f0-9]{64})",path)
             if m and not u.query:
                 return self.reply(200,g.canon(service.status(m[1])))
