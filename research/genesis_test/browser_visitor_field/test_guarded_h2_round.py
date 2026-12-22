@@ -382,11 +382,29 @@ with TemporaryDirectory() as tmp:
         fail(lambda:verified_h4_for_witness(funded,sr,request,"2"*64,txid,h3.tip))
         fail(lambda:verified_h4_for_witness(funded,sr,request,"1"*64,transaction_id(grant),h3.tip))
         fail(lambda:verified_h4_for_witness(funded,sr+b"\n",request,"1"*64,txid,h3.tip))
-        cp,_=checkpoint(at=issued+2)
-        ps=[history._sign(w,keys[w],cp["statement"],wpolicy,crypto) for w in witnesses[:2]]
-        return {"schema":"community-00001-next-checkpoint/1","txid":txid,
-                "seal_digest":sha256(canonical(seal,max_bytes=h3.round_envelope_budget)).hexdigest(),
-                "witness_fragments":ps,"checkpoint":history.assemble(ps)}
+        from owner_h4_witness import witnessed_payment_once
+        spool=root/"witness-h4-spool";spool.mkdir(mode=0o700)
+        scope={"run_id":"1"*64,"h3_tip":h3.tip,"payment_id":txid,"stop":issued+800}
+        scope_pin=sha256(canonical(scope)).hexdigest()
+        signatures=[]
+        def sign_witnesses(head,now):
+            assert head.tip==tip and now==issued+2
+            signatures.append(head.tip)
+            cp,_=checkpoint(at=now)
+            return [history._sign(w,keys[w],cp["statement"],wpolicy,crypto) for w in witnesses[:2]]
+        def witness(**change):
+            options=dict(retained_pin=origin,scope=scope,scope_pin=scope_pin,
+                         request=request,seal_raw=sr,backend=crypto,clock=lambda:issued+2,
+                         verify_window=allowed,sign_witnesses=sign_witnesses)
+            return witnessed_payment_once(spool,funded,renewed,**(options|change))
+        fail(lambda:witness(scope_pin="0"*64))
+        fail(lambda:witness(request=request|{"txid":transaction_id(grant)}))
+        fail(lambda:witness(clock=lambda:issued+1))
+        assert signatures==[] and not list(spool.iterdir())
+        response=witness()
+        fail(witness)
+        assert signatures==[tip] and len(list(spool.iterdir()))==2
+        return response
     def advanced_tip_at_fixture(tip): return fixture.ledger.height==4 and fixture.ledger.tip==tip
     # Use exact assembled retained witness bytes, not an independently re-signed
     # equivalent statement. Its bytes are the floor committed in this run.
