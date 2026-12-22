@@ -161,3 +161,29 @@ and update the reviewed input digest. Existing staged guest manifests cannot
 be used for this corrected source. Owner fragments must assemble byte-for-byte
 to the returned stock bundle; the controller and guest still authenticate both
 native historical and renewed state and enforce their original thresholds.
+
+## Disposable receipt regression (#300)
+
+From a clean checkout run `bash research/genesis_test/community_reproduction/reproduce.sh` as in the [recovery runbook](../../../docs/COMMUNITY-TEST-00001-REPRODUCTION.md).
+Only the isolated guarded-round test adds `disposable_db` to its import path.
+This substitute opens closed SQLite fixtures read-only. Never stage it on a
+seat or use it to reconcile private databases or WALs. The test uses stock
+native certification and witness verification with simulated seat channels.
+It interrupts admission after a lost seat response, explicit refusal, invalid
+poll and failed ACK persistence. A fresh coordinator must make zero further
+admission calls on each claimed operation.
+
+The private `receipts RUN NATIVE_ID` command reports only locally observed
+stages for the exact claim. Missing records cannot prove absence. Even a
+persisted seal must be independently certified, witnessed and reconciled
+across all four stores. Keep the ID and receipt files private.
+
+### Stock poll replies
+
+The [strict decoder from #304](https://github.com/MontrealAI/CRYPTOGENESIS/commit/3ff26c2a1242f39b647ed22eb8302201b22d2c0f)
+handles the outer service record only. A progress frame can exceed the native
+single-string limit because it contains many bounded strings. Validate its
+contents with the unchanged stock codec and native round budget. Reject
+malformed or multiple records and retain the original claim on failure.
+The disposable framing test includes a frame larger than 262,144 bytes.
+This corrects a reproduced transport fault. The live grant remains unresolved.
