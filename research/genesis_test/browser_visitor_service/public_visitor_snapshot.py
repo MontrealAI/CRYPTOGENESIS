@@ -38,7 +38,10 @@ class PublicVisitorSnapshot:
         self.read_certified = read_certified
 
     def __call__(self):
-        raw = self.read_certified()
+        feed, objects, _ = self._verify_capture(self.read_certified(), fresh=True)
+        return feed, objects
+
+    def _verify_capture(self, raw, *, fresh):
         fields = ("seals", "receipts", "checkpoints")
         require(type(raw) is dict and set(raw) == {"profile", *fields}
                 and type(raw["profile"]) is bytes
@@ -61,8 +64,10 @@ class PublicVisitorSnapshot:
         at = s["floor_height"] - 1
         require(digest(data["checkpoints"][at]) == s["floor_head"]
                 and receipt.rows[at]["receipt"]["block_hash"] == s["floor_tip"])
-        history.authenticate(data["policy"], s["witness_pin"], data["checkpoints"][-1],
-                             at_unix=int(time()), minimum_height=n, backend=self.reader.c)
+        statement = data["checkpoints"][-1]["statement"]
+        if fresh:
+            history.authenticate(data["policy"], s["witness_pin"], data["checkpoints"][-1],
+                                 at_unix=int(time()), minimum_height=n, backend=self.reader.c)
 
         objects = {}
 
@@ -82,4 +87,6 @@ class PublicVisitorSnapshot:
                                           profile=p, previous=previous)))
         return canonical(dict(schema="node-native-feed-2", entries=[
             dict(chain=s["chain"], height=n, cid=previous, tip=receipt.current.tip,
-                 ids=receipt.rows[-1]["ids"])])), objects
+                 ids=receipt.rows[-1]["ids"])])), objects, (
+                     tuple(row["receipt"]["block_hash"] for row in receipt.rows),
+                     statement["issued_at"], statement["valid_until"])
