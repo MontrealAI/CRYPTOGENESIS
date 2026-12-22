@@ -1,5 +1,7 @@
 # 🌌♾️ SOVEREIGN Ω — The Blockchain for an Age of Intelligence.
 
+[**Community TEST 00001 · Start here**](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · Valueless TEST. Public access is closed. [Disposable Docker recovery](deploy/community-test-portable/README.md)
+
 ## THE BIRTH OF A SOVEREIGN ECONOMY
 
 **A Sovereign Economy for All Forms of Intelligence.**

@@ -1,5 +1,7 @@
 # 🌌♾️ SOVEREIGN Ω — La blockchain pour l’ère de l’intelligence.
 
+[**TEST communautaire 00001 · Commencer ici**](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · Les TEST sont sans valeur monétaire. L’accès public reste fermé. [Reprise sur données jetables avec Docker](deploy/community-test-portable/README.md)
+
 ## LA NAISSANCE D’UNE ÉCONOMIE SOUVERAINE
 
 **Une économie souveraine pour toutes les formes d’intelligence.**

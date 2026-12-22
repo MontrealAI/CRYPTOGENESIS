@@ -1,0 +1,53 @@
+name: Community TEST portable recovery
+on:
+  pull_request:
+    branches: [main]
+    paths: &paths
+      - deploy/community-test-portable/**
+      - .github/workflows/community-test-portable.yml
+  push:
+    branches: [main]
+    paths: *paths
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - name: Download and authenticate both stock inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          repo=MontrealAI/CRYPTOGENESIS
+          gh release download community-00001-test-b1fe8530f7ee -R "$repo" -p community-00001-TEST.tar -p sovereign-validator-TEST.tar.gz
+          for input in community-00001-TEST.tar sovereign-validator-TEST.tar.gz; do
+            gh attestation verify "$input" -R "$repo" --signer-workflow "$repo/.github/workflows/v333-public-input-qualification.yml" --source-digest b1fe8530f7eef851bd5a357429ed060aa12da6da --source-ref refs/heads/test/v333-operational-publisher --deny-self-hosted-runners
+          done
+          tar -xOf community-00001-TEST.tar sovereign-validator-TEST.tar.gz | cmp - sovereign-validator-TEST.tar.gz
+      - name: Rebuild twice from the signed source and compare
+        run: |
+          set -euo pipefail
+          pin=3b77de52ea318ecf67a57d809a865accff10303c
+          git fetch --no-tags --depth=1 https://github.com/MontrealAI/CRYPTOGENESIS.git "$pin" 92a843838ae37264a742b490461d5cfd46fef15e
+          test "$(git rev-parse "$pin^{tree}")" = 30e954130a20c80ba9749b4b975712ae657d8672
+          git worktree add --detach "$RUNNER_TEMP/pinned" "$pin"
+          cd "$RUNNER_TEMP/pinned"
+          for n in 1 2; do
+            bash research/genesis_test/community_reproduction/package.sh "$RUNNER_TEMP/community-00001-TEST.tar" "$RUNNER_TEMP/kit$n.tar"
+          done
+          cmp "$RUNNER_TEMP/kit1.tar" "$RUNNER_TEMP/kit2.tar"
+      - name: Run isolated recovery and refuse a truncated input
+        run: |
+          set -euo pipefail
+          run=deploy/community-test-portable/run.sh
+          bash "$run" "$RUNNER_TEMP/kit1.tar"
+          head -c 100 "$RUNNER_TEMP/kit1.tar" > "$RUNNER_TEMP/short.tar"
+          if bash "$run" "$RUNNER_TEMP/short.tar" > "$RUNNER_TEMP/refusal" 2>&1; then exit 1; fi
+          grep -F 'kit.tar: FAILED' "$RUNNER_TEMP/refusal"
