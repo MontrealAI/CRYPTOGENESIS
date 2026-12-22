@@ -441,6 +441,162 @@ with TemporaryDirectory() as tmp:
     # equivalent statement. Its bytes are the floor committed in this run.
     funded=keyless()
     origin=sha256(canonical(funded["retained"])).hexdigest()
+    import sys
+    if len(sys.argv)==2 and sys.argv[1].startswith("--coordinator="):
+        # Rehearse the real framed guest/controller and native H4 coordinator.
+        import socket
+        import threading
+        import sys
+        from hashlib import sha256 as hh
+        from payment_provider_stdio import Guest, RemoteCohort, digest as scope_digest
+        from pending_remote import Frames
+        from payment_seat_mount import PaymentMount
+        import payment_provider_gate as provider_h4
+        import payment_h4_coordinator as controller_h4
+        from payment_h4_report_barrier import bind_reports
+        variant = sys.argv[-1].split("=",1)[1]
+        assert variant in {"success","missing-observation","wrong-actor","bad-stop"}
+        # Only historical fixture constants change. No real H3, wallet, keys or hosts.
+        provider_h4.H3 = controller_h4.H3 = h3.tip
+        hhx = lambda x: hh(x.encode()).hexdigest()
+        when=issued+2
+        deadline=issued+800
+        dseats={n:{k:hhx(n+k) for k in ("host","volume","fingerprint","binding","approval")} for n in seats}
+        gateway={"host":hhx("gate host"),"fingerprint":hhx("gate fingerprint")}
+        plan=dict(schema="community-00001-private-h4-provider-plan/1",run=hhx("disposable pipe run"),
+                  runtime=RUNTIME,genesis=provider_h4.GENESIS,floor=h3.tip,bundle=hhx("bundle"),
+                  bootstrap=hhx("bootstrap"),gateway_build=hhx("gateway"),owner_source=hhx("witness"),
+                  seats=dseats,gateway=gateway,
+                  stop={"control":hhx("stop"),"targets":[dseats[n]["host"] for n in seats]+[gateway["host"]],"at":deadline},
+                  cleanup={"control":hhx("cleanup"),"at":deadline+1},baseline=hhx("baseline"),
+                  approved_from=issued,expires=deadline+5,action=provider_h4.ACTION)
+        scope=dict(run=plan["run"],decision=hhx("disposable decision"),stop=deadline,h3_tip=h3.tip,
+                   devices={n:dseats[n]["volume"] for n in seats})
+        scope_pin=scope_digest(scope)
+        auth=dict(run=scope["run"],decision=scope["decision"],scope=scope,scope_pin=scope_pin,plan=provider_h4.digest(plan))
+        authority=[False]
+        def check_active():
+            assert authority[0] and time() < deadline
+        expected={}
+        diagnostic={}
+        normalized={}
+        for n in seats:
+            want=dict(device=scope["devices"][n],package_sha256=package,review_sha256=hhx("review"),
+                 identity=seat_ids[n],profile=profile,binding=dseats[n]["binding"],chain=chain,
+                 approval_sha256=dseats[n]["approval"],tip=h3.tip,state=h3.state_commitment(),stored_floor=origin)
+            expected[n]=want
+            normalized[n]={k:v for k,v in want.items() if k!="device"}
+            normalized[n].update(status="verified",authority=False,seat=n,runtime=RUNTIME,height=3,
+                                 pending=[],active_round=False,runtime_inventory_verified=True,mount_read_only=True)
+            diagnostic[n]=canonical({"device":want["device"],"report":normalized[n]})+b"\n"
+        doc,guard=bind_reports(scope,scope_pin,diagnostic,expected,now=when)
+        guarded_barrier=loads(guard[:-1])["reports"]
+        observed_marks={}
+        attached=[]
+        closed=[]
+        exceptions=[]
+        channels={}
+        workers=[]
+        live_sockets=[]
+        def worker(guest,f):
+            try:
+                guest.serve(f)
+            except BaseException as e:
+                exceptions.append(type(e).__name__)
+        class StockPipe(H3Pipe):
+            def close(self):
+                return None
+        class DisposableMount:
+            # No privileged device operations. The real PaymentMount controls the transition.
+            def __init__(self,n):
+                self.n=n
+                self.mode="ro"
+            def observe(self):
+                return {"device":scope["devices"][self.n],"mode":self.mode}
+            def open_pending(self,*,consume_barrier,recheck_ro,open_fixed_stock):
+                assert self.mode=="ro"
+                consume_barrier()
+                recheck_ro()
+                self.mode="rw"
+                return open_fixed_stock()
+            def close(self):
+                assert self.mode in ("ro","rw")
+                self.mode="closed"
+                closed.append(self.n)
+        for n in seats:
+            mount=DisposableMount(n)
+            boundary=PaymentMount(n,mount,lambda n=n:normalized[n],lambda binding,n=n:StockPipe(n),
+                                  device_pin=scope["devices"][n],approval_pin=dseats[n]["approval"],
+                                  approved_binding=dseats[n]["binding"],verify_window=check_active)
+            guest=Guest(n,boundary,scope,scope_pin,independent_pin=lambda:guarded_barrier,
+                        consume_claim=lambda run,n,pin,report: attached.append(n),verify_window=check_active,
+                        attach_inputs=dict(check_renewal=check_active,stock_restore=({},{"retained":funded["retained"],"renewed":renewed}),
+                                           funded_wallet=visitor,chain=chain,payment_id_lookup=lambda n=n:observed_marks[n]))
+            client,remote=socket.socketpair()
+            live_sockets.extend([client,remote])
+            remote_frames=Frames(remote.fileno(),remote.fileno(),max_frame=8<<20,stop=deadline)
+            client_frames=Frames(client.fileno(),client.fileno(),max_frame=8<<20,stop=deadline)
+            w=threading.Thread(target=worker,args=(guest,remote_frames),daemon=True);w.start();workers.append(w)
+            channels[n]=(client_frames,client.close)
+        cohort=RemoteCohort(channels,scope,scope_pin,lambda rows:guarded_barrier if rows==doc else "",check_active)
+        valid=GuardedRound(root/"integrated-h4",cohort.channels,seat_ids,profile,package,deadline,clock=lambda:when)
+        def claim(run,appr,pin):
+            assert not authority[0]
+            wallet.write_json(root/"disposable-run-claim.json",{"run":run,"decision":appr,"plan":pin})
+            authority[0]=True
+        def accept_authority(_):
+            return auth
+        def seen():
+            calls.append("received")
+            if variant=="wrong-actor":
+                altered=canonical(signed("alice","transfer",{"to":"bob","amount":7}))
+            else: altered=payload
+            obs=dict(scope=scope_pin,run=scope["run"],challenge=hhx("separate browser observation"),
+                     observed_at=when,payment_id=transaction_id(loads(altered)),envelope=hh(altered).hexdigest(),
+                     origin="https://fixture.invalid")
+            return dict(wire=altered,observed=obs,challenge=obs["challenge"],earliest=issued)
+        def sideband(response,protected,au):
+            marker=loads(protected[:-1])
+            assert marker["run"]==scope["run"] and marker["scope"]==scope_pin
+            ns=seats[:-1] if variant=="missing-observation" else seats
+            for n in ns:
+                wallet.write_json(root/f"operator-{n}-observed.json",marker)
+                observed_marks[n]=marker["payment_id"]
+            return {n:"H4 OBSERVATION STAGED "+hh(protected).hexdigest() for n in ns}
+        def stop_close(plan,au):
+            cohort.close()
+            for w in workers: w.join(2)
+            for sock in live_sockets: sock.close()
+            assert all(not w.is_alive() for w in workers) and not exceptions
+            assert sorted(closed)==list(seats)
+            hosts={s["host"]:dict(volume=s["volume"],fingerprint=s["fingerprint"],status="stopped") for s in dseats.values()}
+            hosts[gateway["host"]]=dict(volume=None,fingerprint=gateway["fingerprint"],
+                                      status="running" if variant=="bad-stop" else "stopped")
+            obs=dict(challenge=hhx("cleanup"),plan_sha=provider_h4.digest(plan),observed_at=deadline+1,hosts=hosts,
+                stop=dict(plan["stop"],armed=False),cleanup=dict(plan["cleanup"],armed=False),baseline=plan["baseline"],
+                temporary_rules=False,budget_cad_cents=0,free_plan=True,phase="closed",gateway_private=False)
+            return dict(observation=obs,challenge=obs["challenge"],earliest=deadline,now=deadline+2)
+        # Source verifier is called during the controller check before the claim,
+        # but no physical fixture path is used until the launch claim succeeds.
+        def initial_window(p,au,at):
+            assert at==when and au==auth
+        ready_cfg=dict(clock=lambda:when,confirm_window=initial_window,confirm_authority=accept_authority,
+            durable_run_claim=claim,report_safari_ready=ready,receive_edge=seen,stage_observed=sideband,
+            witness_once=witnessed_once,stop_then_readback=stop_close)
+        if variant=="success":
+            out=controller_h4.run_payment_once(plan,funded,valid,{},renewed,crypto,origin,**ready_cfg)
+            assert out["receipt"]["balances"][visitor]==84 and out["receipt"]["supply"]==10000
+            assert out["cleanup"]=="five-stopped-and-baseline" and fixture.ledger.height==4
+            assert calls.count("received")==calls.count("witness")==1
+        else:
+            fail(lambda:controller_h4.run_payment_once(plan,funded,valid,{},renewed,crypto,origin,**ready_cfg))
+            if variant in ("wrong-actor","missing-observation"):
+                assert fixture.ledger.height==3 and sent[3]==[] and "witness" not in calls
+            else:
+                assert fixture.ledger.height==4 and calls.count("witness")==1
+        assert attached==list(seats) and calls.count("received")==1
+        print("PASS REAL FRAMED COHORT + NATIVE PAYMENT REHEARSAL:",variant)
+        raise SystemExit(0)
     import threading
     from pending_remote import Frames
     from payment_provider_stdio import Guest, RemoteCohort, digest as scope_digest
