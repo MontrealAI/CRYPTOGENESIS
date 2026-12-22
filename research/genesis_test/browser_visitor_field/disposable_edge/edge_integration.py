@@ -14,6 +14,10 @@ edge=g.EdgeServer(('127.0.0.1',0),None,tls)
 origin='https://127.0.0.1:'+str(edge.server_port)
 p=dict(origin=origin,room=room,readerPins=stockpins,walletFloor=pinned_floor,genesisSha256='1'*64,sponsorTTLBlocks=12,recipient='alice')
 starter=os.environ.get("DISPOSABLE_BROWSER_STARTER_25")=="1"
+public_sim=os.environ.get("DISPOSABLE_BROWSER_PUBLIC_SIM")=="1"
+if public_sim:
+    # This fixture has no CLI bind control. Do not extend the real gateway's allowlist.
+    assert starter and edge.server_address[0]=="127.0.0.1" and p["genesisSha256"]!=g.GENESIS
 amount=25 if starter else 100
 max_grants=1
 if starter:
@@ -67,10 +71,20 @@ if starter:
                 return
             return super().respond(status,*args,**kwargs)
     handler=DropFirstPaymentAck
+if public_sim:
+    class NoCodeLoopbackVisitor(handler):
+        def session(self):
+            # Only this ephemeral fixture skips session checks; the real handler is unchanged.
+            return True
+        def do_POST(self):
+            if self.path=="/session":
+                return self.respond(404)
+            return super().do_POST()
+    handler=NoCodeLoopbackVisitor
 edge.RequestHandlerClass=handler
 threading.Thread(target=edge.serve_forever,daemon=True).start()
 proc=subprocess.Popen(['python',os.environ['EDGE_BROWSER_DRIVER'],origin],stdin=subprocess.PIPE,text=True)
-proc.stdin.write(code+'\n');proc.stdin.close()
+proc.stdin.write(('' if public_sim else code)+'\n');proc.stdin.close()
 granted=False;paid=False
 def mark(id):
     temp=mail/'status'/'.update'
@@ -96,3 +110,5 @@ if starter:
     assert dropped==[True] and operation_posts==["/operations/grant","/operations/pay"]
     assert g_req["body"]["payload"]["amount"]==25 and g_req["body"]["payload"]["fee"]==14
     print("PASS disposable browser 25 TEST, lost payment ACK, clean EN recovery and native H4 verification")
+if public_sim:
+    print("PASS explicit loopback public-mode simulation, no access code or session POST")

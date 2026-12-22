@@ -3,11 +3,20 @@ from pathlib import Path
 import os,sys,re,time
 origin=sys.argv[1];code=sys.stdin.readline().strip()
 starter=os.environ.get("DISPOSABLE_BROWSER_STARTER_25")=="1"
+public_sim=os.environ.get("DISPOSABLE_BROWSER_PUBLIC_SIM")=="1"
+assert not public_sim or (starter and not code)
 amount=25 if starter else 100
+def entry(lang):
+    leaf={"fr":"/fr.html","en":"/index.html"}[lang]
+    return origin+leaf if public_sim else origin+("/start/fr" if lang=="fr" else "/start")+"#"+code
+session_posts=[]
+def watch_session(req):
+    if req.method=="POST" and req.url==origin+"/session": session_posts.append(True)
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE','/usr/bin/google-chrome'),headless=True,args=['--ignore-certificate-errors-spki-list='+Path('tls.spki').read_text().strip()])
     page=browser.new_page()
-    page.goto(origin+'/start/fr#'+code)
+    page.on('request',watch_session)
+    page.goto(entry('fr'))
     page.wait_for_url(origin+'/fr.html',timeout=30000)
     box=page.locator('#walletCandidate');btn=lambda s: box.get_by_role('button',name=s,exact=True);pw=box.locator('input[type=password]')
     assert page.evaluate('isSecureContext')
@@ -56,7 +65,8 @@ with sync_playwright() as p:
             raise AssertionError("Returning wallet attempted a grant or payment")
         page.route("**/operations/grant",no_resend)
         page.route("**/operations/pay",no_resend)
-        page.goto(origin+'/start#'+code)
+        page.on('request',watch_session)
+        page.goto(entry('en'))
         page.wait_for_url(origin+'/index.html',timeout=30000)
         box=page.locator('#walletCandidate')
         btn('Find approved NODEs').click()
@@ -69,4 +79,5 @@ with sync_playwright() as p:
         btn('Verify receipts locally').click()
         expect(box.get_by_role('status')).to_contain_text('Verified on this device at block 4',timeout=180000)
         returned.close()
+    if public_sim: assert not session_posts
     browser.close()
