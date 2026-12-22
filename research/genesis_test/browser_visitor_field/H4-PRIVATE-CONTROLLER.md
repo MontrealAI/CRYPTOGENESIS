@@ -46,3 +46,23 @@ keys or IP SAN, exposed challenge or grant, wrong device and another seat).
 A repeat claim is rejected. No network was contacted. The provider collector,
 actual initial gateway/TLS preparation approval, and physical Safari
 settlement remain unverified.
+
+### Independent certificate receipt
+
+After separate authorization and current provider IPv4 readback, the Mac
+Studio controller can use `payment_h4_tls_probe.collect_certificate` to
+check the actual gateway through a separately approved confined operator
+route. It uses the local system trust store, exact IP verification, no
+redirects or trust bypass, and verifies certificate lifetime through the
+approved STOP time. It does not send a wallet transaction or establish
+what physical Safari will show. Its receipt binds only the certificate;
+the independent observer must still check challenge removal, owner-only
+HTTPS, exact return-only build, closed grant route and certified H3.
+
+The approved firewall scope must let the independent check reach the gateway
+without making the payment route public. If the operator and iPhone are on
+different authorized network addresses, use separately scoped temporary
+rules with independently verified removal, or an already approved confined
+operator route. Do not open broad port 443 simply to make a check pass.
+Network calls were mocked in unit tests; default TLS trust and six refusal
+cases passed. No request was made to a live node.
