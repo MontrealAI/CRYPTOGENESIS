@@ -11,6 +11,7 @@ import re
 import sys
 
 HERE = Path(__file__).resolve().parent
+WAL_SOURCE = "9fd6a38d0be50f5627131a060603cef272e99da3b2680526e679f738ac7ffc70"
 
 
 def inspect_h3(kit, mount, seat, control, plan_sha):
@@ -20,7 +21,6 @@ def inspect_h3(kit, mount, seat, control, plan_sha):
     from cryptogenesis.codec import canonical, loads
     from field_driver import bounded_file, read_review
     from h3_payment_readback import certified_funded_floor
-    from reconcile import sql_snapshot
     from seat_resume_h2 import SEATS, inspect_retained
 
     if seat not in SEATS or not re.fullmatch(r"[0-9a-f]{64}", plan_sha):
@@ -63,10 +63,17 @@ def inspect_h3(kit, mount, seat, control, plan_sha):
     for n, raw_seal in enumerate(seals, 1):
         block = loads(raw_seal, max_bytes=cap + 1)["native_block"]
         blocks.append((n, a["ledger"].block_id(block["body"]), canonical(block).decode()))
+    # Use only the WAL-aware bytes already qualified on the original seats.
+    wal_path = root / "wal.py"
+    wal_source = bounded_file(wal_path, 1 << 20)
+    if sha256(wal_source).hexdigest() != WAL_SOURCE:
+        raise ValueError("unreviewed WAL snapshot reader")
+    wal = {"__file__": str(wal_path), "__name__": "pinned_h3_wal_reader"}
+    exec(compile(wal_source, str(wal_path), "exec"), wal)
     facts = inspect_retained(
         path, seat, binding=binding, genesis=genesis, chain=head.chain_id,
-        blocks=blocks, stored_floor=d(verified["retained"]), snapshot=sql_snapshot,
-        native_encode=canonical, height=3)
+        blocks=blocks, stored_floor=d(verified["retained"]), snapshot=wal["sql_snapshot"],
+        native_encode=canonical, height=3, private_check=wal["private_existing"])
     return dict(
         status="verified", authority=False, seat=seat, runtime=stock.RUNTIME,
         package_sha256=stock.GENESIS, review_sha256=stock.REVIEW, identity=identity,
