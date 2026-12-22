@@ -1,6 +1,6 @@
 """Checked H3 guest bootstrap scope and fixed stock stdio adapter; no mount."""
 from pathlib import Path
-from payment_guest_assembly import FixedStock, startup_context, digest, RUNTIME
+from payment_guest_assembly import FixedStock, startup_context, readonly_with_lease, digest, RUNTIME
 
 def refuses(fn):
     try:fn()
@@ -40,7 +40,26 @@ def main():
                      "seat-a",RUNTIME,"6"*64,"5"*64,1048576,pipe_factory=P)
     assert stock.call("measure",remaining=1)=={"height":3}
     stock.close()
-    print("PASS: fixed stock argv, original approval pin and clean close; changed device, STOP, expiry or manifest refused")
+    class Lease:
+        mode="empty"
+        def diagnostic_readonly(self):
+            assert self.mode=="empty"
+            self.mode="ro"
+        def observe(self):
+            assert self.mode=="ro"
+            return dict(device=device,mode=self.mode)
+        def close(self):
+            assert self.mode=="ro"
+            self.mode="closed"
+    expected=dict(device=device,seat="seat-a",tip="h3",chain="test",state="state",
+                  stored_floor="floor",approval_sha256="5"*64,binding="6"*64)
+    row=dict(expected,height=3,authority=False,mount_read_only=True,pending=[],active_round=False)
+    l=Lease()
+    assert readonly_with_lease(l,lambda:row,expected,lambda:None)["report"]==row and l.mode=="closed"
+    l2=Lease()
+    refuses(lambda:readonly_with_lease(l2,lambda:row|{"pending":["unexpected"]},expected,lambda:None))
+    assert l2.mode=="closed"
+    print("PASS: RO preflight and fail-closed pending check without a vault or renewed proof; fixed stock argv and exact STOP gate")
 
 if __name__=="__main__":
     main()
