@@ -7,6 +7,7 @@ and verified operational deadline, and owns the independent shutdown path.
 from hashlib import sha256
 from pathlib import Path
 import json
+import os
 import time
 
 from cryptogenesis import history, wallet
@@ -87,6 +88,36 @@ class GuardedRound:
         row={"chain":ledger.chain_id,"height":2,"tip":ledger.tip,"pending":0,
              "active_round":False,"persisted":list(SEATS)}
         wallet.write_json(self.root/"restored-h2.json",row)
+        return row
+
+    def restore_h3_payment_floor(self, head, roster, retained, renewed, *,
+                                 tip_pin, retained_pin, witness_policy, witness_pin, backend):
+        """Restore only an already-certified H3; does not admit a grant or payment."""
+        from h3_payment_readback import verified_h3_renewal
+        verified_h3_renewal(head, retained, renewed, tip_pin=tip_pin, retained_pin=retained_pin,
+            witness_policy=witness_policy, witness_pin=witness_pin, backend=backend,
+            now=int(self.clock()), stop=self.deadline)
+        for n in SEATS:
+            read=self.channels[n].preflight(self.left())
+            expect={"seat":n,"runtime":RUNTIME,"profile":self.profile,"identity":self.ids[n],
+                    "status":"verified","authority":False,"package_sha256":self.kit_digest,
+                    "chain":head.chain_id,"height":3,"tip":tip_pin,"state":head.state_commitment(),
+                    "pending":[],"active_round":False,"runtime_inventory_verified":True,
+                    "local_fence_verified":True}
+            ensure(all(read.get(k)==v for k,v in expect.items()),"H3 guest preflight did not match the pin")
+        self.left()
+        stamp={"height":3,"tip":tip_pin,"retained":retained_pin,
+               "renewed":sha256(canonical(renewed)).hexdigest()}
+        fd=os.open(self.root/"restore-h3-claimed.json",os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW,0o600)
+        with os.fdopen(fd,"wb") as f:
+            f.write(canonical(stamp)+b"\n");f.flush();os.fsync(f.fileno())
+        wallet.sync_directory(self.root)
+        for n in SEATS:
+            observed=self.call(n,"restore",roster,{"retained":retained,"renewed":renewed})
+            self.measure(n,head,observed)
+        row={"chain":head.chain_id,"height":3,"tip":tip_pin,"pending":0,
+             "active_round":False,"persisted":list(SEATS)}
+        wallet.write_json(self.root/"restored-h3.json",row)
         return row
 
     def offer_exact(self, parent, wire, expected_id, visitor, witness_keys, *, pause=time.sleep):
