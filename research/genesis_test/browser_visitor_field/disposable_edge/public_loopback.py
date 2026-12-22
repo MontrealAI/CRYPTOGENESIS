@@ -20,6 +20,10 @@ from public_visitor_admission import PublicVisitorAdmission, digest
 
 cid_cache=os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1"
 race=os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1"
+triple=os.environ.get("DISPOSABLE_VISITOR_TRIPLE_RACE")=="1"
+if triple and not race:
+    raise SystemExit("Three-wallet fixture requires explicit grant-race mode")
+visitors=3 if triple else 2
 if os.environ.get("DISPOSABLE_PUBLIC_VISITOR_LOOPBACK") != "1":
     raise SystemExit("Disposable public-visitor fixture disabled")
 fixture_path=Path(os.environ["EXACT_FIXTURE"])
@@ -36,7 +40,7 @@ origin=f"https://{host}"
 genesis_pin=hashlib.sha256(canonical(genesis)).hexdigest()
 assert genesis_pin!=g.GENESIS
 bank=fixture.ledger.state["accounts"]["sponsor"]
-tranche=StarterTranche("sponsor",25,14,bank["nonce"],2,bank["balance"]-78)
+tranche=StarterTranche("sponsor",25,14,bank["nonce"],visitors,bank["balance"]-39*visitors)
 scope=dict(profile="public-visitor-test-disposable-v1",chain=initial.chain_id,
            floor_height=fixture.ledger.height,floor_tip=fixture.ledger.tip,
            sponsor_policy_sha256=digest(bank["policy"]),tranche=asdict(tranche),
@@ -67,7 +71,7 @@ dropped=[]
 counts={}
 grant_nonces=[]
 arrivals=threading.Lock()
-barrier=threading.Barrier(2)
+barrier=threading.Barrier(visitors)
 proof_bytes=0
 def manifest_view():
     feed,objects=feed_for(len(rows))
@@ -131,7 +135,7 @@ class Visitor(BaseHTTPRequestHandler):
                 nonce=g.parse(wire)["body"]["nonce"]
                 with arrivals:
                     grant_nonces.append(nonce)
-                    pair=len(grant_nonces)<=2
+                    pair=len(grant_nonces)<=visitors
                 if pair:
                     barrier.wait(timeout=180)
         except (ValueError,KeyError,TypeError,threading.BrokenBarrierError):
@@ -157,10 +161,11 @@ try:
 finally:
     edge.shutdown()
     edge.server_close()
-if race: assert grant_nonces==[tranche.first_nonce,tranche.first_nonce,tranche.first_nonce+1]
-assert counts=={"grant":3 if race else 2,"pay":2} and dispatch==["sponsor_account","sponsor_account","transfer","transfer"]
-assert len(dropped)==1 and len(ids)==2 and dropped[0] in ids
+if race: assert grant_nonces==[tranche.first_nonce]*visitors + list(range(tranche.first_nonce+1,tranche.first_nonce+visitors))
+assert counts=={"grant":2*visitors-1 if race else visitors,"pay":visitors} and dispatch==["sponsor_account"]*visitors+["transfer"]*visitors
+assert len(dropped)==1 and len(ids)==visitors and dropped[0] in ids
 assert fixture.ledger.state["accounts"]["sponsor"]["balance"]==tranche.reserve
 assert sum(a["balance"] for a in fixture.ledger.state["accounts"].values())==10000
-if race: print("PASS grant race: first two use same certified nonce; one refusal, one fresh-nonce retry")
-print(f"PASS disposable public loopback: two bilingual wallets, exact native receipts, no duplicate, 10000 TEST; elapsed={tm.monotonic()-started:.2f}s proof_response_bytes={proof_bytes}")
+if race: print(f"PASS grant race: {visitors} same-nonce attempts; {visitors-1} refusals and explicit fresh-nonce retries")
+wallet_label="three bilingual wallets" if triple else "two bilingual wallets"
+print(f"PASS disposable public loopback: {wallet_label}, exact native receipts, no duplicate, 10000 TEST; elapsed={tm.monotonic()-started:.2f}s proof_response_bytes={proof_bytes}")

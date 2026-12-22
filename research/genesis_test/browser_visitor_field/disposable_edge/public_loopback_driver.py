@@ -67,47 +67,59 @@ with sync_playwright() as p:
                              args=["--ignore-certificate-errors-spki-list="+spki])
     a=Visitor(browser,"fr")
     b=Visitor(browser,"en")
-    # Two open independent wallets share a certified sponsor nonce; dispatch sequentially
-    # so the second wallet sees the newly certified nonce instead of a stale attempt.
+    triple=os.environ.get("DISPOSABLE_VISITOR_TRIPLE_RACE")=="1"
+    visitors=[a,b,Visitor(browser,"fr")] if triple else [a,b]
     if os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1":
         answers={}
-        for index,v in enumerate((a,b)):
+        for index,v in enumerate(visitors):
             def collect(response,index=index):
                 if response.url==origin+"/operations/grant" and response.request.method=="POST":
-                    answers[index]=response.status
+                    answers.setdefault(index,response.status)
             v.page.on("response",collect)
         first=time.monotonic()
-        for v in (a,b):
+        for v in visitors:
             v.pw.fill(v.recovery)
             v.button(4).click()
         until=time.monotonic()+180
-        while len(answers)!=2 and time.monotonic()<until:
+        while len(answers)!=len(visitors) and time.monotonic()<until:
             a.page.wait_for_timeout(100)
-        assert sorted(answers.values())==[200,409]
-        if answers[0]==200:
-            aa=a.balance(25)
-            bb=b.grant()
-        else:
-            bb=b.balance(25)
-            aa=a.grant()
-        print(f"PASS one first reservation and one explicit fresh retry; race_seconds={time.monotonic()-first:.2f}",flush=True)
+        assert sorted(answers.values())==[200]+[409]*(len(visitors)-1), answers
+        accounts=[None]*len(visitors)
+        waiting_languages=[]
+        for index,v in enumerate(visitors):
+            status=v.box.locator("[data-grant-status]")
+            assert status.get_attribute("aria-live")=="polite"
+            fr=v.words[0]=="fr.html"
+            if answers[index]==200:
+                accounts[index]=v.balance(25)
+                expect(status).to_have_text("Financement vérifié." if fr else "Funding verified.")
+            else:
+                waiting_languages.append("FR" if fr else "EN")
+                expect(status).to_contain_text("En attente du financement vérifié." if fr else "Waiting for verified funding.")
+                expect(v.button(4)).to_be_disabled()
+                v.box.get_by_role("button",name="Actualiser les blocs certifiés" if fr else "Refresh certified blocks",exact=True).click()
+                expect(status).to_contain_text("Vous pouvez redemander des TEST." if fr else "Ready to request TEST again.",timeout=180000)
+                expect(v.button(4)).to_be_enabled()
+                accounts[index]=v.grant()
+                expect(status).to_have_text("Financement vérifié." if fr else "Funding verified.")
+        print(f"PASS {len(visitors)} wallets, accessible waiting/ready and explicit fresh retry; race_seconds={time.monotonic()-first:.2f} waiting_languages={','.join(waiting_languages)}",flush=True)
     else:
-        aa=a.grant()
-        bb=b.grant()
-    assert aa!=bb
-    # No private artefact paths exist and malformed status/requests are not accepted.
+        accounts=[v.grant() for v in visitors]
+    assert len(set(accounts))==len(visitors)
     assert a.page.evaluate("""async()=>{const unreachable=await fetch('/current.json');
       const raw=await fetch('/operations/pay',{method:'POST',body:'{}'});
       return unreachable.status===404 && raw.status===404}""")
-    ida=a.pay(lost=True)
-    va=a.verify(5)
-    idb=b.pay()
-    vb=b.verify(6)
-    assert ida!=idb
+    ids=[]
+    secs=[]
+    first_height=3+len(visitors)
+    for index,v in enumerate(visitors):
+        ids.append(v.pay(lost=index==0))
+        secs.append(v.verify(first_height+index))
+    assert len(set(ids))==len(visitors)
     ret=Visitor(browser,"en",a.recovery)
-    assert ret.balance(9)==aa
-    vr=ret.verify(5,ida)
-    print(f"PASS browser two contexts and clean EN recovery; verify_seconds={va:.2f},{vb:.2f},{vr:.2f}",flush=True)
+    assert ret.balance(9)==accounts[0]
+    secs.append(ret.verify(first_height,ids[0]))
+    print("PASS browser independent contexts and clean EN recovery; verify_seconds="+",".join(f"{x:.2f}" for x in secs),flush=True)
     if os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1":
         damaged=browser.new_context()
         changed=[]

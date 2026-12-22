@@ -200,7 +200,48 @@ def render(closed,modules,d,out,disposable=False,*,disposable_stale_retry=False,
         const marker='nonce:'+s.sponsorNonce
         localStorage.setItem(key,marker)
         requireThat(localStorage.getItem(key)===marker)"""
-        output["entrance.mjs"]=replace(entrance,old,new).encode()
+        entrance=replace(entrance,old,new)
+        entrance=replace(entrance,"  const refresh=async()=>{", """  let grantReady=null
+  const grantStatus=add(get,'p')
+  grantStatus.setAttribute('aria-live','polite')
+  grantStatus.setAttribute('aria-atomic','true')
+  grantStatus.setAttribute('data-grant-status','')
+  const waitingGrant=()=>t(
+    'Waiting for verified funding. Refresh certified blocks before requesting again.',
+    'En attente du financement vérifié. Actualisez les blocs certifiés avant de refaire la demande.')
+  function showGrantState(s) {
+    const marker=localStorage.getItem('test-grant-v1:'+chain+':'+identity.account)
+    const nonce=marker && /^nonce:(0|[1-9][0-9]*)$/.test(marker) ? Number(marker.slice(6)) : NaN
+    const advanced=Number.isSafeInteger(nonce) && s.sponsorNonce>nonce
+    grantReady=!s.owner && (marker===null || advanced)
+    grantStatus.textContent=s.owner ? t('Funding verified.','Financement vérifié.')
+      : marker===null ? '' : advanced
+      ? t('Ready to request TEST again. No request was sent automatically.',
+          'Vous pouvez redemander des TEST. Aucune demande n’a été envoyée automatiquement.')
+      : waitingGrant()
+  }
+  const refresh=async()=>{
+    grantReady=null
+    if (identity && localStorage.getItem('test-grant-v1:'+chain+':'+identity.account)!==null)
+      grantStatus.textContent=waitingGrant()""")
+        entrance=replace(entrance,"    if (identity) display(certifiedState(h,profile.pins,identity.account))", """    if (identity) {
+      const state=certifiedState(h,profile.pins,identity.account)
+      display(state)
+      showGrantState(state)
+    }""")
+        entrance=replace(entrance,"    display(s)\n    note.textContent=s.owner", """    display(s)
+    showGrantState(s)
+    note.textContent=s.owner""")
+        entrance=replace(entrance,"        requireThat(localStorage.getItem(key)===marker)", """        requireThat(localStorage.getItem(key)===marker)
+        grantReady=null
+        grantStatus.textContent=waitingGrant()""")
+        entrance=replace(entrance,"    grant.disabled=prepare.disabled=!identity || uncertain", """    prepare.disabled=!identity || uncertain
+    grant.disabled=!identity || uncertain || grantReady!==true""")
+        entrance=replace(entrance,"  function clearWallet() {\n    draft=null", """  function clearWallet() {
+    grantReady=null
+    grantStatus.textContent=''
+    draft=null""")
+        output["entrance.mjs"]=entrance.encode()
     output["local.mjs"]=replace(names["local.mjs"].decode(),"credentials: 'omit'","credentials: 'same-origin'").encode()
     for n in ("index.html","fr.html"): output[n]=replace(names[n].decode(),sri(names["verify.js"]),sri(output["verify.js"])).encode()
     out.mkdir(mode=0o700)

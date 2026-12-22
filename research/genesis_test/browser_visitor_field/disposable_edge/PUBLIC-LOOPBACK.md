@@ -49,3 +49,23 @@ independent negative context substitutes changed bytes for a disposable CID
 and verifies that wallet creation stays disabled. Compare proof-body byte
 counts with the otherwise identical grant-race run; exercise timing is local,
 not an SLA. No private renderer output changes by default.
+
+## Accessible funding reconciliation and third visitor
+
+For the disposable race build the separate polite, atomic live region announces
+“Waiting for verified funding. Refresh certified blocks before requesting
+again.” / “En attente du financement vérifié. Actualisez les blocs certifiés
+avant de refaire la demande.” The request button stays disabled while the
+verified state cannot rule out the earlier grant. The visitor explicitly
+refreshes certified history. Only when the sponsor nonce is strictly newer
+and this wallet remains unregistered does it announce “Ready to request TEST
+again. No request was sent automatically.” / “Vous pouvez redemander des TEST.
+Aucune demande n’a été envoyée automatiquement.” An explicit click is still
+required; the signing path re-verifies before staging a new intent.
+
+To overlap three browser sessions, also set `DISPOSABLE_VISITOR_TRIPLE_RACE=1`.
+The reviewed fixture tranche reserves 39 TEST per visitor for 25 TEST plus
+the native 14 TEST fee; the first wave has the exact same certified nonce.
+A single reservation wins, and each other wallet needs its own fresh verified
+nonce and explicit retry. This is an extra local fixture, not a public limit,
+iPhone test, or a production funding decision.
