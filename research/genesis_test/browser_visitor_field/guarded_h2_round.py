@@ -93,22 +93,10 @@ class GuardedRound:
     def restore_h3_payment_floor(self, head, roster, retained, renewed, *,
                                  tip_pin, retained_pin, witness_policy, witness_pin, backend):
         """Restore only an already-certified H3; does not admit a grant or payment."""
-        ensure(head.height==3 and head.tip==tip_pin
-               and sha256(canonical(retained)).hexdigest()==retained_pin,
-               "restore requires the exact certified H3 floor")
-        history.require_dual_family_witnesses(witness_policy)
-        ensure(witness_policy["witness_threshold"]==2 and len(witness_policy["witnesses"])==3
-               and len(retained["approvals"])==len(renewed["approvals"])==2,
-               "expected two distinct history witnesses")
-        previous,_=history.authenticate(witness_policy,witness_pin,retained,
-                at_unix=retained["statement"]["issued_at"],minimum_height=3,backend=backend)
-        current,_=history.authenticate(witness_policy,witness_pin,renewed,at_unix=int(self.clock()),
-                minimum_height=3,previous=previous,backend=backend)
-        ensure(all(x["height"]==3 and x["block_id"]==tip_pin
-                   and x["state_root"]==head.state_commitment() for x in (previous,current))
-               and current["issued_at"]>previous["issued_at"]
-               and self.deadline<renewed["statement"]["valid_until"],
-               "witness renewal must preserve the exact H3 floor and cover the run")
+        from h3_payment_readback import verified_h3_renewal
+        verified_h3_renewal(head, retained, renewed, tip_pin=tip_pin, retained_pin=retained_pin,
+            witness_policy=witness_policy, witness_pin=witness_pin, backend=backend,
+            now=int(self.clock()), stop=self.deadline)
         for n in SEATS:
             read=self.channels[n].preflight(self.left())
             expect={"seat":n,"runtime":RUNTIME,"profile":self.profile,"identity":self.ids[n],
