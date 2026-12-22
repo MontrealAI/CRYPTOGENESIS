@@ -64,10 +64,20 @@ class TestCoordinator(unittest.TestCase):
             temporary_rules=False,budget_cad_cents=0,free_plan=True,phase="closed",gateway_private=False)
         return {"observation":readback,"challenge":p("close"),"earliest":122,"now":125}
 
+    def confirm_window(self,*a):
+        if getattr(self,"fail_window",False):
+            self.seq.append("window failure")
+            raise ValueError("provider window readback failure")
+
+    def claim(self,*a):
+        self.seq.append("claim")
+        if getattr(self,"fail_claim",False):
+            raise OSError("ambiguous durable claim write")
+
     def call(self):
         return run_payment_once(self.plan,self.funded,None,[],{},None,p("retained"),
-            clock=lambda:108,confirm_window=lambda *a:None,confirm_authority=self.authority,
-            durable_run_claim=lambda *a:self.seq.append("claim"),
+            clock=lambda:108,confirm_window=self.confirm_window,confirm_authority=self.authority,
+            durable_run_claim=self.claim,
             report_safari_ready=lambda *a:self.seq.append("Safari ready"),
             receive_edge=self.receive,stage_observed=self.stage,
             witness_once=lambda *a:self.seq.append("witness"),stop_then_readback=self.close)
@@ -99,3 +109,28 @@ class TestCoordinator(unittest.TestCase):
             self.call()
         self.assertIn("native admit",self.seq)
         self.assertEqual(self.seq.count("STOP/cleanup"),1)
+
+
+    def test_initial_provider_readback_failure_still_closes(self):
+        self.fail_window=True
+        with patch("payment_h4_coordinator.finish_current_payment") as native:
+            with self.assertRaisesRegex(ValueError,"provider window readback failure"):
+                self.call()
+            native.assert_not_called()
+        self.assertEqual(self.seq,["authority","window failure","STOP/cleanup"])
+
+    def test_ambiguous_durable_claim_write_still_closes_without_retry(self):
+        self.fail_claim=True
+        with patch("payment_h4_coordinator.finish_current_payment") as native:
+            with self.assertRaisesRegex(OSError,"ambiguous durable claim write"):
+                self.call()
+            native.assert_not_called()
+        self.assertEqual(self.seq,["authority","claim","STOP/cleanup"])
+
+    def test_untrusted_scope_never_issues_stop(self):
+        self.auth["scope_pin"]=p("wrong scope pin")
+        with patch("payment_h4_coordinator.finish_current_payment") as native:
+            with self.assertRaises(ValueError):
+                self.call()
+            native.assert_not_called()
+        self.assertEqual(self.seq,["authority"])

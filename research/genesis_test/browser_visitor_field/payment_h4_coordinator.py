@@ -44,8 +44,6 @@ def run_payment_once(plan, funded, guarded, roster, renewed, backend, retained_p
         now=int(clock())
         need(plan["approved_from"]<=now<deadline,"private decision window has closed")
         confirm_window(deepcopy(plan),deepcopy(auth),now)
-    window()
-    durable_run_claim(auth["run"],auth["decision"],auth["plan"])
     used=False
     saved_id=None
     def receive():
@@ -74,7 +72,11 @@ def run_payment_once(plan, funded, guarded, roster, renewed, backend, retained_p
         need(saved_id is not None and txid==saved_id,"wrong owner witness payment")
         return witness_once(txid,seal,tip)
     result=None
+    # The exact plan is authenticated above. A failed initial provider
+    # readback or an ambiguous durable claim must not skip closeout.
     try:
+        window()
+        durable_run_claim(auth["run"],auth["decision"],auth["plan"])
         result=finish_current_payment(guarded,funded,roster,renewed,
             tip_pin=H3,retained_pin=retained_pin,backend=backend,verify_window=window,
             ready_for_safari=report_safari_ready,receive_payment_once=receive,witness_h4_once=witness)
