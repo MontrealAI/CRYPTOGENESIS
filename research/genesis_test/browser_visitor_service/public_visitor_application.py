@@ -42,7 +42,7 @@ class PublicVisitorApplication:
     Verification, rendering, HTTP buffering, and operational authority remain
     separate. The only state-changing binding is the existing native admission.
     """
-    def __init__(self, *, profile, expected_profile_sha256, assets, admission, snapshot, enabled=False):
+    def __init__(self, *, profile, expected_profile_sha256, assets, admission, snapshot, historical_cid=None, enabled=False):
         require(enabled is True and type(admission) is PublicVisitorAdmission)
         require(type(profile) is dict and set(profile)=={"mode","origin","chain","room","assets_sha256"})
         require(profile["mode"]=="disposable-visitor-application-v1" and digest(profile)==expected_profile_sha256)
@@ -63,7 +63,11 @@ class PublicVisitorApplication:
         self.assets=MappingProxyType(dict(assets))
         self.pins=MappingProxyType(pins)
         self.admission=admission
+        require(callable(snapshot) and (historical_cid is None or callable(historical_cid)))
         self.snapshot=snapshot
+        # Trusted composition only. Both lookup paths must pass the same live
+        # feed and hash checks; a retained CID can never become current authority.
+        self.historical_cid=historical_cid
 
     def _feed(self):
         raw, objects = self.snapshot()
@@ -119,7 +123,14 @@ class PublicVisitorApplication:
             if name=="feed/"+self.room and not u.query:
                 return response(200,self._feed()[0])
             if name.startswith("ipfs/") and u.query=="format=raw" and CID.fullmatch(name[5:]):
-                val=self._feed()[1][name[5:]]
+                _, current=self._feed()
+                key=name[5:]
+                if key in current:
+                    val=current[key]
+                elif self.historical_cid is not None:
+                    val=self.historical_cid(key)
+                else:
+                    return response(404)
                 require(type(val) is bytes and raw_cid(val)==name[5:])
                 return response(200,val,"application/octet-stream",cache="private, max-age=31536000, immutable")
             match=re.fullmatch(r"operations/status/([a-f0-9]{64})",name)
