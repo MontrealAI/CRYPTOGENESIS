@@ -108,7 +108,11 @@ advance 'pending grant / genuine native composite tip / four disposable SSH seat
 env -i PATH="$PATH" HOME="$tmp" TMPDIR="$tmp" bash \
   "$root/research/genesis_test/browser_visitor_field/qualify_pending.sh" "$stock" \
   > "$tmp/pending-qualification.log" 2>&1 || {
-    echo 'Pending qualification failed. Private fixture diagnostics suppressed.'
+    failed=pending-startup
+    for phase in stock-isolated-startup pending-guard-unit-tests native-composite-tip four-loopback-ssh-seats; do
+      if grep -Fxq "PENDING_STAGE $phase" "$tmp/pending-qualification.log"; then failed=$phase; fi
+    done
+    printf 'Pending qualification failed at %s. Private fixture diagnostics suppressed.\n' "$failed"
     exit 1
   }
 grep -F 'PASS genuine disposable native H2 composite tip' "$tmp/pending-qualification.log"
