@@ -90,3 +90,7 @@ for lang in en fr; do
     env GUIDED_LOST_ACK=1 GUIDED_SEND_LANGUAGE="$lang" \
     bash "$Q/browser_visitor_field/guided/run_guided_smoke.sh"
 done
+
+check 'disposable browser 25 TEST / lost ACK / clean EN recovery / H4' \
+  'PASS disposable browser 25 TEST, lost payment ACK, clean EN recovery and native H4 verification' \
+  env DISPOSABLE_BROWSER_STARTER_25=1 bash "$Q/browser_visitor_field/disposable_edge/run_browser_smoke.sh"
