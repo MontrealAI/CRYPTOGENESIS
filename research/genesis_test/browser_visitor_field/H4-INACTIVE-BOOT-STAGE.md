@@ -49,3 +49,29 @@ The same test can be rerun by loading the three Python files
 in the bundled interpreter and calling the test's `run(guard, extracted_source_path)`.
 No original device mount, privileged transport, instance startup, wallet or
 Safari field operation was tested.
+
+## Fixed EICE delivery boundary
+
+The previous field run used host-key-pinned EC2 Instance Connect SSH from the
+signed-in Mac Studio CloudShell, then a fixed noninteractive privileged
+command. The old broker is still H2-only. Do not broaden its request allowlist
+or send a generic shell command through it.
+
+`payment_boot_delivery.py` generates a fixed H4 **inactive-source-only** remote
+command and a flat USTAR envelope. It does not authenticate an SSH host, arm a
+schedule or execute a command. A new H4 provider controller must independently
+bind private per-seat identities and a short-lived H4 authority before using
+the existing, host-pinned EICE transport. Verify the intended five-host STOP
+and cleanup and give the four exact seats separately pinned envelopes. The only
+remote installer modes are preview then inactive staging. Input archive,
+case, STOP receipt, archived source manifest, installer, original boot fence,
+run and seat all have exact independent pins. Unexpected paths, links and extra
+members are rejected before writing; temporary transport files are placed
+only in the already mounted root-owned `/run` tmpfs and removed on exit.
+Nothing in this path creates the active H4 bootstrap marker or enables
+signing, an ingress listener or a payment.
+
+The Mac Studio test used the exact staged source archive and both measured
+installer files. The fixed command and nested parser compiled; the exact
+wire was deterministic and nine altered-wire cases were refused. No SSH was
+invoked and no provider command was authorized by the test.
