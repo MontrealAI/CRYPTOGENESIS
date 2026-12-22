@@ -115,3 +115,6 @@ check 'disposable public loopback / two visitors / grant race / native proofs an
   'PASS disposable public loopback: two bilingual wallets, exact native receipts, no duplicate, 10000 TEST' \
   env DISPOSABLE_PUBLIC_VISITOR_LOOPBACK=1 DISPOSABLE_VISITOR_GRANT_RACE=1 DISPOSABLE_VISITOR_CID_CACHE=1 \
   bash "$Q/browser_visitor_field/disposable_edge/run_browser_smoke.sh"
+
+check 'bound H4 and peer receipts after witness renewal and restart' \
+  'PASS disposable H4 and peer continuity' bash "$Q/community_reproduction/continuity.sh"

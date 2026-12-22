@@ -215,6 +215,9 @@ if renewal:
 
 if app_boundary:
     from public_visitor_application import PublicVisitorApplication
+    from public_visitor_ui import peer_wallet
+    trusted_assets["entrance.mjs"]=peer_wallet(trusted_assets["entrance.mjs"])
+    manifest["entrance.mjs"]=g.sha(trusted_assets["entrance.mjs"])
     app_profile=dict(mode="disposable-visitor-application-v1",origin=origin,
                      chain=initial.chain_id,room=room,assets_sha256=digest(manifest))
     try:

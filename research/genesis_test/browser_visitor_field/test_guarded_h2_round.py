@@ -455,7 +455,7 @@ with TemporaryDirectory() as tmp:
         import payment_h4_coordinator as controller_h4
         from payment_h4_report_barrier import bind_reports
         variant = sys.argv[-1].split("=",1)[1]
-        assert variant in {"success","missing-observation","wrong-actor","bad-stop"}
+        assert variant in {"success","missing-observation","wrong-actor","bad-stop","wrong-origin"}
         # Only historical fixture constants change. No real H3, wallet, keys or hosts.
         provider_h4.H3 = controller_h4.H3 = h3.tip
         hhx = lambda x: hh(x.encode()).hexdigest()
@@ -474,6 +474,23 @@ with TemporaryDirectory() as tmp:
                    devices={n:dseats[n]["volume"] for n in seats})
         scope_pin=scope_digest(scope)
         auth=dict(run=scope["run"],decision=scope["decision"],scope=scope,scope_pin=scope_pin,plan=provider_h4.digest(plan))
+        # Join the public readiness handoff to real disposable native
+        # orchestration; the independent provider/approval receipts here are
+        # synthetic, not a claim that AWS, witness custody or Safari ran.
+        from payment_h4_handoff import require_ready_payment_handoff, run_bound_payment_once
+        proof=hhx("disposable independently qualified Mac route")
+        proposal=dict(plan=plan,plan_sha=provider_h4.digest(plan),
+            origin="https://1.1.1.1",placement=hhx("disposable placement only"),
+            can_activate=False,private_mac_route_proof=proof)
+        proposal_raw=canonical(proposal)
+        proposal_pin=hh(proposal_raw).hexdigest()
+        fail(lambda:require_ready_payment_handoff(proposal_raw,proposal_pin,proof,
+                proposal,scope["decision"],now=when))
+        fail(lambda:require_ready_payment_handoff(proposal_raw,proposal_pin,hhx("different route proof"),
+                auth,scope["decision"],now=when))
+        plan,auth=require_ready_payment_handoff(proposal_raw,proposal_pin,proof,
+                auth,scope["decision"],now=when)
+        assert auth["scope"]==scope
         authority=[False]
         def check_active():
             assert authority[0] and time() < deadline
@@ -553,7 +570,7 @@ with TemporaryDirectory() as tmp:
             else: altered=payload
             obs=dict(scope=scope_pin,run=scope["run"],challenge=hhx("separate browser observation"),
                      observed_at=when,payment_id=transaction_id(loads(altered)),envelope=hh(altered).hexdigest(),
-                     origin="https://fixture.invalid")
+                     origin="https://fixture.invalid" if variant=="wrong-origin" else proposal["origin"])
             return dict(wire=altered,observed=obs,challenge=obs["challenge"],earliest=issued)
         def sideband(response,protected,au):
             marker=loads(protected[:-1])
@@ -584,13 +601,15 @@ with TemporaryDirectory() as tmp:
             durable_run_claim=claim,report_safari_ready=ready,receive_edge=seen,stage_observed=sideband,
             witness_once=witnessed_once,stop_then_readback=stop_close)
         if variant=="success":
-            out=controller_h4.run_payment_once(plan,funded,valid,{},renewed,crypto,origin,**ready_cfg)
+            out=run_bound_payment_once(proposal_raw,proposal_pin,proof,scope["decision"],
+                funded,valid,{},renewed,crypto,origin,**ready_cfg)
             assert out["receipt"]["balances"][visitor]==84 and out["receipt"]["supply"]==10000
             assert out["cleanup"]=="five-stopped-and-baseline" and fixture.ledger.height==4
             assert calls.count("received")==calls.count("witness")==1
         else:
-            fail(lambda:controller_h4.run_payment_once(plan,funded,valid,{},renewed,crypto,origin,**ready_cfg))
-            if variant in ("wrong-actor","missing-observation"):
+            fail(lambda:run_bound_payment_once(proposal_raw,proposal_pin,proof,scope["decision"],
+                funded,valid,{},renewed,crypto,origin,**ready_cfg))
+            if variant in ("wrong-actor","missing-observation","wrong-origin"):
                 assert fixture.ledger.height==3 and sent[3]==[] and "witness" not in calls
             else:
                 assert fixture.ledger.height==4 and calls.count("witness")==1

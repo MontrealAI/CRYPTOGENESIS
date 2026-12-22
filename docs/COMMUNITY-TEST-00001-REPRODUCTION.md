@@ -5,7 +5,27 @@
 Start with [the clean-checkout command](#reproduce-from-an-empty-machine) on disposable Ubuntu 24.04 x86-64. Sections 1 and 2 explain publisher verification and a separate source rebuild. A team with no access to the Founder’s machines can reproduce the published build and its inactive installation. Repeating the private field commissioning additionally requires a custodian-authenticated handoff; reproducing it does not mean generating a replacement Genesis or copying an operating signer.
 
 
-## Consolidated same-chain recovery candidate · 21 December 2026
+## Current operator handoff · 22 December 2026
+
+**Resume only from certified Block 3.** [Field closeout](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7937433321) confirms that the original 100 TEST grant finalized once. Do not submit another grant or use H2 recovery commands. Dotty retains AWS control on Mac Studio. The prior ephemeral route expired. A fresh private window, route and package transfer scope, independently checked STOP and cleanup, original four-store readbacks, returning wallet and renewed witnesses are prerequisites for a single private payment. Public opening remains closed. SOV inactive.
+
+**FR** — Reprendre uniquement au bloc 3 certifié. Les 100 TEST ont déjà été versés. Ne jamais renvoyer la demande ni relancer la procédure du bloc 2. Seule Dotty exploite AWS sur le Mac Studio. La prochaine fenêtre privée exige une nouvelle autorisation. Le réseau public reste fermé.
+
+### Reproduce the inactive engineering package
+
+Use the exact reviewed checkout and the authenticated outer archive from §1. On unprivileged Ubuntu 24.04 x86-64 with Python 3.12, venv, Node 24.24.0, npm, OpenSSL and Chromium system libraries, run from the repository root. The build uses Git objects only. Compare the resulting hash with the independent #188 record before extraction. The runner installs hash-locked browser dependencies in scratch. All browser origins are loopback and disposable.
+
+```bash
+git fetch --depth=1 origin 92a843838ae37264a742b490461d5cfd46fef15e
+bash research/genesis_test/community_reproduction/package.sh ../community-00001-TEST.tar ../Community-00001-Continuity.tar
+mkdir -m 700 ../continuity
+tar -C ../continuity -xf ../Community-00001-Continuity.tar
+bash ../continuity/RUN.sh
+```
+
+The private controller consumes separately verified placement, route and decision pins. The framed test supplies synthetic provider evidence. The separate visitor application tests two independent contexts, wallet-to-wallet transfer, loss of acknowledgment, local proof replay, same-height renewal, proof service restart and recovery using the code alone. Neither test authorizes operational deployment. For hosted publisher verification and the full suite use the clean-checkout reproduction command below on the current reviewed commit. The older recovery sections are historical evidence only.
+
+## Historical · Consolidated same-chain recovery candidate · 21 December 2026
 
 **Last verified live state remains H2.** [Journal evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7926773209) supersedes the 20:44 uncertainty below. The four original queues held the same 100 TEST grant, and all four journals passed read-only inspection. [One private recovery](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7927839166) is scoped to Dotty on Mac Studio. No gateway, new admission, payment, new Genesis or opening. The four validators share Founder administration. TEST has no monetary value.
 
