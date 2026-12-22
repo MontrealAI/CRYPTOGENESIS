@@ -18,6 +18,7 @@ import gateway as g
 from adapter import StarterTranche
 from public_visitor_admission import PublicVisitorAdmission, digest
 
+app_boundary=os.environ.get("DISPOSABLE_VISITOR_APPLICATION_BOUNDARY")=="1"
 cid_cache=os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1"
 race=os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1"
 triple=os.environ.get("DISPOSABLE_VISITOR_TRIPLE_RACE")=="1"
@@ -77,7 +78,40 @@ def manifest_view():
     feed,objects=feed_for(len(rows))
     return feed,objects
 
+if app_boundary:
+    from public_visitor_application import PublicVisitorApplication
+    app_profile=dict(mode="disposable-visitor-application-v1",origin=origin,
+                     chain=initial.chain_id,room=room,assets_sha256=digest(manifest))
+    try:
+        PublicVisitorApplication(profile=app_profile,expected_profile_sha256=digest(app_profile),
+                                 assets=trusted_assets,admission=service,snapshot=manifest_view)
+    except ValueError: pass
+    else: raise AssertionError("default disabled application did not close")
+    try:
+        PublicVisitorApplication(profile=app_profile,expected_profile_sha256=digest(app_profile),
+                                 assets=dict(trusted_assets, **{"index.html":b"wrong"}),
+                                 admission=service,snapshot=manifest_view,enabled=True)
+    except ValueError: pass
+    else: raise AssertionError("modified asset manifest accepted")
+    app=PublicVisitorApplication(profile=app_profile,expected_profile_sha256=digest(app_profile),
+                                 assets=trusted_assets,admission=service,snapshot=manifest_view,enabled=True)
+    assert app.handle("GET","/",host=host)[2]==trusted_assets["index.html"]
+    assert app.handle("GET","/fr.html",host=host)[2]==trusted_assets["fr.html"]
+    assert app.handle("GET","/feed/"+room,host="localhost")[0]==404
+    assert app.handle("GET","/build.json",host=host)[0]==404
+    assert app.handle("POST","/operations/grant",host=host,origin="https://localhost",
+                      media_type="application/json",body=b"{}")[0]==404
+    assert app.handle("POST","/operations/grant",host=host,origin=origin,
+                      media_type="application/json",body=b'{"body":1,"body":2}')[0]==409
+    assert not dispatch
+
 class Visitor(BaseHTTPRequestHandler):
+    def reply_app(self,code,headers,body):
+        self.send_response(code)
+        self.send_header("Content-Length",str(len(body)))
+        for k,v in headers.items(): self.send_header(k,v)
+        self.end_headers()
+        self.wfile.write(body)
     def log_message(self,*args): pass
     def reply(self,status,body=b"",mime="application/json",csp=None,immutable=False):
         self.send_response(status)
@@ -93,6 +127,12 @@ class Visitor(BaseHTTPRequestHandler):
     def do_GET(self):
         global proof_bytes
         if not self.same_host(): return self.reply(404)
+        if app_boundary:
+            with lock:
+                code,headers,body=app.handle("GET",self.path,host=host)
+                if code==200 and self.path.startswith(("/ipfs/","/feed/")):
+                    proof_bytes+=len(body)
+                return self.reply_app(code,headers,body)
         u=urlsplit(self.path)
         if u.scheme or u.netloc or u.fragment: return self.reply(404)
         with lock:
@@ -143,11 +183,18 @@ class Visitor(BaseHTTPRequestHandler):
         with lock:
             try:
                 counts[kind]=counts.get(kind,0)+1
-                txid=service.grant(canonical(g.parse(wire))) if kind=="grant" else service.payment(wire)
+                if app_boundary:
+                    code,headers,body=app.handle("POST",self.path,host=host,origin=origin,
+                                                 media_type="application/json",body=wire)
+                    if code!=200: return self.reply_app(code,headers,body)
+                    txid=g.parse(body)["id"]
+                else:
+                    txid=service.grant(canonical(g.parse(wire))) if kind=="grant" else service.payment(wire)
                 if kind=="pay" and not dropped:
                     dropped.append(txid)
                     self.close_connection=True
                     return
+                if app_boundary: return self.reply_app(code,headers,body)
                 return self.reply(200,g.canon(service.status(txid)))
             except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
                 return self.reply(409)
@@ -169,3 +216,4 @@ assert sum(a["balance"] for a in fixture.ledger.state["accounts"].values())==100
 if race: print(f"PASS grant race: {visitors} same-nonce attempts; {visitors-1} refusals and explicit fresh-nonce retries")
 wallet_label="three bilingual wallets" if triple else "two bilingual wallets"
 print(f"PASS disposable public loopback: {wallet_label}, exact native receipts, no duplicate, 10000 TEST; elapsed={tm.monotonic()-started:.2f}s proof_response_bytes={proof_bytes}")
+if app_boundary: print("PASS standalone request boundary default disabled; opted-in disposable transport only")
