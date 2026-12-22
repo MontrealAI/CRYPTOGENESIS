@@ -18,6 +18,10 @@ import gateway as g
 from adapter import StarterTranche
 from public_visitor_admission import PublicVisitorAdmission, digest
 
+app_boundary=os.environ.get("DISPOSABLE_VISITOR_APPLICATION_BOUNDARY")=="1"
+snapshot_boundary=os.environ.get("DISPOSABLE_VISITOR_SNAPSHOT_BOUNDARY")=="1"
+if snapshot_boundary and not app_boundary:
+    raise SystemExit("Snapshot composition requires the standalone boundary")
 cid_cache=os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1"
 race=os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1"
 triple=os.environ.get("DISPOSABLE_VISITOR_TRIPLE_RACE")=="1"
@@ -77,7 +81,90 @@ def manifest_view():
     feed,objects=feed_for(len(rows))
     return feed,objects
 
+if snapshot_boundary:
+    from public_visitor_snapshot import PublicVisitorSnapshot
+    from public_visitor_application import raw_cid
+
+    def read_certified():
+        # Called under the same fixture mutex that protects native submission.
+        captured=parts()
+        return {k: v.encode() if k=="profile" else tuple(x.encode() for x in v)
+                for k,v in captured.items()}
+
+    reader_path=Path(os.environ["STOCK"])/"candidate"/"web"/"port.py"
+    scope_snapshot=dict(mode="disposable-public-snapshot-v1",chain=initial.chain_id,
+        witness_pin=pin,genesis_sha256=genesis_pin,
+        reader_sha256="d74455537cf926dfe975f53113b992e99c90f44ee765529fdc9428d352b21658",
+        floor_height=pinned_floor["height"],floor_tip=pinned_floor["tip"],floor_head=pinned_floor["head"])
+    producer=PublicVisitorSnapshot(scope=scope_snapshot,expected_scope_sha256=digest(scope_snapshot),
+                                  read_certified=read_certified,stock_reader=reader_path,enabled=True)
+    published={}
+    current_generation=None
+    current_snapshot=None
+
+    def manifest_view():
+        global current_generation,current_snapshot
+        # Proof objects are immutable. One verified snapshot per fixture certificate;
+        # the initial inventory and subsequent updates share the native mutation lock.
+        generation=(fixture.ledger.height,fixture.ledger.tip,digest(rows[-1][0]))
+        if current_generation!=generation:
+            feed,objects=producer()
+            item,=json.loads(feed)["entries"]
+            assert (item["height"],item["tip"])==generation[:2]
+            assert all(raw_cid(v)==k for k,v in objects.items())
+            if current_snapshot:
+                assert current_snapshot[1].items() <= objects.items()
+            current_snapshot=feed,objects
+            current_generation=generation
+            published[item["height"]]=item["cid"]
+        return current_snapshot
+
+if app_boundary:
+    from public_visitor_application import PublicVisitorApplication
+    app_profile=dict(mode="disposable-visitor-application-v1",origin=origin,
+                     chain=initial.chain_id,room=room,assets_sha256=digest(manifest))
+    try:
+        PublicVisitorApplication(profile=app_profile,expected_profile_sha256=digest(app_profile),
+                                 assets=trusted_assets,admission=service,snapshot=manifest_view)
+    except ValueError: pass
+    else: raise AssertionError("default disabled application did not close")
+    try:
+        PublicVisitorApplication(profile=app_profile,expected_profile_sha256=digest(app_profile),
+                                 assets=dict(trusted_assets, **{"index.html":b"wrong"}),
+                                 admission=service,snapshot=manifest_view,enabled=True)
+    except ValueError: pass
+    else: raise AssertionError("modified asset manifest accepted")
+    app=PublicVisitorApplication(profile=app_profile,expected_profile_sha256=digest(app_profile),
+                                 assets=trusted_assets,admission=service,snapshot=manifest_view,enabled=True)
+    assert app.handle("GET","/",host=host)[2]==trusted_assets["index.html"]
+    assert app.handle("GET","/fr.html",host=host)[2]==trusted_assets["fr.html"]
+    assert app.handle("GET","/feed/"+room,host="localhost")[0]==404
+    assert app.handle("GET","/build.json",host=host)[0]==404
+    assert app.handle("POST","/operations/grant",host=host,origin="https://localhost",
+                      media_type="application/json",body=b"{}")[0]==404
+    assert app.handle("POST","/operations/grant",host=host,origin=origin,
+                      media_type="application/json",body=b'{"body":1,"body":2}')[0]==409
+    if snapshot_boundary:
+        # The same bytes the browser will request; no operator routes or asset manifest.
+        with lock:
+            base=app.handle("GET","/feed/"+room,host=host)
+            assert base[0]==200 and base[1]["Cache-Control"]=="no-store"
+            entry,=json.loads(base[2])["entries"]
+            assert entry["height"]==pinned_floor["height"]
+            assert app.handle("GET","/ipfs/"+entry["cid"]+"?format=raw",host=host)[0]==200
+        for path in ("/owner","/session","/private","/operator","/admission.sqlite","/build.json"):
+            assert app.handle("GET",path,host=host)[0]==404
+            assert app.handle("POST",path,host=host,origin=origin,
+                              media_type="application/json",body=b"{}")[0]==404
+    assert not dispatch
+
 class Visitor(BaseHTTPRequestHandler):
+    def reply_app(self,code,headers,body):
+        self.send_response(code)
+        self.send_header("Content-Length",str(len(body)))
+        for k,v in headers.items(): self.send_header(k,v)
+        self.end_headers()
+        self.wfile.write(body)
     def log_message(self,*args): pass
     def reply(self,status,body=b"",mime="application/json",csp=None,immutable=False):
         self.send_response(status)
@@ -93,6 +180,12 @@ class Visitor(BaseHTTPRequestHandler):
     def do_GET(self):
         global proof_bytes
         if not self.same_host(): return self.reply(404)
+        if app_boundary:
+            with lock:
+                code,headers,body=app.handle("GET",self.path,host=host)
+                if code==200 and self.path.startswith(("/ipfs/","/feed/")):
+                    proof_bytes+=len(body)
+                return self.reply_app(code,headers,body)
         u=urlsplit(self.path)
         if u.scheme or u.netloc or u.fragment: return self.reply(404)
         with lock:
@@ -143,11 +236,18 @@ class Visitor(BaseHTTPRequestHandler):
         with lock:
             try:
                 counts[kind]=counts.get(kind,0)+1
-                txid=service.grant(canonical(g.parse(wire))) if kind=="grant" else service.payment(wire)
+                if app_boundary:
+                    code,headers,body=app.handle("POST",self.path,host=host,origin=origin,
+                                                 media_type="application/json",body=wire)
+                    if code!=200: return self.reply_app(code,headers,body)
+                    txid=g.parse(body)["id"]
+                else:
+                    txid=service.grant(canonical(g.parse(wire))) if kind=="grant" else service.payment(wire)
                 if kind=="pay" and not dropped:
                     dropped.append(txid)
                     self.close_connection=True
                     return
+                if app_boundary: return self.reply_app(code,headers,body)
                 return self.reply(200,g.canon(service.status(txid)))
             except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
                 return self.reply(409)
@@ -169,3 +269,8 @@ assert sum(a["balance"] for a in fixture.ledger.state["accounts"].values())==100
 if race: print(f"PASS grant race: {visitors} same-nonce attempts; {visitors-1} refusals and explicit fresh-nonce retries")
 wallet_label="three bilingual wallets" if triple else "two bilingual wallets"
 print(f"PASS disposable public loopback: {wallet_label}, exact native receipts, no duplicate, 10000 TEST; elapsed={tm.monotonic()-started:.2f}s proof_response_bytes={proof_bytes}")
+if app_boundary: print("PASS standalone request boundary default disabled; opted-in disposable transport only")
+if snapshot_boundary:
+    assert len(published)>=3 and min(published)==pinned_floor["height"]
+    assert max(published)==fixture.ledger.height and len(set(published.values()))==len(published)
+    print(f"PASS stock-verified application snapshot generations={sorted(published)}; atomic source, consistent CID closure, no private routes")
