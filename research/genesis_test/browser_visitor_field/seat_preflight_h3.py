@@ -18,6 +18,7 @@ def inspect_h3(kit, mount, seat, control, plan_sha):
     sys.path.insert(0, str(HERE))
     import reconcile_guest as stock
     a = stock.load_stock(kit)
+    from cryptogenesis import wallet
     from cryptogenesis.codec import canonical, loads
     from field_driver import bounded_file, read_review
     from h3_payment_readback import certified_funded_floor
@@ -74,11 +75,19 @@ def inspect_h3(kit, mount, seat, control, plan_sha):
         path, seat, binding=binding, genesis=genesis, chain=head.chain_id,
         blocks=blocks, stored_floor=d(verified["retained"]), snapshot=wal["sql_snapshot"],
         native_encode=canonical, height=3, private_check=wal["private_existing"])
+    current_approval = wallet._read_regular(path / "approval.json", private=True, max_bytes=16384)
+    expected_approval = dict(
+        schema="community-test-seat/1", decision="FOUNDER-APPROVED-PRIVATE-TEST",
+        seat=seat, runtime=stock.RUNTIME, binding=binding, mode="restore",
+        capacity=genesis["validator_capacity"], genesis_sha256=stock.GENESIS,
+        chain_id=profile["chain"], policy_pin=profile["pin"])
+    if current_approval != expected_approval:
+        raise ValueError("the existing stock restore approval is not exact; retain it unchanged")
     return dict(
         status="verified", authority=False, seat=seat, runtime=stock.RUNTIME,
         package_sha256=stock.GENESIS, review_sha256=stock.REVIEW, identity=identity,
         profile=d(profile), binding=binding, chain=head.chain_id, height=facts["height"],
-        tip=facts["tip"], state=head.state_commitment(), pending=[],
+        approval_sha256=d(current_approval), tip=facts["tip"], state=head.state_commitment(), pending=[],
         stored_floor=facts["stored_floor"], active_round=False,
         runtime_inventory_verified=True, mount_read_only=True)
 
