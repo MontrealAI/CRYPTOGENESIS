@@ -441,13 +441,75 @@ with TemporaryDirectory() as tmp:
     # equivalent statement. Its bytes are the floor committed in this run.
     funded=keyless()
     origin=sha256(canonical(funded["retained"])).hexdigest()
+    import threading
+    from pending_remote import Frames
+    from payment_provider_stdio import Guest, RemoteCohort, digest as scope_digest
+    from payment_seat_mount import PaymentMount
+    provider_scope=dict(run="1"*64,stop=int(time())+120,h3_tip=h3.tip,
+                   devices={n:str(i)*64 for i,n in enumerate(seats,1)},decision="2"*64)
+    sp=scope_digest(provider_scope)
+    staged=[]
+    claims=[]
+    streams={}
+    threads=[]
+    errors=[]
+    def stage(doc):
+        assert list(sorted(doc["seats"]))==list(seats)
+        got=scope_digest(doc)
+        staged.append(got)
+        return got
+    def assert_provider_window():
+        assert time()<provider_scope["stop"]
+    def claim(run,seat,commitment,receipt):
+        assert run==provider_scope["run"] and commitment==staged[-1] and seat not in claims
+        claims.append(seat)
+    class DisposableMount:
+        mode="ro"
+        def __init__(self,device):self.device=device
+        def observe(self):return dict(device=self.device,mode=self.mode)
+        def open_pending(self,*,consume_barrier,recheck_ro,open_fixed_stock):
+            consume_barrier();recheck_ro();self.mode="rw";return open_fixed_stock()
+        def close(self):self.mode="closed"
+    class DisposableStock(HarnessPipe):
+        def close(self):pass
+    def run_guest(g,channel,read_fd,write_fd):
+        try:g.serve(channel)
+        except Exception as exc:errors.append(exc)
+        finally:os.close(read_fd);os.close(write_fd)
+    for n in seats:
+        def attest(n=n):
+            return {**HarnessPipe(n).preflight(1),"mount_read_only":True,"binding":"3"*64,"approval_sha256":"4"*64}
+        def opener(approval,n=n):
+            assert approval=="4"*64 and n in claims
+            return DisposableStock(n)
+        device=provider_scope["devices"][n]
+        wrapper=PaymentMount(n,DisposableMount(device),attest,opener,device_pin=device,approval_pin="4"*64,
+                             approved_binding="3"*64,verify_window=assert_provider_window)
+        g=Guest(n,wrapper,provider_scope,sp,independent_pin=lambda:staged[-1],consume_claim=claim,
+                attach_inputs=dict(check_renewal=assert_provider_window,stock_restore=({},{"retained":funded["retained"],"renewed":renewed}),
+                    funded_wallet=visitor,chain=chain,payment_id_lookup=lambda:transaction_id(loads(payload))),
+                verify_window=assert_provider_window)
+        gr,cw=os.pipe();cr,gw=os.pipe()
+        c=Frames(cr,cw,max_frame=3<<20,stop=provider_scope["stop"])
+        def disconnect(cr=cr,cw=cw):os.close(cr);os.close(cw)
+        streams[n]=(c,disconnect)
+        server=Frames(gr,gw,max_frame=3<<20,stop=provider_scope["stop"])
+        th=threading.Thread(target=run_guest,args=(g,server,gr,gw),daemon=True);th.start();threads.append(th)
+    remotes=RemoteCohort(streams,provider_scope,sp,stage,assert_provider_window)
+    valid.channels=remotes.channels
     valid.clock=lambda:issued+2
     def complete_payment():
         return finish_current_payment(valid,funded,{},renewed,tip_pin=h3.tip,retained_pin=origin,
                  backend=crypto,verify_window=allowed,ready_for_safari=ready,
                  receive_payment_once=pay_once,witness_h4_once=witnessed_once)
-    h4,a4,r4=complete_payment()
-    fail(complete_payment)
+    try:
+        h4,a4,r4=complete_payment()
+        fail(complete_payment)
+    finally:
+        remotes.close()
+        for th in threads:th.join(timeout=5)
+    assert not errors and claims==list(seats) and not any(th.is_alive() for th in threads)
+    print("PASS FRAMED H4 INTEGRATION | four real pipes, original-device barrier fixture, native payment and confirmed close")
     assert restored==list(seats) and calls.count("received")==calls.count("witness")==1
     print("PASS COLD H3 PAYMENT ONLY | no second grant, single payment after four restores and two witnesses")
     assert r4["balances"][visitor]==84 and r4["balances"]["alice"]==96 and r4["supply"]==10000
