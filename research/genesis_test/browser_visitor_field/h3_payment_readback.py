@@ -75,3 +75,36 @@ def certified_funded_floor(profile_raw, seal_raws, owner_proof_raw, pins, backen
     history._observes_history(keys,anchor)(head,block)
     return {"head":head,"profile":p,"grant_account":participant,"retained":cp,"anchor":anchor,
             "seal":seal,"proposal":{"amount":7,"fee":9,"recipient":"alice","spend_nonce":0}}
+
+
+def verified_h4_for_witness(funded, seal_raw, request, expected_run, expected_txid,
+                            expected_h3_tip):
+    """Key-free check of the exact conditional H4 request before local witness signing."""
+    parent=funded["head"]; visitor=funded["grant_account"]
+    _require(parent.height==3 and parent.tip==expected_h3_tip
+             and set(request)=={"run_id","height","before_tip","seal_sha256","txid","request_id"},
+             "wrong conditional Safari witness scope")
+    fields={k:v for k,v in request.items() if k!="request_id"}
+    _require(request["run_id"]==expected_run and request["height"]==4
+             and request["before_tip"]==expected_h3_tip and request["txid"]==expected_txid
+             and sha256(canonical(fields)).hexdigest()==request["request_id"],
+             "changed conditional Safari witness request")
+    seal=_wire(seal_raw,request["seal_sha256"],parent.round_envelope_budget+1)
+    block=seal["native_block"]
+    txs=block["body"]["transactions"]
+    _require(len(txs)==1 and len(block["certificate"])==3 and transaction_id(txs[0])==expected_txid,
+             "not the one authorized native Safari payment")
+    body=txs[0]["body"]
+    _require(body["kind"]=="transfer" and body["actor"]==visitor and body["nonce"]==0
+             and body["payload"]=={"to":"alice","amount":7,"fee":9},
+             "payment differs from the reviewed funded-wallet operation")
+    next_head=verify_certified(parent,seal)
+    after=next_head.state["accounts"];before=parent.state["accounts"]
+    _require(next_head.height==4 and next_head.chain_id==parent.chain_id
+             and after[visitor]["balance"]==84 and after[visitor]["nonce"]==1
+             and after["alice"]["balance"]==before["alice"]["balance"]+7
+             and after["fees"]["balance"]==before["fees"]["balance"]+9
+             and after["sponsor"]==before["sponsor"]
+             and sum(x["balance"] for x in after.values())==10000,
+             "payment accounting does not preserve the reviewed H4 state")
+    return next_head,seal
