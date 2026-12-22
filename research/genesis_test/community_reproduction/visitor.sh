@@ -76,7 +76,27 @@ check 'FR fresh visitor / signer-free HTTPS edge / grant and payment / H4' \
   'PASS: actual browser through exact hardened edge' \
   bash "$Q/browser_visitor_field/disposable_edge/run_browser_smoke.sh"
 
-# The guided field overlay pins the original base renderer and #299 modules.
+# Explicitly qualify the candidate's 25 TEST fixture without changing the guided 100 TEST journey.
+check 'disposable 25 TEST edge offer / wrong grant and fee refusal' 'PASS: deterministic renderer' \
+  env DISPOSABLE_STARTER_25=1 LD_LIBRARY_PATH="$STOCK/candidate/lib" \
+  PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$ADAPTER_DIR:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \
+  "$STOCK/python/bin/python3.12" -B "$Q/browser_visitor_edge/smoke.py"
+# The native starter test reads exercise.mjs next to its Python entrypoint.
+# Use the exact #297 browser subtree already authenticated/extracted by
+# reproduce.sh. Keep both source checkouts untouched.
+starter="$PWD/native-starter-fixture"
+mkdir -m 700 "$starter"
+legacy="$BASE_SOURCE_DIR/research/genesis_test/browser_return"
+for module in exercise entrance journey local wallet ui_test; do
+  install -m 600 "$legacy/$module.mjs" "$starter/$module.mjs"
+done
+install -m 600 "$ADAPTER_DIR/adapter.py" "$ADAPTER_DIR/test_fresh_adapter_native.py" "$ADAPTER_DIR/public_visitor_admission.py" "$starter/"
+check 'native 25 TEST starter / cap, reserve and exact-ID replay' 'PASS finite 25 TEST starter' \
+  env LD_LIBRARY_PATH="$STOCK/candidate/lib" \
+  PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$starter:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \
+  "$STOCK/python/bin/python3.12" -B "$starter/test_fresh_adapter_native.py" "$STOCK/candidate/web"
+
+# The guided overlay keeps the legacy 100 TEST recovery path. Its alternate exact edge is disposable only.
 for lang in en fr; do
   check "guided mobile Chromium ($lang) / lost ACK / fresh profile / H4 / no resend" \
     'PASS guided lost ACK, exact receipt recovered, one grant POST and one payment POST' \
@@ -84,6 +104,14 @@ for lang in en fr; do
     bash "$Q/browser_visitor_field/guided/run_guided_smoke.sh"
 done
 
+check 'disposable browser 25 TEST / lost ACK / clean EN recovery / H4' \
+  'PASS disposable browser 25 TEST, lost payment ACK, clean EN recovery and native H4 verification' \
+  env DISPOSABLE_BROWSER_STARTER_25=1 bash "$Q/browser_visitor_field/disposable_edge/run_browser_smoke.sh"
 check 'guided stock recovery / four stores / both ACKs lost / two tab closures' \
   'PASS exact grant and payment recovered with one POST each' \
   bash "$Q/browser_visitor_field/stock_recovery/run.sh"
+
+check 'disposable public loopback / two visitors / grant race / native proofs and cache' \
+  'PASS disposable public loopback: two bilingual wallets, exact native receipts, no duplicate, 10000 TEST' \
+  env DISPOSABLE_PUBLIC_VISITOR_LOOPBACK=1 DISPOSABLE_VISITOR_GRANT_RACE=1 DISPOSABLE_VISITOR_CID_CACHE=1 \
+  bash "$Q/browser_visitor_field/disposable_edge/run_browser_smoke.sh"

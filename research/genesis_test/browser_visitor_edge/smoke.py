@@ -21,6 +21,14 @@ with tempfile.TemporaryDirectory() as tmp:
     h1=dict(chain="1"*96+":"+"2"*96,pin="3"*96+":"+"4"*96,height=1,head="5"*64,tip="6"*96+":"+"7"*96,cid=cid(b"test anchor"))
     h2=dict(h1,height=2,tip="8"*96+":"+"9"*96,head="6"*64)
     p=dict(origin=origin,room="0"*64,readerPins=h1,walletFloor=h2,genesisSha256="1"*64,sponsorTTLBlocks=12,recipient="alice")
+    amount = 25 if os.environ.get("DISPOSABLE_STARTER_25")=="1" else 100
+    if amount == 25:
+        p["starterGrantTEST"]=25
+        for invalid, disposable in [(p,False),(dict(p,starterGrantTEST=True),True),
+                (dict(p,genesisSha256=g.GENESIS),True)]:
+            try: g.profile(invalid,disposable)
+            except ValueError: pass
+            else: raise AssertionError("unscoped starter offer")
     build=d/"build"
     b_sha=g.render(closed,mods,p,build,disposable=True)
     assert b_sha==g.render(closed,mods,p,d/"same",disposable=True)
@@ -90,9 +98,13 @@ with tempfile.TemporaryDirectory() as tmp:
     acct="wallet-"+g.sha(g.canon(pol))[:40]
     sig={name:base64.b64encode(b"X"*n).decode() for name,n in (("ml-dsa-65",3309),("slh-dsa-sha2-128f",17088))}
     base=dict(protocol=1,chain_id=h1["chain"],policy_version=1,nonce=0,valid_until=20)
-    grant=dict(body=dict(base,kind="sponsor_account",actor="sponsor",payload=dict(account=acct,policy=pol,amount=100,fee=14)),proof=sig)
+    grant=dict(body=dict(base,kind="sponsor_account",actor="sponsor",payload=dict(account=acct,policy=pol,amount=amount,fee=14)),proof=sig)
     tx=dict(body=dict(base,kind="transfer",actor=acct,payload=dict(to="alice",amount=7,fee=9)),signatures=sig,proof={},approvals={})
     assert request("/operations/pay","POST",tx,authenticated=True)[0]==404
+    for wrong in (dict(amount=25 if amount==100 else 100),dict(fee=9)):
+        bad=dict(grant,body=dict(grant["body"],payload=dict(grant["body"]["payload"],**wrong)))
+        assert request("/operations/grant","POST",bad,authenticated=True)[0]==404
+        assert not (mail/"grant-request.json").exists()
     st,_,r=request("/operations/grant","POST",grant,authenticated=True)
     id=g.sha(g.canon(grant)); assert st==200 and json.loads(r)=={"id":id,"status":"Pending"}
     path=mail/"grant-request.json"; original=path.read_bytes(); assert g.parse(original)==dict(grant,id=id)

@@ -1,0 +1,171 @@
+"""Disposable TEST browser integration. No CLI or operational bind."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import ssl
+import subprocess
+import sys
+import threading
+import time as tm
+from dataclasses import asdict
+from http.server import BaseHTTPRequestHandler
+from urllib.parse import urlsplit
+
+import gateway as g
+from adapter import StarterTranche
+from public_visitor_admission import PublicVisitorAdmission, digest
+
+cid_cache=os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1"
+race=os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1"
+triple=os.environ.get("DISPOSABLE_VISITOR_TRIPLE_RACE")=="1"
+if triple and not race:
+    raise SystemExit("Three-wallet fixture requires explicit grant-race mode")
+visitors=3 if triple else 2
+if os.environ.get("DISPOSABLE_PUBLIC_VISITOR_LOOPBACK") != "1":
+    raise SystemExit("Disposable public-visitor fixture disabled")
+fixture_path=Path(os.environ["EXACT_FIXTURE"])
+sys.argv[:]=[sys.argv[0],str(Path(os.environ["STOCK"])/"candidate"/"web"),"--dynamic","--single","--named-payee"]
+exec(compile(fixture_path.read_text().split("if __name__=='__main__':")[0],str(fixture_path),"exec"))
+
+d=Path.cwd()
+tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+tls.load_cert_chain(d/"tls.crt",d/"tls.key")
+edge=g.EdgeServer(("127.0.0.1",0),None,tls)
+assert edge.server_address[0]=="127.0.0.1"
+host=f"127.0.0.1:{edge.server_port}"
+origin=f"https://{host}"
+genesis_pin=hashlib.sha256(canonical(genesis)).hexdigest()
+assert genesis_pin!=g.GENESIS
+bank=fixture.ledger.state["accounts"]["sponsor"]
+tranche=StarterTranche("sponsor",25,14,bank["nonce"],visitors,bank["balance"]-39*visitors)
+scope=dict(profile="public-visitor-test-disposable-v1",chain=initial.chain_id,
+           floor_height=fixture.ledger.height,floor_tip=fixture.ledger.tip,
+           sponsor_policy_sha256=digest(bank["policy"]),tranche=asdict(tranche),
+           ttl_blocks=12,witness_policy_pin=pin)
+def history_bytes():
+    return dict(policy=wpolicy,seals=fixture.seals,checkpoints=[cp for cp,_ in rows])
+dispatch=[]
+def enqueue(wire):
+    native_submit(wire)
+    dispatch.append(json.loads(wire)["body"]["kind"])
+service=PublicVisitorAdmission(d/"admission.sqlite",scope=scope,expected_scope_sha256=digest(scope),
+    verified_view=lambda:fixture.ledger,
+    tip_at=lambda h: rows[h-1][0]["statement"]["block_id"],
+    enqueue_once=enqueue,read_history=history_bytes,
+    sign_sponsor=lambda message: wallet.sign_message(crypto,keys["sponsor"],message))
+
+initial_feed,_=feed_for(len(rows))
+p=dict(origin=origin,room=room,readerPins=stockpins,walletFloor=pinned_floor,genesisSha256=genesis_pin,
+       sponsorTTLBlocks=12,recipient="alice",starterGrantTEST=25)
+pinned_floor["cid"]=stockpins["cid"]
+build=d/"public-fixture"
+g.render(d/"closed",Path(os.environ["DYNAMIC_MODULE_DIR"]),p,build,disposable=True,disposable_stale_retry=race,disposable_cid_cache=cid_cache)
+manifest=g.parse((build/"build.json").read_bytes())["files"]
+trusted_assets={name:(build/name).read_bytes() for name in manifest}
+assert all(g.sha(b)==manifest[n] for n,b in trusted_assets.items())
+lock=threading.Lock()
+dropped=[]
+counts={}
+grant_nonces=[]
+arrivals=threading.Lock()
+barrier=threading.Barrier(visitors)
+proof_bytes=0
+def manifest_view():
+    feed,objects=feed_for(len(rows))
+    return feed,objects
+
+class Visitor(BaseHTTPRequestHandler):
+    def log_message(self,*args): pass
+    def reply(self,status,body=b"",mime="application/json",csp=None,immutable=False):
+        self.send_response(status)
+        self.send_header("Content-Type",mime)
+        self.send_header("Content-Length",str(len(body)))
+        self.send_header("Cache-Control","private, max-age=31536000, immutable" if immutable else "no-store")
+        self.send_header("X-Content-Type-Options","nosniff")
+        if csp: self.send_header("Content-Security-Policy",csp)
+        self.end_headers()
+        self.wfile.write(body)
+    def same_host(self):
+        return self.headers.get_all("Host")==[host]
+    def do_GET(self):
+        global proof_bytes
+        if not self.same_host(): return self.reply(404)
+        u=urlsplit(self.path)
+        if u.scheme or u.netloc or u.fragment: return self.reply(404)
+        with lock:
+            path=u.path.removeprefix("/")
+            if path in trusted_assets and (not u.query or
+                    (path.startswith("runtime/") and u.query=="sha256="+manifest[path])):
+                mime=("text/javascript" if path.endswith((".js",".mjs")) else
+                      "text/html" if path.endswith(".html") else
+                      "application/wasm" if path.endswith(".wasm") else "application/octet-stream")
+                return self.reply(200,trusted_assets[path],mime,g.BLOB_CSP if path in ("verify.js","local.mjs") else None)
+            if path=="feed/"+room and not u.query:
+                feed,_=manifest_view()
+                proof_bytes+=len(feed)
+                return self.reply(200,feed)
+            if path.startswith("ipfs/") and u.query=="format=raw":
+                _,objects=manifest_view()
+                b=objects.get(path[5:].removeprefix("/"))
+                if b is not None:
+                    proof_bytes+=len(b)
+                    return self.reply(200,b,"application/octet-stream",immutable=cid_cache)
+            m=re.fullmatch(r"operations/status/([a-f0-9]{64})",path)
+            if m and not u.query:
+                return self.reply(200,g.canon(service.status(m[1])))
+            return self.reply(404)
+    def do_POST(self):
+        if (not self.same_host() or self.headers.get_all("Origin")!=[origin]
+                or self.path not in ("/operations/grant","/operations/pay")
+                or self.headers.get("Transfer-Encoding") is not None
+                or self.headers.get("Content-Type")!="application/json"): return self.reply(404)
+        lengths=self.headers.get_all("Content-Length")
+        if not lengths or len(lengths)!=1 or not re.fullmatch(r"[1-9][0-9]{0,5}",lengths[0]):
+            return self.reply(404)
+        size=int(lengths[0])
+        if not 0 < size <= 131072: return self.reply(404)  # existing edge wire envelope
+        try:
+            wire=self.rfile.read(size)
+            if len(wire)!=size: return self.reply(404)
+            kind=self.path.rsplit("/",1)[1]
+            if race and kind=="grant":
+                nonce=g.parse(wire)["body"]["nonce"]
+                with arrivals:
+                    grant_nonces.append(nonce)
+                    pair=len(grant_nonces)<=visitors
+                if pair:
+                    barrier.wait(timeout=180)
+        except (ValueError,KeyError,TypeError,threading.BrokenBarrierError):
+            return self.reply(409)
+        with lock:
+            try:
+                counts[kind]=counts.get(kind,0)+1
+                txid=service.grant(canonical(g.parse(wire))) if kind=="grant" else service.payment(wire)
+                if kind=="pay" and not dropped:
+                    dropped.append(txid)
+                    self.close_connection=True
+                    return
+                return self.reply(200,g.canon(service.status(txid)))
+            except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
+                return self.reply(409)
+
+edge.RequestHandlerClass=Visitor
+thread=threading.Thread(target=edge.serve_forever,daemon=True)
+thread.start()
+started=tm.monotonic()
+try:
+    subprocess.run(["python",str(Path(__file__).with_name("public_loopback_driver.py")),origin],check=True)
+finally:
+    edge.shutdown()
+    edge.server_close()
+if race: assert grant_nonces==[tranche.first_nonce]*visitors + list(range(tranche.first_nonce+1,tranche.first_nonce+visitors))
+assert counts=={"grant":2*visitors-1 if race else visitors,"pay":visitors} and dispatch==["sponsor_account"]*visitors+["transfer"]*visitors
+assert len(dropped)==1 and len(ids)==visitors and dropped[0] in ids
+assert fixture.ledger.state["accounts"]["sponsor"]["balance"]==tranche.reserve
+assert sum(a["balance"] for a in fixture.ledger.state["accounts"].values())==10000
+if race: print(f"PASS grant race: {visitors} same-nonce attempts; {visitors-1} refusals and explicit fresh-nonce retries")
+wallet_label="three bilingual wallets" if triple else "two bilingual wallets"
+print(f"PASS disposable public loopback: {wallet_label}, exact native receipts, no duplicate, 10000 TEST; elapsed={tm.monotonic()-started:.2f}s proof_response_bytes={proof_bytes}")

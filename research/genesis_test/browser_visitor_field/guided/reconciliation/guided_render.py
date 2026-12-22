@@ -3,6 +3,7 @@ import argparse, base64, hashlib, importlib.util, json, os, tempfile, time
 from pathlib import Path
 
 BASE="164cded503a54b4e99c0d0f3a7cc7ff35174d7d863ebc5365c4a1df41ffaa9d8"
+STARTER_FIXTURE_BASE="36096fb6598a7a9f701b0e8c9c7cf959898ded21e1b6eb0e4d5c2db4c30b27f3"
 GUIDE="f7eaf685e840d82f0470e372670813cfbc94c81d324eece69c53df8efa33669d"
 def sha(b): return hashlib.sha256(b).hexdigest()
 def sri(b): return "sha384-"+base64.b64encode(hashlib.sha384(b).digest()).decode()
@@ -16,7 +17,11 @@ def render(gateway_source,closed,old_modules,guided_source,profile,out,*,ends_at
     # Import only the exact reviewed base; this route never starts a listener.
     required(type(ends_at) is int and time.time()<ends_at<2**53)
     raw_gateway=gateway_source.read_bytes()
-    required(sha(raw_gateway)==BASE and sha(guided_source.read_bytes())==GUIDE and not out.exists())
+    measured=sha(raw_gateway)
+    # Preserve the exact operational renderer; only disposable legacy replay may use the composed fixture.
+    required(sha(guided_source.read_bytes())==GUIDE and "starterGrantTEST" not in profile
+             and (measured==BASE or (disposable is True and measured==STARTER_FIXTURE_BASE))
+             and not out.exists())
     spec=importlib.util.spec_from_loader("pinned_private_renderer",loader=None)
     gateway=importlib.util.module_from_spec(spec)
     exec(compile(raw_gateway,str(gateway_source),"exec"),gateway.__dict__)

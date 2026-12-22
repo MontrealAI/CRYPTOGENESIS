@@ -99,7 +99,10 @@ def absolute_origin(s):
     return s
 
 def profile(d,disposable=False):
-    require(set(d)=={"origin","room","readerPins","walletFloor","genesisSha256","sponsorTTLBlocks","recipient"})
+    base={"origin","room","readerPins","walletFloor","genesisSha256","sponsorTTLBlocks","recipient"}
+    require(set(d)==base or (disposable and set(d)==base|{"starterGrantTEST"}
+        and integer(d["starterGrantTEST"]) and d["starterGrantTEST"]==25
+        and d["genesisSha256"]!=GENESIS))
     absolute_origin(d["origin"])
     require(full(H,d["room"]) and full(H,d["genesisSha256"]) and (disposable or d["genesisSha256"]==GENESIS))
     r,f=d["readerPins"],d["walletFloor"]
@@ -118,7 +121,8 @@ def replace(s,find,repl):
     require(s.count(find)==1)
     return s.replace(find,repl)
 
-def render(closed,modules,d,out,disposable=False):
+def render(closed,modules,d,out,disposable=False,*,disposable_stale_retry=False,disposable_cid_cache=False):
+    require(not (disposable_stale_retry or disposable_cid_cache) or (disposable is True and d.get('starterGrantTEST')==25 and d.get('genesisSha256')!=GENESIS))
     profile(d,disposable)
     require(not out.exists())
     names={n:digest_bytes((modules if n in ("wallet.mjs","journey.mjs","entrance.mjs") else closed)/n) for n in BORING}
@@ -134,6 +138,7 @@ def render(closed,modules,d,out,disposable=False):
         runtime["runtime/"+rel]=b
     p=dict(mode="certified-history",readMode="private-single-test",origins=[d["origin"]],room=d["room"],
            pins=d["readerPins"],floor=d["walletFloor"],privateRecipient=d["recipient"],funding={"ttlBlocks":d["sponsorTTLBlocks"]})
+    if "starterGrantTEST" in d: p["funding"]["starterGrantTEST"]=d["starterGrantTEST"]
     js=replace(js,'const PROFILE = null','const PROFILE = '+canon(p).decode())
     js=replace(js,'PROFILE.origins.length>=2&&PROFILE.origins.length<=4','PROFILE.origins.length===1')
     js=replace(js,"credentials:'omit'","credentials:'same-origin'")
@@ -147,8 +152,96 @@ def render(closed,modules,d,out,disposable=False):
     pinned.searchParams.set('sha256',pin)
     const res=await fetch(pinned,{...request(signal),cache:'force-cache'})""")
     def sri(b): return "sha384-"+base64.b64encode(hashlib.sha384(b).digest()).decode()
+    if disposable_cid_cache:
+        # Only immutable, re-hashed CIDs; fetch the current feed no-store on every read.
+        js=replace(js,"const res=await fetch(origin+path,request(deadline))",
+                   "const res=await fetch(origin+path,path.startsWith('/ipfs/') ? "
+                   "{...request(deadline),cache:'force-cache'} : request(deadline))")
     output=dict(names,**runtime)
     output["verify.js"]=js.encode()
+    if "starterGrantTEST" in d:
+        # Transform the authenticated inputs only for the reviewed disposable offer.
+        # No browser-supplied amount: only these manifest-pinned bytes can sign 25.
+        wallet=names["wallet.mjs"].decode()
+        wallet=replace(wallet,"state.sponsorBalance >= 114","state.sponsorBalance >= 39")
+        wallet=replace(wallet,"valid_until: state.height + ttlBlocks, payload: {account, policy, amount: 100, fee: 14}",
+            "valid_until: state.height + ttlBlocks, payload: {account, policy, amount: 25, fee: 14}")
+        journey=names["journey.mjs"].decode()
+        journey=replace(journey,"Request 100 valueless TEST","Request 25 valueless TEST")
+        journey=replace(journey,"Demandez 100 TEST","Demandez 25 TEST")
+        journey=replace(journey,"body.payload.amount === 100",
+            "(body.payload.amount === 100 || body.payload.amount === 25)")
+        output["wallet.mjs"]=wallet.encode()
+        output["journey.mjs"]=journey.encode()
+    if disposable_stale_retry:
+        # Fixture-only opt-in. A remote failure cannot release a browser hold.
+        entrance=output["entrance.mjs"].decode()
+        old="""    const s=certifiedState(await read(),profile.pins,identity.account)
+    requireThat(!s.owner && (visitor || bindings.roster?.[s.sponsorNonce]===identity.account))
+    const key='test-grant-v1:'+chain+':'+identity.account
+    await navigator.locks.request(key,async()=>{
+      requireThat(localStorage.getItem(key)===null)
+      const secret=await reauthenticate()
+      try {
+        localStorage.setItem(key,'hold')
+        requireThat(localStorage.getItem(key)==='hold')"""
+        new="""    requireThat(visitor)
+    const account=identity.account
+    const key='test-grant-v1:'+chain+':'+account
+    await navigator.locks.request(key,async()=>{
+      requireThat(identity?.account===account)
+      const s=certifiedState(await read(),profile.pins,account)
+      const prior=localStorage.getItem(key)
+      requireThat(!s.owner && Number.isSafeInteger(s.sponsorNonce) &&
+        (prior===null || (/^nonce:(0|[1-9][0-9]*)$/.test(prior) &&
+          Number.isSafeInteger(Number(prior.slice(6))) && s.sponsorNonce>Number(prior.slice(6)))))
+      const secret=await reauthenticate()
+      try {
+        const marker='nonce:'+s.sponsorNonce
+        localStorage.setItem(key,marker)
+        requireThat(localStorage.getItem(key)===marker)"""
+        entrance=replace(entrance,old,new)
+        entrance=replace(entrance,"  const refresh=async()=>{", """  let grantReady=null
+  const grantStatus=add(get,'p')
+  grantStatus.setAttribute('aria-live','polite')
+  grantStatus.setAttribute('aria-atomic','true')
+  grantStatus.setAttribute('data-grant-status','')
+  const waitingGrant=()=>t(
+    'Waiting for verified funding. Refresh certified blocks before requesting again.',
+    'En attente du financement vérifié. Actualisez les blocs certifiés avant de refaire la demande.')
+  function showGrantState(s) {
+    const marker=localStorage.getItem('test-grant-v1:'+chain+':'+identity.account)
+    const nonce=marker && /^nonce:(0|[1-9][0-9]*)$/.test(marker) ? Number(marker.slice(6)) : NaN
+    const advanced=Number.isSafeInteger(nonce) && s.sponsorNonce>nonce
+    grantReady=!s.owner && (marker===null || advanced)
+    grantStatus.textContent=s.owner ? t('Funding verified.','Financement vérifié.')
+      : marker===null ? '' : advanced
+      ? t('Ready to request TEST again. No request was sent automatically.',
+          'Vous pouvez redemander des TEST. Aucune demande n’a été envoyée automatiquement.')
+      : waitingGrant()
+  }
+  const refresh=async()=>{
+    grantReady=null
+    if (identity && localStorage.getItem('test-grant-v1:'+chain+':'+identity.account)!==null)
+      grantStatus.textContent=waitingGrant()""")
+        entrance=replace(entrance,"    if (identity) display(certifiedState(h,profile.pins,identity.account))", """    if (identity) {
+      const state=certifiedState(h,profile.pins,identity.account)
+      display(state)
+      showGrantState(state)
+    }""")
+        entrance=replace(entrance,"    display(s)\n    note.textContent=s.owner", """    display(s)
+    showGrantState(s)
+    note.textContent=s.owner""")
+        entrance=replace(entrance,"        requireThat(localStorage.getItem(key)===marker)", """        requireThat(localStorage.getItem(key)===marker)
+        grantReady=null
+        grantStatus.textContent=waitingGrant()""")
+        entrance=replace(entrance,"    grant.disabled=prepare.disabled=!identity || uncertain", """    prepare.disabled=!identity || uncertain
+    grant.disabled=!identity || uncertain || grantReady!==true""")
+        entrance=replace(entrance,"  function clearWallet() {\n    draft=null", """  function clearWallet() {
+    grantReady=null
+    grantStatus.textContent=''
+    draft=null""")
+        output["entrance.mjs"]=entrance.encode()
     output["local.mjs"]=replace(names["local.mjs"].decode(),"credentials: 'omit'","credentials: 'same-origin'").encode()
     for n in ("index.html","fr.html"): output[n]=replace(names[n].decode(),sri(names["verify.js"]),sri(output["verify.js"])).encode()
     out.mkdir(mode=0o700)
@@ -252,7 +345,8 @@ class App:
         p=b["payload"]
         if kind=="grant":
             require(set(value)=={"body","proof"} and b["kind"]=="sponsor_account" and b["actor"]=="sponsor"
-                and set(p)=={"account","amount","fee","policy"} and p["amount"]==100 and p["fee"]==14
+                and set(p)=={"account","amount","fee","policy"} and integer(p["amount"]) and p["amount"]==self.p.get("starterGrantTEST",100)
+                and integer(p["fee"]) and p["fee"]==14
                 and full(ACCOUNT,p["account"]) and signatures(value["proof"])
                 and set(p["policy"])=={"keys","version","threshold"} and set(p["policy"]["keys"])==FAMILY
                 and p["policy"]["threshold"]==2 and p["policy"]["version"]==1
