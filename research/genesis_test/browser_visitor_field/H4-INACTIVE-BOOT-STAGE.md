@@ -75,3 +75,11 @@ The Mac Studio test used the exact staged source archive and both measured
 installer files. The fixed command and nested parser compiled; the exact
 wire was deterministic and nine altered-wire cases were refused. No SSH was
 invoked and no provider command was authorized by the test.
+
+The installed `sources/` directory must be root-owned mode `0700` because
+the unchanged bootstrap checks that exact private-directory mode. Individual
+source files remain read-only; the wrapper directory stays root-only. The
+combined disposable regression now exercises the actual unchanged
+bootstrap's directory check and measured source verifier against the
+installer's output, then repeats the fixed-wire, controller and one-use
+claim tests. No AWS operation was performed.

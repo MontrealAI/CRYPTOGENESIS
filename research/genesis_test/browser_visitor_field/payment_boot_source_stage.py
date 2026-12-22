@@ -102,7 +102,7 @@ def install(g, case, bundle, receipt, fence, *, preview=True, destination=DEST, 
                 and stat.S_IMODE((target / 'payment_guest_bootstrap.py').lstat().st_mode) == 0o400
                 and g.read(target / 'payment_guest_bootstrap.py', 1 << 20, BOOTSTRAP_SHA) == bootstrap,
                 'existing root source differs')
-        g.checked_existing(target / 'sources', sources, 0o500, 0o400)
+        g.checked_existing(target / 'sources', sources, 0o700, 0o400)
         fence.owns(target / 'sources', 'boot')
     if os.path.lexists(destination):
         reverify(destination)
@@ -111,7 +111,7 @@ def install(g, case, bundle, receipt, fence, *, preview=True, destination=DEST, 
         try:
             fence.owns(tmp, 'boot')
             g.regular_noreplace(tmp / 'payment_guest_bootstrap.py', bootstrap, 0o400)
-            g.publish_group(tmp / 'sources', sources, 0o500, 0o400, fence, 'boot')
+            g.publish_group(tmp / 'sources', sources, 0o700, 0o400, fence, 'boot')
             os.chmod(tmp, 0o500)
             check()
             g.rename_noreplace(tmp, destination)

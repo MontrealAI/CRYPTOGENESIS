@@ -29,7 +29,7 @@ def refuse(fn):
     raise AssertionError('invalid inactive stage was accepted')
 
 
-def run(guard, actual_bundle):
+def run(guard, actual_bundle, verify_sources=None):
     # Test-only accommodation: fixture source is intentionally unprivileged.
     safe_dir = guard.safe_dir
     guard.safe_dir = lambda p, owner=os.geteuid(), mode=None: safe_dir(p, os.geteuid(), mode)
@@ -59,6 +59,9 @@ def run(guard, actual_bundle):
         assert op()['mode'] == 'root-source-staged-inactive'
         out = dst / 'sources' / 'SHA256SUMS'
         assert out.read_bytes() == bundle[1]['SHA256SUMS']
+        assert (dst / 'sources').stat().st_mode & 0o777 == 0o700  # Exact bootstrap contract.
+        if verify_sources is not None:
+            verify_sources(dst / 'sources')
         inode = out.stat().st_ino
         op()
         assert out.stat().st_ino == inode
