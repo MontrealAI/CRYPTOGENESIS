@@ -68,10 +68,20 @@ check 'disposable 25 TEST edge offer / wrong grant and fee refusal' 'PASS: deter
   env DISPOSABLE_STARTER_25=1 LD_LIBRARY_PATH="$STOCK/candidate/lib" \
   PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$ADAPTER_DIR:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \
   "$STOCK/python/bin/python3.12" -B "$Q/browser_visitor_edge/smoke.py"
+# The native starter test reads exercise.mjs next to its Python entrypoint.
+# Use the exact #297 browser subtree already authenticated/extracted by
+# reproduce.sh. Keep both source checkouts untouched.
+starter="$PWD/native-starter-fixture"
+mkdir -m 700 "$starter"
+legacy="$BASE_SOURCE_DIR/research/genesis_test/browser_return"
+for module in exercise entrance journey local wallet ui_test; do
+  install -m 600 "$legacy/$module.mjs" "$starter/$module.mjs"
+done
+install -m 600 "$ADAPTER_DIR/adapter.py" "$ADAPTER_DIR/test_fresh_adapter_native.py" "$starter/"
 check 'native 25 TEST starter / cap, reserve and exact-ID replay' 'PASS finite 25 TEST starter' \
   env LD_LIBRARY_PATH="$STOCK/candidate/lib" \
-  PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$ADAPTER_DIR:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \
-  "$STOCK/python/bin/python3.12" -B "$ADAPTER_DIR/test_fresh_adapter_native.py" "$STOCK/candidate/web"
+  PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR:$starter:$Q/browser_visitor_field:$EDGE_SOURCE_DIR" \
+  "$STOCK/python/bin/python3.12" -B "$starter/test_fresh_adapter_native.py" "$STOCK/candidate/web"
 
 # The guided overlay keeps the legacy 100 TEST recovery path. Its alternate exact edge is disposable only.
 for lang in en fr; do
