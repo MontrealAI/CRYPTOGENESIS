@@ -366,6 +366,15 @@ with TemporaryDirectory() as tmp:
         assert (valid.root/"payment-seal.json").is_file()
         assert txid==transaction_id(loads(payload))
         calls.append("witness")
+        from h3_payment_readback import verified_h4_for_witness
+        sr=canonical(seal,max_bytes=h3.round_envelope_budget)+b"\n"
+        request={"run_id":"1"*64,"height":4,"before_tip":h3.tip,
+                 "seal_sha256":sha256(sr).hexdigest(),"txid":txid}
+        request["request_id"]=sha256(canonical(request)).hexdigest()
+        assert verified_h4_for_witness(funded,sr,request,"1"*64,txid,h3.tip)[0].tip==tip
+        fail(lambda:verified_h4_for_witness(funded,sr,request,"2"*64,txid,h3.tip))
+        fail(lambda:verified_h4_for_witness(funded,sr,request,"1"*64,transaction_id(grant),h3.tip))
+        fail(lambda:verified_h4_for_witness(funded,sr+b"\n",request,"1"*64,txid,h3.tip))
         cp,_=checkpoint(at=issued+2)
         ps=[history._sign(w,keys[w],cp["statement"],wpolicy,crypto) for w in witnesses[:2]]
         return {"schema":"community-00001-next-checkpoint/1","txid":txid,
