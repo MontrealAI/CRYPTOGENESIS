@@ -12,10 +12,13 @@ HERE=Path(__file__).resolve().parent
 SEATS=("seat-a","seat-b","seat-c","seat-d")
 
 
-def inspect_retained(path, seat, *, binding, genesis, chain, blocks, stored_floor, snapshot, native_encode):
+def inspect_retained(path, seat, *, binding, genesis, chain, blocks, stored_floor, snapshot, native_encode, height=2):
     """Use exact reviewed WAL-aware read-only snapshots under mounted seat fence."""
     from cryptogenesis import wallet
     from reconcile import private_existing
+    if (type(height) is not int or height not in (2,3) or len(blocks)!=height
+            or [b[0] for b in blocks]!=list(range(1,height+1))):
+        raise ValueError("exact certified history is required for the retained floor")
     p=path/seat
     for directory in (path,p,p/"local"):
         private_existing(directory,stat.S_ISDIR)
@@ -26,7 +29,7 @@ def inspect_retained(path, seat, *, binding, genesis, chain, blocks, stored_floo
         raise ValueError("not the previously enrolled seat at the exact retained floor")
     if (path/"active.json").exists() or (path/"active.json").is_symlink():
         raise ValueError("active native journal requires reconciliation, not restore")
-    acceptable={f"round-{n}.db{suffix}" for n in (1,2) for suffix in ("","-wal","-shm","-journal")}
+    acceptable={f"round-{n}.db{suffix}" for n in range(1,height+1) for suffix in ("","-wal","-shm","-journal")}
     for file in p.glob("round-*"):
         if file.name not in acceptable:
             raise ValueError("unexpected future native round")
@@ -34,17 +37,16 @@ def inspect_retained(path, seat, *, binding, genesis, chain, blocks, stored_floo
     with closing(snapshot(p/"local/ledger.sqlite3")) as db:
         if dict(db.execute("SELECT key,value FROM metadata"))!={"genesis":native_encode(genesis).decode(),"validator":seat}:
             raise ValueError("unexpected native metadata")
-        actual=db.execute("SELECT height,id,data FROM blocks ORDER BY height LIMIT 3").fetchall()
+        actual=db.execute("SELECT height,id,data FROM blocks ORDER BY height LIMIT ?",(height+1,)).fetchall()
         if actual!=blocks:
-            raise ValueError("H1/H2 certificate bytes or stored tip differ")
-        votes=db.execute("SELECT height FROM votes ORDER BY height LIMIT 3").fetchall()
-        if any(row not in ((1,),(2,)) for row in votes):
+            raise ValueError("certified history bytes or stored tip differ")
+        if db.execute("SELECT 1 FROM votes WHERE typeof(height)!='integer' OR height<1 OR height>? LIMIT 1",(height,)).fetchone() is not None:
             raise ValueError("unexpected future vote or partial native store")
     with closing(snapshot(p/"pending.db")) as db:
         if (db.execute("SELECT slot,id FROM chain ORDER BY slot LIMIT 2").fetchall()!=[(1,chain)]
             or db.execute("SELECT 1 FROM pending LIMIT 1").fetchone() is not None):
             raise ValueError("pending queue is not the clean exact chain")
-    return {"height":2,"tip":blocks[-1][1],"stored_floor":stored_floor,"pending":0,"active_round":False}
+    return {"height":height,"tip":blocks[-1][1],"stored_floor":stored_floor,"pending":0,"active_round":False}
 
 
 def main(mode, kit, mount, seat, control, plan_sha):
