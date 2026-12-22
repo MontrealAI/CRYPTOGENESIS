@@ -286,6 +286,23 @@ with TemporaryDirectory() as tmp:
     assert r3["balances"][visitor]==100 and r3["height"]==3
     # Persist a disposable certified H3 on the previously checked scratch seat.
     floor,issued=checkpoint()
+    from h3_payment_readback import certified_funded_floor
+    profile_wire=canonical({"genesis":genesis,"chain":chain,"pin":witness_pin,"policy":wpolicy})
+    parts=[canonical(s,max_bytes=h3.round_envelope_budget) for s in fixture.seals]
+    witness_parts=[history._sign(w,keys[w],floor["statement"],wpolicy,crypto) for w in witnesses[:2]]
+    witness_wire=canonical({"schema":"community-00001-owner-proof/1","height":3,
+            "tip":h3.tip,"txid":transaction_id(grant),"checkpoint":history.assemble(witness_parts),
+            "witness_fragments":witness_parts})
+    pins={"profile":sha256(profile_wire).hexdigest(),"seals":[sha256(x).hexdigest() for x in parts],
+          "owner_proof":sha256(witness_wire).hexdigest(),"genesis":sha256(canonical(genesis)).hexdigest(),
+          "h2_tip":parent.tip,"h3_tip":h3.tip,"grant":transaction_id(grant)}
+    def keyless(proofs=parts,**changes):
+        return certified_funded_floor(profile_wire,proofs,witness_wire,pins|changes,crypto)
+    assert keyless()["grant_account"]==visitor
+    assert keyless()["proposal"]==dict(amount=7,fee=9,recipient="alice",spend_nonce=0)
+    fail(lambda:keyless(grant="0"*64))
+    fail(lambda:keyless(h3_tip=parent.tip))
+    fail(lambda:keyless(parts[:2]+[parts[2]+b"\n"]))
     third=fixture.seals[2]["native_block"]
     stored3=[*stored,(3,ledger.block_id(third["body"]),canonical(third).decode())]
     with sqlite3.connect(path) as test_db:
