@@ -314,3 +314,66 @@ with TemporaryDirectory() as tdir:
                       max_grants=policy.first_nonce+policy.max_grants,ttl_blocks=10),needle)
     assert snapshot()["rows"][-1]["accounts"][a[0]]==[25,0]
     print("PASS finite 25 TEST starter | exact +14 fee | two native grants | competing nonce/restart/lost ACK | cap and reserve refuse | full replay 10,000 TEST")
+
+# Inactive component only: no HTTP or operator proof store.
+from public_visitor_admission import PublicVisitorAdmission, digest
+with TemporaryDirectory() as tdir:
+    p=Path(tdir)/"public.sqlite"
+    head=fixture.ledger
+    bank=head.state["accounts"]["sponsor"]
+    policy=StarterTranche("sponsor",25,14,bank["nonce"],1,bank["balance"]-39)
+    scope=dict(profile="public-visitor-test-disposable-v1",chain=head.chain_id,
+               floor_height=head.height,floor_tip=head.tip,sponsor_policy_sha256=digest(bank["policy"]),
+               tranche=asdict(policy),ttl_blocks=10,witness_policy_pin=pin)
+    def verified_bytes():
+        return dict(policy=wpolicy,seals=fixture.seals,checkpoints=[cp for cp,_ in rows])
+    def public(cfg=scope,expected=None,raw=verified_bytes):
+        return PublicVisitorAdmission(p,scope=cfg,expected_scope_sha256=digest(cfg) if expected is None else expected,
+            verified_view=lambda:fixture.ledger,tip_at=lambda height: scope["floor_tip"] if height==scope["floor_height"] else None,
+            enqueue_once=submit_once,read_history=raw,sign_sponsor=sign_bank)
+    refuse(lambda:public(expected="0"*64),"scope")
+    assert not p.exists()
+    refuse(lambda:public(dict(scope,sponsor_policy_sha256="0"*64)),"scope")
+    assert not p.exists()
+    refuse(lambda:public(dict(scope,profile="public-visitor-live")),"scope")
+    refuse(lambda:public(dict(scope,floor_tip="wrong")),"scope")
+    assert not p.exists()
+    v=public()
+    refuse(lambda:public(dict(scope,ttl_blocks=9)),"scope")
+    new,body,proof=request(25)
+    other,_,otherproof=request(25)
+    start=len(sent)
+    refuse(lambda:v.grant(canonical(dict(body=body,proof=proof,key="invalid"))),"scope")
+    try: v.grant(canonical(dict(body=body,proof=otherproof)))
+    except ValueError: pass
+    else: raise AssertionError("mismatching native possession proof accepted")
+    assert len(sent)==start and new not in fixture.ledger.state["accounts"]
+    good=canonical(dict(body=body,proof=proof))
+    try: v.grant(good)
+    except ConnectionError: pass
+    else: raise AssertionError("fixture acknowledgement not lost")
+    settled=sent[-1]
+    assert public().grant(good)==settled and len(sent)==start+1
+    assert public(raw=lambda: {"id":settled,"status":"Finalized"}).status(settled)==dict(id=settled,status="Unknown")
+    assert public(raw=lambda: dict(verified_bytes(),seals=list(reversed(fixture.seals)))).status(settled)==dict(id=settled,status="Unknown")
+    assert public().status(settled)==dict(id=settled,status="Finalized")
+    assert public().status("0"*64)==dict(id="0"*64,status="Unknown")
+    assert fixture.ledger.state["accounts"][new]["balance"]==25
+    assert fixture.ledger.state["accounts"]["sponsor"]["balance"]==policy.reserve
+    assert other not in fixture.ledger.state["accounts"]
+    payment=sign("bob","alice",1)
+    pay=canonical(payment)
+    # Invalid native signature must not reserve the payer's nonce.
+    invalid=canonical(dict(payment,signatures=otherproof))
+    try: public().payment(invalid)
+    except ValueError: pass
+    else: raise AssertionError("mismatching native payment signature accepted")
+    assert len(sent)==start+1
+    try: public().payment(pay)
+    except ConnectionError: pass
+    else: raise AssertionError("fixture acknowledgement not lost")
+    paid=sent[-1]
+    assert public().payment(pay)==paid and len(sent)==start+2
+    assert public().status(paid)==dict(id=paid,status="Finalized")
+    assert sum(x["balance"] for x in fixture.ledger.state["accounts"].values())==10000
+    print("PASS inactive public admission | scope and possession refusal before dispatch | exact-ID restart | private receipt projection | conserved")
