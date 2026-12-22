@@ -65,3 +65,26 @@ def bind_proposal(template, placement_raw, placement_pin, transport, recipe, man
     need(origin == d["origin"], "manifest origin differs from actual independently verified TLS")
     return {"plan":plan, "plan_sha":final_pin, "origin":origin,
             "placement":placement_pin, "can_activate":False}
+
+def bind_proposal_with_private_mac_readiness(template, placement_raw, placement_pin,
+                       transport, recipe, manifest_raw, locally_reproduced_pin,
+                       gateway_evidence, expected_gateway, challenge, earliest, now, *,
+                       probe_placement_raw, probe_placement_pin, probe_readback_raw,
+                       probe_readback_pin, probe_verdict_raw, probe_verdict_pin,
+                       independently_verified_cert_pin):
+    """Require the same current gateway readiness, then derive a proposal only."""
+    from payment_h4_mac_route import require_same_window_mac_verdict
+    verdict = require_same_window_mac_verdict(
+        probe_verdict_raw,probe_verdict_pin,probe_placement_raw,probe_placement_pin,
+        probe_readback_raw,probe_readback_pin,expected_run=template["run"],
+        expected_ipv4=gateway_evidence["public_ipv4"],expected_certificate=independently_verified_cert_pin,
+        earliest=earliest,now=now)
+    placement = wire.decode(probe_placement_raw)
+    need(placement["gateway"]==template["gateway"]["host"]
+         and placement["challenge"]==challenge and placement["stop"]==template["stop"]["at"],
+         "private readiness is from a different gateway, cutoff or challenge")
+    proposal = bind_proposal(template,placement_raw,placement_pin,transport,recipe,
+                            manifest_raw,locally_reproduced_pin,gateway_evidence,
+                            expected_gateway,challenge,earliest,now)
+    need(proposal.get("can_activate") is False,"a placement must never create payment authority")
+    return dict(proposal,private_mac_route_proof=verdict["proof_sha256"])

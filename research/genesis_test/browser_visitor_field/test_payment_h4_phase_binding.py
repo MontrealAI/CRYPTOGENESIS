@@ -6,7 +6,7 @@ import unittest
 import payment_boot_delivery as boot
 import payment_provider_gate as provider
 import payment_h4_controller as controller
-from payment_h4_phase_binding import bind_proposal, PLACEMENT, UNBOUND
+from payment_h4_phase_binding import bind_proposal, bind_proposal_with_private_mac_readiness, PLACEMENT, UNBOUND
 
 def h(s):
     return controller.h(s.encode())
@@ -89,3 +89,36 @@ class TestBinding(unittest.TestCase):
     def test_no_final_plan_as_placement_input(self):
         self.template["gateway_build"] = self.route["build"]
         with self.assertRaises(ValueError): self.bind()
+
+
+    def test_proposal_requires_verified_same_window_mac_readiness(self):
+        m=dict(schema="community-00001-gateway-mac-probe-placement/1",purpose="private-readiness-only",
+               run=self.template["run"],gateway=self.template["gateway"]["host"],not_before=100,
+               stop=300,egress="8.8.8.8",challenge=h("current"),guards=h("guards"))
+        cert=h("current certificate")
+        r=dict(schema="community-00001-gateway-mac-probe-readback/1",
+               **{k:m[k] for k in ("run","gateway","challenge","guards")},ipv4="1.1.1.1",observed_at=200,
+               rule={"source":"8.8.8.8/32","port":443,"protocol":"tcp","only_route":True},
+               loopback={"vantage":"guest-loopback","qualified":True,"stage":"passed","peer_sha256":cert},
+               acme_removed=True,four_stopped=True)
+        rr,mm=raw(r),raw(m)
+        hpin=controller.h
+        done=dict(schema="community-00001-private-mac-route-verdict/1",placement=hpin(mm),readback=hpin(rr),
+                  observed_at=207,result={"qualified":True,"boundary":"matching-private-readiness","stage":"passed"})
+        def derive(**delta):
+            dd=raw(done)
+            k=dict(probe_placement_raw=mm,probe_placement_pin=hpin(mm),probe_readback_raw=rr,
+                   probe_readback_pin=hpin(rr),probe_verdict_raw=dd,probe_verdict_pin=hpin(dd),
+                   independently_verified_cert_pin=cert)
+            k.update(delta)
+            proof=raw(self.decision); build=raw(self.manifest)
+            return bind_proposal_with_private_mac_readiness(self.template,proof,hpin(proof),
+                self.transport,self.recipe,build,hpin(build),self.route,self.gateway,h("current"),198,220,**k)
+        y=derive()
+        self.assertFalse(y["can_activate"])
+        self.assertEqual(y["private_mac_route_proof"],hpin(raw(done)))
+        with self.assertRaises(ValueError):derive(independently_verified_cert_pin=h("other"))
+        prior=raw(dict(done,observed_at=150))
+        with self.assertRaises(ValueError):derive(probe_verdict_raw=prior,probe_verdict_pin=hpin(prior))
+        self.route["owner_only"]=False
+        with self.assertRaises(ValueError):derive()

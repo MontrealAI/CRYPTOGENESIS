@@ -4,7 +4,7 @@ import json
 from unittest import TestCase
 from unittest.mock import patch
 
-from payment_h4_mac_route import check_mac_route
+from payment_h4_mac_route import check_mac_route,require_same_window_mac_verdict
 
 def raw(d):
     return json.dumps(d,sort_keys=True,separators=(",",":")).encode()
@@ -61,3 +61,23 @@ class TestMacRoute(TestCase):
         with self.assertRaises(ValueError):self.check(observer_pin="8"*64)
         ip.assert_not_called()
         probe.assert_not_called()
+
+
+    def test_same_window_only(self):
+        aa,bb=raw(self.a),raw(self.o)
+        result={"qualified":True,"boundary":"matching-private-readiness","stage":"passed"}
+        obj={"schema":"community-00001-private-mac-route-verdict/1","placement":pin(aa),
+             "readback":pin(bb),"observed_at":131,"result":result}
+        def bind(v=obj,**changes):
+            cc=raw(v)
+            case=dict(expected_run=self.a["run"],expected_ipv4=self.o["ipv4"],
+                      expected_certificate=self.local["peer_sha256"],earliest=122,now=132)
+            case.update(changes)
+            return require_same_window_mac_verdict(cc,pin(cc),aa,pin(aa),bb,pin(bb),**case)
+        self.assertFalse(bind()["can_activate"])
+        with self.assertRaises(ValueError):bind(expected_ipv4="1.0.0.1")
+        with self.assertRaises(ValueError):bind(expected_certificate="f"*64)
+        with self.assertRaises(ValueError):bind(now=180)
+        with self.assertRaises(ValueError):bind(expected_run="0"*64)
+        with self.assertRaises(ValueError):bind(dict(obj,readback="0"*64))
+        with self.assertRaises(ValueError):bind(dict(obj,result=dict(result,qualified=False)))

@@ -89,3 +89,37 @@ def check_mac_route(placement_raw,placement_pin,observer_raw,observer_pin,
         return {"qualified":False,"boundary":"external-reachability","stage":"mac-egress-changed"}
     external=qualify_private_probe(ip,"external-exact-ip",token,acknowledgement,now,approved["stop"])
     return compare_private_probes(local,external)
+
+def require_same_window_mac_verdict(verdict_raw,verdict_pin,placement_raw,placement_pin,
+                                    observer_raw,observer_pin, *, expected_run,
+                                    expected_ipv4, expected_certificate, earliest, now):
+    """Consume readiness evidence, not wallet, validator or activation authority.
+
+    The caller must authenticate the current provider readback independently
+    and must not carry a verdict across a stop/start or another IPv4/cert.
+    """
+    placement=_shape(_document(placement_raw,placement_pin),
+                    "schema purpose run gateway not_before stop egress challenge guards")
+    obs=_shape(_document(observer_raw,observer_pin),
+               "schema run gateway ipv4 observed_at rule loopback guards challenge acme_removed four_stopped")
+    verdict=_shape(_document(verdict_raw,verdict_pin),
+                   "schema placement readback observed_at result")
+    result=_shape(verdict["result"],"qualified boundary stage")
+    need(placement["schema"]=="community-00001-gateway-mac-probe-placement/1"
+         and placement["purpose"]=="private-readiness-only"
+         and obs["schema"]=="community-00001-gateway-mac-probe-readback/1"
+         and obs["run"]==placement["run"]==expected_run and _pin(expected_run)
+         and all(obs[k]==placement[k] for k in ("gateway","guards","challenge"))
+         and obs["acme_removed"] is True and obs["four_stopped"] is True
+         and obs["ipv4"]==exact_ip(expected_ipv4)
+         and obs["loopback"]=={"vantage":"guest-loopback","qualified":True,"stage":"passed",
+                              "peer_sha256":expected_certificate} and _pin(expected_certificate)
+         and verdict["schema"]=="community-00001-private-mac-route-verdict/1"
+         and verdict["placement"]==placement_pin and verdict["readback"]==observer_pin
+         and result=={"qualified":True,"boundary":"matching-private-readiness","stage":"passed"}
+         and type(now) is type(earliest) is type(obs["observed_at"]) is type(verdict["observed_at"]) is int
+         and type(placement["stop"]) is type(placement["not_before"]) is int
+         and placement["not_before"]<=earliest<=obs["observed_at"]<=verdict["observed_at"]<=now<placement["stop"],
+         "Mac evidence is incomplete, stale, from another route, or merely diagnostic")
+    return {"run":expected_run,"proof_sha256":verdict_pin,"certificate_sha256":expected_certificate,
+            "private_route_ready":True,"can_activate":False}
