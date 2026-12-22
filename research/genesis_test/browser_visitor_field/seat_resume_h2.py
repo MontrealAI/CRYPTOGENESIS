@@ -12,18 +12,19 @@ HERE=Path(__file__).resolve().parent
 SEATS=("seat-a","seat-b","seat-c","seat-d")
 
 
-def inspect_retained(path, seat, *, binding, genesis, chain, blocks, stored_floor, snapshot, native_encode, height=2):
+def inspect_retained(path, seat, *, binding, genesis, chain, blocks, stored_floor, snapshot, native_encode, height=2, private_check=None):
     """Use exact reviewed WAL-aware read-only snapshots under mounted seat fence."""
     from cryptogenesis import wallet
-    from reconcile import private_existing
+    if private_check is None:
+        from reconcile import private_existing as private_check
     if (type(height) is not int or height not in (2,3) or len(blocks)!=height
             or [b[0] for b in blocks]!=list(range(1,height+1))):
         raise ValueError("exact certified history is required for the retained floor")
     p=path/seat
     for directory in (path,p,p/"local"):
-        private_existing(directory,stat.S_ISDIR)
+        private_check(directory,stat.S_ISDIR)
     for name in ("approval.json","vote.json","binding.json","consumed.json","floor.json"):
-        private_existing(path/name,stat.S_ISREG)
+        private_check(path/name,stat.S_ISREG)
     read=lambda name:wallet._read_regular(path/name,private=True)
     if not read("binding.json")==read("consumed.json")==binding or read("floor.json")!=stored_floor:
         raise ValueError("not the previously enrolled seat at the exact retained floor")
@@ -33,7 +34,7 @@ def inspect_retained(path, seat, *, binding, genesis, chain, blocks, stored_floo
     for file in p.glob("round-*"):
         if file.name not in acceptable:
             raise ValueError("unexpected future native round")
-        private_existing(file,stat.S_ISREG)
+        private_check(file,stat.S_ISREG)
     with closing(snapshot(p/"local/ledger.sqlite3")) as db:
         if dict(db.execute("SELECT key,value FROM metadata"))!={"genesis":native_encode(genesis).decode(),"validator":seat}:
             raise ValueError("unexpected native metadata")
