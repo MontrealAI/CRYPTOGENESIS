@@ -27,3 +27,32 @@ LD_LIBRARY_PATH="$KIT/candidate/lib" "$KIT/python/bin/python3.12" -ISB \
 The approved Community Genesis profile limits a witness checkpoint to **3,600 seconds**. Do not promise a two-hour signing window on one checkpoint, change Genesis to extend it, or start the checkpoint clock while the Founder is waiting for setup. Keep wallet recovery and inspection separate from signing readiness. If a longer Founder availability window is needed, finish preflight before unlocking and verify current witness coverage for the actual live restore/payment window. An expired proof is historical evidence only; first reconcile by the same transaction ID if submission is uncertain. Do not automatically re-sign or resend.
 
 The public opening is a different decision. Until field qualification, keep the four AWS validators and gateway stopped. In #188 preserve signed proof commitments and redacted facts, not private operational bundles, credentials or wallet recovery material.
+
+### Rebuild the archived inactive source inventory
+
+The historical 26-file manifest is a **staging** manifest, not a hash list of
+this Git directory. Twelve exact files from `b424228` receive one additional
+trailing LF; six are copied byte-for-byte from the pinned commits named in
+`stage_h4_inactive_sources.py`. The eight remaining inputs must come from the
+existing authorized, hash-pinned **source-only** companion directory. Do not
+substitute a similarly named file. No private companion contents, proofs,
+provider controls, wallet or operational files are published by this recipe.
+
+From a checkout containing the two Git objects (fetch the exact commit IDs
+from the repository if necessary), use the existing reviewed companion data
+and a fresh, non-existent scratch destination:
+
+```sh
+python3 -ISB research/genesis_test/browser_visitor_field/stage_h4_inactive_sources.py \
+  "$CHECKOUT" "$AUTHORIZED_SOURCE_ONLY_COMPANION" --output "$NEW_STAGE"
+"$KIT/python/bin/python3.12" -ISB "$REVIEWED_PAYMENT_GUEST_BOOTSTRAP" \
+  --verify-source "$NEW_STAGE" a84960f60de7f2156c7837c1129e3b17ef35ce7df6dd81031a6cec0b182c021a
+```
+
+The recipe validates all 26 files before writing and refuses a changed,
+missing or non-regular companion; it never overwrites a stage. Use
+`--check-only` instead of `--output` for a check without writes. The unchanged
+inactive verifier must pass as a separate step. The source result does not
+bind the provider installer or STOP controls, qualify a physical iPhone
+payment, or authorize startup. Do not use a historical manifest for a
+different build.
