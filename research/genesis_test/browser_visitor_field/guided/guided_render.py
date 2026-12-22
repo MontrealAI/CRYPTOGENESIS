@@ -4,7 +4,7 @@ from pathlib import Path
 
 BASE="164cded503a54b4e99c0d0f3a7cc7ff35174d7d863ebc5365c4a1df41ffaa9d8"
 STARTER_FIXTURE_BASE="00605cc415b30b7627ec91b571a9f5f7dd4d0df0659b7d17dd2cc1f07eda2cc1"
-GUIDE="128361e4a1e6dd4ca3d986a97edb49040ca4e2f1509dca676fa3f6c012c60c59"
+GUIDE="b0114128f390d126dbead6dcca8b887e937ece9306fa8a1be79e307856127179"
 def sha(b): return hashlib.sha256(b).hexdigest()
 def sri(b): return "sha384-"+base64.b64encode(hashlib.sha384(b).digest()).decode()
 def required(ok):

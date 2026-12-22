@@ -108,7 +108,11 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     'Preview only. This entrance is closed. Do not enter any code.',
     'Aperçu seulement. Cette entrée est fermée. Ne saisissez aucun code.'))
   note.setAttribute('role','status')
-  if (guided) note.id='private-wallet-status'
+  if (guided) {
+    note.id='private-wallet-status'
+    add(box,'p',t('TEST has no monetary value. The Founder administers all four validators.',
+      'Les TEST n’ont aucune valeur monétaire. Le fondateur administre les quatre validateurs.'))
+  }
   const panels=words.steps.map((name,i)=>{
     const panel=add(box,'section')
     add(panel,'h3',(i+1)+' · '+name)
@@ -141,11 +145,38 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     catch { throw new ProofUnavailable('Certified head not fresh') }
     return h
   }
+  // Called only after certifiedState authenticated this history and wallet.
+  function receiptProgress(h,s) {
+    if (!guided || !identity || !s.owner) return
+    if (s.height===3 && paymentAvailable) {
+      note.textContent=t('Grant finalized. Review the payment below.',
+        'Attribution finalisée. Examinez le paiement ci-dessous.')
+      return
+    }
+    if (s.height!==4 || s.owner.nonce!==1) return
+    const ids=h.rows[3].ids
+    const txs=JSON.parse(h.payload.seals[3]).native_block.body.transactions
+    requireThat(ids.length===1 && txs.length===1 && validId(ids[0]))
+    const body=txs[0].body
+    requireThat(body.kind==='transfer' && body.actor===identity.account && body.nonce===0)
+    requireThat(!activeId || activeId===ids[0])
+    activeId=ids[0]
+    activeNonce=0
+    uncertain=true
+    latest.value=activeId
+    latest.readOnly=true
+    note.textContent=t('Finalized at block 4. Select “Verify receipts locally” to check this payment.',
+      'Paiement finalisé au bloc 4. Sélectionnez « Vérifier les reçus localement ».')
+  }
   const refresh=async()=>{
     draft=null
     const h=await read()
     note.textContent=words.found+h.rows.length
-    if (identity) display(certifiedState(h,profile.pins,identity.account))
+    if (identity) {
+      const s=certifiedState(h,profile.pins,identity.account)
+      display(s)
+      receiptProgress(h,s)
+    }
   }
   const find=button(discover,t('Find approved NODEs','Trouver les NŒUDS approuvés'),refresh)
   const block=add(watch,'p')
@@ -262,6 +293,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     requireThat(epoch===pageEpoch && !ended())
     const s=certifiedState(h,profile.pins,id.account)
     openIdentity(id,s)
+    receiptProgress(h,s)
     sessionSecret=secret.slice()
   }
   const unlock=button(recoveryPanel,guided ? t('Open recovered wallet','Ouvrir le portefeuille récupéré') : t('Open or recover','Ouvrir ou récupérer'),async()=>{
@@ -463,10 +495,13 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     code.disabled=(guided ? !recoveryMode || !!identity : !history) || uncertain
     const held=grantHeld()
     grant.disabled=!identity || uncertain || (guided && (!grantAvailable || held))
+    if (guided && uncertain && activeId && paymentAvailable) payHelp.textContent=t(
+      'Pending. Refresh certified blocks to check this ID. Do not send again.',
+      'En attente. Actualisez les blocs certifiés pour vérifier cet identifiant. Ne renvoyez pas le paiement.')
     if (guided) grantHelp.textContent=!grantAvailable && !funded ? t(
       'The grant stage has closed. Recover the original wallet to check its receipt.',
-      'L’attribution est terminée. Récupérez le portefeuille initial pour vérifier son reçu.') : held ? t('The grant may already have been requested, or local storage is unavailable. Do not request again.',
-      'L’attribution a peut-être déjà été demandée, ou le stockage local est indisponible. Ne refaites pas la demande.') : words.grant
+      'L’attribution est terminée. Récupérez le portefeuille initial pour vérifier son reçu.') : held ? t('Pending or local storage unavailable. Refresh certified blocks to check your balance. Do not request TEST again.',
+      'Attribution en attente ou stockage local indisponible. Actualisez les blocs certifiés pour vérifier votre solde. Ne refaites pas la demande.') : words.grant
     prepare.disabled=!identity || uncertain || (guided && !paymentAvailable)
     send.disabled=!draft || uncertain || (guided && !paymentAvailable)
   }
