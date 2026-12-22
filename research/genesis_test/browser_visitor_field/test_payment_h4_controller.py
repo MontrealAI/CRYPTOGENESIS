@@ -105,6 +105,7 @@ def run(archive, installer, guard, preview_fixture=None):
 
     if preview_fixture:
         import payment_h4_preflight_inputs as preview
+        import payment_h4_preview_delivery as transport_preview
         import payment_guest_assembly as stock_assembly
         proofs, proof_pin, index_pin, index = preview_fixture
         outputs=[]
@@ -119,6 +120,23 @@ def run(archive, installer, guard, preview_fixture=None):
             assert stock_assembly.startup_context(boot['guest_config'],boot['guest_config_pin'],receipt,100)['h3_tip']==provider.H3
             assert ctx['files']['data/h3-readback.json']==canonical(dict(schema='community-00001-h3-readback/1',
                 seat=seat,binding=seats[seat]['binding'],pins=boot['proofs']))+b'\n'
+            payload,sha=transport_preview.preview_wire(ctx['files'],ctx['bootstrap_sha'],plan['run'],seat,decision_sha)
+            pa={k:v for k,v in kw.items() if k not in ('wire_bytes','wire_sha','case_sha')}
+            pa.update(seat=seat,preview_bytes=payload,preview_sha=sha,bootstrap_sha=ctx['bootstrap_sha'])
+            argv=controller.preview_source_argv(**pa)
+            assert argv[0]=='/usr/bin/ssh' and 'StrictHostKeyChecking=yes' in argv
+            assert '--approved-read-only-preflight' in argv[-1]
+            assert '--approved-provider-bootstrap' not in argv[-1]
+            compile(transport_preview.REMOTE,'<root-readonly-preview>','exec')
+            with tempfile.TemporaryDirectory() as d:
+                assert controller.claim_preview_source_argv(d,**pa)==argv
+                try: controller.claim_preview_source_argv(d,**pa)
+                except FileExistsError: pass
+                else: raise AssertionError('repeat preview unexpectedly offered')
+            amended=ctx['files']|{'bootstrap.json':canonical(boot|{'renewed_sha256':'1'*64})+b'\n'}
+            try:transport_preview.preview_wire(amended,wire.h(amended['bootstrap.json']),plan['run'],seat,decision_sha)
+            except ValueError:pass
+            else:raise AssertionError('operational renewal accepted into read-only delivery')
             outputs.append(ctx['bootstrap_sha'])
         assert len(set(outputs))==4
         try:
@@ -126,4 +144,4 @@ def run(archive, installer, guard, preview_fixture=None):
                                      proofs|{'wal.py':b'mutated'},proof_pin,index,index_pin)
         except ValueError:pass
         else:raise AssertionError('changed WAL source accepted')
-        print('PASS: four exact H3 diagnostic bootstrap shapes accepted by unchanged guest startup checks; altered WAL refused')
+        print('PASS: four exact H3 diagnostics, scoped previews, one-use claims; renewal and changed WAL refused')

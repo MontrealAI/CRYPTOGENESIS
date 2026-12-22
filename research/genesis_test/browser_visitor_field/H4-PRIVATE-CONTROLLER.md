@@ -86,3 +86,23 @@ reviewed source proof, with disposable provider receipts; the unchanged
 guest startup checks accepted all four, the existing readback plan pins
 matched and changed WAL bytes were refused. The real disks, privileges,
 receipt transport and physical iPhone were not tested here.
+
+### Fixed diagnostic delivery
+
+`payment_h4_preview_delivery.py` binds precisely the authenticated read-only
+input files to the current H4 run, seat and decision. It is separate from the
+inactive **source** transfer and has no operational bootstrap mode. Its fixed
+root command uses the existing isolated mount namespace and fresh /run
+tmpfs, accepts a closed archive without links, and invokes only
+`--approved-read-only-preflight` via the pinned bundled interpreter.
+Cleanup refuses to remove its tree while there is any mounted descendant.
+A provisioned gateway, STOP proof, earlier H3 state and exact paths all
+remain independently verified gates. No wallet or authority files are
+transported as regular proof data.
+
+Use `claim_preview_source_argv` to consume a distinct one-use preview claim
+before any authorized dispatch. Since it returns only one fixed command and
+uses the same strict EICE host pinning as the source transfer, there is no
+external command selector. Offline tests exercised all four distinct
+envelopes and claims, refused operational renewal and a changed WAL, and
+compiled the fixed root program. They did not start a guest or SSH process.

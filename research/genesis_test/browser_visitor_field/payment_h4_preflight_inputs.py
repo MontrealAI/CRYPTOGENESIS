@@ -69,7 +69,7 @@ def preflight_files(plan, decision, decision_sha, transport, known_hosts,
     raw_seat=transport['seats'][seat]
     guest=dict(seat=seat,scope=scope,scope_pin=scope_pin,**{k:raw_seat[k] for k in ('node','volume','root_volume')},
                mount=ROOT+'/original-state',kit=KIT,control=ROOT+'/data',
-               lock_root=ROOT+'/device-locks',claim_root='/var/lib/sovereign-h4/claims',
+               lock_root=ROOT+'/device-locks',claim_root=ROOT+'/unused-claims',
                readback_plan_pin=wire.h(readback),approval_pin=val['expected_existing_approval_sha256'],
                binding=val['binding'],retained_pin=native_digest(retained),
                frame_bytes=0xffffffff,not_before=plan['approved_from'])  # Preview opens no frame channel.

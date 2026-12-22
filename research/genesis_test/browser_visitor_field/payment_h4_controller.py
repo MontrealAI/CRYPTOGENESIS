@@ -14,6 +14,7 @@ import re
 import stat
 import shlex
 from pathlib import Path, PurePosixPath
+from payment_provider_stdio import digest as native_digest
 
 import payment_boot_delivery as wire
 import payment_provider_gate as provider
@@ -157,12 +158,17 @@ def boot_source_argv(plan, decision, decision_sha, transport, known_hosts, who,
          and case.get('stop_readback')==h(observation_raw) and case.get('expires')==plan['stop']['at']
          and all(case.get(k)==p[k] for k in ('node','volume','root_volume')),
          'archive is not linked to the exact armed case and original devices')
+    cmd=wire.fixed_remote_command(wire_bytes,case_sha,plan['run'],seat,wire_sha)
+    return _pinned_ssh(transport,plan,seat,cmd,now)
+
+
+def _pinned_ssh(transport,plan,seat,command,now):
+    p=transport['seats'][seat]
     duration=min(3600,plan['stop']['at']-now) # EICE service maximum; not an operating cap.
     proxy=shlex.join([transport['aws'],'--no-cli-pager','--region','us-east-2',
         'ec2-instance-connect','open-tunnel','--instance-id',p['instance'],
         '--instance-connect-endpoint-id',transport['endpoint'],'--remote-port','22',
         '--max-tunnel-duration',str(duration)])
-    command=wire.fixed_remote_command(wire_bytes,case_sha,plan['run'],seat,wire_sha)
     return ['/usr/bin/ssh','-F','/dev/null','-T','-o','BatchMode=yes',
             '-o','StrictHostKeyChecking=yes','-o','HostKeyAlgorithms=ssh-ed25519',
             '-o','GlobalKnownHostsFile=/dev/null','-o','UpdateHostKeys=no',
@@ -172,6 +178,38 @@ def boot_source_argv(plan, decision, decision_sha, transport, known_hosts, who,
             '-o','HostKeyAlias=community-00001-'+seat,'-o','ProxyCommand='+proxy,'ubuntu@dummy',command]
 
 
+def preview_source_argv(plan,decision,decision_sha,transport,known_hosts,who,
+                        observation_raw,route_evidence,gateway_instance,challenge,earliest,now,
+                        seat,preview_bytes,preview_sha,bootstrap_sha):
+    """Return only the separately pinned readonly original-seat diagnostic command."""
+    # Local import avoids the preflight input module's dependency on validation.
+    import payment_h4_preview_delivery as preview
+    scope=validate_plan(plan,decision,decision_sha,transport,known_hosts,now)
+    shape(who,'Account Arn')
+    need(who['Account']==transport['account'] and type(who['Arn']) is str
+         and re.fullmatch(r'arn:aws:(?:sts|iam)::'+transport['account']+r':[A-Za-z0-9+=,.@_/-]+',who['Arn'])
+         and provider.digest({'operator':who['Arn']})==transport['operator'],'wrong authenticated AWS principal')
+    provider.verify(plan,wire.decode(observation_raw),challenge,'gateway-ready',earliest,now)
+    ready_route(plan,route_evidence,gateway_instance,challenge,earliest,now)
+    need(seat in provider.SEATS,'only original validator seats are eligible')
+    raw, cfg=preview.unpack(preview_bytes,preview_sha,bootstrap_sha,plan['run'],seat,
+                            decision_sha,wire.SOURCE,preview.WAL_SOURCE,preview.REVIEW)
+    guest=cfg['guest_config']
+    expected={'run':plan['run'],'decision':decision_sha,'stop':plan['stop']['at'],
+              'h3_tip':provider.H3,'devices':{n:r['volume'] for n,r in plan['seats'].items()}}
+    need(guest['scope']==expected and native_digest(expected)==guest['scope_pin']
+         and guest['not_before']==plan['approved_from']
+         and all(guest[k]==transport['seats'][seat][k] for k in ('node','volume','root_volume'))
+         and native_digest(guest)==cfg['guest_config_pin'],'preview is not bound to the original approved devices')
+    readback=wire.decode(raw['provider/stop-readback.json'])
+    need(readback=={'decision':decision_sha,'scope':guest['scope_pin'],'seat':seat,
+                   'device':expected['devices'][seat],'stop':plan['stop']['at'],
+                   'independent_stop_verified':True},'preview STOP receipt does not match the approved scope')
+    cmd=preview.fixed_preview_command(preview_bytes,preview_sha,bootstrap_sha,
+                                      plan['run'],seat,decision_sha)
+    return _pinned_ssh(transport,plan,seat,cmd,now)
+
+
 def claim_boot_source_argv(private_claims, **inputs):
     """Durably consume one seat delivery before an external runner may send.
 
@@ -179,6 +217,17 @@ def claim_boot_source_argv(private_claims, **inputs):
     a claim to retry. The controller must reconcile by the original run/seat.
     """
     argv=boot_source_argv(**inputs)
+    _claim(private_claims,inputs,'source',inputs['wire_sha'])
+    return argv
+
+
+def claim_preview_source_argv(private_claims, **inputs):
+    argv=preview_source_argv(**inputs)
+    _claim(private_claims,inputs,'preview',inputs['preview_sha'])
+    return argv
+
+
+def _claim(private_claims, inputs, label, wire_sha):
     directory=Path(private_claims)
     need(directory.is_absolute() and directory.resolve(strict=True)==directory,
          'noncanonical claim directory')
@@ -189,8 +238,8 @@ def claim_boot_source_argv(private_claims, **inputs):
         need(s.st_uid==os.geteuid() and stat.S_IMODE(s.st_mode)==0o700,
              'claim directory not owner-only')
         plan=inputs['plan'];seat=inputs['seat']
-        name='h4-source-'+plan['run']+'-'+seat+'.claim'
-        record=wire.json.dumps({'run':plan['run'],'seat':seat,'wire':inputs['wire_sha'],
+        name='h4-'+label+'-'+plan['run']+'-'+seat+'.claim'
+        record=wire.json.dumps({'run':plan['run'],'seat':seat,'wire':wire_sha,
                                 'decision':inputs['decision_sha']},sort_keys=True,
                                 separators=(',',':')).encode()+b'\n'
         fw=os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC
@@ -202,4 +251,3 @@ def claim_boot_source_argv(private_claims, **inputs):
         os.fsync(dfd)
     finally:
         os.close(dfd)
-    return argv
