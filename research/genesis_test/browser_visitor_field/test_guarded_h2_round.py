@@ -349,15 +349,42 @@ with TemporaryDirectory() as tmp:
     valid=h3_round(root/"clean-h3-restore")
     fail(lambda:restore_exact(valid,tip_pin=parent.tip))
     assert restored==[]
-    assert restore_exact(valid)["persisted"]==list(seats)
-    assert restored==list(seats)
-    fail(lambda:restore_exact(h3_round(root/"clean-h3-restore")))
-    assert restored==list(seats)
-    assert sent[2]==list(seats) and sent[3]==[]
-    print("PASS COLD H3 PAYMENT FLOOR | four clean checks before restore, wrong/dirty floor refused, one-use claim, no re-grant")
-    # The fresh transfer now uses the independently restored H3 coordinator.
-    run=valid
-    h4,a4,r4=play(h3,signed(visitor,"transfer",{"to":"alice","amount":7}),a3)
+    from field_h34_payment_only import finish_current_payment
+    payload=canonical(signed(visitor,"transfer",{"to":"alice","amount":7}))
+    calls=[]
+    def allowed(): calls.append("verified-window")
+    def ready(row,proposal):
+        assert row["persisted"]==list(seats) and proposal==keyless()["proposal"] and restored==list(seats)
+        assert sent[2]==list(seats) and sent[3]==[]
+        calls.append("serve-paid-wallet")
+    def pay_once():
+        assert calls.count("serve-paid-wallet")==1 and "received" not in calls
+        calls.append("received")
+        return payload
+    def witnessed_once(txid,seal,tip):
+        assert "witness" not in calls and advanced_tip_at_fixture(tip)
+        assert (valid.root/"payment-seal.json").is_file()
+        assert txid==transaction_id(loads(payload))
+        calls.append("witness")
+        cp,_=checkpoint(at=issued+2)
+        ps=[history._sign(w,keys[w],cp["statement"],wpolicy,crypto) for w in witnesses[:2]]
+        return {"schema":"community-00001-next-checkpoint/1","txid":txid,
+                "seal_digest":sha256(canonical(seal,max_bytes=h3.round_envelope_budget)).hexdigest(),
+                "witness_fragments":ps,"checkpoint":history.assemble(ps)}
+    def advanced_tip_at_fixture(tip): return fixture.ledger.height==4 and fixture.ledger.tip==tip
+    # Use exact assembled retained witness bytes, not an independently re-signed
+    # equivalent statement. Its bytes are the floor committed in this run.
+    funded=keyless()
+    origin=sha256(canonical(funded["retained"])).hexdigest()
+    valid.clock=lambda:issued+2
+    def complete_payment():
+        return finish_current_payment(valid,funded,{},renewed,tip_pin=h3.tip,retained_pin=origin,
+                 backend=crypto,verify_window=allowed,ready_for_safari=ready,
+                 receive_payment_once=pay_once,witness_h4_once=witnessed_once)
+    h4,a4,r4=complete_payment()
+    fail(complete_payment)
+    assert restored==list(seats) and calls.count("received")==calls.count("witness")==1
+    print("PASS COLD H3 PAYMENT ONLY | no second grant, single payment after four restores and two witnesses")
     assert r4["balances"][visitor]==84 and r4["balances"]["alice"]==96 and r4["supply"]==10000
     assert all(s==list(seats) for s in (*sent.values(),*accepted.values())) and h4.height==4
     print("PASS GUARDED H2→H4 STOCK ROUND | exact offline H2 disk copy; active/future state refusal; one grant and one transfer; two external witness handoffs; four measurements each; duplicate admit/accept and prior ID refused")
