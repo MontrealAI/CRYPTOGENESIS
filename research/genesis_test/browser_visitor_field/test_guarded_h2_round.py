@@ -328,6 +328,13 @@ with TemporaryDirectory() as tmp:
     assert inspect3()["height"]==3
     renewed,_=checkpoint(at=issued+1)
     origin=sha256(canonical(floor)).hexdigest()
+    from h3_payment_readback import verified_h3_renewal
+    scope=dict(tip_pin=h3.tip,retained_pin=origin,witness_policy=wpolicy,
+               witness_pin=witness_pin,backend=crypto,now=issued+1,stop=issued+800)
+    assert verified_h3_renewal(h3,floor,renewed,**scope)[0]["block_id"]==h3.tip
+    fail(lambda:verified_h3_renewal(h3,floor,floor,**scope))
+    fail(lambda:verified_h3_renewal(h3,floor,renewed,**(scope|{"now":issued})))
+    fail(lambda:verified_h3_renewal(h3,floor,renewed,**(scope|{"stop":renewed["statement"]["valid_until"]})))
     restored.clear()
     class H3Pipe(HarnessPipe):
         def preflight(self,left):
