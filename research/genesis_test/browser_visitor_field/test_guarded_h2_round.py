@@ -306,6 +306,18 @@ with TemporaryDirectory() as tmp:
     assert distinct["native_grant_txid"]==transaction_id(grant)!=browser_request["id"]
     fail(lambda:verified_return_binding(keyless(),canonical(browser_request|{"id":transaction_id(grant)})))
     fail(lambda:verified_return_binding(keyless(),canonical(browser_request|{"proof":{}})))
+    from h3_return_binding import verified_courier_return_projection
+    courier=dict(kind="community-test-grant-request-v1",chain=chain,
+                 floor={"height":2,"tip":parent.tip},body=grant["body"],proof=grant["proof"])
+    courier["request_id"]=sha256(canonical(courier)).hexdigest()
+    marker=dict(run_id="a"*64,request_id=courier["request_id"])
+    scope_pin="a"*64
+    bound,projection,status=verified_courier_return_projection(keyless(),canonical(courier),canonical(marker),expected_run=scope_pin)
+    assert bound==distinct and projection==canonical(browser_request)
+    assert status=={"id":browser_request["id"],"status":"Finalized"}
+    fail(lambda:verified_courier_return_projection(keyless(),canonical(courier),canonical(marker),expected_run="b"*64))
+    fail(lambda:verified_courier_return_projection(keyless(),canonical(courier|{"floor":{"height":2,"tip":"wrong"}}),canonical(marker),expected_run=scope_pin))
+    fail(lambda:verified_courier_return_projection(keyless(),canonical(courier),canonical(marker|{"request_id":"0"*64}),expected_run=scope_pin))
     assert keyless()["grant_account"]==visitor
     assert keyless()["proposal"]==dict(amount=7,fee=9,recipient="alice",spend_nonce=0)
     fail(lambda:keyless(grant="0"*64))
