@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from payment_h4_controller import h
-from payment_h4_handoff import require_ready_payment_handoff
+from payment_h4_handoff import require_ready_payment_handoff, run_bound_payment_once
 from payment_provider_gate import digest
 import test_payment_h4_handoff_join as fixture
 
@@ -33,6 +33,36 @@ class TestHandoff(unittest.TestCase):
             out=self.c.call()
         self.assertEqual(out['payment_id'],self.c.txid)
         self.assertEqual(out['cleanup'],'five-stopped-and-baseline')
+
+    def invoke(self, clock):
+        c = self.c
+        raw = json.dumps(self.proposal, sort_keys=True, separators=(',', ':')).encode()
+        return run_bound_payment_once(raw, h(raw), self.proof, self.decision,
+            c.funded, None, [], {}, None, h(b'retained'), clock=clock,
+            confirm_authority=c.authority, confirm_window=c.confirm_window,
+            durable_run_claim=c.claim, receive_edge=c.receive, stage_observed=c.stage,
+            report_safari_ready=self.fail, witness_once=self.fail, stop_then_readback=c.close)
+
+    def test_expired_or_early_authority_closes_without_claim(self):
+        plan = self.proposal['plan']
+        for now in (plan['approved_from']-1, plan['stop']['at'], 300):
+            self.c.seq.clear()
+            with self.subTest(now=now), self.assertRaisesRegex(ValueError, 'window has closed'):
+                self.invoke(lambda: now)
+            self.assertEqual(self.c.seq, ['authority', 'STOP/cleanup'])
+
+    def test_clock_failure_still_closes(self):
+        def failed():
+            raise OSError('clock unavailable')
+        with self.assertRaisesRegex(OSError, 'clock unavailable'):
+            self.invoke(failed)
+        self.assertEqual(self.c.seq, ['authority', 'STOP/cleanup'])
+
+    def test_untrusted_authority_never_dispatches_closeout(self):
+        self.c.auth['scope_pin'] = h(b'wrong')
+        with self.assertRaises(ValueError):
+            self.invoke(lambda: 300)
+        self.assertEqual(self.c.seq, ['authority'])
 
     def test_refuses_bad_pin_route_and_authority(self):
         bad=[dict(badpin=True),dict(proof=h(b'wrong')),dict(decision=self.proposal['placement']),
