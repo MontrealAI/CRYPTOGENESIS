@@ -118,6 +118,18 @@ with sync_playwright() as p:
     assert len(set(ids))==len(visitors)
     ret=Visitor(browser,"en",a.recovery)
     assert ret.balance(9)==accounts[0]
+    if os.environ.get("DISPOSABLE_VISITOR_WITNESS_RENEWAL")=="1":
+        old_cid=Path("test-prior-public-cid").read_text()
+        assert re.fullmatch(r"b[a-z2-7]{58}",old_cid)
+        # Fresh profile: explicitly fetch superseded proof, without an old browser cache.
+        digest=ret.page.evaluate("""async cid=>{
+          const response=await fetch('/ipfs/'+cid+'?format=raw',{cache:'reload'});
+          if(!response.ok) throw new Error('superseded proof unavailable');
+          return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer())));
+        }""",old_cid)
+        from base64 import b32encode
+        assert old_cid=="b"+b32encode(b"\x01\x55\x12\x20"+bytes(digest)).decode().lower().rstrip("=")
+        print("PASS clean browser retrieved and rehashed superseded public CID",flush=True)
     secs.append(ret.verify(first_height,ids[0]))
     print("PASS browser independent contexts and clean EN recovery; verify_seconds="+",".join(f"{x:.2f}" for x in secs),flush=True)
     if os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1":

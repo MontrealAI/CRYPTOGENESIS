@@ -22,6 +22,9 @@ app_boundary=os.environ.get("DISPOSABLE_VISITOR_APPLICATION_BOUNDARY")=="1"
 snapshot_boundary=os.environ.get("DISPOSABLE_VISITOR_SNAPSHOT_BOUNDARY")=="1"
 if snapshot_boundary and not app_boundary:
     raise SystemExit("Snapshot composition requires the standalone boundary")
+renewal=os.environ.get("DISPOSABLE_VISITOR_WITNESS_RENEWAL")=="1"
+if renewal and not snapshot_boundary:
+    raise SystemExit("Witness renewal requires the stock-verified snapshot")
 cid_cache=os.environ.get("DISPOSABLE_VISITOR_CID_CACHE")=="1"
 race=os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1"
 triple=os.environ.get("DISPOSABLE_VISITOR_TRIPLE_RACE")=="1"
@@ -101,6 +104,8 @@ if snapshot_boundary:
     published={}
     current_generation=None
     current_snapshot=None
+    retained_cids={}
+    renewal_observed=[]
 
     def manifest_view():
         global current_generation,current_snapshot
@@ -112,12 +117,50 @@ if snapshot_boundary:
             item,=json.loads(feed)["entries"]
             assert (item["height"],item["tip"])==generation[:2]
             assert all(raw_cid(v)==k for k,v in objects.items())
-            if current_snapshot:
+            if renewal:
+                assert all(k not in retained_cids or retained_cids[k]==v for k,v in objects.items())
+                retained_cids.update(objects)
+                objects=dict(retained_cids)
+            elif current_snapshot:
                 assert current_snapshot[1].items() <= objects.items()
             current_snapshot=feed,objects
             current_generation=generation
             published[item["height"]]=item["cid"]
         return current_snapshot
+
+if renewal:
+    def renew_tip_checkpoint():
+        # Divert no public route: this simulates a direct fresh witness handoff.
+        old_feed,old_objects=manifest_view()
+        old_entry,=json.loads(old_feed)["entries"]
+        old_cp,_=rows[-1]
+        stamp=old_cp["statement"]["issued_at"]
+        while int(tm.time())<=stamp:
+            tm.sleep(0.1)
+        now=int(tm.time())
+        statement=dict(old_cp["statement"],issued_at=now,valid_until=now+3600)
+        cp=history.assemble([history._sign(w,keys[w],statement,wpolicy,crypto) for w in witnesses[:2]])
+        head=fixture.ledger
+        previous=history.retained_anchor(old_cp["statement"])
+        anchor,wkeys=history.authenticate(wpolicy,pin,cp,at_unix=now,
+                                          minimum_height=head.height,previous=previous,backend=crypto)
+        block=fixture.seals[-1]["native_block"]
+        history._observes_history(wkeys,anchor)(head,block)
+        body=block["body"]
+        receipts=[dict(certificate=block["certificate"],
+                       packet=submission.browser_settlement(head,cp,lambda h:body,
+                              submission.transaction_id(item),head.height,at_unix=now))
+                  for item in body["transactions"]]
+        rows[-1]=cp,receipts
+        fresh_feed,fresh_objects=manifest_view()
+        fresh_entry,=json.loads(fresh_feed)["entries"]
+        assert fresh_entry==dict(old_entry,cid=fresh_entry["cid"])
+        assert fresh_entry["cid"]!=old_entry["cid"] and old_objects.items() <= fresh_objects.items()
+        for cid in (old_entry["cid"],fresh_entry["cid"]):
+            found=app.handle("GET","/ipfs/"+cid+"?format=raw",host=host)
+            assert found[0]==200 and raw_cid(found[2])==cid
+        (d/"test-prior-public-cid").write_text(old_entry["cid"])
+        renewal_observed.append(head.height)
 
 if app_boundary:
     from public_visitor_application import PublicVisitorApplication
@@ -247,6 +290,8 @@ class Visitor(BaseHTTPRequestHandler):
                     dropped.append(txid)
                     self.close_connection=True
                     return
+                if renewal and kind=="pay" and counts["pay"]==visitors:
+                    renew_tip_checkpoint()
                 if app_boundary: return self.reply_app(code,headers,body)
                 return self.reply(200,g.canon(service.status(txid)))
             except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
@@ -274,3 +319,6 @@ if snapshot_boundary:
     assert len(published)>=3 and min(published)==pinned_floor["height"]
     assert max(published)==fixture.ledger.height and len(set(published.values()))==len(published)
     print(f"PASS stock-verified application snapshot generations={sorted(published)}; atomic source, consistent CID closure, no private routes")
+if renewal:
+    assert renewal_observed==[fixture.ledger.height]
+    print(f"PASS dual-witness same-height renewal H{renewal_observed[0]} retained both verified CID generations and stable native identities")
