@@ -104,6 +104,20 @@ if (v.get("activation") is not False or v.get("authority") is not False
 print("PASS inactive 770 modules / 1448 files / 42 loaded")
 PY
 
+advance 'pending grant / genuine native composite tip / four disposable SSH seats'
+env -i PATH="$PATH" HOME="$tmp" TMPDIR="$tmp" bash \
+  "$root/research/genesis_test/browser_visitor_field/qualify_pending.sh" "$stock" \
+  > "$tmp/pending-qualification.log" 2>&1 || {
+    failed=pending-startup
+    for phase in stock-isolated-startup pending-guard-unit-tests native-composite-tip four-loopback-ssh-seats; do
+      if grep -Fxq "PENDING_STAGE $phase" "$tmp/pending-qualification.log"; then failed=$phase; fi
+    done
+    printf 'Pending qualification failed at %s. Private fixture diagnostics suppressed.\n' "$failed"
+    exit 1
+  }
+grep -F 'PASS genuine disposable native H2 composite tip' "$tmp/pending-qualification.log"
+grep -F 'PASS four independent host-key-pinned local SSH' "$tmp/pending-qualification.log"
+grep -F 'zero cold re-admits' "$tmp/pending-qualification.log"
 advance 'original Git objects and browser core'
 # Use the immutable pre-browser regression independently of the PR branch name.
 ref=92a843838ae37264a742b490461d5cfd46fef15e
