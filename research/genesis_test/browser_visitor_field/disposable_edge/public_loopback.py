@@ -18,6 +18,7 @@ import gateway as g
 from adapter import StarterTranche
 from public_visitor_admission import PublicVisitorAdmission, digest
 
+race=os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1"
 if os.environ.get("DISPOSABLE_PUBLIC_VISITOR_LOOPBACK") != "1":
     raise SystemExit("Disposable public-visitor fixture disabled")
 fixture_path=Path(os.environ["EXACT_FIXTURE"])
@@ -56,13 +57,16 @@ p=dict(origin=origin,room=room,readerPins=stockpins,walletFloor=pinned_floor,gen
        sponsorTTLBlocks=12,recipient="alice",starterGrantTEST=25)
 pinned_floor["cid"]=stockpins["cid"]
 build=d/"public-fixture"
-g.render(d/"closed",Path(os.environ["DYNAMIC_MODULE_DIR"]),p,build,disposable=True)
+g.render(d/"closed",Path(os.environ["DYNAMIC_MODULE_DIR"]),p,build,disposable=True,disposable_stale_retry=race)
 manifest=g.parse((build/"build.json").read_bytes())["files"]
 trusted_assets={name:(build/name).read_bytes() for name in manifest}
 assert all(g.sha(b)==manifest[n] for n,b in trusted_assets.items())
 lock=threading.Lock()
 dropped=[]
 counts={}
+grant_nonces=[]
+arrivals=threading.Lock()
+barrier=threading.Barrier(2)
 proof_bytes=0
 def manifest_view():
     feed,objects=feed_for(len(rows))
@@ -118,11 +122,21 @@ class Visitor(BaseHTTPRequestHandler):
             return self.reply(404)
         size=int(lengths[0])
         if not 0 < size <= 131072: return self.reply(404)  # existing edge wire envelope
+        try:
+            wire=self.rfile.read(size)
+            if len(wire)!=size: return self.reply(404)
+            kind=self.path.rsplit("/",1)[1]
+            if race and kind=="grant":
+                nonce=g.parse(wire)["body"]["nonce"]
+                with arrivals:
+                    grant_nonces.append(nonce)
+                    pair=len(grant_nonces)<=2
+                if pair:
+                    barrier.wait(timeout=180)
+        except (ValueError,KeyError,TypeError,threading.BrokenBarrierError):
+            return self.reply(409)
         with lock:
             try:
-                wire=self.rfile.read(size)
-                if len(wire)!=size: return self.reply(404)
-                kind=self.path.rsplit("/",1)[1]
                 counts[kind]=counts.get(kind,0)+1
                 txid=service.grant(canonical(g.parse(wire))) if kind=="grant" else service.payment(wire)
                 if kind=="pay" and not dropped:
@@ -142,8 +156,10 @@ try:
 finally:
     edge.shutdown()
     edge.server_close()
-assert counts=={"grant":2,"pay":2} and dispatch==["sponsor_account","sponsor_account","transfer","transfer"]
+if race: assert grant_nonces==[tranche.first_nonce,tranche.first_nonce,tranche.first_nonce+1]
+assert counts=={"grant":3 if race else 2,"pay":2} and dispatch==["sponsor_account","sponsor_account","transfer","transfer"]
 assert len(dropped)==1 and len(ids)==2 and dropped[0] in ids
 assert fixture.ledger.state["accounts"]["sponsor"]["balance"]==tranche.reserve
 assert sum(a["balance"] for a in fixture.ledger.state["accounts"].values())==10000
+if race: print("PASS grant race: first two use same certified nonce; one refusal, one fresh-nonce retry")
 print(f"PASS disposable public loopback: two bilingual wallets, exact native receipts, no duplicate, 10000 TEST; elapsed={tm.monotonic()-started:.2f}s proof_response_bytes={proof_bytes}")

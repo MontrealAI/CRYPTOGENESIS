@@ -69,8 +69,31 @@ with sync_playwright() as p:
     b=Visitor(browser,"en")
     # Two open independent wallets share a certified sponsor nonce; dispatch sequentially
     # so the second wallet sees the newly certified nonce instead of a stale attempt.
-    aa=a.grant()
-    bb=b.grant()
+    if os.environ.get("DISPOSABLE_VISITOR_GRANT_RACE")=="1":
+        answers={}
+        for index,v in enumerate((a,b)):
+            def collect(response,index=index):
+                if response.url==origin+"/operations/grant" and response.request.method=="POST":
+                    answers[index]=response.status
+            v.page.on("response",collect)
+        first=time.monotonic()
+        for v in (a,b):
+            v.pw.fill(v.recovery)
+            v.button(4).click()
+        until=time.monotonic()+180
+        while len(answers)!=2 and time.monotonic()<until:
+            a.page.wait_for_timeout(100)
+        assert sorted(answers.values())==[200,409]
+        if answers[0]==200:
+            aa=a.balance(25)
+            bb=b.grant()
+        else:
+            bb=b.balance(25)
+            aa=a.grant()
+        print(f"PASS one first reservation and one explicit fresh retry; race_seconds={time.monotonic()-first:.2f}",flush=True)
+    else:
+        aa=a.grant()
+        bb=b.grant()
     assert aa!=bb
     # No private artefact paths exist and malformed status/requests are not accepted.
     assert a.page.evaluate("""async()=>{const unreachable=await fetch('/current.json');

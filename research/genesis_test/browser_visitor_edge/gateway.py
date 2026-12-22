@@ -121,7 +121,8 @@ def replace(s,find,repl):
     require(s.count(find)==1)
     return s.replace(find,repl)
 
-def render(closed,modules,d,out,disposable=False):
+def render(closed,modules,d,out,disposable=False,*,disposable_stale_retry=False):
+    require(not disposable_stale_retry or (disposable is True and d.get('starterGrantTEST')==25 and d.get('genesisSha256')!=GENESIS))
     profile(d,disposable)
     require(not out.exists())
     names={n:digest_bytes((modules if n in ("wallet.mjs","journey.mjs","entrance.mjs") else closed)/n) for n in BORING}
@@ -167,6 +168,34 @@ def render(closed,modules,d,out,disposable=False):
             "(body.payload.amount === 100 || body.payload.amount === 25)")
         output["wallet.mjs"]=wallet.encode()
         output["journey.mjs"]=journey.encode()
+    if disposable_stale_retry:
+        # Fixture-only opt-in. A remote failure cannot release a browser hold.
+        entrance=output["entrance.mjs"].decode()
+        old="""    const s=certifiedState(await read(),profile.pins,identity.account)
+    requireThat(!s.owner && (visitor || bindings.roster?.[s.sponsorNonce]===identity.account))
+    const key='test-grant-v1:'+chain+':'+identity.account
+    await navigator.locks.request(key,async()=>{
+      requireThat(localStorage.getItem(key)===null)
+      const secret=await reauthenticate()
+      try {
+        localStorage.setItem(key,'hold')
+        requireThat(localStorage.getItem(key)==='hold')"""
+        new="""    requireThat(visitor)
+    const account=identity.account
+    const key='test-grant-v1:'+chain+':'+account
+    await navigator.locks.request(key,async()=>{
+      requireThat(identity?.account===account)
+      const s=certifiedState(await read(),profile.pins,account)
+      const prior=localStorage.getItem(key)
+      requireThat(!s.owner && Number.isSafeInteger(s.sponsorNonce) &&
+        (prior===null || (/^nonce:(0|[1-9][0-9]*)$/.test(prior) &&
+          Number.isSafeInteger(Number(prior.slice(6))) && s.sponsorNonce>Number(prior.slice(6)))))
+      const secret=await reauthenticate()
+      try {
+        const marker='nonce:'+s.sponsorNonce
+        localStorage.setItem(key,marker)
+        requireThat(localStorage.getItem(key)===marker)"""
+        output["entrance.mjs"]=replace(entrance,old,new).encode()
     output["local.mjs"]=replace(names["local.mjs"].decode(),"credentials: 'omit'","credentials: 'same-origin'").encode()
     for n in ("index.html","fr.html"): output[n]=replace(names[n].decode(),sri(names["verify.js"]),sri(output["verify.js"])).encode()
     out.mkdir(mode=0o700)

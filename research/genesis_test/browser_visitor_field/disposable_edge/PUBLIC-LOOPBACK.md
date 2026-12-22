@@ -26,3 +26,15 @@ This does not authorize a public bind. Before launch, qualify authenticated
 policy/custody, a separately reviewed public reader and transport, operational
 readiness and field Safari. No live keys, AWS or existing Community chain are
 used here.
+
+## Simultaneous sponsor nonce fixture
+
+With the loopback fixture enabled, additionally opt in with
+`DISPOSABLE_VISITOR_GRANT_RACE=1`. A barrier collects exactly the first two
+disposable grant requests before native admission. Both use the same certified
+sponsor nonce, but only one is reserved and dispatched. The browser retains
+the prior nonce under its account lock. Neither a refusal nor a lost reply
+clears it. An explicit new click succeeds only after the browser independently
+replays a strictly newer sponsor nonce and still sees its account unregistered.
+The original signed operation is not replayed. Opaque holds from other builds
+stay closed. The renderer change is gated to disposable 25 TEST only.
