@@ -46,3 +46,29 @@ The application rechecks the current tip and never obtains operator files from
 the reader. The browser, not the feed, decides finality. The harness still
 binds only loopback using a disposable certificate and generates only fresh
 disposable identities.
+
+## Durable proof retention (disposable source only)
+
+`PublicVisitorProofStore` stores only the exact publisher-scoped verified
+feed/objects in SQLite. A current pointer and its content commit together. On
+each process start it refuses reads until a fresh independent observer capture
+is stock-verified. A CID from an earlier generation is served only after
+hashing its bytes, reconstructing the certified capture, replaying it with the
+stock verifier and establishing its lineage under the current trusted capture.
+An old verified witness proof is historical, never a fresh feed. The current
+witness lease is checked on reads. The store does not mint, admit, bind, obtain
+or authorize live proof publication.
+
+With the same stock settings as above:
+
+```sh
+DISPOSABLE_PUBLIC_SNAPSHOT=1 PYTHONDONTWRITEBYTECODE=1 \
+PYTHONPATH="$STOCK/candidate/baseline:$GRANTS_DIR" \
+  "$STOCK/python/bin/python3.12" \
+  research/genesis_test/browser_visitor_service/test_disposable_public_proof_store.py
+```
+
+This proves reopening after a real process restart, not operational backups,
+distribution, throughput, live HTTPS, or availability. Production still needs
+an approved public observer and an independently qualified read-only serving
+adapter for the current snapshot and immutable historical CID resolution.
