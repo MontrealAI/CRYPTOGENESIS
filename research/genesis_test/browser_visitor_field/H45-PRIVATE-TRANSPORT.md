@@ -58,3 +58,57 @@ The new failure cases cover loss of an early STOP response, missing cleanup jobs
 6. On failure the session requests immediate STOP and exact removal even before the round starts. Preserve the independent timers on uncertainty. Verify host states and firewall separately, then retire only the matching jobs and check the group again. If H4 exists, reject another registration. If H5 exists, recover and verify that receipt without resubmission.
 
 Activation remains blocked until the real gateway deployment, provider and owner processes exchange authenticated observations and the physical Safari receipt is independently observed for settlement. No H4 or H5 evidence is claimed.
+
+## December 23 live read-only evidence and browser transport
+
+At 15:46:16 UTC the isolated native process issued a fresh challenge through the
+Mac CloudShell parent. The read-only SDK inventory matched the private account,
+principal, five stopped instances, nine attached encrypted volumes, four retained
+state devices and pinned firewall. The current field group had no schedules.
+The five old one-time jobs in another group were dated December 20 and provide
+no protection for this window. The scheduler role has the five STOP targets and
+the two scoped revoke actions. No write, witness, registration or payment ran.
+
+Redacted controller result
+
+```json
+{"hosts":5,"receipt":"786e886509c1346af3c67f3f3ab079b8a9610aa783d79bd4430a75500879b9ae","schedules":0,"status":"idle-observed","time":1798040776}
+```
+
+The digest commits to a private observation including a fresh challenge. It is
+not an independently replayable signature. To reproduce the check, use the
+authenticated source at e74592e4d607f0ef28ea238bb01999874a0a734b with its
+link, relay, cloud and sdk_pipe modules in an isolated private directory.
+Place the independently checked inventory.json alongside them. Use CloudShell's
+system Python in isolated mode with the existing authenticated SDK environment.
+
+```bash
+python3 -IB "$dir/fresh_h45_live_pipe.py" parent "$abi_and_stock_json" "$stop_epoch" "$inventory_sha256" "$baseline_sha256"
+```
+
+The second argument after parent is the absolute UNIX deadline, earlier than
+the inventory expiry. The first is a JSON array of the two absolute paths to
+the measured ABI directory and stock root. Use digests of compact sorted
+JSON for the private inventory and sorted baseline rows. Keep these private.
+A new challenge changes the receipt. A stale identity or any change of state
+must abort. Do not use this idle-only command to authorize activation.
+
+The 22 archived assets occupied 19,368,283 bytes including build.json.
+The wasm asset was 10,105,545 bytes. The previous limits could not carry this
+page. On the Mac the new locked frame transport carried a 25,825,377-byte
+envelope with the archived manifest, all 22 files and placeholder metadata
+in 25 body frames, with exact byte equality over a local socket pair.
+This test excludes live seat reports, TLS, witness authority and Safari.
+Reproduce with test_fresh_h45_frames, test_fresh_h45_locked_exchange and
+test_fresh_h45_conduit. For the private archive check call pack using the
+pinned build.json and the exact bytes for every manifest entry, then pass
+request output through fresh_h45_frames.send and read on paired Stream
+endpoints. Verify equality and close both. Retain the original 3 MiB maximum
+for individual frames and signing operations.
+
+No completed encrypted same-account Ohio EBS snapshots were returned for the
+four original state volume IDs. This does not establish whether another backup
+exists. No volume, snapshot, replacement chain or restore was created. Treat
+off-machine recovery as unverified. Preserve the original disks and journals.
+Do not run the older staged owner code alone. The matching locked receiver
+and reconstruction code must be included in the authenticated owner launch.
