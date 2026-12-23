@@ -58,16 +58,16 @@ def validate_plan(plan, decision_raw, decision_sha, transport, known_hosts, now)
 
 
 def checked_rules(ec2,scheduler,plan,spec,spec_pin,baseline,groups,addresses,clock):
-    need(ec2.meta.region_name=="us-east-2" and len(groups)==2 and len(addresses)==2,
+    need(ec2.meta.region_name=="us-east-2" and len(groups)==2 and len(addresses) in (1,2),
          "wrong private deployment")
     controls=read_exact(scheduler,spec,spec_pin,clock)
     need(controls=={k:dict(plan[k],armed=True) for k in ("stop","cleanup")}
-         and provider.digest(dict(run=plan["run"],source=addresses[1]+"/32",port=443))
+         and provider.digest(dict(run=plan["run"],source=addresses[-1]+"/32",port=443))
          ==plan["phone_route"],"wrong run or cellular address")
     pages=ec2.get_paginator("describe_security_group_rules").paginate(
         Filters=[dict(Name="group-id",Values=sorted(groups))])
     rows=[r for page in pages for r in page["SecurityGroupRules"]]
-    return exact_firewall(rows,baseline,plan["baseline"],spec,spec_pin,*groups,"cellular",addresses)
+    return exact_firewall(rows,baseline,plan["baseline"],spec,spec_pin,*groups,"mac" if len(addresses)==1 else "cellular",addresses)
 
 
 def prepare(plan,decision,decision_sha,transport,known_hosts,who,seat,observation,
