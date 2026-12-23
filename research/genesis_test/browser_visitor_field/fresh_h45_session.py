@@ -19,6 +19,15 @@ from fresh_h45_round import FreshRound
 from fresh_h45_streams import PrivateCohort
 
 
+# The installed gateway close timer fires ten seconds before provider STOP.
+# The observed interval between consecutive seat probes was 19 seconds.
+# This is a rejection floor, never a promise that human checks will fit.
+def require_room(stop, clock, phase):
+    sweeps = {"renew":3, "cutover":3, "connect":3, "sponsor":2, "admit-4":2, "admit-5":1}
+    if not clock() + 19 * len(SEATS) * sweeps[phase] < stop - 10:
+        raise TimeoutError("H45 insufficient window before " + phase)
+
+
 class PrivateIO:
     def __init__(self,provider,edge,owner,cohort,claim,renewed,publish_height,observe,clock):
         self.provider,self.edge,self.owner,self.cohort=provider,edge,owner,cohort
@@ -120,10 +129,12 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
                "gateway-ready",start,int(clock()))
         packet,packet_pin=pack(plan,prior,rows,prior_raw,edge.initial_assets())
         need(operator.locked_pin==packet_pin)
+        require_room(stop,clock,"renew")
         operator.locked_receipt=controller(stream,packet,packet_pin)
         window()
         bridge=OrderedBridge(stream,run,prior_pin,stop)
         owner=RemoteOwner(run,prior_pin,stop,bridge.exchange,clock)
+        require_room(stop,clock,"renew")
         claim=journal(claims,"controller",run,prior_pin)
         need(claim(run,"run",prior_pin) is True)
         renewed=owner.renewal(run,stop)
@@ -151,9 +162,11 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
         window()
         from fresh_h45_cutover import Gate
         edge=Gate(stream,edge)
+        require_room(stop,clock,"cutover")
         edge.arm(new,prior_pin,approval)
         window()
         cohort=PrivateCohort(new,decision,approval,rows,window)
+        require_room(stop,clock,"connect")
         cohort.connect(claims,inputs(new,decision,approval),renewed)
         reports={s:v["report"] for s,v in rows.items()}
         first=reports[SEATS[0]]
@@ -168,6 +181,7 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
                 consumed=True
                 return True
             need(consumed)
+            require_room(stop,clock,phase)
             return final_claim(actual,phase,ref)
         io=PrivateIO(operator,edge,owner,cohort,latch,renewed,snapshot,observe,clock)
         io.stop_and_reconcile=finish
