@@ -90,7 +90,7 @@ def settle(*,route,timers,backups,backup_pin,claims,observed,expected,expected_p
         need(scope['run']==plan['run']==timers.s['run'] and digest(scope)==kw['scope_pin'])
         need(route['certificate']==kw['server'] and route['instance']==scope['cloud']['gateway']
              and route['readback']['public_ipv4']==scope['gateway_ip']
-             and route['phone']==scope['addresses'][1]
+             and len(scope['addresses']) in (1,2) and route['phone']==(scope['addresses'][1] if len(scope['addresses'])==2 else None)
              and decode(route['mac_proof']['placement_raw'])['egress']==scope['addresses'][0])
         need(binding(plan['run'],kw['client'],kw['server'],plan['stop']['at'])==plan['owner_channel'])
         admitted=bind(funded=kw['funded'],manifest=kw['page'].raw,now=int(kw['clock']()),**route)
