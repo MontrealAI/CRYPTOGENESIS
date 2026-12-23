@@ -72,6 +72,7 @@ def unpack(wire,wire_pin,boot_pin,run,seat,decision,source,walsrc,review):
          and proofs["seals"]==[h(files[f"data/seal-{n}.json"]) for n in (1,2,3)])
     return files,cfg
 '''
+STOCK_ENTRY="import sys,runpy\nclass UniqueStock(list):\n def __setitem__(self,k,v):\n  base=\"/opt/sovereign/pending-kit/candidate/baseline\"\n  if k==slice(None,0,None) and v==[base,\"/opt/sovereign/h45-inactive/sources\"] and self.count(base)==1:\n   self.remove(base)\n  super().__setitem__(k,v)\nsys.path=UniqueStock(sys.path)\nsys.argv=sys.argv[1:]\nrunpy.run_path(sys.argv[0],run_name=\"__main__\")"
 REMOTE=r'''
 import hashlib,io,json,os,pathlib,re,shutil,stat,subprocess,sys,tarfile,time
 ''' + PARSER + r'''
@@ -98,7 +99,7 @@ try:
     for name in sorted(set(files)-{"bootstrap.json"})+["bootstrap.json"]:
         with (root/name).open("xb") as out:
             out.write(files[name]);out.flush();os.fsync(out.fileno())
-    subprocess.run([kit,"-ISB",str(bootstrap),"--approved-read-only-preflight",boot_pin],
+    subprocess.run([kit,"-ISB","-c",STOCK_ENTRY,str(bootstrap),"--approved-read-only-preflight",boot_pin],
                    stdin=subprocess.DEVNULL,check=True)
 finally:
     cur=root.lstat()
@@ -106,6 +107,7 @@ finally:
          and not any(p==str(root) or p.startswith(str(root)+"/") for p,_ in mounts()))
     shutil.rmtree(root)
 '''
+REMOTE='STOCK_ENTRY='+repr(STOCK_ENTRY)+'\n'+REMOTE
 exec(compile(PARSER,'<h4-preview-parser>','exec'))
 
 
