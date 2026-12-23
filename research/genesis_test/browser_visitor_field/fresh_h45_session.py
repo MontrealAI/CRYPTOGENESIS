@@ -130,6 +130,10 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
         need(operator.plan==new and operator.authority==approval)
         advance_remote(owner,bridge,plan,prior,proposal,approval,rows,int(clock()))
         window()
+        from fresh_h45_cutover import Gate
+        edge=Gate(stream,edge)
+        edge.arm(new,prior_pin,approval)
+        window()
         cohort=PrivateCohort(new,decision,approval,rows,window)
         cohort.connect(claims,inputs(new,decision,approval),renewed)
         reports={s:v["report"] for s,v in rows.items()}
