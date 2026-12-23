@@ -93,6 +93,12 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
     run=plan["run"]
     stop=plan["stop"]["at"]
     cohort=None
+    attempted=False
+    def finish(actual):
+        nonlocal attempted
+        need(actual==run and not attempted)
+        attempted=True
+        return operator.stop_and_reconcile(run)
     try:
         bind_active(plan,prior,prior_pin,rows,int(clock()))
         need(prior["retained"]==digest(funded["retained"]) and
@@ -151,6 +157,7 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
             need(consumed)
             return final_claim(actual,phase,ref)
         io=PrivateIO(operator,edge,owner,cohort,latch,renewed,snapshot,observe,clock)
+        io.stop_and_reconcile=finish
         return run_once(new,decision,approval,funded,ttl,backend,roster,rounds,io,clock)
     finally:
         try:
@@ -163,4 +170,10 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
                     finally:
                         stream.close()
         finally:
-            operator.ensure_closed(run)
+            # Failure before run_once still needs immediate closeout. Once
+            # run_once has taken responsibility, do not repeat an ambiguous STOP.
+            try:
+                if not attempted:
+                    finish(run)
+            finally:
+                operator.ensure_closed(run)
