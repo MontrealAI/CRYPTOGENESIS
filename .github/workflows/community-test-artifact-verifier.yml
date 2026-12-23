@@ -1,0 +1,44 @@
+name: Inactive Community TEST artifact verifier
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - deploy/community-test-verifier/**
+      - .github/workflows/community-test-artifact-verifier.yml
+  push:
+    branches: [main]
+    paths:
+      - deploy/community-test-verifier/**
+      - .github/workflows/community-test-artifact-verifier.yml
+permissions:
+  contents: read
+jobs:
+  verify-fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - name: Verify synthetic file identity and refusals
+        working-directory: deploy/community-test-verifier
+        run: python3 -m unittest -v test_verify.py
+      - name: Build the inactive checker image only
+        run: docker build --network=none -t community-artifact-verifier:fixture deploy/community-test-verifier
+      - name: Check non-root, isolated CLI and missing artifact refusal
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(docker image inspect --format '{{.Config.User}}' community-artifact-verifier:fixture)" = '65532:65532'
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges community-artifact-verifier:fixture --help
+          input="$(mktemp -d)"
+          trap 'rmdir "$input"' EXIT
+          chmod 755 "$input"
+          set +e
+          out="$(docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,source=$input,target=/inputs,readonly" community-artifact-verifier:fixture 2>&1)"
+          rc=$?
+          set -e
+          printf '%s\n' "$out"
+          test "$rc" -eq 1
+          grep -F 'FAIL: Community-00001-Continuity.tar' <<< "$out"
+          grep -F 'No field or public-opening acceptance implied.' <<< "$out"
