@@ -41,3 +41,20 @@ class Hour(TestCase):
         args = plan, '1'*64, '2'*64, '1.1.1.1', 'a'*64, 'b'*64, 1
         self.assertTrue(descriptor(*args, start))
         self.assertRaises(ValueError, descriptor, *args, start+3600)
+
+    def test_read_supervisor_and_closeout(self):
+        from fresh_h45_sdk_pipe import supervise
+        from unittest.mock import Mock
+        cfg = dict(expires=5000)
+        allowed = {digest(cfg): cfg}
+        proc = Mock()
+        proc.wait.return_value = proc.poll.return_value = 0
+        launch = Mock(return_value=proc)
+        with patch('time.time', return_value=1000):
+            supervise(None, allowed, 4720, launch)
+            launch.assert_called_once()
+            launch.reset_mock()
+            for end in (1000, 4721):
+                self.assertRaises(ValueError, supervise, None, allowed, end, launch)
+            self.assertRaises(ValueError, supervise, None, {'0'*64: cfg}, 4600, launch)
+            launch.assert_not_called()

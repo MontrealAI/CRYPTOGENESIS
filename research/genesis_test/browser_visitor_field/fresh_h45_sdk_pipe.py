@@ -41,7 +41,8 @@ def supervise(aws,allowed,stop,launch):
     """launch(fd) starts the pinned, empty-environment native program.
     Its parent retains authority for external STOP throughout.
     """
-    need(0<stop-time.time()<=1800 and allowed and
+    # The read-only parent survives the hour through the 120-second closeout.
+    need(0<stop-time.time()<=3600+120 and allowed and
          all(digest(v)==k and v['expires']>=stop for k,v in allowed.items()))
     parent,child=socket.socketpair()
     with parent,child:
