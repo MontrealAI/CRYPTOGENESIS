@@ -58,14 +58,39 @@ def measure(stage):
     check_floor(funded)
     return funded,backend
 
-def ready_paths(home,stage,read,expected):
+def prior_renewal(stage,expected,retained,new_run=None):
+    """Match one independently pinned renewal-only journal. Never consume or clear it."""
+    from owner_local_h4 import private,read
+    from fresh_h45_provider import H3,pin
+    from cryptogenesis.codec import canonical
+    claims=private(stage/'h45-claims')
+    sponsor=private(stage/'h45-sponsor')
+    need(not any(sponsor.iterdir()) and pin(expected) and pin(retained))
+    files=list(claims.iterdir())
+    need(len(files)==1)
+    path=files[0]
+    need(path.lstat().st_nlink==1)
+    raw=read(path,2048,expected)
+    doc=json.loads(raw)
+    old=doc['run']
+    need(pin(old) and pin(doc['decision']) and old!=new_run and
+         path.name=='fresh-owner-renew-'+old+'.claim' and
+         raw==canonical(dict(role='owner',phase='renew',run=old,decision=doc['decision'],
+                             floor=H3,reference=retained))+b'\n')
+    return old
+
+
+def ready_paths(home,stage,read,expected,previous=None):
     import stat
     # A run marker alone is not sponsorship. Never clear any journal.
     claims=stage/'h45-claims'
     sponsor=stage/'h45-sponsor'
     need(not claims.is_symlink() and not sponsor.is_symlink())
-    need(not any(claims.glob('fresh-owner-*.claim')) and
-         (not sponsor.exists() or not any(sponsor.iterdir())))
+    if previous is None:
+        need((not claims.exists() or not any(claims.iterdir())) and
+             (not sponsor.exists() or not any(sponsor.iterdir())))
+    else:
+        prior_renewal(stage,*previous)
     sources=[]
     vaults=[]
     for root,dirs,files in os.walk(home,followlinks=False):
@@ -118,7 +143,13 @@ def run():
         return value
     import pwd
     print('Checking local paths and journals. No vault contents read.')
-    source,vault,stamp=ready_paths(Path(pwd.getpwuid(os.getuid()).pw_dir),stage,read,UNLOCK_SOURCE)
+    from fresh_h45_provider import digest
+    previous=None
+    claims=stage/'h45-claims'
+    need(not claims.is_symlink())
+    if claims.exists() and any(private(claims).iterdir()):
+        previous=(ask('Independent reconciled renewal journal SHA256'),digest(funded['retained']))
+    source,vault,stamp=ready_paths(Path(pwd.getpwuid(os.getuid()).pw_dir),stage,read,UNLOCK_SOURCE,previous)
     print('Local paths checked. Vault locked. Paste each descriptor line once, then wait.')
     expected=ask('Independent controller descriptor SHA256')
     raw=input('Private controller descriptor JSON > ').encode('ascii')
@@ -135,6 +166,8 @@ def run():
     def unlock():
         isolation()
         tick()
+        if previous is not None:
+            prior_renewal(stage,*previous,new_run=parse(raw)['run'])
         print('Original H3. Renew witnesses. One distinct 100 TEST registration + 14 fee at nonce 1.')
         print('One 7 TEST payment to alice + 9 fee. Never enter a recovery code.')
         authorize(tick)
