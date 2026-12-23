@@ -151,7 +151,7 @@ def remote(w,data,session,mode):
         pairs=[part for row in (placement,cloud,loop) for part in (encode(row),h(encode(row)))]
         answer=json.loads(bind_gateway_observation(*pairs,earliest=session['start'],now=int(time.time())))
         record(w/'observed.json',dict(placement=placement,readback=answer,cert=observed['cert']))
-        file=Path.home()/('H45-'+run[:10]+'.json')
+        file=w/('H45-'+run[:10]+'.json')
         print('MAC FILE',file.name,record(file,dict(placement=placement,readback=answer,
             challenge=token,acknowledgement=ack))[1],flush=True)
         need(select.select([sys.stdin],[],[],300)[0] and input().strip()=='CLOSE')
