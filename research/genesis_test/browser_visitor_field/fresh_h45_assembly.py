@@ -78,7 +78,7 @@ def assembly(*,plan,gates,preview_pins,funded,ttl,backend,clock,page,roster,arch
     return assemble
 
 
-def settle(*,route,timers,backups,backup_pin,claims,observed,expected,expected_pin,**kw):
+def settle(*,route,timers,backups,backup_pin,claims,observed,expected,expected_pin,templates=None,guest=None,**kw):
     from fresh_h45_field_run import field
     from fresh_h45_route import bind
     from fresh_h45_link import binding
@@ -99,6 +99,6 @@ def settle(*,route,timers,backups,backup_pin,claims,observed,expected,expected_p
     except BaseException:
         timers.stop_and_reconcile(timers.s['run'])
         raise
-    return field(timers=timers,backups=backups,backup_pin=backup_pin,claims=claims,
+    return field(templates=templates,guest=guest,timers=timers,backups=backups,backup_pin=backup_pin,claims=claims,
         observed=observed,expected=expected,expected_pin=expected_pin,assemble=assemble,
         preview_pins=preview,**{k:kw[k] for k in ('plan','gates','funded','ttl','clock')})
