@@ -39,8 +39,8 @@ def closed_report(argv,wire,stop):
         _abort(p)
 
 
-def reconcile(*,plan,claims,gates,observed,expected,expected_pin,funded,ttl,clock):
-    need(set(gates)==set(SEATS) and digest(expected)==expected_pin)
+def reconcile(*,plan,claims,gates,observed,expected,expected_pin,funded,ttl,clock,preview_pins):
+    need(preview_pins=={} and set(gates)==set(SEATS) and digest(expected)==expected_pin)
     first=gates[SEATS[0]]
     scope=dict(run=plan['run'],stop=plan['stop']['at'],decision=first['decision_sha'],
                h3_tip=H3,devices={n:plan['seats'][n]['volume'] for n in SEATS})
@@ -48,8 +48,9 @@ def reconcile(*,plan,claims,gates,observed,expected,expected_pin,funded,ttl,cloc
         need(gates[seat]==dict(first,seat=seat) and gates[seat]['plan']==plan)
     replies={}
     for seat in SEATS:
-        argv,raw,_=claim_preview(claims,gate=gates[seat],observed=observed,clock=clock)
+        argv,raw,wire_pin=claim_preview(claims,gate=gates[seat],observed=observed,clock=clock)
         replies[seat]=closed_report(argv,raw,scope['stop'])
+        preview_pins[seat]=wire_pin
     start=int(clock())
     challenge=token_hex(32)
     _,obs,_,_=observed(challenge)
@@ -59,17 +60,19 @@ def reconcile(*,plan,claims,gates,observed,expected,expected_pin,funded,ttl,cloc
 
 
 def field(*,timers,backups,backup_pin,gates,observed,expected,expected_pin,plan,
-          claims,funded,ttl,clock,assemble):
+          claims,funded,ttl,clock,assemble,preview_pins=None):
     """The caller supplies the authenticated owner and publication conduits only
     after the four read-only SSH processes exit and the floor agrees."""
     run=plan['run']
+    args=None
     delegated=False
     try:
         need(timers.s['run']==run)
         armed=timers.handoff(backups,backup_pin)
         need(all(armed[k]==dict(plan[k],armed=True) for k in ('stop','cleanup')))
         prior,rows=reconcile(plan=plan,claims=claims,gates=gates,observed=observed,
-                    expected=expected,expected_pin=expected_pin,funded=funded,ttl=ttl,clock=clock)
+                    expected=expected,expected_pin=expected_pin,funded=funded,ttl=ttl,clock=clock,
+                    preview_pins={} if preview_pins is None else preview_pins)
         args=assemble(prior,rows,timers)
         need(set(args)==set('prior_pin prior_raw backend roster stream operator edge observe inputs archive output'.split())
              and args['prior_pin']==digest(prior) and args['operator'].plan==plan
@@ -81,4 +84,9 @@ def field(*,timers,backups,backup_pin,gates,observed,expected,expected_pin,plan,
                           ttl=ttl,clock=clock,**args)
     finally:
         if not delegated:
-            timers.stop_and_reconcile(timers.s['run'])
+            try:
+                if args is not None:
+                    try:args['edge'].close()
+                    finally:args['stream'].close()
+            finally:
+                timers.stop_and_reconcile(timers.s['run'])
