@@ -4,8 +4,8 @@ from fresh_h45_reconstruct import rebuild,sri,encode,fingerprint
 
 def sample(head):
     floor=dict(head=head,height=3)
-    js=b' const PROFILE = '+encode(dict(floor=floor,guidedEndsAt=88,guidedWallet=True,
-        visitorReturn=None,readMode='private-single-test'))+b'\n'
+    js=b'  const PROFILE = '+encode(dict(floor=floor,guidedEndsAt=88,guidedWallet=True,
+        readMode='private-single-test'))+b'\n'
     assets={str(k):b'data' for k in range(19)}
     assets.update({'verify.js':js,'index.html':b'en '+sri(js),'fr.html':b'fr '+sri(js)})
     raw=encode(dict(files={k:fingerprint(v) for k,v in assets.items()},
