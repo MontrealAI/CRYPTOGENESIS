@@ -53,3 +53,41 @@ def verify_transition(proposal,independent_pin,rows,now):
     need(digest(decision)==independent_pin)
     live,barrier=bind_active(plan,decision,independent_pin,rows,now)
     return live,barrier
+
+
+def advance_local(owner,proposal,approval,rows,confirm,claim):
+    """Installed only by the attended owner after the separate live approval."""
+    from fresh_h45_owner import Owner
+    need(isinstance(owner,Owner) and owner.phase=="sponsor")
+    owner.window()
+    plan,decision=proposal
+    _same_window(owner.plan,owner.authority,owner.reports,plan,decision,approval)
+    verify_transition(proposal,approval,rows,int(owner.clock()))
+    need(confirm(approval,owner.reports,owner.run,owner.stop) is True)
+    owner.phase="hold"
+    owner.plan,owner.authority=deepcopy(plan),approval
+    owner.confirm,owner.claim=confirm,claim
+    owner.window()
+    owner.phase="sponsor"
+
+
+def _same_window(old,previous,reports,new,decision,approval):
+    need(old["gateway_build"]!=new["gateway_build"] and approval!=previous
+         and canonical(new)==canonical(dict(old,gateway_build=new["gateway_build"]))
+         and decision["reports"]==reports and digest(decision)==approval
+         and decision["plan"]==inspect(new)["plan_sha"])
+
+
+def advance_remote(remote,bridge,previous_plan,previous_decision,proposal,approval,rows,now):
+    """Never resend the H3 renewal when connecting the final browser build."""
+    from fresh_h45_exchange import RemoteOwner
+    from fresh_h45_handoff import OrderedBridge
+    need(isinstance(remote,RemoteOwner) and isinstance(bridge,OrderedBridge)
+         and remote.exchange==bridge.exchange and remote.cursor==bridge.cursor==1
+         and remote.run==bridge.run==previous_plan["run"]
+         and remote.stop==bridge.stop==previous_plan["stop"]["at"]
+         and remote.decision==bridge.decision==digest(previous_decision))
+    plan,decision=proposal
+    _same_window(previous_plan,remote.decision,previous_decision["reports"],plan,decision,approval)
+    verify_transition(proposal,approval,rows,now)
+    bridge.decision=remote.decision=approval
