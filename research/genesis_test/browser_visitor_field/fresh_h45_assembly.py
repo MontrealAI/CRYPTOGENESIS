@@ -60,6 +60,9 @@ def assembly(*,plan,gates,preview_pins,funded,ttl,backend,clock,page,roster,arch
         op=Operator(plan=plan,prior=prior,authority=authority,rows=rows,scope=scope,
                     scope_pin=scope_pin,client=client,server=server,packet_pin=packet_pin,
                     provider=provider,closeout=timers,independent=independent,clock=clock)
+        from fresh_h45_review_link import Desk
+        if isinstance(transport_decision,Desk):
+            op.review_renewal=transport_decision.evidence
         inputs=channels(plan=plan,gates=gates,preview_pins=dict(preview_pins),rows=rows,
             funded=funded,ttl=ttl,backend=backend,clock=clock,operator=op,
             transport_decision=transport_decision,active_observation=active_observation)
