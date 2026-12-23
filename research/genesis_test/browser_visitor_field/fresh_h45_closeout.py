@@ -24,7 +24,7 @@ class Closeout:
         self.bound={r["SecurityGroupRuleId"]:r for r in s["temporary"]}
         need(len(self.bound)==len(s["temporary"]) and len(self.bound)>0,"duplicate rule")
         exact_firewall(s["baseline"]+s["temporary"],s["baseline"],s["baseline_pin"],
-                       spec,s["controls_pin"],s["gateway"],s["endpoint"],"cellular",s["addresses"])
+                       spec,s["controls_pin"],s["gateway"],s["endpoint"],"mac" if len(s["addresses"])==1 else "cellular",s["addresses"])
 
     def inspect(self):
         s=self.s
