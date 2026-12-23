@@ -1,0 +1,30 @@
+# Community 00001 private H45 transport
+
+Use only the Founder-authorized original seats and the separately approved fresh operation in #184. Keep all live inputs, IPs, exact host IDs, unredacted receipts and decision packets outside GitHub. A private session does not establish public availability or independent administration.
+
+## Reproduce the offline checks
+
+Use the measured validator distribution in isolated mode with the candidate baseline and the authenticated field directory on the import path. Use the SHA-pinned companion tree described in H4-INACTIVE-BOOT-STAGE.md. Preserve the original files. The H45 guest inventory must be 7e923d2d4ee54116ff7178149da1d0ef71148144ec2816143fd6b23c95e4fa5a with bootstrap 2d4c076f8032ce6a06f52a5b9fdf5359bb5ec1225811977c80595af225e9e1d8.
+
+1. Load test_fresh_h45_exchange and test_fresh_h45_transport through unittest. Neither uses live credentials.
+2. Call test_fresh_h45_transport.check_archive with the measured templates and a mapping of the guest bootstrap and sources tree from fresh_h45_stage. Keys are POSIX paths relative to the new guest directory. Values are raw bytes. The check uses fixture identities and creates no SSH session.
+3. Call test_fresh_h45_preview.exercise with the private native-keyfree member map plus measured wal.py, the archived seat index bytes and independently pinned SHA-256 values for SHA256SUMS and the seat index. Preserve original bytes, including newlines. The diagnostics reject a changed seal. They do not inspect disks.
+4. Confirm the original proof pins match on Ubuntu and Mac using SHA-256 of sorted compact ASCII JSON. That check complements each archive's raw-byte validation.
+
+## Deployment boundaries
+
+The Mac controller can collect a cellular address with fresh_h45_phone.py in a new private directory. This is owner input, not evidence that Safari reached the gateway. Confirm current network addresses again if the carrier changes route. Remove the temporary address record at closeout.
+
+Verify active Free Plan coverage, account, deployment pins, original encrypted volumes, complete firewall baseline, five-host STOP and exact per-rule cleanup with independent readback. Never reuse completed schedules. Keep the previous grant route closed. Allow private HTTPS only with the approved owner session and current Mac and cellular /32 rules. Require system trust, IP SAN and removal of the certificate route.
+
+Use fresh_h45_transport.claim_delivery with the separate inactive decision. Require the exact template digests and current provider and TLS observations. Re-read the installed guest inventory before private diagnostics. Use fresh_h45_preview_delivery.claim_preview on all four seats, close their diagnostic mounts and bind the four read-only replies via fresh_h45_binding.read_floor against independent stored expectations. Any pending request, changed seat or existing admission claim requires reconciliation. Do not continue from a different floor.
+
+The operator must authenticate both directions of the exchange independently of fresh_h45_exchange. No HTTP body, message challenge or IP address authenticates an owner. Keep the existing attended no-swap vault procedure on Ubuntu. Bind approval to the final report digest and owner channel. Only an authenticated renewal may enter fresh_h45_active_delivery.claim_channel. Keep the original enrollment and threshold. Supply phase records with independent Safari observations. A stale or uncertain response consumes the attempt.
+
+## Recovery and evidence
+
+At any discrepancy close all channels and invoke the authorized STOP and exact rule removal. Verify five stopped states, original rules and no residual schedules independently. Retain claims. Compare all four validator histories, pending journals, sponsor journal, admission claims, witnessed seals and Safari IDs before considering a retry. Never issue another grant from an ambiguous response. A certified Block 4 requires payment-only continuation after reconciliation, not a fresh H3 run.
+
+H4 registration debits the sponsor 114 TEST and credits a distinct account 100 and fees 14. H5 debits that new account 16, credits Alice 7 and fees 9. Verify original wallet balance 100 and unchanged nonce, new balance 84, total 10,000, native quorum and witness checkpoint plus independent physical Safari verification. Publish only redacted evidence. Public opening requires a separate qualification including operation without either workstation.
+
+These components are not a stand-alone launcher. The authenticated owner channel, actual provider and gateway observations, one-shot execution, active streams and physical confirmation must still be integrated and verified before live use.
