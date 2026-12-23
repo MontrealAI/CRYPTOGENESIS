@@ -10,7 +10,6 @@ from cryptogenesis import history,ledger,wallet
 from fresh_h45_owner import Owner
 from fresh_h45_receipts import need,digest
 from fresh_h45_provider import pin
-from fresh_h45_journal import held_journal
 from owner_local_h4 import WITNESSES, CAP
 
 ORDER=("renew","sponsor","registration","payment")
@@ -71,6 +70,7 @@ def local_session(owner,bindings,directory,unlocked,observe):
     """Run only in the existing attended, isolated Ubuntu custody process.
     observe(kind, deadline) gets no proposed ID. It must use independent evidence.
     """
+    from fresh_h45_journal import held_journal
     need(isinstance(owner,Owner) and owner.phase=="renew")
     owner.window()
     need(unlocked["schema"]=="community-00001-ubuntu-wallets/1")
