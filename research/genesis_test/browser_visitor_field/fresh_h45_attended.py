@@ -24,7 +24,7 @@ def isolation():
 
 
 def attend(*,stage,ip,run,stop,client,server,packet_pin,authority,funded,backend,
-           ttl,claims,sponsor,confirm,observe,local_unlock):
+           ttl,claims,sponsor,confirm,observe,local_unlock,entry=None):
     """The local attendance adapter owns unlock, terminal input and cancellation.
     confirm must obtain independent authority for both the prior and rebuilt page.
     This function never exports the clear wallets or the local signer.
@@ -42,6 +42,7 @@ def attend(*,stage,ip,run,stop,client,server,packet_pin,authority,funded,backend
         plan,decision,rows,raw,assets,locked=receive(peer,packet_pin,channel,funded,ttl,time.time)
         need(plan['run']==run and digest(decision)==authority and
              decision['channel']==channel and plan['stop']['at']==stop)
+        need(callable(entry))
         print("LOCKED PACKET",locked,flush=True)
         def checked(pin,reports,actual,end):
             window.left()
@@ -72,6 +73,9 @@ def attend(*,stage,ip,run,stop,client,server,packet_pin,authority,funded,backend
                 peer.write(data)
             def close(self):
                 peer.close()
-        custody(First(),owner,answer,decision,rows,raw,assets,checked,claims)
+        from fresh_h45_external import local
+        def readback(stream,actual,height):
+            local(stream,run,actual,height,ip,server,entry)
+        custody(First(),owner,answer,decision,rows,raw,assets,checked,claims,readback)
     finally:
         peer.close()
