@@ -173,6 +173,8 @@ class SeatStream:
         self.sp=digest(self.scope)
         _,cfg=active(data,h(data),self.boot,self.plan["run"],self.seat,self.authority,self.sp,self.barrier)
         self.next=4
+        from fresh_h45_instance_connect import refresh
+        refresh(gate["transport"],self.plan,self.seat)
         self.left()
         p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                            bufsize=0,start_new_session=True)
@@ -220,6 +222,8 @@ class SeatStream:
         argv=_pinned_ssh(t,self.plan,self.seat,cmd,now)
         _claim(self.directory,dict(plan=self.plan,seat=self.seat,decision_sha=self.authority),
                "fresh-marker-"+str(height),pin)
+        from fresh_h45_instance_connect import refresh
+        refresh(t,self.plan,self.seat)
         self.left()
         p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                            bufsize=0,start_new_session=True)
