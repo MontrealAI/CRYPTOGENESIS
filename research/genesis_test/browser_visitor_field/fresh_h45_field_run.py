@@ -64,6 +64,8 @@ def deliver_sources(plan,gates,claims,observed,clock,templates,guest,timers,arme
             ('plan','transport','decision','decision_sha','seat','known_hosts')})
         expected=source_receipt(seat)
         need(timers.live()==armed)
+        from fresh_h45_instance_connect import refresh
+        refresh(gate["transport"],plan,seat)
         left=_deadline(plan['stop']['at'])
         p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                            stderr=subprocess.DEVNULL,bufsize=0,start_new_session=True)
@@ -88,6 +90,8 @@ def reconcile(*,plan,claims,gates,observed,expected,expected_pin,funded,ttl,cloc
     replies={}
     for seat in SEATS:
         argv,raw,wire_pin=claim_preview(claims,gate=gates[seat],observed=observed,clock=clock)
+        from fresh_h45_instance_connect import refresh
+        refresh(gates[seat]["transport"],plan,seat)
         replies[seat]=closed_report(argv,raw,scope['stop'])
         preview_pins[seat]=wire_pin
     start=int(clock())
