@@ -46,6 +46,17 @@ class Session(TestCase):
             commission(prior={},prior_pin="invalid",rows={},prior_raw=b"",plan=dict(run="test",stop={"at":30}),
                        funded=None,ttl=1,backend=None,roster=None,stream=link,operator=cloud,
                        edge=edge,observe=None,inputs=None,archive=None,claims=None,output=None,clock=lambda:10)
+        cloud.stop_and_reconcile.assert_called_once_with("test")
         cloud.ensure_closed.assert_called_once_with("test")
         edge.close.assert_called_once()
         link.close.assert_called_once()
+
+    def test_lost_early_stop_response(self):
+        cloud,edge,link=Mock(),Mock(),Mock()
+        cloud.stop_and_reconcile.side_effect=TimeoutError
+        with self.assertRaises(TimeoutError):
+            commission(prior={},prior_pin="invalid",rows={},prior_raw=b"",plan=dict(run="test",stop={"at":30}),
+                       funded=None,ttl=1,backend=None,roster=None,stream=link,operator=cloud,
+                       edge=edge,observe=None,inputs=None,archive=None,claims=None,output=None,clock=lambda:10)
+        cloud.stop_and_reconcile.assert_called_once_with("test")
+        cloud.ensure_closed.assert_called_once_with("test")
