@@ -97,6 +97,9 @@ class Gateway:
                 need(fingerprint(encode(self.cfg))==self.pin)
                 cmd=command(mode,run,self.entry,self.modules,relay,plan['gateway_build'])
                 argv=transport(self.cfg,plan,cmd,stop-int(time.time()))
+                from fresh_h45_instance_connect import refresh
+                refresh(self.cfg,plan)
+                window.left()
                 p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                                    stderr=subprocess.DEVNULL,bufsize=0,start_new_session=True)
                 self.procs.append(p)
@@ -154,6 +157,8 @@ class Install:
         stop=plan['stop']['at']
         need(self.confirm() is True)
         argv=transport(self.cfg,plan,command,stop-int(time.time()))
+        from fresh_h45_instance_connect import refresh
+        refresh(self.cfg,plan)
         left=parse(conf)['expires']-time.time()
         need(left>0)
         result=subprocess.run(argv,input=wire,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
