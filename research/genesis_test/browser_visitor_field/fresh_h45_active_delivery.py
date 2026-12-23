@@ -12,7 +12,7 @@ import shlex
 import tarfile
 
 from fresh_h45_delivery import BOOT as BOOTSTRAP, SOURCE
-from fresh_h45_preview_delivery import PARSER as PREVIEW, WAL_SOURCE, REVIEW
+from fresh_h45_preview_delivery import STOCK_ENTRY, PARSER as PREVIEW, WAL_SOURCE, REVIEW
 import fresh_h45_transport as controller
 import fresh_h45_provider as provider
 from payment_provider_stdio import digest
@@ -58,7 +58,7 @@ def active(wire, wire_pin, boot_pin, run, seat, decision, scope_pin, barrier_pin
 '''
 exec(compile(PARSER,'<h4-active-parser>','exec'))
 
-REMOTE=r'''
+REMOTE='STOCK_ENTRY='+repr(STOCK_ENTRY)+'\n'+r'''
 import hashlib,io,json,os,pathlib,re,select,shutil,stat,subprocess,sys,tarfile,time
 ''' + "\n" + f"SOURCE={SOURCE!r}\nWAL_SOURCE={WAL_SOURCE!r}\nREVIEW={REVIEW!r}\n" + PARSER + r'''
 wire_pin,boot_pin,run,seat,decision,scope,barrier_pin,bootstrap_pin,length,stop=sys.argv[1:]
@@ -93,7 +93,7 @@ try:
         with (root/name).open("xb") as out:
             out.write(files[name]);out.flush();os.fsync(out.fileno())
     print("H45 INPUTS STAGED "+wire_pin,flush=True)
-    subprocess.run(["/opt/sovereign/pending-kit/python/bin/python3.12","-ISB",str(bootstrap),
+    subprocess.run(["/opt/sovereign/pending-kit/python/bin/python3.12","-ISB","-c",STOCK_ENTRY,str(bootstrap),
                     "--approved-fresh-h45-bootstrap",boot_pin],check=True)
 finally:
     s=root.lstat()
