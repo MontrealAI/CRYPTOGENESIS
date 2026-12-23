@@ -180,13 +180,16 @@ class FreshRound(GuardedRound):
         wallet.write_json(self.root/(stage+"-witnessed.json"),witness_response)
         # Do not re-apply a partly committed witness response after restart.
         wallet.write_json(self.root/(stage+"-accept-claimed.json"),{"id":expected_id,"tip":advanced.tip})
+        from fresh_h45_retention import retain
         receipt=None
+        retained={}
         for n in SEATS:
             result=self.call(n,"accept",seal,fragments)
             ensure(result["height"]==advanced.height and result["tip"]==advanced.tip
                    and result["ids"]==[expected_id] and result["checkpoint"]==cp
                    and type(result["receipts"]) is list and len(result["receipts"])==1,
                    "guarded seat did not persist the exact witnessed block")
+            retained[n]=retain(self.root,stage,n,result,parent.round_envelope_budget)
             if receipt is None: receipt=result["receipts"][0]
             ensure(result["receipts"]==[receipt],"guarded seat settlement proofs disagree")
             self.measure(n,advanced)
@@ -194,7 +197,7 @@ class FreshRound(GuardedRound):
         row={"id":expected_id,"parent_tip":parent.tip,"chain":parent.chain_id,"height":advanced.height,
              "tip":advanced.tip,"native":len(block["certificate"]),"witnesses":len(cp["approvals"]),
              "valid_until":cp["statement"]["valid_until"],"persisted":list(SEATS),
-             "balances":state,"supply":sum(state.values())}
+             "balances":state,"supply":sum(state.values()),"acceptance_pins":retained}
         wallet.write_json(self.root/(stage+"-complete.json"),row)
         if stage=="grant":
             self.four=loads(canonical(seal,max_bytes=parent.round_envelope_budget),max_bytes=parent.round_envelope_budget)
