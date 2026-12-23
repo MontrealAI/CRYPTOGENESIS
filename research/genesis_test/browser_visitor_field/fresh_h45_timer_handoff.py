@@ -17,7 +17,7 @@ class Timers:
         self.group=self.spec['group']
         self.rows=[self.spec['stop'],*self.spec['cleanup']]
         self.jobs={r['name']:request(self.spec,r) for r in self.rows}
-        need(len(self.jobs)==len(self.rows)==5,'expected STOP and four private rules')
+        need(len(self.s['addresses']) in (1,2) and len(self.jobs)==len(self.rows)==3+len(self.s['addresses']),'expected STOP and exact private rules')
         self.once=False
 
     def names(self):
@@ -41,7 +41,7 @@ class Timers:
         s=self.s
         _,rules=self.closeout.inspect()
         exact_firewall(rules,s['baseline'],s['baseline_pin'],self.spec,s['controls_pin'],
-                       s['gateway'],s['endpoint'],'cellular',s['addresses'])
+                       s['gateway'],s['endpoint'],'mac' if len(s['addresses'])==1 else 'cellular',s['addresses'])
         return read_exact(self.scheduler,self.spec,s['controls_pin'],self.clock)
 
     def handoff(self,backups,backup_pin):
