@@ -103,6 +103,9 @@ class Gateway:
                 streams.append(Pipe(p.stdout,p.stdin,window))
             window.left()
             need(all(p.poll() is None for p in self.procs))
+            need(streams[0].read(80)==('listening:'+run).encode())
+            window.left()
+            need(all(p.poll() is None for p in self.procs))
             self.announce(run,authority,packet,stop)
             return streams[0],streams[1],self.close
         except BaseException:
