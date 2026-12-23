@@ -95,7 +95,7 @@ def child(role,path,tag,*descriptors):
             return prompt('Ubuntu prior authority',run,end,None),prompt('Ubuntu rebuilt decision',run,end,None)
         return review_child(*fds,stop=stop,backend=backend,owner_read=owner_read,
             initial=dict(funded=funded,route=route,manifest=page.raw,
-                         assets=assets(out/'initial',page.raw),expected=kw['expected']),
+                         assets=assets(page.output/'initial',page.raw),expected=kw['expected']),
             review_args=dict(shared,known=known,pins=cfg['pins']))
     plan=bind(funded=funded,manifest=page.raw,now=int(time.time()),**route)['plan']
     edge=socket_edge((src/'gateway.py').read_bytes(),funded['grant_account'])
