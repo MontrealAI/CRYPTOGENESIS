@@ -148,7 +148,19 @@ class Interlock(TestCase):
             (sponsor/'unknown').touch()
             self.assertRaises(ValueError,prior_renewal,stage,expected,retained)
             (sponsor/'unknown').unlink()
+            other='6'*64
+            journal(claims,'owner',other,'7'*64)(other,'renew',retained)
+            second=fingerprint(next(p for p in claims.iterdir() if p!=path).read_bytes())
+            pins=(second,expected)
+            self.assertEqual(prior_renewal(stage,pins,retained),[run,other])
+            for bad in [(expected,), (expected,expected), (expected,'9'*64)]:
+                self.assertRaises(ValueError,prior_renewal,stage,bad,retained)
+            self.assertRaises(ValueError,prior_renewal,stage,pins,retained,other)
+            (sponsor/'unexpected').touch()
+            self.assertRaises(ValueError,prior_renewal,stage,pins,retained)
+            (sponsor/'unexpected').unlink()
             record(run,'sponsor','5'*64)
+            self.assertRaises(ValueError,prior_renewal,stage,pins,retained)
             self.assertRaises(ValueError,prior_renewal,stage,expected,retained)
             self.assertEqual(fingerprint(path.read_bytes()),expected)
 

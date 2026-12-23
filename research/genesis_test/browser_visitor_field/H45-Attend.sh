@@ -36,7 +36,7 @@ def load(name,h):
     sys.modules[name]=m
     exec(compile(src,name,"exec"),vars(m))
     return m
-t=load("fresh_h45_terminal","a517e946be822ba5dd40eb504f8bf477c33f4cf641c69f811c2861c2562d24ad")
+t=load("fresh_h45_terminal","8d3b5bf96be61f34fdf5f90592c5ea0ae7b4f47bd752467b829cb34c27a15d7f")
 measure=t.measure
 def checked(stage):
     result=measure(stage)

@@ -59,25 +59,36 @@ def measure(stage):
     return funded,backend
 
 def prior_renewal(stage,expected,retained,new_run=None):
-    """Match one independently pinned renewal-only journal. Never consume or clear it."""
+    """Match independently pinned renewal-only journals. Never consume or clear it."""
     from owner_local_h4 import private,read
     from fresh_h45_provider import H3,pin
     from cryptogenesis.codec import canonical
     claims=private(stage/'h45-claims')
     sponsor=private(stage/'h45-sponsor')
-    need(not any(sponsor.iterdir()) and pin(expected) and pin(retained))
-    files=list(claims.iterdir())
-    need(len(files)==1)
-    path=files[0]
-    need(path.lstat().st_nlink==1)
-    raw=read(path,2048,expected)
-    doc=json.loads(raw)
-    old=doc['run']
-    need(pin(old) and pin(doc['decision']) and old!=new_run and
-         path.name=='fresh-owner-renew-'+old+'.claim' and
-         raw==canonical(dict(role='owner',phase='renew',run=old,decision=doc['decision'],
-                             floor=H3,reference=retained))+b'\n')
-    return old
+    supplied = (expected,) if isinstance(expected, str) else expected
+    need(type(supplied) is tuple and len(supplied) in (1, 2) and
+         all(pin(v) for v in supplied) and len(set(supplied)) == len(supplied))
+    need(not any(sponsor.iterdir()) and pin(retained))
+    files = list(claims.iterdir())
+    need(len(files) == len(supplied))
+    old_runs = set()
+    matched = set()
+    for path in files:
+        need(not path.is_symlink() and path.is_file() and 0 < path.stat().st_size <= 2048 and path.lstat().st_nlink == 1 and path.name.startswith('fresh-owner-renew-'))
+        old = path.name.removeprefix('fresh-owner-renew-').removesuffix('.claim')
+        need(pin(old) and old != new_run and old not in old_runs)
+        need(path.name == 'fresh-owner-renew-' + old + '.claim')
+        raw = read(path,2048)
+        tag = hashlib.sha256(raw).hexdigest()
+        need(tag in supplied and tag not in matched)
+        doc = json.loads(raw)
+        need(pin(doc['decision']) and raw == canonical(dict(
+            role='owner',phase='renew',run=old,decision=doc['decision'],
+            floor=H3,reference=retained))+bytes([10]))
+        old_runs.add(old)
+        matched.add(tag)
+    need(set(files) == set(claims.iterdir()) and not any(sponsor.iterdir()))
+    return old if len(files) == 1 else sorted(old_runs)
 
 
 def ready_paths(home,stage,read,expected,previous=None):
@@ -147,8 +158,10 @@ def run():
     # This recovery entry is only for the interrupted renewal. A missing
     # claim cannot be treated as an unused owner installation.
     claims=private(stage/'h45-claims')
-    need(len(list(claims.iterdir()))==1 and not any(private(stage/'h45-sponsor').iterdir()))
-    previous=(ask('Independent reconciled renewal journal SHA256'),digest(funded['retained']))
+    count=len(list(claims.iterdir()))
+    need(count in (1,2) and not any(private(stage/'h45-sponsor').iterdir()))
+    pins=tuple(ask('Independent reconciled renewal journal SHA256') for _ in range(count))
+    previous=(pins,digest(funded['retained']))
     source,vault,stamp=ready_paths(Path(pwd.getpwuid(os.getuid()).pw_dir),stage,read,UNLOCK_SOURCE,previous)
     print('Local paths checked. Vault locked. Paste each descriptor line once, then wait.')
     expected=ask('Independent controller descriptor SHA256')
@@ -181,7 +194,7 @@ def run():
         tick()
         return result
     def entry():
-        code=getpass.getpass('Temporary local HTTPS entry code only > ')
+        code=getpass.getpass('43 characters after PRIVATE only (hidden, not SHA256) > ')
         need(re.fullmatch('[A-Za-z0-9_-]{43}',code))
         return code
     attended(raw,expected,stage=stage,funded=funded,backend=backend,local_unlock=unlock,
