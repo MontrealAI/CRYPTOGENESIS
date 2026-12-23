@@ -54,3 +54,20 @@ class SocketTest(unittest.TestCase):
                     args[-1].confirm=lambda:False
                     self.assertRaises(ValueError,owner.write,b"after-stop")
             self.assertRaises(ValueError,binding,args[0],client,client,args[-1].stop)
+
+class OwnerKeepalive(unittest.TestCase):
+    def test_real_tcp_both_directions(self):
+        from fresh_h45_link import keep_owner_route
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname()) as client:
+                peer, _ = server.accept()
+                with peer:
+                    for endpoint in (peer, client):
+                        keep_owner_route(endpoint)
+                        self.assertEqual(endpoint.getsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE), 1)
+                        self.assertEqual(endpoint.getsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPIDLE), 30)
+                        self.assertEqual(endpoint.getsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPINTVL), 15)
+                    client.sendall(b'one')
+                    self.assertEqual(peer.recv(3), b'one')

@@ -40,6 +40,7 @@ t=load("fresh_h45_terminal","a517e946be822ba5dd40eb504f8bf477c33f4cf641c69f811c2
 measure=t.measure
 def checked(stage):
     result=measure(stage)
+    load("fresh_h45_link","0c0d91d110a4b308dbff096f004a5d55248f90f22d8f1efc33a26030ff2742ad")
     load("fresh_h45_attended","00c722622c6faf3c59925dd4b0f765809c4ed4deb1e150ffdb56aa70758d771e")
     load("fresh_h45_attestation","7548b21c414200ec77834f96d251d4db9386d3be7ea60ba7f4f0f67f38c91a94")
     return result

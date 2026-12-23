@@ -84,8 +84,23 @@ def settings(ctx):
     return ctx
 
 
+def keep_owner_route(sock):
+    """Keep the Linux TCP route active while the owner reviews a prompt.
+
+    No application frames, changes to the STOP deadline or automatic reconnect.
+    Local Unix-domain streams have no network route to maintain.
+    """
+    if sock.family == socket.AF_UNIX:
+        return
+    need(sock.family in (socket.AF_INET, socket.AF_INET6))
+    sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 30)
+    sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 15)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+
+
 def handshake(sock,ctx,window,*,host=None,peer=None):
     try:
+        keep_owner_route(sock)
         sock.settimeout(min(10,window.left()))
         sock=ctx.wrap_socket(sock,server_side=host is None,server_hostname=host)
         need(sock.selected_alpn_protocol()==LABEL and not sock.session_reused)
