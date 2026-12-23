@@ -28,6 +28,21 @@ def require_room(stop, clock, phase):
         raise TimeoutError("H45 insufficient window before " + phase)
 
 
+def reviewed_cutover(stop,clock,inputs,new,decision,approval,window,edge,prior_pin):
+    require_room(stop,clock,"cutover")
+    # The independent reviewer can block on operator input. Complete the
+    # review while the guest is still locked, then measure remaining time
+    # again before requesting confirmation on the owner terminal.
+    prepared=inputs(new,decision,approval)
+    window()
+    require_room(stop,clock,"cutover")
+    print("MAC VERIFIED REBUILT DECISION",approval,flush=True)
+    edge.arm(new,prior_pin,approval)
+    window()
+    require_room(stop,clock,"connect")
+    return prepared
+
+
 class PrivateIO:
     def __init__(self,provider,edge,owner,cohort,claim,renewed,publish_height,observe,clock):
         self.provider,self.edge,self.owner,self.cohort=provider,edge,owner,cohort
@@ -162,12 +177,9 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
         window()
         from fresh_h45_cutover import Gate
         edge=Gate(stream,edge)
-        require_room(stop,clock,"cutover")
-        edge.arm(new,prior_pin,approval)
-        window()
+        prepared=reviewed_cutover(stop,clock,inputs,new,decision,approval,window,edge,prior_pin)
         cohort=PrivateCohort(new,decision,approval,rows,window)
-        require_room(stop,clock,"connect")
-        cohort.connect(claims,inputs(new,decision,approval),renewed)
+        cohort.connect(claims,prepared,renewed)
         reports={s:v["report"] for s,v in rows.items()}
         first=reports[SEATS[0]]
         rounds=FreshRound(output/"round",cohort.channels,{s:r["identity"] for s,r in reports.items()},
