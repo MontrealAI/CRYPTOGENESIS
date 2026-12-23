@@ -58,6 +58,50 @@ def measure(stage):
     check_floor(funded)
     return funded,backend
 
+def ready_paths(home,stage,read,expected):
+    import stat
+    # A run marker alone is not sponsorship. Never clear any journal.
+    claims=stage/'h45-claims'
+    sponsor=stage/'h45-sponsor'
+    need(not claims.is_symlink() and not sponsor.is_symlink())
+    need(not any(claims.glob('fresh-owner-*.claim')) and
+         (not sponsor.exists() or not any(sponsor.iterdir())))
+    sources=[]
+    vaults=[]
+    for root,dirs,files in os.walk(home,followlinks=False):
+        for name in files:
+            if name!='community-00001-private-test-vault.gpg' and not name.endswith('.py'):
+                continue
+            p=Path(root)/name
+            try:
+                s=p.lstat()
+                if not stat.S_ISREG(s.st_mode) or s.st_uid!=os.getuid():continue
+                if name.endswith('.py'):
+                    if 0<s.st_size<=131072:
+                        with open(p,'rb',opener=lambda n,f:os.open(n,f|os.O_NOFOLLOW|os.O_NONBLOCK)) as f:
+                            if hashlib.sha256(f.read(131073)).hexdigest()==expected:sources.append(p)
+                elif s.st_nlink==1 and not s.st_mode&0o077 and 0<s.st_size<=524288:
+                    vaults.append(p)
+            except OSError:continue
+    if len(sources)!=1 or len(vaults)!=1:
+        print('Local source and vault candidate counts',len(sources),len(vaults))
+        raise ValueError('ambiguous or missing owner paths')
+    source,vault=sources[0],vaults[0]
+    need(all(p.is_absolute() and p.resolve(strict=True)==p for p in (source,vault)))
+    read(source,131072,expected,private_mode=False)
+    return source,vault,vault.lstat()
+
+def authorize(tick):
+    import termios
+    termios.tcflush(sys.stdin.fileno(),termios.TCIFLUSH)
+    while True:
+        tick()
+        answer=input('Type RENEW to authorize this verified session or STOP to cancel > ')
+        if answer=='':continue
+        need(answer=='RENEW')
+        tick()
+        return
+
 def run():
     stage=Path.cwd()
     need(len(sys.argv)==1 and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode)
@@ -72,6 +116,10 @@ def run():
         value=input(label+' > ').strip()
         need(pin(value))
         return value
+    import pwd
+    print('Checking local paths and journals. No vault contents read.')
+    source,vault,stamp=ready_paths(Path(pwd.getpwuid(os.getuid()).pw_dir),stage,read,UNLOCK_SOURCE)
+    print('Local paths checked. Vault locked. Paste each descriptor line once, then wait.')
     expected=ask('Independent controller descriptor SHA256')
     raw=input('Private controller descriptor JSON > ').encode('ascii')
     need(fingerprint(raw)==expected)
@@ -89,11 +137,9 @@ def run():
         tick()
         print('Original H3. Renew witnesses. One distinct 100 TEST registration + 14 fee at nonce 1.')
         print('One 7 TEST payment to alice + 9 fee. Never enter a recovery code.')
-        need(input('Type RENEW to authorize this verified session > ')=='RENEW')
-        source=Path(input('Absolute local path to approved unlock module > '))
-        vault=Path(input('Absolute local path to encrypted vault > '))
-        need(all(p.is_absolute() and p.resolve(strict=True)==p for p in (source,vault)))
-        need(vault.name=='community-00001-private-test-vault.gpg')
+        authorize(tick)
+        now=vault.lstat()
+        need(os.path.samestat(stamp,now) and stamp.st_ctime_ns==now.st_ctime_ns)
         code=read(source,131072,UNLOCK_SOURCE,private_mode=False)
         ns=dict(__name__='measured_local_unlock_only',__file__=str(source))
         exec(compile(code,str(source),'exec'),ns)
