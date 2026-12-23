@@ -81,6 +81,15 @@ def install(run,pin):
         payload[key]=data
     need(inp.read(1)==b'')
     units=inventory(run,doc,payload['initial/build.json'])
+    preview=root/'preview.bin'
+    check(preview)
+    need(stat.S_IMODE(preview.lstat().st_mode)==0o400 and preview.stat().st_size<=41<<20)
+    names=sorted(k for k in payload if k.startswith('initial/') and k!='initial/build.json')
+    with preview.open('rb') as f:
+        for k in ['initial/build.json',*names]:
+            data=payload[k]
+            need(f.read(4)==len(data).to_bytes(4,'big') and f.read(len(data))==data)
+        need(f.read(1)==b'')
     c=json.loads(payload['relay.json'])
     need(all(c[k]==doc[k] for k in ('run','stop','expires','server','edge')))
     need(re.fullmatch('[0-9a-f]{64}',doc['accessDigest']))
