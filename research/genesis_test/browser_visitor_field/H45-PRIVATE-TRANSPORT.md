@@ -28,3 +28,33 @@ At any discrepancy close all channels and invoke the authorized STOP and exact r
 H4 registration debits the sponsor 114 TEST and credits a distinct account 100 and fees 14. H5 debits that new account 16, credits Alice 7 and fees 9. Verify original wallet balance 100 and unchanged nonce, new balance 84, total 10,000, native quorum and witness checkpoint plus independent physical Safari verification. Publish only redacted evidence. Public opening requires a separate qualification including operation without either workstation.
 
 These components are not a stand-alone launcher. The authenticated owner channel, actual provider and gateway observations, one-shot execution, active streams and physical confirmation must still be integrated and verified before live use.
+
+## December 23, 2026 operator checkpoint
+
+The last archived floor remains certified H3. Four archived seat receipts agreed on the grant, checkpoint, state and native receipt. The archived grant was already finalized. No current journal or new native receipt was obtained in this update.
+
+A fresh authenticated Ohio inventory returned five stopped hosts, nine encrypted attached disks and four state devices retained on termination. The two scoped groups matched the three original rules. The scheduler group had zero jobs. The Free Plan was active with positive credit at readback. This establishes an idle baseline only. It cannot authorize starting a host or certify a future bill.
+
+The owner reported a current client certificate and transport staging without signing. Both isolated runtimes loaded the new pipe module on the Mac controller. The stock runtime did not load the AWS SDK. These observations do not prove a live mutual TLS session or independent browser verification.
+
+### Reproduce the new checks
+
+From the authenticated field directory run the following with the measured candidate baseline available. Use the isolated stock unittest runner described above for modules importing cryptogenesis. The unit rendering check requires systemd-analyze on Linux.
+
+```sh
+python3 -B -m unittest test_fresh_h45_private_units test_fresh_h45_conduit test_fresh_h45_sdk_pipe
+python3 -B -m unittest test_fresh_h45_session test_fresh_h45_observer test_fresh_h45_cutover test_fresh_h45_reconstruct
+```
+
+The new failure cases cover loss of an early STOP response, missing cleanup jobs, altered retry policy, duplicate SSH keys, a changed page after approval, and requests outside the read-only pipe protocol. Never substitute fixture data for a field receipt.
+
+### Resume and recover
+
+1. Keep the original state disks attached. Compare the complete pinned host, volume and group inventory with fresh provider responses. Validate the Mac's own operator identity. Use the SDK process as the parent of an isolated native controller with an empty environment and a private socketpair. Never send cloud credentials through the pipe.
+2. Check all durable claims before obtaining an activation window. Reconcile all four current journals through read-only diagnostics before admitting any transaction. If a claim exists with uncertain disposition, preserve the run directory and stop. The operator must recover receipts by original ID across all four seats before deciding continuation.
+3. Before any activation verify a new five-host STOP and automatic fallback cleanup. Bind exact temporary rule IDs to separate removal schedules immediately after creation. Verify the rule set, enforce the two approved HTTPS routes and remove certificate validation access. Never accept a completed schedule as a fresh control.
+4. Before release require the owner-first supervisor, live mutual TLS with both certificate pins, four bound diagnostic reports, fresh original witness quorum and independent reconstruction of the 22 assets. Verify the held listener and reconstructed manifest before the native restoration barrier releases Safari. Never launch the wallet service directly.
+5. Require distinct owner and Safari evidence. Record only redacted height, transaction commitments, quorum, verified supply and closeout results. Never commit the owner URL, session data, keys, route addresses or wallet recovery material.
+6. On failure the session requests immediate STOP and exact removal even before the round starts. Preserve the independent timers on uncertainty. Verify host states and firewall separately, then retire only the matching jobs and check the group again. If H4 exists, reject another registration. If H5 exists, recover and verify that receipt without resubmission.
+
+Activation remains blocked until the real gateway deployment, provider and owner processes exchange authenticated observations and the physical Safari receipt is independently observed for settlement. No H4 or H5 evidence is claimed.
