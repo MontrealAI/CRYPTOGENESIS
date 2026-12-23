@@ -25,3 +25,17 @@ class Assembly(TestCase):
                 self.assertEqual(data[s]['gate']['decision'],b'new')
                 self.assertEqual(data[s]['observed']('nonce'),(1,2,3,4,{'x':1}))
             self.assertRaises(ValueError,fn,renewed,{},operator.authority)
+
+    def test_missing_route_stops_before_preview(self):
+        from fresh_h45_assembly import settle
+        from fresh_h45_provider import digest
+        timers=Mock()
+        timers.s={'run':'r'}
+        scope={'run':'r'}
+        with patch('fresh_h45_field_run.field') as start:
+            with self.assertRaises(KeyError):
+                settle(route={},timers=timers,backups=[],backup_pin='',claims=None,
+                       observed=None,expected={},expected_pin='',plan={'run':'r'},
+                       scope=scope,scope_pin=digest(scope))
+            timers.stop_and_reconcile.assert_called_once_with('r')
+            start.assert_not_called()
