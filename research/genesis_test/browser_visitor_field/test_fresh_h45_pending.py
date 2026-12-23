@@ -74,3 +74,43 @@ class Reserved(TestCase):
         self.assertFalse(owner_only(self.root,sponsor,pins)['settlement'])
         (sponsor/'claimed').touch()
         self.assertRaises(ValueError,owner_only,self.root,sponsor,pins)
+
+    def continuation(self):
+        from fresh_h45_resume import Reservation
+        with patch('fresh_h45_pending.check_intent'):
+            r = Reservation(self.root,self.request,{},digest(inventory(self.root)),**self.kw)
+        run='e'*64
+        self.put('fresh-controller-run-'+run+'.claim',
+                 dict(role='controller',phase='run',run=run,floor=H3,decision='2'*64,reference='2'*64))
+        for label in ('source','preview','active'):
+            for seat in SEATS:
+                self.put(f'h4-fresh-{label}-{run}-{seat}.claim',
+                         dict(run=run,decision=('4' if label=='active' else '3')*64,
+                              wire=digest([run,label,seat]),seat=seat))
+        return r,(run,'2'*64,'3'*64,'4'*64,self.ref,self.request.read_bytes())
+
+    def test_once_preserves_reservation(self):
+        r,args=self.continuation()
+        before=inventory(self.root)
+        self.assertTrue(r.reserve_once(*args))
+        after=inventory(self.root)
+        self.assertTrue(before.items() <= after.items())
+        self.assertEqual(len(after),len(before)+1)
+        self.assertRaises(ValueError,r.reserve_once,*args)
+        r.used=False
+        self.assertRaises(ValueError,r.reserve_once,*args)
+
+    def test_never_replace_request(self):
+        r,args=self.continuation()
+        self.assertRaises(ValueError,r.reserve_once,*args[:-2],'0'*64,args[-1])
+        self.assertRaises(ValueError,r.reserve_once,*args[:-1],args[-1]+b'\n')
+        self.request.write_bytes(b'{}')
+        self.assertRaises(ValueError,r.reserve_once,*args)
+
+    def test_no_extra_or_missing_claim(self):
+        r,args=self.continuation()
+        self.put('unexpected.claim',{})
+        self.assertRaises(ValueError,r.reserve_once,*args)
+        (self.root/'unexpected.claim').unlink()
+        next(self.root.glob('fresh-controller-sponsor-*')).unlink()
+        self.assertRaises(ValueError,r.reserve_once,*args)

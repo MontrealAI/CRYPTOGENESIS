@@ -9,7 +9,7 @@ from cryptogenesis.codec import canonical
 from fresh_h45_provider import H3, digest, pin
 from fresh_h45_receipts import need
 
-ALLOWED = {"controller":{"run","sponsor","admit-4","admit-5"},
+ALLOWED = {"controller":{"run","resume","sponsor","admit-4","admit-5"},
            "owner":{"renew","sponsor","registration","payment"}}
 
 

@@ -25,7 +25,7 @@ def record(path,data):
 
 def prepare(*,folder,inputs,floor,live,mac_proof,readback,challenge,earliest,
             room,paths,gateway_cfg,gateway_pin,access,source_pins,guest_pin,
-            independent_build,independent_recipe,independent_mac):
+            independent_build,independent_recipe,independent_mac,resume=None):
     need(all(pin(i) for i in (access,room,guest_pin,independent_build,
          independent_recipe,independent_mac)) and digest(gateway_cfg)==gateway_pin)
     need(set(paths)==set('source inputs index_path wal_path archive_path guest templates claims'.split()))
@@ -66,6 +66,7 @@ def prepare(*,folder,inputs,floor,live,mac_proof,readback,challenge,earliest,
     desk=dict(**paths,closeout=close,closeout_pin=digest(close),gateway_cfg=gateway_cfg,
         gateway_pin=gateway_pin,private=live['snapshot']['hosts'][cloud['gateway']]['private'],
         access=access,pins=source_pins,guest_pin=guest_pin)
+    if resume is not None:desk['resume']=resume
     result=[]
     for role,details in [('review',dict(review,pins=pins)),('desk',desk)]:
         out=folder/role

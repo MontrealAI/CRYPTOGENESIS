@@ -22,7 +22,7 @@ def original(paths,tr):
         Path(paths['wal_path']).read_bytes(),
         {s:digest(dict(volume=v['volume'])) for s,v in tr['seats'].items()},OpenSSLCrypto())
 
-def prepare(w,base,stage,guest,report,source,host_pin,keys_pin):
+def prepare(w,base,stage,guest,report,source,host_pin,keys_pin,*,resume=None):
     from fresh_h45_delivery import BOOT,SOURCE,derive
     from fresh_h45_gateway_install import MODULES
     from fresh_h45_edge import source as edge
@@ -64,14 +64,23 @@ def prepare(w,base,stage,guest,report,source,host_pin,keys_pin):
         need(h(files['sources/'+name])==tag)
     derive((stage/'payment_boot_source_stage.py').read_bytes(),(stage/'payment_boot_delivery.py').read_bytes())
     need(h((stage/'pending_boot_installer.py').read_bytes())=='4ae07bc59b7f6ac053e6439c2d7b7cbaa3a15ae2b6886f16e7a0ba80186c4bbd')
-    need(not any(base.rglob('fresh-controller-admit-*.claim')) and not any(base.rglob('fresh-controller-sponsor-*.claim')))
     claims=base/'h45-controller-claims'
+    need(not any(base.rglob('fresh-controller-admit-*.claim'))
+         and not any(base.rglob('fresh-controller-resume-*.claim')))
+    reserved=list(base.rglob('fresh-controller-sponsor-*.claim'))
+    if resume is None:
+        need(not reserved)
+    else:
+        need(len(reserved)==1 and reserved[0].parent==claims)
     claims.mkdir(mode=0o700,exist_ok=True)
     need(claims.resolve()==claims and not claims.stat().st_mode&0o077)
     paths=dict(source=str(source),inputs=str(w/'inputs'),archive_path=str(Path.home()/'b4-inactive-private-stage.zip'),
                index_path=str(next(base.rglob('seat-index.json'))),wal_path=str(guest/'sources/wal.py'),
                guest=str(guest),templates=str(stage),claims=str(claims))
     inputs,floor=original(paths,tr)
+    if resume is not None:
+        from fresh_h45_resume import from_record
+        from_record(claims,inputs['funded'],resume)
     src={}
     for n in ['gateway.py','guided_render.py','entrance.mjs']+['fresh_h45_'+m+'.py' for m in
         [*MODULES,'gateway_install','measure','phase_read']]:
@@ -85,6 +94,7 @@ def prepare(w,base,stage,guest,report,source,host_pin,keys_pin):
     data=dict(cfg=cfg,keys=keys,transport=tr,gateway=gateway,paths=paths,
         guest_pin=digest({k:h(v) for k,v in files.items()}),pins={k:h(v) for k,v in src.items()},
         access=(w/'entry.sha256').read_text(),room=secrets.token_hex(32))
+    if resume is not None:data['resume']=resume
     need(len(data['access'])==64)
     print('OPERATOR RECORD',record(w/'operator.json',data)[1],flush=True)
 

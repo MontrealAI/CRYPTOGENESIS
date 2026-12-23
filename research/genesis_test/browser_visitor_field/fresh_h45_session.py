@@ -68,6 +68,7 @@ class PrivateIO:
         need(raw in (canonical(grant),canonical(grant)+b"\n")
              and set(grant)=={"body","proof","id"}
              and digest(dict(body=grant["body"],proof=grant["proof"]))==grant["id"])
+        self.grant_raw=raw
         self.grant_id=grant["id"]
         return grant
 
@@ -112,7 +113,7 @@ class PrivateIO:
 
 
 def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,stream,
-               operator,edge,observe,inputs,archive,claims,output,clock):
+               operator,edge,observe,inputs,archive,claims,output,clock,reservation=None,preview=None):
     """Caller must guarantee an outer STOP even if credential or config loading fails."""
     run=plan["run"]
     stop=plan["stop"]["at"]
@@ -176,6 +177,9 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
         advance_remote(owner,bridge,plan,prior,proposal,approval,rows,int(clock()))
         window()
         from fresh_h45_cutover import Gate
+        if reservation is not None:
+            need(claims==reservation.root and ttl==1)
+            edge.reserved_raw=reservation.original()
         edge=Gate(stream,edge)
         prepared=reviewed_cutover(stop,clock,inputs,new,decision,approval,window,edge,prior_pin)
         cohort=PrivateCohort(new,decision,approval,rows,window)
@@ -194,6 +198,9 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
                 return True
             need(consumed)
             require_room(stop,clock,phase)
+            if phase=='sponsor' and reservation is not None:
+                need(actual==run)
+                return reservation.reserve_once(run,prior_pin,preview,approval,ref,io.grant_raw)
             return final_claim(actual,phase,ref)
         io=PrivateIO(operator,edge,owner,cohort,latch,renewed,snapshot,observe,clock)
         io.stop_and_reconcile=finish

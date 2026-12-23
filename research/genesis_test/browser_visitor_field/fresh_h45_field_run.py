@@ -103,7 +103,7 @@ def reconcile(*,plan,claims,gates,observed,expected,expected_pin,funded,ttl,cloc
 
 
 def field(*,timers,backups,backup_pin,gates,observed,expected,expected_pin,plan,
-          claims,funded,ttl,clock,assemble,preview_pins=None,templates=None,guest=None):
+          claims,funded,ttl,clock,assemble,preview_pins=None,templates=None,guest=None,reservation=None):
     """The caller supplies the authenticated owner and publication conduits only
     after the four read-only SSH processes exit and the floor agrees."""
     run=plan['run']
@@ -119,11 +119,16 @@ def field(*,timers,backups,backup_pin,gates,observed,expected,expected_pin,plan,
                     expected=expected,expected_pin=expected_pin,funded=funded,ttl=ttl,clock=clock,
                     preview_pins={} if preview_pins is None else preview_pins)
         args=assemble(prior,rows,timers)
+        if reservation is not None:
+            need(reservation.root==claims)
+            preview=gates[SEATS[0]]['decision_sha']
         need(set(args)==set('prior_pin prior_raw backend roster stream operator edge observe inputs archive output'.split())
              and args['prior_pin']==digest(prior) and args['operator'].plan==plan
              and args['operator'].stop_and_reconcile==timers.stop_and_reconcile
              and args['operator'].ensure_closed==timers.ensure_closed)
         need(timers.live()==armed)
+        if reservation is not None:
+            args.update(reservation=reservation,preview=preview)
         delegated=True
         return commission(prior=prior,rows=rows,plan=plan,claims=claims,funded=funded,
                           ttl=ttl,clock=clock,**args)

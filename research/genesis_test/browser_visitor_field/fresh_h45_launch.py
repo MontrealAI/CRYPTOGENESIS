@@ -112,7 +112,12 @@ def child(role,path,tag,*descriptors):
     claims=Path(cfg['claims'])
     need(claims.resolve(strict=True)==claims and claims.is_dir()
          and not any(claims.glob('fresh-controller-admit-*.claim'))
-         and not any(claims.glob('fresh-controller-sponsor-*.claim')))
+         and not any(claims.glob('fresh-controller-resume-*.claim')))
+    if 'resume' in cfg:
+        from fresh_h45_resume import from_record
+        kw['reservation']=from_record(claims,funded,cfg['resume'])
+    else:
+        need(not any(claims.glob('fresh-controller-sponsor-*.claim')))
     result=desk_child(*fds,**shared,**kw,plan=plan,route=route,known_hosts=known,source=src,
         scope_pin=digest(cfg['scope']),backup_pin=digest(cfg['backups']),notice=notice,
         unit_args=unit_args,templates=templates,guest=guest,ttl=1,claims=claims,page=page,

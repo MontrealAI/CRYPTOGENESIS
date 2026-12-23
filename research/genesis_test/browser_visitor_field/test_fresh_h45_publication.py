@@ -66,6 +66,14 @@ class Test(unittest.TestCase):
         with self.assertRaises(ValueError):install(self.root,*fixture(4,self.prev),clock=lambda:10)
 
     def test_frames(self):
+        self.frames(False)
+
+    def test_reserved_frames(self):
+        import os
+        if not os.geteuid():self.skipTest('requires unprivileged mailbox owner')
+        self.frames(True)
+
+    def frames(self,resuming):
         import socket,concurrent.futures
         from fresh_h45_link import Stream
         from types import SimpleNamespace
@@ -88,6 +96,22 @@ class Test(unittest.TestCase):
                 self.assertEqual(token,fingerprint(raw).encode())
                 if h<5:
                     name='grant-request.json' if h==3 else 'payment.wire.json'
+                    if resuming and h==3:
+                        box=self.root/'mailbox'
+                        box.chmod(0o700)
+                        req=dict(body={},proof={})
+                        saved=encode(dict(req,id=fingerprint(encode(req))))+bytes([10])
+                        edge=pub.SettlementEdge.__new__(pub.SettlementEdge)
+                        edge.page=window
+                        edge.phase=name
+                        edge.pub=SimpleNamespace(stream=client,token=token)
+                        edge.reserved_raw=saved
+                        self.assertEqual(edge.read_once(name,80),saved)
+                        self.assertEqual(edge.phase,4)
+                        self.assertRaises(ValueError,pub.restore_request,box,saved)
+                        self.assertEqual((box/name).read_bytes(),saved)
+                        prev=m['snapshot']
+                        continue
                     (self.root/'mailbox'/name).write_bytes(name.encode())
                     client.write(token)
                     self.assertEqual(client.read(),name.encode())

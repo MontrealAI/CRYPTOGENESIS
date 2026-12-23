@@ -108,7 +108,7 @@ def join(w,op_pin,window_pin,live_pin,build_pin,recipe_pin,mac_pin):
         public_ipv4=session['ip'],origin='https://'+session['ip'],certificate=obj['cert'],build=measured,
         challenge_route_removed=observed['acme_removed'],owner_only=observed['rule']['only_route'],
         grant_path_closed=True,certified_floor=H3)
-    records,_,_=prepare(folder=w,inputs=inputs,floor=floor,live=live,mac_proof=proof,readback=rb,
+    records,_,_=prepare(resume=data.get('resume'),folder=w,inputs=inputs,floor=floor,live=live,mac_proof=proof,readback=rb,
         challenge=token,earliest=session['start'],room=data['room'],paths=paths,gateway_cfg=data['gateway'],
         gateway_pin=digest(data['gateway']),access=data['access'],source_pins=data['pins'],guest_pin=data['guest_pin'],
         independent_build=build_pin,independent_recipe=recipe_pin,independent_mac=mac_pin)

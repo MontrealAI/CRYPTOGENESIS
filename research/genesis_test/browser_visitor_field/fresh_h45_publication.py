@@ -128,6 +128,31 @@ def install(root,m,manifest,data,clock=time.time):
                 os.close(fd)
 
 
+def restore_request(box, raw):
+    # Only the authenticated controller conduit can supply this frame.
+    # The service account owns the mailbox. Never truncate a browser submission.
+    import stat
+    need(0 < len(raw) <= 131072 and box.resolve(strict=True)==box)
+    doc=parse(raw[:-1] if raw.endswith(b'\n') else raw)
+    need(set(doc)=={'body','proof','id'})
+    expected=doc.pop('id')
+    need(pin(expected) and fingerprint(encode(doc))==expected)
+    d=os.open(box,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:
+        st=os.fstat(d)
+        need(st.st_uid!=0 and stat.S_IMODE(st.st_mode)==0o700 and
+             set(os.listdir(d))=={'status'})
+        fd=os.open('grant-request.json',os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=d)
+        with os.fdopen(fd,'wb') as f:
+            need(f.write(raw)==len(raw))
+            f.flush()
+            os.fchown(f.fileno(),st.st_uid,st.st_gid)
+            os.fsync(f.fileno())
+        os.fsync(d)
+    finally:
+        os.close(d)
+
+
 def receive(stream,root):
     try:
         for height in (3,4,5):
@@ -141,7 +166,13 @@ def receive(stream,root):
             token=fingerprint(raw).encode()
             stream.write(token)
             if height<5:
-                need(stream.read(64)==token)
+                ack=stream.read(65)
+                if height==3 and ack==b'R'+token:
+                    saved=stream.read(131072)
+                    stream.window.left()
+                    restore_request(root/'mailbox',saved)
+                else:
+                    need(ack==token)
                 name='grant-request.json' if height==3 else 'payment.wire.json'
                 stream.write(mail(root/'mailbox',name,stream.window))
     finally:
@@ -238,8 +269,14 @@ class SettlementEdge:
         need(self.phase==name and name in ('grant-request.json','payment.wire.json')
              and stop==self.page.stop)
         self.phase='hold'
-        self.pub.stream.write(self.pub.token)
+        saved=getattr(self,'reserved_raw',None) if name=='grant-request.json' else None
+        if saved is None:
+            self.pub.stream.write(self.pub.token)
+        else:
+            self.pub.stream.write(b'R'+self.pub.token)
+            self.pub.stream.write(saved)
         raw=self.pub.stream.read(131072)
+        need(saved is None or raw==saved)
         self.phase=4 if name=='grant-request.json' else 5
         return raw
 
