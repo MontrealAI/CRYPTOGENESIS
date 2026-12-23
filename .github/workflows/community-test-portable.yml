@@ -51,3 +51,54 @@ jobs:
           head -c 100 "$RUNNER_TEMP/kit1.tar" > "$RUNNER_TEMP/short.tar"
           if bash "$run" "$RUNNER_TEMP/short.tar" > "$RUNNER_TEMP/refusal" 2>&1; then exit 1; fi
           grep -F 'kit.tar: FAILED' "$RUNNER_TEMP/refusal"
+      - name: Retain the qualified public-input disposable distribution
+        run: |
+          set -euo pipefail
+          kit="$RUNNER_TEMP/kit1.tar"
+          test "$(wc -c < "$kit")" = 52592640
+          echo "0e4bba5d7b7de83ea63f510c385b4410a08b398c80abeb190db18aa58df669c4  $kit" | sha256sum -c -
+          out="$RUNNER_TEMP/community-test-disposable"
+          mkdir "$out"
+          cp "$kit" "$out/Community-00001-Continuity.tar"
+          cp deploy/community-test-portable/run.sh "$out/run.sh"
+          cat > "$out/START.txt" <<'EOF'
+          Community TEST 00001 — disposable recovery only / reprise jetable uniquement.
+          This artifact uses exclusively authenticated public stock inputs and pinned public source.
+          It contains no operational state and does not authorize or demonstrate public deployment.
+          Linux amd64 with Docker Engine; no repository checkout is required for this rehearsal.
+          The bundled runner uses an isolated, non-root, disposable container.
+          The original chain is not accessed or changed.
+          See the exact source and current evidence:
+          https://github.com/MontrealAI/CRYPTOGENESIS/pull/336
+          https://github.com/MontrealAI/CRYPTOGENESIS/issues/188
+          EOF
+          cd "$out"
+          sha256sum Community-00001-Continuity.tar run.sh START.txt > SHA256SUMS
+      - name: Upload only the verified disposable distribution
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: community-test-disposable
+          path: ${{ runner.temp }}/community-test-disposable/
+          if-no-files-found: error
+  fresh-artifact-recovery:
+    needs: portable
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Download the distribution from the successful producer job
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: community-test-disposable
+          path: ${{ runner.temp }}/fresh-community-test-disposable
+      - name: Verify pinned identity and exercise the isolated disposable fixture
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/fresh-community-test-disposable"
+          test "$(find . -maxdepth 1 -type f | wc -l)" = 4
+          sha256sum -c SHA256SUMS
+          test "$(wc -c < Community-00001-Continuity.tar)" = 52592640
+          echo '0e4bba5d7b7de83ea63f510c385b4410a08b398c80abeb190db18aa58df669c4  Community-00001-Continuity.tar' | sha256sum -c -
+          test "$(git hash-object run.sh)" = b78bbf2c54e19ef39fe3dcead55d9eeca57d7bc9
+          bash run.sh Community-00001-Continuity.tar
