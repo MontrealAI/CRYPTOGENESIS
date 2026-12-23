@@ -24,14 +24,14 @@ def rebuild(original,plan,assets,previous,current):
          and floor['head']==previous and previous!=current
          and all(len(x)==64 and set(x)<=set('0123456789abcdef') for x in (previous,current)))
     js=assets['verify.js']
-    prefix=b' const PROFILE = '
+    prefix=b'  const PROFILE = '
     lines=[line for line in js.splitlines() if line.startswith(prefix)]
     need(len(lines)==1)
     line=lines[0]
     config=parse(line[len(prefix):])
     need(encode(config['floor'])==encode(floor)
          and config['guidedEndsAt']==doc['guidedEndsAt']
-         and config['guidedWallet'] is True and config['visitorReturn'] is None
+         and config['guidedWallet'] is True and config.get('visitorReturn') is None
          and config['readMode']=='private-single-test')
     config['floor']['head']=floor['head']=current
     revised=js.replace(line,prefix+encode(config),1)
