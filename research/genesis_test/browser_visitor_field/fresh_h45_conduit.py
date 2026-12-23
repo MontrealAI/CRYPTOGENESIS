@@ -54,9 +54,11 @@ def forward(ssh,service):
     import fresh_h45_frames as frames
     frames.send(service,frames.read(ssh))
     ssh.write(service.read(512))
-    for cap in (MAX,1024,MAX,MAX,MAX):
+    # Renewal, compare/open, H3 readback, sponsor, registration,
+    # H4 readback, payment and H5 readback.
+    for cap in (MAX,1024,160000,MAX,MAX,160000,MAX,160000):
         service.write(ssh.read(cap))
-        ssh.write(service.read(cap))
+        ssh.write(service.read(64 if cap==160000 else cap))
         if cap==1024:
             service.write(ssh.read(1024))
 
