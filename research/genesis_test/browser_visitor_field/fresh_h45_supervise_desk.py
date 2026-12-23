@@ -78,7 +78,7 @@ def review_child(fd,data,pins,*,stop,backend,owner_read,initial,review_args):
     finally:provider.close()
 
 
-def desk_child(fd,timer,data,pins,*,deadline,closeout,closeout_pin,**kwargs):
+def desk_child(fd,timer,data,pin_fd,*,deadline,closeout,closeout_pin,**kwargs):
     from fresh_h45_sdk_pipe import Observer
     from fresh_h45_review_link import Desk
     from fresh_h45_timer_pipe import RemoteTimers
@@ -86,7 +86,7 @@ def desk_child(fd,timer,data,pins,*,deadline,closeout,closeout_pin,**kwargs):
     provider=Observer(fd,deadline)
     timers=RemoteTimers(timer,closeout,closeout_pin,kwargs['backup_pin'],deadline)
     try:
-        decisions=Desk(kwargs['transport'],kwargs['known_hosts'],data,pins,kwargs['plan']['stop']['at'])
+        decisions=Desk(kwargs['transport'],kwargs['known_hosts'],data,pin_fd,kwargs['plan']['stop']['at'])
         try:return execute(timers=timers,provider=provider,transport_decision=decisions,**kwargs)
         finally:decisions.close()
     finally:
