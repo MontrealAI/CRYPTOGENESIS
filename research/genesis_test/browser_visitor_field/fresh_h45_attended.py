@@ -39,9 +39,10 @@ def attend(*,stage,ip,run,stop,client,server,packet_pin,authority,funded,backend
     bindings=measured(stage/'deps')
     peer=owner_connect(stage/'owner-link',ip,run,client,server,window)
     try:
-        plan,decision,rows,raw,assets=receive(peer,packet_pin,channel,funded,ttl,time.time)
+        plan,decision,rows,raw,assets,locked=receive(peer,packet_pin,channel,funded,ttl,time.time)
         need(plan['run']==run and digest(decision)==authority and
              decision['channel']==channel and plan['stop']['at']==stop)
+        print("LOCKED PACKET",locked,flush=True)
         def checked(pin,reports,actual,end):
             window.left()
             need(actual==run and end==stop and reports==decision['reports'])
