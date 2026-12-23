@@ -54,6 +54,12 @@ def gateway(control,address,mac,cert,key,run,client,server,channel,prior,manifes
     try:
         with inherited(address) as listener:
             peer=owner_first(listener,mac,cert,key,run,client,server,window,channel)
+            from fresh_h45_locked_exchange import relay
+            try:
+                relay(control,peer,run,prior)
+            except BaseException:
+                peer.close()
+                raise
             def compare():
                 return crossing(control,peer,run,prior,window.stop,manifest)
             serve(control,peer,run,prior,window.stop,compare,
