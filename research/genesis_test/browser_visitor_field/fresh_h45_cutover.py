@@ -82,6 +82,12 @@ def custody(peer,owner,answer,decision,rows,original,assets,confirm,claims):
         # Independently reconstruct from local inputs before reading the offer.
         from fresh_h45_reconstruct import rebuild as reconstruct
         raw=reconstruct(original,owner.plan,assets,digest(owner.funded['retained']),digest(renewed))
+        # Communicate the independently reconstructed digest before the
+        # controller can issue its compare frame. Never accept an echoed pin.
+        from fresh_h45_provider import inspect
+        local_plan=dict(owner.plan,gateway_build=fingerprint(raw))
+        local_decision=dict(decision,plan=inspect(local_plan)['plan_sha'])
+        print("REBUILT DECISION",digest(local_decision),flush=True)
         offer=peer.read(1024)
         hosted=peer.read(16384)
         proposed=transition(owner.funded,owner.plan,decision,prior,rows,original,renewed,
