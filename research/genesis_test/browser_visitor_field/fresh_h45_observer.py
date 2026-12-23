@@ -49,7 +49,9 @@ def observe(aws,plan,scope,pin,phase,challenge,clock):
          and digest(spec)==scope['controls_pin'] and scope['run']==plan['run'])
     names=[s['name'] for s in [spec['stop'],*spec['cleanup']]]
     cfg=dict(cfg,schedules=names if active else [])
-    raw=collect(aws,cfg,digest(cfg),challenge,clock)
+    from fresh_h45_sdk_pipe import Observer
+    raw=(aws.read(cfg,digest(cfg),challenge,clock) if isinstance(aws,Observer) else
+         collect(aws,cfg,digest(cfg),challenge,clock))
     now=int(clock())
     public_status(raw,cfg,digest(cfg),challenge,start,now)
     route=scope['addresses']
