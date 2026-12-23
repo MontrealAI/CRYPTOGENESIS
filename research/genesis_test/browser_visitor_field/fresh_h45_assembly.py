@@ -78,10 +78,27 @@ def assembly(*,plan,gates,preview_pins,funded,ttl,backend,clock,page,roster,arch
     return assemble
 
 
-def settle(*,timers,backups,backup_pin,claims,observed,expected,expected_pin,**kw):
+def settle(*,route,timers,backups,backup_pin,claims,observed,expected,expected_pin,**kw):
     from fresh_h45_field_run import field
+    from fresh_h45_route import bind
+    from fresh_h45_link import binding
+    from payment_boot_delivery import decode
     preview={}
-    assemble=assembly(preview_pins=preview,**kw)
+    try:
+        plan=kw['plan']
+        scope=kw['scope']
+        need(scope['run']==plan['run']==timers.s['run'] and digest(scope)==kw['scope_pin'])
+        need(route['certificate']==kw['server'] and route['instance']==scope['cloud']['gateway']
+             and route['readback']['public_ipv4']==scope['gateway_ip']
+             and route['phone']==scope['addresses'][1]
+             and decode(route['mac_proof']['placement_raw'])['egress']==scope['addresses'][0])
+        need(binding(plan['run'],kw['client'],kw['server'],plan['stop']['at'])==plan['owner_channel'])
+        admitted=bind(funded=kw['funded'],manifest=kw['page'].raw,now=int(kw['clock']()),**route)
+        need(admitted['plan']==plan)
+        assemble=assembly(preview_pins=preview,**kw)
+    except BaseException:
+        timers.stop_and_reconcile(timers.s['run'])
+        raise
     return field(timers=timers,backups=backups,backup_pin=backup_pin,claims=claims,
         observed=observed,expected=expected,expected_pin=expected_pin,assemble=assemble,
         preview_pins=preview,**{k:kw[k] for k in ('plan','gates','funded','ttl','clock')})
