@@ -78,6 +78,16 @@ def connect_once(root,ssh):
             os.chown(path,0,edge.pw_gid)
             os.chmod(path,0o660)
             listener.listen(1)
+            import subprocess
+            unit='omega-h45-'+root.name
+            def ctl(*args):
+                subprocess.run(['/usr/bin/systemctl',*args],check=True,timeout=min(12,ssh.window.left()),
+                               stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            ctl('is-active','--quiet',unit+'-close.timer')
+            ctl('start',unit+'.socket')
+            ctl('is-active','--quiet',unit+'.socket')
+            ctl('is-active','--quiet',unit+'-close.timer')
+            ssh.write(('listening:'+root.name).encode())
             listener.settimeout(ssh.window.left())
             conn,_=listener.accept()
             with conn:
