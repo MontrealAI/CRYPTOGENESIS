@@ -42,7 +42,7 @@ def collect(aws,config,expected,challenge,clock=time.time):
              Attribute="disableApiStop")["DisableApiStop"]["Value"])
         devices={m["DeviceName"]:m["Ebs"]["VolumeId"] for m in i["BlockDeviceMappings"]
                  if m["Ebs"]["Status"]=="attached"}
-        need(len(devices)==len(i["BlockDeviceMappings"]))
+        need(len(devices)==len(i["BlockDeviceMappings"]) and all(m["Ebs"]["DeleteOnTermination"] is False for m in i["BlockDeviceMappings"] if m["DeviceName"]=="/dev/sdf"))
         hosts[ident]=dict(state=i["State"]["Name"],devices=devices,
                           groups=sorted(x["GroupId"] for x in i["SecurityGroups"]),
                           private=i.get("PrivateIpAddress"),public=i.get("PublicIpAddress"))
@@ -54,7 +54,7 @@ def collect(aws,config,expected,challenge,clock=time.time):
         a,=v["Attachments"]
         need(a["State"]=="attached" and v["State"]=="in-use" and
              hosts[a["InstanceId"]]["devices"][a["Device"]]==v["VolumeId"] and
-             (a["Device"]!="/dev/sdf" or v["Encrypted"] is True))
+             v["Encrypted"] is True)
     for ident,host in hosts.items():
         need(host["groups"]==config["hosts"][ident]["groups"]
              and host["devices"]==config["hosts"][ident]["devices"])
