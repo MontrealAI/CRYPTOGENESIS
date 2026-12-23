@@ -22,6 +22,6 @@ def render(*,client,server,channel,prior,**kw):
     # Prevent socket activation from starting another ceremony on disconnect.
     text=text.replace('[Unit]\n','[Unit]\nStartLimitIntervalSec=infinity\nStartLimitBurst=1\n')
     need('/gateway.py' not in text and text.count('ExecStart=')==1)
-    text=text.replace('[Service]\n','[Service]\nRuntimeDirectory=omega-h45-private-'+run+'\nRuntimeDirectoryMode=0700\nRuntimeDirectoryPreserve=no\n'.replace('\\\n','\n'))
+    text=text.replace('[Service]\n',f'[Service]\nRuntimeDirectory=omega-h45-private-{run}\nRuntimeDirectoryMode=0700\nRuntimeDirectoryPreserve=no\n')
     files[key]=text.encode()
     return files,conf
