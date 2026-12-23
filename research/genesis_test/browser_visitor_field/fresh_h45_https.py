@@ -33,14 +33,15 @@ def units(run,private,mac,cellular,now,expires,stop,edge,edge_sha):
         return a
     if not (re.fullmatch("[a-f0-9]{64}",run) and str(IPv4Address(private))==private
             and any(IPv4Address(private) in net for net in PRIVATE)
-            and ip(mac)!=ip(cellular) and type(now) is type(expires) is type(stop) is int
+            and ip(mac) and (cellular is None or ip(mac)!=ip(cellular)) and type(now) is type(expires) is type(stop) is int
             and now<expires and expires+8<=stop and stop-now<=1200
             and sha256(edge).hexdigest()==edge_sha):
         raise ValueError("wrong run, route, time or measured edge")
     root="/run/omega-00001-visitor/"+run
     name="omega-h45-"+run
+    sources=mac+"/32"+("" if cellular is None else " "+cellular+"/32")
     policy=f"""IPAddressDeny=any
-IPAddressAllow={mac}/32 {cellular}/32
+IPAddressAllow={sources}
 """
     socket=f"""[Unit]
 Description=Private Community TEST HTTPS
