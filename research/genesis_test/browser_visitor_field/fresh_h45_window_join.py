@@ -103,7 +103,7 @@ def join(w,op_pin,window_pin,live_pin,build_pin,recipe_pin,mac_pin):
             need(all(actual.get(k)==v for k,v in wanted.items()))
         return time.time()<session['stop']-90
     measured=measure(data['gateway'],digest(data['gateway']),preliminary,p,src,data['pins'][src.name],
-                     armed,token,leaf=leaf,stage=True)
+                     armed,token,leaf=leaf,stage=not (w/'preview').exists())
     rb=dict(challenge=token,observed_at=int(time.time()),instance=data['gateway']['instance'],
         public_ipv4=session['ip'],origin='https://'+session['ip'],certificate=obj['cert'],build=measured,
         challenge_route_removed=observed['acme_removed'],owner_only=observed['rule']['only_route'],
