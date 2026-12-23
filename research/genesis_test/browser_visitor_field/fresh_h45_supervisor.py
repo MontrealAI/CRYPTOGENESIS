@@ -49,6 +49,11 @@ class Edge:
     def start(self,listener,build):
         from fresh_h45_cutover import measured
         r=self.root
+        from fresh_h45_runtime import wallet_config
+        with wallet_config(r,r.name) as config:
+            self.launch(listener,build,r,config,measured)
+
+    def launch(self,listener,build,r,config,measured):
         with self.lock:
             require(not self.closed and self.child is None and listener.getsockname()==(self.private,443))
             for path in (r/'gateway.py',r/'runtime.json'):
@@ -56,14 +61,14 @@ class Edge:
             require(sha256((r/'gateway.py').read_bytes()).hexdigest()==self.pin
                     and measured(r/'public'/'build.json')==build)
             import json
-            cfg=json.loads((r/'runtime.json').read_bytes())
+            cfg=json.loads(config.read_bytes())
             require(cfg['build']==str(r/'public') and cfg['buildSha256']==build
                     and cfg['mailbox']==str(r/'mailbox') and cfg['proofs']==str(r/'proofs')
                     and time.time()<cfg['expires']<=self.window.stop)
             self.window.left()
             fd=listener.fileno()
             self.child=subprocess.Popen(['/usr/bin/python3','-ISB','-c',CHILD,str(fd),
-                    str(r/'gateway.py'),'serve','--authorized-private-test','--config',str(r/'runtime.json'),
+                    str(r/'gateway.py'),'serve','--authorized-private-test','--config',str(config),
                     '--bind',self.private,'--port','443','--cert',str(r/'tls/fullchain.pem'),
                     '--key',str(r/'tls/key.pem')],pass_fds=(fd,),env={},stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,close_fds=True)
