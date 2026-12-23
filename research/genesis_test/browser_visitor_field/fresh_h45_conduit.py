@@ -51,7 +51,7 @@ class Pipe:
 
 def forward(ssh,service):
     need(ssh.window.stop==service.window.stop)
-    for cap in (MAX,1024,MAX,MAX,MAX):
+    for cap in (MAX,MAX,1024,MAX,MAX,MAX):
         service.write(ssh.read(cap))
         ssh.write(service.read(cap))
         if cap==1024:
