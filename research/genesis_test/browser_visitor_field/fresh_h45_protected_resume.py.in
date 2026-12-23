@@ -1,0 +1,171 @@
+import json,hashlib,boto3,sys,time,secrets
+from pathlib import Path
+from datetime import datetime,timezone
+sys.path[:0]=sys.argv[1:7]
+from fresh_h45_cloud import collect,digest
+def need(x):
+ if not x:raise ValueError("protected window held")
+def checked(path,pin):
+ raw=path.read_bytes()
+ need(hashlib.sha256(raw).hexdigest()==pin)
+ return json.loads(raw)
+w,prev=map(Path,sys.argv[7:9])
+mode=sys.argv[9]
+data=checked(w/"operator.json","@OP@")
+old=checked(prev/"window.json","@OLDWIN@")
+snap=checked(prev/"snapshot.json","@OLDSN@")
+run="@RUN@"
+prefix="h45-"+run[:12]+"-"
+cfg=data["cfg"]
+aws=boto3.Session()
+ec=aws.client("ec2",region_name="us-east-2")
+sch=aws.client("scheduler",region_name="us-east-2")
+group=cfg["schedule_group"]
+role=old["role"]
+ids=sorted(cfg["hosts"])
+gw=cfg["gateway"]
+sg,ep=cfg["gateway_group"],cfg["endpoint_group"]
+need(snap["spec"]["hosts"]==ids and snap["spec"]["role"]==role and snap["spec"]["group"]==group)
+need(aws.client("sts",region_name="us-east-2").get_caller_identity()["Account"]==cfg["account"])
+def names():
+ r=sch.list_schedules(GroupName=group)
+ need(not r.get("NextToken"))
+ return sorted(i["Name"] for i in r["Schedules"])
+def rules():
+ r=ec.describe_security_group_rules(Filters=[dict(Name="group-id",Values=[sg,ep])])
+ need(not r.get("NextToken"))
+ return sorted(r["SecurityGroupRules"],key=lambda x:x["SecurityGroupRuleId"])
+def save(name,v):
+ with (w/name).open("x") as f:f.write(json.dumps(v,sort_keys=True,separators=(",",":")))
+def read(n):return json.loads((w/n).read_bytes())
+def check(rr,extra):
+ need(digest([r for r in rr if r["SecurityGroupRuleId"] not in extra.values()])==old["baseline"])
+ need(len(rr)==len(snap["baseline"])+len(extra))
+ for k,i in extra.items():
+  r,=[r for r in rr if r["SecurityGroupRuleId"]==i]
+  g,out,p=perm(k)
+  need(r["GroupId"]==g and r["IsEgress"]==out and r["IpProtocol"]=="tcp" and r["FromPort"]==r["ToPort"]==p["FromPort"])
+  if k in ("in","out"):need(r["ReferencedGroupInfo"]["GroupId"]==p["UserIdGroupPairs"][0]["GroupId"])
+  else:need(r["CidrIpv4"]==p["IpRanges"][0]["CidrIp"])
+def perm(k):
+ out=k=="out"
+ port={"in":22,"out":22,"owner":443,"http":80}[k]
+ p=dict(IpProtocol="tcp",FromPort=port,ToPort=port)
+ if port==22:p["UserIdGroupPairs"]=[dict(GroupId=sg if out else ep)]
+ else:p["IpRanges"]=[dict(CidrIp=old["mac"]+"/32" if port==443 else "0.0.0.0/0")]
+ return (ep if out else sg,out,p)
+def job(k,rid=None):
+ at=cut-(540 if k=="http" else 0)
+ name=prefix+("id-" if rid else "")+k
+ if k=="stop":verb,payload="stopInstances",dict(InstanceIds=ids)
+ else:
+  g,out,p=perm(k)
+  verb="revokeSecurityGroup"+("Egress" if out else "Ingress")
+  payload=dict(GroupId=g)
+  if rid:payload["SecurityGroupRuleIds"]=[rid]
+  else:payload["IpPermissions"]=[p];at+=60
+ target=dict(Arn="arn:aws:scheduler:::aws-sdk:ec2:"+verb,RoleArn=role,Input=json.dumps(payload,sort_keys=True,separators=(",",":")),RetryPolicy=dict(MaximumEventAgeInSeconds=60,MaximumRetryAttempts=0))
+ return dict(Name=name,GroupName=group,ScheduleExpression=datetime.fromtimestamp(at,timezone.utc).strftime("at(%Y-%m-%dT%H:%M:%S)"),ScheduleExpressionTimezone="UTC",State="ENABLED",ActionAfterCompletion="NONE",FlexibleTimeWindow=dict(Mode="OFF"),Target=target)
+def verify(j):
+ r=sch.get_schedule(GroupName=group,Name=j["Name"])
+ need(not r.get("StartDate") and not r.get("EndDate") and all(r[k]==v for k,v in j.items()))
+def guards(labels,extra):
+ js=[job(k) for k in ["stop"]+labels]+[job(k,r) for k,r in extra.items()]
+ need(names()==sorted(j["Name"] for j in js))
+ for j in js:verify(j)
+ check(rules(),extra)
+def add(k):
+ verify(job("stop"));verify(job(k))
+ g,out,p=perm(k)
+ fn=ec.authorize_security_group_egress if out else ec.authorize_security_group_ingress
+ r,=fn(GroupId=g,IpPermissions=[p])["SecurityGroupRules"]
+ rid=r["SecurityGroupRuleId"]
+ save("rule-"+k,rid)
+ j=job(k,rid)
+ sch.create_schedule(**j)
+ verify(j)
+ return rid
+def remove(k,rid):
+ g,out,p=perm(k)
+ fn=ec.revoke_security_group_egress if out else ec.revoke_security_group_ingress
+ fn(GroupId=g,SecurityGroupRuleIds=[rid])
+def drop(j):
+ verify(j)
+ sch.delete_schedule(GroupName=group,Name=j["Name"])
+def live():
+ doc=dict(cfg,expires=cut+240,schedules=names())
+ raw=collect(aws,doc,digest(doc),secrets.token_hex(32))
+ host=raw["hosts"]
+ need(all(host[i]["state"]=="stopped" for i in ids if i!=gw))
+ f=aws.client("freetier",region_name="us-east-1").get_account_plan_state()
+ need(f["accountPlanStatus"]=="ACTIVE" and f["accountPlanType"]=="FREE" and float(f["accountPlanRemainingCredits"]["amount"])>10)
+ return host
+def states():
+ return {i["InstanceId"]:i["State"]["Name"] for r in ec.describe_instances(InstanceIds=ids)["Reservations"] for i in r["Instances"]}
+if mode=="check" or mode=="arm":
+ start=int(time.time())
+ cut=(start//60+19)*60
+ need(names()==[] and live()[gw]["state"]=="stopped")
+ check(rules(),{})
+ need(list(Path(data["paths"]["claims"]).glob("fresh-controller-*"))==[Path(data["paths"]["claims"])/("fresh-controller-run-"+old["run"]+".claim")])
+ print("FREE ACTIVE | FIVE STOPPED | NINE ENCRYPTED | BASELINE | RUN ONLY",flush=True)
+ if mode=="check":sys.exit()
+ save("bounds",[start,cut])
+ for k in ("stop","in","out","owner","http"):sch.create_schedule(**job(k))
+ guards(["in","out","owner","http"],{})
+ print("FIVE GUARDS VERIFIED",cut,flush=True)
+ sys.exit()
+start,cut=read("bounds")
+extra={k:read("rule-"+k) for k in ["in","out","owner","http"] if (w/("rule-"+k)).exists()}
+if mode=="gateway":
+ need(not extra and cut-time.time()>850 and live()[gw]["state"]=="stopped")
+ guards(["in","out","owner","http"],{})
+ ec.start_instances(InstanceIds=[gw])
+ for k in ("in","out","http"):extra[k]=add(k)
+ guards(["in","out","owner","http"],extra)
+ ec.get_waiter("instance_running").wait(InstanceIds=[gw],WaiterConfig={"Delay":3,"MaxAttempts":16})
+ host=live()
+ v=dict(extra=extra,ip=host[gw]["public"],start=start,stop=cut,run=run,remaining=cut-int(time.time()),archive=old["archive"],certificate_source=old["certificate_source"])
+ need(v["ip"] and cut-time.time()>690)
+ save("cert.json",v)
+ print("GATEWAY ONLY",digest(v))
+elif mode=="web":
+ need(cut-time.time()>590)
+ guards(["in","out","owner","http"],extra)
+ rid=extra.pop("http")
+ remove("http",rid)
+ check(rules(),extra)
+ drop(job("http",rid));drop(job("http"))
+ extra["owner"]=add("owner")
+ guards(["in","out","owner"],extra)
+ v=read("cert.json")
+ need(live()[gw]["public"]==v["ip"])
+ backs=[job(k) for k in ("in","out","owner")]
+ v.update(extra=extra,mac=old["mac"],guards=digest(job("stop")),role=role,rules=digest(rules()),baseline=old["baseline"],fallbacks=digest(sorted(backs,key=lambda r:r["Name"])),remaining=cut-int(time.time()),client=old["client"],owner="0a17b6f9792be9562bddef6599c9ab4183a607378ecd1de6d62a1075eeb3874c")
+ save("window.json",v)
+ print("PORT 80 CLOSED | SEVEN VERIFIED",digest(v))
+elif mode=="seats":
+ extra.pop("http")
+ v=read("window.json")
+ need(cut-time.time()>525 and live()[gw]["public"]==v["ip"] and digest(rules())==v["rules"] and read("verdict.json")["result"]["qualified"] is True)
+ guards(["in","out","owner"],extra)
+ seats=[i for i in ids if i!=gw]
+ ec.start_instances(InstanceIds=seats)
+ ec.get_waiter("instance_running").wait(InstanceIds=seats,WaiterConfig={"Delay":4,"MaxAttempts":15})
+ print("FOUR ORIGINAL SEATS",cut-int(time.time()))
+elif mode=="status":
+ print(sorted(states().values()),digest(rules())==old["baseline"],len(names()),cut-int(time.time()))
+elif mode=="close":
+ st=states()
+ running=[i for i in ids if st[i] in ("running","pending")]
+ if running:ec.stop_instances(InstanceIds=running)
+ rr=rules()
+ current={k:v for k,v in extra.items() if any(r["SecurityGroupRuleId"]==v for r in rr)}
+ check(rr,current)
+ for k,v in current.items():remove(k,v)
+ ec.get_waiter("instance_stopped").wait(InstanceIds=ids,WaiterConfig={"Delay":4,"MaxAttempts":30})
+ check(rules(),{})
+ for j in [job(k,v) for k,v in extra.items()]+[job(k) for k in ("in","out","owner","http","stop")]:
+  if j["Name"] in names():drop(j)
+ print("CLOSED",sorted(states().values()),digest(rules())==old["baseline"],len(names()))
+else:raise ValueError("unknown mode")
