@@ -50,6 +50,8 @@ class Edge:
         from fresh_h45_cutover import measured
         r=self.root
         from fresh_h45_runtime import wallet_config
+        with self.lock:
+            require(not self.closed and self.child is None)
         with wallet_config(r,r.name) as config:
             self.launch(listener,build,r,config,measured)
 
