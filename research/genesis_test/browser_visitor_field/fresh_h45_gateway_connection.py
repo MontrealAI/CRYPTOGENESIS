@@ -70,7 +70,7 @@ class Gateway:
     def close(self):
         while self.procs:
             p=self.procs.pop()
-            for f in (p.stdin,p.stdout):f.close()
+            for f in (p.stdin,p.stdout,p.stderr):f.close()
             try:p.wait(timeout=2)
             except subprocess.TimeoutExpired:
                 p.terminate()
@@ -78,6 +78,21 @@ class Gateway:
                 except subprocess.TimeoutExpired:
                     p.kill()
                     p.wait(timeout=1)
+
+    def status(self):
+        for mode,p in zip(('publication','control'),self.procs):
+            rc=p.poll()
+            if rc is None:continue
+            # Never expose raw SSH output, arguments, addresses or private material.
+            os.set_blocking(p.stderr.fileno(),False)
+            tail=p.stderr.read(16384) or b''
+            safe=('Permission denied','Host key verification failed','Connection refused',
+                  'Connection closed','Connection reset','AccessDenied','TimeoutError',
+                  'FileNotFoundError','ValueError','RuntimeError','ModuleNotFoundError',
+                  'BrokenPipeError','No space left','CalledProcessError','OSError')
+            kinds=[label for label in safe if label.encode() in tail]
+            frames=re.findall(rb'fresh_h45_([a-z_]+)\.py", line ([0-9]+)',tail)
+            raise RuntimeError('gateway %s exit %s %r %r'%(mode,rc,kinds,frames[-3:]))
 
     def __call__(self,plan,authority,packet):
         need(not self.used and pin(authority) and pin(packet))
@@ -92,7 +107,7 @@ class Gateway:
         need(self.install(units,conf,plan)==relay)
         try:
             streams=[]
-            for mode in ('control','publication'):
+            for mode in ('publication','control'):
                 window.left()
                 need(fingerprint(encode(self.cfg))==self.pin)
                 cmd=command(mode,run,self.entry,self.modules,relay,plan['gateway_build'])
@@ -101,16 +116,21 @@ class Gateway:
                 refresh(self.cfg,plan)
                 window.left()
                 p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
-                                   stderr=subprocess.DEVNULL,bufsize=0,start_new_session=True)
+                                   stderr=subprocess.PIPE,bufsize=0,start_new_session=True)
                 self.procs.append(p)
                 streams.append(Pipe(p.stdout,p.stdin,window))
-            window.left()
-            need(all(p.poll() is None for p in self.procs))
-            need(streams[0].read(80)==('listening:'+run).encode())
-            window.left()
-            need(all(p.poll() is None for p in self.procs))
+                label='publication:' if mode=='publication' else 'listening:'
+                try:
+                    need(streams[-1].read(80)==(label+run).encode())
+                except BaseException:
+                    try:p.wait(timeout=1)
+                    except subprocess.TimeoutExpired:pass
+                    self.status()
+                    raise
+                window.left()
+                self.status()
             self.announce(run,authority,packet,stop)
-            return streams[0],streams[1],self.close
+            return streams[1],streams[0],self.close
         except BaseException:
             self.close()
             raise
