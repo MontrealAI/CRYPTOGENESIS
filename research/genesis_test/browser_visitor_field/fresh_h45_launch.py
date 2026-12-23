@@ -85,7 +85,9 @@ def child(role,path,tag,*descriptors):
     src=Path(cfg['source'])
     out=Path(cfg['output'])
     need(out.is_absolute() and out.resolve(strict=True)==out and not out.stat().st_mode&0o077)
-    page=Page(src,Path(cfg['inputs']),out,dict(recipe,origin=route['readback']['origin']),
+    import tempfile
+    browser=Path(tempfile.mkdtemp(prefix='h45-'+role+'-',dir='/tmp'))
+    page=Page(src,Path(cfg['inputs']),browser,dict(recipe,origin=route['readback']['origin']),
               funded['grant_account'],stop)
     shared={k:cfg[k] for k in ('scope','transport','backups','client','server')}
     if role=='review':
