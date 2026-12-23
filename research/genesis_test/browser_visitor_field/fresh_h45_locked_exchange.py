@@ -8,6 +8,7 @@ from secrets import token_hex
 from fresh_h45_link import need,fingerprint,MAX
 from fresh_h45_relay import encode,parse
 import re
+import fresh_h45_frames as frames
 
 SCHEMA="community-00001-h45-locked/1"
 
@@ -23,7 +24,7 @@ def request(packet,pin,nonce,stop):
          set(packet)=={'plan','decision','rows','manifest','assets'} and
          fingerprint(encode(packet))==pin)
     raw=encode(dict(schema=SCHEMA,packet=packet,nonce=nonce))
-    need(len(raw)<=MAX)
+    need(len(raw)<=frames.LIMIT)
     return raw
 
 
@@ -33,7 +34,7 @@ def response(raw):
 
 def controller(stream,packet,pin):
     raw=request(packet,pin,token_hex(32),stream.window.stop)
-    stream.write(raw)
+    frames.send(stream,raw)
     reply=stream.read(512)
     need(reply==response(raw))
     stream.window.left()
@@ -42,12 +43,12 @@ def controller(stream,packet,pin):
 
 def relay(control,peer,run,decision):
     need(control.window.stop==peer.window.stop)
-    raw=control.read()
+    raw=frames.read(control)
     data=parse(raw)
     packet=data['packet']
     need(packet['plan']['run']==run and fingerprint(encode(packet['decision']))==decision
          and request(packet,fingerprint(encode(packet)),data['nonce'],peer.window.stop)==raw)
-    peer.write(raw)
+    frames.send(peer,raw)
     reply=peer.read(512)
     need(reply==response(raw))
     control.write(reply)
@@ -61,7 +62,7 @@ def receive(peer,pin,channel,funded,ttl,clock):
     from base64 import b64decode
     check(pin)
     check(channel)
-    raw=peer.read()
+    raw=frames.read(peer)
     data=parse(raw)
     packet=data['packet']
     need(request(packet,pin,data['nonce'],peer.window.stop)==raw)
