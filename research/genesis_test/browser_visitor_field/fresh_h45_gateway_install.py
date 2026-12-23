@@ -127,8 +127,7 @@ def install(run,pin):
     ctl('daemon-reload')
     ctl('start',name+'-close.timer')
     ctl('is-active','--quiet',name+'-close.timer')
-    ctl('start',name+'.socket')
-    ctl('is-active','--quiet',name+'.socket')
+    # The control process starts the socket only after binding control.sock.
     print(doc['relay'],flush=True)
 
 
