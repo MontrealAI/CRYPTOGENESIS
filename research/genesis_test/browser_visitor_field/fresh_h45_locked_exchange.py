@@ -88,7 +88,7 @@ def receive(peer,pin,channel,funded,ttl,clock):
     need(all(v and fingerprint(v)==files[k] for k,v in assets.items()))
     peer.window.left()
     peer.write(response(raw))
-    return plan,decision,rows,manifest,assets
+    return plan,decision,rows,manifest,assets,fingerprint(response(raw))
 
 
 def pack(plan,decision,rows,manifest,assets):
