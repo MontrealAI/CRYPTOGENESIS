@@ -42,7 +42,7 @@ def bind(funded, template, template_pin, recipe, recipe_pin, manifest, reproduce
          earliest=earliest,now=now)
     placement=decode(mac_proof["placement_raw"])
     need(placement["gateway"]==plan["gateway"]["host"] and placement["stop"]==plan["stop"]["at"]
-         and phone!=placement["egress"] and phone!=readback["public_ipv4"]
-         and plan["phone_route"]==digest(dict(run=plan["run"],source=exact_ip(phone)+"/32",port=443)))
+         and (phone is None or phone!=placement["egress"]) and phone!=readback["public_ipv4"]
+         and plan["phone_route"]==digest(dict(run=plan["run"],source=exact_ip(placement["egress"] if phone is None else phone)+"/32",port=443)))
     return dict(plan=plan,plan_pin=inspect(plan)["plan_sha"],origin=origin,
                 mac=proof["proof_sha256"],can_activate=False)
