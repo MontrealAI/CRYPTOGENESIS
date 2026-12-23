@@ -176,3 +176,27 @@ class Interlock(TestCase):
                 self.assertEqual(result['owner'],fingerprint(next(owner.iterdir()).read_bytes()))
             journal(folder,'controller',run,final)(run,'sponsor','8'*64)
             self.assertRaises(ValueError,audit)
+
+    def test_review_latency_before_and_after_confirmation(self):
+        from fresh_h45_session import reviewed_cutover
+        from unittest.mock import Mock
+        for late in ('review','confirm',None):
+            events=[]
+            now=[100]
+            def step(name):
+                events.append(name)
+                if late==name:now[0]=1169
+            def review(*args):
+                step('review')
+                return 'prepared'
+            edge=Mock()
+            edge.arm.side_effect=lambda *a:step('confirm')
+            with patch('builtins.print',side_effect=lambda *a,**k:step('display')):
+                def go():
+                    return reviewed_cutover(1200,lambda:now[0],review,{},{},"1"*64,
+                                            lambda:step('window'),edge,"2"*64)
+                if late:self.assertRaises(TimeoutError,go)
+                else:self.assertEqual(go(),'prepared')
+            expected=['review','window']
+            if late!='review':expected+=['display','confirm','window']
+            self.assertEqual(events,expected)
