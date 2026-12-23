@@ -165,7 +165,7 @@ def prepare_active(preview,seat,plan,decision,approved_pin,rows,ttl,funded,renew
 
 
 def claim_channel(directory,*,gate,observed,approved_pin,rows,ttl,funded,renewed,backend,
-                  clock,expected_preview,expected_barrier):
+                  clock,expected_preview,expected_barrier,initial_transport):
     """Require independently stored preview and barrier digests before opening a stream.
     gate supplies authenticated preview inputs including the pinned transport decision.
     """
@@ -188,7 +188,9 @@ def claim_channel(directory,*,gate,observed,approved_pin,rows,ttl,funded,renewed
     raw,command,previous=prepare_active(preview,seat,plan,decision,approved_pin,rows,ttl,
                                       funded,renewed,backend,now)
     now=int(clock())
-    need(previous==expected_preview and start<=now<plan["stop"]["at"])
+    from fresh_h45_preview_binding import verify_claim
+    rebound=verify_claim(directory,gate,preview,initial_transport,expected_preview,now)
+    need(previous==rebound and start<=int(clock())<plan["stop"]["at"])
     argv=controller._pinned_ssh(transport,plan,seat,command,now)
     controller._claim(directory,dict(plan=plan,seat=seat,decision_sha=approved_pin),"fresh-active",h(raw))
     return argv,raw
