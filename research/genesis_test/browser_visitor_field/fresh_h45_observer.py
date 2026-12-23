@@ -55,14 +55,14 @@ def observe(aws,plan,scope,pin,phase,challenge,clock):
     now=int(clock())
     public_status(raw,cfg,digest(cfg),challenge,start,now)
     route=scope['addresses']
-    need(len(route)==2 and digest(dict(run=plan['run'],source=route[1]+'/32',port=443))
+    need(len(route) in (1,2) and digest(dict(run=plan['run'],source=route[-1]+'/32',port=443))
          ==plan['phone_route'])
     fw=exact_firewall(raw['rules'],scope['baseline'],plan['baseline'],spec,scope['controls_pin'],
-                      cfg['gateway_group'],cfg['endpoint_group'],'cellular' if active else 'closed',
+                      cfg['gateway_group'],cfg['endpoint_group'],('mac' if len(route)==1 else 'cellular') if active else 'closed',
                       route if active else ())
     if active:
         need(raw['hosts'][cfg['gateway']]['public']==scope['gateway_ip']
-             and bool(scope['gateway_ip']) and fw['addresses']==2)
+             and bool(scope['gateway_ip']) and fw['addresses']==len(route))
         timers=bound_controls(raw['schedules'],spec,scope['controls_pin'],now)
     else:
         need(not raw['schedules'] and not fw['temporary'])
