@@ -71,16 +71,27 @@ def guest(mode,run,deadline,challenge):
     data=target.read_bytes()
     result=inspect_bytes(data,stop)
     need(time.time()<stop and not os.path.lexists(root/'STOP'))
-    print(challenge,result,h(data))
+    import ssl
+    cert=root/'tls/fullchain.pem'
+    need(cert.resolve(strict=True)==cert and cert.stat().st_uid==0 and not cert.stat().st_mode&0o022)
+    pem=cert.read_text().split('-----END CERTIFICATE-----')[0]+'-----END CERTIFICATE-----'
+    leaf=h(ssl.PEM_cert_to_DER_cert(pem))
+    # The inactive image must have no serving wallet or active TLS listener.
+    need(not any(os.path.lexists(root/n) for n in ('mailbox','public','runtime.json')))
+    for table in ('tcp','tcp6'):
+        for line in Path('/proc/net',table).read_text().splitlines()[1:]:
+            fields=line.split()
+            need(fields[3]!='0A' or int(fields[1].split(':')[1],16) not in (80,443))
+    print(challenge,result,h(data),leaf)
 
 
-def measure(cfg,cfg_pin,plan,page,source,source_pin,confirm,challenge,stage=False):
+def measure(cfg,cfg_pin,plan,page,source,source_pin,confirm,challenge,*,leaf,stage=False):
     from fresh_h45_gateway_connection import transport
     from fresh_h45_relay import encode
     from fresh_h45_settlement_page import assets
     stop=plan['stop']['at']
     script=Path(source).read_bytes()
-    need(h(script)==source_pin and h(page.raw)==plan['gateway_build']
+    need(re.fullmatch('[a-f0-9]{64}',leaf) and h(script)==source_pin and h(page.raw)==plan['gateway_build']
          and re.fullmatch('[0-9a-f]{64}',challenge))
     wire=frame(page.raw,assets(page.output/'initial',page.raw))
     build=inspect_bytes(wire,stop)
@@ -89,11 +100,13 @@ def measure(cfg,cfg_pin,plan,page,source,source_pin,confirm,challenge,stage=Fals
         cmd=shlex.join(['sudo','-n','--','/usr/bin/python3','-ISB','-c',script.decode(),
                         mode,plan['run'],str(stop),challenge])
         argv=transport(cfg,plan,cmd,stop-int(time.time()))
+        from fresh_h45_instance_connect import refresh
+        refresh(cfg,plan)
         left=stop-time.time()
         need(left>0)
         answer=subprocess.run(argv,input=wire if mode=='stage' else b'',timeout=left,
                               stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True)
-        need(answer.stdout==f'{challenge} {build} {h(wire)}\n'.encode()
+        need(answer.stdout==f'{challenge} {build} {h(wire)} {leaf}\n'.encode()
              and confirm() is True and time.time()<stop)
     return build
 
