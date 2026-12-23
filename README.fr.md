@@ -10,6 +10,8 @@
 
 **[État du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)** · Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.
 
+[**TEST communautaire 00001 · Commencer ici**](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · Les TEST sont sans valeur monétaire. L’accès public reste fermé. [Reprise sur données jetables avec Docker](deploy/community-test-portable/README.md)
+
 [**Télécharger GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Vérifier un fichier](docs/GENESIS-PARTICIPATION-FR.md#verify) · [Comprendre le SOV](docs/GENESIS-PARTICIPATION-FR.md#sov) · [English](README.md)
 
 [Propriété du SOV, frais et risques liés aux paiements](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/sov-fr.html) · [Périmètre des fonctionnalités et preuves techniques (anglais)](docs/SOV-OPERATING-SCOPE.md)

@@ -11,7 +11,7 @@
 | I want to… | Where to start |
 | --- | --- |
 | Explore or reproduce the software | [Independent reproduction, inactive only](../docs/COMMUNITY-TEST-00001-REPRODUCTION.md#2-independent-reproduction-inactive-only--reproduction-indépendante-inactive-uniquement). |
-| Evaluate Docker portability | [Portable TEST qualification candidate](https://github.com/MontrealAI/CRYPTOGENESIS/pull/336); check its current disposition and exact test evidence. A disposable recovery test is not a published persistent deployment. |
+| Evaluate Docker portability | [Run disposable recovery](community-test-portable/README.md) · [Passed on Linux amd64](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/51209689082/job/158172937347) · [File verifier](community-test-verifier/README.md). Persistent network deployment remains unverified. |
 | Know whether the network is open | [Current decisions](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) and [live evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188). |
 | Understand the future visitor experience | [Visitor acceptance guide](../docs/COMMUNITY-TEST-00001-REPRODUCTION.md#4-visitor-experience--acceptance-guide-not-a-live-link--expérience-visiteur--guide-de-validation-pas-un-lien-actif). |
 
@@ -36,7 +36,7 @@ The [operator kit instructions](OPERATOR-START-HERE.md#english) belong to earlie
 | Je souhaite… | Point de départ |
 | --- | --- |
 | Explorer ou reproduire le logiciel | [Reproduction indépendante, inactive uniquement](../docs/COMMUNITY-TEST-00001-REPRODUCTION.md#2-independent-reproduction-inactive-only--reproduction-indépendante-inactive-uniquement). |
-| Évaluer la portabilité Docker | [Candidat de qualification TEST portable](https://github.com/MontrealAI/CRYPTOGENESIS/pull/336); vérifiez son état actuel et les preuves exactes. Un essai de récupération jetable ne constitue pas un déploiement persistant publié. |
+| Évaluer la portabilité Docker | [Reprise sur données jetables](community-test-portable/README.md) · [Essai réussi sous Linux amd64](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/51209689082/job/158172937347) · [Vérificateur de fichiers](community-test-verifier/README.md). Le déploiement persistant du réseau reste à vérifier. |
 | Savoir si le réseau est ouvert | [Décisions actuelles](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) et [preuves en direct](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188). |
 | Comprendre le futur parcours du visiteur | [Guide de validation du parcours visiteur](../docs/COMMUNITY-TEST-00001-REPRODUCTION.md#4-visitor-experience--acceptance-guide-not-a-live-link--expérience-visiteur--guide-de-validation-pas-un-lien-actif). |
 
