@@ -18,7 +18,7 @@ def rebuild(original,plan,assets,previous,current):
     files=doc['files']
     floor=doc['profile']['walletFloor']
     need(len(files)==22 and set(assets)==set(files)
-         and all(type(v) is bytes and 0<len(v)<=4194304 and fingerprint(v)==files[k]
+         and all(type(v) is bytes and 0<len(v)<=(12<<20 if k=="runtime/py/pyodide.asm.wasm" else 4194304) and fingerprint(v)==files[k]
                  for k,v in assets.items())
          and doc['guidedEndsAt']==plan['stop']['at'] and floor['height']==3
          and floor['head']==previous and previous!=current
