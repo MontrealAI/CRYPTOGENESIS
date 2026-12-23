@@ -18,7 +18,7 @@ class Operator:
         stop=plan['stop']['at']
         need(digest(scope)==scope_pin and scope['run']==run and pin(packet_pin)
              and binding(run,client,server,stop)==plan['owner_channel']
-             and digest(dict(run=run,source=scope['addresses'][1]+'/32',port=443))==plan['phone_route'])
+             and digest(dict(run=run,source=scope['addresses'][-1]+'/32',port=443))==plan['phone_route'])
         self.plan=deepcopy(plan)
         self.authority=authority
         self.prior=deepcopy(prior)
