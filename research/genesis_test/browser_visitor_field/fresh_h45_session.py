@@ -142,6 +142,9 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
         proposal=transition(funded,plan,prior,prior_pin,rows,prior_raw,renewed,backend,
                             rebuilt,independent,int(clock()))
         new,decision=proposal
+        review=getattr(operator,'review_renewal',None)
+        if review is not None:
+            review(prior,rows,renewed,rebuilt)
         approval=operator.confirm_rebuild(proposal,prior_pin,renewed,current)
         need(operator.plan==new and operator.authority==approval)
         advance_remote(owner,bridge,plan,prior,proposal,approval,rows,int(clock()))
