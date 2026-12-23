@@ -21,7 +21,7 @@ class Conduit(TestCase):
             except Exception as err:errors.append(type(err))
         t=threading.Thread(target=bridge)
         t.start()
-        for phase in (b'renew',b'compare',b'sponsor',b'register',b'payment'):
+        for phase in (b'locked',b'renew',b'compare',b'sponsor',b'register',b'payment'):
             self.mac.write(phase)
             self.assertEqual(self.edge.read(),phase)
             self.edge.write(phase+b'-reply')
