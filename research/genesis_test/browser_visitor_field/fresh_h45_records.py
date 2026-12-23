@@ -46,8 +46,8 @@ def prepare(*,folder,inputs,floor,live,mac_proof,readback,challenge,earliest,
     route=dict(recipe_pin=independent_recipe,reproduced_pin=independent_build,
         readback=readback,instance=cloud['gateway'],certificate=live['server'],
         challenge=challenge,mac_proof=mac_proof,earliest=earliest)
-    preview=folder/'preview'
-    preview.mkdir(mode=0o700)
+    import tempfile
+    preview=Path(tempfile.mkdtemp(prefix='h45-preview-',dir='/tmp'))
     page=Page(Path(paths['source']),Path(paths['inputs']),preview,
               dict(recipe,origin=readback['origin']),funded['grant_account'],stop)
     plan=bind(funded=funded,manifest=page.raw,now=int(time.time()),template=template,
