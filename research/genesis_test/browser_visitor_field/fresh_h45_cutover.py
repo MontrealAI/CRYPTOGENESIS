@@ -62,13 +62,14 @@ def gateway(control,address,mac,cert,key,run,client,server,channel,prior,manifes
                 raise
             def compare():
                 return crossing(control,peer,run,prior,window.stop,manifest)
+            from fresh_h45_external import relay as readback
             serve(control,peer,run,prior,window.stop,compare,
-                  lambda build:start(listener,build),close)
+                  lambda build:start(listener,build),close,readback)
     finally:
         control.close()
 
 
-def custody(peer,owner,answer,decision,rows,original,assets,confirm,claims):
+def custody(peer,owner,answer,decision,rows,original,assets,confirm,claims,readback):
     from fresh_h45_exchange import parse as native
     from fresh_h45_rebind import transition,advance_local
     from fresh_h45_claims import journal
@@ -98,8 +99,10 @@ def custody(peer,owner,answer,decision,rows,original,assets,confirm,claims):
         need(offer==frame(*args,'compare'))
         advance_local(owner,proposed,approval,rows,confirm,journal(claims,'owner',owner.run,approval))
         peer.write(frame(*args,'accepted'))
-        for _ in range(3):
+        readback(peer,raw,3)
+        for i in range(1,4):
             peer.write(answer(peer.read()))
+            if i>=2:readback(peer,raw,i+2)
     finally:
         peer.close()
 
