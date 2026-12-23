@@ -144,11 +144,11 @@ def run():
     import pwd
     print('Checking local paths and journals. No vault contents read.')
     from fresh_h45_provider import digest
-    previous=None
-    claims=stage/'h45-claims'
-    need(not claims.is_symlink())
-    if claims.exists() and any(private(claims).iterdir()):
-        previous=(ask('Independent reconciled renewal journal SHA256'),digest(funded['retained']))
+    # This recovery entry is only for the interrupted renewal. A missing
+    # claim cannot be treated as an unused owner installation.
+    claims=private(stage/'h45-claims')
+    need(len(list(claims.iterdir()))==1 and not any(private(stage/'h45-sponsor').iterdir()))
+    previous=(ask('Independent reconciled renewal journal SHA256'),digest(funded['retained']))
     source,vault,stamp=ready_paths(Path(pwd.getpwuid(os.getuid()).pw_dir),stage,read,UNLOCK_SOURCE,previous)
     print('Local paths checked. Vault locked. Paste each descriptor line once, then wait.')
     expected=ask('Independent controller descriptor SHA256')
@@ -166,8 +166,7 @@ def run():
     def unlock():
         isolation()
         tick()
-        if previous is not None:
-            prior_renewal(stage,*previous,new_run=parse(raw)['run'])
+        prior_renewal(stage,*previous,new_run=parse(raw)['run'])
         print('Original H3. Renew witnesses. One distinct 100 TEST registration + 14 fee at nonce 1.')
         print('One 7 TEST payment to alice + 9 fee. Never enter a recovery code.')
         authorize(tick)
