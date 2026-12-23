@@ -111,6 +111,16 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
             need(operator.bound_channels(run,plan["phone_route"],plan["owner_channel"],
                 operator.authority,prior["reports"]) is True)
         need(operator.plan==plan and operator.authority==prior_pin)
+        from fresh_h45_locked_exchange import controller,pack
+        # Verify fresh provider state before transmitting the packet. The
+        # authenticated channel check occurs after the locked comparison.
+        start=int(clock())
+        challenge=token_hex(32)
+        verify(plan,operator.observe("gateway-ready",challenge),challenge,
+               "gateway-ready",start,int(clock()))
+        packet,packet_pin=pack(plan,prior,rows,prior_raw,edge.initial_assets())
+        need(operator.locked_pin==packet_pin)
+        operator.locked_receipt=controller(stream,packet,packet_pin)
         window()
         bridge=OrderedBridge(stream,run,prior_pin,stop)
         owner=RemoteOwner(run,prior_pin,stop,bridge.exchange,clock)
