@@ -23,8 +23,14 @@ def allowed(scope,backups):
     return configs(combined,names),configs(names,[])
 
 
-def run(aws,scope,scope_pin,backups,backup_pin,deadline,review_launch,desk_launch):
+def run(aws,scope,scope_pin,backups,backup_pin,deadline,review_launch,desk_launch,
+        *,closeout,closeout_pin):
     need(digest(scope)==scope_pin and digest(backups)==backup_pin)
+    need(digest(closeout)==closeout_pin and
+         all(closeout[k]==scope[k] for k in
+             ('run','addresses','baseline','baseline_pin','controls','controls_pin'))
+         and closeout['gateway']==scope['cloud']['gateway_group']
+         and closeout['endpoint']==scope['cloud']['endpoint_group'])
     review_cfg,desk_cfg=allowed(scope,backups)
     stop=scope['controls']['stop']['at']
     need(time.time()<stop<deadline<scope['cloud']['expires'])
@@ -51,7 +57,7 @@ def run(aws,scope,scope_pin,backups,backup_pin,deadline,review_launch,desk_launc
                 data.close()
                 pins.close()
         try:
-            protected(aws,scope,scope_pin,backups,backup_pin,desk_cfg,deadline,desk)
+            protected(aws,closeout,closeout_pin,backups,backup_pin,desk_cfg,deadline,desk)
         finally:
             data.close()
             pins.close()
