@@ -112,3 +112,55 @@ exists. No volume, snapshot, replacement chain or restore was created. Treat
 off-machine recovery as unverified. Preserve the original disks and journals.
 Do not run the older staged owner code alone. The matching locked receiver
 and reconstruction code must be included in the authenticated owner launch.
+
+## December 23 locked mutual TLS field receipt
+
+The original gateway and the physical Ubuntu machine completed a single
+TLS 1.3 exchange without unlocking the witness vault. The client reported
+the same receipt as the gateway service journal. The service used the exact
+peer logic from 17b16e3d80e971cc93aef06a508c5c792b7e2bb5 combined with
+fresh_h45_link.py (SHA-256 6b30a288c8bada52c1a6fb605f2db5c1dec926fae9cf195e9ce64c6fc5b5f738).
+The client used inline Python equivalent to fresh_h45_locked_client.check.
+The two endpoint outputs matched byte for byte.
+
+```json
+{"scope":"locked-owner-transport","receipt":"06ae2db1f518cae4bb9556177ea14fd7341c074486dd22b221b423ded6270e99","controls_sha256":"b16adff7260b5c0cff6aae85cedea326121d8661cd9f14083363efb884ee79ac","controls_checked_at":1798041736,"stopped_validators":4,"closeout_at":1798041851,"stopped_hosts":5,"encrypted_attached_volumes":9,"original_rules":3,"remaining_field_schedules":0,"witness_renewal":false,"settlement":false}
+```
+
+The receipt is a transcript comparison, not a transferable witness signature.
+The run used the paired client leaf fingerprint and a fresh publicly trusted
+IP certificate. Both certificate fingerprints and the unique run and STOP
+deadline entered the channel binding. The gateway required a second handshake
+with possession of the client key. The terminal and journal each recorded
+SHA-256 of the ASCII reply digest followed by the random 32-byte challenge.
+No key, credential, raw challenge, host ID, endpoint or route is published.
+
+### Observed deployment and tested early closeout
+
+1. Read all five states, the existing three firewall rules, the scoped
+   scheduler role, active Free Plan and remaining credit. Require no competing
+   field schedule. Create a one-time five-host STOP plus four permission-based
+   fallback removals. Verify exact target, times, role, enabled state, retries
+   and payloads by a separate read before starting the gateway.
+2. For each authorized temporary permission bind its actual rule ID to another
+   scheduled removal. Verify it immediately. The two internal rules, temporary
+   HTTP validation rule and Ubuntu-only HTTPS rule had four such removals.
+   Remove port 80 before the owner listener. No cellular or public wallet route
+   was opened. Verify the original SSH host key and do not accept replacements.
+3. Start only the gateway, use an ephemeral service with no wallet or ledger
+   interface, a bounded runtime and the single approved source address.
+   Compare the TLS leaf digest with the service journal before Ubuntu connects.
+   Require the independently delivered run parameters. Never repeat a challenge
+   after a lost response. Compare the two recorded digests.
+4. In this run the service completed and temporary files on the gateway and
+   controller were cleared. Request immediate STOP and exact rule removals.
+   Verify all five machines stopped and the original rule set restored.
+   Read back the nine bound jobs before retiring them, keeping STOP until last.
+   Independently re-read states, volumes, firewall and the empty field group.
+   The scheduled targets were armed and verified. Early closeout means they
+   did not have to fire. Keep the schedules if actual closure is uncertain.
+5. This window is spent. Do not reuse its IP, certificate, receipt or schedules
+   as active authority. No validator was started, no live journal was inspected,
+   and the channel was not a Safari service. The next settlement window requires
+   its own protections, current four-seat reports and independently bound owner
+   authority. No destructive recovery or independent backup restore was tested.
