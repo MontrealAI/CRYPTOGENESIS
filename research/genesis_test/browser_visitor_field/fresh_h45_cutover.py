@@ -62,7 +62,7 @@ def gateway(control,address,mac,cert,key,run,client,server,channel,prior,manifes
         control.close()
 
 
-def custody(peer,owner,answer,decision,rows,original,rebuild,confirm,claims):
+def custody(peer,owner,answer,decision,rows,original,assets,confirm,claims):
     from fresh_h45_exchange import parse as native
     from fresh_h45_rebind import transition,advance_local
     from fresh_h45_claims import journal
@@ -74,7 +74,8 @@ def custody(peer,owner,answer,decision,rows,original,rebuild,confirm,claims):
         renewed=native(result)['result']
         peer.write(result)
         # Independently reconstruct from local inputs before reading the offer.
-        raw=rebuild(renewed)
+        from fresh_h45_reconstruct import rebuild as reconstruct
+        raw=reconstruct(original,owner.plan,assets,digest(owner.funded['retained']),digest(renewed))
         offer=peer.read(1024)
         hosted=peer.read(16384)
         proposed=transition(owner.funded,owner.plan,decision,prior,rows,original,renewed,
