@@ -57,7 +57,7 @@ def relay_pair(control,peer,index,run,decision,stop):
     control.write(response)
 
 
-def serve(control,peer,run,decision,stop,cutover,edge_start,edge_close):
+def serve(control,peer,run,decision,stop,cutover,edge_start,edge_close,readback=None):
     """Run the H3 renewal with the wallet closed. Never rebind the socket.
     cutover checks a separate approval and measured bytes, then returns the
     final decision digest and browser manifest hash. The edge callable must
@@ -67,8 +67,10 @@ def serve(control,peer,run,decision,stop,cutover,edge_start,edge_close):
     failure=[]
     def relay():
         try:
+            if readback:readback(control,peer,run,build,3)
             for i in range(1,4):
                 relay_pair(control,peer,i,run,final,stop)
+                if readback and i>=2:readback(control,peer,run,build,i+2)
         except BaseException as e:
             failure.append(type(e).__name__)
             edge_close()
