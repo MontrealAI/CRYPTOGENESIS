@@ -55,6 +55,7 @@ def launch(mode,run,modules,relay_pin,initial):
     window=Window(c['stop'],lambda:time.time()<c['expires'] and not os.path.lexists(root/'STOP'))
     stream=Pipe(sys.stdin.buffer,sys.stdout.buffer,window)
     if mode=='publication':
+        stream.write(('publication:'+run).encode())
         guest(stream,root,initial)
     else:
         connect_once(root,stream)
