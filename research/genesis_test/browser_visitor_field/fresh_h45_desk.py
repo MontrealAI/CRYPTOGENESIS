@@ -56,8 +56,13 @@ def execute(*,timers,scope,scope_pin,plan,provider,route,transport,known_hosts,
              and all(transport[k]==gateway_cfg[k]==cloud[k] for k in ('account','operator'))
              and transport['identity']==gateway_cfg['identity']
              and transport['endpoint']==gateway_cfg['endpoint'])
+        def guarded_notice(raw,tag):
+            from fresh_h45_session import require_room
+            need(unit_args['expires']==plan['stop']['at']-10)
+            require_room(plan['stop']['at'],clock,'renew')
+            notice(raw,tag)
         desk=Controller(plan,scope['gateway_ip'],inputs['client'],inputs['server'],
-                        inputs['ttl'],clock,notice,read_owner,read_browser)
+                        inputs['ttl'],clock,guarded_notice,read_owner,read_browser)
         reader=Route(gateway_cfg,gateway_pin,plan,inputs['page'],inputs['output'],source,
                      pins,unit_args['edge_sha'],route,timers)
         def live():
@@ -101,6 +106,31 @@ def execute(*,timers,scope,scope_pin,plan,provider,route,transport,known_hosts,
     return result
 
 
+def guest_probe(argv, mode, stop, clock=time.time):
+    """Never forward argv, subprocess exceptions, raw output or traceback text."""
+    import re,subprocess
+    need(mode in ("locked","registration","payment"))
+    start=clock()
+    left=stop-10-start
+    if not left>0:
+        raise TimeoutError("H45 guest service deadline")
+    try:
+        result=subprocess.run(argv,timeout=min(30,left),stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
+    except (OSError,subprocess.TimeoutExpired):
+        result=None
+    if result is None:
+        raise RuntimeError("H45 "+mode+" guest transport unavailable or timed out")
+    elapsed=clock()-start
+    if not 0<=elapsed<left:
+        raise TimeoutError("H45 guest result outside service window")
+    if result.returncode:
+        lines=re.findall(rb'(?m)^  File "<string>", line ([1-9][0-9]{0,3})[ ,]',result.stderr[-8192:])
+        line=int(lines[-1]) if lines else 0
+        raise RuntimeError(f"H45 {mode} guest rc={result.returncode} line={line} elapsed_ms={int(elapsed*1000)}")
+    return result.stdout
+
+
 class Route:
     """Read-only. Bind the live gateway tree and sole mailbox to the independent
     same-window certificate, browser observations and locally published proof.
@@ -139,8 +169,7 @@ class Route:
                             run,token,mode,str(stop)])
             argv=transport(cfg,plan,cmd,stop-int(time.time()))
             refresh(cfg,plan)
-            raw=subprocess.check_output(argv,timeout=min(30,stop-time.time()),stdin=subprocess.DEVNULL,
-                                        stderr=subprocess.DEVNULL)
+            raw=guest_probe(argv,mode,stop)
             need(len(raw)<4096 and raw.endswith(b'\n'))
             proof=parse(raw[:-1])
             build=fingerprint((self.page.output/'renewed/build.json').read_bytes())
