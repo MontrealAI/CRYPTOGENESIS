@@ -6,7 +6,7 @@ from fresh_h45_link import Window,owner_connect,binding,fingerprint,need
 
 
 def check(folder,ip,run,client,server,stop):
-    need(time.time()<stop-90 and stop<=time.time()+1200)
+    need(time.time()<stop-90 and stop<=time.time()+3600)
     channel=binding(run,client,server,stop)
     peer=owner_connect(folder,ip,run,client,server,Window(stop,lambda:True))
     try:

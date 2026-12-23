@@ -34,7 +34,7 @@ def compose(*,cfg,cfg_pin,baseline,baseline_pin,spec,spec_pin,backups,backup_pin
     timers=bound_controls(split_jobs(spec,backups,snapshot['schedules'],True),spec,spec_pin,now)
     for t in timers.values():need(t.pop('armed') is True)
     stop=timers['stop']['at']
-    need(approved_from<=start<=now<stop<=approved_from+1200
+    need(approved_from<=start<=now<stop<=approved_from+3600
          and timers['cleanup']['at']+120<cfg['expires'])
     g,e=cfg['gateway_group'],cfg['endpoint_group']
     exact_firewall(snapshot['rules'],baseline,baseline_pin,spec,spec_pin,g,e,'mac',[mac])

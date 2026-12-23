@@ -68,7 +68,7 @@ need(len(files)==41)
 if len(sys.argv)==7:
  print("READY FOR READ-ONLY SERIAL RESOLUTION",len(hosts),len(files));sys.exit()
 run,start,end=sys.argv[7:10];start,end=int(start),int(end)
-need(re.fullmatch("[0-9a-f]{64}",run) and start<=time.time()<end-90 and end-start<=1200)
+need(re.fullmatch("[0-9a-f]{64}",run) and start<=time.time()<end-90 and end-start<=3600)
 def aws(*args):
  return json.loads(subprocess.check_output([transport["aws"],"--region","us-east-2","--no-cli-pager","--output","json",*args],timeout=20))
 def live():

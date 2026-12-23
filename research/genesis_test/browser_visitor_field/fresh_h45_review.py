@@ -95,7 +95,7 @@ class Review:
              and digest(expected)==p['expected'] and set(expected)==set(SEATS))
         plan=bind(funded=funded,manifest=manifest,now=now,**route)['plan']
         stop=plan['stop']['at']
-        need(plan['approved_from']<=now<stop<=plan['approved_from']+1200
+        need(plan['approved_from']<=now<stop<=plan['approved_from']+3600
              and plan['owner_source']==p['owner'] and plan['run']==self.scope['run']
              and plan['owner_channel']==binding(plan['run'],p['client'],p['server'],stop)
              and plan['sponsor_scope']==digest(bank(funded,route['recipe']['sponsorTTLBlocks']))

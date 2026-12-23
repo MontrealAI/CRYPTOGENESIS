@@ -17,7 +17,7 @@ def descriptor(plan,authority,packet,ip,client,server,ttl,now):
     inspect(plan)
     stop=plan['stop']['at']
     need(type(ttl) is int and ttl>0 and type(now) is int
-         and plan['approved_from']<=now<stop<=now+1200
+         and plan['approved_from']<=now<stop<=now+3600
          and binding(plan['run'],client,server,stop)==plan['owner_channel']
          and pin(authority) and pin(packet) and authority!=packet)
     host=IPv4Address(ip)
@@ -94,7 +94,7 @@ def attended(raw,expected,*,stage,funded,backend,confirm_rebuild,observe,local_u
     d=parse(raw)
     need(set(d)==set('schema run ip stop ttl authority packet_pin client server'.split())
          and d.pop('schema')==SCHEMA and type(d['ttl']) is int and d['ttl']>0
-         and type(d['stop']) is int and time.time()<d['stop']<=time.time()+1200
+         and type(d['stop']) is int and time.time()<d['stop']<=time.time()+3600
          and all(pin(d[k]) for k in ('run','authority','packet_pin','client','server'))
          and d['authority']!=d['packet_pin'])
     binding(d['run'],d['client'],d['server'],d['stop'])

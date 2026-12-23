@@ -5,7 +5,7 @@ from fresh_h45_link import binding,receive_owner,Window,need,fingerprint
 
 
 def serve(private,source,run,client,stop,cert,key):
-    need(0<stop-time.time()<=1200 and ipaddress.IPv4Address(source).is_global
+    need(0<stop-time.time()<=3600 and ipaddress.IPv4Address(source).is_global
          and ipaddress.IPv4Address(private).is_private)
     pem=Path(cert).read_text().split('-----END CERTIFICATE-----')[0]+'-----END CERTIFICATE-----'
     pin=fingerprint(ssl.PEM_cert_to_DER_cert(pem))

@@ -48,7 +48,7 @@ def guest(mode,run,deadline,challenge):
     stop=int(deadline)
     need(os.geteuid()==0 and mode in ('stage','read') and
          all(re.fullmatch('[0-9a-f]{64}',x) for x in (run,challenge))
-         and time.time()<stop<=time.time()+1200)
+         and time.time()<stop<=time.time()+3600)
     root=Path('/run/omega-00001-visitor')/run
     for p in (root.parent,root):
         s=p.lstat()

@@ -33,7 +33,7 @@ def attend(*,stage,ip,run,stop,client,server,packet_pin,authority,funded,backend
     stage=private(stage)
     claims=private(claims)
     sponsor=private(sponsor)
-    need(claims!=sponsor and time.time()<stop<=time.time()+1200)
+    need(claims!=sponsor and time.time()<stop<=time.time()+3600)
     window=Window(stop,lambda:not os.path.lexists(stage/'STOP'))
     channel=binding(run,client,server,stop)
     bindings=measured(stage/'deps')

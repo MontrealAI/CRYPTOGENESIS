@@ -29,7 +29,7 @@ exec(compile(b,str(p),'exec'),{'__name__':'__main__','__file__':str(p)})"""
 
 
 def transport(cfg,plan,cmd,remaining):
-    need(0<remaining<=1200 and re.fullmatch('i-[0-9a-f]{17}',cfg['instance'])
+    need(0<remaining<=3600 and re.fullmatch('i-[0-9a-f]{17}',cfg['instance'])
          and re.fullmatch('eice-[0-9a-f]{17}',cfg['endpoint'])
          and fingerprint(encode(dict(host=cfg['instance'])))==plan['gateway']['host'])
     known=Path(cfg['known_hosts'])

@@ -43,7 +43,7 @@ def request_ids(root,mode):
 
 def probe(run,challenge,mode,deadline):
     stop=int(deadline)
-    need(os.geteuid()==0 and time.time()<stop<=time.time()+1200 and
+    need(os.geteuid()==0 and time.time()<stop<=time.time()+3600 and
          all(re.fullmatch('[a-f0-9]{64}',x) for x in (run,challenge)))
     root=Path('/run/omega-00001-visitor')/run
     for p in (root.parent,root,root/'tls',root/'public',root/'proofs'):

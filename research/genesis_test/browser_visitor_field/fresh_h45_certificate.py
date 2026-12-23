@@ -114,7 +114,7 @@ def probe(root,ip,stop):
             need(cert.pop('fingerprint_sha256')==result['peer_sha256'])
             print(json.dumps(dict(result=result,cert=dict(cert,verified_system_trust=True),
                                   observed_at=int(time.time()))),flush=True)
-            need(select.select([sys.stdin],[],[],min(360,max(0,stop-time.time()-120)))[0])
+            need(select.select([sys.stdin],[],[],max(0,stop-time.time()-120))[0])
             need(sys.stdin.buffer.readline(10)==b'close\n')
         finally:server.shutdown()
     check_port(80)
@@ -125,7 +125,7 @@ def guest(mode,run,ip,stop):
     os.umask(0o077)
     stop=int(stop)
     need(os.geteuid()==0 and re.fullmatch('[a-f0-9]{64}',run)
-         and time.time()<stop<=time.time()+1200 and ipaddress.IPv4Address(ip).is_global)
+         and time.time()<stop<=time.time()+3600 and ipaddress.IPv4Address(ip).is_global)
     root=Path('/run/omega-00001-visitor')/run
     {'issue':issue,'probe':probe}[mode](root,ip,stop)
 

@@ -154,7 +154,7 @@ def remote(w,data,session,mode):
         file=w/('H45-'+run[:10]+'.json')
         print('MAC FILE',file.name,record(file,dict(placement=placement,readback=answer,
             challenge=token,acknowledgement=ack))[1],flush=True)
-        need(select.select([sys.stdin],[],[],300)[0] and input().strip()=='CLOSE')
+        need(select.select([sys.stdin],[],[],max(0,stop-time.time()-120))[0] and input().strip()=='CLOSE')
         p.stdin.write(b'close\n')
         p.stdin.flush()
         need(p.stdout.readline(40)==b'preview closed\n' and p.wait(timeout=10)==0)

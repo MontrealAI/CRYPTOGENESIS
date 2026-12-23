@@ -66,7 +66,7 @@ def install(run,pin):
     raw=inp.readline(32769)
     need(len(raw)<=32768 and h(raw)==pin)
     doc=json.loads(raw)
-    need(doc['run']==run and time.time()<doc['expires']<=doc['stop']-8<=time.time()+1200)
+    need(doc['run']==run and time.time()<doc['expires']<=doc['stop']-8<=time.time()+3600)
     leaf=ssl.PEM_cert_to_DER_cert((root/'tls/fullchain.pem').read_text().split('-----END CERTIFICATE-----')[0]+'-----END CERTIFICATE-----')
     need(h(leaf)==doc['server'])
     payload={}

@@ -156,7 +156,7 @@ def run():
     need(fingerprint(raw)==expected)
     stop=parse(raw)['stop']
     left=stop-time.time()
-    need(0<left<=1200)
+    need(0<left<=3600)
     def tick(*_):
         if os.path.lexists(stage/'STOP') or time.time()>=stop or time.monotonic()>=deadline:
             raise InterruptedError

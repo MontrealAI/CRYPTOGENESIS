@@ -45,7 +45,7 @@ def launch(mode,run,modules,relay_pin,initial):
     raw=config.read_bytes()
     require(hashlib.sha256(raw).hexdigest()==relay_pin)
     c=json.loads(raw)
-    require(c['run']==run and time.time()<c['expires']<=c['stop']-8 and c['stop']<=time.time()+1200)
+    require(c['run']==run and time.time()<c['expires']<=c['stop']-8 and c['stop']<=time.time()+3600)
     # Claim only once, even if the stream disconnects before the first frame.
     (root/('.claimed-'+mode)).mkdir(mode=0o700)
     sys.path.append(str(root))

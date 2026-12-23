@@ -93,7 +93,7 @@ def main(run,pin):
     d=parse(raw)
     require(set(d)==set('run private mac client server channel prior stop expires edge'.split())
             and d['run']==run and time.time()<d['expires']<=d['stop']-8
-            and d['stop']<=time.time()+1200)
+            and d['stop']<=time.time()+3600)
     window=Window(d['stop'],lambda:time.time()<d['expires'])
     edge=Edge(root,d['private'],d['edge'],window)
     control=local_stream(root/'control.sock',window)
