@@ -56,7 +56,7 @@ def assembly(*,plan,gates,preview_pins,funded,ttl,backend,clock,page,roster,arch
         used=True
         authority=digest(prior)
         bind_active(plan,prior,authority,rows,int(clock()))
-        _,packet_pin=pack(plan,prior,rows,page.raw,assets(page.output/'initial',page.raw))
+        _,packet_pin=pack(plan,prior,rows,page.raw,assets(page.output/'initial',page.raw),funded.get('prior_checkpoint'))
         op=Operator(plan=plan,prior=prior,authority=authority,rows=rows,scope=scope,
                     scope_pin=scope_pin,client=client,server=server,packet_pin=packet_pin,
                     provider=provider,closeout=timers,independent=independent,clock=clock)

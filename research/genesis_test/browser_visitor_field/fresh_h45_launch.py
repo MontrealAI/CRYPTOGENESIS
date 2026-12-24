@@ -76,6 +76,9 @@ def child(role,path,tag,*descriptors):
     devices={s:digest(dict(volume=v['volume'])) for s,v in tr['seats'].items()}
     kw,floor=load(Path(cfg['archive_path']),Path(cfg['index_path']).read_bytes(),
                   Path(cfg['wal_path']).read_bytes(),devices,backend)
+    if 'checkpoint' in cfg:
+        from fresh_h45_checkpoint import advance
+        kw,floor=advance(kw,floor,cfg['checkpoint'])
     funded=kw['funded']
     recipe=dict(walletFloor=floor,readerPins=kw['archive']['prior']['readerPins'],
                 genesisSha256=GENESIS,sponsorTTLBlocks=1,room=cfg['room'],recipient='alice')

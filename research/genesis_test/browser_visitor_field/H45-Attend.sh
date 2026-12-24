@@ -36,11 +36,13 @@ def load(name,h):
     sys.modules[name]=m
     exec(compile(src,name,"exec"),vars(m))
     return m
-t=load("fresh_h45_terminal","8d3b5bf96be61f34fdf5f90592c5ea0ae7b4f47bd752467b829cb34c27a15d7f")
+t=load("fresh_h45_terminal","db686e64a24b922ffb4917ab559102be568b937b69b1d210a136cd1f3f39a21e")
 measure=t.measure
 def checked(stage):
     result=measure(stage)
     load("fresh_h45_link","0c0d91d110a4b308dbff096f004a5d55248f90f22d8f1efc33a26030ff2742ad")
+    load("fresh_h45_checkpoint","ee3afd1d8cd46fb0fa68160bdc352f3dbe048a5476c6e9ddeade1883a9649f00")
+    load("fresh_h45_locked_exchange","f07e936ff07b516c2ce601979a39ef48c1e8ec779568ac15ace6f88be6eb9ce0")
     load("fresh_h45_attended","00c722622c6faf3c59925dd4b0f765809c4ed4deb1e150ffdb56aa70758d771e")
     load("fresh_h45_attestation","7548b21c414200ec77834f96d251d4db9386d3be7ea60ba7f4f0f67f38c91a94")
     return result

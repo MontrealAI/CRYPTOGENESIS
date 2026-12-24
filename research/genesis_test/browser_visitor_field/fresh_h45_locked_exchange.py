@@ -21,7 +21,7 @@ def request(packet,pin,nonce,stop):
     check(pin)
     check(nonce)
     need(type(stop) is int and packet['plan']['stop']['at']==stop and
-         set(packet)=={'plan','decision','rows','manifest','assets'} and
+         set(packet)-{'checkpoint'}=={'plan','decision','rows','manifest','assets'} and
          fingerprint(encode(packet))==pin)
     raw=encode(dict(schema=SCHEMA,packet=packet,nonce=nonce))
     need(len(raw)<=frames.LIMIT)
@@ -68,6 +68,14 @@ def receive(peer,pin,channel,funded,ttl,clock):
     need(request(packet,pin,data['nonce'],peer.window.stop)==raw)
     plan,decision,rows=(packet[k] for k in ('plan','decision','rows'))
     bind_active(plan,decision,digest(decision),rows,int(clock()))
+    if 'checkpoint' in packet:
+        from fresh_h45_checkpoint import authenticate
+        from cryptogenesis.crypto import OpenSSLCrypto
+        need(funded.get('expected_checkpoint')==decision['retained'])
+        anchor=authenticate(funded,packet['checkpoint'],decision['retained'],OpenSSLCrypto())
+        funded.update(retained=packet['checkpoint'],anchor=anchor)
+        del funded['expected_checkpoint']
+    need('expected_checkpoint' not in funded)
     head=check_floor(funded)
     need(plan['owner_channel']==channel and plan['sponsor_scope']==digest(scope(funded,ttl))
          and decision['retained']==digest(funded['retained']))
@@ -91,7 +99,7 @@ def receive(peer,pin,channel,funded,ttl,clock):
     return plan,decision,rows,manifest,assets,fingerprint(response(raw))
 
 
-def pack(plan,decision,rows,manifest,assets):
+def pack(plan,decision,rows,manifest,assets,checkpoint=None):
     from base64 import b64encode
     need(fingerprint(manifest)==plan['gateway_build'])
     files=parse(manifest)['files']
@@ -100,6 +108,9 @@ def pack(plan,decision,rows,manifest,assets):
     packet=dict(plan=plan,decision=decision,rows=rows,
                 manifest=b64encode(manifest).decode('ascii'),
                 assets={k:b64encode(v).decode('ascii') for k,v in assets.items()})
+    if checkpoint is not None:
+        need(fingerprint(encode(checkpoint))==decision['retained'])
+        packet['checkpoint']=checkpoint
     pin=fingerprint(encode(packet))
     request(packet,pin,'0'*64,plan['stop']['at'])
     return packet,pin

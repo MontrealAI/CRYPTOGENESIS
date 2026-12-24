@@ -54,6 +54,9 @@ def render(w,data,session):
     from fresh_h45_window import original,GENESIS,Page
     paths=data['paths']
     inputs,floor=original(paths,data['transport'])
+    if 'checkpoint' in data:
+        from fresh_h45_checkpoint import advance
+        inputs,floor=advance(inputs,floor,data['checkpoint'])
     recipe=dict(walletFloor=floor,readerPins=inputs['archive']['prior']['readerPins'],
         genesisSha256=GENESIS,sponsorTTLBlocks=1,room=data['room'],recipient='alice')
     d=w/'independent'
@@ -78,6 +81,9 @@ def join(w,op_pin,window_pin,live_pin,build_pin,recipe_pin,mac_pin):
     proof={k+s:(encode(v) if s=='_raw' else h(encode(v))) for k,v in pairs.items() for s in ('_raw','_pin')}
     paths=data['paths']
     inputs,floor=original(paths,data['transport'])
+    if 'checkpoint' in data:
+        from fresh_h45_checkpoint import advance
+        inputs,floor=advance(inputs,floor,data['checkpoint'])
     leaf=observed['loopback']['peer_sha256']
     live.update(expected_pin=inputs['expected_pin'],server=leaf)
     token=secrets.token_hex(32)
@@ -108,7 +114,7 @@ def join(w,op_pin,window_pin,live_pin,build_pin,recipe_pin,mac_pin):
         public_ipv4=session['ip'],origin='https://'+session['ip'],certificate=obj['cert'],build=measured,
         challenge_route_removed=observed['acme_removed'],owner_only=observed['rule']['only_route'],
         grant_path_closed=True,certified_floor=H3)
-    records,_,_=prepare(resume=data.get('resume'),folder=w,inputs=inputs,floor=floor,live=live,mac_proof=proof,readback=rb,
+    records,_,_=prepare(checkpoint=data.get('checkpoint'),resume=data.get('resume'),folder=w,inputs=inputs,floor=floor,live=live,mac_proof=proof,readback=rb,
         challenge=token,earliest=session['start'],room=data['room'],paths=paths,gateway_cfg=data['gateway'],
         gateway_pin=digest(data['gateway']),access=data['access'],source_pins=data['pins'],guest_pin=data['guest_pin'],
         independent_build=build_pin,independent_recipe=recipe_pin,independent_mac=mac_pin)

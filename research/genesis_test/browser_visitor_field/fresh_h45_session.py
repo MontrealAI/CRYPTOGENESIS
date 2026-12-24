@@ -143,7 +143,7 @@ def commission(*,prior,prior_pin,rows,prior_raw,plan,funded,ttl,backend,roster,s
         challenge=token_hex(32)
         verify(plan,operator.observe("gateway-ready",challenge),challenge,
                "gateway-ready",start,int(clock()))
-        packet,packet_pin=pack(plan,prior,rows,prior_raw,edge.initial_assets())
+        packet,packet_pin=pack(plan,prior,rows,prior_raw,edge.initial_assets(),funded.get('prior_checkpoint'))
         need(operator.locked_pin==packet_pin)
         require_room(stop,clock,"renew")
         operator.locked_receipt=controller(stream,packet,packet_pin)

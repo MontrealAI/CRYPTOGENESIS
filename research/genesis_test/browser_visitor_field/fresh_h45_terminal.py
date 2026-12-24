@@ -164,6 +164,8 @@ def run():
     previous=(pins,digest(funded['retained']))
     source,vault,stamp=ready_paths(Path(pwd.getpwuid(os.getuid()).pw_dir),stage,read,UNLOCK_SOURCE,previous)
     print('Local paths checked. Vault locked. Paste each descriptor line once, then wait.')
+    if count==2:
+        funded['expected_checkpoint']=ask('Independent retained H3 checkpoint SHA256')
     expected=ask('Independent controller descriptor SHA256')
     raw=input('Private controller descriptor JSON > ').encode('ascii')
     need(fingerprint(raw)==expected)
