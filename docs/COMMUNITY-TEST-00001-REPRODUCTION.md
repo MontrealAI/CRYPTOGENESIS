@@ -1,5 +1,9 @@
 # Community TEST 00001 — independent reproduction runbook
 
+> **Current field handoff (23 December 2026, Montréal):** Block 5 is the latest reported certified original-chain floor; public opening remains pending. The Block 3 status and pinned reproduction steps below are historical evidence, not current activation instructions. See the [bilingual portable launch handoff](COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md) for the current evidence and release acceptance checklist.
+>
+> **FR — Point sur le terrain :** le bloc 5 est le dernier bloc certifié rapporté de la chaîne d'origine; l'ouverture publique reste en attente. Les procédures historiques ci-dessous ne sont pas des instructions d'activation actuelles. Consulter le [dossier bilingue de déploiement portable](COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md).
+
 **Status:** valueless TEST only. This runbook is not authorization to launch infrastructure, access the Founder’s nodes, initialize Genesis, sign a payment, or open the network publicly.
 
 Start with [the clean-checkout command](#reproduce-from-an-empty-machine) on disposable Ubuntu 24.04 x86-64. Sections 1 and 2 explain publisher verification and a separate source rebuild. A team with no access to the Founder’s machines can reproduce the published build and its inactive installation. Repeating the private field commissioning additionally requires a custodian-authenticated handoff; reproducing it does not mean generating a replacement Genesis or copying an operating signer.
