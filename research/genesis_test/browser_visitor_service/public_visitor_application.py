@@ -38,18 +38,23 @@ def json_input(raw):
 
 
 class PublicVisitorApplication:
+    def _binding(self, profile, admission, url):
+        require(type(admission) is PublicVisitorAdmission)
+        require(profile["mode"]=="disposable-visitor-application-v1")
+        require(url.scheme=="https" and url.hostname=="127.0.0.1" and url.port is not None
+                and profile["origin"]==f"https://127.0.0.1:{url.port}")
+
     """Exact, explicitly enabled disposable profile + pinned assets + curated proof feed.
 
     Verification, rendering, HTTP buffering, and operational authority remain
     separate. The only state-changing binding is the existing native admission.
     """
     def __init__(self, *, profile, expected_profile_sha256, assets, admission, snapshot, historical_cid=None, enabled=False):
-        require(enabled is True and type(admission) is PublicVisitorAdmission)
+        require(enabled is True)
         require(type(profile) is dict and set(profile)=={"mode","origin","chain","room","assets_sha256"})
-        require(profile["mode"]=="disposable-visitor-application-v1" and digest(profile)==expected_profile_sha256)
+        require(digest(profile)==expected_profile_sha256)
         url = urlsplit(profile["origin"])
-        require(url.scheme=="https" and url.hostname=="127.0.0.1" and url.port is not None
-                and profile["origin"]==f"https://127.0.0.1:{url.port}")
+        self._binding(profile,admission,url)
         require(profile["chain"]==admission.journal.chain_id and H.fullmatch(profile["room"]))
         require(type(assets) is dict and FRONT <= assets.keys()
                 and all(type(k) is str and type(v) is bytes and
@@ -154,3 +159,28 @@ class PublicVisitorApplication:
             return response(404)
         except (ValueError,KeyError,TypeError,OverflowError,RecursionError,OSError):
             return response(404)
+
+
+class CommunityVisitorApplication(PublicVisitorApplication):
+    """The public process holds no signing callbacks, private inputs or vault."""
+    def _binding(self, profile, admission, url):
+        from community_public_relay import VisitorRelay
+        from community_h5_policy import CHAIN, pin
+        require(type(admission) is VisitorRelay and pin(profile["chain"])==CHAIN)
+        require(profile["mode"]=="community-00001-public-h5-v1" and
+                url.scheme=="https" and url.hostname and profile["origin"]=="https://"+url.hostname)
+        require(len(url.hostname)<=253 and "." in url.hostname and
+                all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?",s)
+                    for s in url.hostname.split(".")))
+        require(url.hostname.split(".")[-1].isalpha() and not url.hostname.endswith((".local",".localhost")))
+
+    def handle(self, method, target, **kwargs):
+        try:
+            self.admission.check_window()
+            require(type(target) is str and 0<len(target)<=2048 and target.isascii()
+                    and all(32<ord(c)<127 for c in target) and not target.startswith("//"))
+            result=super().handle(method,target,**kwargs)
+            self.admission.check_window()
+            return result
+        except (ValueError,OSError,TimeoutError):
+            return 503,{"Cache-Control":"no-store"},b""

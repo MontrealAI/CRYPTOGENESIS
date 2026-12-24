@@ -65,7 +65,7 @@ class PublicVisitorAdmission:
         self.view = checked_view
         self.view()
 
-        def verified_receipt(txid):
+        def replay_history():
             # The source supplies raw data only. No caller-supplied verdict is accepted.
             data = read_history()
             require(type(data) is dict and set(data) == {"policy", "seals", "checkpoints"})
@@ -100,10 +100,15 @@ class PublicVisitorAdmission:
                 seen.update(ids)
             require(retained and chain.height == live.height and chain.tip == live.tip
                     and chain.state_commitment() == live.state_commitment())
-            history.authenticate(policy,witness_pin,data["checkpoints"][-1],at_unix=int(time()),
+            return seen, policy, data["checkpoints"][-1], live, crypto
+
+        def verified_receipt(txid):
+            seen, policy, latest, live, crypto = replay_history()
+            history.authenticate(policy,witness_pin,latest,at_unix=int(time()),
                                  minimum_height=live.height,backend=crypto)
             return {"id": txid} if txid in seen else None
 
+        self._historical_floor = replay_history
         self._verify_history = verified_receipt
         self.journal = Journal(path, chain_id, self.view, enqueue_once, verified_receipt,
                                tranche=tranche,
