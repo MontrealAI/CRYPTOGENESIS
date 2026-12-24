@@ -10,7 +10,20 @@
 
 **[Network status](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/status.html#genesis)** · Public SOV payments will be available after financial Genesis and the authorized opening of the network.
 
-[**Community TEST 00001 · Start here**](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · Valueless TEST. Public access is closed. [Disposable Docker recovery](deploy/community-test-portable/README.md)
+### 🌌♾️ SOVEREIGN Ω v3.3.3 | Community TEST 00001
+
+**One Genesis. Infinite Evolution.**
+
+The original Community TEST chain has certified Block 5 with 10,000 valueless TEST conserved. [Verified settlement evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8037955780). **Public opening is pending; there is no certified public payment link yet.** This pilot is distinct from financial SOV activation.
+
+| I want to… | Start here |
+| --- | --- |
+| Explore and participate | [Community TEST guide and current status](docs/COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md#english) |
+| Run a safe local demonstration | [Disposable Docker recovery](deploy/community-test-portable/README.md) |
+| Prepare my own NODE | [One-click readiness and deployment profiles](docs/COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md#one-click-operator-profiles) |
+| Verify the software and evidence | [Independent reproduction](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · [Evidence register](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188) |
+
+**Visitor experience at qualified opening:** Open → Discover → Watch Live Blocks → Get TEST → Send → Verify. No account or mandatory installation. [Français](README.fr.md)
 
 [**Download GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html) · [Verify a download](docs/GENESIS-PARTICIPATION-EN.md#verify) · [How SOV works](docs/GENESIS-PARTICIPATION-EN.md#sov) · [Français](README.fr.md)
 

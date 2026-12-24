@@ -1,5 +1,7 @@
 # Community TEST 00001 · Disposable recovery / Reprise sur données jetables
 
+**Current status / État actuel (23 December 2026):** this is the historical disposable H3 recovery package, not the live H5 network or a complete public deployment. / Ceci est le paquet historique de reprise jetable H3, non le réseau H5 réel ni un déploiement public complet. See the [bilingual portable launch handoff / dossier de déploiement portable bilingue](../../docs/COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md) for current evidence and release acceptance.
+
 **No public endpoint. No real wallet.** For the current field status and historical instructions, see the [bilingual guide](../../docs/COMMUNITY-TEST-00001-REPRODUCTION.md). This checks recovery inside a disposable native fixture. No validator service is installed.
 
 ## English

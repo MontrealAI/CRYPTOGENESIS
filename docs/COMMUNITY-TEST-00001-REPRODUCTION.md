@@ -1,11 +1,17 @@
 # Community TEST 00001 — independent reproduction runbook
 
+> **Current field handoff (23 December 2026, Montréal):** Block 5 is the latest reported certified original-chain floor; public opening remains pending. The Block 3 status and pinned reproduction steps below are historical evidence, not current activation instructions. See the [bilingual portable launch handoff](COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md) for the current evidence and release acceptance checklist.
+>
+> **FR — Point sur le terrain :** le bloc 5 est le dernier bloc certifié rapporté de la chaîne d'origine; l'ouverture publique reste en attente. Les procédures historiques ci-dessous ne sont pas des instructions d'activation actuelles. Consulter le [dossier bilingue de déploiement portable](COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md).
+
 **Status:** valueless TEST only. This runbook is not authorization to launch infrastructure, access the Founder’s nodes, initialize Genesis, sign a payment, or open the network publicly.
 
 Start with [the clean-checkout command](#reproduce-from-an-empty-machine) on disposable Ubuntu 24.04 x86-64. Sections 1 and 2 explain publisher verification and a separate source rebuild. A team with no access to the Founder’s machines can reproduce the published build and its inactive installation. Repeating the private field commissioning additionally requires a custodian-authenticated handoff; reproducing it does not mean generating a replacement Genesis or copying an operating signer.
 
 
 ## Start here · Community TEST 00001 launch readiness
+
+**Historical qualification snapshot dated 22 December 2026, preserved for reproducibility.** For the current certified floor (Block 5) and visitor/operator navigation, use the [Community TEST start page](COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md#english).
 
 **Engineering PASS / public service HOLD (22 December 2026).** The software has been integrated and qualified; no public payment URL is yet certified. This status page distinguishes an inactive rehearsal from the original live chain and an actual public opening. Before any operational decision, consult the latest authenticated [operator decision in #184](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) and [evidence register in #188](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188). Historical sections below are not current launch instructions.
 
@@ -19,7 +25,7 @@ Start with [the clean-checkout command](#reproduce-from-an-empty-machine) on dis
 | Canonical hosted workflows / Vérifications hébergées | [27/27 PASS](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7967663791) |
 | Published TEST inputs / Entrées TEST publiées | [Authenticated prerelease](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/community-00001-test-b1fe8530f7ee) |
 | Reproduced inactive continuity package / Paquet inactif reproduit | 52,592,640 bytes; 277/277 entries verified / entrées vérifiées |
-| Last certified original-chain block / Dernier bloc certifié de la chaîne originale | 3; original 100 TEST grant finalized once / versement de 100 TEST déjà finalisé |
+| Certified original-chain block at this historical checkpoint / Bloc certifié de la chaîne originale à ce point historique | 3; original 100 TEST grant finalized once / versement de 100 TEST déjà finalisé |
 | Live public opening / Ouverture publique | Pending field acceptance / En attente de validation sur le terrain |
 
 Inactive package SHA-256: `0e4bba5d7b7de83ea63f510c385b4410a08b398c80abeb190db18aa58df669c4`. This digest identifies the package reproduced at the pinned engineering revision, not a package of any future documentation commit. Both published input attestations were verified; the derived continuity archive has **no separate publisher attestation or tagged release**. See [exact qualification evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7967663791).
