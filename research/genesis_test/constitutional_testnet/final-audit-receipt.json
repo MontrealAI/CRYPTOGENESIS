@@ -1,0 +1,131 @@
+{
+  "constitutional_reference": "6d88912193eb95ca9deca0f038273f8e8ad5cf74",
+  "deployment_authorized": false,
+  "financial_activation": false,
+  "financial_deployment": "HOLD",
+  "fixture_evidence": {
+    "assurance_schedules": 10,
+    "browser_module_fixture": "PASS_RETAINED",
+    "clause_coverage": 158,
+    "fully_accepted_clauses": 0,
+    "ipfs_private_fixture": "PASS_RETAINED",
+    "native_fixture": "PASS_RETAINED",
+    "node_wallet_fixture": "PASS_RETAINED",
+    "productive_fixture": "PASS_RETAINED",
+    "stock_governance_fixture": "PASS_RETAINED"
+  },
+  "limitations": [
+    "Retained reference receipts checked, not re-executed by this audit.",
+    "No native signing, live ledger probing, independent custody or external value verified.",
+    "The hosted run is separate evidence; this offline audit cannot verify remote current status."
+  ],
+  "native_source": "f7cd5edd2b927041df41a9d539f809f12424e3ea",
+  "public_testnet": "HOLD",
+  "release_gates": [
+    {
+      "component": "CONSTITUTION",
+      "depends_on": [],
+      "id": "A01",
+      "required_evidence": "exact authenticated instruments and independent clause-by-clause acceptance",
+      "status": "OPEN"
+    },
+    {
+      "component": "TEST AUTHORITY",
+      "depends_on": [
+        "A01"
+      ],
+      "id": "A02",
+      "required_evidence": "reviewed native valueless constitutional authority; prove unchanged financial exclusion",
+      "status": "OPEN"
+    },
+    {
+      "component": "MONETARY ORIGIN",
+      "depends_on": [
+        "A02"
+      ],
+      "id": "A03",
+      "required_evidence": "distinct authorized TEST origin; exact signed opening allocation and no further issuance",
+      "status": "OPEN"
+    },
+    {
+      "component": "CUSTODY",
+      "depends_on": [
+        "A02"
+      ],
+      "id": "A04",
+      "required_evidence": "independent authorized roles, encrypted backup restoration, quorum turnover, no key export",
+      "status": "OPEN"
+    },
+    {
+      "component": "NODE ∞",
+      "depends_on": [
+        "A03",
+        "A04"
+      ],
+      "id": "A05",
+      "required_evidence": "exact installed builds, independent hosts, cold discovery and IPFS proof recovery after origin withdrawal",
+      "status": "OPEN"
+    },
+    {
+      "component": "WALLET ∞",
+      "depends_on": [
+        "A03",
+        "A05"
+      ],
+      "id": "A06",
+      "required_evidence": "physical EN/FR cellular Safari and desktop create/recover/get/send/verify on intended network",
+      "status": "OPEN"
+    },
+    {
+      "component": "INFINITE EVOLUTION",
+      "depends_on": [
+        "A02",
+        "A03",
+        "A04"
+      ],
+      "id": "A07",
+      "required_evidence": "two authorized procedure changes and third use; old receipts and outstanding obligations survive; genuine verifier succession",
+      "status": "OPEN"
+    },
+    {
+      "component": "FRONTIER Ω",
+      "depends_on": [
+        "A02",
+        "A03"
+      ],
+      "id": "A08",
+      "required_evidence": "native productive obligations, independent acceptance and measured net value against alternatives; valueless TEST only",
+      "status": "OPEN"
+    },
+    {
+      "component": "RELEASE AND OPERATIONS",
+      "depends_on": [
+        "A05",
+        "A06"
+      ],
+      "id": "A09",
+      "required_evidence": "exact-source reproducibility, independent artifact authentication, authorized C$0 operation, scoped STOP/cleanup and measured uptime",
+      "status": "OPEN"
+    },
+    {
+      "component": "FINAL TESTNET ACCEPTANCE",
+      "depends_on": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09"
+      ],
+      "id": "A10",
+      "required_evidence": "independent integrated acceptance on one intended TEST history, including adverse recovery; separate Founder release decision",
+      "status": "OPEN"
+    }
+  ],
+  "schema": "sovereign.constitutional-testnet.final-audit.v1",
+  "snapshot_candidate": "17a2f3541cf662ba2479e67834bd1d70ee7a6f60",
+  "snapshot_integrity": "PASS"
+}
