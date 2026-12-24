@@ -30,12 +30,26 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git fetch --depth=1 --no-tags origin refs/tags/sovereign-validator-v3.3.3-test-f7cd5ed
+          git fetch --depth=1 --no-tags origin 6d88912193eb95ca9deca0f038273f8e8ad5cf74
+          python -I -B research/genesis_test/constitutional_testnet/constitution_register.py --repo .
           python -B -m unittest discover -s research/genesis_test/constitutional_testnet -p 'test_*.py' -v
           mkdir -p constitutional-qualification
           python -I -B research/genesis_test/constitutional_testnet/qualify.py --repo . > constitutional-qualification/receipt.json
           cat constitutional-qualification/receipt.json
+          stock=$(mktemp -d)
+          trap 'rm -rf -- "$stock"' EXIT
+          git archive f7cd5edd2b927041df41a9d539f809f12424e3ea cryptogenesis qualification sovereign_compute tests | tar -x -C "$stock"
+          (
+            cd "$stock"
+            python -B -m unittest -v \
+              tests.test_founder_authority.FounderAuthorityTests.test_exact_custodian_quorum_and_founder_approval_fund_one_action \
+              tests.test_founder_authority.FounderAuthorityTests.test_reserve_mandate_certifies_capped_spending_with_custody_and_quorum \
+              tests.test_founder_authority.FounderAuthorityTests.test_personal_ownership_and_fee_distribution_continue_under_suspension \
+              tests.test_founder_authority.FounderAuthorityTests.test_founder_succession_preserves_spent_reserve_budget_and_active_veto
+          ) > constitutional-qualification/stock-governance.log 2>&1
+          cat constitutional-qualification/stock-governance.log
           git rev-parse HEAD > constitutional-qualification/commit.txt
-          (cd constitutional-qualification && sha256sum receipt.json commit.txt > SHA256SUMS)
+          (cd constitutional-qualification && sha256sum receipt.json stock-governance.log commit.txt > SHA256SUMS)
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: constitutional-testnet-isolated-evidence

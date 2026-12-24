@@ -57,7 +57,52 @@ its selected archived source bytes. It does not create a deployable Genesis,
 export identities, provide a wallet or issue real assets. The reported height
 is a disposable fixture height, unrelated to either future operational network.
 
+### Exact constitutional reference and complete clause register
+
+The 14 December 2026, 57-page English candidate supplied by the Founder for
+qualification is byte-identical to the PDF at the pinned
+[publication candidate](https://github.com/MontrealAI/CRYPTOGENESIS/tree/6d88912193eb95ca9deca0f038273f8e8ad5cf74/docs/constitution/v3.3.3)
+(SHA-256 `160af8233e9215ce7c51c57c2efd01f94812634fe90ed59825ba72e03f4f405d`).
+The 110 Constitution clauses and 48 Dynasty Charter clauses were compared
+with the corresponding English Markdown headings and narrative text; the
+opening allocation table also matches. The candidate is unsigned; the English
+reference, French reading translation and adoption assurance schedules are
+retained, not treated as already adopted legal instruments.
+
+The [machine-readable parity register](constitution-parity-register.json) maps all
+**158 clauses and ten assurance schedules**, with exact source-section digests,
+article-level evidence requirements, existing historical stock-test source
+references, and explicit OPEN/PARTIAL_ISOLATED statuses. No clause is marked
+fully accepted for the intended network. A historical test filename is a
+review lead, not proof of enforcement. External legal, title, independence,
+authority, consent and operational claims require appropriate independent
+evidence rather than a code assertion.
+
+Verify the complete register from the exact public reference revision:
+
+```sh
+git fetch --depth=1 --no-tags origin 6d88912193eb95ca9deca0f038273f8e8ad5cf74
+python3 -I -B research/genesis_test/constitutional_testnet/constitution_register.py --repo .
+```
+
+Optionally pass `--pdf /path/to/the/exact-candidate.pdf` to verify a local copy
+byte-for-byte. This is a read-only reference/coverage check. The stock
+constitutional TEST authority boundary remains HOLD. No production gate is
+changed. The two actual public TESTnets must ultimately be independently
+identified in bilingual wallet/receipt views, operate concurrently under
+separate custody, and refuse wrong-network state, authority and receipts.
+No live operation or constitutional acceptance is inferred from this register.
+
 ### What is proven, and what is not
+
+Four existing native governance tests passed on the independently extracted
+exact stock v3.3.3 source: Founder consent plus distinct custodian/governor
+quorum, fee-inclusive reserve mandate limits, personal ownership and fee
+distribution during suspension, and preservation of spent reserve budget and
+veto after succession. See the [stock fixture receipt](stock-governance-fixture-receipt.json)
+and dedicated CI. These are SOV-shaped disposable in-memory governance
+fixtures, not real SOV, not the intended constitutional TEST authority profile,
+and not a full clause acceptance result.
 
 The retained [local qualification receipt](qualification-receipt.json) was independently regenerated twice with byte-identical results on Python 3.12.16 / OpenSSL 3.5.10. Five intent tests passed. Hosted CI and actual public deployment must be verified independently.
 
@@ -117,6 +162,16 @@ exportée. Les résultats décrivent un scénario en mémoire.
 **Réussi :** répartition exacte, 10^18 atomes conservés, finalité native à
 3 validateurs sur 4, paiement TEST et vérification indépendante sans signature,
 refus du double envoi et de la transaction provenant d’une autre chaîne.
+
+**Référence exacte :** le [registre de parité](constitution-parity-register.json)
+recense les 158 clauses (110 Constitution, 48 Charte) et les dix annexes
+d’assurance du dossier du 14 décembre 2026. Le PDF anglais fourni correspond
+octet pour octet à la révision de référence; les textes et la traduction de
+lecture sont épinglés. Le registre distingue les essais partiels des
+exigences non qualifiées; il ne confère ni adoption, ni autorité, ni preuve
+d’exploitation. Exécutez les commandes de vérification ci-dessus. Les deux
+réseaux publics devront fonctionner en parallèle avec identités et garde
+distinctes et refuser les données et reçus du mauvais réseau.
 
 **En attente :** le noyau d’origine réserve l’autorité constitutionnelle à
 la dénomination SOV financière. Il refuse son inscription pour TEST. Ne pas
