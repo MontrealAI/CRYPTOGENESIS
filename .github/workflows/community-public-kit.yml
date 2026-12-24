@@ -20,6 +20,12 @@ jobs:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
+      - name: Qualify public runtime inventory comparison
+        run: |
+          cd deploy/community-test-public-kit
+          python3 -B -m unittest -v test_release_evidence
+      - name: Qualify bilingual operator readiness UI
+        run: node --test deploy/community-test-public-kit/operator-ui/test.cjs
       - name: Authenticate already published stock inputs
         env:
           GH_TOKEN: ${{ github.token }}

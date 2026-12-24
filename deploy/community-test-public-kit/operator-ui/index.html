@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KYCRU9LLBXU9HSKxE/yOpbB/mITz8EOoYem+IyINBZI='; style-src 'sha256-u0mzswI7gsmWJti/cKyaYCWVzs5OJPR5UDoR4xf+hI8='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>SOVEREIGN Ω — NODE Operator readiness</title>
+<style>
+:root{color-scheme:dark;--bg:#08111e;--panel:#101e30;--line:#354a62;--text:#f4f7fb;--muted:#bac9da;--accent:#98e8ee;--gold:#ffe2a0;--good:#b1f7b3;--bad:#ffd2c6;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{max-width:1000px;margin:auto;padding:clamp(16px,4vw,46px)}header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.brand{letter-spacing:.12em;color:var(--accent);font-size:.85rem;font-weight:750}h1{font-size:clamp(1.85rem,5vw,3rem);line-height:1.1;margin:12px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:8px 0}section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px);margin:18px 0}.notice{border-left:5px solid var(--gold);color:var(--gold);background:#302716;padding:12px 18px;border-radius:10px;margin:18px 0}.lang{display:flex;align-items:center;gap:6px}.lang button{min-width:44px}.profiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.profile{padding:12px;display:block;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}.profile:has(input:checked){border-color:var(--accent);outline:1px solid var(--accent)}.profile .profile-title{font-size:1.05rem;margin:7px 0}.profile small{display:block;color:var(--muted)}fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:750;margin-bottom:12px}input[type=radio]{accent-color:var(--accent)}label.field{display:block;font-weight:650;margin:15px 0 4px}input[type=text],input[type=file]{width:100%;padding:11px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;font:inherit}input[type=text]{font-family:monospace}input[type=file]::file-selector-button{padding:7px 12px;margin-right:10px;border:0;border-radius:7px;font-weight:750}button{border:1px solid var(--line);border-radius:9px;background:#1b3146;color:var(--text);padding:10px 15px;min-height:44px;font:inherit;font-weight:750;cursor:pointer}button.primary{background:var(--accent);color:#071725;border-color:var(--accent)}button:disabled{opacity:.54;cursor:not-allowed}button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.status{padding:14px 16px;background:var(--bg);border-radius:10px;border:1px solid var(--line);margin-top:14px;overflow-wrap:anywhere}.status[data-state=verified]{border-color:var(--good);color:var(--good)}.status[data-state=blocked]{border-color:var(--bad);color:var(--bad)}.status[data-state=checking]{border-color:var(--accent)}.status[data-state=cancelled]{border-color:var(--gold);color:var(--gold)}.muted,small{color:var(--muted)}.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.step{border:1px solid var(--line);border-radius:10px;padding:14px}.step b{color:var(--accent)}.gates{list-style:none;margin:0;padding:0}.gates li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.gates li:last-child{border-bottom:0}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--gold);font-size:.8rem;font-weight:700;flex:none}.pill.checked{color:var(--good);border-color:var(--good)}footer{color:var(--muted);font-size:.9rem;margin:22px 0}code{overflow-wrap:anywhere}#digestResult{font-family:monospace;font-size:.85rem}
+@media(max-width:700px){.profiles,.steps{grid-template-columns:1fr}.gates li{flex-wrap:wrap}.buttons button{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="brand">SOVEREIGN Ω / NODE ∞ / COMMUNITY TEST 00001</div><h1 data-t="title">One-click operator readiness</h1><p data-t="tagline">One Genesis. Infinite Evolution.</p></div>
+<div class="lang" role="group" aria-label="Language / Langue"><button id="english" type="button" lang="en" aria-pressed="true">EN</button><button id="french" type="button" lang="fr" aria-pressed="false">FR</button></div>
+</header>
+<p class="notice" data-t="notice">OFFLINE · This page verifies a public release input only. There is no live deployment, signing, credential access, or network request. No TEST can be issued here.</p>
+<section aria-labelledby="profileTitle">
+<h2 id="profileTitle" data-t="profileTitle">1 · Choose the operator profile</h2>
+<p class="muted" data-t="identity">You would be the local operator of the deployment you authorize. Operating a NODE does not grant validator or governance authority. This offline page cannot authenticate you.</p>
+<fieldset>
+<legend data-t="profileLegend">Deployment model (readiness only)</legend>
+<div class="profiles">
+<label class="profile"><input type="radio" name="profile" value="aws" checked><span class="profile-title" data-t="aws">AWS-only · default</span><small data-t="awsDesc">Cloud operation target; no personal computer dependency after authorized provisioning.</small></label>
+<label class="profile"><input type="radio" name="profile" value="hybrid"><span class="profile-title" data-t="hybrid">Hybrid</span><small data-t="hybridDesc">Cloud and operator-owned or community-owned NODEs.</small></label>
+<label class="profile"><input type="radio" name="profile" value="self"><span class="profile-title" data-t="self">Self-hosted</span><small data-t="selfDesc">Independent infrastructure with the same verified release.</small></label>
+</div>
+</fieldset>
+<div class="steps">
+<div class="step"><b data-t="initial">First authorized setup</b><p data-t="initialDesc">Authenticate the publisher and deployment scope; establish authorized state, custody, cost coverage and emergency shutdown protections separately.</p></div>
+<div class="step"><b data-t="normal">Ordinary LAUNCH</b><p data-t="normalDesc">Future qualified integration: check trusted release and state, start verified services and observe health. This page implements only the local release-input check.</p></div>
+</div>
+</section>
+<section aria-labelledby="inputTitle">
+<h2 id="inputTitle" data-t="inputTitle">2 · Supply the publicly released artifact</h2>
+<p id="inputHelp" data-t="inputHelp">Select only the public source-kit TAR and its SHA-256 obtained through an independently trusted release record. Do not select a vault, private state, keys, passwords or operator files. This digest comparison checks content identity, not authenticity or authorization.</p>
+<label class="field" for="artifact" data-t="artifactLabel">Public source kit (.tar)</label>
+<input id="artifact" type="file" accept=".tar,application/x-tar" aria-describedby="inputHelp">
+<label class="field" for="expected" data-t="digestLabel">Independently obtained expected SHA-256 (64 hex characters)</label>
+<input id="expected" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="64" maxlength="64" pattern="[0-9A-Fa-f]{64}" placeholder="0123…">
+<div class="buttons">
+<button class="primary" id="launch" type="button" disabled data-t="launch">LAUNCH · verify offline</button>
+<button id="stop" type="button" disabled data-t="stop">STOP local check</button>
+<button id="recover" type="button" data-t="recover">Reset / recover check</button>
+</div>
+<div class="status" id="status" role="status" aria-live="polite" aria-atomic="true" data-state="setup">
+<strong id="headline">Awaiting public artifact and expected digest.</strong><p id="detail">No live launch is available.</p><p id="digestResult" hidden></p>
+</div>
+<noscript><p>JavaScript is required for local SHA-256 verification. / JavaScript est nécessaire pour la vérification SHA-256 locale.</p></noscript>
+</section>
+<section aria-labelledby="gatesTitle">
+<h2 id="gatesTitle" data-t="gatesTitle">3 · Launch acceptance gates</h2>
+<ul class="gates">
+<li><span data-t="gate1">Public artifact hash comparison</span><span id="artifactPill" class="pill" data-t="pending">Pending</span></li>
+<li><span data-t="gateSource">Source-kit structural verification (separate verifier)</span><span class="pill" data-t="unverified">Not verified</span></li>
+<li><span data-t="gate2">Publisher attestation and reviewed runtime</span><span class="pill" data-t="unverified">Not verified</span></li>
+<li><span data-t="gate3">Authorized operator, custody and current chain head</span><span class="pill" data-t="unverified">Not verified</span></li>
+<li><span data-t="gate4">Cost coverage, automatic STOP and cleanup</span><span class="pill" data-t="unverified">Not verified</span></li>
+<li><span data-t="gate5">Live services, browser settlement, 72-hour observation</span><span class="pill" data-t="unverified">Not verified</span></li>
+</ul>
+<p class="notice" data-t="notActivated">No deployment authority is present. A matching hash does not unlock any live action.</p>
+</section>
+<footer data-t="footer">This self-contained readiness tool reads the selected public file locally. It does not upload files, store inputs, access any cloud API, or modify a deployment. It is not the public TESTnet entrance.</footer>
+</main>
+<script>
+'use strict';
+(() => {
+  const words = {
+    en: {
+      title: "One-click operator readiness", tagline: "One Genesis. Infinite Evolution.",
+      notice: "OFFLINE · This page verifies a public release input only. There is no live deployment, signing, credential access, or network request. No TEST can be issued here.",
+      profileTitle: "1 · Choose the operator profile", identity: "You would be the local operator of the deployment you authorize. Operating a NODE does not grant validator or governance authority. This offline page cannot authenticate you.",
+      profileLegend: "Deployment model (readiness only)", aws: "AWS-only · default", awsDesc: "Cloud operation target; no personal computer dependency after authorized provisioning.", hybrid: "Hybrid", hybridDesc: "Cloud and operator-owned or community-owned NODEs.", self: "Self-hosted", selfDesc: "Independent infrastructure with the same verified release.",
+      initial: "First authorized setup", initialDesc: "Authenticate the publisher and deployment scope; establish authorized state, custody, cost coverage and emergency shutdown protections separately.",
+      normal: "Ordinary LAUNCH", normalDesc: "Future qualified integration: check trusted release and state, start verified services and observe health. This page implements only the local release-input check.",
+      inputTitle: "2 · Supply the publicly released artifact", inputHelp: "Select only the public source-kit TAR and its SHA-256 obtained through an independently trusted release record. Do not select a vault, private state, keys, passwords or operator files. This digest comparison checks content identity, not authenticity or authorization.",
+      artifactLabel: "Public source kit (.tar)", digestLabel: "Independently obtained expected SHA-256 (64 hex characters)",
+      launch: "LAUNCH · verify offline", stop: "STOP local check", recover: "Reset / recover check",
+      gatesTitle: "3 · Launch acceptance gates", gate1: "Public artifact hash comparison", gateSource: "Source-kit structural verification (separate verifier)", gate2: "Publisher attestation and reviewed runtime", gate3: "Authorized operator, custody and current chain head", gate4: "Cost coverage, automatic STOP and cleanup", gate5: "Live services, browser settlement, 72-hour observation",
+      pending: "Pending", verified: "Hash matched", unverified: "Not verified", notActivated: "No deployment authority is present. A matching hash does not unlock any live action.",
+      footer: "This self-contained readiness tool reads the selected public file locally. It does not upload files, store inputs, access any cloud API, or modify a deployment. It is not the public TESTnet entrance.",
+      setup: ["Awaiting public artifact and expected digest.", "Choose a nonempty .tar and enter the expected SHA-256. No live launch is available."],
+      ready: ["Ready for local hash comparison.", "Click LAUNCH to read only the selected file. No cloud or blockchain action will occur."],
+      checking: ["Checking the selected file locally…", "STOP discards this check and any result. It does not stop any external service."],
+      matched: ["Public file hash matched.", "Only the selected file's content identity was checked. Source-kit structural verification, publisher attestation, runtime, live activation, state and custody remain unverified here."],
+      mismatch: ["Hash mismatch. HOLD.", "The selected file differs from the expected digest. Obtain the correct public artifact through an independently verified channel."],
+      error: ["Local check failed. HOLD.", "This browser could not read or hash the selected file. Retry on a supported browser with the verified public input."],
+      unavailable: ["Local verification unavailable. HOLD.", "This browser lacks secure SHA-256 support. No action was taken."],
+      cancelled: ["Local verification stopped.", "No network or deployment action occurred. Restart the check or reset your inputs."],
+      actual: "Computed SHA-256:"
+    },
+    fr: {
+      title: "Préparation de l’opérateur en un clic", tagline: "Une genèse. Une évolution infinie.",
+      notice: "HORS LIGNE · Cette page vérifie uniquement un artefact public. Aucun déploiement réel, signature, accès aux identifiants ni requête réseau. Aucun TEST ne peut être émis ici.",
+      profileTitle: "1 · Choisissez le profil d’exploitation", identity: "Vous seriez l’opérateur local du déploiement que vous autorisez. Exploiter un NODE ne confère aucun droit de validation ou de gouvernance. Cette page hors ligne ne peut pas vous authentifier.",
+      profileLegend: "Modèle de déploiement (préparation uniquement)", aws: "AWS uniquement · défaut", awsDesc: "Exploitation infonuagique visée, sans ordinateur personnel après l’approvisionnement autorisé.", hybrid: "Hybride", hybridDesc: "Infonuagique et NODEs de l’opérateur ou de la communauté.", self: "Auto-hébergé", selfDesc: "Infrastructure indépendante avec la même publication vérifiée.",
+      initial: "Configuration initiale autorisée", initialDesc: "Authentifier la publication et le périmètre; établir séparément l’état autorisé, la garde des clés, la couverture des coûts et les protections d’arrêt.",
+      normal: "LAUNCH ordinaire", normalDesc: "Intégration future qualifiée : vérifier la publication et l’état, démarrer les services vérifiés et surveiller leur santé. Cette page ne vérifie que l’artefact local.",
+      inputTitle: "2 · Fournissez l’artefact public", inputHelp: "Sélectionnez uniquement l’archive TAR publique et son SHA-256 obtenu d’une source de confiance indépendante. N’ouvrez aucun coffre, état privé, clé, mot de passe ou fichier d’exploitation. Cette comparaison vérifie l’identité du contenu, non son authenticité ni son autorisation.",
+      artifactLabel: "Trousse publique (.tar)", digestLabel: "SHA-256 attendu obtenu indépendamment (64 caractères hexadécimaux)",
+      launch: "LAUNCH · vérifier hors ligne", stop: "STOP de la vérification locale", recover: "Réinitialiser / reprendre la vérification",
+      gatesTitle: "3 · Critères d’acceptation", gate1: "Comparaison du SHA-256 de l’artefact public", gateSource: "Vérification structurale de la trousse (outil distinct)", gate2: "Attestation de publication et exécutable révisé", gate3: "Opérateur autorisé, garde et tête de chaîne actuelle", gate4: "Couverture des coûts, STOP automatique et nettoyage", gate5: "Services réels, règlement navigateur, observation de 72 h",
+      pending: "En attente", verified: "SHA-256 conforme", unverified: "Non vérifié", notActivated: "Aucune autorité de déploiement. Une empreinte conforme ne déverrouille aucune action réelle.",
+      footer: "Cet outil autonome lit localement le fichier public sélectionné. Il ne téléverse aucun fichier, ne conserve pas les entrées, n’accède à aucune API infonuagique et ne modifie aucun déploiement. Ce n’est pas l’entrée du réseau TEST public.",
+      setup: ["Archive publique et empreinte attendues.", "Choisissez une archive .tar non vide et saisissez le SHA-256 attendu. Aucun lancement réel n’est disponible."],
+      ready: ["Prêt pour la comparaison locale.", "Cliquez sur LAUNCH pour lire uniquement le fichier sélectionné. Aucun effet sur le nuage ou la chaîne de blocs."],
+      checking: ["Vérification locale du fichier sélectionné…", "STOP ignore cette vérification et son résultat. Il n’arrête aucun service externe."],
+      matched: ["Empreinte du fichier public conforme.", "Seule l’identité du contenu a été vérifiée. Vérification structurale, attestation de publication, exécutable, activation réelle, état et garde demeurent non vérifiés ici."],
+      mismatch: ["Empreinte différente. EN ATTENTE.", "Le fichier diffère de l’empreinte attendue. Obtenez l’artefact public exact par un canal vérifié indépendamment."],
+      error: ["Échec local. EN ATTENTE.", "Le navigateur n’a pas pu lire le fichier ou calculer son empreinte. Réessayez dans un navigateur compatible avec l’artefact public vérifié."],
+      unavailable: ["Vérification locale indisponible. EN ATTENTE.", "Ce navigateur ne prend pas en charge SHA-256 sécurisé. Aucune action effectuée."],
+      cancelled: ["Vérification locale arrêtée.", "Aucune action réseau ni déploiement. Recommencez la vérification ou réinitialisez les entrées."],
+      actual: "SHA-256 calculé :"
+    }
+  };
+  const byId = id => document.getElementById(id);
+  const artifact = byId('artifact'), expected = byId('expected');
+  const launch = byId('launch'), stop = byId('stop'), reset = byId('recover');
+  let lang = 'en', state = 'setup', computation = 0, actual = '';
+  const supported = () => Boolean(globalThis.crypto?.subtle && typeof File.prototype.arrayBuffer === 'function');
+  const acceptable = () => Boolean(artifact.files.length === 1 && artifact.files[0].size > 0 &&
+    /\.tar$/i.test(artifact.files[0].name) && /^[a-f\d]{64}$/i.test(expected.value));
+  function draw(){
+    const w = words[lang], strings = w[state];
+    document.documentElement.lang = lang;
+    document.title = 'SOVEREIGN Ω · ' + w.title;
+    for (const el of document.querySelectorAll('[data-t]')) el.textContent = w[el.dataset.t];
+    byId('english').setAttribute('aria-pressed', String(lang === 'en'));
+    byId('french').setAttribute('aria-pressed', String(lang === 'fr'));
+    byId('headline').textContent = strings[0];
+    byId('detail').textContent = strings[1];
+    const box = byId('status');
+    box.dataset.state = ({matched:'verified',mismatch:'blocked',error:'blocked',unavailable:'blocked'})[state] || state;
+    byId('artifactPill').textContent = state === 'matched' ? w.verified : w.pending;
+    byId('artifactPill').classList.toggle('checked', state === 'matched');
+    byId('digestResult').hidden = !actual;
+    byId('digestResult').textContent = actual ? w.actual + ' ' + actual : '';
+    launch.disabled = state === 'checking' || !supported() || !acceptable();
+    stop.disabled = state !== 'checking';
+    artifact.disabled = state === 'checking';
+    expected.disabled = state === 'checking';
+  }
+  function invalidate(){
+    computation++;
+    actual = '';
+    state = !supported() ? 'unavailable' : acceptable() ? 'ready' : 'setup';
+    draw();
+  }
+  artifact.addEventListener('change', invalidate);
+  expected.addEventListener('input', invalidate);
+  for (const el of document.querySelectorAll('[name=profile]')) el.addEventListener('change', invalidate);
+  byId('english').addEventListener('click', () => { lang='en'; draw(); });
+  byId('french').addEventListener('click', () => { lang='fr'; draw(); });
+  launch.addEventListener('click', async () => {
+    if (state === 'checking' || !supported() || !acceptable()) return;
+    const token = ++computation, file = artifact.files[0], trustedDigest = expected.value.toLowerCase();
+    actual = ''; state = 'checking'; draw();
+    try {
+      const bytes = await file.arrayBuffer();
+      if (token !== computation) return;
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      if (token !== computation) return;
+      actual = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, '0')).join('');
+      state = actual === trustedDigest ? 'matched' : 'mismatch';
+    } catch (_) {
+      if (token !== computation) return;
+      actual = ''; state = 'error';
+    }
+    draw();
+  });
+  stop.addEventListener('click', () => {
+    if (state !== 'checking') return;
+    computation++; actual=''; state='cancelled'; draw();
+  });
+  reset.addEventListener('click', () => {
+    computation++; artifact.value=''; expected.value=''; invalidate();
+  });
+  invalidate();
+})();
+</script>
+</body>
+</html>

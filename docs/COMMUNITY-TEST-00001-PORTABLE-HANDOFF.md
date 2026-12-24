@@ -12,13 +12,28 @@ Choose the task you actually want to perform:
 
 | Goal | Entry point | Status |
 | --- | --- | --- |
+| Guided one-click operator readiness | [Bilingual local UI](../deploy/community-test-public-kit/operator-ui/README.md) | Offline artifact identity check, no live launch |
 | Check the published artifacts | [Read-only Docker verifier](../deploy/community-test-verifier/README.md) | Existing inactive verifier |
 | Reproduce disposable recovery | [Docker recovery quick-start](../deploy/community-test-portable/README.md) | Existing disposable H3 fixture, not the live chain |
-| Build and verify the public source/stock kit | [Source kit builder and Docker verifier](../deploy/community-test-public-kit/README.md) | Candidate packaging; hosted Docker verification pending |
+| Build and verify the public source/stock kit | [Source kit builder and Docker verifier](../deploy/community-test-public-kit/README.md) | Hosted source-kit verifier passed; not live deployment |
 | Rebuild the authenticated inactive package | [Independent reproduction runbook](COMMUNITY-TEST-00001-REPRODUCTION.md#reproduce-from-an-empty-machine) | Historical pinned qualification |
 | Review the current public-window candidate | [Candidate runbook, exact revision](https://github.com/MontrealAI/CRYPTOGENESIS/blob/58da7969fb615fcf5aed68f83ca5305a5127bc47/research/genesis_test/browser_visitor_service/PUBLIC-WINDOW.md) | Live integration and release qualification pending |
 
 No public URL or full live Docker deployment is asserted by these entries. Do not operate the original chain from disposable fixtures.
+
+### One-click operator profiles
+
+The authenticated person choosing LAUNCH is the accountable local operator; this does not enroll a validator or confer governance authority. The following profiles use the same verified release and existing-chain trust anchor. Do not claim a supported live profile until its end-to-end acceptance is recorded.
+
+| Profile | Independent operating requirement | Initial status |
+| --- | --- | --- |
+| AWS-only (default) | Supervision, renewal and custody independent of a personal machine or interactive CloudShell session | Not qualified |
+| Hybrid | Authorized state and custody across explicitly enrolled machines; replacement tested | Not qualified |
+| Self-hosted | Clean independent operator deployment with verified restart and custody | Not qualified |
+
+The operator must see the real reason LAUNCH is unavailable rather than an apparent success. Initial authorization is separate from routine operation. Use explicit STOP and recovery controls, with no arbitrary expiry unrelated to authority or infrastructure limits. Before opening, demonstrate actual public HTTPS wallet access and native settlement on the existing chain under the approved custody and C$0 protection. After a qualified opening, record 72 consecutive hours of externally observed visitor availability, including renewal and restart, rather than counting synthetic elapsed time. Never make a laboratory result equivalent to a live one.
+
+Field acceptance for autonomy must distinguish loss of the provisioning session, loss of a supervisor process, and replacement or restart of an entire host. Close the provisioning browser/session, observe service independently, then qualify the latter two failures separately in an authorized test. Verify the same public HTTPS origin and a returning receipt from a fresh browser after backend replacement; a different working address does not prove the original bookmark remains usable. Record each result and failure stage, including issuer validation, certificate installation and external trust, separately. Do not run tests against unavailable live state or outside the operator’s approval.
 
 ### Current evidence and continuity
 
@@ -27,6 +42,8 @@ The founder-operated Community TEST 00001 pilot uses the original v3.3.3 native 
 The published recovery result does not establish permanent availability of the custody service. Current public funding and window integration are newer candidates, not a released live deployment. [Bilingual wallet revision](https://github.com/MontrealAI/CRYPTOGENESIS/commit/8ee9863e07df24863e7e59f4731d1c7032faf7d8) · [Latest integration revision at this checkpoint](https://github.com/MontrealAI/CRYPTOGENESIS/commit/58da7969fb615fcf5aed68f83ca5305a5127bc47).
 
 ### Release acceptance
+
+The [public runtime inventory comparator](../deploy/community-test-public-kit/README.md#public-runtime-handoff--correspondance-des-artefacts-dexécution-publics) helps reconcile exact public bytes from a field package and a clean build without copying operational data. The comparison is not authorization or deployment evidence.
 
 A future qualified public TEST release must make it possible for an independent engineer with an empty supported machine to obtain and authenticate the public software, read one bilingual quick-start, reproduce an isolated test, and deploy an explicitly authorized existing-chain installation with independently supplied state and custody. The release must not depend on the original operator's chat history or working directory.
 
@@ -47,13 +64,28 @@ Check [decisions](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) and [e
 
 | Objectif | Point d'entrée | État |
 | --- | --- | --- |
+| Vérifier la préparation de l’exploitant | [Interface locale bilingue](../deploy/community-test-public-kit/operator-ui/README.md) | Vérification locale d’artefact, aucun lancement réel |
 | Vérifier les artefacts publiés | [Vérificateur Docker en lecture seule](../deploy/community-test-verifier/README.md) | Vérification inactive existante |
 | Reproduire une reprise jetable | [Guide rapide Docker](../deploy/community-test-portable/README.md) | Scénario jetable H3, non la chaîne réelle |
-| Construire et vérifier le paquet source public | [Constructeur et vérificateur Docker](../deploy/community-test-public-kit/README.md) | Paquet candidat; validation Docker hébergée en attente |
+| Construire et vérifier le paquet source public | [Constructeur et vérificateur Docker](../deploy/community-test-public-kit/README.md) | Vérificateur de paquet Docker validé; aucun déploiement réel |
 | Reconstruire le paquet inactif authentifié | [Guide de reproduction indépendante](COMMUNITY-TEST-00001-REPRODUCTION.md#reproduce-from-an-empty-machine) | Qualification historique épinglée |
 | Examiner le candidat pour la fenêtre publique actuelle | [Guide du candidat à la révision exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/58da7969fb615fcf5aed68f83ca5305a5127bc47/research/genesis_test/browser_visitor_service/PUBLIC-WINDOW.md) | Intégration réelle et qualification de la publication en attente |
 
 Aucun lien public ni déploiement Docker réel complet n'est attesté par ces points d'entrée. Ne jamais exploiter la chaîne d'origine à partir d'un scénario jetable.
+
+### Profils de lancement en un clic
+
+La personne authentifiée qui choisit LANCER est l'exploitant local responsable; cette action ne confère ni statut de validateur ni pouvoir de gouvernance. Utiliser la même distribution vérifiée et le même point d'ancrage de la chaîne existante.
+
+| Profil | Exigence d'exploitation indépendante | État initial |
+| --- | --- | --- |
+| AWS uniquement (par défaut) | Supervision, renouvellement et garde indépendants d'une machine personnelle ou d'une session CloudShell interactive | Non qualifié |
+| Hybride | État et garde autorisés sur des machines inscrites; remplacement testé | Non qualifié |
+| Auto-hébergé | Déploiement indépendant depuis une machine vierge; redémarrage et garde vérifiés | Non qualifié |
+
+Afficher la raison réelle lorsque LANCER n'est pas disponible. Distinguer l'autorisation initiale de l'exploitation courante. Prévoir des contrôles ARRÊTER et Reprise explicites; aucune expiration arbitraire sans rapport avec les règles d'autorisation ou d'infrastructure. Avant l'ouverture, démontrer l'accès HTTPS et le règlement natif sur la chaîne existante avec la garde autorisée et la protection C$0. Après l'ouverture qualifiée, mesurer 72 heures consécutives de disponibilité publique observée de l'extérieur, incluant renouvellement et reprise. Un résultat de laboratoire n'est pas une preuve d'exploitation publique.
+
+Distinguer la fermeture de la session de provisionnement, la perte du processus de supervision et le redémarrage ou remplacement d'un hôte. Fermer la session, observer le service de façon indépendante, puis qualifier les deux autres défaillances séparément dans un essai autorisé. Vérifier la même origine HTTPS publique et un reçu existant dans un nouveau navigateur après remplacement; une nouvelle adresse fonctionnelle ne prouve pas que l'ancien signet reste utilisable. Distinguer l'échec de validation par l'émetteur, l'installation et la confiance externe. Respecter les limites de l'autorisation.
 
 ### État et continuité
 
@@ -62,6 +94,8 @@ Le pilote communautaire TEST 00001 exploité par le Fondateur utilise le noyau n
 La reprise rapportée ne garantit pas la disponibilité permanente du service de garde. Les nouvelles intégrations publiques sont des candidats, non une distribution publique de production qualifiée. [Révision du portefeuille bilingue](https://github.com/MontrealAI/CRYPTOGENESIS/commit/8ee9863e07df24863e7e59f4731d1c7032faf7d8) · [Dernière révision d'intégration à ce point](https://github.com/MontrealAI/CRYPTOGENESIS/commit/58da7969fb615fcf5aed68f83ca5305a5127bc47).
 
 ### Critères d'acceptation de la publication
+
+Le [comparateur des inventaires publics](../deploy/community-test-public-kit/README.md#public-runtime-handoff--correspondance-des-artefacts-dexécution-publics) permet de comparer les octets publics du paquet utilisé sur le terrain et de la reconstruction indépendante, sans copier les données opérationnelles. La comparaison ne constitue ni une autorisation ni une preuve de déploiement.
 
 La distribution TEST publique qualifiée devra permettre à un ingénieur indépendant, sur une machine compatible vierge, de récupérer et d'authentifier le logiciel public, de suivre un guide bilingue, de reproduire un essai isolé et de déployer une installation de la chaîne existante expressément autorisée avec les données et la garde fournies séparément. Elle ne doit dépendre ni des conversations ni du répertoire de travail de l'opérateur d'origine.
 
