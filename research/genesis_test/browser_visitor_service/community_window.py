@@ -133,6 +133,12 @@ class LocalOwner:
         check({p.name for p in directory.glob("sponsor-*.claim")}==
               {"sponsor-"+str(n)+".claim" for n in expected})
         check(all(t in seen for _,t in entries))
+        from community_grant_gate import GrantGate
+        if head.height==5 and not os.path.lexists(directory/"public-00001.sqlite"):
+            check(not any(directory.glob("window-*.claim")))
+            GrantGate(directory,initialize=True)
+        self.gate = GrantGate(directory)
+        self.gate.reconcile(head,entries)
         check(claim("window",window.run,SCOPE) is True)
         data = window.once(unlock)
         check(data["schema"]=="community-00001-ubuntu-wallets/1")
@@ -143,10 +149,19 @@ class LocalOwner:
             keys = wallet.validate_wallet(local["witnesses"][name],backend)
             p = ledger.make_policy(keys.values())
             check({k:p[k] for k in ("keys","threshold")}==self.policy["witnesses"][name])
-            self.keys[name] = keys
+            self._keys[name] = keys
         self.ready = False
         self.intent = None
         window.guard()
+
+    def _proof(self, head, wire):
+        request = loads(wire)
+        body = request["body"]
+        check(head is self.head and canonical(body)==canonical(self.intent))
+        head._authorize(body["payload"]["policy"],request["proof"],ledger.proof_message(body),
+                        head.state["retired_families"],all_keys=True)
+        self.window.guard()
+        return True
 
     def _sponsor(self, message):
         self.window.guard()
@@ -155,6 +170,7 @@ class LocalOwner:
         check(validate_head(self.head)>0 and body["nonce"]==self.head.state["accounts"]["sponsor"]["nonce"])
         check(body["kind"]=="sponsor_account" and body["actor"]=="sponsor"
               and body["payload"]["amount"]==25 and body["payload"]["fee"]==14)
+        self.gate.reserve(self.head,self.request,self._proof)
         check(self.claim("sponsor",str(body["nonce"]),digest(body)) is True)
         self.window.guard()
         result = self._bound(message)
@@ -179,6 +195,7 @@ class LocalOwner:
             check(body["kind"] in ("sponsor_account","transfer"))
             if body["kind"]=="transfer":
                 check(body["actor"].startswith("wallet-") and body["payload"]["fee"]==9)
+            self.request = raw
             self.intent = body
             try:
                 handler = self.admission.grant if body["kind"]=="sponsor_account" else self.admission.payment
@@ -190,7 +207,7 @@ class LocalOwner:
                 check(txid==self.pending[0])
                 return self.pending
             finally:
-                self.intent = None
+                self.intent = self.request = None
 
     def _checkpoint(self, head, seal):
         now = self.window.guard()
@@ -204,7 +221,7 @@ class LocalOwner:
         fragments = []
         for name in NAMES:
             self.window.guard()
-            fragments.append(history._sign(name,self.keys[name],stmt,self.policy,self.backend))
+            fragments.append(history._sign(name,self._keys[name],stmt,self.policy,self.backend))
         cp = history.assemble(fragments)
         anchor,keys = history.authenticate(self.policy,self.profile["pin"],cp,backend=self.backend,
             minimum_height=head.height,previous=self.anchor,at_unix=self.window.guard())

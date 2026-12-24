@@ -8,11 +8,14 @@ from community_owner_pipe import parse, encode
 
 
 class Coordinator:
-    def __init__(self, *, owner, rounds, head, profile, backend, publish, phase, lookup, screen):
+    def __init__(self, *, owner, cohort, head, profile, backend, publish, phase, lookup, screen):
         check(callable(screen))
         self.screen=screen
         validate_head(head)
-        self.owner,self.rounds,self.head = owner,rounds,head
+        check(cohort.head is head and cohort.state=="observed" and owner.window is cohort.window
+              and cohort.profile==profile and cohort.backend is backend)
+        self.cohort=cohort
+        self.owner,self.rounds,self.head = owner,cohort.rounds,head
         self.profile,self.backend = profile,backend
         self.publish,self.phase,self.lookup = publish,phase,lookup
         self.lock = Lock()
@@ -32,8 +35,7 @@ class Coordinator:
             result=self.owner.ask("renew",{})
             cp=result["checkpoint"]
             check(history.assemble(result["witness_fragments"])==cp)
-            self.anchor,self.keys=self.rounds.restore_public(self.head,roster,retained,cp,
-                self.profile,self.backend,floor_tip=floor_tip)
+            self.anchor,self.keys=self.cohort.activate(roster,retained,cp,floor_tip)
             self._publish(self.head,cp,None,None)
 
     def transact(self,kind,wire):

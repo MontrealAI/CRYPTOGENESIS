@@ -54,6 +54,19 @@ def verify_floor(head, retained, renewed, profile, backend, now, stop):
 
 
 class PublicSeat(PaymentMount):
+    def inspect_parent(self,parent):
+        check(not self.attempted and self.io is None)
+        validate_head(parent)
+        self.parent=parent
+        return self.observe()
+
+    def preflight(self, remaining):
+        check(self.io is not None and remaining>0 and self.phase=="restore")
+        self._writable()
+        result=self.io.preflight(remaining)
+        self._writable()
+        return result
+
     def observe(self):
         self.verify_window()
         check(self.mount.observe()=={"device":self.device,"mode":"ro"})

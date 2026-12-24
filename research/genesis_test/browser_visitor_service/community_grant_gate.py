@@ -33,6 +33,14 @@ class GrantGate:
         db.execute("PRAGMA synchronous=FULL")
         return db
 
+    def reconcile(self, head, entries):
+        validate_head(head)
+        with closing(self.connect()) as db:
+            check(db.execute("PRAGMA integrity_check").fetchall()==[("ok",)])
+            rows=db.execute("SELECT nonce,account FROM reservations ORDER BY nonce").fetchall()
+        check([n for n,_ in rows]==[n for n,_ in entries]==list(range(2,head.state["accounts"]["sponsor"]["nonce"])))
+        check(all(a in head.state["accounts"] for _,a in rows))
+
     def reserve(self, head, wire, verify):
         check(type(wire) is bytes and 0<len(wire)<=131072 and validate_head(head)>0)
         request=parse(wire)

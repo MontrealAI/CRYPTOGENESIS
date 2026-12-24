@@ -1,0 +1,55 @@
+"""Trusted Ubuntu entry for an already measured isolated launch. No remote paths."""
+import os
+import tempfile
+from pathlib import Path
+from community_window import LocalOwner, private_process, check
+from community_owner_pipe import owner_loop
+
+
+def launch(*, stage, source, vault, window, endpoint, owner_inputs):
+    """All arguments supplied by the measured local launcher, never the HTTP relay."""
+    from owner_local_h4 import private, read, UNLOCK_SOURCE
+    from fresh_h45_journal import measured
+    from fresh_h45_link import owner_connect, Window, binding
+    def run():
+        private(stage)
+        check(set(endpoint)=={"ip","client","server","binding"})
+        client,server=endpoint["client"],endpoint["server"]
+        check(binding(window.run,client,server,window.stop)==endpoint["binding"])
+        check(set(owner_inputs)=={"head","profile","checkpoint","backend","scope","directory",
+                                 "evidence","committed","abuse_check"})
+        private(owner_inputs["directory"])
+        check(source.resolve(strict=True)==source and vault.resolve(strict=True)==vault)
+        stamp=vault.lstat()
+        check(stamp.st_nlink==1 and not stamp.st_mode & 0o077)
+        original=window.protection
+        window.protection=lambda run,end: not os.path.lexists(stage/"STOP") and original(run,end)
+        def active():
+            window.guard()
+            return not os.path.lexists(stage/"STOP")
+        clock=Window(window.stop,active)
+        binder=measured(stage/"deps")[0]
+        code=read(source,131072,UNLOCK_SOURCE,private_mode=False)
+        stream=owner_connect(stage/"owner-link",endpoint["ip"],window.run,client,server,clock)
+        def unlock():
+            clock.left()
+            print("Community 00001 | 25 + 14 TEST | 100 wallets maximum | STOP UTC epoch",window.stop)
+            print("Run",window.run)
+            check(input("Type OPEN to enable this protected window > ")=="OPEN")
+            clock.left()
+            current=vault.lstat()
+            check(os.path.samestat(stamp,current) and stamp.st_ctime_ns==current.st_ctime_ns)
+            ns=dict(__name__="measured_local_unlock_only",__file__=str(source))
+            exec(compile(code,str(source),"exec"),ns)
+            with tempfile.TemporaryDirectory(dir=stage) as gp:
+                data=ns["unlock"](read(vault,524288),Path(gp))
+            clock.left()
+            return data
+        try:
+            owner=LocalOwner(window,unlock=unlock,bind_sponsor=binder,**owner_inputs)
+            clock.left()
+            owner_loop(stream,owner)
+        finally:
+            window.closed=True
+            stream.close()
+    private_process(window,run)
