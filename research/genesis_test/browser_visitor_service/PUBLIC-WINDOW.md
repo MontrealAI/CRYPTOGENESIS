@@ -109,3 +109,16 @@ The destination must be absent. Run separately from private material. The Mac co
 Use Public-Owner-Console.sh with the original owner stage as the only argument on Ubuntu. Verify the shell file independently first. It downloads 14 pinned non-secret modules and checks the local runtime and custody dependencies. It keeps the five legacy dependencies measured but imports only the original sponsor binder in an isolated namespace. This avoids the two incompatible adapter.py files sharing one Python import. Preserve the public-00001 directory. This first-window entry refuses a nonempty public journal. Never delete that directory to retry.
 
 Wait at the descriptor prompt with the vault locked. Only use the exact fresh controller descriptor and independent digest following seven live readbacks. Verify the local policy and cutoff before OPEN. Keep all signing material local. Reconcile state and retain proof and provider closeout independently after the window.
+
+
+## First window field evidence, 2026-12-23 Montréal
+
+The Mac controller assembled a 29-file validator payload and a 728-file gateway payload. It read back the active AWS Free Plan, five original hosts, nine encrypted volumes and original firewall. The gateway required a temporary EC2 Instance Connect public-key refresh. The running first window used separate operator refreshes. The follow-up source integrates this before each new connection. Never install a permanent remote login.
+
+Observed before the owner prompt:
+
+- Temporary validation rule removed. External verified TLS challenge and unauthenticated denial matched the loopback certificate.
+- Seven enabled jobs. One STOP targeting all five exact hosts, three removals by rule ID and three fallback removals by permission. Remaining temporary ports were public HTTPS and the two directions of restricted endpoint SSH. Scheduled STOP at 2026-12-24 04:43 UTC.
+- Four native read-only seat reports matched the retained Block 5 and the controller received the independent authorization records. No public transaction or opening is certified by this observation.
+
+Retain active.json and readback.json privately with all four read-only reports and each accepted operation. The post-cutoff observer checks EC2 and baseline rules independently before deleting only the seven exact expired jobs. A scheduled deadline or empty list alone is insufficient evidence. Require stopped.json and closeout.json and reconcile any incomplete operation before another session. The observer depends on the operator session remaining available. The AWS schedules run independently.

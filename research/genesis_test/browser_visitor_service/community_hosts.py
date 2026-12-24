@@ -68,6 +68,15 @@ def opened(argv,data,stop):
         pending=pending[n:]
     return p
 
+def renew_connection(cfg,stop,seat=None):
+    from fresh_h45_instance_connect import refresh
+    target=cfg if seat is None else cfg["seats"][seat]
+    host=pin(dict(host=target["instance"]))
+    plan=dict(stop=dict(at=stop),approved_from=stop-3600)
+    if seat is None:plan["gateway"]=dict(host=host)
+    else:plan["seats"]={seat:dict(host=host,volume=pin(dict(volume=target["volume"])))}
+    refresh(cfg,plan,seat)
+
 class Hosts:
     def __init__(self,op,inputs,out):
         self.op,self.out=op,out
@@ -95,6 +104,7 @@ class Hosts:
             os.fsync(f.fileno())
     def issue(self,ip,run,stop):
         cmd=command(self.cert,["issue",run,ip,str(stop)],"certificate")
+        renew_connection(self.g,stop)
         argv=ssh(self.g,cmd,stop)
         # Only retry SSH readiness, never repeat a certificate order.
         while time.time()<stop-3000:
@@ -102,11 +112,13 @@ class Hosts:
                     stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:break
             time.sleep(3)
         else:raise ValueError("gateway SSH unavailable")
+        renew_connection(self.g,stop)
         result=subprocess.run(argv,input=self.lego,stdout=subprocess.PIPE,timeout=remaining(stop))
         check(result.returncode==0 and result.stdout.strip()==b"certificate installed")
         cmd=command(self.cert,["probe",run,ip,str(stop)],"certificate")
         self.token,self.ack=token_hex(32),token_hex(32)
         packet=json.dumps(dict(source=self.probe_src.decode(),token=self.token,ack=self.ack)).encode()+b"\n"
+        renew_connection(self.g,stop)
         p=self.preview=opened(ssh(self.g,cmd,stop),packet,stop)
         check(select.select([p.stdout],[],[],remaining(stop))[0])
         data=json.loads(p.stdout.readline(65536))
@@ -133,10 +145,12 @@ class Hosts:
                      device=pin(dict(volume=row["volume"])))
             self.cfgs[seat]=cfg
             cmd,data=wire(cfg,self.seat,"seat",self.src)
+            renew_connection(self.t,stop,seat)
             self.children[seat]=opened(seat_ssh(self.t,seat,cmd,stop),data,stop)
         edge=dict(source=source,run=run,stop=stop,server=self.server,client=client,ip=plan["gateway_ip"],
             room=self.op["room"],module_pin="3e852f25e1b4dc37b53bcae18f2a0e7b4b6c363327e1e6a5634d62f1290049ce")
         cmd,data=wire(edge,self.edge,"edge",self.src)
+        renew_connection(self.g,stop)
         self.children["edge"]=opened(ssh(self.g,cmd,stop),data,stop)
         check(all(p.poll() is None for p in self.children.values()))
     def deposit(self,stream,stop):
@@ -148,6 +162,7 @@ class Hosts:
                 cfg=self.cfgs[seat]
                 check(d["run"]==cfg["run"] and d["stop"]==stop)
                 cmd,data=wire(cfg,raw,"deposit",self.src)
+                renew_connection(self.t,stop,seat)
                 reply=subprocess.run(seat_ssh(self.t,seat,cmd,stop),input=data,stdout=subprocess.PIPE,
                     check=True,timeout=remaining(stop)).stdout.strip()
                 check(reply==sha(raw).encode())
