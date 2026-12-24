@@ -1,14 +1,27 @@
 # SOVEREIGN Ω v3.3.3 TESTNET | Community 00001 — portable launch handoff
 
-**Status, 23 December 2026 (Montréal): public opening pending. Valueless TEST only.** This document is a deployment index and qualification checklist, not authorization to operate the original network.
+**Status, 24 December 2026 (Montréal): private settlement through Block 5 verified; public opening pending. Valueless TEST only.** This is the start page for visitors, operators and independent engineers. It is not authorization to operate the original network.
+
+> **One Genesis. Infinite Evolution.**  
+> Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.
+
+[![Genesis Dawn, the SOVEREIGN Ω founding vision.](genesis-premier/genesis-dawn-1024.webp)](https://montrealai.github.io/CRYPTOGENESIS/genesis/index.html)
 
 [English](#english) · [Français](#français)
 
 ## English
 
-### Start here
+### Welcome to Community TEST 00001
 
-Choose the task you actually want to perform:
+| Original chain | Supply | Native finality | Public access |
+| --- | --- | --- | --- |
+| Block 5 certified | 10,000 valueless TEST | 3 of 4 validators | Not open yet |
+
+[See independently verified historical certificates](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8037955780). The Founder-operated pilot is one administrative domain, not four independent custodians.
+
+**I'm a visitor.** When the qualified entrance opens, use one ordinary browser link on your phone or computer. Choose English or French; discover the chain, create or recover your wallet, request available TEST, send a payment, and verify its certified receipt. TEST has no monetary value. No account, invitation or mandatory installation is intended. Until the public address is recorded in [the evidence register](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188), do not mistake the historical explorer or a local demonstration for the live wallet.
+
+**I'm an operator or engineer.** Choose the task you actually want to perform:
 
 | Goal | Entry point | Status |
 | --- | --- | --- |
@@ -20,6 +33,15 @@ Choose the task you actually want to perform:
 | Review the current public-window candidate | [Candidate runbook, exact revision](https://github.com/MontrealAI/CRYPTOGENESIS/blob/58da7969fb615fcf5aed68f83ca5305a5127bc47/research/genesis_test/browser_visitor_service/PUBLIC-WINDOW.md) | Live integration and release qualification pending |
 
 No public URL or full live Docker deployment is asserted by these entries. Do not operate the original chain from disposable fixtures.
+
+### What the readiness results mean
+
+1. **Offline check passed:** the selected public artifact matches an independently supplied digest. Nothing has been launched.
+2. **Disposable Docker test passed:** a separate local fixture reproduced the documented recovery behavior. No original-chain authority was exercised.
+3. **Live deployment qualified:** only after the exact operational release, authorized custody, real supervision, HTTPS, native settlement and verified safe shutdown are demonstrated.
+4. **Public uptime measured:** report elapsed actual service availability from external observations, not synthetic time.
+
+If a check says HOLD, preserve the evidence and read the reported reason. Never recreate Genesis, reset a journal or repeat a payment to clear a failure. Use the matching recovery guide and authenticated operator handoff. Keep recovery codes and other secrets private.
 
 ### One-click operator profiles
 
@@ -60,7 +82,17 @@ Check [decisions](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) and [e
 
 ## Français
 
-### Commencer ici
+### Bienvenue sur Community TEST 00001
+
+| Chaîne d’origine | Quantité totale | Finalité native | Accès public |
+| --- | --- | --- | --- |
+| Bloc 5 certifié | 10 000 TEST sans valeur monétaire | 3 validateurs sur 4 | Pas encore ouvert |
+
+[Consulter les certificats historiques vérifiés indépendamment](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8037955780). Le pilote est administré par le Fondateur : quatre validateurs ne signifient pas quatre responsables de garde indépendants.
+
+**Je suis visiteur.** À l’ouverture qualifiée, ouvrez un seul lien dans le navigateur de votre téléphone ou ordinateur. Choisissez le français ou l’anglais, découvrez la chaîne, créez ou récupérez votre portefeuille, demandez les TEST disponibles, envoyez un paiement et vérifiez son reçu certifié. Les TEST n’ont aucune valeur monétaire. Aucun compte, invitation ou installation obligatoire n’est prévu. Tant que l’adresse publique n’est pas publiée dans le [registre des preuves](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188), ne confondez pas l’explorateur historique ou une démonstration locale avec le portefeuille en direct.
+
+**Je suis exploitant ou ingénieur.** Choisissez votre objectif :
 
 | Objectif | Point d'entrée | État |
 | --- | --- | --- |
@@ -72,6 +104,15 @@ Check [decisions](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) and [e
 | Examiner le candidat pour la fenêtre publique actuelle | [Guide du candidat à la révision exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/58da7969fb615fcf5aed68f83ca5305a5127bc47/research/genesis_test/browser_visitor_service/PUBLIC-WINDOW.md) | Intégration réelle et qualification de la publication en attente |
 
 Aucun lien public ni déploiement Docker réel complet n'est attesté par ces points d'entrée. Ne jamais exploiter la chaîne d'origine à partir d'un scénario jetable.
+
+### Comprendre les résultats de préparation
+
+1. **Vérification hors ligne réussie :** l’artefact public choisi correspond à une empreinte obtenue indépendamment. Rien n’a été lancé.
+2. **Essai Docker jetable réussi :** le scénario local séparé reproduit la reprise documentée, sans autorité sur la chaîne d’origine.
+3. **Déploiement réel qualifié :** distribution opérationnelle exacte, garde autorisée, supervision, HTTPS, règlement natif et arrêt sécurisé effectivement démontrés.
+4. **Disponibilité publique mesurée :** durée réellement observée depuis l’extérieur, non le temps simulé.
+
+En cas de HOLD, conservez les preuves et consultez la cause affichée. Ne recréez jamais la Genèse, ne réinitialisez pas les journaux et ne répétez aucun paiement pour corriger une erreur. Suivez le guide de reprise correspondant et la procédure d’exploitation authentifiée. Gardez les codes de récupération et autres secrets privés.
 
 ### Profils de lancement en un clic
 

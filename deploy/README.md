@@ -6,7 +6,7 @@
 
 ### Community TEST 00001 — START HERE
 
-**Engineering qualified; public opening not yet qualified (22 December 2026).** For the Founder-operated, valueless Community TEST network, use the [current bilingual reproduction and readiness guide](../docs/COMMUNITY-TEST-00001-REPRODUCTION.md#start-here--community-test-00001-launch-readiness), not the historical v1.0.0 installer below. The [published TEST inputs](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/community-00001-test-b1fe8530f7ee) and [integrated qualification evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7967663791) are available now; there is no qualified public payment link yet.
+**Private settlement through Block 5 verified; public opening pending (24 December 2026).** For the Founder-operated, valueless Community TEST network, start with the [bilingual Community TEST guide](../docs/COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md#english), not the historical v1.0.0 installer below. The [published TEST inputs](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/community-00001-test-b1fe8530f7ee) and [integrated qualification evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7967663791) are available now; there is no qualified public payment link yet.
 
 | I want to… | Where to start |
 | --- | --- |
@@ -17,7 +17,7 @@
 
 **Independent distribution acceptance.** A new operator should be able to start from these public documents and fresh authenticated release artifacts, without a developer's checkout or private machine. Record the exact source and artifact identity, actual disposable runtime execution, receipt verification and continuity across container replacement; verify that missing or incorrect state is rejected rather than silently creating a different chain. Check published image provenance separately from the provenance of its inputs. Report any missing public dependency or platform prerequisite. These criteria apply to portable software qualification, not authorization to operate the original chain.
 
-**Live status boundary.** The original chain already certified a private physical-iPhone payment at [Block 2](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7921749405). Block 3 and the original 100 TEST grant are the subsequent verified floor. Fresh browser-local signing and independent receipt verification on physical Safari and stable public admission remain field acceptance steps. Do not repeat either historical transaction or treat an offline fixture as a public service.
+**Live status boundary.** The original chain has verified native certificates through [Block 5](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8037955780); the original Block 3 grant, Block 4 registration and Block 5 payment are historical completed operations. A stable public HTTPS entrance, qualified autonomous supervision, authorized live custody and actual external visitor operation remain to be demonstrated. Do not repeat historical transactions or treat an offline fixture as a public service.
 
 ### Historical v1.0.0 and local TEST options
 
@@ -31,7 +31,7 @@ The [operator kit instructions](OPERATOR-START-HERE.md#english) belong to earlie
 
 ### Community TEST 00001 — COMMENCER ICI
 
-**Logiciel qualifié; ouverture publique non encore validée (22 décembre 2026).** Pour le réseau Community TEST sans valeur sous administration du fondateur, consultez le [guide bilingue de reproduction et de préparation](../docs/COMMUNITY-TEST-00001-REPRODUCTION.md#start-here--community-test-00001-launch-readiness), et non l'ancien installateur v1.0.0 ci-dessous. Les [entrées TEST publiées](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/community-00001-test-b1fe8530f7ee) et les [preuves de qualification intégrée](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7967663791) sont disponibles; aucun lien de paiement public n'est encore qualifié.
+**Règlement privé vérifié jusqu’au bloc 5; ouverture publique en attente (24 décembre 2026).** Pour le réseau Community TEST sans valeur sous administration du Fondateur, commencez par le [guide bilingue Community TEST](../docs/COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md#français), et non l’ancien installateur v1.0.0 ci-dessous. Les [entrées TEST publiées](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/community-00001-test-b1fe8530f7ee) et les [preuves de qualification intégrée](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7967663791) sont disponibles; aucun lien de paiement public n'est encore qualifié.
 
 | Je souhaite… | Point de départ |
 | --- | --- |
@@ -42,7 +42,7 @@ The [operator kit instructions](OPERATOR-START-HERE.md#english) belong to earlie
 
 **Validation indépendante de la distribution.** Un nouvel opérateur doit pouvoir partir des documents publics et d'artefacts fraîchement téléchargés et authentifiés, sans copie de travail du développeur ni machine privée. Consignez l'identité exacte de la source et des artefacts, l'exécution réelle en environnement jetable, la vérification du reçu et la continuité après remplacement du conteneur. Vérifiez que l'état absent ou incorrect est refusé sans créer une autre chaîne. Vérifiez la provenance de l'image publiée séparément de celle de ses entrées. Signalez tout prérequis ou composant public manquant. Ces critères qualifient le logiciel portable, sans autoriser l'exploitation de la chaîne originale.
 
-**Limite de la validation en direct.** La chaîne originale a déjà certifié un paiement privé sur un iPhone physique au [bloc 2](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7921749405). Le bloc 3 et le versement initial de 100 TEST constituent ensuite le dernier état vérifié. La nouvelle signature dans Safari sur un iPhone physique, la vérification indépendante du reçu et l'admission publique stable restent à valider sur le terrain. Ne répétez aucune de ces transactions historiques et ne présentez pas un essai hors ligne comme un service public.
+**Limite de la validation en direct.** Les certificats natifs de la chaîne d’origine sont vérifiés jusqu’au [bloc 5](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8037955780). Le versement initial du bloc 3, l’inscription du bloc 4 et le paiement du bloc 5 sont des opérations historiques terminées. L’entrée HTTPS publique stable, la supervision autonome qualifiée, la garde réelle autorisée et l’utilisation par des visiteurs externes restent à démontrer. Ne répétez pas les transactions historiques et ne présentez pas un essai hors ligne comme un service public.
 
 ### Options historiques v1.0.0 et TEST local
 

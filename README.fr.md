@@ -10,7 +10,20 @@
 
 **[État du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)** · Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.
 
-[**TEST communautaire 00001 · Commencer ici**](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · Les TEST sont sans valeur monétaire. L’accès public reste fermé. [Reprise sur données jetables avec Docker](deploy/community-test-portable/README.md)
+### 🌌♾️ SOVEREIGN Ω v3.3.3 | Community TEST 00001
+
+**Une Genèse. Une évolution infinie.**
+
+La chaîne communautaire TEST d’origine a certifié le bloc 5 et conservé ses 10 000 TEST sans valeur monétaire. [Preuve de règlement vérifiée](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-8037955780). **L’ouverture publique est en attente : aucun lien public de paiement n’est encore certifié.** Ce pilote est distinct de l’activation financière du SOV.
+
+| Je souhaite… | Point de départ |
+| --- | --- |
+| Découvrir et participer | [Guide communautaire TEST et état actuel](docs/COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md#français) |
+| Essayer une démonstration locale sécurisée | [Reprise Docker sur données jetables](deploy/community-test-portable/README.md) |
+| Préparer mon propre NODE | [Préparation en un clic et profils de déploiement](docs/COMMUNITY-TEST-00001-PORTABLE-HANDOFF.md#profils-de-lancement-en-un-clic) |
+| Vérifier le logiciel et les preuves | [Reproduction indépendante](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · [Registre des preuves](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188) |
+
+**Parcours visiteur à l’ouverture qualifiée :** Ouvrir → Découvrir → Suivre les blocs → Recevoir des TEST → Envoyer → Vérifier. Aucun compte ni installation obligatoire. [English](README.md)
 
 [**Télécharger GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Vérifier un fichier](docs/GENESIS-PARTICIPATION-FR.md#verify) · [Comprendre le SOV](docs/GENESIS-PARTICIPATION-FR.md#sov) · [English](README.md)
 
