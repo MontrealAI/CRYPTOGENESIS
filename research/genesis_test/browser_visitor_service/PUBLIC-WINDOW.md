@@ -85,3 +85,11 @@ With the measured native runtime and private field modules on the import path, r
     python3 -B check_public_delivery.py "$H5_ARCHIVE" public "$MEASURED_READER_ROOT"
 
 Supply the retained five-block proof archive and original private reader directory with pinned HTML, verify.js and runtime assets separately. Keep these operator inputs out of Git. The first check exercises framed sockets and independent protection traffic. The second checks the original transaction IDs, 21 linked proof objects and 22 browser assets without sending a transaction. The historical checkpoint alone cannot authorize opening. Require renewed proof, original validator agreement, live protection readback and external HTTPS verification before announcing a link.
+
+## Start and hold boundaries for the first public window
+
+The old H3 settlement delivery requires renewed-h3.json. Never send H5 through that delivery or replay either private registration. On each original seat use community_guest_entry.launch under measured stock Python in a dedicated mount namespace. The control root ends with the run ID and contains a private authorizations directory. Use a second authenticated operator connection for deposit, separately from the seat command pipe. Supply Operator.barrier and Operator.phase to connect. Stop processing on any partial deposit. Preserve every claim on ambiguous termination and compare all four durable heads, pending queues and owner journals before resuming.
+
+On a separate authenticated duplex stream use community_broker.distribute as Publication's delivery function. The edge reads its initial stage before the owner confirms, then waits for control to send the matching confirmed head after connect returns. Never serve an unconfirmed head. Refuse dispatch on lost protection. Browser verification remains mandatory. If a reply is lost, check the existing ID before taking any further action.
+
+Run check_guest_entry.py offline. Run check_public_broker.py with the same three operator inputs as check_public_delivery.py. The retained expired witness must fail in the application feed check. Neither test starts a validator or a public listener. Live deployment still needs a measured host installer, the separate operator channel and owner process bound to the same protected window.
