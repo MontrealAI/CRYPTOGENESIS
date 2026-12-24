@@ -52,3 +52,12 @@ After authenticating both ends, use Coordinator.first_window with the retained C
 For isolated transport verification run check_floor.py with the retained archive path using the interpreter and import roots above. The CloudShell check passed against the retained proof at sponsor nonce 2. It used an in-memory pipe. No signer ran. Run test_community_https.py with the service and native imports available for the loopback listener test. That test uses fixture assets and an ephemeral local certificate. It checked English and French paths, wrong-host refusal, malformed headers, administrative path refusal and listener closure on protection loss.
 
 Neither result establishes live public access. Before serving, bind the real publication feed, Ubuntu persistence checks and four original seat processes. Verify fresh schedule and firewall readback, Free Plan coverage, trusted TLS and independent browser receipt verification. Preserve journal claims on any ambiguous result. Never resubmit an earlier grant or payment.
+
+
+## Original private seat channels at height 5
+
+Use community_h5_guest.expected with the authenticated review and pinned archive to derive the four report digests on the controller. Bind each original state volume separately from the independently verified provider inventory. The guest must run in a dedicated private mount namespace under the exact stock interpreter. The private validator process remains stdio-only. No visitor connection goes to a validator.
+
+Use RemoteSeat with authenticated Frames for each seat. The guest accepts report, attach with a separately staged barrier, preflight, restore and then the native operations. The lease and device are rechecked around the transition. The preflight uses the retained read-only report because the unmodified native service has no preflight command. Never send restore twice. Treat lost confirmation as a reconciliation hold.
+
+The archived review matched four distinct expected bindings in CloudShell. The four-channel socketpair test used simulated disk and service objects with no signing. No live mount, provider scheduling, protected owner session or public availability is attested by either check.

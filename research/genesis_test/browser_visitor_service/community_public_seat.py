@@ -63,9 +63,13 @@ class PublicSeat(PaymentMount):
     def preflight(self, remaining):
         check(self.io is not None and remaining>0 and self.phase=="restore")
         self._writable()
-        result=self.io.preflight(remaining)
+        check(not self.checked)
+        self.checked=True
+        # MountSession.observe rechecks the exclusive lease and physical
+        # device. The stock subprocess accepts restore first, never preflight.
+        self.mount.lease()
         self._writable()
-        return result
+        return dict(self.report,local_fence_verified=True)
 
     def observe(self):
         self.verify_window()
@@ -84,6 +88,8 @@ class PublicSeat(PaymentMount):
         check(not self.attempted and pin(floor_tip)==TIP)
         validate_head(parent)
         self.parent,self.phase,self.read_phase = parent,"restore",read_phase
+        self.checked=False
+        self.report=loads(canonical(inputs["report"]))
         super().attach(funded_wallet=None,chain=parent.chain_id,payment_id_lookup=None,**inputs)
 
     def call(self, op, *args, remaining):
@@ -91,7 +97,7 @@ class PublicSeat(PaymentMount):
         self._writable()
         prior,self.phase = self.phase,"hold"
         if op=="restore":
-            check(prior=="restore" and list(args)==self.stock_restore)
+            check(self.checked and prior=="restore" and list(args)==self.stock_restore)
             after = "admit"
         elif op=="measure":
             check(prior in ("admit","pending"))
