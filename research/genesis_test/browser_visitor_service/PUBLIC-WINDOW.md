@@ -76,3 +76,12 @@ Use community_provider.Provider.start on the Mac controller with a measured cert
 Use community_watch.controller_watch on a dedicated authenticated stream. The independently delivered descriptor digest binds new ephemeral operational verification keys and the exact protected run. Provision the watch connection first, then the separate settlement connection. Pass protection_pin to community_ubuntu.launch. Neither channel carries any private key. The owner refuses stale samples, challenges from another request, different controls, a changed deadline or loss of protection. The 15-second refresh interval and 60-second freshness check apply to machine observations within the existing window, never to owner typing. Run check_public_watch.py with the pinned native runtime for a non-chain test of the signed control messages.
 
 These are software checks. The Mac inventory was checked with hosts stopped. No live schedule, network exposure or settlement is established by these results.
+
+## Block 5 delivery and gateway checks
+
+With the measured native runtime and private field modules on the import path, run from this directory:
+
+    python3 -B check_community_bridge.py "$H5_ARCHIVE"
+    python3 -B check_public_delivery.py "$H5_ARCHIVE" public "$MEASURED_READER_ROOT"
+
+Supply the retained five-block proof archive and original private reader directory with pinned HTML, verify.js and runtime assets separately. Keep these operator inputs out of Git. The first check exercises framed sockets and independent protection traffic. The second checks the original transaction IDs, 21 linked proof objects and 22 browser assets without sending a transaction. The historical checkpoint alone cannot authorize opening. Require renewed proof, original validator agreement, live protection readback and external HTTPS verification before announcing a link.
