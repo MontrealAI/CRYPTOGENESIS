@@ -36,20 +36,24 @@ jobs:
           mkdir -p constitutional-qualification
           python -I -B research/genesis_test/constitutional_testnet/qualify.py --repo . > constitutional-qualification/receipt.json
           cat constitutional-qualification/receipt.json
+          python -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --repo . > constitutional-qualification/stack-fixture-receipt.json
+          cmp research/genesis_test/constitutional_testnet/stack-fixture-receipt.json constitutional-qualification/stack-fixture-receipt.json
+          cat constitutional-qualification/stack-fixture-receipt.json
           stock=$(mktemp -d)
           trap 'rm -rf -- "$stock"' EXIT
-          git archive f7cd5edd2b927041df41a9d539f809f12424e3ea cryptogenesis qualification sovereign_compute tests | tar -x -C "$stock"
+          git archive f7cd5edd2b927041df41a9d539f809f12424e3ea cryptogenesis qualification sovereign_compute tests docs/dynasty-charter.md | tar -x -C "$stock"
           (
             cd "$stock"
             python -B -m unittest -v \
               tests.test_founder_authority.FounderAuthorityTests.test_exact_custodian_quorum_and_founder_approval_fund_one_action \
               tests.test_founder_authority.FounderAuthorityTests.test_reserve_mandate_certifies_capped_spending_with_custody_and_quorum \
               tests.test_founder_authority.FounderAuthorityTests.test_personal_ownership_and_fee_distribution_continue_under_suspension \
-              tests.test_founder_authority.FounderAuthorityTests.test_founder_succession_preserves_spent_reserve_budget_and_active_veto
+              tests.test_founder_authority.FounderAuthorityTests.test_founder_succession_preserves_spent_reserve_budget_and_active_veto \
+              tests.test_chartered_wallet.CharterWalletReturn.test_early_checkpoint_survives_both_procedures_and_third_proposal
           ) > constitutional-qualification/stock-governance.log 2>&1
           cat constitutional-qualification/stock-governance.log
           git rev-parse HEAD > constitutional-qualification/commit.txt
-          (cd constitutional-qualification && sha256sum receipt.json stock-governance.log commit.txt > SHA256SUMS)
+          (cd constitutional-qualification && sha256sum receipt.json stack-fixture-receipt.json stock-governance.log commit.txt > SHA256SUMS)
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: constitutional-testnet-isolated-evidence

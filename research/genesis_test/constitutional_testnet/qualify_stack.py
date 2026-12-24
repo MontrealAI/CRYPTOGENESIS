@@ -1,0 +1,174 @@
+"""Disposable dual-network NODE/WALLET qualification on the exact stock core.
+
+No public listener, real identity, financial authority, deployed Genesis, or
+cloud operation. All private TEST material and stores are temporary; output
+contains only aggregate results. This does not implement constitutional authority.
+"""
+from argparse import ArgumentParser
+from contextlib import closing
+import json
+import hashlib
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+
+STOCK = "f7cd5edd2b927041df41a9d539f809f12424e3ea"
+
+
+def require(condition, label):
+    if not condition:
+        raise RuntimeError(label)
+
+
+def refused(call, label):
+    try:
+        call()
+    except ValueError:
+        return
+    raise RuntimeError("Required refusal did not occur: " + label)
+
+
+def exercise(stock, root):
+    sys.path.insert(0, str(stock))
+    from cryptogenesis import backup, codec, ledger, wallet, wallet_sdk
+    from cryptogenesis.node import Store
+    from qualification.native_history import NativeHistory, restore
+    from qualification.unified_network import StandardCrypto
+    from qualification.unified_rules import StandardNativeLedger
+    from qualification.wallet_journey import SealingFixture
+    for module in (ledger, wallet, wallet_sdk):
+        require(Path(module.__file__).resolve().is_relative_to(stock), "wrong stock module")
+
+    class Keyless(StandardCrypto):
+        def generate(self, *args, **kwargs):
+            raise RuntimeError("observer generated a key")
+
+        def sign(self, *args, **kwargs):
+            raise RuntimeError("observer signed")
+
+    crypto = StandardCrypto()
+    roles = tuple("seat-" + str(n) for n in range(4))
+    payees = tuple("payee-" + str(n) for n in range(4))
+    governors = tuple("governor-" + str(n) for n in range(4))
+    candidate = {"frontier-reserve": 500_000_000_000_000_000,
+                 "network-security": 200_000_000_000_000_000,
+                 "ecosystem": 150_000_000_000_000_000,
+                 "treasury": 97_800_000_000_000_000,
+                 "founder": 52_200_000_000_000_000}
+    community = {"founder": 10_000, "ecosystem": 0}
+
+    def lane(label, allocation, decimals):
+        path = root / label
+        path.mkdir(mode=0o700)
+        names = (*allocation, *payees, "fees", *roles, *governors)
+        keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for name in names}
+        policy = {name: ledger.make_policy(key.values()) for name, key in keys.items()}
+        genesis = ledger.make_genesis(
+            {name: {"balance": allocation.get(name, 0), "policy": policy[name]}
+             for name in (*allocation, *payees, "fees")},
+            {name: policy[name] for name in roles}, name="Disposable " + label,
+            pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=True,
+            governors={name: policy[name] for name in governors},
+            native_asset={"symbol": "TEST", "decimals": decimals},
+            native_fees={"collector": "fees", "transfer": 9, "registration": 14},
+            validator_economics={"share_bps": 3333, "payees": dict(zip(roles, payees, strict=True))})
+        chain = StandardNativeLedger(genesis, crypto)
+        phrase = "disposable fixture only - no real credential"
+        encrypted = backup._seal(codec.canonical(wallet.wallet_document(keys["founder"])), phrase)
+        vault = wallet_sdk.Vault(path / "wallet", crypto)
+        vault.restore("owner", encrypted, phrase)
+        require(vault.policy("owner") == policy["founder"], "wallet restore identity")
+        # Exact decimal parsing and review, including the network-bound receive address.
+        amount = wallet_sdk.parse_display_amount("0.000000001" if decimals else "1", decimals)
+        proposed = {"schema": wallet_sdk.TRANSFER_HANDOFF, "chain_id": chain.chain_id,
+                    "actor": "founder", "recipient": wallet_sdk.address(chain.chain_id, "ecosystem"),
+                    "amount": str(amount), "fee": "9"}
+        planned = wallet_sdk.prepare_transfer_handoff(chain, proposed, "founder")
+        approved = planned["review"]["request_id"]
+        fragments = vault.prove("owner", phrase, chain, planned["request"], approved, "authorize")
+        signed = wallet_sdk.assemble(chain, planned["request"], approved, fragments)
+        fixture = SealingFixture(chain, roles, keys)
+        fixture.include(signed["envelope"])
+        final = fixture.ledger
+        require(final.quorum == 3 and final.height == 1, "native settlement")
+        observer_path = path / "observer"
+        # Restore using the real NODE storage class, then close and reopen without keys.
+        fetch = lambda height: fixture.seals[height - 1]
+        with closing(NativeHistory(genesis, chain.chain_id, fetch, backend=Keyless())) as reader:
+            restore(reader, 1, final.tip, observer_path)
+            receipt = wallet_sdk.certify(reader.blocks, signed["id"])
+            require(receipt and receipt["chain_id"] == chain.chain_id
+                    and receipt["state"] == "verified" and receipt["block_id"] == final.tip,
+                    "wallet receipt from verified native history")
+        with closing(Store(observer_path, genesis, crypto=Keyless())) as reopened:
+            require(reopened.ledger.state_commitment() == final.state_commitment(), "cold NODE recovery")
+            require(reopened.ledger.height == 1 and reopened.validator is None, "keyless observer identity")
+            require(reopened.db.execute("PRAGMA integrity_check").fetchone()[0] == "ok", "NODE integrity")
+            require(sum(a["balance"] for a in reopened.ledger.state["accounts"].values()) == sum(allocation.values()),
+                    "supply conservation")
+            require(reopened.ledger.state["accounts"]["founder"]["balance"] == allocation["founder"] - 10,
+                    "exact payment and fee")
+        refused(lambda: final.prepare_block([signed["envelope"]]), "duplicate payment")
+        # Return only locally scoped public fixture objects, never serialized to the receipt.
+        return chain, final, fixture.seals, signed, proposed, observer_path, policy
+
+    c, cfinal, cseals, csigned, cproposal, cstore, cpol = lane("constitutional", candidate, 9)
+    m, mfinal, mseals, msigned, mproposal, mstore, mpol = lane("community-comparison", community, 0)
+    require(c.chain_id != m.chain_id and cpol["founder"] != mpol["founder"], "distinct trust roots and custody")
+    for target, source, other_signed, other_proposal, target_store, source_seals in (
+            (c, m, msigned, mproposal, cstore, mseals),
+            (m, c, csigned, cproposal, mstore, cseals)):
+        refused(lambda: wallet_sdk.prepare_transfer_handoff(target, other_proposal, "founder"),
+                "cross-network wallet handoff")
+        refused(lambda: target.prepare_block([other_signed["envelope"]]), "cross-network payment")
+        refused(lambda: Store(target_store, source.genesis, crypto=Keyless()), "wrong genesis in NODE store")
+        refused(lambda: NativeHistory(target.genesis, source.chain_id, lambda h: source_seals[h - 1],
+                                     backend=Keyless()), "wrong independent origin pin")
+        with closing(NativeHistory(target.genesis, target.chain_id, lambda h: source_seals[h - 1],
+                                   backend=Keyless())) as wrong:
+            refused(lambda: wrong.advance(1, ledger.block_id(source_seals[0]["native_block"]["body"])),
+                    "wrong-network native proof")
+            require(wrong.ledger.height == 0, "failed proof advanced verified history")
+    with closing(NativeHistory(c.genesis, c.chain_id, lambda h: cseals[h - 1],
+                               backend=Keyless())) as reader:
+        reader.advance(1, cfinal.tip)
+        require(wallet_sdk.certify(reader.blocks, msigned["id"]) is None, "foreign receipt appeared")
+    with closing(NativeHistory(m.genesis, m.chain_id, lambda h: mseals[h - 1],
+                               backend=Keyless())) as reader:
+        reader.advance(1, mfinal.tip)
+        require(wallet_sdk.certify(reader.blocks, csigned["id"]) is None, "foreign receipt appeared")
+    return {"schema": "sovereign.constitutional-testnet.stack-fixture.v1", "source_revision": STOCK,
+            "scope": "two disposable native TEST fixtures, not the live Community chain or constitutional authority",
+            "native_test_payments": 2, "wallet_encrypted_restore": "2/2 PASS", "native_finality": "3-of-4",
+            "receipt_verification": "2/2 PASS", "keyless_cold_node_restore": "2/2 PASS",
+            "supply_atoms": {"constitutional_fixture": "1000000000000000000", "community_comparison": "10000"},
+            "cross_network_handoff_payment_store_pin_proof_receipt": "12/12 REFUSED",
+            "duplicate_payment": "2/2 REFUSED", "public_launch": False, "financial_activation": False,
+            "constitutional_authority": "HOLD", "public_network_or_browser": "NOT TESTED",
+            "ipfs_and_discovery": "NOT TESTED", "operational_keys_exported": False}
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=Path.cwd())
+    args = parser.parse_args()
+    with TemporaryDirectory(prefix="constitutional-stack-") as tmp:
+        root = Path(tmp)
+        stock = root / "stock"
+        stock.mkdir()
+        archive = root / "stock.tar"
+        with archive.open("wb") as stream:
+            subprocess.run(["git", "-C", str(args.repo.resolve()), "archive", STOCK,
+                            "cryptogenesis", "qualification", "sovereign_compute"], stdout=stream, check=True)
+        with tarfile.open(archive) as bundle:
+            bundle.extractall(stock, filter="data")
+        result = exercise(stock, root)
+        with archive.open("rb") as stream:
+            result["stock_archive_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+        print(json.dumps(result, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

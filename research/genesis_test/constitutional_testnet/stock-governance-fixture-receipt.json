@@ -1,7 +1,7 @@
 {
   "financial_activation": false,
   "fully_accepted_clauses": 0,
-  "passed": 4,
+  "passed": 5,
   "public_opening": false,
   "schema": "sovereign.constitutional-testnet.stock-governance-fixture.v1",
   "scope": "Original stock SOV-shaped in-memory disposable governance fixtures only; neither actual financial SOV nor final TEST authority profile.",
@@ -10,6 +10,7 @@
     "tests.test_founder_authority.FounderAuthorityTests.test_exact_custodian_quorum_and_founder_approval_fund_one_action",
     "tests.test_founder_authority.FounderAuthorityTests.test_reserve_mandate_certifies_capped_spending_with_custody_and_quorum",
     "tests.test_founder_authority.FounderAuthorityTests.test_personal_ownership_and_fee_distribution_continue_under_suspension",
-    "tests.test_founder_authority.FounderAuthorityTests.test_founder_succession_preserves_spent_reserve_budget_and_active_veto"
+    "tests.test_founder_authority.FounderAuthorityTests.test_founder_succession_preserves_spent_reserve_budget_and_active_veto",
+    "tests.test_chartered_wallet.CharterWalletReturn.test_early_checkpoint_survives_both_procedures_and_third_proposal"
   ]
 }
