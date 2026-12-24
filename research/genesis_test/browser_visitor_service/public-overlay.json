@@ -1,5 +1,5 @@
 {
-  "source": "979c931d3bc2b80f4f3acfbbea9cf61733baf11c",
+  "source": "7013ba953559ec3eec0a89a27e4c8e37c7b62ea4",
   "files": {
     "adapter.py": "3cfeb55aa5f440eea100220ff81a9098744660a48187cdf8c5b19076c533f272",
     "community_bootstrap.py": "5b8ff4cd5e1d6091e9f149ef155b7d16f9999fc4ecbf1b2f0e30f3a4af723342",
@@ -15,7 +15,7 @@
     "community_protections.py": "be2522e99abd877f42705bf1cae2ca4493634a15cbb62aab4bb9b97da4f0298f",
     "community_provider.py": "8abcffc69781faddb1ce1aacd39aa84e54d67fa055454b240092ffbbb68b5de9",
     "community_public_coordinator.py": "b80d25c45c0738fb9286fd4bc42d15a4c56813bdf349a3af7de313859be089e3",
-    "community_public_guard.py": "1200a6418baae60bde7641e0cda5420dad19c51e922a6f4bcbf930d1d46f5775",
+    "community_public_guard.py": "5d92de4d7b406e2ff9affe7d97ddbf1edab32cc62a656b945c41c6cbc35af051",
     "community_public_relay.py": "1a5e534743ed4df889ce446c9f52a3dba9b377df7925910fbafffe7d4541b1e3",
     "community_public_round.py": "1d9eeb4ad5e14eb25c69079cf4b7a2f490c7ba6fc62469706589a7b413cdf3ff",
     "community_public_seat.py": "e307c2f7155867f00a38a0284f885ff956e4851fbad09ebd0e10f96932225ec5",
@@ -33,6 +33,8 @@
     "public/entrance.mjs": "528c85d7b8fa4f891f7040ed5010ae9f9d11a912b444f22b82c2459672867c61",
     "public/journey.mjs": "0587b3a93208c76bdd4f84c8f82fa6bd0b009643511bf8972b1901629b399c4c",
     "public/local.mjs": "cecf06e5b915529adbe65e4e1a9722500c87b7f60ef92dcc3e4808eece4e8b0d",
-    "public/wallet.mjs": "8a7624bd2e72d280721f4312399d27eed2b0708b1367f7ec42a287f9f49b1048"
+    "public/wallet.mjs": "8a7624bd2e72d280721f4312399d27eed2b0708b1367f7ec42a287f9f49b1048",
+    "community_edge_service.py": "2f60e941e413bca53b78499c28c21a21d4b0c2776176b1ce1e49038ebd0a616d",
+    "community_active_session.py": "f161c3858a57693903a688598b7790dee98fa82aa8d6565fad89fbe441698631"
   }
 }
