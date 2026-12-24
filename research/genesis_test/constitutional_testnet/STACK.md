@@ -36,6 +36,37 @@ The test extracts the exact stock source, creates two independent disposable TES
 
 [Retained aggregate stack receipt](stack-fixture-receipt.json) records only results, never keys, transaction signatures, account identities, or private state. This test exercises actual native code, not browser UX, IPFS, live services, transport or constitutional authority. A complete implementation must add and qualify all of these. Separately, the exact stock historical charter returning-wallet test passed across two procedure changes and a third proposal. It is a disposable SOV-shaped fixture, not proof of the new Constitution candidate or its adoption; see the [stock governance fixture receipt](stock-governance-fixture-receipt.json).
 
+### Browser WALLET ∞: actual native proof interoperability
+
+The exact Python native proof producers and the repository's unmodified browser
+verification modules now interoperate for both disposable TEST profiles.
+The browser modules validate the independently provided profile pin, two
+synthetic witness approvals, exact account balances and settlement inclusion;
+18 invalid, expired, or other-network inputs are refused. All amounts use
+integer atoms: one billion TEST with nine decimals is displayed exactly,
+without JavaScript floating-point conversion. The retained
+[browser-module receipt](browser-fixture-receipt.json) contains aggregate
+counts only. This is **not** a live browser payment or a qualified constitutional
+authority profile.
+
+Reproduce from the clean candidate checkout, after fetching the pinned stock
+tag as above (Node.js 24, Python 3.12+, OpenSSL 3.5+, libsodium):
+
+~~~sh
+npm --prefix wallet-adapters/browser ci --ignore-scripts --no-audit --no-fund
+python3 -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --repo . --browser
+~~~
+
+The optional `--browser-ui` mode builds the unchanged packaged browser wallet
+and runs the EN/FR proof-import, receipt display and wrong-network rejection
+tests in offline Chromium using a fixed synthetic clock. It requires
+Playwright 1.62.0 and a working Chromium headless installation;
+`--chromium /path/to/chromium` selects an existing executable. The local
+module test passed; Chromium UI execution is pending hosted CI because the
+local executable was missing and its official download was unavailable.
+No fixture proof data, identities or credentials are included in the
+published aggregate receipts. The test does not open a live service.
+
 ### Final opening and production gates
 
 Before claiming this final TESTnet has launched:
@@ -61,3 +92,16 @@ Community TEST 00001 conserve son historique et ses 10 000 TEST. Le réseau cons
 Le tableau en anglais identifie les sources réutilisables, non des composants déjà qualifiés pour le réseau final. Exécutez la commande ci-dessus pour vérifier deux réseaux de démonstration distincts : reprise de portefeuilles chiffrés, paiement de test, finalité native 3 sur 4, vérification de reçus, restauration NODE sans clés et refus des données du mauvais réseau. Le [reçu agrégé](stack-fixture-receipt.json) ne contient aucun secret. Ces essais ne prouvent ni IPFS, ni l'interface navigateur, ni l'exploitation publique, ni l'autorité constitutionnelle complète.
 
 Avant l'ouverture : profil natif TEST examiné sans affaiblir le verrou financier; preuve de chaque exigence constitutionnelle; séparation des identités, de l'état et de la garde; reprise indépendante, déploiement autonome protégé et HTTPS; essai réel de bout en bout avec un visiteur. Publier les preuves, pas les secrets. L'ouverture financière, l'adoption de la Constitution et le lancement de production restent des décisions distinctes.
+
+### Vérification navigateur WALLET ∞
+
+Les modules de vérification du portefeuille ont accepté les deux profils
+TEST de démonstration et leurs preuves natives attestées, quatre soldes et
+deux reçus; 18 entrées invalides, expirées ou provenant de l'autre réseau
+ont été refusées. Le milliard de TEST à neuf décimales est représenté en
+unités entières exactes. Le mode `--browser` reproduit ces contrôles hors
+ligne. Le mode facultatif `--browser-ui` vérifie l'interface bilingue dans
+Chromium avec des données et une horloge de démonstration; son exécution
+locale est bloquée par l'absence du navigateur, et la qualification CI
+reste en attente. Aucune signature financière, ouverture publique ou
+preuve d'adoption constitutionnelle n'en découle.

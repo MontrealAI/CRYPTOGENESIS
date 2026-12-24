@@ -30,7 +30,7 @@ def refused(call, label):
     raise RuntimeError("Required refusal did not occur: " + label)
 
 
-def exercise(stock, root):
+def exercise(stock, root, browser=False):
     sys.path.insert(0, str(stock))
     from cryptogenesis import backup, codec, ledger, wallet, wallet_sdk
     from cryptogenesis.node import Store
@@ -111,6 +111,37 @@ def exercise(stock, root):
             require(reopened.ledger.state["accounts"]["founder"]["balance"] == allocation["founder"] - 10,
                     "exact payment and fee")
         refused(lambda: final.prepare_block([signed["envelope"]]), "duplicate payment")
+        if browser:
+            # Bridge actual native proof packets to the repository browser verifier.
+            # Only disposable public proofs cross this interface, never private keys.
+            from cryptogenesis import archive, history, history_renewal, submission, wallet_network
+            witness_policy, witnesses = history_renewal._fixture_policy(
+                chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, crypto)
+            pin = history.policy_digest(witness_policy)
+            profile = {"schema": wallet_network.PROFILE, "chain_id": chain.chain_id,
+                       "genesis": genesis, "witness_policy": witness_policy,
+                       "witness_pin": pin, "minimum_height": 1}
+            profile_pin = wallet_network.profile_pin(profile)
+            require(wallet_network.inspect_profile(profile, profile_pin) == "research",
+                    "native TEST profile")
+            archive_path = path / "public-history.jsonl"
+            archive.write_archive(archive_path, genesis,
+                                  [seal["native_block"] for seal in fixture.seals])
+            # Fixed synthetic clock: reproducible freshness checks, never a live certificate.
+            now = 1000
+            statement = history.create_statement(archive_path, witness_policy, pin,
+                expected_tip=final.tip, issued_at=now, valid_until=now + 60, backend=Keyless())
+            bundle = history.assemble([
+                history._sign(name, witnesses[name], statement, witness_policy, crypto)
+                for name in sorted(witnesses)[:2]])
+            checkpoint = submission.browser_checkpoint(final, bundle,
+                ["founder", "ecosystem"], at_unix=now)
+            settlement = submission.browser_settlement(final, bundle,
+                lambda h: fixture.seals[h-1]["native_block"]["body"], signed["id"], at_unix=now)
+            packet = {"profile": profile, "profile_pin": profile_pin, "now": now,
+                      "checkpoint": checkpoint, "settlement": settlement,
+                      "expected_id": signed["id"], "expected_tip": final.tip}
+            (path / "browser-fixture.json").write_bytes(codec.canonical(packet))
         # Return only locally scoped public fixture objects, never serialized to the receipt.
         return chain, final, fixture.seals, signed, proposed, observer_path, policy
 
@@ -153,7 +184,12 @@ def exercise(stock, root):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
+    parser.add_argument("--browser", action="store_true", help="verify disposable native packets using the browser JS modules")
+    parser.add_argument("--browser-ui", action="store_true", help="also exercise the packaged offline Chromium wallet")
+    parser.add_argument("--chromium", help="optional explicit Chromium executable")
     args = parser.parse_args()
+    if args.browser_ui and not args.browser:
+        parser.error("--browser-ui requires --browser")
     with TemporaryDirectory(prefix="constitutional-stack-") as tmp:
         root = Path(tmp)
         stock = root / "stock"
@@ -164,7 +200,20 @@ def main():
                             "cryptogenesis", "qualification", "sovereign_compute"], stdout=stream, check=True)
         with tarfile.open(archive) as bundle:
             bundle.extractall(stock, filter="data")
-        result = exercise(stock, root)
+        result = exercise(stock, root, browser=args.browser)
+        if args.browser:
+            script = args.repo.resolve() / "research/genesis_test/constitutional_testnet/verify_browser.mjs"
+            output = subprocess.check_output(["node", str(script),
+                str(root / "constitutional/browser-fixture.json"),
+                str(root / "community-comparison/browser-fixture.json")], text=True)
+            result["browser_module_qualification"] = json.loads(output)
+            if args.browser_ui:
+                from importlib.util import module_from_spec, spec_from_file_location
+                ui_spec = spec_from_file_location("constitutional_browser_ui",
+                    args.repo.resolve() / "research/genesis_test/constitutional_testnet/qualify_browser_ui.py")
+                ui = module_from_spec(ui_spec)
+                ui_spec.loader.exec_module(ui)
+                result["browser_ui_qualification"] = ui.exercise_ui(args.repo.resolve(), root, args.chromium)
         with archive.open("rb") as stream:
             result["stock_archive_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
         print(json.dumps(result, indent=2, sort_keys=True))

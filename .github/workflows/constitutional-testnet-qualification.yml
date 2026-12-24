@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - research/genesis_test/constitutional_testnet/**
+      - wallet-adapters/browser/**
       - .github/workflows/constitutional-testnet-qualification.yml
   push:
     branches: [main]
     paths:
       - research/genesis_test/constitutional_testnet/**
+      - wallet-adapters/browser/**
       - .github/workflows/constitutional-testnet-qualification.yml
 permissions:
   contents: read
@@ -58,4 +60,48 @@ jobs:
         with:
           name: constitutional-testnet-isolated-evidence
           path: constitutional-qualification/
+          if-no-files-found: error
+  browser-proof:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+      - name: Verify native TEST proofs with the packaged browser wallet
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git fetch --depth=1 --no-tags origin refs/tags/sovereign-validator-v3.3.3-test-f7cd5ed
+          npm --prefix wallet-adapters/browser ci --ignore-scripts --no-audit --no-fund
+          python -m pip install --disable-pip-version-check playwright==1.62.0
+          python -m playwright install --with-deps chromium --only-shell
+          mkdir -p constitutional-browser-qualification
+          python -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --repo . --browser --browser-ui > constitutional-browser-qualification/receipt.json
+          cat constitutional-browser-qualification/receipt.json
+          python - <<'PYCODE'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("constitutional-browser-qualification/receipt.json").read_bytes())
+          reference = json.loads(Path("research/genesis_test/constitutional_testnet/browser-fixture-receipt.json").read_bytes())
+          ui = result.pop("browser_ui_qualification")
+          assert result == reference
+          assert ui["verified_receipts"] == 4 and ui["cross_network_receipt_or_profile_refusals"] == 6
+          assert ui["languages"] == ["en-CA", "fr-CA"] and ui["public_deployment"] is False
+          PYCODE
+          git rev-parse HEAD > constitutional-browser-qualification/commit.txt
+          (cd constitutional-browser-qualification && sha256sum receipt.json commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: constitutional-testnet-browser-evidence
+          path: constitutional-browser-qualification/
           if-no-files-found: error

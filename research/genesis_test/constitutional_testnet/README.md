@@ -106,7 +106,7 @@ and dedicated CI. These are SOV-shaped disposable in-memory governance
 fixtures, not real SOV, not the intended constitutional TEST authority profile,
 and not a full clause acceptance result.
 
-The retained [local qualification receipt](qualification-receipt.json) was independently regenerated twice with byte-identical results on Python 3.12.16 / OpenSSL 3.5.10. The original five intent tests and three reference tests passed. The [integrated native NODE/WALLET stack](STACK.md) adds two isolated TEST profiles, real wallet SDK payment and keyless cold NODE restoration. Hosted CI and actual public deployment remain distinct.
+The retained [local qualification receipt](qualification-receipt.json) was independently regenerated twice with byte-identical results on Python 3.12.16 / OpenSSL 3.5.10. The original five intent tests and three reference tests passed. The [integrated native NODE/WALLET stack](STACK.md) adds two isolated TEST profiles, real wallet SDK payment and keyless cold NODE restoration. The [native browser proof bridge](STACK.md#browser-wallet--actual-native-proof-interoperability) additionally passed two profile checks, four witnessed balances and two settlement checks with the browser modules, refusing 18 invalid inputs. Actual Chromium UI verification is pending hosted CI. Hosted CI and actual public deployment remain distinct.
 
 The stock runtime certifies a one-atom TEST transfer and independently replays
 it with key generation and signing disabled, preserving 10^18 atoms, the exact
