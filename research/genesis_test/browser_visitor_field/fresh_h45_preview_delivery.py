@@ -99,15 +99,33 @@ try:
     for name in sorted(set(files)-{"bootstrap.json"})+["bootstrap.json"]:
         with (root/name).open("xb") as out:
             out.write(files[name]);out.flush();os.fsync(out.fileno())
-    subprocess.run([kit,"-ISB","-c",STOCK_ENTRY,str(bootstrap),"--approved-read-only-preflight",boot_pin],
-                   stdin=subprocess.DEVNULL,check=True)
+    result=subprocess.run([kit,"-ISB","-c",STOCK_ENTRY,str(bootstrap),"--approved-read-only-preflight",boot_pin],
+                   stdin=subprocess.DEVNULL,check=False)
+    if result.returncode:raise SystemExit(result.returncode if 81<=result.returncode<=88 else 89)
 finally:
     cur=root.lstat()
     need(stat.S_ISDIR(cur.st_mode) and (cur.st_dev,cur.st_ino)==(born.st_dev,born.st_ino)
          and not any(p==str(root) or p.startswith(str(root)+"/") for p,_ in mounts()))
     shutil.rmtree(root)
 '''
-REMOTE='STOCK_ENTRY='+repr(STOCK_ENTRY)+'\n'+REMOTE
+# Only fixed exit statuses cross the guest boundary. Never forward exception text.
+REPORT_ENTRY=STOCK_ENTRY.rsplit("runpy.run_path(",1)[0]+"""
+try:
+    runpy.run_path(sys.argv[0],run_name="__main__")
+except SystemExit as error:
+    reason=error.__context__
+    codes={
+        "not the previously enrolled seat at the exact retained floor":81,
+        "active native journal requires reconciliation, not restore":82,
+        "unexpected future native round":83,
+        "unexpected native metadata":84,
+        "certified history bytes or stored tip differ":85,
+        "unexpected future vote or partial native store":86,
+        "pending queue is not the clean exact chain":87,
+    }
+    raise SystemExit(codes.get(str(reason),88)) from None
+"""
+REMOTE='STOCK_ENTRY='+repr(REPORT_ENTRY)+'\n'+REMOTE
 exec(compile(PARSER,'<h4-preview-parser>','exec'))
 
 

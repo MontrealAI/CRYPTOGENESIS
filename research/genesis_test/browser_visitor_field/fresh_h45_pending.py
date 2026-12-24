@@ -12,7 +12,7 @@ def inventory(root):
 
 
 def audit(root, request_path, funded, *, previous, run, authority, rebuilt,
-          preview, browser_id, request_sha, ttl=1):
+          preview, browser_id, request_sha, ttl=1, interrupted=None):
     """Check all three seat phases and the one reserved nonce against a pinned baseline."""
     need(all(pin(x) for x in (previous, run, authority, rebuilt, preview, browser_id, request_sha)))
     need(authority != rebuilt and type(ttl) is int and ttl == 1)
@@ -40,6 +40,21 @@ def audit(root, request_path, funded, *, previous, run, authority, rebuilt,
             need(pin(wire) and wire not in wires and
                  doc == dict(run=run, seat=seat, decision=decision, wire=wire))
             wires.add(wire)
+    if interrupted is not None:
+        need(set(interrupted) == {'run','preview','baseline'})
+        extra=interrupted['run']
+        need(all(pin(v) for v in interrupted.values()) and extra!=run)
+        closed=before.copy()
+        for label,seats in [('source',SEATS),('preview',SEATS[:1])]:
+            for seat in seats:
+                name=f'h4-fresh-{label}-{extra}-{seat}.claim'
+                doc=take(name)
+                closed.pop(name)
+                wire=doc['wire']
+                need(pin(wire) and wire not in wires and doc == dict(
+                    run=extra,seat=seat,decision=interrupted['preview'],wire=wire))
+                wires.add(wire)
+        need(digest(closed)==interrupted['baseline'])
     nonce = digest(dict(floor=H3, nonce=1))
     for phase, key, decision, reference in (('run', run, authority, authority),
                                             ('sponsor', nonce, rebuilt, browser_id)):

@@ -31,7 +31,13 @@ def closed_report(argv,wire,stop):
             if not chunk:break
             buf.extend(chunk)
             need(len(buf)<=16384)
-        need(p.wait(timeout=left())==0)
+        code=p.wait(timeout=left())
+        if code:
+            category={81:"enrollment or retained floor",82:"active journal",
+                      83:"future round",84:"native metadata",85:"certified history",
+                      86:"future vote",87:"pending queue",88:"guest bootstrap",
+                      89:"guest runtime",255:"SSH channel"}.get(code,"report process")
+            raise ValueError("Read-only report refused: "+category)
         raw=bytes(buf)
         parse_report(raw)
         return raw

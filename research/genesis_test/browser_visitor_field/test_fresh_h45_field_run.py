@@ -21,3 +21,17 @@ class Field(unittest.TestCase):
                   clock=time.time,assemble=assemble)
         timers.stop_and_reconcile.assert_called_once_with('run')
         assemble.assert_not_called()
+
+    def test_sanitized_guest_failure(self):
+        from fresh_h45_preview_delivery import REPORT_ENTRY,REMOTE
+        import sys,tempfile
+        compile(REMOTE,'preview','exec')
+        with tempfile.NamedTemporaryFile('w',suffix='.py') as f:
+            for reason,label in [('active native journal requires reconciliation, not restore','active journal'),
+                                 ('private value','guest bootstrap')]:
+                f.seek(0)
+                f.truncate()
+                f.write("try:raise ValueError("+repr(reason)+")\nexcept Exception:raise SystemExit('HOLD')\n")
+                f.flush()
+                with self.assertRaisesRegex(ValueError,'^Read-only report refused: '+label+'$'):
+                    closed_report([sys.executable,'-ISB','-c',REPORT_ENTRY,f.name],b'{}',int(time.time())+5)

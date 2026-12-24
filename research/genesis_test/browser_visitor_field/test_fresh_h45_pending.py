@@ -114,3 +114,17 @@ class Reserved(TestCase):
         (self.root/'unexpected.claim').unlink()
         next(self.root.glob('fresh-controller-sponsor-*')).unlink()
         self.assertRaises(ValueError,r.reserve_once,*args)
+
+    def test_interrupted_before_owner(self):
+        run='9'*64
+        self.kw['interrupted']=dict(run=run,preview='7'*64,baseline=digest(inventory(self.root)))
+        for label,seats in [('source',SEATS),('preview',SEATS[:1])]:
+            for seat in seats:
+                self.put(f'h4-fresh-{label}-{run}-{seat}.claim',
+                         dict(run=run,seat=seat,decision='7'*64,wire=digest([run,label,seat])))
+        self.assertFalse(self.inspect()['settlement'])
+        self.kw['interrupted']['preview']='6'*64
+        self.assertRaises(ValueError,self.inspect)
+        self.kw['interrupted']['preview']='7'*64
+        self.put('fresh-controller-run-'+run+'.claim',{})
+        self.assertRaises(ValueError,self.inspect)

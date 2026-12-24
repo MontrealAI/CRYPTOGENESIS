@@ -65,3 +65,21 @@ inputs and custody material outside this repository.
 
 This is a recovery implementation under qualification. Live restoration,
 settlement, encrypted backup restoration and public operation remain unproven.
+
+## Read-only interruption before owner contact
+
+The subsequent attempt completed the certificate check and all four source
+deliveries. The first preview child exited unsuccessfully. Its status was
+discarded by the previous reader, so the cause remains unresolved. The
+supervisor closed the window. Five stopped hosts, exact firewall restoration,
+zero remaining schedules and 71 journal entries were observed. Exactly four
+source entries and one seat A preview entry were added to the earlier 66.
+There was no new owner exchange, sponsor signature request or admission.
+
+For this single interrupted prefix, pins.interrupted must bind its distinct
+run, preview decision and earlier closed baseline. The outer closed_pin must
+cover all 71 files. The audit removes nothing from disk. All four new live
+reports are still required. The diagnostic wrapper maps only enumerated
+bootstrap errors to status categories, discards private output and rejects
+every nonzero exit. Neither a category nor an interrupted preview authorizes
+a restore or a transaction.
