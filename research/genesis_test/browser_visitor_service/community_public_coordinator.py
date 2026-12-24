@@ -22,20 +22,26 @@ class Coordinator:
         self.state = "locked"
 
     @classmethod
-    def first_window(cls, *, stream, archive, cohort, **kwargs):
+    def first_window(cls, *, stream, archive, cohort, retained, **kwargs):
         from community_bootstrap import send_floor
         from community_owner_pipe import Client
         check(cohort.state=="observed" and cohort.head.height==5)
         validate_head(cohort.head)
         window=cohort.window
         send_floor(stream,window,archive)
+        from community_persistence import receipt
+        from community_owner_pipe import encode
+        rows={s:cohort.rounds.measure(s,cohort.head,r) for s,r in cohort.reports.items()}
+        stream.write(encode(receipt(window,cohort.head,retained,rows)))
         return cls(owner=Client(stream,window),cohort=cohort,head=cohort.head,
                    profile=cohort.profile,backend=cohort.backend,**kwargs)
 
     def _publish(self,head,cp,seal,receipt):
         self.owner.window.guard()
         check(self.publish(head,cp,seal,receipt) is True)
-        check(self.owner.ask("confirm",cp)==dict(height=head.height,tip=head.tip))
+        from community_persistence import receipt as report, summaries
+        evidence=report(self.owner.window,head,cp,summaries(self.rounds,head))
+        check(self.owner.ask("confirm",dict(checkpoint=cp,proof=evidence))==dict(height=head.height,tip=head.tip))
         self.head=head
         self.state="ready"
 

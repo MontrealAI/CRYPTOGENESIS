@@ -63,13 +63,19 @@ def serve_one(stream, owner, index):
         cp,fragments=owner.renew()
         result=dict(checkpoint=cp,witness_fragments=fragments)
     elif op=="confirm":
-        owner.confirm(body)
+        check(set(body)=={"checkpoint","proof"})
+        head,_,_,cp=owner.proposed
+        check(body["checkpoint"]==cp)
+        owner.persistence.record(head,cp,body["proof"],getattr(owner,"pending_seal",None))
+        owner.confirm(cp)
+        owner.pending_seal=None
         result=dict(height=owner.head.height,tip=owner.head.tip)
     elif op=="admit":
         txid,wire=owner.admit(encode(body))
         result=dict(id=txid,item=None if wire is None else parse(wire))
     else:
         cp,fragments=owner.witness(body)
+        owner.pending_seal=body
         item,=body["native_block"]["body"]["transactions"]
         result=dict(schema="community-00001-next-checkpoint/1",txid=transaction_id(item),
                     seal_digest=sha256(encode(body)).hexdigest(),checkpoint=cp,witness_fragments=fragments)

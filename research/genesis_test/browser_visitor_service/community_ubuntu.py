@@ -6,7 +6,7 @@ from community_window import LocalOwner, private_process, check
 from community_owner_pipe import owner_loop
 
 
-def launch(*, stage, source, vault, window, endpoint, directory, bind_evidence, abuse_check):
+def launch(*, stage, source, vault, window, endpoint, directory, identities, abuse_check):
     """All arguments supplied by the measured local launcher, never the HTTP relay."""
     from owner_local_h4 import private, read, UNLOCK_SOURCE
     from fresh_h45_journal import measured
@@ -17,7 +17,7 @@ def launch(*, stage, source, vault, window, endpoint, directory, bind_evidence, 
         client,server=endpoint["client"],endpoint["server"]
         check(binding(window.run,client,server,window.stop)==endpoint["binding"])
         private(directory)
-        check(callable(bind_evidence) and callable(abuse_check))
+        check(callable(abuse_check))
         check(source.resolve(strict=True)==source and vault.resolve(strict=True)==vault)
         stamp=vault.lstat()
         check(stamp.st_nlink==1 and not stamp.st_mode & 0o077)
@@ -47,12 +47,15 @@ def launch(*, stage, source, vault, window, endpoint, directory, bind_evidence, 
         try:
             from community_bootstrap import initial
             owner_inputs,rows=initial(stream,window,stage)
-            evidence,committed=bind_evidence(rows,window)
-            check(callable(evidence) and callable(committed))
-            owner_inputs.update(directory=directory,evidence=evidence,
-                                committed=committed,abuse_check=abuse_check)
+            from community_persistence import Evidence
+            from community_owner_pipe import parse, LIMIT
+            proof=Evidence(directory,window,owner_inputs["profile"],rows,identities)
+            proof.record(owner_inputs["head"],owner_inputs["checkpoint"],parse(stream.read(LIMIT)))
+            owner_inputs.update(directory=directory,evidence=proof.history,
+                                committed=proof.committed,abuse_check=abuse_check)
             owner=LocalOwner(window,unlock=unlock,bind_sponsor=binder,**owner_inputs)
             clock.left()
+            owner.persistence=proof
             owner_loop(stream,owner)
         finally:
             window.closed=True

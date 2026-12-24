@@ -4,6 +4,7 @@ from secrets import token_hex
 from fresh_h45_cloud import collect, public_status, digest, need
 from fresh_h45_firewall import rules_by_id, INGRESS, EGRESS
 from payment_provider_stop_readback import controls
+from community_protections import specification, backups, verify
 
 
 def public_rules(cfg, baseline, baseline_pin, rows, spec):
@@ -41,8 +42,10 @@ def live(aws,plan,expected,clock=time.time):
     need(digest(plan)==expected)
     spec,cfg=plan["controls"],plan["cloud"]
     jobs=[spec["stop"],*spec["cleanup"]]
+    extra=backups(cfg,spec,False)
+    need(spec==specification(cfg,plan["run"],spec["role"],plan["stop"],plan["rule_ids"]))
     need(sorted(cfg["hosts"])==sorted(spec["hosts"]) and cfg["schedule_group"]==spec["group"]
-         and sorted(cfg["schedules"])==sorted(j["name"] for j in jobs)
+         and sorted(cfg["schedules"])==sorted([j["name"] for j in jobs]+[j["Name"] for j in extra])
          and all(j["name"].startswith("public-"+plan["run"][:12]+"-") for j in jobs))
     challenge=token_hex(32)
     start=int(clock())
@@ -50,8 +53,12 @@ def live(aws,plan,expected,clock=time.time):
     now=int(clock())
     states=public_status(raw,cfg,digest(cfg),challenge,start,now)
     need(set(states.values())=={"running"} and raw["hosts"][cfg["gateway"]]["public"]==plan["gateway_ip"])
-    evidence=controls(spec,digest(spec),raw["schedules"],now)
+    primary=verify(cfg,spec,raw["schedules"],False,now)
+    evidence=controls(spec,digest(spec),primary,now)
     need(plan["start"]<=start<=now<evidence["stop"]["at"]==plan["stop"]<=plan["start"]+3600
-         and evidence["cleanup"]["at"]<cfg["expires"])
+         and evidence["cleanup"]["at"]+120<cfg["expires"])
+    by_id={r["SecurityGroupRuleId"]:r for r in raw["rules"]}
+    for label,rid in plan["rule_ids"].items():
+        need(by_id[rid]["FromPort"]==(443 if label=="web" else 22))
     public_rules(cfg,plan["baseline"],plan["baseline_pin"],raw["rules"],spec)
     return dict(run=plan["run"],observed_at=now,challenge=challenge,plan=expected,**evidence)
