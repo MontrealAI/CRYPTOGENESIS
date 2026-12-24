@@ -93,3 +93,12 @@ The old H3 settlement delivery requires renewed-h3.json. Never send H5 through t
 On a separate authenticated duplex stream use community_broker.distribute as Publication's delivery function. The edge reads its initial stage before the owner confirms, then waits for control to send the matching confirmed head after connect returns. Never serve an unconfirmed head. Refuse dispatch on lost protection. Browser verification remains mandatory. If a reply is lost, check the existing ID before taking any further action.
 
 Run check_guest_entry.py offline. Run check_public_broker.py with the same three operator inputs as check_public_delivery.py. The retained expired witness must fail in the application feed check. Neither test starts a validator or a public listener. Live deployment still needs a measured host installer, the separate operator channel and owner process bound to the same protected window.
+
+
+## Reconstruct the public software overlay
+
+Use the source commit in public-overlay.json. From this directory at that commit, supply the service directory, its public directory and ../browser_visitor_field as the three source roots. Use the assembler and manifest from the handoff commit containing them.
+
+    python3 -ISB "$HANDOFF/assemble_public_overlay.py" "$HANDOFF/public-overlay.json" 18ca57b6c95cbd95716b76ef7c948fcd8ae4f5004c15365fa9fac18a0df73d3b "$NEW_DIRECTORY" "$PWD" "$PWD/public" "$PWD/../browser_visitor_field"
+
+The destination must be absent. Run separately from private material. The Mac controller matched 33 files and imported 29 Python modules using the pinned stock runtime and field dependencies. This overlay supplements those dependencies. It does not replace the private inventory, authorize a host or provide a witness. Public HTTPS, validator activation and schedule readbacks remain unqualified until observed live.
