@@ -37,6 +37,28 @@ def public_rules(cfg, baseline, baseline_pin, rows, spec):
     need(seen=={(False,443),(True,22),(False,22)})
 
 
+class NativeReadback:
+    """Serialize the watch and seat observations on one inherited local socket."""
+    def __init__(self,fd,stop):
+        from fresh_h45_sdk_pipe import Observer
+        from threading import Lock
+        self._observer=Observer(fd,stop)
+        self._lock=Lock()
+        self._closed=False
+
+    def collect(self,cfg,challenge,clock):
+        with self._lock:
+            need(not self._closed)
+            self._closed=True
+            result=self._observer.read(cfg,digest(cfg),challenge,clock)
+            self._closed=False
+            return result
+
+    def close(self):
+        self._closed=True
+        self._observer.close()
+
+
 def live(aws,plan,expected,clock=time.time):
     """After certificate validation and before any witness or sponsor operation."""
     need(digest(plan)==expected)
@@ -49,7 +71,8 @@ def live(aws,plan,expected,clock=time.time):
          and all(j["name"].startswith("public-"+plan["run"][:12]+"-") for j in jobs))
     challenge=token_hex(32)
     start=int(clock())
-    raw=collect(aws,cfg,digest(cfg),challenge,clock)
+    raw=(aws.collect(cfg,challenge,clock) if type(aws) is NativeReadback else
+         collect(aws,cfg,digest(cfg),challenge,clock))
     now=int(clock())
     states=public_status(raw,cfg,digest(cfg),challenge,start,now)
     need(set(states.values())=={"running"} and raw["hosts"][cfg["gateway"]]["public"]==plan["gateway_ip"])
