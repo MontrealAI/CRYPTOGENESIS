@@ -1,0 +1,84 @@
+#!/bin/bash
+set -eu
+umask 077
+exec >/dev/console 2>&1
+systemd-run --unit=h5-autostop --on-active=45min --timer-property=AccuracySec=1s /usr/bin/systemctl poweroff
+systemctl is-active --quiet h5-autostop.timer
+echo H5-ARMED-@RUN@
+cat >/run/h5.py <<'PY'
+import os,sys,sqlite3,json,time,hashlib,subprocess,shutil,tempfile,traceback
+from pathlib import Path
+from contextlib import closing
+pins=@PINS@
+devices=@DEVICES@
+def call(*args):
+ return subprocess.check_output(args,stderr=subprocess.DEVNULL,text=True).strip()
+def check(x):
+ if not x: raise ValueError()
+def sha(x):
+ return hashlib.sha256(x.encode()).hexdigest()
+def sql(file,tmp):
+ check(not os.path.lexists(str(file)+"-journal"))
+ for suffix in ("","-wal"):
+  p=Path(str(file)+suffix)
+  if suffix and not p.exists():continue
+  check(p.resolve()==p and p.is_file() and p.stat().st_nlink==1 and p.stat().st_size<200*1024*1024)
+  shutil.copyfile(p,tmp/p.name)
+ db=sqlite3.connect((tmp/file.name).as_uri()+"?mode=rw",uri=True)
+ db.execute("pragma trusted_schema=off")
+ db.execute("pragma query_only=on")
+ check(db.execute("pragma integrity_check").fetchall()==[("ok",)])
+ return db
+def verify(m):
+ r=m/"community-00001-live"
+ check(r.resolve()==r and not os.path.lexists(r/"active.json"))
+ def read(name):
+  f=r/(name+".json")
+  check(f.resolve()==f and f.is_file() and f.stat().st_size<32768)
+  return json.loads(f.read_bytes())
+ a=read("approval")
+ seat=a["seat"]
+ check(seat in {"seat-a","seat-b","seat-c","seat-d"})
+ check(read("binding")==read("consumed")==a["binding"])
+ check(read("floor")==pins["floor"])
+ p=r/seat
+ check(all(x.name.split(".")[0] in {"round-"+str(i) for i in range(1,6)} for x in p.glob("round-*")))
+ with tempfile.TemporaryDirectory(dir="/run") as d:
+  with closing(sql(p/"local/ledger.sqlite3",Path(d))) as db:
+   md=dict(db.execute("select key,value from metadata"))
+   check(md["validator"]==seat and sha(md["genesis"])==pins["genesis"])
+   rows=db.execute("select height,id,data from blocks order by height limit 6").fetchall()
+   check([[h,i,sha(b)] for h,i,b in rows]==[[n,*v] for n,v in enumerate(pins["blocks"],1)])
+   check(db.execute("select 1 from votes where typeof(height)!='integer' or height not between 1 and 5 limit 1").fetchone() is None)
+  with closing(sql(p/"pending.db",Path(d))) as db:
+   check(db.execute("select slot,id from chain").fetchall()==[(1,pins["chain"])])
+   check(db.execute("select 1 from pending limit 1").fetchone() is None)
+ return seat
+def disk(serial):
+ while True:
+  for f in Path("/sys/class/block").glob("nvme*n1"):
+   if (f/"device/serial").read_text().strip()==serial:
+    dev="/dev/"+f.name
+    call("blockdev","--setro",dev)
+    check(call("blockdev","--getro",dev)=="1")
+    check(call("blkid","-o","value","-s","TYPE",dev)=="ext4")
+    m=Path("/run/ro-"+serial)
+    m.mkdir(exist_ok=True)
+    call("mount","-t","ext4","-o","ro,noload,nosuid,nodev,noexec",dev,str(m))
+    try:
+     check(os.statvfs(m).f_flag & os.ST_RDONLY)
+     return verify(m)
+    finally:call("umount",str(m))
+  time.sleep(2)
+seen=set()
+for i,serial in enumerate(devices):
+ try:
+  seat=disk(serial)
+  check(seat not in seen)
+  seen.add(seat)
+  print("H5-OK",i,seat,flush=True)
+ except Exception as ex:
+  print("H5-HOLD",i,type(ex).__name__,[x.lineno for x in traceback.extract_tb(ex.__traceback__) if x.filename==__file__],flush=True)
+print("H5-COUNT",len(seen),"@RUN@",flush=True)
+PY
+/usr/bin/python3 -ISB /run/h5.py
