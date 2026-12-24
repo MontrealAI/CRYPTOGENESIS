@@ -4,12 +4,14 @@ on:
     paths:
       - research/genesis_test/constitutional_testnet/**
       - wallet-adapters/browser/**
+      - docs/continuity/source/mirror.py
       - .github/workflows/constitutional-testnet-qualification.yml
   push:
     branches: [main]
     paths:
       - research/genesis_test/constitutional_testnet/**
       - wallet-adapters/browser/**
+      - docs/continuity/source/mirror.py
       - .github/workflows/constitutional-testnet-qualification.yml
 permissions:
   contents: read
@@ -104,4 +106,38 @@ jobs:
         with:
           name: constitutional-testnet-browser-evidence
           path: constitutional-browser-qualification/
+          if-no-files-found: error
+  ipfs-proof:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git curl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Retrieve and replay TEST proofs after private IPFS origin loss
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git fetch --depth=1 --no-tags origin refs/tags/sovereign-validator-v3.3.3-test-f7cd5ed
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          curl -fLsS --max-time 180 https://github.com/ipfs/kubo/releases/download/v0.43.2/kubo_v0.43.2_linux-amd64.tar.gz -o "$tmp/kubo.tar.gz"
+          echo "94b3199660350530438be8bebf51e1e995d0bfae57184294c2f35b9a128378ca  $tmp/kubo.tar.gz" | sha256sum -c -
+          tar -xzf "$tmp/kubo.tar.gz" -C "$tmp" kubo/ipfs
+          mkdir -p constitutional-ipfs-qualification
+          python -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --repo . --ipfs "$tmp/kubo/ipfs" > constitutional-ipfs-qualification/receipt.json
+          cmp research/genesis_test/constitutional_testnet/ipfs-fixture-receipt.json constitutional-ipfs-qualification/receipt.json
+          cat constitutional-ipfs-qualification/receipt.json
+          git rev-parse HEAD > constitutional-ipfs-qualification/commit.txt
+          (cd constitutional-ipfs-qualification && sha256sum receipt.json commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: constitutional-testnet-ipfs-evidence
+          path: constitutional-ipfs-qualification/
           if-no-files-found: error

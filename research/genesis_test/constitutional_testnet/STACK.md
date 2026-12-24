@@ -62,10 +62,50 @@ and runs the EN/FR proof-import, receipt display and wrong-network rejection
 tests in offline Chromium using a fixed synthetic clock. It requires
 Playwright 1.62.0 and a working Chromium headless installation;
 `--chromium /path/to/chromium` selects an existing executable. The local
-module test passed; Chromium UI execution is pending hosted CI because the
-local executable was missing and its official download was unavailable.
+module test passed; at candidate head `12d6eb11d25e939ab29541f54559fd27a3dd1a9e`
+the [hosted Chromium job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/51656438808/job/159674862860)
+verified four receipt displays across EN/FR and rejected six wrong-network
+receipt/profile attempts. The local Chromium executable was unavailable;
+the hosted result is real browser execution, not physical Safari or visitor
+creation, funding, or payment submission.
 No fixture proof data, identities or credentials are included in the
 published aggregate receipts. The test does not open a live service.
+
+### NODE ∞: real private IPFS proof transport
+
+The existing [H7 CAR archive codec](../../../docs/continuity/source/hybrid-h7/README.md)
+is reused without relaxing its historical archived-proof admission rules.
+The new isolated fixture actually transfers both networks' disposable public
+native proofs over a fresh three-peer private Kubo swarm. The origin imports
+the CAR; the replica retrieves and pins it from the origin, not from disk.
+The origin stops and the replica is restarted; a new, previously empty reader
+retrieves the exact two proof files via the surviving replica and independently
+replays their native finality, original state commitments, receipts and
+conserved supplies without signing keys. Repacking the downloaded files
+reproduces the exact content root. This is actual peer retrieval on one
+machine, not distributed independent custody or public IPFS availability.
+
+The [retained peer qualification](ipfs-fixture-receipt.json) contains aggregate
+results only. The qualification uses the exact official
+[Kubo v0.43.2](https://github.com/ipfs/kubo/releases/tag/v0.43.2) linux-amd64
+release, verifying the archive SHA-256 and the extracted executable before
+use. No existing IPFS state is touched; all APIs and peers are bound to
+loopback, private swarm only, with public discovery, routing, forwarding
+and automatic configuration disabled. All processes terminate on exit.
+
+To reproduce in a disposable Linux amd64 environment after the stock tag is
+fetched, verify the [official binary archive](https://github.com/ipfs/kubo/releases/tag/v0.43.2)
+against SHA-256
+`94b3199660350530438be8bebf51e1e995d0bfae57184294c2f35b9a128378ca`.
+Extract it separately. Substitute the path to its `kubo/ipfs` binary below:
+
+~~~sh
+python3 -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --repo . --ipfs /path/to/kubo/ipfs
+~~~
+
+An independent public peer, deployment integration, discovery, long-term
+availability, qualified runtime updates and real operational custody remain
+separate gates. No external IPFS router is required for this isolated test.
 
 ### Final opening and production gates
 
@@ -101,7 +141,19 @@ deux reçus; 18 entrées invalides, expirées ou provenant de l'autre réseau
 ont été refusées. Le milliard de TEST à neuf décimales est représenté en
 unités entières exactes. Le mode `--browser` reproduit ces contrôles hors
 ligne. Le mode facultatif `--browser-ui` vérifie l'interface bilingue dans
-Chromium avec des données et une horloge de démonstration; son exécution
-locale est bloquée par l'absence du navigateur, et la qualification CI
-reste en attente. Aucune signature financière, ouverture publique ou
+Chromium avec des données et une horloge de démonstration; l'exécution
+locale était bloquée par l'absence du navigateur, mais le
+[test hébergé](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/51656438808/job/159674862860)
+a validé quatre reçus et six refus inter-réseaux au niveau de l'interface. Aucune signature financière, ouverture publique ou
 preuve d'adoption constitutionnelle n'en découle.
+
+
+### Transport IPFS NODE ∞
+
+L'essai sur un essaim Kubo privé et local a transféré les preuves publiques
+des deux réseaux. Après l'arrêt du nœud d'origine et le redémarrage de la
+réplique, un lecteur vierge a récupéré les preuves et vérifié sans clés
+les deux historiques natifs. Le CAR et son CID sont reproduits à l'identique.
+Le mode `--ipfs` exige le binaire Linux amd64 authentifié de Kubo 0.43.2.
+Il ne publie aucune donnée ni ne qualifie une disponibilité sur Internet;
+le déploiement et la découverte indépendants restent à démontrer.

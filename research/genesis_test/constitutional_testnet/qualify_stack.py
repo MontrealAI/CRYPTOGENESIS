@@ -30,7 +30,7 @@ def refused(call, label):
     raise RuntimeError("Required refusal did not occur: " + label)
 
 
-def exercise(stock, root, browser=False):
+def exercise(stock, root, browser=False, ipfs=None, repo=None):
     sys.path.insert(0, str(stock))
     from cryptogenesis import backup, codec, ledger, wallet, wallet_sdk
     from cryptogenesis.node import Store
@@ -170,7 +170,36 @@ def exercise(stock, root, browser=False):
                                backend=Keyless())) as reader:
         reader.advance(1, mfinal.tip)
         require(wallet_sdk.certify(reader.blocks, csigned["id"]) is None, "foreign receipt appeared")
-    return {"schema": "sovereign.constitutional-testnet.stack-fixture.v1", "source_revision": STOCK,
+    ipfs_result = None
+    if ipfs:
+        from importlib.util import module_from_spec, spec_from_file_location
+        transport_spec = spec_from_file_location("constitutional_ipfs",
+            repo / "research/genesis_test/constitutional_testnet/qualify_ipfs.py")
+        transport = module_from_spec(transport_spec)
+        transport_spec.loader.exec_module(transport)
+        # Both lane objects are freshly generated disposable TEST data.
+        public, pins = {}, {}
+        for name, initial, final, seals, signed in (
+            ("constitutional", c, cfinal, cseals, csigned),
+            ("community-comparison", m, mfinal, mseals, msigned),
+        ):
+            public[name] = codec.canonical({"genesis": initial.genesis, "seals": seals})
+            pins[name] = (initial.chain_id, final.tip, final.state_commitment(), signed["id"],
+                          sum(a["balance"] for a in final.state["accounts"].values()))
+
+        def replay(name, data):
+            chain_pin, tip, state_pin, txid, supply = pins[name]
+            packet = codec.loads(data)
+            with closing(NativeHistory(packet["genesis"], chain_pin,
+                    lambda h: packet["seals"][h-1], backend=Keyless())) as reader:
+                reader.advance(1, tip)
+                require(reader.ledger.state_commitment() == state_pin, "IPFS replay state")
+                require(sum(a["balance"] for a in reader.ledger.state["accounts"].values()) == supply,
+                        "IPFS replay conserved supply")
+                require(wallet_sdk.certify(reader.blocks, txid)["block_id"] == tip, "IPFS native receipt")
+        ipfs_result = transport.exercise_ipfs(repo, root, ipfs, public, replay)
+
+    result = {"schema": "sovereign.constitutional-testnet.stack-fixture.v1", "source_revision": STOCK,
             "scope": "two disposable native TEST fixtures, not the live Community chain or constitutional authority",
             "native_test_payments": 2, "wallet_encrypted_restore": "2/2 PASS", "native_finality": "3-of-4",
             "receipt_verification": "2/2 PASS", "keyless_cold_node_restore": "2/2 PASS",
@@ -179,6 +208,10 @@ def exercise(stock, root, browser=False):
             "duplicate_payment": "2/2 REFUSED", "public_launch": False, "financial_activation": False,
             "constitutional_authority": "HOLD", "public_network_or_browser": "NOT TESTED",
             "ipfs_and_discovery": "NOT TESTED", "operational_keys_exported": False}
+    if ipfs_result is not None:
+        result["ipfs_and_discovery"] = "private peer retrieval PASS; public discovery NOT TESTED"
+        result["ipfs_peer_qualification"] = ipfs_result
+    return result
 
 
 def main():
@@ -187,6 +220,7 @@ def main():
     parser.add_argument("--browser", action="store_true", help="verify disposable native packets using the browser JS modules")
     parser.add_argument("--browser-ui", action="store_true", help="also exercise the packaged offline Chromium wallet")
     parser.add_argument("--chromium", help="optional explicit Chromium executable")
+    parser.add_argument("--ipfs", type=Path, help="exact authenticated Kubo v0.43.2 linux-amd64 binary for private loopback proof retrieval")
     args = parser.parse_args()
     if args.browser_ui and not args.browser:
         parser.error("--browser-ui requires --browser")
@@ -200,7 +234,7 @@ def main():
                             "cryptogenesis", "qualification", "sovereign_compute"], stdout=stream, check=True)
         with tarfile.open(archive) as bundle:
             bundle.extractall(stock, filter="data")
-        result = exercise(stock, root, browser=args.browser)
+        result = exercise(stock, root, browser=args.browser, ipfs=args.ipfs, repo=args.repo.resolve())
         if args.browser:
             script = args.repo.resolve() / "research/genesis_test/constitutional_testnet/verify_browser.mjs"
             output = subprocess.check_output(["node", str(script),
