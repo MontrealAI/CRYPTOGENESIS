@@ -1,5 +1,5 @@
 {
-  "source": "7013ba953559ec3eec0a89a27e4c8e37c7b62ea4",
+  "source": "150d6f868d95230bfd2bdfff4a3fc8357c403776",
   "files": {
     "adapter.py": "3cfeb55aa5f440eea100220ff81a9098744660a48187cdf8c5b19076c533f272",
     "community_bootstrap.py": "5b8ff4cd5e1d6091e9f149ef155b7d16f9999fc4ecbf1b2f0e30f3a4af723342",
@@ -35,6 +35,8 @@
     "public/local.mjs": "cecf06e5b915529adbe65e4e1a9722500c87b7f60ef92dcc3e4808eece4e8b0d",
     "public/wallet.mjs": "8a7624bd2e72d280721f4312399d27eed2b0708b1367f7ec42a287f9f49b1048",
     "community_edge_service.py": "2f60e941e413bca53b78499c28c21a21d4b0c2776176b1ce1e49038ebd0a616d",
-    "community_active_session.py": "f161c3858a57693903a688598b7790dee98fa82aa8d6565fad89fbe441698631"
+    "community_active_session.py": "f161c3858a57693903a688598b7790dee98fa82aa8d6565fad89fbe441698631",
+    "community_grant_gate.py": "f0198867222f7afb1074a7fab811b70c5185e707ec835ae8cf8de0aa6df0b62a",
+    "guarded_h2_round.py": "f42b0c75ada63520d1dceb081572bee06e983c37632fd568c26b3932412057e3"
   }
 }
