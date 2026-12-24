@@ -1,0 +1,53 @@
+name: Community TEST public source kit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - deploy/community-test-public-kit/**
+      - .github/workflows/community-public-kit.yml
+  push:
+    branches: [main]
+    paths:
+      - deploy/community-test-public-kit/**
+      - .github/workflows/community-public-kit.yml
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  source-kit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - name: Authenticate already published stock inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          repo=MontrealAI/CRYPTOGENESIS
+          gh release download community-00001-test-b1fe8530f7ee -R "$repo" -p community-00001-TEST.tar -p sovereign-validator-TEST.tar.gz
+          for input in community-00001-TEST.tar sovereign-validator-TEST.tar.gz; do
+            gh attestation verify "$input" -R "$repo" --signer-workflow "$repo/.github/workflows/v333-public-input-qualification.yml" --source-digest b1fe8530f7eef851bd5a357429ed060aa12da6da --source-ref refs/heads/test/v333-operational-publisher --deny-self-hosted-runners
+          done
+          tar -xOf community-00001-TEST.tar sovereign-validator-TEST.tar.gz | cmp - sovereign-validator-TEST.tar.gz
+      - name: Reproduce published-source candidate fixture, without live operation
+        run: |
+          set -euo pipefail
+          revision=58da7969fb615fcf5aed68f83ca5305a5127bc47
+          expected=875e7b52880c3c3b469dec81a0e586268067fe1a686626e6317ab46a5a4fc3ac
+          git fetch --no-tags --depth=1 https://github.com/MontrealAI/CRYPTOGENESIS.git "$revision"
+          for n in 1 2; do
+            python3 deploy/community-test-public-kit/package.py build . "$revision" "$RUNNER_TEMP/community-00001-TEST.tar" "$RUNNER_TEMP/public-kit$n.tar"
+          done
+          cmp "$RUNNER_TEMP/public-kit1.tar" "$RUNNER_TEMP/public-kit2.tar"
+          python3 deploy/community-test-public-kit/package.py verify "$RUNNER_TEMP/public-kit1.tar" "$expected" "$revision"
+          if python3 deploy/community-test-public-kit/package.py verify "$RUNNER_TEMP/public-kit1.tar" "$expected" b1fe8530f7eef851bd5a357429ed060aa12da6da; then exit 1; fi
+          head -c 100 "$RUNNER_TEMP/public-kit1.tar" > "$RUNNER_TEMP/truncated-kit.tar"
+          if python3 deploy/community-test-public-kit/package.py verify "$RUNNER_TEMP/truncated-kit.tar" "$expected" "$revision"; then exit 1; fi
+      - name: Verify identical source kit from isolated Docker container
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 -t community-test-public-kit-verifier deploy/community-test-public-kit
+          docker run --pull=never --platform linux/amd64 --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,src=$RUNNER_TEMP/public-kit2.tar,dst=/kit.tar,readonly" community-test-public-kit-verifier /kit.tar 875e7b52880c3c3b469dec81a0e586268067fe1a686626e6317ab46a5a4fc3ac 58da7969fb615fcf5aed68f83ca5305a5127bc47

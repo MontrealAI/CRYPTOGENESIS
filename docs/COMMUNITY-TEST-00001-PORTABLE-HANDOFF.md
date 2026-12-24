@@ -14,6 +14,7 @@ Choose the task you actually want to perform:
 | --- | --- | --- |
 | Check the published artifacts | [Read-only Docker verifier](../deploy/community-test-verifier/README.md) | Existing inactive verifier |
 | Reproduce disposable recovery | [Docker recovery quick-start](../deploy/community-test-portable/README.md) | Existing disposable H3 fixture, not the live chain |
+| Build and verify the public source/stock kit | [Source kit builder and Docker verifier](../deploy/community-test-public-kit/README.md) | Candidate packaging; hosted Docker verification pending |
 | Rebuild the authenticated inactive package | [Independent reproduction runbook](COMMUNITY-TEST-00001-REPRODUCTION.md#reproduce-from-an-empty-machine) | Historical pinned qualification |
 | Review the current public-window candidate | [Candidate runbook, exact revision](https://github.com/MontrealAI/CRYPTOGENESIS/blob/58da7969fb615fcf5aed68f83ca5305a5127bc47/research/genesis_test/browser_visitor_service/PUBLIC-WINDOW.md) | Live integration and release qualification pending |
 
@@ -48,6 +49,7 @@ Check [decisions](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184) and [e
 | --- | --- | --- |
 | Vérifier les artefacts publiés | [Vérificateur Docker en lecture seule](../deploy/community-test-verifier/README.md) | Vérification inactive existante |
 | Reproduire une reprise jetable | [Guide rapide Docker](../deploy/community-test-portable/README.md) | Scénario jetable H3, non la chaîne réelle |
+| Construire et vérifier le paquet source public | [Constructeur et vérificateur Docker](../deploy/community-test-public-kit/README.md) | Paquet candidat; validation Docker hébergée en attente |
 | Reconstruire le paquet inactif authentifié | [Guide de reproduction indépendante](COMMUNITY-TEST-00001-REPRODUCTION.md#reproduce-from-an-empty-machine) | Qualification historique épinglée |
 | Examiner le candidat pour la fenêtre publique actuelle | [Guide du candidat à la révision exacte](https://github.com/MontrealAI/CRYPTOGENESIS/blob/58da7969fb615fcf5aed68f83ca5305a5127bc47/research/genesis_test/browser_visitor_service/PUBLIC-WINDOW.md) | Intégration réelle et qualification de la publication en attente |
 
