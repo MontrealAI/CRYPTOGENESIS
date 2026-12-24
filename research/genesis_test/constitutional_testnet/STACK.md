@@ -86,7 +86,7 @@ reproduces the exact content root. This is actual peer retrieval on one
 machine, not distributed independent custody or public IPFS availability.
 
 The [retained peer qualification](ipfs-fixture-receipt.json) contains aggregate
-results only. The qualification uses the exact official
+results only. The [hosted IPFS job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/51665587852/job/159705127986) at exact head `f8e736d6c65389304e568a5fcc6db77f89646ece` independently reproduced both replays and all peer-recovery checks. The qualification uses the exact official
 [Kubo v0.43.2](https://github.com/ipfs/kubo/releases/tag/v0.43.2) linux-amd64
 release, verifying the archive SHA-256 and the extracted executable before
 use. No existing IPFS state is touched; all APIs and peers are bound to
@@ -106,6 +106,15 @@ python3 -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --re
 An independent public peer, deployment integration, discovery, long-term
 availability, qualified runtime updates and real operational custody remain
 separate gates. No external IPFS router is required for this isolated test.
+
+### Evidence-bound productive capability
+
+[FRONTIER.md](FRONTIER.md) now includes the exact stock native
+Compute / Job / Frontier Capture qualification on a distinct disposable
+one-billion TEST fixture: real historical meter calculations independently
+checked, two native settlements, earned TEST-funded successor, six refusals
+and complete keyless replay. This does not enable public programming,
+financial SOV, constitutional mandates or external economic activity.
 
 ### Final opening and production gates
 

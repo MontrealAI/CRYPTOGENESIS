@@ -8,7 +8,7 @@
 This separate workstream preserves Community TEST 00001's original chain. It
 neither enables SOV nor supplies any standing authorization to operate a network.
 
-[English](#english) · [Français](#français) · [♾️ NODE ∞ + WALLET ∞ integrated stack](STACK.md)
+[English](#english) · [Français](#français) · [♾️ NODE ∞ + WALLET ∞ integrated stack](STACK.md) · [Frontier productive qualification / Qualification productive](FRONTIER.md)
 
 ## English
 
