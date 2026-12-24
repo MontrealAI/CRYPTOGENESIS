@@ -99,6 +99,13 @@ Run check_guest_entry.py offline. Run check_public_broker.py with the same three
 
 Use the source commit in public-overlay.json. From this directory at that commit, supply the service directory, its public directory and ../browser_visitor_field as the three source roots. Use the assembler and manifest from the handoff commit containing them.
 
-    python3 -ISB "$HANDOFF/assemble_public_overlay.py" "$HANDOFF/public-overlay.json" 5abdedd62d19c7f6519a99af5cbb034b07d5aa6cf5cbd96438a8c60f18dd443e "$NEW_DIRECTORY" "$PWD" "$PWD/public" "$PWD/../browser_visitor_field"
+    python3 -ISB "$HANDOFF/assemble_public_overlay.py" "$HANDOFF/public-overlay.json" 1880f47b7bd5fec6040b7318529ce24f334f003fd6e46762b8388c819e9821d9 "$NEW_DIRECTORY" "$PWD" "$PWD/public" "$PWD/../browser_visitor_field"
 
-The destination must be absent. Run separately from private material. The Mac controller matched 37 files including deferred grant reservation and the pinned field helper. All 33 Python modules imported in isolation. The isolated active session and edge imported against the pinned stock runtime and field dependencies. NativeReadback verified the live five-host stopped inventory, original firewall and empty schedule group through the inherited Mac SDK socket. This was a read-only observation. This overlay supplements those dependencies. It does not replace the private inventory, authorize a host or provide a witness. Public HTTPS, validator activation and schedule readbacks remain unqualified until observed live.
+The destination must be absent. Run separately from private material. The Mac controller matched the prior 37-file set including deferred grant reservation and the pinned field helper. All 33 Python modules imported in isolation. The isolated active session and edge imported against the pinned stock runtime and field dependencies. NativeReadback verified the live five-host stopped inventory, original firewall and empty schedule group through the inherited Mac SDK socket. This was a read-only observation. This overlay supplements those dependencies. It does not replace the private inventory, authorize a host or provide a witness. Public HTTPS, validator activation and schedule readbacks remain unqualified until observed live.
+
+
+## First public owner console
+
+Use Public-Owner-Console.sh with the original owner stage as the only argument on Ubuntu. Verify the shell file independently first. It downloads 14 pinned non-secret modules and checks the local runtime and custody dependencies. It keeps the five legacy dependencies measured but imports only the original sponsor binder in an isolated namespace. This avoids the two incompatible adapter.py files sharing one Python import. Preserve the public-00001 directory. This first-window entry refuses a nonempty public journal. Never delete that directory to retry.
+
+Wait at the descriptor prompt with the vault locked. Only use the exact fresh controller descriptor and independent digest following seven live readbacks. Verify the local policy and cutoff before OPEN. Keep all signing material local. Reconcile state and retain proof and provider closeout independently after the window.
