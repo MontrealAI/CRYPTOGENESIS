@@ -21,6 +21,17 @@ class Coordinator:
         self.lock = Lock()
         self.state = "locked"
 
+    @classmethod
+    def first_window(cls, *, stream, archive, cohort, **kwargs):
+        from community_bootstrap import send_floor
+        from community_owner_pipe import Client
+        check(cohort.state=="observed" and cohort.head.height==5)
+        validate_head(cohort.head)
+        window=cohort.window
+        send_floor(stream,window,archive)
+        return cls(owner=Client(stream,window),cohort=cohort,head=cohort.head,
+                   profile=cohort.profile,backend=cohort.backend,**kwargs)
+
     def _publish(self,head,cp,seal,receipt):
         self.owner.window.guard()
         check(self.publish(head,cp,seal,receipt) is True)

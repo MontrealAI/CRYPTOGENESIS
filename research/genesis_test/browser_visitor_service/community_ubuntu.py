@@ -6,7 +6,7 @@ from community_window import LocalOwner, private_process, check
 from community_owner_pipe import owner_loop
 
 
-def launch(*, stage, source, vault, window, endpoint, owner_inputs):
+def launch(*, stage, source, vault, window, endpoint, directory, bind_evidence, abuse_check):
     """All arguments supplied by the measured local launcher, never the HTTP relay."""
     from owner_local_h4 import private, read, UNLOCK_SOURCE
     from fresh_h45_journal import measured
@@ -16,9 +16,8 @@ def launch(*, stage, source, vault, window, endpoint, owner_inputs):
         check(set(endpoint)=={"ip","client","server","binding"})
         client,server=endpoint["client"],endpoint["server"]
         check(binding(window.run,client,server,window.stop)==endpoint["binding"])
-        check(set(owner_inputs)=={"head","profile","checkpoint","backend","scope","directory",
-                                 "evidence","committed","abuse_check"})
-        private(owner_inputs["directory"])
+        private(directory)
+        check(callable(bind_evidence) and callable(abuse_check))
         check(source.resolve(strict=True)==source and vault.resolve(strict=True)==vault)
         stamp=vault.lstat()
         check(stamp.st_nlink==1 and not stamp.st_mode & 0o077)
@@ -46,6 +45,12 @@ def launch(*, stage, source, vault, window, endpoint, owner_inputs):
             clock.left()
             return data
         try:
+            from community_bootstrap import initial
+            owner_inputs,rows=initial(stream,window,stage)
+            evidence,committed=bind_evidence(rows,window)
+            check(callable(evidence) and callable(committed))
+            owner_inputs.update(directory=directory,evidence=evidence,
+                                committed=committed,abuse_check=abuse_check)
             owner=LocalOwner(window,unlock=unlock,bind_sponsor=binder,**owner_inputs)
             clock.left()
             owner_loop(stream,owner)
