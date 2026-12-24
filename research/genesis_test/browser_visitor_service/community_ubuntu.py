@@ -6,7 +6,7 @@ from community_window import LocalOwner, private_process, check
 from community_owner_pipe import owner_loop
 
 
-def launch(*, stage, source, vault, window, endpoint, directory, identities, abuse_check):
+def launch(*, stage, source, vault, window, endpoint, directory, identities, abuse_check, protection_pin):
     """All arguments supplied by the measured local launcher, never the HTTP relay."""
     from owner_local_h4 import private, read, UNLOCK_SOURCE
     from fresh_h45_journal import measured
@@ -21,7 +21,11 @@ def launch(*, stage, source, vault, window, endpoint, directory, identities, abu
         check(source.resolve(strict=True)==source and vault.resolve(strict=True)==vault)
         stamp=vault.lstat()
         check(stamp.st_nlink==1 and not stamp.st_mode & 0o077)
-        original=window.protection
+        from community_watch import bind_owner
+        previous=window.protection
+        watch=bind_owner(stage,endpoint,window.run,window.stop,protection_pin)
+        def original(run,end):
+            return previous(run,end) is True and watch(run,end) is True
         window.protection=lambda run,end: not os.path.lexists(stage/"STOP") and original(run,end)
         def active():
             window.guard()
@@ -58,6 +62,8 @@ def launch(*, stage, source, vault, window, endpoint, directory, identities, abu
             owner.persistence=proof
             owner_loop(stream,owner)
         finally:
+            watch.failed.set()
+            watch.stream.close()
             window.closed=True
             stream.close()
     private_process(window,run)
