@@ -83,3 +83,32 @@ reports are still required. The diagnostic wrapper maps only enumerated
 bootstrap errors to status categories, discards private output and rejects
 every nonzero exit. Neither a category nor an interrupted preview authorizes
 a restore or a transaction.
+
+## Retained checkpoint after native restore
+
+A second four-source, seat-A-only preview prefix brought the inventory
+to 76 records. The reader returned the enrollment or retained-floor error.
+The original service writes the authenticated renewed checkpoint digest
+to floor.json on successful restore, even at unchanged height. The old
+reader still expected the original grant checkpoint. The combined failure
+does not, by itself, identify which of the three disk fields differed.
+
+Keep the original grant proof immutable. Verify the closed proof-3 manifest
+against its independent pin and verify the checkpoint object's content ID.
+The controller and reviewer independently load the original inputs first.
+Pass the private checkpoint path and its independently retained SHA-256
+as checkpoint in the protected operator record. Supply the two interrupted
+prefixes oldest first in resume.pins.interrupted, each pinned to the prior
+complete inventory. Use fresh_h45_checkpoint.advance in memory. This
+re-encodes the same existing approvals, authenticates both checkpoints at
+issuance, and checks identical height, block, state, funding and seat bindings.
+It cannot issue approvals or substitute historical validation for live renewal.
+
+Run test_fresh_h45_preview.exercise with the derived proof bytes, seat index
+bytes and their two pins. The native offline check passed all four envelopes
+and changed-seal rejection. The original 100 TEST balance, 10,000 TEST supply,
+two witness approvals and the same unsigned sponsor reservation were verified.
+The previous window closed with five stopped hosts, original firewall and zero
+temporary schedules. The owner must independently pin the renewed checkpoint
+before unlocking. The live reader must reject any different disk floor or
+binding. Never overwrite the disk to force agreement. No new block is claimed.
