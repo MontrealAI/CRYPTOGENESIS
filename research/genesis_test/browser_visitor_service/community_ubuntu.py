@@ -6,10 +6,28 @@ from community_window import LocalOwner, private_process, check
 from community_owner_pipe import owner_loop
 
 
+def local_binding(directory):
+    """Measure the whole existing owner kit, load only the independent binder.
+    The public admission adapter and legacy private courier share a module name.
+    Never replace either entry in sys.modules or import the old grant flow.
+    """
+    import sys
+    from owner.owner_session import DEPS
+    from owner_local_h4 import private,read
+    check(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode)
+    root=private(directory)
+    check({p.name for p in root.iterdir()}==set(DEPS))
+    name="operator_vault_binding.py"
+    check(DEPS[name]=="82d7a0b0554249a2576baaccb2609811df6d51d2b7f8f81af8a659de78caca8f")
+    data={k:read(root/k,1<<20,h,private_mode=False) for k,h in DEPS.items()}
+    ns=dict(__name__="community_measured_binding",__file__=str(root/name))
+    exec(compile(data[name],ns["__file__"],"exec"),ns)
+    return ns["bind_sponsor"]
+
+
 def launch(*, stage, source, vault, window, endpoint, directory, identities, abuse_check, protection_pin):
     """All arguments supplied by the measured local launcher, never the HTTP relay."""
     from owner_local_h4 import private, read, UNLOCK_SOURCE
-    from fresh_h45_journal import measured
     from fresh_h45_link import owner_connect, Window, binding
     def run():
         private(stage)
@@ -31,7 +49,7 @@ def launch(*, stage, source, vault, window, endpoint, directory, identities, abu
             window.guard()
             return not os.path.lexists(stage/"STOP")
         clock=Window(window.stop,active)
-        binder=measured(stage/"deps")[0]
+        binder=local_binding(stage/"deps")
         code=read(source,131072,UNLOCK_SOURCE,private_mode=False)
         stream=owner_connect(stage/"owner-link",endpoint["ip"],window.run,client,server,clock)
         def unlock():
