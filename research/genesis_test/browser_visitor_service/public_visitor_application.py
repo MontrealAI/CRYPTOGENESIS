@@ -169,6 +169,14 @@ class CommunityVisitorApplication(PublicVisitorApplication):
         require(type(admission) is VisitorRelay and pin(profile["chain"])==CHAIN)
         require(profile["mode"]=="community-00001-public-h5-v1" and
                 url.scheme=="https" and url.hostname and profile["origin"]=="https://"+url.hostname)
+        # A window may use the exact operator-pinned public IPv4 TLS origin.
+        # No per-request address selection, redirects or visitor address inputs.
+        if re.fullmatch(r"[0-9.]+",url.hostname):
+            from ipaddress import IPv4Address
+            address=IPv4Address(url.hostname)
+            require(str(address)==url.hostname and address.is_global and
+                    not address.is_multicast and not address.is_reserved)
+            return
         require(len(url.hostname)<=253 and "." in url.hostname and
                 all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?",s)
                     for s in url.hostname.split(".")))

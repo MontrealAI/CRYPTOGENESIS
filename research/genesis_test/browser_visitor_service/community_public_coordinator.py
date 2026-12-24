@@ -8,9 +8,9 @@ from community_owner_pipe import parse, encode
 
 
 class Coordinator:
-    def __init__(self, *, owner, cohort, head, profile, backend, publish, phase, lookup, screen):
-        check(callable(screen))
-        self.screen=screen
+    def __init__(self, *, owner, cohort, head, profile, backend, publish, phase, lookup):
+        from community_screen import Screen
+        self.screen=Screen(owner.window)
         validate_head(head)
         check(cohort.head is head and cohort.state=="observed" and owner.window is cohort.window
               and cohort.profile==profile and cohort.backend is backend)
