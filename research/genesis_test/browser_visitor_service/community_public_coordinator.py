@@ -1,0 +1,80 @@
+"""Serialize the H5+ owner, stock quorum, independent persistence and publisher."""
+from threading import Lock
+from cryptogenesis import history
+from cryptogenesis.codec import canonical
+from cryptogenesis.submission import transaction_id
+from community_h5_policy import check, validate_head
+from community_owner_pipe import parse, encode
+
+
+class Coordinator:
+    def __init__(self, *, owner, rounds, head, profile, backend, publish, phase, lookup, screen):
+        check(callable(screen))
+        self.screen=screen
+        validate_head(head)
+        self.owner,self.rounds,self.head = owner,rounds,head
+        self.profile,self.backend = profile,backend
+        self.publish,self.phase,self.lookup = publish,phase,lookup
+        self.lock = Lock()
+        self.state = "locked"
+
+    def _publish(self,head,cp,seal,receipt):
+        self.owner.window.guard()
+        check(self.publish(head,cp,seal,receipt) is True)
+        check(self.owner.ask("confirm",cp)==dict(height=head.height,tip=head.tip))
+        self.head=head
+        self.state="ready"
+
+    def restore(self,roster,retained,floor_tip):
+        with self.lock:
+            check(self.state=="locked")
+            self.state="hold"
+            result=self.owner.ask("renew",{})
+            cp=result["checkpoint"]
+            check(history.assemble(result["witness_fragments"])==cp)
+            self.anchor,self.keys=self.rounds.restore_public(self.head,roster,retained,cp,
+                self.profile,self.backend,floor_tip=floor_tip)
+            self._publish(self.head,cp,None,None)
+
+    def transact(self,kind,wire):
+        check(kind in ("grant","pay") and type(wire) is bytes and 0<len(wire)<=131072)
+        request=parse(wire)
+        check(request["body"]["kind"]==("sponsor_account" if kind=="grant" else "transfer"))
+        check(self.lock.acquire(blocking=False))
+        try:
+            self.owner.window.guard()
+            check(self.state=="ready")
+            # Trusted validator of visitor proof, freshness and abuse budget.
+            # No owner request or state change on preflight refusal.
+            check(self.screen(self.head,kind,wire) is True)
+            self.owner.window.guard()
+            self.state="hold"
+            answer=self.owner.ask("admit",request)
+            txid,item=answer["id"],answer["item"]
+            if item is None:
+                status=self.lookup(txid)
+                check(status["id"]==txid)
+                self.state="ready"
+                return status
+            check(transaction_id(item)==txid)
+            if kind=="grant":
+                check(wire==encode(dict(body=item["body"],proof=item["proof"])))
+            else:
+                check(canonical(item)==wire)
+            head=self.head
+            check(self.phase(head.height+1,head.tip,txid) is True)
+            proposed,seal=self.rounds.offer_exact(head,canonical(item),txid,self.keys)
+            signed=self.owner.ask("witness",seal)
+            advanced,anchor,receipt=self.rounds.accept_witnessed(head,seal,signed,
+                self.profile["policy"],self.profile["pin"],self.anchor,self.backend,txid)
+            check(proposed.tip==advanced.tip and receipt["id"]==txid and
+                  len(set(receipt["persisted"]))==4 and receipt["supply"]==10000)
+            cp=signed["checkpoint"]
+            self.anchor,self.keys=history.authenticate(self.profile["policy"],self.profile["pin"],cp,
+                at_unix=self.owner.window.guard(),minimum_height=advanced.height,
+                previous=self.anchor,backend=self.backend)
+            check(self.anchor==anchor)
+            self._publish(advanced,cp,seal,receipt)
+            return dict(id=txid,status="Finalized")
+        finally:
+            self.lock.release()

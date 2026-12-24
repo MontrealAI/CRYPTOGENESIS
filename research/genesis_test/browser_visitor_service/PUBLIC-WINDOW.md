@@ -28,3 +28,11 @@ Outstanding integration includes the measured H5 guest bootstrap, new provider p
 ## Exploitation sous garde locale
 
 Un déverrouillage local par fenêtre protégée. Aucune exportation de clé. Les contrôles hors ligne ne constituent pas une ouverture publique. Conserver les journaux et vérifier les quatre états persistants avant toute reprise. À la perte des protections, suspendre les signatures. Ne jamais recréer la Genèse ni renvoyer une opération incertaine.
+
+## Owner exchange and recovery
+
+Use community_owner_pipe only on a separately authenticated, pinned, length-framed private stream. One stream per window, renew first. No browser may address this interface. The coordinator requires trusted screening before owner admission, an independently verified publication callback, a durable phase journal and reconciliation by exact ID. On missing response hold the window. Never reconnect to retry a signature.
+
+Initialize GrantGate exactly once at the reconciled H5 floor in a dedicated owner-only directory. Reopen with initialize=False thereafter. Use reserve on the owner side after native possession and freshness checks, before signing. Its verify callback must independently enforce those checks. Preserve the database and SQLite sidecars alongside claims and admission journals using a consistent offline encrypted backup. Match every reservation against certified sponsor history and pending records before resuming. An unmatched reservation consumes the slot until reconciliation. Never delete or recreate it to unblock admission. One second global pacing is a candidate throttle only. Distinct wallets do not establish distinct persons.
+
+Run check_owner_pipe.py and check_grant_gate.py with the pinned stock Python, baseline and this service on the isolated import path. The stream fixture checks altered responses, context, sequence, replay, ambiguous loss and preflight refusal. The storage fixture substitutes head validation and proof acceptance to isolate persistence, nonce gaps, duplicate wallet, pacing and the 100 slot ceiling. Neither exercises live signing, public abuse resistance or encrypted recovery. These components still require wiring into the measured launcher and live provider.
