@@ -16,6 +16,92 @@ PAGES={
         "Essai exploité par le fondateur. Les TEST sont sans valeur monétaire. Créez un portefeuille, demandez 25 TEST et vérifiez un paiement sur cet appareil.")}
 MODULES=("entrance.mjs","journey.mjs","wallet.mjs","local.mjs")
 
+# Visual identity only. No external assets; applied after stock page and JS pins pass.
+SOVEREIGN_STYLE="""
+/* SOVEREIGN public identity — visual-only overrides. */
+:root{
+  color-scheme:dark;
+  --sovereign-gold:#f5d99a;
+  --sovereign-ivory:#faf7f1;
+  --sovereign-muted:#d7cde4;
+  --sovereign-base:#120b20;
+  --sovereign-line:#655073;
+}
+html{background:#110d1a}
+body{
+  margin:0;color:var(--sovereign-ivory);
+  background:radial-gradient(at 50% 0,#382050 0,#120b20 34%,#110d1a 100%);
+  font:16px/1.55 system-ui,sans-serif;
+  min-height:100vh;
+}
+header{
+  background:#160e23;color:var(--sovereign-ivory);
+  border-color:var(--sovereign-line);
+}
+main{box-sizing:border-box;width:min(calc(100% - 2rem),76rem);max-width:76rem;margin-inline:auto}
+h1,h2,h3{
+  color:var(--sovereign-gold);font-family:Georgia,"Times New Roman",serif;
+  font-weight:400;overflow-wrap:anywhere;
+}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.035em}
+h2{font-size:clamp(1.65rem,3vw,2.4rem);line-height:1.16;letter-spacing:-.025em}
+h3{font-size:clamp(1.2rem,2.5vw,1.6rem);line-height:1.25}
+a{color:var(--sovereign-gold);text-underline-offset:.2em}
+.panel,article.card,#walletCandidate>.panel{
+  color:var(--sovereign-ivory);
+  background:linear-gradient(145deg,#2b1b3d,#1b1329);
+  border:1px solid var(--sovereign-line);
+  border-radius:.7rem;box-shadow:none;
+}
+#walletCandidate>.panel{padding:clamp(1rem,3vw,1.7rem)}
+#walletCandidate .panel>section{
+  min-width:0;padding:clamp(.9rem,2vw,1.3rem) 0;
+  border-top:1px solid var(--sovereign-line);
+}
+#walletCandidate .panel>section h3{color:var(--sovereign-gold)}
+#walletCandidate label{display:block;margin:.8rem 0;color:var(--sovereign-muted)}
+#walletCandidate input,#walletCandidate textarea{
+  box-sizing:border-box;display:block;width:100%;min-width:0;
+  min-height:2.75rem;padding:.7rem .85rem;
+  border:1px solid #a08dad;border-radius:.4rem;background:var(--sovereign-base);
+  color:var(--sovereign-ivory);font:inherit;
+}
+#walletCandidate code:not(:empty),pre{
+  overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap;
+  color:var(--sovereign-ivory);background:var(--sovereign-base);
+}
+button,#walletCandidate button{
+  min-height:2.75rem;max-width:100%;padding:.7rem 1rem;
+  color:var(--sovereign-ivory);background:transparent;
+  border:1px solid #a08dad;border-radius:.4rem;
+  font:650 .95rem/1.45 system-ui,sans-serif;
+  white-space:normal;overflow-wrap:anywhere;
+}
+#walletCandidate .panel>section:first-of-type button:not(:disabled){
+  color:var(--sovereign-base);background:var(--sovereign-gold);border-color:var(--sovereign-gold);
+}
+button:not(:disabled):hover,#walletCandidate button:not(:disabled):hover{
+  border-color:var(--sovereign-gold);box-shadow:0 0 0 1px var(--sovereign-gold);
+}
+button:disabled,#walletCandidate button:disabled{
+  opacity:.7;cursor:default;color:var(--sovereign-muted);background:var(--sovereign-base);
+  border-color:var(--sovereign-line);
+}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:3px solid var(--sovereign-gold);outline-offset:3px
+}
+#walletCandidate [role=status]{
+  border:1px solid var(--sovereign-line);border-left:3px solid var(--sovereign-gold);
+  border-radius:.4rem;padding:.9rem;background:var(--sovereign-base);
+  color:var(--sovereign-ivory);
+}
+[hidden]{display:none!important}
+@media(max-width:38rem){
+  main{width:calc(100% - 1.25rem)}
+  #walletCandidate button{box-sizing:border-box;width:100%;margin:.3rem 0}
+}
+"""
+
 def sha(b):return hashlib.sha256(b).hexdigest()
 def sri(b):return "sha384-"+base64.b64encode(hashlib.sha384(b).digest()).decode()
 def replace(s,a,b):
@@ -65,6 +151,7 @@ def render(root,modules,module_pin,ip,room,floor):
         data=read(root/name)
         check(sha(data)==expected)
         page=replace(replace(data.decode(),a,b),c,d)
+        page=replace(page,"</style>",SOVEREIGN_STYLE+"</style>")
         assets[name]=replace(page,sri(old),sri(assets["verify.js"])).encode()
     profile=dict(mode="community-00001-public-h5-v1",origin=origin,chain=floor["chain"],
                  room=room,assets_sha256=pin({n:sha(b) for n,b in assets.items()}))
