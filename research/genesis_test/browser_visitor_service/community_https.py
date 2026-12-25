@@ -63,6 +63,42 @@ def context(chain, key):
     return ctx
 
 
+def verified_ipv4_context(chain, key, address, expected_leaf_sha256):
+    """Check the actual default certificate locally before handing this context to serve()."""
+    import ipaddress
+    ip = str(ipaddress.IPv4Address(address))
+    require(ip == address)
+    ctx = context(chain, key)
+    client = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
+    client.hostname_checks_common_name = False
+    client.set_alpn_protocols(["http/1.1"])
+    _verify_pair(ctx, client, ip, expected_leaf_sha256)
+    return ctx
+
+
+def _verify_pair(ctx, client, ip, expected):
+    import hashlib
+    require(client.verify_mode == ssl.CERT_REQUIRED and client.check_hostname)
+    # A literal IP selects the default certificate without a DNS SNI name.
+    ci, co, si, so = (ssl.MemoryBIO() for _ in range(4))
+    visitor = client.wrap_bio(ci, co, server_hostname=ip)
+    server = ctx.wrap_bio(si, so, server_side=True)
+    for _ in range(16):
+        complete = True
+        for peer, output, target in ((visitor, co, si), (server, so, ci)):
+            try:
+                peer.do_handshake()
+            except ssl.SSLWantReadError:
+                complete = False
+            if output.pending:
+                target.write(output.read())
+        if complete:
+            require(visitor.selected_alpn_protocol() == "http/1.1")
+            require(hashlib.sha256(visitor.getpeercert(binary_form=True)).hexdigest() == expected)
+            return
+    raise ValueError("public TLS handshake incomplete")
+
+
 def serve(listener, ctx, app, protected, stop):
     from public_visitor_application import CommunityVisitorApplication
     require(type(app) is CommunityVisitorApplication and type(stop) is int
