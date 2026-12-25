@@ -21,7 +21,8 @@ js=js[:a]+"""const auditedH5=new Map([
  ['bafkreih3gkcto2vdjzukrech5uo3q6kguaruztvkuy2njlgykzsetizvf4',1798222717],
  ['bafkreih3jptosscostdstlkgc4jt46o3tu2nm5smep3hm6nbwelybsm2oe',1798225929],
  ['bafkreidvokiq2lzg66ma4kkshewszcsmlbgpgqzwr5su2uzapcnmynbhva',1798229133],
- ['bafkreig6wyyn4iktp6z2gh3cvyh5r6rcwb6ng6vzz7jrwmhdmuxecu7hiq',1798232318]
+ ['bafkreig6wyyn4iktp6z2gh3cvyh5r6rcwb6ng6vzz7jrwmhdmuxecu7hiq',1798232318],
+ ['bafkreifaachji2jn6np73qb6a2eacxkbfvfueya4hmmmxseaaf5er4kzmi',1798235536]
 ])
 const verifiedFloors=new WeakMap()
 function floor(chunks){

@@ -16,7 +16,13 @@ assert.throws(()=>original(chunks))
 assert.throws(()=>floor(chunks))
 function set(tip,issued){verifiedFloors.set(chunks,Array(5).fill({tip,issued,link:ids[3]}))}
 set('block5',1798232318)
-for(const link of ids){saved.link=link;floor(chunks)}
+for(const link of ids.slice(0,4)){saved.link=link;floor(chunks)}
+assert.equal(ids.length,5)
+saved.link=ids[4]
+assert.throws(()=>floor(chunks))
+set('block5',1798235536);assert.throws(()=>floor(chunks))
+set('block5',1798235537);floor(chunks)
+assert.throws(()=>original(chunks))
 saved.link=ids[0]
 set('other',1798232318);assert.throws(()=>floor(chunks))
 set('block5',1798222717);assert.throws(()=>floor(chunks))
@@ -38,4 +44,4 @@ hold='hold';refresh();assert.ok(grant.disabled)
 hold=null;registered=true;refresh();assert.ok(grant.disabled)
 registered=false;localStorage.getItem=()=>{throw Error()};refresh();assert.ok(grant.disabled)
 `,{assert})
-console.log('PASS prior failure, four H5 references, changed tip, stale proof, rollback, unknown reference, monotonic renewal, wallet controls')
+console.log('PASS prior failure, five H5 references, changed tip, stale proof, rollback, unknown reference, monotonic renewal, wallet controls')
