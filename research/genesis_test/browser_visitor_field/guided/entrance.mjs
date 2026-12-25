@@ -80,6 +80,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   // Explicitly compiled for one private field route. It does not prove failover.
   const privateSingle=visitor && profile.readMode==='private-single-test'
   const guided=privateSingle && profile.guidedWallet===true && bindings?.guidedWallet===true
+  const publicVisitor=visitor && !privateSingle
   const exactEnd=guided && Number.isSafeInteger(profile.guidedEndsAt) &&
     profile.guidedEndsAt===bindings.guidedEndsAt ? profile.guidedEndsAt : null
   const ended=()=>guided && (exactEnd===null || Date.now()>=exactEnd*1000)
@@ -351,7 +352,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
   }
   const grantHelp=add(get,'p',words.grant)
   function grantHeld() {
-    if (!guided || !identity) return false
+    if ((!guided && !publicVisitor) || !identity) return false
     try { return localStorage.getItem('test-grant-v1:'+chain+':'+identity.account)!==null }
     catch { return true }
   }
@@ -495,6 +496,16 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     code.disabled=(guided ? !recoveryMode || !!identity : !history) || uncertain
     const held=grantHeld()
     grant.disabled=!identity || uncertain || (guided && (!grantAvailable || held))
+    if (publicVisitor) {
+      grant.disabled=grant.disabled || funded || held || !validId(code.value.toLowerCase())
+      if (identity && !funded) {
+        grantHelp.textContent=held ? t(
+          'Request unconfirmed or storage unavailable. Refresh certified blocks. Do not request again.',
+          'Demande non confirmée ou stockage indisponible. Actualisez les blocs certifiés. Ne refaites pas la demande.')
+          : t('Re-enter the same local wallet code above to authorize one request. Never share the code.',
+              'Saisissez de nouveau le même code de portefeuille ci-dessus pour autoriser une seule demande. Ne communiquez jamais ce code.')
+      } else grantHelp.textContent=funded ? t('Wallet registered.','Portefeuille inscrit.') : words.grant
+    }
     if (guided && uncertain && activeId && paymentAvailable) payHelp.textContent=t(
       'Pending. Refresh certified blocks to check this ID. Do not send again.',
       'En attente. Actualisez les blocs certifiés pour vérifier cet identifiant. Ne renvoyez pas le paiement.')
@@ -538,6 +549,7 @@ export function mount(root, lang, profile, recover, payment, bindings = null) {
     history=null
     buttons()
   }
+  if (publicVisitor) code.oninput=buttons
   if (guided) {
     for (const el of [create,unlock,grant]) el.setAttribute('aria-describedby','private-wallet-status')
     code.oninput=buttons
