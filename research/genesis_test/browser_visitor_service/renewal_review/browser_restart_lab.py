@@ -104,7 +104,11 @@ def pins(history):
     return dict(pins=start,floor=point(4))
 
 
-def serve(assets,ctx,channel):
+def serve(assets,ctx,channel,interrupt):
+    # Never retain a wallet code, proof body or reply. The audit compares
+    # only a digest of the exact request to its independently replayed grant.
+    from lab_ledger import port
+    audit=[]
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
             pass
@@ -116,6 +120,11 @@ def serve(assets,ctx,channel):
             # the application fixture. No upstream connection or live route.
             api=channel.api
             code,headers,data=api.handle(self.command,self.path,host=api.host,**kwargs)
+            if interrupt=="after" and self.path=="/operations/grant":
+                need(code==200 and json.loads(data)["status"]=="Finalized")
+                audit.append("settled")
+                self.send_error(503)
+                return
             self.send_response(code)
             for name,value in headers.items():
                 self.send_header(name,value)
@@ -130,8 +139,13 @@ def serve(assets,ctx,channel):
                 or not size.isdecimal() or not 0<int(size)<=131072):
                 self.send_error(400)
                 return
-            self.forward(origin=channel.api.origin,media_type=self.headers.get("Content-Type"),
-                         body=self.rfile.read(int(size)))
+            raw=self.rfile.read(int(size))
+            if self.path=="/operations/grant":
+                audit.append(port.digest(json.loads(raw)))
+                if len(audit)!=1 or interrupt=="before":
+                    self.send_error(503)
+                    return
+            self.forward(origin=channel.api.origin,media_type=self.headers.get("Content-Type"),body=raw)
 
         def do_GET(self):
             name=self.path[1:]
@@ -156,6 +170,7 @@ def serve(assets,ctx,channel):
             self.end_headers()
             self.wfile.write(data)
     server=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+    server.audit=audit
     server.socket=ctx.wrap_socket(server.socket,server_side=True)
     threading.Thread(target=server.serve_forever,daemon=True).start()
     return server
@@ -170,7 +185,7 @@ def browser(p,home):
              "XDG_DATA_HOME":str(home/".local/share"),"XDG_CACHE_HOME":str(home/".cache")})
 
 
-def journey(page,base,lab,channel,reopen,first):
+def journey(page,base,lab,channel,reopen,first,interrupt,audit):
     second={"en":"fr","fr":"en"}[first]
     found={"en":"Verified through block ", "fr":"Historique vérifié jusqu’au bloc "}
     paid={"en":"Verified on this device at block 7", "fr":"Paiement vérifié sur cet appareil au bloc 7"}
@@ -183,7 +198,7 @@ def journey(page,base,lab,channel,reopen,first):
         need(r.ok and r.security_details()["issuer"]=="Ephemeral TEST CA")
         need(page.evaluate("isSecureContext"))
         page.locator("button").first.wait_for(timeout=10000)
-    def act(n):
+    def act(n,*,expect_error=False):
         btn=page.locator("button").nth(n)
         need(btn.is_enabled())
         btn.click()
@@ -191,7 +206,10 @@ def journey(page,base,lab,channel,reopen,first):
         status=page.get_by_role("status").text_content()
         print(n,status,flush=True)
         page.request_gc()
-        need("Unable" not in status and "impossible" not in status)
+        if expect_error:
+            need(n==4 and status.startswith("Unable to verify." if second=="en" else "Vérification impossible."))
+        else:
+            need("Unable" not in status and "impossible" not in status)
         return status
     def code():
         page.locator("input").first.fill(secret)
@@ -244,6 +262,45 @@ def journey(page,base,lab,channel,reopen,first):
     need(page.locator("input").first.input_value()=="" and marker() is None)
     need(page.locator("button").nth(4).is_disabled() and not channel.exchanges)
     code()
+    if interrupt:
+        act(4,expect_error=True)
+        need(floor()==new and not page.locator('[data-proof="registration"]').text_content())
+        blocked_with_code()
+        need(len(audit[0])==64)
+        page.context.close()
+        page=reopen()
+        visit(first)
+        need(floor()==new and marker()=="hold")
+        seen=6 if interrupt=="after" else 5
+        need(act(0)==found[first]+str(seen))
+        code()
+        act(3)
+        blocked_with_code()
+        owner=page.locator("section section").nth(2).locator("p").nth(1).text_content()
+        need(owner.startswith(account+" · "))
+        shown=page.locator('[data-proof="registration"]').text_content()
+        from lab_ledger import port
+        payload=channel.fetch()
+        replay=port.Reader(port.decode_parts(payload),lab.reader_pins())
+        need(len(replay.rows)==seen and channel.budget==channel.exchanges)
+        if interrupt=="before":
+            need(len(audit)==1 and not channel.exchanges and account not in replay.rows[-1]["accounts"])
+            need(not shown and "25 TEST" not in owner and lab.visitor is None)
+            print("PASS grant interrupted before relay, H5 still held after restart, zero relay calls")
+        else:
+            need(len(audit)==2 and audit[1]=="settled" and [k for k,_ in channel.exchanges]==["grant"])
+            item,=json.loads(payload["seals"][-1])["native_block"]["body"]["transactions"]
+            need(port.digest(dict(body=item["body"],proof=item["proof"]))==audit[0])
+            need(item["body"]["payload"]["account"]==account and item["body"]["nonce"]==2)
+            txid,=replay.rows[-1]["ids"]
+            digest,=replay.rows[-1]["settlements"]
+            need(shown.startswith(grants[first]) and txid in shown and digest in shown)
+            need(owner==account+" · 25 TEST" and replay.rows[-1]["accounts"][account]==[25,0])
+            print("PASS grant reply lost after settlement, H6 recovered by exact request, one relay call")
+        need(channel.original==sha(channel.path.read_bytes()))
+        channel.open=False
+        need(channel.api.handle("GET","/feed/"+channel.api.room,host=channel.api.host)[0]==503)
+        return
     need(act(4)==found[second]+"6")
     need(marker()=="hold" and [kind for kind,_ in channel.exchanges]==["grant"])
     need(owner.text_content()==account+" · 25 TEST")
@@ -306,7 +363,7 @@ def journey(page,base,lab,channel,reopen,first):
           " renewal H5/H6/H7, one H6 registration, one H7 payment, restored receipt")
 
 
-def main(build,site,first):
+def main(build,site,first,interrupt=None):
     if not __debug__:
         sys.exit("No optimized execution")
     assets=files(build,site)
@@ -326,7 +383,7 @@ def main(build,site,first):
         for lang in ("en","fr"):
             assets[lang+".html"]=(f'<!doctype html><html lang="{lang}"><meta charset="utf-8">'
                 '<main></main><script type="module" src="lab.mjs"></script></html>').encode()
-        server=serve(assets,ctx,channel)
+        server=serve(assets,ctx,channel,interrupt)
         try:
             with sync_playwright() as p:
                 origin="https://127.0.0.1:"+str(server.server_port)
@@ -338,7 +395,7 @@ def main(build,site,first):
                     page,=app.pages
                     return page
                 try:
-                    journey(start(),origin,lab,channel,start,first)
+                    journey(start(),origin,lab,channel,start,first,interrupt,server.audit)
                     need(len(contexts)==2)
                 finally:
                     if contexts:
@@ -353,5 +410,7 @@ if __name__=="__main__":
     if len(sys.argv)!=3:
         sys.exit("usage: browser_restart_lab.py BUILD SITE")
     build,site=[Path(x).resolve(strict=True) for x in sys.argv[1:]]
+    main(build,site,"fr","before")
+    main(build,site,"en","after")
     for first in ("en","fr"):
         main(build,site,first)

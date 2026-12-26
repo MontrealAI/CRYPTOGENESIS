@@ -136,3 +136,22 @@ de réception. Un nouveau processus doit retrouver le reçu à partir des
 engagements conservés séparément. Aucun versement ni paiement ne doit être
 réémis. Le test couvre la perte du processus récepteur sur un seul hôte.
 La migration de la garde et le remplacement de l’hôte restent à qualifier.
+
+## Ambiguous grant reply / Réponse incertaine
+
+The browser command also covers two extra disposable accounts. The
+loopback server returns HTTP 503 in both cases. In the first it stops
+before the relay. In the second it withholds the success response after
+one finalized registration. Neither case is retried. Reopen the original
+profile in the other language and check the grant marker before discovery.
+The first remains at H5 with no matching account and no proof. The second
+must match the original request digest reconstructed from the certified
+body and proof, the wallet account, sponsor nonce, transaction ID, receipt
+digest and balance after a fresh native read. A browser hold alone gives no
+answer about dispatch. No real request, operator journal or account is read.
+
+Deux comptes jetables reçoivent la même erreur HTTP 503. Pour le premier,
+le relais ne reçoit rien. Pour le second, le versement est déjà inscrit au
+bloc 6. Après le redémarrage, le premier compte reste en attente et le second
+retrouve son reçu vérifié. Une seule demande est autorisée par essai. Le
+blocage local ne suffit pas à prouver qu’un versement a eu lieu.
