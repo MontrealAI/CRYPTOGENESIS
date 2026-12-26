@@ -11,6 +11,10 @@ SOVEREIGN KEY Ω opens as a self-contained HTML file in a standard browser. The 
 3. To enroll a new account, download its public registration card. With a grant from an enrolled sponsor, request an offer from the relay. Open the offer in your local wallet, review it and export the proof of possession. Submit that proof in the relay and wait for certified inclusion. You can resume the same enrollment after interruption.
 4. In the relay, verify the same network profile and request a fresh account proof for your wallet and the recipient. Open the proof in the local wallet, review the recipient, amount and fee, and sign. Submit the signed envelope in the relay. Once included, use **Verify settlement** to download a recent inclusion proof and check it again in the local wallet.
 
+**Interrupted TEST payment.** Keep the signed file and the displayed transaction ID. Reopen the same relay in the same browser profile, load the file and choose **Review payment**. The relay restores the first ID for that account and sequence number. Use **Verify settlement** on the original ID, even if you switch gateways. A pending or missing proof cannot establish failure. If the transfer expired, obtain a fresh witnessed proof covering the sender at or beyond expiry. Only an unchanged sequence number permits replacement of that attempt with a newly signed, unexpired payment.
+
+The TEST relay stores the public transaction ID and expiry under a hash of chain, account and sequence number in IndexedDB. Tabs sharing that storage serialize submissions. If storage fails, the relay stops before sending. Other devices, other origins or browser profiles, private sessions and cleared storage may lack these records. Always check the original ID before signing again.
+
 The signing page makes zero network requests. A verified browser download needs only your browser. The optional native desktop apps retain their existing encrypted-backup format and platform first-launch procedures. [Native desktop wallet](WALLET-DESKTOP.md)
 
 ## Français
@@ -23,6 +27,10 @@ SOVEREIGN KEY Ω s’ouvre comme un fichier HTML autonome dans un navigateur sta
 2. Ouvrez le fichier de portefeuille vérifié sur votre appareil et choisissez **Créer un portefeuille** ou **Récupérer un portefeuille**. Saisissez ou conservez les 24 mots et votre secret facultatif, s’il y a lieu. Les clés restent dans la session ouverte. Un téléchargement destiné à un réseau précis contient son profil public approuvé. Avec la version portable, importez d’abord le profil du réseau et son empreinte authentifiée indépendamment.
 3. Pour inscrire un compte, téléchargez sa fiche publique. Avec un permis d’un parrain admis, demandez une offre dans le relais. Ouvrez cette offre dans le portefeuille local, examinez-la et exportez la preuve de possession. Remettez cette preuve dans le relais et attendez l’inclusion certifiée. Vous pouvez reprendre la même inscription après une interruption.
 4. Dans le relais, vérifiez le même profil de réseau et demandez une preuve récente pour votre compte et celui du destinataire. Ouvrez la preuve dans le portefeuille local, vérifiez le destinataire, le montant et les frais, puis signez. Soumettez la transaction signée dans le relais. Après son inclusion, utilisez **Vérifier le règlement** pour télécharger une preuve récente et la vérifier dans le portefeuille local.
+
+**Paiement TEST interrompu.** Conservez le fichier signé et l’identifiant affiché. Rouvrez le même relais dans le même profil de navigateur, chargez le fichier et choisissez **Vérifier le paiement**. Le relais retrouve le premier identifiant pour ce compte et ce numéro de séquence. Choisissez **Vérifier le règlement** pour cet identifiant, même si vous changez de passerelle. L’absence de preuve ne confirme pas un échec. Après expiration, obtenez une preuve récente attestant l’état du compte émetteur à la hauteur d’expiration ou au-delà. Pour remplacer la tentative par un nouveau paiement signé et valide, le numéro de séquence doit être inchangé.
+
+Le relais TEST enregistre dans IndexedDB l’identifiant public de la transaction et son échéance sous une empreinte du réseau, du compte et du numéro de séquence. Les onglets qui partagent ce stockage coordonnent les envois. Si le stockage échoue, le relais suspend l’envoi. Cet historique peut manquer sur un autre appareil, dans un autre profil, sur un autre site, en navigation privée ou après effacement. Vérifiez toujours l’identifiant initial avant de signer à nouveau.
 
 La page de signature ne fait aucune requête réseau. Votre navigateur suffit pour ouvrir le portefeuille vérifié. Les applications natives facultatives conservent leur format de sauvegarde chiffrée et les procédures de premier lancement propres à leur plateforme. [Portefeuille pour ordinateur](WALLET-DESKTOP.md#français)
 
@@ -37,6 +45,26 @@ Dans **INITIATE GENESIS ∞**, GENESIS CONTROL prépare la demande d’ouverture
 ## Build and qualify
 
 From a clean source checkout, run `npm ci --ignore-scripts`, `npm test` and `npm run build` in `wallet-adapters/browser`. The build emits two commit-named HTML files and SHA-256 checksums under `dist`. A gateway operator enables the public browser routes with `cryptogenesis.submission serve --browser-access`. For SOV it also supplies `--browser-profile` and `--browser-profile-pin`. The independently witnessed checkpoint must match the gateway's certified head. Serve the keyless gateway through HTTPS. Settlement proofs require the certified native seals for the available suffix, up to 12 blocks within the bounded browser wire size.
+
+Run the interrupted TEST browser journey on a clean build with Chromium and Playwright installed.
+
+```sh
+source_id=$(git rev-parse HEAD)
+stem="wallet-adapters/browser/dist/SOVEREIGN-WALLET-$(git rev-parse HEAD | cut -c1-12)-browser"
+python -m qualification.browser_wallet_journey --source "$source_id" --wallet "$stem.html" \
+  --relay "$stem-relay.html" --interruption --output browser-interruption.json \
+  --public-evidence browser-replay
+```
+
+For an isolated native certificate rehearsal, add `--certificate-fixture`. This replaces separate TLS peers with an in-process native sealer. Both modes use disposable identities and a loopback gateway behind a browser route. They provide no deployed endpoint or independent custody evidence.
+
+On a second installation, copy only the new public evidence directory. Supply the pinned TEST profile commitment and the original payment ID recorded outside that directory. The following command checks the witnessed checkpoint, every native block through the four-block proof, both receipts, the fee, the remaining balance and total supply.
+
+```sh
+python -m qualification.verify_browser_interruption browser-replay --pin "$profile_pin" --id "$payment_id"
+```
+
+After checkpoint expiry, use `--historical-at` with the Unix time of the recorded observation for historical verification only. No elapsed uptime is inferred.
 
 Release operators can build a download bound to an approved network with `npm run build -- dist --profile <profile.json> --profile-pin <commitment>`. The builder verifies the approved commitment before it embeds public network data into the two HTML files. The signed release approval covers those exact bytes. Serve the artifacts and their original quorum approvals from any mirror.
 

@@ -185,3 +185,28 @@ test("release authorities bind exact file bytes, source, target, freshness and r
   changed[0] ^= 1;
   await assert.rejects(verifyRelease(policy, pin, approval, new File([changed], filename), "web-browser", 11n), /bytes/);
 });
+
+test("TEST submission scope binds chain, sender and native nonce across competing envelopes", async () => {
+  const { slot, dispatchRecord } = await import("./dispatch.mjs");
+  const body = { chain_id: "genesis-a", actor: "payer", nonce: 0n, valid_until: 23n };
+  const key = slot(body);
+  assert.equal(key, slot({ ...body, payload: { amount: 1n }, valid_until: 30n }));
+  for (const change of [{ chain_id: "genesis-b" }, { actor: "other" }, { nonce: 1n }]) {
+    assert.notEqual(key, slot({ ...body, ...change }));
+  }
+  // Node has no browser IndexedDB. Refuse instead of quietly bypassing the journal.
+  await assert.rejects(dispatchRecord(body, undefined, "1".repeat(64)), /journal/);
+});
+
+test("TEST submission replacement requires unused nonce after expiry and an unexpired new envelope", async () => {
+  const { replaceable } = await import("./dispatch.mjs");
+  const old = { id: "a".repeat(64), expiry: 23n };
+  const body = { actor: "payer", nonce: 0n, valid_until: 30n };
+  const proof = (height, nonce) => ({ statement: { height }, accounts: { payer: { nonce } } });
+  assert.equal(replaceable(old, body, undefined), false);
+  assert.equal(replaceable(old, body, proof(22n, 0n)), false);
+  assert.equal(replaceable(old, body, proof(23n, 1n)), false);
+  assert.equal(replaceable(old, body, proof(30n, 0n)), false);
+  assert.equal(replaceable(old, body, proof(23n, 0n)), true);
+  assert.throws(() => replaceable({ ...old, id: "" }, body, proof(24n, 0n)), /journal/);
+});

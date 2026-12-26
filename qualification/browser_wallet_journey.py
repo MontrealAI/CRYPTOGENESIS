@@ -159,6 +159,9 @@ def _exercise(root, fixture, args, resources):
             assert response.status == 204 and response.headers["Access-Control-Allow-Origin"] == "*"
             assert response.headers.get("Access-Control-Allow-Credentials") is None
 
+    submitted = []
+    pending_replies = []
+
     def relay(route):
         request = route.request
         url = urlsplit(request.url)
@@ -167,6 +170,12 @@ def _exercise(root, fixture, args, resources):
         forwarded = Request(destination, data=request.post_data_buffer, headers=headers, method=request.method)
         try:
             with urlopen(forwarded, timeout=15) as response:
+                if request.method == "POST" and url.path == "/v1/transactions":
+                    submitted.append(submission.transaction_id(loads(request.post_data_buffer)))
+                    if args.interruption:
+                        assert loads(response.read())["state"] == "queued"
+                        pending_replies.append(route)
+                        return
                 route.fulfill(status=response.status, headers=dict(response.headers), body=response.read())
         except HTTPError as response:
             with response:
@@ -316,10 +325,45 @@ def _exercise(root, fixture, args, resources):
         _input(transport, "#envelope", item)
         transport.locator("#payment button").click()
         fixture.deliver.clear()
-        transport.locator("#submit").click()
-        expect(transport.locator("#receipt-id")).to_have_text(identity)
-        expect(transport.locator("#status")).to_have_text(
-            "The gateway reported acceptance. Check a certified receipt for settlement.")
+        if args.interruption:
+            def open_relay():
+                tab = public.new_page()
+                tab.goto(relay_html.as_uri())
+                if not args.bind_profile:
+                    _profile(tab, profile, "#pin")
+                tab.locator("#gateway").fill(relay_origin)
+                _input(tab, "#envelope", item)
+                tab.locator("#payment button").click()
+                return tab
+
+            rival = open_relay()
+            for tab in (transport, rival):
+                expect(tab.locator("#submit")).to_be_visible()
+            # Two already-reviewed tabs compete for the same slot. The gateway
+            # admits the winner but the relay never receives its HTTP response.
+            with transport.expect_request(relay_origin + "/v1/transactions"):
+                transport.locator("#submit").click()
+            expect(transport.locator("#status")).to_contain_text("Sending.")
+            rival.locator("#submit").click()
+            expect(rival.locator("#status")).to_contain_text("No new payment")
+            expect(rival.locator("#receipt-id")).to_have_text(identity)
+            assert submitted == [identity] and len(pending_replies) == 1
+            pending_replies.pop().abort("connectionclosed")
+            expect(transport.locator("#status")).to_contain_text("Submission unconfirmed")
+            expect(transport.locator("#receipt-id")).to_have_text(identity)
+            transport.close()
+            rival.close()
+            transport = open_relay()
+            transport.locator("#language").select_option("fr")
+            expect(transport.locator("#receipt-id")).to_have_text(identity)
+            expect(transport.locator("#submit")).to_be_hidden()
+            expect(transport.locator("#status")).to_contain_text("Aucun nouvel envoi")
+            transport.locator("#language").select_option("en")
+        else:
+            transport.locator("#submit").click()
+            expect(transport.locator("#receipt-id")).to_have_text(identity)
+            expect(transport.locator("#status")).to_have_text(
+                "The gateway reported acceptance. Check a certified receipt for settlement.")
         assert fixture.pool.receipt(identity)["state"] == "queued"
         pending_or_aged_out = "No recent witnessed proof is available. Try again after the payment is certified."
         transport.locator("#settlement button").click()
@@ -336,6 +380,15 @@ def _exercise(root, fixture, args, resources):
         assert proof["blocks"][-1]["height"] == certified["included_height"]
         recent_anchor, _ = history.authenticate(policy, pin, proof["checkpoint"],
             at_unix=int(time()), backend=fixture.crypto)
+        if args.public_evidence:
+            args.public_evidence.mkdir(mode=0o700)
+            for name, value in (("profile", profile), ("settlement", proof), ("registration", registration),
+                                ("receipt", certified)):
+                wallet.write_json(args.public_evidence / (name + ".json"), value)
+            # Save only certified public evidence, never recovery material or a signing journal.
+            (args.public_evidence / "blocks.jsonl").write_bytes(
+                (root / f"archive-{fixture.ledger.height}.jsonl").read_bytes())
+        public.set_offline(True)
         tampered = deepcopy(proof)
         tampered["blocks"][-1]["transactions"][0]["body"]["payload"]["amount"] = 32
         _input(recovered, "#settlement-file", tampered)
@@ -355,6 +408,7 @@ def _exercise(root, fixture, args, resources):
         recipient.locator("#settlement button").click()
         expect(recipient.locator("#wallet-status")).to_have_text("Witnessed transaction inclusion verified.")
 
+        public.set_offline(False)
         advance_to(certified["included_height"] + submission.MAX_SETTLEMENT_BLOCKS)
         replay, archived_witness = bundle()
         transport.locator("#settlement button").click()
@@ -363,6 +417,7 @@ def _exercise(root, fixture, args, resources):
         transport.locator("#settlement button").click()
         expect(transport.locator("#status")).to_have_text(
             "Aucune preuve récente n’est disponible. Réessayez après la certification du paiement.")
+        assert submitted == [identity]
         assert all(scheme in {"file", "blob", "data"} for scheme in seen)
         browser.close()
 
@@ -375,7 +430,16 @@ def _exercise(root, fixture, args, resources):
         archived_block = loads(next(islice(stream, certified["included_height"], None)))
     assert ledger.block_id(archived_block["body"]) == certified["included_block"]
     assert item in archived_block["body"]["transactions"]
-    return {"test_chain": verified.chain_id, "height": verified.height, "tip": verified.tip,
+    def supply(chain):
+        return sum(row["balance"] for row in chain.state["accounts"].values())
+
+    assert supply(verified) == supply(fixture.initial)
+    assert verified.state["accounts"][account]["nonce"] == 1
+    return {"submitted_ids": submitted, "supply_before": supply(fixture.initial), "supply_after": supply(verified),
+            "interrupted_payment": args.interruption, "competing_tabs": 2 if args.interruption else 1,
+            "certificate_fixture": args.certificate_fixture, "profile_pin": profile_commitment,
+            "offline_receipt_checks": True, "payment_proof_sha256": sha256(canonical(proof)).hexdigest(),
+            "test_chain": verified.chain_id, "height": verified.height, "tip": verified.tip,
             "registration": registration, "certified_payment": certified, "balance": 60,
             "enrollment_policy": enrollment_pin, "recovered_before_enrollment": True,
             "public_enrollment_retry": True, "invalid_enrollment_grant_refused": True,
@@ -395,6 +459,12 @@ def _exercise(root, fixture, args, resources):
 
 def main():
     parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--public-evidence", type=Path,
+                        help="create a new directory for just the public TEST profile, receipts, proof and archive")
+    parser.add_argument("--interruption", action="store_true",
+                        help="race two reviewed TEST envelopes, drop the response and verify from a reopened relay")
+    parser.add_argument("--certificate-fixture", action="store_true",
+                        help="use in-process native TEST seals instead of separate TLS peer processes")
     parser.add_argument("--wallet", type=Path, required=True)
     parser.add_argument("--relay", type=Path, required=True)
     parser.add_argument("--source", required=True)
@@ -409,7 +479,7 @@ def main():
         parser.error("--chromium requires the Chromium engine")
     with TemporaryDirectory(prefix="sovereign-browser-") as directory, ExitStack() as resources:
         root = Path(directory)
-        receipt = _exercise(root, JourneyNetwork(root, resources), args, resources)
+        receipt = _exercise(root, JourneyNetwork(root, resources, in_process=args.certificate_fixture), args, resources)
     receipt["source"] = args.source
     args.output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 

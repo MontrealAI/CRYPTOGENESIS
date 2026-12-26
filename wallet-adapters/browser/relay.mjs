@@ -1,3 +1,4 @@
+import { dispatchRecord } from "./dispatch.mjs";
 import { en, fr, phrase } from "./copy.mjs";
 import { verifyBundledNetwork, verifyProfile, verifyCheckpoint } from "./checkpoint.mjs";
 import { formatAmount } from "./wallet.mjs";
@@ -15,6 +16,10 @@ const words = {
     enrollmentReported: "The gateway reported registration. Verify a certified account proof before spending.",
     payment: "Submit a signed {asset} payment", signedFile: "Signed transaction file", submit: "Send to gateway",
     verifiedProfile: "The {asset} network profile matches your commitment.", proofSaved: "Witnessed proofs verified and downloaded.",
+    dispatching: "Sending. Keep this transaction ID to verify settlement.",
+    existing: "This account nonce already has a recorded attempt. Verify the original ID below. No new payment was sent.",
+    error_uncertain: "Submission unconfirmed. Verify this ID before taking further action. Do not send again.",
+    error_journal: "Unable to read or save the local TEST submission record. No payment was sent.",
     error_gateway: "Use an HTTPS gateway origin without credentials, a path or a query.",
     error_settlement_pending: "No recent witnessed proof is available. Try again after the payment is certified.",
     error_relay: "The selected gateway did not accept the request.", reported: "The gateway reported acceptance. Check a certified receipt for settlement.",
@@ -28,6 +33,10 @@ const words = {
     enrollmentReported: "La passerelle signale une inscription. Vérifiez une preuve de compte certifiée avant de dépenser.",
     payment: "Soumettre un paiement {asset} signé", signedFile: "Fichier de transaction signé", submit: "Envoyer à la passerelle",
     verifiedProfile: "Le profil du réseau {asset} correspond à votre empreinte.", proofSaved: "Les preuves attestées ont été vérifiées et téléchargées.",
+    dispatching: "Envoi en cours. Conservez cet identifiant pour vérifier le règlement.",
+    existing: "Une tentative est déjà enregistrée pour ce numéro de séquence. Vérifiez l’identifiant initial ci-dessous. Aucun nouvel envoi.",
+    error_uncertain: "Envoi non confirmé. Vérifiez cet identifiant avant toute autre action. Ne renvoyez pas le paiement.",
+    error_journal: "Impossible de lire ou d’enregistrer le suivi TEST local. Aucun paiement envoyé.",
     error_gateway: "Utilisez une origine HTTPS sans identifiants, chemin ni paramètres.",
     error_settlement_pending: "Aucune preuve récente n’est disponible. Réessayez après la certification du paiement.",
     error_relay: "La passerelle choisie a refusé la requête.", reported: "La passerelle signale une acceptation. Vérifiez un reçu certifié pour confirmer le règlement.",
@@ -38,7 +47,7 @@ const now = () => BigInt(Math.floor(Date.now() / 1000));
 let locale = navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
 let copy = words[locale];
 let statusKey = "";
-let network, previous, reviewed, enrollment, operation = 0, profileOperation = 0;
+let network, previous, checkpoint, reviewed, enrollment, operation = 0, profileOperation = 0;
 
 function showStatus(key, error = false) {
   statusKey = key;
@@ -152,6 +161,13 @@ function clearReview() {
   get("receipt-id").hidden = true;
 }
 
+function track(id, key) {
+  get("receipt-id").hidden = false;
+  get("receipt-id").textContent = id;
+  setSettlementTarget({ id });
+  showStatus(key);
+}
+
 function setSettlementTarget(receipt) {
   get("settlement-id").value = receipt.id;
 }
@@ -187,7 +203,7 @@ if (window.top === window.self) {
   }
   get("network").addEventListener("input", () => {
     profileOperation++;
-    network = previous = undefined;
+    network = previous = checkpoint = undefined;
     get("actions").hidden = true;
     get("settlement").reset();
     clearReview();
@@ -214,6 +230,7 @@ if (window.top === window.self) {
     check(Object.keys(checked.accounts).length === accounts.length &&
       accounts.every((name) => Object.hasOwn(checked.accounts, name)), "proof");
     previous = checked.statement;
+    checkpoint = checked;
     download("sovereign-browser-checkpoint.json", packet);
     showStatus("proofSaved");
   });
@@ -265,22 +282,51 @@ if (window.top === window.self) {
     check(matches(body.payload.to, accountPattern) &&
       (body.payload.fee ?? 0n) === (network.genesis.native_fees?.transfer ?? 0n));
     integer(body.payload.amount, 1n);
+    if (network.symbol === "TEST") {
+      check(matches(body.actor, accountPattern));
+      integer(body.nonce);
+      integer(body.valid_until, 1n);
+      const prior = await dispatchRecord(body, checkpoint);
+      if (selected !== operation) return;
+      if (prior) {
+        reviewed = undefined;
+        get("review").hidden = true;
+        return track(prior, "existing");
+      }
+    }
     reviewed = { host, item };
     get("review").hidden = false;
     render();
   });
   bind("submit", async (selected) => {
     check(reviewed && gateway() === reviewed.host, "gateway");
-    const transaction = canonical(reviewed.item);
+    const { host, item } = reviewed;
+    const transaction = canonical(item);
     const id = shaHex(encode(transaction));
-    const result = await request(reviewed.host + "/v1/transactions", transaction);
-    if (selected !== operation) return;
-    check(result.id === id && ["queued", "certified"].includes(result.state), "relay");
-    get("receipt-id").hidden = false;
-    get("receipt-id").textContent = id;
-    setSettlementTarget(result);
+    if (network.symbol !== "TEST") {
+      const result = await request(host + "/v1/transactions", transaction);
+      if (selected !== operation) return;
+      check(result.id === id && ["queued", "certified"].includes(result.state), "relay");
+      get("receipt-id").hidden = false;
+      get("receipt-id").textContent = id;
+      setSettlementTarget(result);
+      get("review").hidden = true;
+      reviewed = undefined;
+      return showStatus("reported");
+    }
     get("review").hidden = true;
     reviewed = undefined;
+    const prior = await dispatchRecord(item.body, checkpoint, id);
+    if (selected !== operation) return;
+    if (prior) return track(prior, "existing");
+    track(id, "dispatching");
+    try {
+      const result = await request(host + "/v1/transactions", transaction);
+      if (selected !== operation) return;
+      check(result.id === id && ["queued", "certified"].includes(result.state), "relay");
+    } catch {
+      throw new Error("uncertain");
+    }
     showStatus("reported");
   });
   get("settlement").addEventListener("input", () => { operation++; });
