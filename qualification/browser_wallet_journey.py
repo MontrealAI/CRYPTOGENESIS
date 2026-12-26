@@ -168,14 +168,17 @@ def _exercise(root, fixture, args, resources):
         destination = origin + url.path + (f"?{url.query}" if url.query else "")
         headers = {"Content-Type": "application/json"} if request.method == "POST" else {}
         forwarded = Request(destination, data=request.post_data_buffer, headers=headers, method=request.method)
+        payment = request.method == "POST" and url.path == "/v1/transactions"
+        if payment:
+            # Count requests before delivery. Failed and duplicate POSTs also count.
+            submitted.append(sha256(request.post_data_buffer).hexdigest())
         try:
             with urlopen(forwarded, timeout=15) as response:
-                if request.method == "POST" and url.path == "/v1/transactions":
-                    submitted.append(submission.transaction_id(loads(request.post_data_buffer)))
-                    if args.interruption:
-                        assert loads(response.read())["state"] == "queued"
-                        pending_replies.append(route)
-                        return
+                if payment and args.interruption:
+                    admission = loads(response.read())
+                    assert admission["state"] == "queued" and admission["id"] == submitted[-1]
+                    pending_replies.append(route)
+                    return
                 route.fulfill(status=response.status, headers=dict(response.headers), body=response.read())
         except HTTPError as response:
             with response:
@@ -378,8 +381,9 @@ def _exercise(root, fixture, args, resources):
         expect(transport.locator("#status")).to_have_text("Witnessed transaction inclusion verified.")
         assert len(proof["blocks"]) == 2
         assert proof["blocks"][-1]["height"] == certified["included_height"]
+        recent_time = int(time())
         recent_anchor, _ = history.authenticate(policy, pin, proof["checkpoint"],
-            at_unix=int(time()), backend=fixture.crypto)
+            at_unix=recent_time, backend=fixture.crypto)
         if args.public_evidence:
             args.public_evidence.mkdir(mode=0o700)
             for name, value in (("profile", profile), ("settlement", proof), ("registration", registration),
@@ -421,8 +425,9 @@ def _exercise(root, fixture, args, resources):
         assert all(scheme in {"file", "blob", "data"} for scheme in seen)
         browser.close()
 
+    archive_time = int(time())
     verified, anchor = history.verify_history(replay, policy, pin, archived_witness,
-        at_unix=int(time()), previous=recent_anchor, backend=fixture.crypto)
+        at_unix=archive_time, previous=recent_anchor, backend=fixture.crypto)
     assert verified.height == certified["included_height"] + submission.MAX_SETTLEMENT_BLOCKS
     assert verified.state["accounts"][account]["balance"] == 60
     # The already verified archive starts with its header and has one block per following line.
@@ -435,7 +440,19 @@ def _exercise(root, fixture, args, resources):
 
     assert supply(verified) == supply(fixture.initial)
     assert verified.state["accounts"][account]["nonce"] == 1
+    if args.public_evidence:
+        # Retain the complete late archive and native round evidence after the
+        # browser inclusion window closes. Never include the signers or journals.
+        public = args.public_evidence
+        wallet.write_json(public / "checkpoint-15.json", archived_witness)
+        with (public / "blocks-15.jsonl").open("xb") as out:
+            out.write(replay.read_bytes())
+        (public / "rounds").mkdir(mode=0o700)
+        for height in range(1, verified.height + 1):
+            wallet.write_json(public / "rounds" / f"{height:08d}.json", fixture.peers.seals[height - 1])
+
     return {"submitted_ids": submitted, "supply_before": supply(fixture.initial), "supply_after": supply(verified),
+            "recent_verified_at": recent_time, "archive_verified_at": archive_time,
             "interrupted_payment": args.interruption, "competing_tabs": 2 if args.interruption else 1,
             "certificate_fixture": args.certificate_fixture, "profile_pin": profile_commitment,
             "offline_receipt_checks": True, "payment_proof_sha256": sha256(canonical(proof)).hexdigest(),

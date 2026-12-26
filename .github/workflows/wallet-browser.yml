@@ -28,6 +28,8 @@ on:
       - 'cryptogenesis/wallet_sdk.py'
       - 'cryptogenesis/wallet_update.py'
       - 'qualification/browser_wallet_journey.py'
+      - 'qualification/check_browser_recovery.py'
+      - 'qualification/verify_browser_interruption.py'
       - 'qualification/checkpoint_sync.py'
       - 'qualification/distributed_peer.py'
       - 'qualification/live_admission.py'
@@ -79,12 +81,19 @@ jobs:
           release="$RUNNER_TEMP/browser-evidence/release"
           short="$(printf %.12s "$EXPECTED_SOURCE")"
           for setup in portable bound; do
-            flag=
-            if [ "$setup" = bound ]; then flag=--bind-profile; fi
+            proof="$RUNNER_TEMP/browser-evidence/$setup"
+            flag=--interruption
+            replay=--interruption
+            if [ "$setup" = bound ]; then
+              flag=--bind-profile
+              replay=
+            fi
             python -m qualification.browser_wallet_journey \
               --wallet "$release/SOVEREIGN-WALLET-$short-browser.html" \
               --relay "$release/SOVEREIGN-WALLET-$short-browser-relay.html" \
-              --source "$EXPECTED_SOURCE" --output "$RUNNER_TEMP/browser-evidence/$setup-receipt.json" $flag
+              --source "$EXPECTED_SOURCE" --output "$proof-receipt.json" --public-evidence "$proof" "$flag"
+            python -m qualification.check_browser_recovery "$proof" "$proof-receipt.json" \
+              --source "$EXPECTED_SOURCE" $replay > "$proof-replay.json"
           done
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()

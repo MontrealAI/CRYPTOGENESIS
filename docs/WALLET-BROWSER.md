@@ -62,13 +62,22 @@ python -m qualification.browser_wallet_journey --source "$source_id" --wallet "$
 
 For an isolated native certificate rehearsal, add `--certificate-fixture`. This replaces separate TLS peers with an in-process native sealer. Both modes use disposable identities and a loopback gateway behind a browser route. They provide no deployed endpoint or independent custody evidence.
 
-On a second installation, copy only the new public evidence directory. Supply the pinned TEST profile commitment and the original payment ID recorded outside that directory. The following command checks the witnessed checkpoint, every native block through the four-block proof, both receipts, the fee, the remaining balance and total supply.
+On a second installation, copy only the new public evidence directory. Supply the pinned TEST profile commitment and the original payment ID recorded outside that directory. The original four-block verifier checks the witnessed checkpoint, each certified block, both receipts, the fee, the remaining balance and total supply. Admission height is a gateway observation. The verifier requires the specific preceding height from this fixture, without attributing it to validators.
 
 ```sh
 python -m qualification.verify_browser_interruption browser-replay --pin "$profile_pin" --id "$payment_id"
 ```
 
-After checkpoint expiry, use `--historical-at` with the Unix time of the recorded observation for historical verification only. No elapsed uptime is inferred.
+For the full check, keep the profile pin, transaction ID and late archive digest from the original journey report separately from the replay directory. Supply `profile_pin`, `certified_payment.id` and `aged_out_archive_verification.archive_sha256` as the variables below. The command replays all 15 native round certificates and the two witnessed checkpoints, checks that the earlier history is the exact prefix and counts one payment after the browser proof ages out. A missing or altered round cannot pass the full check. Older evidence with four blocks remains readable with the first command only.
+
+```sh
+python -m qualification.verify_browser_interruption browser-replay \
+  --pin "$profile_pin" --id "$payment_id" --archive-sha256 "$archive_sha256"
+```
+
+For historical recovery, append `--historical-at "$recent_verified_at" --archive-at "$archive_verified_at"` using the observation times from the original report. Omit the second flag for the four-block check. These times cannot establish present freshness or uptime. The hosted browser workflow counts every attempted payment POST before contacting the local gateway, tests an interrupted portable relay and an ordinary bundled relay, then verifies the saved public outputs in separate processes.
+
+**Vérification indépendante.** Sur une seconde installation, utiliser le dossier des preuves publiques. Conserver séparément l’empreinte du profil, l’identifiant du paiement et l’empreinte SHA-256 de l’archive. La première commande vérifie les deux reçus au bloc 4. La hauteur d’admission est une observation de la passerelle. Elle doit correspondre à la hauteur précédente dans cet essai. La seconde commande vérifie aussi les 15 tours de consensus, les deux points de contrôle et l’unicité du paiement au-delà de la fenêtre du navigateur. Après expiration, fournir les instants d’observation du rapport d’origine avec `--historical-at` et `--archive-at`. La relecture historique ne prouve ni la disponibilité actuelle ni la durée de fonctionnement.
 
 Release operators can build a download bound to an approved network with `npm run build -- dist --profile <profile.json> --profile-pin <commitment>`. The builder verifies the approved commitment before it embeds public network data into the two HTML files. The signed release approval covers those exact bytes. Serve the artifacts and their original quorum approvals from any mirror.
 
