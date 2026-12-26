@@ -63,6 +63,42 @@ def context(chain, key):
     return ctx
 
 
+def verified_ipv4_context(chain, key, address, expected_leaf_sha256):
+    """Check the actual default certificate locally before handing this context to serve()."""
+    import ipaddress
+    ip = str(ipaddress.IPv4Address(address))
+    require(ip == address)
+    ctx = context(chain, key)
+    client = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
+    client.hostname_checks_common_name = False
+    client.set_alpn_protocols(["http/1.1"])
+    _verify_pair(ctx, client, ip, expected_leaf_sha256)
+    return ctx
+
+
+def _verify_pair(ctx, client, ip, expected):
+    import hashlib
+    require(client.verify_mode == ssl.CERT_REQUIRED and client.check_hostname)
+    # A literal IP selects the default certificate without a DNS SNI name.
+    ci, co, si, so = (ssl.MemoryBIO() for _ in range(4))
+    visitor = client.wrap_bio(ci, co, server_hostname=ip)
+    server = ctx.wrap_bio(si, so, server_side=True)
+    for _ in range(16):
+        complete = True
+        for peer, output, target in ((visitor, co, si), (server, so, ci)):
+            try:
+                peer.do_handshake()
+            except ssl.SSLWantReadError:
+                complete = False
+            if output.pending:
+                target.write(output.read())
+        if complete:
+            require(visitor.selected_alpn_protocol() == "http/1.1")
+            require(hashlib.sha256(visitor.getpeercert(binary_form=True)).hexdigest() == expected)
+            return
+    raise ValueError("public TLS handshake incomplete")
+
+
 def serve(listener, ctx, app, protected, stop):
     from public_visitor_application import CommunityVisitorApplication
     require(type(app) is CommunityVisitorApplication and type(stop) is int
@@ -121,4 +157,34 @@ def serve(listener, ctx, app, protected, stop):
                 raise
     finally:
         closed.set()
+        listener.close()
+
+
+def serve_pinned_ipv4(listener, app, protected, stop, *, chain, key,
+                      expected_origin, expected_leaf_sha256):
+    """Controller entry point for a measured public IPv4 profile, never for owner TLS.
+
+    Take ownership of the prebound listener. Keep the exact verified context
+    for serving. The controller supplies both independently approved pins.
+    """
+    import ipaddress
+    try:
+        require(type(stop) is int and time.time() < stop and protected() is True)
+        end = time.monotonic() + (stop - time.time())
+        require(type(expected_leaf_sha256) is str and re.fullmatch("[0-9a-f]{64}", expected_leaf_sha256))
+        require(type(expected_origin) is str and app.origin == expected_origin)
+        address = str(ipaddress.IPv4Address(app.host))
+        require(app.host == address and expected_origin == "https://" + address)
+        app.admission.check_window()
+        ctx = verified_ipv4_context(chain, key, address, expected_leaf_sha256)
+        app.admission.check_window()
+
+        def ready():
+            return time.monotonic() < end and time.time() < stop and protected() is True
+
+        require(ready())
+        # serve verifies the concrete CommunityVisitorApplication and checks
+        # its protection callback on arrival, dispatch and response.
+        return serve(listener, ctx, app, ready, stop)
+    finally:
         listener.close()

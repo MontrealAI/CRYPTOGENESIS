@@ -29,17 +29,25 @@ function floor(chunks){
   const item=localStorage.getItem(key())
   if(item===null) return
   const saved=JSON.parse(item)
+  need(saved && typeof saved==='object' && !Array.isArray(saved))
   const {height,link}=saved
-  need(Number.isSafeInteger(height)&&height>=1&&C.test(link)&&chunks.length>=height)
-  if(chunks[height-1].link===link) return
+  need(Number.isSafeInteger(height)&&height>=1&&typeof link==='string'&&C.test(link)&&chunks.length>=height)
   const record=verifiedFloors.get(chunks)?.[height-1]
-  need(record && record.link===chunks[height-1].link)
-  if(height===5 && auditedH5.has(link)){
-    need(record.tip===PROFILE.floor.tip && record.issued>auditedH5.get(link))
-  }else{
-    need(saved.version===2 && saved.tip===record.tip &&
-      Number.isSafeInteger(saved.issued)&&saved.issued>0&&record.issued>saved.issued)
+  need(record && record.height===height && record.link===chunks[height-1].link)
+  const same=record.link===link
+  const known=height===5 && auditedH5.has(link)
+  // The original writer stored exactly {height,link}. A v2 floor must never
+  // be downgraded to that format just because its reference is known.
+  if(Object.keys(saved).length===2){
+    if(same) return
+    need(known && record.tip===PROFILE.floor.tip && record.issued>auditedH5.get(link))
+    return
   }
+  need(Object.keys(saved).length===5 && saved.version===2 &&
+    typeof saved.tip==='string' && saved.tip===record.tip &&
+    Number.isSafeInteger(saved.issued) && saved.issued>0)
+  if(known) need(saved.tip===PROFILE.floor.tip && saved.issued===auditedH5.get(link))
+  need(same ? record.issued===saved.issued : record.issued>saved.issued)
 }
 """ +js[b:]
 # Only compare a changed reference after native verification, before returning any state.
@@ -53,7 +61,8 @@ js=edit(js,"need(rows.at(-1).receipt.block_hash===latest.tip)","""need(rows.at(-
     need(stmt.height===i+1 && stmt.block_id===row.receipt.block_hash &&
       Number.isSafeInteger(stmt.issued_at) && stmt.issued_at>0)
     return {version:2,height:i+1,link:chunks[i].link,tip:stmt.block_id,issued:stmt.issued_at}
-  }))""")
+  }))
+  floor(chunks)""")
 js=edit(js,"JSON.stringify({height:chunks.length,link:end.cid})","JSON.stringify(verifiedFloors.get(chunks).at(-1))")
 ui=edit(ui,"function display(s) {","let registered=false\n  function display(s) {\n    registered=!!s.owner")
 ui=edit(ui,"add(get,'p',words.grant)","const grantHelp=add(get,'p',words.grant)")

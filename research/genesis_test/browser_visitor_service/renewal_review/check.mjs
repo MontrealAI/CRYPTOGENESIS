@@ -14,7 +14,7 @@ const localStorage={getItem:()=>JSON.stringify(saved)}
 const chunks=Array.from({length:5},()=>({link:ids[3]}))
 assert.throws(()=>original(chunks))
 assert.throws(()=>floor(chunks))
-function set(tip,issued){verifiedFloors.set(chunks,Array(5).fill({tip,issued,link:ids[3]}))}
+function set(tip,issued){verifiedFloors.set(chunks,Array(5).fill({height:5,tip,issued,link:ids[3]}))}
 set('block5',1798232318)
 for(const link of ids.slice(0,4)){saved.link=link;floor(chunks)}
 assert.equal(ids.length,5)
