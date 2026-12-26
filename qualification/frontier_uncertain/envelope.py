@@ -34,7 +34,7 @@ MICRO = 1_000_000
 LIMIT = 42 * 1440
 HEADER = b'date,time,watts\n'
 WATTS = re.compile(r'([0-9]{1,7})(?:\.([0-9]{1,6}))?')
-RESULT = 'pending'
+RESULT = '08aedbec2d39e416b8cf7863d7bc84ad148f7680b07e7346391a2ef5e3017fd0'
 
 
 def _require(ok, message):

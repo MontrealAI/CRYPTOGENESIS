@@ -12,6 +12,42 @@ duration of a continuous episode, or the answer for a new threshold. Keep the
 originals if you need those details. None of these measurements establish
 subminute peaks, future capacity or safe operating conditions.
 
+### Findings on 38 complete days
+
+Across **5,472 ten-minute blocks**, checking the mean missed nearly half
+the blocks that contained an over-limit minute. Rounding the mean to
+whole watts gave the same block classifications here. A block maximum
+alone detected every affected block without false alerts. Choose that
+simpler summary if detection is the only question.
+
+| Limit | Affected blocks | Missed by mean | Minutes over | Excess (W·min) |
+|---|---:|---:|---:|---:|
+| 2,500 W | 361 | 174 (48.20%) | 1,921 | 4,161,389.166662 |
+| 2,200 W | 451 | 222 (49.22%) | 2,348 | 4,790,373.6 |
+
+The full and compact series agreed on every block’s maximum, duration
+and excess at both thresholds. Applying the exact mean to all ten minutes
+would understate total excess by 21.62% and 18.87%, respectively. At
+2,500 W, that method missed 473 over-limit minutes and incorrectly
+flagged 422 others. The net difference of 51 minutes hides both errors.
+
+The compact file uses **82.10% fewer bytes** than the full minute CSV.
+Removing timestamps and headers from both reduces this difference to
+68.01%. These are representation sizes. The evidence folder intentionally
+retains the full source series as well as the compact result.
+
+| Representation | CSV bytes | Values only, bytes |
+|---|---:|---:|
+| Every minute | 1,450,900 | 520,644 |
+| Exact ten-minute mean | 155,523 | 62,482 |
+| Ten-minute maximum | 145,906 | 52,866 |
+| Envelope for both limits | 259,674 | 166,553 |
+
+**Separate partial-day check.** Among the 138 blocks available on
+15 December the mean missed 3 of 4 affected blocks at 2,500 W and
+4 of 5 at 2,200 W. The compact file matched all 19 and 29 over-limit
+minutes respectively. The last hour and the next three days are unknown.
+
 ### Run locally
 
 From the repository root, use Python 3.12 with the standard library. No
@@ -129,6 +165,31 @@ fichier compact perd l’ordre des minutes et ne permet pas de recalculer
 les durées et excédents pour un nouveau seuil. Conserver les originaux si
 ces détails importent. Ces mesures ne déterminent ni les pointes de moins
 d’une minute, ni la capacité future, ni la sécurité d’une installation.
+
+### Résultats sur les 38 jours complets
+
+Sur **5 472 blocs**, la moyenne exacte et la moyenne arrondie au watt
+ont manqué les mêmes dépassements. Pour savoir seulement quels blocs
+sont touchés, le maximum suffit. Il les détecte tous sans fausse alerte.
+Le format compact restitue aussi la durée cumulée et l’excédent exacts
+de chaque bloc aux deux seuils.
+
+| Seuil | Blocs touchés | Manqués par la moyenne | Minutes au-dessus du seuil | Excédent (W·min) |
+|---|---:|---:|---:|---:|
+| 2 500 W | 361 | 174 (48,20 %) | 1 921 | 4 161 389,166662 |
+| 2 200 W | 451 | 222 (49,22 %) | 2 348 | 4 790 373,6 |
+
+La moyenne exacte sous-estime les excédents de 21,62 % et 18,87 %
+respectivement. À 2 500 W, elle manque 473 minutes et en signale
+422 à tort. L’écart net de 51 minutes masque ces deux erreurs.
+Le format compact utilise **259 674 octets contre 1 450 900**, soit
+82,10 % de moins en CSV. Sans horodatages ni en-têtes, l’écart
+tombe à 68,01 %. Le dossier de vérification conserve les deux formats.
+
+Sur les **138 blocs du 15 décembre**, traités à part, la moyenne manque
+3 des 4 blocs touchés à 2 500 W et 4 des 5 à 2 200 W. Le format compact
+restitue les 19 et 29 minutes de dépassement respectives. Aucun résultat
+ne porte sur les minutes manquantes.
 
 ## Source
 
