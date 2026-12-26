@@ -2,7 +2,7 @@
 
 No public listener, real identity, financial authority, deployed Genesis, or
 cloud operation. All private TEST material and stores are temporary; output
-contains only aggregate results. This does not implement constitutional authority.
+contains only aggregate results. Only --authority exercises the separate disposable authority profile.
 """
 from argparse import ArgumentParser
 from contextlib import closing
@@ -10,6 +10,7 @@ import json
 import hashlib
 from pathlib import Path
 import subprocess
+import secrets
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
@@ -30,7 +31,7 @@ def refused(call, label):
     raise RuntimeError("Required refusal did not occur: " + label)
 
 
-def exercise(stock, root, browser=False, ipfs=None, repo=None):
+def exercise(stock, root, browser=False, ipfs=None, repo=None, revision=None):
     sys.path.insert(0, str(stock))
     from cryptogenesis import backup, codec, ledger, wallet, wallet_sdk
     from cryptogenesis.node import Store
@@ -59,27 +60,49 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None):
                  "founder": 52_200_000_000_000_000}
     community = {"founder": 10_000, "ecosystem": 0}
 
+    decision = {}
+    if revision:
+        from importlib.util import module_from_spec, spec_from_file_location
+        spec = spec_from_file_location("authority_drill", Path(__file__).with_name("authority_drill.py"))
+        drill = module_from_spec(spec)
+        spec.loader.exec_module(drill)
+
     def lane(label, allocation, decimals):
         path = root / label
         path.mkdir(mode=0o700)
         names = (*allocation, *payees, "fees", *roles, *governors)
-        keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for name in names}
+        governed = revision and decimals == 9
+        if governed:
+            names += (drill.HOLDER, drill.NEXT)
+        keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for name in names
+                if not (governed and name == "founder")}
         policy = {name: ledger.make_policy(key.values()) for name, key in keys.items()}
+        if governed:
+            lock = path / "disposable-owner.lock"
+            lock.touch(mode=0o600, exist_ok=False)
+            def owner(mode, data):
+                return codec.loads(subprocess.check_output([
+                    sys.executable, "-I", "-B", str(Path(__file__).with_name("disposable_owner.py")),
+                    str(stock), str(lock), mode], input=codec.canonical(data), timeout=90))
+            phrase = secrets.token_hex(32)
+            original = owner("create", {"phrase": phrase})
+            policy["founder"] = original["policy"]
         genesis = ledger.make_genesis(
             {name: {"balance": allocation.get(name, 0), "policy": policy[name]}
              for name in (*allocation, *payees, "fees")},
-            {name: policy[name] for name in roles}, name="Disposable " + label,
+            {name: policy[name] for name in roles}, **(drill.enrollment(policy) if governed else {"name": "Disposable " + label}),
             pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=True,
             governors={name: policy[name] for name in governors},
             native_asset={"symbol": "TEST", "decimals": decimals},
             native_fees={"collector": "fees", "transfer": 9, "registration": 14},
             validator_economics={"share_bps": 3333, "payees": dict(zip(roles, payees, strict=True))})
         chain = StandardNativeLedger(genesis, crypto)
-        phrase = "disposable fixture only - no real credential"
-        encrypted = backup._seal(codec.canonical(wallet.wallet_document(keys["founder"])), phrase)
-        vault = wallet_sdk.Vault(path / "wallet", crypto)
-        vault.restore("owner", encrypted, phrase)
-        require(vault.policy("owner") == policy["founder"], "wallet restore identity")
+        if not governed:
+            phrase = "disposable fixture only - no real credential"
+            encrypted = backup._seal(codec.canonical(wallet.wallet_document(keys["founder"])), phrase)
+            vault = wallet_sdk.Vault(path / "wallet", crypto)
+            vault.restore("owner", encrypted, phrase)
+            require(vault.policy("owner") == policy["founder"], "wallet restore identity")
         # Exact decimal parsing and review, including the network-bound receive address.
         amount = wallet_sdk.parse_display_amount("0.000000001" if decimals else "1", decimals)
         proposed = {"schema": wallet_sdk.TRANSFER_HANDOFF, "chain_id": chain.chain_id,
@@ -87,24 +110,33 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None):
                     "amount": str(amount), "fee": "9"}
         planned = wallet_sdk.prepare_transfer_handoff(chain, proposed, "founder")
         approved = planned["review"]["request_id"]
-        fragments = vault.prove("owner", phrase, chain, planned["request"], approved, "authorize")
+        if governed:
+            fragments = owner("restore", {"phrase": phrase, "genesis": genesis, "chain": chain.chain_id,
+                                          "backup": original["backup"], "approved": approved})
+            del original, phrase
+            decision.update(disposable_wallet_process_replacement=True,
+                            local_lock_contention_refused=True, independent_custody="UNPROVEN")
+        else:
+            fragments = vault.prove("owner", phrase, chain, planned["request"], approved, "authorize")
         signed = wallet_sdk.assemble(chain, planned["request"], approved, fragments)
         fixture = SealingFixture(chain, roles, keys)
         fixture.include(signed["envelope"])
+        if governed:
+            decision.update(drill.advance(fixture, keys, governors, revision, Keyless))
         final = fixture.ledger
-        require(final.quorum == 3 and final.height == 1, "native settlement")
+        require(final.quorum == 3 and final.height == (7 if governed else 1), "native settlement")
         observer_path = path / "observer"
         # Restore using the real NODE storage class, then close and reopen without keys.
         fetch = lambda height: fixture.seals[height - 1]
         with closing(NativeHistory(genesis, chain.chain_id, fetch, backend=Keyless())) as reader:
-            restore(reader, 1, final.tip, observer_path)
+            restore(reader, final.height, final.tip, observer_path)
             receipt = wallet_sdk.certify(reader.blocks, signed["id"])
             require(receipt and receipt["chain_id"] == chain.chain_id
-                    and receipt["state"] == "verified" and receipt["block_id"] == final.tip,
+                    and receipt["state"] == "verified" and receipt["block_id"] == reader.tip_at(1),
                     "wallet receipt from verified native history")
         with closing(Store(observer_path, genesis, crypto=Keyless())) as reopened:
             require(reopened.ledger.state_commitment() == final.state_commitment(), "cold NODE recovery")
-            require(reopened.ledger.height == 1 and reopened.validator is None, "keyless observer identity")
+            require(reopened.ledger.height == final.height and reopened.validator is None, "keyless observer identity")
             require(reopened.db.execute("PRAGMA integrity_check").fetchone()[0] == "ok", "NODE integrity")
             require(sum(a["balance"] for a in reopened.ledger.state["accounts"].values()) == sum(allocation.values()),
                     "supply conservation")
@@ -115,25 +147,31 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None):
             # Bridge actual native proof packets to the repository browser verifier.
             # Only disposable public proofs cross this interface, never private keys.
             from cryptogenesis import archive, history, history_renewal, submission, wallet_network
-            witness_policy, witnesses = history_renewal._fixture_policy(
-                chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, crypto)
-            pin = history.policy_digest(witness_policy)
+            now = 1000  # synthetic witness time only
+            if governed:
+                witness_policy, bundle = drill.witnesses(path, final, fixture.seals, crypto, now)
+                pin = history.policy_digest(witness_policy)
+                decision.update(audited_witness_transitions=2, witness_clock="synthetic")
+            else:
+                witness_policy, witnesses = history_renewal._fixture_policy(
+                    chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, crypto)
+                pin = history.policy_digest(witness_policy)
+                archive_path = path / "public-history.jsonl"
+                archive.write_archive(archive_path, genesis,
+                                      [seal["native_block"] for seal in fixture.seals])
+
+
+                statement = history.create_statement(archive_path, witness_policy, pin,
+                    expected_tip=final.tip, issued_at=now, valid_until=now + 60, backend=Keyless())
+                bundle = history.assemble([
+                    history._sign(name, witnesses[name], statement, witness_policy, crypto)
+                    for name in sorted(witnesses)[:2]])
             profile = {"schema": wallet_network.PROFILE, "chain_id": chain.chain_id,
                        "genesis": genesis, "witness_policy": witness_policy,
                        "witness_pin": pin, "minimum_height": 1}
             profile_pin = wallet_network.profile_pin(profile)
             require(wallet_network.inspect_profile(profile, profile_pin) == "research",
                     "native TEST profile")
-            archive_path = path / "public-history.jsonl"
-            archive.write_archive(archive_path, genesis,
-                                  [seal["native_block"] for seal in fixture.seals])
-            # Fixed synthetic clock: reproducible freshness checks, never a live certificate.
-            now = 1000
-            statement = history.create_statement(archive_path, witness_policy, pin,
-                expected_tip=final.tip, issued_at=now, valid_until=now + 60, backend=Keyless())
-            bundle = history.assemble([
-                history._sign(name, witnesses[name], statement, witness_policy, crypto)
-                for name in sorted(witnesses)[:2]])
             checkpoint = submission.browser_checkpoint(final, bundle,
                 ["founder", "ecosystem"], at_unix=now)
             settlement = submission.browser_settlement(final, bundle,
@@ -164,7 +202,7 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None):
             require(wrong.ledger.height == 0, "failed proof advanced verified history")
     with closing(NativeHistory(c.genesis, c.chain_id, lambda h: cseals[h - 1],
                                backend=Keyless())) as reader:
-        reader.advance(1, cfinal.tip)
+        reader.advance(cfinal.height, cfinal.tip)
         require(wallet_sdk.certify(reader.blocks, msigned["id"]) is None, "foreign receipt appeared")
     with closing(NativeHistory(m.genesis, m.chain_id, lambda h: mseals[h - 1],
                                backend=Keyless())) as reader:
@@ -187,7 +225,8 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None):
             ("constitutional", c, cfinal, cseals, csigned),
             ("community-comparison", m, mfinal, mseals, msigned),
         ):
-            history_bytes = codec.canonical({"genesis": initial.genesis, "seals": seals})
+            # Separate bounded canonical records, including multi-height histories.
+            history_bytes = b"\n".join(codec.canonical(row) for row in [initial.genesis, *seals])
             if browser:
                 local = root / name / "browser-fixture.json"
                 proof = local.read_bytes()
@@ -198,35 +237,38 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None):
             else:
                 public[name] = history_bytes
             pins[name] = (initial.chain_id, final.tip, final.state_commitment(), signed["id"],
+                          final.height, ledger.block_id(seals[0]["native_block"]["body"]),
                           sum(a["balance"] for a in final.state["accounts"].values()))
 
         def replay(name, data):
-            chain_pin, tip, state_pin, txid, supply = pins[name]
+            chain_pin, tip, state_pin, txid, height, first, supply = pins[name]
             require(name not in recovered, "duplicate recovery")
             if browser:
                 end = 8 + int.from_bytes(data[:8], "big")
                 require(8 < end < len(data), "invalid recovery frame")
                 data, proof = data[8:end], data[end:]
-            packet = codec.loads(data)
+            records = data.split(b"\n")
+            require(len(records) == height + 1, "wrong archive length")
+            packet = {"genesis": codec.loads(records[0]), "seals": [codec.loads(r) for r in records[1:]]}
             with closing(NativeHistory(packet["genesis"], chain_pin,
                     lambda h: packet["seals"][h-1], backend=Keyless())) as reader:
                 destination = root / name / "ipfs-observer"
-                restore(reader, 1, tip, destination)
+                restore(reader, height, tip, destination)
                 require(reader.ledger.state_commitment() == state_pin, "IPFS replay state")
                 require(sum(a["balance"] for a in reader.ledger.state["accounts"].values()) == supply,
                         "IPFS replay conserved supply")
-                require(wallet_sdk.certify(reader.blocks, txid)["block_id"] == tip, "IPFS native receipt")
+                require(wallet_sdk.certify(reader.blocks, txid)["block_id"] == first, "IPFS native receipt")
             request = {"genesis": packet["genesis"], "pins": {
-                "chain": chain_pin, "tip": tip, "height": 1, "state": state_pin,
-                "supply": supply, "receipt_height": 1, "receipt_block": tip, "transaction": txid}}
+                "chain": chain_pin, "tip": tip, "height": height, "state": state_pin,
+                "supply": supply, "receipt_height": 1, "receipt_block": first, "transaction": txid}}
             readback = codec.loads(subprocess.check_output([
                 sys.executable, "-I", "-B", str(Path(__file__).with_name("cold_observer.py")),
                 str(stock), str(destination)], input=codec.canonical(request), timeout=90))
-            require(readback == {"chain_id": chain_pin, "block_id": tip, "id": txid,
+            require(readback == {"chain_id": chain_pin, "block_id": first, "id": txid,
                                  "height": 1, "state": "verified"}, "cold observer receipt mismatch")
             if browser:
                 recovery.recover(root / name / "browser-fixture.json", proof, wallet_pins[name],
-                                 readback["chain_id"], readback["block_id"], readback["id"])
+                                 readback["chain_id"], tip, readback["id"])
             recovered.add(name)
 
         ipfs_result = transport.exercise_ipfs(repo, root, ipfs, public, replay)
@@ -241,6 +283,10 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None):
             "duplicate_payment": "2/2 REFUSED", "public_launch": False, "financial_activation": False,
             "constitutional_authority": "HOLD", "public_network_or_browser": "NOT TESTED",
             "ipfs_and_discovery": "NOT TESTED", "operational_keys_exported": False}
+    if revision:
+        require(decision.get("height") == cfinal.height, "missing constitutional rehearsal")
+        result.update(native_authority_drill=decision, source_revision=revision, native_test_payments=3,
+                      schema="sovereign.constitutional-testnet.native-rehearsal.v888.1")
     if ipfs_result is not None:
         result["ipfs_and_discovery"] = "private peer retrieval PASS; public discovery NOT TESTED"
         result["ipfs_peer_qualification"] = ipfs_result
@@ -254,7 +300,11 @@ def main():
     parser.add_argument("--browser-ui", action="store_true", help="also exercise the packaged offline Chromium wallet")
     parser.add_argument("--chromium", help="optional explicit Chromium executable")
     parser.add_argument("--ipfs", type=Path, help="exact authenticated Kubo v0.43.2 linux-amd64 binary for private loopback proof retrieval")
+    parser.add_argument("--authority", action="store_true",
+                        help="rehearse TEST-only succession from the candidate commit instead of stock")
     args = parser.parse_args()
+    revision = subprocess.check_output(["git", "-C", str(args.repo.resolve()), "rev-parse", "HEAD"],
+                                       text=True).strip() if args.authority else None
     if args.browser_ui and not args.browser:
         parser.error("--browser-ui requires --browser")
     with TemporaryDirectory(prefix="constitutional-stack-") as tmp:
@@ -263,11 +313,11 @@ def main():
         stock.mkdir()
         archive = root / "stock.tar"
         with archive.open("wb") as stream:
-            subprocess.run(["git", "-C", str(args.repo.resolve()), "archive", STOCK,
+            subprocess.run(["git", "-C", str(args.repo.resolve()), "archive", revision or STOCK,
                             "cryptogenesis", "qualification", "sovereign_compute"], stdout=stream, check=True)
         with tarfile.open(archive) as bundle:
             bundle.extractall(stock, filter="data")
-        result = exercise(stock, root, browser=args.browser, ipfs=args.ipfs, repo=args.repo.resolve())
+        result = exercise(stock, root, browser=args.browser, ipfs=args.ipfs, repo=args.repo.resolve(), revision=revision)
         if args.browser:
             script = args.repo.resolve() / "research/genesis_test/constitutional_testnet/verify_browser.mjs"
             output = subprocess.check_output(["node", str(script),
@@ -295,7 +345,7 @@ def main():
                 "scope": "disposable TEST only; offline proofs; synthetic witness clock",
                 "live_qualification": "HOLD", "authorization": "NONE"}
         with archive.open("rb") as stream:
-            result["stock_archive_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+            result["candidate_archive_sha256" if revision else "stock_archive_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
         print(json.dumps(result, indent=2, sort_keys=True))
 
 

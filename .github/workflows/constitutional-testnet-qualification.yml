@@ -2,6 +2,8 @@ name: Constitutional TESTnet isolated monetary qualification
 on:
   pull_request:
     paths:
+      - cryptogenesis/**
+      - qualification/v888_evidence/**
       - research/genesis_test/constitutional_testnet/**
       - wallet-adapters/browser/**
       - docs/continuity/source/mirror.py
@@ -9,6 +11,8 @@ on:
   push:
     branches: [main]
     paths:
+      - cryptogenesis/**
+      - qualification/v888_evidence/**
       - research/genesis_test/constitutional_testnet/**
       - wallet-adapters/browser/**
       - docs/continuity/source/mirror.py
@@ -37,6 +41,8 @@ jobs:
           git fetch --depth=1 --no-tags origin 6d88912193eb95ca9deca0f038273f8e8ad5cf74
           python -I -B research/genesis_test/constitutional_testnet/constitution_register.py --repo .
           python -B -m unittest discover -s research/genesis_test/constitutional_testnet -p 'test_*.py' -v
+          python -m pip install --disable-pip-version-check --only-binary=:all: cryptography==50.0.0
+          (cd qualification/v888_evidence && python -B -m unittest -v)
           mkdir -p constitutional-qualification
           python -I -B research/genesis_test/constitutional_testnet/qualify.py --repo . > constitutional-qualification/receipt.json
           cat constitutional-qualification/receipt.json
@@ -198,9 +204,11 @@ jobs:
           assert data['constitutional_authority'] == 'HOLD'
           assert data['financial_activation'] is False and data['public_launch'] is False
           print(data['integrated_recovery'])
+          print(data['native_authority_drill'])
           PYCODE
+          python3 -IB research/genesis_test/constitutional_testnet/qualification_gaps.py integrated/receipt.json > integrated/outstanding.json
           git rev-parse HEAD > integrated/commit.txt
-          (cd integrated && sha256sum receipt.json commit.txt image.txt > SHA256SUMS)
+          (cd integrated && sha256sum receipt.json commit.txt image.txt outstanding.json > SHA256SUMS)
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: integrated-node-recovery

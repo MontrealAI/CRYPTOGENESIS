@@ -29,7 +29,9 @@ const networks = packets.map((p, i) => {
   assert.equal(checkpoint.accounts.ecosystem.balance, network.genesis.accounts.ecosystem.balance + 1n);
   const receipt = verifySettlement(network, p.settlement, p.expected_id, p.now);
   assert.equal(receipt.height, 1n);
-  assert.equal(receipt.block, p.expected_tip);
+  assert.equal(receipt.statement.block_id, p.expected_tip);
+  assert.equal(receipt.statement.height, network.genesis.constitutional_test ? 7n : 1n);
+  if (receipt.statement.height === 1n) assert.equal(receipt.block, p.expected_tip);
   refuse(() => verifyCheckpoint(network, p.checkpoint, p.now + 60n));
   refuse(() => verifySettlement(network, p.settlement, p.expected_id, p.now + 60n));
   const altered = structuredClone(p.settlement);

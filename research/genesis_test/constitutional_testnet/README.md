@@ -213,3 +213,53 @@ Linux/amd64 avec Docker. La construction accède au réseau. Le test hors ligne
 restaure deux historiques temporaires après le retrait de la source IPFS.
 Le portefeuille vérifie les reçus récupérés en anglais et en français.
 Aucune ouverture publique, autorisation financière ou garde réelle des clés.
+
+### Native v8.8.8 rehearsal · Reprise constitutionnelle
+
+The Docker command above now enables `--authority` on the reviewed candidate
+commit. Without that flag the original stock comparison remains in force.
+The new isolated profile binds the SHA-256 of the 158-clause and ten-schedule
+parity register to genesis. It grants no legal or operational authority.
+A different register, financial activation, missing authority, Community
+denomination or shifted allocation must fail. The ordinary financial path
+and the stock refusal of unmarked TEST founder authority remain in force.
+
+| Height | Required native result |
+|---|---|
+| 1 | A replacement wallet process restores the encrypted disposable owner backup, rejects lock contention and signs one transfer. |
+| 2 | The reserve custodian and three governors spend 100 atoms plus nine fees under a temporary mandate. |
+| 3 | The holder vetoes further reserve payments to that recipient. |
+| 4 | The outgoing holder authorizes a disposable software succession proposal. |
+| 5 | Holder, incoming proof of possession and three governors establish generation two. The unused permit expires. The veto, spent budget and account state survive. |
+| 6 | The incoming holder authorizes the proposal again. |
+| 7 | A governor quorum and the new holder certify the decision against the current parent. No software is installed. |
+
+All mandate terms, names, evidence commitments and deployment descriptors are
+test inputs. The manifest field uses the exercise script digest as a stand-in.
+This profile exercises reserve mandates and voluntary succession only.
+It does not enroll the complete charter, incapacity adjudication or every
+constitutional obligation. Each irreversible decision needs separate review.
+
+Two bilateral witness policy changes connect heights 1, 4 and 7 under a
+synthetic clock. A reader stops before an incomplete handover certificate
+and rejoins on the complete certificate. The browser verifies the first
+receipt under the final checkpoint. The native audit verifies policy history.
+All processes share one administrative domain. Local file locking cannot
+fence a signer on another host.
+
+The integrated artifact contains the commit, image ID, receipt, checksums and
+`outstanding.json`. Each of the 29 cases in #351 remains pending independent
+live evidence. The inventory and signed review tools come from #351 at
+`bb5e372db9996524fb28423decd7a88ed1c4745d`. Keep review keys separate
+from custody. Never feed a laboratory receipt to the live evidence inventory.
+Require a separately adopted TEST instrument, independently authenticated
+release and custody, C$0 operating envelope, verified shutdown and cleanup,
+and a continuous observed 72-hour trial with both Founder computers offline.
+Reconcile every interruption, pending operation and outstanding obligation.
+
+La commande Docker exécute sept blocs TEST temporaires. Deux renouvellements
+bilatéraux des témoins utilisent une horloge simulée. Le changement de titulaire
+préserve les comptes, le veto et les dépenses antérieures. Le portefeuille
+vérifie le premier reçu après la reprise. La garde indépendante, la continuité
+réelle et les 29 décisions de qualification demeurent à démontrer. Aucune
+adoption, mise en service, distribution réelle ou activation financière.

@@ -37,7 +37,10 @@ CONTINGENCY_DECISIONS = frozenset({"designate_contingency", "cancel_contingency"
 def configure(ledger, genesis, state, seen_keys, admitted):
     entry = _object(genesis[FIELD], label="founder authority")
     schema = entry.get("schema")
-    if (schema not in (SCHEMA, reserve_mandates.SCHEMA, founder_continuity.SCHEMA, founder_continuity.ATOMIC)
+    if "constitutional_test" in genesis:
+        from .constitutional_test import check
+        check(genesis)
+    elif (schema not in (SCHEMA, reserve_mandates.SCHEMA, founder_continuity.SCHEMA, founder_continuity.ATOMIC)
             or genesis.get("native_asset") != {"symbol": "SOV", "decimals": DECIMALS}):
         raise LedgerError("founder authority requires the constitutional SOV denomination")
     fields = {"schema", "identity", "policy", "allocation_accounts"}
