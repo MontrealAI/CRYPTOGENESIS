@@ -229,6 +229,27 @@ def test_room(lang):
             f'</div><p>{warning}</p></section>')
 
 
+def constitutional_testnet_preview(lang):
+    """Display the final TESTnet's approved name without a live-network action."""
+    en = lang == 'en'
+    status = 'Qualification in progress · Not live' if en else 'Qualification en cours · Non opérationnel'
+    title = '🌌♾️ SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET'
+    description = (
+        'The final pre-production TESTnet is a separate proposed one-billion-TEST environment. '
+        'TEST has no monetary value. The original v3.3.3 core qualification, Community TEST 00001 history '
+        'and financial SOV remain distinct. No published v8.8.8 release or production activation is implied.'
+        if en else
+        'Le dernier réseau d’essai avant la production est un environnement distinct prévu pour un milliard de TEST. '
+        'Les TEST n’ont aucune valeur monétaire. La qualification du noyau original v3.3.3, l’historique de Community TEST 00001 '
+        'et le SOV financier restent distincts. Ce nom ne signifie ni publication de v8.8.8 ni mise en production.')
+    evidence = 'Follow qualification' if en else 'Suivre la qualification'
+    return (f'<section id="constitutional-testnet" class="vision-card" aria-labelledby="constitutional-testnet-title">'
+            f'<p class="eyebrow">{status}</p><h2 id="constitutional-testnet-title">{title}</h2>'
+            f'<p>{description}</p><div class="actions">'
+            f'<a class="button secondary" href="https://github.com/MontrealAI/CRYPTOGENESIS/pull/341">{evidence}</a>'
+            f'</div></section>')
+
+
 def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     """Apply the current publication to the live hero while retaining the archived release page."""
     try_test = 'Try the valueless testnet' if lang == 'en' else 'Essayer le réseau d’essai sans valeur'
@@ -247,6 +268,8 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
     new_actions += f'<a class="button secondary" href="continuity/{home}">{verify}</a>'
     room_label = 'Community TESTnet' if lang == 'en' else 'Réseau TEST communautaire'
     new_actions += f'<a class="button secondary" href="#test-room">{room_label}</a>'
+    constitutional_label = 'Constitutional TESTnet' if lang == 'en' else 'TESTnet constitutionnel'
+    new_actions += f'<a class="button secondary" href="#constitutional-testnet">{constitutional_label}</a>'
     check(page.count(old_actions) == 1, 'expected the opening vision actions')
     page = page.replace(old_actions, new_actions, 1)
     archived_title = ('SOVEREIGN Ω Blockchain — A Civilization of Possibility' if lang == 'en'
@@ -279,7 +302,7 @@ def founding_edition_hero(page, home, lang, old_release, stable_release=None):
                    f'<figure class="vision-art">{image}</figure><div class="home-reading">'
                    f'{match["tagline"]}<div class="actions">{match["actions"]}</div></div>'
                    f'<div class="home-support">{match["support"]}</div></div>')
-    replacement += test_room(lang)
+    replacement += test_room(lang) + constitutional_testnet_preview(lang)
     page = page[:match.start()] + replacement + page[match.end():]
     page = page.replace('<link rel="stylesheet" href="style.css">',
                         '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="genesis/home.css">', 1)
