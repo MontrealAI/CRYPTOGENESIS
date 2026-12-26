@@ -32,16 +32,7 @@ set('block5',1798232318);assert.throws(()=>floor(chunks))
 Object.assign(saved,{version:2,tip:'block5',issued:1798232317});floor(chunks)
 saved.issued++;assert.throws(()=>floor(chunks))
 `,{assert})
-const ui=read('review-entrance.mjs')
-const buttons=ui.slice(ui.indexOf('let held=true'),ui.indexOf('send.disabled=!draft'))
-vm.runInNewContext(`const grant={},code={value:''},identity={account:'fixture'},chain='test',grantHelp={},words={},t=x=>x,validId=x=>x.length===64
-let uncertain=false,registered=false,hold=null
-const localStorage={getItem:()=>hold}
-function refresh(){`+buttons+`}
-refresh();assert.ok(grant.disabled)
-code.value='a'.repeat(64);refresh();assert.ok(!grant.disabled)
-hold='hold';refresh();assert.ok(grant.disabled)
-hold=null;registered=true;refresh();assert.ok(grant.disabled)
-registered=false;localStorage.getItem=()=>{throw Error()};refresh();assert.ok(grant.disabled)
-`,{assert})
-console.log('PASS prior failure, five H5 references, changed tip, stale proof, rollback, unknown reference, monotonic renewal, wallet controls')
+import {execFileSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+execFileSync(process.execPath, [fileURLToPath(new URL('./check_entrance.mjs',import.meta.url)), 'review-entrance.mjs'], {stdio:'inherit'})
+console.log('PASS H5 rollover and stored proof continuity')

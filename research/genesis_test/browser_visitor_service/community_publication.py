@@ -1,8 +1,8 @@
 """Publish only the linked native objects. Never serve a filesystem directory."""
 from hashlib import sha256
 import io,json,tarfile,time
-from cryptogenesis import wallet
-from cryptogenesis.submission import transaction_id
+from cryptogenesis import wallet, history
+from cryptogenesis.submission import transaction_id, browser_settlement
 from community_owner_pipe import encode,parse,LIMIT
 from community_h5_policy import check,validate_head
 from guarded_h2_round import SEATS
@@ -40,6 +40,28 @@ def initial_archive(path):
     return entry,objects,ids
 
 
+def renewed_receipts(head, old, new, block, ids, original_raw, now, *, profile):
+    """Rebuild only the published H5 proof. Archive and block stay immutable."""
+    policy,pin=profile["policy"],profile["pin"]
+    check(profile["chain"]==head.chain_id and head.height==5)
+    history.require_dual_family_witnesses(policy)
+    body=block["body"]
+    tx,=body["transactions"]
+    check(ids==[transaction_id(tx)] and body["height"]==head.height)
+    old_time=old["statement"]["issued_at"]
+    check(old_time<new["statement"]["issued_at"]<=now)
+    def proof(cp,when,prior):
+        anchor,keys=history.authenticate(policy,pin,cp,at_unix=when,minimum_height=5,
+                                         previous=prior,backend=head.crypto)
+        history._observes_history(keys,anchor)(head,block)
+        packet=browser_settlement(head,cp,lambda h:body,ids[0],head.height,at_unix=when)
+        return anchor,[dict(packet=packet,certificate=block["certificate"])]
+    retained,original=proof(old,old_time,None)
+    check(encode(original)==original_raw)
+    _,result=proof(new,now,retained)
+    return result
+
+
 class Publication:
     def __init__(self,path,directory,window,deliver):
         self.entry,self.objects,self.ids=initial_archive(path)
@@ -75,6 +97,13 @@ class Publication:
             changes=dict(self.objects)
             del changes[prior["cid"]],changes[chunk["checkpoints"]]
             ids=prior["ids"]
+            block=parse(self.objects[chunk["seals"]])["native_block"]
+            profile=parse(self.objects[chunk["profile"]])
+            prior_receipts=chunk["receipts"]
+            fresh=renewed_receipts(head,old,cp,block,ids,self.objects[prior_receipts],
+                                   now,profile=profile)
+            del changes[prior_receipts]
+            chunk["receipts"]=add(fresh)
         else:
             check(head.height==prior["height"]+1 and receipt["parent_tip"]==prior["tip"]
                   and receipt["tip"]==head.tip and receipt["supply"]==10000)
