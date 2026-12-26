@@ -1,0 +1,231 @@
+name: LIGHT TEST · restore public receipts on a replacement host
+on:
+  push:
+    branches: ['review/light-public-host-recovery-95c495e']
+    paths:
+      - .github/workflows/light-public-host-recovery.yml
+      - research/genesis_test/light_public_recovery/**
+permissions:
+  contents: read
+  attestations: read
+  actions: read
+jobs:
+  publish-test:
+    outputs:
+      commitment: ${{ steps.export.outputs.commitment }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: review
+          sparse-checkout: |
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/light_public_recovery
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: 2fff632ab8285651b07803c7ee37fee37e22c1f8
+          path: inputs
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/browser_visitor_field
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Authenticate public TEST source and both release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C review rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C inputs rev-parse HEAD)" = 2fff632ab8285651b07803c7ee37fee37e22c1f8
+          mkdir -m 700 "$RUNNER_TEMP/light"
+          cd "$RUNNER_TEMP/light"
+          repo=MontrealAI/CRYPTOGENESIS
+          outer=community-00001-TEST.tar
+          inner=sovereign-validator-TEST.tar.gz
+          gh release download community-00001-test-b1fe8530f7ee -R "$repo" -p "$outer" -p "$inner"
+          sha256sum -c <<'PINS'
+          69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar
+          a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33  sovereign-validator-TEST.tar.gz
+          PINS
+          for archive in "$outer" "$inner"; do
+            gh attestation verify "$archive" -R "$repo" --deny-self-hosted-runners \
+              --signer-workflow "$repo/.github/workflows/v333-public-input-qualification.yml" \
+              --source-ref refs/heads/test/v333-operational-publisher \
+              --source-digest b1fe8530f7eef851bd5a357429ed060aa12da6da
+          done
+          unset GH_TOKEN
+          tar -xOf "$outer" "$inner" | cmp - "$inner"
+          tar xf "$outer" --no-same-owner site/community
+          tar xzf "$inner" --no-same-owner SOVEREIGN-Validator-TEST/candidate/lib
+          echo 'cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3  site/community/verify.js' | sha256sum -c -
+      - name: Reconstruct the inactive H5 overlay twice and verify all pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$RUNNER_TEMP/light"
+          old="$GITHUB_WORKSPACE/inputs/research/genesis_test"
+          cd review/research/genesis_test/browser_visitor_service
+          python -ISB assemble_public_overlay.py public-overlay.json \
+            1880f47b7bd5fec6040b7318529ce24f334f003fd6e46762b8388c819e9821d9 \
+            "$work/original" "$old/browser_visitor_service" "$old/browser_visitor_service/public" "$old/browser_visitor_field"
+          python -ISB renewal_review/check_build.py "$work/original"
+          python -ISB renewal_review/build_candidate.py "$work/original" "$work/build"
+          cd "$work"
+          echo 'fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a  build/candidate.json' | sha256sum -c -
+      - name: Prepare public proof records in temporary storage
+        id: export
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          work="$RUNNER_TEMP/light"
+          export FIXTURE_RUNTIME="$work/site/community/runtime"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$work/SOVEREIGN-Validator-TEST/candidate/lib/libcrypto.so.3"
+          test -s "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO"
+          test "$(node --version)" = v24.24.0
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsodium23
+          python -ISBu review/research/genesis_test/light_public_recovery/restore.py produce "$work/build" "$work/handoff.json"
+      - name: Export only the disposable public proof pair
+        id: upload
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: public-light-receipts-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/light/handoff.json
+          if-no-files-found: error
+          retention-days: 7
+  replace-test:
+    needs: publish-test
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          path: review
+          sparse-checkout: |
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/light_public_recovery
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: 2fff632ab8285651b07803c7ee37fee37e22c1f8
+          path: inputs
+          persist-credentials: false
+          sparse-checkout: |
+            research/genesis_test/browser_visitor_service
+            research/genesis_test/browser_visitor_field
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Authenticate public TEST source and both release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C review rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C inputs rev-parse HEAD)" = 2fff632ab8285651b07803c7ee37fee37e22c1f8
+          mkdir -m 700 "$RUNNER_TEMP/light"
+          cd "$RUNNER_TEMP/light"
+          repo=MontrealAI/CRYPTOGENESIS
+          outer=community-00001-TEST.tar
+          inner=sovereign-validator-TEST.tar.gz
+          gh release download community-00001-test-b1fe8530f7ee -R "$repo" -p "$outer" -p "$inner"
+          sha256sum -c <<'PINS'
+          69f116de1b1074b375feb47b5bb2b069e3a868fdca39e30756b659be6fcaf2ef  community-00001-TEST.tar
+          a46cd79931027cbcff6e66806cf6071e1d745dd64dcdc06fb74480bd5df6ec33  sovereign-validator-TEST.tar.gz
+          PINS
+          for archive in "$outer" "$inner"; do
+            gh attestation verify "$archive" -R "$repo" --deny-self-hosted-runners \
+              --signer-workflow "$repo/.github/workflows/v333-public-input-qualification.yml" \
+              --source-ref refs/heads/test/v333-operational-publisher \
+              --source-digest b1fe8530f7eef851bd5a357429ed060aa12da6da
+          done
+          unset GH_TOKEN
+          tar -xOf "$outer" "$inner" | cmp - "$inner"
+          tar xf "$outer" --no-same-owner site/community
+          tar xzf "$inner" --no-same-owner SOVEREIGN-Validator-TEST/candidate/lib
+          echo 'cbe7f9f46f4f5d1060e971c5b3e07770a73a2bc58754cd63344af3032d59e7f3  site/community/verify.js' | sha256sum -c -
+      - name: Reconstruct the inactive H5 overlay twice and verify all pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$RUNNER_TEMP/light"
+          old="$GITHUB_WORKSPACE/inputs/research/genesis_test"
+          cd review/research/genesis_test/browser_visitor_service
+          python -ISB assemble_public_overlay.py public-overlay.json \
+            1880f47b7bd5fec6040b7318529ce24f334f003fd6e46762b8388c819e9821d9 \
+            "$work/original" "$old/browser_visitor_service" "$old/browser_visitor_service/public" "$old/browser_visitor_field"
+          python -ISB renewal_review/check_build.py "$work/original"
+          python -ISB renewal_review/build_candidate.py "$work/original" "$work/build"
+          cd "$work"
+          echo 'fbdfa97a29781e2c099a9127dfbea730852b1ba498b9f23fc4c5bfc58e706b1a  build/candidate.json' | sha256sum -c -
+      - name: Retrieve only this run's public archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.publish-test.outputs.artifact }}
+          EXPECTED: ${{ needs.publish-test.outputs.commitment }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/light"
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > public.zip
+          unset GH_TOKEN
+          python -ISB - <<'PY'
+          import hashlib,os,zipfile
+          with zipfile.ZipFile("public.zip") as z:
+              member, = z.infolist()
+              if member.filename != "handoff.json" or not 0 < member.file_size < 16 << 20:
+                  raise SystemExit("unexpected archive")
+              raw = z.read(member)
+              if hashlib.sha256(raw).hexdigest() != os.environ["EXPECTED"]:
+                  raise SystemExit("handoff mismatch")
+              with open("handoff.json","xb") as out:
+                  out.write(raw)
+          PY
+      - name: Install isolated browser dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libnss3-tools libsodium23
+          python -m pip install --disable-pip-version-check --only-binary=:all: playwright==1.62.0 cryptography==50.0.0
+          python -m playwright install --with-deps chromium --only-shell
+      - name: Rebuild from public proofs only, then check both languages
+        env:
+          EXPECTED: ${{ needs.publish-test.outputs.commitment }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          work="$RUNNER_TEMP/light"
+          export FIXTURE_RUNTIME="$work/site/community/runtime"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$work/SOVEREIGN-Validator-TEST/candidate/lib/libcrypto.so.3"
+          test -s "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO"
+          test "$(node --version)" = v24.24.0
+          mapfile -t shells < <(find "$HOME/.cache/ms-playwright" -type f \( -name chrome-headless-shell -o -name headless_shell \) -executable)
+          test "${#shells[@]}" -eq 1
+          export CHROMIUM="${shells[0]}"
+          "$CHROMIUM" --version
+          python -IBu review/research/genesis_test/light_public_recovery/restore.py restore "$work/build" "$work/handoff.json"
+          echo 'Recovered disposable public receipts only. No custody transfer or live settlement. / Reprise des reçus de test uniquement.' >> "$GITHUB_STEP_SUMMARY"
