@@ -1,0 +1,25 @@
+# Original Community TEST 00001 — live read-only reconciliation
+
+On 23 December 2026 the Mac-controlled Ohio session read all four original validator data volumes in independent private mount namespaces. The authenticated report record has SHA-256 `995205b51b638019abf956bea46c8122d3848fb6791d10b90d0f1719ae46191c`. The public record omits addresses, host and volume identifiers, credentials, individual reports and role identifiers.
+
+Each closed read-only report matched the independent original seat identity, restore approval, runtime, chain, Block 3 tip and state commitment, retained witness floor and device binding. All four queues were empty and no round was active. Native comparison with the original certified ledger established the existing 100 TEST grant and 10,000 TEST aggregate. This was a read of the actual disks. It confers no signing authority and creates no receipt for height 4 or 5.
+
+The initial historical SSH configuration was rejected. The controller authorized a temporary EC2 Instance Connect public key against the four pinned original SSH host keys. Boot device names in the saved cases were unset. Resolve each from the exclusive attached EBS serial and the separate running root device on every boot. Never select a drive by enumeration order. A repeated baseline import produced two identical namespace paths. The launcher moves only the exact measured path on the reviewed import. All original file, namespace, mount, WAL and cryptographic checks remain in force.
+
+## Reproduce the read when a new authenticated observation is required
+
+Use the fixed source revision and the authenticated private controller workspace. The source pair fresh_h45_read_controller.py and fresh_h45_read_guest.py separates the private inventory from the runner used in the field. Supply the audited private layout below. Preserve the controller and guest source hashes together. The published layout adaptation has not itself been run against the live disks.
+
+1. Keep the gateway stopped. Verify the active Free Plan, cost coverage, original host and security group identities, all nine encrypted volume bindings and exclusive attachment. Verify only the existing internal endpoint-to-validator TCP 22 path. No temporary web or SSH rule is needed. Verify the five-instance STOP role targets and arm a fresh enabled, single-use UTC schedule named h45-<first 12 hex digits of run>-stop. Read back exact IDs, deadline, role and action before starting only the four original instances. Maintain independent STOP on every failure.
+2. Use a private inventory root with the authenticated verified-cloud.json, approved-config/aws_private.json, four approved-config/seat-?-install.json records, one original seat-index.json and controller-preflight-targets.json. Keep the original authenticated b4-inactive-private-stage.zip in the operator home. Use an empty private output directory with the authorized temporary transport key pair named ro-transport and ro-transport.pub. Never put custody material in this workspace.
+3. Use the existing measured controller Python 3.12 with the authenticated runtime libraries and authorized AWS CLI environment. Pass the field modules, measured boot installer directory, stock baseline, guest sources, private inventory and output directory as absolute paths. The guest bootstrap belongs immediately above its sources directory. Run once per authorized observation.
+
+```sh
+umask 077
+"$PYTHON" -ISB "$FIELD/fresh_h45_read_controller.py" "$FIELD" "$STAGE" "$BASELINE" "$GUEST_SOURCES" "$INVENTORY" "$OUTPUT" "$RUN" "$START" "$STOP"
+```
+
+4. Require four authenticated, cleanly closed reports and the canonical cohort record. Retain verified.json and the four originals privately. Stop on any difference. No remount for writing, reset, new Genesis, regrant or retry follows a failed comparison. Retire only the temporary transport key. Stop the four hosts and confirm all five stopped, original firewall and storage bindings before retiring the exact schedule. Recheck closure and schedule count.
+5. Recover only from the original authenticated state or a separately tested encrypted backup under exclusive custody. Compare its SQLite journals and WAL sidecars, original device bindings, vote records, pending IDs, witness checkpoints and receipts under the same read-only fence. A report archive cannot replace the stores or the vault. This run did not demonstrate full restore from an independent backup.
+
+For an equivalent desktop wallet demonstration the private launcher accepts a single approved owner source, phone=None and cellular=None. This binds the trial to the owner route with two internal SSH rule removals and one HTTPS rule removal beside STOP. The separate browser-local wallet, sponsor approval, independent observation, two enrolled witnesses, three-validator native certificate, four durable acknowledgements and independent receipt verification remain required. No cellular address is needed in this mode. A public release requires a distinct public funding policy, durable signer availability, cost coverage and the final opening decision.
