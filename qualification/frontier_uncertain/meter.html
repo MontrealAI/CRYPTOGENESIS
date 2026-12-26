@@ -1,0 +1,38 @@
+<main class="wrap" id="meterPanel" aria-labelledby="meterHeading" hidden>
+  <div class="intro">
+    <div><h1 id="meterHeading"></h1><div id="meterSubtitle"></div></div>
+    <div class="actions">
+      <button id="meterReset"></button>
+      <button id="meterExport" disabled></button>
+      <button id="meterPrint" class="solid" disabled></button>
+    </div>
+  </div>
+  <div class="layout">
+    <aside>
+      <section>
+        <h2 id="meterInputs"></h2>
+        <p id="meterOrigin" class="note"></p>
+        <div class="buttons"><button id="meterOpen"></button><button id="meterSample"></button></div>
+        <input id="meterUpload" type="file" accept=".csv" hidden>
+        <details>
+          <summary id="meterSchema"></summary>
+          <p id="meterRules"></p>
+          <code>date,time,watts<br>2016-11-07,00:00,118.716667<br>2016-11-07,00:01,118.883333</code>
+        </details>
+        <hr>
+        <h2 id="meterThresholds"></h2>
+        <div class="pair">
+          <label><span id="meterFirstLabel"></span><input id="meterFirst" inputmode="numeric"></label>
+          <label><span id="meterSecondLabel"></span><input id="meterSecond" inputmode="numeric"></label>
+        </div>
+        <p id="meterThresholdHint" class="note"></p>
+        <button id="meterRun" class="solid"></button>
+      </section>
+    </aside>
+    <div id="meterReport">
+      <div id="meterFeedback" role="status" aria-live="polite"></div>
+      <div id="meterResults"></div>
+    </div>
+  </div>
+  <footer><span>SOVEREIGN Ω v8.8.8 · MONTREAL.AI</span><span id="meterFooter"></span></footer>
+</main>

@@ -1,0 +1,67 @@
+#advisorPanel .intro{padding-top:17px}
+#advisorEdit{display:none}
+#advisorPanel .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#advisorReport{width:100%;min-width:0}
+#advisorFeedback:empty{display:none}
+#advisorFeedback:not(:empty){background:#fff3de;color:#77380a;padding:16px 18px;border:1px solid #e3d2ab;border-radius:12px;margin-bottom:14px}
+#advisorFiles .ad-file{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 0;border-bottom:1px solid var(--grey)}
+#advisorFiles strong,#advisorFiles small{display:block;font-size:13px}
+#advisorFiles small{font-size:12px;color:var(--slate)}
+#advisorFiles .ad-file>div+div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+#advisorFiles button{font-size:12px;padding:8px 6px}
+#advisorInstructions{overflow-wrap:anywhere}
+#advisorNoTags,#advisorRun{width:100%;margin-top:13px}
+#advisorRun{font-size:15px;padding:13px}
+#advisorPanel .ad-view{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#advisorPanel .ad-view>div{display:flex;gap:4px}
+#advisorPanel .ad-view button{padding:8px 18px}
+#advisorPanel .ad-view button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#advisorPanel .ad-units{font-size:13px;color:#c5e7df;margin-top:5px;max-width:100%}
+#advisorPanel .metrics>div,#advisorPanel .hero,#advisorDecision{min-width:0;overflow-wrap:anywhere}
+#advisorRisk{padding:15px 18px;background:#fffaf0;border-color:#e3c88f;color:#6d3710}
+#advisorRisk h2{font-size:16px;letter-spacing:0}
+#advisorRisk p{font-size:14px;margin-top:7px}
+#advisorRisk p:last-child{font-size:13px}
+#advisorStress{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 15px;padding:8px 12px;margin:10px 0;background:#ffead3;border-radius:7px;font-size:13px}
+#advisorStress b{white-space:nowrap;font-size:15px}
+#advisorPower svg{display:block;width:100%;min-width:570px;margin-top:5px}
+#advisorPower .legend{flex-wrap:wrap;gap:8px 14px}
+#advisorPower .legend span:last-child:before{height:2px;vertical-align:middle}
+#advisorCompare h3{margin-top:20px}
+#advisorPanel th,#advisorPanel td{padding:9px 7px}
+#advisorPanel th:first-child,#advisorPanel td:first-child{min-width:7em}
+#advisorPanel .audit{margin-top:12px}
+@media screen and (max-width:760px){
+ #traceModes:has(#advisorTab){display:grid;grid-template-columns:1fr 1.28fr 1fr;gap:6px;align-items:stretch}
+ #traceModes:has(#advisorTab) button{font-size:13px;padding:10px 2px;line-height:1.25}
+
+ #advisorEdit{display:flex;justify-content:space-between;width:100%;margin:0 0 14px;padding:11px 13px}
+ #advisorEdit:after{content:"+"}
+ #advisorEdit[aria-expanded=true]:after{content:"−"}
+ #advisorEdit[aria-expanded=false]+#advisorInputs{display:none}
+ #advisorPanel .intro{padding:13px 0}
+ #advisorPanel .hero .badge{font-size:15px}
+ #advisorPanel .metrics b{font-size:19px}
+ #advisorPanel .ad-view>div{width:100%}
+ #advisorPanel .ad-view button{flex:1;padding:10px 4px}
+ #advisorPanel th,#advisorPanel td{padding:8px 6px}
+ #advisorFiles button{min-height:37px;padding:6px 10px}
+ #advisorRisk{padding:14px}
+ #advisorStress{display:grid;gap:2px}
+ #advisorStress span{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+}
+@media print{
+ #advisorPanel .intro{padding:8px 0}
+ #advisorPanel .ad-view{margin-bottom:5px}
+ #advisorPanel .ad-view>div{display:none}
+ #advisorPanel .ad-units,#advisorRisk p,#advisorRisk p:last-child,#advisorStress,#advisorStress b{font-size:9pt}
+ #advisorPanel .metrics b{font-size:14px}
+ #advisorRisk{padding:8px 12px}
+ #advisorRisk h2{font-size:11pt}
+ #advisorStress{padding:5px 8px}
+ #advisorPower svg{min-width:0}
+ #advisorPanel th,#advisorPanel td{font-size:8pt;padding:4px}
+ #advisorPanel th:first-child,#advisorPanel td:first-child{min-width:5em}
+ #advisorSchedule,#advisorDeclined,#advisorForecast,#advisorCompare{break-inside:auto}
+ #advisorPanel h2,#advisorPanel h3,#advisorPanel .flex{break-after:avoid}
+}

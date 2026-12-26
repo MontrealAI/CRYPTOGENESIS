@@ -4,7 +4,6 @@ Diagnostic only. Never replace the gate, refit or select a policy here.
 """
 from collections import Counter
 from fractions import Fraction
-from pathlib import Path
 import csv
 import io
 
@@ -44,6 +43,8 @@ def check_repeat(folder):
         again.append(dict(row, results=[dict(p, cpu_ns=c, wall_ns=w) for p, (c, w)
                                         in zip(row['results'], times, strict=True)]))
     seal = report['second_run']
+    require(seal['registration'] == study.REGISTRATION and seal['core'] == study.CORE)
+    require(seal['node'] == records[0]['node'] and all(p['node'] == seal['node'] for p in records))
     require(seal['files'] == study.pins() and seal['schedules'] == 840 and len(seal['weeks']) == 12)
     for week in range(12):
         name = study.filename(week+1)

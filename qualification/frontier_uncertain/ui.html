@@ -1,0 +1,50 @@
+<main class="wrap" id="advisorPanel" aria-labelledby="advisorHeading" hidden>
+  <div class="intro">
+    <div><h1 id="advisorHeading"></h1><div id="advisorSubtitle"></div></div>
+    <div class="actions">
+      <button id="advisorReset"></button>
+      <button id="advisorSave" disabled></button>
+      <button id="advisorPrint" class="solid" disabled></button>
+    </div>
+  </div>
+  <div class="layout">
+    <aside>
+      <button id="advisorEdit" aria-controls="advisorInputs" aria-expanded="false"></button>
+      <section id="advisorInputs">
+        <h2 id="advisorSettings"></h2>
+        <label><span id="advisorDateLabel"></span>
+          <input id="advisorDate" placeholder="YYYY-MM-DD" maxlength="10">
+        </label>
+        <div class="pair">
+          <label><span id="advisorProposedLabel"></span><input id="advisorProposed" placeholder="12:00" maxlength="5"></label>
+          <label><span id="advisorCapLabel"></span><input id="advisorCap" inputmode="numeric"></label>
+        </div>
+        <p class="note" id="advisorWindow"></p>
+        <hr>
+        <h2 id="advisorCosts"></h2>
+        <div class="pair">
+          <label><span id="advisorValueLabel"></span><input id="advisorValue" inputmode="numeric"></label>
+          <label><span id="advisorPenaltyLabel"></span><input id="advisorPenalty" inputmode="numeric"></label>
+          <label><span id="advisorTariffLabel"></span><input id="advisorTariff" inputmode="numeric"></label>
+          <label><span id="advisorKWLabel"></span><input id="advisorKW" inputmode="numeric"></label>
+        </div>
+        <p class="note" id="advisorPriceHelp"></p>
+        <hr>
+        <h2 id="advisorData"></h2>
+        <div id="advisorFiles"></div>
+        <button id="advisorNoTags"></button>
+        <p class="note" id="advisorTagHelp"></p>
+        <details>
+          <summary id="advisorFormat"></summary>
+          <div id="advisorInstructions"></div>
+        </details>
+        <button class="solid" id="advisorRun"></button>
+      </section>
+    </aside>
+    <div id="advisorReport">
+      <div id="advisorFeedback" role="status" aria-live="polite"></div>
+      <div id="advisorResults"></div>
+    </div>
+  </div>
+  <footer><span>SOVEREIGN Ω v8.8.8 · MONTREAL.AI</span><span id="advisorFooter"></span></footer>
+</main>

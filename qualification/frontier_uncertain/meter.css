@@ -1,0 +1,58 @@
+#meterPanel .intro{padding-top:17px}
+#meterReport{min-width:0;width:100%}
+#meterPanel .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#meterFeedback:empty{display:none}
+#meterFeedback:not(:empty){padding:17px 20px;border:1px solid #e3d2ab;border-radius:12px;background:#fff5dd;color:#78370c;margin-bottom:12px}
+#meterRun{width:100%;font-size:15px;padding:12px;margin-top:16px}
+#meterPanel .mt-switch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+#meterPanel .mt-switch>div{display:flex;gap:4px;flex-wrap:wrap}
+#meterPanel .mt-switch button{padding:8px 12px}
+#meterPanel .mt-switch button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#meterPanel .metrics>div,#meterPanel .hero,#meterCredit{min-width:0;overflow-wrap:anywhere}
+#meterPanel .metrics b{font-size:clamp(15px,1.5vw,22px)}
+#meterPanel .metrics{grid-template-columns:1fr 1fr 1.5fr 1.4fr}
+#meterPanel .mt-alert{color:#ffd29c}
+#meterPanel .mt-thumb{display:block;width:100%;min-width:630px}
+#meterPanel .mt-legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--slate);font-size:12px;margin:14px 0 8px}
+#meterPanel .mt-legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:#0a7664}
+#meterPanel .mt-legend span:nth-child(2):before{background:#a6bcc8}
+#meterPanel .mt-legend span:nth-child(3):before{background:#c85d1a}
+#meterPanel .mt-legend span:nth-child(4):before{background:#78420f;height:2px;vertical-align:middle}
+#meterPanel .mt-charttools{display:flex;align-items:center;gap:7px}
+#meterPanel .mt-charttools label,#meterPanel .mt-charttools select{margin:0}
+#meterPanel .mt-charttools select{font-size:14px;padding:6px 8px}
+#meterPanel .mt-missed td{background:#fff4e2;color:#713309}
+#meterPanel .audit{margin-top:10px}
+#meterPanel td,#meterPanel th{padding:9px 7px}
+#meterPanel .mt-table tr td:first-child{min-width:8em}
+#meterBlockTable{max-height:390px;overflow:auto}
+#meterBlockTable thead{position:sticky;top:0}
+#meterPanel .mt-print{display:none}
+@media screen and (max-width:1040px){
+ #meterPanel .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #meterPanel .metrics b{font-size:18px}
+}
+@media screen and (max-width:760px){
+ #traceModes:has(#meterTab){grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 9px}
+ #traceModes:has(#meterTab) button{padding:9px 2px}
+ #meterPanel .intro{padding:13px 0}
+ #meterPanel .mt-switch>div{width:100%}
+ #meterPanel .mt-switch button{flex:1}
+ #meterPanel .hero .badge{font-size:15px}
+ #meterPanel .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #meterPanel .metrics b{font-size:16px}
+}
+@media print{
+ #meterPanel .intro{padding:8px 0}
+ #meterPanel .mt-switch{margin-bottom:5px}
+ #meterPanel .mt-switch>div,#meterPanel .mt-charttools{display:none}
+ #meterPanel .mt-print{display:block}
+ #meterPanel .metrics b{font-size:12px}
+ #meterPanel .mt-thumb{min-width:0}
+ #meterPanel .mt-legend{margin:6px 0 4px;font-size:8pt}
+ #meterPanel th,#meterPanel td{font-size:8pt;padding:4px}
+ #meterMissing{break-inside:auto}
+ #meterBlockTable{overflow:visible;max-height:none}
+ #meterBlockTable thead{position:static}
+ #meterPanel h2,#meterPanel .flex{break-after:avoid}
+}
