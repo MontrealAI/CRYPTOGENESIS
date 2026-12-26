@@ -55,7 +55,7 @@ def check(build, site):
             payload, pins = lab.payload(), lab.reader_pins()
             original_cp = lab._checkpoints[-1]
             parent = pub.parse(channel.publisher.objects[channel.publisher.entry["cid"]])["previous"]
-            first = renew_fixture(lab, channel)
+            first = renew_fixture(lab, channel, exercise=True)
             cp = lab._checkpoints[-1]
             second = renew_fixture(lab, channel)
             need(first["new"] == second["old"] and first["digest"] == second["prior_digest"] and

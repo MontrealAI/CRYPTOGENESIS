@@ -33,8 +33,7 @@ immutable block claims and the append-only publisher unchanged.
    Full browser restart has its own acceptance test.
 
 The checks use disposable identities and synthetic seat acceptance records
-on a single host. The test adapter replaces only the latest snapshot in
-memory. It never enables same-height publication in the running service.
+on a single host. The receiver stores each verified renewal before replacing the fixture snapshot. It never enables same-height publication in the running service.
 The journal projection is generated only from temporary databases owned by
 the test. Source digests need independent authentication. The caller would
 also need a complete, quiescent projection, trusted head and floor, prior
@@ -90,7 +89,7 @@ Ne fournissez jamais le répertoire du signataire.
   le même portefeuille, les deux opérations et le solde de 9 TEST.
 
 Ces essais utilisent un seul hôte. Les dossiers d’acceptation des quatre
-validateurs et le remplacement en mémoire de l’attestation sont simulés.
+validateurs et la livraison locale de l’attestation sont simulés.
 Ils ne démontrent ni la garde autonome ni le règlement de la demande réelle.
 
 ## Chromium · EN → FR → EN and FR → EN → FR
@@ -110,3 +109,30 @@ Après la réouverture, le test vérifie les deux reçus dans la première langu
 Même après la saisie du bon code, un deuxième versement demeure bloqué
 et le bouton d’examen du paiement reste disponible. Aucune deuxième
 demande n’est envoyée. Le service de test est limité à la boucle locale.
+
+## Recovery after interruption / Reprise après interruption
+
+The same commands now exercise a separate receiver process at H6 and H7.
+It rebuilds the previous content links from public objects, verifies the
+signed extension and receipt through native replay, and only then installs
+one record per predecessor with a no-replace hard link and directory sync.
+The sender keeps the floor, previous link, checkpoint digest, header digest
+and STOP outside the record. A fresh interpreter must verify the record
+using those commitments before it can supply the three objects to the view.
+
+At H6 the sender expects the header acknowledgement. At H7 the receiver
+exits after commit but before acknowledgement. Recovery gets only public
+pins and the saved record. No new signature, payment or submission is
+permitted during recovery. Fault tests use private disposable directories
+and deliberately leave an uncommitted staging file in a separate copy.
+A partial record, stale pins, duplicate install and expired STOP must fail.
+This tests receiver process loss on one Linux runner. The sender stays up.
+It does not qualify host replacement, live storage, operator authority,
+independent custody or changes to the production append-only protocol.
+
+Un processus distinct vérifie les preuves puis conserve le résultat sur
+disque. Au bloc 7, il s’arrête après l’écriture durable et avant l’accusé
+de réception. Un nouveau processus doit retrouver le reçu à partir des
+engagements conservés séparément. Aucun versement ni paiement ne doit être
+réémis. Le test couvre la perte du processus récepteur sur un seul hôte.
+La migration de la garde et le remplacement de l’hôte restent à qualifier.

@@ -4,6 +4,7 @@ No signer service, wire protocol, production publication or activation changes.
 The verifier takes an already signed bundle and independently retained pins.
 Only the lab adapter below creates a new checkpoint, with disposable identities.
 """
+import sys
 import time
 
 import lab_ledger as f
@@ -60,11 +61,11 @@ def verify_extension(payload, checkpoint, *, floor, current, now, stop):
                            prior_digest=original["settlements"][0], digest=renewed["settlements"][0])
 
 
-def renew_fixture(lab, channel):
+def renew_fixture(lab, channel, *, exercise=False):
     """Replace only the disposable fixture snapshot while the test driver is idle.
 
-    The real PublicView.receive remains strictly append-only. This simulates
-    publication of the verified output in memory, without claiming live cutover.
+    The real PublicView.receive remains strictly append-only. A disposable
+    receiver verifies and durably commits before the view is switched.
     """
     from feed_lab import Channel
     need(type(lab) is f.Lab and type(channel) is Channel and channel.lab is lab, "fixture only")
@@ -108,9 +109,25 @@ def renew_fixture(lab, channel):
         need(len(staged) == len(objects) + 3 and channel.view.snapshot() is source and
              publisher.entry == entry and lab.reader_pins() == current and lab.floor == floor and
              channel.open and window.stop == stop and window.guard() < old["valid_until"], "stale fixture")
-        lab._receipts[-1] = f.port.loads(result["receipts"][-1])
+        from renewal_pipe import deliver
+        from hashlib import sha256
+        control = dict(floor=floor, current=current, parent=entry["cid"],
+                       checkpoint=sha256(f.wire(cp).encode()).hexdigest(), stop=stop)
+        delta = {k:v for k,v in staged.items() if k not in objects}
+        restored_feed, restored, ack = deliver(pub, channel.directory, control, original,
+                                                next_feed, delta, exercise=exercise)
+        need(channel.view.snapshot() is source and publisher.entry == entry and
+             lab.reader_pins() == current and lab.floor == floor and channel.open and
+             window.stop == stop and window.guard() < old["valid_until"], "stale recovery")
+        updated, = pub.parse(restored_feed)["entries"]
+        restored_chunk = pub.parse(restored[updated["cid"]])
+        cp = pub.parse(restored[restored_chunk["checkpoints"]])
+        lab._receipts[-1] = f.port.loads(restored[restored_chunk["receipts"]].decode())
         lab._checkpoints[-1] = cp
-        publisher.entry, publisher.objects = updated, staged
-        channel.view.value = (next_feed, staged)
+        publisher.entry, publisher.objects = updated, {**objects, **restored}
+        channel.view.value = (restored_feed, publisher.objects)
         need(channel.fetch() == result == lab.payload(), "published history")
+        print("PASS independent durable publication", report["height"],
+              "acknowledged" if ack else "recovered after lost acknowledgement", flush=True,
+              file=sys.stderr)
         return dict(report, old=entry["cid"], new=new)
