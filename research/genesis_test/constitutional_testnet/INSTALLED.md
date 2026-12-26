@@ -17,7 +17,7 @@ Q=$PWD/research/genesis_test/constitutional_testnet
 WORK=$(mktemp -d)
 python3 -B "$Q/build_installed.py" "$WORK/wheels"
 cd "$WORK"
-printf '%s  %s\n' fcdc425bba7ef844b2003692e9c3a347686b4a8840f5467a2289fbf1465b26b7 wheels/*.whl | sha256sum -c -
+printf '%s  %s\n' 2b343238c13da5ef82314b327e0fc696ad2a830a545aa4ffdc087941908c97f7 wheels/*.whl | sha256sum -c -
 export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
 printf '%s  %s\n' 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" \
@@ -27,9 +27,9 @@ env/bin/python -I -m pip install --no-index --no-deps --no-compile wheels/*.whl
 env/bin/python -IB -c 'from importlib.metadata import version; print(version("cryptogenesis-omega-constitutional-test"))'
 ```
 
-Expected distribution version **8.8.8rc2**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
+Expected distribution version **8.8.8rc3**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
 
-Version attendue **8.8.8rc2**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
+Version attendue **8.8.8rc3**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
 
 ## 2 · Recover / Restaurer
 
@@ -66,19 +66,25 @@ Choose EN or FR, confirm the TEST network and amount, save the receipt, reopen t
 
 Choisissez EN ou FR, confirmez le réseau TEST et le montant, sauvegardez le reçu, rouvrez le portefeuille à partir d’une sauvegarde fiable et comparez l’identifiant, la hauteur et l’état final dans un autre vérificateur. Si la réponse manque, recherchez d’abord l’opération d’origine. La mention « en attente » ne permet pas de conclure. Consultez le [parcours Web](../../../docs/WALLET-BROWSER.md). Gardez les données de récupération hors ligne.
 
-## 4 · Optional container / Conteneur facultatif
+## 4 · Docker observer / Observateur Docker
 
-The offline recipe requires an already authenticated local base image and the exact three inputs above. Run it only on a designated test host. No Docker run is claimed here. The image must be independently rebuilt and its runtime checked before acceptance.
+The original `Dockerfile.recovery` runs the separate NODE and WALLET integration job. Use `Dockerfile.observer` for the installed historical reader. Start from the clean checkout and the private work directory in step 1. Use a non-root account on a dedicated Linux amd64 Docker test runner with a local daemon. Keep the approved Python base image available locally by its digest. Offline operation also requires a local builder that can resolve this digest without contacting the registry.
 
-La recette hors ligne nécessite l’image de base locale déjà authentifiée et les trois fichiers vérifiés. Utilisez un hôte d’essai dédié. L’exécution sous Docker reste à vérifier. Reconstruisez l’image et vérifiez son fonctionnement séparément avant toute acceptation.
+Le fichier d’origine `Dockerfile.recovery` exécute le test commun de NODE et WALLET. Pour le lecteur historique installé, choisissez `Dockerfile.observer`. Reprenez le dépôt propre et le dossier privé de l’étape 1. Utilisez un compte sans privilèges et un moteur Docker local sur un hôte Linux amd64 réservé aux essais. La compilation hors ligne exige que le moteur local puisse retrouver l’image Python approuvée par son empreinte sans consulter le registre.
 
 ```sh
-mkdir context
-cp -L wheels/*.whl "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" "$CRYPTOGENESIS_LIBSODIUM" context/
-cp "$Q/Dockerfile.recovery" context/Dockerfile
-docker build --network=none --pull=false --platform=linux/amd64 -t sovereign-recovery-review context
-docker run --rm --network=none --read-only sovereign-recovery-review --help
+cd "$WORK"
+docker image inspect python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 >/dev/null
+python3 -IB "$Q/qualify_observer.py" --wheel "$WORK"/wheels/*.whl --output "$WORK/observer"
 ```
+
+The script checks the three approved inputs, builds twice without cache, and runs a disposable 20-height TEST history with networking disabled. It verifies the H1 receipt, two witness handovers, both seal formats and the enrolled instrument. A wrong manifest must fail. The second image reads the restored state after the transport copy is removed. In `observer/receipt.json` compare both image IDs as well as the runtime and cold results. Matching replay results alone cannot establish byte-identical images. No deployment or signing authority follows. If any check fails, keep the output and diagnostics and start in a fresh directory after identifying the cause.
+
+Le script vérifie les trois entrées, reconstruit deux fois sans cache et produit un historique TEST jetable de 20 blocs sans réseau. Il vérifie le reçu du premier bloc, les deux changements de témoins, les deux formats et l’instrument inscrit. Un manifeste erroné doit être refusé. Après suppression de la copie de transport, la seconde image relit l’état restauré. Dans `observer/receipt.json`, comparez les identifiants des deux images, le moteur et la relecture à froid. Des résultats identiques ne suffisent pas à prouver que les images sont identiques. Cet essai n’autorise ni déploiement ni signature réelle. En cas d’échec, gardez les résultats et les diagnostics. Identifiez la cause avant de reprendre dans un nouveau dossier.
+
+The optional `--prepare-ci` flag permits network access during preparation on a disposable CI runner. It retrieves the pinned base and, if necessary, downloads authenticated Debian packages inside a stock container with no host mounts. Library pins still have to match. The build context contains only the observer recipe, wheel and two libraries. Runtime containers have no network access.
+
+Sur un hôte d’intégration jetable, l’option `--prepare-ci` permet l’accès réseau pendant la préparation. Elle récupère l’image de base épinglée et, au besoin, télécharge les paquets Debian authentifiés dans un conteneur sans dossier hôte monté. Les empreintes des bibliothèques doivent toujours correspondre. Seuls la recette, le paquet Python et les deux bibliothèques entrent dans la compilation. Les essais s’exécutent sans réseau.
 
 ## Reader contract / Contrat de lecture
 

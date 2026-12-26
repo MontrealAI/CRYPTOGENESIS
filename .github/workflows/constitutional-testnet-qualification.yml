@@ -233,3 +233,36 @@ jobs:
           name: integrated-node-recovery
           path: integrated/
           if-no-files-found: error
+  installed-observer-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Rebuild the TEST observer and verify a native history after a cold restart
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          umask 077
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          q=research/genesis_test/constitutional_testnet
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r "$q/requirements-build.txt"
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          python -B "$q/build_installed.py" "$tmp/wheels" > "$tmp/build.json"
+          python -IB "$q/qualify_observer.py" --wheel "$tmp"/wheels/*.whl --prepare-ci --output observer
+          cp "$tmp/build.json" observer/
+          (cd observer && sha256sum *.json > SHA256SUMS)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: installed-observer-recovery
+          path: observer/
+          if-no-files-found: error
