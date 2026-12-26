@@ -12,6 +12,14 @@
 
 **🌌♾️ SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET** is the designated final pre-production TESTnet. Qualification is in progress; it is not live. The prospective separate 1 billion valueless TEST environment is based on the original v3.3.3 core qualification. The existing Community TEST 00001 history and financial SOV remain distinct. This product name does not change the source revision, certify a release, or authorize production activation. [Qualification workstream](https://github.com/MontrealAI/CRYPTOGENESIS/pull/341) · [Evidence register](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188)
 
+**Qualification is non-negotiable.** Demonstrate constitutional integrity, cryptographic resilience, operational continuity, and full qualification of SOVEREIGN Ω NODE ∞ and SOVEREIGN Ω WALLET ∞ before any authorized production release.
+
+The long-term objective is a sovereign economy that expands the capacity to create useful, verifiable value: scientific invention, productive infrastructure, energy and resource efficiency, and accountable reinvestment. Qualification must measure outcomes, costs, reproducibility, ownership and lawful authority; simulated gains are not realized wealth. Preserve certified history and independently verifiable settlement through technological succession. 
+
+*Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.*
+
+*One Genesis. Infinite Evolution.*
+
 [**Community TEST 00001 · Start here**](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · Valueless TEST. Public access is closed. [Disposable Docker recovery](deploy/community-test-portable/README.md)
 
 [**Download GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/downloads.html) · [Verify a download](docs/GENESIS-PARTICIPATION-EN.md#verify) · [How SOV works](docs/GENESIS-PARTICIPATION-EN.md#sov) · [Français](README.fr.md)
