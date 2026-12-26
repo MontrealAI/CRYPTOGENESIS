@@ -47,6 +47,34 @@ class StellarExplorerTests(unittest.TestCase):
                           'e05659c9eb12283feaf7d7e07f50d73a1016c581c62ecf67898114329e0d864c"', card)
             self.assertIn(f'href="continuity/{home}"', page)
 
+    def test_constitutional_testnet_branding_is_separate_and_not_live(self):
+        for home, status, label in [
+                ('index.html', 'Qualification in progress · Not live', 'Follow qualification'),
+                ('fr.html', 'Qualification en cours · Non opérationnel', 'Suivre la qualification')]:
+            page = self.files[home].decode()
+            self.assertEqual(page.count('id="constitutional-testnet"'), 1)
+            self.assertIn('href="#constitutional-testnet"', page)
+            card = page.split('id="constitutional-testnet"', 1)[1].split('</section>', 1)[0]
+            self.assertIn('SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET', card)
+            self.assertIn(status, card)
+            self.assertIn(label, card)
+            self.assertIn('Qualification is non-negotiable.' if home == 'index.html' else
+                          'La qualification est non négociable.', card)
+            self.assertIn('SOVEREIGN Ω NODE ∞', card)
+            self.assertIn('SOVEREIGN Ω WALLET ∞', card)
+            self.assertIn('Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.'
+                          if home == 'index.html' else
+                          'Au-delà de la résistance quantique. Vers une résilience cryptographique superintelligente.',
+                          card)
+            self.assertIn('One Genesis. Infinite Evolution.' if home == 'index.html' else
+                          'Une Genèse. Une évolution infinie.', card)
+            self.assertIn('v3.3.3', card)
+            self.assertIn('Community TEST 00001', card)
+            self.assertNotIn('wallet.html', card)
+            self.assertNotIn('button primary', card)
+            self.assertNotIn('<script', card)
+            self.assertEqual(page.count('id="test-room"'), 1)
+
     def test_bilingual_routes_match_the_registered_source_and_freeze(self):
         publication.verify_links(self.files)
         edition = publication.public_edition
