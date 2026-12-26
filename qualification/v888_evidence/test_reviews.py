@@ -1,0 +1,65 @@
+import json
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.exceptions import InvalidSignature
+import inventory
+import test_inventory as fixtures
+import verify_reviews as v
+import unittest
+
+
+class Reviews(unittest.TestCase):
+    setUp = fixtures.Check.setUp
+
+    def write(self, name, obj):
+        raw = json.dumps(obj).encode()
+        (self.root / name).write_bytes(raw)
+        return fixtures.sha(raw)
+
+    def bundle(self, swap=False, partial=False, shared=False):
+        keys = {role: Ed25519PrivateKey.generate() for role in ("producer", "reviewer")}
+        if shared:
+            keys["producer"] = keys["reviewer"]
+        policy = dict(start=10, end=100, genesis=self.base["genesis"], build=self.base["build"])
+        policy.update({k: key.public_key().public_bytes_raw().hex() for k, key in keys.items()})
+        p = self.write("policy", policy)
+        records = {}
+        for gate in sorted(inventory.REQUIRED):
+            row = dict(self.base, gate=gate, environment="live-test", result="pass",
+                       artifact=self.write(gate + ".artifact", ["fixture", gate]))
+            env = dict(issued=20, expires=80, report=self.write(gate + ".report", ["review", gate]))
+            for role, key in keys.items():
+                msg = v.message(dict(row, role=role, policy=p, issued=20, expires=80, report=env["report"]))
+                env[role] = (keys["producer"] if swap else key).sign(msg).hex()
+            row["review"] = self.write(gate + ".review.json", env)
+            records[gate] = self.write(gate + ".json", row)
+            if partial:
+                break
+        return self.root, self.write("inventory.json", dict(self.base, records=records)), self.root/"policy", p
+
+    def test_no_activation(self):
+        result = v.verify(*self.bundle(), 25)
+        self.assertEqual((result["authorization"], result["live_qualification"]), ("NONE","HOLD"))
+
+    def test_self_review(self):
+        with self.assertRaises(InvalidSignature):
+            v.verify(*self.bundle(swap=True), 25)
+        with self.assertRaises(ValueError):
+            v.verify(*self.bundle(shared=True), 25)
+
+    def test_incomplete(self):
+        with self.assertRaises(ValueError):
+            v.verify(*self.bundle(partial=True), 25)
+
+    def test_time(self):
+        b = self.bundle()
+        for now in (9, 19, 80, 100):
+            with self.assertRaises(ValueError):
+                v.verify(*b, now)
+
+    def test_changed_files(self):
+        for name in ("policy", "node.archive.artifact", "wallet.english.report",
+                     "settlement.native.review.json"):
+            b = self.bundle()
+            self.write(name, "changed")
+            with self.assertRaises(ValueError):
+                v.verify(*b, 25)
