@@ -182,3 +182,33 @@ examiné séparément, doit reproduire les règles de garde, de mandats, de
 succession, de gouvernance, de règlement, de reprise et de continuité avant
 l’ouverture. Une nouvelle activation exige sa propre autorisation; aucune
 opération n’est lancée par ce dossier. Le coût supplémentaire doit rester C$0.
+
+### v8.8.8 NODE ∞ and WALLET ∞ · same-history recovery / reprise du même historique
+
+From a clean reviewed commit on GitHub, run on Linux/amd64 with Docker:
+
+```sh
+sh research/genesis_test/constitutional_testnet/recover-test.sh
+```
+
+The build retrieves the public commit and stock TEST reference over the network.
+The one-shot container runs offline, unprivileged, with temporary storage and
+no host volumes. No local uncommitted changes are used. Record the commit and
+image ID printed on stderr alongside the JSON on stdout. The image is a test
+harness, not an authenticated operational release. Some build inputs (including
+the Node image tag and system packages) still need immutable release pins.
+
+For each disposable network, the runner removes the local browser packet before
+IPFS retrieval. With the origin stopped, a fresh peer obtains history and the
+public wallet packet from the restarted replica. Native replay restores a new
+keyless NODE database. The runner reopens that database, checks the local pins,
+and gives the recovered packet to the JS verifier and offline EN/FR Chromium UI.
+No live enrollment, SOV authority, public availability, independent operator,
+physical wallet recovery or unattended signing claim follows from this drill.
+The v3.3.3 fixture name and its TEST authority refusal remain unchanged.
+
+Depuis une révision publiée et vérifiée, exécuter la commande ci-dessus sous
+Linux/amd64 avec Docker. La construction accède au réseau. Le test hors ligne
+restaure deux historiques temporaires après le retrait de la source IPFS.
+Le portefeuille vérifie les reçus récupérés en anglais et en français.
+Aucune ouverture publique, autorisation financière ou garde réelle des clés.
