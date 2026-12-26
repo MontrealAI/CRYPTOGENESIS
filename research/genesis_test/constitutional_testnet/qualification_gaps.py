@@ -43,6 +43,25 @@ GAPS = {
 }
 
 
+def recovery_regression(trial):
+    """Local regression threshold only. Unattended service needs independent evidence."""
+    require(trial["backend"] == "EVP" and trial["height"] >= 122)
+    rows = trial["rolling_recovery"]
+    expected = list(range(10, trial["height"]-1, 10))
+    require([r["stopped_height"] for r in rows] == expected and trial["restarts"] == len(rows)+1)
+    require({r["seat"] for r in rows} == {f"seat-{i}" for i in range(4)})
+    gaps = trial["finality_gaps_ms"]
+    require(len(gaps) == trial["height"] and all(type(g) is int and g >= 0 for g in gaps))
+    require(max(gaps) == trial["max_finality_gap_ms"] < 91000)
+    for row in rows:
+        h = row["stopped_height"]
+        require(row["offline_final_height"] == h+1 and row["rejoined_height"] == h+2)
+        require(all(type(row[k]) is int and 0 <= row[k] < 91000 for k in (
+            "stop_ms", "offline_payment_ms", "boot_ms", "catchup_observed_ms")))
+        require(row["catchup_observed_ms"] >= row["boot_ms"])
+        require(row["stop_ms"] + row["offline_payment_ms"] + row["catchup_observed_ms"] < 91000)
+
+
 def report(raw, revision):
     data = json.loads(raw, object_pairs_hook=unique)
     require(set(GAPS) == REQUIRED and len(REQUIRED) == 29)
@@ -63,6 +82,7 @@ def report(raw, revision):
             and data["browser_ui_qualification"]["verified_receipts"] == 4
             and data["ipfs_peer_qualification"]["exact_car_cid_rebuild"] == "PASS")
     trial = data["elapsed_trial"]
+    recovery_regression(trial)
     require(trial["seconds"] >= 120 and trial["replayed"] is True and trial["restarts"] >= 1
             and trial["height"] >= 8 and trial["partition_pause_ms"] >= 8000
             and authority["tls_loopback_processes"] == 4 and authority["partition_ms"] >= 8000

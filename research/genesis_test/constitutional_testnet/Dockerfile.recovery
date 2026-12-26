@@ -21,6 +21,7 @@ RUN echo "$REVISION" | grep -Eq '^[0-9a-f]{40}$' \
     && node /opt/npm/bin/npm-cli.js --prefix wallet-adapters/browser ci --ignore-scripts --no-audit --no-fund \
     && git config --system --add safe.directory /opt/source
 LABEL org.opencontainers.image.revision=$REVISION
+ENV CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 ENV HOME=/tmp GIT_OPTIONAL_LOCKS=0
 USER 65532:65532
-ENTRYPOINT ["python","-I","-B","research/genesis_test/constitutional_testnet/qualify_stack.py","--repo",".","--authority","--soak-seconds","120","--browser","--browser-ui","--ipfs","/opt/kubo/ipfs"]
+ENTRYPOINT ["python","-I","-B","research/genesis_test/constitutional_testnet/qualify_stack.py","--repo",".","--authority","--soak-seconds","120","--recovery-regression","--browser","--browser-ui","--ipfs","/opt/kubo/ipfs"]

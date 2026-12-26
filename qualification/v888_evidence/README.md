@@ -65,3 +65,46 @@ For each gate, add the exact artifact bytes at GATE.artifact, the independent re
 This classical signature check supplements the native verification process. It cannot certify post-quantum security. Check independence, current authority, revocation, underlying native signatures, reproducibility, adverse results and scientific validity separately. Even a fully signed synthetic bundle returns HOLD. Never use process success as launch authority.
 
 Utiliser Python 3.12 et cryptography 50.0.0 sur une copie en lecture seule. Authentifier séparément les empreintes de la politique et de l’inventaire. Vérifier l’horloge, les habilitations, les révocations et l’indépendance des personnes. Deux clés distinctes signent chaque dossier et l’empreinte du rapport. Ces signatures classiques ne démontrent aucune résistance postquantique. Vérifier les preuves natives et reproduire les résultats avant toute décision. Même un dossier complet reste en attente de qualification.
+
+## Continuous operation review supplement
+
+Run from this directory against a read-only, independently obtained bundle.
+Use the separately authenticated policy and inventory digests described above.
+
+```sh
+python3 -B continuity.py DIRECTORY INVENTORY_SHA256 POLICY POLICY_SHA256
+```
+
+This additional check requires the full set of 29 producer and reviewer
+signature pairs. The signed `operations.renewal.artifact` must be a JSON
+object with schema `sovereign.test.observed-window.v1`, genesis and build
+matching the signed policy, links and intervals. The links object maps each
+name in `continuity.LINKS` to the exact artifact digest in the same inventory.
+It binds the custody, replacement, shutdown, continuity, independent
+settlement and finality records to the window. Never use operational keys
+for review signatures. Keep raw private material outside the evidence bundle.
+
+Each interval contains these fields.
+
+| Fields | Meaning |
+|---|---|
+| begin, end | Integer UTC epoch seconds for adjoining half-open intervals. Include every interruption. |
+| from_height, to_height, from_tip, to_tip | Certified heights and native two-part block commitments. The next interval starts at the preceding end. |
+| mac_offline, ubuntu_offline, exclusive_signer | Boolean declarations covering the entire interval. Review independent device power records, signer exclusion and restore evidence. |
+| renewals | Count consecutive completed witness renewals in this interval only. Verify signatures and expiry against the underlying receipts. |
+| outage_seconds, incremental_cents | Nonnegative integers. Any service outage or incremental cost invalidates this window. |
+| observation | SHA-256 of the distinct redacted evidence file named DIGEST.observation in the same directory. Include probe times, independent clocks, availability, failed probes and source references. |
+
+Require at least 259,200 consecutive seconds with both computers offline, zero
+incremental cost and at least two renewals. Do not add time across networks,
+builds, gaps or simulated clocks. Restart the observation window after a break.
+This checker validates signed declarations, attached bytes and interval
+consistency. It cannot establish the truth of the underlying logs, omission
+of incidents, reviewer independence, hardware power state, actual custody,
+or validity of native proofs. Reproduce these separately. A successful review
+still returns HOLD and no authorization.
+
+La vérification exige 29 paires de signatures et au moins 72 heures continues
+sur la même installation. Les deux ordinateurs doivent rester hors ligne.
+Examiner séparément les journaux, les preuves de garde exclusive, les coûts
+et les reçus natifs. Le résultat ne permet aucune mise en service.
