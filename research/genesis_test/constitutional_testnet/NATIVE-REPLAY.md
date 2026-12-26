@@ -26,7 +26,29 @@ python3 -ISB "$d/replay_fixture.py" --runtime "$base/runtime" --proof "$FIXTURE"
 | Runtime manifest / Manifeste | `fb8181b0597e5d4891acd91cbd1662a96e5fc1f5592be21409f1093f7a331818` |
 | pins.json | `1bd6a87b4e61dd085a7f28ccbbaa2499122f99d00caf538661bda04f94e3de74` |
 | seals.jsonl | `504d0ea3bc817d6fbd701d118ce5b51e22330792288d612e2cbab7220751befc` |
-| retained/trust.json | `$(sha256sum ../proof/retained/trust.json | cut -d' ' -f1)` |
+| retained/trust.json | `trust` in verified `pins.json` / champ du manifeste vérifié |
+
+For the published 700-block sample only, run this check before recovery. Take the expected hash from the reviewed manifest. Stop on either mismatch. Matching historical files cannot establish current witness freshness.
+
+Pour le seul échantillon publié de 700 blocs, effectuer ce contrôle avant la reprise. Lire l’empreinte attendue dans le manifeste vérifié. Arrêter en cas d’écart. Cette comparaison historique ne confirme pas la validité actuelle des attestations.
+
+```sh
+python3 -ISB - "$FIXTURE" <<'PY'
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+raw = (root / "pins.json").read_bytes()
+if sha256(raw).hexdigest() != "1bd6a87b4e61dd085a7f28ccbbaa2499122f99d00caf538661bda04f94e3de74":
+    raise SystemExit("STOP · pins.json")
+expected = json.loads(raw)["trust"]
+if sha256((root / "retained/trust.json").read_bytes()).hexdigest() != expected:
+    raise SystemExit("STOP · retained/trust.json")
+print("OK · retained/trust.json", expected)
+PY
+```
 
 To regenerate a new history with different disposable keys, run `python3 -B "$d/exercise_replay.py" --blocks 700`. New identities change all dependent hashes. For peer recovery, follow [the IPFS exercise](NATIVE-IPFS.md). An interruption leaves the original input intact. Preserve it and the independently pinned values. Only a completed `verified` directory may enter cold verification. Use a new destination for a retry. Never replace a current signer directory, active journal or certified state from this exercise.
 
