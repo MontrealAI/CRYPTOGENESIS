@@ -216,15 +216,17 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None):
                 require(sum(a["balance"] for a in reader.ledger.state["accounts"].values()) == supply,
                         "IPFS replay conserved supply")
                 require(wallet_sdk.certify(reader.blocks, txid)["block_id"] == tip, "IPFS native receipt")
-            with closing(Store(destination, packet["genesis"], crypto=Keyless())) as cold:
-                require(cold.validator is None and cold.ledger.height == 1
-                        and cold.ledger.chain_id == chain_pin and cold.ledger.tip == tip
-                        and cold.ledger.state_commitment() == state_pin
-                        and cold.db.execute("PRAGMA integrity_check").fetchone()[0] == "ok",
-                        "cold IPFS observer mismatch")
-                if browser:
-                    recovery.recover(root / name / "browser-fixture.json", proof, wallet_pins[name],
-                                     cold.ledger.chain_id, cold.ledger.tip, txid)
+            request = {"genesis": packet["genesis"], "pins": {
+                "chain": chain_pin, "tip": tip, "height": 1, "state": state_pin,
+                "supply": supply, "receipt_height": 1, "receipt_block": tip, "transaction": txid}}
+            readback = codec.loads(subprocess.check_output([
+                sys.executable, "-I", "-B", str(Path(__file__).with_name("cold_observer.py")),
+                str(stock), str(destination)], input=codec.canonical(request), timeout=90))
+            require(readback == {"chain_id": chain_pin, "block_id": tip, "id": txid,
+                                 "height": 1, "state": "verified"}, "cold observer receipt mismatch")
+            if browser:
+                recovery.recover(root / name / "browser-fixture.json", proof, wallet_pins[name],
+                                 readback["chain_id"], readback["block_id"], readback["id"])
             recovered.add(name)
 
         ipfs_result = transport.exercise_ipfs(repo, root, ipfs, public, replay)
@@ -288,6 +290,7 @@ def main():
                         and ui["cross_network_receipt_or_profile_refusals"] == 6,
                         "missing offline bilingual proof")
             result["integrated_recovery"] = {
+                "fresh_observer_processes": 2,
                 "origin_offline": True, "cold_ipfs_observers": 2, "restored_wallet_packets": 2,
                 "scope": "disposable TEST only; offline proofs; synthetic witness clock",
                 "live_qualification": "HOLD", "authorization": "NONE"}

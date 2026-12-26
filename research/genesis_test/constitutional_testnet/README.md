@@ -201,7 +201,8 @@ the Node image tag and system packages) still need immutable release pins.
 For each disposable network, the runner removes the local browser packet before
 IPFS retrieval. With the origin stopped, a fresh peer obtains history and the
 public wallet packet from the restarted replica. Native replay restores a new
-keyless NODE database. The runner reopens that database, checks the local pins,
+keyless NODE database. A new Python process reopens each database, checks integrity,
+supply and state against local pins, reconstructs the settled receipt from disk,
 and gives the recovered packet to the JS verifier and offline EN/FR Chromium UI.
 No live enrollment, SOV authority, public availability, independent operator,
 physical wallet recovery or unattended signing claim follows from this drill.
