@@ -47,10 +47,13 @@ def wheel(destination, *, stock=False):
             if body.count(original) != 1:
                 raise ValueError("unexpected base distribution")
             project.write_text(body.replace(original, renamed), encoding="utf-8", newline="\n")
+        # pip records generated file modes inside the wheel. Normalize only
+        # this child, inside private temporary and destination directories.
         subprocess.run([sys.executable, "-I", "-m", "pip", "wheel", "--no-build-isolation",
                         "--no-cache-dir", "--no-index", "--no-deps", "-q", "-w", str(destination), "."],
-                       cwd=staging, check=True, env=env)
+                       cwd=staging, check=True, env=env, umask=0o022 if os.name == "posix" else -1)
     artifact, = destination.glob("*.whl")
+    artifact.chmod(0o600)
     return dict(commit=commit, tree=git("rev-parse", commit+"^{tree}"),
                 profile="ordinary" if stock else "constitutional-TEST-only", authority="NONE",
                 file=artifact.name, bytes=artifact.stat().st_size,

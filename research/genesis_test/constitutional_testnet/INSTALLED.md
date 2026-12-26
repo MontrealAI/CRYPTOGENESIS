@@ -109,3 +109,9 @@ chmod 700 "$PROOF/retained" "$PROOF/retained/evidence"
 chmod 600 "$PROOF/retained/trust.json" "$PROOF"/retained/evidence/*.json
 restore_test seals "$PROOF" pins.json d1512ea8d96f23fa90fd7760f9a8ae24e2dc209921787954629ec681c74b702d reviewed700
 ```
+
+## Build permissions / Permissions de compilation
+
+On Linux, keep the caller at `umask 077`. Only the offline pip wheel subprocess uses a fixed mask of 022 inside private directories so its internal file modes reproduce the expected digest. The output directory stays 0700 and the finished wheel is 0600. Installation and recovery retain the caller’s private mask. From the clean checkout, run `python3 -B "$Q/test_build_installed.py" -v` to compare both distributions byte for byte under masks 077 and 022.
+
+Sous Linux, gardez `umask 077`. Seul le sous-processus de compilation hors ligne de pip utilise 022 dans des dossiers privés afin de reproduire les permissions internes et l’empreinte attendue. Le dossier reste à 0700 et le paquet produit est à 0600. L’installation et la reprise conservent le masque privé. La commande ci-dessus compare les deux distributions octet par octet avec les deux masques.
