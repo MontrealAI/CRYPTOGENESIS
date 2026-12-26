@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>FRONTIER Ω · Compute planner / Planification des calculs</title>
+<style>@@CSS@@</style></head>
+<body>
+<header><div class="wrap brand"><b>FRONTIER <em>Ω</em></b><span class="status">TEST</span>
+<span class="device" id="privacy"></span><div class="lang"><button id="en" lang="en">EN</button><button id="fr" lang="fr">FR</button></div>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1 id="heading"></h1><div id="subtitle"></div></div>
+<div class="actions"><button id="import"></button><button id="export"></button><button class="solid" id="print"></button></div></div>
+<div class="layout">
+<aside>
+<section class="config">
+<h2 id="config"></h2>
+<label id="samplesLabel" for="samples"></label><select id="samples"></select>
+<p id="source" class="note"></p>
+<div class="buttons"><button id="meterFile"></button><button id="meterSave"></button></div>
+<details id="csvHint"><summary id="meterHelp"></summary>
+<label for="step" id="cadence"></label><select id="step"><option>1</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>60</option></select>
+<p id="meterFormat"></p><code>date,time,watts<br>2026-01-14,00:00,418</code></details>
+<div class="pair"><label><span id="capLabel"></span><input id="cap" inputmode="numeric"></label>
+<label><span id="reserveLabel"></span><input id="reserve" inputmode="numeric"></label></div>
+<p id="reserveNote" class="note"></p>
+<hr><h2 id="outage"></h2>
+<div class="pair"><label><span id="proposedLabel"></span><input id="proposed" placeholder="12:00"></label>
+<label><span id="durationLabel"></span><input id="duration" inputmode="numeric"></label>
+<label><span id="readyLabel"></span><input id="ready" placeholder="08:00"></label>
+<label><span id="deadlineLabel"></span><input id="deadline" placeholder="18:00"></label></div>
+<p id="windowNote" class="note"></p>
+<button id="edit"></button>
+<button id="run" class="solid"></button>
+</section>
+<section class="explainer"><h3 id="modelHeading"></h3><p id="modelText"></p><details><summary id="about"></summary><div id="credit"></div></details></section>
+</aside>
+<div id="right">
+<div id="feedback" role="status" aria-live="polite"></div>
+<section id="editor" hidden>
+<div class="flex"><h2 id="queue"></h2><button id="close"></button></div>
+<p class="note" id="orderNote"></p>
+<div class="scroll"><table class="jobs"><thead id="jobHead"></thead><tbody id="jobBody"></tbody></table></div>
+<div class="actions"><button id="add"></button><button id="loadJobs"></button><button id="saveJobs"></button><button id="solve" class="solid"></button></div>
+<p class="note" id="jobHelp"></p>
+</section>
+<div id="result"></div>
+</div></div>
+<footer><span>SOVEREIGN Ω v8.8.8 · MONTREAL.AI</span><span id="footer"></span></footer>
+<input id="file" type="file" hidden>
+</main>
+<noscript>This local file needs JavaScript. Ce fichier local requiert JavaScript.</noscript>
+<script>@@JS@@</script>
+</body></html>
