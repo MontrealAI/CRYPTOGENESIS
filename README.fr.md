@@ -10,6 +10,8 @@
 
 **[État du réseau](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/etat.html#genesis)** · Les paiements en SOV seront accessibles au public après la Genèse financière et l’ouverture officielle du réseau.
 
+**🌌♾️ SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET** est le nom officiel du dernier réseau d’essai avant la production. Sa qualification est en cours; il n’est pas en service public. Cet environnement distinct, prévu pour un milliard de TEST sans valeur monétaire, s’appuie sur la qualification du noyau original v3.3.3. L’historique de Community TEST 00001 et le SOV financier restent distincts. Ce nom de produit ne modifie pas la révision du code, ne certifie aucune version et n’autorise pas la mise en production. [Qualification](https://github.com/MontrealAI/CRYPTOGENESIS/pull/341) · [Registre des preuves](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188)
+
 [**TEST communautaire 00001 · Commencer ici**](docs/COMMUNITY-TEST-00001-REPRODUCTION.md) · Les TEST sont sans valeur monétaire. L’accès public reste fermé. [Reprise sur données jetables avec Docker](deploy/community-test-portable/README.md)
 
 [**Télécharger GENESIS ∞**](https://montrealai.github.io/CRYPTOGENESIS/ecosystem/telechargements.html) · [Vérifier un fichier](docs/GENESIS-PARTICIPATION-FR.md#verify) · [Comprendre le SOV](docs/GENESIS-PARTICIPATION-FR.md#sov) · [English](README.md)
