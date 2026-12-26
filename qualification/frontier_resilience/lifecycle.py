@@ -65,11 +65,20 @@ def exact(actual, expected):
         raise ValueError('evidence or scope mismatch')
 
 
-def review(root, kind, receipt, evidence, parent=None):
+def review(root, kind, receipt, evidence, parent=None, parent_output=None):
     """Require the precise candidate and freshly recomputed evidence before use."""
+    exact(evidence['study'], discovery())
     if kind == 'maintenance':
-        if parent is None or retained(root, parent)['kind'] != 'priority':
+        if parent is None or evidence['priority_receipt'] != parent:
             raise ValueError('missing priority record')
+        prior = retained(root, parent)
+        expected = {'study': evidence['study'], 'seed': evidence['seed'], 'cases': [
+            {key: row[key] for key in ('request', 'priority', 'count_first')} for row in evidence['cases']]}
+        reviewed = review(root, 'priority', prior['candidate'], expected)
+        if parent_output is None:
+            raise ValueError('missing independently calculated parent plans')
+        exact(retained(root, prior['output']), parent_output)
+        exact(prior, reviewed | {'output': sha256(canonical(parent_output))})
     data = sha256(canonical(evidence))
     exact(retained(root, data), evidence)
     exact(retained(root, receipt), candidate(kind, data, parent))
@@ -77,10 +86,10 @@ def review(root, kind, receipt, evidence, parent=None):
             'permitted_action': 'local-' + kind + '-analysis', 'parent': parent}
 
 
-def exercise(root, kind, evidence, action, parent=None):
+def exercise(root, kind, evidence, action, parent=None, parent_output=None):
     """Exercise only a local, preinstalled calculation and preserve its receipt."""
     proposal = candidate(kind, retain(root, evidence), parent)
-    record = review(root, kind, retain(root, proposal), evidence, parent)
+    record = review(root, kind, retain(root, proposal), evidence, parent, parent_output)
     usage = action()
     record['output'] = retain(root, usage)
     receipt = retain(root, record)

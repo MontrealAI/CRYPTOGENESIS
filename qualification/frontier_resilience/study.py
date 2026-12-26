@@ -132,7 +132,7 @@ def cohort(root, profiles, samples, seed, measure=None):
         return {'groups': [transfer(root, group, tasks, profiles, samples)
                            for group, tasks in zip(batched(records, 3), batched(inputs, 3), strict=True)]}
 
-    g2 = lifecycle.exercise(root, 'maintenance', g2_evidence, maintenance, g1)
+    g2 = lifecycle.exercise(root, 'maintenance', g2_evidence, maintenance, g1, priority())
     groups = retained(root, retained(root, g2)['output'])['groups']
     gain = [r['priority'] - r['count_first'] for r in records]
     saved = [g['noon_worst_loss'] - g['worst_loss'] for g in groups]
