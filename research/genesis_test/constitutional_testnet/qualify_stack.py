@@ -306,7 +306,11 @@ def main():
                         help="rehearse TEST-only succession from the candidate commit instead of stock")
     parser.add_argument("--soak-seconds", type=int, default=0,
                         help="additional independent disposable four-peer history, elapsed seconds")
+    parser.add_argument("--recovery-regression", action="store_true",
+                        help="exercise all four seats through the height-120 cold restart")
     args = parser.parse_args()
+    if args.recovery_regression and not args.soak_seconds:
+        parser.error("--recovery-regression needs an elapsed trial")
     if args.soak_seconds < 0 or (args.soak_seconds and not args.authority):
         parser.error("elapsed peer trial requires --authority and positive seconds")
     revision = subprocess.check_output(["git", "-C", str(args.repo.resolve()), "rev-parse", "HEAD"],
@@ -332,7 +336,8 @@ def main():
             result["native_variant_sha256"] = tested
             if args.soak_seconds:
                 import peer_trial
-                result["elapsed_trial"] = peer_trial.run(root / "elapsed", args.soak_seconds, revision)
+                options = {"minimum_height": 122, "pause": 0} if args.recovery_regression else {}
+                result["elapsed_trial"] = peer_trial.run(root / "elapsed", args.soak_seconds, revision, **options)
         if args.browser:
             script = args.repo.resolve() / "research/genesis_test/constitutional_testnet/verify_browser.mjs"
             output = subprocess.check_output(["node", str(script),

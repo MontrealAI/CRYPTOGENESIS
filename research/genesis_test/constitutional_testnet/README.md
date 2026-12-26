@@ -303,3 +303,45 @@ locaux valident les blocs, interrompent les échanges entre deux groupes puis
 convergent. La seconde exécution mesure le temps réel sur une chaîne distincte.
 Les deux essais partagent une seule administration et ne prouvent aucune
 disponibilité publique.
+
+### Height-120 recovery regression
+
+Run `sh research/genesis_test/constitutional_testnet/recover-test.sh` from the
+reviewed commit. The isolated Linux amd64 image selects the repository's
+existing in-process OpenSSL EVP backend from the system libcrypto package.
+It retains the complete native database, lock and signed-seal checks. No
+trusted snapshot is substituted. The original wheel stays unchanged.
+
+After the height-five restart, the second disposable history cycles through
+all four validators at ten-height intervals. For planned maintenance it chooses
+a seat outside the next two proposers. Peer reads omit that endpoint while
+the certified roster stays fixed at four. Three validators must finalize one
+new transfer before the fourth process is started. A second transfer proceeds
+concurrently with its startup. Before another interruption, the replacement
+process must report the original durable height and then the same new tip and
+store height as its peers. A slow or absent returning peer can still delay
+the next test step. This is scheduled maintenance, not arbitrary outage tolerance.
+
+The container exercises the restart at height 120, removes the old three-second
+pacing pause for this regression and continues through at least height 122.
+The elapsed receipt reports monotonic milliseconds for stop, payment with
+one seat absent, startup, and observed catch-up including the second payment.
+Startup overlaps catch-up. Do not sum them. The gap series measures time
+between observed finalized blocks, including test coordination. The largest
+gap and each observed maintenance cycle must stay below the historical
+91,000 ms observation. This is a regression check, not a service guarantee.
+CPU, history length and chosen proposer affect timings. Compare like workloads.
+
+For an isolated native-only check with the same installed library on Debian
+amd64, run from a clean candidate checkout.
+
+```sh
+CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3 \
+python3 -IB research/genesis_test/constitutional_testnet/qualify_stack.py \
+  --repo . --authority --soak-seconds 120 --recovery-regression
+```
+
+La reprise programmée conserve le quorum de trois sur quatre et vérifie
+le premier paiement avant le redémarrage du quatrième processus. La mesure
+locale ne constitue ni une preuve de garde indépendante ni une observation
+de disponibilité publique pendant 72 heures.
