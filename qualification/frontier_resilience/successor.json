@@ -1,0 +1,19 @@
+{
+  "schema": "sovereign.frontier-resilience.successor.v1",
+  "parent": "eee938db6575b44f94e38d7b8a50ba24389de0a2",
+  "parent_study": "b57f313f33e173a842c6b1e6ea1a8eec0940d4ce9529217d8555fc883ebf072c",
+  "parent_transfer": "2455343585b88695842dce0a35c16fee0d03d31614b54f9264c10ad68d3418e8",
+  "decision": "Test one faster exact solver for priority, single outage and six durations. The old measurements, losses, controls, generator and operating scope remain unchanged.",
+  "sampling": "Generate two cohorts from the first and second eight hex digits of the GitHub commit that first freezes the candidate and new comparison harness. Unsigned integers, no seed choice. For a subsequent implementation change, preserve all results and freeze the changed implementation again. No retiming to discard a loss.",
+  "workload": "All 18 oracle.cases per seed. Three public UCI transfer dates. Every queue answers all three questions. For the single-outage task use the generator's original duration, for the batch use 15,30,45,60,90,120. Check disjointness from all four earlier cohorts by full queue digest. Earlier cohorts are regression tests only.",
+  "controls": {
+    "priority": ["original", "dense", "packed"],
+    "single": ["original", "dense", "packed"],
+    "batch": ["original_shared", "original_repeated", "dense_shared", "packed_shared"]
+  },
+  "methods": "Use frozen solver.solve, alternatives.conventional, alternatives.assisted for the first two. Use durations.solve_many, batch.repeated, batch_controls.conventional_many and batch_controls.assisted_many for the third. All routes get identical validated queues, profiles and points, no output caches or model calls. Include constructing each answer from scratch. No timing of validation or independent verification inside a route.",
+  "timing": "Two separate processes, primary then repeat. Rotate the starting route every iteration through three full cycles for each case and stage. Thus 12 observations per route for priority and single outage and 15 per route for batch. Reverse route order on repeat. Check every call after timing. Separately measure traced allocations. Record all elapsed and process CPU nanoseconds. No discarded observations.",
+  "gate": "On BOTH seeds AND BOTH passes require 10 percent lower sum of per-case medians for BOTH elapsed and CPU versus EACH listed alternative, separately by task. Use integer doubled medians. Report losing tasks. A miss leaves that task on its previous route.",
+  "correctness": "For each duration compare every output to oracle.optimum on raw rows. Check reconstructed witnesses against raw constraints, recheck all original cohorts and the previous manifests. One mismatch blocks adoption. Require non-regressing points against the original count planner and common-start worst loss against noon with strict gains in both categories on each fresh cohort.",
+  "scope": "C$0 incremental, no live assets, control, SOV, credentials, ledger changes or external authority. Energy, labor and total economic cost unknown. Local computation and same-host reproduction only. No later field example contributes to the performance gate."
+}
