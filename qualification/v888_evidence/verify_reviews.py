@@ -33,13 +33,19 @@ def message(claim):
                                ensure_ascii=True, allow_nan=False).encode("ascii")
 
 
-def verify(folder, expected, policy_path, policy_sha, now):
+def read_policy(policy_path, policy_sha):
     policy = read_json(policy_path, policy_sha)
     require(set(policy) == {"genesis", "build", "producer", "reviewer", "start", "end"})
     for k in ("genesis", "build", "producer", "reviewer"):
         require(pin(policy[k]))
     require(policy["producer"] != policy["reviewer"])
     require(type(policy["start"]) is type(policy["end"]) is int)
+    return policy
+
+
+def progress(folder, expected, policy_path, policy_sha, now):
+    """Check every supplied record. Never certify a gate from a signature."""
+    policy = read_policy(policy_path, policy_sha)
     require(policy["start"] <= now < policy["end"])
     keys = {role: Ed25519PublicKey.from_public_bytes(bytes.fromhex(policy[role]))
             for role in ("producer", "reviewer")}
@@ -63,17 +69,30 @@ def verify(folder, expected, policy_path, policy_sha, now):
             key.verify(bytes.fromhex(sig), message(dict(claim, role=role)))
 
     result = inspect(folder, expected, check_row=check)
-    require(not result["missing"])
+    # An empty inventory has no rows in which to compare these pins.
+    inventory = read_json(folder / "inventory.json", expected)
+    require(all(inventory[k] == policy[k] for k in ("genesis", "build")))
+    result["reviewed_records"] = sorted(inventory["records"])
     result["scope"] = "file integrity and review signatures only"
     result["live_qualification"] = "HOLD"
     return result
 
 
+def verify(folder, expected, policy_path, policy_sha, now):
+    result = progress(folder, expected, policy_path, policy_sha, now)
+    require(not result["missing"])
+    return result
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 5:
-        sys.exit("usage: verify_reviews.py DIRECTORY INVENTORY_SHA256 POLICY POLICY_SHA256")
+    partial = len(sys.argv) == 6 and sys.argv[1] == "--progress"
+    args = sys.argv[2:] if partial else sys.argv[1:]
+    if len(args) != 4:
+        sys.exit("usage: verify_reviews.py [--progress] DIRECTORY INVENTORY_SHA256 POLICY POLICY_SHA256")
     try:
-        print(json.dumps(verify(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]),
-                                sys.argv[4], int(time.time()))))
-    except (ValueError, OSError, RecursionError, InvalidSignature):
+        run = progress if partial else verify
+        result = run(Path(args[0]), args[1], Path(args[2]), args[3], int(time.time()))
+        print(json.dumps(result))
+        sys.exit(2 if result["missing"] else 0)
+    except (ValueError, OSError, RecursionError, InvalidSignature, TypeError, KeyError):
         sys.exit("HOLD | review verification failed")

@@ -50,6 +50,18 @@ class Reviews(unittest.TestCase):
         with self.assertRaises(ValueError):
             v.verify(*self.bundle(partial=True), 25)
 
+    def test_progress_authenticates_only_present_cases(self):
+        args = self.bundle(partial=True)
+        result = v.progress(*args, 25)
+        self.assertEqual(result["reviewed_records"], ["constitution.allocation"])
+        self.assertEqual(set(result["missing"]), inventory.REQUIRED - {"constitution.allocation"})
+        self.assertEqual((result["live_qualification"], result["authorization"]), ("HOLD", "NONE"))
+        self.write("constitution.allocation.report", ["changed"])
+        with self.assertRaises(ValueError):
+            v.progress(*args, 25)
+        with self.assertRaises(InvalidSignature):
+            v.progress(*self.bundle(partial=True, swap=True), 25)
+
     def test_time(self):
         b = self.bundle()
         for now in (9, 19, 80, 100):
