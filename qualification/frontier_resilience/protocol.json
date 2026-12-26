@@ -1,0 +1,36 @@
+{
+  "schema": "sovereign.frontier-resilience.protocol.v1",
+  "base": "faae59515c20fd6a8c6da616264169ad72b768f7",
+  "reference": {"constitution_proposal_193": "6d88912193eb95ca9deca0f038273f8e8ad5cf74", "qualification_proposal_351": "bb5e372db9996524fb28423decd7a88ed1c4745d"},
+  "beneficiary": "MONTREAL.AI and operators evaluating flexible batch work against observed variable headroom",
+  "scope": "TEST offline research only. No live control, registration, custody, SOV, economic claim, delegation or reinvestment.",
+  "horizon": "One bounded evaluation and one reproduction per frozen revision. No continuing authority.",
+  "risk": "Retrospective hindsight, synthetic priorities and one historical household. Unsafe for operating equipment.",
+  "opportunity": "construction:economy-flexible-compute",
+  "criteria": ["usefulness", "feasibility", "scalability", "resource_efficiency", "enables_successors"],
+  "rubric": "Equal weights, engineering estimates 1 low to 5 high. Require an offline oracle and no extra spending. Ties sorted by identifier.",
+  "portfolio": [
+    {"id": "priority-and-maintenance", "scores": [5,5,4,5,5], "eligible": true, "why": "Extend published headroom and ordered dispatch with exact weighted and outage decisions."},
+    {"id": "algorithm-search", "scores": [4,3,4,3,5], "eligible": true, "why": "Generate solver variants with AI and a deterministic judge. Use as a comparator before scaling the search."},
+    {"id": "meter-gap-audit", "scores": [3,5,4,5,4], "eligible": true, "why": "Missing readings already fail closed in the existing planner. Additional coverage would flag gaps by job."},
+    {"id": "load-forecasting", "scores": [5,2,4,3,4], "eligible": false, "why": "Too few distinct archived days to establish reliable out-of-sample forecast quality."},
+    {"id": "physical-load-control", "scores": [5,1,3,2,4], "eligible": false, "why": "Requires operational permissions, equipment, site constraints and independent field measurements."}
+  ],
+  "selection": "Highest total eligible score",
+  "data": "Pinned frontier_dispatch transfer index and raw UCI readings. Same three public dates for all solvers. No temporal or population holdout.",
+  "freeze": "Commit the protocol, then the solvers and workload generator before evaluation. Use the first and second 8 hexadecimal digits of the latter GitHub commit as unsigned seeds for primary and replication. No seed search.",
+  "cohort": "18 independently generated queues per seed, 6 strata times 3 dates. Ordered, single-machine, nonpreemptive jobs. Integer priorities 1 to 100, 8 to 48 jobs, outages of 15,30,45,60,90,120 minutes.",
+  "tasks": [
+    "G1 maximum completed priority points. Compare points with the published count planner descriptively. Preserve its existing behavior.",
+    "G2 exact optimal points with full replanning for every integer start of a single fixed-length outage. The zero-outage answer must preserve G1. Compare with repeated G1 as a reuse ablation.",
+    "Transfer each group of three G2 curves to one recurring maintenance start. Minimize the maximum points lost across dates, then total points lost, then start minute. Compare with fixed noon and require exhaustive optimality."
+  ],
+  "matched": "Score outputs only. Identical queues, authenticated in-memory profiles, no cached solver results, one process. Compare conventional bidirectional DP and a separately AI-designed exact solver. No paid model or runtime inference.",
+  "repetitions": 9,
+  "measure": "Rotate solver order. Record wall and process CPU ns per call including solver setup. Separately record index rebuild, input verification, raw oracle, ablation, Python allocation peaks, process peak RSS, experiment runtime and output bytes.",
+  "accept": "All scores, including every outage, must equal an independent raw-row optimizer and both alternatives. All selected schedules must pass raw-minute constraints. One disagreement rejects retention. Keep failures and rerun on new frozen workloads after any solver correction.",
+  "speed": "Report timings for both generations on each seed. Require at least 10 percent lower sum of per-task medians, in both wall and CPU, versus both alternatives separately on each seed for a kernel speed claim. No end-to-end or field inference.",
+  "improvement": "A strict points improvement over count-first on at least one case with no loss on any, and a strict worst-loss improvement over noon on at least one group with no regression. Otherwise preserve the old method and report no demonstrated planning gain.",
+  "cost": "C$0 incremental ceiling, zero SOV budget. Energy, model development cost, labor, materials and economic opportunity cost unmetered. No surplus claim until independent acceptance and full costs establish positive realized net benefit.",
+  "review": "Unsigned local TEST scope only. Independent operator, adoption, title, commercial use, dispute resolution and reinvestment remain HOLD. Preserve divergent outcomes for review. No self-approval."
+}
