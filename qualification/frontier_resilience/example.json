@@ -1,0 +1,18 @@
+{
+  "minutes": 120,
+  "scenarios": [
+    {
+      "date": "20/11/2010",
+      "queue": {
+        "import_limit_watts": 2600,
+        "jobs": [
+          {"id":"preview","ready":120,"deadline":160,"duration":40,"load_watts":250},
+          {"id":"deliver","ready":120,"deadline":200,"duration":80,"load_watts":250},
+          {"id":"archive","ready":160,"deadline":200,"duration":40,"load_watts":250},
+          {"id":"batch","ready":0,"deadline":1440,"duration":80,"load_watts":900}
+        ]
+      },
+      "points": [3, 10, 4, 6]
+    }
+  ]
+}

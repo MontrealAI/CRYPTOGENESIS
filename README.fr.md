@@ -94,6 +94,8 @@ SOVEREIGN COMPUTE Ω qualifie les applications programmables dans les profils Wa
 
 La preuve de capture de frontière engage les critères d’acceptation avant le début d’une tâche native financée. La campagne d’essai certifie des mesures historiques utiles, des récompenses natives signées et un droit d’exploitation réutilisable. Le vérificateur certifie aussi la restitution des fonds séquestrés après échéance ou annulation par l’exécutant. [Guide participant et opérateur](docs/PROOF-OF-FRONTIER-CAPTURE-FR.md)
 
+**FRONTIER Ω** compare une plage d’entretien à toutes les heures de début permises sur une journée passée. Le planificateur TEST traite un CSV local et produit un rapport bilingue hors ligne. [Exemple, mesures et limites](docs/FRONTIER-RESILIENCE.md#français)
+
 **CONTINUUM** exerce le retrait authentifié d’une famille postquantique avec une réserve dormante, dans une genèse d’essai sans valeur. Il ajoute des essais de rondes distribuées, un contrôle de préparation au déploiement et un service de recherche défensive. [Qualification et reproduction](docs/CONTINUUM.md#français)
 
 La qualification suivante exerce deux retraits avec inscription d’une réserve de remplacement, le changement de validateur sur plusieurs hauteurs et la construction de programmes défensifs soumis à un examen distinct. [Résultats et limites](docs/CONTINUUM-MISSION.md#français)
