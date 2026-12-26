@@ -68,6 +68,11 @@ Utiliser Python 3.12 et cryptography 50.0.0 sur une copie en lecture seule. Auth
 
 ## Continuous operation review supplement
 
+See the [private placement and native replay procedure / essai privé](FIELD.md)
+for the seven-seat schedule, custody records and staged evidence checks.
+The [infrastructure study protocol](STUDY.md) specifies a proposed productive
+baseline before any field measurements.
+
 Run from this directory against a read-only, independently obtained bundle.
 Use the separately authenticated policy and inventory digests described above.
 

@@ -1,0 +1,163 @@
+# SOVEREIGN Ω v8.8.8 · Private field review
+
+**HOLD · No deployment, custody transfer, Genesis, release or spending authority.**
+The 72 hours are the requested observation for this exercise. They change no
+constitutional rule. The separate billion-TEST candidate in #354 is a
+disposable rehearsal. Never install it as a commissioned network or reuse
+Community or financial credentials. No raw operator information belongs in Git.
+
+## Human decisions come first
+
+1. Collect offers through the [existing bilingual call](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-8094245789).
+   Ask only for a role, exact UTC availability, independent or shared control
+   and explicit consent. A pledge permits no signing, installation or access.
+2. Privately confirm the actual control of each host, recovery path, backup,
+   administrator and signing service. Trace shared management, emergency access
+   and common failure domains. Exclude Founder-controlled seats. Check
+   independent reviewers, revocations, conflicts and availability. Keep
+   governance, sponsorship, witnesses and validator duties separately accountable.
+3. Have independent operators authenticate the adopted TEST instrument, exact
+   build, publisher provenance, installation and Genesis. Compare all five
+   allocations, decimals and network identifiers. Confirm the cost envelope,
+   STOP owner, manual and automatic STOP, cleanup and preservation of state.
+   Review separately the resources for the archive and the HTTPS entrance.
+4. Before either computer goes offline, require the authorized operators to
+   demonstrate independent encrypted restore, former-signer exclusion, a single
+   current journal, fresh native settlement, witness renewal and an independent
+   receipt replay. Confirm which host is responsible for every dependency.
+   Never copy live signing material into a review bundle. Repeat loss and
+   replacement under the authorized offline conditions. Preserve adverse results.
+5. Use independently clocked evidence covering **both** machines throughout.
+   Silence alone is inconclusive. Keep the unabridged probe log, missed samples,
+   power or connectivity evidence, native approvals and witness expiries.
+   Record actual verification times. Pause claims for any unobserved period,
+   missing authority, outage, split history, custody ambiguity or incremental cost.
+   Retain failures and start a fresh window after a break. Exercise disruptive
+   shutdown tests outside the continuous window. Verify final cleanup.
+6. Compare the original receipt, outstanding obligations, balances, fees, nonces
+   and pending operations before and after replacement and verifier succession.
+   Test English and French HTTPS journeys on physical devices, independent
+   browser and native verification, lost responses and restoration across a
+   renewal. Use only authorized TEST actions. Preserve the full [29-case list](README.md).
+
+A target start of 28 December 2026 at 00:00 UTC ends 31 December at 00:00 UTC.
+That leaves the day for independent review. Entry depends on evidence and
+authorization. A planned time is never a start receipt.
+
+## Plan privately
+
+Use a trusted, read-only snapshot and an independently authenticated digest
+for each input. Use Python 3.12 with cryptography 50.0.0 from this directory.
+No tool here signs, contacts a host or changes a ledger. Do not disclose
+private file paths, credentials, names, contact details or access routes.
+
+```sh
+python3 -B placement.py DIRECTORY PLACEMENT_SHA256
+python3 -B verify_reviews.py --progress DIRECTORY INVENTORY_SHA256 DIRECTORY/policy.json POLICY_SHA256
+```
+
+Use [policy.json and the review conventions](README.md) from #351. For
+this supplement, genesis is the SHA-256 of the native canonical Genesis bytes.
+The policy must remain valid through review. Check the deployed build against
+its digest separately. Hash each distinct nonempty redacted supporting file
+with SHA-256 and use the name DIGEST.evidence in DIRECTORY. A digest protects
+the bytes. Humans must authenticate their origin and claims.
+
+| Private placement.json field | Meaning |
+|---|---|
+| schema, policy | `sovereign.test.placement.v1` and the policy SHA-256 |
+| begin, end | Integer UTC epoch seconds delimiting the proposed operating window, end excluded |
+| seats | Reviewed entries for A, B, C, D, W1, W2, W3. Omit unfilled seats. |
+| support | Distinct evidence digests for installation, custody, observer, reviewer and shutdown. Omit missing reports. |
+
+Each seat has exactly these fields.
+
+| Field | Meaning |
+|---|---|
+| control | Opaque 64-character lowercase hexadecimal identifier assigned privately by the reviewer. Use the same identifier for common administration, including shared recovery control. |
+| credential | SHA-256 of the native canonical bytes of that seat's initial public validator or witness policy value. Use no private material. |
+| consent, independent, non_aws | Booleans. Require explicit consent, confirmed separate control and a non-AWS host for every validator. |
+| incremental_cents | Integer zero |
+| review | Digest of a distinct independent seat report covering evidence of consent, administration, enrollment, authorized custody and availability. |
+| shifts | Nonempty array of [begin, end] pairs in UTC epoch seconds, end excluded. Record guaranteed service intervals. |
+
+A planned start needs all seven seats documented and scheduled within the run.
+At least three validators and two witnesses must overlap at every instant.
+This is a quorum floor. Schedule all seats where possible to tolerate a loss.
+The output lists **inclusive ranges of possible integer start times**.
+Disjoint ranges do not cover the gap between them. Recheck current status and
+all handovers before relying on any declared interval. The calculation cannot
+establish that two distinct identifiers describe independent people.
+
+## Review the observed interval
+
+Keep the original signed #354 window and all its observations. In this
+supplement the signed operations.custody.artifact is a JSON object with
+exactly these fields.
+
+| Field | Meaning |
+|---|---|
+| schema, placement | `sovereign.test.custody-observations.v1` and the pre-agreed placement.json SHA-256 |
+| origin | Initial native witness-policy commitment independently authenticated before observation |
+| archive, trust | SHA-256 of archive.jsonl and retained/trust.json, respectively |
+| sources | Distinct evidence digests for restore, exclusion, journal, mac, ubuntu, cost, cleanup. Include the complete interval and cross-references to independent source records. |
+| handovers | Objects under validators and witnesses, each an ordered list, empty if unchanged. Every change in the set of credential fingerprints needs a record with position, credentials and review. Position is the validator change height or witness-policy version. Credentials is the sorted list of all replacement public policy fingerprints in that group. Review is a distinct evidence digest documenting consent, continuing independence and former-signer exclusion. |
+
+Use only the key-free retained history snapshot with private directory and
+file modes required by the native verifier. Keep its evidence subdirectory.
+No wallet, signer database, private backup or raw device logs belong here.
+Use the authenticated compatible TEST verifier in an isolated environment.
+Neither a stock runtime that cannot interpret the candidate nor a modified
+runtime of unknown provenance can establish the result.
+
+```sh
+python3 -B native_window.py --progress DIRECTORY INVENTORY_SHA256 POLICY_SHA256 PLACEMENT_SHA256 INITIAL_NATIVE_PIN
+python3 -B native_window.py DIRECTORY INVENTORY_SHA256 POLICY_SHA256 PLACEMENT_SHA256 INITIAL_NATIVE_PIN
+```
+
+The first command requires seven signed records. These are operations.renewal,
+its six linked artifacts and all their reports. Every supplied record is checked.
+The second requires all 29. The ordinary continuity.py and verify_reviews.py
+commands retain their full requirements. A partial set exits 2 in progress mode.
+Invalid evidence exits nonzero. Even complete inputs return HOLD and NONE.
+
+The native replay checks the same enrolled Genesis, initial credential sets,
+every observation boundary, native finality, witness policies, handovers and
+the full retained history. At entry a fresh checkpoint must already be in
+force. Subsequent checkpoints count at their recorded verification times,
+strictly after entry and before the end, with advancing issue times and
+unbroken validity. Policy changes are counted separately. The last verified
+checkpoint must cover the window. Preserve the native archive and audit size
+limits. If a complete history exceeds them, report the limitation. Do not
+truncate the history. A retained timestamp cannot establish the real clock,
+hardware state, human independence, physical custody, service quality,
+scientific validity or absence of omitted incidents. Review those separately.
+
+## Regression
+
+```sh
+python3 -B -m unittest -v
+python3 -B rehearse_archive.py DISPOSABLE_FIXTURE_DIRECTORY
+```
+
+For the second command use the #353 TEST variant and a disposable copy of the
+three key-free checkpoints produced by authority_drill.witnesses at synthetic
+time 1000. Supply only retained/ and height-7.jsonl from that exercise.
+The rehearsal derives its own pin for regression only. The field command
+requires an external pin and rejects the #354 disposable scope.
+
+## Essai privé · Aucune autorisation de mise en service
+
+Une candidature ne donne aucun droit de signer, d’installer un logiciel ou de
+transférer la garde. Vérifier en privé les quatre responsables des validateurs
+hors AWS, les trois témoins et l’indépendance des personnes chargées de la
+vérification. Confirmer la restauration chiffrée, l’exclusion des anciens
+signataires, les journaux et l’arrêt automatique et manuel à coût additionnel nul.
+
+Avant la mise hors ligne des deux ordinateurs, confirmer chaque dépendance et
+obtenir une preuve indépendante. Pendant 72 heures consécutives, conserver les
+observations horodatées, les renouvellements et les incidents. Ne jamais cumuler
+des périodes disjointes. Vérifier le reçu initial après la relève, les parcours
+français et anglais sur appareils réels et la conservation des obligations.
+Le contrôle partiel indique les pièces manquantes. Même un contrôle complet
+ne confère aucune autorisation. Les 29 décisions demeurent distinctes.

@@ -6,7 +6,7 @@ import time
 
 from cryptography.exceptions import InvalidSignature
 from inventory import pin, require
-from verify_reviews import digest_file, read_json, verify
+from verify_reviews import digest_file, progress, read_json, verify
 
 WINDOW = 72 * 3600
 GATE = "operations.renewal"
@@ -18,6 +18,17 @@ def read_window(folder, inventory_sha, policy_file, policy_sha, now):
     # Require all 29 paired signatures. Re-bind every subsequently used input
     # to the signed bytes, including the relative order of the observations.
     result = verify(folder, inventory_sha, policy_file, policy_sha, now)
+    return _intervals(folder, inventory_sha, policy_file, policy_sha, now, result)
+
+
+def review_progress(folder, inventory_sha, policy_file, policy_sha, now):
+    """Early diagnostics only. The full review above always requires 29 records."""
+    result = progress(folder, inventory_sha, policy_file, policy_sha, now)
+    require({GATE, *LINKS}.issubset(result["reviewed_records"]))
+    return _intervals(folder, inventory_sha, policy_file, policy_sha, now, result)
+
+
+def _intervals(folder, inventory_sha, policy_file, policy_sha, now, result):
     records = read_json(folder / "inventory.json", inventory_sha)["records"]
     def row(gate):
         return read_json(folder / (gate + ".json"), records[gate])
