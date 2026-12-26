@@ -1,0 +1,14 @@
+{
+  "schema": "sovereign.frontier-resilience.transfer.v1",
+  "parent_protocol": "807674d923a1253b4e1e971348b21ffebe7b9a5e505a0c4e4d4e0ee398a6ea20",
+  "parent_manifest": "b57f313f33e173a842c6b1e6ea1a8eec0940d4ce9529217d8555fc883ebf072c",
+  "parent_study": "1a0cedc5018ac0e79d15ad6066cfd7f7bb8c5230",
+  "trigger": "The single-duration solver missed the first cohort's wall-time gate against packed arithmetic and its peak traced allocation exceeded that comparator on both cohorts. Preserve that result.",
+  "decision": "Before a maintenance duration is known, produce all six complete score curves for one queue. Choose one common start per duration across the three scenarios of each stratum. No work executed outside offline TEST.",
+  "durations": [15,30,45,60,90,120],
+  "workloads": "Use the first and second eight hexadecimal digits of the GitHub commit freezing both batch implementations and comparators as unsigned seeds with the original cases generator. Evaluate all 18 queues per cohort. No retuning or seed selection.",
+  "conditions": "Same inputs, same single-process setup boundary as parent. Compare sharing G1/G2 work with repeated exact G2, dense conventional and packed AI-assisted DP, both controls sharing initialization across durations. Eight timed calls per route with rotated order and a separate allocation run.",
+  "correctness": "Exact base and every replan point must agree with original raw-row oracle, single G2 and both batched alternatives on both cohorts. Recheck the earlier two cohorts for regressions. Refuse any mismatch. Preserve all losses.",
+  "speed": "For each cohort, require at least 10 percent lower sum of per-queue median wall and process CPU than EACH comparator, including parent. Report peak allocation and per-task losses separately. Failure keeps the original route preferred. No end-to-end speed claim.",
+  "scope": "Parent provisional constitutional review and budget apply unchanged. No model inference during timing. No authority, title, financial benefit or independent operator claimed."
+}
