@@ -1,0 +1,40 @@
+{
+  "opsd": {
+    "publisher": "Open Power System Data / CoSSMic",
+    "source": "https://data.open-power-system-data.org/household_data/2020-04-15/",
+    "licence": "Creative Commons Attribution International (CC BY 4.0)",
+    "repo": "Chirag-Kathuria-009/Energy_Stimulator",
+    "revision": "22659c98865234626809e0f69dd5abb5b9359ec2",
+    "blob": "54e5177a0e4f598185274fb58435198b7e006940",
+    "path": "data/sample/bronze/opsd/household_data_15min.csv",
+    "channel": "DE_KN_residential1_grid_import",
+    "lines": [
+      90,
+      186
+    ],
+    "mirror_sha256": "db7be3237fc1e18bcc84fd36739c70753393811315429d8d0fcd682e30816efd",
+    "date": "2016-05-03",
+    "interval_minutes": 15,
+    "raw_sha256": "e7150b6e1c70c40715378ebab7199c9e1d482ac5a708a0f696b4326e79e50194",
+    "csv_sha256": "8e711486efc570edc3b5c9ed871333fb6b13b69663230f82709efcff8ac36990"
+  },
+  "london": {
+    "publisher": "UK Power Networks / Low Carbon London",
+    "source": "https://data.london.gov.uk/dataset/smartmeter-energy-consumption-data-in-london-households-vqm0d",
+    "licence": "Creative Commons Attribution (version unspecified on publisher page)",
+    "repo": "rtdip/core",
+    "revision": "43f14e97a6a2329ce2f62bea449091b2d790afcd",
+    "blob": "b25c4b7a919febbbb6b7b2fccf5bde89ce4286ba",
+    "path": "tests/sdk/python/rtdip_sdk/data_models/meters/utils/test_data/smart_meters_london/CC_LCL-FullData.csv",
+    "channel": "MAC000002",
+    "lines": [
+      49,
+      96
+    ],
+    "mirror_sha256": "6973f71a5e2fc7649f5352efd06ad3aaa641b90f5fea48d887f68d2a199dc6a2",
+    "date": "2012-10-13",
+    "interval_minutes": 30,
+    "raw_sha256": "d1483aedfb3577993de5058d1efe37c3ef478300b388cbc0d716fc24ce476a97",
+    "csv_sha256": "4a0f81863eea18ae0659f1f6b723ef8715323b085ce340c6d96019f8bf214669"
+  }
+}
