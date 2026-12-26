@@ -1,0 +1,11 @@
+{
+  "schema": "sovereign.frontier-resilience.margin-study.v1",
+  "parent": "be16e1a6160093bc35a8020df5393ac113d10299",
+  "purpose": "Keep the exact selected job identities, order, points and maintenance interval. Maximize the smallest remaining whole watts during the selected jobs by moving jobs inside their original windows.",
+  "data": "Take the first and second eight hex digits of the commit first freezing both implementations and their runner as unsigned seeds. Run all 18 oracle.cases per seed on the same three historical dates. Require disjoint queue digests from one another and the 108 earlier queues. Synthetic jobs. The known 2 October example is illustrative and excluded from qualification.",
+  "parent_decision": "Use the verified field planner on each case, with the entire day available for maintenance and noon as proposal. Retain the selected maintenance interval and the original recommended schedule. Do not change priorities, remove jobs or substitute an equal-score queue.",
+  "baseline": "Compare the minimum remaining watts with the original priority witness. Check exactness with an independently AI-designed greedy feasibility search and a conventional fixed-cap reconstruction. Require infeasibility at one watt less using an independent raw-minute check.",
+  "acceptance": "No mismatched objective, missed job, illegal placement or lower margin in any case. At least one strict gain on each cohort for a positive transfer finding. Report empty schedules separately with no invented headroom. Retain losses and ties.",
+  "cost": "Report full verified study wall time, process CPU and peak RSS. Measure the two exact objective kernels separately over nine pairs per nonempty job set alternating the first route, reverse initial order between cohorts. Retain every measurement and all ties. Timing is diagnostic only. No timing claim or change to the three separate 10 percent thresholds in #363.",
+  "scope": "Offline valueless TEST. No actual operation, energy or financial savings, whole-day cap assurance, additional rights or live control."
+}
