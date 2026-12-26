@@ -1,0 +1,50 @@
+<nav class="wrap" id="traceModes" aria-label="Planner / Planification">
+  <button id="traceTab" aria-pressed="true" aria-controls="tracePanel">Forecast from history</button>
+  <button id="deskTab" aria-pressed="false">Known loads</button>
+</nav>
+<main class="wrap" id="tracePanel" aria-labelledby="traceHeading">
+  <div class="intro">
+    <div><h1 id="traceHeading"></h1><div id="traceSubtitle"></div></div>
+    <div class="actions">
+      <button id="traceReset"></button>
+      <button id="traceSave" disabled></button>
+      <button id="tracePrint" class="solid" disabled></button>
+    </div>
+  </div>
+  <div class="layout">
+    <aside>
+      <section>
+        <h2 id="traceSettings"></h2>
+        <label><span id="traceDateLabel"></span><input id="traceDate" placeholder="YYYY-MM-DD" maxlength="10"></label>
+        <div class="pair">
+          <label><span id="traceProposedLabel"></span><input id="traceProposed" placeholder="12:00" maxlength="5"></label>
+          <label><span id="traceCapLabel"></span><input id="traceCap" inputmode="numeric"></label>
+        </div>
+        <p class="note" id="traceWindow"></p>
+        <hr>
+        <h2 id="traceCosts"></h2>
+        <div class="pair">
+          <label><span id="traceValueLabel"></span><input id="traceValue" inputmode="numeric"></label>
+          <label><span id="tracePenaltyLabel"></span><input id="tracePenalty" inputmode="numeric"></label>
+          <label><span id="traceTariffLabel"></span><input id="traceTariff" inputmode="numeric"></label>
+          <label><span id="traceKWLabel"></span><input id="traceKW" inputmode="numeric"></label>
+        </div>
+        <p class="note" id="traceCostHelp"></p>
+        <hr>
+        <h2 id="traceData"></h2>
+        <div id="traceFiles"></div>
+        <input id="traceFile" type="file" hidden accept=".csv">
+        <details>
+          <summary id="traceFormat"></summary>
+          <div id="traceInstructions"></div>
+        </details>
+        <button class="solid" id="traceRun"></button>
+      </section>
+    </aside>
+    <div id="traceReport">
+      <div id="traceFeedback" role="status" aria-live="polite"></div>
+      <div id="traceResults"></div>
+    </div>
+  </div>
+  <footer><span>SOVEREIGN Ω v8.8.8 · MONTREAL.AI</span><span id="traceFooter"></span></footer>
+</main>
