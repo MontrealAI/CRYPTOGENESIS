@@ -178,26 +178,59 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None):
         transport = module_from_spec(transport_spec)
         transport_spec.loader.exec_module(transport)
         # Both lane objects are freshly generated disposable TEST data.
-        public, pins = {}, {}
+        public, pins, wallet_pins, recovered = {}, {}, {}, set()
+        if browser:
+            spec = spec_from_file_location("recovered_wallet", Path(__file__).with_name("recovered_wallet.py"))
+            recovery = module_from_spec(spec)
+            spec.loader.exec_module(recovery)
         for name, initial, final, seals, signed in (
             ("constitutional", c, cfinal, cseals, csigned),
             ("community-comparison", m, mfinal, mseals, msigned),
         ):
-            public[name] = codec.canonical({"genesis": initial.genesis, "seals": seals})
+            history_bytes = codec.canonical({"genesis": initial.genesis, "seals": seals})
+            if browser:
+                local = root / name / "browser-fixture.json"
+                proof = local.read_bytes()
+                wallet_pins[name] = hashlib.sha256(proof).digest()
+                local.unlink()
+                # Length framing preserves exact canonical bytes and independent size limits.
+                public[name] = len(history_bytes).to_bytes(8, "big") + history_bytes + proof
+            else:
+                public[name] = history_bytes
             pins[name] = (initial.chain_id, final.tip, final.state_commitment(), signed["id"],
                           sum(a["balance"] for a in final.state["accounts"].values()))
 
         def replay(name, data):
             chain_pin, tip, state_pin, txid, supply = pins[name]
+            require(name not in recovered, "duplicate recovery")
+            if browser:
+                end = 8 + int.from_bytes(data[:8], "big")
+                require(8 < end < len(data), "invalid recovery frame")
+                data, proof = data[8:end], data[end:]
             packet = codec.loads(data)
             with closing(NativeHistory(packet["genesis"], chain_pin,
                     lambda h: packet["seals"][h-1], backend=Keyless())) as reader:
-                reader.advance(1, tip)
+                destination = root / name / "ipfs-observer"
+                restore(reader, 1, tip, destination)
                 require(reader.ledger.state_commitment() == state_pin, "IPFS replay state")
                 require(sum(a["balance"] for a in reader.ledger.state["accounts"].values()) == supply,
                         "IPFS replay conserved supply")
                 require(wallet_sdk.certify(reader.blocks, txid)["block_id"] == tip, "IPFS native receipt")
+            request = {"genesis": packet["genesis"], "pins": {
+                "chain": chain_pin, "tip": tip, "height": 1, "state": state_pin,
+                "supply": supply, "receipt_height": 1, "receipt_block": tip, "transaction": txid}}
+            readback = codec.loads(subprocess.check_output([
+                sys.executable, "-I", "-B", str(Path(__file__).with_name("cold_observer.py")),
+                str(stock), str(destination)], input=codec.canonical(request), timeout=90))
+            require(readback == {"chain_id": chain_pin, "block_id": tip, "id": txid,
+                                 "height": 1, "state": "verified"}, "cold observer receipt mismatch")
+            if browser:
+                recovery.recover(root / name / "browser-fixture.json", proof, wallet_pins[name],
+                                 readback["chain_id"], readback["block_id"], readback["id"])
+            recovered.add(name)
+
         ipfs_result = transport.exercise_ipfs(repo, root, ipfs, public, replay)
+        require(recovered == set(pins), "incomplete independent reader recovery")
 
     result = {"schema": "sovereign.constitutional-testnet.stack-fixture.v1", "source_revision": STOCK,
             "scope": "two disposable native TEST fixtures, not the live Community chain or constitutional authority",
@@ -248,6 +281,19 @@ def main():
                 ui = module_from_spec(ui_spec)
                 ui_spec.loader.exec_module(ui)
                 result["browser_ui_qualification"] = ui.exercise_ui(args.repo.resolve(), root, args.chromium)
+        if args.ipfs and args.browser:
+            require(result["browser_module_qualification"]["verified_receipts"] == 2,
+                    "missing JS receipt")
+            if args.browser_ui:
+                ui = result["browser_ui_qualification"]
+                require(ui["verified_receipts"] == 4 and ui["languages"] == ["en-CA", "fr-CA"]
+                        and ui["cross_network_receipt_or_profile_refusals"] == 6,
+                        "missing offline bilingual proof")
+            result["integrated_recovery"] = {
+                "fresh_observer_processes": 2,
+                "origin_offline": True, "cold_ipfs_observers": 2, "restored_wallet_packets": 2,
+                "scope": "disposable TEST only; offline proofs; synthetic witness clock",
+                "live_qualification": "HOLD", "authorization": "NONE"}
         with archive.open("rb") as stream:
             result["stock_archive_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
         print(json.dumps(result, indent=2, sort_keys=True))

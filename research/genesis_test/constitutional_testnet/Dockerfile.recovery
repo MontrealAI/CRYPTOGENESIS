@@ -1,0 +1,26 @@
+# Disposable TEST qualification appliance. No daemon, host secrets or persistent state.
+FROM node:24.22.3-bookworm-slim AS node
+FROM python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /opt/npm
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/browsers PYTHONDONTWRITEBYTECODE=1
+RUN apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git curl ca-certificates \
+    && python -m pip install --no-cache-dir playwright==1.62.0 \
+    && python -m playwright install --with-deps chromium --only-shell \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -fLsS --max-time 180 https://github.com/ipfs/kubo/releases/download/v0.43.2/kubo_v0.43.2_linux-amd64.tar.gz -o /tmp/kubo.tar.gz \
+    && echo "94b3199660350530438be8bebf51e1e995d0bfae57184294c2f35b9a128378ca  /tmp/kubo.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/kubo.tar.gz -C /opt kubo/ipfs && rm /tmp/kubo.tar.gz
+WORKDIR /opt/source
+ARG REVISION
+RUN echo "$REVISION" | grep -Eq '^[0-9a-f]{40}$' \
+    && git init -q && git remote add origin https://github.com/MontrealAI/CRYPTOGENESIS.git \
+    && git fetch --no-tags --depth=1 origin "$REVISION" refs/tags/sovereign-validator-v3.3.3-test-f7cd5ed \
+    && git checkout -q --detach "$REVISION" && test "$(git rev-parse HEAD)" = "$REVISION" \
+    && git cat-file -e f7cd5edd2b927041df41a9d539f809f12424e3ea^{commit} \
+    && node /opt/npm/bin/npm-cli.js --prefix wallet-adapters/browser ci --ignore-scripts --no-audit --no-fund \
+    && git config --system --add safe.directory /opt/source
+LABEL org.opencontainers.image.revision=$REVISION
+ENV HOME=/tmp GIT_OPTIONAL_LOCKS=0
+USER 65532:65532
+ENTRYPOINT ["python","-I","-B","research/genesis_test/constitutional_testnet/qualify_stack.py","--repo",".","--browser","--browser-ui","--ipfs","/opt/kubo/ipfs"]

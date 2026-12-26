@@ -171,3 +171,38 @@ jobs:
           name: constitutional-testnet-productive-evidence
           path: constitutional-productive-qualification/
           if-no-files-found: error
+  integrated-node-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Recover NODE and bilingual WALLET receipts together inside the isolated image
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          mkdir integrated
+          TEST_IMAGE_RECORD=integrated/image.txt sh research/genesis_test/constitutional_testnet/recover-test.sh > integrated/receipt.json
+          python3 - <<'PYCODE'
+          import json, pathlib
+          data = json.loads(pathlib.Path('integrated/receipt.json').read_bytes())
+          assert data['integrated_recovery']['fresh_observer_processes'] == 2
+          assert data['integrated_recovery']['cold_ipfs_observers'] == 2
+          assert data['integrated_recovery']['authorization'] == 'NONE'
+          assert data['constitutional_authority'] == 'HOLD'
+          assert data['financial_activation'] is False and data['public_launch'] is False
+          print(data['integrated_recovery'])
+          PYCODE
+          git rev-parse HEAD > integrated/commit.txt
+          (cd integrated && sha256sum receipt.json commit.txt image.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: integrated-node-recovery
+          path: integrated/
+          if-no-files-found: error
