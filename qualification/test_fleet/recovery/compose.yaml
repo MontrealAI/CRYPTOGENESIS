@@ -1,0 +1,18 @@
+services:
+  drill:
+    image: "${COMPOSE_PROJECT_NAME}-drill"
+    platform: linux/amd64
+    build:
+      context: ../../..
+      dockerfile: qualification/test_fleet/recovery/Dockerfile
+    network_mode: none
+    restart: "no"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 96
+    mem_limit: 512m
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,mode=1777,size=96m"]
+    ulimits:
+      core: 0

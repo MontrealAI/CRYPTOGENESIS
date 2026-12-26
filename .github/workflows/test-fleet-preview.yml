@@ -32,6 +32,24 @@ jobs:
           node test_console.mjs
       - name: Recreate both non-signing consoles and read back independent STOP state
         run: python3 -ISB fleet.py smoke
+      - name: Launch and recover an isolated LIGHT drill from a disposable signed source
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$(mktemp -d)"
+          tool=recovery/light.py
+          trap 'python3 -ISB "$tool" STOP --fr; gpgconf --kill gpg-agent' EXIT
+          gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key \
+            'Disposable LIGHT <test@example.invalid>' ed25519 sign 1d
+          signer=$(gpg --with-colons --list-keys | awk -F: '$1=="fpr"{print $10;exit}')
+          # A local, unreferenced test object only. No push or release signature.
+          source=$(git -c user.name=Disposable -c user.email=test@example.invalid \
+            commit-tree -S"$signer" -m "Disposable LIGHT" 'HEAD^{tree}')
+          python3 -ISB "$tool" LAUNCH --source "$source" --signer "$signer"
+          python3 -ISB "$tool" STATUS --fr
+          python3 -ISB "$tool" RECOVER --fr
+          python3 -ISB "$tool" STATUS
+          python3 -ISB "$tool" STOP
+          if python3 -ISB "$tool" RECOVER; then exit 1; fi
   witness-restart:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
