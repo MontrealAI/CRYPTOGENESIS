@@ -4,6 +4,7 @@ on:
     paths:
       - cryptogenesis/**
       - qualification/v888_evidence/**
+      - qualification/native_archive.py
       - research/genesis_test/constitutional_testnet/**
       - wallet-adapters/browser/**
       - docs/continuity/source/mirror.py
@@ -13,6 +14,7 @@ on:
     paths:
       - cryptogenesis/**
       - qualification/v888_evidence/**
+      - qualification/native_archive.py
       - research/genesis_test/constitutional_testnet/**
       - wallet-adapters/browser/**
       - docs/continuity/source/mirror.py
@@ -62,8 +64,10 @@ jobs:
               tests.test_chartered_wallet.CharterWalletReturn.test_early_checkpoint_survives_both_procedures_and_third_proposal
           ) > constitutional-qualification/stock-governance.log 2>&1
           cat constitutional-qualification/stock-governance.log
+          CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3 python -B research/genesis_test/constitutional_testnet/exercise_replay.py > constitutional-qualification/full-rounds.json
+          cat constitutional-qualification/full-rounds.json
           git rev-parse HEAD > constitutional-qualification/commit.txt
-          (cd constitutional-qualification && sha256sum receipt.json stack-fixture-receipt.json stock-governance.log commit.txt > SHA256SUMS)
+          (cd constitutional-qualification && sha256sum receipt.json stack-fixture-receipt.json stock-governance.log full-rounds.json commit.txt > SHA256SUMS)
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: constitutional-testnet-isolated-evidence
@@ -140,8 +144,21 @@ jobs:
           python -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --repo . --ipfs "$tmp/kubo/ipfs" > constitutional-ipfs-qualification/receipt.json
           cmp research/genesis_test/constitutional_testnet/ipfs-fixture-receipt.json constitutional-ipfs-qualification/receipt.json
           cat constitutional-ipfs-qualification/receipt.json
+          # Also exercise full native seals across both eras. The trusted pins
+          # come from our disposable producer before any peer is started.
+          d="$GITHUB_WORKSPACE/research/genesis_test/constitutional_testnet"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
+          python -B "$d/build_replay.py" "$tmp/kit"
+          PYTHONPATH="$tmp/kit:$d:$GITHUB_WORKSPACE/qualification/v888_evidence" \
+            python -PB "$d/evolution_drill.py" "$tmp/proof" 20 > "$tmp/producer.log"
+          h=$(sha256sum "$tmp/proof/pins.json" | cut -d' ' -f1)
+          python -ISB "$d/native_ipfs.py" --runtime "$tmp/kit" --source "$tmp/proof" \
+            --pins-sha256 "$h" --ipfs "$tmp/kubo/ipfs" --output "$tmp/fresh" \
+            --libcrypto "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" --max-bytes 150994944 --max-blocks 20 \
+            --cpu-seconds 360 --memory-mib 384 --timeout 300 > constitutional-ipfs-qualification/native.json
+          test -f "$tmp/fresh/verified/header.json"
           git rev-parse HEAD > constitutional-ipfs-qualification/commit.txt
-          (cd constitutional-ipfs-qualification && sha256sum receipt.json commit.txt > SHA256SUMS)
+          (cd constitutional-ipfs-qualification && sha256sum receipt.json native.json commit.txt > SHA256SUMS)
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: constitutional-testnet-ipfs-evidence

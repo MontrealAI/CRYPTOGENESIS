@@ -58,7 +58,7 @@ do
   set -- "$h" "$(sha256sum "$work/$h.jsonl" | cut -d' ' -f1)"
 done
 python3 -ISB "$ev/check_growth.py" "$work"
-(cd "$ev" && python3 -B -m unittest -v test_receipt_stream)
+(cd "$ev" && python3 -B -m unittest -v test_receipt_stream test_check_growth)
 ```
 
 New identities change all signatures. To reproduce the exact indexes, use
@@ -68,6 +68,20 @@ record before running. A pin derived from a local fixture as above only tests
 repeatability. The final check requires all 1,280 transfers, all 11,520 fee
 atoms and a single matching deferred envelope at 1,280. Earlier receipts must
 remain identical across both policy changes.
+
+The final checker hashes each index as it reads it. At heights 64 and 512 it
+compares the actual prefix bytes with the preceding index digest. It checks
+each final block ID and state root against the audit report and rejects
+repeated envelope IDs. This separate check keeps one 32-byte digest per
+distinct envelope plus set overhead. It uses the existing audit reports and
+indexes, so it needs no new keys or payments.
+
+Le contrôle final recalcule l’empreinte de chaque index pendant sa lecture.
+Aux hauteurs 64 et 512, il compare l’empreinte des octets déjà lus à celle de
+l’index précédent. Il vérifie le dernier identifiant de bloc et la racine
+d’état de chaque instantané dans le rapport d’audit et rejette tout doublon.
+Il conserve une empreinte de 32 octets par enveloppe distincte, en plus de
+la mémoire utilisée par l’ensemble. Les rapports et index existants suffisent.
 
 Peak RSS includes the Python interpreter, ledger, witness records and current
 block. Index construction keeps one digest and balances/nonces per account.

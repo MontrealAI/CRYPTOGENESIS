@@ -139,6 +139,26 @@ class Bindings(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check()
 
+    def test_full_round_binding_and_no_schema_downgrade(self):
+        self.bundle()
+        def check(limits):
+            return native.check(self.root, self.inventory, self.f.policy, self.p, self.origin,
+                                self.f.now, full_limits=limits)
+        with self.assertRaises(ValueError):
+            check((5000, 10))
+        self.proof["schema"] = "sovereign.test.custody-observations.v2"
+        self.bundle()
+        for wrong in (None, (0, 10), (True, 10), (5000,), (5000, -1)):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                check(wrong)
+        with patch.object(native, "replay", return_value=self.audit) as audit:
+            self.assertIsNone(check((5000, 10))["verified_live_hours"])
+            self.assertEqual(audit.call_args.kwargs["full"],
+                             (self.proof["trust"], self.proof["archive"], 5000, 10))
+            audit.return_value = dict(self.audit, rehearsal=True)
+            with self.assertRaises(ValueError):
+                check((5000, 10))
+
     def test_changed_source(self):
         self.bundle()
         for path in ["archive.jsonl", "retained/trust.json", self.proof["sources"]["mac"]+".evidence"]:

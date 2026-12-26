@@ -46,7 +46,7 @@ def boundaries(genesis, crypto):
         {**genesis, "native_asset": {"symbol": "SOV", "decimals": 9}},
         {**genesis, "native_asset": {"symbol": "TEST", "decimals": 0}},
         {**genesis, "name": "Community TEST 00001"},
-        {**genesis, "constitutional_test": {**profile.instrument(), "parity_register_sha256": "0"*64}},
+        {**genesis, "constitutional_test": {**genesis["constitutional_test"], "parity_register_sha256": "0"*64}},
         {**genesis, "founder_authority": {**genesis["founder_authority"],
                                          "policy": genesis["accounts"]["founder"]["policy"]}},
     ]
@@ -99,7 +99,7 @@ def advance(fixture, keys, governors, revision, keyless):
 
     chain = fixture.ledger
     rejected_geneses = boundaries(chain.genesis, chain.crypto)
-    evidence = codec.digest("disposable-review-only", profile.instrument())
+    evidence = codec.digest("disposable-review-only", chain.genesis["constitutional_test"])
     reject(payment(2), "distinct governor approvals")
     include(payment())
     include(control({"decision": "veto", "action": payment()["body"], "evidence": evidence}))
