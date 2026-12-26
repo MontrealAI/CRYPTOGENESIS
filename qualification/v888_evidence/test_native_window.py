@@ -18,10 +18,22 @@ def checkpoint(t, expires, height, issued=None):
 class Timeline(unittest.TestCase):
     def setUp(self):
         self.records = [checkpoint(9, 20, 1), checkpoint(20, 33, 4), checkpoint(30, 40, 7)]
-        self.spans = [dict(begin=10, end=30, renewals=1, to_height=4),
-                      dict(begin=30, end=40, renewals=1, to_height=7)]
+        self.spans = [dict(begin=10, end=30, renewals=1, from_height=1, to_height=4),
+                      dict(begin=30, end=40, renewals=1, from_height=4, to_height=7)]
 
     def test_half_open(self):
+        self.assertEqual(native.chronology(self.records, self.spans, 40), 2)
+
+    def test_entry_checkpoint_cannot_exceed_observed_tip(self):
+        self.records[0] = checkpoint(9, 20, 2)
+        with self.assertRaises(ValueError):
+            native.chronology(self.records, self.spans, 40)
+        # An observer may already be ahead of a previously checked anchor.
+        self.spans[0]["from_height"] = 3
+        self.assertEqual(native.chronology(self.records, self.spans, 40), 2)
+
+    def test_entry_does_not_count_as_renewal(self):
+        self.records[0] = checkpoint(10, 20, 1)
         self.assertEqual(native.chronology(self.records, self.spans, 40), 2)
 
     def test_bad_windows(self):
@@ -142,6 +154,15 @@ class Bindings(unittest.TestCase):
         self.bundle()
         with self.assertRaises(ValueError):
             self.check()
+
+    def test_handover_needs_distinct_review_from_placement(self):
+        plan = json.loads((self.root / "placement.json").read_bytes())
+        row = self.proof["handovers"]["witnesses"][0]
+        for digest in (plan["seats"]["W1"]["review"], plan["support"]["custody"]):
+            row["review"] = digest
+            self.bundle()
+            with self.subTest(digest=digest), self.assertRaises(ValueError):
+                self.check()
 
     def test_handover_missing_or_wrong_epoch(self):
         self.proof["handovers"]["witnesses"][0]["position"] = 3

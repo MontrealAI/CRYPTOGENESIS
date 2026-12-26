@@ -7,7 +7,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "qualification" / "v888_evidence"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from inventory import REQUIRED, require, unique
+from build_authority import TEST
+from qualify_ipfs import KUBO_VERSION
 
 # Short descriptions of evidence still required on the commissioned installation.
 GAPS = {
@@ -45,13 +48,18 @@ GAPS = {
 
 def recovery_regression(trial):
     """Local regression threshold only. Unattended service needs independent evidence."""
+    require(type(trial["height"]) is int and type(trial["restarts"]) is int)
     require(trial["backend"] == "EVP" and trial["height"] >= 122)
     rows = trial["rolling_recovery"]
-    expected = list(range(10, trial["height"]-1, 10))
-    require([r["stopped_height"] for r in rows] == expected and trial["restarts"] == len(rows)+1)
+    expected = range(10, trial["height"]-1, 10)
+    require(len(rows) == len(expected) and trial["restarts"] == len(rows)+1)
+    require(all(type(row[k]) is int for row in rows
+                for k in ("stopped_height", "offline_final_height", "rejoined_height")))
+    require(all(row["stopped_height"] == h for row, h in zip(rows, expected, strict=True)))
     require({r["seat"] for r in rows} == {f"seat-{i}" for i in range(4)})
     gaps = trial["finality_gaps_ms"]
     require(len(gaps) == trial["height"] and all(type(g) is int and g >= 0 for g in gaps))
+    require(type(trial["max_finality_gap_ms"]) is int)
     require(max(gaps) == trial["max_finality_gap_ms"] < 91000)
     for row in rows:
         h = row["stopped_height"]
@@ -62,12 +70,55 @@ def recovery_regression(trial):
         require(row["stop_ms"] + row["offline_payment_ms"] + row["catchup_observed_ms"] < 91000)
 
 
+def required_fields(record, **expected):
+    """Compare only stable outcomes. Python arithmetic equality accepts True and 1.0 as 1."""
+    require(type(record) is dict)
+    for name, value in expected.items():
+        actual = record.get(name)
+        if type(actual) is not type(value) or actual != value:
+            raise ValueError(f"missing or inconsistent rehearsal field: {name}")
+
+
+def integrated_recovery(data):
+    """Cross-check both lanes of the combined job, never grant authority."""
+    required_fields(
+        data, schema="sovereign.constitutional-testnet.native-rehearsal.v888.1",
+        native_variant_sha256=TEST, operational_keys_exported=False, native_finality="3-of-4",
+        native_test_payments=3, supply_atoms={"constitutional_fixture": "1000000000000000000",
+                                             "community_comparison": "10000"},
+        wallet_encrypted_restore="2/2 PASS", receipt_verification="2/2 PASS",
+        keyless_cold_node_restore="2/2 PASS", duplicate_payment="2/2 REFUSED",
+        cross_network_handoff_payment_store_pin_proof_receipt="12/12 REFUSED")
+    register = Path(__file__).with_name("constitution-parity-register.json")
+    required_fields(data.get("native_authority_drill"),
+                    register_sha256=hashlib.sha256(register.read_bytes()).hexdigest())
+    required_fields(data.get("integrated_recovery"), fresh_observer_processes=2,
+                    cold_ipfs_observers=2, origin_offline=True, restored_wallet_packets=2,
+                    live_qualification="HOLD", authorization="NONE")
+    required_fields(data.get("browser_module_qualification"), native_profiles=2,
+                    witnessed_balance_checks=4, verified_receipts=2, precise_asset_display="2/2 PASS",
+                    invalid_or_cross_network_inputs_refused=18, public_deployment=False,
+                    financial_activation=False)
+    required_fields(data.get("browser_ui_qualification"), verified_receipts=4,
+                    languages=["en-CA", "fr-CA"], cross_network_receipt_or_profile_refusals=6,
+                    public_deployment=False, browser_signing_or_recovery="NOT TESTED")
+    required_fields(data.get("ipfs_peer_qualification"), kubo_version=KUBO_VERSION,
+                    exact_car_cid_rebuild="PASS", fresh_reader_after_origin_loss="PASS",
+                    cold_replica_restart="PASS", native_replays=2, public_deployment=False)
+    required_fields(data.get("elapsed_trial"), independent_custody=False, live_qualification="HOLD")
+
+
 def report(raw, revision):
     data = json.loads(raw, object_pairs_hook=unique)
     require(set(GAPS) == REQUIRED and len(REQUIRED) == 29)
     require(data["source_revision"] == revision and data["public_launch"] is False
             and data["financial_activation"] is False and data["constitutional_authority"] == "HOLD")
+    integrated_recovery(data)
     authority = data["native_authority_drill"]
+    require(all(type(authority[k]) is int for k in (
+        "height", "generation", "inherited_spend_atoms", "rejected_geneses", "refused_actions",
+        "rejoined_height", "audited_witness_transitions", "tls_loopback_processes", "partition_ms",
+        "validator_restarts")))
     require(authority["release_decision_fixture"] == revision and authority["height"] == 7
             and authority["generation"] == 2 and authority["inherited_spend_atoms"] == 109
             and authority["rejected_geneses"] == 9 and authority["refused_actions"] == 7
@@ -77,12 +128,9 @@ def report(raw, revision):
             and authority["local_lock_contention_refused"] is True
             and authority["independent_custody"] == "UNPROVEN"
             and authority["adoption"] is False and authority["real_deployment"] is False)
-    require(data["integrated_recovery"]["fresh_observer_processes"] == 2
-            and data["integrated_recovery"]["origin_offline"] is True
-            and data["browser_ui_qualification"]["verified_receipts"] == 4
-            and data["ipfs_peer_qualification"]["exact_car_cid_rebuild"] == "PASS")
     trial = data["elapsed_trial"]
     recovery_regression(trial)
+    require(type(trial["seconds"]) is int and type(trial["partition_pause_ms"]) is int)
     require(trial["seconds"] >= 120 and trial["replayed"] is True and trial["restarts"] >= 1
             and trial["height"] >= 8 and trial["partition_pause_ms"] >= 8000
             and authority["tls_loopback_processes"] == 4 and authority["partition_ms"] >= 8000

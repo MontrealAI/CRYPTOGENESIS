@@ -15,7 +15,7 @@ class Reviews(unittest.TestCase):
         (self.root / name).write_bytes(raw)
         return fixtures.sha(raw)
 
-    def bundle(self, swap=False, partial=False, shared=False):
+    def bundle(self, swap=False, partial=False, shared=False, empty=None):
         keys = {role: Ed25519PrivateKey.generate() for role in ("producer", "reviewer")}
         if shared:
             keys["producer"] = keys["reviewer"]
@@ -24,9 +24,16 @@ class Reviews(unittest.TestCase):
         p = self.write("policy", policy)
         records = {}
         for gate in sorted(inventory.REQUIRED):
+            def attachment(kind, content):
+                name = gate + "." + kind
+                if kind == empty:
+                    (self.root / name).write_bytes(b"")
+                    return fixtures.sha(b"")
+                return self.write(name, content)
+
             row = dict(self.base, gate=gate, environment="live-test", result="pass",
-                       artifact=self.write(gate + ".artifact", ["fixture", gate]))
-            env = dict(issued=20, expires=80, report=self.write(gate + ".report", ["review", gate]))
+                       artifact=attachment("artifact", ["fixture", gate]))
+            env = dict(issued=20, expires=80, report=attachment("report", ["review", gate]))
             for role, key in keys.items():
                 msg = v.message(dict(row, role=role, policy=p, issued=20, expires=80, report=env["report"]))
                 env[role] = (keys["producer"] if swap else key).sign(msg).hex()
@@ -39,6 +46,12 @@ class Reviews(unittest.TestCase):
     def test_no_activation(self):
         result = v.verify(*self.bundle(), 25)
         self.assertEqual((result["authorization"], result["live_qualification"]), ("NONE","HOLD"))
+
+    def test_signed_empty_attachment(self):
+        for kind in ("artifact", "report"):
+            args = self.bundle(partial=True, empty=kind)
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                v.progress(*args, 25)
 
     def test_self_review(self):
         with self.assertRaises(InvalidSignature):

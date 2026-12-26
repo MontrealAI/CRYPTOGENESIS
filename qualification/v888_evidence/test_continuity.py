@@ -64,6 +64,30 @@ class Window(unittest.TestCase):
         self.assertEqual((record["declared_seconds"], record["live_qualification"],
                           record["authorization"]), (WINDOW, "HOLD", "NONE"))
 
+    def test_signed_tip_reused_after_height_advance(self):
+        # A -> B -> A cannot describe three distinct certified heights.
+        self.segments[-1]["to_tip"] = self.segments[0]["from_tip"]
+        with self.assertRaises(ValueError):
+            self.check(self.segments)
+
+    def test_stationary_tip_permitted_across_intervals(self):
+        # A -> B -> B -> B remains consistent at the same height.
+        stationary = self.segments[-1]
+        stationary.update(to_height=stationary["from_height"], to_tip=stationary["from_tip"])
+        raw = b"third observation"
+        digest = hashlib.sha256(raw).hexdigest()
+        (self.root/(digest+".observation")).write_bytes(raw)
+        self.segments.append(dict(stationary, begin=stationary["end"], end=stationary["end"]+1,
+                                  observation=digest, renewals=0))
+        self.assertEqual(self.check(self.segments)["declared_seconds"], WINDOW+1)
+
+    def test_signed_empty_observation(self):
+        digest = hashlib.sha256(b"").hexdigest()
+        (self.root/(digest+".observation")).write_bytes(b"")
+        self.segments[0]["observation"] = digest
+        with self.assertRaises(ValueError):
+            self.check(self.segments)
+
     def test_signed_but_invalid(self):
         end = self.segments[1]
         changes = dict(begin=end["begin"]+1, end=end["end"]-1, from_tip="1"*96+":"+"2"*96,

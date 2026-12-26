@@ -44,6 +44,7 @@ def _intervals(folder, inventory_sha, policy_file, policy_sha, now, result):
     require(type(spans) is list and spans)
     last = first = None
     seen = set()
+    tip_heights = {}
     renewals = 0
     for segment in spans:
         require(type(segment) is dict and set(segment) == {
@@ -56,11 +57,14 @@ def _intervals(folder, inventory_sha, policy_file, policy_sha, now, result):
         require(all(segment[k] is True for k in ("mac_offline", "ubuntu_offline", "exclusive_signer")))
         require(policy["start"] <= segment["begin"] < segment["end"] <= review["issued"] <= now)
         require(segment["from_height"] <= segment["to_height"])
-        for k in ("from_tip", "to_tip"):
-            value = segment[k]
+        for side in ("from", "to"):
+            value = segment[side + "_tip"]
             require(type(value) is str and len(value.split(":")) == 2
                     and all(len(part) == 96 and set(part) <= set("0123456789abcdef")
                             and part != "0"*96 for part in value.split(":")))
+            # The same block can span multiple intervals only at its own height.
+            height = segment[side + "_height"]
+            require(tip_heights.setdefault(value, height) == height)
         require((segment["from_height"] == segment["to_height"]) ==
                 (segment["from_tip"] == segment["to_tip"]))
         if last is None:

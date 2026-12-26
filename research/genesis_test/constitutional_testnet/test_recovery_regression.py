@@ -35,7 +35,84 @@ class RecoveryTrace(unittest.TestCase):
         with self.assertRaises(ValueError):
             recovery_regression(self.trace)
 
+    def test_noninteger_restart_count(self):
+        self.trace["restarts"] = float(self.trace["restarts"])
+        with self.assertRaises(ValueError):
+            recovery_regression(self.trace)
+
+    def test_whole_heights_only(self):
+        self.trace["rolling_recovery"][0]["offline_final_height"] = 11.0
+        with self.assertRaises(ValueError):
+            recovery_regression(self.trace)
+
     def test_missing_payment(self):
         self.trace["rolling_recovery"][0]["offline_final_height"] = 12
         with self.assertRaises(ValueError):
             recovery_regression(self.trace)
+
+
+class IntegratedRecovery(unittest.TestCase):
+    """Rehearsal status must match both wallets, observers and the enrolled TEST variant."""
+
+    @staticmethod
+    def results():
+        import hashlib
+        import json
+        from pathlib import Path
+        from build_authority import TEST
+
+        here = Path(__file__).resolve().parent
+        data = json.loads((here / "browser-fixture-receipt.json").read_bytes())
+        ipfs = json.loads((here / "ipfs-fixture-receipt.json").read_bytes())
+        register = (here / "constitution-parity-register.json").read_bytes()
+        data.update(
+            schema="sovereign.constitutional-testnet.native-rehearsal.v888.1",
+            native_test_payments=3, native_variant_sha256=TEST.copy(),
+            native_authority_drill=dict(register_sha256=hashlib.sha256(register).hexdigest()),
+            elapsed_trial=dict(independent_custody=False, live_qualification="HOLD"),
+            ipfs_peer_qualification=ipfs["ipfs_peer_qualification"],
+            browser_ui_qualification=dict(
+                verified_receipts=4, languages=["en-CA", "fr-CA"],
+                cross_network_receipt_or_profile_refusals=6, public_deployment=False,
+                browser_signing_or_recovery="NOT TESTED"),
+            integrated_recovery=dict(
+                fresh_observer_processes=2, cold_ipfs_observers=2, origin_offline=True,
+                restored_wallet_packets=2, live_qualification="HOLD", authorization="NONE"))
+        return data
+
+    def test_complete_results(self):
+        from qualification_gaps import integrated_recovery
+        integrated_recovery(self.results())
+
+    def test_conflicting_results(self):
+        from qualification_gaps import integrated_recovery
+        for section, key, value in (
+            (None, "receipt_verification", "0/2 FAIL"),
+            (None, "native_finality", "1-of-4"),
+            (None, "keyless_cold_node_restore", "0/2 FAIL"),
+            (None, "operational_keys_exported", True),
+            (None, "wallet_encrypted_restore", "0/2 FAIL"),
+            (None, "duplicate_payment", "0/2 REFUSED"),
+            ("supply_atoms", "constitutional_fixture", "1000000000000000001"),
+            ("native_variant_sha256", "ledger.py", "0"*64),
+            ("native_authority_drill", "register_sha256", "0"*64),
+            ("integrated_recovery", "restored_wallet_packets", 0),
+            ("integrated_recovery", "authorization", "UNEXPECTED"),
+            ("browser_module_qualification", "verified_receipts", 0),
+            ("browser_ui_qualification", "languages", ["en-CA"]),
+            ("browser_ui_qualification", "verified_receipts", 4.0),
+            ("browser_ui_qualification", "cross_network_receipt_or_profile_refusals", 0),
+            ("ipfs_peer_qualification", "native_replays", 0),
+            ("ipfs_peer_qualification", "fresh_reader_after_origin_loss", "FAIL"),
+            ("elapsed_trial", "independent_custody", True),
+            ("elapsed_trial", "live_qualification", "UNEXPECTED"),
+        ):
+            with self.subTest(section=section, key=key):
+                data = self.results()
+                record = data[section] if section else data
+                record[key] = value
+                with self.assertRaises(ValueError):
+                    integrated_recovery(data)
+                del record[key]
+                with self.assertRaises(ValueError):
+                    integrated_recovery(data)

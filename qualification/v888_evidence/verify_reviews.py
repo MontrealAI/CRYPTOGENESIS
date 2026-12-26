@@ -1,6 +1,7 @@
 """Supplementary review authentication only. No operational authority."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -16,6 +17,8 @@ DOMAIN = b"SOVEREIGN-TEST-v888-review-v1\x00"
 def digest_file(path, digest):
     require(path.is_file() and not path.is_symlink() and pin(digest))
     with path.open("rb") as stream:
+        # A matching digest alone cannot supply a missing observation or report.
+        require(os.fstat(stream.fileno()).st_size > 0)
         require(hashlib.file_digest(stream, "sha256").hexdigest() == digest)
 
 

@@ -38,6 +38,8 @@ def chronology(records, spans, now):
         issued, expires = statement["issued_at"], statement["valid_until"]
         require(issued <= checked < expires and checked <= now)
         if checked <= begin:
+            # The observer can lead a retained checkpoint, never roll back behind it.
+            require(statement["height"] <= spans[0]["from_height"])
             active = (checked, issued, expires)
         elif checked < end:
             require(active is not None and active[0] < checked <= active[2])
@@ -182,7 +184,10 @@ def check(folder, inventory_pin, policy_pin, placement_pin, origin, now, *, part
     require(native["genesis"] == policy["genesis"] and not native["rehearsal"])
     for key, seats in (("validators", VALIDATORS), ("witnesses", WITNESSES)):
         require(native[key] == {plan["seats"][seat]["credential"] for seat in seats})
-    transitions(folder, native["changes"], proof["handovers"], set(sources.values()))
+    # A pre-agreed placement report cannot establish a later handover.
+    seen = set(sources.values()) | set(plan["support"].values())
+    seen.update(seat["review"] for seat in plan["seats"].values())
+    transitions(folder, native["changes"], proof["handovers"], seen)
     require(native["native_renewals"] == result["declared_renewals"])
     result.update({k: native[k] for k in ("native_renewals", "retained_checkpoints", "policy_transitions")})
     result.update(scope="signed review, enrollment pins, native replay and recorded checkpoint times",
