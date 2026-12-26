@@ -243,9 +243,22 @@ def constitutional_testnet_preview(lang):
         'Les TEST n’ont aucune valeur monétaire. La qualification du noyau original v3.3.3, l’historique de Community TEST 00001 '
         'et le SOV financier restent distincts. Ce nom ne signifie ni publication de v8.8.8 ni mise en production.')
     evidence = 'Follow qualification' if en else 'Suivre la qualification'
+    standard = ('Qualification is non-negotiable.' if en else 'La qualification est non négociable.')
+    requirements = (
+        'Demonstrated constitutional integrity, cryptographic resilience, operational continuity and full '
+        'qualification of SOVEREIGN Ω NODE ∞ and SOVEREIGN Ω WALLET ∞.'
+        if en else
+        'Intégrité constitutionnelle, résilience cryptographique, continuité opérationnelle et qualification '
+        'complète de SOVEREIGN Ω NODE ∞ et de SOVEREIGN Ω WALLET ∞, démontrées par des preuves.')
+    vision = (
+        'Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.'
+        if en else
+        'Au-delà de la résistance quantique. Vers une résilience cryptographique superintelligente.')
+    motto = 'One Genesis. Infinite Evolution.' if en else 'Une Genèse. Une évolution infinie.'
     return (f'<section id="constitutional-testnet" class="vision-card" aria-labelledby="constitutional-testnet-title">'
             f'<p class="eyebrow">{status}</p><h2 id="constitutional-testnet-title">{title}</h2>'
-            f'<p>{description}</p><div class="actions">'
+            f'<p>{description}</p><p><strong>{standard}</strong> {requirements}</p>'
+            f'<p>{vision}</p><p>{motto}</p><div class="actions">'
             f'<a class="button secondary" href="https://github.com/MontrealAI/CRYPTOGENESIS/pull/341">{evidence}</a>'
             f'</div></section>')
 
