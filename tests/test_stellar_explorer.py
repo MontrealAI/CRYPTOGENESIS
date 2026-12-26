@@ -58,6 +58,16 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertIn('SOVEREIGN Ω v8.8.8 — CONSTITUTIONAL TESTNET', card)
             self.assertIn(status, card)
             self.assertIn(label, card)
+            self.assertIn('Qualification is non-negotiable.' if home == 'index.html' else
+                          'La qualification est non négociable.', card)
+            self.assertIn('SOVEREIGN Ω NODE ∞', card)
+            self.assertIn('SOVEREIGN Ω WALLET ∞', card)
+            self.assertIn('Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.'
+                          if home == 'index.html' else
+                          'Au-delà de la résistance quantique. Vers une résilience cryptographique superintelligente.',
+                          card)
+            self.assertIn('One Genesis. Infinite Evolution.' if home == 'index.html' else
+                          'Une Genèse. Une évolution infinie.', card)
             self.assertIn('v3.3.3', card)
             self.assertIn('Community TEST 00001', card)
             self.assertNotIn('wallet.html', card)
