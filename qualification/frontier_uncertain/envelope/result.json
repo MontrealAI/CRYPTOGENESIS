@@ -1,0 +1,220 @@
+{
+  "archive": "https://lass.cs.umass.edu/smarttraces/2017/HomeH-electrical.tar.gz",
+  "archive_sha256": "bef5b5e327a2c947523fcd783c2460fe159806d4546cbd3720e5d7b141feddda",
+  "channel": "Usage [kW]",
+  "complete": {
+    "blocks": 5472,
+    "caps_w": {
+      "2200": {
+        "envelope": {
+          "blocks": 451,
+          "excess_wmin": "4790373.6",
+          "minutes": 2348
+        },
+        "full": {
+          "blocks": 451,
+          "excess_wmin": "4790373.6",
+          "minutes": 2348
+        },
+        "max_only": {
+          "blocks": 451,
+          "false_blocks": 0,
+          "missed_blocks": 0
+        },
+        "mean": {
+          "blocks": 229,
+          "excess_wmin": "3886296.483335",
+          "false_blocks": 0,
+          "false_minutes": 525,
+          "minutes": 2290,
+          "missed_blocks": 222,
+          "missed_minutes": 583
+        },
+        "mean_rounded_w": {
+          "blocks": 229,
+          "excess_wmin": "3886350",
+          "false_blocks": 0,
+          "false_minutes": 525,
+          "minutes": 2290,
+          "missed_blocks": 222,
+          "missed_minutes": 583
+        }
+      },
+      "2500": {
+        "envelope": {
+          "blocks": 361,
+          "excess_wmin": "4161389.166662",
+          "minutes": 1921
+        },
+        "full": {
+          "blocks": 361,
+          "excess_wmin": "4161389.166662",
+          "minutes": 1921
+        },
+        "max_only": {
+          "blocks": 361,
+          "false_blocks": 0,
+          "missed_blocks": 0
+        },
+        "mean": {
+          "blocks": 187,
+          "excess_wmin": "3261709.749996",
+          "false_blocks": 0,
+          "false_minutes": 422,
+          "minutes": 1870,
+          "missed_blocks": 174,
+          "missed_minutes": 473
+        },
+        "mean_rounded_w": {
+          "blocks": 187,
+          "excess_wmin": "3261750",
+          "false_blocks": 0,
+          "false_minutes": 422,
+          "minutes": 1870,
+          "missed_blocks": 174,
+          "missed_minutes": 473
+        }
+      }
+    },
+    "envelope_sha256": "bfedac5ea61574b3d54c9bbb2b0d3a7457053061fe8c3007b0cb9ca3713bbccf",
+    "first": "2016-11-07,00:00",
+    "last": "2016-12-14,23:59",
+    "minutes": 54720,
+    "storage": {
+      "envelope": {
+        "csv_bytes": 259674,
+        "values_bytes": 166553
+      },
+      "full": {
+        "csv_bytes": 1450900,
+        "values_bytes": 520644
+      },
+      "max_only": {
+        "csv_bytes": 145906,
+        "values_bytes": 52866
+      },
+      "mean": {
+        "csv_bytes": 155523,
+        "values_bytes": 62482
+      }
+    }
+  },
+  "credit": "UMass Smart* 2017 release. Home H, meter 2. Barker et al. (2012).",
+  "files": {
+    "envelope.csv": "bfedac5ea61574b3d54c9bbb2b0d3a7457053061fe8c3007b0cb9ca3713bbccf",
+    "partial-envelope.csv": "87ecfbeb71b00a7883d07e3414aae43e9835b6ba5ea5db68a0d411f1e4d8e089",
+    "partial.csv": "936bf0da07af872ca0d818e02c69fd7aa07450f0b6710de4de407aa6932b8cda",
+    "week-01.csv": "4ccf86fbe97211b4b5965760de80c3903767b978a217bb711b4f9c284d3b48b6",
+    "week-02.csv": "149ddf00c8879dac1fbe5c0beee8b78e68a93854753b5357d28cff4bc950f87b",
+    "week-03.csv": "5a101aaf063a7b8cd6c5a04f5a60cfac46f4a0a41b4a642bd7085e84ad5a5f67",
+    "week-04.csv": "35406275bde79a8b041ed5af4a695b7eddbc167bbdb394a7b0f0d3c562ac018f",
+    "week-05.csv": "4c5d46557d16f4159dd42586e2f1a490e4b62657756e151a6323c1398287b31b",
+    "week-06.csv": "bfd2751b428c6da4b29f5d89ea8e8f1abba06849112fd9bdbcf98b25e7622786"
+  },
+  "first_line": 216647,
+  "last_line": 272746,
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "member": "HomeH/2016/HomeH-meter2_2016.csv",
+  "member_sha256": "b171759db2bde9f644fac944b9bc48b23af95cf6f453d4edf4f1e8394d0f587c",
+  "missing_minutes": 4380,
+  "partial": {
+    "blocks": 138,
+    "caps_w": {
+      "2200": {
+        "envelope": {
+          "blocks": 5,
+          "excess_wmin": "25338.1",
+          "minutes": 29
+        },
+        "full": {
+          "blocks": 5,
+          "excess_wmin": "25338.1",
+          "minutes": 29
+        },
+        "max_only": {
+          "blocks": 5,
+          "false_blocks": 0,
+          "missed_blocks": 0
+        },
+        "mean": {
+          "blocks": 1,
+          "excess_wmin": "17469.683333",
+          "false_blocks": 0,
+          "false_minutes": 0,
+          "minutes": 10,
+          "missed_blocks": 4,
+          "missed_minutes": 19
+        },
+        "mean_rounded_w": {
+          "blocks": 1,
+          "excess_wmin": "17470",
+          "false_blocks": 0,
+          "false_minutes": 0,
+          "minutes": 10,
+          "missed_blocks": 4,
+          "missed_minutes": 19
+        }
+      },
+      "2500": {
+        "envelope": {
+          "blocks": 4,
+          "excess_wmin": "18195.733333",
+          "minutes": 19
+        },
+        "full": {
+          "blocks": 4,
+          "excess_wmin": "18195.733333",
+          "minutes": 19
+        },
+        "max_only": {
+          "blocks": 4,
+          "false_blocks": 0,
+          "missed_blocks": 0
+        },
+        "mean": {
+          "blocks": 1,
+          "excess_wmin": "14469.683333",
+          "false_blocks": 0,
+          "false_minutes": 1,
+          "minutes": 10,
+          "missed_blocks": 3,
+          "missed_minutes": 10
+        },
+        "mean_rounded_w": {
+          "blocks": 1,
+          "excess_wmin": "14470",
+          "false_blocks": 0,
+          "false_minutes": 1,
+          "minutes": 10,
+          "missed_blocks": 3,
+          "missed_minutes": 10
+        }
+      }
+    },
+    "envelope_sha256": "87ecfbeb71b00a7883d07e3414aae43e9835b6ba5ea5db68a0d411f1e4d8e089",
+    "first": "2016-12-15,00:00",
+    "last": "2016-12-15,22:59",
+    "minutes": 1380,
+    "storage": {
+      "envelope": {
+        "csv_bytes": 6512,
+        "values_bytes": 4069
+      },
+      "full": {
+        "csv_bytes": 36568,
+        "values_bytes": 13092
+      },
+      "max_only": {
+        "csv_bytes": 3677,
+        "values_bytes": 1315
+      },
+      "mean": {
+        "csv_bytes": 3937,
+        "values_bytes": 1574
+      }
+    }
+  },
+  "requested_last": "2016-12-18,23:59",
+  "schema": "frontier.uncertain.envelope.v1",
+  "source": "https://traces.cs.umass.edu/docs/traces/smartstar/"
+}
