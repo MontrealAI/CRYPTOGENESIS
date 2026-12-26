@@ -9,7 +9,7 @@ class Snapshot(unittest.TestCase):
     def setUpClass(cls):
         cls.root = next(p for p in Path(__file__).resolve().parents
                         if (p / "cryptogenesis/archive.py").is_file())
-        cls.raw = (cls.root / "cryptogenesis/archive.py").read_bytes()
+        cls.raw = Path(__file__).with_name("archive-v1.reference").read_bytes()
 
     def test_pinned_reader_only(self):
         generated = replay.reader(self.raw, "a"*64, 400, 5)
@@ -36,6 +36,14 @@ class Snapshot(unittest.TestCase):
 
     def test_destination_must_be_fresh(self):
         with TemporaryDirectory() as dest:
+            root = Path(dest)
+            package = root/"cryptogenesis"
+            package.mkdir()
+            for module in ("__init__", "ledger", "history_renewal"):
+                (package/(module+".py")).write_bytes((self.root/"cryptogenesis"/(module+".py")).read_bytes())
+            (package/"archive.py").write_bytes(self.raw)
+            target = root/"existing"
+            target.mkdir()
             with self.assertRaises(FileExistsError):
-                replay.build(self.root,Path(dest),"a"*64,10,1)
-            self.assertFalse(list(Path(dest).iterdir()))
+                replay.build(root, target, "a"*64, 10, 1)
+            self.assertFalse(list(target.iterdir()))

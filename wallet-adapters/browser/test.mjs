@@ -185,3 +185,67 @@ test("release authorities bind exact file bytes, source, target, freshness and r
   changed[0] ^= 1;
   await assert.rejects(verifyRelease(policy, pin, approval, new File([changed], filename), "web-browser", 11n), /bytes/);
 });
+
+test("TEST submission scope binds chain, sender and native nonce across competing envelopes", async () => {
+  const { slot, dispatchRecord } = await import("./dispatch.mjs");
+  const body = { chain_id: "genesis-a", actor: "payer", nonce: 0n, valid_until: 23n };
+  const key = slot(body);
+  assert.equal(key, slot({ ...body, payload: { amount: 1n }, valid_until: 30n }));
+  for (const change of [{ chain_id: "genesis-b" }, { actor: "other" }, { nonce: 1n }]) {
+    assert.notEqual(key, slot({ ...body, ...change }));
+  }
+  // Node has no browser IndexedDB. Refuse instead of quietly bypassing the journal.
+  await assert.rejects(dispatchRecord(body, undefined, "1".repeat(64)), /journal/);
+});
+
+test("TEST submission replacement requires unused nonce after expiry and an unexpired new envelope", async () => {
+  const { replaceable } = await import("./dispatch.mjs");
+  const old = { id: "a".repeat(64), expiry: 23n };
+  const body = { chain_id: "genesis", actor: "payer", nonce: 0n, valid_until: 30n };
+  const proof = (height, nonce) => ({ statement: { height, chain_id: "genesis" }, accounts: { payer: { nonce } } });
+  assert.equal(replaceable(old, body, undefined), false);
+  assert.equal(replaceable(old, body, proof(22n, 0n)), false);
+  assert.equal(replaceable(old, body, proof(23n, 1n)), false);
+  assert.equal(replaceable(old, body, proof(30n, 0n)), false);
+  assert.equal(replaceable(old, body, proof(23n, 0n)), true);
+  assert.equal(replaceable(old, { ...body, chain_id: "other" }, proof(23n, 0n)), false);
+  assert.throws(() => replaceable(null, body, proof(24n, 0n)), /journal/);
+  assert.throws(() => replaceable({ ...old, id: "" }, body, proof(24n, 0n)), /journal/);
+});
+
+test("TEST journal holds controls through commit and leaves the next UI action available", async () => {
+  const { DispatchGuard } = await import("./dispatch.mjs");
+  const guard = new DispatchGuard();
+  const controls = [{ disabled: false }, { disabled: true }];
+  let complete;
+  const commit = new Promise((resolve) => { complete = resolve; });
+  let sent = 0;
+  const attempt = guard.reserve(controls, () => commit).then(() => { sent++; });
+  assert.equal(guard.pending, true);
+  assert.deepEqual(controls.map((c) => c.disabled), [true, true]);
+  await assert.rejects(guard.reserve(controls, () => { sent++; }), /journal/);
+  assert.equal(sent, 0);
+  complete();
+  await attempt;
+  assert.equal(sent, 1);
+  assert.equal(guard.pending, false);
+  assert.deepEqual(controls.map((c) => c.disabled), [false, true]);
+  await assert.rejects(guard.reserve(controls, () => { throw Error("journal"); }), /journal/);
+  assert.equal(guard.pending, false);
+  assert.equal(controls[0].disabled, false);
+});
+
+test("TEST replacement rechecks freshness and the current session checkpoint", async () => {
+  const { replacementProof } = await import("./dispatch.mjs");
+  const hash = "a".repeat(96) + ":" + "b".repeat(96);
+  const network = { chain: "chain", pin: hash, minimum: 1n, policy: { version: 1n, maximum_age_seconds: 10n } };
+  const statement = { schema: "cryptogenesis.checkpoint-statement.v1", chain_id: network.chain,
+    policy_digest: hash, policy_version: 1n, height: 23n, block_id: hash, state_root: hash,
+    issued_at: 100n, valid_until: 110n };
+  const proof = { statement, accounts: { payer: { nonce: 0n } } };
+  assert.equal(replacementProof(network, proof, statement, 109n), proof);
+  assert.equal(replacementProof(network, proof, statement, 110n), undefined);
+  assert.equal(replacementProof(network, proof, statement, 99n), undefined);
+  assert.equal(replacementProof(network, proof, { ...statement, height: 24n }, 109n), undefined);
+  assert.equal(replacementProof({ ...network, chain: "other" }, proof, statement, 109n), undefined);
+});

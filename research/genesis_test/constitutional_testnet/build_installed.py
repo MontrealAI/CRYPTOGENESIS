@@ -1,0 +1,66 @@
+"""Build the separately named TEST distribution entirely offline from clean Git."""
+from argparse import ArgumentParser
+from hashlib import sha256
+from importlib.metadata import version
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+from tempfile import TemporaryDirectory, TemporaryFile
+
+from build_authority import build, checked
+from build_replay import OUTPUTS, PATCH, READER, HERE, REPO
+
+
+def wheel(destination, *, stock=False):
+    def git(*args):
+        return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=REPO).decode().strip()
+
+    if git("status", "--porcelain") or version("setuptools") != "84.2.1":
+        raise ValueError("requires a clean checkout and setuptools 84.2.1")
+    commit = git("rev-parse", "HEAD")
+    destination = destination.absolute()
+    destination.mkdir(mode=0o700)
+    env = dict(os.environ, SOURCE_DATE_EPOCH="1704067200", PYTHONHASHSEED="0",
+               PIP_DISABLE_PIP_VERSION_CHECK="1", PIP_NO_INDEX="1")
+    with TemporaryDirectory() as tmp, TemporaryFile() as out:
+        staging = Path(tmp)
+        subprocess.run(["git", "--no-replace-objects", "archive", commit, "cryptogenesis",
+                        "qualification", "sovereign_compute", "docs/WALLET-LICENCE.md",
+                        "setup.py", "distribution/cryptogenesis", "README.md", "pyproject.toml"], cwd=REPO, stdout=out, check=True)
+        out.seek(0)
+        with tarfile.open(fileobj=out, mode="r:") as tar:
+            tar.extractall(staging, filter="data")
+        checked(staging/"qualification/native_archive.py", READER)
+        if not stock:
+            build(staging)
+            subprocess.run(["git", "apply", "--no-index", "-"], cwd=staging, check=True,
+                           input=checked(HERE/"native/evolution.patch", PATCH))
+            for name, pin in OUTPUTS.items():
+                checked(staging/"cryptogenesis"/name, pin)
+            project = staging/"pyproject.toml"
+            original = 'name = "cryptogenesis-omega"\nversion = "3.3.3"'
+            renamed = 'name = "cryptogenesis-omega-constitutional-test"\nversion = "8.8.8rc1"'
+            body = project.read_text(encoding="utf-8")
+            if body.count(original) != 1:
+                raise ValueError("unexpected base distribution")
+            project.write_text(body.replace(original, renamed), encoding="utf-8", newline="\n")
+        subprocess.run([sys.executable, "-I", "-m", "pip", "wheel", "--no-build-isolation",
+                        "--no-cache-dir", "--no-index", "--no-deps", "-q", "-w", str(destination), "."],
+                       cwd=staging, check=True, env=env)
+    artifact, = destination.glob("*.whl")
+    return dict(commit=commit, tree=git("rev-parse", commit+"^{tree}"),
+                profile="ordinary" if stock else "constitutional-TEST-only", authority="NONE",
+                file=artifact.name, bytes=artifact.stat().st_size,
+                sha256=sha256(artifact.read_bytes()).hexdigest(), epoch=env["SOURCE_DATE_EPOCH"],
+                python=sys.version, setuptools=version("setuptools"), pip=version("pip"))
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser()
+    parser.add_argument("destination", type=Path)
+    parser.add_argument("--stock", action="store_true", help="retain ordinary v3 ledger rules")
+    args = parser.parse_args()
+    print(json.dumps(wheel(args.destination, stock=args.stock), sort_keys=True))

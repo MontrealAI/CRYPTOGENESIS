@@ -1,0 +1,87 @@
+# Recover a historical TEST snapshot · Reprendre un historique TEST
+
+**Offline TEST only · Essai hors ligne seulement.** Use a new private folder. Keep the Light TESTnet, every operational database and every credential outside it. No synchronization, key import, grant, reissuance or activation is needed. Never retry the unresolved 25 TEST payment.
+
+Utilisez un nouveau dossier privé. Gardez le réseau Light, les bases actives et toutes les clés à l’extérieur. Aucun compte, aucun transfert de clé, aucune nouvelle émission et aucune activation ne sont nécessaires. Ne relancez jamais le paiement non résolu de 25 TEST.
+
+## 1 · Install / Installer
+
+Use a clean reviewed checkout, an isolated Linux amd64 environment, Python 3.12.16, setuptools 84.2.1 and pip 26.3. Check the commit against a separate trusted record. The wheel contains the three pinned TEST ledger modules. The stock rules and previously published artifacts remain separate. Do not install both distributions in the same environment. The reader reports its inherited core version 3.3.3. Check the distribution identity and digest separately.
+
+Partez d’une copie propre du commit examiné, vérifié auprès d’une source distincte. Utilisez Linux amd64, Python 3.12.16, setuptools 84.2.1 et pip 26.3. Les trois modules du registre TEST sont intégrés au paquet. Gardez un environnement distinct pour le logiciel d’origine. La version du cœur reste 3.3.3. Vérifiez aussi l’identité et l’empreinte du paquet.
+
+```sh
+set -eu
+umask 077
+Q=$PWD/research/genesis_test/constitutional_testnet
+WORK=$(mktemp -d)
+python3 -B "$Q/build_installed.py" "$WORK/wheels"
+cd "$WORK"
+printf '%s  %s\n' f3150484174dcb2330de7038b08f23c71a22457073496ec4bc57df61a42cd3c8 wheels/*.whl | sha256sum -c -
+export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
+export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
+printf '%s  %s\n' 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" \
+  85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505 "$CRYPTOGENESIS_LIBSODIUM" | sha256sum -c -
+python3 -m venv env
+env/bin/python -I -m pip install --no-index --no-deps --no-compile wheels/*.whl
+env/bin/python -IB -c 'from importlib.metadata import version; print(version("cryptogenesis-omega-constitutional-test"))'
+```
+
+Expected distribution version **8.8.8rc1**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
+
+Version attendue **8.8.8rc1**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
+
+## 2 · Recover / Restaurer
+
+Set E to the absolute path of the extracted prior Evidence directory. Use local storage that supports durable sync and rename. Keep retained directories at 0700 and trust files at 0600. The labels below select one of two distinct proof formats. The 620 and 1,280 histories contain block signatures. The 700 history includes consensus rounds and two storage eras.
+
+Définissez E comme le chemin absolu du dossier Evidence extrait. Utilisez un disque local qui prend en charge la synchronisation durable et le renommage. Conservez les dossiers privés en 0700 et les fichiers de confiance en 0600. Les historiques de 620 et de 1 280 paiements contiennent les signatures des blocs. Celui de 700 blocs conserve aussi les tours de consensus et deux formats de stockage.
+
+```sh
+: "${E:?Set the absolute Evidence path / indiquez le chemin absolu}"
+restore_test () {
+  env/bin/python -IB -m cryptogenesis recover-test "$1" "$2" --manifest "$2/$3" --sha256 "$4" --restore "$WORK/$5"
+}
+restore_test transfers "$E/fixture" fixture.json fc4f4cb9342ea5a4a66415ecb70907161f0c897218a82a863bf4208e8d41c519 recovered620
+restore_test transfers "$E/grown/1280" fixture.json 13085fdbe760bd69e3d08a901c30367195dfa1c3ec159790a5f720a5d350c463 recovered1280
+restore_test seals "$E/lane700/proof" pins.json 1bd6a87b4e61dd085a7f28ccbbaa2499122f99d00caf538661bda04f94e3de74 recovered700
+```
+
+Look for a zero exit, the expected height, the original receipt and a second measurement under `metrics.cold`. Only `verified/` is complete. An interruption or a disagreement leaves no completed result. Preserve diagnostics and start again in a different empty location. Keep the approved external manifest when moving the verified folder. An independent reader can now use the following command without the original archive.
+
+Vérifiez le code de sortie zéro, la hauteur, le reçu initial et la deuxième mesure sous `metrics.cold`. Seul le dossier `verified/` est complet. Après une interruption ou un désaccord, conservez les diagnostics et reprenez dans un autre emplacement vide. Gardez le manifeste approuvé séparément. Sur une autre installation, relisez le dossier sans l’archive originale.
+
+```sh
+env/bin/python -IB -m cryptogenesis recover-test seals "$WORK/recovered700/verified" --cold \
+  --manifest "$E/lane700/proof/pins.json" --sha256 1bd6a87b4e61dd085a7f28ccbbaa2499122f99d00caf538661bda04f94e3de74
+```
+
+H700 proves historical continuity only. Decisions 3–6 predate the enrolled-instrument correction. See [the funded-order exercise](LIABILITY.md) for a separate post-recovery settlement with the corrected references. Never substitute a new validator or infer current authority from this result.
+
+H700 établit uniquement la continuité historique. Les décisions 3 à 6 précèdent la correction de la référence à l’instrument. Consultez [l’essai de paiement provisionné](LIABILITY.md) pour le règlement distinct après restauration. Ne substituez jamais un nouveau validateur et ne déduisez aucune autorisation actuelle de ce résultat.
+
+## 3 · Wallet / Portefeuille
+
+Choose EN or FR, confirm the TEST network and amount, save the receipt, reopen the wallet from a trusted backup and compare the transaction identity, height and final state in a separate verifier. When a response is missing, check the original identity first. A “pending” state is inconclusive. See the [browser journey](../../../docs/WALLET-BROWSER.md). Keep recovery material offline.
+
+Choisissez EN ou FR, confirmez le réseau TEST et le montant, sauvegardez le reçu, rouvrez le portefeuille à partir d’une sauvegarde fiable et comparez l’identifiant, la hauteur et l’état final dans un autre vérificateur. Si la réponse manque, recherchez d’abord l’opération d’origine. La mention « en attente » ne permet pas de conclure. Consultez le [parcours Web](../../../docs/WALLET-BROWSER.md). Gardez les données de récupération hors ligne.
+
+## 4 · Optional container / Conteneur facultatif
+
+The offline recipe requires an already authenticated local base image and the exact three inputs above. Run it only on a designated test host. No Docker run is claimed here. The image must be independently rebuilt and its runtime checked before acceptance.
+
+La recette hors ligne nécessite l’image de base locale déjà authentifiée et les trois fichiers vérifiés. Utilisez un hôte d’essai dédié. L’exécution sous Docker reste à vérifier. Reconstruisez l’image et vérifiez son fonctionnement séparément avant toute acceptation.
+
+```sh
+mkdir context
+cp -L wheels/*.whl "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" "$CRYPTOGENESIS_LIBSODIUM" context/
+cp "$Q/Dockerfile.recovery" context/Dockerfile
+docker build --network=none --pull=false --platform=linux/amd64 -t sovereign-recovery-review context
+docker run --rm --network=none --read-only sovereign-recovery-review --help
+```
+
+## Reader contract / Contrat de lecture
+
+For ordinary v1 verification, pass `--snapshot SHA256 BYTES HEIGHT` to `cryptogenesis verify` or `python -m cryptogenesis.history_renewal audit` with separately approved values. A digest alone does not authenticate a source. An unpinned reader retains the prior 64 MiB and 10,000 block budgets. With a pin, exact input bytes and height replace those aggregate budgets. Frame, codec, signature, terminal checkpoint and durable output checks still apply. The transfer profile requires one transfer per block and four validators. The receipt index is derived, never a trust anchor. Memory still depends on current account state, witness history and native caches.
+
+Pour un fichier v1 ordinaire, ajoutez `--snapshot SHA256 OCTETS HAUTEUR` aux commandes ci-dessus avec des valeurs approuvées séparément. Une empreinte seule n’authentifie pas une source. Sans référence approuvée, les limites restent de 64 Mio et 10 000 blocs. Avec référence, le lecteur exige la taille et la hauteur exactes. Il contrôle chaque enregistrement, les signatures, le point de contrôle final et la publication durable. Le profil de transferts exige un transfert par bloc et quatre validateurs. L’index est calculé à partir de l’historique. La mémoire dépend encore de l’état courant, des témoins et des caches.

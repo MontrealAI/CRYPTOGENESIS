@@ -8,7 +8,6 @@ from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
-import resource
 import sys
 import tempfile
 import time
@@ -108,6 +107,7 @@ class Receipts:
 
 
 def audit(folder, pin, destination, prefix=None):
+    import resource
     from cryptogenesis import archive, history_renewal
     t = time.monotonic()
     source, retained = folder / "history.jsonl", folder / "retained"
