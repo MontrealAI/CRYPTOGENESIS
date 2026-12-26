@@ -28,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           TEST_DISPOSABLE_GPG=1 python3 -B -m unittest -v
+          python3 -B -m unittest -v recovery.test_light
           node --check app.js
           node test_console.mjs
       - name: Recreate both non-signing consoles and read back independent STOP state
@@ -49,7 +50,13 @@ jobs:
           python3 -ISB "$tool" RECOVER --fr
           python3 -ISB "$tool" STATUS
           python3 -ISB "$tool" STOP
-          if python3 -ISB "$tool" RECOVER; then exit 1; fi
+          if python3 -ISB "$tool" RECOVER >"$RUNNER_TEMP/light-refusal.log" 2>&1; then exit 1; fi
+          grep -Fx "ValueError: STOP" "$RUNNER_TEMP/light-refusal.log"
+          python3 -ISB "$tool" STATUS --fr | tail -1 | python3 -ISB -c '
+          import json, sys
+          row = json.load(sys.stdin)
+          if not (row["stopped"] is True and row["tests"] == 0 and row["checked_checkpoints"] == 2):
+              raise SystemExit("STOP not confirmed")'
   witness-restart:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&

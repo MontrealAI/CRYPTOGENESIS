@@ -1,6 +1,7 @@
 """Start, inspect or stop the locked TEST consoles. No cloud calls or network activation."""
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import http.client
 import json
@@ -56,9 +57,46 @@ def initialize(root):
         seen.add(token)
 
 
+def local_engine():
+    endpoint = os.environ.get("DOCKER_HOST") or subprocess.run(
+        ["docker", "context", "inspect", "--format={{.Endpoints.docker.Host}}"],
+        check=True, capture_output=True, timeout=10).stdout.decode().strip()
+    require(endpoint.startswith("unix://") and not os.getenv("DOCKER_CONTEXT"),
+            "local Docker only / Docker local uniquement")
+    os.environ["DOCKER_HOST"] = endpoint
+
+
 def compose(root, project, *args):
     subprocess.run(["docker", "compose", "--env-file", "/dev/null", "-p", project,
                     "-f", "compose.yaml", *args], cwd=root, check=True)
+
+
+@contextmanager
+def lifecycle(root, *, launch=False):
+    """A STOP waits for an in-flight up. Never queue a second startup behind it."""
+    import fcntl
+    directory = os.open(root, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        flags = fcntl.LOCK_EX | (fcntl.LOCK_NB if launch else 0)
+        fcntl.flock(directory, flags)
+        yield directory
+    finally:
+        os.close(directory)
+
+
+def stop(root, project):
+    with lifecycle(root):
+        _stop(root, project)
+
+
+def _stop(root, project):
+    compose(root, project, "stop")
+    # A successful command alone does not establish the observed state.
+    states = subprocess.run(
+        ["docker", "ps", "-a", "--filter", "label=com.docker.compose.project="+project,
+         "--format", "{{.State}}"], check=True, capture_output=True, timeout=10).stdout.splitlines()
+    require(all(state in (b"exited", b"created") for state in states),
+            "STOP unconfirmed / arrêt non confirmé")
 
 
 def request(network, action="status", token=None, expected=200):
@@ -87,6 +125,11 @@ def inspect(network):
 
 def readback(root):
     """Detect a replaced volume or reversal of a STOP previously read by this host."""
+    with lifecycle(root) as directory:
+        return _readback(root, directory)
+
+
+def _readback(root, directory):
     record = root / ".console-volumes"
     first = root / "runtime" / "first-start"
     current = {name: inspect(name) for name in PORTS}
@@ -97,6 +140,7 @@ def readback(root):
         require(set(previous) == set(current), "unexpected network")
         for name, row in current.items():
             old = previous[name]
+            require(type(old["stop"]) is bool, "invalid host STOP record")
             require(row["volume"] == old["volume"], f"{name} volume changed")
             require(old["stop"] is False or row["stop"], f"{name} STOP lost")
     else:
@@ -106,7 +150,13 @@ def readback(root):
         stream.flush()
         os.fsync(stream.fileno())
     os.replace(stream.name, record)
+    os.fsync(directory)
     first.unlink(missing_ok=True)
+    runtime = os.open(first.parent, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        os.fsync(runtime)
+    finally:
+        os.close(runtime)
     return current
 
 
@@ -123,16 +173,17 @@ def ready():
                 time.sleep(0.5)
 
 
-def start(root, project):
-    initialize(root)
-    compose(root, project, "config", "--quiet")
-    compose(root, project, "up", "--build", "-d")
-    try:
-        ready()
-        readback(root)
-    except Exception:
-        compose(root, project, "stop")
-        raise
+def start(root, project, *, recreate=False):
+    with lifecycle(root, launch=True) as directory:
+        initialize(root)
+        compose(root, project, "config", "--quiet")
+        try:
+            compose(root, project, "up", "--force-recreate" if recreate else "--build", "-d")
+            ready()
+            return _readback(root, directory)
+        except (Exception, KeyboardInterrupt):
+            _stop(root, project)
+            raise
 
 
 def smoke():
@@ -154,11 +205,12 @@ def smoke():
             request(light, "stop", tokens[other], 403)
             request(light, "stop", tokens[light])
             readback(root)
-            compose(root, project, "up", "--force-recreate", "-d")
-            ready()
-            states = readback(root)
+            states = start(root, project, recreate=True)
             require(states[light]["stop"] and not states[other]["stop"], "STOP separation or persistence failed")
-            print("PASS | locked TEST consoles, token separation, STOP across recreation")
+            stop(root, project)
+            require(start(root, project) == states, "state changed after Docker STOP and restart")
+            stop(root, project)
+            print("PASS | locked TEST consoles, token separation, recreation, Docker STOP and restart")
         finally:
             compose(root, project, "down", "--volumes")
 
@@ -168,11 +220,13 @@ def main():
     parser.add_argument("command", choices=("start", "status", "stop", "smoke"))
     parser.add_argument("--fr", action="store_true")
     opts = parser.parse_args()
+    if opts.command != "status":
+        local_engine()
     if opts.command == "smoke":
         return smoke()
     if opts.command == "stop":
         # Stop Docker directly. No healthy web process, token or new release is required.
-        compose(ROOT, PROJECT, "stop")
+        stop(ROOT, PROJECT)
         print("Consoles arrêtées · volumes conservés" if opts.fr else "Consoles stopped · volumes retained")
         return
     if opts.command == "start":

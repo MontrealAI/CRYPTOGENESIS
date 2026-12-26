@@ -62,3 +62,30 @@ locale doivent être fiables. L’empreinte détecte les modifications accidente
 Elle ne prouve aucune garde indépendante et ne protège pas contre le remplacement
 de la preuve entière. La sauvegarde chiffrée ne dure qu’un essai. Voir
 [README.md](README.md) pour les limites.
+
+### Interrupted commands / Commandes interrompues
+
+A failed build, worker or proof check preserves the previous STOP and
+public record. Each new LAUNCH uses its own local image tag. A second worker
+authenticates the proposed transcript before publication. Only a successful
+LAUNCH clears a previous STOP. A newer STOP takes precedence. STATUS checks
+the two signed checkpoints, runs no fresh custody tests and can read back a
+stopped exercise. RECOVER remains blocked after STOP.
+
+STOP records the instruction before checking the local Docker daemon.
+A timeout or unavailable daemon leaves the instruction in place. Run STOP
+again when Docker responds and require the confirmation of no remaining
+drill container. A retained marker alone does not prove process termination.
+
+En cas d’échec de construction, d’exécution ou de vérification, la consigne
+d’arrêt et la preuve publique précédentes sont conservées. Chaque LAUNCH
+utilise une étiquette d’image locale distincte. Un deuxième processus valide
+la preuve avant publication. Seule une commande LAUNCH réussie lève un
+arrêt antérieur. Un nouvel arrêt est prioritaire. STATUS vérifie les deux
+points de contrôle signés sans relancer les essais de garde, même après
+l’arrêt. RECOVER demeure bloqué après STOP.
+
+STOP enregistre la consigne avant de consulter Docker. Si Docker ne répond
+pas, la consigne reste en place. Relancer STOP une fois le moteur rétabli
+et attendre la confirmation qu’aucun conteneur d’essai ne subsiste. La
+consigne enregistrée seule ne prouve pas l’arrêt du processus.

@@ -56,3 +56,22 @@ python3 -ISB fleet.py smoke
 The separate laboratory runner tests in `test_operator.py` and the signer-list comparison in `pair.py` do not establish exclusive signing, engine authenticity, backup recovery, live finality, independent shutdown or cost protection. Keep the original Community history through H5 and later, all 10,000 TEST and unresolved requests intact. Constitutional TEST requires its own approved Genesis and disjoint custody. Never use real SOV.
 
 Les essais du moteur de laboratoire dans `test_operator.py` et la comparaison des listes de signataires dans `pair.py` ne prouvent ni l’exclusivité des signatures, ni l’authenticité du moteur, ni la reprise des sauvegardes réelles, ni la finalité en ligne, ni l’arrêt indépendant, ni la maîtrise des coûts. Préserver l’historique de Community depuis la Genèse, notamment le bloc 5 et ses successeurs, les 10 000 TEST et les demandes en suspens. Le réseau constitutionnel exige sa propre Genèse approuvée et une garde distincte. Aucun SOV réel.
+
+### Interrupted startup / Démarrage interrompu
+
+Use a local Docker Engine over a Unix socket. If Compose starts only part
+of the pair or the checks fail, the launcher requests shutdown of the
+project and checks container states directly. An unconfirmed stop requires a
+fresh `python3 -ISB fleet.py stop` once the local daemon responds. Preserve
+the two volumes. Use the same installation directory for all commands. STOP waits for
+an in-progress startup before checking Docker. A concurrent startup is
+refused. Status reads are serialized to retain the latest observed STOP. These controls affect local preview containers only.
+
+Utiliser le moteur Docker local avec une socket Unix. En cas de démarrage
+partiel ou d’échec des vérifications, le lanceur demande l’arrêt du projet
+et vérifie directement l’état des conteneurs. Si l’arrêt reste incertain,
+relancer `python3 -ISB fleet.py stop` lorsque le moteur répond. Conserver
+les deux volumes. Exécuter toutes les commandes depuis le même dossier. STOP attend la
+fin du démarrage en cours avant de vérifier Docker. Un démarrage simultané
+est refusé. Les lectures sont sérialisées pour préserver le dernier arrêt observé. Ces commandes s’appliquent
+uniquement aux conteneurs locaux de l’aperçu.
