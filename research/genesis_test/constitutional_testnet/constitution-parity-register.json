@@ -1,0 +1,1946 @@
+{
+  "accepted_full_clauses": 0,
+  "article_acceptance_groups": {
+    "1": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_genesis_ceremony.py"
+      ],
+      "required_rehearsal_or_review": "Bind exact instruments and origin, distinguish adopted authority from proposal, preserve founding record; obtain independent lawful-scope review."
+    },
+    "10": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_hearings.py",
+        "tests/test_event_cases.py"
+      ],
+      "required_rehearsal_or_review": "Provide confidential and public challenge intake, disinterested hearing/appeal, clocked protective holds and escalation, narrow remedies and continued safe ordinary activity."
+    },
+    "11": {
+      "evidence_scope": "external-and-accounting",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_obligations.py",
+        "tests/test_founder_authority.py"
+      ],
+      "required_rehearsal_or_review": "Reconcile independently verified legal title, personal/office/corporate estates, retained rights, contracts and obligations; no implied ownership or consent."
+    },
+    "12": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_founder_authority.py",
+        "tests/test_sov_constitution.py",
+        "tests/test_genesis_funding_coverage.py"
+      ],
+      "required_rehearsal_or_review": "Exercise reserve purpose, zero excess issuance, fee-inclusive caps, priority, economic coverage and finite funded security support; verify lawful budgets and external cash evidence."
+    },
+    "13": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_coverage.py",
+        "tests/test_chartered_recovery.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Require complete event-specific contingency book and indivisible accession, persistent coverage, scoped safe holds and unchanged independent ownership."
+    },
+    "14": {
+      "evidence_scope": "external-and-accounting",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_obligations.py"
+      ],
+      "required_rehearsal_or_review": "Test successor reproducibility; verify annual/transition accounting, lawful resources, rights and measured net contribution, prudent preservation or contraction."
+    },
+    "15": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_native_deployment.py",
+        "tests/test_native_authority_recovery.py"
+      ],
+      "required_rehearsal_or_review": "Require accountable delegated scope, independent baseline and regression evidence, revocation and safe stop; no self-approval or authority enlargement; protect nondelegable consent."
+    },
+    "16": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_frontier_capture.py",
+        "tests/test_frontier_capture_productive.py",
+        "tests/test_frontier_reserve_capture.py"
+      ],
+      "required_rehearsal_or_review": "Distinguish research from externally realized net value, bind criteria before work and enforce fresh authorized funding/settlement; audit gains, costs, rights and compensation."
+    },
+    "17": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_founder_authority.py",
+        "tests/test_chartered_procedure.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Classify ordinary, compatible, consequential, constitutional and prohibited changes with stricter overlapping requirements; refuse circumvention and review uncertain classification."
+    },
+    "18": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_opening_continuity.py",
+        "tests/test_chartered_machine.py",
+        "tests/test_chartered_procedure.py",
+        "tests/test_chartered_span.py",
+        "tests/test_certified_time_governance.py"
+      ],
+      "required_rehearsal_or_review": "Exercise full predecessor approval, initial notice and stricter terms, distinct ratification/activation, competing proposals, exact effects, two real successive rule changes and a third proposal, interruption and keyless recovery."
+    },
+    "19": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_finality.py",
+        "tests/test_chartered_obligations.py",
+        "tests/test_native_authority_recovery.py",
+        "tests/test_native_observer_replay.py"
+      ],
+      "required_rehearsal_or_review": "Retain same certified history, balances, obligations and exclusive seats across changes; test interrupted/certified transitions, conflicting history refusal, durable recovery and documented safe-hold envelope."
+    },
+    "2": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_founder_authority.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Require exact role, network, generation, instrument, validity and effect; refuse incompatible or unapproved decisions and preserve unaffected activity."
+    },
+    "20": {
+      "evidence_scope": "external-and-operational",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_native_deployment.py",
+        "tests/test_native_trust_watch.py"
+      ],
+      "required_rehearsal_or_review": "Publish safe evidence, exact installed artifacts, failures, observation conditions, independent acceptance, corrections and verified closeout without harming rights."
+    },
+    "21": {
+      "evidence_scope": "separate-protected-authority",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_genesis_ceremony.py",
+        "tests/test_sov_constitution.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Obtain exact instrument and language review and distinct authorized decisions; prove actual intended installation without financial activation. Preserve restart idempotence and never infer approval."
+    },
+    "22": {
+      "evidence_scope": "external-purpose",
+      "historical_stock_test_sources_not_current_pass": [],
+      "required_rehearsal_or_review": "Verify actual opening scope, independent feasibility/safety and lawful resource rights; do not treat distant goals, valuation or scientific ambition as a launch claim."
+    },
+    "3": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_sov_constitution.py",
+        "tests/test_chartered_obligations.py",
+        "tests/test_chartered_finality.py"
+      ],
+      "required_rehearsal_or_review": "Preserve origin, supply, independent rights, finality and obligations across recovery and authorized forward correction; decline attempts to evade entrenchment."
+    },
+    "4": {
+      "evidence_scope": "native-and-custody",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_sov_constitution.py",
+        "tests/test_genesis_ceremony.py"
+      ],
+      "required_rehearsal_or_review": "Certify exact five allocations and precision, no further issuance, distinct verified custody/payees, fee conservation and separately mandated grants."
+    },
+    "5": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_wallet_enrollment.py",
+        "tests/test_wallet_final.py",
+        "tests/test_chartered_wallet.py"
+      ],
+      "required_rehearsal_or_review": "Prove owner-only authorization, recovery and receipts; review disclosure, privacy, consent and separate external rights."
+    },
+    "6": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_jobs.py",
+        "tests/test_chartered_obligations.py",
+        "tests/test_native_compute.py"
+      ],
+      "required_rehearsal_or_review": "Qualify funded Jobs, unique obligations, acceptance, cancellation/refund, interruption, escrow/transit and independent settlement/reconciliation; audit actual external evidence."
+    },
+    "7": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_founder_authority.py",
+        "tests/test_chartered_recovery.py"
+      ],
+      "required_rehearsal_or_review": "Exercise authorized Founder decisions, veto persistence, suspension, fresh permits and independent payments; confirm lawful tenure and scope independently."
+    },
+    "8": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_genesis_ceremony.py",
+        "tests/test_founder_authority.py",
+        "tests/test_native_deployment.py"
+      ],
+      "required_rehearsal_or_review": "Distinguish roles, ownership and ratification; verify full roster, qualification, proof of possession and real administrative independence, not just different keys."
+    },
+    "9": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_panels.py",
+        "tests/test_chartered_coverage.py",
+        "tests/test_chartered_finality.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Exercise full-roster thresholds, recusals, changes, original plans, narrowly limited quorum restoration, separate panels, notice, appeal, consent and simultaneous-loss coverage with real evidence."
+    },
+    "D1": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_founder_authority.py",
+        "tests/test_chartered_recovery.py"
+      ],
+      "required_rehearsal_or_review": "Preserve original Founder identity, continuing lawful office and one active holder; require externally established eligibility and valid accession."
+    },
+    "D10": {
+      "evidence_scope": "separate-protected-authority",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_genesis_ceremony.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Authenticate separate preparatory/adoption authority and predecessor amendments; preserve all prior texts, roles and evidence."
+    },
+    "D2": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_coverage.py",
+        "tests/test_chartered_recovery.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Require complete initial and replacement books with exact consent, event terms, coverage and timely acceptance; bind successor's next book atomically."
+    },
+    "D3": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_event_cases.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Exercise separate retirement/death/incapacity events, priority, proof and atomic effect; reject disputed or insufficient event evidence."
+    },
+    "D4": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_founder_authority.py",
+        "tests/test_chartered_recovery.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Exercise bounded temporary stewardship, listed payments, limits, expire-to-hold and independently approved restoration; prevent scope expansion."
+    },
+    "D5": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_recovery.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Restore same-holder keys only under enrolled proof, retire old credentials, preserve obligations and renew consumed protection; no accession by lost key."
+    },
+    "D6": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_hearings.py",
+        "tests/test_chartered_panels.py",
+        "tests/test_event_cases.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Exercise disjoint events and time windows, independent hearing/appeal, renewed proofs, protected pause and concurrent loss with no clock reset or backdating."
+    },
+    "D7": {
+      "evidence_scope": "external-and-accounting",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_obligations.py",
+        "tests/test_founder_authority.py"
+      ],
+      "required_rehearsal_or_review": "Reconcile true title, custody, separate estates, conflicts, claim priority and actual settlement; independent legal and economic review."
+    },
+    "D8": {
+      "evidence_scope": "external-purpose",
+      "historical_stock_test_sources_not_current_pass": [],
+      "required_rehearsal_or_review": "Verify lawful inheritance and operating rights, measurements, complete costs and tested reinvestment/retirement; do not automate external judgment."
+    },
+    "D9": {
+      "evidence_scope": "mixed",
+      "historical_stock_test_sources_not_current_pass": [
+        "tests/test_chartered_coverage.py",
+        "tests/test_chartered_recovery.py",
+        "tests/test_opening_continuity.py"
+      ],
+      "required_rehearsal_or_review": "Certify exact event, generation and predecessor, preserve obligations, recover and maintain coverage, stop unsafe powers on exhaustion without claiming substitute authority."
+    }
+  },
+  "candidate_status": "UNSIGNED_NO_OPERATIVE_EFFECT",
+  "clause_count": 158,
+  "clauses": [
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "1",
+      "id": "1.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "fcf07462af81bc59e12cf6354d63aabfbb1bec3c8c066988db8e5360c876f8ac",
+      "source": "01-Constitution.md",
+      "title": "Scope"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "1",
+      "id": "1.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "f31190ca889a0c1e954e859e93ca852bb9bfc3cc756170053ca7aea2b46c2496",
+      "source": "01-Constitution.md",
+      "title": "Founder"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "1",
+      "id": "1.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "3368d79529f2ba42643f5cb1330e8d0c1b9caaa60db6a33c579903f9c799c938",
+      "source": "01-Constitution.md",
+      "title": "Purpose"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "1",
+      "id": "1.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "7c95100233cf4eb40593922232d8e34cec14e55c274d02eaba4652a50900ce13",
+      "source": "01-Constitution.md",
+      "title": "Instruments"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "2",
+      "id": "2.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5693c8a4d37b25f6f3ad432facce7f97f319df8d5847549816999a57aede9cd0",
+      "source": "01-Constitution.md",
+      "title": "Hierarchy"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "2",
+      "id": "2.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "bc370d76d5a389e86135914810492805a99cc4436cc32227f32a4a355e994017",
+      "source": "01-Constitution.md",
+      "title": "Terms"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "2",
+      "id": "2.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "35453302446afd564618d86894542b9eb0073b292dee1bcb132adf6f35ec1e5d",
+      "source": "01-Constitution.md",
+      "title": "Protected decisions"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "2",
+      "id": "2.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5d04edaa0bbe48586ceabf1583ae8c3aa76f3c81d9a749676075d19c01fff29d",
+      "source": "01-Constitution.md",
+      "title": "Conflict"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "3",
+      "id": "3.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "3fc0b451651ef5eaf078eede1e9eef63d8f6f1a16c372b426d1163794d659a08",
+      "source": "01-Constitution.md",
+      "title": "One origin"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "3",
+      "id": "3.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "26c9c024f29e08186aa0f8bb42b8e8af05b7c8329b435ee33284633338eec238",
+      "source": "01-Constitution.md",
+      "title": "Rights"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "3",
+      "id": "3.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "f73e26af2d882c3c69a2127d45ac6ce99e04f17fe6be30b290745c1a64430776",
+      "source": "01-Constitution.md",
+      "title": "Remedy"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "3",
+      "id": "3.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "ae7700fbff880a486d45282b683bdde5fd28b45805845c7374b543eadc0f56f9",
+      "source": "01-Constitution.md",
+      "title": "Entrenchment"
+    },
+    {
+      "acceptance": "PARTIAL_ISOLATED",
+      "evidence_scope": "native-and-custody",
+      "group": "4",
+      "id": "4.1",
+      "note": "Narrow #341 monetary or finality fixture; no complete clause acceptance",
+      "section_sha256": "9237361ebb01dfb3241a5f25c7ff546f97f13fae42f1960d3363e4128064a96a",
+      "source": "01-Constitution.md",
+      "title": "Unit"
+    },
+    {
+      "acceptance": "PARTIAL_ISOLATED",
+      "evidence_scope": "native-and-custody",
+      "group": "4",
+      "id": "4.2",
+      "note": "Narrow #341 monetary or finality fixture; no complete clause acceptance",
+      "section_sha256": "2e3e66bd8b02852b8d52bd98849f8ed08ee40dcf164f23a4f6d0e8d11b053e80",
+      "source": "01-Constitution.md",
+      "title": "Opening record"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "native-and-custody",
+      "group": "4",
+      "id": "4.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "b581d2f63169982836dce5bf2776bf0b0503f096840b4f62fd88470db19823e0",
+      "source": "01-Constitution.md",
+      "title": "Later grants"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "5",
+      "id": "5.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "0f805bb33311e1c365394de4d65dff376ca3a82f59e493d6325d6691efe58ae8",
+      "source": "01-Constitution.md",
+      "title": "Control"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "5",
+      "id": "5.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "092d0a50750de635ba1a2f86aed847b71d5a7aaddce0213ac2be9233f7c6f7e6",
+      "source": "01-Constitution.md",
+      "title": "Fair dealing"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "5",
+      "id": "5.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "7650f319034f7b775b499f6f6e879055a8fa04b607fef7c477b72658b3756879",
+      "source": "01-Constitution.md",
+      "title": "Privacy"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "5",
+      "id": "5.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "93235f0efa2d0ea85dd5c7a5601472027046961df803395dd3c6258b58631679",
+      "source": "01-Constitution.md",
+      "title": "Separate rights"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "6",
+      "id": "6.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "65649d74fc198a1191e4ea130b127b68d14d2d2ab424949c7eb50889ec173c60",
+      "source": "01-Constitution.md",
+      "title": "Before work"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "6",
+      "id": "6.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "4aa39461308ec95ace253983860842933ad3bc8b881510b1dc04cc54aefee390",
+      "source": "01-Constitution.md",
+      "title": "During performance"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "6",
+      "id": "6.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5e6200981a100a7719c23f4ece41533b514ce234f0c3a4407123d07814f07ebe",
+      "source": "01-Constitution.md",
+      "title": "At finality"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "6",
+      "id": "6.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "2d88a71858440caec4a17a82775f8f3abfcbbc8e43d9113427d308049d154393",
+      "source": "01-Constitution.md",
+      "title": "Across systems"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "7",
+      "id": "7.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "62784dd66e829d957723f686ebf93d3c3d0afb8c476dec23c41d5c9411d40207",
+      "source": "01-Constitution.md",
+      "title": "Tenure"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "7",
+      "id": "7.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5c608b9f33bb61b1f0078a4e1673e7527217f56df102e2df0c0edf1f8271d01b",
+      "source": "01-Constitution.md",
+      "title": "Reserved matters"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "7",
+      "id": "7.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "94cd83e1d9d3ae76e4ac55675cd7ca7f47608d30e5adb9adce959b8537c437c6",
+      "source": "01-Constitution.md",
+      "title": "Veto"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "7",
+      "id": "7.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "09d72bead3668a9c20bd6c28220753416be60118dad57c957a7321514bc3d7a8",
+      "source": "01-Constitution.md",
+      "title": "Suspension"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "8",
+      "id": "8.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "bea1b978f386db9a25cd15bf0a4a1a895b2e89fd248be627316a2fbc80a11f32",
+      "source": "01-Constitution.md",
+      "title": "Governors and reviewers"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "8",
+      "id": "8.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5326a3de2759f29196d7f682bd5b7408d9005ffb82ad97f1b8aeea05138ef7ab",
+      "source": "01-Constitution.md",
+      "title": "Owners and custodians"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "8",
+      "id": "8.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "cd25c16f2130f75539d4d7a27308d309f80796a2b483b00f73f69b179b8b1eed",
+      "source": "01-Constitution.md",
+      "title": "Independence"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "8",
+      "id": "8.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "2fc332ecd32e5d53d957c2a98c23c3a6489933f8feffbee229123c691cc9ea43",
+      "source": "01-Constitution.md",
+      "title": "Enrollment"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "1337ff1ab90a042a9ea4f3a4d669ed6ad2d588f37bad6df199a2bb6130408193",
+      "source": "01-Constitution.md",
+      "title": "Electorate"
+    },
+    {
+      "acceptance": "PARTIAL_ISOLATED",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.2",
+      "note": "Narrow #341 monetary or finality fixture; no complete clause acceptance",
+      "section_sha256": "05d807f572cf3f76747093b5a43cf4792bde5c8b1d279c5ab4d184c547300f9b",
+      "source": "01-Constitution.md",
+      "title": "Counting"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "a5467875f2c4d9b9ba644c879251cef179bfb8c12dfafb2c8616d53ee92b23c1",
+      "source": "01-Constitution.md",
+      "title": "Changes"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "88c684e1b43b4df8e4ade9c93000c008283f6ea2180c138da0836fbd6074892e",
+      "source": "01-Constitution.md",
+      "title": "Appointments"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.5",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "db1f988d18c01739287e55906299a377a6baca35df08955ba3e6651dcb4b17ea",
+      "source": "01-Constitution.md",
+      "title": "Trigger"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.6",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "0821d07fc1bb63d46ce117384860283e083cccb31fe00e313f9020c266499aef",
+      "source": "01-Constitution.md",
+      "title": "Exclusions"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.7",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "c090f53672b23b9c27a20f326211630b7b87853e465d4c39b5f4f9e1264e1970",
+      "source": "01-Constitution.md",
+      "title": "Prior plan"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.8",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "2120c7531cbcdd390d97b00c31e1c9335e67c903753bc232e8c7b5b3e462b756",
+      "source": "01-Constitution.md",
+      "title": "Independent authority"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.9",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5a59da2e3bb241d066f830dd28e4d4224861ffe90f0f3dbee183be82566e54c9",
+      "source": "01-Constitution.md",
+      "title": "Founder consent"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.10",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "c3396085eebd2f85235c20ac4077188b539929cd9ff71714ca22865dc77fbe1d",
+      "source": "01-Constitution.md",
+      "title": "Notice and challenge"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.11",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "e4f5d099cc2b722554fd43985ae247874eb60c9e3d6c12d0aac733d5551d91fe",
+      "source": "01-Constitution.md",
+      "title": "Execution"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.12",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "e9887558dcb8f5bd58490b5b2d8170977fa515b6d4e20e608a98a5ae275756f9",
+      "source": "01-Constitution.md",
+      "title": "Narrow exception"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.13",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "70f1621c6a9d06603767dbfe927671ab728f70d48fb84316315adfc8f35c61ef",
+      "source": "01-Constitution.md",
+      "title": "Recovery of the recovery arrangements"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "9",
+      "id": "9.14",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "1361d5fefd839d9d6d2530ea6be338f4f7286ea1518a810679c59c1c22d87b03",
+      "source": "01-Constitution.md",
+      "title": "Dependency and coverage schedule"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "10",
+      "id": "10.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "144cb8d3b0edf414de7261e2cca2a08bd8a9d3247511eee6723514eb20f39b58",
+      "source": "01-Constitution.md",
+      "title": "Intake"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "10",
+      "id": "10.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "252da40fab22ec77b7a4bf9f8bd759e447e7efcd188ded6546232d291e60aaed",
+      "source": "01-Constitution.md",
+      "title": "Hold"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "10",
+      "id": "10.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "03b5bb63e5fd4cb43e37ac867afd7de161b926aa7167754692fc71b57bdf128c",
+      "source": "01-Constitution.md",
+      "title": "Hearing"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "10",
+      "id": "10.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "f547de1aa368b6f2c3869341ebf08e04a9e61aa321df477620bf2f973aeb181a",
+      "source": "01-Constitution.md",
+      "title": "Resolution"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "11",
+      "id": "11.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "cc763aee7c3cbfa7a2fbd5a65f49734992efa07a7b978abdc248052767811a05",
+      "source": "01-Constitution.md",
+      "title": "Distinct estates"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "11",
+      "id": "11.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "59f3825fb531681af7409b7ed997acc35b5097660667d1503f422c59b815bd1e",
+      "source": "01-Constitution.md",
+      "title": "Retained value"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "11",
+      "id": "11.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "f42ac0ef89f86040f4864e3e3be33fbb5676590ea3344692a3bba892d8b0c573",
+      "source": "01-Constitution.md",
+      "title": "Contributor rights"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "11",
+      "id": "11.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "47de775796328ac67e0286bc0722807c185dd5586850c12d58f008ccd397fc40",
+      "source": "01-Constitution.md",
+      "title": "Succession"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "12",
+      "id": "12.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "d02f87b68a42e6f523014134767e50e494db43f9596aecbc9f16c010bdb02ecf",
+      "source": "01-Constitution.md",
+      "title": "Purposes"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "12",
+      "id": "12.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "21f3d2c785e9ec354b6e05272daf987966d7096b0d6ea613508b5b46b48df172",
+      "source": "01-Constitution.md",
+      "title": "Mandates"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "12",
+      "id": "12.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "02145d64b8f34a865a349446b6ec9937bdba87549b7f1de07bd28ae327344c5f",
+      "source": "01-Constitution.md",
+      "title": "Priority"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "12",
+      "id": "12.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "4f5f1059648fea35569b94b4fa6db9f5c6933d89f86a736405b15bb58ef5aa26",
+      "source": "01-Constitution.md",
+      "title": "Security"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "13",
+      "id": "13.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "17450a91d600020723a9477528ee4e9b47f9d996042d5977d65cb9c676e2a9dd",
+      "source": "01-Constitution.md",
+      "title": "The Charter"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "13",
+      "id": "13.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "465e2bae2d6ea896e1cefd1aca8d3603544b9481243cafbc64e90737666a5980",
+      "source": "01-Constitution.md",
+      "title": "First authority"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "13",
+      "id": "13.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "05198903eec19f00dabf16b467e20670a6b962f1beae426bd8b684f7beee4c66",
+      "source": "01-Constitution.md",
+      "title": "Continuing coverage"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "13",
+      "id": "13.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "380a70d33476191623b3e4e7da279ad207e1bf58099d765e5d353b65afbe2f39",
+      "source": "01-Constitution.md",
+      "title": "Failure"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "14",
+      "id": "14.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "9c3fb00030a8c820ab989b872d4328d32a7d7c856537a5600060c3cbf3079c32",
+      "source": "01-Constitution.md",
+      "title": "The charge"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "14",
+      "id": "14.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "f358faf846b5239e68d78c900e4d8029644d6948f8f148a3f9c6a34c6b088c25",
+      "source": "01-Constitution.md",
+      "title": "The account"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "14",
+      "id": "14.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "544e74b3d889d0631faea6e834d2249b86f4ca973b4e742db5fb43e176121b82",
+      "source": "01-Constitution.md",
+      "title": "The test"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "14",
+      "id": "14.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "3035ba0c7b22dc176e253471cbf28859806d35fa88f21749b0b63a2c8c81b540",
+      "source": "01-Constitution.md",
+      "title": "Prudence"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "15",
+      "id": "15.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "9dc499fdf6192f1e9fb5ffd674e26e9e5177db3a7ddcd2c3c53e88b6297b43e6",
+      "source": "01-Constitution.md",
+      "title": "Mandate"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "15",
+      "id": "15.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "ab6838c0eed93b18b5bc689e5c3e9c496afef16f55e7fa37799a673e8596b297",
+      "source": "01-Constitution.md",
+      "title": "Self-improvement"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "15",
+      "id": "15.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "a773d26f35a2bc56c6f166b7d3bc7f216b924f8f27d0690490924ee64f7c7f98",
+      "source": "01-Constitution.md",
+      "title": "Operation"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "15",
+      "id": "15.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "4504998874f57f6c80101120438820bbcf86c3f16d950adc2636471b677b6055",
+      "source": "01-Constitution.md",
+      "title": "Protected control"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "16",
+      "id": "16.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "60477a73f6cb331a442ca5150cf970997f95334a94479ddcc60b2dbf96814a39",
+      "source": "01-Constitution.md",
+      "title": "Discovery"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "16",
+      "id": "16.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "1913178cf185ecb9e37dbd50149354b956ba5bb99aee6a7b8d70636f2dad1443",
+      "source": "01-Constitution.md",
+      "title": "Capture"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "16",
+      "id": "16.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "dea1095e9c34e5128fc0509494acdc02318cb69d70edf83794ab5caafd201140",
+      "source": "01-Constitution.md",
+      "title": "Improvement"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "16",
+      "id": "16.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "077a9f8d09c789c4ccb11e420795f589315e2d2997136723f9e83f1b2616b29e",
+      "source": "01-Constitution.md",
+      "title": "Reinvestment"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "17",
+      "id": "17.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "cd9efe6d75cd8fb1248055b14435058cff4eb828c5c8c65d7980f33bf8c011d3",
+      "source": "01-Constitution.md",
+      "title": "A · Ordinary"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "17",
+      "id": "17.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "b571847862adc5b35fcdc0083f10af9f2df820b90217e524514cea0ec0b84c7c",
+      "source": "01-Constitution.md",
+      "title": "B · Compatible"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "17",
+      "id": "17.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "544677b218c365dd51d4d6d25719f26950980525a02ace23d10305f084b0bef3",
+      "source": "01-Constitution.md",
+      "title": "C · Consequential"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "17",
+      "id": "17.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "c2002a3fda3b3804523b2af375afef7b28c5fd3c0fccd167dabeaba993f1c10a",
+      "source": "01-Constitution.md",
+      "title": "D · Constitutional"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "17",
+      "id": "17.5",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5105ffc702cb9d535c8cd6fc078fdd906b2cb74e3e5cc2109f6a871decb598ed",
+      "source": "01-Constitution.md",
+      "title": "E · Prohibited"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "f2456189b15869a393543f9a542879481bb4d0f4546a8e8592ac12422d9b7afa",
+      "source": "01-Constitution.md",
+      "title": "Notice"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "facdc7bc24916ad2387d0291578d8372ef042cfa6999145f253ed89f0ec6a318",
+      "source": "01-Constitution.md",
+      "title": "Consent"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "886c7b82f45cdb338f8d6cb917c6087ed54aae831c49a6acb3d8c465a392e884",
+      "source": "01-Constitution.md",
+      "title": "Recursion"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5bbc8d5ca248ae1440e7174d0545096c8e54db6f8fcbcd06ae6720ecfe527d8b",
+      "source": "01-Constitution.md",
+      "title": "Effect"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.5",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "fad2bc6972a335b183dcd11f064c82d2a140ce488d6c6fb84200d60292d0d9b1",
+      "source": "01-Constitution.md",
+      "title": "Starting rules"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.6",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "3448404cb5245d6b021e3329a47620d74e9616623804e946de7d906573e35507",
+      "source": "01-Constitution.md",
+      "title": "Proposal"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.7",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "8795d96668c1eca4744fccbf5421124951078b687a2c23b325594e8c9e4720b7",
+      "source": "01-Constitution.md",
+      "title": "Verification"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.8",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "642203b626d7871affbb4215ac4b7da0b07b2fd3cf9201dc8eab2232d1f418e9",
+      "source": "01-Constitution.md",
+      "title": "Concurrent changes"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.9",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "47ac90a0df90e8239736be57ed3ca96fbac5f2b4f401cdf1313dbf5494db9233",
+      "source": "01-Constitution.md",
+      "title": "Before activation"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.10",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5a59c9d907c2b9746dd08865eb16f28ebd45dd6776605c2992f7777bea9417ab",
+      "source": "01-Constitution.md",
+      "title": "Continuity"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.11",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "497f3da93f02c7b20ae3361cd6baa58459722ed86b84820fba9110e378daa432",
+      "source": "01-Constitution.md",
+      "title": "Founding proof"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.12",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "04b46025cf603e6736f1cf19b55305c218bfb1d087a8d5e23499f710e70fa793",
+      "source": "01-Constitution.md",
+      "title": "Failure"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "18",
+      "id": "18.13",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "c0f8fd7c642d139f4c73fb014279646c78d4bd6e0d6b239782c203a7236aebe4",
+      "source": "01-Constitution.md",
+      "title": "Admission of genuinely new procedures"
+    },
+    {
+      "acceptance": "PARTIAL_ISOLATED",
+      "evidence_scope": "mixed",
+      "group": "19",
+      "id": "19.1",
+      "note": "Narrow #341 monetary or finality fixture; no complete clause acceptance",
+      "section_sha256": "2f1e2664f121ae609696dbda5cc3dc2d388bf5cd7c781ad1d905fa8ab07261a6",
+      "source": "01-Constitution.md",
+      "title": "Continuity"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "19",
+      "id": "19.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "aff281dabfb31a09e9de1ffe719b8cb4526f0547d9285875292e8a92a1605d42",
+      "source": "01-Constitution.md",
+      "title": "Handoff"
+    },
+    {
+      "acceptance": "PARTIAL_ISOLATED",
+      "evidence_scope": "mixed",
+      "group": "19",
+      "id": "19.3",
+      "note": "Narrow #341 monetary or finality fixture; no complete clause acceptance",
+      "section_sha256": "10b6306b20c8b95915f75a1837f6a74df978b2c8640a01a05709f8d170cc93a7",
+      "source": "01-Constitution.md",
+      "title": "Recovery"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "19",
+      "id": "19.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "cc4da89febd3e20726c0cd617c83e5f95d07ea5404a2b1823c3705a1cc884e90",
+      "source": "01-Constitution.md",
+      "title": "Conflict"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "19",
+      "id": "19.5",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "ef83f3fc2c1d4f22cd2ec86424eafbc505823ccd69c856ad7128d498a67a65b8",
+      "source": "01-Constitution.md",
+      "title": "Validator recovery is a distinct responsibility"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "19",
+      "id": "19.6",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "36e6b3d247af14c8cfbbe98f58dcb8f0b7f56ad69b5d7160f79ac0998f4fd9d7",
+      "source": "01-Constitution.md",
+      "title": "Beyond the ordinary recovery envelope"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "19",
+      "id": "19.7",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "0990c1d064cb6ef51bdc8f04848a8ffe6f4d737fb4070f3cbdd14ad20d215df1",
+      "source": "01-Constitution.md",
+      "title": "A permanent duty, not a promise of immortality"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-operational",
+      "group": "20",
+      "id": "20.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "147ba1a3e8541d1fd07722cdae5a2fe31fcf5ddcbb5a3cf67fff61d85e6ec55a",
+      "source": "01-Constitution.md",
+      "title": "Public record"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-operational",
+      "group": "20",
+      "id": "20.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "fbae32022ec74eed8dee3a925cc9c08671c37fadaeaa6bf91d8e3f065e086e71",
+      "source": "01-Constitution.md",
+      "title": "Independent acceptance"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-operational",
+      "group": "20",
+      "id": "20.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "b1be6c37cae6921d52dd0fc1b4d5bbf5985ff8b334b96b6e4850c2d8feaebca6",
+      "source": "01-Constitution.md",
+      "title": "Claims"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-operational",
+      "group": "20",
+      "id": "20.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "6cd8ec95fb272498104255ca75d2ba86655f783f42f56e57bec8ea694fb8b39d",
+      "source": "01-Constitution.md",
+      "title": "Exit"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "separate-protected-authority",
+      "group": "21",
+      "id": "21.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "309a6d09280f5e0769a6403afb37aaf56065789b3e14dfbe8978dc6c24c5f7d4",
+      "source": "01-Constitution.md",
+      "title": "Before adoption"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "separate-protected-authority",
+      "group": "21",
+      "id": "21.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "2384559efdf5c71cf1f0fe9b2ba27fefc000903a7832c5f8304501b9b63d650a",
+      "source": "01-Constitution.md",
+      "title": "Separate decisions"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "separate-protected-authority",
+      "group": "21",
+      "id": "21.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "cbf9a9ea8ebd20ae043b71dd9175f40182b348d50653cfb6a63044809602ec97",
+      "source": "01-Constitution.md",
+      "title": "Effect"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "separate-protected-authority",
+      "group": "21",
+      "id": "21.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "6fa4a8ee10ac70fba50107bf01652278ce60617d3d33613e019d9c62540bae34",
+      "source": "01-Constitution.md",
+      "title": "Language"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-purpose",
+      "group": "22",
+      "id": "22.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "bf90b47cc9aa55a007e7b9f31f61bd0775497622e48ad60f4bb15a2f4fa1c891",
+      "source": "01-Constitution.md",
+      "title": "Here on Earth"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-purpose",
+      "group": "22",
+      "id": "22.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "999bbf4452d1d67d37e3dd9c71b172f7adfa295e419facf57a673f62cf926784",
+      "source": "01-Constitution.md",
+      "title": "Beyond Earth"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-purpose",
+      "group": "22",
+      "id": "22.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "86dbd5f448936eec5d60ae3723ccc2a42dadaef1e14532ec6705cbc3e9bffaae",
+      "source": "01-Constitution.md",
+      "title": "Permission to proceed"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-purpose",
+      "group": "22",
+      "id": "22.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "4c5c5c9011f98d9d420a322783e43deb891f23f4461d9e1c97eea3ce35cd086b",
+      "source": "01-Constitution.md",
+      "title": "Continuity of purpose"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D1",
+      "id": "D1.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "d5adc8abeb394b4256610aa988278391fbb81a1c895edd3625bb5cf80a8cd72d",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Origin"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D1",
+      "id": "D1.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5910fff1b530363dae6ff3e2f32e613f8cfdfb22cb8bc72f5c1cbb1db81f43d2",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Office"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D1",
+      "id": "D1.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "d8a12a7e05aee6ac28f73608546fb43e3e6b26b792212353bdf3b3da498a19a7",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Eligibility"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D1",
+      "id": "D1.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "8173a8300eb845fe7aafba905ad9fefdf3e93864591eaa771584bdaf0d26f36b",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Continuity"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D2",
+      "id": "D2.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "a6741eb0c42dd745e10bd9b5754de313563217aef175c718ced11455d43d2df4",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Initial book"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D2",
+      "id": "D2.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "9a961be2d6ff3e726721c979f4c234e724a05543c919f1b6497e67dee3a83133",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Terms"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D2",
+      "id": "D2.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "f111798ebd21c2f196007dbf58b6dcc6ccfa831aed4316afd8953974a475740e",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Acceptance"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D2",
+      "id": "D2.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "84ca73823832cca85d9f73b912d3608383da0ded21bcff1b6a0a33655c9cc0c5",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Renewal"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D3",
+      "id": "D3.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "c141bda02825b338dffa34e1c20acff9c5861dd13d1673909a353753750d2d01",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Retirement"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D3",
+      "id": "D3.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "b6a34488c4d8313266bb925f059e3c1509b9ac13be9656027bd8fe90a9cd763b",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Death or permanent incapacity"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D3",
+      "id": "D3.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "bde7e18c302e66b9300e7dc4fc9f5ff22f2cd09320c0de431164474cfb3ed9fd",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Priority"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D3",
+      "id": "D3.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "2de9e77b1ef3bf0c0c09c93c8af7d70fd870a76e7dd0b298842e3380d88d57a4",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Effect"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D4",
+      "id": "D4.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "7815e7f97c52349054d68c89b1434b6e443f2154135f6b60bc96a2e4ae1c5dfd",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Regency Ω"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D4",
+      "id": "D4.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "e369cc5fe0d86935326ad30cc1071e6a2177d9a0eb2502c0ce99d6fdb5690e50",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Scope"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D4",
+      "id": "D4.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "faea06e758d94a7af1b31d93ba9f95473a1dacd097a84d212732088c07d60369",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Boundaries"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D4",
+      "id": "D4.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "7921900125501f60c9f650a64a6ef7b50616ba813d1641bf15132536fa14410a",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Return"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D5",
+      "id": "D5.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "0dd28f20ce80b4bb24df51f9fe15a18456eba171012654023718e74e5cf73c00",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Loss or compromise"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D5",
+      "id": "D5.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "86e5ca1baa0e5e439eb1e1809bc01e63cfdb3c08576aa3bf774840355e64a494",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Rotation"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D5",
+      "id": "D5.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "a6156f2782f479a6ff88a961bb41b07eaa261f275a25c3e5e93f58f1589dcb2a",
+      "source": "02-Dynasty-Charter.md",
+      "title": "After expiry"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D5",
+      "id": "D5.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "2b478177b3772a8ae7e490242a07e2e14c2bdb57110612f24c81176ed71cb457",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Continuing protection"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "39d1526172ca9a05bc0e1b0082cc2a3b49d54d8c9661fd69720d6d1f06486bb8",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Dispute"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "5bffcf716579d29ee6182208424c4f316dc0027657a7273ce4e0d5938ce8122c",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Hearing"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "8797e3d004e827852631549f989760ae05ccb16a622c6dd06f61488a0e4c0a15",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Resolution"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "a8be66f400aac510415473f8e563fb462837e09bab1cf7ae57123de14d2b62dc",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Binding limits"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.5",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "0846453611d196a8c2083213c2c64bb0372567225f2ef8074708a6f6e787a254",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Timely hold"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.6",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "4acb8bc24107f5f06689104b4d0cd470a51820f384f8300a19b4588ceb9a2acc",
+      "source": "02-Dynasty-Charter.md",
+      "title": "One clock"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.7",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "b6303f28655da37ece9a62ec55fa6fe5bb964696e6062b9730b3f29a061eef9e",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Decision"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.8",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "00c099130cd7d1a16a4c6b2a52b408591cedfba8d7029469df779e681a37a576",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Fresh checks"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.9",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "e9e3ecd483cd954197600e83f077782b7877f3f761ded7e7a7bbee8026ca2652",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Concurrent loss"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.10",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "ed28e57ca5f2830b5e9091b79f0225b9a4040d1d093f22a8e7527053a4629c9d",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Certification"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.11",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "1095564870acfa4f23835292388415f6d64df7da8de6612434eb4a561d810b1e",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Effect"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D6",
+      "id": "D6.12",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "133463a6447fba31702fe1834025060266d65dc5e5ad595707ebffb80266b60c",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Return to ordinary authority"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "D7",
+      "id": "D7.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "98cc767eedd09d5e6812c59a150975c55652b2baa088556ed0ad5dcf1b721d58",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Title"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "D7",
+      "id": "D7.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "66732b18adbd3e24627c44e2a1b670b87ba6f71763dd725733a0287cb13c4c4d",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Separate interests"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "D7",
+      "id": "D7.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "88092f0a2b4b373d6a989d0953c04f1e5af038e26057296f67422d6dd99e1100",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Stewardship"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-and-accounting",
+      "group": "D7",
+      "id": "D7.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "b76b285c815424d8c973838789b190b1e17d40c2164dab91dcc6fc6131535c07",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Liabilities"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-purpose",
+      "group": "D8",
+      "id": "D8.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "36f6b51915239254487890a4014b55d14dee3fabe8a4740da9eeaa86bec9aff0",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Inheritance"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-purpose",
+      "group": "D8",
+      "id": "D8.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "1c509cc88a3a675f74b9238bcd5c2322befcab17d7306c7e583e1166cf3c6699",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Measurement"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-purpose",
+      "group": "D8",
+      "id": "D8.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "cebbc438aaeee64e94c576fd3a9ee20ae37c85f5e6377e271df54db7bceb5697",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Reinvestment"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "external-purpose",
+      "group": "D8",
+      "id": "D8.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "89587eeafb71bb1f7cd7f1b0b5118206e5282f59043baaeaac220c7abc9c940a",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Judgment"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D9",
+      "id": "D9.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "71a5f01d0902870b3be5ea9279ce20794b3bbeaf89c3635c5b12a4df7db315c4",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Certification"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D9",
+      "id": "D9.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "19696521f17118b51b9dd71fd1ce07445f7c0a0f2cfabcc8296396c6aafabb9e",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Maintenance"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D9",
+      "id": "D9.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "834b16dd508dd1f0c229e8aaa7bb216a88ac9e082e24214975ec177c784a117c",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Coverage gap"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "mixed",
+      "group": "D9",
+      "id": "D9.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "fa53503717c314e1a0864ec48b9f5e682401624452c4f6b9d617ca96c00caac0",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Exhaustion"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "separate-protected-authority",
+      "group": "D10",
+      "id": "D10.1",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "9cd64f32629ee68aa456f8238da612ea06e86c0825550156e7d7c108c3d29244",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Before Genesis"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "separate-protected-authority",
+      "group": "D10",
+      "id": "D10.2",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "8b52cde6918890eb6bd69091237bdceab15bde6056ca756b3cf001f5d1aedd29",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Adoption"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "separate-protected-authority",
+      "group": "D10",
+      "id": "D10.3",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "ea1cba4ce89714961755b8e7e1325e52a9bc11ebc1a25ade7f4735eda352a722",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Amendment"
+    },
+    {
+      "acceptance": "OPEN",
+      "evidence_scope": "separate-protected-authority",
+      "group": "D10",
+      "id": "D10.4",
+      "note": "Intended TEST profile not yet qualified",
+      "section_sha256": "45f30e3cc47ccb585a913ef374e5863946e28375eb613f5e3a7112c06ce56436",
+      "source": "02-Dynasty-Charter.md",
+      "title": "Evidence"
+    }
+  ],
+  "constitution_clause_count": 110,
+  "dynasty_clause_count": 48,
+  "financial_activation": false,
+  "native_source_revision": "f7cd5edd2b927041df41a9d539f809f12424e3ea",
+  "public_opening": false,
+  "reference_revision": "6d88912193eb95ca9deca0f038273f8e8ad5cf74",
+  "reference_sha256": {
+    "01-Constitution.md": "e32f1393503108cca4198624c5553b074c24468b58b481ee36288c3ee9546d05",
+    "02-Dynasty-Charter.md": "28aef255ee34602f088e04db85ffe1ea7907009b3fdd8dfa24cbdf600f68094f",
+    "03-Adoption-and-Assurance.md": "879b3853298abe0f4ef10278a54cb7d173904c2a27cf03f37aeef6f19f473ff4",
+    "04-Constitution-et-Charte-FR.md": "7fc6029c026e5816e695a06d82f987734682ae395ec8b4a276d7724a8e85d171",
+    "Constitution-Omega-v3.3.3-THE-LAST-GENESIS.pdf": "160af8233e9215ce7c51c57c2efd01f94812634fe90ed59825ba72e03f4f405d"
+  },
+  "schedule_count": 10,
+  "schedules": [
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A1",
+      "section_sha256": "bf352d5b004603780c94a46ccde95e54ffcee10262ee13a3e44dde08cad3475b",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "Decisions at adoption"
+    },
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A2",
+      "section_sha256": "d1b3d8df89311d9b65394a227245c85aca6a16bcae323f626a76520486c9a2d6",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "Who must agree"
+    },
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A3",
+      "section_sha256": "6470041ec82f936884d0709e08ba2521de46733db5bec0afe02142acc99290a7",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "The founding sequence"
+    },
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A4",
+      "section_sha256": "35b6f3409cf93f20ad72eb1a28845b286259ade2d71066ade4112183e219be21",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "What the evidence supports"
+    },
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A5",
+      "section_sha256": "42b791060cea7b5615b6fc971d1c62506829330ed3443a6cbfa3ff0a763ead2c",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "Proving the same economy"
+    },
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A6",
+      "section_sha256": "ab64d0b56b5b6e8424601e2fbe121bacd1b078e65cba4a63742416ae2675df51",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "From discovery to surplus"
+    },
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A7",
+      "section_sha256": "75cfaaf41b00c87244950c3fb9027b0f896d28f161c4ce9970efd5dcf79763dc",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "The protected record"
+    },
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A8",
+      "section_sha256": "7b9e131d09db8bfbc424920a19768bf6110b7b22e4b36892f72e56a2ecccf577",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "Sources and limits"
+    },
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A9",
+      "section_sha256": "aff60a399cef0f2161253fb8363e711fe029faf9d9d1f1d3bbdea422e7118a64",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "Edition 2.3 closure register"
+    },
+    {
+      "acceptance": "SUPPORTING_REFERENCE_NOT_AUTHORITY",
+      "id": "A10",
+      "section_sha256": "e911e88bd1b14ed59c60a8c0441fab0b575449fb84731bced0c1f699237304f3",
+      "source": "03-Adoption-and-Assurance.md",
+      "title": "Final convergence review · Edition 2.4"
+    }
+  ],
+  "schema": "sovereign.constitutional-testnet.parity-register.v1",
+  "scope": "final separate valueless TESTnet acceptance"
+}

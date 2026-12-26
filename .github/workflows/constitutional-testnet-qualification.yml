@@ -1,0 +1,173 @@
+name: Constitutional TESTnet isolated monetary qualification
+on:
+  pull_request:
+    paths:
+      - research/genesis_test/constitutional_testnet/**
+      - wallet-adapters/browser/**
+      - docs/continuity/source/mirror.py
+      - .github/workflows/constitutional-testnet-qualification.yml
+  push:
+    branches: [main]
+    paths:
+      - research/genesis_test/constitutional_testnet/**
+      - wallet-adapters/browser/**
+      - docs/continuity/source/mirror.py
+      - .github/workflows/constitutional-testnet-qualification.yml
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check isolated TEST intent and stock monetary boundary
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git fetch --depth=1 --no-tags origin refs/tags/sovereign-validator-v3.3.3-test-f7cd5ed
+          git fetch --depth=1 --no-tags origin 6d88912193eb95ca9deca0f038273f8e8ad5cf74
+          python -I -B research/genesis_test/constitutional_testnet/constitution_register.py --repo .
+          python -B -m unittest discover -s research/genesis_test/constitutional_testnet -p 'test_*.py' -v
+          mkdir -p constitutional-qualification
+          python -I -B research/genesis_test/constitutional_testnet/qualify.py --repo . > constitutional-qualification/receipt.json
+          cat constitutional-qualification/receipt.json
+          python -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --repo . > constitutional-qualification/stack-fixture-receipt.json
+          cmp research/genesis_test/constitutional_testnet/stack-fixture-receipt.json constitutional-qualification/stack-fixture-receipt.json
+          cat constitutional-qualification/stack-fixture-receipt.json
+          stock=$(mktemp -d)
+          trap 'rm -rf -- "$stock"' EXIT
+          git archive f7cd5edd2b927041df41a9d539f809f12424e3ea cryptogenesis qualification sovereign_compute tests docs/dynasty-charter.md | tar -x -C "$stock"
+          (
+            cd "$stock"
+            python -B -m unittest -v \
+              tests.test_founder_authority.FounderAuthorityTests.test_exact_custodian_quorum_and_founder_approval_fund_one_action \
+              tests.test_founder_authority.FounderAuthorityTests.test_reserve_mandate_certifies_capped_spending_with_custody_and_quorum \
+              tests.test_founder_authority.FounderAuthorityTests.test_personal_ownership_and_fee_distribution_continue_under_suspension \
+              tests.test_founder_authority.FounderAuthorityTests.test_founder_succession_preserves_spent_reserve_budget_and_active_veto \
+              tests.test_chartered_wallet.CharterWalletReturn.test_early_checkpoint_survives_both_procedures_and_third_proposal
+          ) > constitutional-qualification/stock-governance.log 2>&1
+          cat constitutional-qualification/stock-governance.log
+          git rev-parse HEAD > constitutional-qualification/commit.txt
+          (cd constitutional-qualification && sha256sum receipt.json stack-fixture-receipt.json stock-governance.log commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: constitutional-testnet-isolated-evidence
+          path: constitutional-qualification/
+          if-no-files-found: error
+  browser-proof:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+      - name: Verify native TEST proofs with the packaged browser wallet
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git fetch --depth=1 --no-tags origin refs/tags/sovereign-validator-v3.3.3-test-f7cd5ed
+          npm --prefix wallet-adapters/browser ci --ignore-scripts --no-audit --no-fund
+          python -m pip install --disable-pip-version-check playwright==1.62.0
+          python -m playwright install --with-deps chromium --only-shell
+          mkdir -p constitutional-browser-qualification
+          python -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --repo . --browser --browser-ui > constitutional-browser-qualification/receipt.json
+          cat constitutional-browser-qualification/receipt.json
+          python - <<'PYCODE'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("constitutional-browser-qualification/receipt.json").read_bytes())
+          reference = json.loads(Path("research/genesis_test/constitutional_testnet/browser-fixture-receipt.json").read_bytes())
+          ui = result.pop("browser_ui_qualification")
+          assert result == reference
+          assert ui["verified_receipts"] == 4 and ui["cross_network_receipt_or_profile_refusals"] == 6
+          assert ui["languages"] == ["en-CA", "fr-CA"] and ui["public_deployment"] is False
+          PYCODE
+          git rev-parse HEAD > constitutional-browser-qualification/commit.txt
+          (cd constitutional-browser-qualification && sha256sum receipt.json commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: constitutional-testnet-browser-evidence
+          path: constitutional-browser-qualification/
+          if-no-files-found: error
+  ipfs-proof:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git curl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Retrieve and replay TEST proofs after private IPFS origin loss
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git fetch --depth=1 --no-tags origin refs/tags/sovereign-validator-v3.3.3-test-f7cd5ed
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          curl -fLsS --max-time 180 https://github.com/ipfs/kubo/releases/download/v0.43.2/kubo_v0.43.2_linux-amd64.tar.gz -o "$tmp/kubo.tar.gz"
+          echo "94b3199660350530438be8bebf51e1e995d0bfae57184294c2f35b9a128378ca  $tmp/kubo.tar.gz" | sha256sum -c -
+          tar -xzf "$tmp/kubo.tar.gz" -C "$tmp" kubo/ipfs
+          mkdir -p constitutional-ipfs-qualification
+          python -I -B research/genesis_test/constitutional_testnet/qualify_stack.py --repo . --ipfs "$tmp/kubo/ipfs" > constitutional-ipfs-qualification/receipt.json
+          cmp research/genesis_test/constitutional_testnet/ipfs-fixture-receipt.json constitutional-ipfs-qualification/receipt.json
+          cat constitutional-ipfs-qualification/receipt.json
+          git rev-parse HEAD > constitutional-ipfs-qualification/commit.txt
+          (cd constitutional-ipfs-qualification && sha256sum receipt.json commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: constitutional-testnet-ipfs-evidence
+          path: constitutional-ipfs-qualification/
+          if-no-files-found: error
+  productive-proof:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Certify productive work with earned TEST-funded successor and replay
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git fetch --depth=1 --no-tags origin refs/tags/sovereign-validator-v3.3.3-test-f7cd5ed
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r research/genesis_test/constitutional_testnet/compute-linux-amd64.txt
+          mkdir -p constitutional-productive-qualification
+          python -I -B research/genesis_test/constitutional_testnet/qualify_productive.py --repo . > constitutional-productive-qualification/receipt.json
+          cmp research/genesis_test/constitutional_testnet/productive-fixture-receipt.json constitutional-productive-qualification/receipt.json
+          cat constitutional-productive-qualification/receipt.json
+          git rev-parse HEAD > constitutional-productive-qualification/commit.txt
+          (cd constitutional-productive-qualification && sha256sum receipt.json commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: constitutional-testnet-productive-evidence
+          path: constitutional-productive-qualification/
+          if-no-files-found: error

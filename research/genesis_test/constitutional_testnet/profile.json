@@ -1,0 +1,22 @@
+{
+  "schema": "sovereign.constitutional-testnet.intent.v1",
+  "name": "SOVEREIGN Ω v3.3.3 | THE LAST GENESIS — CONSTITUTIONAL TESTNET ∞",
+  "status": "isolated-qualification-only",
+  "source_revision": "f7cd5edd2b927041df41a9d539f809f12424e3ea",
+  "native_asset": {"symbol": "TEST", "decimals": 9},
+  "supply_whole_units": "1000000000",
+  "supply_atoms": "1000000000000000000",
+  "post_opening_issuance_atoms": "0",
+  "allocation_basis_points": {
+    "frontier-reserve": 5000,
+    "network-security": 2000,
+    "ecosystem": 1500,
+    "treasury": 978,
+    "founder": 522
+  },
+  "validator_seats": 4,
+  "finality_quorum": 3,
+  "separate_from_community_test_00001": true,
+  "financial_activation": false,
+  "deployment_authorized": false
+}

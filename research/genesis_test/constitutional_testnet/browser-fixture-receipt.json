@@ -1,0 +1,34 @@
+{
+  "browser_module_qualification": {
+    "browser_ui": "NOT TESTED",
+    "financial_activation": false,
+    "invalid_or_cross_network_inputs_refused": 18,
+    "native_profiles": 2,
+    "precise_asset_display": "2/2 PASS",
+    "public_deployment": false,
+    "scope": "actual browser verification modules under Node; native disposable proofs only",
+    "verified_receipts": 2,
+    "witnessed_balance_checks": 4
+  },
+  "constitutional_authority": "HOLD",
+  "cross_network_handoff_payment_store_pin_proof_receipt": "12/12 REFUSED",
+  "duplicate_payment": "2/2 REFUSED",
+  "financial_activation": false,
+  "ipfs_and_discovery": "NOT TESTED",
+  "keyless_cold_node_restore": "2/2 PASS",
+  "native_finality": "3-of-4",
+  "native_test_payments": 2,
+  "operational_keys_exported": false,
+  "public_launch": false,
+  "public_network_or_browser": "NOT TESTED",
+  "receipt_verification": "2/2 PASS",
+  "schema": "sovereign.constitutional-testnet.stack-fixture.v1",
+  "scope": "two disposable native TEST fixtures, not the live Community chain or constitutional authority",
+  "source_revision": "f7cd5edd2b927041df41a9d539f809f12424e3ea",
+  "stock_archive_sha256": "ae27198282303346de8bc21d186046f700063f1ed7df349403425d482e65855d",
+  "supply_atoms": {
+    "community_comparison": "10000",
+    "constitutional_fixture": "1000000000000000000"
+  },
+  "wallet_encrypted_restore": "2/2 PASS"
+}

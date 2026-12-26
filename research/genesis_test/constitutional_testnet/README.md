@@ -1,0 +1,184 @@
+# 🌌♾️ SOVEREIGN Ω v3.3.3 | THE LAST GENESIS
+
+## CONSTITUTIONAL TESTNET ∞
+
+*Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.*
+
+**Final pre-production TESTnet qualification — not a public deployment.**
+This separate workstream preserves Community TEST 00001's original chain. It
+neither enables SOV nor supplies any standing authorization to operate a network.
+
+[English](#english) · [Français](#français) · [♾️ NODE ∞ + WALLET ∞ integrated stack](STACK.md) · [Frontier productive qualification / Qualification productive](FRONTIER.md)
+
+## English
+
+### The proposed valueless monetary profile
+
+| Role | Share | TEST | Native atoms |
+| --- | ---: | ---: | ---: |
+| Frontier Reserve | 50% | 500,000,000 | 500,000,000,000,000,000 |
+| Network Security | 20% | 200,000,000 | 200,000,000,000,000,000 |
+| Ecosystem | 15% | 150,000,000 | 150,000,000,000,000,000 |
+| Treasury | 9.78% | 97,800,000 | 97,800,000,000,000,000 |
+| Founder | 5.22% | 52,200,000 | 52,200,000,000,000,000 |
+| **Total** | **100%** | **1,000,000,000** | **1,000,000,000,000,000,000** |
+
+Nine decimals; no issuance after opening. The intended final TESTnet is a
+separate valueless network with separately authenticated origin, identities,
+state, custody and routes, not a fork of Community TEST 00001. The unsigned
+constitutional publication candidate remains a separate instrument under
+[PR #193](https://github.com/MontrealAI/CRYPTOGENESIS/pull/193). Neither its
+publication nor this profile is constitutional adoption or financial activation.
+
+### Quick start: reproduce the exact native checks
+
+Use a disposable supported Linux environment with Git, Python 3.12+ and
+OpenSSL 3.5+ supporting the two standard post-quantum signature families, plus
+libsodium. The tested native source is the original
+[`f7cd5ed`](https://github.com/MontrealAI/CRYPTOGENESIS/tree/f7cd5edd2b927041df41a9d539f809f12424e3ea)
+TEST validator source; fetch the stock tag into the checkout separately if
+not already present. The command reads the pinned Git object rather than
+uncommitted files, runs in process, and uses only disposable identities. No
+network, infrastructure, vault, live keys or persistent ledger is used. Do
+not run this against original-chain live state. No credentials are needed.
+
+From the root of the qualification checkout:
+
+```sh
+# Obtain the independently authenticated stock revision from the published TEST tag.
+git fetch --no-tags origin refs/tags/sovereign-validator-v3.3.3-test-f7cd5ed
+python3 -B -m unittest discover -s research/genesis_test/constitutional_testnet -p 'test_*.py' -v
+python3 -I -B research/genesis_test/constitutional_testnet/qualify.py --repo .
+```
+
+Fresh artifact provenance remains separate from Git source identity. The
+qualification program checks the exact pinned Git object and emits a digest of
+its selected archived source bytes. It does not create a deployable Genesis,
+export identities, provide a wallet or issue real assets. The reported height
+is a disposable fixture height, unrelated to either future operational network.
+
+### Exact constitutional reference and complete clause register
+
+The 14 December 2026, 57-page English candidate supplied by the Founder for
+qualification is byte-identical to the PDF at the pinned
+[publication candidate](https://github.com/MontrealAI/CRYPTOGENESIS/tree/6d88912193eb95ca9deca0f038273f8e8ad5cf74/docs/constitution/v3.3.3)
+(SHA-256 `160af8233e9215ce7c51c57c2efd01f94812634fe90ed59825ba72e03f4f405d`).
+The 110 Constitution clauses and 48 Dynasty Charter clauses were compared
+with the corresponding English Markdown headings and narrative text; the
+opening allocation table also matches. The candidate is unsigned; the English
+reference, French reading translation and adoption assurance schedules are
+retained, not treated as already adopted legal instruments.
+
+The [machine-readable parity register](constitution-parity-register.json) maps all
+**158 clauses and ten assurance schedules**, with exact source-section digests,
+article-level evidence requirements, existing historical stock-test source
+references, and explicit OPEN/PARTIAL_ISOLATED statuses. No clause is marked
+fully accepted for the intended network. A historical test filename is a
+review lead, not proof of enforcement. External legal, title, independence,
+authority, consent and operational claims require appropriate independent
+evidence rather than a code assertion.
+
+Verify the complete register from the exact public reference revision:
+
+```sh
+git fetch --depth=1 --no-tags origin 6d88912193eb95ca9deca0f038273f8e8ad5cf74
+python3 -I -B research/genesis_test/constitutional_testnet/constitution_register.py --repo .
+```
+
+Optionally pass `--pdf /path/to/the/exact-candidate.pdf` to verify a local copy
+byte-for-byte. This is a read-only reference/coverage check. The stock
+constitutional TEST authority boundary remains HOLD. No production gate is
+changed. The two actual public TESTnets must ultimately be independently
+identified in bilingual wallet/receipt views, operate concurrently under
+separate custody, and refuse wrong-network state, authority and receipts.
+No live operation or constitutional acceptance is inferred from this register.
+
+### What is proven, and what is not
+
+Five existing native governance and returning-wallet tests passed on the independently extracted
+exact stock v3.3.3 source: Founder consent plus distinct custodian/governor
+quorum, fee-inclusive reserve mandate limits, personal ownership and fee
+distribution during suspension, and preservation of spent reserve budget and
+veto after succession, plus the historical charter fixture returning from an
+early checkpoint across two effective procedure changes and a third proposal.
+See the [stock fixture receipt](stock-governance-fixture-receipt.json)
+and dedicated CI. These are SOV-shaped disposable in-memory governance
+fixtures, not real SOV, not the intended constitutional TEST authority profile,
+and not a full clause acceptance result.
+
+The retained [local qualification receipt](qualification-receipt.json) was independently regenerated twice with byte-identical results on Python 3.12.16 / OpenSSL 3.5.10. The original five intent tests and three reference tests passed. The [integrated native NODE/WALLET stack](STACK.md) adds two isolated TEST profiles, real wallet SDK payment and keyless cold NODE restoration. The [native browser proof bridge](STACK.md#browser-wallet--actual-native-proof-interoperability) additionally passed two profile checks, four witnessed balances and two settlement checks with the browser modules, refusing 18 invalid inputs. The [hosted Chromium check](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/51656438808/job/159674862860) at head `12d6eb11d25e939ab29541f54559fd27a3dd1a9e` passed the EN/FR offline proof-import UI (four displays, six refusals). The [real private IPFS transport test](STACK.md#node--real-private-ipfs-proof-transport) additionally retrieved both disposable proof histories after origin loss and replica restart, with two keyless native replays. These are not public availability or production authorization.
+
+The stock runtime certifies a one-atom TEST transfer and independently replays
+it with key generation and signing disabled, preserving 10^18 atoms, the exact
+opening allocation and native 3-of-4 finality. Duplicate and cross-chain
+transactions are refused. The actual stock source also refuses enrollment of
+Founder authority without the governed financial profile, and refuses TEST as
+the denomination even when provided a disposable non-authority pin.
+
+**HOLD — full constitutional TEST profile.** The existing
+[`founder_authority.configure`](../../../cryptogenesis/founder_authority.py)
+and [`sov_constitution.verify_terms`](../../../cryptogenesis/sov_constitution.py)
+are bound to the financial SOV denomination. Never bypass those checks or
+rename a SOV-shaped fixture as publicly spendable TEST. The existing
+[`opening_continuity` research profile](../../../tests/test_opening_continuity.py)
+exercises chartered succession with disposable SOV-shaped records;
+[`financial_gate`](../../../cryptogenesis/financial_gate.py) explicitly
+excludes those research configurations from financial startup. These are
+related but not equivalent tests. Native security and software release
+approval remain separate.
+
+The final public pre-production network requires an explicitly reviewed
+**valueless native constitutional profile**, exercising the intended rules
+without the financial activation field or access to production custody.
+It must have a distinct committed network identity, original-chain exclusion,
+reserve and fee accounting, institutional mandates and independent quorum,
+Founder succession and dispute review, signed governance changes, user wallet
+recovery and verified settlement, qualified software succession, and real
+operator and disaster recovery exercises. The correct solution is a scoped,
+audited TEST-only enrollment, not relaxing production checks or substituting
+strings in a production configuration. Any actual opening and origin, custody,
+funding, infrastructure and spend decisions need their own authorization.
+
+This last TESTnet is the final pre-production gate; public usability and
+measured uptime must be demonstrated, not inferred from this isolated pass.
+C$0 incremental spending remains a requirement. Community TEST 00001 operation
+continues separately; no shared live signer, state or public port is implied.
+
+## Français
+
+### Le dernier réseau d’essai avant le déploiement
+
+Un réseau distinct, sans valeur monétaire : **1 milliard de TEST**, neuf
+décimales, aucune émission après ouverture. Les cinq allocations proposées
+figurent dans le tableau ci-dessus (50 %, 20 %, 15 %, 9,78 %, 5,22 %).
+La Constitution candidate n’est pas adoptée du seul fait de la publication de
+ce dossier. Le SOV financier reste inactif. Community TEST 00001 conserve sa
+propre chaîne, ses soldes, son historique, ses identités et son exploitation.
+
+Pour reproduire la qualification isolée, utilisez un environnement Linux
+jetable compatible doté de Git, Python 3.12+, OpenSSL 3.5+ et libsodium.
+Récupérez la révision TEST authentifiée, puis exécutez les commandes ci-dessus.
+Aucune infrastructure ou clé réelle n’est lue ou utilisée; aucune clé n’est
+exportée. Les résultats décrivent un scénario en mémoire.
+
+**Réussi :** répartition exacte, 10^18 atomes conservés, finalité native à
+3 validateurs sur 4, paiement TEST et vérification indépendante sans signature,
+refus du double envoi et de la transaction provenant d’une autre chaîne.
+
+**Référence exacte :** le [registre de parité](constitution-parity-register.json)
+recense les 158 clauses (110 Constitution, 48 Charte) et les dix annexes
+d’assurance du dossier du 14 décembre 2026. Le PDF anglais fourni correspond
+octet pour octet à la révision de référence; les textes et la traduction de
+lecture sont épinglés. Le registre distingue les essais partiels des
+exigences non qualifiées; il ne confère ni adoption, ni autorité, ni preuve
+d’exploitation. Exécutez les commandes de vérification ci-dessus. Les deux
+réseaux publics devront fonctionner en parallèle avec identités et garde
+distinctes et refuser les données et reçus du mauvais réseau.
+
+**En attente :** le noyau d’origine réserve l’autorité constitutionnelle à
+la dénomination SOV financière. Il refuse son inscription pour TEST. Ne pas
+contourner cette séparation. Un profil constitutionnel natif strictement TEST,
+examiné séparément, doit reproduire les règles de garde, de mandats, de
+succession, de gouvernance, de règlement, de reprise et de continuité avant
+l’ouverture. Une nouvelle activation exige sa propre autorisation; aucune
+opération n’est lancée par ce dossier. Le coût supplémentaire doit rester C$0.

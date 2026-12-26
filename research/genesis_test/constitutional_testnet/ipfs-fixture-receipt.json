@@ -1,0 +1,33 @@
+{
+  "constitutional_authority": "HOLD",
+  "cross_network_handoff_payment_store_pin_proof_receipt": "12/12 REFUSED",
+  "duplicate_payment": "2/2 REFUSED",
+  "financial_activation": false,
+  "ipfs_and_discovery": "private peer retrieval PASS; public discovery NOT TESTED",
+  "ipfs_peer_qualification": {
+    "cold_replica_restart": "PASS",
+    "exact_car_cid_rebuild": "PASS",
+    "fresh_reader_after_origin_loss": "PASS",
+    "kubo_version": "0.43.2",
+    "native_replays": 2,
+    "public_deployment": false,
+    "public_ipfs_or_internet_availability": "NOT TESTED",
+    "scope": "real loopback private IPFS peers, disposable public TEST proofs"
+  },
+  "keyless_cold_node_restore": "2/2 PASS",
+  "native_finality": "3-of-4",
+  "native_test_payments": 2,
+  "operational_keys_exported": false,
+  "public_launch": false,
+  "public_network_or_browser": "NOT TESTED",
+  "receipt_verification": "2/2 PASS",
+  "schema": "sovereign.constitutional-testnet.stack-fixture.v1",
+  "scope": "two disposable native TEST fixtures, not the live Community chain or constitutional authority",
+  "source_revision": "f7cd5edd2b927041df41a9d539f809f12424e3ea",
+  "stock_archive_sha256": "ae27198282303346de8bc21d186046f700063f1ed7df349403425d482e65855d",
+  "supply_atoms": {
+    "community_comparison": "10000",
+    "constitutional_fixture": "1000000000000000000"
+  },
+  "wallet_encrypted_restore": "2/2 PASS"
+}
