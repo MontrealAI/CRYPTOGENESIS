@@ -62,6 +62,11 @@ def report(raw, revision):
             and data["integrated_recovery"]["origin_offline"] is True
             and data["browser_ui_qualification"]["verified_receipts"] == 4
             and data["ipfs_peer_qualification"]["exact_car_cid_rebuild"] == "PASS")
+    trial = data["elapsed_trial"]
+    require(trial["seconds"] >= 120 and trial["replayed"] is True and trial["restarts"] >= 1
+            and trial["height"] >= 8 and trial["partition_pause_ms"] >= 8000
+            and authority["tls_loopback_processes"] == 4 and authority["partition_ms"] >= 8000
+            and authority["validator_restarts"] == 1 and authority["duplicate_intake_reconciled"] is True)
     return {"commit": revision, "lab_receipt_sha256": hashlib.sha256(raw).hexdigest(),
             "scope": "isolated candidate only", "accepted_live_cases": 0,
             "live_hours_evidenced": 0, "authorization": "NONE", "live_qualification": "HOLD",

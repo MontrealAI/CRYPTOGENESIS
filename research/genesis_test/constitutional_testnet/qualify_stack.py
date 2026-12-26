@@ -62,10 +62,9 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None, revision=None):
 
     decision = {}
     if revision:
-        from importlib.util import module_from_spec, spec_from_file_location
-        spec = spec_from_file_location("authority_drill", Path(__file__).with_name("authority_drill.py"))
-        drill = module_from_spec(spec)
-        spec.loader.exec_module(drill)
+        sys.path.insert(1, str(Path(__file__).resolve().parent))
+        import authority_drill as drill
+        import peer_trial
 
     def lane(label, allocation, decimals):
         path = root / label
@@ -119,10 +118,13 @@ def exercise(stock, root, browser=False, ipfs=None, repo=None, revision=None):
         else:
             fragments = vault.prove("owner", phrase, chain, planned["request"], approved, "authorize")
         signed = wallet_sdk.assemble(chain, planned["request"], approved, fragments)
-        fixture = SealingFixture(chain, roles, keys)
-        fixture.include(signed["envelope"])
         if governed:
-            decision.update(drill.advance(fixture, keys, governors, revision, Keyless))
+            fixture, decisions = peer_trial.handover(path / "peers", chain, keys, roles, governors,
+                                                     signed, revision, Keyless)
+            decision.update(decisions)
+        else:
+            fixture = SealingFixture(chain, roles, keys)
+            fixture.include(signed["envelope"])
         final = fixture.ledger
         require(final.quorum == 3 and final.height == (7 if governed else 1), "native settlement")
         observer_path = path / "observer"
@@ -302,7 +304,11 @@ def main():
     parser.add_argument("--ipfs", type=Path, help="exact authenticated Kubo v0.43.2 linux-amd64 binary for private loopback proof retrieval")
     parser.add_argument("--authority", action="store_true",
                         help="rehearse TEST-only succession from the candidate commit instead of stock")
+    parser.add_argument("--soak-seconds", type=int, default=0,
+                        help="additional independent disposable four-peer history, elapsed seconds")
     args = parser.parse_args()
+    if args.soak_seconds < 0 or (args.soak_seconds and not args.authority):
+        parser.error("elapsed peer trial requires --authority and positive seconds")
     revision = subprocess.check_output(["git", "-C", str(args.repo.resolve()), "rev-parse", "HEAD"],
                                        text=True).strip() if args.authority else None
     if args.browser_ui and not args.browser:
@@ -317,7 +323,16 @@ def main():
                             "cryptogenesis", "qualification", "sovereign_compute"], stdout=stream, check=True)
         with tarfile.open(archive) as bundle:
             bundle.extractall(stock, filter="data")
+        if revision:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import build_authority
+            tested = build_authority.build(stock)
         result = exercise(stock, root, browser=args.browser, ipfs=args.ipfs, repo=args.repo.resolve(), revision=revision)
+        if revision:
+            result["native_variant_sha256"] = tested
+            if args.soak_seconds:
+                import peer_trial
+                result["elapsed_trial"] = peer_trial.run(root / "elapsed", args.soak_seconds, revision)
         if args.browser:
             script = args.repo.resolve() / "research/genesis_test/constitutional_testnet/verify_browser.mjs"
             output = subprocess.check_output(["node", str(script),
@@ -345,7 +360,7 @@ def main():
                 "scope": "disposable TEST only; offline proofs; synthetic witness clock",
                 "live_qualification": "HOLD", "authorization": "NONE"}
         with archive.open("rb") as stream:
-            result["candidate_archive_sha256" if revision else "stock_archive_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+            result["base_archive_sha256" if revision else "stock_archive_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
         print(json.dumps(result, indent=2, sort_keys=True))
 
 

@@ -205,6 +205,7 @@ jobs:
           assert data['financial_activation'] is False and data['public_launch'] is False
           print(data['integrated_recovery'])
           print(data['native_authority_drill'])
+          print(data['elapsed_trial'])
           PYCODE
           python3 -IB research/genesis_test/constitutional_testnet/qualification_gaps.py integrated/receipt.json > integrated/outstanding.json
           git rev-parse HEAD > integrated/commit.txt

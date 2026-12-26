@@ -23,4 +23,4 @@ RUN echo "$REVISION" | grep -Eq '^[0-9a-f]{40}$' \
 LABEL org.opencontainers.image.revision=$REVISION
 ENV HOME=/tmp GIT_OPTIONAL_LOCKS=0
 USER 65532:65532
-ENTRYPOINT ["python","-I","-B","research/genesis_test/constitutional_testnet/qualify_stack.py","--repo",".","--authority","--browser","--browser-ui","--ipfs","/opt/kubo/ipfs"]
+ENTRYPOINT ["python","-I","-B","research/genesis_test/constitutional_testnet/qualify_stack.py","--repo",".","--authority","--soak-seconds","120","--browser","--browser-ui","--ipfs","/opt/kubo/ipfs"]

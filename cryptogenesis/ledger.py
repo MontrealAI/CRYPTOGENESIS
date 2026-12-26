@@ -144,8 +144,7 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  validator_roster_review: dict | None = None,
                  validator_roster_policy: dict | None = None,
                  validator_roster_budget_continuity: str | None = None,
-                 validator_committee_handoff: dict | None = None,
-                 constitutional_test: dict | None = None) -> dict:
+                 validator_committee_handoff: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -184,8 +183,6 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["validator_economics"] = validator_economics
     if financial_authority is not None:
         genesis["financial_authority"] = financial_authority
-    if constitutional_test is not None:
-        genesis["constitutional_test"] = constitutional_test
     if founder_authority is not None:
         genesis["founder_authority"] = founder_authority
     if native_batch is not None:
@@ -431,11 +428,7 @@ class Ledger:
                         or genesis.get("native_compute", {}).get("profile") != native.STRICT_PROFILE))):
                 raise LedgerError("certified time requires the enrolled sustained valueless execution registry")
             certified_time.config(genesis["certified_time"])
-        if "constitutional_test" in genesis:
-            from .constitutional_test import check
-            check(genesis)
-            fields.update({"constitutional_test", "founder_authority"})
-        elif "founder_authority" in genesis:
+        if "founder_authority" in genesis:
             if "financial_authority" not in genesis or "governors" not in genesis:
                 raise LedgerError("founder authority requires the governed financial profile")
             fields.add("founder_authority")

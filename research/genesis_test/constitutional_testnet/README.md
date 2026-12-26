@@ -263,3 +263,43 @@ préserve les comptes, le veto et les dépenses antérieures. Le portefeuille
 vérifie le premier reçu après la reprise. La garde indépendante, la continuité
 réelle et les 29 décisions de qualification demeurent à démontrer. Aucune
 adoption, mise en service, distribution réelle ou activation financière.
+
+### Distribution boundary and elapsed-time checks
+
+The enrolled v3.3.3 package stays unchanged. The Docker runner extracts the
+candidate source into temporary storage. `build_authority.py` checks both
+original module digests, the reviewed patch and all three resulting module
+digests. Any difference stops the build. Only the isolated TEST processes load
+this variant. The original wheel cannot replay the new profile. Retain the
+candidate source, build inputs and native variant digests for independent replay.
+
+The seven-block recovery run uses the native live admission queue and four
+separate validator processes over mutually authenticated loopback TLS. At
+height four the test filters peer reads into two pairs, submits the same signed
+handover twice, checks the duplicate ID and observes at least eight seconds
+without advancement. After rejoining, all four stores must agree. One validator
+process is stopped and restarted against its persistent store. The first wallet
+receipt must remain verifiable after all four original processes exit.
+
+A second disposable genesis runs an elapsed-time check for at least 120 seconds.
+It repeats the split and restart, continues submitting payments, rotates process
+restarts every ten heights and replays the first receipt at the final tip. Its
+history is separate. Time on this chain cannot be added to another run. The
+test filters peer delivery in software. It cannot establish geographic fault
+isolation, independent administration or public availability.
+
+For a longer private exercise on a clean, reviewed Linux checkout with Git,
+Python 3.12, OpenSSL 3.5 and libsodium, run the following from the repository
+root. This exercises the native processes without the IPFS or browser jobs.
+The duration is a minimum. Allow extra time and temporary storage for replay.
+
+```sh
+python3 -IB research/genesis_test/constitutional_testnet/qualify_stack.py --repo . --authority --soak-seconds 600
+```
+
+La distribution historique reste intacte. Le banc d’essai vérifie les empreintes
+avant et après la construction du profil TEST temporaire. Quatre processus
+locaux valident les blocs, interrompent les échanges entre deux groupes puis
+convergent. La seconde exécution mesure le temps réel sur une chaîne distincte.
+Les deux essais partagent une seule administration et ne prouvent aucune
+disponibilité publique.
