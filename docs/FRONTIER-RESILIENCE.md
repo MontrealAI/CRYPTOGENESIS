@@ -4,7 +4,69 @@
 
 A batch planner has one machine, an ordered queue and a power limit. Two short low-priority jobs can displace a single important delivery. A fixed maintenance window can also strand valuable work. This TEST extension calculates the maximum priority that can still be completed, including when the planner must choose one maintenance time across several scenarios.
 
-## Try a real calculation
+## Try a maintenance decision on local data
+
+Use Linux and Python 3.12 or later. The field tool reads one day and one queue locally. No installation, credentials or network access are required.
+
+```sh
+python3 -BS -m qualification.frontier_resilience.field --example
+out=$(mktemp -d)
+python3 -BS -m qualification.frontier_resilience.field --template csv > "$out/readings.csv"
+python3 -BS -m qualification.frontier_resilience.field --template request > "$out/request.json"
+python3 -BS -m qualification.frontier_resilience.field "$out/readings.csv" "$out/request.json" --html > "$out/report.html"
+python3 -BS -m qualification.frontier_resilience.field "$out/readings.csv" "$out/request.json" --json > "$out/decision.json"
+```
+
+Open the self-contained bilingual report locally. Edit the two inputs and run the last two commands again for your own retrospective. Keep private files outside Git. Reports contain job identifiers, date, schedules and input hashes.
+
+- Supply one UTF-8 CSV with header `date,time,watts` and 1,440 consecutive local minutes from `00:00` to `23:59` on the same YYYY-MM-DD date. Use nonnegative integer watts for **background** demand, excluding the modeled jobs. Leave unknown readings blank. Missing capacity is unavailable. Short or long daylight-saving days and records over 128 KiB per file are rejected.
+- In the JSON request (up to 64 KiB), specify one import limit and 1–64 jobs in fixed order. Job loads and limit are 1–100,000 W. Use distinct identifiers, full-minute durations, earliest start and exclusive deadline. Set one priority per job from 1 to 100. Any job may be declined.
+- Specify maintenance duration, proposed start and the entire permitted window in minutes after midnight. The tool maximizes retained priority. Ties favor the nearest start to the proposal, then the earliest. It checks each answer against the raw readings and other implementations, then reconstructs schedules for all three alternatives.
+
+### What a 55-minute change buys in the example
+
+The [checked example](../evidence/frontier-resilience/field-example.json) converts the existing [UCI household readings](../qualification/frontier_capture_inputs/ATTRIBUTION.md) for 2 October 2010 from kW to W. This day is separate from the three benchmark dates. Jobs, power cap and points are illustrative. Of 481 allowed starts for an hour of maintenance, 216 preserve the full 82 attainable points.
+
+| Choice | Completed jobs | Points | Delivery |
+|---|---:|---:|---|
+| No maintenance | 5 | 82 | 11:45–12:55 |
+| Proposed 12:00–13:00 | 4 | 48 | Declined |
+| Nearest optimum 12:55–13:55 | 5 | 82 | 11:45–12:55 |
+
+The backup cannot fit even without maintenance. Background alone exceeded the modeled 3,100 W cap for 105 minutes. The planner only tests headroom during added jobs. The smallest margin for any recommended job is 16 W. There is no forecast or allowance for measurement error, startup surges or interruptions. A regression test independently tries all 64 subsets for each allowed start and compares the recorded example byte for byte. No example data enter the speed test.
+
+## Current decision on the 10% threshold
+
+The [new protocol](https://github.com/MontrealAI/CRYPTOGENESIS/commit/65e6089cd5757207ec0a145a3d6d713bc44ba0bd) preceded the [solver and harness freeze](https://github.com/MontrealAI/CRYPTOGENESIS/commit/8c0a5a32a1dcfeda28d2e6679ca6c8e1291b4d1b). The first two eight-digit hexadecimal groups supplied seeds 2349488690 and 2715614938. The [measurements](../evidence/frontier-resilience/successor/) cover 36 fresh queues, disjoint by queue digest from all 72 earlier queues. They use the same public generator, dates and workload strata. These are held-out jobs on familiar days, with no blind custodian.
+
+The new solver restricts feasible starts to each job's window, updates just the affected completion times and keeps only score improvements. It joins these times to a reverse pass. The resulting intervals serve one outage or all six durations. The original methods, dense dynamic programming and separately AI-designed packed arithmetic remain exact controls. In batch mode each shared control can reuse work across durations and the comparison also includes six separate calls.
+
+**All three solvers qualified for offline TEST use.** Each cell gives the smallest percentage reduction in the sum of per-queue medians against any applicable control on either clock (elapsed or process CPU). Each of the 80 comparisons had to reach 10%. Figures are rounded to one decimal.
+
+| Task | Primary A | Primary B | Repeat A | Repeat B |
+|---|---:|---:|---:|---:|
+| Priority | 37.0% | 37.1% | 40.5% | 42.4% |
+| One duration | 71.6% | 72.0% | 72.8% | 74.0% |
+| Six durations | 50.9% | 51.0% | 53.2% | 53.0% |
+
+Every measured call starts with the same validated data and constructs the complete answer. Three full rotations give 12 observations per solver per queue for priority and one duration, 15 for six durations. A separate process reverses the order. All observations, individual losses and separate peak allocation measurements are retained. The CLI still verifies answers against other methods. **These are aggregate solver timings on one Linux host.** They do not predict per-call gains, end-to-end speed, energy savings or commercial value.
+
+Both passes produced the same manifest. Priority scheduling earned 25,726 points against 23,740 for count-first (25 improvements, 11 ties). A common time reduced worst loss versus noon in 8 of 12 groups at the assigned durations, with 4 ties. All exact controls agreed. The [separate replay](../evidence/frontier-resilience/successor/reproduction.json) used another CSV parser and the shared raw-row oracle. It checked 298,296 fresh and 596,592 earlier outage scores and 756 schedule witnesses. It recomputed gates from recorded timings on the same host. It provides no external attestation.
+
+Primary and repeat runs took 62.42 and 72.02 seconds elapsed, 40.68 and 41.68 seconds CPU. Their peak process RSS was 30,691,328 and 31,006,720 bytes. Regression took 40.13 seconds elapsed and 28.45 seconds CPU. Separate replay took 85.12 seconds elapsed and 44.38 seconds CPU. These run totals include preparation and correctness checks and exclude interpreter startup, imports and writing the final summary. No paid services were engaged. Fully allocated costs remain unknown.
+
+```sh
+python3 -BS -m qualification.frontier_resilience.successor verify
+python3 -BS -m qualification.frontier_resilience.reproduce_successor
+out=$(mktemp -d)
+python3 -BS -m qualification.frontier_resilience.successor primary "$out/primary"
+python3 -BS -m qualification.frontier_resilience.successor repeat "$out/repeat"
+python3 -BS -m qualification.frontier_resilience.successor regression "$out/regression"
+```
+
+The verifier checks the pinned inventory, source and replay digests, old evidence and threshold arithmetic. The replay recalculates outcomes. Each new run requires a fresh directory, compares the decisions to the recorded manifest and prints its own timing gates where measured. Inspect every gate. Host timings can differ. A new run cannot rewrite the published selection. In the combined verification command, `transfer` reports the earlier decision and `successor` reports current TEST eligibility. The Ω Asset description binds the retained code, terms, evidence and parent reference locally. It grants no registration or operational rights.
+
+## Compare several scenarios using the retained index
 
 Run from the source checkout on Linux with Python 3.12 or later. No credentials, model download, network service or installation is needed.
 
@@ -53,7 +115,7 @@ The discovery command ranks the [five recorded hypotheses](../qualification/fron
 
 The conventional comparator uses dense dynamic programming with feasible start runs. A separate AI coding agent implemented a second comparator using byte-aligned integer lanes for many time boundaries at once. No model inference occurs in the measured calls. The separate raw-row verifier uses a recursive search with lower and upper bounds over ranges of outage starts. Small exhaustive cases check those bounds. A second agent independently parsed the pinned CSV data with decimal arithmetic in a clean archive, checked all objective vectors and verified local schedule witnesses. This shares the same host, operator and frozen oracle. It does not establish organizational independence.
 
-## Evidence and limits
+## Earlier experiments and limits
 
 The [first protocol](https://github.com/MontrealAI/CRYPTOGENESIS/commit/69228310d3cacac960aa6334fa64df532ca473c7) predates the [first code freeze](https://github.com/MontrealAI/CRYPTOGENESIS/commit/9cc873516b6a9ac55675aa6bf2827fab14700ef1). The [second protocol](https://github.com/MontrealAI/CRYPTOGENESIS/commit/4d6fe7ae7de686a8de20f50b1a0fd6bee5c205b4) predates the [batch freeze](https://github.com/MontrealAI/CRYPTOGENESIS/commit/75e3d75fd881e5941587ee52c0f2ccafe37e51a0). Each freeze supplies two seeds via its first and second eight hexadecimal digits. Each cohort has six workload strata across the three days. The 72 queues were fresh to the frozen implementations. The dates and generator design were public. There was no blind custodian.
 
@@ -84,7 +146,7 @@ Values below are **milliseconds of elapsed time / process CPU**, summed medians 
 | Six durations A, repeat | 81.45 / 47.12 | 176.79 / 93.66 | 127.06 / 71.97 | 564.94 / 251.32 |
 | Six durations B, repeat | 121.64 / 39.63 | 178.48 / 75.33 | 125.70 / 58.21 | 542.72 / 180.66 |
 
-**Decision.** Keep priority planning for local TEST. Single-duration optimization is exact but missed its wall-time threshold on A. The six-duration successor cleared both initial cohorts. An independent process overlapped part of that run. The additional repeat used the same tasks with no deliberate concurrent benchmark during the timed phase. It missed the wall-time gate against packed arithmetic on B (3.2% lower). Keep the original solver preferred. The shared route remains available in the explicit `compare` experiment. It beat repeated single calls on aggregate in every recorded batch, with lower traced peak allocations. This comparison supports reuse for this task and host. It does not establish a general performance advantage. Per-queue losses are in each cost file.
+**Earlier decision, before the sparse solver.** Retain priority planning for local TEST. Single-duration optimization is exact but missed its wall-time threshold on A. The six-duration successor cleared both initial cohorts. An independent process overlapped part of that run. The additional repeat used the same tasks with no deliberate concurrent benchmark during the timed phase. It missed the wall-time gate against packed arithmetic on B (3.2% lower). The original solver remained preferred at that stage. The shared route remains available in the explicit `compare` experiment. It beat repeated single calls on aggregate in every recorded batch, with lower traced peak allocations. This comparison supports reuse for this task and host. It does not establish a general performance advantage. Per-queue losses are in each cost file.
 
 The first study used 64.73 s elapsed, 28.80 s CPU and 26,943,488 bytes peak process RSS, including raw checks, 49,716 separate priority solves, all timings and retention. The first batch study used 114.56 s elapsed, 59.51 s CPU and 31,014,912 bytes peak RSS including the two regression cohorts. See [original costs](../evidence/frontier-resilience/report.json), [batch costs](../evidence/frontier-resilience/transfer/report.json) and [repeat costs](../evidence/frontier-resilience/transfer/repeat/report.json). These totals exclude interpreter startup, imports and final report serialization. Repository retrieval, development, independent replay and CI are separate. The two independent checker reports include their own resource use. Peak per-call traced Python allocations for the original maintenance method reached 370,640 bytes versus 183,986 for packed. In the six-duration comparison they reached 232,964 bytes shared versus 386,570 packed. Traced allocations and process RSS are different measurements. Host contention is uncontrolled. No population confidence interval follows from two seeds on the same dates.
 
@@ -112,7 +174,9 @@ The candidate neither deploys a native contract nor creates a certified Job. No 
 python3 -m unittest -v tests.test_frontier_dispatch tests.test_frontier_oracle \
   tests.test_frontier_alternatives tests.test_frontier_resilience \
   tests.test_frontier_benchmark tests.test_frontier_durations \
-  tests.test_frontier_batch_controls tests.test_frontier_resilience_lifecycle
+  tests.test_frontier_batch_controls tests.test_frontier_resilience_lifecycle \
+  tests.test_frontier_successor tests.test_frontier_sparse \
+  tests.test_frontier_field tests.test_frontier_report
 out=$(mktemp -d)
 python3 -m qualification.frontier_resilience study "$out/priority" --timed
 python3 -m qualification.frontier_resilience transfer "$out/batch" --timed
@@ -123,6 +187,14 @@ python3 -m qualification.frontier_resilience.reproduce_batch
 Each output directory must be new. Omitting `--timed` skips repeated measurements and the slow per-start ablation. The two study commands compare newly computed manifests against the committed ones. A changed result is an error. Host timings should vary. The two independent commands print result hashes and the checked outcomes. Compare them with the corresponding `reproduction.json`. The `verify` command checks file integrity and recomputes reported timing gates without rerunning the experiments. The Git revision is the trust anchor for this inventory. Checksums provide neither an external timestamp nor a signature.
 
 ## Français
+
+Pour obtenir un rapport bilingue autonome, lancez `python3 -BS -m qualification.frontier_resilience.field --example --html > rapport.html` et ouvrez le fichier localement. Les [commandes de départ](#try-a-maintenance-decision-on-local-data) produisent aussi un modèle CSV et une demande JSON. Utilisez les 1 440 minutes d’une même date, dans l’ordre, avec la puissance de fond en watts entiers, sans les tâches simulées. Laissez les mesures inconnues vides. Gardez vos données locales et vos rapports hors du dépôt.
+
+Dans l’exemple du 2 octobre 2010, décaler l’entretien de midi à 12 h 55 permet de terminer la livraison et de conserver 82 points au lieu de 48. Le calcul compare 481 heures de début et privilégie l’heure optimale la plus proche de la proposition. La consommation de fond dépassait déjà le plafond fictif de 3 100 W pendant 105 minutes. Seules les mesures du compteur sont historiques.
+
+Sur 36 nouvelles files, les trois calculs ont franchi le seuil de 10 % dans les deux essais. Les réductions minimales du temps agrégé, toutes méthodes de référence et les deux horloges confondues, atteignent 37,0 % pour les priorités, 71,6 % pour une durée et 50,9 % pour six durées. La vérification complète de la commande prend du temps supplémentaire. Les mesures portent sur les algorithmes d’un seul hôte. La reproduction a confirmé 894 888 résultats et 756 horaires.
+
+### Comparaison de scénarios et premières expériences
 
 Ce planificateur TEST évalue les tâches réalisables sous une limite de puissance et choisit une plage de maintenance commune à un, deux ou trois scénarios. Il peut réorganiser les heures de début dans chaque scénario en conservant l’ordre des tâches. Les tâches retenues doivent être terminées sans interruption. L’objectif est de minimiser la perte maximale de points, puis la perte totale, puis l’heure de début.
 

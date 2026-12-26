@@ -17,7 +17,8 @@ def main():
                             ('compare', 'compare six maintenance durations on one request')]:
         sub = commands.add_parser(name, help=help_text)
         sub.add_argument('request', nargs='?', type=Path, default=lifecycle.HERE / 'example.json')
-        sub.add_argument('--compact', action='store_true', help='omit minute-by-minute scores')
+        if name == 'plan':
+            sub.add_argument('--compact', action='store_true', help='omit minute-by-minute scores')
     for name, help_text in [('study', 'run the two fixed cohorts and retain the local evidence'),
                             ('transfer', 'run the two fresh batch cohorts and both regression cohorts')]:
         sub = commands.add_parser(name, help=help_text)
@@ -31,12 +32,13 @@ def main():
         elif args.mode in ('plan', 'compare'):
             request = loads(read_bounded(args.request, 65536))
             result = (planner.plan if args.mode == 'plan' else planner.compare)(request)
-            if args.compact and args.mode == 'plan':
+            if args.mode == 'plan' and args.compact:
                 for day in result['days'].values():
                     day.pop('points_by_start')
         elif args.mode == 'verify':
             from .audit import published
-            result = published()
+            from .successor import verify
+            result = published() | {'successor': verify()}
         else:
             runner = campaign if args.mode == 'study' else transfer
             result = runner.run(args.directory, timed=args.timed)

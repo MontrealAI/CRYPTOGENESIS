@@ -11,7 +11,7 @@ from . import audit, batch, lifecycle, qualification as q, sparse
 
 FREEZE = '8c0a5a32a1dcfeda28d2e6679ca6c8e1291b4d1b'
 EVIDENCE = audit.ROOT / 'successor'
-PIN = 'a372c06adee3314824ce18ad3599c9bd0e7fc7cbfdd1ad3b1eabae91bfae4a88'
+PIN = '5bf612c7b1a76e901f99f6ea559640e8e22c9c57e49b413ff69e9ae1e73c8cdf'
 
 
 def gate(sets):
@@ -51,7 +51,7 @@ def verify():
     """Inspect immutable run records. Replaying the solver is a separate command."""
     q.check_scope(FREEZE)
     seeds = q.seeds(FREEZE)
-    paths = ['manifest.json', 'regression/manifest.json', 'regression/report.json']
+    paths = ['reproduction.json', 'manifest.json', 'regression/manifest.json', 'regression/report.json']
     for mode in ('primary', 'repeat'):
         paths.extend([f'{mode}/report.json', *(f'{mode}/{s}.json' for s in seeds)])
     inventory = loads(q.dispatch.parent._read_pin(EVIDENCE / 'inventory.json', PIN))
@@ -83,6 +83,13 @@ def verify():
                 checks.append({key: summary[key]['pass'] for key in q.METHODS})
         lifecycle.exact(checks, report['gates'])
         verdicts.extend(checks)
+    replay = audit.load(EVIDENCE / 'reproduction.json')
+    lifecycle.exact(replay['freeze'], FREEZE)
+    lifecycle.exact(replay['checker_sha256'], sha256((lifecycle.HERE / 'reproduce_successor.py').read_bytes()))
+    lifecycle.exact(replay['cohorts'], [[c['seed'], c['results_sha256']] for c in fresh + old])
+    lifecycle.exact(replay['results'], q.fingerprint(fresh))
+    lifecycle.exact(replay['regression'], q.fingerprint(old))
+    lifecycle.exact(replay['gates'], {'primary': verdicts[:2], 'repeat': verdicts[2:], 'regression': []})
     speeds = gate(verdicts)
     selected = [name for name in sorted(speeds) if speeds[name] and quality]
     description = {

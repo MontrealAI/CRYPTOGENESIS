@@ -3,7 +3,7 @@
 from cryptogenesis.codec import canonical
 from cryptogenesis.research_storage import sha256
 
-from . import lifecycle, solver, study
+from . import benchmark, lifecycle, solver, sparse, study, successor
 
 
 def plan(request):
@@ -26,8 +26,18 @@ def plan(request):
         queue, points = case['queue'], case['points']
         solver.validate(profiles[date], queue, points, minutes)
         inputs[date] = (profiles[date], samples[date], queue, points)
+    qualified = successor.verify()['local_test_routes']
     for args in inputs.values():
-        answers.append(study.checked(*args, minutes))
+        gold = study.checked(*args, minutes)
+        profile, _, queue, points = args
+        if 'priority' in qualified:
+            benchmark._check(sparse.solve(profile, queue, points, 0), (gold[0], ()), 'priority')
+        if 'single' in qualified:
+            result = sparse.solve(profile, queue, points, minutes)
+            benchmark._check(result, gold, 'maintenance')
+            answers.append(result)
+        else:
+            answers.append(gold)
     worst, total, start = solver.recurring(answers)
     outputs = {}
     for (date, args), (base, curve) in zip(inputs.items(), answers, strict=True):
@@ -46,9 +56,9 @@ def plan(request):
 
 def compare(request):
     """Check all six durations for the same scenarios and return compact recommendations."""
-    from . import batch, transfer
+    from . import batch
 
-    transfer.parent()
+    qualified = successor.verify()['local_test_routes']
     if type(request) is not dict or set(request) != {'scenarios', 'minutes'}:
         raise ValueError('use the standard plan request')
     profiles, samples, _ = study.load()
@@ -68,8 +78,12 @@ def compare(request):
         for name, method in batch.METHODS.items():
             results = method(profiles[date], queue, points, batch.LENGTHS)
             batch.check(results, expected, name)
-            if name == 'shared':
+            if name == 'parent':
                 answers[date] = results
+        if 'batch' in qualified:
+            candidate = sparse.solve_many(profiles[date], queue, points, batch.LENGTHS)
+            batch.check(candidate, expected, 'batch')
+            answers[date] = candidate
     recommendations = []
     for i, m in enumerate(batch.LENGTHS):
         worst, total, start = solver.recurring([v[i] for v in answers.values()])
