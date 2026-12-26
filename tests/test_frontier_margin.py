@@ -63,3 +63,52 @@ class MarginTests(TestCase):
                                             'window': {'ready': 0, 'deadline': 1440}})
         self.assertEqual(result['schedule'], [])
         self.assertIsNone(result['gain_watts'])
+
+
+class EvidenceTests(TestCase):
+    def test_power_boundary_and_retained_example(self):
+        from qualification.frontier_resilience import audit, reproduce_margin as replay
+
+        raw, request = field.example()
+        example = margin.analyze(raw, request)
+        replay.same(example, audit.load(audit.ROOT / 'margin' / 'example.json'))
+        watts = field.readings(raw, request['date'])
+        replay.review(watts, request, example)
+        selected = example['parent']
+        options = list(replay.placements(watts, selected['jobs'], selected['start'], selected['end']))
+        self.assertEqual(replay.count(options, 2722), 41400)
+        self.assertEqual(replay.count(options, 2721), 0)
+        with self.assertRaises(ValueError):
+            replay.review(watts, request, example | {'after_watts': 379})
+
+    def test_two_complete_cohorts_and_timing_records(self):
+        from pathlib import Path
+        from statistics import median
+        from qualification.frontier_resilience import audit, reproduce_margin as replay
+
+        root = audit.ROOT / 'margin'
+        cohorts = audit.load(root / 'manifest.json')
+        report = audit.load(root / 'report.json')
+        reproduction = audit.load(root / 'reproduction.json')
+        self.assertEqual(replay.sha256(Path(replay.__file__).read_bytes()), reproduction['checker_sha256'])
+        self.assertEqual(replay.digest(cohorts), reproduction['manifest_sha256'])
+        self.assertEqual(report['results'], reproduction['manifest_sha256'])
+        self.assertEqual(report['freeze'], replay.FREEZE)
+        self.assertEqual(len(cohorts), 2)
+        for cohort, offset in zip(cohorts, (0, 8), strict=True):
+            seed = int(replay.FREEZE[offset:offset + 8], 16)
+            packet = audit.load(root / f'{seed}.json')
+            self.assertEqual(cohort['seed'], seed)
+            self.assertEqual(packet['seed'], seed)
+            rows = packet['observations_ns']
+            self.assertEqual(len(rows), 18)
+            for cost, decision in zip(rows, cohort['decisions'], strict=True):
+                self.assertEqual(set(cost), {'dp', 'search'} if decision['admitted'] else set())
+                for pairs in cost.values():
+                    self.assertEqual(len(pairs), 9)
+                    for pair in pairs:
+                        self.assertEqual(len(pair), 2)
+                        self.assertTrue(all(type(n) is int and n > 0 for n in pair))
+            for method in ('dp', 'search'):
+                totals = [sum(median(p[i] for p in row[method]) for row in rows if row) for i in range(2)]
+                self.assertEqual(totals, packet['sum_medians_ns'][method])
