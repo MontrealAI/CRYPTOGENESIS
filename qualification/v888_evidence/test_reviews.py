@@ -15,7 +15,7 @@ class Reviews(unittest.TestCase):
         (self.root / name).write_bytes(raw)
         return fixtures.sha(raw)
 
-    def bundle(self, swap=False, partial=False, shared=False, empty=None):
+    def bundle(self, swap=False, partial=False, shared=False, empty=None, copy_artifact=False):
         keys = {role: Ed25519PrivateKey.generate() for role in ("producer", "reviewer")}
         if shared:
             keys["producer"] = keys["reviewer"]
@@ -33,7 +33,7 @@ class Reviews(unittest.TestCase):
 
             row = dict(self.base, gate=gate, environment="live-test", result="pass",
                        artifact=attachment("artifact", ["fixture", gate]))
-            env = dict(issued=20, expires=80, report=attachment("report", ["review", gate]))
+            env = dict(issued=20, expires=80, report=attachment("report", ["fixture" if copy_artifact else "review", gate]))
             for role, key in keys.items():
                 msg = v.message(dict(row, role=role, policy=p, issued=20, expires=80, report=env["report"]))
                 env[role] = (keys["producer"] if swap else key).sign(msg).hex()
@@ -88,3 +88,7 @@ class Reviews(unittest.TestCase):
             self.write(name, "changed")
             with self.assertRaises(ValueError):
                 v.verify(*b, 25)
+
+    def test_independent_report_is_not_the_artifact(self):
+        with self.assertRaises(ValueError):
+            v.progress(*self.bundle(partial=True, copy_artifact=True), 25)

@@ -2,7 +2,9 @@
 from hashlib import sha256
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+from types import SimpleNamespace
+import sys
 
 from continuity import GATE, LINKS, WINDOW
 import native_window as native
@@ -159,6 +161,75 @@ class Bindings(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check((5000, 10))
 
+    def test_v1_pin_binds_signed_archive_and_preserves_hold(self):
+        self.bundle()
+        digest = self.proof["archive"]
+        size = (self.root/"archive.jsonl").stat().st_size
+        approved = (digest, size, 2)
+        args = self.root, self.inventory, self.f.policy, self.p, self.origin, self.f.now
+        with patch.object(native, "replay", return_value=self.audit) as audit:
+            for partial in (False, True):
+                result = native.check(*args, partial=partial, snapshot=approved)
+                self.assertEqual(result["v1_snapshot"], dict(sha256=digest, bytes=size, height=2))
+                self.assertEqual(audit.call_args.kwargs, dict(full=None, snapshot=approved))
+                self.assertEqual((result["full_rounds"], result["live_qualification"],
+                                  result["authorization"]), (False, "HOLD", "NONE"))
+            legacy = native.check(*args)
+            self.assertNotIn("v1_snapshot", legacy)
+            self.assertEqual(audit.call_args.kwargs, dict(full=None))
+            audit.reset_mock()
+            for bad in [(digest, size), ("e"*64, size, 2), (digest, size+1, 2),
+                        (digest, size, True), (digest, size, 1), (digest, size, 1000)]:
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    native.check(*args, snapshot=bad)
+            with self.assertRaises(ValueError):
+                native.check(*args, full_limits=(size, 2), snapshot=approved)
+            (self.root/"archive.jsonl").write_bytes(b"x"*size)
+            with self.assertRaises(ValueError):
+                native.check(*args, snapshot=approved)
+            audit.assert_not_called()
+
+    def test_approved_height_matches_retained_anchor_before_audit(self):
+        runtime = MagicMock()
+        runtime.archive.ArchivePin.side_effect = lambda digest, size, height: SimpleNamespace(height=height)
+        runtime.history_renewal._read_state.return_value = {"anchor": {"height": 3}}
+        with patch.dict(sys.modules, {"cryptogenesis": runtime}), self.assertRaises(ValueError):
+            native.replay(self.root, self.root/"archive.jsonl", self.origin, [], self.f.now,
+                          snapshot=(self.proof["archive"], 5000, 2))
+        runtime.history_renewal._audit.assert_not_called()
+
+    def test_both_native_passes_receive_one_exact_pin(self):
+        runtime = MagicMock()
+        expected = SimpleNamespace(height=2)
+        runtime.archive.ArchivePin.return_value = expected
+        renewal = runtime.history_renewal
+        anchor = dict(height=2, chain_id="fixture", block_id="fixture")
+        renewal._read_state.return_value = dict(anchor=anchor, evidence_digest="first")
+        renewal._audit.return_value = dict(verified=True, retained_records=1, anchor=anchor)
+        renewal._read_evidence.return_value = dict(prior_evidence=None, policy=dict(
+            witnesses={"a": {}, "b": {}, "c": {}}, witness_threshold=2))
+        runtime.archive.verify_archive.side_effect = ValueError("second pass refused")
+        approved = self.proof["archive"], 5000, 2
+        with patch.dict(sys.modules, {"cryptogenesis": runtime}), self.assertRaisesRegex(
+                ValueError, "second pass refused"):
+            native.replay(self.root, self.root/"archive.jsonl", self.origin, [], self.f.now,
+                          snapshot=approved)
+        runtime.archive.ArchivePin.assert_called_once_with(*approved)
+        self.assertIs(renewal._audit.call_args.kwargs["snapshot"], expected)
+        self.assertIs(runtime.archive.verify_archive.call_args.kwargs["snapshot"], expected)
+
+    def test_snapshot_cli_is_disjoint_from_full_rounds(self):
+        tail = ["directory", "inventory", "policy", "placement", "origin"]
+        full = ["--full", "1000", "3"]
+        pin = ["--snapshot", "a"*64, "1000", "3"]
+        for prefix in ([], ["--progress"]):
+            self.assertEqual(native.parse_args(prefix+tail), (tail, bool(prefix), None, None))
+            self.assertEqual(native.parse_args(prefix+full+tail), (tail, bool(prefix), (1000, 3), None))
+            self.assertEqual(native.parse_args(prefix+pin+tail), (tail, bool(prefix), None, ("a"*64, 1000, 3)))
+        for flags in [full+pin, pin+full, pin[:-1], ["--unknown"], ["--snapshot", "a"*64, "ten", "3"]]:
+            with self.subTest(flags=flags), self.assertRaises(ValueError):
+                native.parse_args(flags+tail)
+
     def test_changed_source(self):
         self.bundle()
         for path in ["archive.jsonl", "retained/trust.json", self.proof["sources"]["mac"]+".evidence"]:
@@ -193,3 +264,22 @@ class Bindings(unittest.TestCase):
         self.bundle()
         with self.assertRaises(ValueError):
             self.check()
+
+    def test_placement_cannot_attest_machine_state(self):
+        plan = json.loads((self.root / "placement.json").read_bytes())
+        for item in (plan["support"]["installation"], plan["seats"]["W1"]["review"]):
+            self.proof["sources"]["mac"] = item
+            self.bundle()
+            for partial in (False, True):
+                with self.subTest(item=item, partial=partial), self.assertRaises(ValueError):
+                    self.check(partial=partial)
+
+    def test_each_observation_requires_distinct_bytes(self):
+        plan = json.loads((self.root / "placement.json").read_bytes())
+        for item in (plan["support"]["observer"], plan["seats"]["A"]["review"],
+                     self.proof["sources"]["cost"], self.proof["handovers"]["witnesses"][0]["review"]):
+            (self.root/(item+".observation")).write_bytes((self.root/(item+".evidence")).read_bytes())
+            self.f.segments[0]["observation"] = item
+            self.bundle()
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                self.check()

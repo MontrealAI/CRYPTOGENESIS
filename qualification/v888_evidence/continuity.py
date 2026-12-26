@@ -78,6 +78,11 @@ def _intervals(folder, inventory_sha, policy_file, policy_sha, now, result):
         seen.add(evidence)
         renewals += segment["renewals"]
         last = segment
+    # All seven signed trial cases cover the complete observation period.
+    # Do not apply this to unrelated early records such as preregistration.
+    for gate in LINKS:
+        linked = read_json(folder / (gate + ".review.json"), row(gate)["review"])
+        require(last["end"] <= linked["issued"])
     duration = last["end"] - first["begin"]
     require(duration >= WINDOW and renewals >= 2 and last["to_height"] > first["from_height"])
     result.update(declared_seconds=duration, declared_renewals=renewals, observation_files=len(seen),

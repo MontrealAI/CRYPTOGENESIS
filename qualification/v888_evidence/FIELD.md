@@ -91,13 +91,18 @@ establish that two distinct identifiers describe independent people.
 
 ## Review the observed interval
 
-Keep the original signed #354 window and all its observations. In this
+Keep the original signed #354 window and all its observations.
+Use distinct content for seat reviews, placement support, interval observations,
+custody sources and handover reports, even when filenames differ. Attach the
+actual review for each artifact. The artifact cannot serve as its own report.
+All seven trial reviews must be issued at or after the end of the observation
+window. A separate preregistered baseline can precede the window. In this
 supplement the signed operations.custody.artifact is a JSON object with
 exactly these fields.
 
 | Field | Meaning |
 |---|---|
-| schema, placement | `sovereign.test.custody-observations.v1` and the pre-agreed placement.json SHA-256 |
+| schema, placement | `sovereign.test.custody-observations.v1` for block archives or `sovereign.test.custody-observations.v2` for full rounds, and the pre-agreed placement.json SHA-256 |
 | origin | Initial native witness-policy commitment independently authenticated before observation |
 | archive, trust | SHA-256 of archive.jsonl and retained/trust.json, respectively |
 | sources | Distinct evidence digests for restore, exclusion, journal, mac, ubuntu, cost, cleanup. Include the complete interval and cross-references to independent source records. |
@@ -120,6 +125,21 @@ its six linked artifacts and all their reports. Every supplied record is checked
 The second requires all 29. The ordinary continuity.py and verify_reviews.py
 commands retain their full requirements. A partial set exits 2 in progress mode.
 Invalid evidence exits nonzero. Even complete inputs return HOLD and NONE.
+
+For v1 records larger than the ordinary research limits, authenticate the
+SHA-256, exact byte length and final height independently. These values apply
+to both native passes. For v2 records supply the approved resource ceilings
+and use full rounds. Do not infer budgets from untrusted archive headers.
+The two modes are mutually exclusive. Insert `--progress` before the option
+to check a partial bundle. Use the same installed TEST runtime throughout.
+
+```sh
+python3 -B native_window.py --snapshot SHA256 BYTES HEIGHT DIRECTORY INVENTORY_SHA256 POLICY_SHA256 PLACEMENT_SHA256 INITIAL_NATIVE_PIN
+python3 -B native_window.py --full MAX_BYTES MAX_BLOCKS DIRECTORY INVENTORY_SHA256 POLICY_SHA256 PLACEMENT_SHA256 INITIAL_NATIVE_PIN
+```
+
+A v1 archive cannot demonstrate complete round transcripts. Neither mode
+permits a rehearsal Genesis to count as a commissioned network.
 
 The native replay checks the same enrolled Genesis, initial credential sets,
 every observation boundary, native finality, witness policies, handovers and
@@ -161,3 +181,17 @@ des périodes disjointes. Vérifier le reçu initial après la relève, les parc
 français et anglais sur appareils réels et la conservation des obligations.
 Le contrôle partiel indique les pièces manquantes. Même un contrôle complet
 ne confère aucune autorisation. Les 29 décisions demeurent distinctes.
+
+
+Les pièces de préparation, les avis sur les sièges, les observations, les
+justificatifs de garde et les rapports de relève doivent avoir des contenus
+distincts. Un rapport doit différer de la pièce examinée. Les sept avis
+portant sur la période complète doivent être émis après sa clôture ou à cet
+instant. La référence enregistrée avant les mesures peut les précéder.
+
+Pour une archive de blocs v1, fournir avec `--snapshot` son empreinte SHA-256,
+sa taille exacte en octets et sa hauteur finale, authentifiées indépendamment.
+Pour les tours complets v2, utiliser `--full` avec les plafonds approuvés
+en octets et en blocs. Ne pas combiner les deux options. Placer `--progress`
+en premier pour un contrôle partiel. Une simulation reste exclue de la
+qualification opérationnelle.

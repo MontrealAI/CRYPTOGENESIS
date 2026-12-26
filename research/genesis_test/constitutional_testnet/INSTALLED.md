@@ -24,7 +24,7 @@ python3 -m venv "$WORK/builder"
   --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
 "$WORK/builder/bin/python" -B "$Q/build_installed.py" "$WORK/wheels"
 cd "$WORK"
-printf '%s  %s\n' 2b343238c13da5ef82314b327e0fc696ad2a830a545aa4ffdc087941908c97f7 wheels/*.whl | sha256sum -c -
+printf '%s  %s\n' 646675f769feb30e9015bf7206119964c7d864dcd65c42d57597bc5c18ee7a1d wheels/*.whl | sha256sum -c -
 export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
 printf '%s  %s\n' 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" \
@@ -34,9 +34,9 @@ env/bin/python -I -m pip install --no-index --no-deps --no-compile wheels/*.whl
 env/bin/python -IB -c 'from importlib.metadata import version; print(version("cryptogenesis-omega-constitutional-test"))'
 ```
 
-Expected distribution version **8.8.8rc3**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
+Expected distribution version **8.8.8rc4**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
 
-Version attendue **8.8.8rc3**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
+Version attendue **8.8.8rc4**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
 
 ## 2 · Recover / Restaurer
 
@@ -128,3 +128,34 @@ restore_test seals "$PROOF" pins.json d1512ea8d96f23fa90fd7760f9a8ae24e2dc209921
 On Linux, keep the caller at `umask 077`. Only the offline pip wheel subprocess uses a fixed mask of 022 inside private directories so its internal file modes reproduce the expected digest. The output directory stays 0700 and the finished wheel is 0600. Installation and recovery retain the caller’s private mask. From the clean checkout, run `python3 -B "$Q/test_build_installed.py" -v` to compare both distributions byte for byte under masks 077 and 022.
 
 Sous Linux, gardez `umask 077`. Seul le sous-processus de compilation hors ligne de pip utilise 022 dans des dossiers privés afin de reproduire les permissions internes et l’empreinte attendue. Le dossier reste à 0700 et le paquet produit est à 0600. L’installation et la reprise conservent le masque privé. La commande ci-dessus compare les deux distributions octet par octet avec les deux masques.
+
+
+## Field review · Contrôle des preuves
+
+This build incorporates the reviewed #374 field changes into the actual
+qualification modules. The unchanged RC3 distributions remain separate.
+The installed TEST wheel is version 8.8.8rc4. Use its exact digest above.
+The ordinary build retains the original ledger rules and version label.
+Its evidence modules also changed. Identify both builds by digest and
+commit. Do not replace a retained release or accept an earlier Docker receipt.
+
+The field checks require Python cryptography 50.0.0 on the review host.
+With the TEST installation above, run the following command outside a
+checkout. The test script locates the installed modules and checks all
+reviewed source digests before loading the cases. It reads no live data.
+
+Cette version intègre les contrôles de #374. L’édition TEST est 8.8.8rc4.
+Le paquet ordinaire conserve le nom et la version du registre initial.
+Les modules de contrôle changent aussi dans ce paquet. Vérifiez la révision
+et les empreintes de chaque fichier. Ne remplacez aucune version conservée.
+La commande ci-dessous vérifie les modules installés avec cryptography 50.0.0
+dans l’environnement de contrôle. Elle ne consulte aucune donnée réelle.
+
+```sh
+python3 -IB "$Q/field_review/check_installed.py" "$WORK/env/bin/python"
+```
+
+The reviewer requires separate evidence and post-window reports. It grants
+no authority and does not establish actual operating time or independent custody.
+Le vérificateur exige des preuves distinctes et des rapports postérieurs à la
+période. Il ne confère aucune autorité et ne prouve ni durée réelle ni garde indépendante.

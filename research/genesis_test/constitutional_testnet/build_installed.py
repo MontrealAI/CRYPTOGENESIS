@@ -42,7 +42,7 @@ def wheel(destination, *, stock=False):
                 checked(staging/"cryptogenesis"/name, pin)
             project = staging/"pyproject.toml"
             original = 'name = "cryptogenesis-omega"\nversion = "3.3.3"'
-            renamed = 'name = "cryptogenesis-omega-constitutional-test"\nversion = "8.8.8rc3"'
+            renamed = 'name = "cryptogenesis-omega-constitutional-test"\nversion = "8.8.8rc4"'
             body = project.read_text(encoding="utf-8")
             if body.count(original) != 1:
                 raise ValueError("unexpected base distribution")

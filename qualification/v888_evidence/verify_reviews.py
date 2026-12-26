@@ -63,6 +63,8 @@ def progress(folder, expected, policy_path, policy_sha, now):
         require(set(envelope) == {"issued", "expires", "producer", "reviewer", "report"})
         require(type(envelope["issued"]) is type(envelope["expires"]) is int)
         require(policy["start"] <= envelope["issued"] <= now < envelope["expires"] <= policy["end"])
+        # Signatures over two filenames do not distinguish identical content.
+        require(envelope["report"] != row["artifact"])
         digest_file(folder / (gate + ".report"), envelope["report"])
         claim = {k: v for k, v in row.items() if k != "review"}
         claim.update(policy=policy_sha, **{k: envelope[k] for k in ("issued", "expires", "report")})

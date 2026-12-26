@@ -1,3 +1,12 @@
+**RC4 integration · Intégration RC4**  The changes in field.patch are now
+present in the source and the installed TEST distribution. Use the original
+RC3 checkout only for the historical comparison below. Do not apply the patch
+again to RC4. See [installed checks](../INSTALLED.md#field-review--contrôle-des-preuves).
+
+Les modifications de field.patch font maintenant partie des sources et du
+paquet TEST. Gardez la copie RC3 initiale pour la comparaison historique.
+Ne réappliquez pas le correctif à RC4.
+
 # SOVEREIGN Ω v8.8.8 · Field review and recovery checks
 
 **Offline, disposable TEST only. Live decision remains HOLD.** No release or
@@ -52,7 +61,7 @@ regression can exercise both archive passes with an independent snapshot
 pin but cannot qualify the Constitutional Genesis. No Docker, AWS, endpoint,
 live wallet, independent host replacement or real 25 TEST grant is tested here.
 
-The correction is an isolated patch because the Python qualification
+The original #374 correction was an isolated patch because the Python qualification
 modules are inputs to versioned wheels. For the next build, apply the
 reviewed field.patch from the repository root with
 `git apply -p1 --directory=qualification/v888_evidence --check PATH_TO_PATCH`

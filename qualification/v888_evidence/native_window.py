@@ -7,7 +7,7 @@ import time
 
 from cryptography.exceptions import InvalidSignature
 from continuity import GATE, WINDOW, read_window, review_progress
-from inventory import require
+from inventory import pin, require
 from placement import VALIDATORS, WITNESSES, assess, coverage, evidence
 from verify_reviews import digest_file, read_json
 
@@ -60,8 +60,9 @@ def chronology(records, spans, now):
     return pos
 
 
-def replay(state, archive_path, origin, spans, now, *, full=None):
+def replay(state, archive_path, origin, spans, now, *, full=None, snapshot=None):
     """Use the existing native trust-store audit, including all bilateral handovers."""
+    require(snapshot is None or full is None)
     from cryptogenesis import archive, codec, crypto, history, history_renewal as renewal
 
     def fingerprint(value):
@@ -101,7 +102,13 @@ def replay(state, archive_path, origin, spans, now, *, full=None):
         # Preserve the original v1 historical rehearsal path.
         backend = crypto.OpenSSLCrypto()
         current = renewal._read_state(state / renewal.STATE_NAME, backend)
-        audited = renewal._audit(state, archive_path, origin, current, backend)
+        # Both native passes must process exactly the same independently pinned v1 bytes.
+        options = {}
+        if snapshot is not None:
+            approved = archive.ArchivePin(*snapshot)
+            require(approved.height == current["anchor"]["height"])
+            options["snapshot"] = approved
+        audited = renewal._audit(state, archive_path, origin, current, backend, **options)
         require(audited["verified"] is True)
         cursor = current["evidence_digest"]
         records = []
@@ -116,7 +123,7 @@ def replay(state, archive_path, origin, spans, now, *, full=None):
         records.reverse()
         anchor = audited["anchor"]
         final = archive.verify_archive(archive_path, expected_chain_id=anchor["chain_id"],
-            expected_tip=anchor["block_id"], crypto=backend, observe_state=observe)
+            expected_tip=anchor["block_id"], crypto=backend, observe_state=observe, **options)
         require(not tips and final.height == anchor["height"])
     count = chronology(records, spans, now)
     for record in records:
@@ -151,7 +158,8 @@ def transitions(folder, changes, handovers, seen):
             seen.add(receipt)
 
 
-def check(folder, inventory_pin, policy_pin, placement_pin, origin, now, *, partial=False, full_limits=None):
+def check(folder, inventory_pin, policy_pin, placement_pin, origin, now, *, partial=False, full_limits=None, snapshot=None):
+    require(snapshot is None or full_limits is None)
     policy_path = folder / "policy.json"
     verify = review_progress if partial else read_window
     result = verify(folder, inventory_pin, policy_path, policy_pin, now)
@@ -176,12 +184,27 @@ def check(folder, inventory_pin, policy_pin, placement_pin, origin, now, *, part
     require(proof["placement"] == placement_pin and proof["origin"] == origin)
     sources = proof["sources"]
     require(type(sources) is dict and set(sources) == SOURCES)
-    require(len(set(sources.values())) == len(SOURCES))
+    # Hash identity is independent of the filename and attachment extension.
+    # Placement reports were checked for uniqueness by assess().
+    seen = set(plan["support"].values())
+    seen.update(seat["review"] for seat in plan["seats"].values())
+    for span in spans:
+        require(span["observation"] not in seen)
+        seen.add(span["observation"])
     for digest in sources.values():
+        require(digest not in seen)
         evidence(folder, digest)
+        seen.add(digest)
     state, archive_path = folder/"retained", folder/"archive.jsonl"
     require(not state.is_symlink())
     if full_limits is None:
+        if snapshot is not None:
+            require(type(snapshot) is tuple and len(snapshot) == 3)
+            digest, size, height = snapshot
+            require(pin(digest) and digest == proof["archive"])
+            require(type(size) is int and type(height) is int and 0 < height <= size - 2
+                    and size < 2**63 and height >= spans[-1]["to_height"])
+            require(archive_path.stat().st_size == size)
         digest_file(archive_path, proof["archive"])
     else:
         require(all(type(n) is int and n > 0 for n in full_limits) and len(full_limits) == 2)
@@ -193,36 +216,49 @@ def check(folder, inventory_pin, policy_pin, placement_pin, origin, now, *, part
         cutoff = min(cutoff, envelope["issued"])
     require(cutoff >= end)
     full = (proof["trust"], proof["archive"], *full_limits) if full_limits is not None else None
-    native = replay(state, archive_path, origin, spans, cutoff, full=full)
+    options = {} if snapshot is None else {"snapshot": snapshot}
+    native = replay(state, archive_path, origin, spans, cutoff, full=full, **options)
     policy = read_json(policy_path, policy_pin)
     require(native["genesis"] == policy["genesis"] and not native["rehearsal"])
     for key, seats in (("validators", VALIDATORS), ("witnesses", WITNESSES)):
         require(native[key] == {plan["seats"][seat]["credential"] for seat in seats})
-    # A pre-agreed placement report cannot establish a later handover.
-    seen = set(sources.values()) | set(plan["support"].values())
-    seen.update(seat["review"] for seat in plan["seats"].values())
     transitions(folder, native["changes"], proof["handovers"], seen)
     require(native["native_renewals"] == result["declared_renewals"])
     result.update({k: native[k] for k in ("native_renewals", "retained_checkpoints", "policy_transitions")})
     result.update(scope="signed review, enrollment pins, native replay and recorded checkpoint times",
                   full_rounds=full_limits is not None, physical_offline_status="EXTERNAL REVIEW REQUIRED", verified_live_hours=None,
                   live_qualification="HOLD", authorization="NONE")
+    if snapshot is not None:
+        result["v1_snapshot"] = dict(sha256=snapshot[0], bytes=snapshot[1], height=snapshot[2])
     return result
 
 
-if __name__ == "__main__":
-    args = sys.argv[1:]
+def parse_args(args):
     partial = args[:1] == ["--progress"]
     if partial:
         args = args[1:]
-    limits = None
-    if args[:1] == ["--full"] and len(args) == 8:
+    limits = snapshot = None
+    if args[:1] == ["--full"]:
+        require(len(args) == 8)
         limits = tuple(map(int, args[1:3]))
         args = args[3:]
-    if len(args) != 5:
-        sys.exit("usage: native_window.py [--progress] [--full MAX_BYTES MAX_BLOCKS] DIRECTORY INVENTORY_SHA POLICY_SHA PLACEMENT_SHA INITIAL_NATIVE_PIN")
+    elif args[:1] == ["--snapshot"]:
+        require(len(args) == 9)
+        snapshot = args[1], int(args[2]), int(args[3])
+        args = args[4:]
+    require(len(args) == 5 and not any(v.startswith("--") for v in args))
+    return args, partial, limits, snapshot
+
+
+if __name__ == "__main__":
     try:
-        result = check(Path(args[0]), *args[1:], int(time.time()), partial=partial, full_limits=limits)
+        args, partial, limits, snapshot = parse_args(sys.argv[1:])
+    except ValueError:
+        sys.exit("usage: native_window.py [--progress] [--full MAX_BYTES MAX_BLOCKS | "
+                 "--snapshot SHA256 BYTES HEIGHT] DIRECTORY INVENTORY_SHA POLICY_SHA PLACEMENT_SHA INITIAL_NATIVE_PIN")
+    try:
+        result = check(Path(args[0]), *args[1:], int(time.time()), partial=partial,
+                       full_limits=limits, snapshot=snapshot)
         print(json.dumps(result))
         sys.exit(2 if result["missing"] else 0)
     except (OSError, ValueError, KeyError, TypeError, ImportError, RuntimeError,

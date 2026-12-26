@@ -41,7 +41,7 @@ class Window(unittest.TestCase):
         (self.root/name).write_bytes(raw)
         return hashlib.sha256(raw).hexdigest()
 
-    def check(self, segments, **overrides):
+    def check(self, segments, *, issued=None, **overrides):
         base = dict(self.revision, network=NETWORK)
         packet = dict(self.revision, schema="sovereign.test.observed-window.v1",
                       links={k:self.files[k] for k in LINKS}, intervals=segments)
@@ -50,7 +50,7 @@ class Window(unittest.TestCase):
         records = {}
         for gate in sorted(REQUIRED):
             row = dict(base, gate=gate, artifact=self.files[gate], environment="live-test", result="pass")
-            envelope = dict(issued=self.now-1, expires=self.now+100, report=self.put(gate+".report", [gate]))
+            envelope = dict(issued=(issued or {}).get(gate, self.now-1), expires=self.now+100, report=self.put(gate+".report", [gate]))
             claim = dict(row, policy=self.policy, **envelope)
             for role, key in self.keys.items():
                 envelope[role] = key.sign(message(dict(claim, role=role))).hex()
@@ -108,3 +108,12 @@ class Window(unittest.TestCase):
         (self.root/(key+".observation")).write_bytes(b"changed")
         with self.assertRaises(ValueError):
             self.check(self.segments)
+
+    def test_trial_reports_must_include_end(self):
+        end = self.segments[-1]["end"]
+        for gate in LINKS:
+            with self.subTest(gate=gate), self.assertRaises(ValueError):
+                self.check(self.segments, issued={gate:end-1})
+        # Preregistration outside the seven trial cases may precede data collection.
+        record = self.check(self.segments, issued={"productivity.baseline": 5, LINKS[0]: end})
+        self.assertEqual(record["authorization"], "NONE")

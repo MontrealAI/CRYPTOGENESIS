@@ -13,10 +13,10 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 BASE = "python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604"
-WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc3-py3-none-any.whl"
+WHEEL = "cryptogenesis_omega_constitutional_test-8.8.8rc4-py3-none-any.whl"
 LIBS = {"libcrypto.so.3": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
         "libsodium.so.23": "85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505"}
-INPUTS = {WHEEL: "2b343238c13da5ef82314b327e0fc696ad2a830a545aa4ffdc087941908c97f7", **LIBS}
+INPUTS = {WHEEL: "646675f769feb30e9015bf7206119964c7d864dcd65c42d57597bc5c18ee7a1d", **LIBS}
 RUN = ["run", "--rm", "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
        "--security-opt=no-new-privileges", "--tmpfs=/tmp:rw,nosuid,nodev,mode=1777"]
 
@@ -110,7 +110,7 @@ def build(root, context, revision, label):
             and cfg["Entrypoint"] == ["python", "-IB", "-m", "cryptogenesis", "recover-test"],
             "image identity mismatch")
     probe = json.loads(docker(*RUN, "--entrypoint=python", image, "-IB", "-c", PROBE))
-    require(probe["files"] == INPUTS and probe["version"] == "8.8.8rc3" and probe["uid"] == 10001,
+    require(probe["files"] == INPUTS and probe["version"] == "8.8.8rc4" and probe["uid"] == 10001,
             "wrong installed inputs, version or user")
     return dict(image=image, config=info["Id"], runtime=probe)
 
