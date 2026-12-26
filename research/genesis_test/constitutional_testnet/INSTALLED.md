@@ -17,7 +17,7 @@ Q=$PWD/research/genesis_test/constitutional_testnet
 WORK=$(mktemp -d)
 python3 -B "$Q/build_installed.py" "$WORK/wheels"
 cd "$WORK"
-printf '%s  %s\n' f3150484174dcb2330de7038b08f23c71a22457073496ec4bc57df61a42cd3c8 wheels/*.whl | sha256sum -c -
+printf '%s  %s\n' fcdc425bba7ef844b2003692e9c3a347686b4a8840f5467a2289fbf1465b26b7 wheels/*.whl | sha256sum -c -
 export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 export CRYPTOGENESIS_LIBSODIUM=/usr/lib/x86_64-linux-gnu/libsodium.so.23
 printf '%s  %s\n' 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab "$CRYPTOGENESIS_BUNDLED_LIBCRYPTO" \
@@ -27,9 +27,9 @@ env/bin/python -I -m pip install --no-index --no-deps --no-compile wheels/*.whl
 env/bin/python -IB -c 'from importlib.metadata import version; print(version("cryptogenesis-omega-constitutional-test"))'
 ```
 
-Expected distribution version **8.8.8rc1**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
+Expected distribution version **8.8.8rc2**. If a hash differs, stop and identify the change. Never generate a replacement approval from the download. These hashes identify the review fixture, with no publisher signature or adoption. Use the private evidence package only after verifying its separately retained hash.
 
-Version attendue **8.8.8rc1**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
+Version attendue **8.8.8rc2**. En cas d’écart, arrêtez et identifiez la différence. Ne remplacez pas une empreinte approuvée par celle du téléchargement. Ces empreintes identifient l’essai sans attester une signature de l’éditeur ou une adoption. Vérifiez séparément l’archive privée avant de l’utiliser.
 
 ## 2 · Recover / Restaurer
 
@@ -85,3 +85,27 @@ docker run --rm --network=none --read-only sovereign-recovery-review --help
 For ordinary v1 verification, pass `--snapshot SHA256 BYTES HEIGHT` to `cryptogenesis verify` or `python -m cryptogenesis.history_renewal audit` with separately approved values. A digest alone does not authenticate a source. An unpinned reader retains the prior 64 MiB and 10,000 block budgets. With a pin, exact input bytes and height replace those aggregate budgets. Frame, codec, signature, terminal checkpoint and durable output checks still apply. The transfer profile requires one transfer per block and four validators. The receipt index is derived, never a trust anchor. Memory still depends on current account state, witness history and native caches.
 
 Pour un fichier v1 ordinaire, ajoutez `--snapshot SHA256 OCTETS HAUTEUR` aux commandes ci-dessus avec des valeurs approuvées séparément. Une empreinte seule n’authentifie pas une source. Sans référence approuvée, les limites restent de 64 Mio et 10 000 blocs. Avec référence, le lecteur exige la taille et la hauteur exactes. Il contrôle chaque enregistrement, les signatures, le point de contrôle final et la publication durable. Le profil de transferts exige un transfert par bloc et quatre validateurs. L’index est calculé à partir de l’historique. La mémoire dépend encore de l’état courant, des témoins et des caches.
+
+## Deferred transfers / Transferts différés
+
+If the approved transfer manifest names a deferred envelope, the ordinary recovery command requires it to have settled. To examine a shorter prefix before that settlement, supply the independently known envelope digest as well. A mismatch, a missing reference or an already settled envelope must fail. Absence before the cutoff says nothing about current validity, reserves, title or a debt. Use the same option for later cold readback of that prefix.
+
+Si le manifeste approuvé désigne un ordre différé, la restauration normale exige son règlement. Pour examiner une période antérieure, indiquez aussi l’empreinte de l’ordre obtenue séparément. Un écart, une référence manquante ou un ordre déjà réglé entraînent un refus. L’absence à cette hauteur ne démontre ni validité actuelle, ni provision, ni titre, ni dette. Reprenez la même option pour la relecture à froid de cette période.
+
+```sh
+env/bin/python -IB -m cryptogenesis recover-test transfers "$E/grown/64" \
+  --manifest "$E/grown/64/fixture.json" --sha256 6b1199082fcee04206de9ebb78faa454d956a81a762ed0cc95b80405583073df \
+  --expect-unsettled 08d3bf6c8cb251f8814a078075f9c5da80f589b7a59ac7217fe16656fb09d129 \
+  --restore "$WORK/recovered64"
+```
+
+The revised 700-seal sample uses a different origin. Use the following independent fixture pin with the proof directory from Reviewed700. Check that the extracted retained directories are private before use. Separately verify the enrolled instrument and the four review references with the reviewed fixture tool. A generic historical receipt never authorizes an instrument.
+
+Le nouvel exemple de 700 blocs possède une origine distincte. Pour le dossier proof de Reviewed700, utilisez cette empreinte de référence. Après extraction, vérifiez les droits des dossiers privés. Vérifiez séparément l’instrument inscrit et les quatre références de révision à l’aide de l’outil de contrôle. Un reçu historique ne confère aucune autorisation.
+
+```sh
+: "${PROOF:?Use a private working copy of Reviewed700/proof / copie de travail privée}"
+chmod 700 "$PROOF/retained" "$PROOF/retained/evidence"
+chmod 600 "$PROOF/retained/trust.json" "$PROOF"/retained/evidence/*.json
+restore_test seals "$PROOF" pins.json d1512ea8d96f23fa90fd7760f9a8ae24e2dc209921787954629ec681c74b702d reviewed700
+```

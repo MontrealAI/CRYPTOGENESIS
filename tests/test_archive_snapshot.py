@@ -102,3 +102,21 @@ class TestSnapshot(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     test_recovery.recover("transfers", self.path.parent, self.path, "a"*64, restore=dest)
             self.assertFalse((dest/"verified").exists())
+
+
+class TestDeferredPrefix(unittest.TestCase):
+    def test_preapproved_absence_is_distinct_from_settlement(self):
+        m = {"deferred": "1"*64}
+        self.assertEqual(test_recovery._deferred(m, m["deferred"], 0), "absent from verified prefix")
+        self.assertEqual(test_recovery._deferred(m, None, 1280), "settled")
+        with self.assertRaisesRegex(ValueError, "missing deferred settlement"):
+            test_recovery._deferred(m, None, 0)
+        with self.assertRaisesRegex(ValueError, "already settled"):
+            test_recovery._deferred(m, m["deferred"], 1280)
+
+    def test_unknown_or_wrong_envelope_never_counted(self):
+        for manifest in ({}, {"deferred": "2"*64}, {"deferred": "X"}, {"deferred": None}):
+            with self.subTest(manifest=manifest), self.assertRaises(ValueError):
+                test_recovery._deferred(manifest, "1"*64, 0)
+        with self.assertRaisesRegex(ValueError, "requires transfers"):
+            test_recovery.recover("seals", None, None, None, cold=True, expect_unsettled="1"*64)

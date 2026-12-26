@@ -59,6 +59,8 @@ def parser():
     recover.add_argument("source", type=Path)
     recover.add_argument("--manifest", type=Path, required=True)
     recover.add_argument("--sha256", required=True, help="externally trusted manifest digest")
+    recover.add_argument("--expect-unsettled", metavar="ENVELOPE_SHA256",
+                         help="v1 only, require the pinned deferred envelope to be absent from this prefix")
     mode = recover.add_mutually_exclusive_group(required=True)
     mode.add_argument("--restore", type=Path, help="new private destination")
     mode.add_argument("--cold", action="store_true", help="replay the verified directory")
@@ -183,7 +185,7 @@ def main(argv=None):
         elif args.command == "recover-test":
             from .test_recovery import recover
             result, _ = recover(args.profile, args.source, args.manifest, args.sha256,
-                                restore=args.restore, cold=args.cold)
+                                restore=args.restore, cold=args.cold, expect_unsettled=args.expect_unsettled)
         elif args.command == "verify":
             from .archive import ArchivePin, verify_archive
             from .wallet import read_json

@@ -47,7 +47,23 @@ def _copy(source, dest, pin):
         os.fsync(out.fileno())
 
 
-def _transfers(source, m, pin, staged):
+def _deferred(m, expected, settled):
+    """A missing envelope is a prefix observation, never a claim of a payable debt."""
+    if "deferred" not in m:
+        native.check(expected is None, "no deferred envelope in this manifest")
+        return None
+    digest = m["deferred"]
+    native.check(type(digest) is str and len(digest) == 64 and set(digest) <= set("0123456789abcdef")
+                 and digest != "0"*64, "invalid deferred envelope")
+    if expected is not None:
+        native.check(expected == digest, "different deferred envelope")
+        native.check(not settled, "deferred envelope already settled")
+        return "absent from verified prefix"
+    native.check(settled > 0, "missing deferred settlement")
+    return "settled"
+
+
+def _transfers(source, m, pin, staged, expected):
     from qualification.v888_evidence.receipt_stream import Receipts
     backend = native.Observer()
     current, records, keys, anchors = native.witnesses(source/"retained", m["origin"], m["trust"], backend)
@@ -76,8 +92,7 @@ def _transfers(source, m, pin, staged):
         head = archive.verify_archive(path, expected_chain_id=m["chain"], expected_tip=m["tip"],
                                       crypto=backend, snapshot=pin, observe_state=observe)
         native.check(head.state_commitment() == end["state_root"], "wrong final state")
-        if "deferred" in m:
-            native.check(index.settled > 0, "missing deferred settlement")
+        observation = _deferred(m, expected, index.settled)
         if staged:
             out.flush()
             os.fsync(out.fileno())
@@ -98,16 +113,16 @@ def _transfers(source, m, pin, staged):
                 supply_atoms=index.supply, transfers=index.height, receipt=first, bytes=pin.size,
                 sha256=pin.digest, checkpoints=len(records), handovers=sum(r["renewal"] is not None for r in records),
                 full_rounds=False, balances=index.balance, fees=index.fees, deferred=index.settled or None,
-                first_envelope=index.first, index_sha256=index.rolling.hexdigest(), authorization="NONE",
+                deferred_observation=observation, first_envelope=index.first, index_sha256=index.rolling.hexdigest(), authorization="NONE",
                 freshness="historical verification times only"), head
 
 
-def _replay(profile, source, manifest, digest, restore, cold):
+def _replay(profile, source, manifest, digest, restore, cold, expected):
     native.check(not source.is_symlink() and source.is_dir(), "invalid recovery root")
     m, pin = _manifest(manifest, digest, profile)
     if profile == "transfers":
         with native.staging(restore) as staged:
-            result, head = _transfers(source, m, pin, staged)
+            result, head = _transfers(source, m, pin, staged, expected)
     else:
         result, head, _ = native.replay(
             source if cold else source/"seals.jsonl", source/"retained", m["origin"], m["trust"],
@@ -130,21 +145,23 @@ def _metrics(start, cpu):
     return elapsed
 
 
-def recover(profile, source, manifest, digest, *, restore=None, cold=False):
+def recover(profile, source, manifest, digest, *, restore=None, cold=False, expect_unsettled=None):
     """Publish only after a second installed interpreter agrees. Never returns signing keys."""
     native.check(cold == (restore is None), "choose restore or cold readback")
+    native.check(profile == "transfers" or expect_unsettled is None, "expect-unsettled requires transfers")
     started, cpu = time.monotonic(), time.process_time()
     if cold:
-        result, head = _replay(profile, source, manifest, digest, None, True)
+        result, head = _replay(profile, source, manifest, digest, None, True, expect_unsettled)
         return dict(result, metrics=_metrics(started, cpu)), head
     with native.staging(restore) as staged:
         scratch = staged.with_name("recovery")
-        result, head = _replay(profile, source, manifest, digest, scratch, False)
+        result, head = _replay(profile, source, manifest, digest, scratch, False, expect_unsettled)
         metrics = _metrics(started, cpu)
         path = scratch/"verified"
+        mode = ["--expect-unsettled", expect_unsettled] if expect_unsettled is not None else []
         check = subprocess.run(
             [sys.executable, "-IB", "-m", "cryptogenesis", "recover-test", profile, str(path),
-             "--cold", "--manifest", str(manifest), "--sha256", digest], stdout=subprocess.PIPE)
+             "--cold", "--manifest", str(manifest), "--sha256", digest, *mode], stdout=subprocess.PIPE)
         native.check(check.returncode == 0, "cold revalidation failed")
         replay = json.loads(check.stdout)
         metrics["cold"] = replay.pop("metrics")
