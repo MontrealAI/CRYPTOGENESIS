@@ -12,10 +12,10 @@ and independently authenticated pins. Never alter an observation to fill a gap.
 
 | Source at #357 | Before correction | Required behavior |
 |---|---|---|
-| [Signed reviews](README.md#L63) and [observations](README.md#L101) | A correctly signed digest of zero bytes counted as an artifact, report or observation. | Require nonempty files. Reviewers still need to verify the content. |
-| [Certified interval boundaries](README.md#L97) and [block identity](../../cryptogenesis/ledger.py#L245) | A → B → A at three increasing heights passed the interval check. | One block commitment has one height. Repeating B at the same height is valid, even across many intervals. |
-| [Checkpoint at entry](FIELD.md#L126) and [retained height](../../cryptogenesis/history.py#L136) | A checkpoint already verified at height 2 could accompany an opening tip at height 1. | The opening tip must reach at least the checkpoint already in force. A checkpoint checked at entry does not count as a subsequent renewal. |
-| [Placement](FIELD.md#L81) and [handover](FIELD.md#L104) | A placement seat or support report could double as a subsequent handover review. | Require a distinct review for each change, including evidence of former-signer exclusion. |
+| [Signed reviews](README.md#supplementary-signed-review--contrôle-complémentaire-des-signatures) and [observations](README.md#continuous-operation-review-supplement) | A correctly signed digest of zero bytes counted as an artifact, report or observation. | Require nonempty files. Reviewers still need to verify the content. |
+| [Certified interval boundaries](README.md#continuous-operation-review-supplement) and [block identity](../../cryptogenesis/ledger.py#L245) | A → B → A at three increasing heights passed the interval check. | One block commitment has one height. Repeating B at the same height is valid, even across many intervals. |
+| [Checkpoint at entry](FIELD.md#review-the-observed-interval) and [retained height](../../cryptogenesis/history.py#L136) | A checkpoint already verified at height 2 could accompany an opening tip at height 1. | The opening tip must reach at least the checkpoint already in force. A checkpoint checked at entry does not count as a subsequent renewal. |
+| [Placement](FIELD.md#plan-privately) and [handover](FIELD.md#review-the-observed-interval) | A placement seat or support report could double as a subsequent handover review. | Require a distinct review for each change, including evidence of former-signer exclusion. |
 
 All fixtures use disposable identities. The binding test substitutes a native
 replay result to isolate the evidence checks. The chronology test operates on
