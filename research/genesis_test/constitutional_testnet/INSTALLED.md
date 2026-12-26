@@ -10,12 +10,19 @@ Use a clean reviewed checkout, an isolated Linux amd64 environment, Python 3.12.
 
 Partez d’une copie propre du commit examiné, vérifié auprès d’une source distincte. Utilisez Linux amd64, Python 3.12.16, setuptools 84.2.1 et pip 26.3. Les trois modules du registre TEST sont intégrés au paquet. Gardez un environnement distinct pour le logiciel d’origine. La version du cœur reste 3.3.3. Vérifiez aussi l’identité et l’empreinte du paquet.
 
+The initial build environment needs the two hash-pinned PyPI wheels. For local copies, export PIP_NO_INDEX=1 and set PIP_FIND_LINKS to the wheel directory first. Python’s bundled pip can have different bytes. Stop if verification fails.
+
+La préparation exige deux paquets PyPI dont les empreintes sont fixées. Pour des copies locales, exportez PIP_NO_INDEX=1 et indiquez leur dossier dans PIP_FIND_LINKS. Le paquet pip fourni avec Python peut différer. Arrêtez en cas d’écart.
+
 ```sh
 set -eu
 umask 077
 Q=$PWD/research/genesis_test/constitutional_testnet
 WORK=$(mktemp -d)
-python3 -B "$Q/build_installed.py" "$WORK/wheels"
+python3 -m venv "$WORK/builder"
+"$WORK/builder/bin/python" -m pip install --disable-pip-version-check --force-reinstall \
+  --require-hashes --only-binary=:all: -r "$Q/requirements-build.txt"
+"$WORK/builder/bin/python" -B "$Q/build_installed.py" "$WORK/wheels"
 cd "$WORK"
 printf '%s  %s\n' 2b343238c13da5ef82314b327e0fc696ad2a830a545aa4ffdc087941908c97f7 wheels/*.whl | sha256sum -c -
 export CRYPTOGENESIS_BUNDLED_LIBCRYPTO=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
