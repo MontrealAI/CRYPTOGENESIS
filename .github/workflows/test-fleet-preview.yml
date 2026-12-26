@@ -69,6 +69,10 @@ jobs:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
       - name: Check disposable native witness continuity and H5 historical review
         env:
           CRYPTOGENESIS_BUNDLED_LIBCRYPTO: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
@@ -77,8 +81,12 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends openssl libsodium23
           python -m pip install --disable-pip-version-check --only-binary=:all: cryptography==50.0.0
+          node --version
+          test "$(node --version)" = v24.24.0
           d=research/genesis_test/browser_visitor_service
           PYTHONPATH=. python -B "$d/test_owner_anchor.py" -v
           (cd "$d/renewal_review" && python -B -m unittest -v)
+          (cd "$d" && python -B test_public_tls_identity.py &&
+            python -B -m unittest -v test_ipv4_handoff test_edge_handoff test_relay_response)
           python -B -m unittest -v qualification.test_fleet.recovery.test_recovery
           python -B -m qualification.test_fleet.recovery --fr
