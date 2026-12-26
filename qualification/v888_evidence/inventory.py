@@ -30,7 +30,7 @@ def require(ok):
 def pin(value):
     return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) and value != "0"*64
 
-def inspect(folder, expected):
+def inspect(folder, expected, *, check_row=None):
     require(pin(expected))
     path = folder / "inventory.json"
     require(path.is_file() and not path.is_symlink())
@@ -55,6 +55,8 @@ def inspect(folder, expected):
         require(row.get("environment") == "live-test" and row.get("result") == "pass")
         require(pin(row.get("artifact")) and pin(row.get("review")))
         require(row["artifact"] != row["review"])
+        if check_row is not None:
+            check_row(row)
     return {"missing": sorted(REQUIRED - records.keys()), "authorization": "NONE",
             "scope": "inventory only"}
 

@@ -48,3 +48,20 @@ The checker compares declarations and file hashes only. It cannot verify artifac
 Le contrôle compare uniquement les déclarations et les empreintes des fichiers. Vérifier séparément les pièces, les signatures, la date, l’indépendance des évaluateurs et l’exécution réelle. Un code de sortie nul indique un inventaire complet et ne confère aucun pouvoir de lancement.
 
 *One Genesis. Infinite Evolution.*
+
+## Supplementary signed review / Contrôle complémentaire des signatures
+
+Use Python 3.12 and cryptography 50.0.0 in a trusted environment. Run from this directory with a read-only evidence snapshot, a trusted clock and separately authenticated current policy and inventory digests. Never accept a policy pin supplied only by the evidence producer.
+
+```sh
+python3 -B -m unittest -v
+python3 -B verify_reviews.py DIRECTORY INVENTORY_SHA256 POLICY POLICY_SHA256
+```
+
+The policy JSON has exactly genesis, build, producer, reviewer, start and end. The first two are the approved TEST hashes. The next two are distinct raw Ed25519 public keys encoded as lowercase hex. Times are integer UTC epoch seconds. The start is inclusive and end exclusive. A single policy covers all 29 gates in one review cycle.
+
+For each gate, add the exact artifact bytes at GATE.artifact, the independent report at GATE.report and the review envelope at GATE.review.json. The row's artifact and review fields hash the artifact and envelope respectively. The envelope holds issued, expires, report (report SHA-256), producer and reviewer (hex signatures). Both parties sign the row without review, extended with policy (policy SHA-256), issued, expires, report and their respective role string. Use the exact domain and JSON encoding in verify_reviews.message. See test_reviews.py for an ephemeral fixture. Never use TEST custody keys as review credentials.
+
+This classical signature check supplements the native verification process. It cannot certify post-quantum security. Check independence, current authority, revocation, underlying native signatures, reproducibility, adverse results and scientific validity separately. Even a fully signed synthetic bundle returns HOLD. Never use process success as launch authority.
+
+Utiliser Python 3.12 et cryptography 50.0.0 sur une copie en lecture seule. Authentifier séparément les empreintes de la politique et de l’inventaire. Vérifier l’horloge, les habilitations, les révocations et l’indépendance des personnes. Deux clés distinctes signent chaque dossier et l’empreinte du rapport. Ces signatures classiques ne démontrent aucune résistance postquantique. Vérifier les preuves natives et reproduire les résultats avant toute décision. Même un dossier complet reste en attente de qualification.
