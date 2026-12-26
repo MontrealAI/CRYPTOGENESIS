@@ -1,11 +1,12 @@
 import hashlib
 from email.message import Message
 from io import BytesIO
+from http.client import IncompleteRead
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
 from qualification import fetch_pq
@@ -64,11 +65,45 @@ class PQMirrorTests(unittest.TestCase):
         def open_public(url, **_options):
             return Download(url, b"changed source")
 
-        with TemporaryDirectory() as temporary, patch.object(fetch_pq, "urlopen", open_public):
+        with TemporaryDirectory() as temporary, patch.object(fetch_pq, "urlopen", side_effect=open_public) as invoked:
             root = Path(temporary)
             with self.assertRaisesRegex(ValueError, "source digest mismatch"):
                 fetch_pq._fetch_one(root, self.candidate)
             self.assertEqual(list(root.iterdir()), [])
+            self.assertEqual(invoked.call_count, 2)
+
+    def test_permanent_primary_and_transient_mirror_require_exact_bytes(self):
+        primary, mirror = self.candidate["url"], self.candidate["publisher_mirror"]["url"]
+        responses = [HTTPError(primary, 403, "unavailable", None, None),
+                     HTTPError(mirror, 503, "busy", {"Retry-After": "3"}, None),
+                     Download(mirror, self.expected)]
+        with TemporaryDirectory() as tmp, patch.object(fetch_pq, "urlopen", side_effect=responses) as request, \
+                patch.object(fetch_pq, "sleep") as wait:
+            self.assertEqual(fetch_pq._fetch_one(Path(tmp), self.candidate).read_bytes(), self.expected)
+            self.assertEqual([call.args[0] for call in request.call_args_list], [primary, mirror, mirror])
+            wait.assert_called_once_with(3)
+
+    def test_truncated_bytes_removed_before_fresh_request(self):
+        url = self.candidate["url"]
+        broken = Download(url, b"")
+        broken.read = unittest.mock.Mock(side_effect=[b"partial", IncompleteRead(b"")])
+        responses = [broken, URLError(TimeoutError()), Download(url, self.expected)]
+        with TemporaryDirectory() as tmp, patch.object(fetch_pq, "urlopen", side_effect=responses), \
+                patch.object(fetch_pq, "sleep") as wait:
+            self.assertEqual(fetch_pq._fetch_one(Path(tmp), self.candidate).read_bytes(), self.expected)
+            self.assertEqual([call.args[0] for call in wait.call_args_list], [1, 2])
+
+    def test_exhausted_backoff_and_excess_retry_after_do_not_install(self):
+        primary, mirror = self.candidate["url"], self.candidate["publisher_mirror"]["url"]
+        failures = [HTTPError(primary, 429, "busy", {"Retry-After": "120"}, None)]
+        failures.extend(HTTPError(mirror, 503, "busy", None, None) for _ in range(3))
+        with TemporaryDirectory() as tmp, patch.object(fetch_pq, "urlopen", side_effect=failures) as request, \
+                patch.object(fetch_pq, "sleep") as wait:
+            with self.assertRaisesRegex(ValueError, "could not fetch exact"):
+                fetch_pq._fetch_one(Path(tmp), self.candidate)
+            self.assertEqual([call.args[0] for call in request.call_args_list], [primary] + [mirror]*3)
+            self.assertEqual(wait.call_count, 2)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_forms_requiring_authentication_or_redirecting_elsewhere_are_refused(self):
         rejected = (
